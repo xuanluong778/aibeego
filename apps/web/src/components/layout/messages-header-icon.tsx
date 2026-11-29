@@ -1,9 +1,14 @@
 'use client';
-import { useWorkInbox, useAcceptWorkInvitation } from '@/hooks/use-work-inbox';
+import {
+  useWorkInbox,
+  useAcceptWorkInvitation,
+  useDeclineWorkInvitation,
+} from '@/hooks/use-work-inbox';
 import { apiClient } from '@/lib/api-client';
 import { workTaskHref } from '@/lib/work-context';
 
-import { useMemo, useState } from 'react';
+import { useCurrentUser } from '@/hooks/use-auth';
+import { Fragment, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
@@ -42,16 +47,20 @@ export function MessagesHeaderIcon({
   const { locale } = useI18n();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const unreadQ = useChatbotUnreadSummary(12);
+  const { data: user } = useCurrentUser();
+  const workOnly = user?.accountScope === 'WORK_ONLY';
+  const unreadQ = useChatbotUnreadSummary(12, { enabled: !!user && !workOnly });
   const markRead = useMarkChatbotConversationRead();
 
   const workInbox = useWorkInbox();
   const acceptInvitation = useAcceptWorkInvitation();
+  const declineInvitation = useDeclineWorkInvitation();
   const workItems = (workInbox.data?.items || []).filter((n) => !n.isRead);
   const invitations = workInbox.data?.invitations || [];
-  const unreadCount = (unreadQ.data?.unreadCount ?? 0) + (workInbox.data?.unreadCount ?? 0);
+  const unreadCount =
+    (workOnly ? 0 : (unreadQ.data?.unreadCount ?? 0)) + (workInbox.data?.unreadCount ?? 0);
   const badge = formatUnreadBadge(unreadCount);
-  const items = unreadQ.data?.items ?? [];
+  const items = workOnly ? [] : (unreadQ.data?.items ?? []);
 
   const emptyHint = useMemo(() => {
     if (unreadQ.isLoading) return t('layout.loadingShort');
@@ -112,40 +121,54 @@ export function MessagesHeaderIcon({
 
         <div className="max-h-[min(60vh,22rem)] overflow-y-auto py-1">
           {invitations.map((invitation) => (
-            <DropdownMenuItem
-              key={invitation.id}
-              className="cursor-pointer gap-2 rounded-none px-3 py-2.5 focus:bg-accent"
-              disabled={acceptInvitation.isPending}
-              onSelect={(event) => {
-                event.preventDefault();
-                acceptInvitation.mutate(invitation.id, {
-                  onSuccess: (accepted) => {
-                    setOpen(false);
-                    router.push(
-                      accepted.taskId
-                        ? workTaskHref({
-                            id: accepted.taskId,
-                            projectId: accepted.projectId,
-                            organizationId: accepted.organizationId,
-                          })
-                        : '/work-management?' +
-                            new URLSearchParams({
-                              workspaceId: accepted.organizationId,
-                              ...(accepted.projectId ? { projectId: accepted.projectId } : {}),
-                            }),
-                    );
-                  },
-                  onError: (error) => window.alert(error.message),
-                });
-              }}
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">Chấp nhận lời mời nhận việc</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {invitation.invitedByUser.name} · {invitation.organization.name}
-                </p>
-              </div>
-            </DropdownMenuItem>
+            <Fragment key={invitation.id}>
+              <DropdownMenuItem
+                key={invitation.id}
+                className="cursor-pointer gap-2 rounded-none px-3 py-2.5 focus:bg-accent"
+                disabled={acceptInvitation.isPending}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  acceptInvitation.mutate(invitation.id, {
+                    onSuccess: (accepted) => {
+                      setOpen(false);
+                      router.push(
+                        accepted.taskId
+                          ? workTaskHref({
+                              id: accepted.taskId,
+                              projectId: accepted.projectId,
+                              organizationId: accepted.organizationId,
+                            })
+                          : '/work-management?' +
+                              new URLSearchParams({
+                                workspaceId: accepted.organizationId,
+                                ...(accepted.projectId ? { projectId: accepted.projectId } : {}),
+                              }),
+                      );
+                    },
+                    onError: (error) => window.alert(error.message),
+                  });
+                }}
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">Chấp nhận lời mời nhận việc</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {invitation.invitedByUser.name} · {invitation.organization.name}
+                  </p>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="cursor-pointer gap-2 rounded-none px-3 py-2.5 focus:bg-accent"
+                disabled={declineInvitation.isPending}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  declineInvitation.mutate(invitation.id, {
+                    onError: (error) => window.alert(error.message),
+                  });
+                }}
+              >
+                Từ chối lời mời từ {invitation.organization.name}
+              </DropdownMenuItem>
+            </Fragment>
           ))}
           {workItems.map((notification) => (
             <DropdownMenuItem
@@ -244,7 +267,7 @@ export function MessagesHeaderIcon({
           onSelect={(e) => {
             e.preventDefault();
             setOpen(false);
-            router.push('/messages');
+            router.push(workOnly ? '/work-management/my' : '/messages');
           }}
         >
           {t('layout.messages')}

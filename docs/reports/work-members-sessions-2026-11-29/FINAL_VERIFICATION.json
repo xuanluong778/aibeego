@@ -1,0 +1,187 @@
+{
+  "status": "IMPLEMENTED_SCOPED_TESTS_PASS_WITH_BASELINE_EXCEPTIONS",
+  "date": "2026-11-29",
+  "browser": {
+    "status": "PASS",
+    "results": [
+      {
+        "name": "Owner opens unchanged board and department picker assigns three employees atomically",
+        "status": "PASS"
+      },
+      {
+        "name": "Real SMTP sink receives an invitation registration link for assigned employee",
+        "status": "PASS"
+      },
+      {
+        "name": "Invited employee registers with real OTP without company-name field or personal plan purchase",
+        "status": "PASS"
+      },
+      {
+        "name": "Free employee sees invitation in existing notification dropdown and explicitly accepts",
+        "status": "PASS"
+      },
+      {
+        "name": "Assigned free account edits task through existing dialog",
+        "status": "PASS"
+      },
+      {
+        "name": "Free collaborator ticks existing checklist without changing its ID",
+        "status": "PASS"
+      },
+      {
+        "name": "Free account cannot access CRM, finance, paid AI or company billing orders",
+        "status": "PASS"
+      },
+      {
+        "name": "Free account settings expose personal security and language without company payment controls",
+        "status": "PASS"
+      },
+      {
+        "name": "Work file upload/download and explicit delete delegation enforce HTTP permissions",
+        "status": "PASS"
+      },
+      {
+        "name": "Existing member popover changes collaborator to VIEW and back to EDIT",
+        "status": "PASS"
+      },
+      {
+        "name": "Owner revokes and restores workspace member without silently restoring previous task rights",
+        "status": "PASS"
+      },
+      {
+        "name": "Owner sees two active sessions in existing security card",
+        "status": "PASS"
+      },
+      {
+        "name": "Third browser is offered explicit session choice instead of silently replacing a user",
+        "status": "PASS"
+      },
+      {
+        "name": "Selecting old desktop session revokes its HTTP and realtime access while new browser signs in",
+        "status": "PASS"
+      },
+      {
+        "name": "Session list can revoke another device without logging out current browser",
+        "status": "PASS"
+      },
+      {
+        "name": "A second tab shares the browser session without using another seat",
+        "status": "PASS"
+      },
+      {
+        "name": "Security controls remain within mobile viewport",
+        "status": "PASS"
+      },
+      {
+        "name": "Login alert was delivered through internal SMTP only",
+        "status": "PASS"
+      },
+      {
+        "name": "No browser runtime exceptions",
+        "status": "PASS"
+      }
+    ],
+    "runtimeErrors": []
+  },
+  "compatibility": {
+    "status": "PASS",
+    "results": [
+      {
+        "name": "Revoke blocks workspace and keeps active identity, task and HRM history",
+        "status": "PASS"
+      },
+      {
+        "name": "Restore does not resurrect assignment fallback or delegated file-delete rights",
+        "status": "PASS"
+      },
+      {
+        "name": "Only owner restores; inactive HRM profile is never silently reactivated",
+        "status": "PASS"
+      },
+      {
+        "name": "Restore rechecks current member cap inside admission transaction",
+        "status": "PASS"
+      },
+      {
+        "name": "FULL platform administrator keeps existing session policy; WORK_ONLY does not",
+        "status": "PASS"
+      },
+      {
+        "name": "Existing authorized Work trial is respected without changing default trial features",
+        "status": "PASS"
+      },
+      {
+        "name": "Legacy over-cap Pro refresh requests multiple replacement without silent eviction",
+        "status": "PASS"
+      },
+      {
+        "name": "Only typed verified challenge exposes choice fields through global filter",
+        "status": "PASS"
+      }
+    ]
+  },
+  "migration": {
+    "status": "PASS",
+    "database": "aibeego_legacy_migration_1795945560234",
+    "results": [
+      {
+        "name": "Original committed schema can populate an isolated legacy database",
+        "status": "PASS"
+      },
+      {
+        "name": "All four actual additive SQL migrations apply to populated legacy tables",
+        "status": "PASS"
+      },
+      {
+        "name": "Legacy organization, owner, project and refresh session are preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "New account scope constraint and invitation foreign key reject invalid data",
+        "status": "PASS"
+      },
+      {
+        "name": "New challenge and lease tables support valid isolated records",
+        "status": "PASS"
+      }
+    ]
+  },
+  "build": {
+    "web": {
+      "baselineErrors": 127,
+      "currentErrors": 125,
+      "newErrorLocations": [],
+      "removed": [
+        "apps/web/src/lib/api-client.ts#153#TS2345",
+        "apps/web/src/lib/api-client.ts#161#TS2345"
+      ]
+    },
+    "worker": {
+      "baselineErrors": 6,
+      "currentErrors": 6,
+      "logIdentical": true
+    },
+    "shared": "PASS",
+    "database": "PASS",
+    "api": "PASS"
+  },
+  "baselineTestExceptions": [
+    {
+      "script": "test-subscription-display.cjs",
+      "baselineExit": 1,
+      "currentExit": 1,
+      "sameKnownFailure": true
+    },
+    {
+      "script": "test-landing-page-autosave-stuck.cjs",
+      "baselineExit": 1,
+      "currentExit": 1,
+      "sameKnownFailure": true
+    }
+  ],
+  "productionChanged": false,
+  "gitPushed": false,
+  "sourceManifestVerified": true,
+  "otherServiceStartupUnchanged": true,
+  "qaStopped": true
+}

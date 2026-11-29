@@ -65,6 +65,7 @@ export function WorkEmployeePicker({
 
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [departmentId, setDepartmentId] = useState('');
   const searchId = useId();
   const [knownEmployees, setKnownEmployees] = useState<Record<string, EmployeeOption>>({});
   const [openAddDialog, setOpenAddDialog] = useState(false);
@@ -80,6 +81,14 @@ export function WorkEmployeePicker({
 
   // Queries
   const rosterQ = useWorkRoster(taskId);
+  const departmentOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const employee of rosterQ.data?.items || []) {
+      if (employee.departmentId)
+        map.set(employee.departmentId, employee.department?.name || 'Phòng ban');
+    }
+    return [...map];
+  }, [rosterQ.data?.items]);
   const matches = useMemo(() => {
     const fold = (value: string) =>
       value
@@ -90,10 +99,13 @@ export function WorkEmployeePicker({
     const q = fold(search.trim());
     return (rosterQ.data?.items || []).filter(
       (employee) =>
-        !q ||
-        fold([employee.name, employee.code, employee.email].filter(Boolean).join(' ')).includes(q),
+        (!departmentId || employee.departmentId === departmentId) &&
+        (!q ||
+          fold([employee.name, employee.code, employee.email].filter(Boolean).join(' ')).includes(
+            q,
+          )),
     );
-  }, [rosterQ.data?.items, search]);
+  }, [rosterQ.data?.items, search, departmentId]);
   const pageItems = useMemo(() => matches.slice((page - 1) * 20, page * 20), [matches, page]);
   const employeesQ = {
     ...rosterQ,
@@ -242,6 +254,37 @@ export function WorkEmployeePicker({
           )}
         </div>
 
+        {multiple && !disabled && departmentOptions.length > 0 && (
+          <div className="flex items-center gap-2">
+            <select
+              aria-label={'Phòng ban ' + label}
+              className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm"
+              value={departmentId}
+              onChange={(event) => {
+                setDepartmentId(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Tất cả phòng ban</option>
+              {departmentOptions.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!departmentId}
+              onClick={() =>
+                onChange([...new Set([...selectedIds, ...matches.map((employee) => employee.id)])])
+              }
+            >
+              Chọn phòng ban
+            </Button>
+          </div>
+        )}
         {/* Selected chips (for multiple or single) */}
         {selectedEmployees.length > 0 && (
           <div className="flex flex-wrap gap-1.5 p-1 rounded-md border bg-muted/20 min-h-[34px]">

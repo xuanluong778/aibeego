@@ -1,3 +1,4 @@
+import { accessSessionValid, type AccessSessionClaims } from '../auth/auth-sessions.service';
 import {
   WebSocketGateway,
   WebSocketServer,
@@ -89,21 +90,31 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
 
     try {
-      const payload = await this.jwt.verifyAsync<{
-        sub: string;
-        organizationId: string;
-      }>(token, {
+      const payload = await this.jwt.verifyAsync<AccessSessionClaims>(token, {
         secret: this.config.get<string>('JWT_SECRET'),
       });
 
-      if (!payload.organizationId) {
+      if (
+        !payload.organizationId ||
+        !(await accessSessionValid(
+          this.prisma,
+          payload,
+          Number(this.config.get<string>('AUTH_LEGACY_ACCESS_GRACE_SECONDS', '900')),
+        ))
+      ) {
         client.disconnect(true);
         return;
       }
 
       const user = await this.prisma.user.findUnique({
         where: { id: payload.sub },
-        select: { id: true, isActive: true, deletedAt: true, organizationId: true },
+        select: {
+          id: true,
+          isActive: true,
+          deletedAt: true,
+          organizationId: true,
+          accountScope: true,
+        },
       });
       if (!user || !user.isActive || user.deletedAt) {
         client.disconnect(true);
@@ -115,20 +126,33 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       }
 
       client.data.userId = payload.sub;
+      client.data.accessClaims = payload;
+      client.data.sessionId = payload.sid || 'legacy';
       client.data.organizationId = payload.organizationId;
       const room = `org:${payload.organizationId}`;
       client.data.orgRoom = room;
-      client.join(room);
+      if (user.accountScope !== 'WORK_ONLY') client.join(room);
+      client.join(`session:${user.id}:${payload.sid || 'legacy'}`);
       client.join(`user:${user.id}`);
 
-      const recheckMs =
-        parseInt(this.config.get<string>('AUTH_SOCKET_RECHECK_MS', '30000'), 10) || 30_000;
+      const recheckMs = Math.min(
+        5000,
+        Math.max(
+          1000,
+          parseInt(this.config.get<string>('AUTH_SOCKET_RECHECK_MS', '5000'), 10) || 5000,
+        ),
+      );
       const timer = setInterval(() => {
-        void this.enforceSocketMembership(client).then((ok) => {
-          if (!ok) {
+        void this.enforceSocketMembership(client)
+          .then((ok) => {
+            if (!ok) {
+              clearInterval(timer);
+            }
+          })
+          .catch(() => {
+            client.disconnect(true);
             clearInterval(timer);
-          }
-        });
+          });
       }, recheckMs);
       client.on('disconnect', () => clearInterval(timer));
     } catch (err) {
@@ -143,6 +167,19 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const orgId = client.data.organizationId as string | undefined;
     const room = client.data.orgRoom as string | undefined;
     if (!userId || !orgId || !room) {
+      client.disconnect(true);
+      return false;
+    }
+    const claims = client.data.accessClaims as AccessSessionClaims | undefined;
+    if (
+      !claims ||
+      !(await accessSessionValid(
+        this.prisma,
+        claims,
+        Number(this.config.get<string>('AUTH_LEGACY_ACCESS_GRACE_SECONDS', '900')),
+      ))
+    ) {
+      client.leave(room);
       client.disconnect(true);
       return false;
     }
@@ -162,6 +199,11 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     // Room cleanup tự động bởi Socket.IO
   }
 
+  revokeSession(userId: string, sessionId?: string) {
+    const room = sessionId ? `session:${userId}:${sessionId}` : `user:${userId}`;
+    this.server?.in(room).emit('auth:session-revoked', {});
+    this.server?.in(room).disconnectSockets(true);
+  }
   emitToOrg(organizationId: string, event: string, payload: unknown) {
     this.server.to(`org:${organizationId}`).emit(event, payload);
   }

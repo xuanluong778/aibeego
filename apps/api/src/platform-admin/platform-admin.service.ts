@@ -382,8 +382,8 @@ export class PlatformAdminService {
     }
 
     return this.prisma.$transaction(async (tx) => {
-      if (dto.isActive && !before.isActive) await assertPlanResource(tx, before.organizationId, 'users', () =>
-        tx.user.count({ where: { organizationId: before.organizationId, isActive: true } }));
+      if (dto.isActive && !before.isActive && (await tx.user.findUnique({ where: { id }, select: { accountScope: true } }))?.accountScope !== 'WORK_ONLY') await assertPlanResource(tx, before.organizationId, 'users', () =>
+        tx.user.count({ where: { organizationId: before.organizationId, isActive: true, deletedAt: null, accountScope: 'FULL' } }));
       const after = await tx.user.update({
         where: { id },
         data: { isActive: dto.isActive },

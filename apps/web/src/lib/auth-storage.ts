@@ -53,6 +53,7 @@ export const authStorage = {
     localStorage.setItem(ACCESS_KEY, accessToken);
     localStorage.setItem(TOKEN_EPOCH_KEY, String(epochNow));
     publishAuthMessage({ type: 'access-token', token: accessToken });
+    window.dispatchEvent(new Event('ms-auth-changed'));
   },
   clear() {
     const next = readEpochFromStorage() + 1;
@@ -65,6 +66,7 @@ export const authStorage = {
       /* ignore */
     }
     publishAuthMessage({ type: 'logout' });
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('ms-auth-changed'));
   },
   isAuthenticated(): boolean {
     return !!this.getAccessToken();

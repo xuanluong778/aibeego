@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Migration preserves existing accounts as FULL",
+      "status": "PASS"
+    },
+    {
+      "name": "Pro full-module users remain 5; work budget is independently 10",
+      "status": "PASS"
+    },
+    {
+      "name": "Distinct registered email variants cannot collapse into one seat",
+      "status": "PASS"
+    },
+    {
+      "name": "Same person invited to multiple scopes reserves only one slot",
+      "status": "PASS"
+    },
+    {
+      "name": "Expired and revoked invitations release reservations",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent admission cannot exceed 10 including owner",
+      "status": "PASS"
+    },
+    {
+      "name": "New invite is rejected with work-specific error, not personal upgrade",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy subscription policy stays unrestricted",
+      "status": "PASS"
+    },
+    {
+      "name": "Database rejects unknown account scope",
+      "status": "PASS"
+    }
+  ]
+}

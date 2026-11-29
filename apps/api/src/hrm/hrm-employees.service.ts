@@ -335,7 +335,7 @@ export class HrmEmployeesService {
     });
 
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
-    const user = await new PlanPolicy(this.prisma).resource(organizationId, 'users', (tx) => tx.user.count({ where: { organizationId, isActive: true } }), (tx) => tx.user.create({
+    const user = await new PlanPolicy(this.prisma).resource(organizationId, 'users', (tx) => tx.user.count({ where: { organizationId, isActive: true, deletedAt: null, accountScope: 'FULL' } }), (tx) => tx.user.create({
       data: {
         email: dto.email,
         passwordHash,

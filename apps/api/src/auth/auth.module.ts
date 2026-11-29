@@ -1,3 +1,7 @@
+import { AuthSessionsService } from './auth-sessions.service';
+import { EventsModule } from '../events/events.module';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { WorkIdentityScopeInterceptor } from './work-identity-scope.interceptor';
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -12,6 +16,7 @@ import { AffiliateModule } from '../affiliate/affiliate.module';
 
 @Module({
   imports: [
+    EventsModule,
     AuditModule,
     AffiliateModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
@@ -24,7 +29,14 @@ import { AffiliateModule } from '../affiliate/affiliate.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, AuthMailService, GoogleTokenVerifier],
+  providers: [
+    AuthSessionsService,
+    { provide: APP_INTERCEPTOR, useClass: WorkIdentityScopeInterceptor },
+    AuthService,
+    JwtStrategy,
+    AuthMailService,
+    GoogleTokenVerifier,
+  ],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

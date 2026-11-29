@@ -1,3 +1,5 @@
+import { AuthMailService } from '../auth/auth-mail.service';
+import { WorkInvitationMailService } from './work-invitation-mail.service';
 import { Module } from '@nestjs/common';
 import { WorkManagementController } from './work-management.controller';
 import { WorkManagementService } from './work-management.service';
@@ -15,6 +17,8 @@ import { BillingModule } from '../billing/billing.module';
   imports: [EventsModule, BillingModule],
   controllers: [WorkManagementController, WorkWorkspaceController],
   providers: [
+    AuthMailService,
+    WorkInvitationMailService,
     WorkInboxService,
     WorkWorkspaceService,
     WorkContextGuard,

@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Different sessions of one Pro account share two concurrent slots",
+      "status": "PASS"
+    },
+    {
+      "name": "Release frees slot without resetting minute accounting",
+      "status": "PASS"
+    },
+    {
+      "name": "Expired abandoned leases recover without Redis or process-local state",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent admissions across service instances never exceed limit",
+      "status": "PASS"
+    },
+    {
+      "name": "Completed requests from many sessions still share a per-minute budget",
+      "status": "PASS"
+    },
+    {
+      "name": "WORK_ONLY identities cannot acquire paid AI capacity",
+      "status": "PASS"
+    },
+    {
+      "name": "Non-Pro existing plan behavior is unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Unmarked business endpoints do not invoke admission or extra database work",
+      "status": "PASS"
+    },
+    {
+      "name": "Disconnecting HTTP consumer does not release still-running provider work",
+      "status": "PASS"
+    },
+    {
+      "name": "Failed provider work releases its slot and retains original error",
+      "status": "PASS"
+    },
+    {
+      "name": "A free FULL personal account accepted into Pro also gets session cap",
+      "status": "PASS"
+    },
+    {
+      "name": "Multiple sessions and service instances receive monthly plan credits only once",
+      "status": "PASS"
+    },
+    {
+      "name": "Duplicate reserve and commit cannot double-spend or multiply credits",
+      "status": "PASS"
+    },
+    {
+      "name": "Organization monthly quota is shared and atomic across many callers",
+      "status": "PASS"
+    }
+  ]
+}

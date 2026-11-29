@@ -1,4 +1,20 @@
-import { IsArray, IsBoolean, IsDateString, IsEmail, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsDateString,
+  IsEmail,
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  ValidateIf,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
@@ -14,10 +30,15 @@ export class RegisterDto {
   @MaxLength(100)
   name!: string;
 
+  @ValidateIf((o) => !o.invitationId)
   @IsString()
   @MinLength(2)
   @MaxLength(200)
   organizationName!: string;
+
+  @IsOptional()
+  @IsUUID()
+  invitationId?: string;
 
   @IsOptional()
   @IsString()

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { WS_EVENTS } from '@marketingspa/shared';
+import { apiClient } from '@/lib/api-client';
 import { authStorage } from '@/lib/auth-storage';
 import { invalidateLeadWorkspace } from '@/lib/lead-query-sync';
 import { useCurrentUser } from '@/hooks/use-auth';
@@ -102,6 +103,16 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       channel = null;
     }
 
+    const onLocalAuth = () => {
+      if (!authStorage.isAuthenticated()) {
+        socket.disconnect();
+        return;
+      }
+      applySocketAuth(socket);
+      if (socket.connected) socket.disconnect();
+      socket.connect();
+    };
+    window.addEventListener('ms-auth-changed', onLocalAuth);
     window.addEventListener('storage', onStorage);
 
     socket.on('work:inbox-changed', () => {
@@ -112,7 +123,24 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       setConnected(true);
       void queryClient.invalidateQueries({ queryKey: ['work-inbox'] });
     });
-    socket.on('disconnect', () => setConnected(false));
+    socket.on('auth:session-revoked', () => {
+      authStorage.clear();
+      queryClient.clear();
+      window.location.replace('/login');
+    });
+    socket.on('disconnect', (reason) => {
+      setConnected(false);
+      if (reason === 'io server disconnect' && authStorage.isAuthenticated()) {
+        void apiClient('/auth/me')
+          .then(() => {
+            if (authStorage.isAuthenticated()) {
+              applySocketAuth(socket);
+              socket.connect();
+            }
+          })
+          .catch(() => undefined);
+      }
+    });
 
     socket.on(WS_EVENTS.LEAD_NEW, () => {
       invalidateLeadWorkspace(queryClient);
@@ -182,6 +210,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       window.removeEventListener('storage', onStorage);
+      window.removeEventListener('ms-auth-changed', onLocalAuth);
       channel?.close();
       socket.disconnect();
       socketRef.current = null;

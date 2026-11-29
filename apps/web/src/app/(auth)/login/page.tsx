@@ -1,20 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useGoogleLogin, useLogin } from '@/hooks/use-auth';
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
+import { SessionLimitChoice } from '@/components/auth/session-limit-choice';
 import { BrandLogo } from '@/components/brand/brand-logo';
 import { useT } from '@/i18n/i18n-provider';
 
 export default function LoginPage() {
   const t = useT();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const router = useRouter();
+  const invitationId = useSearchParams().get('invite') || undefined;
   const login = useLogin();
   const googleLogin = useGoogleLogin();
   const [email, setEmail] = useState('');
@@ -22,7 +26,18 @@ export default function LoginPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    login.mutate({ email, password }, { onSuccess: () => router.replace('/overview') });
+    googleLogin.reset();
+    login.mutate(
+      { email, password },
+      {
+        onSuccess: (data) =>
+          router.replace(
+            invitationId || data.user.accountScope === 'WORK_ONLY'
+              ? '/work-management/my'
+              : '/overview',
+          ),
+      },
+    );
   }
 
   const pending = login.isPending || googleLogin.isPending;
@@ -44,7 +59,18 @@ export default function LoginPage() {
         <GoogleSignInButton
           disabled={pending}
           onCredential={(idToken) => {
-            googleLogin.mutate({ idToken }, { onSuccess: () => router.replace('/overview') });
+            login.reset();
+            googleLogin.mutate(
+              { idToken, invitationId },
+              {
+                onSuccess: (data) =>
+                  router.replace(
+                    invitationId || data.user.accountScope === 'WORK_ONLY'
+                      ? '/work-management/my'
+                      : '/overview',
+                  ),
+              },
+            );
           }}
         />
         <div className="relative py-1">
@@ -56,36 +82,53 @@ export default function LoginPage() {
           </div>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">{t('auth.email')}</Label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="password">{t('auth.password')}</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-            />
-          </div>
-          {errorMsg && <p className="text-sm text-destructive">{errorMsg}</p>}
-          <Button type="submit" className="w-full" disabled={pending}>
-            {login.isPending ? t('auth.loggingIn') : t('auth.login')}
-          </Button>
+          <fieldset disabled={!ready} className="contents">
+            <div className="space-y-2">
+              <Label htmlFor="email">{t('auth.email')}</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">{t('auth.password')}</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+              />
+            </div>
+            {errorMsg && <p className="text-sm text-destructive">{errorMsg}</p>}
+            <Button type="submit" className="w-full" disabled={pending}>
+              {login.isPending ? t('auth.loggingIn') : t('auth.login')}
+            </Button>
+          </fieldset>
         </form>
+        <SessionLimitChoice
+          error={login.error || googleLogin.error}
+          onSuccess={(user) =>
+            router.replace(
+              invitationId || user.accountScope === 'WORK_ONLY'
+                ? '/work-management/my'
+                : '/overview',
+            )
+          }
+        />
         <p className="mt-4 text-center text-sm text-muted-foreground">
           {t('auth.noAccount')}{' '}
-          <Link href="/register" className="text-primary hover:underline">
+          <Link
+            href={
+              invitationId ? '/register?invite=' + encodeURIComponent(invitationId) : '/register'
+            }
+            className="text-primary hover:underline"
+          >
             {t('auth.registerSpa')}
           </Link>
         </p>

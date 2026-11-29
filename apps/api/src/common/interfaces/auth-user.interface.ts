@@ -1,6 +1,8 @@
 /** User context sau JWT validate — dùng với @CurrentUser() */
 export interface AuthUser {
   id: string;
+  accountScope?: string;
+  sessionId?: string;
   email: string;
   name: string;
   role: string;

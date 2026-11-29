@@ -1,3 +1,4 @@
+import { AccountResourceModule } from './common/account-resource.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { resolveEnvFilePaths } from './config/env-paths';
@@ -64,6 +65,7 @@ import { AssistantModule } from './assistant/assistant.module';
     QueueModule,
     HealthModule,
     AuthModule,
+    AccountResourceModule,
     EventsModule,
     OrganizationsModule,
     EmployeesModule,

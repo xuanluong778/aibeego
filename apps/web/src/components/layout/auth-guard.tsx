@@ -1,4 +1,5 @@
 'use client';
+import { usePathname, useRouter } from 'next/navigation';
 
 import { useEffect, useState } from 'react';
 import { authStorage } from '@/lib/auth-storage';
@@ -16,10 +17,20 @@ function redirectToLogin() {
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const t = useT();
+  const pathname = usePathname();
+  const router = useRouter();
   const [ready, setReady] = useState(false);
   const [hasToken, setHasToken] = useState(false);
   const { isLoading, isError, error, refetch, isSuccess, data, isFetching } = useCurrentUser();
 
+  const workOnlyBlocked =
+    data?.accountScope === 'WORK_ONLY' &&
+    !['/work-management', '/settings'].some(
+      (path) => pathname === path || pathname.startsWith(path + '/'),
+    );
+  useEffect(() => {
+    if (workOnlyBlocked) router.replace('/work-management/my');
+  }, [workOnlyBlocked, router]);
   const apiError = error as ApiError | undefined;
   const isUnauthorized = isError && apiError?.statusCode === 401 && !data;
   const isNetworkError = isError && !apiError?.statusCode && !data;
@@ -60,6 +71,8 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
+  if (workOnlyBlocked) return <LoadingState message={t('layout.redirectingLogin')} />;
+
   // Keep children mounted once we have user data — temporary 401/refetch must NOT remount Teleprompter
   if (data || isSuccess) {
     return <>{children}</>;
@@ -79,7 +92,10 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   if (isLoading || isFetching || (!isSuccess && !isError && !data)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0A3D30]">
-        <LoadingState message={t('layout.authenticating')} className="text-white [&_svg]:text-white" />
+        <LoadingState
+          message={t('layout.authenticating')}
+          className="text-white [&_svg]:text-white"
+        />
       </div>
     );
   }
@@ -87,10 +103,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   if (isNetworkError) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
-        <ErrorState
-          message={t('layout.apiUnreachable')}
-          onRetry={() => refetch()}
-        />
+        <ErrorState message={t('layout.apiUnreachable')} onRetry={() => refetch()} />
       </div>
     );
   }

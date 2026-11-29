@@ -1,0 +1,19 @@
+{
+  "web": {
+    "baselineErrors": 127,
+    "currentErrors": 125,
+    "newErrorLocations": [],
+    "removed": [
+      "apps/web/src/lib/api-client.ts#153#TS2345",
+      "apps/web/src/lib/api-client.ts#161#TS2345"
+    ]
+  },
+  "worker": {
+    "baselineErrors": 6,
+    "currentErrors": 6,
+    "logIdentical": true
+  },
+  "shared": "PASS",
+  "database": "PASS",
+  "api": "PASS"
+}

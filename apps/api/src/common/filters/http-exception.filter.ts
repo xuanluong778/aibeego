@@ -1,3 +1,4 @@
+import { SessionLimitException } from '../exceptions/session-limit.exception';
 import {
   ExceptionFilter,
   Catch,
@@ -70,6 +71,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
+    if(exception instanceof SessionLimitException){
+      host.switchToHttp().getResponse<Response>().status(409).json({success:false,statusCode:409,...exception.getResponse() as object});
+      return;
+    }
     if (exception instanceof CreditError) {
       host.switchToHttp().getResponse<Response>().status(400).json({
         statusCode: 400, code: exception.code, message: exception.message,

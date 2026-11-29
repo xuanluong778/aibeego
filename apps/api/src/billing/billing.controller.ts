@@ -46,6 +46,14 @@ export class BillingController {
   @Get('billing/subscription')
   @UseGuards(JwtAuthGuard, TenantGuard)
   currentSubscription(@CurrentUser() user: AuthUser) {
+    if (user.accountScope === 'WORK_ONLY')
+      return {
+        hasPlan: false,
+        status: 'NONE',
+        subscriptionStatus: 'NONE',
+        isExpired: false,
+        collaborationOnly: true,
+      };
     return this.billing.getCurrentSubscription(user.organizationId, {
       email: user.email,
       role: user.role,
@@ -55,12 +63,22 @@ export class BillingController {
   @Get('billing/entitlements')
   @UseGuards(JwtAuthGuard, TenantGuard)
   entitlements(@CurrentUser() user: AuthUser) {
+    if (user.accountScope === 'WORK_ONLY')
+      return { tier: null, limits: null, features: ['work_management'], collaborationOnly: true };
     return this.billing.getPlanEntitlements(user.organizationId);
   }
 
   @Get('billing/trial/status')
   @UseGuards(JwtAuthGuard, TenantGuard)
   trialStatus(@CurrentUser() user: AuthUser) {
+    if (user.accountScope === 'WORK_ONLY')
+      return {
+        hasPlan: false,
+        status: 'NONE',
+        subscriptionStatus: 'NONE',
+        isExpired: false,
+        collaborationOnly: true,
+      };
     return this.billing.getCurrentSubscription(user.organizationId, {
       email: user.email,
       role: user.role,

@@ -1,3 +1,4 @@
+import { WorkInvitationMailService } from './work-invitation-mail.service';
 import { EventsGateway } from '../events/events.gateway';
 import { Prisma } from '@marketingspa/database';
 import { deliverWorkNotification } from './work-assignment-delivery';
@@ -29,7 +30,6 @@ import {
   WORK_STATUS_ACTIONS,
 } from './work-management.constants';
 import { classifyWorkUpload, WORK_UPLOAD_MAX_BYTES } from './work-file-policy';
-import { withSignedUploadUrl } from '../common/uploads/upload-signed-url';
 import type {
   CreateWorkCommentDto,
   ReviewDecisionDto,
@@ -49,6 +49,7 @@ export class WorkCollabService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly events?: EventsGateway,
+    @Optional() private readonly invitationMail?: WorkInvitationMailService,
   ) {}
 
   // ── Notifications ────────────────────────────────────────────────────────
@@ -75,6 +76,7 @@ export class WorkCollabService {
   }
 
   async invalidateInbox(organizationId: string, employeeIds: string[], userIds: string[] = []) {
+    await this.invitationMail?.flush(organizationId).catch(() => undefined);
     if (!this.events) return;
     try {
       const [memberships, invitations, notices] = await Promise.all([
@@ -807,8 +809,8 @@ export class WorkCollabService {
       task: f.task ?? null,
       createdAt: f.createdAt,
       canPreview: f.kind === 'image' || f.kind === 'pdf',
-      // Signed /uploads URL for <img>/preview without Bearer header
-      url: withSignedUploadUrl(`/uploads/${f.fileKey}`),
+      // Private work files are fetched through the task/project permission checks.
+      url: `/api/v1/work-management/files/${f.id}/download`,
     };
   }
 

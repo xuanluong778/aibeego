@@ -35,7 +35,7 @@ export function useLogin() {
 export function useGoogleLogin() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { idToken: string; referralCode?: string }) => {
+    mutationFn: (body: { idToken: string; referralCode?: string; invitationId?: string }) => {
       let referralCode = body.referralCode;
       if (!referralCode && typeof window !== 'undefined') {
         try {
@@ -48,6 +48,7 @@ export function useGoogleLogin() {
         method: 'POST',
         body: JSON.stringify({
           idToken: body.idToken,
+          invitationId: body.invitationId,
           referralCode: referralCode || undefined,
         }),
         auth: false,
@@ -95,7 +96,8 @@ export function useSendRegistrationOtp() {
       email: string;
       password: string;
       name: string;
-      organizationName: string;
+      organizationName?: string;
+      invitationId?: string;
       referralCode?: string;
     }) => {
       // Đảm bảo body cũng mang ref (backup cho cookie/header)

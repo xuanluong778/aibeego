@@ -1,0 +1,130 @@
+[
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "generate-advanced"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "advanced/rewrite"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "advanced/optimize-cta"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "advanced/titles"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "advanced/suggest-field"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "generate"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "analyze-video"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "check-policy"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "score"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "rewrite"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "suggest-insights"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "suggest-cta"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "ad-url-analyze"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "suggest-personal-ideas"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "suggest-personal-titles"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "analyze-opinion-story"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "opinion/analyze"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "opinion/generate"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "opinion/rewrite"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "facebook-policy/check"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "facebook-policy/rewrite"
+  },
+  {
+    "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+    "route": "facebook-policy/analyze-media"
+  },
+  {
+    "file": "apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts",
+    "route": "drafts/generate"
+  },
+  {
+    "file": "apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts",
+    "route": "google/optimization/analyze"
+  },
+  {
+    "file": "apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts",
+    "route": "google/optimization/explain"
+  },
+  {
+    "file": "apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts",
+    "route": "autofill"
+  },
+  {
+    "file": "apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts",
+    "route": "projects/:id/content-ideas/regenerate"
+  },
+  {
+    "file": "apps/api/src/landing-pages/landing-pages.controller.ts",
+    "route": "generate"
+  },
+  {
+    "file": "apps/api/src/landing-pages/landing-pages.controller.ts",
+    "route": "ai-suggest-brief"
+  },
+  {
+    "file": "apps/api/src/landing-pages/landing-pages.controller.ts",
+    "route": ":id/ai-template-content"
+  },
+  {
+    "file": "apps/api/src/landing-pages/landing-pages.controller.ts",
+    "route": ":id/ai-suggest-field"
+  },
+  {
+    "file": "apps/api/src/landing-pages/landing-pages.controller.ts",
+    "route": ":id/page-doctor"
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "database": "aibeego_legacy_migration_1795945560234",
+  "results": [
+    {
+      "name": "Original committed schema can populate an isolated legacy database",
+      "status": "PASS"
+    },
+    {
+      "name": "All four actual additive SQL migrations apply to populated legacy tables",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy organization, owner, project and refresh session are preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "New account scope constraint and invitation foreign key reject invalid data",
+      "status": "PASS"
+    },
+    {
+      "name": "New challenge and lease tables support valid isolated records",
+      "status": "PASS"
+    }
+  ]
+}

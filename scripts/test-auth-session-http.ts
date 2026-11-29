@@ -600,10 +600,7 @@ async function main() {
   const { ConfigService } = await import('@nestjs/config');
   const configSvc = new ConfigService();
   const gateway = new EventsGateway(jwt, configSvc, prisma);
-  const socketToken = signAccessJwt(
-    { sub: user.id, organizationId: org.id },
-    process.env.JWT_SECRET!,
-  );
+  const socketToken = (await auth.issueTokens(user)).accessToken;
   let sockDisconnected = false;
   function mockSocket(token: string, userId: string, orgId: string) {
     const disconnectListeners: Array<() => void> = [];
@@ -656,13 +653,14 @@ async function main() {
       emailVerifiedAt: new Date(),
     },
   });
-  const liveTok = signAccessJwt({ sub: liveUser.id, organizationId: org.id }, process.env.JWT_SECRET!);
+  const liveTok = (await auth.issueTokens({...liveUser,role:{code:role.code}})).accessToken;
   sockDisconnected = false;
   let leftRoom = false;
   const liveSocket = {
     handshake: { auth: { token: liveTok }, query: {} },
     data: {
       userId: liveUser.id,
+      accessClaims: jwt.decode(liveTok),
       organizationId: org.id,
       orgRoom: `org:${org.id}`,
     } as Record<string, unknown>,

@@ -1,3 +1,4 @@
+import { AccountResource } from '../common/decorators/account-resource.decorator';
 import {
   Body,
   Controller,
@@ -126,66 +127,79 @@ export class ContentMarketingController {
     return this.industries.adminHide(id);
   }
 
+  @AccountResource('content-marketing.generate-advanced')
   @Post('generate-advanced')
   generateAdvanced(@CurrentUser() user: AuthUser, @Body() dto: GenerateAdvancedArticleDto) {
     return this.service.generateAdvanced(dto, user.organizationId);
   }
 
+  @AccountResource('content-marketing.advanced.rewrite')
   @Post('advanced/rewrite')
   rewriteAdvanced(@CurrentUser() user: AuthUser, @Body() dto: RewriteAdvancedArticleDto) {
     return this.service.rewriteAdvanced(dto, user.organizationId);
   }
 
+  @AccountResource('content-marketing.advanced.optimize-cta')
   @Post('advanced/optimize-cta')
   optimizeAdvancedCta(@Body() dto: OptimizeAdvancedCtaDto) {
     return this.service.optimizeAdvancedCta(dto);
   }
 
+  @AccountResource('content-marketing.advanced.titles')
   @Post('advanced/titles')
   generateAdvancedTitles(@Body() dto: GenerateAdvancedTitlesDto) {
     return this.service.generateAdvancedTitles(dto);
   }
 
+  @AccountResource('content-marketing.advanced.suggest-field')
   @Post('advanced/suggest-field')
   suggestAdvancedField(@Body() dto: SuggestAdvancedFieldDto) {
     return this.service.suggestAdvancedField(dto);
   }
 
+  @AccountResource('content-marketing.generate')
   @Post('generate')
   generate(@Body() dto: GenerateContentDto) {
     return this.service.generate(dto);
   }
 
+  @AccountResource('content-marketing.analyze-video')
   @Post('analyze-video')
   analyzeVideo(@Body() dto: AnalyzeVideoDto) {
     return this.service.analyzeVideo(dto);
   }
 
+  @AccountResource('content-marketing.check-policy')
   @Post('check-policy')
   checkPolicy(@Body() dto: CheckPolicyDto) {
     return this.service.checkPolicy(dto);
   }
 
+  @AccountResource('content-marketing.score')
   @Post('score')
   score(@Body() dto: ScoreContentDto) {
     return this.service.score(dto);
   }
 
+  @AccountResource('content-marketing.rewrite')
   @Post('rewrite')
   rewrite(@Body() dto: RewriteContentDto) {
     return this.service.rewrite(dto);
   }
 
+  @AccountResource('content-marketing.suggest-insights')
   @Post('suggest-insights')
   suggestInsights(@Body() dto: SuggestAdInsightsDto) {
     return this.service.suggestInsights(dto);
   }
 
+  @AccountResource('content-marketing.suggest-cta')
   @Post('suggest-cta')
   suggestCta(@Body() dto: SuggestAdCtaDto) {
     return this.service.suggestCta(dto);
   }
 
+  @AccountResource('content-marketing.ad-url-analyze')
   @Post('ad-url-analyze')
   startAdUrlAnalyze(@CurrentUser() user: AuthUser, @Body() dto: StartAdUrlAnalyzeDto) {
     return this.adUrlAnalyze.start(user, dto);
@@ -201,21 +215,25 @@ export class ContentMarketingController {
     return this.adUrlAnalyze.cancel(user, id);
   }
 
+  @AccountResource('content-marketing.suggest-personal-ideas')
   @Post('suggest-personal-ideas')
   suggestPersonalIdeas(@Body() dto: SuggestPersonalIdeasDto) {
     return this.service.suggestPersonalIdeas(dto);
   }
 
+  @AccountResource('content-marketing.suggest-personal-titles')
   @Post('suggest-personal-titles')
   suggestPersonalTitles(@Body() dto: SuggestPersonalTitlesDto) {
     return this.service.suggestPersonalTitles(dto);
   }
 
+  @AccountResource('content-marketing.analyze-opinion-story')
   @Post('analyze-opinion-story')
   analyzeOpinionStory(@Body() dto: AnalyzeOpinionStoryDto) {
     return this.service.analyzeOpinionStory(dto);
   }
 
+  @AccountResource('content-marketing.opinion.analyze')
   @Post('opinion/analyze')
   analyzeOpinion(
     @CurrentUser() user: AuthUser,
@@ -224,11 +242,13 @@ export class ContentMarketingController {
     return this.service.analyzeOpinion(dto, user.id, user.organizationId);
   }
 
+  @AccountResource('content-marketing.opinion.generate')
   @Post('opinion/generate')
   generateOpinion(@Body() dto: OpinionGenerateDto) {
     return this.service.generateOpinion(dto);
   }
 
+  @AccountResource('content-marketing.opinion.rewrite')
   @Post('opinion/rewrite')
   rewriteOpinion(@Body() dto: OpinionRewriteDto) {
     return this.service.rewriteOpinion(dto);
@@ -275,6 +295,7 @@ export class ContentMarketingController {
     return this.teleprompterSources.getById(user, id);
   }
 
+  @AccountResource('content-marketing.facebook-policy.check')
   @Post('facebook-policy/check')
   checkFacebookPolicy(
     @CurrentUser() user: AuthUser,
@@ -283,6 +304,7 @@ export class ContentMarketingController {
     return this.service.checkFacebookPolicy(dto, user.organizationId);
   }
 
+  @AccountResource('content-marketing.facebook-policy.rewrite')
   @Post('facebook-policy/rewrite')
   rewriteFacebookPolicy(
     @CurrentUser() user: AuthUser,
@@ -299,6 +321,7 @@ export class ContentMarketingController {
     return this.service.importFacebookPolicyUrl(dto, user.id, user.organizationId);
   }
 
+  @AccountResource('content-marketing.facebook-policy.analyze-media')
   @Post('facebook-policy/analyze-media')
   @UseInterceptors(
     FileFieldsInterceptor(

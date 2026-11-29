@@ -1,3 +1,4 @@
+import { AccountResource } from '../common/decorators/account-resource.decorator';
 import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
@@ -50,6 +51,7 @@ export class MarketingAutopilotController {
     return this.autofillService.getFormOptions(user.organizationId);
   }
 
+  @AccountResource('marketing-autopilot.autofill')
   @Post('autofill')
   autofill(@CurrentUser() user: AuthUser, @Body() body: AutofillMarketingAutopilotDto) {
     return this.autofillService.autofill(user, body);
@@ -94,6 +96,7 @@ export class MarketingAutopilotController {
     return this.service.getPlan(user.organizationId, id);
   }
 
+  @AccountResource('marketing-autopilot.projects.:id.content-ideas.regenerate')
   @Post('projects/:id/content-ideas/regenerate')
   regenerateContentIdeas(
     @CurrentUser() user: AuthUser,

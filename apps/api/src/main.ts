@@ -1,3 +1,4 @@
+import { AuthService } from './auth/auth.service';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
@@ -38,8 +39,7 @@ async function bootstrap() {
   app.use((req: Request, res: Response, next: NextFunction) => {
     const { randomUUID } = require('crypto');
     const incoming = req.headers[REQUEST_ID_HEADER.toLowerCase()];
-    const requestId =
-      (typeof incoming === 'string' && incoming.trim()) || randomUUID();
+    const requestId = (typeof incoming === 'string' && incoming.trim()) || randomUUID();
     (req as Request & { requestId?: string }).requestId = requestId;
     res.setHeader(REQUEST_ID_HEADER, requestId);
     next();
@@ -63,7 +63,25 @@ async function bootstrap() {
   const expressApp = app.getHttpAdapter().getInstance();
   expressApp.get(
     '/uploads/*',
-    createAuthenticatedUploadsHandler({ uploadsDir, jwt }),
+    createAuthenticatedUploadsHandler({
+      uploadsDir,
+      jwt,
+      authorize: async (payload) => {
+        if (!payload.sub || !payload.organizationId) return false;
+        const auth = app.get(AuthService);
+        try {
+          await auth.validateAccessSession({
+            ...payload,
+            sub: payload.sub,
+            organizationId: payload.organizationId,
+          });
+          const user = await auth.validateUser(payload.sub);
+          return !!user && user.accountScope !== 'WORK_ONLY';
+        } catch {
+          return false;
+        }
+      },
+    }),
   );
 
   const corsOrigins = resolveCorsOrigins(process.env);
@@ -107,12 +125,11 @@ async function bootstrap() {
   if (trustProxy === '1' || trustProxy === 'true') {
     app.set('trust proxy', 1);
   }
-  const { assertEncryptionKeyConfigured } = await import(
-    './common/utils/assert-encryption-key'
-  );
+  const { assertEncryptionKeyConfigured } = await import('./common/utils/assert-encryption-key');
   assertEncryptionKeyConfigured(config.get<string>('ENCRYPTION_KEY'));
 
-  const redisUrl = config.get<string>('REDIS_URL') || process.env.REDIS_URL || 'redis://127.0.0.1:6379';
+  const redisUrl =
+    config.get<string>('REDIS_URL') || process.env.REDIS_URL || 'redis://127.0.0.1:6379';
   if (process.env.SOCKET_REDIS_ADAPTER !== '0') {
     try {
       const { RedisIoAdapter } = await import('./events/redis-io.adapter');
@@ -122,14 +139,14 @@ async function bootstrap() {
       console.log('🔌 Socket.IO Redis adapter enabled');
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      console.warn(`⚠️  Socket.IO Redis adapter unavailable (${message}) — single-instance sockets only`);
+      console.warn(
+        `⚠️  Socket.IO Redis adapter unavailable (${message}) — single-instance sockets only`,
+      );
     }
   }
 
   // Fail-fast OAuth Auto Post: App ID / config_id / redirect Ai Bee Go
-  const { assertAutoPostMetaOAuthConfig } = await import(
-    './auto-post/assert-auto-post-meta-oauth'
-  );
+  const { assertAutoPostMetaOAuthConfig } = await import('./auto-post/assert-auto-post-meta-oauth');
   assertAutoPostMetaOAuthConfig((k) => config.get<string>(k) ?? process.env[k]);
 
   const port = config.get<number>('PORT', 4000);

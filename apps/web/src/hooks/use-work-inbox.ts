@@ -47,3 +47,17 @@ export function useAcceptWorkInvitation() {
     },
   });
 }
+
+export function useDeclineWorkInvitation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiClient('/work-workspaces/invitations/' + encodeURIComponent(id) + '/decline', {
+        method: 'POST',
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['work-inbox'] });
+      void qc.invalidateQueries({ queryKey: ['work-capacity'] });
+    },
+  });
+}

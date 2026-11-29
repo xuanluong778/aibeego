@@ -1,3 +1,4 @@
+import { AccountResource } from '../common/decorators/account-resource.decorator';
 import {
   Body,
   Controller,
@@ -108,18 +109,21 @@ export class LandingPagesController {
     return this.service.listDomains(user.organizationId);
   }
 
+  @AccountResource('landing-pages.generate')
   @Post('generate')
   @RequirePermissions('lead.write')
   generate(@CurrentUser() user: AuthUser, @Body() dto: GenerateLandingPageAiDto) {
     return this.service.generateAi(user, dto);
   }
 
+  @AccountResource('landing-pages.ai-suggest-brief')
   @Post('ai-suggest-brief')
   @RequirePermissions('lead.write')
   suggestBrief(@CurrentUser() user: AuthUser, @Body() dto: SuggestLandingPageBriefDto) {
     return this.service.suggestAiBrief(user, dto);
   }
 
+  @AccountResource('landing-pages.:id.ai-template-content')
   @Post(':id/ai-template-content')
   @RequirePermissions('lead.write')
   templateContent(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: GenerateTemplateContentDto) {
@@ -288,6 +292,7 @@ export class LandingPagesController {
     return this.service.applyBusinessProfileToPage(user, id, dto);
   }
 
+  @AccountResource('landing-pages.:id.ai-suggest-field')
   @Post(':id/ai-suggest-field')
   @RequirePermissions('lead.write')
   aiSuggestField(
@@ -298,6 +303,7 @@ export class LandingPagesController {
     return this.service.suggestInlineField(user, id, dto);
   }
 
+  @AccountResource('landing-pages.:id.page-doctor')
   @Post(':id/page-doctor')
   @RequirePermissions('lead.write')
   pageDoctor(@CurrentUser() user: AuthUser, @Param('id') id: string) {

@@ -3,7 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { redactEmailForLog, smtpFailureCode } from './auth-mail.redact';
 
-type AuthMailKind = 'registration-otp' | 'verify-email' | 'reset-password';
+type AuthMailKind =
+  'registration-otp' | 'verify-email' | 'reset-password' | 'work-invitation' | 'login-alert';
 
 @Injectable()
 export class AuthMailService {
@@ -15,8 +16,8 @@ export class AuthMailService {
   private smtpConfigured(): boolean {
     return Boolean(
       (this.config.get<string>('SMTP_HOST') || '').trim() &&
-        (this.config.get<string>('SMTP_USER') || '').trim() &&
-        (this.config.get<string>('SMTP_PASS') || '').trim(),
+      (this.config.get<string>('SMTP_USER') || '').trim() &&
+      (this.config.get<string>('SMTP_PASS') || '').trim(),
     );
   }
 
@@ -99,6 +100,31 @@ export class AuthMailService {
     });
   }
 
+  async sendWorkInvitation(email: string, invitationId: string): Promise<void> {
+    const base = (this.config.get<string>('APP_URL') ?? 'http://localhost:3000').replace(/\/$/, '');
+    const link = base + '/register?invite=' + encodeURIComponent(invitationId);
+    await this.dispatch(
+      email,
+      'Lời mời cộng tác Công việc AiBeeGo',
+      'Bạn được mời cộng tác. Đăng nhập hoặc đăng ký miễn phí và chấp nhận lời mời: ' + link,
+      { kind: 'work-invitation' },
+    );
+  }
+  async sendLoginAlert(email: string, userAgent?: string): Promise<void> {
+    const base = (this.config.get<string>('APP_URL') ?? 'http://localhost:3000').replace(/\/$/, '');
+    await this.dispatch(
+      email,
+      'Phiên đăng nhập mới trên AiBeeGo',
+      'Tài khoản của bạn vừa có phiên đăng nhập mới lúc ' +
+        new Date().toISOString() +
+        '. Thiết bị: ' +
+        (userAgent?.slice(0, 160) || 'Trình duyệt') +
+        '. Kiểm tra và đăng xuất phiên không nhận ra tại ' +
+        base +
+        '/settings?tab=account',
+      { kind: 'login-alert' },
+    );
+  }
   private async dispatch(
     email: string,
     subject: string,
@@ -112,9 +138,7 @@ export class AuthMailService {
 
     if (!this.smtpConfigured()) {
       if (opts.requireSmtp && !allowDevFallback) {
-        this.logger.error(
-          `[mail:smtp-missing] kind=${opts.kind} to=${toLog} status=503`,
-        );
+        this.logger.error(`[mail:smtp-missing] kind=${opts.kind} to=${toLog} status=503`);
         throw new ServiceUnavailableException(
           'Hệ thống chưa cấu hình gửi email. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.',
         );

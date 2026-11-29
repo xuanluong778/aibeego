@@ -1,0 +1,14 @@
+[
+  {
+    "script": "test-subscription-display.cjs",
+    "baselineExit": 1,
+    "currentExit": 1,
+    "sameKnownFailure": true
+  },
+  {
+    "script": "test-landing-page-autosave-stuck.cjs",
+    "baselineExit": 1,
+    "currentExit": 1,
+    "sameKnownFailure": true
+  }
+]

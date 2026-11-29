@@ -85,3 +85,5 @@ export type {
   RecordActivationEventInput,
 } from './activation-events';
 export * from './plan-policy';
+
+export * from './work-member-policy';

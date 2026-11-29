@@ -1,0 +1,87 @@
+{
+  "stages": [
+    {
+      "number": 1,
+      "status": "PASS",
+      "checks": [
+        "Source audit complete",
+        "6 existing work suites PASS",
+        "35 service cases PASS"
+      ],
+      "baselineBuild": "Shared/database/API PASS; full web retains 127 pre-existing errors"
+    },
+    {
+      "number": 2,
+      "status": "PASS",
+      "checks": [
+        "9 PostgreSQL cases PASS",
+        "shared/database build PASS",
+        "additive migration applied in QA only"
+      ]
+    },
+    {
+      "number": 3,
+      "status": "PASS",
+      "checks": [
+        "11 PostgreSQL/service integration cases PASS",
+        "Shared/database/API builds PASS",
+        "Web retains 127 baseline error locations; zero new error locations",
+        "Invite UI uses existing cards/popovers; no company/trial for invited identity"
+      ]
+    },
+    {
+      "number": 4,
+      "status": "PASS",
+      "checks": [
+        "10 real service/file-boundary cases PASS",
+        "9 capacity regression cases PASS",
+        "database/API builds PASS"
+      ]
+    },
+    {
+      "number": 5,
+      "status": "PASS",
+      "checks": [
+        "API build PASS",
+        "13 real PostgreSQL/auth/gateway integration cases PASS",
+        "Cross-instance admission, rotation, password and legacy-token checks PASS"
+      ],
+      "nextValidation": "Full HTTP/Chrome acceptance with UI in stages 6 and 8"
+    },
+    {
+      "number": 6,
+      "status": "PASS",
+      "checks": [
+        "16 Chrome/HTTP/internal-SMTP cases PASS",
+        "API build PASS",
+        "125 existing web type errors versus 127 baseline; zero new error locations",
+        "Specific session-choice HTTP response verified without exposing other error details"
+      ]
+    },
+    {
+      "number": 7,
+      "status": "PASS",
+      "checks": [
+        "14 resource/credit/quota integration cases PASS",
+        "Shared/database/API builds PASS",
+        "32 explicit costly human API actions protected; unmarked endpoints unchanged",
+        "Client cancellation cannot free still-running provider operation"
+      ]
+    },
+    {
+      "number": 8,
+      "status": "PASS_WITH_BASELINE_EXCEPTIONS",
+      "checks": [
+        "19/19 final Chrome/HTTP/internal SMTP cases PASS",
+        "8/8 compatibility and recovery integration cases PASS",
+        "5/5 populated legacy migration cases PASS",
+        "26 executed existing auth HTTP/upload/socket cases PASS; 6 legacy notes not counted",
+        "6 existing Work suites and 35 service cases PASS",
+        "API/shared/database build PASS",
+        "No new web error locations; 125 pre-existing web errors and 6 identical worker errors",
+        "Two additional regression harness failures reproduced on original HEAD"
+      ],
+      "production": "Not deployed; migrations only in isolated QA"
+    }
+  ]
+}

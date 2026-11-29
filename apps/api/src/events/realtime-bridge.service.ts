@@ -91,6 +91,15 @@ export class RealtimeBridgeService implements OnModuleInit, OnModuleDestroy {
           payload: unknown;
         };
         if (!organizationId || !event) return;
+        if (event === 'auth:session-revoked') {
+          const revoked = payload as { userId?: string; sessionId?: string };
+          if (typeof revoked?.userId === 'string')
+            this.events.revokeSession(
+              revoked.userId,
+              typeof revoked.sessionId === 'string' ? revoked.sessionId : undefined,
+            );
+          return;
+        }
         this.events.emitToOrg(organizationId, event, payload);
       } catch (err) {
         this.logger.error('Failed to parse realtime message', err);

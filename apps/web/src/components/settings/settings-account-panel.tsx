@@ -14,6 +14,7 @@ import { useSubscriptionDisplay } from '@/hooks/use-subscription-display';
 import { useOrganization } from '@/hooks/use-queries';
 import { formatDateTime } from '@/lib/format';
 import { useT } from '@/i18n/i18n-provider';
+import { AuthSessionDevices } from './auth-session-devices';
 import { SettingsLanguagePanel } from '@/components/settings/settings-language-panel';
 
 export function SettingsAccountPanel() {
@@ -24,7 +25,7 @@ export function SettingsAccountPanel() {
     isError: userError,
     refetch: refetchUser,
   } = useCurrentUser();
-  const { data: org } = useOrganization();
+  const { data: org } = useOrganization({ enabled: !!user && user.accountScope !== 'WORK_ONLY' });
   const sub = useCurrentSubscription();
   const { display } = useSubscriptionDisplay();
   const changePassword = useChangePassword();
@@ -51,7 +52,8 @@ export function SettingsAccountPanel() {
   }
 
   const subscription = sub.data;
-  const remaining = display?.remainingDays ?? subscription?.remainingDays ?? subscription?.daysRemaining ?? null;
+  const remaining =
+    display?.remainingDays ?? subscription?.remainingDays ?? subscription?.daysRemaining ?? null;
   const upgrade = display?.upgradeButton;
 
   return (
@@ -66,88 +68,103 @@ export function SettingsAccountPanel() {
           <Separator />
           <Row label={t('common.email')} value={user?.email} />
           <Separator />
-          <Row label={t('settingsAccount.organization')} value={user?.organization?.name ?? org?.name} />
+          <Row
+            label={t('settingsAccount.organization')}
+            value={user?.organization?.name ?? org?.name}
+          />
           <Separator />
           <Row label={t('settingsAccount.role')} value={user?.roleName ?? user?.role} />
           <Separator />
           <Row
             label={t('settingsAccount.emailVerified')}
-            value={user?.emailVerified === false ? t('settingsAccount.unverified') : t('settingsAccount.verifiedOk')}
+            value={
+              user?.emailVerified === false
+                ? t('settingsAccount.unverified')
+                : t('settingsAccount.verifiedOk')
+            }
           />
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t('settingsAccount.planQuota')}</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          {sub.isLoading && <p className="text-muted-foreground">{t('settingsAccount.loadingSubscription')}</p>}
-          {sub.isError && (
-            <p className="text-destructive text-sm">{t('settingsAccount.loadPlanFailed')}</p>
-          )}
-          {subscription && (
-            <>
-              <Row
-                label={t('settingsAccount.currentPlan')}
-                value={
-                  display?.planLabel ??
-                  (subscription.planName ||
-                    subscription.plan?.name ||
-                    subscription.planCode ||
-                    (subscription.hasPlan ? t('settingsAccount.hasPlan') : t('settingsAccount.noPlan')))
-                }
-              />
-              <Separator />
-              <Row label="Trạng thái" value={subscription.status || '—'} />
-              <Separator />
-              <Row
-                label="Ngày hết hạn"
-                value={
-                  display?.expiresAt
-                    ? formatDateTime(display.expiresAt)
-                    : subscription.expiresAt
-                      ? formatDateTime(subscription.expiresAt)
-                      : subscription.currentPeriodEnd
-                        ? formatDateTime(subscription.currentPeriodEnd)
-                        : '—'
-                }
-              />
-              <Separator />
-              <Row
-                label="Số ngày còn lại"
-                value={remaining != null ? `${remaining} ngày` : subscription.isExpired ? '0' : '—'}
-              />
-              {subscription.trial?.activated ? (
-                <>
-                  <Separator />
-                  <Row
-                    label="Trial"
-                    value={`Còn ${subscription.trial.remainingDays} ngày (hết ${
-                      subscription.trial.trialEndsAt
-                        ? formatDateTime(subscription.trial.trialEndsAt)
-                        : '—'
-                    })`}
-                  />
-                </>
-              ) : null}
-              <div className="pt-2">
-                {upgrade?.show ? (
-                  <Button asChild size="sm" variant="outline">
-                    <Link href={upgrade.href}>{upgrade.label}</Link>
-                  </Button>
-                ) : display?.tier === 'PRO_12M' ? (
-                  <p className="text-muted-foreground text-sm">{display.planLabel}</p>
-                ) : (
-                  <Button asChild size="sm" variant="outline">
-                    <Link href="/pricing">Xem / nâng cấp gói</Link>
-                  </Button>
-                )}
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+      {user?.accountScope !== 'WORK_ONLY' && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t('settingsAccount.planQuota')}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            {sub.isLoading && (
+              <p className="text-muted-foreground">{t('settingsAccount.loadingSubscription')}</p>
+            )}
+            {sub.isError && (
+              <p className="text-destructive text-sm">{t('settingsAccount.loadPlanFailed')}</p>
+            )}
+            {subscription && (
+              <>
+                <Row
+                  label={t('settingsAccount.currentPlan')}
+                  value={
+                    display?.planLabel ??
+                    (subscription.planName ||
+                      subscription.plan?.name ||
+                      subscription.planCode ||
+                      (subscription.hasPlan
+                        ? t('settingsAccount.hasPlan')
+                        : t('settingsAccount.noPlan')))
+                  }
+                />
+                <Separator />
+                <Row label="Trạng thái" value={subscription.status || '—'} />
+                <Separator />
+                <Row
+                  label="Ngày hết hạn"
+                  value={
+                    display?.expiresAt
+                      ? formatDateTime(display.expiresAt)
+                      : subscription.expiresAt
+                        ? formatDateTime(subscription.expiresAt)
+                        : subscription.currentPeriodEnd
+                          ? formatDateTime(subscription.currentPeriodEnd)
+                          : '—'
+                  }
+                />
+                <Separator />
+                <Row
+                  label="Số ngày còn lại"
+                  value={
+                    remaining != null ? `${remaining} ngày` : subscription.isExpired ? '0' : '—'
+                  }
+                />
+                {subscription.trial?.activated ? (
+                  <>
+                    <Separator />
+                    <Row
+                      label="Trial"
+                      value={`Còn ${subscription.trial.remainingDays} ngày (hết ${
+                        subscription.trial.trialEndsAt
+                          ? formatDateTime(subscription.trial.trialEndsAt)
+                          : '—'
+                      })`}
+                    />
+                  </>
+                ) : null}
+                <div className="pt-2">
+                  {upgrade?.show ? (
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={upgrade.href}>{upgrade.label}</Link>
+                    </Button>
+                  ) : display?.tier === 'PRO_12M' ? (
+                    <p className="text-muted-foreground text-sm">{display.planLabel}</p>
+                  ) : (
+                    <Button asChild size="sm" variant="outline">
+                      <Link href="/pricing">Xem / nâng cấp gói</Link>
+                    </Button>
+                  )}
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -206,9 +223,9 @@ export function SettingsAccountPanel() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <p className="text-muted-foreground">
-            Đăng xuất tất cả thiết bị sẽ thu hồi refresh/session trên server. Không lưu mật khẩu hay
-            API key trên trình duyệt.
+            Kiểm tra các phiên đang đăng nhập và đăng xuất thiết bị bạn không nhận ra.
           </p>
+          <AuthSessionDevices />
           <Button
             size="sm"
             variant="outline"

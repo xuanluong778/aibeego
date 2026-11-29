@@ -12,8 +12,10 @@ import { cn } from '@/lib/utils';
 export function HeaderCreditChip() {
   const t = useT();
   const { data: user } = useCurrentUser();
-  const { data } = useCreditBalance(Boolean(user?.organizationId));
-  if (!user?.organizationId || data == null) return null;
+  const { data } = useCreditBalance(
+    Boolean(user?.organizationId && user.accountScope !== 'WORK_ONLY'),
+  );
+  if (!user?.organizationId || user.accountScope === 'WORK_ONLY' || data == null) return null;
 
   const available = Number(data.available ?? data.balance ?? 0);
   const tone =

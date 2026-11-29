@@ -41,6 +41,7 @@ export class ApiError extends Error {
     public guidance?: string,
     public requestId?: string,
     public googleAdsErrorCode?: string,
+    public details?: Record<string, unknown>,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -74,6 +75,9 @@ function throwApiError(res: Response, body: Record<string, unknown>) {
     guidance,
     requestId,
     googleAdsErrorCode,
+    body.code === 'SESSION_LIMIT_REACHED'
+      ? { challengeToken: body.challengeToken, sessions: body.sessions, limit: body.limit }
+      : undefined,
   );
   // Chặn gọi API trực tiếp khi chưa thanh toán / hết trial → về trang giá
   if (
@@ -149,7 +153,7 @@ async function refreshAccessToken(rejectedAccessToken?: string | null): Promise<
             if (shouldReuseStoredTokenAfterLock(beforeWait, rejectedAccessToken)) return beforeWait;
 
             const peer = await waitForPeerAccessToken();
-            if (shouldReuseStoredTokenAfterLock(peer, rejectedAccessToken)) {
+            if (peer && shouldReuseStoredTokenAfterLock(peer, rejectedAccessToken)) {
               authStorage.setAccessToken(peer, { epochAtStart });
               return peer;
             }
@@ -157,7 +161,7 @@ async function refreshAccessToken(rejectedAccessToken?: string | null): Promise<
             if (shouldReuseStoredTokenAfterLock(afterWait, rejectedAccessToken)) return afterWait;
           } else {
             const peer = await waitForPeerAccessToken(800);
-            if (shouldReuseStoredTokenAfterLock(peer, rejectedAccessToken)) {
+            if (peer && shouldReuseStoredTokenAfterLock(peer, rejectedAccessToken)) {
               authStorage.setAccessToken(peer, { epochAtStart });
               return peer;
             }

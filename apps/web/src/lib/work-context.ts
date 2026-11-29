@@ -34,7 +34,7 @@ export function workAccountKey() {
 }
 export function workContextHeaders(path: string): Record<string, string> {
   if (
-    !/^\/work-management(?:\/|$)|^\/work-workspaces\/(?:context|roster|invitations)(?:\/|$|\?)/.test(
+    !/^\/work-management(?:\/|$)|^\/work-workspaces\/(?:context|roster|invitations|capacity|members)(?:\/|$|\?)/.test(
       path,
     )
   )

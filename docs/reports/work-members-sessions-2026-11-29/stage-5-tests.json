@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Two Pro logins create distinct session-bound access tokens",
+      "status": "PASS"
+    },
+    {
+      "name": "Third login returns durable choice challenge and preserves both sessions",
+      "status": "PASS"
+    },
+    {
+      "name": "Choice and refresh tokens cannot authenticate ordinary APIs",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit replacement revokes only selected family and consumes challenge once",
+      "status": "PASS"
+    },
+    {
+      "name": "Refresh rotation and tabs keep one stable root, and concurrent loser does not revoke winner",
+      "status": "PASS"
+    },
+    {
+      "name": "Admission across two API service instances stays within two sessions",
+      "status": "PASS"
+    },
+    {
+      "name": "Logout without refresh cookie revokes access token family",
+      "status": "PASS"
+    },
+    {
+      "name": "Password change preserves current session and revokes other devices and pending challenges",
+      "status": "PASS"
+    },
+    {
+      "name": "Password reset revokes all access and refresh sessions",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy token grace is bounded; newly created accounts cannot use sid-less tokens",
+      "status": "PASS"
+    },
+    {
+      "name": "Disabled account is rejected even with warm auth cache",
+      "status": "PASS"
+    },
+    {
+      "name": "WORK_ONLY sockets cannot join paid CRM organization rooms",
+      "status": "PASS"
+    },
+    {
+      "name": "Non-Pro legacy session policy remains unchanged",
+      "status": "PASS"
+    }
+  ]
+}

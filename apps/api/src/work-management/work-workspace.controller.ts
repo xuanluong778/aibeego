@@ -135,6 +135,29 @@ export class WorkWorkspaceController {
   revoke(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.service.revoke(user, id);
   }
+  @Patch('members/:userId/restore')
+  @UseGuards(WorkContextGuard)
+  @SkipSubscription()
+  restoreMember(@CurrentUser() user: AuthUser, @Param('userId') userId: string) {
+    return this.service.restoreMember(user, userId);
+  }
+  @Delete('members/:userId')
+  @UseGuards(WorkContextGuard)
+  @SkipSubscription()
+  revokeMember(@CurrentUser() user: AuthUser, @Param('userId') userId: string) {
+    return this.service.revokeMember(user, userId);
+  }
+  @Get('capacity')
+  @UseGuards(WorkContextGuard)
+  @SkipSubscription()
+  capacity(@CurrentUser() user: AuthUser) {
+    return this.service.capacity(user);
+  }
+  @Post('invitations/:id/decline')
+  @SkipSubscription()
+  decline(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.service.decline(user, id);
+  }
   @Get('context')
   @UseGuards(WorkContextGuard)
   @SkipSubscription()

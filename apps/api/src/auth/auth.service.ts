@@ -1,3 +1,8 @@
+import { SessionLimitException } from '../common/exceptions/session-limit.exception';
+import { AuthSessionsService, type AccessSessionClaims } from './auth-sessions.service';
+import { EventsGateway } from '../events/events.gateway';
+import { REALTIME_CHANNEL, WORK_COLLABORATION_POLICY } from '@marketingspa/shared';
+import { createWorkRegistration, requireWorkRegistration } from './work-registration';
 import {
   BadRequestException,
   ConflictException,
@@ -6,6 +11,7 @@ import {
   Logger,
   Optional,
   UnauthorizedException,
+  NotFoundException,
 } from '@nestjs/common';
 import type Redis from 'ioredis';
 import { REDIS_CLIENT } from '../redis/redis.constants';
@@ -79,7 +85,157 @@ export class AuthService {
     private readonly googleVerifier: GoogleTokenVerifier,
     private readonly affiliate: AffiliateService,
     @Optional() @Inject(REDIS_CLIENT) private readonly redis?: Redis,
+    @Optional() private readonly sessions?: AuthSessionsService,
+    @Optional() private readonly events?: EventsGateway,
   ) {}
+
+  private get sessionManager() {
+    return this.sessions ?? new AuthSessionsService(this.prisma, this.config);
+  }
+  async validateAccessSession(payload: AccessSessionClaims) {
+    await this.sessionManager.assertAccess(payload);
+  }
+  async listSessions(userId: string, currentSessionId?: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+      const items = await this.sessionManager.list(tx, userId);
+      return {
+        limit: await this.sessionManager.limit(tx, user.organizationId, user.id),
+        used: items.length,
+        items: items.map((item) => ({ ...item, isCurrent: item.id === currentSessionId })),
+      };
+    });
+  }
+  private async publishSessionRevocation(
+    userId: string,
+    organizationId: string,
+    sessionId?: string,
+  ) {
+    this.events?.revokeSession(userId, sessionId);
+    try {
+      await this.redis?.publish(
+        REALTIME_CHANNEL,
+        JSON.stringify({
+          organizationId,
+          event: 'auth:session-revoked',
+          payload: { userId, sessionId },
+        }),
+      );
+    } catch {
+      /* Fresh HTTP/session checks remain authoritative. */
+    }
+  }
+  async revokeSession(userId: string, sessionId: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    await this.prisma.$transaction(async (tx) => {
+      await this.sessionManager.lock(tx, userId);
+      if (
+        !(await tx.authSession.findFirst({
+          where: { userId, OR: [{ id: sessionId }, { rotationRootId: sessionId }] },
+          select: { id: true },
+        }))
+      )
+        throw new NotFoundException('Không tìm thấy phiên');
+      await this.sessionManager.revoke(tx, userId, sessionId);
+      await tx.user.update({ where: { id: userId }, data: { legacyTokensRevokedAt: new Date() } });
+    });
+    await this.publishSessionRevocation(userId, user.organizationId, sessionId);
+    return { ok: true };
+  }
+  private async sessionLimitError(
+    userId: string,
+    sessions: Array<{
+      id: string;
+      device: string;
+      lastUsedAt: Date | null;
+      createdAt: Date;
+      expiresAt: Date;
+    }>,
+    limit: number,
+    meta?: { ip?: string; userAgent?: string },
+  ) {
+    const token = await this.jwt.signAsync(
+      {
+        sub: userId,
+        type: 'session-choice',
+        nonce: randomUUID(),
+        userAgent: meta?.userAgent?.slice(0, 512),
+        ip: meta?.ip,
+      },
+      {
+        secret: this.config.get<string>('JWT_SECRET'),
+        expiresIn: WORK_COLLABORATION_POLICY.loginChallengeTtlSeconds,
+      },
+    );
+    await this.prisma.authLoginChallenge.create({
+      data: {
+        userId,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + WORK_COLLABORATION_POLICY.loginChallengeTtlSeconds * 1000),
+      },
+    });
+    return new SessionLimitException({ challengeToken: token, limit, sessions });
+  }
+  async completeSessionLogin(challengeToken: string, revokeSessionIds: string[]) {
+    let claims: { sub: string; type: string; userAgent?: string; ip?: string };
+    try {
+      claims = await this.jwt.verifyAsync(challengeToken, {
+        secret: this.config.get<string>('JWT_SECRET'),
+      });
+    } catch {
+      throw new UnauthorizedException('Yêu cầu đăng nhập đã hết hạn');
+    }
+    if (claims.type !== 'session-choice') throw new UnauthorizedException();
+    const result = await this.prisma.$transaction(async (tx) => {
+      await this.sessionManager.lock(tx, claims.sub);
+      const challenge = await tx.authLoginChallenge.findFirst({
+        where: {
+          userId: claims.sub,
+          tokenHash: hashToken(challengeToken),
+          usedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+      });
+      const user = await tx.user.findFirst({
+        where: {
+          id: claims.sub,
+          isActive: true,
+          deletedAt: null,
+          organization: { isActive: true },
+        },
+        include: { role: true },
+      });
+      if (!challenge || !user)
+        throw new UnauthorizedException('Yêu cầu đăng nhập không còn hợp lệ');
+      const sessions = await this.sessionManager.list(tx, user.id);
+      const chosen = [...new Set(revokeSessionIds)];
+      if (!chosen.length || chosen.some((id) => !sessions.some((item) => item.id === id)))
+        throw new ConflictException('Phiên đã thay đổi, vui lòng đăng nhập lại');
+      const limit = await this.sessionManager.limit(tx, user.organizationId, user.id);
+      if (limit !== null && sessions.length - chosen.length >= limit)
+        throw new ConflictException(
+          'Cần thu hồi thêm phiên tại trang tài khoản trước khi đăng nhập',
+        );
+      for (const id of chosen) await this.sessionManager.revoke(tx, user.id, id);
+      await tx.user.update({ where: { id: user.id }, data: { legacyTokensRevokedAt: new Date() } });
+      await tx.authLoginChallenge.update({
+        where: { id: challenge.id },
+        data: { usedAt: new Date() },
+      });
+      const tokens = await this.issueTokens(
+        user,
+        { ip: claims.ip, userAgent: claims.userAgent },
+        tx,
+      );
+      return { tokens, userId: user.id, organizationId: user.organizationId, revoked: chosen };
+    });
+    for (const id of result.revoked)
+      await this.publishSessionRevocation(result.userId, result.organizationId, id);
+    const user = await this.getCurrentUser(result.userId);
+    if (typeof this.mail.sendLoginAlert === 'function')
+      void this.mail.sendLoginAlert(user.email, claims.userAgent).catch(() => undefined);
+    return { ...result.tokens, user };
+  }
 
   private authUserKey(userId: string) {
     return `maaz:auth:u:${userId}`;
@@ -116,6 +272,7 @@ export class AuthService {
   }
 
   async register(dto: RegisterDto, meta?: { ip?: string; userAgent?: string }) {
+    if (dto.invitationId) throw new BadRequestException('Đăng ký cộng tác phải xác minh OTP');
     // Giữ endpoint cũ cho tương thích nội bộ/test — tạo user trực tiếp.
     // UI đăng ký dùng sendRegistrationOtp + verifyRegistrationOtp.
     const { email, emailNormalized } = await this.assertEmailAvailable(dto.email);
@@ -169,10 +326,14 @@ export class AuthService {
       );
     }
 
-    const slug = dto.organizationSlug ?? slugify(dto.organizationName);
-    if (await this.prisma.organization.findUnique({ where: { slug } })) {
+    let workInvite: { organizationId: string; organization: { name: string } } | undefined;
+    if (dto.invitationId)
+      workInvite = await this.prisma.$transaction((tx) =>
+        requireWorkRegistration(tx, dto.invitationId!, email),
+      );
+    const slug = dto.invitationId ? '' : (dto.organizationSlug ?? slugify(dto.organizationName));
+    if (!dto.invitationId && (await this.prisma.organization.findUnique({ where: { slug } })))
       throw new ConflictException('Slug organization đã tồn tại');
-    }
 
     const recent = await this.prisma.registrationOtp.findFirst({
       where: {
@@ -204,8 +365,9 @@ export class AuthService {
         codeHash: hashToken(otp),
         passwordHash,
         name: dto.name.trim(),
-        organizationName: dto.organizationName.trim(),
+        organizationName: workInvite?.organization.name ?? dto.organizationName.trim(),
         organizationSlug: slug,
+        workInvitationId: dto.invitationId,
         referralCode: meta?.referralCode?.trim().toUpperCase() || null,
         expiresAt: new Date(Date.now() + OTP_TTL_MS),
         maxAttempts: OTP_MAX_ATTEMPTS,
@@ -275,6 +437,7 @@ export class AuthService {
         name: prev.name,
         organizationName: prev.organizationName,
         organizationSlug: prev.organizationSlug,
+        workInvitationId: prev.workInvitationId,
         // Giữ mã ref đã khóa lúc send-otp ban đầu
         referralCode: prev.referralCode,
         expiresAt: new Date(Date.now() + OTP_TTL_MS),
@@ -360,7 +523,7 @@ export class AuthService {
     }
 
     const slug = row.organizationSlug || slugify(row.organizationName);
-    if (await this.prisma.organization.findUnique({ where: { slug } })) {
+    if (!row.workInvitationId && (await this.prisma.organization.findUnique({ where: { slug } }))) {
       throw new ConflictException('Slug organization đã tồn tại');
     }
 
@@ -375,14 +538,24 @@ export class AuthService {
 
     let user;
     try {
-      user = await this.createRegisteredUser({
-        email: row.email,
-        emailNormalized,
-        passwordHash: row.passwordHash,
-        name: row.name,
-        organizationName: row.organizationName,
-        organizationSlug: slug,
-      });
+      user = row.workInvitationId
+        ? await this.prisma.$transaction((tx) =>
+            createWorkRegistration(tx, {
+              invitationId: row.workInvitationId!,
+              email: row.email,
+              emailNormalized,
+              passwordHash: row.passwordHash,
+              name: row.name,
+            }),
+          )
+        : await this.createRegisteredUser({
+            email: row.email,
+            emailNormalized,
+            passwordHash: row.passwordHash,
+            name: row.name,
+            organizationName: row.organizationName,
+            organizationSlug: slug,
+          });
     } catch (e) {
       // Rollback consume nếu tạo user thất bại (để user thử lại / đăng ký lại)
       await this.prisma.registrationOtp.update({
@@ -403,19 +576,18 @@ export class AuthService {
     });
 
     // Khóa referral từ OTP (đã lưu lúc send-otp). Fallback cookie/header chỉ khi OTP thiếu mã.
-    await this.lockReferralBestEffort({
-      organizationId: user.organizationId,
-      userId: user.id,
-      email: user.email,
-      referralCode:
-        row.referralCode ||
-        (meta as { referralCode?: string } | undefined)?.referralCode ||
-        null,
-      ip: meta?.ip,
-      source: 'otp',
-    });
+    if (user.accountScope !== 'WORK_ONLY')
+      await this.lockReferralBestEffort({
+        organizationId: user.organizationId,
+        userId: user.id,
+        email: user.email,
+        referralCode:
+          row.referralCode || (meta as { referralCode?: string } | undefined)?.referralCode || null,
+        ip: meta?.ip,
+        source: 'otp',
+      });
     // Tạo mã affiliate ngay khi đăng ký — không đợi user mở /affiliate
-    await this.ensureAffiliateProfileBestEffort(user);
+    if (user.accountScope !== 'WORK_ONLY') await this.ensureAffiliateProfileBestEffort(user);
 
     return { ...tokens, user: await this.getCurrentUser(user.id) };
   }
@@ -428,8 +600,7 @@ export class AuthService {
     organizationName: string;
     organizationSlug: string;
   }) {
-    const emailNormalized =
-      input.emailNormalized || normalizeEmailForUniqueness(input.email);
+    const emailNormalized = input.emailNormalized || normalizeEmailForUniqueness(input.email);
     return this.prisma.$transaction(async (tx) => {
       const org = await tx.organization.create({
         data: {
@@ -546,7 +717,10 @@ export class AuthService {
       data: { lastLoginAt: new Date() },
     });
 
-    const tokens = await this.issueTokens(user, meta);
+    const tokens = await this.issueTokens(user, {
+      ...meta,
+      passwordVerifiedHash: user.passwordHash!,
+    });
     await this.audit.log({
       organizationId: user.organizationId,
       userId: user.id,
@@ -566,7 +740,7 @@ export class AuthService {
    */
   async loginWithGoogle(
     idToken: string,
-    meta?: { ip?: string; userAgent?: string; referralCode?: string },
+    meta?: { ip?: string; userAgent?: string; referralCode?: string; invitationId?: string },
   ) {
     if (meta?.ip) {
       this.rateLimit.assertWithinLimit(
@@ -588,11 +762,7 @@ export class AuthService {
     const emailNormalized = normalizeEmailForUniqueness(identity.email);
     let user = await this.prisma.user.findFirst({
       where: {
-        OR: [
-          { googleSub: identity.googleSub },
-          { email: identity.email },
-          { emailNormalized },
-        ],
+        OR: [{ googleSub: identity.googleSub }, { email: identity.email }, { emailNormalized }],
       },
       include: { organization: true, role: true },
     });
@@ -603,10 +773,12 @@ export class AuthService {
       }
 
       // googleSub thuộc user khác cùng email? (race / conflict)
-      if (user.googleSub && user.googleSub !== identity.googleSub && user.email === identity.email) {
-        throw new ConflictException(
-          'Email đã liên kết với tài khoản Google khác. Liên hệ hỗ trợ.',
-        );
+      if (
+        user.googleSub &&
+        user.googleSub !== identity.googleSub &&
+        user.email === identity.email
+      ) {
+        throw new ConflictException('Email đã liên kết với tài khoản Google khác. Liên hệ hỗ trợ.');
       }
 
       // Email trùng nhưng googleSub đã gắn user khác
@@ -649,6 +821,21 @@ export class AuthService {
       return { ...tokens, user: await this.getCurrentUser(user.id) };
     }
 
+    if (meta?.invitationId) {
+      await this.assertEmailAvailable(identity.email);
+      const created = await this.prisma.$transaction((tx) =>
+        createWorkRegistration(tx, {
+          invitationId: meta.invitationId!,
+          email: identity.email,
+          emailNormalized,
+          name: identity.name,
+          googleSub: identity.googleSub,
+          avatarUrl: identity.avatarUrl,
+        }),
+      );
+      const tokens = await this.issueTokens(created, meta);
+      return { ...tokens, user: await this.getCurrentUser(created.id) };
+    }
     // User mới — mirror register org bootstrap; chặn Gmail biến thể đã tồn tại
     await this.assertEmailAvailable(identity.email);
 
@@ -723,10 +910,7 @@ export class AuthService {
       });
     } catch (e) {
       // Race: email/googleSub vừa được tạo bởi request song song → login lại
-      if (
-        e instanceof Prisma.PrismaClientKnownRequestError &&
-        e.code === 'P2002'
-      ) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
         const raced = await this.prisma.user.findFirst({
           where: {
             OR: [{ googleSub: identity.googleSub }, { email: identity.email }],
@@ -763,7 +947,7 @@ export class AuthService {
       ip: meta?.ip,
       source: 'google',
     });
-    await this.ensureAffiliateProfileBestEffort(user);
+    if (user.accountScope !== 'WORK_ONLY') await this.ensureAffiliateProfileBestEffort(user);
 
     return { ...tokens, user: await this.getCurrentUser(user.id) };
   }
@@ -808,8 +992,7 @@ export class AuthService {
     role?: string | { code?: string } | null;
   }) {
     try {
-      const roleCode =
-        typeof user.role === 'string' ? user.role : user.role?.code || 'OWNER';
+      const roleCode = typeof user.role === 'string' ? user.role : user.role?.code || 'OWNER';
       await this.affiliate.ensureProfile({
         id: user.id,
         email: user.email,
@@ -850,40 +1033,49 @@ export class AuthService {
     }
 
     const tokenHash = hashToken(refreshToken);
-    const { tokens, previousSessionId } = await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`);
-      const rotated = await tx.authSession.updateMany({
-        where: {
-          id: payload.sid,
-          userId: payload.sub,
-          revokedAt: null,
-          expiresAt: { gt: new Date() },
-          tokenHash,
-        },
-        data: { revokedAt: new Date(), lastUsedAt: new Date() },
-      });
-
-      if (rotated.count !== 1) {
-        const prior = await tx.authSession.findFirst({
-          where: { id: payload.sid, userId: payload.sub },
-          select: { id: true, revokedAt: true, expiresAt: true, tokenHash: true },
+    const { tokens, previousSessionId } = await this.prisma
+      .$transaction(async (tx) => {
+        await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`);
+        const rotated = await tx.authSession.updateMany({
+          where: {
+            id: payload.sid,
+            userId: payload.sub,
+            revokedAt: null,
+            expiresAt: { gt: new Date() },
+            tokenHash,
+          },
+          data: { revokedAt: new Date(), lastUsedAt: new Date() },
         });
-        if (prior?.revokedAt && prior.tokenHash === tokenHash) {
-          throw new UnauthorizedException({
-            message: 'Refresh token đã được sử dụng',
-            code: 'REFRESH_ALREADY_USED',
-          });
-        }
-        throw new UnauthorizedException('Refresh token đã hết hạn hoặc bị thu hồi');
-      }
 
-      const priorRows = await tx.$queryRaw<{ rotation_root_id: string | null }[]>(
-        Prisma.sql`SELECT rotation_root_id FROM auth_sessions WHERE id = ${payload.sid}`,
-      );
-      const rotationRootId = priorRows[0]?.rotation_root_id ?? payload.sid;
-      const issued = await this.issueTokens(user, { ...meta, rotationRootId }, tx);
-      return { tokens: issued, previousSessionId: payload.sid };
-    });
+        if (rotated.count !== 1) {
+          const prior = await tx.authSession.findFirst({
+            where: { id: payload.sid, userId: payload.sub },
+            select: { id: true, revokedAt: true, expiresAt: true, tokenHash: true },
+          });
+          if (prior?.revokedAt && prior.tokenHash === tokenHash) {
+            throw new UnauthorizedException({
+              message: 'Refresh token đã được sử dụng',
+              code: 'REFRESH_ALREADY_USED',
+            });
+          }
+          throw new UnauthorizedException('Refresh token đã hết hạn hoặc bị thu hồi');
+        }
+
+        const priorRows = await tx.$queryRaw<{ rotation_root_id: string | null }[]>(
+          Prisma.sql`SELECT rotation_root_id FROM auth_sessions WHERE id = ${payload.sid}`,
+        );
+        const rotationRootId = priorRows[0]?.rotation_root_id ?? payload.sid;
+        const issued = await this.issueTokens(user, { ...meta, rotationRootId }, tx);
+        return { tokens: issued, previousSessionId: payload.sid };
+      })
+      .catch(async (error) => {
+        const response = error?.getResponse?.();
+        if (response?.code === 'SESSION_CAPACITY_RECHECK') {
+          const current = await this.listSessions(user.id);
+          throw await this.sessionLimitError(user.id, current.items, current.limit!, meta);
+        }
+        throw error;
+      });
 
     await this.audit.log({
       organizationId: user.organizationId,
@@ -897,7 +1089,9 @@ export class AuthService {
     return { ...tokens, user: await this.getCurrentUser(user.id) };
   }
 
-  async logout(userId: string, refreshToken?: string, ip?: string) {
+  async logout(userId: string, refreshToken?: string, ip?: string, currentSessionId?: string) {
+    let logoutRoot = currentSessionId;
+    if (currentSessionId) await this.revokeSession(userId, currentSessionId);
     if (refreshToken) {
       try {
         const payload = await this.jwt.verifyAsync(refreshToken, {
@@ -910,6 +1104,7 @@ export class AuthService {
               Prisma.sql`SELECT rotation_root_id FROM auth_sessions WHERE id = ${payload.sid} AND user_id = ${userId}`,
             );
             const rootId = rootRows[0]?.rotation_root_id ?? payload.sid;
+            logoutRoot = rootId;
             await tx.$executeRaw(
               Prisma.sql`
                 UPDATE auth_sessions
@@ -938,14 +1133,22 @@ export class AuthService {
       });
     }
 
+    if (user && !currentSessionId) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { legacyTokensRevokedAt: new Date() },
+      });
+      await this.publishSessionRevocation(userId, user.organizationId, logoutRoot || 'legacy');
+    }
     await this.invalidateAuthCache(userId);
     return { message: 'Đăng xuất thành công' };
   }
 
   async logoutAll(userId: string, ip?: string) {
-    await this.prisma.authSession.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: new Date() },
+    await this.prisma.$transaction(async (tx) => {
+      await this.sessionManager.lock(tx, userId);
+      await this.sessionManager.revoke(tx, userId);
+      await tx.user.update({ where: { id: userId }, data: { legacyTokensRevokedAt: new Date() } });
     });
 
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
@@ -960,6 +1163,7 @@ export class AuthService {
       });
     }
 
+    if (user) await this.publishSessionRevocation(userId, user.organizationId);
     await this.invalidateAuthCache(userId);
     return { message: 'Đã đăng xuất tất cả thiết bị' };
   }
@@ -1014,20 +1218,25 @@ export class AuthService {
     if (!row) throw new BadRequestException('Token không hợp lệ hoặc đã hết hạn');
 
     const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: row.userId },
-        data: { passwordHash },
-      }),
-      this.prisma.authToken.update({
-        where: { id: row.id },
+    await this.prisma.$transaction(async (tx) => {
+      await this.sessionManager.lock(tx, row.userId);
+      const consumed = await tx.authToken.updateMany({
+        where: { id: row.id, usedAt: null, expiresAt: { gt: new Date() } },
         data: { usedAt: new Date() },
-      }),
-      this.prisma.authSession.updateMany({
-        where: { userId: row.userId, revokedAt: null },
-        data: { revokedAt: new Date() },
-      }),
-    ]);
+      });
+      if (consumed.count !== 1) throw new BadRequestException('Token đã sử dụng hoặc hết hạn');
+      await tx.user.update({
+        where: { id: row.userId },
+        data: { passwordHash, legacyTokensRevokedAt: new Date() },
+      });
+      await this.sessionManager.revoke(tx, row.userId);
+      await tx.authLoginChallenge.updateMany({
+        where: { userId: row.userId, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+    });
+    await this.publishSessionRevocation(row.userId, row.user.organizationId);
+    await this.invalidateAuthCache(row.userId);
 
     await this.audit.log({
       organizationId: row.user.organizationId,
@@ -1103,6 +1312,7 @@ export class AuthService {
     currentPassword: string,
     newPassword: string,
     ip?: string,
+    currentSessionId?: string,
   ) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new UnauthorizedException();
@@ -1117,7 +1327,26 @@ export class AuthService {
     if (!valid) throw new UnauthorizedException('Mật khẩu hiện tại không đúng');
 
     const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-    await this.prisma.user.update({ where: { id: userId }, data: { passwordHash } });
+    const sessions = await this.sessionManager.list(this.prisma, userId);
+    await this.prisma.$transaction(async (tx) => {
+      await this.sessionManager.lock(tx, userId);
+      const updated = await tx.user.updateMany({
+        where: { id: userId, passwordHash: user.passwordHash },
+        data: { passwordHash, legacyTokensRevokedAt: new Date() },
+      });
+      if (updated.count !== 1)
+        throw new ConflictException('Mật khẩu đã thay đổi, vui lòng thử lại');
+      await this.sessionManager.revoke(tx, userId, undefined, currentSessionId);
+      await tx.authLoginChallenge.updateMany({
+        where: { userId, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+    });
+    if (currentSessionId) {
+      for (const session of sessions)
+        if (session.id !== currentSessionId)
+          await this.publishSessionRevocation(userId, user.organizationId, session.id);
+    } else await this.publishSessionRevocation(userId, user.organizationId);
 
     await this.audit.log({
       organizationId: user.organizationId,
@@ -1140,6 +1369,7 @@ export class AuthService {
     organizationId: string;
     employeeId: string | null;
     permissions: string[];
+    accountScope?: string;
   } | null> {
     if (this.redis) {
       try {
@@ -1167,6 +1397,7 @@ export class AuthService {
         name: true,
         isActive: true,
         deletedAt: true,
+        accountScope: true,
         organizationId: true,
         employeeId: true,
         role: {
@@ -1183,10 +1414,14 @@ export class AuthService {
       id: user.id,
       email: user.email,
       name: user.name,
-      role: user.role.code,
+      role: user.accountScope === 'WORK_ONLY' ? 'WORK_MEMBER' : user.role.code,
+      accountScope: user.accountScope,
       organizationId: user.organizationId,
       employeeId: user.employeeId,
-      permissions: user.role.permissions.map((rp) => rp.permission.code),
+      permissions:
+        user.accountScope === 'WORK_ONLY'
+          ? ['work.project.read', 'work.task.read', 'work.task.write']
+          : user.role.permissions.map((rp) => rp.permission.code),
     };
     if (this.redis) {
       try {
@@ -1215,6 +1450,7 @@ export class AuthService {
         name: true,
         avatarUrl: true,
         authProvider: true,
+        accountScope: true,
         organizationId: true,
         employeeId: true,
         emailVerifiedAt: true,
@@ -1258,15 +1494,58 @@ export class AuthService {
       organizationId: string;
       role: { code: string };
     },
-    meta?: { ip?: string; userAgent?: string; rotationRootId?: string },
+    meta?: {
+      ip?: string;
+      userAgent?: string;
+      rotationRootId?: string;
+      passwordVerifiedHash?: string;
+    },
     db: Pick<PrismaService, 'authSession' | '$executeRaw'> | Prisma.TransactionClient = this.prisma,
-  ) {
+  ): Promise<{ accessToken: string; refreshToken: string }> {
+    if (db === this.prisma) {
+      const result = await this.prisma.$transaction(async (tx) => {
+        await this.sessionManager.lock(tx, user.id);
+        const fresh = await tx.user.findFirst({
+          where: { id: user.id, isActive: true, deletedAt: null, organization: { isActive: true } },
+          select: { id: true, passwordHash: true },
+        });
+        if (!fresh) throw new UnauthorizedException('Tài khoản không còn hoạt động');
+        if (meta?.passwordVerifiedHash && fresh.passwordHash !== meta.passwordVerifiedHash)
+          throw new UnauthorizedException('Thông tin đăng nhập đã thay đổi');
+        const items = await this.sessionManager.list(tx, user.id);
+        const limit = await this.sessionManager.limit(tx, user.organizationId, user.id);
+        if (!meta?.rotationRootId && limit !== null && items.length >= limit)
+          return { blocked: true as const, items, limit };
+        return { blocked: false as const, tokens: await this.issueTokens(user, meta, tx) };
+      });
+      if (result.blocked)
+        throw await this.sessionLimitError(user.id, result.items, result.limit, meta);
+      if (typeof this.mail.sendLoginAlert === 'function')
+        void this.mail.sendLoginAlert(user.email, meta?.userAgent).catch(() => undefined);
+      return result.tokens;
+    }
+    if (meta?.rotationRootId) {
+      const items = await this.sessionManager.list(db as Prisma.TransactionClient, user.id);
+      const limit = await this.sessionManager.limit(
+        db as Prisma.TransactionClient,
+        user.organizationId,
+        user.id,
+      );
+      if (limit !== null && items.length >= limit)
+        throw new ConflictException({
+          code: 'SESSION_CAPACITY_RECHECK',
+          message: 'Cần chọn phiên đăng nhập để tiếp tục',
+        });
+    }
     const refreshSecret = this.refreshSecret();
     const refreshExpiresIn = this.config.get<string>('JWT_REFRESH_EXPIRES_IN', '7d');
     const refreshTtlSec = parseDurationSeconds(refreshExpiresIn, 7 * 86400);
 
     const sessionId = randomUUID();
+    const rotationRootId = meta?.rotationRootId ?? sessionId;
     const payload = {
+      sid: rotationRootId,
+      type: 'access',
       sub: user.id,
       email: user.email,
       organizationId: user.organizationId,
@@ -1283,7 +1562,6 @@ export class AuthService {
       { secret: refreshSecret, expiresIn: refreshExpiresIn },
     );
 
-    const rotationRootId = meta?.rotationRootId ?? sessionId;
     await db.authSession.create({
       data: {
         id: sessionId,
@@ -1294,6 +1572,7 @@ export class AuthService {
         ipAddress: meta?.ip,
         expiresAt: new Date(Date.now() + refreshTtlSec * 1000),
         lastUsedAt: new Date(),
+        rotationRootId,
       },
     });
     await db.$executeRaw(
@@ -1316,6 +1595,7 @@ export class AuthService {
     name: string;
     avatarUrl?: string | null;
     authProvider?: string | null;
+    accountScope?: string;
     organizationId: string;
     employeeId?: string | null;
     emailVerifiedAt?: Date | null;
@@ -1334,13 +1614,17 @@ export class AuthService {
       name: user.name,
       avatarUrl: user.avatarUrl ?? null,
       authProvider: user.authProvider ?? 'LOCAL',
-      role: user.role.code,
+      accountScope: user.accountScope ?? 'FULL',
+      role: user.accountScope === 'WORK_ONLY' ? 'WORK_MEMBER' : user.role.code,
       roleName: user.role.name,
       organizationId: user.organizationId,
       employeeId: user.employeeId ?? user.employee?.id ?? null,
       emailVerified: !!user.emailVerifiedAt,
       uiLocale: user.uiLocale ?? 'vi',
-      permissions: (user.role.permissions ?? []).map((rp) => rp.permission.code),
+      permissions:
+        user.accountScope === 'WORK_ONLY'
+          ? ['work.project.read', 'work.task.read', 'work.task.write']
+          : (user.role.permissions ?? []).map((rp) => rp.permission.code),
       organization: {
         id: user.organization.id,
         name: user.organization.name,

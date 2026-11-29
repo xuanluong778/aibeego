@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto';
-import type { Prisma } from '@marketingspa/database';
+import { assertWorkMemberCapacity, type Prisma } from '@marketingspa/database';
+import { WORK_COLLABORATION_POLICY } from '@marketingspa/shared';
 
 /** Called inside the task transaction: assignment and durable inbox entry commit together. */
 export async function deliverWorkNotification(
@@ -70,6 +71,7 @@ export async function deliverWorkNotification(
           recipientUserId = account.id;
         }
       } else if (!employee.workspaceMembership) {
+        await assertWorkMemberCapacity(tx, organizationId, employee.email);
         const pendingKey = `${organizationId}:${task.id}:${employee.email.trim().toLowerCase()}:ASSIGNMENT`;
         await tx.workWorkspaceInvitation.upsert({
           where: { pendingKey },
@@ -84,9 +86,9 @@ export async function deliverWorkNotification(
             grantSource: 'ASSIGNMENT',
             pendingKey,
             tokenHash: createHash('sha256').update(randomBytes(32)).digest('hex'),
-            expiresAt: new Date(Date.now() + 7 * 86400000),
+            expiresAt: new Date(Date.now() + WORK_COLLABORATION_POLICY.invitationTtlMs),
           },
-          update: { expiresAt: new Date(Date.now() + 7 * 86400000) },
+          update: { expiresAt: new Date(Date.now() + WORK_COLLABORATION_POLICY.invitationTtlMs) },
         });
       }
     }

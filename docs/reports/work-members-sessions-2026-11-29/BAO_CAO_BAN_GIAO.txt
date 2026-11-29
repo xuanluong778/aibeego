@@ -1,0 +1,57 @@
+AIBEEGO — BÀN GIAO TRIỂN KHAI CỘNG TÁC CÔNG VIỆC VÀ QUẢN LÝ PHIÊN
+Ngày: 29/11/2026 (Asia/Saigon)
+Mã gốc: b7e1d9d327ca8209d0e977178a47193e3d50a100
+Phạm vi: source local; chưa commit, push hay triển khai production.
+
+1. KẾT QUẢ SẢN PHẨM
+- Người được mời có tài khoản riêng, xác minh OTP hoặc Google, không cần mua Pro cá nhân và không tạo công ty/trial/ví credit mới. Tài khoản WORK_ONLY chỉ dùng Công việc/Dự án được chia sẻ.
+- Giao việc theo nhân viên hoặc chọn phòng ban; lời mời và thông báo nằm trong Profile/ngăn thông báo hiện có. Người nhận phải chấp nhận; email lời mời dùng cấu hình SMTP hiện có.
+- Quyền VIEW/EDIT/đầy đủ (thêm quyền xóa file). Người sửa không tự có quyền thêm/xóa cấu trúc checklist, xóa công việc hoặc thay người giao. Người có thẩm quyền quản lý vẫn theo ACL hiện có.
+- Thu hồi toàn bộ quyền trong workspace giữ tài khoản, hồ sơ nhân viên, lịch sử và dữ liệu. Khôi phục thành viên kiểm tra lại chỗ trống; các quyền riêng phải được cấp lại. Không tự kích hoạt lại hồ sơ HRM đã tắt.
+- File Công việc phải tải qua API kiểm tra quyền; đường dẫn /uploads/work trực tiếp, kể cả link ký cũ, không bỏ qua quyền thu hồi.
+- Giới hạn chỗ Công việc độc lập với số tài khoản dùng toàn bộ module: BASIC 2, PRO 10, VIP 30, tính cả chủ công ty và các tài khoản FULL đang hoạt động. Một email có nhiều lời mời chỉ giữ một chỗ. Lời mời hết hạn/thu hồi trả chỗ. Gói legacy không có định nghĩa hạn mức giữ hành vi tương thích.
+- Pro mặc định 2 họ phiên đăng nhập đồng thời. Tab cùng trình duyệt dùng chung một phiên; trình duyệt đóng vẫn được tính đến khi đăng xuất, thu hồi hoặc hết hạn refresh. Phiên thứ ba yêu cầu chọn phiên cũ để thay, không tự đá người đang dùng.
+- Access JWT gắn session ID; thu hồi được kiểm tra lại ở API, refresh, socket và luồng private upload. Thay/reset mật khẩu thu hồi các phiên theo phạm vi yêu cầu. Có danh sách phiên và cảnh báo đăng nhập mới qua SMTP.
+- Giới hạn tác vụ AI theo tài khoản Pro: 2 tác vụ đồng thời, 30 yêu cầu/phút ở 32 thao tác POST đắt tiền được chỉ định. Credit và quota vẫn dùng ví/hạn mức tổ chức, có khóa giao dịch và idempotency. Không nhân quota theo số phiên.
+
+2. THỨ TỰ VÀ KIỂM THỬ
+Prompt 1: khảo sát và baseline; 6 bộ Work, 35 ca dịch vụ pass.
+Prompt 2: 9 ca chính sách thành viên/migration pass; shared/database build pass.
+Prompt 3: 11 ca lời mời, OTP, Google giả lập, consent và race pass; API build pass.
+Prompt 4: 10 ca ACL/file/thu hồi và chạy lại 9 ca sức chứa pass.
+Prompt 5: 13 ca auth/Postgres/gateway pass; gồm race refresh và admission qua hai service instance.
+Prompt 6: Chrome/HTTP/SMTP nội bộ đã kiểm thử luồng thật; lượt nghiệm thu cuối lưu trong stage-6-browser-tests.json.
+Prompt 7: 14 ca lease, giới hạn API, credit và quota pass; shared/database/API build pass.
+Prompt 8: 8 ca tương thích/khôi phục và 5 ca migration trên DB legacy có dữ liệu pass. Bộ HTTP auth/upload/socket hiện có: 26 ca thực thi pass, 6 mục chú thích chưa kiểm chứng của script cũ không được tính là pass. 6 bộ Work hiện có tiếp tục pass.
+- Kiểm tra bổ sung: auth client logic, Landing Page tenant isolation, autosave identity, content-marketing logic pass. Một số bộ chỉ là kiểm tra tĩnh/mô phỏng, không được xem là nghiệm thu toàn bộ module.
+- Đăng ký OTP, thao tác nhận/sửa/tick việc, VIEW/EDIT, file upload/download, xóa file khi được cấp quyền, thu hồi/khôi phục, thay phiên, nhiều tab và giao diện mobile được kiểm thử Chrome trong môi trường riêng. Chi tiết từng ca xem JSON và ảnh browser.
+
+3. LỖI CÓ SẴN VÀ GIỚI HẠN BẰNG CHỨNG
+- Web: trước 127 lỗi TypeScript, sau 125; không có vị trí lỗi mới. Hai lỗi nullable peer tại api-client đã được xử lý.
+- Worker: 6 lỗi có sẵn; log trước/sau giống hệt nhau. Không sửa worker ngoài phạm vi.
+- Hai bộ test bổ sung không pass: test-subscription-display.cjs (2 assertion dò chuỗi wiring cũ), test-landing-page-autosave-stuck.cjs (harness thiếu authStorage). Đã chạy lại trên source HEAD gốc và tái lập cùng lỗi. Không sửa tính năng không liên quan để làm xanh test.
+- Vì các lỗi baseline trên, không tuyên bố toàn bộ repository build hoặc tất cả tính năng hệ thống đã pass. Các ca mới và hồi quy có liên quan đã được ghi kết quả riêng.
+- Google OAuth với nhà cung cấp thật chưa kiểm thử bằng tài khoản Google thật; backend đã kiểm thử bằng identity xác minh giả lập. Không phát sinh cuộc gọi AI trả phí hay email ra ngoài trong QA.
+- Hai họ phiên không thể chứng minh có bao nhiêu người thực sự dùng chung mật khẩu/cookie. Dùng luân phiên hoặc sao chép cùng cookie không thể bị ngăn tuyệt đối bằng cơ chế này.
+- Giới hạn tác vụ áp dụng 32 API human POST không streaming đã đánh dấu; không thay đổi lịch worker, webhook, API key, SSE hoặc tất cả nền tác vụ hệ thống.
+- Email là best-effort sau commit; cấu hình SMTP và vận hành ảnh hưởng khả năng giao thư. Inbox/lời mời được lưu trong DB; chưa bổ sung transactional email outbox bảo đảm retry sau crash giữa lúc claim và gửi.
+- JWT cũ không có sid chỉ được grace tối đa 15 phút từ migration cho tài khoản cũ; sau đó phải refresh/đăng nhập lại. Tài khoản mới không được dùng token sidless. Pro cũ vượt 2 phiên sẽ chọn lại phiên khi refresh; không tự xóa hàng loạt.
+
+4. GIAO DIỆN VÀ PHẠM VI THAY ĐỔI
+- Giữ bố cục, bộ style, trang board và hộp thoại Công việc hiện có. Thêm điều khiển trong popover thành viên, dropdown thông báo, card bảo mật và form đăng nhập/đăng ký hiện có. Tài khoản cộng tác được ẩn phần thanh toán và chuyển về Công việc khi truy cập module không được phép.
+- Không đổi giá gói, danh mục tính năng hoặc số license FULL hiện có (PRO vẫn 5). Không di chuyển cấu trúc source hay dọn dữ liệu kinh doanh trong đợt này.
+- SOURCE_MANIFEST.json liệt kê 70 file source thay đổi/mới cùng SHA-256. PRESERVATION_CHECK.json xác nhận HEAD/index không đổi và các đường dẫn báo cáo cũ vẫn còn.
+
+5. MIGRATION VÀ VẬN HÀNH
+Bốn migration additive, chỉ áp dụng trong QA:
+20261129090000_work_member_scope
+20261129100000_work_invitation_delivery
+20261129110000_auth_session_admission
+20261129120000_account_resource_leases
+Chưa chạy migration hay khởi động lại bất kỳ dịch vụ production nào.
+Khi chuẩn bị triển khai riêng: sao lưu DB và image, chạy migrate deploy trước API mới, regenerate Prisma client, build các package/API và kiểm tra pipeline web/worker đang dùng. Không db push/reset trên production. Kiểm tra SMTP, invite registration, hai phiên và phiên cũ trên staging trước rollout.
+Rollback code có thể dùng lại image cũ vì cột/bảng mới additive; giữ lại schema mới và dữ liệu cộng tác, không tự DROP bảng/cột. Quyết định rollback migration cần backup và kế hoạch dữ liệu riêng.
+
+6. BẰNG CHỨNG
+MILESTONES.json; stage-2/3/4/5/7-tests.json; stage-6-browser-tests.json; stage-8-compatibility.json; stage-8-migration.json; final-auth-http.log; FINAL_BUILD_COMPARISON.json; final-build/; baseline-failure-comparison.json; browser/; RESOURCE_ACTIONS.json.
+Thư mục .tmp/members-sessions-qa chứa fixture runtime giả lập được Git bỏ qua; không đưa thông tin đăng nhập/OTP/token vào bàn giao source.

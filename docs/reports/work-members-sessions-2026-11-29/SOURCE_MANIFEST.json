@@ -1,0 +1,285 @@
+{
+  "head": "b7e1d9d327ca8209d0e977178a47193e3d50a100",
+  "files": [
+    {
+      "path": "apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts",
+      "sha256": "477326a064e3b0420648fbd46a1c49d530f706ca69a572c7cf80a3b1d435206a"
+    },
+    {
+      "path": "apps/api/src/app.module.ts",
+      "sha256": "e7f72cc94679f61ebae08f9acfecc31b12dc17b35654933b7e5a8b10f3f857cb"
+    },
+    {
+      "path": "apps/api/src/auth/auth-mail.service.ts",
+      "sha256": "d35881f2e95e47d7d1b7ff34a7147ad5765713339fd6176a1363df01e9a84028"
+    },
+    {
+      "path": "apps/api/src/auth/auth-sessions.service.ts",
+      "sha256": "e91fe3bdee5ac13723b3301a18eea57a954ca37ba762ed137cd2cdd11ac68aa9"
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.ts",
+      "sha256": "33a99018a319195f6cff246c223fc8042f498a1a78bf17efc80704e5371732da"
+    },
+    {
+      "path": "apps/api/src/auth/auth.module.ts",
+      "sha256": "ed7864d2656b6a1310fab6329093b818a501241fd67e6382c5346e2798605b95"
+    },
+    {
+      "path": "apps/api/src/auth/auth.service.ts",
+      "sha256": "f4a50eb4b2015ab8d0b65ec51b0d3e15e52955e3837f7a77506f16369a8782e5"
+    },
+    {
+      "path": "apps/api/src/auth/dto/auth-session.dto.ts",
+      "sha256": "a562ca153895f12795865dae03da22e7269f0a769dac62cb0f92152693ef0eaa"
+    },
+    {
+      "path": "apps/api/src/auth/dto/google-auth.dto.ts",
+      "sha256": "0c27c9f58e4754aa7c5031f18d58aaee1cba4bc2f0e1035aa0ba04d088b73b46"
+    },
+    {
+      "path": "apps/api/src/auth/dto/register.dto.ts",
+      "sha256": "ad33aed2254d21e86f88bc6c748f879685c9b68e82adb926d6840eb4e7da9334"
+    },
+    {
+      "path": "apps/api/src/auth/jwt.strategy.ts",
+      "sha256": "c08b862caa213bebbe0e984c925fa0b8a5ad411bca5129ce182445f3cdf7729a"
+    },
+    {
+      "path": "apps/api/src/auth/work-identity-scope.interceptor.ts",
+      "sha256": "ca2518a31f0635a8810b7eac667e29d45fd57b1de392f3e4afe7e5d77c863a25"
+    },
+    {
+      "path": "apps/api/src/auth/work-registration.ts",
+      "sha256": "750f781ac1252e73fedaa29bd2d28f75a09191451b3d9a4a49238b14887fd816"
+    },
+    {
+      "path": "apps/api/src/billing/billing.controller.ts",
+      "sha256": "af674178c0173d2ae0113f293957eaafef800af6b7a5f9ef9754f7cf617260a2"
+    },
+    {
+      "path": "apps/api/src/common/account-resource.module.ts",
+      "sha256": "9c1b71b85798c1186d9fa08bb832d8a2319f5948194f4f506c98cb46e4f90778"
+    },
+    {
+      "path": "apps/api/src/common/decorators/account-resource.decorator.ts",
+      "sha256": "fc478ef9340b7802ae99425b4c13ac85ad58ee2a0400d211741fcbb2c50231bc"
+    },
+    {
+      "path": "apps/api/src/common/exceptions/session-limit.exception.ts",
+      "sha256": "143aa5c1e456c6f457cdb052e3fcae0825eb37fbe1561f8db0c40e91e6e247e4"
+    },
+    {
+      "path": "apps/api/src/common/filters/http-exception.filter.ts",
+      "sha256": "ce69fa9be278be19048e4ee49d623ea1ea62834d5626ae6b6b06bd7386b8eec3"
+    },
+    {
+      "path": "apps/api/src/common/interceptors/account-resource.interceptor.ts",
+      "sha256": "45278b3d938cc8126e4c134c353eda5d75240cff3708f03fd6844fb7a8957316"
+    },
+    {
+      "path": "apps/api/src/common/interfaces/auth-user.interface.ts",
+      "sha256": "c1ad1d3c8b19af424eea92e1152c02b5269fe39710d7673f5c121ef1a25b7404"
+    },
+    {
+      "path": "apps/api/src/common/middleware/authenticated-uploads.middleware.ts",
+      "sha256": "78ed5256f9ba65cb848bbe779ea742c6d6032c49101bc2597a8fe27ce57b74ae"
+    },
+    {
+      "path": "apps/api/src/common/services/account-resource.service.ts",
+      "sha256": "444905d9aa454e0d20f305eb905bd9d77cfeb8105b518a68e90b80d68460f6e1"
+    },
+    {
+      "path": "apps/api/src/content-marketing/content-marketing.controller.ts",
+      "sha256": "f50f1d8594fac2d241fcc1167f8ae8c6829c529f410bae2965c94d8d6e1f56b0"
+    },
+    {
+      "path": "apps/api/src/events/events.gateway.ts",
+      "sha256": "07daab7cbff8dd87e9a3a8c096831e16bacb35aa5ac9d8348831c683a81f6b08"
+    },
+    {
+      "path": "apps/api/src/events/realtime-bridge.service.ts",
+      "sha256": "45ae4ea8e0219b163ac6c201d3e4c246941b394fbf09e9004bc96633c8d1781f"
+    },
+    {
+      "path": "apps/api/src/hrm/hrm-employees.service.ts",
+      "sha256": "5322a951c41f34e26fc5b9c51d7b44a82614a417e2be0143e341391695b06e45"
+    },
+    {
+      "path": "apps/api/src/landing-pages/landing-pages.controller.ts",
+      "sha256": "391ccc518e2db8a4cfe21bafafbe1c45d99c28505b966285ae10a78a7a75b564"
+    },
+    {
+      "path": "apps/api/src/main.ts",
+      "sha256": "54f8d7dba56fce476a22e18f73143e546ec5e609816f906186a63c8dbd079d22"
+    },
+    {
+      "path": "apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts",
+      "sha256": "2e6e6c7d2fef32a5ae081f72c0c643972485d2fae9f323edfab40601887023f8"
+    },
+    {
+      "path": "apps/api/src/platform-admin/platform-admin.service.ts",
+      "sha256": "41bb5d519ef0af9bb3d0ac482204738aa03a6d16af3604fbfbfe77d1e07f2aa9"
+    },
+    {
+      "path": "apps/api/src/work-management/work-assignment-delivery.ts",
+      "sha256": "24c0a5dcceede71627588de1be0e02f5d5a9e7095caaa95806d628cd263bc81d"
+    },
+    {
+      "path": "apps/api/src/work-management/work-collab.service.ts",
+      "sha256": "7f8af642bfa90966dae8df2a6d04906dab70edd059776f88cd934131d3ecb959"
+    },
+    {
+      "path": "apps/api/src/work-management/work-invitation-mail.service.ts",
+      "sha256": "0c702f258ee4d79639af90dee6defa7e6655eb95ee9e054f5aab5c0cdb2417ac"
+    },
+    {
+      "path": "apps/api/src/work-management/work-management.module.ts",
+      "sha256": "d7a934a73603a7c50ff7396a4c8795ea8e9e4c71eb23c84fa88cbdd309b7c83e"
+    },
+    {
+      "path": "apps/api/src/work-management/work-workspace.controller.ts",
+      "sha256": "09b30814c31c9de0d9ebfbee1e357b796a66739fbbb9b9d2a645884c6a3b36e3"
+    },
+    {
+      "path": "apps/api/src/work-management/work-workspace.service.ts",
+      "sha256": "53dddf540019c7477f7774283da47c3a8838b4c1074cf04c5dad3b7c56f36316"
+    },
+    {
+      "path": "apps/web/src/app/(app)/settings/page.tsx",
+      "sha256": "4d3d6ea7fc28a9d7206c52885331deae55af51211840e041f56b0bdeb4f9e587"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/layout.tsx",
+      "sha256": "2b9137efc1672eadffb31c6cd4dd79ad7a662eaa763112d8c5ff9982255bef15"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/login/page.tsx",
+      "sha256": "3f4b8260d57bae1df6082ac225bf577fbc5a06fd9dea7aa1777ed655403b0504"
+    },
+    {
+      "path": "apps/web/src/app/(auth)/register/page.tsx",
+      "sha256": "fb89397bd5b6773d163cad9e4186db51f8da36e558582e89cf76866df1b46a5a"
+    },
+    {
+      "path": "apps/web/src/components/auth/otp-verify-form.tsx",
+      "sha256": "2dbc73819ea8e63089f4c0175c181d1276f27f6aad0d88c0acc70a445fc91f1e"
+    },
+    {
+      "path": "apps/web/src/components/auth/session-limit-choice.tsx",
+      "sha256": "c29556c81042f04373a8edd324649ebaaf02359c679f95f869357767ec2422d2"
+    },
+    {
+      "path": "apps/web/src/components/layout/auth-guard.tsx",
+      "sha256": "127ba9463dbd5ef90c47030528911332f623cc192fa7fc83f095697f1d031490"
+    },
+    {
+      "path": "apps/web/src/components/layout/header-credit-chip.tsx",
+      "sha256": "03645de7ece2f819f5fdd7576ab5ae5a6f19d7ed1d0820c0fcfdc4630f7b45a5"
+    },
+    {
+      "path": "apps/web/src/components/layout/messages-header-icon.tsx",
+      "sha256": "6b125a2cb6c97d10fbde8523dc8054da97e48f0a79f4efab019547fee6530bd0"
+    },
+    {
+      "path": "apps/web/src/components/settings/auth-session-devices.tsx",
+      "sha256": "c8831fa60b18a032eb06e633ef20c9bb7ade95118178193c1bf92037de7d4a48"
+    },
+    {
+      "path": "apps/web/src/components/settings/settings-account-panel.tsx",
+      "sha256": "e365df9e42d6e6f50c8da877bdd7339ce6568b1bfb3d34782c1c63cc8e87d014"
+    },
+    {
+      "path": "apps/web/src/components/work-management/work-employee-picker.tsx",
+      "sha256": "0e0cb93a95758b378be2fcde9c7a3c357b6b5255abf33f8b2549966e255633c5"
+    },
+    {
+      "path": "apps/web/src/components/work-management/work-task-access-controls.tsx",
+      "sha256": "23ade39d91073ad5b06592a2ec2482e5042a2327db5337ba3f4d5a5bbc8ae3c0"
+    },
+    {
+      "path": "apps/web/src/hooks/use-auth-sessions.ts",
+      "sha256": "ca99ccb0ad3a045b7b00716b4c285b927fd570a113d60f2d06348df3346bd0a2"
+    },
+    {
+      "path": "apps/web/src/hooks/use-auth.ts",
+      "sha256": "098647a69218741c2fe1f632ee2b9a760b323b3d32e917eca74832fa12764a5f"
+    },
+    {
+      "path": "apps/web/src/hooks/use-chatbot-cskh.ts",
+      "sha256": "1c143bcdd2a3697696da8e63d1369b4d36b376c7b42d6c722bbfc7c632ea39de"
+    },
+    {
+      "path": "apps/web/src/hooks/use-queries.ts",
+      "sha256": "8166a6367bd533bad25a7d5784e6524e5e86e7f4de12223021410c5565f8eef5"
+    },
+    {
+      "path": "apps/web/src/hooks/use-work-inbox.ts",
+      "sha256": "94478b025bfc622c846c132bfdc14c384f0f411466d06983c3b56593ff1eb69f"
+    },
+    {
+      "path": "apps/web/src/hooks/use-work-management.ts",
+      "sha256": "81794b32c24e06b42bbda1e1cac4304fe81a5bff88d019ebdeeeffdd1e7433a5"
+    },
+    {
+      "path": "apps/web/src/lib/api-client.ts",
+      "sha256": "3c06766890b0f8d98ed1612f76618951bba6cf439d1578453261f2051ebf9dcd"
+    },
+    {
+      "path": "apps/web/src/lib/auth-storage.ts",
+      "sha256": "e9ad86ae2f677a6887309923d9617a7efd999a00dd970ea2a8709c7a9fc8a46f"
+    },
+    {
+      "path": "apps/web/src/lib/work-context.ts",
+      "sha256": "a4e71dd16428515ced47dead5d526b78006d811b655c4278766a6778236abf08"
+    },
+    {
+      "path": "apps/web/src/providers/realtime-provider.tsx",
+      "sha256": "3ba7d60bf4622c9e7f67ecfa7a8023691c4524128108790691e532c75be28459"
+    },
+    {
+      "path": "apps/web/src/types/api.ts",
+      "sha256": "b1a3604ddd3f8be933ddb05c9d04c6d49f50fb76a0996dbd31c9c50f2c96a922"
+    },
+    {
+      "path": "packages/database/prisma/migrations/20261129090000_work_member_scope/migration.sql",
+      "sha256": "eb2ad8c19272ed3f445fc9d47bd64a65813dac4747eafc3478b900f271f81470"
+    },
+    {
+      "path": "packages/database/prisma/migrations/20261129100000_work_invitation_delivery/migration.sql",
+      "sha256": "213200bc02c7711688bd0462dd561fc07cf409bf1a13a842718fe1334835efeb"
+    },
+    {
+      "path": "packages/database/prisma/migrations/20261129110000_auth_session_admission/migration.sql",
+      "sha256": "a0a6c5175a700686e0f20079c3cd89767ed10cf65c10e92558c46de44ae0c4b5"
+    },
+    {
+      "path": "packages/database/prisma/migrations/20261129120000_account_resource_leases/migration.sql",
+      "sha256": "fa1ee204db2428217185c992bb7f45cb24482078e4112671d9e63e57f942cdd0"
+    },
+    {
+      "path": "packages/database/prisma/schema.prisma",
+      "sha256": "aa399ca76e59faa461df329e405e7c9d4a214cbecbb393ef1c44e421e465f070"
+    },
+    {
+      "path": "packages/database/src/index.ts",
+      "sha256": "2b157f9635fdd2982752f4ac6647656c725c280eddca8e455e4371d90c446c2d"
+    },
+    {
+      "path": "packages/database/src/work-member-policy.ts",
+      "sha256": "5853c254698dbdf2d202e1e02daeec54731db545a6c7e7f779f8470dac3e48d2"
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "sha256": "21d266bee7f789e167bfdfdeb17d4ed83662bc577fec058fa6589b68a891202e"
+    },
+    {
+      "path": "packages/shared/src/work-collaboration-policy.ts",
+      "sha256": "4fcf25947eb9bd21e1a6468cc446a5f2dc54daf5622a05ead0d90ac402f2d4c8"
+    },
+    {
+      "path": "scripts/test-auth-session-http.ts",
+      "sha256": "87b665e74054f0170d91e331d367b2a59aa5d4c3ccee709a6451f0b051439f79"
+    }
+  ]
+}

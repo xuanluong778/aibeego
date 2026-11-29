@@ -15,6 +15,10 @@ type JwtPayloadLite = {
   sub?: string;
   organizationId?: string;
   role?: string;
+  sid?: string;
+  type?: string;
+  iat?: number;
+  exp?: number;
 };
 
 /**
@@ -26,6 +30,7 @@ type JwtPayloadLite = {
 export function createAuthenticatedUploadsHandler(opts: {
   uploadsDir: string;
   jwt: JwtService;
+  authorize?: (payload: JwtPayloadLite) => Promise<boolean>;
 }) {
   const root = resolve(opts.uploadsDir);
 
@@ -56,6 +61,13 @@ export function createAuthenticatedUploadsHandler(opts: {
         return;
       }
 
+      // Work attachments require current task/project permission, not a transferable raw signed URL.
+      if (normalized.replace(/\\/g, '/').startsWith('work/')) {
+        res
+          .status(403)
+          .json({ success: false, message: 'Tải file qua công việc hoặc dự án được cấp quyền' });
+        return;
+      }
       const ext = extname(abs).toLowerCase();
       if (SERVE_BLOCKED_EXT.has(ext) || (ext && !SERVE_ALLOWED_EXT.has(ext))) {
         res.status(403).json({ success: false, message: 'File type not allowed' });
@@ -81,9 +93,7 @@ export function createAuthenticatedUploadsHandler(opts: {
       if (!authOk) {
         const auth = req.headers.authorization;
         const bearer =
-          typeof auth === 'string' && auth.startsWith('Bearer ')
-            ? auth.slice(7).trim()
-            : '';
+          typeof auth === 'string' && auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
         const q = typeof req.query.access_token === 'string' ? req.query.access_token.trim() : '';
         if (q && !bearer) {
           res.setHeader('Deprecation', 'true');
@@ -105,6 +115,10 @@ export function createAuthenticatedUploadsHandler(opts: {
         }
         if (!payload?.organizationId || !payload.sub) {
           res.status(401).json({ success: false, message: 'Unauthorized' });
+          return;
+        }
+        if (opts.authorize && !(await opts.authorize(payload))) {
+          res.status(401).json({ success: false, message: 'Phiên đăng nhập không còn hợp lệ' });
           return;
         }
         authOk = true;
@@ -139,10 +153,7 @@ export function createAuthenticatedUploadsHandler(opts: {
 
       res.setHeader('Content-Type', contentTypeForExt(ext));
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader(
-        'Cache-Control',
-        isPublicMedia ? 'public, max-age=3600' : 'private, no-store',
-      );
+      res.setHeader('Cache-Control', isPublicMedia ? 'public, max-age=3600' : 'private, no-store');
       res.setHeader('Content-Length', String(st.size));
       createReadStream(abs).pipe(res);
     } catch {

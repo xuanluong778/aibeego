@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,12 +15,16 @@ import {
 } from '@/hooks/use-auth';
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { OtpVerifyForm } from '@/components/auth/otp-verify-form';
+import { SessionLimitChoice } from '@/components/auth/session-limit-choice';
 import { BrandLogo } from '@/components/brand/brand-logo';
 import { useT } from '@/i18n/i18n-provider';
 
 export default function RegisterPage() {
   const t = useT();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const router = useRouter();
+  const invitationId = useSearchParams().get('invite') || undefined;
   const sendOtp = useSendRegistrationOtp();
   const resendOtp = useResendRegistrationOtp();
   const verifyOtp = useVerifyRegistrationOtp();
@@ -42,13 +46,16 @@ export default function RegisterPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    sendOtp.mutate(form, {
-      onSuccess: (data) => {
-        setRegistrationId(data.registrationId);
-        setResendAfter(data.resendAfterSeconds || 60);
-        setStep('otp');
+    sendOtp.mutate(
+      { ...form, organizationName: invitationId ? undefined : form.organizationName, invitationId },
+      {
+        onSuccess: (data) => {
+          setRegistrationId(data.registrationId);
+          setResendAfter(data.resendAfterSeconds || 60);
+          setStep('otp');
+        },
       },
-    });
+    );
   }
 
   const formPending = sendOtp.isPending || googleLogin.isPending;
@@ -69,10 +76,18 @@ export default function RegisterPage() {
           <BrandLogo href={null} size={56} showWordmark={false} priority />
         </div>
         <CardTitle>
-          {step === 'otp' ? t('auth.verifyEmailTitle') : t('auth.registerSpa')}
+          {step === 'otp'
+            ? t('auth.verifyEmailTitle')
+            : invitationId
+              ? 'Đăng ký cộng tác miễn phí'
+              : t('auth.registerSpa')}
         </CardTitle>
         <CardDescription>
-          {step === 'otp' ? t('auth.verifyEmailDescription') : t('auth.registerFormDescription')}
+          {step === 'otp'
+            ? t('auth.verifyEmailDescription')
+            : invitationId
+              ? 'Tạo tài khoản miễn phí để nhận việc được công ty mời. Bạn không cần mua gói riêng.'
+              : t('auth.registerFormDescription')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -83,8 +98,15 @@ export default function RegisterPage() {
               label={t('auth.continueGoogle')}
               onCredential={(idToken) => {
                 googleLogin.mutate(
-                  { idToken },
-                  { onSuccess: () => router.replace('/overview') },
+                  { idToken, invitationId },
+                  {
+                    onSuccess: (data) =>
+                      router.replace(
+                        invitationId || data.user.accountScope === 'WORK_ONLY'
+                          ? '/work-management/my'
+                          : '/overview',
+                      ),
+                  },
                 );
               }}
             />
@@ -97,54 +119,59 @@ export default function RegisterPage() {
               </div>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="org">{t('auth.spaName')}</Label>
-                <Input
-                  id="org"
-                  value={form.organizationName}
-                  onChange={(e) => update('organizationName', e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="name">{t('auth.name')}</Label>
-                <Input
-                  id="name"
-                  value={form.name}
-                  onChange={(e) => update('name', e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">{t('auth.email')}</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => update('email', e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">{t('auth.passwordHint')}</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  minLength={8}
-                  value={form.password}
-                  onChange={(e) => update('password', e.target.value)}
-                  required
-                />
-              </div>
-              {formError && <p className="text-sm text-destructive">{formError}</p>}
-              <Button type="submit" className="w-full" disabled={formPending}>
-                {sendOtp.isPending ? t('auth.sendingOtp') : t('auth.register')}
-              </Button>
+              <fieldset disabled={!ready} className="contents">
+                {!invitationId && (
+                  <div className="space-y-2">
+                    <Label htmlFor="org">{t('auth.spaName')}</Label>
+                    <Input
+                      id="org"
+                      value={form.organizationName}
+                      onChange={(e) => update('organizationName', e.target.value)}
+                      required
+                    />
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <Label htmlFor="name">{t('auth.name')}</Label>
+                  <Input
+                    id="name"
+                    value={form.name}
+                    onChange={(e) => update('name', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">{t('auth.email')}</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => update('email', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">{t('auth.passwordHint')}</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    minLength={8}
+                    value={form.password}
+                    onChange={(e) => update('password', e.target.value)}
+                    required
+                  />
+                </div>
+                {formError && <p className="text-sm text-destructive">{formError}</p>}
+                <Button type="submit" className="w-full" disabled={formPending}>
+                  {sendOtp.isPending ? t('auth.sendingOtp') : t('auth.register')}
+                </Button>
+              </fieldset>
             </form>
           </>
         ) : (
           registrationId && (
             <OtpVerifyForm
+              key={registrationId}
               email={form.email}
               resendAfterSeconds={resendAfter}
               pending={otpPending}
@@ -152,7 +179,14 @@ export default function RegisterPage() {
               onVerify={(otp) => {
                 verifyOtp.mutate(
                   { registrationId, otp },
-                  { onSuccess: () => router.replace('/overview') },
+                  {
+                    onSuccess: (data) =>
+                      router.replace(
+                        invitationId || data.user.accountScope === 'WORK_ONLY'
+                          ? '/work-management/my'
+                          : '/overview',
+                      ),
+                  },
                 );
               }}
               onResend={() => {
@@ -177,9 +211,22 @@ export default function RegisterPage() {
             />
           )
         )}
+        <SessionLimitChoice
+          error={googleLogin.error}
+          onSuccess={(user) =>
+            router.replace(
+              invitationId || user.accountScope === 'WORK_ONLY'
+                ? '/work-management/my'
+                : '/overview',
+            )
+          }
+        />
         <p className="mt-4 text-center text-sm text-muted-foreground">
           {t('auth.hasAccount')}{' '}
-          <Link href="/login" className="text-primary hover:underline">
+          <Link
+            href={invitationId ? '/login?invite=' + encodeURIComponent(invitationId) : '/login'}
+            className="text-primary hover:underline"
+          >
             {t('auth.login')}
           </Link>
         </p>

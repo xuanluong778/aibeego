@@ -93,7 +93,7 @@ export function useChatbotInbox(opts?: {
 
 export function useChatbotUnreadSummary(
   limit = 15,
-  opts?: { botId?: string | null; channel?: string | null; channelId?: string | null },
+  opts?: { botId?: string | null; channel?: string | null; channelId?: string | null; enabled?:boolean },
 ) {
   const botId = opts?.botId || null;
   const channel = opts?.channel || null;
@@ -107,6 +107,7 @@ export function useChatbotUnreadSummary(
       if (channelId) qs.set('channelId', channelId);
       return apiClient<ChatbotUnreadSummary>(`/chatbot-cskh/inbox/unread-summary?${qs}`);
     },
+    enabled:opts?.enabled??true,
     refetchInterval: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,

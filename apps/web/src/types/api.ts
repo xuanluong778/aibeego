@@ -7,6 +7,7 @@ export interface PaginatedResult<T> {
 }
 
 export interface AuthUser {
+  accountScope?: 'FULL' | 'WORK_ONLY';
   id: string;
   email: string;
   name: string;

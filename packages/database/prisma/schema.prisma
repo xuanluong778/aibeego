@@ -728,6 +728,7 @@ enum MessagingIdentityLinkSource {
 
 /// Spa / tenant
 model Organization {
+  accountResourceLeases AccountResourceLease[]
   workMemberships OrganizationMembership[]
   workInvitations WorkWorkspaceInvitation[]
 
@@ -1010,6 +1011,12 @@ model RolePermission {
 
 /// MVP: user gắn 1 organization; sau mở rộng qua OrganizationMember
 model User {
+  accountResourceLeases AccountResourceLease[]
+  sessionEnforcedAt DateTime @default(now()) @map("session_enforced_at")
+  legacyTokensRevokedAt DateTime? @map("legacy_tokens_revoked_at")
+  loginChallenges AuthLoginChallenge[]
+  /// FULL accounts keep existing module licenses; WORK_ONLY identities can only collaborate.
+  accountScope String @default("FULL") @map("account_scope") @db.VarChar(16)
   workNotifications WorkNotification[] @relation("WorkNotificationUser")
   organizationMemberships OrganizationMembership[]
   workInvitationsSent WorkWorkspaceInvitation[] @relation("WorkInviteSender")
@@ -4266,6 +4273,7 @@ model LoginAttempt {
 
 /// OTP đăng ký — chưa tạo User; chỉ lưu hash OTP + passwordHash
 model RegistrationOtp {
+  workInvitationId String? @map("work_invitation_id")
   id                 String    @id @default(uuid())
   email              String
   codeHash           String    @map("code_hash")
@@ -7419,6 +7427,7 @@ model OrganizationMembership {
 }
 
 model WorkWorkspaceInvitation {
+  mailSentAt DateTime? @map("mail_sent_at")
   grantSource String @default("MANUAL") @map("grant_source") @db.VarChar(24)
   id String @id @default(uuid())
   organizationId String @map("organization_id")
@@ -7479,4 +7488,31 @@ model WorkProjectAccess {
   membership OrganizationMembership @relation(fields: [userId, organizationId], references: [userId, organizationId], onDelete: Cascade)
   @@unique([projectId, userId])
   @@map("work_project_access")
+}
+
+model AuthLoginChallenge {
+ id String @id @default(uuid())
+ userId String @map("user_id")
+ tokenHash String @unique @map("token_hash")
+ expiresAt DateTime @map("expires_at")
+ usedAt DateTime? @map("used_at")
+ createdAt DateTime @default(now()) @map("created_at")
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@index([userId,expiresAt])
+ @@map("auth_login_challenges")
+}
+
+model AccountResourceLease {
+ id String @id @default(uuid())
+ userId String @map("user_id")
+ organizationId String @map("organization_id")
+ action String @db.VarChar(120)
+ expiresAt DateTime @map("expires_at")
+ endedAt DateTime? @map("ended_at")
+ createdAt DateTime @default(now()) @map("created_at")
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade)
+ @@index([userId,createdAt])
+ @@index([userId,endedAt,expiresAt])
+ @@map("account_resource_leases")
 }

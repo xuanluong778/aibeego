@@ -1,6 +1,10 @@
+import { CompleteSessionLoginDto } from './dto/auth-session.dto';
 import {
   Body,
   Controller,
+  Delete,
+  Param,
+  ParseUUIDPipe,
   Get,
   Patch,
   Post,
@@ -15,10 +19,7 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { GoogleAuthDto } from './dto/google-auth.dto';
-import {
-  ResendRegistrationOtpDto,
-  VerifyRegistrationOtpDto,
-} from './dto/registration-otp.dto';
+import { ResendRegistrationOtpDto, VerifyRegistrationOtpDto } from './dto/registration-otp.dto';
 import { UpdateLocaleDto } from './dto/update-locale.dto';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -31,11 +32,7 @@ import {
   ResetPasswordDto,
   VerifyEmailDto,
 } from './dto/auth-security.dto';
-import {
-  REFRESH_COOKIE_NAME,
-  clearRefreshCookie,
-  setRefreshCookie,
-} from './auth-cookie.util';
+import { REFRESH_COOKIE_NAME, clearRefreshCookie, setRefreshCookie } from './auth-cookie.util';
 
 function normalizeRef(raw?: string | null): string | undefined {
   if (!raw?.trim()) return undefined;
@@ -98,15 +95,8 @@ export class AuthController {
 
   /** Gửi OTP đăng ký (chưa tạo tài khoản) */
   @Post('register/send-otp')
-  sendRegistrationOtp(
-    @Body() dto: RegisterDto,
-    @Req() req: Request,
-    @ClientIp() ip?: string,
-  ) {
-    return this.authService.sendRegistrationOtp(
-      dto,
-      authMeta(req, ip, dto.referralCode),
-    );
+  sendRegistrationOtp(@Body() dto: RegisterDto, @Req() req: Request, @ClientIp() ip?: string) {
+    return this.authService.sendRegistrationOtp(dto, authMeta(req, ip, dto.referralCode));
   }
 
   /** Gửi lại OTP */
@@ -157,15 +147,38 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
     @ClientIp() ip?: string,
   ) {
-    const result = await this.authService.loginWithGoogle(
-      dto.idToken,
-      authMeta(req, ip, dto.referralCode),
-    );
+    const result = await this.authService.loginWithGoogle(dto.idToken, {
+      ...authMeta(req, ip, dto.referralCode),
+      invitationId: dto.invitationId,
+    });
     setRefreshCookie(res, result.refreshToken, this.config);
     const { refreshToken: _rt, ...body } = result;
     return body;
   }
 
+  @Get('sessions')
+  @UseGuards(JwtAuthGuard)
+  sessions(@CurrentUser() user: AuthUser) {
+    return this.authService.listSessions(user.id, user.sessionId);
+  }
+  @Delete('sessions/:id')
+  @UseGuards(JwtAuthGuard)
+  revokeSession(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.authService.revokeSession(user.id, id);
+  }
+  @Post('sessions/complete-login')
+  async completeSessionLogin(
+    @Body() dto: CompleteSessionLoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.authService.completeSessionLogin(
+      dto.challengeToken,
+      dto.revokeSessionIds,
+    );
+    setRefreshCookie(res, result.refreshToken, this.config);
+    const { refreshToken: _rt, ...body } = result;
+    return body;
+  }
   @Post('refresh')
   async refresh(
     @Req() req: Request,
@@ -199,7 +212,7 @@ export class AuthController {
     @ClientIp() ip?: string,
   ) {
     const refreshToken = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
-    const out = await this.authService.logout(user.id, refreshToken, ip);
+    const out = await this.authService.logout(user.id, refreshToken, ip, user.sessionId);
     clearRefreshCookie(res, this.config);
     return out;
   }
@@ -249,6 +262,7 @@ export class AuthController {
       dto.currentPassword,
       dto.newPassword,
       ip,
+      user.sessionId,
     );
   }
 

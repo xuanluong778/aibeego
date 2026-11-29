@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Owner opens unchanged board and department picker assigns three employees atomically",
+      "status": "PASS"
+    },
+    {
+      "name": "Real SMTP sink receives an invitation registration link for assigned employee",
+      "status": "PASS"
+    },
+    {
+      "name": "Invited employee registers with real OTP without company-name field or personal plan purchase",
+      "status": "PASS"
+    },
+    {
+      "name": "Free employee sees invitation in existing notification dropdown and explicitly accepts",
+      "status": "PASS"
+    },
+    {
+      "name": "Assigned free account edits task through existing dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "Free collaborator ticks existing checklist without changing its ID",
+      "status": "PASS"
+    },
+    {
+      "name": "Free account cannot access CRM, finance, paid AI or company billing orders",
+      "status": "PASS"
+    },
+    {
+      "name": "Free account settings expose personal security and language without company payment controls",
+      "status": "PASS"
+    },
+    {
+      "name": "Work file upload/download and explicit delete delegation enforce HTTP permissions",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing member popover changes collaborator to VIEW and back to EDIT",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner revokes and restores workspace member without silently restoring previous task rights",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner sees two active sessions in existing security card",
+      "status": "PASS"
+    },
+    {
+      "name": "Third browser is offered explicit session choice instead of silently replacing a user",
+      "status": "PASS"
+    },
+    {
+      "name": "Selecting old desktop session revokes its HTTP and realtime access while new browser signs in",
+      "status": "PASS"
+    },
+    {
+      "name": "Session list can revoke another device without logging out current browser",
+      "status": "PASS"
+    },
+    {
+      "name": "A second tab shares the browser session without using another seat",
+      "status": "PASS"
+    },
+    {
+      "name": "Security controls remain within mobile viewport",
+      "status": "PASS"
+    },
+    {
+      "name": "Login alert was delivered through internal SMTP only",
+      "status": "PASS"
+    },
+    {
+      "name": "No browser runtime exceptions",
+      "status": "PASS"
+    }
+  ],
+  "runtimeErrors": []
+}

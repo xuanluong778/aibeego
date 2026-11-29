@@ -13,10 +13,13 @@ import { SettingsSystemPanel } from '@/components/settings/settings-system-panel
 import { SettingsAssignmentPanel } from '@/components/settings/settings-assignment-panel';
 import { KnowledgeBasePage } from '@/components/knowledge-base/knowledge-base-page';
 import { ModuleHubRoute } from '@/components/module-hub/module-hub-route';
+import { useCurrentUser } from '@/hooks/use-auth';
 import { useT } from '@/i18n/i18n-provider';
 
 export default function SettingsPage() {
   const t = useT();
+  const { data: user } = useCurrentUser();
+  const workOnly = user?.accountScope === 'WORK_ONLY';
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawTab = searchParams.get('tab');
@@ -27,7 +30,7 @@ export default function SettingsPage() {
   }, [rawTab]);
 
   // Module Hub overview when opening /settings without tab
-  if (!rawTab) {
+  if (!rawTab && !workOnly) {
     return <ModuleHubRoute hubId="settings" />;
   }
 
@@ -41,15 +44,23 @@ export default function SettingsPage() {
     <div>
       <PageHeader title={t('settings.title')} description={t('settings.description')} />
 
-      <Tabs value={tab} onValueChange={onTabChange} className="space-y-4">
+      <Tabs
+        value={workOnly ? (tab === 'language' ? 'language' : 'account') : tab}
+        onValueChange={onTabChange}
+        className="space-y-4"
+      >
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="account">{t('settings.tabs.account')}</TabsTrigger>
           <TabsTrigger value="language">{t('settings.tabs.language')}</TabsTrigger>
-          <TabsTrigger value="knowledge">{t('settings.tabs.knowledge')}</TabsTrigger>
-          <TabsTrigger value="connections">{t('settings.tabs.connections')}</TabsTrigger>
-          <TabsTrigger value="api">{t('settings.tabs.api')}</TabsTrigger>
-          <TabsTrigger value="system">{t('settings.tabs.system')}</TabsTrigger>
-          <TabsTrigger value="assignment">{t('settings.tabs.assignment')}</TabsTrigger>
+          {!workOnly && (
+            <>
+              <TabsTrigger value="knowledge">{t('settings.tabs.knowledge')}</TabsTrigger>
+              <TabsTrigger value="connections">{t('settings.tabs.connections')}</TabsTrigger>
+              <TabsTrigger value="api">{t('settings.tabs.api')}</TabsTrigger>
+              <TabsTrigger value="system">{t('settings.tabs.system')}</TabsTrigger>
+              <TabsTrigger value="assignment">{t('settings.tabs.assignment')}</TabsTrigger>
+            </>
+          )}
         </TabsList>
 
         <TabsContent value="account" className="mt-2">

@@ -168,3 +168,5 @@ export * from './landing-page-template-content';
 export * from './landing-page-template-url';
 export * from './landing-page-template-editorial';
 export * from './subscription-catalog';
+
+export * from './work-collaboration-policy';

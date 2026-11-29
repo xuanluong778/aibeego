@@ -9,6 +9,10 @@ export interface JwtPayload {
   email: string;
   organizationId: string;
   role: string;
+  sid?: string;
+  type?: string;
+  iat?: number;
+  exp?: number;
 }
 
 @Injectable()
@@ -25,10 +29,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
+    await this.authService.validateAccessSession(payload);
     const user = await this.authService.validateUser(payload.sub);
     if (!user) {
       throw new UnauthorizedException();
     }
-    return user;
+    return { ...user, sessionId: payload.sid };
   }
 }

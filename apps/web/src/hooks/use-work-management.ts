@@ -533,9 +533,9 @@ export function useWorkRoster(taskId?: string | null) {
   return useQuery({
     queryKey: [...workKey(), 'roster', taskId || 'board'],
     queryFn: () =>
-      apiClient<{ items: Array<HrmEmployee & { userId?: string | null }> }>(
-        `/work-workspaces/roster${taskId ? '?taskId=' + taskId : ''}`,
-      ),
+      apiClient<{
+        items: Array<HrmEmployee & { userId?: string | null; membershipStatus?: string | null }>;
+      }>(`/work-workspaces/roster${taskId ? '?taskId=' + taskId : ''}`),
   });
 }
 export function useWorkContext() {

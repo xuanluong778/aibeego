@@ -1,3 +1,4 @@
+import { AccountResource } from '../common/decorators/account-resource.decorator';
 import {
   Body,
   Controller,
@@ -244,6 +245,7 @@ export class AiAdsManagerController {
     return this.service.listDrafts(user);
   }
 
+  @AccountResource('ai-ads-manager.drafts.generate')
   @Post('drafts/generate')
   @RequirePermissions('ads.analyze')
   generateDraft(@CurrentUser() user: AuthUser, @Body() dto: GenerateAdDraftDto) {
@@ -371,12 +373,14 @@ export class AiAdsManagerController {
     return this.autopilot.triggerScan(user, customerId);
   }
 
+  @AccountResource('ai-ads-manager.google.optimization.analyze')
   @Post('google/optimization/analyze')
   @RequirePermissions('ads.analyze')
   analyzeOptimization(@CurrentUser() user: AuthUser, @Body() dto: GoogleAdsOptimizationAnalyzeDto) {
     return this.optimization.analyze(user, dto);
   }
 
+  @AccountResource('ai-ads-manager.google.optimization.explain')
   @Post('google/optimization/explain')
   @RequirePermissions('ads.analyze')
   async explainOptimization(

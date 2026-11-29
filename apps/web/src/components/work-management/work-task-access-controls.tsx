@@ -1,6 +1,9 @@
 'use client';
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useWorkContext } from '@/hooks/use-work-management';
 import { apiClient } from '@/lib/api-client';
 import type { WorkTask } from '@/types/work-management';
 
@@ -10,10 +13,45 @@ export function WorkTaskAccessControls({
   employees,
 }: {
   task: WorkTask;
-  employees: Array<{ id: string; name: string; email?: string | null; userId?: string | null }>;
+  employees: Array<{
+    id: string;
+    name: string;
+    email?: string | null;
+    userId?: string | null;
+    membershipStatus?: string | null;
+  }>;
 }) {
   const qc = useQueryClient();
+  const context = useWorkContext();
+  const capacity = useQuery({
+    queryKey: ['work-capacity', context.data?.organizationId],
+    queryFn: () =>
+      apiClient<{ used: number; limit: number | null; remaining: number | null }>(
+        '/work-workspaces/capacity',
+      ),
+    enabled:
+      !!task.capabilities?.manageAccess &&
+      ['OWNER', 'SUPER_ADMIN'].includes(context.data?.role || ''),
+  });
   const [error, setError] = useState('');
+  const [email, setEmail] = useState('');
+  const [inviteLevel, setInviteLevel] = useState('EDIT');
+  const [inviteMessage, setInviteMessage] = useState('');
+  const invite = useMutation({
+    mutationFn: () =>
+      apiClient('/work-workspaces/invitations', {
+        method: 'POST',
+        body: JSON.stringify({ taskId: task.id, email, accessLevel: inviteLevel }),
+      }),
+    onSuccess: () => {
+      setEmail('');
+      setError('');
+      setInviteMessage('Đã gửi lời mời cộng tác miễn phí.');
+      void qc.invalidateQueries({ queryKey: ['work-inbox'] });
+      void qc.invalidateQueries({ queryKey: ['work-capacity'] });
+    },
+    onError: (error) => setError(error.message),
+  });
   const save = useMutation({
     mutationFn: ({ userId, choice }: { userId: string; choice: string }) =>
       apiClient(`/work-management/tasks/${task.id}/access`, {
@@ -30,6 +68,20 @@ export function WorkTaskAccessControls({
     },
     onError: (err) => setError(err.message),
   });
+  const membership = useMutation({
+    mutationFn: ({ userId, restore }: { userId: string; restore: boolean }) =>
+      apiClient(
+        '/work-workspaces/members/' + encodeURIComponent(userId) + (restore ? '/restore' : ''),
+        { method: restore ? 'PATCH' : 'DELETE' },
+      ),
+    onSuccess: () => {
+      setError('');
+      void qc.invalidateQueries({ queryKey: ['work-management'] });
+      void qc.invalidateQueries({ queryKey: ['work-capacity'] });
+      void qc.invalidateQueries({ queryKey: ['work-inbox'] });
+    },
+    onError: (error) => setError(error.message),
+  });
   if (!task.capabilities?.manageAccess) return null;
   const ids = new Set([
     ...task.assignees.map((a) => a.id),
@@ -42,6 +94,47 @@ export function WorkTaskAccessControls({
   return (
     <div className="space-y-2 border-t pt-3">
       <p className="text-xs font-semibold">Quyền truy cập công việc</p>
+      {capacity.data && (
+        <p className="text-xs text-muted-foreground">
+          Thành viên Công việc: {capacity.data.used}
+          {capacity.data.limit === null ? '' : '/' + capacity.data.limit}. Người nhận không cần mua
+          gói riêng.
+        </p>
+      )}
+      <form
+        className="space-y-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setInviteMessage('');
+          invite.mutate();
+        }}
+      >
+        <Input
+          type="email"
+          aria-label="Email mời cộng tác"
+          placeholder="Email người nhận"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
+        <select
+          aria-label="Quyền lời mời"
+          className="h-9 w-full rounded-md border bg-background px-2 text-sm"
+          value={inviteLevel}
+          onChange={(event) => setInviteLevel(event.target.value)}
+        >
+          <option value="VIEW">Chỉ xem</option>
+          <option value="EDIT">Chỉnh sửa</option>
+        </select>
+        <Button type="submit" size="sm" disabled={invite.isPending || !email.trim()}>
+          Mời cộng tác miễn phí
+        </Button>
+        {inviteMessage && (
+          <p role="status" className="text-xs text-muted-foreground">
+            {inviteMessage}
+          </p>
+        )}
+      </form>
       {members.map((employee) => {
         const manual = task.memberAccess?.find(
           (a) => a.userId === employee.userId && a.source === 'MANUAL',
@@ -56,12 +149,37 @@ export function WorkTaskAccessControls({
         return (
           <div key={employee.id} className="space-y-1">
             <p className="truncate text-xs">{employee.name}</p>
+            {employee.userId &&
+              employee.userId !== context.data?.id &&
+              ['OWNER', 'SUPER_ADMIN'].includes(context.data?.role || '') && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={membership.isPending}
+                  onClick={() => {
+                    const restore = employee.membershipStatus === 'REVOKED';
+                    if (
+                      window.confirm(
+                        restore
+                          ? 'Khôi phục thành viên trong không gian Công việc? Các quyền được cấp riêng cần được cấp lại.'
+                          : 'Thu hồi toàn bộ quyền Công việc của thành viên trong công ty này?',
+                      )
+                    )
+                      membership.mutate({ userId: employee.userId!, restore });
+                  }}
+                >
+                  {employee.membershipStatus === 'REVOKED'
+                    ? 'Khôi phục thành viên'
+                    : 'Thu hồi toàn bộ quyền Công việc'}
+                </Button>
+              )}
             {employee.userId ? (
               <select
                 aria-label={`Quyền của ${employee.name}`}
                 className="h-9 w-full rounded-md border bg-background px-2 text-sm"
                 value={current}
-                disabled={save.isPending}
+                disabled={save.isPending || employee.membershipStatus === 'REVOKED'}
                 onChange={(event) =>
                   save.mutate({ userId: employee.userId!, choice: event.target.value })
                 }
