@@ -33,11 +33,7 @@ function initialsOf(name: string) {
 
 /** Bỏ dấu + hạ chữ thường để tìm "luong" ra "Lượng". */
 function fold(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/đ/g, 'd')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+  return value.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
 export interface WorkChecklistItemRowProps {
@@ -45,6 +41,8 @@ export interface WorkChecklistItemRowProps {
   employees: HrmEmployee[];
   /** Đang tạo thẻ từ hạng mục — khóa nút "Chuyển thành thẻ" để không tạo trùng. */
   converting?: boolean;
+  canManage?: boolean;
+  canToggle?: boolean;
   onToggle: () => void;
   onTitleChange: (title: string) => void;
   onTitleBlur: () => void;
@@ -62,6 +60,8 @@ export function WorkChecklistItemRow({
   item,
   employees,
   converting,
+  canManage = true,
+  canToggle = true,
   onToggle,
   onTitleChange,
   onTitleBlur,
@@ -90,6 +90,7 @@ export function WorkChecklistItemRow({
   }, [employees, query]);
 
   function handleOpenChange(key: PopKey, open: boolean) {
+    if (open && !canManage) return;
     if (open) {
       if (key === 'dates') {
         setStartDraft(item.startDate ?? '');
@@ -123,6 +124,7 @@ export function WorkChecklistItemRow({
       <input
         type="checkbox"
         className="h-4 w-4 shrink-0 rounded border-slate-300"
+        disabled={!canToggle}
         checked={item.isDone}
         onChange={onToggle}
       />
@@ -131,9 +133,12 @@ export function WorkChecklistItemRow({
           'h-8 min-w-0 flex-1 border-transparent bg-transparent px-1 text-black shadow-none placeholder:text-slate-400 focus-visible:border-slate-200 focus-visible:bg-white focus-visible:ring-0 focus-visible:ring-offset-0',
           item.isDone && 'line-through opacity-50',
         )}
+        readOnly={!canManage}
         value={item.title}
         onChange={(e) => onTitleChange(e.target.value)}
-        onBlur={onTitleBlur}
+        onBlur={() => {
+          if (canManage) onTitleBlur();
+        }}
       />
 
       {item.assigneeId && (
@@ -157,11 +162,26 @@ export function WorkChecklistItemRow({
         </span>
       )}
 
-      <div className={cn('flex shrink-0 items-center gap-1 transition-opacity', hoverOnly, pop && '[@media(hover:hover)]:opacity-100')}>
+      <div
+        className={cn(
+          'flex shrink-0 items-center gap-1 transition-opacity',
+          hoverOnly,
+          pop && '[@media(hover:hover)]:opacity-100',
+        )}
+      >
         {/* Ngày bắt đầu / kết thúc */}
-        <Popover modal={false} open={pop === 'dates'} onOpenChange={(o) => handleOpenChange('dates', o)}>
+        <Popover
+          modal={false}
+          open={pop === 'dates'}
+          onOpenChange={(o) => handleOpenChange('dates', o)}
+        >
           <PopoverTrigger asChild>
-            <button type="button" className={roundBtn} title="Đặt ngày bắt đầu / kết thúc" aria-label="Đặt ngày bắt đầu và kết thúc">
+            <button
+              type="button"
+              className={roundBtn}
+              title="Đặt ngày bắt đầu / kết thúc"
+              aria-label="Đặt ngày bắt đầu và kết thúc"
+            >
               <Clock className="h-3.5 w-3.5" />
             </button>
           </PopoverTrigger>
@@ -169,7 +189,9 @@ export function WorkChecklistItemRow({
             <p className="mb-2 text-sm font-semibold text-slate-800">Thời gian thực hiện</p>
             <div className="space-y-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">Ngày bắt đầu</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Ngày bắt đầu
+                </label>
                 <Input
                   type="date"
                   className={cn('h-9', lightInput)}
@@ -178,7 +200,9 @@ export function WorkChecklistItemRow({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">Ngày kết thúc</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  Ngày kết thúc
+                </label>
                 <Input
                   type="date"
                   className={cn('h-9', lightInput)}
@@ -222,9 +246,18 @@ export function WorkChecklistItemRow({
         </Popover>
 
         {/* Giao cho nhân viên */}
-        <Popover modal={false} open={pop === 'assign'} onOpenChange={(o) => handleOpenChange('assign', o)}>
+        <Popover
+          modal={false}
+          open={pop === 'assign'}
+          onOpenChange={(o) => handleOpenChange('assign', o)}
+        >
           <PopoverTrigger asChild>
-            <button type="button" className={roundBtn} title="Giao cho nhân viên" aria-label="Giao hạng mục cho nhân viên">
+            <button
+              type="button"
+              className={roundBtn}
+              title="Giao cho nhân viên"
+              aria-label="Giao hạng mục cho nhân viên"
+            >
               <UserPlus className="h-3.5 w-3.5" />
             </button>
           </PopoverTrigger>
@@ -259,14 +292,18 @@ export function WorkChecklistItemRow({
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[11px] font-semibold text-white">
                           {initialsOf(emp.name)}
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-sm text-slate-800">{emp.name}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm text-slate-800">
+                          {emp.name}
+                        </span>
                         {on && <Check className="h-4 w-4 shrink-0 text-sky-600" />}
                       </button>
                     </li>
                   );
                 })}
                 {!candidates.length && (
-                  <li className="py-3 text-center text-xs text-slate-500">Không tìm thấy nhân viên</li>
+                  <li className="py-3 text-center text-xs text-slate-500">
+                    Không tìm thấy nhân viên
+                  </li>
                 )}
               </ul>
               {item.assigneeId && (
@@ -286,9 +323,18 @@ export function WorkChecklistItemRow({
         </Popover>
 
         {/* Menu "…" */}
-        <Popover modal={false} open={pop === 'menu'} onOpenChange={(o) => handleOpenChange('menu', o)}>
+        <Popover
+          modal={false}
+          open={pop === 'menu'}
+          onOpenChange={(o) => handleOpenChange('menu', o)}
+        >
           <PopoverTrigger asChild>
-            <button type="button" className={roundBtn} title="Tùy chọn khác" aria-label="Tùy chọn khác của hạng mục">
+            <button
+              type="button"
+              className={roundBtn}
+              title="Tùy chọn khác"
+              aria-label="Tùy chọn khác của hạng mục"
+            >
               <MoreHorizontal className="h-4 w-4" />
             </button>
           </PopoverTrigger>

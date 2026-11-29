@@ -1,3 +1,4 @@
+import { requireWorkTaskAccess } from './work-access';
 import {
   BadRequestException,
   ForbiddenException,
@@ -10,9 +11,9 @@ import { Prisma } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import {
-  assertCanWriteTask,
   canManageAnyTask,
   resolveWorkScope,
+  resolveLinkedEmployeeId,
   workTaskVisibilityWhere,
 } from './work-management.scope';
 import { WORK_COLUMN_KEYS } from './work-management.constants';
@@ -77,10 +78,12 @@ export class WorkInsightsService {
     user: AuthUser,
     q: { taskId?: string; projectId?: string; limit?: number },
   ) {
-    await resolveWorkScope(this.prisma, organizationId, user);
+    const scope = await resolveWorkScope(this.prisma, organizationId, user);
+    const visibility = workTaskVisibilityWhere(scope, user);
     return this.prisma.workAuditLog.findMany({
       where: {
         organizationId,
+        task: { is: { deletedAt: null, ...visibility } },
         ...(q.taskId ? { taskId: q.taskId } : {}),
         ...(q.projectId ? { projectId: q.projectId } : {}),
       },
@@ -100,17 +103,7 @@ export class WorkInsightsService {
     organizationId: string,
     user: AuthUser,
   ): Promise<string | null> {
-    if (user.employeeId) return user.employeeId;
-    if (!user.email) return null;
-    const emp = await this.prisma.employee.findFirst({
-      where: {
-        organizationId,
-        email: { equals: user.email, mode: 'insensitive' },
-        isActive: true,
-      },
-      select: { id: true },
-    });
-    return emp?.id ?? null;
+    return resolveLinkedEmployeeId(this.prisma, organizationId, user);
   }
 
   private emptyMyWork(today: string, warning?: string) {
@@ -143,13 +136,6 @@ export class WorkInsightsService {
   async myWork(organizationId: string, user: AuthUser) {
     const today = vnDateString();
     const me = await this.resolveActorEmployeeId(organizationId, user);
-    if (!me) {
-      // Do not 401/403 — render empty buckets so page loads for accounts without HR profile
-      return this.emptyMyWork(
-        today,
-        'Tài khoản chưa gắn hồ sơ nhân viên — chưa có việc gán cho bạn. Liên hệ HR để liên kết tài khoản.',
-      );
-    }
     const soon = (() => {
       const d = new Date(`${today}T00:00:00+07:00`);
       d.setUTCDate(d.getUTCDate() + 3);
@@ -165,15 +151,13 @@ export class WorkInsightsService {
 
     const related: Prisma.WorkTaskWhereInput = {
       ...baseWhere,
-      OR: [
-        { assignees: { some: { employeeId: me } } },
-        { assignerId: me },
-        { createdById: me },
-        { watchers: { some: { employeeId: me } } },
-      ],
+      ...workTaskVisibilityWhere({ mode: 'ids', employeeIds: me ? [me] : [] }, user),
     };
 
     const include = {
+      checklist: true,
+      watchers: true,
+      access: true,
       column: true,
       project: { select: { id: true, name: true } },
       assignees: { include: { employee: { select: { id: true, name: true } } } },
@@ -186,8 +170,14 @@ export class WorkInsightsService {
       take: 400,
     });
 
-    const isMineAssigned = (t: (typeof allMine)[0]) => t.assignees.some((a) => a.employeeId === me);
-    const isIAssigned = (t: (typeof allMine)[0]) => t.assignerId === me;
+    const isMineAssigned = (t: (typeof allMine)[0]) =>
+      t.assignees.some((a) => a.employeeId === me) ||
+      t.checklist.some((c) => c.assigneeId && c.assigneeId === me) ||
+      t.watchers.some((w) => w.employeeId === me) ||
+      t.access.some((a) => a.userId === user.id && a.level !== 'NONE') ||
+      t.ownerUserId === user.id;
+    const isIAssigned = (t: (typeof allMine)[0]) =>
+      (!!me && t.assignerId === me) || t.ownerUserId === user.id;
 
     const ser = (t: (typeof allMine)[0]) => this.serializeLite(t, today);
 
@@ -206,8 +196,7 @@ export class WorkInsightsService {
     const inProgress = allMine.filter(
       (t) =>
         isMineAssigned(t) &&
-        (t.column.key === WORK_COLUMN_KEYS.IN_PROGRESS ||
-          t.column.key === WORK_COLUMN_KEYS.NEEDS_FIX),
+        ![WORK_COLUMN_KEYS.DONE, WORK_COLUMN_KEYS.PENDING_REVIEW].includes(t.column.key as any),
     );
     const pendingReview = allMine.filter(
       (t) => isMineAssigned(t) && t.column.key === WORK_COLUMN_KEYS.PENDING_REVIEW,
@@ -268,6 +257,7 @@ export class WorkInsightsService {
         isArchived: false,
         isRecurrenceTemplate: false,
         assignees: { some: { employeeId } },
+        ...workTaskVisibilityWhere(scope, user),
       },
       include: {
         column: true,
@@ -513,7 +503,7 @@ export class WorkInsightsService {
         status: 'RUNNING',
       },
     });
-    const alreadyRunning = running.find(log => log.taskId === taskId);
+    const alreadyRunning = running.find((log) => log.taskId === taskId);
     if (alreadyRunning) return alreadyRunning;
     for (const r of running) {
       const dur = this.liveDuration(r);
@@ -526,18 +516,21 @@ export class WorkInsightsService {
       where: { organizationId, taskId, employeeId: user.employeeId, status: 'PAUSED' },
       orderBy: { createdAt: 'desc' },
     });
-    const log = paused ? await this.prisma.workTimeLog.update({
-      where: { id: paused.id }, data: { status: 'RUNNING', startedAt: new Date(), endedAt: null },
-    }) : await this.prisma.workTimeLog.create({
-      data: {
-        organizationId,
-        taskId,
-        employeeId: user.employeeId,
-        status: 'RUNNING',
-        startedAt: new Date(),
-        durationSeconds: 0,
-      },
-    });
+    const log = paused
+      ? await this.prisma.workTimeLog.update({
+          where: { id: paused.id },
+          data: { status: 'RUNNING', startedAt: new Date(), endedAt: null },
+        })
+      : await this.prisma.workTimeLog.create({
+          data: {
+            organizationId,
+            taskId,
+            employeeId: user.employeeId,
+            status: 'RUNNING',
+            startedAt: new Date(),
+            durationSeconds: 0,
+          },
+        });
     await this.audit(organizationId, user.employeeId, {
       action: 'TIME_START',
       entityType: 'WorkTimeLog',
@@ -614,7 +607,11 @@ export class WorkInsightsService {
   ) {
     if (!user.employeeId) throw new ForbiddenException('Tài khoản chưa gắn nhân viên');
     await this.assertTaskWrite(organizationId, user, taskId);
-    if (!Number.isFinite(dto.durationMinutes) || dto.durationMinutes < 1 || dto.durationMinutes > 1440) {
+    if (
+      !Number.isFinite(dto.durationMinutes) ||
+      dto.durationMinutes < 1 ||
+      dto.durationMinutes > 1440
+    ) {
       throw new BadRequestException('Thời gian làm việc phải từ 1 đến 1440 phút');
     }
     const startedAt = dto.startedAt ? new Date(dto.startedAt) : new Date();
@@ -649,7 +646,7 @@ export class WorkInsightsService {
       include: { assignees: true, watchers: true },
     });
     if (!task) throw new NotFoundException('Không tìm thấy công việc');
-    this.assertVisible(user, scope, task);
+    await requireWorkTaskAccess(this.prisma, organizationId, user, task.id);
     return this.prisma.workTimeLog.findMany({
       where: { organizationId, taskId },
       include: { employee: { select: { id: true, name: true } } },
@@ -699,40 +696,63 @@ export class WorkInsightsService {
       for (const dateStr of dates) {
         const key = occurrenceKey(seriesId, dateStr);
         try {
-          await this.prisma.workTask.create({
-            data: {
-              organizationId: tpl.organizationId,
-              projectId: tpl.projectId,
-              columnId: defaultCol.id,
-              title: tpl.title,
-              description: tpl.description,
-              assignerId: tpl.assignerId,
-              createdById: tpl.createdById,
-              startDate: new Date(dateStr),
-              deadline: new Date(dateStr),
-              priority: tpl.priority,
-              labels: tpl.labels,
-              customFields: tpl.customFields as Prisma.InputJsonValue,
-              estimatedMinutes: tpl.estimatedMinutes,
-              recurrenceRule: null,
-              isRecurrenceTemplate: false,
-              recurrenceSeriesId: seriesId,
-              recurrenceOccurrenceKey: key,
-              assignees: {
-                create: tpl.assignees.map((a) => ({ employeeId: a.employeeId })),
+          const recipients = [
+            ...new Set([
+              ...tpl.assignees.map((a) => a.employeeId),
+              ...tpl.checklist.flatMap((c) => (c.assigneeId ? [c.assigneeId] : [])),
+            ]),
+          ];
+          await this.prisma.$transaction(async (tx) => {
+            const occurrence = await tx.workTask.create({
+              data: {
+                organizationId: tpl.organizationId,
+                projectId: tpl.projectId,
+                columnId: defaultCol.id,
+                title: tpl.title,
+                description: tpl.description,
+                assignerId: tpl.assignerId,
+                createdById: tpl.createdById,
+                ownerUserId: tpl.ownerUserId,
+                startDate: new Date(dateStr),
+                deadline: new Date(dateStr),
+                priority: tpl.priority,
+                labels: tpl.labels,
+                customFields: tpl.customFields as Prisma.InputJsonValue,
+                estimatedMinutes: tpl.estimatedMinutes,
+                recurrenceRule: null,
+                isRecurrenceTemplate: false,
+                recurrenceSeriesId: seriesId,
+                recurrenceOccurrenceKey: key,
+                assignees: {
+                  create: tpl.assignees.map((a) => ({ employeeId: a.employeeId })),
+                },
+                watchers: {
+                  create: tpl.watchers.map((w) => ({ employeeId: w.employeeId })),
+                },
+                checklist: {
+                  create: tpl.checklist.map((c, i) => ({
+                    assigneeId: c.assigneeId,
+                    title: c.title,
+                    isDone: false,
+                    sortOrder: c.sortOrder ?? i,
+                  })),
+                },
               },
-              watchers: {
-                create: tpl.watchers.map((w) => ({ employeeId: w.employeeId })),
+            });
+            await this.collab.notify(
+              tpl.organizationId,
+              recipients,
+              {
+                type: 'TASK_ASSIGNED',
+                title: 'Được giao việc: ' + occurrence.title,
+                actorId: tpl.createdById,
+                taskId: occurrence.id,
+                projectId: occurrence.projectId,
               },
-              checklist: {
-                create: tpl.checklist.map((c, i) => ({
-                  title: c.title,
-                  isDone: false,
-                  sortOrder: c.sortOrder ?? i,
-                })),
-              },
-            },
+              tx,
+            );
           });
+          await this.collab.invalidateInbox(tpl.organizationId, recipients);
           created += 1;
         } catch (e) {
           // unique violation = already exists (no duplicate)
@@ -932,6 +952,7 @@ export class WorkInsightsService {
       id: t.id,
       title: t.title,
       projectId: t.projectId,
+      organizationId: (t as { organizationId?: string }).organizationId,
       project: t.project,
       columnId: t.columnId,
       columnKey: t.column.key,
@@ -962,60 +983,6 @@ export class WorkInsightsService {
   }
 
   private async assertTaskWrite(organizationId: string, user: AuthUser, taskId: string) {
-    const scope = await resolveWorkScope(this.prisma, organizationId, user);
-    const task = await this.prisma.workTask.findFirst({
-      where: { id: taskId, organizationId, deletedAt: null },
-      include: { assignees: true, watchers: true },
-    });
-    if (!task) throw new NotFoundException('Không tìm thấy công việc');
-    assertCanWriteTask(
-      user,
-      {
-        createdById: task.createdById,
-        assignerId: task.assignerId,
-        assigneeIds: task.assignees.map((a) => a.employeeId),
-        watcherIds: task.watchers.map((w) => w.employeeId),
-      },
-      scope,
-    );
-    return task;
-  }
-
-  private assertVisible(
-    user: AuthUser,
-    scope: Awaited<ReturnType<typeof resolveWorkScope>>,
-    task: {
-      createdById: string | null;
-      assignerId: string | null;
-      assignees: { employeeId: string }[];
-      watchers: { employeeId: string }[];
-    },
-  ) {
-    if (scope.mode === 'all') return;
-    try {
-      assertCanWriteTask(
-        user,
-        {
-          createdById: task.createdById,
-          assignerId: task.assignerId,
-          assigneeIds: task.assignees.map((a) => a.employeeId),
-          watcherIds: task.watchers.map((w) => w.employeeId),
-        },
-        scope,
-      );
-    } catch {
-      const me = user.employeeId;
-      const related = [
-        task.createdById,
-        task.assignerId,
-        ...task.assignees.map((a) => a.employeeId),
-        ...task.watchers.map((w) => w.employeeId),
-      ];
-      if (scope.mode === 'ids' && related.some((id) => id && scope.employeeIds.includes(id))) {
-        return;
-      }
-      if (me && related.includes(me)) return;
-      throw new ForbiddenException('Không có quyền xem công việc này');
-    }
+    return requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'edit');
   }
 }

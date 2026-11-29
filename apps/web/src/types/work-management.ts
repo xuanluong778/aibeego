@@ -34,6 +34,20 @@ export type WorkCustomFieldDef = {
 };
 
 export interface WorkTask {
+  version: number;
+  capabilities?: {
+    read: boolean;
+    edit: boolean;
+    toggleChecklist: boolean;
+    manageChecklist: boolean;
+    manageMembers: boolean;
+    deleteFiles: boolean;
+    deleteTask: boolean;
+    archive: boolean;
+    review: boolean;
+    manageAccess: boolean;
+  };
+  memberAccess?: Array<{ userId: string; level: string; source: string; canDeleteFiles: boolean }>;
   id: string;
   organizationId: string;
   projectId: string;
@@ -193,6 +207,7 @@ export interface CreateWorkTaskInput {
   labels?: string[];
   progress?: number;
   checklist?: Array<{
+    id?: string;
     title: string;
     isDone?: boolean;
     sortOrder?: number;
@@ -206,6 +221,7 @@ export interface CreateWorkTaskInput {
 export type UpdateWorkTaskInput = Partial<
   Omit<CreateWorkTaskInput, 'description' | 'assignerId' | 'startDate' | 'deadline'>
 > & {
+  expectedVersion?: number;
   description?: string | null;
   assignerId?: string | null;
   startDate?: string | null;

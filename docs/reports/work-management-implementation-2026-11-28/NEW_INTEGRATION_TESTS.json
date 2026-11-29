@@ -1,0 +1,216 @@
+{
+  "status": "PASS",
+  "count": 42,
+  "results": [
+    {
+      "stage": 2,
+      "name": "Cross-org context denied before consent",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Invitation duplicate is idempotent",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Pending invitation hides task title and ID",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Wrong recipient cannot accept",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Concurrent acceptance creates one membership and one grant",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Guest OWNER never inherits OWNER in sender workspace",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Primary account org role employee preserved",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Guest cannot invite self to unrelated task",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Same-org employee mismatch rejected",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Revocation is immediately effective despite cached auth",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Expired invitation rejected",
+      "status": "PASS"
+    },
+    {
+      "stage": 2,
+      "name": "Unverified email cannot accept",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Assigned guest reads task and EDIT capability",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Editor updates content",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Editor cannot add/delete checklist or replace sender",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Owner creates checklist with stable IDs",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Assignee ticks own checklist item",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Stale concurrent save returns one conflict and preserves data",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "VIEW overrides assignment edit in all write paths",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Editor cannot grant permission, archive, delete or review",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Uploader cannot delete without sender delegation",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Explicit file-delete grant permits soft delete",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "NONE revokes reads, lists, comments and files",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Cross-tenant IDs remain inaccessible",
+      "status": "PASS"
+    },
+    {
+      "stage": 3,
+      "name": "Assigned task yields visible project and scoped counts",
+      "status": "PASS"
+    },
+    {
+      "stage": 4,
+      "name": "Task plus assignment plus notification commit together",
+      "status": "PASS"
+    },
+    {
+      "stage": 4,
+      "name": "Unlinked profile receives generic invitation without private content",
+      "status": "PASS"
+    },
+    {
+      "stage": 4,
+      "name": "Accepted profile can open task and durable notification",
+      "status": "PASS"
+    },
+    {
+      "stage": 4,
+      "name": "Repeated delivery of same assignment event is idempotent",
+      "status": "PASS"
+    },
+    {
+      "stage": 4,
+      "name": "Read receipt persists and is recipient-only",
+      "status": "PASS"
+    },
+    {
+      "stage": 4,
+      "name": "Failed notification rolls back task creation",
+      "status": "PASS"
+    },
+    {
+      "stage": 4,
+      "name": "Removing assignments removes derived access and hides stale notifications",
+      "status": "PASS"
+    },
+    {
+      "stage": 4,
+      "name": "Self assignment does not notify sender",
+      "status": "PASS"
+    },
+    {
+      "stage": 4,
+      "name": "Only explicitly granted task is visible in foreign workspace",
+      "status": "PASS"
+    },
+    {
+      "stage": 5,
+      "name": "Undated NEW assignment appears in existing My Work bucket",
+      "status": "PASS"
+    },
+    {
+      "stage": 5,
+      "name": "Checklist-only assignment appears and opens without synthetic watcher",
+      "status": "PASS"
+    },
+    {
+      "stage": 5,
+      "name": "Profile aggregates assignments across accepted workspaces",
+      "status": "PASS"
+    },
+    {
+      "stage": 5,
+      "name": "Roster exposes only collaboration fields",
+      "status": "PASS"
+    },
+    {
+      "stage": 5,
+      "name": "Explicit VIEW task remains visible but not editable",
+      "status": "PASS"
+    },
+    {
+      "stage": 5,
+      "name": "Work context header never scopes unrelated modules",
+      "status": "PASS"
+    },
+    {
+      "stage": 5,
+      "name": "Query cache identity changes with account and workspace",
+      "status": "PASS"
+    },
+    {
+      "stage": 5,
+      "name": "Task links carry correct workspace and project",
+      "status": "PASS"
+    }
+  ]
+}

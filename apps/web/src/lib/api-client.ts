@@ -1,6 +1,11 @@
+import { workContextHeaders } from './work-context';
 import { authStorage } from './auth-storage';
 import { getStoredAffiliateRef } from './affiliate-ref';
-import { publishAuthMessage, waitForPeerAccessToken, withRefreshCoordination } from './auth-coordinator';
+import {
+  publishAuthMessage,
+  waitForPeerAccessToken,
+  withRefreshCoordination,
+} from './auth-coordinator';
 import { accessTokenExpiringSoon, shouldReuseStoredTokenAfterLock } from './auth-session-policy';
 
 function resolveApiUrl(): string {
@@ -18,9 +23,7 @@ function resolveApiUrl(): string {
     return window.location.origin;
   }
   return (
-    process.env.API_INTERNAL_URL?.trim() ||
-    fromEnv?.replace(/\/$/, '') ||
-    'http://localhost:4000'
+    process.env.API_INTERNAL_URL?.trim() || fromEnv?.replace(/\/$/, '') || 'http://localhost:4000'
   );
 }
 
@@ -79,7 +82,10 @@ function throwApiError(res: Response, body: Record<string, unknown>) {
     (body.code === 'SUBSCRIPTION_REQUIRED' || body.code === 'TRIAL_EXPIRED')
   ) {
     const dest = typeof body.redirectTo === 'string' ? body.redirectTo : '/pricing';
-    if (!window.location.pathname.startsWith('/pricing')) {
+    if (
+      !window.location.pathname.startsWith('/pricing') &&
+      !window.location.pathname.startsWith('/work-management')
+    ) {
       const reason = body.code === 'TRIAL_EXPIRED' ? 'trial_expired' : 'subscription_required';
       window.location.replace(`${dest}?reason=${reason}`);
     }
@@ -219,6 +225,7 @@ export async function apiClient<T>(
   const { auth = true, ...init } = options;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...workContextHeaders(path),
     ...((init.headers as Record<string, string>) ?? {}),
   };
 
@@ -291,7 +298,7 @@ export async function apiClient<T>(
 
 export async function apiUpload<T>(path: string, formData: FormData): Promise<T> {
   const epochAtRequest = authStorage.getSessionEpoch();
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...workContextHeaders(path) };
   let token = authStorage.getAccessToken();
   if (accessTokenNeedsRefresh(token)) {
     const refreshed = await refreshAccessToken();
@@ -347,7 +354,7 @@ export async function apiUpload<T>(path: string, formData: FormData): Promise<T>
 
 export async function apiDownload(path: string): Promise<{ blob: Blob; filename: string }> {
   const epochAtRequest = authStorage.getSessionEpoch();
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...workContextHeaders(path) };
   let token = authStorage.getAccessToken();
   if (accessTokenNeedsRefresh(token)) {
     const refreshed = await refreshAccessToken();

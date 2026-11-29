@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Owner legacy form sends current version and preserves checklist IDs, completion, assignee and dates",
+      "status": "PASS",
+      "durationMs": 3720
+    },
+    {
+      "name": "Renaming a checklist line in the legacy owner form preserves its ID, assignment and dates",
+      "status": "PASS",
+      "durationMs": 2645
+    },
+    {
+      "name": "Assigned cross-workspace editor uses scoped roster and saves content without owner-only fields",
+      "status": "PASS",
+      "durationMs": 2646
+    },
+    {
+      "name": "A stale legacy form returns 409 and shows error without overwriting concurrent changes",
+      "status": "PASS",
+      "durationMs": 3695
+    },
+    {
+      "name": "VIEW recipient cannot open an enabled edit action in the existing board menu",
+      "status": "PASS",
+      "durationMs": 1783
+    },
+    {
+      "name": "Legacy edit form has no browser runtime exceptions",
+      "status": "PASS",
+      "durationMs": 0
+    }
+  ],
+  "runtimeErrors": []
+}

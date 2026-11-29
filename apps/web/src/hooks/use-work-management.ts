@@ -1,3 +1,6 @@
+import { workContextHeaders, workKey } from '@/lib/work-context';
+import type { AuthUser } from '@/types/api';
+import type { HrmEmployee } from '@/types/hrm';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient, apiUpload } from '@/lib/api-client';
 import type {
@@ -20,7 +23,7 @@ const KEY = ['work-management'] as const;
 
 export function useWorkTask(taskId: string | null | undefined) {
   return useQuery({
-    queryKey: [...KEY, 'task', taskId],
+    queryKey: [...workKey(), 'task', taskId],
     queryFn: () => apiClient<WorkTask>(`/work-management/tasks/${taskId}`),
     enabled: !!taskId,
   });
@@ -29,14 +32,14 @@ export function useWorkTask(taskId: string | null | undefined) {
 export function useWorkProjects(includeArchived = false) {
   const qs = includeArchived ? '?includeArchived=1' : '';
   return useQuery({
-    queryKey: [...KEY, 'projects', includeArchived],
-    queryFn: () => apiClient<WorkProject[]>(`/work-management/projects${qs}`),
+    queryKey: [...workKey(), 'projects', includeArchived],
+    queryFn: () => apiClient<WorkProject[]>(`/work-workspaces/projects${qs}`),
   });
 }
 
 export function useWorkProject(id: string | null) {
   return useQuery({
-    queryKey: [...KEY, 'project', id],
+    queryKey: [...workKey(), 'project', id],
     queryFn: () => apiClient<WorkProjectDetail>(`/work-management/projects/${id}`),
     enabled: !!id,
   });
@@ -88,7 +91,7 @@ export function useUpdateWorkTask() {
       }),
     onSuccess: (data) => {
       if (data?.id) {
-        qc.setQueryData([...KEY, 'task', data.id], data);
+        qc.setQueryData([...workKey(data.organizationId), 'task', data.id], data);
       }
       qc.invalidateQueries({ queryKey: KEY });
     },
@@ -144,7 +147,7 @@ export function useSoftDeleteWorkTask() {
 
 export function useWorkComments(taskId: string | null) {
   return useQuery({
-    queryKey: [...KEY, 'comments', taskId],
+    queryKey: [...workKey(), 'comments', taskId],
     queryFn: () => apiClient<WorkComment[]>(`/work-management/tasks/${taskId}/comments`),
     enabled: !!taskId,
   });
@@ -170,10 +173,10 @@ export function useCreateWorkComment() {
         }),
       }),
     onSuccess: (_data, vars) => {
-      qc.invalidateQueries({ queryKey: [...KEY, 'comments', vars.taskId] });
-      qc.invalidateQueries({ queryKey: [...KEY, 'project'] });
-      qc.invalidateQueries({ queryKey: [...KEY, 'task', vars.taskId] });
-      qc.invalidateQueries({ queryKey: [...KEY, 'notifications'] });
+      qc.invalidateQueries({ queryKey: [...workKey(), 'comments', vars.taskId] });
+      qc.invalidateQueries({ queryKey: [...workKey(), 'project'] });
+      qc.invalidateQueries({ queryKey: [...workKey(), 'task', vars.taskId] });
+      qc.invalidateQueries({ queryKey: [...workKey(), 'notifications'] });
     },
   });
 }
@@ -196,14 +199,14 @@ export function useDeleteWorkComment() {
     mutationFn: (id: string) => apiClient(`/work-management/comments/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEY });
-      qc.invalidateQueries({ queryKey: [...KEY, 'project'] });
+      qc.invalidateQueries({ queryKey: [...workKey(), 'project'] });
     },
   });
 }
 
 export function useTaskFiles(taskId: string | null) {
   return useQuery({
-    queryKey: [...KEY, 'files', taskId],
+    queryKey: [...workKey(), 'files', taskId],
     queryFn: () => apiClient<WorkAttachment[]>(`/work-management/tasks/${taskId}/files`),
     enabled: !!taskId,
   });
@@ -211,7 +214,7 @@ export function useTaskFiles(taskId: string | null) {
 
 export function useProjectDocuments(projectId: string | null) {
   return useQuery({
-    queryKey: [...KEY, 'documents', projectId],
+    queryKey: [...workKey(), 'documents', projectId],
     queryFn: () => apiClient<WorkAttachment[]>(`/work-management/projects/${projectId}/documents`),
     enabled: !!projectId,
   });
@@ -226,9 +229,9 @@ export function useUploadTaskFile(taskId: string) {
       return apiUpload<WorkAttachment>(`/work-management/tasks/${taskId}/files`, fd);
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: [...KEY, 'files', taskId] });
-      qc.invalidateQueries({ queryKey: [...KEY, 'documents'] });
-      qc.invalidateQueries({ queryKey: [...KEY, 'notifications'] });
+      qc.invalidateQueries({ queryKey: [...workKey(), 'files', taskId] });
+      qc.invalidateQueries({ queryKey: [...workKey(), 'documents'] });
+      qc.invalidateQueries({ queryKey: [...workKey(), 'notifications'] });
     },
   });
 }
@@ -241,7 +244,7 @@ export function useUploadProjectDocument(projectId: string) {
       fd.append('file', file);
       return apiUpload<WorkAttachment>(`/work-management/projects/${projectId}/documents`, fd);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, 'documents', projectId] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...workKey(), 'documents', projectId] }),
   });
 }
 
@@ -291,7 +294,7 @@ export function useRequestFix() {
 
 export function useTaskStatusHistory(taskId: string | null) {
   return useQuery({
-    queryKey: [...KEY, 'history', taskId],
+    queryKey: [...workKey(), 'history', taskId],
     queryFn: () =>
       apiClient<WorkStatusHistory[]>(`/work-management/tasks/${taskId}/status-history`),
     enabled: !!taskId,
@@ -300,7 +303,7 @@ export function useTaskStatusHistory(taskId: string | null) {
 
 export function useTaskReviewEvents(taskId: string | null) {
   return useQuery({
-    queryKey: [...KEY, 'reviews', taskId],
+    queryKey: [...workKey(), 'reviews', taskId],
     queryFn: () => apiClient<WorkReviewEvent[]>(`/work-management/tasks/${taskId}/review-events`),
     enabled: !!taskId,
   });
@@ -308,7 +311,7 @@ export function useTaskReviewEvents(taskId: string | null) {
 
 export function useWorkNotifications() {
   return useQuery({
-    queryKey: [...KEY, 'notifications'],
+    queryKey: [...workKey(), 'notifications'],
     queryFn: () => apiClient<WorkNotification[]>(`/work-management/notifications`),
     refetchInterval: 60_000,
   });
@@ -319,7 +322,7 @@ export function useMarkNotificationRead() {
   return useMutation({
     mutationFn: (id: string) =>
       apiClient(`/work-management/notifications/${id}/read`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, 'notifications'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...workKey(), 'notifications'] }),
   });
 }
 
@@ -327,7 +330,7 @@ export function useMarkAllNotificationsRead() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => apiClient(`/work-management/notifications/read-all`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, 'notifications'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...workKey(), 'notifications'] }),
   });
 }
 
@@ -346,7 +349,7 @@ export type WorkTimeLog = {
 
 export function useTaskTimeLogs(taskId: string | null) {
   return useQuery({
-    queryKey: [...KEY, 'time-logs', taskId],
+    queryKey: [...workKey(), 'time-logs', taskId],
     queryFn: () => apiClient<WorkTimeLog[]>(`/work-management/tasks/${taskId}/time-logs`),
     enabled: !!taskId,
   });
@@ -356,7 +359,7 @@ export function useStartTaskTimer(taskId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => apiClient(`/work-management/tasks/${taskId}/time/start`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, 'time-logs', taskId] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...workKey(), 'time-logs', taskId] }),
   });
 }
 
@@ -364,7 +367,7 @@ export function usePauseTaskTimer(taskId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => apiClient(`/work-management/tasks/${taskId}/time/pause`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, 'time-logs', taskId] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...workKey(), 'time-logs', taskId] }),
   });
 }
 
@@ -372,7 +375,7 @@ export function useStopTaskTimer(taskId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => apiClient(`/work-management/tasks/${taskId}/time/stop`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, 'time-logs', taskId] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...workKey(), 'time-logs', taskId] }),
   });
 }
 
@@ -384,7 +387,7 @@ export function useManualTaskTime(taskId: string) {
         method: 'POST',
         body: JSON.stringify(body),
       }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...KEY, 'time-logs', taskId] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...workKey(), 'time-logs', taskId] }),
   });
 }
 
@@ -411,10 +414,16 @@ export type MyWorkData = {
 
 export function useWorkMyWork() {
   return useQuery({
-    queryKey: [...KEY, 'my-work'],
+    queryKey: [...workKey(), 'my-work'],
     queryFn: () => apiClient<MyWorkData>('/work-management/my-work'),
     retry: (count, err) => {
-      if (err && typeof err === 'object' && 'statusCode' in err && (err as { statusCode: number }).statusCode === 401) return false;
+      if (
+        err &&
+        typeof err === 'object' &&
+        'statusCode' in err &&
+        (err as { statusCode: number }).statusCode === 401
+      )
+        return false;
       return count < 1;
     },
   });
@@ -424,7 +433,7 @@ export type CalendarEvent = MyWorkBucketTask & { date: string | null };
 
 export function useWorkCalendar(from: string, to: string) {
   return useQuery({
-    queryKey: [...KEY, 'calendar', from, to],
+    queryKey: [...workKey(), 'calendar', from, to],
     queryFn: () =>
       apiClient<{ events: CalendarEvent[]; timezone: string }>(
         `/work-management/calendar?from=${from}&to=${to}`,
@@ -457,15 +466,14 @@ export type DashboardData = {
 
 export function useWorkDashboard(groupBy: 'employee' | 'project' = 'employee') {
   return useQuery({
-    queryKey: [...KEY, 'dashboard', groupBy],
-    queryFn: () =>
-      apiClient<DashboardData>(`/work-management/dashboard?groupBy=${groupBy}`),
+    queryKey: [...workKey(), 'dashboard', groupBy],
+    queryFn: () => apiClient<DashboardData>(`/work-management/dashboard?groupBy=${groupBy}`),
   });
 }
 
 export function useEmployeeWorkStats(employeeId: string | null) {
   return useQuery({
-    queryKey: [...KEY, 'employee-stats', employeeId],
+    queryKey: [...workKey(), 'employee-stats', employeeId],
     queryFn: () => apiClient(`/work-management/employees/${employeeId}/stats`),
     enabled: !!employeeId,
   });
@@ -504,7 +512,7 @@ export function useExportWorkReport() {
       const baseUrl = getApiBaseUrl();
       const token = authStorage.getAccessToken();
       const res = await fetch(`${baseUrl}${url}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { ...workContextHeaders(url), Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error(await res.text());
       const blob = await res.blob();
@@ -518,5 +526,45 @@ export function useExportWorkReport() {
       a.click();
       URL.revokeObjectURL(a.href);
     },
+  });
+}
+
+export function useWorkRoster(taskId?: string | null) {
+  return useQuery({
+    queryKey: [...workKey(), 'roster', taskId || 'board'],
+    queryFn: () =>
+      apiClient<{ items: Array<HrmEmployee & { userId?: string | null }> }>(
+        `/work-workspaces/roster${taskId ? '?taskId=' + taskId : ''}`,
+      ),
+  });
+}
+export function useWorkContext() {
+  return useQuery({
+    queryKey: [...workKey(), 'context'],
+    queryFn: () => apiClient<AuthUser>('/work-workspaces/context'),
+  });
+}
+export function useToggleWorkChecklist() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      taskId,
+      itemId,
+      ...body
+    }: {
+      taskId: string;
+      itemId: string;
+      isDone: boolean;
+      expectedVersion: number;
+    }) =>
+      apiClient<WorkTask>(`/work-management/tasks/${taskId}/checklist/${itemId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      }),
+    onSuccess: (data) => {
+      qc.setQueryData([...workKey(data.organizationId), 'task', data.id], data);
+      void qc.invalidateQueries({ queryKey: KEY });
+    },
+    onError: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }

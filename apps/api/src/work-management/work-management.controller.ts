@@ -25,6 +25,8 @@ import { WorkManagementService } from './work-management.service';
 import { WorkCollabService } from './work-collab.service';
 import { WorkInsightsService } from './work-insights.service';
 import { WORK_PERMISSIONS } from './work-management.constants';
+import { WorkContextGuard } from './work-context.guard';
+import { SetWorkTaskAccessDto, ToggleWorkChecklistDto } from './dto/work-access.dto';
 import {
   AuditQueryDto,
   CalendarQueryDto,
@@ -44,7 +46,7 @@ import {
 } from './dto/work-management.dto';
 
 @Controller('work-management')
-@UseGuards(JwtAuthGuard, TenantGuard, PermissionsGuard)
+@UseGuards(JwtAuthGuard, WorkContextGuard, TenantGuard, PermissionsGuard)
 export class WorkManagementController {
   constructor(
     private readonly service: WorkManagementService,
@@ -162,6 +164,27 @@ export class WorkManagementController {
   }
 
   // ── Review ───────────────────────────────────────────────────────────────
+
+  @Patch('tasks/:id/access')
+  @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
+  setTaskAccess(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: SetWorkTaskAccessDto,
+  ) {
+    return this.service.setTaskAccess(user.organizationId, user, id, dto);
+  }
+
+  @Patch('tasks/:id/checklist/:itemId')
+  @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
+  toggleChecklist(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('itemId') itemId: string,
+    @Body() dto: ToggleWorkChecklistDto,
+  ) {
+    return this.service.toggleChecklist(user.organizationId, user, id, itemId, dto);
+  }
 
   @Post('tasks/:id/submit-review')
   @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
@@ -335,10 +358,7 @@ export class WorkManagementController {
 
   @Get('dashboard')
   @RequirePermissions(WORK_PERMISSIONS.TASK_READ)
-  dashboard(
-    @CurrentUser() user: AuthUser,
-    @Query('groupBy') groupBy?: string,
-  ) {
+  dashboard(@CurrentUser() user: AuthUser, @Query('groupBy') groupBy?: string) {
     const mode = groupBy === 'project' ? 'project' : 'employee';
     return this.insights.dashboard(user.organizationId, user, mode);
   }
@@ -396,11 +416,7 @@ export class WorkManagementController {
 
   @Post('tasks/:id/time/manual')
   @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
-  manualTime(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @Body() dto: ManualTimeDto,
-  ) {
+  manualTime(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: ManualTimeDto) {
     return this.insights.manualTime(user.organizationId, user, id, {
       durationMinutes: dto.durationMinutes,
       note: dto.note,

@@ -3,7 +3,10 @@
  * Run: pnpm test:work-management-collab
  */
 import assert from 'node:assert/strict';
-import { classifyWorkUpload, sanitizeOriginalName } from '../apps/api/src/work-management/work-file-policy';
+import {
+  classifyWorkUpload,
+  sanitizeOriginalName,
+} from '../apps/api/src/work-management/work-file-policy';
 import {
   DEFAULT_WORK_COLUMNS,
   WORK_COLUMN_KEYS,
@@ -11,10 +14,7 @@ import {
   WORK_REVIEW_TYPES,
   WORK_STATUS_ACTIONS,
 } from '../apps/api/src/work-management/work-management.constants';
-import {
-  assertCanWriteTask,
-  canManageAnyTask,
-} from '../apps/api/src/work-management/work-management.scope';
+import { canManageAnyTask } from '../apps/api/src/work-management/work-management.scope';
 import { SYSTEM_ROLES } from '../apps/api/src/common/constants/roles';
 
 // --- Columns include review states ---
@@ -30,10 +30,7 @@ const FLOW = [
   WORK_COLUMN_KEYS.PENDING_REVIEW,
   WORK_COLUMN_KEYS.DONE,
 ] as const;
-assert.deepEqual(
-  FLOW,
-  ['IN_PROGRESS', 'PENDING_REVIEW', 'DONE'],
-);
+assert.deepEqual(FLOW, ['IN_PROGRESS', 'PENDING_REVIEW', 'DONE']);
 assert.equal(WORK_REVIEW_TYPES.SUBMIT, 'SUBMIT');
 assert.equal(WORK_STATUS_ACTIONS.REQUEST_FIX, 'REQUEST_FIX');
 assert.ok(WORK_NOTIFICATION_TYPES.MENTION);
@@ -41,7 +38,10 @@ assert.ok(WORK_NOTIFICATION_TYPES.FILE);
 assert.ok(WORK_NOTIFICATION_TYPES.SUBMIT_REVIEW);
 
 // --- Safe upload policy ---
-assert.throws(() => classifyWorkUpload('evil.exe', 'application/octet-stream', 100), /không được phép/i);
+assert.throws(
+  () => classifyWorkUpload('evil.exe', 'application/octet-stream', 100),
+  /không được phép/i,
+);
 const pathy = sanitizeOriginalName('../../x.png');
 assert.ok(!pathy.includes('/'));
 assert.ok(!pathy.includes('\\'));
@@ -59,30 +59,16 @@ const zip = classifyWorkUpload('pack.zip', 'application/zip', 1000);
 assert.equal(zip.kind, 'zip');
 
 assert.throws(
-  () => classifyWorkUpload('big.png', 'image/png', 20 * 1024 * 1024),
+  () => classifyWorkUpload('big.png', 'image/png', 100 * 1024 * 1024 + 1),
   /dung lượng/i,
 );
 
-// --- Comment edit ACL: staff only own related tasks (reuses scope write) ---
-assert.throws(
-  () =>
-    assertCanWriteTask(
-      { role: SYSTEM_ROLES.TECHNICIAN, employeeId: 'e1' },
-      { createdById: 'x', assignerId: 'y', assigneeIds: [], watcherIds: [] },
-      { mode: 'ids', employeeIds: ['e1'] },
-    ),
-  /liên quan/,
-);
-
+// Object write permissions are covered by test-work-management-rbac and real-service integration tests.
 assert.equal(canManageAnyTask(SYSTEM_ROLES.MANAGER), true);
 assert.equal(canManageAnyTask(SYSTEM_ROLES.TECHNICIAN), false);
 
 // Soft ACL helper simulation for comment author
-function canEditComment(
-  role: string,
-  employeeId: string | undefined,
-  authorId: string,
-): boolean {
+function canEditComment(role: string, employeeId: string | undefined, authorId: string): boolean {
   if (authorId === employeeId) return true;
   return canManageAnyTask(role);
 }

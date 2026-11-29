@@ -119,8 +119,10 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       const room = `org:${payload.organizationId}`;
       client.data.orgRoom = room;
       client.join(room);
+      client.join(`user:${user.id}`);
 
-      const recheckMs = parseInt(this.config.get<string>('AUTH_SOCKET_RECHECK_MS', '30000'), 10) || 30_000;
+      const recheckMs =
+        parseInt(this.config.get<string>('AUTH_SOCKET_RECHECK_MS', '30000'), 10) || 30_000;
       const timer = setInterval(() => {
         void this.enforceSocketMembership(client).then((ok) => {
           if (!ok) {
@@ -162,6 +164,11 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   emitToOrg(organizationId: string, event: string, payload: unknown) {
     this.server.to(`org:${organizationId}`).emit(event, payload);
+  }
+
+  /** Invalidation only; private task content is loaded through fresh HTTP access checks. */
+  broadcastWorkInbox(userId: string) {
+    this.server?.to(`user:${userId}`).emit('work:inbox-changed', {});
   }
 
   private broadcastToOrg(organizationId: string, event: string, payload: unknown) {

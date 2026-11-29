@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Assigned guest reads task and EDIT capability",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor updates content",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor cannot add/delete checklist or replace sender",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner creates checklist with stable IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "Assignee ticks own checklist item",
+      "status": "PASS"
+    },
+    {
+      "name": "Stale concurrent save returns one conflict and preserves data",
+      "status": "PASS"
+    },
+    {
+      "name": "VIEW overrides assignment edit in all write paths",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor cannot grant permission, archive, delete or review",
+      "status": "PASS"
+    },
+    {
+      "name": "Uploader cannot delete without sender delegation",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit file-delete grant permits soft delete",
+      "status": "PASS"
+    },
+    {
+      "name": "NONE revokes reads, lists, comments and files",
+      "status": "PASS"
+    },
+    {
+      "name": "Cross-tenant IDs remain inaccessible",
+      "status": "PASS"
+    },
+    {
+      "name": "Assigned task yields visible project and scoped counts",
+      "status": "PASS"
+    }
+  ]
+}

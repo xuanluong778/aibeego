@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-11-28T15:30:54.985Z",
+  "timezone": "Asia/Saigon",
+  "featureStatus": "PASS",
+  "completedStages": 6,
+  "apiBuild": "PASS",
+  "newIntegrationCases": 42,
+  "existingServiceCases": {
+    "passed": 35,
+    "failed": 0
+  },
+  "existingSuites": 6,
+  "migrationCases": 8,
+  "identityCases": 5,
+  "liveBrowserApiCases": 18,
+  "socket": {
+    "status": "PASS",
+    "events": 12,
+    "unrelatedEvents": 0,
+    "privatePayloads": 0
+  },
+  "ui": {
+    "originalStyleAttributes": 561,
+    "styleStatus": "PASS",
+    "mobile": {
+      "status": "PASS",
+      "rect": {
+        "x": 8,
+        "y": 25.3203125,
+        "width": 374,
+        "height": 793.359375,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "cssWidth": "374px",
+        "transform": "matrix(1, 0, 0, 1, -187, -396.68)"
+      },
+      "screenshot": "browser/mobile-layout.png"
+    }
+  },
+  "sourcePreservation": {
+    "outsideFeatureDiffMatchesBaseline": true,
+    "outsideFeatureDiffSha256": "0ee46d81dfae38e71b5805b2b61745205237790359db1d23b88504e913b49a0b",
+    "indexUnchanged": true
+  },
+  "sourceFiles": 42,
+  "webTypecheck": {
+    "status": "FAIL_EXISTING_BASELINE",
+    "before": 129,
+    "after": 127,
+    "newDiagnostics": 0
+  },
+  "production": {
+    "databaseMutations": 0,
+    "deployed": false,
+    "migrationsApplied": false
+  },
+  "preDeploymentAudit": {
+    "transaction": "READ ONLY",
+    "mutations": 0,
+    "qaRows": 9
+  },
+  "qaResources": "All four QA containers stopped after tests; no production containers changed",
+  "legacyBoardFormCases": 6
+}

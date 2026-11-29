@@ -1,4 +1,5 @@
 'use client';
+import { WorkTaskAccessControls } from './work-task-access-controls';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -38,6 +39,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
   useWorkTask,
+  useToggleWorkChecklist,
+  useWorkRoster,
+  useWorkContext,
   useCreateWorkTask,
   useUpdateWorkTask,
   useWorkComments,
@@ -152,9 +156,7 @@ function DescriptionReadView({ text }: { text: string }) {
         }
         const link = trimmed.match(/^\[([^\]]+)\]\((attachment:[^)]+|https?:\/\/[^)]+)\)/);
         if (link) {
-          const href = link[2]!.startsWith('attachment:')
-            ? undefined
-            : link[2];
+          const href = link[2]!.startsWith('attachment:') ? undefined : link[2];
           if (href) {
             return (
               <a
@@ -199,16 +201,20 @@ export function WorkTaskDetailDialog({
   initialTask,
   open,
   onOpenChange,
-  employees,
+  employees: initialEmployees,
 }: WorkTaskDetailDialogProps) {
   const t = useT();
   const taskQ = useWorkTask(open ? taskId : null);
-  const task = taskQ.data ?? (initialTask?.id === taskId ? initialTask : null) ?? null;
-  const currentUser = useCurrentUser();
-  const canReview = !!currentUser.data && (
-    ['OWNER', 'SUPER_ADMIN', 'HR', 'MANAGER'].includes(currentUser.data.role)
-    || (!!currentUser.data.employeeId && currentUser.data.employeeId === task?.assignerId)
-  );
+  const task = taskQ.isError
+    ? null
+    : (taskQ.data ?? (initialTask?.id === taskId ? initialTask : null) ?? null);
+  const currentUser = useWorkContext();
+  const roster = useWorkRoster(taskId);
+  const employees = roster.data?.items ?? initialEmployees;
+  const canEdit = !!task?.capabilities?.edit;
+  const canManage = !!task?.capabilities?.manageChecklist;
+  const toggleChecklist = useToggleWorkChecklist();
+  const canReview = !!task?.capabilities?.review;
   const updateTask = useUpdateWorkTask();
   const createTask = useCreateWorkTask();
   const archiveTask = useArchiveWorkTask();
@@ -355,10 +361,11 @@ export function WorkTaskDetailDialog({
 
   function toChecklistPayload(items: WorkChecklistDraftItem[]) {
     return items.map((c, i) => ({
+      ...(c.id ? { id: c.id } : {}),
       title: c.title,
       isDone: c.isDone,
       sortOrder: i,
-      // Luôn gửi đủ các trường: server thay toàn bộ checklist mỗi lần lưu, thiếu là mất người/ngày đã đặt.
+      // Preserve stable IDs and optional assignment/date values when editing structure.
       assigneeId: c.assigneeId || null,
       startDate: c.startDate || null,
       dueDate: c.dueDate || null,
@@ -369,10 +376,14 @@ export function WorkTaskDetailDialog({
     partial: UpdateWorkTaskInput,
     opts?: { syncDesc?: boolean; onDone?: (t: WorkTask) => void },
   ) {
-    if (!taskId) return;
+    if (!taskId || !canEdit || updateTask.isPending) return;
     updateTask.mutate(
-      { id: taskId, ...partial },
+      { id: taskId, expectedVersion: task?.version, ...partial },
       {
+        onError: (error) => {
+          setChecklistError(error.message);
+          if (error instanceof ApiError && error.statusCode === 409) void taskQ.refetch();
+        },
         onSuccess: (updated) => {
           if (opts?.syncDesc) {
             setSavedDescription(updated.description || '');
@@ -380,6 +391,8 @@ export function WorkTaskDetailDialog({
             setDescEditing(false);
           }
           if (partial.title !== undefined) setTitle(updated.title);
+          if (partial.checklist !== undefined) setChecklist(toChecklistDraft(updated.checklist));
+          setChecklistError(null);
           opts?.onDone?.(updated);
         },
       },
@@ -398,8 +411,7 @@ export function WorkTaskDetailDialog({
         labels,
         startDate: startDate || null,
         deadline: deadline || null,
-        assigneeIds,
-        checklist: toChecklistPayload(checklist),
+        ...(canManage ? { assigneeIds, checklist: toChecklistPayload(checklist) } : {}),
       },
       { syncDesc: true },
     );
@@ -411,11 +423,13 @@ export function WorkTaskDetailDialog({
   }
 
   function persistAssignees(next: string[]) {
+    if (!canManage) return;
     setAssigneeIds(next);
     patchTask({ assigneeIds: next });
   }
 
   function persistChecklist(next: WorkChecklistDraftItem[]) {
+    if (!canManage) return;
     setChecklist(next);
     setShowChecklist(true);
     if (next.length > 0 && next.every((c) => c.isDone)) {
@@ -467,6 +481,7 @@ export function WorkTaskDetailDialog({
 
   /** Thêm nhiều hạng mục một lần: mỗi dòng trong ô nhập = 1 mục. */
   function addChecklistItemsFromText() {
+    if (!canManage) return;
     const titles = parseChecklistLines(newCheckItem);
     if (titles.length === 0) return;
     const next = [
@@ -482,6 +497,7 @@ export function WorkTaskDetailDialog({
   }
 
   function addChecklistFromPopover() {
+    if (!canManage) return;
     const name = checklistTitle.trim() || 'Việc cần làm';
     setChecklistTitle(name);
     setShowChecklist(true);
@@ -496,13 +512,11 @@ export function WorkTaskDetailDialog({
 
   function saveDescriptionOnly() {
     if (!taskId) return;
-    patchTask(
-      { description: description.trim() || null },
-      { syncDesc: true },
-    );
+    patchTask({ description: description.trim() || null }, { syncDesc: true });
   }
 
   function deleteChecklist() {
+    if (!canManage) return;
     if (checklist.length > 0 && !window.confirm('Xóa toàn bộ danh sách việc cần làm?')) return;
     setChecklist([]);
     setShowChecklist(false);
@@ -510,6 +524,7 @@ export function WorkTaskDetailDialog({
   }
 
   function wrapDesc(prefix: string, suffix = prefix) {
+    if (!canEdit) return;
     const el = descRef.current;
     if (!el) {
       setDescription((d) => `${prefix}${d}${suffix}`);
@@ -527,6 +542,7 @@ export function WorkTaskDetailDialog({
   }
 
   function postComment() {
+    if (!canEdit) return;
     const text = body.trim();
     if (!text || !taskId) return;
     setCommentError(null);
@@ -544,9 +560,7 @@ export function WorkTaskDetailDialog({
         },
         onError: (err) => {
           const msg =
-            err instanceof ApiError
-              ? err.message
-              : 'Không gửi được bình luận. Vui lòng thử lại.';
+            err instanceof ApiError ? err.message : 'Không gửi được bình luận. Vui lòng thử lại.';
           setCommentError(msg);
         },
       },
@@ -571,6 +585,7 @@ export function WorkTaskDetailDialog({
   }
 
   function insertFileIntoDescription(f: WorkAttachment, autoSave = true) {
+    if (!canEdit) return;
     const next = appendAttachmentToDescription(description, f.originalName, f.id);
     setDescription(next);
     if (autoSave && next !== description) {
@@ -579,6 +594,7 @@ export function WorkTaskDetailDialog({
   }
 
   function handleUploadFile(file: File) {
+    if (!canEdit) return;
     setPanel('files');
     uploadFile.mutate(file, {
       onSuccess: (att) => {
@@ -597,6 +613,7 @@ export function WorkTaskDetailDialog({
   }
 
   function commentAboutFile(f: WorkAttachment) {
+    if (!canEdit) return;
     if (!taskId) return;
     const text = commentBodyForAttachment(f.originalName, f.id);
     createComment.mutate(
@@ -613,6 +630,7 @@ export function WorkTaskDetailDialog({
   }
 
   function handleDescImageUpload(file: File) {
+    if (!canEdit) return;
     if (!taskId) return;
     uploadFile.mutate(file, {
       onSuccess: (att) => {
@@ -626,6 +644,7 @@ export function WorkTaskDetailDialog({
   }
 
   function removeAttachment(f: WorkAttachment) {
+    if (!task?.capabilities?.deleteFiles) return;
     if (!window.confirm(`Loại bỏ file "${f.originalName}"?`)) return;
     deleteFile.mutate(f.id, {
       onSuccess: () => {
@@ -647,6 +666,17 @@ export function WorkTaskDetailDialog({
   }
 
   if (!taskId) return null;
+
+  if (taskQ.isError)
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogTitle>Không mở được công việc</DialogTitle>
+          <p role="alert">Công việc không còn khả dụng hoặc bạn không còn quyền truy cập.</p>
+          <Button onClick={() => onOpenChange(false)}>Đóng</Button>
+        </DialogContent>
+      </Dialog>
+    );
 
   // Override global Input/Textarea dark theme (text-white on green) for this light modal
   const lightInput =
@@ -732,6 +762,7 @@ export function WorkTaskDetailDialog({
                     return (
                       <DropdownMenuItem
                         key={emp.id}
+                        disabled={!canManage}
                         onClick={() => {
                           const next = on
                             ? assigneeIds.filter((x) => x !== emp.id)
@@ -781,7 +812,10 @@ export function WorkTaskDetailDialog({
                   <DropdownMenuItem onClick={() => taskId && copyTask.mutate(taskId)}>
                     Sao chép
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => taskId && archiveTask.mutate(taskId)}>
+                  <DropdownMenuItem
+                    disabled={!task?.capabilities?.archive}
+                    onClick={() => taskId && archiveTask.mutate(taskId)}
+                  >
                     Lưu trữ
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => togglePanel('review')}>
@@ -849,7 +883,9 @@ export function WorkTaskDetailDialog({
                     <button
                       type="button"
                       className="w-full text-left text-xl font-semibold leading-snug text-slate-900 hover:text-sky-800 dark:text-slate-50"
-                      onClick={() => setEditingTitle(true)}
+                      onClick={() => {
+                        if (canEdit) setEditingTitle(true);
+                      }}
                     >
                       {title || task?.title || t('work.loadingTask')}
                     </button>
@@ -866,7 +902,21 @@ export function WorkTaskDetailDialog({
               {/* Action chips + popovers (Thêm / Nhãn / Ngày / Checklist / Thành viên) */}
               <WorkTaskActionPopovers
                 popover={cardPopover}
-                onPopoverChange={setCardPopover}
+                canManageMembers={canManage}
+                memberPermissions={
+                  canManage && task ? (
+                    <WorkTaskAccessControls task={task} employees={roster.data?.items || []} />
+                  ) : undefined
+                }
+                onPopoverChange={(key) => {
+                  if (
+                    key === null ||
+                    key === 'members' ||
+                    (canEdit && key !== 'checklist') ||
+                    canManage
+                  )
+                    setCardPopover(key);
+                }}
                 labels={labels}
                 onLabelsChange={persistLabels}
                 startDate={startDate}
@@ -886,7 +936,7 @@ export function WorkTaskDetailDialog({
 
               <SelectedLabelChips labels={labels} />
 
-              {customFieldsMsg && (
+              {customFieldsMsg && task && (
                 <div className="space-y-2 sm:ml-9">
                   <WorkTaskCustomFields key={task.id} task={task} />
                   <button
@@ -917,14 +967,13 @@ export function WorkTaskDetailDialog({
                           className="text-xs font-medium text-slate-600 hover:text-sky-700 hover:underline dark:text-slate-300"
                           onClick={() => setHideCompletedChecklist((v) => !v)}
                         >
-                          {hideCompletedChecklist
-                            ? 'Hiện mục đã hoàn thành'
-                            : 'Ẩn các mục đã chọn'}
+                          {hideCompletedChecklist ? 'Hiện mục đã hoàn thành' : 'Ẩn các mục đã chọn'}
                         </button>
                       )}
                       <button
                         type="button"
                         className="text-xs font-medium text-slate-600 hover:text-red-600 hover:underline dark:text-slate-300"
+                        disabled={!canManage || updateTask.isPending}
                         onClick={deleteChecklist}
                       >
                         Xóa
@@ -940,7 +989,9 @@ export function WorkTaskDetailDialog({
                       <span
                         className={cn(
                           'absolute inset-0 flex items-center justify-center text-[10px] font-semibold',
-                          checklistPercent > 45 ? 'text-white' : 'text-slate-700 dark:text-slate-200',
+                          checklistPercent > 45
+                            ? 'text-white'
+                            : 'text-slate-700 dark:text-slate-200',
                         )}
                       >
                         {checklistPercent}%
@@ -953,24 +1004,53 @@ export function WorkTaskDetailDialog({
                       return (
                         <WorkChecklistItemRow
                           // Key phải ổn định khi gõ — nếu chứa item.title thì mỗi ký tự làm input remount và mất focus.
-                          key={`check-${index}`}
+                          key={item.id || `check-${index}`}
                           item={item}
+                          canManage={
+                            canManage && !updateTask.isPending && !toggleChecklist.isPending
+                          }
+                          canToggle={
+                            canEdit &&
+                            !toggleChecklist.isPending &&
+                            !updateTask.isPending &&
+                            (!item.assigneeId ||
+                              item.assigneeId === currentUser.data?.employeeId ||
+                              canManage)
+                          }
                           employees={employees}
                           converting={createTask.isPending}
-                          onToggle={() =>
-                            persistChecklist(
-                              checklist.map((it, i) =>
-                                i === index ? { ...it, isDone: !it.isDone } : it,
-                              ),
+                          onToggle={() => {
+                            if (
+                              !task ||
+                              !item.id ||
+                              !canEdit ||
+                              toggleChecklist.isPending ||
+                              updateTask.isPending
                             )
-                          }
+                              return;
+                            toggleChecklist.mutate(
+                              {
+                                taskId: task.id,
+                                itemId: item.id,
+                                isDone: !item.isDone,
+                                expectedVersion: task.version,
+                              },
+                              {
+                                onSuccess: (updated) =>
+                                  setChecklist(toChecklistDraft(updated.checklist)),
+                                onError: (error) => setChecklistError(error.message),
+                              },
+                            );
+                          }}
                           onTitleChange={(title) =>
                             setChecklist((prev) =>
                               prev.map((it, i) => (i === index ? { ...it, title } : it)),
                             )
                           }
                           // Server yêu cầu title ≥ 1 ký tự: bỏ các mục đã xóa trống thay vì gửi lỗi 400.
-                          onTitleBlur={() => persistChecklist(checklist.filter((it) => it.title.trim()))}
+                          onTitleBlur={() =>
+                            persistChecklist(checklist.filter((it) => it.title.trim()))
+                          }
                           onAssigneeChange={(assigneeId) =>
                             persistChecklist(
                               checklist.map((it, i) => (i === index ? { ...it, assigneeId } : it)),
@@ -991,6 +1071,7 @@ export function WorkTaskDetailDialog({
                   </ul>
                   <div className="flex items-start gap-2">
                     <Textarea
+                      disabled={!canManage || updateTask.isPending}
                       placeholder="Thêm mục… (mỗi dòng 1 mục)"
                       rows={Math.min(6, Math.max(1, newCheckItem.split('\n').length))}
                       className={cn('min-h-8 resize-none py-1.5', lightInput)}
@@ -1009,6 +1090,7 @@ export function WorkTaskDetailDialog({
                       size="sm"
                       variant="outline"
                       className="shrink-0 text-white hover:text-white"
+                      disabled={!canManage || updateTask.isPending}
                       onClick={addChecklistItemsFromText}
                     >
                       {parseChecklistLines(newCheckItem).length > 1
@@ -1017,7 +1099,8 @@ export function WorkTaskDetailDialog({
                     </Button>
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    Enter để thêm · Shift+Enter để xuống dòng · Dán nhiều dòng để thêm nhiều mục cùng lúc
+                    Enter để thêm · Shift+Enter để xuống dòng · Dán nhiều dòng để thêm nhiều mục
+                    cùng lúc
                   </p>
                   {checklistError && (
                     <p role="alert" className="text-xs text-red-600">
@@ -1102,6 +1185,7 @@ export function WorkTaskDetailDialog({
                         </div>
                       </div>
                       <Textarea
+                        readOnly={!canEdit || updateTask.isPending}
                         ref={descRef}
                         rows={8}
                         value={description}
@@ -1116,7 +1200,7 @@ export function WorkTaskDetailDialog({
                         size="sm"
                         className="bg-sky-600 hover:bg-sky-700"
                         onClick={saveDescriptionOnly}
-                        disabled={updateTask.isPending || !dirty}
+                        disabled={!canEdit || updateTask.isPending || !dirty}
                       >
                         {updateTask.isPending ? 'Đang lưu…' : 'Lưu'}
                       </Button>
@@ -1167,7 +1251,9 @@ export function WorkTaskDetailDialog({
                       <Paperclip className="h-4 w-4 text-slate-600" />
                       Các tập tin đính kèm
                       {uploadFile.isPending && (
-                        <span className="text-xs font-normal text-slate-500">{t('work.loadingTask')}</span>
+                        <span className="text-xs font-normal text-slate-500">
+                          {t('work.loadingTask')}
+                        </span>
                       )}
                     </p>
                     <Button
@@ -1175,7 +1261,7 @@ export function WorkTaskDetailDialog({
                       variant="outline"
                       className="h-7 border-slate-300 text-xs text-slate-800"
                       onClick={() => fileInputRef.current?.click()}
-                      disabled={uploadFile.isPending || !taskId}
+                      disabled={!canEdit || uploadFile.isPending || !taskId}
                     >
                       Thêm tệp
                     </Button>
@@ -1245,6 +1331,7 @@ export function WorkTaskDetailDialog({
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-red-600 focus:text-red-600"
+                              disabled={!task?.capabilities?.deleteFiles}
                               onClick={() => removeAttachment(f)}
                             >
                               Loại bỏ
@@ -1278,7 +1365,9 @@ export function WorkTaskDetailDialog({
                       task.columnKey === 'NEEDS_FIX') && (
                       <Button
                         size="sm"
-                        disabled={submitReview.isPending || approve.isPending || requestFix.isPending}
+                        disabled={
+                          submitReview.isPending || approve.isPending || requestFix.isPending
+                        }
                         onClick={() =>
                           submitReview.mutate(
                             { id: task.id, note: reviewNote || undefined },
@@ -1293,7 +1382,9 @@ export function WorkTaskDetailDialog({
                       <>
                         <Button
                           size="sm"
-                          disabled={submitReview.isPending || approve.isPending || requestFix.isPending}
+                          disabled={
+                            submitReview.isPending || approve.isPending || requestFix.isPending
+                          }
                           onClick={() =>
                             approve.mutate(
                               { id: task.id, note: reviewNote || undefined },
@@ -1306,7 +1397,9 @@ export function WorkTaskDetailDialog({
                         <Button
                           size="sm"
                           variant="outline"
-                          disabled={submitReview.isPending || approve.isPending || requestFix.isPending}
+                          disabled={
+                            submitReview.isPending || approve.isPending || requestFix.isPending
+                          }
                           onClick={() =>
                             requestFix.mutate(
                               { id: task.id, note: reviewNote || undefined },
@@ -1322,7 +1415,11 @@ export function WorkTaskDetailDialog({
                       Đóng
                     </Button>
                   </div>
-                  {(submitReview.error || approve.error || requestFix.error) && <p role="alert" className="text-sm text-destructive">{(submitReview.error || approve.error || requestFix.error)?.message}</p>}
+                  {(submitReview.error || approve.error || requestFix.error) && (
+                    <p role="alert" className="text-sm text-destructive">
+                      {(submitReview.error || approve.error || requestFix.error)?.message}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -1354,6 +1451,7 @@ export function WorkTaskDetailDialog({
                   </span>
                   <div className="min-w-0 flex-1 space-y-2">
                     <Textarea
+                      readOnly={!canEdit}
                       ref={commentRef}
                       rows={2}
                       value={body}
@@ -1383,7 +1481,7 @@ export function WorkTaskDetailDialog({
                         type="button"
                         size="sm"
                         className="ml-auto h-7 bg-sky-600 hover:bg-sky-700"
-                        disabled={!body.trim() || !taskId || createComment.isPending}
+                        disabled={!canEdit || !body.trim() || !taskId || createComment.isPending}
                         onClick={postComment}
                       >
                         <Send className="mr-1 h-3 w-3" />

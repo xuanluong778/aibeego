@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { workContextHeaders, workKey, workTaskHref } from '@/lib/work-context';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
@@ -24,6 +26,8 @@ import { useT } from '@/i18n/i18n-provider';
 
 type BucketTask = {
   id: string;
+  projectId?: string;
+  organizationId?: string;
   title: string;
   columnName: string;
   columnKey: string;
@@ -44,7 +48,9 @@ function TaskList({ items }: { items: BucketTask[] }) {
         <li key={task.id} className="rounded-lg border p-2.5 text-sm">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-medium">{task.title}</p>
+              <Link href={workTaskHref(task)} className="font-medium">
+                {task.title}
+              </Link>
               <p className="text-xs text-muted-foreground">
                 {task.project?.name || '—'} · {task.columnName}
                 {task.deadline ? ` · ${task.deadline}` : ''}
@@ -78,7 +84,7 @@ export default function MyWorkPage() {
   });
 
   const q = useQuery({
-    queryKey: ['work-management', 'my-work'],
+    queryKey: [...workKey(), 'my-work'],
     queryFn: () =>
       apiClient<{
         today: string;
@@ -86,8 +92,9 @@ export default function MyWorkPage() {
         counts: Record<string, number>;
         buckets: Record<string, BucketTask[]>;
         warning?: string | null;
-      }>('/work-management/my-work'),
+      }>('/work-workspaces/my-work'),
     enabled: meQ.isSuccess,
+    refetchInterval: 10000,
     retry: (count, err) => {
       // Không spam retry 401
       if (
@@ -105,10 +112,7 @@ export default function MyWorkPage() {
   if (meQ.isLoading || (meQ.isSuccess && q.isLoading)) {
     return (
       <div className="space-y-4">
-        <PageHeader
-          title={t('work.myWork')}
-          description="Quản lý công việc được giao của bạn"
-        />
+        <PageHeader title={t('work.myWork')} description="Quản lý công việc được giao của bạn" />
         <WorkManagementSubNav showHelp={false} />
         <LoadingState message={t('work.loadingMyWork')} />
       </div>
@@ -121,10 +125,7 @@ export default function MyWorkPage() {
         : t('work.invalidSession');
     return (
       <div className="space-y-4">
-        <PageHeader
-          title={t('work.myWork')}
-          description="Quản lý công việc được giao của bạn"
-        />
+        <PageHeader title={t('work.myWork')} description="Quản lý công việc được giao của bạn" />
         <WorkManagementSubNav showHelp={false} />
         <ErrorState message={msg} onRetry={() => meQ.refetch()} />
       </div>
@@ -137,10 +138,7 @@ export default function MyWorkPage() {
         : t('work.loadFailed');
     return (
       <div className="space-y-4">
-        <PageHeader
-          title={t('work.myWork')}
-          description="Quản lý công việc được giao của bạn"
-        />
+        <PageHeader title={t('work.myWork')} description="Quản lý công việc được giao của bạn" />
         <WorkManagementSubNav showHelp={false} />
         <ErrorState message={msg} onRetry={() => q.refetch()} />
       </div>
@@ -149,10 +147,7 @@ export default function MyWorkPage() {
   if (!q.data) {
     return (
       <div className="space-y-4">
-        <PageHeader
-          title={t('work.myWork')}
-          description="Quản lý công việc được giao của bạn"
-        />
+        <PageHeader title={t('work.myWork')} description="Quản lý công việc được giao của bạn" />
         <WorkManagementSubNav showHelp={false} />
         <EmptyState title={t('work.noData')} />
       </div>
@@ -210,7 +205,7 @@ export function WorkDashboardPageInner() {
   const t = useT();
   const [groupBy, setGroupBy] = useState<'project' | 'department' | 'employee'>('project');
   const q = useQuery({
-    queryKey: ['work-management', 'dashboard', groupBy],
+    queryKey: [...workKey(), 'dashboard', groupBy],
     queryFn: () =>
       apiClient<{
         today: string;
@@ -243,7 +238,10 @@ export function WorkDashboardPageInner() {
   async function exportReport(format: 'csv' | 'xlsx') {
     const token = authStorage.getAccessToken();
     const res = await fetch(`${getApiBaseUrl()}/work-management/reports/export?format=${format}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: {
+        ...workContextHeaders('/work-management'),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       credentials: 'include',
     });
     if (!res.ok) throw new Error('Export failed');
@@ -257,10 +255,7 @@ export function WorkDashboardPageInner() {
   if (q.isLoading) {
     return (
       <div className="space-y-4">
-        <PageHeader
-          title={t('work.dashboard')}
-          description={t('work.dashboardDesc')}
-        />
+        <PageHeader title={t('work.dashboard')} description={t('work.dashboardDesc')} />
         <WorkManagementSubNav showHelp={false} />
         <LoadingState />
       </div>
@@ -269,10 +264,7 @@ export function WorkDashboardPageInner() {
   if (q.isError) {
     return (
       <div className="space-y-4">
-        <PageHeader
-          title={t('work.dashboard')}
-          description={t('work.dashboardDesc')}
-        />
+        <PageHeader title={t('work.dashboard')} description={t('work.dashboardDesc')} />
         <WorkManagementSubNav showHelp={false} />
         <ErrorState onRetry={q.refetch} />
       </div>
@@ -282,10 +274,7 @@ export function WorkDashboardPageInner() {
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title={t('work.dashboard')}
-        description={t('work.dashboardDesc')}
-      />
+      <PageHeader title={t('work.dashboard')} description={t('work.dashboardDesc')} />
       <WorkManagementSubNav showHelp={false} />
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1">

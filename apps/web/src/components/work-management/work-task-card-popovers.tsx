@@ -235,7 +235,11 @@ export function WorkTaskActionPopovers({
   onAssigneesChange,
   onOpenFiles,
   onOpenCustomFields,
+  canManageMembers = true,
+  memberPermissions,
 }: {
+  canManageMembers?: boolean;
+  memberPermissions?: ReactNode;
   popover: CardPopoverKey;
   onPopoverChange: (key: CardPopoverKey) => void;
   labels: string[];
@@ -751,6 +755,7 @@ export function WorkTaskActionPopovers({
                             'flex w-full items-center gap-2 rounded-md px-1.5 py-1.5 text-left hover:bg-slate-100 dark:hover:bg-slate-800',
                             on && 'bg-slate-50 dark:bg-slate-900',
                           )}
+                          disabled={!canManageMembers}
                           onClick={() => onAssigneesChange(toggleToken(assigneeIds, emp.id))}
                         >
                           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[11px] font-semibold text-white">
@@ -772,6 +777,7 @@ export function WorkTaskActionPopovers({
                 </ul>
               </div>
             </div>
+            {memberPermissions}
           </PopoverShell>
         </PopoverContent>
       </Popover>

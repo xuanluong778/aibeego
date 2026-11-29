@@ -1,5 +1,8 @@
+import { requireWorkTaskAccess, requireWorkProjectAccess, workCapabilities } from './work-access';
+import type { SetWorkTaskAccessDto, ToggleWorkChecklistDto } from './dto/work-access.dto';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
@@ -17,8 +20,6 @@ import {
   DEFAULT_WORK_COLUMNS,
 } from './work-management.constants';
 import {
-  assertCanWriteTask,
-  canManageAnyTask,
   isWorkOrgWideRole,
   resolveWorkScope,
   workTaskVisibilityWhere,
@@ -35,7 +36,8 @@ import { WorkCollabService } from './work-collab.service';
 
 const taskInclude = {
   column: true,
-  project: { select: { id: true, name: true } },
+  project: { include: { access: true } },
+  access: true,
   assigner: { select: { id: true, name: true } },
   createdBy: { select: { id: true, name: true } },
   lastSubmittedBy: { select: { id: true, name: true } },
@@ -66,17 +68,27 @@ export class WorkManagementService {
   // ── Projects ─────────────────────────────────────────────────────────────
 
   async listProjects(organizationId: string, user: AuthUser, includeArchived = false) {
-    await resolveWorkScope(this.prisma, organizationId, user);
+    const scope = await resolveWorkScope(this.prisma, organizationId, user);
+    const visibility = workTaskVisibilityWhere(scope, user);
     return this.prisma.workProject.findMany({
       where: {
         organizationId,
         ...(includeArchived ? {} : { isArchived: false }),
+        ...(!isWorkOrgWideRole(user.role)
+          ? {
+              OR: [
+                { ownerUserId: user.id },
+                { access: { some: { userId: user.id, level: { in: ['VIEW', 'EDIT'] } } } },
+                { tasks: { some: { deletedAt: null, ...visibility } } },
+              ],
+            }
+          : {}),
       },
       include: {
         columns: { orderBy: { sortOrder: 'asc' } },
         _count: {
           select: {
-            tasks: { where: { deletedAt: null, isArchived: false } },
+            tasks: { where: { deletedAt: null, isArchived: false, ...visibility } },
           },
         },
       },
@@ -94,15 +106,24 @@ export class WorkManagementService {
     });
     if (!project) throw new NotFoundException('Không tìm thấy dự án');
 
+    const canOpen =
+      isWorkOrgWideRole(user.role) ||
+      project.ownerUserId === user.id ||
+      (await this.prisma.workProjectAccess.count({
+        where: { projectId, userId: user.id, level: { in: ['VIEW', 'EDIT'] } },
+      })) > 0 ||
+      (await this.prisma.workTask.count({
+        where: {
+          projectId,
+          organizationId,
+          deletedAt: null,
+          ...workTaskVisibilityWhere(scope, user),
+        },
+      })) > 0;
+    if (!canOpen) throw new ForbiddenException('Không có quyền truy cập dự án');
     // Migrate legacy default name 'Đang làm' -> 'Làm việc' while preserving custom names
     const legacyCol = project.columns.find((c) => c.key === 'IN_PROGRESS' && c.name === 'Đang làm');
-    if (legacyCol) {
-      await this.prisma.workBoardColumn.update({
-        where: { id: legacyCol.id },
-        data: { name: 'Làm việc' },
-      });
-      legacyCol.name = 'Làm việc';
-    }
+    if (legacyCol) legacyCol.name = 'Làm việc';
 
     const visibility = workTaskVisibilityWhere(scope, user);
     const tasks = await this.prisma.workTask.findMany({
@@ -119,7 +140,7 @@ export class WorkManagementService {
 
     return {
       ...project,
-      tasks: tasks.map((t) => this.serializeTask(t)),
+      tasks: tasks.map((t) => this.serializeTask(t, user)),
     };
   }
 
@@ -142,7 +163,9 @@ export class WorkManagementService {
         }
       }
       const code =
-        err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+        err && typeof err === 'object' && 'code' in err
+          ? String((err as { code: unknown }).code)
+          : '';
       const msg = err instanceof Error ? err.message : String(err);
       this.logger.error(`createProject failed org=${organizationId} code=${code} ${msg}`);
       if (code === 'P2021' || /relation.*work_projects.*does not exist/i.test(msg)) {
@@ -175,6 +198,7 @@ export class WorkManagementService {
         name,
         description: dto.description?.trim() || null,
         createdById: user.employeeId || null,
+        ownerUserId: user.id,
         ...(dto.customFieldDefs?.length
           ? { customFieldDefs: dto.customFieldDefs as unknown as Prisma.InputJsonValue }
           : {}),
@@ -192,12 +216,12 @@ export class WorkManagementService {
 
   private isMissingWorkCustomFieldColumn(err: unknown): boolean {
     const code =
-      err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+      err && typeof err === 'object' && 'code' in err
+        ? String((err as { code: unknown }).code)
+        : '';
     const msg = err instanceof Error ? err.message : String(err);
     return (
-      code === 'P2022' ||
-      /column.*custom_field/i.test(msg) ||
-      /column.*custom_fields/i.test(msg)
+      code === 'P2022' || /column.*custom_field/i.test(msg) || /column.*custom_fields/i.test(msg)
     );
   }
 
@@ -218,17 +242,9 @@ export class WorkManagementService {
     projectId: string,
     dto: UpdateWorkProjectDto,
   ) {
-    if (dto.name !== undefined && !dto.name.trim()) throw new BadRequestException('Tên dự án không được để trống');
-    await this.ensureProject(organizationId, projectId);
-    if (!canManageAnyTask(user.role) && !isWorkOrgWideRole(user.role)) {
-      // Staff may only rename unshared projects they created
-      const p = await this.prisma.workProject.findFirst({
-        where: { id: projectId, organizationId },
-      });
-      if (p?.createdById && p.createdById !== user.employeeId) {
-        throw new ForbiddenException('Không có quyền sửa dự án này');
-      }
-    }
+    if (dto.name !== undefined && !dto.name.trim())
+      throw new BadRequestException('Tên dự án không được để trống');
+    await requireWorkProjectAccess(this.prisma, organizationId, user, projectId, true, true);
     return this.prisma.workProject.update({
       where: { id: projectId },
       data: {
@@ -245,20 +261,13 @@ export class WorkManagementService {
 
   // ── Columns ──────────────────────────────────────────────────────────────
 
-  async renameColumn(
-    organizationId: string,
-    user: AuthUser,
-    columnId: string,
-    name: string,
-  ) {
+  async renameColumn(organizationId: string, user: AuthUser, columnId: string, name: string) {
     if (!name.trim()) throw new BadRequestException('Tên cột không được để trống');
-    if (!canManageAnyTask(user.role) && !isWorkOrgWideRole(user.role)) {
-      throw new ForbiddenException('Chỉ quản lý dự án mới có thể đổi tên cột');
-    }
     const col = await this.prisma.workBoardColumn.findFirst({
       where: { id: columnId, project: { organizationId } },
     });
     if (!col) throw new NotFoundException('Không tìm thấy cột');
+    await requireWorkProjectAccess(this.prisma, organizationId, user, col.projectId, true, true);
     return this.prisma.workBoardColumn.update({
       where: { id: columnId },
       data: { name: name.trim() },
@@ -296,7 +305,7 @@ export class WorkManagementService {
       orderBy: [{ sortOrder: 'asc' }, { updatedAt: 'desc' }],
       take: 500,
     });
-    return tasks.map((t) => this.serializeTask(t));
+    return tasks.map((t) => this.serializeTask(t, user));
   }
 
   async getTask(organizationId: string, user: AuthUser, taskId: string) {
@@ -306,13 +315,19 @@ export class WorkManagementService {
       include: taskInclude,
     });
     if (!task) throw new NotFoundException('Không tìm thấy công việc');
-    this.assertTaskVisible(user, scope, task);
-    return this.serializeTask(task);
+    await requireWorkTaskAccess(this.prisma, organizationId, user, taskId);
+    return this.serializeTask(task, user);
   }
 
   async createTask(organizationId: string, user: AuthUser, dto: CreateWorkTaskDto) {
     this.validateTaskInput(dto);
-    const project = await this.ensureProject(organizationId, dto.projectId);
+    const project = await requireWorkProjectAccess(
+      this.prisma,
+      organizationId,
+      user,
+      dto.projectId,
+      true,
+    );
     const columns = await this.prisma.workBoardColumn.findMany({
       where: { projectId: project.id },
       orderBy: { sortOrder: 'asc' },
@@ -355,50 +370,58 @@ export class WorkManagementService {
       ...this.checklistAssigneeIds(dto.checklist),
     ]);
 
-    const task = await this.prisma.workTask.create({
-      data: {
-        organizationId,
-        projectId: project.id,
-        columnId,
-        title: dto.title.trim(),
-        description: dto.description?.trim() || null,
-        assignerId: dto.assignerId ?? user.employeeId ?? null,
-        createdById: user.employeeId || null,
-        startDate: dto.startDate ? new Date(dto.startDate) : null,
-        deadline: dto.deadline ? new Date(dto.deadline) : null,
-        priority,
-        labels: dto.labels ?? [],
-        progress: dto.progress ?? 0,
-        sortOrder,
-        customFields: (dto.customFields ?? {}) as Prisma.InputJsonValue,
-        assignees: {
-          create: assigneeIds.map((employeeId) => ({ employeeId })),
+    const targets = [...new Set([...assigneeIds, ...this.checklistAssigneeIds(dto.checklist)])];
+    const task = await this.prisma.$transaction(async (tx) => {
+      const task = await tx.workTask.create({
+        data: {
+          organizationId,
+          projectId: project.id,
+          columnId,
+          title: dto.title.trim(),
+          description: dto.description?.trim() || null,
+          assignerId: dto.assignerId ?? user.employeeId ?? null,
+          createdById: user.employeeId || null,
+          ownerUserId: user.id,
+          startDate: dto.startDate ? new Date(dto.startDate) : null,
+          deadline: dto.deadline ? new Date(dto.deadline) : null,
+          priority,
+          labels: dto.labels ?? [],
+          progress: dto.progress ?? 0,
+          sortOrder,
+          customFields: (dto.customFields ?? {}) as Prisma.InputJsonValue,
+          assignees: {
+            create: assigneeIds.map((employeeId) => ({ employeeId })),
+          },
+          watchers: {
+            create: watcherIds.map((employeeId) => ({ employeeId })),
+          },
+          checklist: {
+            create: (dto.checklist ?? []).map((c, i) => ({
+              title: c.title.trim(),
+              isDone: c.isDone ?? false,
+              sortOrder: c.sortOrder ?? i,
+              ...this.checklistItemExtras(c),
+            })),
+          },
         },
-        watchers: {
-          create: watcherIds.map((employeeId) => ({ employeeId })),
-        },
-        checklist: {
-          create: (dto.checklist ?? []).map((c, i) => ({
-            title: c.title.trim(),
-            isDone: c.isDone ?? false,
-            sortOrder: c.sortOrder ?? i,
-            ...this.checklistItemExtras(c),
-          })),
-        },
-      },
-      include: taskInclude,
-    });
-
-    if (assigneeIds.length) {
-      await this.collab.notify(organizationId, assigneeIds, {
-        type: WORK_NOTIFICATION_TYPES.TASK_ASSIGNED,
-        title: `Được giao việc: ${task.title}`,
-        body: 'Bạn được gán là người thực hiện',
-        actorId: user.employeeId,
-        taskId: task.id,
-        projectId: task.projectId,
+        include: taskInclude,
       });
-    }
+      await this.collab.notify(
+        organizationId,
+        targets,
+        {
+          type: WORK_NOTIFICATION_TYPES.TASK_ASSIGNED,
+          title: 'Được giao việc: ' + task.title,
+          body: 'Bạn được giao công việc hoặc hạng mục',
+          actorId: user.employeeId,
+          taskId: task.id,
+          projectId: task.projectId,
+        },
+        tx,
+      );
+      return task;
+    });
+    await this.collab.invalidateInbox(organizationId, targets);
 
     const col = task.column;
     await this.collab.recordMoveHistory(
@@ -409,137 +432,234 @@ export class WorkManagementService {
       user.employeeId,
     );
 
-    return this.serializeTask(task);
+    return this.serializeTask(task, user);
   }
 
   async updateTask(organizationId: string, user: AuthUser, taskId: string, dto: UpdateWorkTaskDto) {
-    const scope = await resolveWorkScope(this.prisma, organizationId, user);
-    const existing = await this.prisma.workTask.findFirst({
-      where: { id: taskId, organizationId, deletedAt: null },
-      include: { assignees: true, watchers: true, checklist: { select: { assigneeId: true } } },
-    });
-    if (!existing) throw new NotFoundException('Không tìm thấy công việc');
-
+    const existing = await requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'edit');
+    const owner = existing.capabilities.manageChecklist;
+    if (
+      !owner &&
+      (dto.assigneeIds !== undefined ||
+        dto.watcherIds !== undefined ||
+        dto.assignerId !== undefined ||
+        dto.isArchived !== undefined)
+    )
+      throw new ForbiddenException(
+        'Chỉ người giao việc được quản lý thành viên, người giao và lưu trữ',
+      );
     this.validateTaskInput({
       ...dto,
       startDate: dto.startDate !== undefined ? dto.startDate : existing.startDate?.toISOString(),
       deadline: dto.deadline !== undefined ? dto.deadline : existing.deadline?.toISOString(),
     });
-
-    assertCanWriteTask(
-      user,
-      {
-        createdById: existing.createdById,
-        assignerId: existing.assignerId,
-        assigneeIds: existing.assignees.map((a) => a.employeeId),
-        watcherIds: existing.watchers.map((w) => w.employeeId),
-      },
-      scope,
-    );
-
-    if (dto.assigneeIds || dto.watcherIds || dto.assignerId) {
-      await this.assertEmployeesInOrg(organizationId, [
-        ...(dto.assignerId ? [dto.assignerId] : []),
-        ...(dto.assigneeIds ?? []),
-        ...(dto.watcherIds ?? []),
-      ]);
+    if (dto.checklist !== undefined) {
+      if (!owner)
+        throw new ForbiddenException(
+          'Chỉ người giao việc được thêm, xóa hoặc đổi cấu trúc hạng mục',
+        );
+      if (dto.expectedVersion === undefined)
+        throw new ConflictException('Tải lại công việc trước khi lưu danh sách');
+      const ids = dto.checklist.flatMap((c) => (c.id ? [c.id] : []));
+      if (
+        new Set(ids).size !== ids.length ||
+        ids.some((id) => !existing.checklist.some((c) => c.id === id))
+      )
+        throw new BadRequestException('ID hạng mục không hợp lệ');
     }
-
-    // Hạng mục checklist được giao cho ai → người đó phải thuộc tổ chức, và được tự thêm làm
-    // người theo dõi thẻ (nếu chưa là người thực hiện/theo dõi) để nhìn thấy và tick được hạng mục của mình.
-    const itemAssigneeIds = this.checklistAssigneeIds(dto.checklist);
-    let nextWatcherIds = dto.watcherIds;
-    if (itemAssigneeIds.length) {
-      await this.assertEmployeesInOrg(organizationId, itemAssigneeIds);
-      const baseWatchers = dto.watcherIds ?? existing.watchers.map((w) => w.employeeId);
-      const assigned = dto.assigneeIds ?? existing.assignees.map((a) => a.employeeId);
-      const missing = itemAssigneeIds.filter(
-        (id) => !baseWatchers.includes(id) && !assigned.includes(id),
-      );
-      if (missing.length) nextWatcherIds = [...baseWatchers, ...missing];
-    }
-
-    if (dto.customFields !== undefined) {
-      const proj = await this.prisma.workProject.findUnique({
-        where: { id: existing.projectId },
-        select: { customFieldDefs: true },
+    await this.assertEmployeesInOrg(organizationId, [
+      ...(dto.assigneeIds || []),
+      ...(dto.watcherIds || []),
+      ...(dto.assignerId ? [dto.assignerId] : []),
+      ...this.checklistAssigneeIds(dto.checklist),
+    ]);
+    if (dto.customFields !== undefined)
+      this.validateCustomFields(existing.project.customFieldDefs as any, dto.customFields);
+    const previous = new Set([
+      ...existing.assignees.map((a) => a.employeeId),
+      ...this.checklistAssigneeIds(existing.checklist),
+    ]);
+    const newIds = [
+      ...new Set([...(dto.assigneeIds || []), ...this.checklistAssigneeIds(dto.checklist)]),
+    ].filter((id) => !previous.has(id));
+    const task = await this.prisma.$transaction(async (tx) => {
+      const changed = await tx.workTask.updateMany({
+        where: {
+          id: taskId,
+          organizationId,
+          version: dto.expectedVersion ?? existing.version,
+          deletedAt: null,
+        },
+        data: { version: { increment: 1 } },
       });
-      const defs = ((proj as any)?.customFieldDefs ?? []) as Array<{
-        id: string;
-        name: string;
-        type: string;
-        required?: boolean;
-        options?: string[];
-      }>;
-      if (defs.length > 0) {
-        this.validateCustomFields(defs, dto.customFields);
+      if (!changed.count)
+        throw new ConflictException('Công việc vừa được người khác cập nhật. Vui lòng tải lại.');
+      if (dto.checklist !== undefined) {
+        await tx.workChecklistItem.deleteMany({
+          where: { taskId, id: { notIn: dto.checklist.flatMap((c) => (c.id ? [c.id] : [])) } },
+        });
+        for (const [i, c] of dto.checklist.entries()) {
+          const data = {
+            title: c.title.trim(),
+            isDone: c.isDone ?? false,
+            sortOrder: c.sortOrder ?? i,
+            ...this.checklistItemExtras(c),
+          };
+          if (c.id) await tx.workChecklistItem.update({ where: { id: c.id }, data });
+          else await tx.workChecklistItem.create({ data: { taskId, ...data } });
+        }
       }
-    }
-
-    const task = await this.prisma.workTask.update({
-      where: { id: taskId },
-      data: {
-        // Nested writes are atomic: a failed save never clears existing members/checklist.
-        ...(dto.assigneeIds !== undefined ? { assignees: {
-          deleteMany: {}, create: dto.assigneeIds.map(employeeId => ({ employeeId })),
-        } } : {}),
-        ...(nextWatcherIds !== undefined ? { watchers: {
-          deleteMany: {}, create: nextWatcherIds.map(employeeId => ({ employeeId })),
-        } } : {}),
-        ...(dto.checklist !== undefined ? { checklist: {
-          deleteMany: {}, create: dto.checklist.map((item, index) => ({
-            title: item.title.trim(), isDone: item.isDone ?? false, sortOrder: item.sortOrder ?? index,
-            ...this.checklistItemExtras(item),
-          })),
-        } } : {}),
-        ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
-        ...(dto.description !== undefined ? { description: dto.description?.trim() || null } : {}),
-        ...(dto.assignerId !== undefined ? { assignerId: dto.assignerId } : {}),
-        ...(dto.startDate !== undefined
-          ? { startDate: dto.startDate ? new Date(dto.startDate) : null }
-          : {}),
-        ...(dto.deadline !== undefined
-          ? { deadline: dto.deadline ? new Date(dto.deadline) : null }
-          : {}),
-        ...(dto.priority !== undefined ? { priority: this.normalizePriority(dto.priority) } : {}),
-        ...(dto.labels !== undefined ? { labels: dto.labels } : {}),
-        ...(dto.progress !== undefined ? { progress: dto.progress } : {}),
-        ...(dto.isArchived !== undefined ? { isArchived: dto.isArchived } : {}),
-        ...(dto.customFields !== undefined
-          ? { customFields: dto.customFields as Prisma.InputJsonValue }
-          : {}),
-      },
-      include: taskInclude,
+      const saved = await tx.workTask.update({
+        where: { id: taskId },
+        data: {
+          ...(dto.assigneeIds !== undefined
+            ? {
+                assignees: {
+                  deleteMany: {},
+                  create: dto.assigneeIds.map((employeeId) => ({ employeeId })),
+                },
+              }
+            : {}),
+          ...(dto.watcherIds !== undefined
+            ? {
+                watchers: {
+                  deleteMany: {},
+                  create: dto.watcherIds.map((employeeId) => ({ employeeId })),
+                },
+              }
+            : {}),
+          ...(dto.title !== undefined ? { title: dto.title.trim() } : {}),
+          ...(dto.description !== undefined
+            ? { description: dto.description?.trim() || null }
+            : {}),
+          ...(dto.assignerId !== undefined ? { assignerId: dto.assignerId } : {}),
+          ...(dto.startDate !== undefined
+            ? { startDate: dto.startDate ? new Date(dto.startDate) : null }
+            : {}),
+          ...(dto.deadline !== undefined
+            ? { deadline: dto.deadline ? new Date(dto.deadline) : null }
+            : {}),
+          ...(dto.priority !== undefined ? { priority: this.normalizePriority(dto.priority) } : {}),
+          ...(dto.labels !== undefined ? { labels: dto.labels } : {}),
+          ...(dto.progress !== undefined ? { progress: dto.progress } : {}),
+          ...(dto.isArchived !== undefined ? { isArchived: dto.isArchived } : {}),
+          ...(dto.customFields !== undefined
+            ? { customFields: dto.customFields as Prisma.InputJsonValue }
+            : {}),
+        },
+        include: taskInclude,
+      });
+      const assignedIds = [
+        ...saved.assignees.map((a) => a.employeeId),
+        ...this.checklistAssigneeIds(saved.checklist),
+      ];
+      await tx.workTaskAccess.deleteMany({
+        where: { taskId, source: 'ASSIGNMENT', membership: { employeeId: { notIn: assignedIds } } },
+      });
+      await tx.workWorkspaceInvitation.updateMany({
+        where: {
+          taskId,
+          status: 'PENDING',
+          grantSource: 'ASSIGNMENT',
+          employeeId: { notIn: assignedIds },
+        },
+        data: { status: 'REVOKED', pendingKey: null },
+      });
+      if (newIds.length)
+        await this.collab.notify(
+          organizationId,
+          newIds,
+          {
+            type: WORK_NOTIFICATION_TYPES.TASK_ASSIGNED,
+            title: 'Được giao việc: ' + saved.title,
+            actorId: user.employeeId,
+            taskId,
+            projectId: saved.projectId,
+          },
+          tx,
+        );
+      return saved;
     });
-
-    const previous = new Set(existing.assignees.map(item => item.employeeId));
-    const newlyAssigned = (dto.assigneeIds ?? []).filter(id => !previous.has(id));
-    if (newlyAssigned.length) {
-      await this.collab.notify(organizationId, newlyAssigned, {
-        type: WORK_NOTIFICATION_TYPES.TASK_ASSIGNED,
-        title: `Được giao việc: ${task.title}`,
-        body: 'Bạn được gán là người thực hiện', actorId: user.employeeId,
-        taskId, projectId: task.projectId,
-      });
-    }
-
-    // Thông báo người mới được giao hạng mục (bỏ qua người vừa nhận thông báo giao việc ở trên).
-    const hadItemAssignee = new Set(
-      existing.checklist.flatMap((c) => (c.assigneeId ? [c.assigneeId] : [])),
+    await this.collab.invalidateInbox(
+      organizationId,
+      [
+        ...previous,
+        ...newIds,
+        ...existing.watchers.map((w) => w.employeeId),
+        ...[existing.createdById, existing.assignerId].filter((v): v is string => !!v),
+      ],
+      existing.ownerUserId ? [existing.ownerUserId] : [],
     );
-    const newItemAssignees = itemAssigneeIds.filter(
-      (id) => !hadItemAssignee.has(id) && !newlyAssigned.includes(id),
+    return this.serializeTask(task, user);
+  }
+
+  async toggleChecklist(
+    organizationId: string,
+    user: AuthUser,
+    taskId: string,
+    itemId: string,
+    dto: ToggleWorkChecklistDto,
+  ) {
+    const task = await requireWorkTaskAccess(
+      this.prisma,
+      organizationId,
+      user,
+      taskId,
+      'toggleChecklist',
     );
-    if (newItemAssignees.length) {
-      await this.collab.notify(organizationId, newItemAssignees, {
-        type: WORK_NOTIFICATION_TYPES.TASK_ASSIGNED,
-        title: `Được giao hạng mục: ${task.title}`,
-        body: 'Bạn được giao một hạng mục trong danh sách việc cần làm',
-        actorId: user.employeeId,
-        taskId, projectId: task.projectId,
+    const item = task.checklist.find((c) => c.id === itemId);
+    if (!item) throw new NotFoundException('Không tìm thấy hạng mục');
+    if (
+      !task.capabilities.manageChecklist &&
+      item.assigneeId &&
+      item.assigneeId !== user.employeeId
+    )
+      throw new ForbiddenException('Chỉ cập nhật hạng mục được giao cho bạn');
+    await this.prisma.$transaction(async (tx) => {
+      const changed = await tx.workTask.updateMany({
+        where: { id: taskId, organizationId, deletedAt: null, version: dto.expectedVersion },
+        data: { version: { increment: 1 } },
       });
-    }
-    return this.serializeTask(task);
+      if (!changed.count) throw new ConflictException('Công việc vừa thay đổi. Vui lòng tải lại.');
+      await tx.workChecklistItem.update({ where: { id: itemId }, data: { isDone: dto.isDone } });
+    });
+    return this.getTask(organizationId, user, taskId);
+  }
+
+  async setTaskAccess(
+    organizationId: string,
+    user: AuthUser,
+    taskId: string,
+    dto: SetWorkTaskAccessDto,
+  ) {
+    await requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'manageAccess');
+    const membership = await this.prisma.organizationMembership.findUnique({
+      where: { userId_organizationId: { userId: dto.userId, organizationId } },
+    });
+    if (!membership || membership.status !== 'ACTIVE')
+      throw new BadRequestException('Người nhận chưa là thành viên cộng tác');
+    if (dto.canDeleteFiles && dto.level !== 'EDIT')
+      throw new BadRequestException('Quyền xóa file yêu cầu quyền chỉnh sửa');
+    const access = await this.prisma.workTaskAccess.upsert({
+      where: { taskId_userId_source: { taskId, userId: dto.userId, source: 'MANUAL' } },
+      create: {
+        taskId,
+        organizationId,
+        userId: dto.userId,
+        source: 'MANUAL',
+        level: dto.level,
+        canDeleteFiles: dto.canDeleteFiles || false,
+        grantedByUserId: user.id,
+      },
+      update: {
+        level: dto.level,
+        canDeleteFiles: dto.canDeleteFiles || false,
+        grantedByUserId: user.id,
+      },
+    });
+    if (membership.employeeId)
+      await this.collab.invalidateInbox(organizationId, [membership.employeeId]);
+    return access;
   }
 
   /** Kéo thả: lưu column + sortOrder; reindex cùng cột để giữ thứ tự ổn định. */
@@ -550,43 +670,15 @@ export class WorkManagementService {
       include: { assignees: true, watchers: true },
     });
     if (!task) throw new NotFoundException('Không tìm thấy công việc');
-    assertCanWriteTask(
-      user,
-      {
-        createdById: task.createdById,
-        assignerId: task.assignerId,
-        assigneeIds: task.assignees.map((a) => a.employeeId),
-        watcherIds: task.watchers.map((w) => w.employeeId),
-      },
-      scope,
-    );
+    await requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'edit');
 
     const column = await this.prisma.workBoardColumn.findFirst({
       where: { id: dto.columnId, projectId: task.projectId },
     });
     if (!column) throw new BadRequestException('Cột không thuộc dự án');
 
-    // ── Approval flow guard ───────────────────────────────────────────────
-    // Only managers/org-wide roles may drag PENDING_REVIEW → DONE directly.
-    // Assignees must use the submit-review → approve flow.
-    const fromColForGuard = await this.prisma.workBoardColumn.findFirst({
-      where: { id: task.columnId },
-    });
-    const isMovingToDone =
-      column.key === WORK_COLUMN_KEYS.DONE &&
-      fromColForGuard?.key !== WORK_COLUMN_KEYS.DONE;
-    if (isMovingToDone && !canManageAnyTask(user.role) && !isWorkOrgWideRole(user.role)) {
-      // Assignee trying to bypass approval — only allowed if already in PENDING_REVIEW approved flow
-      const lastReview = await this.prisma.workTaskReviewEvent.findFirst({
-        where: { taskId, type: 'APPROVE' },
-        orderBy: { createdAt: 'desc' },
-      });
-      if (!lastReview) {
-        throw new ForbiddenException(
-          'Công việc cần được duyệt trước khi chuyển sang Hoàn thành. Hãy dùng nút "Nộp duyệt".',
-        );
-      }
-    }
+    if ([WORK_COLUMN_KEYS.DONE, WORK_COLUMN_KEYS.NEEDS_FIX].includes(column.key as any))
+      await requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'review');
 
     const siblings = await this.prisma.workTask.findMany({
       where: {
@@ -613,7 +705,7 @@ export class WorkManagementService {
     await this.prisma.$transaction([
       this.prisma.workTask.update({
         where: { id: taskId },
-        data: { columnId: dto.columnId, sortOrder: insertAt },
+        data: { columnId: dto.columnId, sortOrder: insertAt, version: { increment: 1 } },
       }),
       ...ordered.map((id, index) =>
         this.prisma.workTask.update({
@@ -677,29 +769,27 @@ export class WorkManagementService {
       include: { assignees: true, watchers: true },
     });
     if (!task) throw new NotFoundException('Không tìm thấy công việc');
-    assertCanWriteTask(
-      user,
-      {
-        createdById: task.createdById,
-        assignerId: task.assignerId,
-        assigneeIds: task.assignees.map((a) => a.employeeId),
-        watcherIds: task.watchers.map((w) => w.employeeId),
-      },
-      scope,
-    );
+    await requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'deleteTask');
     await this.prisma.workTask.update({
       where: { id: taskId },
       data: { deletedAt: new Date(), isArchived: true },
     });
+    await this.collab.invalidateInbox(
+      organizationId,
+      [
+        ...task.assignees.map((a) => a.employeeId),
+        ...task.watchers.map((w) => w.employeeId),
+        ...[task.createdById, task.assignerId].filter((v): v is string => !!v),
+      ],
+      task.ownerUserId ? [task.ownerUserId] : [],
+    );
     return { ok: true };
   }
 
   // ── helpers ──────────────────────────────────────────────────────────────
 
   /** Danh sách (không trùng) nhân viên được giao riêng cho từng hạng mục checklist. */
-  private checklistAssigneeIds(
-    checklist?: { assigneeId?: string | null }[] | null,
-  ): string[] {
+  private checklistAssigneeIds(checklist?: { assigneeId?: string | null }[] | null): string[] {
     return [...new Set((checklist ?? []).flatMap((c) => (c.assigneeId ? [c.assigneeId] : [])))];
   }
 
@@ -717,14 +807,22 @@ export class WorkManagementService {
   }
 
   private validateTaskInput(dto: {
-    title?: string; startDate?: string | null; deadline?: string | null;
-    assigneeIds?: string[]; watcherIds?: string[];
+    title?: string;
+    startDate?: string | null;
+    deadline?: string | null;
+    assigneeIds?: string[];
+    watcherIds?: string[];
     checklist?: { title: string; startDate?: string | null; dueDate?: string | null }[];
   }) {
-    if (dto.title !== undefined && !dto.title.trim()) throw new BadRequestException('Tên công việc không được để trống');
+    if (dto.title !== undefined && !dto.title.trim())
+      throw new BadRequestException('Tên công việc không được để trống');
     for (const value of [dto.startDate, dto.deadline]) {
-      if (value && (!Number.isFinite(Date.parse(value))
-        || (/^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(value).toISOString().slice(0, 10) !== value))) {
+      if (
+        value &&
+        (!Number.isFinite(Date.parse(value)) ||
+          (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+            new Date(value).toISOString().slice(0, 10) !== value))
+      ) {
         throw new BadRequestException('Ngày công việc không hợp lệ');
       }
     }
@@ -732,13 +830,19 @@ export class WorkManagementService {
       throw new BadRequestException('Hạn hoàn thành phải bằng hoặc sau ngày bắt đầu');
     }
     for (const ids of [dto.assigneeIds, dto.watcherIds]) {
-      if (ids && new Set(ids).size !== ids.length) throw new BadRequestException('Danh sách nhân viên không được trùng lặp');
+      if (ids && new Set(ids).size !== ids.length)
+        throw new BadRequestException('Danh sách nhân viên không được trùng lặp');
     }
-    if (dto.checklist?.some(item => !item.title.trim())) throw new BadRequestException('Tên việc trong checklist không được để trống');
+    if (dto.checklist?.some((item) => !item.title.trim()))
+      throw new BadRequestException('Tên việc trong checklist không được để trống');
     for (const item of dto.checklist ?? []) {
       for (const value of [item.startDate, item.dueDate]) {
-        if (value && (!Number.isFinite(Date.parse(value))
-          || (/^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(value).toISOString().slice(0, 10) !== value))) {
+        if (
+          value &&
+          (!Number.isFinite(Date.parse(value)) ||
+            (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+              new Date(value).toISOString().slice(0, 10) !== value))
+        ) {
           throw new BadRequestException(`Ngày của hạng mục "${item.title.trim()}" không hợp lệ`);
         }
       }
@@ -754,22 +858,34 @@ export class WorkManagementService {
     defs: Array<{ id: string; name: string; type: string; required?: boolean; options?: string[] }>,
     values: Record<string, unknown>,
   ) {
-    if (!values || typeof values !== 'object' || Array.isArray(values)) throw new BadRequestException('Thông tin bổ sung phải là một đối tượng hợp lệ');
+    if (!values || typeof values !== 'object' || Array.isArray(values))
+      throw new BadRequestException('Thông tin bổ sung phải là một đối tượng hợp lệ');
     for (const def of defs) {
       const val = values[def.id];
-      if (def.required && (val === undefined || val === null || (typeof val === 'string' && !val.trim()))) {
+      if (
+        def.required &&
+        (val === undefined || val === null || (typeof val === 'string' && !val.trim()))
+      ) {
         throw new BadRequestException(`Trường bắt buộc "${def.name}" chưa có dữ liệu`);
       }
       if (val === undefined || val === null || val === '') continue;
 
       if (def.type === 'number') {
         const num = Number(val);
-        if (!['number', 'string'].includes(typeof val) || !String(val).trim() || !Number.isFinite(num)) {
+        if (
+          !['number', 'string'].includes(typeof val) ||
+          !String(val).trim() ||
+          !Number.isFinite(num)
+        ) {
           throw new BadRequestException(`Trường "${def.name}" phải là số hợp lệ`);
         }
       } else if (def.type === 'date') {
         const d = new Date(String(val));
-        if (isNaN(d.getTime()) || !/^\d{4}-\d{2}-\d{2}$/.test(String(val)) || d.toISOString().slice(0, 10) !== val) {
+        if (
+          isNaN(d.getTime()) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(String(val)) ||
+          d.toISOString().slice(0, 10) !== val
+        ) {
           throw new BadRequestException(`Trường "${def.name}" phải là ngày hợp lệ (YYYY-MM-DD)`);
         }
       } else if (def.type === 'select') {
@@ -782,9 +898,23 @@ export class WorkManagementService {
     }
   }
 
-  private serializeTask(task: Prisma.WorkTaskGetPayload<{ include: typeof taskInclude }>) {
+  private serializeTask(
+    task: Prisma.WorkTaskGetPayload<{ include: typeof taskInclude }>,
+    user: AuthUser,
+  ) {
+    const capabilities = { ...workCapabilities(user, task), read: true };
     return {
       id: task.id,
+      version: task.version,
+      capabilities,
+      memberAccess: capabilities.manageAccess
+        ? task.access.map((a) => ({
+            userId: a.userId,
+            level: a.level,
+            canDeleteFiles: a.canDeleteFiles,
+            source: a.source,
+          }))
+        : [],
       organizationId: task.organizationId,
       projectId: task.projectId,
       projectName: task.project.name,
@@ -831,18 +961,11 @@ export class WorkManagementService {
       })),
       commentCount: task._count.comments,
       canSubmitReview:
-        task.column.key === WORK_COLUMN_KEYS.IN_PROGRESS ||
-        task.column.key === WORK_COLUMN_KEYS.NEEDS_FIX,
-      canReview: task.column.key === WORK_COLUMN_KEYS.PENDING_REVIEW,
+        capabilities.edit &&
+        (task.column.key === WORK_COLUMN_KEYS.IN_PROGRESS ||
+          task.column.key === WORK_COLUMN_KEYS.NEEDS_FIX),
+      canReview: capabilities.review && task.column.key === WORK_COLUMN_KEYS.PENDING_REVIEW,
     };
-  }
-
-  private async ensureProject(organizationId: string, projectId: string) {
-    const p = await this.prisma.workProject.findFirst({
-      where: { id: projectId, organizationId },
-    });
-    if (!p) throw new NotFoundException('Không tìm thấy dự án');
-    return p;
   }
 
   private normalizePriority(p?: string): string {
@@ -857,49 +980,10 @@ export class WorkManagementService {
     const unique = [...new Set(employeeIds.filter(Boolean))];
     if (!unique.length) return;
     const count = await this.prisma.employee.count({
-      where: { organizationId, id: { in: unique } },
+      where: { organizationId, id: { in: unique }, isActive: true },
     });
     if (count !== unique.length) {
       throw new BadRequestException('Có nhân viên không thuộc tổ chức');
-    }
-  }
-
-  private assertTaskVisible(
-    user: AuthUser,
-    scope: Awaited<ReturnType<typeof resolveWorkScope>>,
-    task: {
-      createdById: string | null;
-      assignerId: string | null;
-      assignees: { employeeId: string }[];
-      watchers: { employeeId: string }[];
-    },
-  ) {
-    if (scope.mode === 'all') return;
-    try {
-      assertCanWriteTask(
-        user,
-        {
-          createdById: task.createdById,
-          assignerId: task.assignerId,
-          assigneeIds: task.assignees.map((a) => a.employeeId),
-          watcherIds: task.watchers.map((w) => w.employeeId),
-        },
-        scope,
-      );
-    } catch {
-      // Staff may only view related — reuse relation check softer for read
-      const me = user.employeeId;
-      const related = [
-        task.createdById,
-        task.assignerId,
-        ...task.assignees.map((a) => a.employeeId),
-        ...task.watchers.map((w) => w.employeeId),
-      ];
-      if (scope.mode === 'ids') {
-        if (related.some((id) => id && scope.employeeIds.includes(id))) return;
-      }
-      if (me && related.includes(me)) return;
-      throw new ForbiddenException('Không có quyền xem công việc này');
     }
   }
 }

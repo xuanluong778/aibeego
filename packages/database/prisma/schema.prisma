@@ -728,6 +728,9 @@ enum MessagingIdentityLinkSource {
 
 /// Spa / tenant
 model Organization {
+  workMemberships OrganizationMembership[]
+  workInvitations WorkWorkspaceInvitation[]
+
   id        String   @id @default(uuid())
   name      String
   slug      String   @unique
@@ -1007,6 +1010,14 @@ model RolePermission {
 
 /// MVP: user gắn 1 organization; sau mở rộng qua OrganizationMember
 model User {
+  workNotifications WorkNotification[] @relation("WorkNotificationUser")
+  organizationMemberships OrganizationMembership[]
+  workInvitationsSent WorkWorkspaceInvitation[] @relation("WorkInviteSender")
+  workInvitationsReceived WorkWorkspaceInvitation[] @relation("WorkInviteRecipient")
+  workTasksOwned WorkTask[] @relation("WorkTaskOwnerUser")
+  workProjectsOwned WorkProject[] @relation("WorkProjectOwnerUser")
+  workAccessGrantsMade WorkTaskAccess[] @relation("WorkTaskAccessGrantor")
+
   id             String   @id @default(uuid())
   email          String   @unique
   /// Email đã chuẩn hóa chống Gmail dot-trick (xuan.luong@gmail = xuanluong@gmail)
@@ -1116,6 +1127,10 @@ model AdminIdempotencyKey {
 }
 
 model Employee {
+  workspaceMembership OrganizationMembership?
+  workInvitations WorkWorkspaceInvitation[] @relation("WorkInviteEmployee")
+  @@unique([id, organizationId])
+
   id              String         @id @default(uuid())
   organizationId  String         @map("organization_id")
   branchId        String?        @map("branch_id")
@@ -6030,6 +6045,12 @@ model AffiliateAuditLog {
 // ─── Work management (Công việc & Dự án) ─────────────────────────────────────
 
 model WorkProject {
+  ownerUserId String? @map("owner_user_id")
+  ownerUser User? @relation("WorkProjectOwnerUser", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  access WorkProjectAccess[]
+  workspaceInvitations WorkWorkspaceInvitation[]
+  @@unique([id, organizationId])
+
   id             String    @id @default(uuid())
   organizationId String    @map("organization_id")
   name           String    @db.VarChar(200)
@@ -6067,6 +6088,13 @@ model WorkBoardColumn {
 }
 
 model WorkTask {
+  ownerUserId String? @map("owner_user_id")
+  version Int @default(0)
+  ownerUser User? @relation("WorkTaskOwnerUser", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  access WorkTaskAccess[]
+  workspaceInvitations WorkWorkspaceInvitation[]
+  @@unique([id, organizationId])
+
   id               String    @id @default(uuid())
   organizationId   String    @map("organization_id")
   projectId        String    @map("project_id")
@@ -6336,6 +6364,10 @@ model WorkTaskReviewEvent {
 
 /// Thông báo nội bộ module công việc
 model WorkNotification {
+  recipientUserId String? @map("recipient_user_id")
+  eventKey String? @unique @map("event_key")
+  recipientUser User? @relation("WorkNotificationUser", fields: [recipientUserId], references: [id], onDelete: SetNull)
+  @@index([recipientUserId, isRead, createdAt])
   id             String    @id @default(uuid())
   organizationId String    @map("organization_id")
   recipientId    String    @map("recipient_id")
@@ -7360,4 +7392,91 @@ model EmailAutomation {
   @@index([organizationId, status])
   @@index([organizationId, trigger])
   @@map("email_automations")
+}
+
+
+/// Work collaboration membership; never moves the user's primary organization.
+model OrganizationMembership {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  userId String @map("user_id")
+  employeeId String? @map("employee_id")
+  roleCode String @default("WORK_MEMBER") @map("role_code")
+  status String @default("ACTIVE") @db.VarChar(16)
+  version Int @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employee Employee? @relation(fields: [employeeId, organizationId], references: [id, organizationId], onDelete: NoAction)
+  taskAccess WorkTaskAccess[]
+  projectAccess WorkProjectAccess[]
+  @@unique([userId, organizationId])
+  @@unique([employeeId, organizationId])
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@map("organization_memberships")
+}
+
+model WorkWorkspaceInvitation {
+  grantSource String @default("MANUAL") @map("grant_source") @db.VarChar(24)
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  email String
+  targetUserId String? @map("target_user_id")
+  invitedByUserId String @map("invited_by_user_id")
+  employeeId String? @map("employee_id")
+  taskId String? @map("task_id")
+  projectId String? @map("project_id")
+  accessLevel String @default("EDIT") @map("access_level") @db.VarChar(16)
+  status String @default("PENDING") @db.VarChar(16)
+  tokenHash String @unique @map("token_hash")
+  pendingKey String? @unique @map("pending_key")
+  expiresAt DateTime @map("expires_at")
+  acceptedAt DateTime? @map("accepted_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  targetUser User? @relation("WorkInviteRecipient", fields: [targetUserId], references: [id], onDelete: SetNull)
+  invitedByUser User @relation("WorkInviteSender", fields: [invitedByUserId], references: [id], onDelete: Restrict)
+  employee Employee? @relation("WorkInviteEmployee", fields: [employeeId, organizationId], references: [id, organizationId], onDelete: NoAction)
+  task WorkTask? @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: NoAction)
+  project WorkProject? @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: NoAction)
+  @@index([targetUserId, status])
+  @@index([email, status])
+  @@map("work_workspace_invitations")
+}
+
+model WorkTaskAccess {
+  id String @id @default(uuid())
+  taskId String @map("task_id")
+  organizationId String @map("organization_id")
+  userId String @map("user_id")
+  /// MANUAL overrides derived ASSIGNEE/CHECKLIST/WATCHER grants; NONE is an explicit deny.
+  source String @db.VarChar(24)
+  level String @default("VIEW") @db.VarChar(16)
+  canDeleteFiles Boolean @default(false) @map("can_delete_files")
+  grantedByUserId String? @map("granted_by_user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  task WorkTask @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  membership OrganizationMembership @relation(fields: [userId, organizationId], references: [userId, organizationId], onDelete: Cascade)
+  grantedByUser User? @relation("WorkTaskAccessGrantor", fields: [grantedByUserId], references: [id], onDelete: SetNull)
+  @@unique([taskId, userId, source])
+  @@index([organizationId, userId])
+  @@map("work_task_access")
+}
+
+model WorkProjectAccess {
+  id String @id @default(uuid())
+  projectId String @map("project_id")
+  organizationId String @map("organization_id")
+  userId String @map("user_id")
+  level String @default("VIEW") @db.VarChar(16)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  project WorkProject @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  membership OrganizationMembership @relation(fields: [userId, organizationId], references: [userId, organizationId], onDelete: Cascade)
+  @@unique([projectId, userId])
+  @@map("work_project_access")
 }

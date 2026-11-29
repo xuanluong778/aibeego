@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Cross-org context denied before consent",
+      "status": "PASS"
+    },
+    {
+      "name": "Invitation duplicate is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending invitation hides task title and ID",
+      "status": "PASS"
+    },
+    {
+      "name": "Wrong recipient cannot accept",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent acceptance creates one membership and one grant",
+      "status": "PASS"
+    },
+    {
+      "name": "Guest OWNER never inherits OWNER in sender workspace",
+      "status": "PASS"
+    },
+    {
+      "name": "Primary account org role employee preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "Guest cannot invite self to unrelated task",
+      "status": "PASS"
+    },
+    {
+      "name": "Same-org employee mismatch rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Revocation is immediately effective despite cached auth",
+      "status": "PASS"
+    },
+    {
+      "name": "Expired invitation rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Unverified email cannot accept",
+      "status": "PASS"
+    }
+  ]
+}

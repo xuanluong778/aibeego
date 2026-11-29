@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "database": "work_migration_qa_1795862277755",
+  "results": [
+    {
+      "name": "Both complete SQL migrations apply to populated legacy schema",
+      "status": "PASS"
+    },
+    {
+      "name": "Primary organization, role and employee links stay byte-for-byte equivalent",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy task owner backfills only from explicit valid primary link",
+      "status": "PASS"
+    },
+    {
+      "name": "Cross-organization legacy employee link is not copied to membership",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy assignment produces pending invitation, never automatic foreign membership",
+      "status": "PASS"
+    },
+    {
+      "name": "Database rejects cross-tenant task grants",
+      "status": "PASS"
+    },
+    {
+      "name": "Database rejects file-delete permission without EDIT",
+      "status": "PASS"
+    },
+    {
+      "name": "Migrated legacy invitation is usable by intended existing account",
+      "status": "PASS"
+    }
+  ]
+}

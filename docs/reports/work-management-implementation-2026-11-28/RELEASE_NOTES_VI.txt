@@ -1,0 +1,29 @@
+BẢN NÂNG CẤP CÔNG VIỆC VÀ DỰ ÁN AIBEEGO
+Chuẩn bị đưa lên GitHub ngày 29/11/2026 (Asia/Saigon)
+
+PHẠM VI
+42 file code/schema/test nâng cấp phân công, quyền truy cập và thông báo công việc. Danh sách: CHANGED_FEATURE_FILES.json.
+Người nhận được thông báo trong tài khoản. Chia sẻ khác workspace yêu cầu lời mời được chấp nhận; không đổi tổ chức chính của User.
+Quyền Chỉ xem / Chỉnh sửa / Đầy đủ được API thực thi. Người giao quản lý thành viên và cấu trúc checklist, lưu trữ/xóa task. Người nhận chỉ xóa file khi được cấp quyền rõ ràng.
+Giữ bố cục và CSS cũ. Form chi tiết và form sửa từ menu bảng gửi version, bảo toàn ID checklist, người phụ trách và ngày. Lưu bản cũ trả 409.
+
+KIỂM THỬ QA
+API build PASS; 42 ca tích hợp mới PASS; 35 ca service hồi quy PASS trong 6 suite hiện có; 8 ca migration legacy PASS; 5 ca định danh/rollback PASS; 18 ca Chrome/API PASS; 6 ca form sửa menu bảng PASS.
+Realtime đúng người nhận, không gửi payload nội dung riêng. 561 thuộc tính style/className gốc được giữ nguyên. Kết quả chi tiết trong các JSON đi kèm.
+Typecheck toàn web còn 127 lỗi nền (baseline 129), không phát sinh lỗi mới. Không khẳng định toàn bộ source build PASS.
+
+CẬP NHẬT DEV VPS
+Git pull chỉ cập nhật code, không đồng bộ database.
+Xác nhận DATABASE_URL và Redis trỏ đúng môi trường dev riêng trước khi chạy các bước dưới đây từ root repo:
+1. Chạy node scripts/audit-work-collaboration.cjs theo cấu hình môi trường đã chọn; công cụ chỉ đọc và xuất báo cáo. Xem các trường hợp liên kết định danh không rõ ràng.
+2. pnpm db:migrate:deploy
+3. pnpm db:generate
+4. Build/khởi động lại API và web theo cách dev hiện đang sử dụng.
+5. Kiểm thử bằng hai tài khoản: phân công, thông báo, nhận lời mời, mở/sửa việc, chỉ xem, cấp quyền xóa file và thu hồi.
+Hai migration mới:
+- 20261128100000_work_collaboration_access
+- 20261128110000_work_account_notifications
+
+RANH GIỚI
+Chỉ chuẩn bị source và đẩy GitHub. Chưa áp migration hoặc triển khai VPS/production trong đợt này. Bản vá autosave là phạm vi riêng.
+Bằng chứng đầy đủ, logs, fixture và runtime QA được giữ local; chỉ đưa các bản tổng hợp cần review vào Git.

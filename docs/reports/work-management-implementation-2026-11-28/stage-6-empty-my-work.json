@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "response": {
+    "today": "2026-11-28",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "buckets": {
+      "today": [],
+      "upcoming": [],
+      "overdue": [],
+      "inProgress": [],
+      "pendingReview": [],
+      "done": [],
+      "assignedByMe": []
+    },
+    "counts": {
+      "today": 0,
+      "upcoming": 0,
+      "overdue": 0,
+      "inProgress": 0,
+      "pendingReview": 0,
+      "done": 0,
+      "assignedByMe": 0
+    }
+  }
+}

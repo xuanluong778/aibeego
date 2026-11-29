@@ -1,3 +1,5 @@
+import { workCapabilities } from '../apps/api/src/work-management/work-access';
+import type { AuthUser } from '../apps/api/src/common/interfaces/auth-user.interface';
 /**
  * Unit tests: work management RBAC scope + default columns.
  * Run: pnpm --filter @marketingspa/database exec tsx ../../scripts/test-work-management-rbac.ts
@@ -7,10 +9,15 @@ import {
   isWorkOrgWideRole,
   canManageAnyTask,
   workTaskVisibilityWhere,
-  assertCanWriteTask,
 } from '../apps/api/src/work-management/work-management.scope';
-import { DEFAULT_WORK_COLUMNS, WORK_PERMISSIONS } from '../apps/api/src/work-management/work-management.constants';
-import { defaultPermissionCodesForRole, SYSTEM_ROLES } from '../apps/api/src/common/constants/roles';
+import {
+  DEFAULT_WORK_COLUMNS,
+  WORK_PERMISSIONS,
+} from '../apps/api/src/work-management/work-management.constants';
+import {
+  defaultPermissionCodesForRole,
+  SYSTEM_ROLES,
+} from '../apps/api/src/common/constants/roles';
 
 // --- Default columns ---
 assert.equal(DEFAULT_WORK_COLUMNS.length, 7);
@@ -29,91 +36,60 @@ assert.equal(isWorkOrgWideRole(SYSTEM_ROLES.TECHNICIAN), false);
 assert.equal(canManageAnyTask(SYSTEM_ROLES.MANAGER), true);
 assert.equal(canManageAnyTask(SYSTEM_ROLES.TECHNICIAN), false);
 
-// --- Visibility ---
-const allVis = workTaskVisibilityWhere({ mode: 'all' }, { role: 'OWNER', employeeId: 'e1' });
-assert.deepEqual(allVis, {});
-
-const staffVis = workTaskVisibilityWhere(
+// Object permissions are independent from a broad module role.
+const snapshot = {
+  ownerUserId: 'owner-user',
+  createdById: 'owner-employee',
+  assignerId: 'owner-employee',
+  assignees: [{ employeeId: 'e1' }],
+  watchers: [{ employeeId: 'e2' }],
+  checklist: [],
+  access: [],
+  project: { access: [] },
+} as unknown as Parameters<typeof workCapabilities>[1];
+const actor = (id: string, employeeId: string, role = 'TECHNICIAN'): AuthUser => ({
+  id,
+  employeeId,
+  role,
+  organizationId: 'org',
+  name: id,
+  email: id + '@test.invalid',
+});
+assert.ok(workCapabilities(actor('owner-user', 'owner-employee'), snapshot).manageChecklist);
+assert.ok(workCapabilities(actor('assignee', 'e1'), snapshot).edit);
+assert.equal(workCapabilities(actor('assignee', 'e1'), snapshot).deleteFiles, false);
+assert.equal(workCapabilities(actor('assignee', 'e1'), snapshot).manageChecklist, false);
+assert.ok(workCapabilities(actor('watcher', 'e2'), snapshot).read);
+assert.equal(workCapabilities(actor('watcher', 'e2'), snapshot).edit, false);
+assert.equal(
+  workCapabilities(actor('admin', 'admin-employee', 'OWNER'), snapshot).deleteTask,
+  false,
+);
+assert.equal(
+  workCapabilities(actor('admin', 'admin-employee', 'OWNER'), snapshot).manageChecklist,
+  false,
+);
+const grants = (level: string, canDeleteFiles = false) =>
+  ({
+    ...snapshot,
+    access: [{ userId: 'assignee', source: 'MANUAL', level, canDeleteFiles }],
+  }) as typeof snapshot;
+assert.equal(workCapabilities(actor('assignee', 'e1'), grants('VIEW')).edit, false);
+assert.equal(workCapabilities(actor('assignee', 'e1'), grants('NONE')).read, false);
+assert.equal(workCapabilities(actor('assignee', 'e1'), grants('EDIT')).deleteFiles, false);
+assert.equal(workCapabilities(actor('assignee', 'e1'), grants('EDIT', true)).deleteFiles, true);
+const itemOnly = {
+  ...snapshot,
+  assignees: [],
+  checklist: [{ assigneeId: 'e1' }],
+} as typeof snapshot;
+assert.equal(workCapabilities(actor('assignee', 'e1'), itemOnly).edit, true);
+const staffVisibility = workTaskVisibilityWhere(
   { mode: 'ids', employeeIds: ['e1'] },
-  { role: 'TECHNICIAN', employeeId: 'e1' },
+  actor('assignee', 'e1'),
 );
-assert.ok(staffVis.OR);
-assert.ok(
-  JSON.stringify(staffVis).includes('e1'),
-  'staff visibility must reference self employeeId',
-);
-
-// --- Write assert: staff only related ---
-assert.throws(
-  () =>
-    assertCanWriteTask(
-      { role: SYSTEM_ROLES.TECHNICIAN, employeeId: 'e1' },
-      {
-        createdById: 'e2',
-        assignerId: 'e3',
-        assigneeIds: ['e4'],
-        watcherIds: [],
-      },
-      { mode: 'ids', employeeIds: ['e1'] },
-    ),
-  /liên quan/,
-);
-
-assert.doesNotThrow(() =>
-  assertCanWriteTask(
-    { role: SYSTEM_ROLES.TECHNICIAN, employeeId: 'e1' },
-    {
-      createdById: 'e2',
-      assignerId: null,
-      assigneeIds: ['e1'],
-      watcherIds: [],
-    },
-    { mode: 'ids', employeeIds: ['e1'] },
-  ),
-);
-
-assert.doesNotThrow(() =>
-  assertCanWriteTask(
-    { role: SYSTEM_ROLES.HR, employeeId: 'e9' },
-    {
-      createdById: 'e2',
-      assignerId: null,
-      assigneeIds: [],
-      watcherIds: [],
-    },
-    { mode: 'all' },
-  ),
-);
-
-// Manager outside team
-assert.throws(
-  () =>
-    assertCanWriteTask(
-      { role: SYSTEM_ROLES.MANAGER, employeeId: 'm1' },
-      {
-        createdById: 'out1',
-        assignerId: null,
-        assigneeIds: ['out2'],
-        watcherIds: [],
-      },
-      { mode: 'ids', employeeIds: ['m1', 'm2'] },
-    ),
-  /phạm vi/,
-);
-
-// Manager in team
-assert.doesNotThrow(() =>
-  assertCanWriteTask(
-    { role: SYSTEM_ROLES.MANAGER, employeeId: 'm1' },
-    {
-      createdById: 'm2',
-      assignerId: null,
-      assigneeIds: [],
-      watcherIds: [],
-    },
-    { mode: 'ids', employeeIds: ['m1', 'm2'] },
-  ),
-);
+assert.ok(staffVisibility.AND, 'explicit deny must be enforced alongside related-task visibility');
+assert.ok(JSON.stringify(staffVisibility).includes('e1'));
 
 // --- Role permission seeds ---
 const owner = defaultPermissionCodesForRole(SYSTEM_ROLES.OWNER);

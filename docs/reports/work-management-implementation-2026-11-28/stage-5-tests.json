@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Undated NEW assignment appears in existing My Work bucket",
+      "status": "PASS"
+    },
+    {
+      "name": "Checklist-only assignment appears and opens without synthetic watcher",
+      "status": "PASS"
+    },
+    {
+      "name": "Profile aggregates assignments across accepted workspaces",
+      "status": "PASS"
+    },
+    {
+      "name": "Roster exposes only collaboration fields",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit VIEW task remains visible but not editable",
+      "status": "PASS"
+    },
+    {
+      "name": "Work context header never scopes unrelated modules",
+      "status": "PASS"
+    },
+    {
+      "name": "Query cache identity changes with account and workspace",
+      "status": "PASS"
+    },
+    {
+      "name": "Task links carry correct workspace and project",
+      "status": "PASS"
+    }
+  ]
+}

@@ -181,6 +181,10 @@ export class CreateWorkTaskDto {
 
 export class UpdateWorkTaskDto {
   @IsOptional()
+  @IsInt()
+  @Min(0)
+  expectedVersion?: number;
+  @IsOptional()
   @IsString()
   @MinLength(1)
   @MaxLength(300)

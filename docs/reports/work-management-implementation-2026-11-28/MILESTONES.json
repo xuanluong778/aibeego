@@ -1,0 +1,72 @@
+{
+  "stages": [
+    {
+      "number": 1,
+      "name": "Baseline and scope",
+      "status": "PASS",
+      "checks": [
+        "Existing source audit reproduced: 4 probes confirm documented baseline behaviors",
+        "Pre-existing source/build/test failures retained separately from new feature gates",
+        "Existing working tree captured",
+        "QA target must be isolated; no application code changed at baseline"
+      ]
+    },
+    {
+      "number": 2,
+      "status": "PASS",
+      "checks": [
+        "Prisma schema generated",
+        "Additive migration applied to empty QA baseline",
+        "Shared/database/API build PASS",
+        "12/12 PostgreSQL integration cases PASS"
+      ]
+    },
+    {
+      "number": 3,
+      "status": "PASS",
+      "checks": [
+        "API build PASS",
+        "13/13 PostgreSQL integration cases PASS",
+        "Object policy, file delegation, stable IDs, optimistic conflict checks"
+      ]
+    },
+    {
+      "number": 4,
+      "status": "PASS",
+      "checks": [
+        "Prisma migration applied in QA",
+        "API build PASS",
+        "9/9 notification integration cases PASS"
+      ]
+    },
+    {
+      "number": 5,
+      "status": "PASS",
+      "checks": [
+        "API build PASS",
+        "8/8 functional integration cases PASS",
+        "2/2 Chrome profile dialog cases PASS",
+        "499 original style attributes retained",
+        "129 existing web type errors; zero new diagnostics"
+      ]
+    },
+    {
+      "number": 6,
+      "name": "Regression, migration, browser/API and realtime acceptance",
+      "status": "PASS",
+      "checks": [
+        "API build PASS",
+        "42 new service integration cases PASS",
+        "35 existing service regression cases PASS; six existing suites PASS",
+        "8 populated legacy migration cases PASS",
+        "5 identity and rollback cases PASS",
+        "18 real browser/API cases PASS",
+        "Targeted realtime: 12 events, 0 unrelated-account events, 0 private payloads",
+        "561 original style attributes retained; mobile dialog fits 390x844 viewport",
+        "Read-only pre-deployment audit PASS; no production mutations",
+        "Full web typecheck retains 127 existing errors (129 at baseline), zero new diagnostics",
+        "6 legacy board form Chrome cases PASS, including checklist rename metadata preservation"
+      ]
+    }
+  ]
+}

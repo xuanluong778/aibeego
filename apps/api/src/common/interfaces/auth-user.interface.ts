@@ -8,4 +8,7 @@ export interface AuthUser {
   employeeId?: string | null;
   /** RolePermission codes; thiếu thì PermissionsGuard coi như [] (OWNER vẫn bypass) */
   permissions?: string[];
+  /** Work-only context; primary account organization is never changed by collaboration. */
+  homeOrganizationId?: string;
+  workspaceMembershipId?: string;
 }

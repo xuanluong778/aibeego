@@ -1,4 +1,3 @@
-import { ForbiddenException } from '@nestjs/common';
 import { Prisma } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
@@ -31,24 +30,43 @@ export async function resolveLinkedEmployeeId(
   user: AuthUser,
   opts?: { persistUserLink?: boolean },
 ): Promise<string | null> {
-  if (user.employeeId) return user.employeeId;
-  if (!user.email?.trim()) return null;
-  const emp = await prisma.employee.findFirst({
+  if (user.employeeId) {
+    const employee = await prisma.employee.findFirst({
+      where: { id: user.employeeId, organizationId, isActive: true },
+      select: { id: true },
+    });
+    return employee?.id || null;
+  }
+  // Context guard is authoritative. Fallback must be exact, verified, unique and in the primary workspace.
+  const account = await prisma.user.findFirst({
+    where: { id: user.id, organizationId, isActive: true, deletedAt: null },
+    select: { email: true, emailVerifiedAt: true, googleSub: true },
+  });
+  if (!account || (!account.emailVerifiedAt && !account.googleSub)) return null;
+  const matches = await prisma.employee.findMany({
     where: {
       organizationId,
-      email: { equals: user.email.trim(), mode: 'insensitive' },
       isActive: true,
+      email: { equals: account.email.trim(), mode: 'insensitive' },
     },
-    select: { id: true },
+    select: {
+      id: true,
+      user: { select: { id: true } },
+      workspaceMembership: { select: { userId: true, status: true } },
+    },
+    take: 2,
   });
-  if (!emp) return null;
-  if (opts?.persistUserLink) {
-    await prisma.user.updateMany({
-      where: { id: user.id, organizationId, employeeId: null },
-      data: { employeeId: emp.id },
-    });
-  }
-  return emp.id;
+  const match = matches.length === 1 ? matches[0] : undefined;
+  if (
+    !match ||
+    (match.user && match.user.id !== user.id) ||
+    (match.workspaceMembership &&
+      (match.workspaceMembership.userId !== user.id ||
+        match.workspaceMembership.status !== 'ACTIVE'))
+  )
+    return null;
+  void opts; // Linking is scoped to membership; never mutate the primary User during a comment/read.
+  return match.id;
 }
 
 export const WORK_EMPLOYEE_LINK_REQUIRED_MSG =
@@ -68,73 +86,35 @@ export async function resolveWorkScope(
 /** Prisma where: task visible to user under scope. */
 export function workTaskVisibilityWhere(
   scope: HrmAccessScope,
-  user: Pick<AuthUser, 'employeeId' | 'role'>,
+  user: Pick<AuthUser, 'employeeId' | 'role'> & { id?: string },
 ): Prisma.WorkTaskWhereInput {
-  if (scope.mode === 'all') {
-    return {};
-  }
-
-  const ids = scope.employeeIds;
-  if (!ids.length) {
-    // No employee link → only empty (staff with no employeeId sees nothing unless they create as null)
-    return {
-      OR: [
-        ...(user.employeeId
-          ? [
-              { createdById: user.employeeId },
-              { assignerId: user.employeeId },
-              { assignees: { some: { employeeId: user.employeeId } } },
-              { watchers: { some: { employeeId: user.employeeId } } },
-            ]
-          : [{ id: '__none__' }]),
-      ],
-    };
-  }
-
-  // Manager/staff: related if any linked person is in scope
-  return {
-    OR: [
-      { createdById: { in: ids } },
-      { assignerId: { in: ids } },
-      { assignees: { some: { employeeId: { in: ids } } } },
-      { watchers: { some: { employeeId: { in: ids } } } },
-    ],
-  };
-}
-
-export function assertCanWriteTask(
-  user: Pick<AuthUser, 'role' | 'employeeId'>,
-  task: {
-    createdById?: string | null;
-    assignerId?: string | null;
-    assigneeIds: string[];
-    watcherIds: string[];
-  },
-  scope: HrmAccessScope,
-): void {
-  if (canManageAnyTask(user.role)) {
-    if (scope.mode === 'all') return;
-    // Manager: task must touch someone in management scope (incl. self)
-    const related = [
-      task.createdById,
-      task.assignerId,
-      ...task.assigneeIds,
-      ...task.watcherIds,
-    ].filter(Boolean) as string[];
-    if (related.some((id) => scope.employeeIds.includes(id))) return;
-    throw new ForbiddenException('Không có quyền sửa công việc ngoài phạm vi quản lý');
-  }
-
-  // Staff: must be related personally
-  const me = user.employeeId;
-  if (!me) throw new ForbiddenException('Tài khoản chưa gắn nhân viên');
-  if (
-    task.createdById === me ||
-    task.assignerId === me ||
-    task.assigneeIds.includes(me) ||
-    task.watcherIds.includes(me)
-  ) {
-    return;
-  }
-  throw new ForbiddenException('Bạn chỉ được sửa công việc liên quan đến mình');
+  const ids = scope.mode === 'ids' ? scope.employeeIds : [];
+  const owner: Prisma.WorkTaskWhereInput = user.id ? { ownerUserId: user.id } : { id: '__none__' };
+  const deny: Prisma.WorkTaskWhereInput = user.id
+    ? { access: { some: { userId: user.id, source: 'MANUAL', level: 'NONE' } } }
+    : { id: '__none__' };
+  const related: Prisma.WorkTaskWhereInput =
+    scope.mode === 'all'
+      ? {}
+      : {
+          OR: [
+            owner,
+            ...(user.id
+              ? [
+                  { access: { some: { userId: user.id, level: { in: ['VIEW', 'EDIT'] } } } },
+                  {
+                    project: {
+                      access: { some: { userId: user.id, level: { in: ['VIEW', 'EDIT'] } } },
+                    },
+                  },
+                ]
+              : []),
+            { createdById: { in: ids } },
+            { assignerId: { in: ids } },
+            { assignees: { some: { employeeId: { in: ids } } } },
+            { checklist: { some: { assigneeId: { in: ids } } } },
+            { watchers: { some: { employeeId: { in: ids } } } },
+          ],
+        };
+  return { AND: [related, { OR: [owner, { NOT: deny }] }] };
 }

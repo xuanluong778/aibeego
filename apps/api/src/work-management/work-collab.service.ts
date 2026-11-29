@@ -1,8 +1,13 @@
+import { EventsGateway } from '../events/events.gateway';
+import { Prisma } from '@marketingspa/database';
+import { deliverWorkNotification } from './work-assignment-delivery';
+import { requireWorkTaskAccess, requireWorkProjectAccess } from './work-access';
 import { writePlanFile } from '../common/uploads/plan-storage';
 import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Optional,
   NotFoundException,
   StreamableFile,
 } from '@nestjs/common';
@@ -12,7 +17,6 @@ import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import {
-  assertCanWriteTask,
   canManageAnyTask,
   resolveLinkedEmployeeId,
   resolveWorkScope,
@@ -42,7 +46,10 @@ type UploadedFile = {
 
 @Injectable()
 export class WorkCollabService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly events?: EventsGateway,
+  ) {}
 
   // ── Notifications ────────────────────────────────────────────────────────
 
@@ -57,29 +64,53 @@ export class WorkCollabService {
       taskId?: string | null;
       projectId?: string | null;
     },
+    tx?: Prisma.TransactionClient,
   ) {
-    const unique = [...new Set(recipientIds.filter(Boolean))];
-    const me = input.actorId;
-    const targets = unique.filter((id) => id !== me);
-    if (!targets.length) return { created: 0 };
-    await this.prisma.workNotification.createMany({
-      data: targets.map((recipientId) => ({
-        organizationId,
-        recipientId,
-        actorId: me || null,
-        type: input.type,
-        title: input.title,
-        body: input.body || null,
-        taskId: input.taskId || null,
-        projectId: input.projectId || null,
-      })),
-    });
-    return { created: targets.length };
+    if (tx) return deliverWorkNotification(tx, organizationId, recipientIds, input);
+    const result = await this.prisma.$transaction((client) =>
+      deliverWorkNotification(client, organizationId, recipientIds, input),
+    );
+    await this.invalidateInbox(organizationId, recipientIds);
+    return result;
+  }
+
+  async invalidateInbox(organizationId: string, employeeIds: string[], userIds: string[] = []) {
+    if (!this.events) return;
+    try {
+      const [memberships, invitations, notices] = await Promise.all([
+        this.prisma.organizationMembership.findMany({
+          where: { organizationId, employeeId: { in: employeeIds }, status: 'ACTIVE' },
+          select: { userId: true },
+        }),
+        this.prisma.workWorkspaceInvitation.findMany({
+          where: { organizationId, employeeId: { in: employeeIds }, status: 'PENDING' },
+          select: { targetUserId: true },
+        }),
+        this.prisma.workNotification.findMany({
+          where: {
+            organizationId,
+            recipientId: { in: employeeIds },
+            recipientUserId: { not: null },
+          },
+          select: { recipientUserId: true },
+          take: 100,
+        }),
+      ]);
+      for (const id of new Set([
+        ...userIds,
+        ...memberships.map((m) => m.userId),
+        ...invitations.map((i) => i.targetUserId),
+        ...notices.map((n) => n.recipientUserId),
+      ]))
+        if (id) this.events.broadcastWorkInbox(id);
+    } catch {
+      /* Durable inbox and polling recover if realtime delivery is temporarily unavailable. */
+    }
   }
 
   async listNotifications(organizationId: string, user: AuthUser, unreadOnly = false) {
     if (!user.employeeId) return [];
-    return this.prisma.workNotification.findMany({
+    const rows = await this.prisma.workNotification.findMany({
       where: {
         organizationId,
         recipientId: user.employeeId,
@@ -91,6 +122,19 @@ export class WorkCollabService {
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
+    const visible: typeof rows = [];
+    for (const row of rows) {
+      try {
+        if (row.taskId) await requireWorkTaskAccess(this.prisma, organizationId, user, row.taskId);
+        else if (row.projectId)
+          await requireWorkProjectAccess(this.prisma, organizationId, user, row.projectId);
+        visible.push(row);
+      } catch (error) {
+        if (!(error instanceof ForbiddenException || error instanceof NotFoundException))
+          throw error;
+      }
+    }
+    return visible;
   }
 
   async markNotificationRead(organizationId: string, user: AuthUser, id: string) {
@@ -99,6 +143,7 @@ export class WorkCollabService {
       where: { id, organizationId, recipientId: user.employeeId },
     });
     if (!n) throw new NotFoundException('Không tìm thấy thông báo');
+    if (n.taskId) await requireWorkTaskAccess(this.prisma, organizationId, user, n.taskId);
     return this.prisma.workNotification.update({
       where: { id },
       data: { isRead: true, readAt: new Date() },
@@ -337,8 +382,8 @@ export class WorkCollabService {
       if (task.projectId !== opts.projectId) {
         throw new BadRequestException('Task không thuộc dự án');
       }
-    } else if (!canManageAnyTask(user.role) && !user.employeeId) {
-      throw new ForbiddenException('Không có quyền upload tài liệu dự án');
+    } else {
+      await requireWorkProjectAccess(this.prisma, organizationId, user, opts.projectId, true);
     }
 
     const classified = classifyWorkUpload(
@@ -355,7 +400,9 @@ export class WorkCollabService {
     if (existsSync(absPath)) {
       throw new BadRequestException('Xung đột tên file lưu trữ, thử lại');
     }
-    await writePlanFile(this.prisma, organizationId, absPath, file.buffer.length, async () => writeFileSync(absPath, file.buffer!));
+    await writePlanFile(this.prisma, organizationId, absPath, file.buffer.length, async () =>
+      writeFileSync(absPath, file.buffer!),
+    );
 
     const fileKey = `work/${organizationId}/${storedName}`;
     const row = await this.prisma.workAttachment.create({
@@ -416,10 +463,10 @@ export class WorkCollabService {
     });
     if (!att) throw new NotFoundException('Không tìm thấy file');
     await this.assertAttachmentAccess(organizationId, user, att);
-    const isUploader = att.uploadedById && att.uploadedById === user.employeeId;
-    if (!isUploader && !canManageAnyTask(user.role)) {
-      throw new ForbiddenException('Chỉ người upload hoặc quản trị được xóa file');
-    }
+    if (att.taskId)
+      await requireWorkTaskAccess(this.prisma, organizationId, user, att.taskId, 'deleteFiles');
+    else
+      await requireWorkProjectAccess(this.prisma, organizationId, user, att.projectId, true, true);
     await this.prisma.workAttachment.update({
       where: { id },
       data: { deletedAt: new Date() },
@@ -507,13 +554,7 @@ export class WorkCollabService {
     taskId: string,
     dto: ReviewDecisionDto,
   ) {
-    if (!canManageAnyTask(user.role) && user.role !== 'MANAGER') {
-      // assigner or org-wide also allowed
-      const taskPeek = await this.requireVisibleTask(organizationId, user, taskId);
-      if (taskPeek.assignerId !== user.employeeId && !canManageAnyTask(user.role)) {
-        throw new ForbiddenException('Chỉ người giao / quản lý được duyệt');
-      }
-    }
+    await requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'review');
     const task = await this.requireWriteTask(organizationId, user, taskId);
     if (task.columnKey !== WORK_COLUMN_KEYS.PENDING_REVIEW) {
       throw new BadRequestException('Công việc không ở trạng thái Chờ duyệt');
@@ -575,14 +616,7 @@ export class WorkCollabService {
   }
 
   async requestFix(organizationId: string, user: AuthUser, taskId: string, dto: ReviewDecisionDto) {
-    const taskPeek = await this.requireVisibleTask(organizationId, user, taskId);
-    if (
-      !canManageAnyTask(user.role) &&
-      taskPeek.assignerId !== user.employeeId &&
-      user.role !== 'MANAGER'
-    ) {
-      throw new ForbiddenException('Chỉ người giao / quản lý được yêu cầu sửa');
-    }
+    await requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'review');
     const task = await this.requireWriteTask(organizationId, user, taskId);
     if (task.columnKey !== WORK_COLUMN_KEYS.PENDING_REVIEW) {
       throw new BadRequestException('Công việc không ở trạng thái Chờ duyệt');
@@ -851,109 +885,14 @@ export class WorkCollabService {
       await this.requireVisibleTask(organizationId, user, att.taskId);
       return;
     }
-    // Project-only document: uploader, org-wide, or manager scope
-    if (att.uploadedById && att.uploadedById === user.employeeId) return;
-    if (canManageAnyTask(user.role)) return;
-    const scope = await resolveWorkScope(this.prisma, organizationId, user);
-    if (scope.mode === 'all') return;
-    throw new ForbiddenException('Không có quyền truy cập file này');
+    await requireWorkProjectAccess(this.prisma, organizationId, user, att.projectId);
   }
 
   private async requireVisibleTask(organizationId: string, user: AuthUser, taskId: string) {
-    const scope = await resolveWorkScope(this.prisma, organizationId, user);
-    const task = await this.prisma.workTask.findFirst({
-      where: { id: taskId, organizationId, deletedAt: null },
-      include: {
-        column: true,
-        assignees: true,
-        watchers: true,
-      },
-    });
-    if (!task) throw new NotFoundException('Không tìm thấy công việc');
-    this.assertVisible(user, scope, task);
-    return {
-      id: task.id,
-      title: task.title,
-      projectId: task.projectId,
-      columnId: task.columnId,
-      columnKey: task.column.key,
-      assignerId: task.assignerId,
-      createdById: task.createdById,
-      revisionCount: task.revisionCount,
-      lastSubmittedById: task.lastSubmittedById,
-    };
+    return requireWorkTaskAccess(this.prisma, organizationId, user, taskId);
   }
-
   private async requireWriteTask(organizationId: string, user: AuthUser, taskId: string) {
-    const scope = await resolveWorkScope(this.prisma, organizationId, user);
-    const task = await this.prisma.workTask.findFirst({
-      where: { id: taskId, organizationId, deletedAt: null },
-      include: {
-        column: true,
-        assignees: true,
-        watchers: true,
-      },
-    });
-    if (!task) throw new NotFoundException('Không tìm thấy công việc');
-    assertCanWriteTask(
-      user,
-      {
-        createdById: task.createdById,
-        assignerId: task.assignerId,
-        assigneeIds: task.assignees.map((a) => a.employeeId),
-        watcherIds: task.watchers.map((w) => w.employeeId),
-      },
-      scope,
-    );
-    return {
-      id: task.id,
-      title: task.title,
-      projectId: task.projectId,
-      columnId: task.columnId,
-      columnKey: task.column.key,
-      assignerId: task.assignerId,
-      createdById: task.createdById,
-      revisionCount: task.revisionCount,
-      lastSubmittedById: task.lastSubmittedById,
-    };
-  }
-
-  private assertVisible(
-    user: AuthUser,
-    scope: Awaited<ReturnType<typeof resolveWorkScope>>,
-    task: {
-      createdById: string | null;
-      assignerId: string | null;
-      assignees: { employeeId: string }[];
-      watchers: { employeeId: string }[];
-    },
-  ) {
-    if (scope.mode === 'all') return;
-    try {
-      assertCanWriteTask(
-        user,
-        {
-          createdById: task.createdById,
-          assignerId: task.assignerId,
-          assigneeIds: task.assignees.map((a) => a.employeeId),
-          watcherIds: task.watchers.map((w) => w.employeeId),
-        },
-        scope,
-      );
-    } catch {
-      const me = user.employeeId;
-      const related = [
-        task.createdById,
-        task.assignerId,
-        ...task.assignees.map((a) => a.employeeId),
-        ...task.watchers.map((w) => w.employeeId),
-      ];
-      if (scope.mode === 'ids' && related.some((id) => id && scope.employeeIds.includes(id))) {
-        return;
-      }
-      if (me && related.includes(me)) return;
-      throw new ForbiddenException('Không có quyền xem công việc này');
-    }
+    return requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'edit');
   }
 
   private async reloadTask(organizationId: string, user: AuthUser, taskId: string) {

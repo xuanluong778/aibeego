@@ -55,6 +55,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     }
 
     const socket: Socket = io(`${resolveApiUrl()}/events`, {
+      autoConnect: false,
       transports: ['polling', 'websocket'],
       upgrade: true,
       withCredentials: true,
@@ -103,7 +104,14 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
 
     window.addEventListener('storage', onStorage);
 
-    socket.on('connect', () => setConnected(true));
+    socket.on('work:inbox-changed', () => {
+      void queryClient.invalidateQueries({ queryKey: ['work-inbox'] });
+      void queryClient.invalidateQueries({ queryKey: ['work-management'] });
+    });
+    socket.on('connect', () => {
+      setConnected(true);
+      void queryClient.invalidateQueries({ queryKey: ['work-inbox'] });
+    });
     socket.on('disconnect', () => setConnected(false));
 
     socket.on(WS_EVENTS.LEAD_NEW, () => {
@@ -139,18 +147,15 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       queryClient.invalidateQueries({ queryKey: ['automation', 'logs'] });
     });
 
-    socket.on(
-      WS_EVENTS.CHATBOT_MESSAGE_NEW,
-      (payload: { conversationId?: string }) => {
-        void queryClient.invalidateQueries({ queryKey: ['chatbot-cskh', 'inbox'] });
-        void queryClient.invalidateQueries({ queryKey: ['chatbot-cskh', 'inbox-unread'] });
-        if (payload.conversationId) {
-          void queryClient.invalidateQueries({
-            queryKey: ['chatbot-cskh', 'inbox', 'detail', payload.conversationId],
-          });
-        }
-      },
-    );
+    socket.on(WS_EVENTS.CHATBOT_MESSAGE_NEW, (payload: { conversationId?: string }) => {
+      void queryClient.invalidateQueries({ queryKey: ['chatbot-cskh', 'inbox'] });
+      void queryClient.invalidateQueries({ queryKey: ['chatbot-cskh', 'inbox-unread'] });
+      if (payload.conversationId) {
+        void queryClient.invalidateQueries({
+          queryKey: ['chatbot-cskh', 'inbox', 'detail', payload.conversationId],
+        });
+      }
+    });
 
     socket.on(WS_EVENTS.MESSAGING_CAMPAIGN_UPDATE, () => {
       queryClient.invalidateQueries({ queryKey: ['automation'] });
@@ -184,9 +189,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     };
   }, [user?.id, user?.organizationId, queryClient]);
 
-  return (
-    <RealtimeContext.Provider value={{ connected }}>{children}</RealtimeContext.Provider>
-  );
+  return <RealtimeContext.Provider value={{ connected }}>{children}</RealtimeContext.Provider>;
 }
 
 export function useRealtime() {

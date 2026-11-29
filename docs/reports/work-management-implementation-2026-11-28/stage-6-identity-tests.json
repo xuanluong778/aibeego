@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Deactivating the scoped employee immediately revokes work context despite active user and membership",
+      "status": "PASS"
+    },
+    {
+      "name": "An invitation cannot silently move an existing member to another employee profile",
+      "status": "PASS"
+    },
+    {
+      "name": "Failed delivery rolls back assignment replacement and version increment",
+      "status": "PASS"
+    },
+    {
+      "name": "Duplicate employee emails never select the first record or leak its My Work",
+      "status": "PASS"
+    },
+    {
+      "name": "A verified unique primary email resolves without mutating the primary User link",
+      "status": "PASS"
+    }
+  ]
+}

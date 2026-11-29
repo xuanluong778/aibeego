@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "rect": {
+    "x": 8,
+    "y": 25.3203125,
+    "width": 374,
+    "height": 793.359375,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "cssWidth": "374px",
+    "transform": "matrix(1, 0, 0, 1, -187, -396.68)"
+  },
+  "screenshot": "browser/mobile-layout.png"
+}

@@ -45,7 +45,8 @@ import {
   useSoftDeleteWorkTask,
   useUpdateWorkColumn,
 } from '@/hooks/use-work-management';
-import { useHrmEmployees } from '@/hooks/use-hrm';
+import { useWorkRoster, useWorkContext } from '@/hooks/use-work-management';
+import { workWorkspaceId, workKey } from '@/lib/work-context';
 import { useCurrentUser, hasPermission } from '@/hooks/use-auth';
 import { WorkEmployeePicker } from '@/components/work-management/work-employee-picker';
 import { PRIORITY_LABELS, type WorkTask } from '@/types/work-management';
@@ -71,7 +72,7 @@ function readInitialProjectId(): string | null {
   const fromUrl = new URLSearchParams(window.location.search).get('projectId');
   if (fromUrl) return fromUrl;
   try {
-    return localStorage.getItem(WORK_LAST_PROJECT_ID);
+    return localStorage.getItem(WORK_LAST_PROJECT_ID + workKey().join(':'));
   } catch {
     return null;
   }
@@ -93,7 +94,7 @@ export default function WorkManagementPage() {
 
 function WorkManagementBoard() {
   const t = useT();
-  const userQ = useCurrentUser();
+  const userQ = useWorkContext();
   const canCreateProject = hasPermission(userQ.data, 'work.project.write');
   const canWriteTask = hasPermission(userQ.data, 'work.task.write');
   const router = useRouter();
@@ -113,7 +114,7 @@ function WorkManagementBoard() {
   const copyTask = useCopyWorkTask();
   const archiveTask = useArchiveWorkTask();
   const deleteTask = useSoftDeleteWorkTask();
-  const employeesQ = useHrmEmployees({ pageSize: 100 });
+  const employeesQ = useWorkRoster();
 
   const [projectId, setProjectId] = useState<string | null>(readInitialProjectId);
   const projectQ = useWorkProject(projectId);
@@ -187,15 +188,23 @@ function WorkManagementBoard() {
 
   const selectProject = useCallback(
     (id: string) => {
+      const selected = projects.find((p) => p.id === id);
+      if (selected && selected.organizationId !== workWorkspaceId()) {
+        window.location.assign(
+          '/work-management?' +
+            new URLSearchParams({ projectId: id, workspaceId: selected.organizationId }),
+        );
+        return;
+      }
       setProjectId(id);
       try {
-        localStorage.setItem(WORK_LAST_PROJECT_ID, id);
+        localStorage.setItem(WORK_LAST_PROJECT_ID + workKey().join(':'), id);
       } catch {
         /* ignore */
       }
       patchBoardUrl({ projectId: id });
     },
-    [patchBoardUrl],
+    [patchBoardUrl, projects],
   );
 
   useEffect(() => {
@@ -204,7 +213,7 @@ function WorkManagementBoard() {
       const urlPid = searchParams.get('projectId');
       if (urlPid !== projectId) {
         try {
-          localStorage.setItem(WORK_LAST_PROJECT_ID, projectId);
+          localStorage.setItem(WORK_LAST_PROJECT_ID + workKey().join(':'), projectId);
         } catch {
           /* ignore */
         }
@@ -285,7 +294,15 @@ function WorkManagementBoard() {
     for (const c of columns) {
       if (!byKey.has(c.key)) byKey.set(c.key, c.name);
     }
-    const order = ['NEW', 'ASSIGNED', 'IN_PROGRESS', 'PENDING_REVIEW', 'NEEDS_FIX', 'DONE', 'PAUSED'];
+    const order = [
+      'NEW',
+      'ASSIGNED',
+      'IN_PROGRESS',
+      'PENDING_REVIEW',
+      'NEEDS_FIX',
+      'DONE',
+      'PAUSED',
+    ];
     return Array.from(byKey.entries()).sort(
       (a, b) => (order.indexOf(a[0]) + 1 || 99) - (order.indexOf(b[0]) + 1 || 99),
     );
@@ -301,9 +318,7 @@ function WorkManagementBoard() {
     if (!columns.some((c) => c.key === key)) setWorkflowFilterPersisted('all');
   }, [columns, workflowFilter, setWorkflowFilterPersisted]);
 
-  const workflowHighlightKey = workflowFilter.startsWith('key:')
-    ? workflowFilter.slice(4)
-    : null;
+  const workflowHighlightKey = workflowFilter.startsWith('key:') ? workflowFilter.slice(4) : null;
 
   const tasks = useMemo(() => {
     let list = projectQ.data?.tasks ?? [];
@@ -320,9 +335,7 @@ function WorkManagementBoard() {
       list = list.filter((t) => t.priority === priorityFilter);
     }
     if (assigneeFilter !== 'all') {
-      list = list.filter((t) =>
-        (t.assignees ?? []).some((a) => a?.id === assigneeFilter),
-      );
+      list = list.filter((t) => (t.assignees ?? []).some((a) => a?.id === assigneeFilter));
     }
     list = list.filter((task) => matchesWorkDeadline(task, deadlineFilter));
     return list;
@@ -437,11 +450,16 @@ function WorkManagementBoard() {
   function saveTask() {
     if (!projectId || !form.title.trim() || createTask.isPending || updateTask.isPending) return;
     if (form.startDate && form.deadline && form.deadline < form.startDate) {
-      setTaskFormError('Hạn hoàn thành phải bằng hoặc sau ngày bắt đầu. Vui lòng kiểm tra lại hai ngày.');
+      setTaskFormError(
+        'Hạn hoàn thành phải bằng hoặc sau ngày bắt đầu. Vui lòng kiểm tra lại hai ngày.',
+      );
       return;
     }
-    const missingField = projectQ.data?.customFieldDefs?.find((field) => field.required
-      && (form.customFields[field.id] == null || String(form.customFields[field.id]).trim() === ''));
+    const missingField = projectQ.data?.customFieldDefs?.find(
+      (field) =>
+        field.required &&
+        (form.customFields[field.id] == null || String(form.customFields[field.id]).trim() === ''),
+    );
     if (missingField) {
       setTaskFormError(`Vui lòng nhập thông tin: ${missingField.name}.`);
       return;
@@ -451,37 +469,53 @@ function WorkManagementBoard() {
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    const checklist = form.checklistText
+    const checklistLines = form.checklistText
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
-      .map((line, i) => {
-        const done = /^\[x\]\s*/i.test(line);
-        return {
-          title: line.replace(/^\[x\]\s*/i, ''),
-          isDone: done,
-          sortOrder: i,
-        };
-      });
+      .map((line) => ({
+        title: line.replace(/^\[x\]\s*/i, ''),
+        isDone: /^\[x\]\s*/i.test(line),
+      }));
+    const unmatchedItems = [...(editTask?.checklist || [])];
+    // Reserve unchanged rows first, then treat remaining rows as edits in their existing order.
+    // This keeps hidden assignment/date metadata when a title is renamed in the text editor.
+    const previousItems = checklistLines.map((line) => {
+      const index = unmatchedItems.findIndex((item) => item.title.trim() === line.title);
+      return index < 0 ? undefined : unmatchedItems.splice(index, 1)[0];
+    });
+    const checklist = checklistLines.map((line, i) => ({
+      ...(previousItems[i] || unmatchedItems.shift() || {}),
+      ...line,
+      sortOrder: i,
+    }));
 
     if (editTask) {
       updateTask.mutate(
         {
           id: editTask.id,
+          expectedVersion: editTask.version,
           title: form.title.trim(),
           description: form.description,
-          assignerId: form.assignerId || null,
-          assigneeIds: form.assigneeIds,
-          watcherIds: form.watcherIds,
+          ...(editTask.capabilities?.manageMembers
+            ? {
+                assignerId: form.assignerId || null,
+                assigneeIds: form.assigneeIds,
+                watcherIds: form.watcherIds,
+              }
+            : {}),
           startDate: form.startDate || null,
           deadline: form.deadline || null,
           priority: form.priority,
           labels,
           progress: form.progress,
-          checklist,
+          ...(editTask.capabilities?.manageChecklist ? { checklist } : {}),
           customFields: form.customFields,
         },
-        { onSuccess: () => setTaskDialog(false), onError: (error) => setTaskFormError(error.message) },
+        {
+          onSuccess: () => setTaskDialog(false),
+          onError: (error) => setTaskFormError(error.message),
+        },
       );
     } else {
       createTask.mutate(
@@ -529,17 +563,28 @@ function WorkManagementBoard() {
     try {
       await action();
     } catch (error) {
-      setTaskActionError(error instanceof Error ? error.message : 'Không thể thực hiện thao tác. Vui lòng thử lại.');
+      setTaskActionError(
+        error instanceof Error ? error.message : 'Không thể thực hiện thao tác. Vui lòng thử lại.',
+      );
     }
   }
 
   function moveTaskToColumn(task: WorkTask, columnId: string) {
-    if (!canWriteTask || projectQ.data?.isArchived || moveTask.isPending || task.columnId === columnId) return;
-    void runTaskAction(() => moveTask.mutateAsync({
-      id: task.id,
-      columnId,
-      sortOrder: (allTasksByColumn[columnId] ?? []).length,
-    }));
+    if (
+      !canWriteTask ||
+      !task.capabilities?.edit ||
+      projectQ.data?.isArchived ||
+      moveTask.isPending ||
+      task.columnId === columnId
+    )
+      return;
+    void runTaskAction(() =>
+      moveTask.mutateAsync({
+        id: task.id,
+        columnId,
+        sortOrder: (allTasksByColumn[columnId] ?? []).length,
+      }),
+    );
   }
 
   if (projectsQ.isLoading) return <LoadingState message={t('work.loadingProjects')} />;
@@ -555,9 +600,19 @@ function WorkManagementBoard() {
       <WorkManagementSubNav />
 
       {taskActionError && (
-        <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
           <span>{taskActionError}</span>
-          <Button variant="ghost" size="sm" aria-label="Đóng thông báo" onClick={() => setTaskActionError(null)}><X className="h-4 w-4" /></Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="Đóng thông báo"
+            onClick={() => setTaskActionError(null)}
+          >
+            <X className="h-4 w-4" />
+          </Button>
         </div>
       )}
 
@@ -609,7 +664,11 @@ function WorkManagementBoard() {
         >
           <Plus className="h-4 w-4 mr-1" /> {t('work.createProject')}
         </Button>
-        <Button className="min-h-[44px]" disabled={!projectId || !canWriteTask || projectQ.data?.isArchived} onClick={() => openCreateTask()}>
+        <Button
+          className="min-h-[44px]"
+          disabled={!projectId || !canWriteTask || projectQ.data?.isArchived}
+          onClick={() => openCreateTask()}
+        >
           <Plus className="h-4 w-4 mr-1" /> {t('work.createTaskTitle')}
         </Button>
       </div>
@@ -639,7 +698,11 @@ function WorkManagementBoard() {
             )}
             Tài liệu dự án
           </button>
-          {docsOpen && <div className="px-2 pb-2"><WorkDocumentsPanel projectId={projectId} /></div>}
+          {docsOpen && (
+            <div className="px-2 pb-2">
+              <WorkDocumentsPanel projectId={projectId} />
+            </div>
+          )}
         </div>
       )}
 
@@ -711,12 +774,24 @@ function WorkManagementBoard() {
       </div>
 
       {!projectId && (
-        <EmptyState title={t('work.noProjectSelected')} description={t('work.noProjectSelectedDesc')} />
+        <EmptyState
+          title={t('work.noProjectSelected')}
+          description={t('work.noProjectSelectedDesc')}
+        />
       )}
-      {projectQ.data && <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground" role="status">
-        <span>Đang hiển thị {tasks.length}/{projectQ.data.tasks.length} công việc.</span>
-        <span className="md:hidden">Vuốt bảng sang ngang để xem các cột. Bấm vào việc để mở chi tiết.</span>
-      </div>}
+      {projectQ.data && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground"
+          role="status"
+        >
+          <span>
+            Đang hiển thị {tasks.length}/{projectQ.data.tasks.length} công việc.
+          </span>
+          <span className="md:hidden">
+            Vuốt bảng sang ngang để xem các cột. Bấm vào việc để mở chi tiết.
+          </span>
+        </div>
+      )}
 
       {projectId && projectQ.isLoading && <LoadingState />}
       {projectId && projectQ.isError && <ErrorState onRetry={projectQ.refetch} />}
@@ -780,7 +855,7 @@ function WorkManagementBoard() {
                   {items.map((task, index) => (
                     <div
                       key={task.id}
-                      draggable={canWriteTask}
+                      draggable={canWriteTask && !!task.capabilities?.edit}
                       onDragStart={(e) => {
                         setDraggingId(task.id);
                         e.dataTransfer.setData('text/plain', task.id);
@@ -823,21 +898,44 @@ function WorkManagementBoard() {
                             task={task}
                             projectNameFallback={projectQ.data?.name}
                             onOpen={() => openTaskDetail(task)}
-                            onComplete={columns.some(c => c.key === 'DONE') && task.columnKey !== 'DONE' && !task.completedAt && canWriteTask && !projectQ.data?.isArchived
-                              ? () => { const doneColumn = columns.find(c => c.key === 'DONE'); if (doneColumn) moveTaskToColumn(task, doneColumn.id); }
-                              : undefined}
+                            onComplete={
+                              columns.some((c) => c.key === 'DONE') &&
+                              task.columnKey !== 'DONE' &&
+                              !task.completedAt &&
+                              canWriteTask &&
+                              !projectQ.data?.isArchived
+                                ? () => {
+                                    const doneColumn = columns.find((c) => c.key === 'DONE');
+                                    if (doneColumn) moveTaskToColumn(task, doneColumn.id);
+                                  }
+                                : undefined
+                            }
                             completionDisabled={moveTask.isPending}
                           />
                         </div>
                         <WorkTaskActionsMenu
                           task={task}
                           columns={columns}
-                          disabled={!canWriteTask || !!projectQ.data?.isArchived || moveTask.isPending || copyTask.isPending || archiveTask.isPending || deleteTask.isPending}
+                          disabled={
+                            !canWriteTask ||
+                            !!projectQ.data?.isArchived ||
+                            moveTask.isPending ||
+                            copyTask.isPending ||
+                            archiveTask.isPending ||
+                            deleteTask.isPending
+                          }
                           onEdit={() => openEditTask(task)}
-                          onMove={columnId => moveTaskToColumn(task, columnId)}
-                          onCopy={() => { void runTaskAction(() => copyTask.mutateAsync(task.id)); }}
-                          onArchive={() => { void runTaskAction(() => archiveTask.mutateAsync(task.id)); }}
-                          onDelete={() => { setDeleteError(null); setTaskToDelete(task); }}
+                          onMove={(columnId) => moveTaskToColumn(task, columnId)}
+                          onCopy={() => {
+                            void runTaskAction(() => copyTask.mutateAsync(task.id));
+                          }}
+                          onArchive={() => {
+                            void runTaskAction(() => archiveTask.mutateAsync(task.id));
+                          }}
+                          onDelete={() => {
+                            setDeleteError(null);
+                            setTaskToDelete(task);
+                          }}
                         />
                       </div>
                     </div>
@@ -874,10 +972,7 @@ function WorkManagementBoard() {
                     className="rounded-lg border border-white/10 bg-card p-3 text-white shadow-sm cursor-pointer"
                     onClick={() => openTaskDetail(task)}
                   >
-                    <WorkTaskBoardCard
-                      task={task}
-                      projectNameFallback={projectQ.data?.name}
-                    />
+                    <WorkTaskBoardCard task={task} projectNameFallback={projectQ.data?.name} />
                     <p className="mt-2 text-[10px] text-amber-200/90">
                       Cột hiện tại: {task.columnName || '—'}
                     </p>
@@ -889,19 +984,53 @@ function WorkManagementBoard() {
         </div>
       )}
 
-      <Dialog open={!!taskToDelete} onOpenChange={open => { if (!open && !deleteTask.isPending) setTaskToDelete(null); }}>
+      <Dialog
+        open={!!taskToDelete}
+        onOpenChange={(open) => {
+          if (!open && !deleteTask.isPending) setTaskToDelete(null);
+        }}
+      >
         <DialogContent className="max-w-sm" closeOnlyWithButton>
-          <DialogHeader><DialogTitle>Xóa công việc?</DialogTitle></DialogHeader>
-          <p className="break-words text-sm text-muted-foreground">Bạn có chắc muốn xóa công việc <strong className="text-foreground">“{taskToDelete?.title}”</strong>?</p>
-          {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
+          <DialogHeader>
+            <DialogTitle>Xóa công việc?</DialogTitle>
+          </DialogHeader>
+          <p className="break-words text-sm text-muted-foreground">
+            Bạn có chắc muốn xóa công việc{' '}
+            <strong className="text-foreground">“{taskToDelete?.title}”</strong>?
+          </p>
+          {deleteError && (
+            <p role="alert" className="text-sm text-destructive">
+              {deleteError}
+            </p>
+          )}
           <DialogFooter>
-            <Button variant="outline" disabled={deleteTask.isPending} onClick={() => setTaskToDelete(null)}>Hủy</Button>
-            <Button variant="destructive" disabled={!canWriteTask || !!projectQ.data?.isArchived || deleteTask.isPending} onClick={async () => {
-              if (!taskToDelete) return;
-              setDeleteError(null);
-              try { await deleteTask.mutateAsync(taskToDelete.id); setTaskToDelete(null); }
-              catch (error) { setDeleteError(error instanceof Error ? error.message : 'Không thể xóa công việc. Vui lòng thử lại.'); }
-            }}>{deleteTask.isPending ? 'Đang xóa…' : 'Xóa công việc'}</Button>
+            <Button
+              variant="outline"
+              disabled={deleteTask.isPending}
+              onClick={() => setTaskToDelete(null)}
+            >
+              Hủy
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={!canWriteTask || !!projectQ.data?.isArchived || deleteTask.isPending}
+              onClick={async () => {
+                if (!taskToDelete) return;
+                setDeleteError(null);
+                try {
+                  await deleteTask.mutateAsync(taskToDelete.id);
+                  setTaskToDelete(null);
+                } catch (error) {
+                  setDeleteError(
+                    error instanceof Error
+                      ? error.message
+                      : 'Không thể xóa công việc. Vui lòng thử lại.',
+                  );
+                }
+              }}
+            >
+              {deleteTask.isPending ? 'Đang xóa…' : 'Xóa công việc'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -983,7 +1112,9 @@ function WorkManagementBoard() {
                     },
                     onError: (err) => {
                       setProjectCreateError(
-                        err instanceof Error ? err.message : 'Không tạo được dự án. Vui lòng thử lại.',
+                        err instanceof Error
+                          ? err.message
+                          : 'Không tạo được dự án. Vui lòng thử lại.',
                       );
                     },
                   },
@@ -1001,11 +1132,16 @@ function WorkManagementBoard() {
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" closeOnlyWithButton>
           <DialogHeader>
             <DialogTitle>{editTask ? 'Sửa công việc' : 'Tạo công việc'}</DialogTitle>
-            <p className="text-sm text-muted-foreground">Nhập tên việc, chọn người thực hiện và hạn hoàn thành. Bạn có thể bổ sung thông tin sau.</p>
+            <p className="text-sm text-muted-foreground">
+              Nhập tên việc, chọn người thực hiện và hạn hoàn thành. Bạn có thể bổ sung thông tin
+              sau.
+            </p>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1">
-              <Label htmlFor="work-task-title">Tên công việc <span className="text-destructive">*</span></Label>
+              <Label htmlFor="work-task-title">
+                Tên công việc <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="work-task-title"
                 autoFocus
@@ -1065,6 +1201,8 @@ function WorkManagementBoard() {
             {/* Employee assignments */}
             <div className="space-y-3 pt-2 border-t">
               <WorkEmployeePicker
+                taskId={editTask?.id}
+                disabled={!!editTask && !editTask.capabilities?.manageMembers}
                 label="Người giao việc"
                 value={form.assignerId}
                 onChange={(id) => setForm({ ...form, assignerId: id })}
@@ -1077,6 +1215,8 @@ function WorkManagementBoard() {
                 }
               />
               <WorkEmployeePicker
+                taskId={editTask?.id}
+                disabled={!!editTask && !editTask.capabilities?.manageMembers}
                 label="Người thực hiện"
                 value={form.assigneeIds}
                 onChange={(ids) => setForm({ ...form, assigneeIds: ids })}
@@ -1089,6 +1229,8 @@ function WorkManagementBoard() {
                 }
               />
               <WorkEmployeePicker
+                taskId={editTask?.id}
+                disabled={!!editTask && !editTask.capabilities?.manageMembers}
                 label="Người theo dõi"
                 value={form.watcherIds}
                 onChange={(ids) => setForm({ ...form, watcherIds: ids })}
@@ -1181,37 +1323,49 @@ function WorkManagementBoard() {
               </div>
             )}
             <details className="rounded-xl border p-3">
-              <summary className="min-h-[44px] cursor-pointer font-medium">Thông tin bổ sung: nhãn, tiến độ và việc cần làm</summary>
-            <div className="space-y-1 mt-3">
-              <Label>Nhãn (phân tách bằng dấu phẩy)</Label>
-              <Input
-                value={form.labels}
-                onChange={(e) => setForm({ ...form, labels: e.target.value })}
-                placeholder="Marketing, Q3"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label>Tiến độ ({form.progress}%)</Label>
-              <Input
-                type="range"
-                min={0}
-                max={100}
-                value={form.progress}
-                onChange={(e) => setForm({ ...form, progress: Number(e.target.value) })}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label>Danh sách việc cần làm (mỗi dòng một việc)</Label>
-              <Textarea
-                rows={4}
-                value={form.checklistText}
-                onChange={(e) => setForm({ ...form, checklistText: e.target.value })}
-                placeholder={'Chuẩn bị slide\n[x] Gửi draft'}
-              />
-              <p className="text-xs text-muted-foreground">Sau khi tạo, bạn có thể đánh dấu từng việc đã hoàn thành trong chi tiết công việc.</p>
-            </div>
+              <summary className="min-h-[44px] cursor-pointer font-medium">
+                Thông tin bổ sung: nhãn, tiến độ và việc cần làm
+              </summary>
+              <div className="space-y-1 mt-3">
+                <Label>Nhãn (phân tách bằng dấu phẩy)</Label>
+                <Input
+                  value={form.labels}
+                  onChange={(e) => setForm({ ...form, labels: e.target.value })}
+                  placeholder="Marketing, Q3"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Tiến độ ({form.progress}%)</Label>
+                <Input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={form.progress}
+                  onChange={(e) => setForm({ ...form, progress: Number(e.target.value) })}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Danh sách việc cần làm (mỗi dòng một việc)</Label>
+                <Textarea
+                  rows={4}
+                  readOnly={!!editTask && !editTask.capabilities?.manageChecklist}
+                  value={form.checklistText}
+                  onChange={(e) => setForm({ ...form, checklistText: e.target.value })}
+                  placeholder={'Chuẩn bị slide\n[x] Gửi draft'}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Sau khi tạo, bạn có thể đánh dấu từng việc đã hoàn thành trong chi tiết công việc.
+                </p>
+              </div>
             </details>
-            {taskFormError && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{taskFormError}</p>}
+            {taskFormError && (
+              <p
+                role="alert"
+                className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+              >
+                {taskFormError}
+              </p>
+            )}
             {editTask && (
               <p className="text-xs text-muted-foreground">
                 Cập nhật lần cuối: {formatDateTime(editTask.updatedAt)}
@@ -1226,7 +1380,11 @@ function WorkManagementBoard() {
               disabled={!form.title.trim() || createTask.isPending || updateTask.isPending}
               onClick={saveTask}
             >
-              {createTask.isPending || updateTask.isPending ? 'Đang lưu…' : editTask ? 'Lưu thay đổi' : 'Tạo công việc'}
+              {createTask.isPending || updateTask.isPending
+                ? 'Đang lưu…'
+                : editTask
+                  ? 'Lưu thay đổi'
+                  : 'Tạo công việc'}
             </Button>
           </DialogFooter>
         </DialogContent>

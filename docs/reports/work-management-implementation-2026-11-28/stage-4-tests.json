@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Task plus assignment plus notification commit together",
+      "status": "PASS"
+    },
+    {
+      "name": "Unlinked profile receives generic invitation without private content",
+      "status": "PASS"
+    },
+    {
+      "name": "Accepted profile can open task and durable notification",
+      "status": "PASS"
+    },
+    {
+      "name": "Repeated delivery of same assignment event is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "Read receipt persists and is recipient-only",
+      "status": "PASS"
+    },
+    {
+      "name": "Failed notification rolls back task creation",
+      "status": "PASS"
+    },
+    {
+      "name": "Removing assignments removes derived access and hides stale notifications",
+      "status": "PASS"
+    },
+    {
+      "name": "Self assignment does not notify sender",
+      "status": "PASS"
+    },
+    {
+      "name": "Only explicitly granted task is visible in foreign workspace",
+      "status": "PASS"
+    }
+  ]
+}
