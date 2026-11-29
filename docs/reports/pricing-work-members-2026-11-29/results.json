@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "tiers": 3,
+  "terms": 3,
+  "workMembers": [
+    2,
+    10,
+    30
+  ],
+  "fullUsers": [
+    2,
+    5,
+    15
+  ],
+  "checkoutCode": "abg-vip-12m",
+  "mobileOverflow": false,
+  "browserErrors": [],
+  "css": "Existing pricing CSS reused; no new style classes introduced",
+  "sourceFile": "apps/web/src/app/(app)/pricing/page.tsx",
+  "policySource": "packages/shared/src/work-collaboration-policy.ts",
+  "includesOwnerAndFullUsers": true,
+  "invitedCollaboratorsNeedOwnPaidPlan": false,
+  "productionDeployed": false,
+  "validation": "Current real pricing component bundled with synthetic billing hooks; no live checkout; 3 tiers x 3 terms; comparison and card limits match policy; FULL account limits remain 2/5/15."
+}

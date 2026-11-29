@@ -32,7 +32,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { authStorage } from '@/lib/auth-storage';
 import { getDeviceFingerprint } from '@/lib/device-fingerprint';
 import { useT } from '@/i18n/i18n-provider';
-import { PLAN_FEATURE_LABELS, PLAN_LIMIT_LABELS, BILLING_MONTHS, type PlanLimit } from '@marketingspa/shared';
+import { PLAN_FEATURE_LABELS, PLAN_LIMIT_LABELS, BILLING_MONTHS, WORK_COLLABORATION_POLICY, type PlanLimit } from '@marketingspa/shared';
 
 const STATUS_CLASS: Record<string, string> = {
   PENDING: 'bg-amber-100 text-amber-900',
@@ -636,7 +636,13 @@ function PricingPageInner() {
                 Gợi ý phân bổ {Math.floor(plan.entitlement!.monthlyCredits / 30).toLocaleString('vi-VN')} credit/ngày trong 30 ngày. Số lượt sử dụng tùy tác vụ.
               </p>
               <p className="mt-3 text-sm text-white/90">
-                {plan.entitlement!.limits.users} người dùng · {plan.entitlement!.limits.fanpages} Fanpage · {plan.entitlement!.limits.bots} chatbot
+                {plan.entitlement!.limits.users} tài khoản dùng tính năng trong gói · {plan.entitlement!.limits.fanpages} Fanpage · {plan.entitlement!.limits.bots} chatbot
+              </p>
+              <p className="mt-3 text-sm font-semibold text-emerald-300">
+                Công việc &amp; Dự án: tối đa {WORK_COLLABORATION_POLICY.members[plan.entitlement!.tier]} tài khoản cộng tác
+              </p>
+              <p className="mt-1 text-xs text-white/75">
+                Tổng số đã gồm chủ tài khoản và người dùng trong gói. Người được mời không cần mua gói riêng, chỉ cộng tác theo quyền được cấp.
               </p>
               <ul className="mt-5 flex-1 space-y-2 text-sm text-white/95">
                 {plan.entitlement!.features.map((feature) => (
@@ -683,6 +689,14 @@ function PricingPageInner() {
               </tr>
             </thead>
             <tbody>
+              <tr className="border-t">
+                <td className="px-4 py-2.5">Tổng tài khoản cộng tác Công việc &amp; Dự án (gồm chủ tài khoản)</td>
+                {sorted.map((plan) => (
+                  <td key={plan.id} className="px-4 py-2.5 text-center">
+                    {WORK_COLLABORATION_POLICY.members[plan.entitlement!.tier]} tài khoản
+                  </td>
+                ))}
+              </tr>
               {Object.entries(PLAN_FEATURE_LABELS).map(([feature, label]) => (
                 <tr key={feature} className="border-t">
                   <td className="px-4 py-2.5">{label}</td>
@@ -695,7 +709,7 @@ function PricingPageInner() {
               ))}
               {(['users', 'branches', 'fanpages', 'zaloOas', 'customers', 'landingPages', 'bots', 'knowledgeBases', 'flows', 'chatbotReplies', 'transcriptionMinutes', 'sourcePages', 'emails', 'posts', 'storageMb', 'uploadMb'] as PlanLimit[]).map((limit) => (
                 <tr key={limit} className="border-t">
-                  <td className="px-4 py-2.5">{PLAN_LIMIT_LABELS[limit]}</td>
+                  <td className="px-4 py-2.5">{limit === 'users' ? 'Tài khoản dùng tính năng trong gói' : PLAN_LIMIT_LABELS[limit]}</td>
                   {sorted.map((plan) => <td key={plan.id} className="px-4 py-2.5 text-center">{plan.entitlement!.limits[limit].toLocaleString('vi-VN')}</td>)}
                 </tr>
               ))}
