@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Landing Page interaction fixes from LANDING_PAGE_INTERACTION_AUDIT.md
+ * Landing Page interaction fixes from docs/reports/history/LANDING_PAGE_INTERACTION_AUDIT.md
  *   node scripts/test-landing-page-interaction-fixes.cjs
  */
 const fs = require('fs');

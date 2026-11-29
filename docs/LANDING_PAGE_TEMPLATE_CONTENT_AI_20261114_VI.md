@@ -23,7 +23,7 @@ Ngày: 14/11/2026. Môi trường đã cập nhật: Docker local, http://localh
 
 ## Kết quả
 
-Đã đọc `Tu-van-Tao-nhanh-noi-dung-Landing-Page.md` và đối chiếu mockup trước khi triển khai. Builder có nút riêng **Tạo nội dung cho mẫu bằng AI** cho trang tạo từ template JSON dạng khối, có quyền `lead.write`, không bị archive và không phải tài liệu HTML import. Đã bỏ giới hạn chỉ nhóm `product` để hỗ trợ cả template Agency người dùng đang mở.
+Đã đọc [tài liệu tư vấn](prompts/landing-page/Tu-van-Tao-nhanh-noi-dung-Landing-Page.md) và đối chiếu mockup trước khi triển khai. Builder có nút riêng **Tạo nội dung cho mẫu bằng AI** cho trang tạo từ template JSON dạng khối, có quyền `lead.write`, không bị archive và không phải tài liệu HTML import. Đã bỏ giới hạn chỉ nhóm `product` để hỗ trợ cả template Agency người dùng đang mở.
 
 Luồng **Tạo Landing Page bằng AI** hiện có được giữ nguyên. Tính năng mới dùng chung OpenAiService nhưng trả đề xuất theo vị trí, không dùng hàm dựng lại trang hoặc hàm đổi theme.
 

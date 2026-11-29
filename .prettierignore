@@ -5,3 +5,8 @@ dist
 pnpm-lock.yaml
 coverage
 docker/data
+.pnpm-store
+.tmp
+tmp
+tmp-credit-economy-build
+docs/reports/cleanup-*

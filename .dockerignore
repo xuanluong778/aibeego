@@ -1,5 +1,9 @@
 node_modules
 **/node_modules
+.pnpm-store
+.tmp-image-frame-qa
+tmp-credit-economy-build
+docs/reports/cleanup-*/
 **/.next
 **/.next-*
 **/dist

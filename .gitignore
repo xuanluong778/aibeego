@@ -64,6 +64,8 @@ apps/ai-service-placeholder/.venv/
 # Dev runtime logs / dumps
 tmp/
 .tmp/
+.tmp-image-frame-qa/
+**/tsc-errors.txt
 
 # Local file uploads (HRM documents, etc.)
 apps/api/uploads/

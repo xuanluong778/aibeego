@@ -1,0 +1,239 @@
+{
+  "moves": [
+    {
+      "from": "HARDENING_REPORT.md",
+      "to": "docs/reports/history/HARDENING_REPORT.md",
+      "sha256_before": "e245a1d4c8267d394fc9ed2ef5ece2a69aff44e8fb5fa110a61df137ee95deb2",
+      "bytes": 5888,
+      "sha256_after": "e245a1d4c8267d394fc9ed2ef5ece2a69aff44e8fb5fa110a61df137ee95deb2",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "LANDING_PAGE_BUG_AUDIT.md",
+      "to": "docs/reports/history/LANDING_PAGE_BUG_AUDIT.md",
+      "sha256_before": "6584f1c3bde6d9d186e9f9d7ca4bc3b49f05a6195e78177f0c06ca819a1a94c3",
+      "bytes": 20719,
+      "sha256_after": "6584f1c3bde6d9d186e9f9d7ca4bc3b49f05a6195e78177f0c06ca819a1a94c3",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "LANDING_PAGE_BUILDER_DRAG_RESIZE_FIX_REPORT.md",
+      "to": "docs/reports/history/LANDING_PAGE_BUILDER_DRAG_RESIZE_FIX_REPORT.md",
+      "sha256_before": "efd6c4d187aed18572920afeab3394a5fb410fcb273b72bbb37d14fe31bb939e",
+      "bytes": 4506,
+      "sha256_after": "efd6c4d187aed18572920afeab3394a5fb410fcb273b72bbb37d14fe31bb939e",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "LANDING_PAGE_BUILDER_FULL_AUDIT.md",
+      "to": "docs/reports/history/LANDING_PAGE_BUILDER_FULL_AUDIT.md",
+      "sha256_before": "45a5f862d8536a271c78ea52129ed9c7b417a90441976cd05412af7686536d6d",
+      "bytes": 61354,
+      "sha256_after": "45a5f862d8536a271c78ea52129ed9c7b417a90441976cd05412af7686536d6d",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "LANDING_PAGE_INTERACTION_AUDIT.md",
+      "to": "docs/reports/history/LANDING_PAGE_INTERACTION_AUDIT.md",
+      "sha256_before": "ab6911c5f54f3cc0bc84921d0ce31e791d333e6c8c741138235c3147a24753a9",
+      "bytes": 11610,
+      "sha256_after": "ab6911c5f54f3cc0bc84921d0ce31e791d333e6c8c741138235c3147a24753a9",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "LANDING_PAGE_TEMPLATES_PHASE1_AUDIT.md",
+      "to": "docs/reports/history/LANDING_PAGE_TEMPLATES_PHASE1_AUDIT.md",
+      "sha256_before": "8416a3f86b68b12a2c2b3ab09fca04a9c752caff1762019639c619e73681a4dd",
+      "bytes": 28692,
+      "sha256_after": "8416a3f86b68b12a2c2b3ab09fca04a9c752caff1762019639c619e73681a4dd",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "LANDING_PAGE_TEMPLATES_PHASE2_REPORT.md",
+      "to": "docs/reports/history/LANDING_PAGE_TEMPLATES_PHASE2_REPORT.md",
+      "sha256_before": "8d0e2303af84f6b24b9b163b2bc02bfb967589ae31ab6b2302ba30175fb3994c",
+      "bytes": 6313,
+      "sha256_after": "8d0e2303af84f6b24b9b163b2bc02bfb967589ae31ab6b2302ba30175fb3994c",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "LANDING_PAGE_TEMPLATES_PHASE3_REPORT.md",
+      "to": "docs/reports/history/LANDING_PAGE_TEMPLATES_PHASE3_REPORT.md",
+      "sha256_before": "9a4b61574aaa0c59c018bcbd067809ef4741e718795ead8e16a10899b502538d",
+      "bytes": 5714,
+      "sha256_after": "9a4b61574aaa0c59c018bcbd067809ef4741e718795ead8e16a10899b502538d",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "MarketingAutoAZ_SaaS_Audit.xlsx",
+      "to": "docs/reports/saas-audit/MarketingAutoAZ_SaaS_Audit.xlsx",
+      "sha256_before": "ab279c6e0a71a63aedd3542c37644a05633d655ac34a9b84f191053ab69ef7c3",
+      "bytes": 19798,
+      "sha256_after": "ab279c6e0a71a63aedd3542c37644a05633d655ac34a9b84f191053ab69ef7c3",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "MarketingAutoAZ_SaaS_Audit_data.json",
+      "to": "docs/reports/saas-audit/MarketingAutoAZ_SaaS_Audit_data.json",
+      "sha256_before": "2cf65bb1842444fb88a1eb36d4c55378fa4f5b91d9e9e8d919148d70a13b8fd5",
+      "bytes": 44864,
+      "sha256_after": "2cf65bb1842444fb88a1eb36d4c55378fa4f5b91d9e9e8d919148d70a13b8fd5",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "Mockup-Tao-noi-dung-cho-mau-bang-AI.png",
+      "to": "docs/design/landing-page/Mockup-Tao-noi-dung-cho-mau-bang-AI.png",
+      "sha256_before": "8302d79f225b031b7a2a1bc25598897a31e10038b9870354fd3056789144a716",
+      "bytes": 1469423,
+      "sha256_after": "8302d79f225b031b7a2a1bc25598897a31e10038b9870354fd3056789144a716",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "Prompt-Nang-cap-Tao-noi-dung-tu-URL-SaaS.md",
+      "to": "docs/prompts/landing-page/Prompt-Nang-cap-Tao-noi-dung-tu-URL-SaaS.md",
+      "sha256_before": "3d0afde69e7be373525b4dd518b06b27c9301fc5de2597dbf71c5d55bc91754f",
+      "bytes": 2470,
+      "sha256_after": "3d0afde69e7be373525b4dd518b06b27c9301fc5de2597dbf71c5d55bc91754f",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "Prompt-Sua-tong-the-Noi-dung-AI-cho-mau.md",
+      "to": "docs/prompts/landing-page/Prompt-Sua-tong-the-Noi-dung-AI-cho-mau.md",
+      "sha256_before": "6ee9f5a2f5da57fa52ea1070946b093fed26fdf60d04f1277a11b134fba94d6c",
+      "bytes": 8984,
+      "sha256_after": "6ee9f5a2f5da57fa52ea1070946b093fed26fdf60d04f1277a11b134fba94d6c",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "Prompt-Tao-noi-dung-cho-mau-bang-AI.md",
+      "to": "docs/prompts/landing-page/Prompt-Tao-noi-dung-cho-mau-bang-AI.md",
+      "sha256_before": "e555d733dd3629b1b9493ea0922a6de158e1aa30959d238291af711c7aa323bc",
+      "bytes": 7872,
+      "sha256_after": "e555d733dd3629b1b9493ea0922a6de158e1aa30959d238291af711c7aa323bc",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "Tu-van-Tao-nhanh-noi-dung-Landing-Page.md",
+      "to": "docs/prompts/landing-page/Tu-van-Tao-nhanh-noi-dung-Landing-Page.md",
+      "sha256_before": "9835d28a63957483a069cebf2e4565ff921235691fd0b1fe957bf10f3fcdbb74",
+      "bytes": 5498,
+      "sha256_after": "79747d68d0fbbd7af91c937378019c8ca78c1240f6038106d3e5826276049674",
+      "content_change": "relative links updated",
+      "status": "MOVED"
+    },
+    {
+      "from": "UI_RESTORE_MANIFEST.txt",
+      "to": "docs/maintenance/manifests/UI_RESTORE_MANIFEST.txt",
+      "sha256_before": "cfb30f497f5b63f16815f7ed7b96b9c0be9f5d61d44a69b5e4f70ac4e781c18f",
+      "bytes": 7394,
+      "sha256_after": "cfb30f497f5b63f16815f7ed7b96b9c0be9f5d61d44a69b5e4f70ac4e781c18f",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "WAVE1_REPORT.md",
+      "to": "docs/reports/history/WAVE1_REPORT.md",
+      "sha256_before": "2fd384744dad0b90a8d8208caebec3504e93acb1e826f4e57b050b1dddb94942",
+      "bytes": 1959,
+      "sha256_after": "2fd384744dad0b90a8d8208caebec3504e93acb1e826f4e57b050b1dddb94942",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "WAVE2_PRECHECK_REPORT.md",
+      "to": "docs/reports/history/WAVE2_PRECHECK_REPORT.md",
+      "sha256_before": "96b66a55b824a040a4a3cc2e144fee7f75dab85ca802ff4b72768a8f574583df",
+      "bytes": 1169,
+      "sha256_after": "96b66a55b824a040a4a3cc2e144fee7f75dab85ca802ff4b72768a8f574583df",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "WAVE2_REPORT.md",
+      "to": "docs/reports/history/WAVE2_REPORT.md",
+      "sha256_before": "1b13f13a7e981b91dc4720c6fa80fbff7a9b6c3d02852863a4141b7445c2e97a",
+      "bytes": 4866,
+      "sha256_after": "1b13f13a7e981b91dc4720c6fa80fbff7a9b6c3d02852863a4141b7445c2e97a",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "WAVE3_REPORT.md",
+      "to": "docs/reports/history/WAVE3_REPORT.md",
+      "sha256_before": "0744fbe73ad6171e9441722dd3383e7c92f5cde17fa1667520f90cc4364aeb7d",
+      "bytes": 4488,
+      "sha256_after": "0744fbe73ad6171e9441722dd3383e7c92f5cde17fa1667520f90cc4364aeb7d",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "WAVE4_REPORT.md",
+      "to": "docs/reports/history/WAVE4_REPORT.md",
+      "sha256_before": "4666fd439f3306eb439996b5a36ade21f7eff290d355268c81ab734f2220c0c3",
+      "bytes": 6982,
+      "sha256_after": "4666fd439f3306eb439996b5a36ade21f7eff290d355268c81ab734f2220c0c3",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "WAVE5_REPORT.md",
+      "to": "docs/reports/history/WAVE5_REPORT.md",
+      "sha256_before": "a3c7338e0df52665e77eb1e4bcfe6a1d1cfc04590fc0c4e84ab9bdb0c78f4c15",
+      "bytes": 4771,
+      "sha256_after": "a3c7338e0df52665e77eb1e4bcfe6a1d1cfc04590fc0c4e84ab9bdb0c78f4c15",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "ZALO_MARKETING_E2E_AUDIT_REPORT.md",
+      "to": "docs/reports/history/ZALO_MARKETING_E2E_AUDIT_REPORT.md",
+      "sha256_before": "32a50b2b2588eaf6a7bb7bfd6f75d9ce712cb2a4c082b815f56d4c41b11ec479",
+      "bytes": 4457,
+      "sha256_after": "32a50b2b2588eaf6a7bb7bfd6f75d9ce712cb2a4c082b815f56d4c41b11ec479",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "apps/api/tsc-errors.txt",
+      "to": "docs/reports/history/build-diagnostics/api-tsc-errors.txt",
+      "sha256_before": "6d217b5abb0aec215acb5fc8c15b8630ac9bffcd00cd888258235fda95995eea",
+      "bytes": 139482,
+      "sha256_after": "6d217b5abb0aec215acb5fc8c15b8630ac9bffcd00cd888258235fda95995eea",
+      "content_change": "none",
+      "status": "MOVED"
+    },
+    {
+      "from": "apps/web/tsc-errors.txt",
+      "to": "docs/reports/history/build-diagnostics/web-tsc-errors.txt",
+      "sha256_before": "34b7571e401e3452182ec0137eb908a2e885d973bd954cf04bd83e5116858d93",
+      "bytes": 12481,
+      "sha256_after": "34b7571e401e3452182ec0137eb908a2e885d973bd954cf04bd83e5116858d93",
+      "content_change": "none",
+      "status": "MOVED"
+    }
+  ],
+  "modified_config_candidates": [
+    ".dockerignore",
+    ".gitignore",
+    ".prettierignore",
+    "scripts/saas-audit-collect.cjs",
+    "scripts/test-landing-page-interaction-fixes.cjs",
+    "docs/LANDING_PAGE_TEMPLATE_CONTENT_AI_20261114_VI.md",
+    "README.md"
+  ],
+  "restore_archive": "ROLLBACK_ORGANIZATION.zip"
+}

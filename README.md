@@ -291,6 +291,12 @@ pnpm format            # Prettier format
 pnpm db:studio         # Prisma Studio
 ```
 
+## Tài liệu và cách tổ chức source
+
+- [Mục lục tài liệu](docs/README.md)
+- [Quy ước source, cache, dữ liệu và backup](docs/maintenance/SOURCE_LAYOUT.md)
+- [Hướng dẫn dựng Docker local](DEPLOY-LOCAL-DOCKER.md)
+
 ## License
 
 Private — MVP internal use.

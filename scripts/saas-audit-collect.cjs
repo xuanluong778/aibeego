@@ -9,7 +9,7 @@ const { prisma } = require('../packages/database/dist');
 
 const API = (process.env.API_URL || 'http://127.0.0.1:4000').replace(/\/$/, '').replace(/\/api\/v1$/, '');
 const WEB = (process.env.WEB_URL || 'http://127.0.0.1:3002').replace(/\/$/, '');
-const OUT = path.join(__dirname, '../MarketingAutoAZ_SaaS_Audit_data.json');
+const OUT = path.join(__dirname, '../docs/reports/saas-audit/MarketingAutoAZ_SaaS_Audit_data.json');
 
 const rows = [];
 let stt = 0;
@@ -634,6 +634,7 @@ async function main() {
       })),
   };
 
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify({ summary, rows }, null, 2));
   console.log(JSON.stringify(summary, null, 2));
   console.log('Wrote', OUT, 'rows=', rows.length);
