@@ -14,6 +14,7 @@ export async function deliverWorkNotification(
     actorId?: string | null;
     taskId?: string | null;
     projectId?: string | null;
+    eventKey?: string;
   },
 ) {
   const ids = [...new Set(employeeIds)].filter((id) => id && id !== input.actorId);
@@ -93,7 +94,7 @@ export async function deliverWorkNotification(
       }
     }
     const eventKey =
-      input.type === 'TASK_ASSIGNED' && task
+      input.eventKey ? `${input.eventKey}:${employee.id}` : input.type === 'TASK_ASSIGNED' && task
         ? `assignment:${task.id}:${task.version}:${employee.id}`
         : undefined;
     const result = await tx.workNotification.createMany({

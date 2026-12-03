@@ -1,8 +1,10 @@
 import { createHash, randomUUID } from 'crypto';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
+  Optional,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
@@ -28,6 +30,8 @@ import {
   type ConfirmBinding,
 } from './confirmation.logic';
 import { AssistantWriteExecuteService } from './write-execute.service';
+import { WorkOutboxService, queueWorkEvent } from '../../work-management/work-outbox.service';
+import { WorkWorkspaceService } from '../../work-management/work-workspace.service';
 
 export type ProposeWriteInput = {
   toolName: string;
@@ -59,7 +63,23 @@ export class AssistantPendingActionService {
     private readonly prisma: PrismaService,
     private readonly audit: AssistantAuditService,
     private readonly execute: AssistantWriteExecuteService,
+    @Optional() private readonly outbox?: WorkOutboxService,
+    @Optional() private readonly workspace?: WorkWorkspaceService,
   ) {}
+
+  onModuleInit() {
+    this.outbox?.register('ASSISTANT_WORK_EXECUTE', async event => {
+      const actionId=(event.payload as {actionId?:string}).actionId;
+      if(!actionId||!this.workspace)return;
+      const row=await this.prisma.assistantPendingAction.findFirst({where:{id:actionId,organizationId:event.organizationId}});
+      if(!row?.confirmedAt||row.executedAt||row.cancelledAt||!['CONFIRMED','FAILED'].includes(row.status)||row.toolName!=='work.create_task')return;
+      const actor=await this.workspace.resolveContext({id:row.userId} as AuthUser,row.organizationId);
+      const perms=assistantToolPermissionMap[row.toolName as AssistantToolName]||[];
+      if(!assistantHasAllPermissions({role:actor.role,permissions:actor.permissions||[]},perms))throw new ForbiddenException('Quyền thực thi đã thay đổi');
+      const result=await this.execute.run(actor,row.toolName,(row.argsJson||{}) as Record<string,unknown>,{operationKey:'assistant:'+row.id});
+      await this.prisma.assistantPendingAction.updateMany({where:{id:row.id,executedAt:null},data:{status:ASSISTANT_PENDING_STATUSES.CONFIRMED,executedAt:new Date(),resultMeta:result as object,errorCode:null,errorMessage:null}});
+    });
+  }
 
   async propose(user: AuthUser, input: ProposeWriteInput): Promise<ProposeWriteResult> {
     if (!isAssistantWriteTool(input.toolName)) {
@@ -90,6 +110,9 @@ export class AssistantPendingActionService {
         },
       });
       if (existing) {
+        if(existing.toolName!==input.toolName)throw new ConflictException('Mã đề xuất đã dùng cho thao tác khác');
+        if(existing.confirmedAt || existing.status===ASSISTANT_PENDING_STATUSES.CONFIRMED)
+          throw new ConflictException('Đề xuất đã được xác nhận; hãy kiểm tra kết quả trước khi tạo đề xuất mới');
         if (existing.status === ASSISTANT_PENDING_STATUSES.CONFIRMED && existing.executedAt) {
           throw new BadRequestException('Thao tác này đã được xác nhận trước đó (idempotency).');
         }
@@ -97,8 +120,8 @@ export class AssistantPendingActionService {
           existing.status === ASSISTANT_PENDING_STATUSES.PROPOSED &&
           !isExpired(existing.expiresAt)
         ) {
-          await this.prisma.assistantPendingAction.update({
-            where: { id: existing.id },
+          const changed=await this.prisma.assistantPendingAction.updateMany({
+            where: { id: existing.id,status:ASSISTANT_PENDING_STATUSES.PROPOSED,confirmSecretHash:existing.confirmSecretHash },
             data: {
               confirmSecretHash: hash,
               expiresAt,
@@ -108,6 +131,7 @@ export class AssistantPendingActionService {
               previewJson: input.preview as object,
             },
           });
+          if(!changed.count)throw new ConflictException('Đề xuất vừa thay đổi');
           await this.audit.log(user, {
             requestId: input.requestId,
             sessionId: input.sessionId,
@@ -127,8 +151,8 @@ export class AssistantPendingActionService {
           };
         }
         // CANCELLED / EXPIRED / FAILED / expired PROPOSED: recycle row for same idempotency key
-        await this.prisma.assistantPendingAction.update({
-          where: { id: existing.id },
+        const changed=await this.prisma.assistantPendingAction.updateMany({
+          where: { id: existing.id,status:existing.status,confirmSecretHash:existing.confirmSecretHash,confirmedAt:null },
           data: {
             status: ASSISTANT_PENDING_STATUSES.PROPOSED,
             confirmSecretHash: hash,
@@ -146,6 +170,7 @@ export class AssistantPendingActionService {
             toolName: input.toolName.slice(0, 80),
           },
         });
+        if(!changed.count)throw new ConflictException('Đề xuất vừa thay đổi');
         await this.audit.log(user, {
           requestId: input.requestId,
           sessionId: input.sessionId,
@@ -218,19 +243,20 @@ export class AssistantPendingActionService {
       throw new BadRequestException(`Không thể huỷ trạng thái ${row.status}`);
     }
     if (isExpired(row.expiresAt)) {
-      await this.prisma.assistantPendingAction.update({
-        where: { id: row.id },
+      await this.prisma.assistantPendingAction.updateMany({
+        where: { id: row.id,status:ASSISTANT_PENDING_STATUSES.PROPOSED,confirmSecretHash:row.confirmSecretHash },
         data: { status: ASSISTANT_PENDING_STATUSES.EXPIRED },
       });
       throw new BadRequestException('Đề xuất đã hết hạn — không ghi dữ liệu');
     }
-    await this.prisma.assistantPendingAction.update({
-      where: { id: row.id },
+    const changed=await this.prisma.assistantPendingAction.updateMany({
+      where: { id: row.id,status:ASSISTANT_PENDING_STATUSES.PROPOSED,confirmSecretHash:row.confirmSecretHash },
       data: {
         status: ASSISTANT_PENDING_STATUSES.CANCELLED,
         cancelledAt: new Date(),
       },
     });
+    if(!changed.count)throw new ConflictException('Đề xuất đã được xử lý hoặc thay đổi');
     await this.audit.log(user, {
       requestId: opts.requestId ?? randomUUID(),
       sessionId: row.sessionId,
@@ -327,8 +353,8 @@ export class AssistantPendingActionService {
 
       // Invalidating hash (one-time): rotate to spent marker
       const spent = hashConfirmSecret(`spent:${row.id}:${randomUUID()}`);
-      const updated = await tx.assistantPendingAction.update({
-        where: { id: row.id },
+      const changed = await tx.assistantPendingAction.updateMany({
+        where: { id: row.id, status: ASSISTANT_PENDING_STATUSES.PROPOSED, confirmSecretHash:row.confirmSecretHash, expiresAt:{gt:new Date()} },
         data: {
           status: ASSISTANT_PENDING_STATUSES.CONFIRMED,
           confirmedAt: new Date(),
@@ -336,6 +362,9 @@ export class AssistantPendingActionService {
           executeIdempotencyKey: executeKey ?? `exec:${row.id}`,
         },
       });
+      if(!changed.count)throw new ConflictException('Đề xuất đang được xử lý hoặc đã thay đổi');
+      const updated=await tx.assistantPendingAction.findUniqueOrThrow({where:{id:row.id}});
+      if(this.outbox&&row.toolName==='work.create_task')await queueWorkEvent(tx,row.organizationId,'assistant-work:'+row.id,'ASSISTANT_WORK_EXECUTE',{actionId:row.id});
       return { kind: 'claimed' as const, row: updated };
     });
 
@@ -392,7 +421,7 @@ export class AssistantPendingActionService {
 
     try {
       const args = (row.argsJson ?? {}) as Record<string, unknown>;
-      const result = await this.execute.run(user, row.toolName, args);
+      const result = await this.execute.run(user, row.toolName, args, {operationKey:'assistant:'+row.id});
       await this.prisma.assistantPendingAction.update({
         where: { id: row.id },
         data: {
@@ -423,8 +452,8 @@ export class AssistantPendingActionService {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       this.logger.warn(`write execute failed actionId=${row.id}: ${msg}`);
-      await this.prisma.assistantPendingAction.update({
-        where: { id: row.id },
+      await this.prisma.assistantPendingAction.updateMany({
+        where: { id: row.id, executedAt:null },
         data: {
           status: ASSISTANT_PENDING_STATUSES.FAILED,
           errorCode: 'UPSTREAM',

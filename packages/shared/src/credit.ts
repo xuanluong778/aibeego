@@ -134,6 +134,7 @@ export const CREDIT_FEATURE_LABELS: Record<string, string> = {
   'content_ai.suggest': 'Content AI — gợi ý ngắn',
   'content_ai.image': 'Tạo hình ảnh AI',
   'assistant.chat': 'Trợ lý AI — chat',
+  'work_ai.assist': 'AI công việc & dự án',
   'assistant.write': 'Trợ lý AI — soạn thảo',
   'chatbot.reply': 'Chatbot CSKH',
   'video.transcribe': 'Phiên âm video',

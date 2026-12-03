@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, CheckCircle2, Copy, Loader2, Sparkles } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Loader2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { authStorage } from '@/lib/auth-storage';
 import { getDeviceFingerprint } from '@/lib/device-fingerprint';
 import { useT } from '@/i18n/i18n-provider';
-import { PLAN_FEATURE_LABELS, PLAN_LIMIT_LABELS, BILLING_MONTHS, WORK_COLLABORATION_POLICY, type PlanLimit } from '@marketingspa/shared';
+import { BILLING_MONTHS } from '@marketingspa/shared';
+import { PricingPlanOverview } from '@/components/billing/pricing-plan-overview';
 
 const STATUS_CLASS: Record<string, string> = {
   PENDING: 'bg-amber-100 text-amber-900',
@@ -41,10 +42,6 @@ const STATUS_CLASS: Record<string, string> = {
   CANCELLED: 'bg-slate-100 text-slate-600',
   REVIEW_REQUIRED: 'bg-orange-100 text-orange-900',
 };
-
-function planPrice(p: BillingPlan) {
-  return Number(p.priceVnd);
-}
 
 function PaymentSuccessDialog({
   open,
@@ -546,11 +543,11 @@ function PricingPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-10 pb-12">
+    <div id="pricing-redesign" className="mx-auto max-w-7xl space-y-7 pb-12">
       <header className="space-y-3 text-center">
         <p className="text-sm font-medium tracking-wide text-emerald-300">Ai Bee Go — Basic · Pro · VIP</p>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('pricing.title')}</h1>
-        <p className="mx-auto max-w-2xl text-muted-foreground">Chọn gói phù hợp với công việc và quy mô kinh doanh của bạn.</p>
+        <p className="mx-auto max-w-2xl text-muted-foreground">Basic để bắt đầu · Pro để tự động hóa · VIP để mở rộng quy mô.</p>
         {reason === 'trial_expired' && (
           <p className="mx-auto max-w-2xl rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
             Thời gian dùng thử đã kết thúc. Vui lòng thanh toán để tiếp tục sử dụng Ai Bee Go.
@@ -562,7 +559,7 @@ function PricingPageInner() {
           </p>
         )}
         {display && display.tier !== 'FREE' && display.tier !== 'TRIAL' && display.expiresAt && (
-          <p className="text-sm text-emerald-700">
+          <p className="text-sm text-emerald-200">
             {display.planLabel} — còn {display.remainingDays} ngày (đến{' '}
             {formatDateTime(display.expiresAt)})
           </p>
@@ -591,146 +588,7 @@ function PricingPageInner() {
         </p>
       ))}
       {sorted.length === 0 && <p className="text-center text-muted-foreground">Chưa có gói cho kỳ thanh toán này.</p>}
-      <div id="plans" className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {sorted.map((plan) => {
-          const recommended = Boolean(plan.highlightLabel);
-          const savings = plan.savingsAmount ? Number(plan.savingsAmount) : 0;
-          return (
-            <div
-              key={plan.id}
-              className={`relative flex flex-col rounded-2xl border border-teal-400/50 bg-[#0A3D31] p-6 text-white shadow-md ${
-                recommended ? 'ring-1 ring-heading/50' : ''
-              }`}
-            >
-              {recommended && (
-                <Badge className="absolute -top-2.5 right-4 border-0 bg-heading text-white hover:bg-heading">
-                  <Sparkles className="mr-1 h-3 w-3" />
-                  {plan.highlightLabel}
-                </Badge>
-              )}
-              <h2 className="text-xl font-semibold text-heading">{plan.name}</h2>
-              <p className="mt-1 text-sm text-white/75">
-                {plan.bonusMonths
-                  ? `${plan.durationMonths} tháng + tặng ${plan.bonusMonths} tháng · Tổng ${plan.totalUsageMonths} tháng sử dụng`
-                  : `${plan.durationMonths} tháng sử dụng`}
-              </p>
-              {Boolean(plan.bonusMonths) && (
-                <p className="mt-2 text-sm font-semibold text-emerald-300">Mua 6 tháng tặng 1 tháng</p>
-              )}
-              <div className="mt-4">
-                <span className="text-3xl font-bold tracking-tight text-white">
-                  {formatCurrency(planPrice(plan))}
-                </span>
-                <span className="text-white/75"> / {plan.durationMonths} tháng</span>
-              </div>
-              {savings > 0 && (
-                <p className="mt-2 text-sm font-medium text-emerald-300">
-                  Tiết kiệm {formatCurrency(savings)} so với thanh toán từng tháng
-                </p>
-              )}
-              <p className="mt-2 text-sm text-emerald-300">
-                {plan.entitlement!.monthlyCredits.toLocaleString('vi-VN')} credit AI mỗi tháng
-              </p>
-              <p className="mt-1 text-xs text-white/75">Credit theo gói hết hạn cuối kỳ tháng; credit mua thêm được giữ riêng.</p>
-              <p className="mt-1 text-xs text-white/75">
-                Gợi ý phân bổ {Math.floor(plan.entitlement!.monthlyCredits / 30).toLocaleString('vi-VN')} credit/ngày trong 30 ngày. Số lượt sử dụng tùy tác vụ.
-              </p>
-              <p className="mt-3 text-sm text-white/90">
-                {plan.entitlement!.limits.users} tài khoản dùng tính năng trong gói · {plan.entitlement!.limits.fanpages} Fanpage · {plan.entitlement!.limits.bots} chatbot
-              </p>
-              <p className="mt-3 text-sm font-semibold text-emerald-300">
-                Công việc &amp; Dự án: tối đa {WORK_COLLABORATION_POLICY.members[plan.entitlement!.tier]} tài khoản cộng tác
-              </p>
-              <p className="mt-1 text-xs text-white/75">
-                Tổng số đã gồm chủ tài khoản và người dùng trong gói. Người được mời không cần mua gói riêng, chỉ cộng tác theo quyền được cấp.
-              </p>
-              <ul className="mt-5 flex-1 space-y-2 text-sm text-white/95">
-                {plan.entitlement!.features.map((feature) => (
-                  <li key={feature} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
-                    <span>{PLAN_FEATURE_LABELS[feature] ?? feature}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button
-                className={`mt-6 w-full text-white hover:text-white ${
-                  recommended
-                    ? 'bg-heading hover:bg-heading/90'
-                    : 'bg-teal-500 hover:bg-teal-400'
-                }`}
-                onClick={() => register(plan)}
-                disabled={createOrder.isPending}
-              >
-                {createOrder.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> …
-                  </>
-                ) : (
-                  t('pricingPage.registerNow')
-                )}
-              </Button>
-            </div>
-          );
-        })}
-      </div>
-
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">{t('pricingPage.compareBenefits')}</h2>
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full text-sm">
-            <thead className="bg-muted/50">
-              <tr>
-                <th className="px-4 py-3 text-left font-medium">{t('pricingPage.benefits')}</th>
-                {sorted.map((plan) => (
-                  <th key={plan.id} className="px-4 py-3 text-center font-medium whitespace-nowrap">
-                    {plan.entitlement!.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-t">
-                <td className="px-4 py-2.5">Tổng tài khoản cộng tác Công việc &amp; Dự án (gồm chủ tài khoản)</td>
-                {sorted.map((plan) => (
-                  <td key={plan.id} className="px-4 py-2.5 text-center">
-                    {WORK_COLLABORATION_POLICY.members[plan.entitlement!.tier]} tài khoản
-                  </td>
-                ))}
-              </tr>
-              {Object.entries(PLAN_FEATURE_LABELS).map(([feature, label]) => (
-                <tr key={feature} className="border-t">
-                  <td className="px-4 py-2.5">{label}</td>
-                  {sorted.map((plan) => (
-                    <td key={plan.id} className="px-4 py-2.5 text-center">
-                      {plan.entitlement!.features.includes(feature) ? '✓' : '—'}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              {(['users', 'branches', 'fanpages', 'zaloOas', 'customers', 'landingPages', 'bots', 'knowledgeBases', 'flows', 'chatbotReplies', 'transcriptionMinutes', 'sourcePages', 'emails', 'posts', 'storageMb', 'uploadMb'] as PlanLimit[]).map((limit) => (
-                <tr key={limit} className="border-t">
-                  <td className="px-4 py-2.5">{limit === 'users' ? 'Tài khoản dùng tính năng trong gói' : PLAN_LIMIT_LABELS[limit]}</td>
-                  {sorted.map((plan) => <td key={plan.id} className="px-4 py-2.5 text-center">{plan.entitlement!.limits[limit].toLocaleString('vi-VN')}</td>)}
-                </tr>
-              ))}
-              <tr className="border-t bg-muted/30">
-                <td className="px-4 py-2.5 font-medium">{t('pricingPage.price')}</td>
-                {sorted.map((plan) => (
-                  <td key={plan.id} className="px-4 py-2.5 text-center font-medium whitespace-nowrap">
-                    {formatCurrency(planPrice(plan))}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Quyền lợi và hạn mức tháng giữ nguyên giữa kỳ 1, 6 và 12 tháng của cùng một hạng gói.
-          Credit AI dùng chung cho các tác vụ, được cấp từng tháng và không cộng dồn.
-          Phí quảng cáo, tên miền và tin nhắn bên thứ ba được thanh toán riêng.
-          Khi đổi hạng, gói mới bắt đầu sau thời hạn gói đã mua; không mất ngày sử dụng còn lại.
-        </p>
-      </section>
+      <PricingPlanOverview plans={sorted} pending={createOrder.isPending} onChoose={plan => void register(plan)} />
 
       <PaymentModal
         orderId={activeOrderId}

@@ -145,7 +145,9 @@ async function main() {
       }),
   });
 
-  const runtime = new AssistantToolRuntime(registry);
+  // The runtime now enforces subscription policy for finance tools as well as RBAC.
+  const billingFixture = { subscription: { findFirst: async () => ({ plan: { code: 'abg-vip-1m' } }) } };
+  const runtime = new AssistantToolRuntime(registry, billingFixture as unknown as ConstructorParameters<typeof AssistantToolRuntime>[1]);
   const ctx = baseCtx();
   const allowed = runtime.listAllowedTools(ctx).map((t) => t.name);
   assert.ok(allowed.includes(ASSISTANT_TOOLS.FINANCE_DASHBOARD));

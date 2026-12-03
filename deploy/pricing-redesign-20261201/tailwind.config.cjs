@@ -1,0 +1,1 @@
+module.exports={"important":"#pricing-redesign","content":["D:\\Backup VPS\\Backup new\\aibeego\\apps\\web\\src\\components\\billing\\pricing-plan-overview.tsx"],"theme":{"extend":{"colors":{"heading":"hsl(var(--heading))"}}},"corePlugins":{"preflight":false},"plugins":[]}

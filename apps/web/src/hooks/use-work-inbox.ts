@@ -1,20 +1,14 @@
 'use client';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { authStorage } from '@/lib/auth-storage';
 import { workAccountKey } from '@/lib/work-context';
+import type { WorkNotification } from '@/types/work-management';
 
 export type WorkInbox = {
   unreadCount: number;
-  items: Array<{
-    id: string;
-    organizationId: string;
-    taskId?: string | null;
-    projectId?: string | null;
-    title: string;
-    isRead: boolean;
-    createdAt: string;
-  }>;
+  nextCursor?: string | null;
+  items: Array<WorkNotification & { organizationId: string }>;
   invitations: Array<{
     id: string;
     organizationId: string;
@@ -23,15 +17,32 @@ export type WorkInbox = {
     invitedByUser: { name: string };
   }>;
 };
-export function useWorkInbox() {
-  return useQuery({
-    queryKey: ['work-inbox', workAccountKey()],
-    queryFn: () => apiClient<WorkInbox>('/work-workspaces/inbox'),
+export function useWorkInbox(organizationId?: string) {
+  const q = useInfiniteQuery({
+    queryKey: ['work-inbox', workAccountKey(), organizationId || 'all'],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      apiClient<WorkInbox>(
+        '/work-workspaces/inbox?' +
+          new URLSearchParams({
+            ...(pageParam ? { cursor: pageParam } : {}),
+            ...(organizationId ? { organizationId } : {}),
+          }),
+      ),
+    getNextPageParam: (page) => page.nextCursor || undefined,
     enabled: !!authStorage.getAccessToken(),
     refetchInterval: 10000,
     refetchOnWindowFocus: true,
     retry: 1,
   });
+  const rows = q.data?.pages.flatMap((page) => page.items) || [],
+    unique = [...new Map(rows.map((n) => [n.id, n])).values()];
+  return {
+    ...q,
+    data: q.data
+      ? { ...q.data.pages[0], items: unique, nextCursor: q.data.pages.at(-1)?.nextCursor }
+      : undefined,
+  };
 }
 export function useAcceptWorkInvitation() {
   const qc = useQueryClient();

@@ -34,6 +34,15 @@ export type WorkCustomFieldDef = {
 };
 
 export interface WorkTask {
+  ownerUserId?: string | null;
+  primaryAssigneeId?: string | null;
+  reviewerUserId?: string | null;
+  acceptanceStatus?: 'NOT_REQUIRED' | 'PENDING' | 'ACCEPTED' | 'DECLINED';
+  acceptanceNote?: string | null;
+  acceptedAt?: string | null;
+  blockedReason?: string | null;
+  completionCriteria?: string | null;
+  requireChecklistCompletion?: boolean;
   version: number;
   capabilities?: {
     read: boolean;
@@ -130,6 +139,8 @@ export interface WorkAttachment {
 }
 
 export interface WorkNotification {
+  organizationId?:string;
+  reportId?:string|null;
   id: string;
   type: string;
   title: string;
@@ -231,6 +242,7 @@ export type UpdateWorkTaskInput = Partial<
 };
 
 export interface MoveWorkTaskInput {
+  expectedVersion?: number;
   columnId: string;
   sortOrder: number;
 }

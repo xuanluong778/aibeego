@@ -1,40 +1,69 @@
 # [FLOW-053] Cấu hình Tài khoản Nhận tiền, Yêu cầu Rút & Chi trả Hoa hồng
 
 > **Tầng nghiệp vụ**: TẦNG 13: TIẾP THỊ LIÊN KẾT (AFFILIATE MARKETING)  
-> **Thứ tự thực thi**: 53 / 62  
+> **Mã định danh**: FLOW-053; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
 
 ## 1. ĐIỀU KIỆN TIÊN QUYẾT ("CÓ A")
+
 * FLOW-052 (Đối tác có hoa hồng đã được duyệt đạt mức tối thiểu).
 
 ## 2. TÁC NHÂN THAM GIA (ACTORS)
+
 * Đối tác Affiliate + Kế toán / Admin Affiliate
 
 ## 3. THÀNH PHẦN HỆ THỐNG LIÊN QUAN (CODEBASE ARCHITECTURE)
+
 * **UI Routes**: `/affiliate`, `/admin/affiliate`.
-* **API Endpoints**: `POST /affiliate/payout-method`, `POST/GET /affiliate/payouts`, `GET /admin/affiliate/payouts`, `POST /admin/affiliate/payouts/:id/approve|reject|mark-paid`.
+* **API đầy đủ**: xem mục 8 (method, URL và liên kết tới khai báo trong controller). API NestJS dùng tiền tố `/api/v1`.
 * **Models**: `AffiliatePayoutMethod`, `AffiliatePayoutRequest`.
 
 ## 4. QUY TRÌNH THỰC HIỆN CHI TIẾT (STEP-BY-STEP)
+
 1. Đối tác khai báo thông tin ngân hàng nhận tiền (`POST /affiliate/payout-method`).
 2. Đối tác tạo lệnh rút tiền (`POST /affiliate/payouts`) từ số dư hoa hồng khả dụng.
 3. Admin xem danh sách lệnh rút (`admin/affiliate/payouts`), đối chiếu cảnh báo gian lận -> bấm **Duyệt** (`approve`) hoặc **Từ chối** (`reject`).
 4. Sau khi kế toán chuyển khoản xong -> bấm **Đánh dấu đã chi** (`mark-paid`) kèm chứng từ tham chiếu.
 
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
+
 * **Đầu vào (Input)**: Thông tin ngân hàng, số tiền yêu cầu rút.
 * **Đầu ra (Output)**: Lệnh `AffiliatePayoutRequest` hoàn tất, số dư đối tác được quyết toán.
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
+
 * Kiểm tra số dư khả dụng trong transaction tránh rút vượt hạn mức hoặc gửi trùng lệnh.
 
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
-* **Kích hoạt / Mở khóa**: Ghi nhận chi phí hoa hồng vào Tài chính (FLOW-059)
+
+Khi đã chi, lưu trạng thái chi trả và dấu vết affiliate; đối chiếu kế toán qua quy trình vận hành. Không tìm thấy căn cứ để khẳng định mark-paid tự tạo Expense của FLOW-059.
+
+---
+
+<!-- BEGIN CODE COVERAGE -->
+## 8. Đối chiếu màn hình và API trong source
+
+Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệp vụ và ngoại lệ nằm ở các mục trên. URL API đầy đủ có tiền tố `/api/v1`.
+
+**Màn hình / route web**: `/affiliate`.
+
+| Method / URL | Khai báo trong source |
+| --- | --- |
+| `GET /api/v1/admin/affiliate/payouts` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../apps/api/src/affiliate/affiliate-admin.controller.ts#L92) |
+| `POST /api/v1/admin/affiliate/payouts/:id/approve` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../apps/api/src/affiliate/affiliate-admin.controller.ts#L97) |
+| `POST /api/v1/admin/affiliate/payouts/:id/reject` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../apps/api/src/affiliate/affiliate-admin.controller.ts#L107) |
+| `POST /api/v1/admin/affiliate/payouts/:id/mark-paid` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../apps/api/src/affiliate/affiliate-admin.controller.ts#L117) |
+| `POST /api/v1/affiliate/payout-method` | [apps/api/src/affiliate/affiliate.controller.ts](../../apps/api/src/affiliate/affiliate.controller.ts#L64) |
+| `POST /api/v1/affiliate/payouts` | [apps/api/src/affiliate/affiliate.controller.ts](../../apps/api/src/affiliate/affiliate.controller.ts#L70) |
+| `GET /api/v1/affiliate/payouts` | [apps/api/src/affiliate/affiliate.controller.ts](../../apps/api/src/affiliate/affiliate.controller.ts#L76) |
+
+[Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
+<!-- END CODE COVERAGE -->
 
 ---
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
-[⬅️ **Luồng trước**: FLOW-052](./FLOW-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md) | [📋 **Mục lục 62 Flows**](./README.md) | [➡️ **Luồng tiếp theo**: FLOW-054](./FLOW-054-quan-ly-nhan-su-phong-ban-hop-dong-ho-so-cap-tai-khoan-he-thon.md)
+[← FLOW-052](./FLOW-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md) | [Mục lục Flow](./README.md) | [FLOW-054 →](./FLOW-054-quan-ly-nhan-su-phong-ban-hop-dong-ho-so-cap-tai-khoan-he-thon.md)

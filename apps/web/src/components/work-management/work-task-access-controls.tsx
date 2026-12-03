@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useWorkContext } from '@/hooks/use-work-management';
 import { apiClient } from '@/lib/api-client';
 import type { WorkTask } from '@/types/work-management';
+import { WorkAssignmentSuggestions } from './work-assignment-panel';
 
 /** Functional options inside the existing member popover; the task layout stays unchanged. */
 export function WorkTaskAccessControls({
@@ -82,6 +83,18 @@ export function WorkTaskAccessControls({
     },
     onError: (error) => setError(error.message),
   });
+  const responsibility = useMutation({
+    mutationFn: (change: Record<string, string | number | null>) =>
+      apiClient(`/work-management/tasks/${task.id}/responsibility`, {
+        method: 'PATCH',
+        body: JSON.stringify({ expectedVersion: task.version, ...change }),
+      }),
+    onSuccess: () => {
+      setError('');
+      void qc.invalidateQueries({ queryKey: ['work-management'] });
+    },
+    onError: (error) => setError(error.message),
+  });
   if (!task.capabilities?.manageAccess) return null;
   const ids = new Set([
     ...task.assignees.map((a) => a.id),
@@ -93,7 +106,82 @@ export function WorkTaskAccessControls({
   );
   return (
     <div className="space-y-2 border-t pt-3">
+      <WorkAssignmentSuggestions task={task} />
       <p className="text-xs font-semibold">Quyền truy cập công việc</p>
+      <label className="block text-xs">
+        Chịu trách nhiệm chính
+        <select
+          aria-label="Chịu trách nhiệm chính"
+          className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
+          value={task.primaryAssigneeId || ''}
+          disabled={responsibility.isPending}
+          onChange={(event) =>
+            responsibility.mutate({ primaryAssigneeId: event.target.value || null })
+          }
+        >
+          <option value="">Chưa chỉ định</option>
+          {employees
+            .filter((employee) => employee.membershipStatus !== 'REVOKED')
+            .map((employee) => (
+              <option key={employee.id} value={employee.id}>
+                {employee.name}
+              </option>
+            ))}
+        </select>
+      </label>
+      <label className="block text-xs">
+        Người được giao quyền duyệt
+        <select
+          aria-label="Người được giao quyền duyệt"
+          className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
+          value={task.reviewerUserId || ''}
+          disabled={responsibility.isPending}
+          onChange={(event) =>
+            responsibility.mutate({ reviewerUserId: event.target.value || null })
+          }
+        >
+          <option value="">Chủ công việc</option>
+          {employees
+            .filter((employee) => employee.userId && employee.membershipStatus !== 'REVOKED')
+            .map((employee) => (
+              <option key={employee.id} value={employee.userId!}>
+                {employee.name}
+              </option>
+            ))}
+        </select>
+      </label>
+      <label className="block text-xs">
+        Bàn giao chủ công việc
+        <select
+          aria-label="Bàn giao chủ công việc"
+          className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm"
+          value=""
+          disabled={responsibility.isPending}
+          onChange={(event) => {
+            if (
+              event.target.value &&
+              window.confirm(
+                'Bàn giao quyền quản lý công việc cho tài khoản này? Bạn sẽ mất quyền chủ công việc.',
+              )
+            )
+              responsibility.mutate({ ownerUserId: event.target.value });
+          }}
+        >
+          <option value="">Chọn người nhận bàn giao...</option>
+          {employees
+            .filter(
+              (employee) =>
+                employee.userId &&
+                employee.userId !== task.ownerUserId &&
+                employee.membershipStatus !== 'REVOKED',
+            )
+            .map((employee) => (
+              <option key={employee.id} value={employee.userId!}>
+                {employee.name}
+              </option>
+            ))}
+        </select>
+      </label>
       {capacity.data && (
         <p className="text-xs text-muted-foreground">
           Thành viên Công việc: {capacity.data.used}

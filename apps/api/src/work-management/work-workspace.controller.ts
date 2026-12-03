@@ -103,8 +103,8 @@ export class WorkWorkspaceController {
       counts: Object.fromEntries(Object.entries(buckets).map(([key, rows]) => [key, rows.length])),
     };
   }
-  @Get('inbox') @SkipSubscription() inboxList(@CurrentUser() user: AuthUser) {
-    return this.inbox.list(user);
+  @Get('inbox') @SkipSubscription() inboxList(@CurrentUser() user: AuthUser,@Query('cursor') cursor?:string,@Query('limit') limit?:string,@Query('organizationId') organizationId?:string) {
+    return this.inbox.list(user,{cursor,limit:limit===undefined?undefined:Number(limit),organizationId});
   }
   @Patch('inbox/:id/read') @SkipSubscription() markRead(
     @CurrentUser() user: AuthUser,

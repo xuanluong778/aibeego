@@ -37,6 +37,7 @@ export function workCapabilities(user: AuthUser, task: Snapshot) {
           (!!me && task.assignerId === me) ||
           projectGrant?.level === 'VIEW' ||
           projectGrant?.level === 'EDIT' ||
+          (!!user.id && task.reviewerUserId === user.id) ||
           ['OWNER', 'HR', 'SUPER_ADMIN'].includes(user.role)));
   const edit =
     read &&
@@ -50,7 +51,7 @@ export function workCapabilities(user: AuthUser, task: Snapshot) {
     deleteFiles: read && (owner || (!!manual?.canDeleteFiles && manual.level === 'EDIT')),
     deleteTask: owner,
     archive: owner,
-    review: owner,
+    review: read && (owner || (!!user.id && task.reviewerUserId === user.id)),
     manageAccess: owner,
   };
 }

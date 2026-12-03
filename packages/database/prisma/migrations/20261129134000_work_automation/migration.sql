@@ -1,0 +1,5 @@
+CREATE TABLE work_automation_rules (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL, name VARCHAR(120) NOT NULL, enabled BOOLEAN NOT NULL DEFAULT FALSE, version INTEGER NOT NULL DEFAULT 1, trigger VARCHAR(40) NOT NULL, definition JSONB NOT NULL, created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP(3) NOT NULL);
+CREATE INDEX work_automation_rules_org_enabled_trigger_idx ON work_automation_rules(organization_id,enabled,trigger);
+CREATE TABLE work_automation_runs (id TEXT PRIMARY KEY, rule_id TEXT NOT NULL REFERENCES work_automation_rules(id) ON DELETE CASCADE, event_key VARCHAR(240) NOT NULL, task_id TEXT NOT NULL, rule_version INTEGER NOT NULL, status VARCHAR(24) NOT NULL, detail JSONB NOT NULL, created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX work_automation_runs_rule_event_key ON work_automation_runs(rule_id,event_key);
+CREATE INDEX work_automation_runs_rule_task_created_idx ON work_automation_runs(rule_id,task_id,created_at);

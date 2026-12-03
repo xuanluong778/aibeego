@@ -1,41 +1,88 @@
 # [FLOW-013] Kết nối Meta Fanpage, Facebook OAuth & Webhook Tin nhắn
 
 > **Tầng nghiệp vụ**: TẦNG 3: CỔNG THANH TOÁN & TÍCH HỢP KÊNH NGOẠI VI  
-> **Thứ tự thực thi**: 13 / 62  
+> **Mã định danh**: FLOW-013; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
 
 ## 1. ĐIỀU KIỆN TIÊN QUYẾT ("CÓ A")
+
 * FLOW-007 (Đã có Tổ chức và tài khoản Facebook Business/Fanpage).
 
 ## 2. TÁC NHÂN THAM GIA (ACTORS)
+
 * Marketer / Admin tổ chức
 
 ## 3. THÀNH PHẦN HỆ THỐNG LIÊN QUAN (CODEBASE ARCHITECTURE)
+
 * **UI Routes**: `/auto-post`, `/chatbot-cskh`, `/settings`.
-* **API Endpoints**: `GET /auto-post/facebook/oauth/start|callback|pages`, `POST /auto-post/facebook/oauth/select`, `GET /auto-post/facebook/permissions-diagnostics`, `POST /auto-post/facebook/deauthorize|data-deletion`, `GET/POST /chatbot-cskh/facebook/pages`, `GET/POST /chatbot-cskh/facebook/webhook`.
+* **API đầy đủ**: xem mục 8 (method, URL và liên kết tới khai báo trong controller). API NestJS dùng tiền tố `/api/v1`.
 * **Models**: `AutoPostFacebookConnection`, `AutoPostFacebookPage`, `AutoPostFacebookOAuthState`, `ChatbotFacebookPage`.
 
 ## 4. QUY TRÌNH THỰC HIỆN CHI TIẾT (STEP-BY-STEP)
+
 1. Người dùng bấm kết nối Facebook -> `GET /auto-post/facebook/oauth/start` tạo `OAuthState` chống CSRF và mở hộp thoại cấp quyền Meta.
 2. Meta redirect về `oauth/callback` -> Backend đổi code lấy Token, kiểm tra quyền hạn (`permissions-diagnostics`).
 3. Người dùng chọn các Fanpage muốn kết nối (`POST /auto-post/facebook/oauth/select` hoặc `/chatbot-cskh/facebook/pages`).
 4. Hệ thống đăng ký Webhook Fanpage (`chatbot-cskh/facebook/webhook` và `messaging/webhooks/messenger`) để nhận tin nhắn Messenger/bình luận realtime.
 5. Hỗ trợ đầy đủ endpoint tuân thủ chính sách Meta: `deauthorize` và `data-deletion` (`status/:code`).
 
+Kết nối còn hỗ trợ refresh danh sách, chi tiết/sync/xóa Fanpage, ngắt kết nối và chẩn đoán quyền. OAuth state, token và webhook verification không dùng thay cho permission của người dùng; callback xóa dữ liệu ở FLOW-077.
+
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
+
 * **Đầu vào (Input)**: Meta OAuth Authorization Code & danh sách Page IDs được chọn.
 * **Đầu ra (Output)**: `AutoPostFacebookPage`, `ChatbotFacebookPage`, Webhook Messenger hoạt động.
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
+
 * Kiểm tra `state` OAuth chống CSRF, kiểm tra chữ ký `X-Hub-Signature-256` trên Webhook Meta.
 
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
+
 * **Kích hoạt / Mở khóa**: FLOW-040 (Auto-post), FLOW-048 & FLOW-049 (Chatbot Fanpage)
+
+---
+
+<!-- BEGIN CODE COVERAGE -->
+## 8. Đối chiếu màn hình và API trong source
+
+Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệp vụ và ngoại lệ nằm ở các mục trên. URL API đầy đủ có tiền tố `/api/v1`.
+
+**Màn hình / route web**: `/auto-post`, `/facebook-integration`.
+
+| Method / URL | Khai báo trong source |
+| --- | --- |
+| `GET /api/v1/auto-post/facebook/status` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L132) |
+| `GET /api/v1/auto-post/facebook/permissions-diagnostics` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L151) |
+| `GET /api/v1/auto-post/facebook/oauth/start` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L158) |
+| `POST /api/v1/auto-post/facebook/connect/server-env` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L166) |
+| `GET /api/v1/auto-post/facebook/oauth/callback` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L173) |
+| `POST /api/v1/auto-post/facebook/disconnect` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L184) |
+| `GET /api/v1/auto-post/facebook/pages/:fanpageId/details` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L195) |
+| `POST /api/v1/auto-post/facebook/pages/:fanpageId/sync` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L214) |
+| `DELETE /api/v1/auto-post/facebook/pages/:fanpageId` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L222) |
+| `POST /api/v1/auto-post/facebook/pages/refresh` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L232) |
+| `GET /api/v1/auto-post/facebook/oauth/pages` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L240) |
+| `POST /api/v1/auto-post/facebook/oauth/select` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L247) |
+| `POST /api/v1/auto-post/facebook/deauthorize` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L269) |
+| `POST /api/v1/auto-post/facebook/data-deletion` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L288) |
+| `GET /api/v1/auto-post/facebook/data-deletion/status/:code` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L304) |
+| `GET /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L266) |
+| `GET /api/v1/chatbot-cskh/facebook/webhook-status` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L273) |
+| `POST /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L284) |
+| `POST /api/v1/chatbot-cskh/facebook/pages/sync-messaging` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L291) |
+| `DELETE /api/v1/chatbot-cskh/facebook/pages/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L298) |
+| `GET /api/v1/chatbot-cskh/facebook/webhook/info` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts#L37) |
+| `GET /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts#L56) |
+| `POST /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts#L66) |
+
+[Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
+<!-- END CODE COVERAGE -->
 
 ---
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
-[⬅️ **Luồng trước**: FLOW-012](./FLOW-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md) | [📋 **Mục lục 62 Flows**](./README.md) | [➡️ **Luồng tiếp theo**: FLOW-014](./FLOW-014-ket-noi-tai-khoan-quang-cao-meta-ads-google-ads.md)
+[← FLOW-012](./FLOW-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md) | [Mục lục Flow](./README.md) | [FLOW-014 →](./FLOW-014-ket-noi-tai-khoan-quang-cao-meta-ads-google-ads.md)

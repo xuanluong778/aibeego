@@ -471,7 +471,7 @@ export function PersonalOpinionForm({
             type="button"
             size="sm"
             variant="outline"
-            className="h-7 text-xs"
+            className="h-7 text-xs text-white"
             disabled={!canSuggestField || suggestingField === 'summary'}
             onClick={() => void handleSuggestField('summary')}
           >
@@ -533,7 +533,7 @@ export function PersonalOpinionForm({
             type="button"
             size="sm"
             variant="outline"
-            className="h-7 text-xs"
+            className="h-7 text-xs text-white"
             disabled={!canSuggestField || suggestingField === 'debateIssue'}
             onClick={() => void handleSuggestField('debateIssue')}
           >

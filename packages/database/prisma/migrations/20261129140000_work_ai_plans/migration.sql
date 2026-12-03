@@ -1,0 +1,4 @@
+ALTER TABLE work_tasks ADD COLUMN operation_key VARCHAR(180);
+CREATE UNIQUE INDEX work_tasks_organization_id_operation_key_key ON work_tasks(organization_id,operation_key);
+CREATE TABLE work_plans (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, user_id TEXT NOT NULL, project_id TEXT NOT NULL, ai_request_id TEXT NOT NULL UNIQUE, version INTEGER NOT NULL DEFAULT 1, status VARCHAR(24) NOT NULL DEFAULT 'DRAFT', draft JSONB NOT NULL, approved_hash VARCHAR(64), approved_at TIMESTAMP(3), expires_at TIMESTAMP(3) NOT NULL, result JSONB, error_code VARCHAR(40), created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP(3) NOT NULL);
+CREATE INDEX work_plans_org_user_created_idx ON work_plans(organization_id,user_id,created_at);

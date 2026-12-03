@@ -262,7 +262,7 @@ export function useSubmitReview() {
     mutationFn: ({ id, note }: { id: string; note?: string }) =>
       apiClient(`/work-management/tasks/${id}/submit-review`, {
         method: 'POST',
-        body: JSON.stringify({ note }),
+        body: JSON.stringify({ note, expectedVersion: qc.getQueryData<WorkTask>([...workKey(), 'task', id])?.version }),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
@@ -274,7 +274,7 @@ export function useApproveTask() {
     mutationFn: ({ id, note }: { id: string; note?: string }) =>
       apiClient(`/work-management/tasks/${id}/approve`, {
         method: 'POST',
-        body: JSON.stringify({ note }),
+        body: JSON.stringify({ note, expectedVersion: qc.getQueryData<WorkTask>([...workKey(), 'task', id])?.version }),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
@@ -286,7 +286,7 @@ export function useRequestFix() {
     mutationFn: ({ id, note }: { id: string; note?: string }) =>
       apiClient(`/work-management/tasks/${id}/request-fix`, {
         method: 'POST',
-        body: JSON.stringify({ note }),
+        body: JSON.stringify({ note, expectedVersion: qc.getQueryData<WorkTask>([...workKey(), 'task', id])?.version }),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
@@ -322,7 +322,7 @@ export function useMarkNotificationRead() {
   return useMutation({
     mutationFn: (id: string) =>
       apiClient(`/work-management/notifications/${id}/read`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...workKey(), 'notifications'] }),
+    onSuccess: async () => {await Promise.all([qc.invalidateQueries({ queryKey: [...workKey(), 'notifications'] }),qc.invalidateQueries({queryKey:['work-inbox']})]);},
   });
 }
 
@@ -330,7 +330,7 @@ export function useMarkAllNotificationsRead() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => apiClient(`/work-management/notifications/read-all`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [...workKey(), 'notifications'] }),
+    onSuccess: async () => {await Promise.all([qc.invalidateQueries({ queryKey: [...workKey(), 'notifications'] }),qc.invalidateQueries({queryKey:['work-inbox']})]);},
   });
 }
 

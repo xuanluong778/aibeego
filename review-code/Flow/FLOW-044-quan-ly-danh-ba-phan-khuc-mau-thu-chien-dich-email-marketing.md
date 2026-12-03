@@ -1,40 +1,116 @@
 # [FLOW-044] Quản lý Danh bạ, Phân khúc, Mẫu thư & Chiến dịch Email Marketing
 
 > **Tầng nghiệp vụ**: TẦNG 11: TIẾP THỊ TỰ ĐỘNG EMAIL, ZALO ZNS & TIN NHẮN ĐA KÊNH  
-> **Thứ tự thực thi**: 44 / 62  
+> **Mã định danh**: FLOW-044; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
 
 ## 1. ĐIỀU KIỆN TIÊN QUYẾT ("CÓ A")
+
 * FLOW-016 (Đã xác minh `EmailSenderDomain`) & FLOW-028 (Tệp khách hàng CRM).
 
 ## 2. TÁC NHÂN THAM GIA (ACTORS)
+
 * Email Marketer
 
 ## 3. THÀNH PHẦN HỆ THỐNG LIÊN QUAN (CODEBASE ARCHITECTURE)
+
 * **UI Routes**: `/email-marketing`, `/email-unsubscribe`.
-* **API Endpoints**: `POST /email-marketing/contacts/import-customers|sync-crm|import-file`, `GET/POST /email-marketing/lists|segments|templates`, `POST /email-marketing/generate|send-test`, `POST /email-marketing/campaigns/:id/send|schedule|pause|cancel`, `GET /email-marketing/public/open/:rid|click/:rid|unsubscribe`.
+* **API đầy đủ**: xem mục 8 (method, URL và liên kết tới khai báo trong controller). API NestJS dùng tiền tố `/api/v1`.
 * **Models**: `EmailContact`, `EmailList`, `EmailSegment`, `EmailTemplate`, `EmailCampaign`, `EmailCampaignRecipient`, `EmailOutboundMessage`, `EmailEvent`, `EmailSuppression`.
 
 ## 4. QUY TRÌNH THỰC HIỆN CHI TIẾT (STEP-BY-STEP)
+
 1. Đồng bộ danh bạ từ CRM (`sync-crm`, `import-customers`) hoặc file (`import-file`), tổ chức thành Danh sách (`EmailList`) và Phân khúc động (`EmailSegment`).
 2. Thiết kế mẫu thư (`EmailTemplate`) hoặc dùng AI sinh nội dung (`generate`) và gửi thử kiểm tra (`send-test`).
 3. Tạo chiến dịch (`EmailCampaign`), xem trước số lượng người nhận (`audience-preview`), chọn Gửi ngay (`send`) hoặc Hẹn lịch (`schedule`).
 4. Khi gửi, hệ thống chèn pixel mở thư (`open/:rid`), link theo dõi click (`click/:rid` qua `email-tracked-links.ts`) và link hủy đăng ký (`unsubscribe`). Loại trừ tự động những email nằm trong `EmailSuppression`.
 
+Có CRUD contact/list/member/segment/template/campaign, suppression, audience-members/facets và báo cáo/recipients. Campaign draft phải được lưu trước send/schedule; pause/cancel không bảo đảm thu hồi thư đã gửi.
+
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
+
 * **Đầu vào (Input)**: Tệp danh bạ/phân khúc, mẫu email, tên miền gửi verified, lịch gửi.
 * **Đầu ra (Output)**: Email gửi hàng loạt kèm báo cáo Open Rate, Click Rate, Bounce, Unsubscribe.
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
+
 * Bắt buộc domain đã verified, tự động lọc `EmailSuppression` để không gửi nhầm người đã từ chối.
 
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
+
 * **Kích hoạt / Mở khóa**: FLOW-045
+
+---
+
+<!-- BEGIN CODE COVERAGE -->
+## 8. Đối chiếu màn hình và API trong source
+
+Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệp vụ và ngoại lệ nằm ở các mục trên. URL API đầy đủ có tiền tố `/api/v1`.
+
+**Màn hình / route web**: `/email-marketing`, `/email-unsubscribe`.
+
+| Method / URL | Khai báo trong source |
+| --- | --- |
+| `GET /api/v1/email-marketing/public/unsubscribe` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../apps/api/src/email-marketing/email-marketing-public.controller.ts#L35) |
+| `GET /api/v1/email-marketing/public/open/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../apps/api/src/email-marketing/email-marketing-public.controller.ts#L40) |
+| `GET /api/v1/email-marketing/public/click/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../apps/api/src/email-marketing/email-marketing-public.controller.ts#L49) |
+| `GET /api/v1/email-marketing/overview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L55) |
+| `GET /api/v1/email-marketing/audience-preview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L61) |
+| `GET /api/v1/email-marketing/audience-members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L67) |
+| `GET /api/v1/email-marketing/reports` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L73) |
+| `GET /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L79) |
+| `POST /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L85) |
+| `POST /api/v1/email-marketing/generate` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L91) |
+| `POST /api/v1/email-marketing/send-test` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L97) |
+| `PATCH /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L103) |
+| `DELETE /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L113) |
+| `GET /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L119) |
+| `GET /api/v1/email-marketing/contacts/facets` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L125) |
+| `POST /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L131) |
+| `POST /api/v1/email-marketing/contacts/import-customers` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L137) |
+| `POST /api/v1/email-marketing/contacts/sync-crm` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L143) |
+| `POST /api/v1/email-marketing/contacts/import-file` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L149) |
+| `PATCH /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L160) |
+| `DELETE /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L170) |
+| `GET /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L176) |
+| `POST /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L182) |
+| `PATCH /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L188) |
+| `DELETE /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L198) |
+| `GET /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L204) |
+| `POST /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L214) |
+| `DELETE /api/v1/email-marketing/lists/:id/members/:contactId` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L224) |
+| `GET /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L234) |
+| `POST /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L240) |
+| `PATCH /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L246) |
+| `DELETE /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L256) |
+| `GET /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L262) |
+| `POST /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L268) |
+| `GET /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L274) |
+| `PATCH /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L280) |
+| `DELETE /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L290) |
+| `POST /api/v1/email-marketing/campaigns/:id/send` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L296) |
+| `POST /api/v1/email-marketing/campaigns/:id/schedule` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L302) |
+| `POST /api/v1/email-marketing/campaigns/:id/pause` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L312) |
+| `POST /api/v1/email-marketing/campaigns/:id/cancel` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L318) |
+| `GET /api/v1/email-marketing/campaigns/:id/recipients` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L324) |
+| `GET /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L334) |
+| `POST /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L340) |
+| `DELETE /api/v1/email-marketing/suppressions/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L346) |
+
+**Xử lý nền / điểm vào dùng chung**:
+
+- [apps/worker/src/processors/email-campaign-plan.ts](../../apps/worker/src/processors/email-campaign-plan.ts)
+- [apps/worker/src/processors/email-campaign-scheduled-scan.ts](../../apps/worker/src/processors/email-campaign-scheduled-scan.ts)
+- [apps/worker/src/processors/email-campaign-send.ts](../../apps/worker/src/processors/email-campaign-send.ts)
+- [apps/worker/src/schedulers/register-jobs.ts](../../apps/worker/src/schedulers/register-jobs.ts)
+
+[Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
+<!-- END CODE COVERAGE -->
 
 ---
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
-[⬅️ **Luồng trước**: FLOW-043](./FLOW-043-do-luong-nguon-goc-chuyen-doi-ban-nguoc-offline-conversion-cap.md) | [📋 **Mục lục 62 Flows**](./README.md) | [➡️ **Luồng tiếp theo**: FLOW-045](./FLOW-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md)
+[← FLOW-043](./FLOW-043-do-luong-nguon-goc-chuyen-doi-ban-nguoc-offline-conversion-cap.md) | [Mục lục Flow](./README.md) | [FLOW-045 →](./FLOW-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md)

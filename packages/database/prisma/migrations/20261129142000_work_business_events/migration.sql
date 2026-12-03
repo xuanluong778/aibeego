@@ -1,0 +1,7 @@
+CREATE TABLE work_integration_rules (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, actor_user_id TEXT NOT NULL, name VARCHAR(120) NOT NULL, trigger VARCHAR(40) NOT NULL, template_id TEXT NOT NULL, statuses TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[], enabled BOOLEAN NOT NULL DEFAULT FALSE, version INTEGER NOT NULL DEFAULT 1, activated_at TIMESTAMP(3) NOT NULL, created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP(3) NOT NULL);
+CREATE INDEX work_integration_rules_enabled_id_idx ON work_integration_rules(enabled,id);
+CREATE INDEX work_integration_rules_org_created_idx ON work_integration_rules(organization_id,created_at);
+CREATE TABLE work_integration_runs (id TEXT PRIMARY KEY, rule_id TEXT NOT NULL REFERENCES work_integration_rules(id) ON DELETE CASCADE, rule_version INTEGER NOT NULL, source_event_key TEXT NOT NULL, audit_event_id TEXT REFERENCES audit_logs(id) ON DELETE SET NULL, source_type VARCHAR(24) NOT NULL, source_entity_id TEXT NOT NULL, task_id TEXT REFERENCES work_tasks(id) ON DELETE SET NULL, status VARCHAR(24) NOT NULL DEFAULT 'QUEUED', error_code VARCHAR(40), created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP(3) NOT NULL);
+CREATE UNIQUE INDEX work_integration_runs_rule_event_key ON work_integration_runs(rule_id,source_event_key);
+CREATE INDEX work_integration_runs_audit_idx ON work_integration_runs(audit_event_id);
+CREATE INDEX work_integration_runs_task_idx ON work_integration_runs(task_id);

@@ -102,6 +102,7 @@ export function workTaskVisibilityWhere(
             ...(user.id
               ? [
                   { access: { some: { userId: user.id, level: { in: ['VIEW', 'EDIT'] } } } },
+                  { reviewerUserId: user.id },
                   {
                     project: {
                       access: { some: { userId: user.id, level: { in: ['VIEW', 'EDIT'] } } },

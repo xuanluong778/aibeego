@@ -1,40 +1,83 @@
 # [FLOW-040] Lên lịch & Tự động Đăng bài lên Meta Fanpage (`Auto-Post`)
 
 > **Tầng nghiệp vụ**: TẦNG 9: SÁNG TẠO NỘI DUNG, TELEPROMPTER & TỰ ĐỘNG ĐĂNG BÀI  
-> **Thứ tự thực thi**: 40 / 62  
+> **Mã định danh**: FLOW-040; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
 
 ## 1. ĐIỀU KIỆN TIÊN QUYẾT ("CÓ A")
+
 * FLOW-013 (Đã kết nối Meta Fanpage `AutoPostFacebookPage`) & FLOW-038/039 (Có nội dung/video).
 
 ## 2. TÁC NHÂN THAM GIA (ACTORS)
+
 * Social Marketer / BullMQ Scheduler Worker
 
 ## 3. THÀNH PHẦN HỆ THỐNG LIÊN QUAN (CODEBASE ARCHITECTURE)
+
 * **UI Routes**: `/auto-post`.
-* **API Endpoints**: `POST /auto-post/ai/generate|rewrite`, `POST /auto-post/drafts`, `PUT /auto-post/posts/:id`, `POST /auto-post/publish`, `POST /auto-post/schedule`, `POST /auto-post/schedule/:id/cancel`, `POST /auto-post/posts/:id/retry`, `GET /auto-post/facebook/meta-metrics`.
+* **API đầy đủ**: xem mục 8 (method, URL và liên kết tới khai báo trong controller). API NestJS dùng tiền tố `/api/v1`.
 * **Models**: `AutoPost`, `AutoPostPublishLog`, `AutoPostApiLog`.
 
 ## 4. QUY TRÌNH THỰC HIỆN CHI TIẾT (STEP-BY-STEP)
+
 1. Tạo bài nháp (`POST /auto-post/drafts`) kèm ảnh/video và chọn danh sách các Fanpage đích.
 2. Chọn **Đăng ngay** (`POST /auto-post/publish`) hoặc **Hẹn giờ đăng** (`POST /auto-post/schedule` kèm thời điểm `scheduledAt`).
 3. Worker theo lịch gọi Meta Graph API để xuất bản bài viết, lưu chi tiết kết quả vào `AutoPostPublishLog` & `AutoPostApiLog`.
 4. Nếu đăng lỗi do mạng/token: dùng `POST /auto-post/posts/:id/retry`; theo dõi tương tác thực tế qua `GET /auto-post/facebook/meta-metrics`.
 
+5. Thư viện bài hỗ trợ danh sách/chi tiết/sửa/xóa, hủy lịch, chọn lại nội dung để đăng; mỗi Fanpage có kết quả riêng. Kết nối quản trị trực tiếp qua MetaFanpageController là nhánh riêng có status/posts, kiểm tra điều kiện service trước khi xuất bản.
+
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
+
 * **Đầu vào (Input)**: Nội dung, media, danh sách `fanpageIds`, lịch đăng.
 * **Đầu ra (Output)**: Bài viết đã xuất bản trên Fanpage kèm log và chỉ số tương tác.
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
+
 * Kiểm tra quyền Fanpage còn hiệu lực trước khi publish; hỗ trợ hủy lịch trước giờ đăng (`schedule/:id/cancel`).
 
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
+
 * **Kích hoạt / Mở khóa**: FLOW-041 (Chuyển bài tương tác tốt thành bài chạy Ads)
+
+---
+
+<!-- BEGIN CODE COVERAGE -->
+## 8. Đối chiếu màn hình và API trong source
+
+Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệp vụ và ngoại lệ nằm ở các mục trên. URL API đầy đủ có tiền tố `/api/v1`.
+
+**Màn hình / route web**: `/auto-post`, `/content`.
+
+| Method / URL | Khai báo trong source |
+| --- | --- |
+| `GET /api/v1/auto-post/status` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L53) |
+| `POST /api/v1/auto-post/ai/generate` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L59) |
+| `POST /api/v1/auto-post/ai/rewrite` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L65) |
+| `POST /api/v1/auto-post/drafts` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L71) |
+| `PUT /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L77) |
+| `GET /api/v1/auto-post/posts` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L87) |
+| `GET /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L96) |
+| `DELETE /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L102) |
+| `POST /api/v1/auto-post/publish` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L108) |
+| `POST /api/v1/auto-post/schedule` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L114) |
+| `POST /api/v1/auto-post/schedule/:id/cancel` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L120) |
+| `POST /api/v1/auto-post/posts/:id/retry` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L126) |
+| `GET /api/v1/auto-post/facebook/meta-metrics` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L140) |
+| `GET /api/v1/meta-fanpage/status` | [apps/api/src/meta-fanpage/meta-fanpage.controller.ts](../../apps/api/src/meta-fanpage/meta-fanpage.controller.ts#L16) |
+| `POST /api/v1/meta-fanpage/posts` | [apps/api/src/meta-fanpage/meta-fanpage.controller.ts](../../apps/api/src/meta-fanpage/meta-fanpage.controller.ts#L22) |
+
+**Xử lý nền / điểm vào dùng chung**:
+
+- [apps/worker/src/processors/auto-post.ts](../../apps/worker/src/processors/auto-post.ts)
+
+[Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
+<!-- END CODE COVERAGE -->
 
 ---
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
-[⬅️ **Luồng trước**: FLOW-039](./FLOW-039-quay-video-voi-teleprompter-boc-bang-giong-noi-ai.md) | [📋 **Mục lục 62 Flows**](./README.md) | [➡️ **Luồng tiếp theo**: FLOW-041](./FLOW-041-quan-ly-quang-cao-ai.md)
+[← FLOW-039](./FLOW-039-quay-video-voi-teleprompter-boc-bang-giong-noi-ai.md) | [Mục lục Flow](./README.md) | [FLOW-041 →](./FLOW-041-quan-ly-quang-cao-ai.md)

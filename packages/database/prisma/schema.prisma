@@ -728,6 +728,17 @@ enum MessagingIdentityLinkSource {
 
 /// Spa / tenant
 model Organization {
+  workWorkspaceSettings WorkWorkspaceSettings?
+  workReports WorkReport[]
+  workReportSchedules WorkReportSchedule[]
+  workIntegrationRules WorkIntegrationRule[]
+  workAssignmentProfiles WorkAssignmentProfile[]
+  workAssignmentPolicy WorkAssignmentPolicy?
+  workPlans WorkPlan[]
+  workAiPolicy WorkAiPolicy?
+  workAiRequests WorkAiRequest[]
+  workAutomationRules WorkAutomationRule[]
+  workOutboxEvents WorkOutbox[]
   accountResourceLeases AccountResourceLease[]
   workMemberships OrganizationMembership[]
   workInvitations WorkWorkspaceInvitation[]
@@ -1011,6 +1022,7 @@ model RolePermission {
 
 /// MVP: user gắn 1 organization; sau mở rộng qua OrganizationMember
 model User {
+  workReviewAssignments WorkTask[] @relation("WorkReviewer")
   accountResourceLeases AccountResourceLease[]
   sessionEnforcedAt DateTime @default(now()) @map("session_enforced_at")
   legacyTokensRevokedAt DateTime? @map("legacy_tokens_revoked_at")
@@ -1134,6 +1146,8 @@ model AdminIdempotencyKey {
 }
 
 model Employee {
+  workAssignmentProfile WorkAssignmentProfile?
+  workPrimaryAssignments WorkTask[] @relation("WorkPrimaryAssignee")
   workspaceMembership OrganizationMembership?
   workInvitations WorkWorkspaceInvitation[] @relation("WorkInviteEmployee")
   @@unique([id, organizationId])
@@ -4184,6 +4198,7 @@ model AiReport {
 }
 
 model AuditLog {
+  workIntegrationRuns WorkIntegrationRun[]
   id             String   @id @default(uuid())
   organizationId String?  @map("organization_id")
   userId         String?  @map("user_id")
@@ -6052,6 +6067,241 @@ model AffiliateAuditLog {
 
 // ─── Work management (Công việc & Dự án) ─────────────────────────────────────
 
+model WorkWorkspaceSettings {
+  organizationId String @id @map("organization_id")
+  version Int @default(1)
+  flags Json @default("{}")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade, onUpdate: NoAction)
+  @@map("work_workspace_settings")
+}
+model WorkReport {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  userId String @map("user_id")
+  requestKey String @map("request_key") @db.VarChar(100)
+  inputHash String @map("input_hash") @db.VarChar(64)
+  period String @db.VarChar(8)
+  timezone String @db.VarChar(80)
+  projectId String? @map("project_id")
+  snapshotAt DateTime @map("snapshot_at")
+  scopeDigest String @map("scope_digest") @db.VarChar(64)
+  facts Json
+  narrative Json?
+  status String @default("GENERATING") @db.VarChar(24)
+  credits Int @default(0)
+  errorCode String? @map("error_code") @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade, onUpdate: NoAction)
+  @@unique([organizationId,userId,requestKey], map: "work_reports_org_user_request_key")
+  @@index([organizationId,userId,createdAt], map: "work_reports_org_user_created_idx")
+  @@map("work_reports")
+}
+model WorkReportSchedule {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  actorUserId String @map("actor_user_id")
+  version Int @default(1)
+  enabled Boolean @default(false)
+  period String @db.VarChar(8)
+  timezone String @db.VarChar(80)
+  sendHour Int @default(17) @map("send_hour")
+  weekDay Int @default(5) @map("week_day")
+  weekdays Int[] @default([1,2,3,4,5])
+  quietStart Int @default(21) @map("quiet_start")
+  quietEnd Int @default(8) @map("quiet_end")
+  recipientUserIds String[] @default([]) @map("recipient_user_ids")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade, onUpdate: NoAction)
+  @@index([enabled,id], map: "work_report_schedules_enabled_id_idx")
+  @@index([organizationId,createdAt], map: "work_report_schedules_org_created_idx")
+  @@map("work_report_schedules")
+}
+model WorkIntegrationRule {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  actorUserId String @map("actor_user_id")
+  name String @db.VarChar(120)
+  trigger String @db.VarChar(40)
+  templateId String @map("template_id")
+  statuses String[] @default([])
+  enabled Boolean @default(false)
+  version Int @default(1)
+  activatedAt DateTime @map("activated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade, onUpdate: NoAction)
+  runs WorkIntegrationRun[]
+  @@index([enabled,id], map: "work_integration_rules_enabled_id_idx")
+  @@index([organizationId,createdAt], map: "work_integration_rules_org_created_idx")
+  @@map("work_integration_rules")
+}
+model WorkIntegrationRun {
+  id String @id @default(uuid())
+  ruleId String @map("rule_id")
+  ruleVersion Int @map("rule_version")
+  sourceEventKey String @map("source_event_key")
+  auditEventId String? @map("audit_event_id")
+  sourceType String @map("source_type") @db.VarChar(24)
+  sourceEntityId String @map("source_entity_id")
+  taskId String? @map("task_id")
+  status String @default("QUEUED") @db.VarChar(24)
+  errorCode String? @map("error_code") @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  rule WorkIntegrationRule @relation(fields:[ruleId],references:[id],onDelete:Cascade, onUpdate: NoAction)
+  auditEvent AuditLog? @relation(fields:[auditEventId],references:[id],onDelete:SetNull, onUpdate: NoAction)
+  task WorkTask? @relation(fields:[taskId],references:[id],onDelete:SetNull, onUpdate: NoAction)
+  @@unique([ruleId,sourceEventKey], map: "work_integration_runs_rule_event_key")
+  @@index([auditEventId], map: "work_integration_runs_audit_idx")
+  @@index([taskId], map: "work_integration_runs_task_idx")
+  @@map("work_integration_runs")
+}
+model WorkAssignmentProfile {
+  employeeId String @id @map("employee_id")
+  organizationId String @map("organization_id")
+  version Int @default(1)
+  skills String[] @default([])
+  capacityMinutes Int @default(2400) @map("capacity_minutes")
+  maxActiveTasks Int @default(5) @map("max_active_tasks")
+  available Boolean @default(true)
+  weekdays Int[] @default([1,2,3,4,5])
+  startHour Int @default(9) @map("start_hour")
+  endHour Int @default(18) @map("end_hour")
+  timezone String @default("Asia/Ho_Chi_Minh") @db.VarChar(80)
+  awayUntil DateTime? @map("away_until") @db.Date
+  updatedAt DateTime @updatedAt @map("updated_at")
+  employee Employee @relation(fields:[employeeId],references:[id],onDelete:Cascade, onUpdate: NoAction)
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade, onUpdate: NoAction)
+  @@index([organizationId], map: "work_assignment_profiles_org_idx")
+  @@map("work_assignment_profiles")
+}
+model WorkAssignmentPolicy {
+  organizationId String @id @map("organization_id")
+  actorUserId String @map("actor_user_id")
+  enabled Boolean @default(false)
+  version Int @default(1)
+  employeeIds String[] @default([]) @map("employee_ids")
+  requiredSkills String[] @default([]) @map("required_skills")
+  defaultEstimateMinutes Int @default(60) @map("default_estimate_minutes")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade, onUpdate: NoAction)
+  @@map("work_assignment_policies")
+}
+model WorkPlan {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  userId String @map("user_id")
+  projectId String @map("project_id")
+  aiRequestId String @unique @map("ai_request_id")
+  version Int @default(1)
+  status String @default("DRAFT") @db.VarChar(24)
+  draft Json
+  approvedHash String? @map("approved_hash") @db.VarChar(64)
+  approvedAt DateTime? @map("approved_at")
+  expiresAt DateTime @map("expires_at")
+  result Json?
+  errorCode String? @map("error_code") @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade, onUpdate: NoAction)
+  @@index([organizationId,userId,createdAt], map: "work_plans_org_user_created_idx")
+  @@map("work_plans")
+}
+model WorkAiPolicy {
+  organizationId String @id @map("organization_id")
+  enabled Boolean @default(false)
+  version Int @default(1)
+  monthlyCredits Int @default(0) @map("monthly_credits")
+  memberMonthlyCredits Int @default(0) @map("member_monthly_credits")
+  approvedUserIds String[] @default([]) @map("approved_user_ids")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId], references:[id],onDelete:Cascade, onUpdate: NoAction)
+  @@map("work_ai_policies")
+}
+model WorkAiRequest {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  userId String @map("user_id")
+  requestKey String @map("request_key") @db.VarChar(100)
+  inputHash String @map("input_hash") @db.VarChar(64)
+  purpose String @db.VarChar(24)
+  taskId String? @map("task_id")
+  projectId String? @map("project_id")
+  month String @db.VarChar(7)
+  status String @default("RUNNING") @db.VarChar(24)
+  reservedCredits Int @map("reserved_credits")
+  chargedCredits Int @default(0) @map("charged_credits")
+  result Json?
+  errorCode String? @map("error_code") @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId], references:[id],onDelete:Cascade, onUpdate: NoAction)
+  @@unique([organizationId,userId,requestKey], map: "work_ai_request_org_user_key")
+  @@index([organizationId,month,status], map: "work_ai_request_org_month_status")
+  @@index([organizationId,userId,createdAt], map: "work_ai_request_org_user_created")
+  @@map("work_ai_requests")
+}
+model WorkAutomationRule {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  actorUserId String @map("actor_user_id")
+  name String @db.VarChar(120)
+  enabled Boolean @default(false)
+  version Int @default(1)
+  trigger String @db.VarChar(40)
+  definition Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields:[organizationId], references:[id],onDelete:Cascade, onUpdate: NoAction)
+  runs WorkAutomationRun[]
+  @@index([organizationId, enabled, trigger], map: "work_automation_rules_org_enabled_trigger_idx")
+  @@map("work_automation_rules")
+}
+model WorkAutomationRun {
+  id String @id @default(uuid())
+  ruleId String @map("rule_id")
+  eventKey String @map("event_key") @db.VarChar(240)
+  taskId String @map("task_id")
+  ruleVersion Int @map("rule_version")
+  status String @db.VarChar(24)
+  detail Json
+  createdAt DateTime @default(now()) @map("created_at")
+  rule WorkAutomationRule @relation(fields:[ruleId], references:[id], onDelete:Cascade, onUpdate: NoAction)
+  @@unique([ruleId,eventKey], map: "work_automation_runs_rule_event_key")
+  @@index([ruleId,taskId,createdAt], map: "work_automation_runs_rule_task_created_idx")
+  @@map("work_automation_runs")
+}
+model WorkOutbox {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  eventKey String @unique @map("event_key") @db.VarChar(240)
+  kind String @db.VarChar(40)
+  payload Json
+  status String @default("PENDING") @db.VarChar(20)
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now()) @map("next_attempt_at")
+  lockedUntil DateTime? @map("locked_until")
+  lockToken String? @map("lock_token")
+  lastErrorCode String? @map("last_error_code") @db.VarChar(80)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@index([status, nextAttemptAt], map: "work_outbox_status_next_attempt_at_idx")
+  @@index([organizationId, createdAt], map: "work_outbox_organization_id_created_at_idx")
+  @@map("work_outbox")
+}
+
+model WorkScheduleLease {
+  id String @id @db.VarChar(180)
+  token String
+  expiresAt DateTime @map("expires_at")
+  cursor String?
+  @@map("work_schedule_leases")
+}
+
 model WorkProject {
   ownerUserId String? @map("owner_user_id")
   ownerUser User? @relation("WorkProjectOwnerUser", fields: [ownerUserId], references: [id], onDelete: SetNull)
@@ -6096,6 +6346,24 @@ model WorkBoardColumn {
 }
 
 model WorkTask {
+  businessRuns WorkIntegrationRun[]
+  operationKey String? @map("operation_key") @db.VarChar(180)
+  @@unique([organizationId,operationKey], map: "work_tasks_organization_id_operation_key_key")
+  recurrenceConfig Json? @map("recurrence_config")
+  acceptanceStatus String @default("NOT_REQUIRED") @map("acceptance_status") @db.VarChar(20)
+  acceptanceNote String? @map("acceptance_note") @db.VarChar(2000)
+  acceptedAt DateTime? @map("accepted_at")
+  acceptedByUserId String? @map("accepted_by_user_id")
+  blockedReason String? @map("blocked_reason") @db.VarChar(2000)
+  blockedAt DateTime? @map("blocked_at")
+  completionCriteria String? @map("completion_criteria") @db.Text
+  requireChecklistCompletion Boolean @default(false) @map("require_checklist_completion")
+  dependencies WorkTaskDependency[] @relation("WorkDependsOn")
+  dependentTasks WorkTaskDependency[] @relation("WorkBlocks")
+  primaryAssigneeId String? @map("primary_assignee_id")
+  primaryAssignee Employee? @relation("WorkPrimaryAssignee", fields: [primaryAssigneeId], references: [id], onDelete: SetNull)
+  reviewerUserId String? @map("reviewer_user_id")
+  reviewerUser User? @relation("WorkReviewer", fields: [reviewerUserId], references: [id], onDelete: SetNull)
   ownerUserId String? @map("owner_user_id")
   version Int @default(0)
   ownerUser User? @relation("WorkTaskOwnerUser", fields: [ownerUserId], references: [id], onDelete: SetNull)
@@ -6171,6 +6439,18 @@ model WorkTask {
   @@index([recurrenceSeriesId])
   @@index([assignerId])
   @@map("work_tasks")
+}
+
+model WorkTaskDependency {
+  organizationId String @map("organization_id")
+  taskId String @map("task_id")
+  dependsOnTaskId String @map("depends_on_task_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  task WorkTask @relation("WorkDependsOn", fields: [taskId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "work_dependency_task_fkey")
+  dependsOn WorkTask @relation("WorkBlocks", fields: [dependsOnTaskId, organizationId], references: [id, organizationId], onDelete: Cascade, map: "work_dependency_parent_fkey")
+  @@id([taskId, dependsOnTaskId])
+  @@index([organizationId, dependsOnTaskId], map: "work_task_dependencies_organization_id_depends_on_task_id_idx")
+  @@map("work_task_dependencies")
 }
 
 model WorkTimeLog {
@@ -6372,13 +6652,14 @@ model WorkTaskReviewEvent {
 
 /// Thông báo nội bộ module công việc
 model WorkNotification {
+  reportId String? @map("report_id")
   recipientUserId String? @map("recipient_user_id")
   eventKey String? @unique @map("event_key")
   recipientUser User? @relation("WorkNotificationUser", fields: [recipientUserId], references: [id], onDelete: SetNull)
   @@index([recipientUserId, isRead, createdAt])
   id             String    @id @default(uuid())
   organizationId String    @map("organization_id")
-  recipientId    String    @map("recipient_id")
+  recipientId    String?   @map("recipient_id")
   actorId        String?   @map("actor_id")
   /// TASK_ASSIGNED | MENTION | COMMENT | FILE | SUBMIT_REVIEW | APPROVED | REQUEST_FIX
   type           String    @db.VarChar(32)
@@ -6391,7 +6672,7 @@ model WorkNotification {
   createdAt      DateTime  @default(now()) @map("created_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  recipient    Employee     @relation("WorkNotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  recipient    Employee?    @relation("WorkNotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
   actor        Employee?    @relation("WorkNotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([recipientId, isRead, createdAt])

@@ -1,0 +1,1 @@
+CREATE TABLE work_workspace_settings (organization_id TEXT PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE, version INTEGER NOT NULL DEFAULT 1, flags JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMP(3) NOT NULL);

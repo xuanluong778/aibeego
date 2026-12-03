@@ -424,7 +424,8 @@ export class CreditLedger {
       : params.featureCode === 'content_ai.image' ? 'images'
       : params.featureCode === 'chatbot.reply' ? 'chatbotReplies' : null;
     const policy = new PlanPolicy(this.prisma);
-    const feature = params.featureCode === 'email.send' ? 'email_marketing'
+    const feature = params.featureCode.startsWith('work_ai.') ? 'work_management'
+      : params.featureCode === 'email.send' ? 'email_marketing'
       : params.featureCode === 'video.transcribe' ? 'video_transcription'
       : params.featureCode.startsWith('landing_page.') ? 'landing_pages'
       : params.featureCode === 'chatbot.reply' ? 'chatbot_cskh'

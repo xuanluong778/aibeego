@@ -30,10 +30,11 @@ export class AssistantWriteExecuteService {
     user: AuthUser,
     toolName: string,
     args: Record<string, unknown>,
+    options?: {operationKey?:string},
   ): Promise<WriteExecuteResult> {
     switch (toolName) {
       case ASSISTANT_TOOLS.WORK_CREATE_TASK:
-        return this.execCreateTask(user, args);
+        return this.execCreateTask(user, args, options?.operationKey);
       case ASSISTANT_TOOLS.CRM_CREATE_LEAD:
         return this.execCreateLead(user, args);
       case ASSISTANT_TOOLS.CRM_CREATE_CARE_REMINDER:
@@ -50,6 +51,7 @@ export class AssistantWriteExecuteService {
   private async execCreateTask(
     user: AuthUser,
     args: Record<string, unknown>,
+    operationKey?:string,
   ): Promise<WriteExecuteResult> {
     const projectId = str(args.projectId);
     const title = str(args.title);
@@ -67,7 +69,7 @@ export class AssistantWriteExecuteService {
       labels: strArr(args.labels),
       columnId: str(args.columnId) || undefined,
     };
-    const task = await this.work.createTask(user.organizationId, user, dto);
+    const task = await this.work.createTask(user.organizationId, user, dto, operationKey);
     const id = String((task as { id?: string }).id ?? '');
     return {
       entityType: 'work_task',

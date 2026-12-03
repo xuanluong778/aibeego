@@ -1,5 +1,9 @@
 'use client';
 import { WorkTaskAccessControls } from './work-task-access-controls';
+import { WorkTaskLifecyclePanel } from './work-task-lifecycle-panel';
+import { WorkTaskTemplatePanel } from './work-task-template-panel';
+import { WorkTaskAiPanel } from './work-ai-panel';
+import { WorkTaskBusinessSource } from './work-integration-panel';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -950,6 +954,10 @@ export function WorkTaskDetailDialog({
               )}
 
               {/* Checklist body */}
+              {task && <WorkTaskLifecyclePanel task={task} />}
+              {task && <WorkTaskTemplatePanel task={task} />}
+              {task && <WorkTaskAiPanel task={task} />}
+              {task && <WorkTaskBusinessSource task={task} />}
               {(showChecklist || checklist.length > 0) && (
                 <div className="ml-9 rounded-xl border bg-muted/20 p-4 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">

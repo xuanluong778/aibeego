@@ -1,0 +1,5 @@
+{
+  "apps/web/src/components/billing/pricing-plan-overview.tsx": "7f50de6e2d39d404ce568e586529ee1248b6845a10d522709635285bd03e4255",
+  "packages/shared/src/subscription-catalog.ts": "5113e6d2b845083fbfeb22f4ffd30de3610d4b96c56187424cb6c6873b8507d5",
+  "packages/shared/src/work-collaboration-policy.ts": "4fcf25947eb9bd21e1a6468cc446a5f2dc54daf5622a05ead0d90ac402f2d4c8"
+}

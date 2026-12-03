@@ -1,39 +1,62 @@
 # [FLOW-019] Quản lý Dịch vụ Spa, Phòng, Giường & Thiết bị (Services & Facilities)
 
 > **Tầng nghiệp vụ**: TẦNG 4: DANH MỤC SẢN PHẨM, DỊCH VỤ SPA & QUẢN TRỊ KHO  
-> **Thứ tự thực thi**: 19 / 62  
+> **Mã định danh**: FLOW-019; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
 
 ## 1. ĐIỀU KIỆN TIÊN QUYẾT ("CÓ A")
+
 * FLOW-008 (Đã có Chi nhánh `Branch`).
 
 ## 2. TÁC NHÂN THAM GIA (ACTORS)
+
 * Quản lý chi nhánh Spa / Thẩm mỹ viện
 
 ## 3. THÀNH PHẦN HỆ THỐNG LIÊN QUAN (CODEBASE ARCHITECTURE)
+
 * **UI Routes**: `/appointments`.
-* **API Endpoints**: `GET /appointments/services` (và quản lý CRUD `Service`, `SpaRoom`, `SpaBed`, `SpaEquipment`).
+* **API đầy đủ**: xem mục 8 (method, URL và liên kết tới khai báo trong controller). API NestJS dùng tiền tố `/api/v1`.
 * **Models**: `Service`, `SpaRoom`, `SpaBed`, `SpaEquipment`.
 
 ## 4. QUY TRÌNH THỰC HIỆN CHI TIẾT (STEP-BY-STEP)
-1. Khai báo danh mục dịch vụ / liệu trình (`Service`): tên dịch vụ, thời lượng thực hiện (phút), đơn giá, mô tả.
-2. Khai báo hạ tầng phòng dịch vụ theo từng chi nhánh (`SpaRoom`), danh sách giường trong phòng (`SpaBed`) và máy móc thiết bị chuyên dụng (`SpaEquipment`).
-3. Thông tin này là dữ liệu đầu vào bắt buộc để xếp lịch hẹn không bị chồng chéo phòng/giường và tạo Landing Page giới thiệu dịch vụ.
+
+1. `GET /appointments/services` cung cấp dữ liệu lựa chọn dịch vụ; service trả thông tin danh mục dùng trong lịch hẹn.
+2. Schema có Service, SpaRoom, SpaBed, SpaEquipment và API tạo/sửa lịch hẹn nhận các ID tài nguyên; tenant ownership và kiểm tra xung đột sử dụng dữ liệu này.
+3. Chưa tìm thấy controller CRUD độc lập cho dịch vụ/phòng/giường/thiết bị trong source hiện tại. Vì vậy không mô tả người dùng đã có màn hình/API khai báo các danh mục này; dữ liệu phải có sẵn từ seed hoặc quy trình quản trị dữ liệu hiện hành trước khi chọn trong lịch hẹn.
 
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
+
 * **Đầu vào (Input)**: Danh sách dịch vụ, thời lượng, giá, danh sách phòng & giường theo chi nhánh.
 * **Đầu ra (Output)**: Cấu trúc `Service`, `SpaRoom`, `SpaBed` sẵn sàng đặt lịch.
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
-* Liên kết chặt chẽ với `branchId` và `organizationId`.
+
+Kiểm tra tài nguyên cùng tổ chức trước khi dùng. Việc tồn tại model không chứng minh có CRUD trên web; đây là khoảng trống chức năng cần phân biệt với khoảng trống tài liệu.
 
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
+
 * **Kích hoạt / Mở khóa**: FLOW-023 (Landing Page dịch vụ), FLOW-031 (Đặt lịch hẹn Spa), FLOW-033 (Đơn dịch vụ)
+
+---
+
+<!-- BEGIN CODE COVERAGE -->
+## 8. Đối chiếu màn hình và API trong source
+
+Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệp vụ và ngoại lệ nằm ở các mục trên. URL API đầy đủ có tiền tố `/api/v1`.
+
+**Màn hình / route web**: `/appointments`.
+
+| Method / URL | Khai báo trong source |
+| --- | --- |
+| `GET /api/v1/appointments/services` | [apps/api/src/appointments/appointments.controller.ts](../../apps/api/src/appointments/appointments.controller.ts#L41) |
+
+[Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
+<!-- END CODE COVERAGE -->
 
 ---
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
-[⬅️ **Luồng trước**: FLOW-018](./FLOW-018-nhap-san-pham-hang-loat-tu-excel-dong-bo-cua-hang-woocommerce.md) | [📋 **Mục lục 62 Flows**](./README.md) | [➡️ **Luồng tiếp theo**: FLOW-020](./FLOW-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md)
+[← FLOW-018](./FLOW-018-nhap-san-pham-hang-loat-tu-excel-dong-bo-cua-hang-woocommerce.md) | [Mục lục Flow](./README.md) | [FLOW-020 →](./FLOW-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md)

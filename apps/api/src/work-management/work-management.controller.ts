@@ -26,6 +26,13 @@ import { WorkCollabService } from './work-collab.service';
 import { WorkInsightsService } from './work-insights.service';
 import { WORK_PERMISSIONS } from './work-management.constants';
 import { WorkContextGuard } from './work-context.guard';
+import { WorkResponsibilityService } from './work-responsibility.service';
+import { WorkResponsibilityDto } from './dto/work-responsibility.dto';
+import { WorkLifecycleService } from './work-lifecycle.service';
+import { WorkLifecycleDto } from './dto/work-lifecycle.dto';
+import { WorkTaskPageDto } from './dto/work-pagination.dto';
+import { WorkTemplateService } from './work-template.service';
+import { ConfigureWorkTemplateDto, InstantiateWorkTemplateDto } from './dto/work-template.dto';
 import { SetWorkTaskAccessDto, ToggleWorkChecklistDto } from './dto/work-access.dto';
 import {
   AuditQueryDto,
@@ -52,9 +59,40 @@ export class WorkManagementController {
     private readonly service: WorkManagementService,
     private readonly collab: WorkCollabService,
     private readonly insights: WorkInsightsService,
+    private readonly responsibility: WorkResponsibilityService,
+    private readonly lifecycle: WorkLifecycleService,
+    private readonly templates: WorkTemplateService,
   ) {}
 
   // ── Projects / Tasks (existing) ─────────────────────────────────────────
+  @Get('tasks/:id/template')
+  @RequirePermissions(WORK_PERMISSIONS.TASK_READ)
+  templatePreview(@CurrentUser() user: AuthUser,@Param('id') id: string,@Query('from') from?: string) { return this.templates.preview(user,id,from); }
+  @Patch('tasks/:id/template')
+  @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
+  templateConfigure(@CurrentUser() user: AuthUser,@Param('id') id: string,@Body() dto: ConfigureWorkTemplateDto) { return this.templates.configure(user,id,dto); }
+  @Post('tasks/:id/template/instantiate')
+  @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
+  templateInstantiate(@CurrentUser() user: AuthUser,@Param('id') id: string,@Body() dto: InstantiateWorkTemplateDto) { return this.templates.instantiate(user,id,dto.date); }
+
+  @Patch('tasks/:id/responsibility')
+  @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
+  updateResponsibility(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: WorkResponsibilityDto) {
+    return this.responsibility.update(user, id, dto);
+  }
+
+  @Get('tasks/:id/workflow')
+  @RequirePermissions(WORK_PERMISSIONS.TASK_READ)
+  workflowSnapshot(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.lifecycle.snapshot(user, id);
+  }
+  @Patch('tasks/:id/workflow')
+  @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
+  async updateWorkflow(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: WorkLifecycleDto) {
+    const result = await this.lifecycle.apply(user, id, dto);
+    await this.collab.invalidateInbox(user.organizationId, result.recipients);
+    return { ok: true };
+  }
 
   @Get('projects')
   @RequirePermissions(WORK_PERMISSIONS.PROJECT_READ)
@@ -115,6 +153,12 @@ export class WorkManagementController {
   @RequirePermissions(WORK_PERMISSIONS.TASK_READ)
   getTask(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.service.getTask(user.organizationId, user, id);
+  }
+
+  @Get('task-pages')
+  @RequirePermissions(WORK_PERMISSIONS.TASK_READ)
+  taskPage(@CurrentUser() user:AuthUser,@Query() query:WorkTaskPageDto){
+    return this.service.taskPage(user.organizationId,user,query);
   }
 
   @Post('tasks')

@@ -551,6 +551,7 @@ function WorkManagementBoard() {
     const fullList = allTasksByColumn[columnId] ?? [];
     moveTask.mutate({
       id: draggingId,
+      expectedVersion: projectQ.data?.tasks.find((item) => item.id === draggingId)?.version,
       columnId,
       sortOrder: fullList.length,
     });
@@ -581,6 +582,7 @@ function WorkManagementBoard() {
     void runTaskAction(() =>
       moveTask.mutateAsync({
         id: task.id,
+        expectedVersion: task.version,
         columnId,
         sortOrder: (allTasksByColumn[columnId] ?? []).length,
       }),
@@ -877,6 +879,7 @@ function WorkManagementBoard() {
                         const targetIdx = fullList.findIndex((t) => t.id === task.id);
                         moveTask.mutate({
                           id: draggingId,
+                          expectedVersion: projectQ.data?.tasks.find((item) => item.id === draggingId)?.version,
                           columnId: col.id,
                           sortOrder: targetIdx >= 0 ? targetIdx : fullList.length,
                         });

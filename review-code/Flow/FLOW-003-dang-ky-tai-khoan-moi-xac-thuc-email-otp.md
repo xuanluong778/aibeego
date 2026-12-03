@@ -1,41 +1,70 @@
 # [FLOW-003] Đăng ký Tài khoản Mới & Xác thực Email OTP
 
 > **Tầng nghiệp vụ**: TẦNG 1: ĐỊNH DANH, XÁC THỰC & BẢO MẬT PHIÊN (IAM)  
-> **Thứ tự thực thi**: 3 / 62  
+> **Mã định danh**: FLOW-003; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
 
 ## 1. ĐIỀU KIỆN TIÊN QUYẾT ("CÓ A")
+
 * FLOW-002 (Đã có bảng `User`, `RegistrationOtp`, `Role`, `Organization`).
 
 ## 2. TÁC NHÂN THAM GIA (ACTORS)
+
 * Người dùng vãng lai / Chủ doanh nghiệp mới
 
 ## 3. THÀNH PHẦN HỆ THỐNG LIÊN QUAN (CODEBASE ARCHITECTURE)
+
 * **UI Routes**: `/register` (`apps/web/src/app/(auth)/register`).
-* **API Endpoints**: `POST /api/v1/auth/register/send-otp`, `POST /api/v1/auth/register/resend-otp`, `POST /api/v1/auth/register/verify-otp`, `POST /api/v1/auth/register` (`auth.controller.ts`).
+* **API đầy đủ**: xem mục 8 (method, URL và liên kết tới khai báo trong controller). API NestJS dùng tiền tố `/api/v1`.
 * **Models**: `User`, `RegistrationOtp`, `Organization`, `AuthSession`, `CreditWallet`.
 
 ## 4. QUY TRÌNH THỰC HIỆN CHI TIẾT (STEP-BY-STEP)
-1. Người dùng nhập email trên `/register`, gọi `POST /auth/register/send-otp` để nhận mã OTP 6 chữ số (lưu hash/hạn dùng trong `RegistrationOtp`).
-2. Hệ thống kiểm tra chống spam gửi lại OTP (`resend-otp` cooldown) và gửi email qua `auth-mail.service.ts` (ẩn dữ liệu nhạy cảm qua `auth-mail.redact.ts`).
-3. Người dùng nhập mã OTP -> gọi `POST /auth/register/verify-otp` xác nhận email hợp lệ.
-4. Người dùng hoàn tất biểu mẫu (`POST /auth/register` với `email`, `password`, `name`, `phone`, tên tổ chức).
-5. Backend hash mật khẩu bằng `bcryptjs`, khởi tạo `Organization` mặc định, `User` gắn role chủ tổ chức, ví `CreditWallet` ban đầu và cấp phiên đăng nhập đầu tiên.
+
+1. Người dùng nhập thông tin đăng ký trên `/register`: email, mật khẩu, tên và thông tin tổ chức cho tài khoản kinh doanh; nhánh cộng tác mang `invitationId` theo FLOW-064.
+2. `POST /auth/register/send-otp` kiểm tra dữ liệu, hash mật khẩu, lưu phiên `RegistrationOtp` với thông tin đăng ký, code hash và thời hạn, rồi gửi OTP. Trả registrationId cho bước xác minh.
+3. `POST /auth/register/resend-otp` xử lý gửi lại với cooldown/giới hạn. OTP sai/hết hạn/quá số lần thử có nhánh vô hiệu hóa phiên.
+4. `POST /auth/register/verify-otp` nhận registrationId và OTP, đánh dấu dùng một lần, **tạo tài khoản và cấp token ngay ở bước xác minh thành công**. Không cần gọi thêm `/auth/register` sau verify.
+5. Với tài khoản kinh doanh tạo tổ chức/User role OWNER và dữ liệu khởi tạo theo service; ghi audit, referral và hồ sơ affiliate khi áp dụng. Với invitation tạo WORK_ONLY theo helper cộng tác, không khởi tạo quyền chủ doanh nghiệp đầy đủ.
+6. `POST /auth/register` là nhánh đăng ký trực tiếp riêng do controller/service kiểm soát; không được dùng để bỏ qua OTP của đăng ký cộng tác.
 
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
+
 * **Đầu vào (Input)**: Email, mã OTP, mật khẩu, họ tên, thông tin doanh nghiệp ban đầu.
 * **Đầu ra (Output)**: Bản ghi `User` đã xác thực email, `Organization` mới, cặp token đăng nhập.
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
+
 * Kiểm tra trùng email, giới hạn số lần nhập sai OTP, OTP hết hạn tự vô hiệu, dùng thử KHÔNG tự tính từ lúc đăng ký (chờ bấm kích hoạt ở FLOW-010).
 
+Kiểm thử phân biệt OTP kinh doanh/cộng tác, gửi lại, verify lặp, email/slug đã tồn tại; rollback tạo user lỗi và quyền WORK_ONLY. Danh sách này là kịch bản đề xuất, chưa chạy trong lần sửa tài liệu.
+
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
+
 * **Kích hoạt / Mở khóa**: FLOW-004, FLOW-007
+
+---
+
+<!-- BEGIN CODE COVERAGE -->
+## 8. Đối chiếu màn hình và API trong source
+
+Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệp vụ và ngoại lệ nằm ở các mục trên. URL API đầy đủ có tiền tố `/api/v1`.
+
+**Màn hình / route web**: `/register`.
+
+| Method / URL | Khai báo trong source |
+| --- | --- |
+| `POST /api/v1/auth/register` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L83) |
+| `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L97) |
+| `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L103) |
+| `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L113) |
+
+[Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
+<!-- END CODE COVERAGE -->
 
 ---
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
-[⬅️ **Luồng trước**: FLOW-002](./FLOW-002-migration-database-schema-seed-du-lieu-he-thong-goc.md) | [📋 **Mục lục 62 Flows**](./README.md) | [➡️ **Luồng tiếp theo**: FLOW-004](./FLOW-004-dang-nhap-he-thong-google-oauth-co-che-refresh-token-rotation.md)
+[← FLOW-002](./FLOW-002-migration-database-schema-seed-du-lieu-he-thong-goc.md) | [Mục lục Flow](./README.md) | [FLOW-004 →](./FLOW-004-dang-nhap-he-thong-google-oauth-co-che-refresh-token-rotation.md)

@@ -46,9 +46,11 @@ export function workTaskHref(task: {
   id: string;
   projectId?: string | null;
   organizationId?: string;
+  project?: { id: string } | null;
 }) {
   const params = new URLSearchParams({ taskId: task.id });
-  if (task.projectId) params.set('projectId', task.projectId);
+  const projectId = task.projectId || task.project?.id;
+  if (projectId) params.set('projectId', projectId);
   if (task.organizationId) params.set('workspaceId', task.organizationId);
   return `/work-management?${params}`;
 }

@@ -1,0 +1,7 @@
+# Pricing release over the current local web image; previous UI fixes are retained.
+# Build: node deploy/pricing-redesign-20261201/prepare.cjs
+#        docker build -t aibeego-web:local-pricing-redesign-20261201 deploy/pricing-redesign-20261201
+# Apply after the existing overrides with up -d --no-deps --no-build web.
+services:
+  web:
+    image: aibeego-web:local-pricing-redesign-20261201

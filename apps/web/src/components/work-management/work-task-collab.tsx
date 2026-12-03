@@ -16,13 +16,14 @@ import {
   useProjectDocuments,
   useUploadProjectDocument,
   useDeleteWorkFile,
-  useWorkNotifications,
   useMarkNotificationRead,
   useMarkAllNotificationsRead,
 } from '@/hooks/use-work-management';
 import { formatDateTime } from '@/lib/format';
 import { apiDownload } from '@/lib/api-client';
 import { useT } from '@/i18n/i18n-provider';
+import { useWorkInbox } from '@/hooks/use-work-inbox';
+import { workWorkspaceId } from '@/lib/work-context';
 
 export { WorkTaskDetailDialog } from './work-task-detail-modal';
 
@@ -147,11 +148,12 @@ export function WorkNotificationsBell({
 }: {
   onOpenTask?: (taskId: string, projectId?: string | null) => void;
 }) {
-  const notifQ = useWorkNotifications();
+  const inbox=useWorkInbox(workWorkspaceId());
+  const notifQ = {data:inbox.data?.items};
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const [open, setOpen] = useState(false);
-  const unread = useMemo(() => (notifQ.data ?? []).filter((n) => !n.isRead).length, [notifQ.data]);
+  const unread = useMemo(() => Math.max(0,(inbox.data?.unreadCount||0)-(inbox.data?.invitations?.length||0)), [inbox.data]);
 
   return (
     <>
@@ -188,6 +190,7 @@ export function WorkNotificationsBell({
                 }`}
                 onClick={() => {
                   if (!n.isRead) markRead.mutate(n.id);
+                  if(n.reportId){window.location.href='/work-management/dashboard?'+new URLSearchParams({reportId:n.reportId,...(n.organizationId?{workspaceId:n.organizationId}:{})});return;}
                   if (n.taskId && onOpenTask) {
                     onOpenTask(n.taskId, n.projectId);
                     setOpen(false);
@@ -205,6 +208,7 @@ export function WorkNotificationsBell({
             {!notifQ.data?.length && (
               <li className="text-sm text-muted-foreground">Không có thông báo.</li>
             )}
+            {inbox.hasNextPage&&<li><Button type="button" size="sm" variant="outline" disabled={inbox.isFetchingNextPage} onClick={()=>void inbox.fetchNextPage()}>Tải thêm thông báo</Button></li>}
           </ul>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>

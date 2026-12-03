@@ -145,7 +145,8 @@ export function classifyRisk(
 }
 
 export function escapeCsvCell(v: unknown): string {
-  const s = v == null ? '' : String(v);
+  const raw = v == null ? '' : String(v);
+  const s = typeof v==='string'&&(/^[\s\uFEFF]*[=+\-@]/.test(raw)||/^[\t\r\n]/.test(raw))?"'"+raw:raw;
   if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }

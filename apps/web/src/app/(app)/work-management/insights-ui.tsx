@@ -1,11 +1,12 @@
 'use client';
 
-import Link from 'next/link';
 import { workContextHeaders, workKey, workTaskHref } from '@/lib/work-context';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { WorkManagementSubNav } from '@/components/work-management/work-management-subnav';
+import { WorkReportPanel } from '@/components/work-management/work-report-panel';
+import { WorkOperationsPanel } from '@/components/work-management/work-operations-panel';
 import { PageHeader } from '@/components/shared/page-header';
 import { LoadingState, ErrorState, EmptyState } from '@/components/shared/page-state';
 import { Button } from '@/components/ui/button';
@@ -37,36 +38,39 @@ type BucketTask = {
   project?: { id: string; name: string };
 };
 
-function TaskList({ items }: { items: BucketTask[] }) {
+function TaskList({ items, columns = false }: { items: BucketTask[]; columns?: boolean }) {
   const t = useT();
   if (!items.length) {
     return <p className="text-sm text-muted-foreground py-2">{t('work.noTasks')}</p>;
   }
   return (
-    <ul className="space-y-2">
+    <ul className={columns ? 'grid gap-2 md:grid-cols-2 lg:grid-cols-3' : 'space-y-2'}>
       {items.map((task) => (
-        <li key={task.id} className="rounded-lg border p-2.5 text-sm">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0">
-              <Link href={workTaskHref(task)} className="font-medium">
-                {task.title}
-              </Link>
-              <p className="text-xs text-muted-foreground">
-                {task.project?.name || '—'} · {task.columnName}
-                {task.deadline ? ` · ${task.deadline}` : ''}
-              </p>
-            </div>
-            <div className="flex gap-1">
-              <Badge variant="outline" className="text-[10px]">
-                {PRIORITY_LABELS[task.priority] || task.priority}
-              </Badge>
-              {task.risk && task.risk !== 'NONE' && (
-                <Badge variant={task.risk === 'OVERDUE' ? 'destructive' : 'secondary'}>
-                  {task.risk === 'OVERDUE' ? t('work.overdue') : t('work.slowRisk')}
+        <li key={task.id} className="min-w-0">
+          <a
+            href={workTaskHref(task)}
+            className="block h-full rounded-lg border p-2.5 text-sm transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="break-words font-medium">{task.title}</p>
+                <p className="text-xs text-muted-foreground">
+                  {task.project?.name || '—'} · {task.columnName}
+                  {task.deadline ? ` · ${task.deadline}` : ''}
+                </p>
+              </div>
+              <div className="flex gap-1">
+                <Badge variant="outline" className="text-[10px]">
+                  {PRIORITY_LABELS[task.priority] || task.priority}
                 </Badge>
-              )}
+                {task.risk && task.risk !== 'NONE' && (
+                  <Badge variant={task.risk === 'OVERDUE' ? 'destructive' : 'secondary'}>
+                    {task.risk === 'OVERDUE' ? t('work.overdue') : t('work.slowRisk')}
+                  </Badge>
+                )}
+              </div>
             </div>
-          </div>
+          </a>
         </li>
       ))}
     </ul>
@@ -176,25 +180,32 @@ export default function MyWorkPage() {
           {q.data.warning}
         </p>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="work-my-content-grid grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {sections.map((s) => (
-          <div key={s.key} className="rounded-xl border p-3">
+          <div
+            key={s.key}
+            className={cn('min-w-0 rounded-xl border p-3', s.key === 'assignedByMe' && 'md:col-span-2 lg:col-span-3 flex items-center justify-between gap-3')}
+          >
             <p className="text-xs text-muted-foreground">{s.title}</p>
             <p className="text-2xl font-semibold">{q.data!.counts[s.key] ?? 0}</p>
           </div>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="work-my-content-grid grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
         {sections.map((s) => (
-          <div key={s.key} className="rounded-xl border p-3 space-y-2">
+          <section
+            key={s.key}
+            aria-label={s.title}
+            className={cn('min-w-0 rounded-xl border p-3 space-y-2', s.key === 'assignedByMe' && 'md:col-span-2 lg:col-span-3')}
+          >
             <h3 className="text-sm font-semibold">
               {s.title}{' '}
               <span className="text-muted-foreground font-normal">
                 ({q.data!.buckets[s.key]?.length ?? 0})
               </span>
             </h3>
-            <TaskList items={q.data!.buckets[s.key] ?? []} />
-          </div>
+            <TaskList items={q.data!.buckets[s.key] ?? []} columns={s.key === 'assignedByMe'} />
+          </section>
         ))}
       </div>
     </div>
@@ -276,6 +287,8 @@ export function WorkDashboardPageInner() {
     <div className="space-y-4">
       <PageHeader title={t('work.dashboard')} description={t('work.dashboardDesc')} />
       <WorkManagementSubNav showHelp={false} />
+      <WorkReportPanel />
+      <WorkOperationsPanel />
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1">
           <Label>{t('work.groupBy')}</Label>

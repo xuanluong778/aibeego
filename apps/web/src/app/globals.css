@@ -559,3 +559,14 @@ button.msa-ap-btn[data-disabled='true'] path {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* My Work: keep both column grids aligned at 80% of the desktop content area. */
+.work-my-content-grid {
+  width: 100%;
+  margin-inline: auto;
+}
+@media (min-width: 1024px) {
+  .work-my-content-grid {
+    width: 80%;
+  }
+}

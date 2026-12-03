@@ -107,7 +107,7 @@ export class AuthMailService {
       email,
       'Lời mời cộng tác Công việc AiBeeGo',
       'Bạn được mời cộng tác. Đăng nhập hoặc đăng ký miễn phí và chấp nhận lời mời: ' + link,
-      { kind: 'work-invitation' },
+      { kind: 'work-invitation', requireSmtp: true, messageId: '<work-invite-' + invitationId + '@aibeego.local>' },
     );
   }
   async sendLoginAlert(email: string, userAgent?: string): Promise<void> {
@@ -129,7 +129,7 @@ export class AuthMailService {
     email: string,
     subject: string,
     text: string,
-    opts: { kind: AuthMailKind; html?: string; requireSmtp?: boolean },
+    opts: { kind: AuthMailKind; html?: string; requireSmtp?: boolean; messageId?: string },
   ): Promise<void> {
     const toLog = redactEmailForLog(email);
     const allowDevFallback =
@@ -137,7 +137,7 @@ export class AuthMailService {
       (this.config.get<string>('NODE_ENV') || '').trim() === 'development';
 
     if (!this.smtpConfigured()) {
-      if (opts.requireSmtp && !allowDevFallback) {
+      if (opts.requireSmtp && (!allowDevFallback || opts.kind === 'work-invitation')) {
         this.logger.error(`[mail:smtp-missing] kind=${opts.kind} to=${toLog} status=503`);
         throw new ServiceUnavailableException(
           'Hệ thống chưa cấu hình gửi email. Vui lòng thử lại sau hoặc liên hệ hỗ trợ.',
@@ -156,6 +156,7 @@ export class AuthMailService {
         subject,
         text,
         html: opts?.html,
+        ...(opts.messageId ? { messageId: opts.messageId } : {}),
       });
       this.logger.log(`[mail:sent] kind=${opts.kind} to=${toLog} status=ok`);
     } catch (e) {

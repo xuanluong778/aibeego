@@ -110,6 +110,12 @@ export class ChecklistItemInputDto {
 }
 
 export class CreateWorkTaskDto {
+  @IsOptional() @IsInt() @Min(1) @Max(525600) estimatedMinutes?:number;
+  @IsOptional() @IsString() @MaxLength(5000) completionCriteria?:string;
+  @IsOptional() @IsBoolean() requireChecklistCompletion?:boolean;
+  @IsOptional() @IsBoolean() requireAcceptance?:boolean;
+  @IsOptional() @IsUUID() primaryAssigneeId?:string;
+  @IsOptional() @IsUUID() reviewerUserId?:string;
   @IsUUID()
   projectId!: string;
 
@@ -248,6 +254,7 @@ export class UpdateWorkTaskDto {
 }
 
 export class MoveWorkTaskDto {
+  @IsOptional() @IsInt() @Min(0) expectedVersion?: number;
   @IsUUID()
   columnId!: string;
 
@@ -314,6 +321,7 @@ export class UpdateWorkCommentDto {
 }
 
 export class SubmitReviewDto {
+  @IsOptional() @IsInt() @Min(0) expectedVersion?: number;
   @IsOptional()
   @IsString()
   @MaxLength(5000)
@@ -321,6 +329,7 @@ export class SubmitReviewDto {
 }
 
 export class ReviewDecisionDto {
+  @IsOptional() @IsInt() @Min(0) expectedVersion?: number;
   @IsOptional()
   @IsString()
   @MaxLength(5000)

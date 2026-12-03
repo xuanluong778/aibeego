@@ -1,4 +1,5 @@
 import { WorkInvitationMailService } from './work-invitation-mail.service';
+import { WorkLifecycleService } from './work-lifecycle.service';
 import { EventsGateway } from '../events/events.gateway';
 import { Prisma } from '@marketingspa/database';
 import { deliverWorkNotification } from './work-assignment-delivery';
@@ -50,6 +51,7 @@ export class WorkCollabService {
     private readonly prisma: PrismaService,
     @Optional() private readonly events?: EventsGateway,
     @Optional() private readonly invitationMail?: WorkInvitationMailService,
+    @Optional() private readonly lifecycle?: WorkLifecycleService,
   ) {}
 
   // ── Notifications ────────────────────────────────────────────────────────
@@ -64,6 +66,7 @@ export class WorkCollabService {
       actorId?: string | null;
       taskId?: string | null;
       projectId?: string | null;
+      eventKey?: string;
     },
     tx?: Prisma.TransactionClient,
   ) {
@@ -111,11 +114,10 @@ export class WorkCollabService {
   }
 
   async listNotifications(organizationId: string, user: AuthUser, unreadOnly = false) {
-    if (!user.employeeId) return [];
     const rows = await this.prisma.workNotification.findMany({
       where: {
         organizationId,
-        recipientId: user.employeeId,
+        OR:[...(user.id?[{recipientUserId:user.id}]:[]),...(user.employeeId?[{recipientId:user.employeeId,recipientUserId:null}]:[])],
         ...(unreadOnly ? { isRead: false } : {}),
       },
       include: {
@@ -140,9 +142,8 @@ export class WorkCollabService {
   }
 
   async markNotificationRead(organizationId: string, user: AuthUser, id: string) {
-    if (!user.employeeId) throw new ForbiddenException('Tài khoản chưa gắn nhân viên');
     const n = await this.prisma.workNotification.findFirst({
-      where: { id, organizationId, recipientId: user.employeeId },
+      where: { id, organizationId,OR:[...(user.id?[{recipientUserId:user.id}]:[]),...(user.employeeId?[{recipientId:user.employeeId,recipientUserId:null}]:[])] },
     });
     if (!n) throw new NotFoundException('Không tìm thấy thông báo');
     if (n.taskId) await requireWorkTaskAccess(this.prisma, organizationId, user, n.taskId);
@@ -153,9 +154,8 @@ export class WorkCollabService {
   }
 
   async markAllNotificationsRead(organizationId: string, user: AuthUser) {
-    if (!user.employeeId) return { ok: true };
     await this.prisma.workNotification.updateMany({
-      where: { organizationId, recipientId: user.employeeId, isRead: false },
+      where: { organizationId, OR:[...(user.id?[{recipientUserId:user.id}]:[]),...(user.employeeId?[{recipientId:user.employeeId,recipientUserId:null}]:[])], isRead: false },
       data: { isRead: true, readAt: new Date() },
     });
     return { ok: true };
@@ -479,204 +479,21 @@ export class WorkCollabService {
 
   // ── Review flow ──────────────────────────────────────────────────────────
 
-  async submitForReview(
-    organizationId: string,
-    user: AuthUser,
-    taskId: string,
-    dto: SubmitReviewDto,
-  ) {
-    const task = await this.requireWriteTask(organizationId, user, taskId);
-    const columns = await this.prisma.workBoardColumn.findMany({
-      where: { projectId: task.projectId },
-    });
-    const pending = columns.find((c) => c.key === WORK_COLUMN_KEYS.PENDING_REVIEW);
-    const inProgress = columns.find((c) => c.key === WORK_COLUMN_KEYS.IN_PROGRESS);
-    if (!pending) throw new BadRequestException('Thiếu cột Chờ duyệt');
-    if (
-      task.columnKey !== WORK_COLUMN_KEYS.IN_PROGRESS &&
-      task.columnKey !== WORK_COLUMN_KEYS.NEEDS_FIX
-    ) {
-      throw new BadRequestException('Chỉ gửi duyệt từ Đang làm hoặc Cần sửa');
-    }
-
-    const fromKey = task.columnKey;
-    const fromId = task.columnId;
-    await this.prisma.$transaction([
-      this.prisma.workTask.update({
-        where: { id: taskId },
-        data: {
-          columnId: pending.id,
-          lastSubmittedById: user.employeeId || null,
-          lastSubmittedAt: new Date(),
-        },
-      }),
-      this.prisma.workTaskReviewEvent.create({
-        data: {
-          organizationId,
-          taskId,
-          type: WORK_REVIEW_TYPES.SUBMIT,
-          submittedById: user.employeeId || null,
-          note: dto.note?.trim() || null,
-          revisionNumber: task.revisionCount,
-        },
-      }),
-      this.prisma.workTaskStatusHistory.create({
-        data: {
-          organizationId,
-          taskId,
-          fromColumnKey: fromKey,
-          toColumnKey: WORK_COLUMN_KEYS.PENDING_REVIEW,
-          fromColumnId: fromId,
-          toColumnId: pending.id,
-          action: WORK_STATUS_ACTIONS.SUBMIT_REVIEW,
-          actorId: user.employeeId || null,
-          note: dto.note?.trim() || null,
-        },
-      }),
-    ]);
-
-    const reviewers = await this.reviewerCandidateIds(taskId);
-    await this.notify(organizationId, reviewers, {
-      type: WORK_NOTIFICATION_TYPES.SUBMIT_REVIEW,
-      title: `Gửi duyệt: ${task.title}`,
-      body: dto.note?.trim() || 'Công việc đang chờ duyệt',
-      actorId: user.employeeId,
-      taskId,
-      projectId: task.projectId,
-    });
-
-    // silence unused
-    void inProgress;
+  async submitForReview(organizationId: string, user: AuthUser, taskId: string, dto: SubmitReviewDto) {
+    const result = await (this.lifecycle ?? new WorkLifecycleService(this.prisma)).transition(user, taskId, { ...dto, action: 'SUBMIT_REVIEW' });
+    await this.invalidateInbox(organizationId, result.recipients);
     return this.reloadTask(organizationId, user, taskId);
   }
 
-  async approveTask(
-    organizationId: string,
-    user: AuthUser,
-    taskId: string,
-    dto: ReviewDecisionDto,
-  ) {
-    await requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'review');
-    const task = await this.requireWriteTask(organizationId, user, taskId);
-    if (task.columnKey !== WORK_COLUMN_KEYS.PENDING_REVIEW) {
-      throw new BadRequestException('Công việc không ở trạng thái Chờ duyệt');
-    }
-    const done = await this.prisma.workBoardColumn.findFirst({
-      where: { projectId: task.projectId, key: WORK_COLUMN_KEYS.DONE },
-    });
-    if (!done) throw new BadRequestException('Thiếu cột Hoàn thành');
-
-    await this.prisma.$transaction([
-      this.prisma.workTask.update({
-        where: { id: taskId },
-        data: {
-          columnId: done.id,
-          progress: 100,
-          lastReviewedById: user.employeeId || null,
-          lastReviewedAt: new Date(),
-          lastReviewNote: dto.note?.trim() || null,
-          lastReviewAction: WORK_REVIEW_TYPES.APPROVE,
-        },
-      }),
-      this.prisma.workTaskReviewEvent.create({
-        data: {
-          organizationId,
-          taskId,
-          type: WORK_REVIEW_TYPES.APPROVE,
-          submittedById: task.lastSubmittedById,
-          reviewedById: user.employeeId || null,
-          note: dto.note?.trim() || null,
-          revisionNumber: task.revisionCount,
-        },
-      }),
-      this.prisma.workTaskStatusHistory.create({
-        data: {
-          organizationId,
-          taskId,
-          fromColumnKey: task.columnKey,
-          toColumnKey: WORK_COLUMN_KEYS.DONE,
-          fromColumnId: task.columnId,
-          toColumnId: done.id,
-          action: WORK_STATUS_ACTIONS.APPROVE,
-          actorId: user.employeeId || null,
-          note: dto.note?.trim() || null,
-        },
-      }),
-    ]);
-
-    const stakeholders = await this.taskStakeholderIds(taskId);
-    await this.notify(organizationId, stakeholders, {
-      type: WORK_NOTIFICATION_TYPES.APPROVED,
-      title: `Đã duyệt: ${task.title}`,
-      body: dto.note?.trim() || 'Công việc đã hoàn thành',
-      actorId: user.employeeId,
-      taskId,
-      projectId: task.projectId,
-    });
-
+  async approveTask(organizationId: string, user: AuthUser, taskId: string, dto: ReviewDecisionDto) {
+    const result = await (this.lifecycle ?? new WorkLifecycleService(this.prisma)).transition(user, taskId, { ...dto, action: 'APPROVE' });
+    await this.invalidateInbox(organizationId, result.recipients);
     return this.reloadTask(organizationId, user, taskId);
   }
 
   async requestFix(organizationId: string, user: AuthUser, taskId: string, dto: ReviewDecisionDto) {
-    await requireWorkTaskAccess(this.prisma, organizationId, user, taskId, 'review');
-    const task = await this.requireWriteTask(organizationId, user, taskId);
-    if (task.columnKey !== WORK_COLUMN_KEYS.PENDING_REVIEW) {
-      throw new BadRequestException('Công việc không ở trạng thái Chờ duyệt');
-    }
-    const needsFix = await this.prisma.workBoardColumn.findFirst({
-      where: { projectId: task.projectId, key: WORK_COLUMN_KEYS.NEEDS_FIX },
-    });
-    if (!needsFix) throw new BadRequestException('Thiếu cột Cần sửa');
-
-    const rev = task.revisionCount + 1;
-    await this.prisma.$transaction([
-      this.prisma.workTask.update({
-        where: { id: taskId },
-        data: {
-          columnId: needsFix.id,
-          revisionCount: rev,
-          lastReviewedById: user.employeeId || null,
-          lastReviewedAt: new Date(),
-          lastReviewNote: dto.note?.trim() || null,
-          lastReviewAction: WORK_REVIEW_TYPES.REQUEST_FIX,
-        },
-      }),
-      this.prisma.workTaskReviewEvent.create({
-        data: {
-          organizationId,
-          taskId,
-          type: WORK_REVIEW_TYPES.REQUEST_FIX,
-          submittedById: task.lastSubmittedById,
-          reviewedById: user.employeeId || null,
-          note: dto.note?.trim() || null,
-          revisionNumber: rev,
-        },
-      }),
-      this.prisma.workTaskStatusHistory.create({
-        data: {
-          organizationId,
-          taskId,
-          fromColumnKey: task.columnKey,
-          toColumnKey: WORK_COLUMN_KEYS.NEEDS_FIX,
-          fromColumnId: task.columnId,
-          toColumnId: needsFix.id,
-          action: WORK_STATUS_ACTIONS.REQUEST_FIX,
-          actorId: user.employeeId || null,
-          note: dto.note?.trim() || null,
-        },
-      }),
-    ]);
-
-    const stakeholders = await this.taskStakeholderIds(taskId);
-    await this.notify(organizationId, stakeholders, {
-      type: WORK_NOTIFICATION_TYPES.REQUEST_FIX,
-      title: `Cần sửa: ${task.title}`,
-      body: dto.note?.trim() || 'Yêu cầu chỉnh sửa',
-      actorId: user.employeeId,
-      taskId,
-      projectId: task.projectId,
-    });
-
+    const result = await (this.lifecycle ?? new WorkLifecycleService(this.prisma)).transition(user, taskId, { ...dto, action: 'REQUEST_FIX' });
+    await this.invalidateInbox(organizationId, result.recipients);
     return this.reloadTask(organizationId, user, taskId);
   }
 

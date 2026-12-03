@@ -1,0 +1,6 @@
+# Local web retains My Work 80%, task links and opinion AI colors, plus the pricing redesign.
+# Latest build instructions: deploy/local-pricing-redesign.yml.
+# Run after the existing compose overrides; use --no-deps for web only.
+services:
+  web:
+    image: aibeego-web:local-pricing-redesign-20261201

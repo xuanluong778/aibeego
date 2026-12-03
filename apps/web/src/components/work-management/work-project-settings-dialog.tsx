@@ -14,6 +14,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useUpdateWorkProject } from '@/hooks/use-work-management';
+import { WorkAutomationPanel } from './work-automation-panel';
+import { WorkAiSettings } from './work-ai-panel';
+import { WorkPlanPanel } from './work-plan-panel';
+import { WorkAssignmentSettings } from './work-assignment-panel';
+import { WorkIntegrationSettings } from './work-integration-panel';
+import { WorkOperationsPanel } from './work-operations-panel';
 import type { WorkCustomFieldDef, WorkProjectDetail } from '@/types/work-management';
 
 type Props = {
@@ -76,6 +82,12 @@ export function WorkProjectSettingsDialog({ project, open, onOpenChange, onArchi
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 text-sm">
+          {project && <WorkAutomationPanel projectId={project.id} />}
+          {project && <WorkAiSettings />}
+          {project && <WorkPlanPanel projectId={project.id} />}
+          {project && <WorkAssignmentSettings />}
+          {project && <WorkIntegrationSettings project={project} />}
+          {project && <WorkOperationsPanel />}
           <div className="space-y-1.5">
             <Label>Tên dự án *</Label>
             <Input value={name} onChange={(e) => setName(e.target.value)} className="h-11" />
