@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Invitation commits one durable event without premature sent marker",
+      "status": "PASS"
+    },
+    {
+      "name": "Two consumers claim one event without duplicate delivery",
+      "status": "PASS"
+    },
+    {
+      "name": "SMTP outage retains pending event with backoff and no sent marker",
+      "status": "PASS"
+    },
+    {
+      "name": "Expired processing lease is recovered by another instance after crash",
+      "status": "PASS"
+    },
+    {
+      "name": "Final abandoned attempt becomes FAILED rather than stranded PROCESSING",
+      "status": "PASS"
+    },
+    {
+      "name": "Expired invitations are cancelled before external side effects",
+      "status": "PASS"
+    },
+    {
+      "name": "Workspace entitlement is rechecked at delivery time",
+      "status": "PASS"
+    },
+    {
+      "name": "Schedule lease serializes two API instances and recovers after expiry",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent deadline scans commit one event per recipient and calendar day",
+      "status": "PASS"
+    },
+    {
+      "name": "Notification failure rolls back reminder marker for safe retry",
+      "status": "PASS"
+    },
+    {
+      "name": "Recurrence cursor visits templates beyond the first 200 without duplicate occurrences",
+      "status": "PASS"
+    },
+    {
+      "name": "Assistant imports exported Work insights without declaring a second cron provider",
+      "status": "PASS"
+    }
+  ]
+}

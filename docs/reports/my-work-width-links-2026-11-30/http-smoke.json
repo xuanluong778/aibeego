@@ -1,0 +1,30 @@
+[
+  {
+    "path": "/login",
+    "http": "200"
+  },
+  {
+    "path": "/pricing",
+    "http": "200"
+  },
+  {
+    "path": "/work-management/my",
+    "http": "200"
+  },
+  {
+    "path": "/work-management",
+    "http": "200"
+  },
+  {
+    "path": "/work-management/calendar",
+    "http": "200"
+  },
+  {
+    "path": "/work-management/dashboard",
+    "http": "200"
+  },
+  {
+    "path": "/api/v1/health",
+    "http": "200"
+  }
+]

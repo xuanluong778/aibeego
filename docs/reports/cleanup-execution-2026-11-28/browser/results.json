@@ -1,0 +1,73 @@
+[
+  {
+    "page": "/login",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "status": 200,
+    "fields": [
+      {
+        "type": "email",
+        "visible": true
+      },
+      {
+        "type": "password",
+        "visible": true
+      }
+    ],
+    "submit": 1,
+    "width": {
+      "viewport": 1440,
+      "document": 1440
+    },
+    "errors": [],
+    "passed": true
+  },
+  {
+    "page": "/login",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "status": 200,
+    "fields": [
+      {
+        "type": "email",
+        "visible": true
+      },
+      {
+        "type": "password",
+        "visible": true
+      }
+    ],
+    "submit": 1,
+    "width": {
+      "viewport": 390,
+      "document": 390
+    },
+    "errors": [],
+    "passed": true
+  },
+  {
+    "page": "/",
+    "status": 200,
+    "bodyTextCharacters": 624,
+    "errors": [],
+    "passed": true
+  },
+  {
+    "page": "/privacy",
+    "status": 200,
+    "bodyTextCharacters": 9188,
+    "errors": [],
+    "passed": true
+  },
+  {
+    "page": "/terms",
+    "status": 200,
+    "bodyTextCharacters": 10484,
+    "errors": [],
+    "passed": true
+  }
+]

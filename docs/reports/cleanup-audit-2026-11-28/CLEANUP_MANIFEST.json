@@ -1,0 +1,2958 @@
+{
+  "root": "D:\\Backup VPS\\Backup new\\aibeego",
+  "date": "2026-11-28",
+  "timezone": "Asia/Saigon",
+  "labels": {
+    "A_CACHE": "A — Cache có thể xóa khi không có tiến trình sử dụng",
+    "B_REINSTALL": "B1 — Cần dừng ứng dụng và cài lại dependencies",
+    "B_BUILD": "B2 — Cần build lại; không xóa khi đang chạy",
+    "B_DUPLICATE": "B3 — Bản sao trùng SHA-256; phải giữ bản gốc/ZIP",
+    "C_REVIEW": "C — Chưa đủ điều kiện xóa; cần đối chiếu/lưu trữ",
+    "D_KEEP": "D — Giữ lại: source, cấu hình, dữ liệu và lịch sử"
+  },
+  "summary": {
+    "A_CACHE": {
+      "files": 53566,
+      "bytes": 1178085147,
+      "tracked_files": 0,
+      "links": 0
+    },
+    "B_REINSTALL": {
+      "files": 79930,
+      "bytes": 1619749720,
+      "tracked_files": 0,
+      "links": 3688
+    },
+    "B_BUILD": {
+      "files": 2109,
+      "bytes": 16620152,
+      "tracked_files": 0,
+      "links": 0
+    },
+    "B_DUPLICATE": {
+      "files": 4688,
+      "bytes": 279504377,
+      "tracked_files": 0,
+      "links": 0
+    },
+    "C_REVIEW": {
+      "files": 3055,
+      "bytes": 257259502,
+      "tracked_files": 596,
+      "links": 0
+    },
+    "D_KEEP": {
+      "files": 6920,
+      "bytes": 1319892164,
+      "tracked_files": 4332,
+      "links": 0
+    }
+  },
+  "candidates": [
+    {
+      "path": ".pnpm-store",
+      "category": "A_CACHE",
+      "kind": "cache",
+      "bytes": 1072871036,
+      "files": 53309,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Kho tải package pnpm, không có file Git-tracked.",
+      "condition": "Không chạy install/build; chấp nhận phải tải lại package và không cần cài offline từ kho này.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 53309
+      }
+    },
+    {
+      "path": ".tmp/npm-cache",
+      "category": "A_CACHE",
+      "kind": "cache",
+      "bytes": 98632393,
+      "files": 233,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Cache npm _cacache và log tải package.",
+      "condition": "Dừng npm/QA đang dùng cache; có thể tải lại khi cần.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 233
+      }
+    },
+    {
+      "path": ".tmp/lp-conversion/chrome-profile",
+      "category": "A_CACHE",
+      "kind": "browser-cache",
+      "bytes": 1219098,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Profile Chrome riêng của lượt QA, không phải profile trình duyệt cá nhân.",
+      "condition": "Đóng phiên QA/Chrome dùng đúng profile này trước khi xóa.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 4
+      }
+    },
+    {
+      "path": ".tmp/lp-conversion/chrome-profile-3",
+      "category": "A_CACHE",
+      "kind": "browser-cache",
+      "bytes": 1215146,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Profile Chrome riêng của lượt QA, không phải profile trình duyệt cá nhân.",
+      "condition": "Đóng phiên QA/Chrome dùng đúng profile này trước khi xóa.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 4
+      }
+    },
+    {
+      "path": ".tmp/lp-conversion/chrome-profile-2",
+      "category": "A_CACHE",
+      "kind": "browser-cache",
+      "bytes": 1048616,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Profile Chrome riêng của lượt QA, không phải profile trình duyệt cá nhân.",
+      "condition": "Đóng phiên QA/Chrome dùng đúng profile này trước khi xóa.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 4
+      }
+    },
+    {
+      "path": "apps/web/tsconfig.tsbuildinfo",
+      "category": "A_CACHE",
+      "kind": "typescript-cache",
+      "bytes": 961916,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.",
+      "condition": "Không chạy tsc/watch/build khi dọn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 1
+      }
+    },
+    {
+      "path": "apps/api/tsconfig.lp-cache-qa.tsbuildinfo",
+      "category": "A_CACHE",
+      "kind": "typescript-cache",
+      "bytes": 551019,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.",
+      "condition": "Không chạy tsc/watch/build khi dọn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 1
+      }
+    },
+    {
+      "path": "apps/api/tsconfig.hrm-finance-qa.tsbuildinfo",
+      "category": "A_CACHE",
+      "kind": "typescript-cache",
+      "bytes": 473484,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.",
+      "condition": "Không chạy tsc/watch/build khi dọn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 1
+      }
+    },
+    {
+      "path": "apps/api/tsconfig.build.isolated.tsbuildinfo",
+      "category": "A_CACHE",
+      "kind": "typescript-cache",
+      "bytes": 420600,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.",
+      "condition": "Không chạy tsc/watch/build khi dọn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 1
+      }
+    },
+    {
+      "path": "apps/api/tsconfig.tsbuildinfo",
+      "category": "A_CACHE",
+      "kind": "typescript-cache",
+      "bytes": 410779,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.",
+      "condition": "Không chạy tsc/watch/build khi dọn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 1
+      }
+    },
+    {
+      "path": "apps/api/tsconfig.security-mail.tsbuildinfo",
+      "category": "A_CACHE",
+      "kind": "typescript-cache",
+      "bytes": 88686,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.",
+      "condition": "Không chạy tsc/watch/build khi dọn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 1
+      }
+    },
+    {
+      "path": "apps/api/tsconfig.auth-session-qa.tsbuildinfo",
+      "category": "A_CACHE",
+      "kind": "typescript-cache",
+      "bytes": 87139,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.",
+      "condition": "Không chạy tsc/watch/build khi dọn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 1
+      }
+    },
+    {
+      "path": "apps/api/tsconfig.email-ses-qa.tsbuildinfo",
+      "category": "A_CACHE",
+      "kind": "typescript-cache",
+      "bytes": 86774,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.",
+      "condition": "Không chạy tsc/watch/build khi dọn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 1
+      }
+    },
+    {
+      "path": "apps/api/tsconfig.url-fetch-qa.tsbuildinfo",
+      "category": "A_CACHE",
+      "kind": "typescript-cache",
+      "bytes": 14323,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.",
+      "condition": "Không chạy tsc/watch/build khi dọn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 1
+      }
+    },
+    {
+      "path": "scripts/.lp-qa-shared-shim/dist",
+      "category": "A_CACHE",
+      "kind": "qa-build",
+      "bytes": 4138,
+      "files": 3,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Shim QA được script run-landing-page-cache-http.cjs tạo lại ở dòng 98–107.",
+      "condition": "Không chạy QA; giữ scripts/.lp-qa-shared-shim/package.json và script tạo shim.",
+      "references": [],
+      "actual_category_breakdown": {
+        "A_CACHE": 3
+      }
+    },
+    {
+      "path": ".tmp-image-frame-qa",
+      "category": "A_CACHE",
+      "kind": "empty-directory",
+      "bytes": 0,
+      "files": 0,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục rỗng ở thời điểm quét; không thu hồi byte nội dung.",
+      "condition": "Không có tác vụ đang ghi vào thư mục.",
+      "references": [],
+      "actual_category_breakdown": {}
+    },
+    {
+      "path": "apps/api/dist",
+      "category": "B_BUILD",
+      "kind": "build-output",
+      "bytes": 9143201,
+      "files": 1064,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Đầu ra compile; apps API/worker và package shared/database khai báo dùng dist khi chạy.",
+      "condition": "Dừng ứng dụng; xác minh có thể build lại thành công trước khi loại bản build duy nhất. Không coi đây là cache runtime có thể xóa ngay.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_BUILD": 1064
+      }
+    },
+    {
+      "path": "packages/shared/dist",
+      "category": "B_BUILD",
+      "kind": "build-output",
+      "bytes": 6136942,
+      "files": 728,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Đầu ra compile; apps API/worker và package shared/database khai báo dùng dist khi chạy.",
+      "condition": "Dừng ứng dụng; xác minh có thể build lại thành công trước khi loại bản build duy nhất. Không coi đây là cache runtime có thể xóa ngay.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_BUILD": 728
+      }
+    },
+    {
+      "path": "apps/worker/dist",
+      "category": "B_BUILD",
+      "kind": "build-output",
+      "bytes": 1056293,
+      "files": 245,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Đầu ra compile; apps API/worker và package shared/database khai báo dùng dist khi chạy.",
+      "condition": "Dừng ứng dụng; xác minh có thể build lại thành công trước khi loại bản build duy nhất. Không coi đây là cache runtime có thể xóa ngay.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_BUILD": 245
+      }
+    },
+    {
+      "path": "packages/database/dist",
+      "category": "B_BUILD",
+      "kind": "build-output",
+      "bytes": 283716,
+      "files": 72,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Đầu ra compile; apps API/worker và package shared/database khai báo dùng dist khi chạy.",
+      "condition": "Dừng ứng dụng; xác minh có thể build lại thành công trước khi loại bản build duy nhất. Không coi đây là cache runtime có thể xóa ngay.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_BUILD": 72
+      }
+    },
+    {
+      "path": "tmp/module-grid-build-tACsQP [CHỈ 4678 FILE TRÙNG]",
+      "category": "B_DUPLICATE",
+      "kind": "source-copy-subset",
+      "bytes": 131720181,
+      "files": 4678,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Đối chiếu theo đường dẫn và SHA-256 với file tương ứng ở source gốc.",
+      "condition": "Chỉ dùng danh sách DUPLICATES_CAN_REVIEW.txt; giữ 18 file khác nội dung và 58 file chỉ có ở bản sao. Dừng mọi build dùng snapshot.",
+      "references": [],
+      "subset_only": true,
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 4678
+      }
+    },
+    {
+      "path": "backups/local-sync/marketingspa.sql",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 121655349,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member marketingspa.sql trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "backups/github-sync/marketingspa.dump",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 13493574,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member marketingspa.dump trong backups/github-sync/marketingspa-sync-20261116.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP backups/github-sync/marketingspa-sync-20261116.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "backups/local-sync/marketingspa.dump",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 12614617,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member marketingspa.dump trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "backups/local-sync/live-tables.tsv",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 9806,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member live-tables.tsv trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "backups/local-sync/live-rowcounts.tsv",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 6860,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member live-rowcounts.tsv trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "backups/local-sync/VERIFY.txt",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 1842,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member VERIFY.txt trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "backups/local-sync/README-RESTORE.txt",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 674,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member README-RESTORE.txt trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "backups/local-sync/top-tables.tsv",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 610,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member top-tables.tsv trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "backups/local-sync/globals.sql",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 534,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member globals.sql trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "backups/local-sync/SHA256SUMS.txt",
+      "category": "B_DUPLICATE",
+      "kind": "extracted-backup",
+      "bytes": 330,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "SHA-256 trùng hoàn toàn member SHA256SUMS.txt trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.",
+      "condition": "Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 1
+      }
+    },
+    {
+      "path": "node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 1396931492,
+      "files": 66133,
+      "tracked_files": 0,
+      "links": 3574,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 66133
+      }
+    },
+    {
+      "path": ".tmp/work-actions/node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 116800241,
+      "files": 7815,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 7815
+      }
+    },
+    {
+      "path": ".tmp/image-frame-qa/node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 78335142,
+      "files": 5781,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 5781
+      }
+    },
+    {
+      "path": ".tmp/pricing-qa/node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 18548735,
+      "files": 177,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 177
+      }
+    },
+    {
+      "path": ".tmp/work-qa-typescript.cjs",
+      "category": "B_REINSTALL",
+      "kind": "compiler-copy",
+      "bytes": 9112572,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Bản compiler TypeScript riêng; 2 script có fallback sang package typescript.",
+      "condition": "Chỉ xóa sau khi module typescript chuẩn hoạt động trong môi trường đích; hiện chưa chạy kiểm chứng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 1
+      }
+    },
+    {
+      "path": "apps/web/node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 7078,
+      "files": 7,
+      "tracked_files": 0,
+      "links": 39,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 7
+      }
+    },
+    {
+      "path": "packages/config/node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 3734,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 6,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 4
+      }
+    },
+    {
+      "path": "packages/database/node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 3542,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 9,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 4
+      }
+    },
+    {
+      "path": "apps/api/node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 2830,
+      "files": 3,
+      "tracked_files": 0,
+      "links": 41,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 3
+      }
+    },
+    {
+      "path": "apps/worker/node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 2584,
+      "files": 3,
+      "tracked_files": 0,
+      "links": 9,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 3
+      }
+    },
+    {
+      "path": "packages/shared/node_modules",
+      "category": "B_REINSTALL",
+      "kind": "dependencies",
+      "bytes": 1770,
+      "files": 2,
+      "tracked_files": 0,
+      "links": 10,
+      "reason": "Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.",
+      "condition": "Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 2
+      }
+    },
+    {
+      "path": "tmp/module-grid-build-tACsQP",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 132729626,
+      "files": 4754,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_DUPLICATE": 4678,
+        "C_REVIEW": 76
+      }
+    },
+    {
+      "path": ".tmp/work-actions",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 118715113,
+      "files": 7821,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/qa-work-task-actions-page.cjs",
+          "line": 46,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-work-task-actions-page.cjs",
+          "line": 47,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-work-task-actions.cjs",
+          "line": 18,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-work-task-actions.cjs",
+          "line": 19,
+          "kind": "code/config",
+          "input_hint": true
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 6,
+        "B_REINSTALL": 7815
+      }
+    },
+    {
+      "path": ".tmp/image-frame-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 78374672,
+      "files": 5783,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "B_REINSTALL": 5781,
+        "C_REVIEW": 2
+      }
+    },
+    {
+      "path": "tmp/knowledge-worker-local",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 59989021,
+      "files": 24,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 24
+      }
+    },
+    {
+      "path": "tmp/local-subscription-release-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 29337810,
+      "files": 89,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/deploy-local-subscription-release.cjs",
+          "line": 4,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-local-subscription-release.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-local-subscription-worker.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-local-subscription-image.cjs",
+          "line": 2,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/verify-local-subscription-release.cjs",
+          "line": 5,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 89
+      }
+    },
+    {
+      "path": "tmp/credit-economy-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 23274560,
+      "files": 680,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/credit-economy-20261122.md",
+          "line": 75,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/deploy-local-credit-economy.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-credit-economy.cjs",
+          "line": 2,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/verify-local-credit-economy.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 680
+      }
+    },
+    {
+      "path": ".tmp/pricing-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 21546198,
+      "files": 189,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/LANDING_PAGE_TEMPLATE_PRICING_20261114_VI.md",
+          "line": 47,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-pricing.cjs",
+          "line": 8,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-template-pricing.cjs",
+          "line": 10,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 12,
+        "B_REINSTALL": 177
+      }
+    },
+    {
+      "path": "tmp/local-product-ux-release-20261121",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 15042300,
+      "files": 15,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/sales-product-ux-20261121.md",
+          "line": 20,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/sales-product-ux-20261121.md",
+          "line": 29,
+          "kind": "documentation",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 15
+      }
+    },
+    {
+      "path": "tmp/local-sales-release-20261121",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 14236205,
+      "files": 11,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/sales-product-import-20261121.md",
+          "line": 11,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/sales-product-import-20261121.md",
+          "line": 14,
+          "kind": "documentation",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 11
+      }
+    },
+    {
+      "path": "tmp/local-woocommerce-release-20261121",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 14150233,
+      "files": 13,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/sales-woocommerce-import-20261121.md",
+          "line": 41,
+          "kind": "documentation",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 13
+      }
+    },
+    {
+      "path": ".tmp/lp-content-v2",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 14016292,
+      "files": 32,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/qa-landing-page-content-v2-access.cjs",
+          "line": 2,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-content-v2-browser.cjs",
+          "line": 4,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-content-v2-browser.cjs",
+          "line": 5,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-content-v2-browser.cjs",
+          "line": 6,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-landing-page-template-content-v2.ts",
+          "line": 18,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 32
+      }
+    },
+    {
+      "path": ".tmp/lp-seo-editorial",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 11829294,
+      "files": 23,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/LANDING_PAGE_CONVERSION_CONTENT_20261115_VI.md",
+          "line": 52,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/LANDING_PAGE_SEO_SOURCE_EDITORIAL_20261114_VI.md",
+          "line": 30,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/LANDING_PAGE_URL_SAAS_AUDIT_20261114_VI.md",
+          "line": 47,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/canary-landing-page-seo-editorial.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/canary-landing-page-seo-editorial.cjs",
+          "line": 11,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/canary-landing-page-seo-editorial.cjs",
+          "line": 13,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/canary-landing-page-seo-editorial.cjs",
+          "line": 22,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-seo-editorial.cjs",
+          "line": 4,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-seo-editorial.cjs",
+          "line": 5,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-seo-editorial.cjs",
+          "line": 6,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-seo-editorial.cjs",
+          "line": 33,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-seo-editorial.cjs",
+          "line": 58,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 23
+      }
+    },
+    {
+      "path": ".tmp/mobile-audit",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 9359759,
+      "files": 48,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/LANDING_PAGE_MOBILE_RESPONSIVE_20261114_VI.md",
+          "line": 28,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-mobile-templates.cjs",
+          "line": 242,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-mobile-templates.cjs",
+          "line": 263,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 48
+      }
+    },
+    {
+      "path": "tmp/subscription-tiers-api",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 8974731,
+      "files": 1030,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/prepare-credit-economy.cjs",
+          "line": 33,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/prepare-six-month-bonus.cjs",
+          "line": 22,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/prepare-six-month-bonus.cjs",
+          "line": 23,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/test-local-subscription-image.cjs",
+          "line": 13,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/test-local-subscription-image.cjs",
+          "line": 14,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/test-subscription-tiers.cjs",
+          "line": 22,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/test-subscription-tiers.cjs",
+          "line": 23,
+          "kind": "code/config",
+          "input_hint": true
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1030
+      }
+    },
+    {
+      "path": ".tmp/lp-url-content",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 6759278,
+      "files": 17,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/LANDING_PAGE_TEMPLATE_URL_CONTENT_20261114_VI.md",
+          "line": 56,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/canary-landing-page-template-url.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/canary-landing-page-template-url.cjs",
+          "line": 31,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-url-submit.cjs",
+          "line": 4,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-template-url-submit.cjs",
+          "line": 5,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-template-url-submit.cjs",
+          "line": 63,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-url-submit.cjs",
+          "line": 79,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-url.cjs",
+          "line": 4,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-template-url.cjs",
+          "line": 5,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/qa-landing-page-template-url.cjs",
+          "line": 72,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-url.cjs",
+          "line": 90,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-url.cjs",
+          "line": 93,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 17
+      }
+    },
+    {
+      "path": ".tmp/lp-template-content",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 6015058,
+      "files": 19,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/LANDING_PAGE_TEMPLATE_CONTENT_AI_20261114_VI.md",
+          "line": 91,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-content.cjs",
+          "line": 13,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-content.cjs",
+          "line": 216,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-content.cjs",
+          "line": 225,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-content.cjs",
+          "line": 277,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-content.cjs",
+          "line": 334,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 19
+      }
+    },
+    {
+      "path": ".tmp/image-frame-browser-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 5351071,
+      "files": 5,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/test-landing-page-image-frame-release-browser.cjs",
+          "line": 9,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 5
+      }
+    },
+    {
+      "path": "tmp-credit-economy-build",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 5346107,
+      "files": 516,
+      "tracked_files": 516,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 516
+      }
+    },
+    {
+      "path": ".tmp/lp-conversion",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 5160099,
+      "files": 57,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/LANDING_PAGE_CONVERSION_CONTENT_20261115_VI.md",
+          "line": 9,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/LANDING_PAGE_CONVERSION_CONTENT_20261115_VI.md",
+          "line": 22,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/LANDING_PAGE_COUNTDOWN_AI_PRESERVE_20261115_VI.md",
+          "line": 20,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/LANDING_PAGE_COUNTDOWN_AI_PRESERVE_20261115_VI.md",
+          "line": 24,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/LANDING_PAGE_CRO_RESPONSIVE_20261115_VI.md",
+          "line": 78,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/LANDING_PAGE_CTA_DRAG_20261115_VI.md",
+          "line": 22,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-conversion.cjs",
+          "line": 5,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-landing-page-template-conversion.cjs",
+          "line": 23,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 45,
+        "A_CACHE": 12
+      }
+    },
+    {
+      "path": "tmp/sales-products-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 2806227,
+      "files": 9,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/sales-products-entry-20261121.md",
+          "line": 53,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-sales-product-import.cjs",
+          "line": 480,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-sales-product-ux.cjs",
+          "line": 165,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-sales-products.cjs",
+          "line": 158,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-sales-products.cjs",
+          "line": 434,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-sales-woocommerce.cjs",
+          "line": 476,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 9
+      }
+    },
+    {
+      "path": "tmp/sidebar-flyout-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 1908372,
+      "files": 18,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/test-sidebar-flyout-ui.cjs",
+          "line": 10,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 18
+      }
+    },
+    {
+      "path": "tmp/sales-product-ux-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 1733351,
+      "files": 6,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/prepare-sales-product-ux-qa.cjs",
+          "line": 8,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-sales-product-ux.cjs",
+          "line": 12,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 6
+      }
+    },
+    {
+      "path": "Mockup-Tao-noi-dung-cho-mau-bang-AI.png",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 1469423,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "tmp/sales-prompt4-ui",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 1435423,
+      "files": 3,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/test-sales-prompt4-ui.cjs",
+          "line": 12,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 3
+      }
+    },
+    {
+      "path": "tmp/subscription-pricing-ui",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 1432311,
+      "files": 12,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/subscription-tiers-20261122.md",
+          "line": 103,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-subscription-pricing-ui.cjs",
+          "line": 10,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 12
+      }
+    },
+    {
+      "path": "tmp/rag-source-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 1400645,
+      "files": 7,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/rag-external-sources-20261120.md",
+          "line": 43,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-rag-source-qa.cjs",
+          "line": 24,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-rag-source-qa.cjs",
+          "line": 25,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-rag-source-ui.cjs",
+          "line": 8,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 7
+      }
+    },
+    {
+      "path": "tmp/rag-markdown-ui",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 1299801,
+      "files": 6,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/test-rag-markdown-ui.cjs",
+          "line": 9,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 6
+      }
+    },
+    {
+      "path": ".tmp/work-ui",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 1192928,
+      "files": 7,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/qa-work-management-components.cjs",
+          "line": 13,
+          "kind": "code/config",
+          "input_hint": true
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 7
+      }
+    },
+    {
+      "path": "tmp/sales-import-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 1084023,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/sales-product-import-20261121.md",
+          "line": 80,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-sales-import-qa.cjs",
+          "line": 6,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-sales-product-import.cjs",
+          "line": 17,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 4
+      }
+    },
+    {
+      "path": ".tmp/work-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 841871,
+      "files": 32,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/qa-work-management-live.cjs",
+          "line": 48,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-work-management-live.cjs",
+          "line": 60,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/qa-work-management-live.cjs",
+          "line": 63,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/run-landing-page-url-upgrade-tests.cjs",
+          "line": 5,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/test-landing-page-button-drag.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": true
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 32
+      }
+    },
+    {
+      "path": ".tmp/countdown-bounds",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 828243,
+      "files": 18,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/LANDING_PAGE_REGISTRATION_BOUNDS_20261114_VI.md",
+          "line": 13,
+          "kind": "documentation",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 18
+      }
+    },
+    {
+      "path": ".tmp/work-member-avatars",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 792228,
+      "files": 10,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/qa-work-task-member-avatars.cjs",
+          "line": 12,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 10
+      }
+    },
+    {
+      "path": "tmp/pricing-monthly-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 592238,
+      "files": 2,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 2
+      }
+    },
+    {
+      "path": "tmp/sales-woocommerce-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 562169,
+      "files": 5,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/prepare-sales-woocommerce-qa.cjs",
+          "line": 6,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-sales-woocommerce.cjs",
+          "line": 564,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 5
+      }
+    },
+    {
+      "path": "chatbot_cskh_bundle_20260702_132020",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 453884,
+      "files": 49,
+      "tracked_files": 48,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [
+        {
+          "file": "scripts/audit-chatbot-bundle-sql.cjs",
+          "line": 11,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 49
+      }
+    },
+    {
+      "path": "tmp/content-success20-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 403936,
+      "files": 23,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/content-success20-20261122.md",
+          "line": 14,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/deploy-content-success20.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-content-success20.cjs",
+          "line": 2,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/verify-content-success20.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 23
+      }
+    },
+    {
+      "path": "tmp/subscription-tiers-qa",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 364525,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/prepare-subscription-tiers-qa.cjs",
+          "line": 6,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/test-subscription-tiers.cjs",
+          "line": 255,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 4
+      }
+    },
+    {
+      "path": "tmp/admin-credit-costs-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 313548,
+      "files": 15,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/admin-credit-costs-20261122.md",
+          "line": 15,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "docs/admin-credit-costs-20261122.md",
+          "line": 18,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/deploy-local-admin-credit-costs.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-admin-credit-costs.cjs",
+          "line": 2,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/verify-local-admin-credit-costs.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 15
+      }
+    },
+    {
+      "path": "tmp/local-woocommerce-urlfix-20261121",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 282396,
+      "files": 9,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/sales-woocommerce-import-20261121.md",
+          "line": 54,
+          "kind": "documentation",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 9
+      }
+    },
+    {
+      "path": "tmp/six-month-bonus-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 279731,
+      "files": 9,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/six-month-plan-bonus-20261122.md",
+          "line": 13,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/deploy-local-six-month-bonus.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-six-month-bonus.cjs",
+          "line": 2,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/verify-local-pro-6m-price.cjs",
+          "line": 65,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 9
+      }
+    },
+    {
+      "path": "tmp/credit-costs-review-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 264677,
+      "files": 14,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/credit-costs-review-20261122.md",
+          "line": 67,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/deploy-credit-costs-review.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/inspect-current-credit-costs.cjs",
+          "line": 2,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-credit-costs-review.cjs",
+          "line": 2,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/verify-credit-costs-review.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": true
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 14
+      }
+    },
+    {
+      "path": "tmp/content-flat20-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 260756,
+      "files": 15,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/content-flat20-20261122.md",
+          "line": 15,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/deploy-content-flat20.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-content-flat20.cjs",
+          "line": 2,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/verify-content-flat20.cjs",
+          "line": 3,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 15
+      }
+    },
+    {
+      "path": "tmp/template-bulk-route-fix-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 157586,
+      "files": 5,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/landing-page-template-bulk-route-fix-20261122.md",
+          "line": 21,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/prepare-template-bulk-route-fix.cjs",
+          "line": 5,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/verify-local-template-bulk-route.cjs",
+          "line": 41,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 5
+      }
+    },
+    {
+      "path": "apps/api/tsc-errors.txt",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 139482,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": ".tmp/text-contrast",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 81199,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "tmp/pro-6m-price-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 80750,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "scripts/update-local-pro-6m-price.cjs",
+          "line": 7,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 4
+      }
+    },
+    {
+      "path": "LANDING_PAGE_BUILDER_FULL_AUDIT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 61354,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "tmp/website-api-local",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 51047,
+      "files": 5,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 5
+      }
+    },
+    {
+      "path": "MarketingAutoAZ_SaaS_Audit_data.json",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 44864,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "LANDING_PAGE_TEMPLATES_PHASE1_AUDIT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 28692,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "tmp/chatbot-context-fix",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 21550,
+      "files": 3,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 3
+      }
+    },
+    {
+      "path": "LANDING_PAGE_BUG_AUDIT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 20719,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "tmp/compact-header-20261122",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 20353,
+      "files": 6,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 6
+      }
+    },
+    {
+      "path": "MarketingAutoAZ_SaaS_Audit.xlsx",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 19798,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "tmp/rag-markdown-worker",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 19446,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 4
+      }
+    },
+    {
+      "path": "apps/web/tsc-errors.txt",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 12481,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "LANDING_PAGE_INTERACTION_AUDIT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 11610,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "Prompt-Sua-tong-the-Noi-dung-AI-cho-mau.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 8984,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "Prompt-Tao-noi-dung-cho-mau-bang-AI.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 7872,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "UI_RESTORE_MANIFEST.txt",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 7394,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "WAVE4_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 6982,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "tmp/publish-schema-fix",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 6641,
+      "files": 2,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 2
+      }
+    },
+    {
+      "path": "LANDING_PAGE_TEMPLATES_PHASE2_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 6313,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "HARDENING_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 5888,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "LANDING_PAGE_TEMPLATES_PHASE3_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 5714,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "Tu-van-Tao-nhanh-noi-dung-Landing-Page.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 5498,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "WAVE2_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 4866,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "WAVE5_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 4771,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "LANDING_PAGE_BUILDER_DRAG_RESIZE_FIX_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 4506,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "WAVE3_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 4488,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "ZALO_MARKETING_E2E_AUDIT_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 4457,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": ".tmp/pricing-deploy",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 2657,
+      "files": 4,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [
+        {
+          "file": "docs/LANDING_PAGE_TEMPLATE_PRICING_20261114_VI.md",
+          "line": 51,
+          "kind": "documentation",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "C_REVIEW": 4
+      }
+    },
+    {
+      "path": "Prompt-Nang-cap-Tao-noi-dung-tu-URL-SaaS.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 2470,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "apps/ai-service-placeholder",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 1998,
+      "files": 4,
+      "tracked_files": 4,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 4
+      }
+    },
+    {
+      "path": "WAVE1_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 1959,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "WAVE2_PRECHECK_REPORT.md",
+      "category": "C_REVIEW",
+      "kind": "historical-document",
+      "bytes": 1169,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.",
+      "condition": "Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "inspect_db.mjs",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 678,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": ".tmp/lp-url-upgrade",
+      "category": "C_REVIEW",
+      "kind": "mixed-temporary",
+      "bytes": 604,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.",
+      "condition": "Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": "index.html",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 369,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": ".htaccess",
+      "category": "C_REVIEW",
+      "kind": "manual-review",
+      "bytes": 101,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.",
+      "condition": "Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.",
+      "references": [],
+      "actual_category_breakdown": {
+        "C_REVIEW": 1
+      }
+    },
+    {
+      "path": ".git",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 747571598,
+      "files": 1853,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Lịch sử và metadata Git; không xóa thủ công objects hoặc packs.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 1853
+      }
+    },
+    {
+      "path": "apps/api/uploads",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 410894994,
+      "files": 733,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "733 file dữ liệu do ứng dụng/người dùng lưu; cần đối chiếu DB nếu xử lý file mồ côi.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 733
+      }
+    },
+    {
+      "path": "apps/web/public",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 98541246,
+      "files": 1486,
+      "tracked_files": 1486,
+      "links": 0,
+      "reason": "Tài sản website: ảnh, template, font, widget; có tham chiếu động.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 1486
+      }
+    },
+    {
+      "path": "marketingspa-db-full-20261111_224328.zip",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 23028014,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "ZIP gốc của snapshot 11/11; phải giữ nếu bỏ backups/local-sync.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 1
+      }
+    },
+    {
+      "path": "backups/github-sync/marketingspa-sync-20261116.zip",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 12465612,
+      "files": 1,
+      "tracked_files": 1,
+      "links": 0,
+      "reason": "ZIP gốc của bản dump 16/11; phải giữ nếu bỏ bản giải nén.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 1
+      }
+    },
+    {
+      "path": "docs",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 5603456,
+      "files": 235,
+      "tracked_files": 235,
+      "links": 0,
+      "reason": "Tài liệu, test case và bằng chứng audit đã track.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 235
+      }
+    },
+    {
+      "path": "packages/database/prisma/migrations",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 412664,
+      "files": 97,
+      "tracked_files": 97,
+      "links": 0,
+      "reason": "Lịch sử migration đang sử dụng.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 97
+      }
+    },
+    {
+      "path": "review-code",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 206141,
+      "files": 64,
+      "tracked_files": 64,
+      "links": 0,
+      "reason": "Đặc tả 62 luồng nghiệp vụ; không phải cache hay source copy.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [
+        {
+          "file": "review-code/Flow/README.md",
+          "line": 3,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "review-code.md",
+          "line": 3,
+          "kind": "documentation",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/generate-accurate-flows.cjs",
+          "line": 1409,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/generate-accurate-flows.cjs",
+          "line": 1478,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/generate-accurate-flows.cjs",
+          "line": 1561,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/split-flows.cjs",
+          "line": 15,
+          "kind": "code/config",
+          "input_hint": true
+        },
+        {
+          "file": "scripts/split-flows.cjs",
+          "line": 46,
+          "kind": "code/config",
+          "input_hint": false
+        },
+        {
+          "file": "scripts/split-flows.cjs",
+          "line": 98,
+          "kind": "code/config",
+          "input_hint": false
+        }
+      ],
+      "actual_category_breakdown": {
+        "D_KEEP": 64
+      }
+    },
+    {
+      "path": "packages/database/prisma/migrations_preserved_from_github_main",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 88169,
+      "files": 10,
+      "tracked_files": 10,
+      "links": 0,
+      "reason": "Migration lịch sử cần bảo toàn.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 10
+      }
+    },
+    {
+      "path": ".env",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 7621,
+      "files": 1,
+      "tracked_files": 0,
+      "links": 0,
+      "reason": "Cấu hình và bí mật môi trường; chỉ ghi metadata, không đọc giá trị.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 1
+      }
+    },
+    {
+      "path": "packages/database/prisma/migrations_archived_empty_20260802",
+      "category": "D_KEEP",
+      "kind": "protected",
+      "bytes": 0,
+      "files": 42,
+      "tracked_files": 42,
+      "links": 0,
+      "reason": "Migration rỗng có ý nghĩa lịch sử; không tiết kiệm dung lượng nội dung.",
+      "condition": "Giữ lại trong đợt dọn cache.",
+      "references": [],
+      "actual_category_breakdown": {
+        "D_KEEP": 42
+      }
+    }
+  ],
+  "totals_are_disjoint": "Summary counts each regular file exactly once. Candidate table rows may overlap and must not be summed.",
+  "baseline_git_status": "Clean before report output; verify at finish."
+}

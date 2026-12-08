@@ -1,0 +1,51 @@
+[
+  {
+    "name": "shared",
+    "code": 0,
+    "signal": null,
+    "durationMs": 43524,
+    "status": "PASS",
+    "tail": "\n"
+  },
+  {
+    "name": "database",
+    "code": 0,
+    "signal": null,
+    "durationMs": 14394,
+    "status": "PASS",
+    "tail": "\n"
+  },
+  {
+    "name": "api",
+    "code": 1,
+    "signal": null,
+    "durationMs": 137185,
+    "status": "FAIL",
+    "tail": "\u001b[7m828\u001b[0m         assigneeId: c.assigneeId,\n\u001b[7m   \u001b[0m \u001b[91m                      ~~~~~~~~~~\u001b[0m\n\u001b[96msrc/work-management/work-management.service.ts\u001b[0m:\u001b[93m829\u001b[0m:\u001b[93m22\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2339: \u001b[0mProperty 'startDate' does not exist on type '{ id: string; createdAt: Date; updatedAt: Date; sortOrder: number; title: string; isDone: boolean; taskId: string; }'.\n\n\u001b[7m829\u001b[0m         startDate: c.startDate?.toISOString().slice(0, 10) ?? null,\n\u001b[7m   \u001b[0m \u001b[91m                     ~~~~~~~~~\u001b[0m\n\u001b[96msrc/work-management/work-management.service.ts\u001b[0m:\u001b[93m830\u001b[0m:\u001b[93m20\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2339: \u001b[0mProperty 'dueDate' does not exist on type '{ id: string; createdAt: Date; updatedAt: Date; sortOrder: number; title: string; isDone: boolean; taskId: string; }'.\n\n\u001b[7m830\u001b[0m         dueDate: c.dueDate?.toISOString().slice(0, 10) ?? null,\n\u001b[7m   \u001b[0m \u001b[91m                   ~~~~~~~\u001b[0m\n\n"
+  },
+  {
+    "name": "worker",
+    "code": 2,
+    "signal": null,
+    "durationMs": 19402,
+    "status": "FAIL",
+    "tail": "apps/worker/src/lib/sla-breach-scan.ts(88,35): error TS2339: Property 'notifyManager' does not exist on type '{ id: string; organizationId: string; createdAt: Date; updatedAt: Date; isActive: boolean; branchId: string | null; mode: LeadAssignmentMode; employeeIds: string[]; lastIndex: number; }'.\napps/worker/src/lib/sla-breach-scan.ts(113,17): error TS2339: Property 'reassignOnSla' does not exist on type '{ id: string; organizationId: string; createdAt: Date; updatedAt: Date; isActive: boolean; branchId: string | null; mode: LeadAssignmentMode; employeeIds: string[]; lastIndex: number; }'.\napps/worker/src/lib/sla-breach-scan.ts(216,40): error TS2339: Property 'LEAST_LOADED' does not exist on type '{ BRANCH: \"BRANCH\"; EMPLOYEE: \"EMPLOYEE\"; ROUND_ROBIN: \"ROUND_ROBIN\"; }'.\napps/worker/src/lib/sla-breach-scan.ts(216,89): error TS2339: Property 'BY_SCORE' does not exist on type '{ BRANCH: \"BRANCH\"; EMPLOYEE: \"EMPLOYEE\"; ROUND_ROBIN: \"ROUND_ROBIN\"; }'.\napps/worker/src/processors/ads-autopilot.ts(40,3): error TS2305: Module '\"../lib/google-ads-api\"' has no exported member 'createLiveGoogleAdsAutopilotMutatePort'.\napps/worker/src/processors/ads-campaign-deploy.ts(18,10): error TS2305: Module '\"../lib/google-ads-api\"' has no exported member 'createLiveGoogleAdsMutatePort'.\n\n"
+  },
+  {
+    "name": "web-typecheck",
+    "code": 2,
+    "signal": null,
+    "durationMs": 103259,
+    "status": "FAIL",
+    "tail": "apps/web/src/i18n/dictionaries/en.ts(2310,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(881,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(889,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(1179,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(1787,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(2311,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/lib/api-client.ts(147,42): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.\n  Type 'null' is not assignable to type 'string'.\napps/web/src/lib/api-client.ts(155,42): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.\n  Type 'null' is not assignable to type 'string'.\n\n"
+  },
+  {
+    "name": "web-build",
+    "code": 143,
+    "signal": null,
+    "error": "ETIMEDOUT",
+    "durationMs": 300008,
+    "status": "FAIL",
+    "tail": "   - Experiments (use with caution):\n     · cpus: 1\n     · optimizePackageImports\n\n   Creating an optimized production build ...\n ✓ Compiled successfully in 3.3min\n   Skipping validation of types\n   Skipping linting\n   Collecting page data ...\n\n\nspawnSync /usr/local/bin/node ETIMEDOUT"
+  }
+]

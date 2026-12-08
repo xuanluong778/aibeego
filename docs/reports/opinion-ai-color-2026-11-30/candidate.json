@@ -1,0 +1,20 @@
+{
+  "base": "http://localhost:18081",
+  "status": "PASS",
+  "scope": "Actual served page; API responses intercepted, no AI call or business data writes",
+  "styles": [
+    {
+      "text": "Gợi ý AI",
+      "color": "rgb(255, 255, 255)",
+      "iconColor": "rgb(255, 255, 255)",
+      "disabled": false
+    },
+    {
+      "text": "Gợi ý AI",
+      "color": "rgb(255, 255, 255)",
+      "iconColor": "rgb(255, 255, 255)",
+      "disabled": false
+    }
+  ],
+  "errors": []
+}

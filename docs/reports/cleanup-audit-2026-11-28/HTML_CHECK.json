@@ -1,0 +1,31 @@
+{
+  "method": "Node VM mock DOM: filter logic only; no rendered browser",
+  "tests": [
+    {
+      "cat": "",
+      "q": "",
+      "visible": 133,
+      "label": "133 / 133 mục"
+    },
+    {
+      "cat": "A_CACHE",
+      "q": "",
+      "visible": 16,
+      "label": "16 / 133 mục"
+    },
+    {
+      "cat": "A_CACHE",
+      "q": "tsbuildinfo",
+      "visible": 9,
+      "label": "9 / 133 mục"
+    },
+    {
+      "cat": "",
+      "q": "no-such-cleanup-audit-path-xyz",
+      "visible": 0,
+      "label": "0 / 133 mục"
+    }
+  ],
+  "passed": true,
+  "visual_check": "Headless Edge could not launch under sandbox. No screenshot or visual verification claimed."
+}

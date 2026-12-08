@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Revoke blocks workspace and keeps active identity, task and HRM history",
+      "status": "PASS"
+    },
+    {
+      "name": "Restore does not resurrect assignment fallback or delegated file-delete rights",
+      "status": "PASS"
+    },
+    {
+      "name": "Only owner restores; inactive HRM profile is never silently reactivated",
+      "status": "PASS"
+    },
+    {
+      "name": "Restore rechecks current member cap inside admission transaction",
+      "status": "PASS"
+    },
+    {
+      "name": "FULL platform administrator keeps existing session policy; WORK_ONLY does not",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing authorized Work trial is respected without changing default trial features",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy over-cap Pro refresh requests multiple replacement without silent eviction",
+      "status": "PASS"
+    },
+    {
+      "name": "Only typed verified challenge exposes choice fields through global filter",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "baseline": 127,
+  "current": 125,
+  "newDiagnosticLocations": [],
+  "note": "Code-only QA tsconfig excludes volatile generated Next dev files; two nullable auth peer-token errors fixed."
+}

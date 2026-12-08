@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Anchored weekly interval does not slide between scans",
+      "status": "PASS"
+    },
+    {
+      "name": "Monthly end-of-month clamp, business days and until are deterministic",
+      "status": "PASS"
+    },
+    {
+      "name": "Only owner can configure template and stale version is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Preview requires visibility and preserves template duration",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent materialization produces one task and one assignment event",
+      "status": "PASS"
+    },
+    {
+      "name": "Dates and checklist offsets copy while completion state resets",
+      "status": "PASS"
+    },
+    {
+      "name": "Revoked collaborator is never resurrected by recurrence",
+      "status": "PASS"
+    },
+    {
+      "name": "Turning off or archiving template cancels future generation",
+      "status": "PASS"
+    }
+  ]
+}

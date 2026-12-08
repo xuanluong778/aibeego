@@ -1,0 +1,30 @@
+[
+  {
+    "path": "/login",
+    "status": 200
+  },
+  {
+    "path": "/pricing",
+    "status": 200
+  },
+  {
+    "path": "/work-management/my",
+    "status": 200
+  },
+  {
+    "path": "/work-management",
+    "status": 200
+  },
+  {
+    "path": "/work-management/calendar",
+    "status": 200
+  },
+  {
+    "path": "/content",
+    "status": 200
+  },
+  {
+    "path": "/api/v1/health",
+    "status": 200
+  }
+]

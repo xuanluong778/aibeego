@@ -1,0 +1,1 @@
+const fs=require('fs');const p='/qa/apps/web/next.config.js';let s=fs.readFileSync(p,'utf8');s=s.replace('const previous = c.rewrites;', 'c.skipTrailingSlashRedirect = true; const previous = c.rewrites;');fs.writeFileSync(p,s);console.log('QA proxy preserves Socket.IO trailing slash.');

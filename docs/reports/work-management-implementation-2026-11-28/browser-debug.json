@@ -1,0 +1,134 @@
+{
+  "events": [
+    {
+      "socket": "ws://127.0.0.1:14812/_next/webpack-hmr"
+    },
+    {
+      "frame": "{\"action\":\"sync\",\"hash\":\"7cd078633017b56d\",\"errors\":[],\"warnings\":[],\"versionInfo\":{\"installed\":\"15.5.21\",\"staleness\":\"u"
+    },
+    {
+      "frame": "{\"action\":\"isrManifest\",\"data\":{\"/work-management/my\":true}}"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jdwhvx64",
+      "status": 200,
+      "namespaceConnected": false,
+      "text": "0{\"sid\":\"E54kW2JvnBkjHRI5AAAQ\",\"upgrades\":[\"websocket\"],\"pingInterval\":25000,\"pingTimeout\":20000,\"maxPayload\":1000000}"
+    },
+    {
+      "socket": "ws://127.0.0.1:14812/socket.io/?EIO=4&transport=websocket&sid=9Z4BVC8t1nca3pJCAAAR"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jdwhyxcn",
+      "status": 200,
+      "namespaceConnected": false,
+      "text": "0{\"sid\":\"9Z4BVC8t1nca3pJCAAAR\",\"upgrades\":[\"websocket\"],\"pingInterval\":25000,\"pingTimeout\":20000,\"maxPayload\":1000000}"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jdwidtz6&sid=9Z4BVC8t1nca3pJCAAAR",
+      "status": 200,
+      "namespaceConnected": false,
+      "text": "ok"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jdwifr6k&sid=9Z4BVC8t1nca3pJCAAAR",
+      "status": 200,
+      "namespaceConnected": true,
+      "text": "40/events,{\"sid\":\"GBnYb_0tl_uSwygpAAAS\"}"
+    },
+    {
+      "frame": "3probe"
+    },
+    {
+      "console": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jdwir2t8&sid=9Z4BVC8t1nca3pJCAAAR",
+      "status": 200,
+      "namespaceConnected": false,
+      "text": "6"
+    },
+    {
+      "url": "http://127.0.0.1:14812/api/v1/work-workspaces/inbox",
+      "status": 200,
+      "body": {
+        "items": [],
+        "invitations": [
+          {
+            "id": "95f1c2da-b8da-498c-9478-9e3393c3892e",
+            "organizationId": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+            "createdAt": "2026-11-28T14:52:08.482Z",
+            "expiresAt": "2026-12-05T14:52:08.481Z",
+            "accessLevel": "EDIT",
+            "organization": {
+              "name": "QA sender"
+            },
+            "invitedByUser": {
+              "name": "Sender"
+            }
+          }
+        ],
+        "unreadCount": 1
+      }
+    },
+    {
+      "url": "http://127.0.0.1:14812/api/v1/work-workspaces/my-work",
+      "status": 200,
+      "body": {
+        "today": "",
+        "timezone": "",
+        "buckets": {},
+        "counts": {}
+      }
+    },
+    {
+      "console": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://127.0.0.1:14812/api/v1/work-workspaces/inbox",
+      "status": 200,
+      "body": {
+        "items": [],
+        "invitations": [
+          {
+            "id": "95f1c2da-b8da-498c-9478-9e3393c3892e",
+            "organizationId": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+            "createdAt": "2026-11-28T14:52:08.482Z",
+            "expiresAt": "2026-12-05T14:52:08.481Z",
+            "accessLevel": "EDIT",
+            "organization": {
+              "name": "QA sender"
+            },
+            "invitedByUser": {
+              "name": "Sender"
+            }
+          }
+        ],
+        "unreadCount": 1
+      }
+    }
+  ],
+  "direct": {
+    "status": 200,
+    "body": {
+      "items": [],
+      "invitations": [
+        {
+          "id": "95f1c2da-b8da-498c-9478-9e3393c3892e",
+          "organizationId": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+          "createdAt": "2026-11-28T14:52:08.482Z",
+          "expiresAt": "2026-12-05T14:52:08.481Z",
+          "accessLevel": "EDIT",
+          "organization": {
+            "name": "QA sender"
+          },
+          "invitedByUser": {
+            "name": "Sender"
+          }
+        }
+      ],
+      "unreadCount": 1
+    }
+  },
+  "url": "http://127.0.0.1:14812/work-management/my"
+}

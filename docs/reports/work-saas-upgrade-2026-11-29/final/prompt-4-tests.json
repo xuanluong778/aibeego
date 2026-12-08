@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "VIEW identities cannot change acceptance, blockers, criteria or dependencies",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner requires acceptance and records an explicit completion criterion",
+      "status": "PASS"
+    },
+    {
+      "name": "Only primary assignee can accept, and decline requires a reason",
+      "status": "PASS"
+    },
+    {
+      "name": "Blocker prevents submission until cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "Checklist acceptance gate is enforced by the same transition service",
+      "status": "PASS"
+    },
+    {
+      "name": "Delegated reviewer receives the actual submit notification",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent review decisions commit exactly one completion and review event",
+      "status": "PASS"
+    },
+    {
+      "name": "Stale transitions do not append history or overwrite a reviewed result",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor cannot reopen reviewed work or change its owner-only criteria",
+      "status": "PASS"
+    },
+    {
+      "name": "Dependencies reject self cycles, transitive cycles and foreign workspace IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "Unfinished predecessor blocks start; completion unlocks successor",
+      "status": "PASS"
+    },
+    {
+      "name": "Dependency snapshot never discloses private predecessor IDs or titles",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent owner configurations enforce expectedVersion",
+      "status": "PASS"
+    },
+    {
+      "name": "Revoked reviewer cannot execute a previously visible pending review",
+      "status": "PASS"
+    }
+  ]
+}

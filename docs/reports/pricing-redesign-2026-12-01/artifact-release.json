@@ -1,0 +1,1248 @@
+{
+  "release": "pricing-redesign-20261201",
+  "baseImage": "aibeego-web:local-opinion-ai-white-20261130",
+  "componentSource": {
+    "apps/web/src/components/billing/pricing-plan-overview.tsx": "7f50de6e2d39d404ce568e586529ee1248b6845a10d522709635285bd03e4255",
+    "packages/shared/src/subscription-catalog.ts": "5113e6d2b845083fbfeb22f4ffd30de3610d4b96c56187424cb6c6873b8507d5",
+    "packages/shared/src/work-collaboration-policy.ts": "4fcf25947eb9bd21e1a6468cc446a5f2dc54daf5622a05ead0d90ac402f2d4c8"
+  },
+  "newClient": "page-a1e21559777ed9f2.js",
+  "newCss": "0caec836b7e963cb.css",
+  "changes": [
+    {
+      "file": "static/chunks/app/(app)/pricing/page-a1e21559777ed9f2.js",
+      "before": "658612a9b61c91800a48c1004076ef1650a9494ec65ba8a6b9331c0a22e0bb05",
+      "after": "a1e21559777ed9f2ffb631e56248e558959c900013212e361df2aad938992a27"
+    },
+    {
+      "file": "server/app/(app)/pricing/page.js",
+      "before": "6980242092a6d947f35d7b1507a8685637e6fcfa11d6620ec80055d86b8370d1",
+      "after": "37572eb09b950cffcbe658d39d4ab7a0d971f1a08cc62ff8f92d7a7b3ab20616"
+    },
+    {
+      "file": "app-build-manifest.json",
+      "before": "8afbfea4f1c0ce395c6e98bc73d5bc63361aa3b36f7fb1a91790c99b18191a57",
+      "after": "77717448a759b6b12aeee7b0b1b607648391bf189c79384e59ae582d2d4ca156"
+    },
+    {
+      "file": "server/app/(app)/pricing/page_client-reference-manifest.js",
+      "before": "226dfe84f90823d24ad44e23e7a780693f291a07383a1a1a6f5de0da4b5e43b7",
+      "after": "f84ceba62e3e094997aa43ddcc2992ab0ebd729991713cef1bfaf69f26eed078"
+    },
+    {
+      "file": "server/app/pricing.html",
+      "before": "42081b6929fb8b50cc82f0c2de9d9c631786ab2ac474f1c1d9f1b7c67bd807aa",
+      "after": "5507ca9588d84a74beb74f65facde660b1a9b3cefa2a550e5b20c47d633b4b98"
+    },
+    {
+      "file": "server/app/pricing.rsc",
+      "before": "0ae11d60742a7de8c6a700ff87a2743fcd03a570696e9cf27885346081e212aa",
+      "after": "1fb9ce902fbaf8bdc82d4e5c1aacbf7512795daf33fb805a898554d9c04e96ee"
+    },
+    {
+      "file": "static/css/0caec836b7e963cb.css",
+      "before": "fb7e5dddd3edc82ec80f6b6e19ffc23173fef9083073d7d48053ca3e03e61fca",
+      "after": "0caec836b7e963cbd562d24d7d31f90f0461ffcdad7cf3b03d2ba5db5a9ff31b"
+    },
+    {
+      "file": "app-build-manifest.json",
+      "before": "77717448a759b6b12aeee7b0b1b607648391bf189c79384e59ae582d2d4ca156",
+      "after": "80bff09b12374336ef1af5bd53e9c864dea1d488cf050b7c1cc3005e2c4d9797"
+    },
+    {
+      "file": "server/app/(app)/admin/affiliate/page_client-reference-manifest.js",
+      "before": "4029050ed594c207fc1ed041f40294f847bfe7b3a63abe82ffc011da01c3866c",
+      "after": "77cf462a0951ebc6a40f9d034754644a1785d72053f122a665d9a4c64567d994"
+    },
+    {
+      "file": "server/app/(app)/admin/audit/page_client-reference-manifest.js",
+      "before": "02f07422cd738e8b0a4056136cdb9207c01e56e40f6bba4314e4631e4568f0f7",
+      "after": "cf44245c40030d64e7f8b0b16bf8fb5bc450b022207c5417fcee2daed8e598fb"
+    },
+    {
+      "file": "server/app/(app)/admin/billing/page_client-reference-manifest.js",
+      "before": "33955653d5dc79011ac60f399e74f44d4d5f42beb0fa727937ab19561b4ac18e",
+      "after": "68c5eeff472a41444024caba605fb551f932eac3343c08125855ac0e68860560"
+    },
+    {
+      "file": "server/app/(app)/admin/credit-costs/page_client-reference-manifest.js",
+      "before": "f602efaa91dcbc3a2c55cac96fdb8f7b2c81e4e7f450a5021bcaac5ac4ea8241",
+      "after": "30e5935d67b4d1d1ad0081b2562a64e09b9a41dfba43c63e0487af8d23886a72"
+    },
+    {
+      "file": "server/app/(app)/admin/credits/page_client-reference-manifest.js",
+      "before": "4ee5a03ba53e6452215d1b9dec643a5fbf267ea091e380a69649b15fdc6c4480",
+      "after": "4ae22030a55260c3180e5045a17cb17f682fe2064f728d211a9d8ce4a28a98c5"
+    },
+    {
+      "file": "server/app/(app)/admin/integrations/page_client-reference-manifest.js",
+      "before": "2e849b53318dc9caff458a5425232975de83852b959b012df995f19c561bfe61",
+      "after": "d82cff4286028ea3ae6c9faa0b4f29a1ca4f6bd8d0749ef81d331a9e50bd8865"
+    },
+    {
+      "file": "server/app/(app)/admin/jobs/page_client-reference-manifest.js",
+      "before": "41a86b06f790a7217d67b1c66edb24297f1ee2b9c986570bfe345e8a1acd6c20",
+      "after": "45a59dc3c04bea9db54a9c285f4d7634d31bf01395bb68cc65655d3a242f74f3"
+    },
+    {
+      "file": "server/app/(app)/admin/organizations/page_client-reference-manifest.js",
+      "before": "f95585126eb607c1a6511f41d40e2b3a1fffffc5cc52b6265c9721b5414ef424",
+      "after": "a7bfa17ddb5be4e6ac8136320ebe67098a063ab0018fc5e3651dff7aadda26e0"
+    },
+    {
+      "file": "server/app/(app)/admin/page_client-reference-manifest.js",
+      "before": "2c3dbc18b30b35f5957c71de555383f5ea397432906420dea9dc84a305a0a551",
+      "after": "fcd892a9285ef0d008b0def00665ebc5526bcdb41b94d867f21d09267d8db5cb"
+    },
+    {
+      "file": "server/app/(app)/admin/subscriptions/page_client-reference-manifest.js",
+      "before": "8514c63145cc213e6cfc08882d1babd1f67ffb5d13163f2dba888cd07ac345e7",
+      "after": "451ed171d410ce3585eec458eff495a5b996bf48ff4a610ad1896db9eac12461"
+    },
+    {
+      "file": "server/app/(app)/admin/usage/page_client-reference-manifest.js",
+      "before": "0992ce58141f386917916a42c392d91828b2d15fe6eb3a4fcb2f6ebd809d1c8d",
+      "after": "779a24fd37d892cbe2a66feb6abf5fc55d4725acfa06b2309107bb8df7e61429"
+    },
+    {
+      "file": "server/app/(app)/admin/users/[id]/page_client-reference-manifest.js",
+      "before": "818909ee4d1f9132a62d6f044d31eb0f291ef754d3513c153ddeaf437f870c42",
+      "after": "80685b301abd175f52d2f8126efef88ec5bc62570dc4c1071e05b83a7a970681"
+    },
+    {
+      "file": "server/app/(app)/admin/users/page_client-reference-manifest.js",
+      "before": "b7d70ef042136bdcd7c0df79e96da183e5ba8a477f9b5e0c52d738e5e82380e4",
+      "after": "59bff01999e0ea79872a1dfd42e2f9b8a93e4cfb5d898caaea0c06586637d61b"
+    },
+    {
+      "file": "server/app/(app)/ads/page_client-reference-manifest.js",
+      "before": "819b1b784ee0fc04b2d5aaafe17d0166f0bd9b01b9232902c970d26e36881065",
+      "after": "a8d9368e53440b6a9a1031fbb68ddd470de4fc7e3892faeba07e7b01b7e6f609"
+    },
+    {
+      "file": "server/app/(app)/advertising/page_client-reference-manifest.js",
+      "before": "88b7797a48ff3b51b48179299cb59345464cb75ecd38cf6026bbe8aaf2e28907",
+      "after": "d29bc3144aa6b1249e7aba435b4d2c22deb0b16e72578bac33f26dc23aa8e19b"
+    },
+    {
+      "file": "server/app/(app)/affiliate/page_client-reference-manifest.js",
+      "before": "de5fa5e1eadce97acf259fe2e90bcb02461d38c144de66d85a19d32e1c2a3b07",
+      "after": "673e086c77c0834ce2e2f6f3940f92e35176433b60dc6ebea3b56ab07f69241f"
+    },
+    {
+      "file": "server/app/(app)/ai/page_client-reference-manifest.js",
+      "before": "fcba3ab1d3ff980bb9d9c3a9e6164ebba7661bce0a36cac131f35dd69de5c432",
+      "after": "1d78c4c8c1473b8f987517ea354bb673714843ade4ca645a07bbed0590e2678c"
+    },
+    {
+      "file": "server/app/(app)/appointments/page_client-reference-manifest.js",
+      "before": "67b1734ef5b17338e478f10db11a8b4e23f372fd5778768825a46a6b3a806374",
+      "after": "58d79b420fbbde06ca541060994a96e477216f1b22186a70308609491b171e4d"
+    },
+    {
+      "file": "server/app/(app)/attribution/page_client-reference-manifest.js",
+      "before": "aced42e5a11e465af0af233cb224970297b5db3e7347099e8be79245bc870eed",
+      "after": "a854683af18149a2d4ee2f3d4bd6254d2e54544765999428739ad5da748f5041"
+    },
+    {
+      "file": "server/app/(app)/auto-post/page_client-reference-manifest.js",
+      "before": "bba6d7f63d74e62cdfab932042a491bc8361ac32b0d7955515488a236feb7baa",
+      "after": "36dd11c3346e52136b4074d541d21f7b22b5c5a1bea1f1c38e97465e359f0b8b"
+    },
+    {
+      "file": "server/app/(app)/automation/page_client-reference-manifest.js",
+      "before": "d2266777fbe15ecd678c8129a2860c33f7238765b9cfa2b83038b9804f321e90",
+      "after": "9a8ba497bb718f3dc9dcd8ae382635920fd53b3542dba4e89f9c8343ee918f45"
+    },
+    {
+      "file": "server/app/(app)/business-goals/page_client-reference-manifest.js",
+      "before": "413943bc7769306ff5075b3de9cb7051fe1d6cde270fc7f849108c980f709c9a",
+      "after": "8b9bec149785a8794018a1f2ff64462c0b4d4a5569982562b705c41a1f1e85c7"
+    },
+    {
+      "file": "server/app/(app)/chatbot-cskh/page_client-reference-manifest.js",
+      "before": "a6828a57c7a4d4f7a1aa20abdc6f2cbbdcd99a191bc3d72097aac7cb72d58977",
+      "after": "f3cf822f7b846b8726fe4035d308bd7351ff378ba4757fae8e41e82e4ddc82ca"
+    },
+    {
+      "file": "server/app/(app)/content/page_client-reference-manifest.js",
+      "before": "5cf4e8617cec5cfd45ea042baf63803e37d54b08e1866a6504dcdd867d91a6cb",
+      "after": "59de88b8176f7474f71a1725d2d2b5604d97667087023dbce2740891cc93ea2a"
+    },
+    {
+      "file": "server/app/(app)/content-marketing/page_client-reference-manifest.js",
+      "before": "bf2c26ed3065ab6733b42ec15beb2797e11d3704b82db5b7f659d2683717fa10",
+      "after": "07c229a5458f9d4fa30c61bcdfb6e37ebb674165a8f705b98974073a5b8b4982"
+    },
+    {
+      "file": "server/app/(app)/credits/page_client-reference-manifest.js",
+      "before": "4c10107e2ca7af8968f827e65e7062e66ac15dc70ef7d4cdd120c9b228d6a7f1",
+      "after": "b0b2bb34c956788ce8ea96fdbba501820e27709b8542c47279cf41e042109894"
+    },
+    {
+      "file": "server/app/(app)/crm/page_client-reference-manifest.js",
+      "before": "87a4a37f2a697b485fd4d2c5000f55363152ca638a9ebd0326a23265f113623d",
+      "after": "2438d315bebbd73fff3780e9fc0f15fb2100e2a3a28cb5a23df7ee01fb10ecba"
+    },
+    {
+      "file": "server/app/(app)/customers/[id]/page_client-reference-manifest.js",
+      "before": "58739e489ef55a7b32aa7da248d68c3604e3043cdadaf81bd5eec33dc306f315",
+      "after": "44cfeb3204a0ce4ceda5d34c0dc29571cbab52cd96c988c98ab1e3698f09943b"
+    },
+    {
+      "file": "server/app/(app)/customers/page_client-reference-manifest.js",
+      "before": "9e89e36434ba3a71855fd9a66b73a1219a9dea30663047b4516e5435e40022f8",
+      "after": "649b3b93ae78c613c05c860339435679a06994593b8f1e155326961756886085"
+    },
+    {
+      "file": "server/app/(app)/email-marketing/page_client-reference-manifest.js",
+      "before": "207fa9c5fb087b7aadbe3fd7c62ccb0e638e0ce83da65b081c1100926f929c29",
+      "after": "bc743cf50aa9073fed559164d16d72fcdb09e5bd53d0b4462eb0ca3a616ec872"
+    },
+    {
+      "file": "server/app/(app)/employees/page_client-reference-manifest.js",
+      "before": "cb8db57e390df13d3f53e0a7c8cb48871ccc56a78dd82f5d812479ac6e34aaaa",
+      "after": "48e990800b3d22e003fcc3605f7df7678900b56028f9e7d3205a9cc90d7558af"
+    },
+    {
+      "file": "server/app/(app)/finance/page_client-reference-manifest.js",
+      "before": "8985b0aad6f7280f560a5720affe64378f5afaf2550e3b2761a6988df688a22e",
+      "after": "e740f34c739b566281133fe5d0e37c9d4907910f4467dfc841921ddf77bc7326"
+    },
+    {
+      "file": "server/app/(app)/finance-billing/page_client-reference-manifest.js",
+      "before": "355bfc863c754bd5bb5566c319b67dbb13c0574baa21b53869e852de82e3d16f",
+      "after": "95be0a7d118b381aadc2b13370bd4b7d62747f5a9e4a5cd42cf725817d6e4199"
+    },
+    {
+      "file": "server/app/(app)/funnel/page_client-reference-manifest.js",
+      "before": "7b4507746cfc3ba563d61c7c2d384ab9bd9024f35deb9749242fb9a636aabd88",
+      "after": "5dd508128841ef0af2b233c7fe52f8b7733905459e0e7b485434389136c9f51b"
+    },
+    {
+      "file": "server/app/(app)/funnel/preview/[id]/page_client-reference-manifest.js",
+      "before": "6707d663a5c8f5e0d77cde6f09e07cc67a58f48e302aaca6536c9035aca7256a",
+      "after": "07f16c5b52ff05c5906a3e4c8cddddbb292e8ffc1122879dcd94631420a531c1"
+    },
+    {
+      "file": "server/app/(app)/hrm/attendance/page_client-reference-manifest.js",
+      "before": "af6574f9c6ddc4a9ba5ca2c2d103c801e6bffc8c69a67e777dc3faacc50abd53",
+      "after": "316f268ab3e566e9f62a067524ef24ee4fadb96bb1bbee35c7d6164e5e2768a1"
+    },
+    {
+      "file": "server/app/(app)/hrm/employees/[id]/page_client-reference-manifest.js",
+      "before": "772bb01e545cae83421c0317ccee6a20df084e17ec7da5fd6904bb7f865ebab6",
+      "after": "66d999b01b6a9b1efe1d7b0b5374dd5aab2aeba23bfc91781b08bdf2f22d61e1"
+    },
+    {
+      "file": "server/app/(app)/hrm/employees/page_client-reference-manifest.js",
+      "before": "6f56eccc06f82a40527664b35c57549874fdb9b4e3045f920cd98b822a40882e",
+      "after": "5d5e1b7c1f1f6ea9ba4073968bd591142579c78902580f5bdb0fd6515624e733"
+    },
+    {
+      "file": "server/app/(app)/hrm/leave/page_client-reference-manifest.js",
+      "before": "05a95530c31cb8afaabd121836ce0f655187d4f47cf2c10e7f8db5a92ed08d2f",
+      "after": "b1eee6ce947b0e9f1c9973c6266575f9ace138301669bafa6df271491fe80cb4"
+    },
+    {
+      "file": "server/app/(app)/hrm/page_client-reference-manifest.js",
+      "before": "522fca6409475aa15111aad2fbde099c02a49a396ffaf0f76a324a221b2f1eca",
+      "after": "30fcc1638aa29c4ecf515f418cfa32bbcf9c8c4c6586f389e2f25ed8bd8832e9"
+    },
+    {
+      "file": "server/app/(app)/hrm/shifts/page_client-reference-manifest.js",
+      "before": "e09dbc1a7d1c01a1bf1c3fb6c5f1e876c3b344774fc7eedaf835a8deb2aeb77d",
+      "after": "a838306479f6ca0bf3c6e673bcb5ff6eb88d2a6aa0a1c3c9f31be3bb6c67f413"
+    },
+    {
+      "file": "server/app/(app)/knowledge-base/page_client-reference-manifest.js",
+      "before": "640356fb13b009f3ad9ec499bdae7fd286cab4984b135b6f1b6cd4cd24cfb55e",
+      "after": "c324abf84bf243901f295a8d78e176cf11294893759e0d13482054116ad72687"
+    },
+    {
+      "file": "server/app/(app)/landing-pages/analytics/page_client-reference-manifest.js",
+      "before": "d165308575becb1a0a752eedd8fdf68623a55d70f8b1fe31ab3d2b4dc66580f4",
+      "after": "1851c8f180c579a5d4e73b4e6e7ecc7e6065c0e47b11c6f0448e0148792a4a48"
+    },
+    {
+      "file": "server/app/(app)/landing-pages/builder/[id]/page_client-reference-manifest.js",
+      "before": "c94b643310c7b5d35085591df4da001f512dee7da88a0d7f8c3bda0b2a3a12ca",
+      "after": "f0a67e5a0b55178888bd4542d579fcbc422ffdad871fc8f13eec234d931f1d22"
+    },
+    {
+      "file": "server/app/(app)/landing-pages/create/page_client-reference-manifest.js",
+      "before": "cccb9e781ae8877d12064888e7dd05f23a7ede8f055e9097b05563bfb6136a0d",
+      "after": "3ed0b0472b14fbbcb9c79ff1a6566eefc9ac4d64e80d1323708504840f07fefd"
+    },
+    {
+      "file": "server/app/(app)/landing-pages/domain/page_client-reference-manifest.js",
+      "before": "1168d9a1f7a8465c9677f9ae6354e44f7ebac5ec9fe55c22ed09879f9be30f12",
+      "after": "e963674e5421bfe51408258f3a741a0339dc4766fb6b3353f4de7dd4b26d9cc2"
+    },
+    {
+      "file": "server/app/(app)/landing-pages/manage-templates/page_client-reference-manifest.js",
+      "before": "6e32351ff3352e38e7fb78ed385901a72a69c87a0c0069a3462fb945aa6a1ecb",
+      "after": "dca98916430c0ac6e3eaf5ffb301252327183ba4cda4d17b004036c99cb859c6"
+    },
+    {
+      "file": "server/app/(app)/landing-pages/page_client-reference-manifest.js",
+      "before": "a08e9e75680d1fe126665a51aa98daff4b9ae6b0fd9c88741f99c5ae950c0683",
+      "after": "02bc24eccc9d4165ba84b9d5c105ff0f19d042b8c305c2d60b5a09b6148b010c"
+    },
+    {
+      "file": "server/app/(app)/landing-pages/pages/page_client-reference-manifest.js",
+      "before": "7a7efa4fbcee49e9f85325bb35929e878722f531db9fe8011a1bf3d5254b187d",
+      "after": "655b52703394cc1efca5738c239c1c17d5c02f1966a577e77a55ad230a78a340"
+    },
+    {
+      "file": "server/app/(app)/landing-pages/templates/page_client-reference-manifest.js",
+      "before": "df621a46a1ec1bba7d027cbda12953d83fb5ab4b79966a3b46fa623a6bb323b4",
+      "after": "838369d91b37657d46c6348e71ab8de841076131bef215c7c621db1bb72e61b9"
+    },
+    {
+      "file": "server/app/(app)/leads/page_client-reference-manifest.js",
+      "before": "8c0f6d0b41f71dc2219a063363f1f5966b6c65cac1f08776f1e16cfb12a518ce",
+      "after": "d1f34a3e0e559ba3a71573b4b3757963d02bfe789e123022ee8c3ea3732d45da"
+    },
+    {
+      "file": "server/app/(app)/marketing-autopilot/page_client-reference-manifest.js",
+      "before": "bfed676f724cac616a36d0aa184fc16a84e6f1c69aad0d45cc547dde156fb8fa",
+      "after": "992b089d1a763266c2f49acf4cabd12dabc45d5c2b58ad0e4de448251de00057"
+    },
+    {
+      "file": "server/app/(app)/messages/page_client-reference-manifest.js",
+      "before": "ef9d326e9371dfc31c171ae9cf9a79a0262b36b8e0267f8fb21094405e7f1efb",
+      "after": "b9ca7df9fafdaecf502cad417d40112ec682ee6915c05a065c738d335798b3c3"
+    },
+    {
+      "file": "server/app/(app)/messaging/page_client-reference-manifest.js",
+      "before": "2be95c0df8046cffbbfa4929c695a2dfa72b8c0ec45993307f45bbdda6d9d839",
+      "after": "b0d0aa08660cc3de8e79c3c29eb239c2d6a0f5d9ff6caa8db089a76f4757a184"
+    },
+    {
+      "file": "server/app/(app)/overview/page_client-reference-manifest.js",
+      "before": "052b76c804179e4f7cd7d957a58ac8b5e13f15225a28e4a382d5911315ec4c01",
+      "after": "d16131e89ea269b7298c2ca88a1e139ee0fecbba379aa7370d1a6d2944b31748"
+    },
+    {
+      "file": "server/app/(app)/pricing/page_client-reference-manifest.js",
+      "before": "f84ceba62e3e094997aa43ddcc2992ab0ebd729991713cef1bfaf69f26eed078",
+      "after": "940eadf0ce3c94abe15096cdb6ae81ff1856617a96e30b330b4378b1f61427bc"
+    },
+    {
+      "file": "server/app/(app)/reports/page_client-reference-manifest.js",
+      "before": "5d68865830cd28c0f8ca32594f778563b43585b892da43ba6e85ae7a2a58d122",
+      "after": "768498a403aefdc01d46b4bd9a63dbc210fffbce55a86d74df0423f1b601e18e"
+    },
+    {
+      "file": "server/app/(app)/sales/inventory/page_client-reference-manifest.js",
+      "before": "65eeaeb2dc198bd941dfb70cb776386e70fe6ce7dca41ffe7fa51e2679ed50c9",
+      "after": "5ac7b520b0ff9c316bf32130e0fff64845c32ff79fe900adf9c515af6e01699a"
+    },
+    {
+      "file": "server/app/(app)/sales/orders/page_client-reference-manifest.js",
+      "before": "da3f095196c7acc942d19195da584cc36ef5e3f4f63efbe391443db8783153f3",
+      "after": "0dcc28158ab29e55d8daac0cba093316f881427261002180bb038a85a5995a73"
+    },
+    {
+      "file": "server/app/(app)/sales/page_client-reference-manifest.js",
+      "before": "1de240f14e3a6a2e1e5bc66bbdcc5c0fb4591ae24f61a4f1975fd387ef85e614",
+      "after": "c703a1a64f76f2471b092465d6a4fefc710f0fc0500e92cf05d218a040529943"
+    },
+    {
+      "file": "server/app/(app)/sales/products/page_client-reference-manifest.js",
+      "before": "ce7523235cf744c568a32b542a5f3121da096bf52ddf797f4bf4faa12f196e5c",
+      "after": "2b9138db0503276979887ceebed6bcca49037eed5cda62766998169309a86c95"
+    },
+    {
+      "file": "server/app/(app)/sales/purchases/page_client-reference-manifest.js",
+      "before": "9919b718ceb70be4c45c95a0efd0b6d2dfc8b399afd396db05f6058c89254c99",
+      "after": "3d7d2582399f9fb23440fa02e8cf9ec598c319038d6243320857819ea7bbbaa6"
+    },
+    {
+      "file": "server/app/(app)/sales/reports/page_client-reference-manifest.js",
+      "before": "48f1b03445ae2c06b77598aebf3cbc2864054459f136489651e561f189727a8a",
+      "after": "341fffe14b5cd864b49767b057724621895cbc92b1ec72da13a89db3bd01885d"
+    },
+    {
+      "file": "server/app/(app)/sales/stock-movements/page_client-reference-manifest.js",
+      "before": "1d88d7ffd85e7a40eed3df72fce2e6399b584ce4e23c199849ced15868f167af",
+      "after": "2921dfc14dc52da0161045bceb4021a0196a819fe677ecd42c5bb5fd064826a7"
+    },
+    {
+      "file": "server/app/(app)/sales/stocktake/page_client-reference-manifest.js",
+      "before": "06434a6b759f8fb21e37481490571fa503776dc8069f8147a17ef7f9e4b3e158",
+      "after": "3166b26813783b536de9a87509763c7b764f2d4a0ba517202ab161fbdbd4620f"
+    },
+    {
+      "file": "server/app/(app)/settings/page_client-reference-manifest.js",
+      "before": "167805fe0a766646c3885b8525c1a63fc049197bd062822268444c7c766e2a1e",
+      "after": "4ee44093ce627ed9d10262b643f7702bde2cd45dd4a62a1bffafb46f845160ac"
+    },
+    {
+      "file": "server/app/(app)/teleprompter/page_client-reference-manifest.js",
+      "before": "0b8a78905517e198fde90a7cc1d7c8079069106015d61ee0ea07bb5c04969051",
+      "after": "1a30087510a69cd87da229b165ba3c3361fe2cd5eefd7f06cd6d9cb94c9c6497"
+    },
+    {
+      "file": "server/app/(app)/work-management/calendar/page_client-reference-manifest.js",
+      "before": "6ec735dd1aaa121df4505a6401becdc3512af97a7b5743bb10006cf7fb29c4f1",
+      "after": "90e99a4e3dfbab647f64aeb8fd6d008ff1cf76a306837ac5f1be6bbec3ba1259"
+    },
+    {
+      "file": "server/app/(app)/work-management/dashboard/page_client-reference-manifest.js",
+      "before": "0b9b7ca2241d63d050db7ec03fe4edd32f34c0611dd6a31b4f32f1f81c045c78",
+      "after": "f9b038d0d9231ca059d140eb7301eb3f901eb36ae8efbc44735533a4961dc7d6"
+    },
+    {
+      "file": "server/app/(app)/work-management/my/page_client-reference-manifest.js",
+      "before": "a807c42c8981df813067e46e8f24202ae117d09e815808d8a62a3159c5ce8fdb",
+      "after": "bfede7b0e4627152e33d957da49f3b7b4eddf42daa39b26a56ed6dcaeb509a7e"
+    },
+    {
+      "file": "server/app/(app)/work-management/page_client-reference-manifest.js",
+      "before": "4909898bf695f18cc7b66638bd7e1a9a1972a2ffd130731d8f7e1dc7a65ba1c1",
+      "after": "c500e04adb42671b808062c60e88f78df38cf8b1ad511f46e82a56a8806a7d90"
+    },
+    {
+      "file": "server/app/(app)/zalo-marketing/page_client-reference-manifest.js",
+      "before": "bb8f6ff30acae7e0e0429b82387e60c1c1118ed0b873076f17f72abd0da1eab8",
+      "after": "9b7eaf014e25a28f48f33ef514aad405a1361b3919186e8899df3d21133566d7"
+    },
+    {
+      "file": "server/app/(auth)/login/page_client-reference-manifest.js",
+      "before": "a47781ec9696963f79f6b19a58339592ce77edf74925896a02dc1ed4bd303c7c",
+      "after": "32a5963cf5f87af225aed33ab67cbee0d6e3b6b175b652e1c596bf2139bfbda4"
+    },
+    {
+      "file": "server/app/(auth)/register/page_client-reference-manifest.js",
+      "before": "cc973b436dbde67f79bd9b2863526dbaf78faf59f7b4290107d167afcc748344",
+      "after": "5dce5cb333f25d9ac5b6ca3658dad77ea1eba161c508703f589852790d9c0214"
+    },
+    {
+      "file": "server/app/_not-found/page_client-reference-manifest.js",
+      "before": "37db76c46b707d3b074dfd5142187b0dba0dacfc4d4776aa15f9e80923ce67f7",
+      "after": "f0f804ef323d2bdd8b5182c5ae9ed53d1928de4d1c5164cab27e2c619290d65c"
+    },
+    {
+      "file": "server/app/_not-found.html",
+      "before": "09326dba54b6d5ec987a5f809eebc0149a4ca161e826225b9326b0f77294c44a",
+      "after": "20b9641c95d3907fc513823867e83e271b07af6cc106ca52cc02a8d63455b763"
+    },
+    {
+      "file": "server/app/_not-found.rsc",
+      "before": "b057aba6a28ead7355813d385d4df372bfdf7076303863099bdeab821f790b38",
+      "after": "b9ff287fa013673264b8ba7e6d0a7b08f4025a311412b484020d421a8a409afa"
+    },
+    {
+      "file": "server/app/admin/affiliate.html",
+      "before": "fc23244f84d558381cd3750a4c7b4994af6cf254796b450ec057b27f3a418206",
+      "after": "c0d961237b4c9cb456f0d2a9a92ae18c5f51ddd6efe619fe34b28fcbeb98b432"
+    },
+    {
+      "file": "server/app/admin/affiliate.rsc",
+      "before": "7f0d273b3f882be084f737be4593cb91bf0a928ad18e5cf473d259f0da8f722d",
+      "after": "c29bd1c659d2dd658ec97acda91a11446e19087806fe9cb5c6b9814c99a9fe08"
+    },
+    {
+      "file": "server/app/admin/audit.html",
+      "before": "46081f61122b52f8f6af63b2b01383675c6fd3c60245f0956dbde0567a91ed03",
+      "after": "ee8da1185c5b072de4723521dabae9e2e016a93119da66912ec57850b9c79af0"
+    },
+    {
+      "file": "server/app/admin/audit.rsc",
+      "before": "bfe85502d10af6a1d33b9fdae0823856d1f700e6c2603d0003d63d56b32de794",
+      "after": "090185299fe3f33559753c89af7cacd7f2c48977e3f977014a1f3734948c264f"
+    },
+    {
+      "file": "server/app/admin/billing.html",
+      "before": "f82bf921628af1bef60225d27974c58f5d0d640c920ed28fb339d9b7925a4b0c",
+      "after": "807e100e0aa0d401e004d76a001134d01805c294bca0a35b7d8eb7c8ac055004"
+    },
+    {
+      "file": "server/app/admin/billing.rsc",
+      "before": "9de54a6b9fa8abb4eef60cc7eb4ff9f90ad08e32eae223679b51143b0dc70aa4",
+      "after": "6781c73bb738a2c8e7d09e72014f20b84fe3a4029850bcafb6493eb5f486d707"
+    },
+    {
+      "file": "server/app/admin/credit-costs.html",
+      "before": "74ceecdbe90a8812cf9d5aa254165e880eb9242c43d6a7089caa02ff312c77ca",
+      "after": "0938e08cf036817e8579e4daa47de5ad6c99871fda7116b1e6fb736f81167d5a"
+    },
+    {
+      "file": "server/app/admin/credit-costs.rsc",
+      "before": "7f15c04b44151f476af8da5de6b62fa87ecd7f46c14fc9de30f12717826dbb9d",
+      "after": "6c055992598f993820b6600f3612ace50021bd3823b9716d51dda13c671eb7ca"
+    },
+    {
+      "file": "server/app/admin/credits.html",
+      "before": "4babbb64e07736b08396df6c261757960f1a6b43d04829002e705e765b21e4f5",
+      "after": "8261432b7867bc687bee868db02afc1b9232325da437a50e94795bbd53dc2488"
+    },
+    {
+      "file": "server/app/admin/credits.rsc",
+      "before": "021841fd6dc46f744bdff05b112a3e903b953481cff3a93c7a650bbb30853539",
+      "after": "0d3ef492db26f51de76c089b014f366efdb35d12619525c2a586f46d50a023a3"
+    },
+    {
+      "file": "server/app/admin/integrations.html",
+      "before": "54216f5a4f3af56b0e438f002fcea10e9dafb72a8fea15b38b5edf91e671f53c",
+      "after": "c1ee5c797a0c1fa145acb66286259f52dd01647cd16525b4741f109a2738841e"
+    },
+    {
+      "file": "server/app/admin/integrations.rsc",
+      "before": "034d301a0e53d3e528f6ae027462bde654c4bf759c46635f4a1e04f2f6567e38",
+      "after": "c5d3a45dd79adb9edb99adecbec368774b1182a7fed1edd0a0478726ef57b7e8"
+    },
+    {
+      "file": "server/app/admin/jobs.html",
+      "before": "aec6e84470b8101122127af3f173a9617d6281295236ca647cafd102751f4f3e",
+      "after": "3127ddefab0b5d7f906a4e2663938265db13857ae75495f5db7b425945f8bce6"
+    },
+    {
+      "file": "server/app/admin/jobs.rsc",
+      "before": "137141ebb4195c42f501b8a38977386cb85810927816bdf5395e6d34469b52a5",
+      "after": "f8d212e3c82490d29949524bb63ccd4bade750da4583955fe45e3467cb8453d3"
+    },
+    {
+      "file": "server/app/admin/organizations.html",
+      "before": "ec582efed4509ddbeabab383f11443ae724b3014d84937e16af1695b6a886b93",
+      "after": "0594d54668520aa21e6bfc358c1ae288c319ed69a21711d1f9aab600e2c1e476"
+    },
+    {
+      "file": "server/app/admin/organizations.rsc",
+      "before": "2e50026f0a98b617d50f7da42296b07b750a6e9bc72f4dde99bcc5c94dbe0dfc",
+      "after": "74d4e835f759f12592a1cd1e573b1b6c921ab6e7ace385c883aaa10975ed795f"
+    },
+    {
+      "file": "server/app/admin/subscriptions.html",
+      "before": "672b7c5150e13a2aa43e420ec41ad00188cc32de827d96a4d903d2f442c9131b",
+      "after": "6f3608454f0b8268e2fb33e6178273cfc6f03e7f2ecaf4c35f800ca130b19c3e"
+    },
+    {
+      "file": "server/app/admin/subscriptions.rsc",
+      "before": "f6691f536671aa66bd7f156bdc0728b7bf7065cd01a67079d6e0bc1038470cd7",
+      "after": "34fff1e653d58e9e1485918f1653bb9a493fc1b451bbc80c79567cdd3461d970"
+    },
+    {
+      "file": "server/app/admin/usage.html",
+      "before": "573452f4341dc894a8f187d71fb773cfbbe311eaea080f74775f958f09ef1924",
+      "after": "76214f66819105b70c45824474d8f599167b253f620f51ef04b627408ae8c6a1"
+    },
+    {
+      "file": "server/app/admin/usage.rsc",
+      "before": "3224550e76982e6f0f44cca9b0d1b21440849e697bf238990118ae6e9c9a53bd",
+      "after": "e884b1c891628c048b4dfc445b8ba166f979ae5f95e3094d63ce59382b2a25cb"
+    },
+    {
+      "file": "server/app/admin/users.html",
+      "before": "5a93da7fe751e800e3db193f8b61358158715634481b43a177a7505a98bb7d8e",
+      "after": "76323ae23d8112a2541d71c4573ceb5a3b4b2d8652131f86d1a1bd0b2c939ab1"
+    },
+    {
+      "file": "server/app/admin/users.rsc",
+      "before": "d4e28a01224426018889a6d27de4dea0d88c57fa4e4104984baf72b9643b625f",
+      "after": "dcbe8722d6692efd6d202aabe2d350da66cc87d98a85a3a65e469803ee4c0f1a"
+    },
+    {
+      "file": "server/app/admin.html",
+      "before": "97073b8d7a4a7f52d0309e64c83d2b6ce8abb44f0c0e9ccf7004b756a74fa41d",
+      "after": "4cd936b2d4cb0e78a2c4cc7fae265375c565de043344637da4b6ba696b48b410"
+    },
+    {
+      "file": "server/app/admin.rsc",
+      "before": "71ec44530f3a747391af9beaf7df984cd9fbfbe19a86a8915e9a5dc03beb44e9",
+      "after": "1478d1d02bb148a70ef12e41b7e99d9f2ab8e95d1825db2dfa3ca51d947f5352"
+    },
+    {
+      "file": "server/app/ads.html",
+      "before": "b3c2816f0b6d08e6aed9ffbc5bf8b7a76edb89c0ae5f214ca0366bd32570bf42",
+      "after": "8f04aeb43320bcdf4aac7917279b506c58ba3bb6c8c62b270557c58954b31fbc"
+    },
+    {
+      "file": "server/app/ads.rsc",
+      "before": "f0e8fb51deb3a25eb1b30434ade23ecff141d6c1a4e496a8305f4abb9c27ef30",
+      "after": "b9bf43379250ea0c6c665e2e69faef48be437677118b15dbb6a9e0281462f4ff"
+    },
+    {
+      "file": "server/app/advertising.html",
+      "before": "8d4f13c5a9c9b6e85fea794e997963b0dbe7fe08aa929bf5938216ea5efc2cbd",
+      "after": "782a9d15f7e742e53d99c37466b233b145b3966b62606f2ee41e8351cf270ae8"
+    },
+    {
+      "file": "server/app/advertising.rsc",
+      "before": "31b835950ae7857267fff0485237becf0eed5d3f28803e4845696e7443d52a3d",
+      "after": "14fb74b1def4df17ebbd43e9d98ad63ef9a6b48aa595a72b0728e191692cdffb"
+    },
+    {
+      "file": "server/app/affiliate.html",
+      "before": "1c77dffaf4e62f6e24094df71a78decfc7ef66cb84b64534304d5ecfdd298d00",
+      "after": "9361006ec681a39e0a41409bf76ca9a4ff797e9eefea4e2a048ef7b5ba98459f"
+    },
+    {
+      "file": "server/app/affiliate.rsc",
+      "before": "a4411c118e53bdb4e20b1a7a0efafe43a8202ff19ae1fa41e51fa281efdd835e",
+      "after": "c7ff8bfe639e1cf944331353a02ca141cb70f7f88d3a3d5e886f3b724d2e0f21"
+    },
+    {
+      "file": "server/app/ai.html",
+      "before": "17e570be834db8ffd2a2ef00ca5ad28b130ec044f7b2eaa3cb3125654dc4a817",
+      "after": "a55b22b1c3a35e56456d5e3b36f5a333661a65a1add8a9fbf96585471f7827f8"
+    },
+    {
+      "file": "server/app/ai.rsc",
+      "before": "f28c48839d9a49c5f9c0ce9914b2254569c9aa3286bbbcb061f9ac96f819d8f0",
+      "after": "8d258d7d5d3047d2b2e4553927804468eabd9d25c487793679c311dd3b697c9d"
+    },
+    {
+      "file": "server/app/api/landing-pages/revalidate/route_client-reference-manifest.js",
+      "before": "8ee754a1e20407affe476dd110fa0857d040b7ce58518cfc2da8140e7cb2885c",
+      "after": "7b74d4525e28b60cbefe0c5ad7aeaceac98578a9f4bb1ad48fe2bac4234696aa"
+    },
+    {
+      "file": "server/app/appointments.html",
+      "before": "3b74b0a48a8d906008c714624c1882adfeb76138b32237d41f348a229bc7b938",
+      "after": "84121f63d3a7db4ce7d5488f4ed84d351572b173de6946816f06742b78d6b001"
+    },
+    {
+      "file": "server/app/appointments.rsc",
+      "before": "cba8891566061dd1b39b34b3969f68dd7e1b7b3e4b6a039f5e47aa1c4cf88b0a",
+      "after": "875f71689e779cdc94b2ded1169a7b8e2a320ceb709a536962e87d9732af42fc"
+    },
+    {
+      "file": "server/app/attribution.html",
+      "before": "5572a2923427052e2c57aff5f3cd4dd250e251d09b1108d04a3c1835dbf21376",
+      "after": "859ac05a861981952033b49cbb0e2a60065fc5bb8b48466e8a97a4a293558420"
+    },
+    {
+      "file": "server/app/attribution.rsc",
+      "before": "503101ce91792e5734a26541a4243609f21c84217cd8b633aa958e036e52afd3",
+      "after": "00df763b82e96e3d299c6d91a5f78b7e5f7a92bd16a2804c5cf1897f983112be"
+    },
+    {
+      "file": "server/app/auto-post.html",
+      "before": "bb57152e9864aaa58d5dbb747535abcf1d64789f32ccfc3ff35ccd9ed370bb9b",
+      "after": "15fd241f2a4cec33c33dddf7caaf3ee2f290741e21af13f5dd810c7e8962a58e"
+    },
+    {
+      "file": "server/app/auto-post.rsc",
+      "before": "a18f9b9d49ad057843899be8f4cb2f64ef6cc64b902c201bc3d9cb7eda361f13",
+      "after": "cad2f6918f1637fd723777019c8805bc46d55e673242a2c9bf43a7d9c15bed5a"
+    },
+    {
+      "file": "server/app/automation.html",
+      "before": "aff76565ed28a94e98d31733d1bfc86a517fcbed5a276638759976a430ca8060",
+      "after": "21acce2e2e360e48e598be9d93b73d592e3a95d680a2e9ecf4a538b4a4b321f7"
+    },
+    {
+      "file": "server/app/automation.rsc",
+      "before": "a2188b0408313e894219b8a5bbc1ced87c1d103ebcdd14da7b656aa917628ce6",
+      "after": "0a6c973755b5d0ddfe4857d1f85c12b92e2d11aefd741a20a0f8c90e90641346"
+    },
+    {
+      "file": "server/app/business-goals.html",
+      "before": "99f2e7479e1509d5a0fc4af777923ce849a8118ca191a55a421260f063b49b55",
+      "after": "dcb31c782d544d2f5deff5532f1baf00874243b3c0540dd6b19a15f239f0e409"
+    },
+    {
+      "file": "server/app/business-goals.rsc",
+      "before": "ff93291075b304619a188ae07bffc1b0e42168374c96954a5192b8c2e6c60625",
+      "after": "5cd533072d1cd6d816b32783910132ae8a0a7d2fff22e2ce261353c0e39a8f17"
+    },
+    {
+      "file": "server/app/chatbot-cskh.html",
+      "before": "1cdf87cacb4bed7a735b01b31799e22cdfa226bf7393643f49581582edb9e170",
+      "after": "03b706ff8735211302c5d94e8af72b589f1b4069c653e6eecd5841e7f6d38359"
+    },
+    {
+      "file": "server/app/chatbot-cskh.rsc",
+      "before": "433e7e9f53b6189eb7e7448443746c0e7e826ee6708ab75c07f90652a8ad8643",
+      "after": "db8db1b502b51f24f9794d0b14d4385908c7c951f965f4ca9991feafaa9e618b"
+    },
+    {
+      "file": "server/app/content-marketing.html",
+      "before": "379d955131385fce15119594e1da693ccefe981d271485a515cdd121a27b1110",
+      "after": "aea9d3833a3c89758d63fbf5f3a367c93e63742c78868c54a4455339a24f0f5e"
+    },
+    {
+      "file": "server/app/content-marketing.rsc",
+      "before": "9ba3edd12b4092f8d696ec8141f9c2cec7b2c2717b4c23222d2d84775579477e",
+      "after": "084268f900a9cbb19256dd341732dd711b3a31f7f6d5e1bc484a1b776db00f50"
+    },
+    {
+      "file": "server/app/content.html",
+      "before": "bfc4b5b13c3e484ffbf7cc048615e39b014b5390689263ded36c680464c82215",
+      "after": "72f9cd62813564dea316cd4490a1fdb0894e4d565d7e5a3bc699634c58b423cf"
+    },
+    {
+      "file": "server/app/content.rsc",
+      "before": "5434ab6e01250a252fea927162d9bb57d42d57c8c9cb92b453e5bc90c9ae060b",
+      "after": "c474e3891f51bbf39b28c563de57026765c4ad82c03b1fc2956be8f141fa4848"
+    },
+    {
+      "file": "server/app/credits.html",
+      "before": "d05ca2f200da082b9d13fd08e8aaa6bc9584dbd3ac66ebd091ed587c1404d2b2",
+      "after": "fa94c5cf3c38813bc92deed1deef828985a12275e1c54ce5b60e9758d30ac48e"
+    },
+    {
+      "file": "server/app/credits.rsc",
+      "before": "9552fe75c3f968be3bc44948a30bbbdea7d9a71784f9d22e4f833f321a61e575",
+      "after": "56e8b14fe2edb1995b8e611cdf6bf6ef81a861ffc0cbb6e88d7d6314980d97b2"
+    },
+    {
+      "file": "server/app/crm.html",
+      "before": "8e6427500b2679ec2911374e39ea78673e5e74c3c08f88a84073f1093754d77b",
+      "after": "fe6799230759213bd61f6c29534c78eafb02170573510980596e9b274cb132e4"
+    },
+    {
+      "file": "server/app/crm.rsc",
+      "before": "aa0625eb8288977c5da9e1910886e6fff8560e94e79a9a07a2126e2c7050ea24",
+      "after": "0ba2ea6b077039cf0f8300dfebbf51f25c7c2ecd8fb848166159a47c6d4a3b8a"
+    },
+    {
+      "file": "server/app/customers.html",
+      "before": "17c1b0ec0709ad8bef03930c8ffd179f125b633f56983507025e35605332344e",
+      "after": "91e771dd14d6c50f1808df3244b59c8fbb8009c2382969352d80e5b5e7d6c3b5"
+    },
+    {
+      "file": "server/app/customers.rsc",
+      "before": "94e4a92ac79b1fca7ec9e5566e2e2e397ffabfb956bdad39fff1bcedf67748fe",
+      "after": "6b591aea3b938d51541264d20ce7147f86236c7c239806a5230f8307a18c6a64"
+    },
+    {
+      "file": "server/app/email-marketing.html",
+      "before": "3fce22b706fa89bd84d32b25764bce7c5860cbe2f81e951e7bba7f67a12e4561",
+      "after": "247ed9927968108c60f8ea03e367807833e85d3fe91dc60cb3e9b19a179dc46e"
+    },
+    {
+      "file": "server/app/email-marketing.rsc",
+      "before": "12d5f73a0640ae857522f02485232da3abc6462b8a6683a759b11e1c4c2b676a",
+      "after": "869a73d7fc1945d07d913c5557c69f7460491b883407a88284bc452c4fa3b2c1"
+    },
+    {
+      "file": "server/app/email-unsubscribe/page_client-reference-manifest.js",
+      "before": "2ccbf9a7393e14305299b07162e1e292c06878b99008843f617f61a7cf8e624a",
+      "after": "621bf0d9049d8acf6e8e69ff0bc78f07a083047ffdce07deebdd06e13c0a5ad9"
+    },
+    {
+      "file": "server/app/email-unsubscribe.html",
+      "before": "0cbac8c709b1395a05e9b1a940d64a8468e8af9225a26d82253ab1b698b8e368",
+      "after": "a2b13b34ff33692fec3c217080a55142392416ab3a896b58fdbbacf97587ed23"
+    },
+    {
+      "file": "server/app/email-unsubscribe.rsc",
+      "before": "76ee3ba2a53c8a5396bf958524523cee0af291f1b45600aa6f9b23e0bb807159",
+      "after": "7034f050381fe53a99ea4629a4bba33962c4fbcdb0501c8175417168927be37d"
+    },
+    {
+      "file": "server/app/employees.html",
+      "before": "5bc933630119ea67ce18afa5c65585df8ab79e406d1b668fc74d2a4756814cf9",
+      "after": "e20c20bb95f5a4d4551de585050c2ea9813026dae12e7a3d57d38d008dfc24a2"
+    },
+    {
+      "file": "server/app/employees.rsc",
+      "before": "645daaaa2ad513129197f1dd230e53bc3157cea941879a3a6a3ac61c84c4c336",
+      "after": "8e0e21aeaa69b6ff742619b21acced5f82479ec6233da49b98b1fa4ab37a5dfc"
+    },
+    {
+      "file": "server/app/f/[id]/page_client-reference-manifest.js",
+      "before": "5b7910304984c55be8d69f6da5a547c4a7e4b57683d33485c5b2cf201f967e3e",
+      "after": "10f8ee56bd0cc53ba90f86ee71de203c71d66e55ef27874c09f12bcfc5b640f9"
+    },
+    {
+      "file": "server/app/facebook/data-deletion/page_client-reference-manifest.js",
+      "before": "cde12a5e8352f62b4b0956fb7ce37e5170dcb29c59dfc01e4a1cd7034107512f",
+      "after": "cc5fc78516d7ba37cb0fb8b18e8a5d53d5c78299430e3d84fb7359d7563b6b47"
+    },
+    {
+      "file": "server/app/facebook/data-deletion/status/[code]/page_client-reference-manifest.js",
+      "before": "8531a99529d218a788e069bc98aeb172a333dcde7497c3ceaf1f5537df330f92",
+      "after": "2545bbafd43f6103372444105f2c618e67b904c58d7c269579d8bb6f618833f8"
+    },
+    {
+      "file": "server/app/facebook/data-deletion.html",
+      "before": "7ed93174f3fc8870e73910514636d60adc304211f2f5f5fb5c8bd377a0aa2bf7",
+      "after": "6aa119668540de756b0af89255dd2f7fdd5824169bce1e397c25b503356215ad"
+    },
+    {
+      "file": "server/app/facebook/data-deletion.rsc",
+      "before": "a579dfc21128f57ec8da36b3346444321d52917526bc4730d497ab3a8c9a9874",
+      "after": "5205a092d578c0d37f81a2d790ffbf1380d11981fe47c00c9d4f2ac81d9ba218"
+    },
+    {
+      "file": "server/app/facebook-integration/page_client-reference-manifest.js",
+      "before": "7d924fb0f584a43950dcab9ff9cfec505673d8ff35add9d9efa0636930367d21",
+      "after": "e7cef7ed80d91c9c75d2fd98bf681cf58614243fa67db17f5e062591f87dc450"
+    },
+    {
+      "file": "server/app/facebook-integration.html",
+      "before": "5587f270b3f9baadbadb3108c587a5976cc0c2b35328c381d4c3b4da84d35d27",
+      "after": "50d9c5f97dc90847ef9b9864b492a6facb85d5a2cdfa9949a890a9d587b39ada"
+    },
+    {
+      "file": "server/app/facebook-integration.rsc",
+      "before": "299c23977a95bca3bae0213a70f173cf379623f54642f3f7569b5ba5d92df7f9",
+      "after": "9943adbeb2b60a74c4c70d120c8a6498d84c5602f4834c32e4757485dcc73181"
+    },
+    {
+      "file": "server/app/finance-billing.html",
+      "before": "f82d07674abaacb0052ba556b707b829ea003e9ea91fe937c8438674a4d52937",
+      "after": "0046acec98ed462374be5fc49bac69cc6907731ac2fe636b87a2e87ae0775be0"
+    },
+    {
+      "file": "server/app/finance-billing.rsc",
+      "before": "9b4e9342a8a6448e6954e77a91ba21a1d105680ee95b5a5dcfb91e3390ebce85",
+      "after": "b622980f1047ae427ad250fe9878b21eba5ff4f5a4b6a542d2f17584ccee24a4"
+    },
+    {
+      "file": "server/app/finance.html",
+      "before": "a5a88aef0d4a4e75a73bbc7be0e1791e28dad63bd85999eecdb0edfa016eb6a1",
+      "after": "29e5ba532258e0ba1a2ff98df2bdb0976a483ffa831e45c59994a806916aa7bb"
+    },
+    {
+      "file": "server/app/finance.rsc",
+      "before": "8bd7ef73b072dfca5131ce0dfd5d4902cb134af20407ed8c638b417f941b509d",
+      "after": "179ef898bef6bc94533bb42a142c79773c159017dd4463667867ef02b82dda57"
+    },
+    {
+      "file": "server/app/funnel.html",
+      "before": "4933b7046511c41401aa60147dbe7591bcce46de5185d9eaaa63b08b0056ce99",
+      "after": "0b3aa62c6009e20c43e8850f57e01b044eda275932b2832af348a859d1cc909a"
+    },
+    {
+      "file": "server/app/funnel.rsc",
+      "before": "ef67f00fe6cba9bd9d9c79d3552cf00b14cb7962f0564b58cd3e789ccad81239",
+      "after": "bef9226d98c1381c873f6a342af5ab31376f80691200323cf6f15e998744b0f4"
+    },
+    {
+      "file": "server/app/hrm/attendance.html",
+      "before": "c4d15f47e0f94e981b72ca69810862913fde6a8cd600a97c534854f7241f134b",
+      "after": "2f47c4620ec3e357bdf9bbf1ccd18b311e38f69f0ac9b96eb4609f7f01b860ed"
+    },
+    {
+      "file": "server/app/hrm/attendance.rsc",
+      "before": "f0db14b7fcb982345f3e467b33f9c5f49552d9869ac837bbbd12a693654cce83",
+      "after": "d9ba438d5405b9c9c42eecb33380c397b8e87f3dfd4029269ea01a75785de253"
+    },
+    {
+      "file": "server/app/hrm/employees.html",
+      "before": "b05064f6bd352d902a027ac794e3ef8e63a79223653a8e25eb2cd59708fe4345",
+      "after": "3cf860706f4824b9ac0c15fe518c61c5f0d4de7e41df00f03e14a72455598754"
+    },
+    {
+      "file": "server/app/hrm/employees.rsc",
+      "before": "2722736f2395761e5439189f234e9893c0bd182c1ef8d1a5ee620722ba235666",
+      "after": "2e275d631c6af00d26e55411f1c40dae0fac6d61df616ca89b0ca30ad05d66d0"
+    },
+    {
+      "file": "server/app/hrm/leave.html",
+      "before": "c96d4a771488c03332cd66a6ad7e59ea26fc1dabd04de2f07f3ec19ae71c494a",
+      "after": "9237454afbe3fd1f8cb9b48c47d53138f23d7de472be9515decc96672a2aec1b"
+    },
+    {
+      "file": "server/app/hrm/leave.rsc",
+      "before": "4aacdec23a928bb74300f29c1235d7cba552a73a58c9fea9934d24f44ee7aa4a",
+      "after": "b1c55d35fcc62c7b10a4aaa061766b1c53589941903fdc8b8bc8d1b1c22cf05c"
+    },
+    {
+      "file": "server/app/hrm/shifts.html",
+      "before": "e288a57d7a2799d241e7fdfccf6e6777743a5cb07067f9cae8cc84823a345fbe",
+      "after": "74e3f392ddd3d0002c2352b452db279a77efbb874f6dd4201fcaa6aefb22a93d"
+    },
+    {
+      "file": "server/app/hrm/shifts.rsc",
+      "before": "cbaf62508c602411c9c713c91bec4e332dea192057a8873e578577160ce22d66",
+      "after": "937f465da03e7e7ea516a48041ec9ccbe56f04bcc8f3c86cc38427b3b248ffce"
+    },
+    {
+      "file": "server/app/hrm.html",
+      "before": "27feb316e0fcf348d1dd812b546757ca90b8d8138e4f4d21d73c72957c54824f",
+      "after": "58d0d9390ca3a44ee9030c3fb66b1a68c08d28fa954b69573c6269838f149ff3"
+    },
+    {
+      "file": "server/app/hrm.rsc",
+      "before": "d5c1bc07f00f3f68518a35603a0e527998fa05c13889b84ffcb20a827460483b",
+      "after": "5878d5b393b2fbf744f1ac29be461bc16f563af6526f9e241dbd06922bc89eec"
+    },
+    {
+      "file": "server/app/knowledge-base.html",
+      "before": "7d758afb3a5bbc3f32fb626fbbf96310e32ce1c47aed64bc46a511f86d8df062",
+      "after": "1850866f4e27078d7e08c319f12887326df7d35dbfb2208382009888c28b5277"
+    },
+    {
+      "file": "server/app/knowledge-base.rsc",
+      "before": "97a111881ffc06f9cdf621b3c03e4c0d2bb4411028d029ea67b4cd9a8f0aefcc",
+      "after": "14eca9e28aa0fafd3e24f6e98e2954e3c70816d74cebe00785577d1dd20da46d"
+    },
+    {
+      "file": "server/app/landing-pages/analytics.html",
+      "before": "46fbae1e5e03188ae67754e7d69e95369be18e97e613ead216158a36a1794efe",
+      "after": "b869722644f08ed92218138bba1b63633f67f77a1c3d29bac359f3577a7189fa"
+    },
+    {
+      "file": "server/app/landing-pages/analytics.rsc",
+      "before": "efd7428406e4b7bdf92d8077e83f914feda7ab5f0fca4c20a3d58a9bc0749a52",
+      "after": "634207a3ce4d3b9450e34fe88a13e534a0113058eb8608db37048a5409436503"
+    },
+    {
+      "file": "server/app/landing-pages/create.html",
+      "before": "45a20885f8083e4c36a9286c5dcf812f1481201faa532c26c0efe2b562b3ea58",
+      "after": "f1e34063be403ad375bace6b9ca721eb5369dc1661819e99cccad936e46b7e42"
+    },
+    {
+      "file": "server/app/landing-pages/create.rsc",
+      "before": "2a38a5f2fd3bdbd9dafd607dc865088ed4051537081588d4e799a09208696960",
+      "after": "be6559769d3c5f306445a120b502e7906db6780fd97bac2672c7ff8e6f22d9ba"
+    },
+    {
+      "file": "server/app/landing-pages/domain.html",
+      "before": "360b981c302688336e3e0efd3bf6a22dbc69a4ac194ddec468e312f4e95b264f",
+      "after": "85d98979065ae51a9452b76b7dd984de1f021453efe8e6b8ffc60e2d6cfe43f0"
+    },
+    {
+      "file": "server/app/landing-pages/domain.rsc",
+      "before": "1dabb0c63cfbd9a8a390b6ae9815ad984fa21a84d9c728cf21d4f459e8d284ff",
+      "after": "0155da24957ca758c0501341e557ba575233b23a589294efa80f37c52a866423"
+    },
+    {
+      "file": "server/app/landing-pages/manage-templates.html",
+      "before": "e9790a6d80aca59b77e2d11581f4dc763b0d71e4f9d3cf1acd56bcfbe52e374d",
+      "after": "beb451160ab5a4c820a2356750901fdcaf70dd77702d292717df5526f76255d0"
+    },
+    {
+      "file": "server/app/landing-pages/manage-templates.rsc",
+      "before": "9854c2b04c73affea5e19052340225175dc8c7c140dce1c4df839398bc3b41ef",
+      "after": "bec03edc9f9901ba49b9bd5758c695cf5136ea4d82aea32a3a1fcacb9a5b3c5f"
+    },
+    {
+      "file": "server/app/landing-pages/pages.html",
+      "before": "ca814988b2e07e839747f1100bfb2661f9b69f414a7e047efd211345190581e9",
+      "after": "c455a6fdcd56c1335648b1269417694623fe82aed7c85776580f6635cd3d4e0d"
+    },
+    {
+      "file": "server/app/landing-pages/pages.rsc",
+      "before": "69d56600361b12ab59597727a98f3e21ce1ba19ec7205c4c0081490e85438329",
+      "after": "348fe8e82454b980411ff6351e16581d4d29ce9a107e9515bbc3cb42145338a2"
+    },
+    {
+      "file": "server/app/landing-pages.html",
+      "before": "492ce2b286b80fc6c7e74755f7ad962e8c68e6db5c9089985451ed9aa7f7f77e",
+      "after": "4443a0c9e96d7f58eb96e6e9e048ac4a295ac1ebde99c0fb78079c85e8a025f8"
+    },
+    {
+      "file": "server/app/landing-pages.rsc",
+      "before": "78d2449581ce99eff55499714b3807ec24b0efba1197746474b8ff056c1ca45a",
+      "after": "333a17c269ca21e5f66ca38b9cd98df856aec975b4f8a20c57f2e7f949622b49"
+    },
+    {
+      "file": "server/app/leads.html",
+      "before": "b4a1c68b2a83056ccb12bf14b4c8237a6f8d2017a8bf931877020c8c0e132d9f",
+      "after": "f9f744085d053c885dc843d03bee1b13195460e9881fddf5f3a1cdc842a07244"
+    },
+    {
+      "file": "server/app/leads.rsc",
+      "before": "26408ba1b33d180d556dfdd5a4aa5f48ca69b57405804b68faa645920e8f5305",
+      "after": "614e27dda96670bac859a9c83626532794c27a5f86451737043f149dda1617a1"
+    },
+    {
+      "file": "server/app/login.html",
+      "before": "9ecc32a627004db9b6ce07bb21dd26af8bec4ef7ef1f67eacd9e681327d8fce4",
+      "after": "24cd6edce2dc17bfaa1b2682738341fd9c8c8a97211611637f116b5e17d34a36"
+    },
+    {
+      "file": "server/app/login.rsc",
+      "before": "4ab6414739bde4a9a420bd88eaaff30abd1de39109689b3fc6d43a76aa4c3b93",
+      "after": "3a3bb2fba5e17675e3fad6e4f1319a32f0eb1ee722a08e2d27383c662e4582f6"
+    },
+    {
+      "file": "server/app/lp-agency-pilot/page_client-reference-manifest.js",
+      "before": "f31e62479124de7687f6250ebfa386f71d96d71a6838697cfe024cd00c560ca9",
+      "after": "830675218a00f757cb4ec2e74b02a6745055a74b01d8b4ae6c4e4e4eaefa2c4a"
+    },
+    {
+      "file": "server/app/lp-template-shot/[slug]/page_client-reference-manifest.js",
+      "before": "d83cde9fd3dc7596a7cb35a85073909abcb4c0fbf4c5ae1af3a7c3883af5eb89",
+      "after": "dea34e228a899549362ccf680f5e90c4549a4be360ba95eacb9e1f7d4ecede3f"
+    },
+    {
+      "file": "server/app/marketing-autopilot.html",
+      "before": "29fd171bfa5a1e533e92e608ff98e47eb3c80a4a1ce8f720c22194d6d1941666",
+      "after": "2d785bde580bf70ab3459d4d23176fc270030b6a1d53d898009c627bb67b1d10"
+    },
+    {
+      "file": "server/app/marketing-autopilot.rsc",
+      "before": "2e2980b517b3d785e2cf91b8929a0efc014e80e7c32910beae524794819c098e",
+      "after": "f7120bfc51548c55838376270b106d108b7d9715a0963b6be397bcedbf99f680"
+    },
+    {
+      "file": "server/app/messages.html",
+      "before": "b8a8fd2660bc3dd20035e15b0dfc75afb5ba7a73ce35f44a561d1a8284204f21",
+      "after": "39fc2be5ce6d389613ae988a3aa8cc8d08ca8c542dc3fdfb92a9ca5f4a294daf"
+    },
+    {
+      "file": "server/app/messages.rsc",
+      "before": "7881639e96c8b6f71e68b085f951e512119cae74dda1c5f019e29d9818edf40f",
+      "after": "e7c8b4cfeee9265c232a1f5cd6ee228876362b95eb14cf341f07a699f3d93160"
+    },
+    {
+      "file": "server/app/messaging.html",
+      "before": "67dea508613c4f5164a1c120a848b5fbc22a7461942101508dfd199584c1a123",
+      "after": "3fb76ae0c3d24a7c9e146d45f216d211f49a83a62b46e95601e64d871977f1f6"
+    },
+    {
+      "file": "server/app/messaging.rsc",
+      "before": "d1f77566eed0b320aaa9ac1baa7d64eff46d790c49e7045f0b1fa48a81a04c80",
+      "after": "4149fbcfe2b2f9b71c424c927e1698b09ae0f164a3f0fd7486ae3444b1a7051e"
+    },
+    {
+      "file": "server/app/overview.html",
+      "before": "4b4b27c8521b7957783db855289ed908928282f9b1608a287ac1516143bfdd97",
+      "after": "53ad22a760d9a7cc2fbdaa29b90cfbcb103d88db5520d063ab79eb591074afe3"
+    },
+    {
+      "file": "server/app/overview.rsc",
+      "before": "f8074976c9d36a223e0f1431539d5b5d1595fe8c50cde65d23a72ee21277c913",
+      "after": "ed67f8f1b685bcb5e5af43dc7d2feebd24c1910ae8bf871610060b0cf891b939"
+    },
+    {
+      "file": "server/app/p/[slug]/page_client-reference-manifest.js",
+      "before": "dcf2c20475bd602bc2e6f469bcd738b6b0251f78d6bd4770f45445da9c4765cf",
+      "after": "c828b967e46d7da3d025e651fd456abe199251a676b0415ab78fdcfb0ece5c70"
+    },
+    {
+      "file": "server/app/p/preview/[token]/page_client-reference-manifest.js",
+      "before": "af9be68d3991547965a2bb8c29d4ef8a0071530278fb250d3be4460207d5af2a",
+      "after": "1d4418505e8eeb87c032383f769a60baf83ad9139aa563100222c07a755b7cb5"
+    },
+    {
+      "file": "server/app/page_client-reference-manifest.js",
+      "before": "af3ca8e0cf98293f61d0eee8bf001fdf1dc92a89b2ae4ecc9bda177beee699d2",
+      "after": "76af0fa3aad6f271a1c65d6cb3d648aa4d8099b78124f243190d8ef8b9f1a3a4"
+    },
+    {
+      "file": "server/app/pricing.html",
+      "before": "5507ca9588d84a74beb74f65facde660b1a9b3cefa2a550e5b20c47d633b4b98",
+      "after": "1d2216e52b2d992dbdcc8b85a3c6387bc4f6e664cb3c22070c45b2eb2a5a7569"
+    },
+    {
+      "file": "server/app/pricing.rsc",
+      "before": "1fb9ce902fbaf8bdc82d4e5c1aacbf7512795daf33fb805a898554d9c04e96ee",
+      "after": "f6ce60b2bc2d34483d281e4a6c2bb382c7f8333d6343aaa504f59bd16ae04e7a"
+    },
+    {
+      "file": "server/app/privacy/page_client-reference-manifest.js",
+      "before": "fd740dbb42f7ef687b1862d6e9cc4a139e3d47718225c0b644a3d7295b332ba8",
+      "after": "6037701623f7dd5003ace66f794e0facaf9bc2938ec432c9c0a7272ed720089c"
+    },
+    {
+      "file": "server/app/privacy.html",
+      "before": "ad44ef1095c7954b854ca8853cb615d8709013917dfbc3c95746b39db0ede3b6",
+      "after": "c771d9dfbe666e01290fe4b8247feb81552fe36fd255ed3856ed0ded5203d955"
+    },
+    {
+      "file": "server/app/privacy.rsc",
+      "before": "e6a618860881fb5232adaae74943850fe7284e89d64a6247fb9baa78856c6444",
+      "after": "fb28c111e0590fd5a6a90dbe0a911a76a037e11899e9ad6be38c3d1cfca81f3e"
+    },
+    {
+      "file": "server/app/register.html",
+      "before": "1c070ed7d5a490bde6a9cafe54fbd69febba950f3bbb06ad3073e92c1c543a0c",
+      "after": "612a04e718be071b9f840f8d3d9c30b9ac6e97dc6b92e3b7132884cc83e209c1"
+    },
+    {
+      "file": "server/app/register.rsc",
+      "before": "d75e5a534d4d31de1ac361ac504b0496d617b61e09313446b5bac8c3d88e7e3d",
+      "after": "54aed5025cd24d47b0897b7a5c6512318c85d4845d370cd3b64c0014d5492277"
+    },
+    {
+      "file": "server/app/reports.html",
+      "before": "f70acd2e5a0d5f75b0db85a3fa79c86fe257e1e533ba86d90ec1e5f33af8f1f9",
+      "after": "4312d284de67cfd35293973555c1d9454d086d196c6af917de3874e23b1fcbb3"
+    },
+    {
+      "file": "server/app/reports.rsc",
+      "before": "c525300def7e7b8a59571f59b00561606f7d1a7ddff5067554088cbae5eed90e",
+      "after": "3a78516c08976f2f5ec2f64c5274421fadf7caedc8745fdfee732db242904ab8"
+    },
+    {
+      "file": "server/app/robots.txt/route_client-reference-manifest.js",
+      "before": "beb6f7534d758896a5db696ee69a51b63c49e52771d31c0cf178dfc08902a0bc",
+      "after": "628c653e6fb5a47a9dfc0de3d8da2bcb41f8ccfd0bd5e02e66b32402465fc322"
+    },
+    {
+      "file": "server/app/sales/inventory.html",
+      "before": "89a2ead565b735b1d40c0c755aa703bdaad86331b40d1e05af7d904773cac063",
+      "after": "81b76b0f442ec0d86468beb8105ea97e0a8beb6c802fefdb48e44f4a400db5ee"
+    },
+    {
+      "file": "server/app/sales/inventory.rsc",
+      "before": "a108c7bb91d8271bd19baf37964a10f0a26c40b7e00c095096bcb46008850e17",
+      "after": "28a3aa25f5f0f10d24a3763b33bdb2bc159cebeab2025f2b4c1a64b09b0b7c67"
+    },
+    {
+      "file": "server/app/sales/orders.html",
+      "before": "a4685b5a7097cdeb6f968cc7a8e346acd7e13ed39ab5fb1053c6f244181831b2",
+      "after": "be21e4636135b30914ef6cfb95a321cf8b17ecf252033204e1d888b179d697dd"
+    },
+    {
+      "file": "server/app/sales/orders.rsc",
+      "before": "7d1a8c57a0647aa06f108b6854595646e1fa5ce4865379663c1e1f3525d63230",
+      "after": "5073248e45909849f3fdaa33732e8752850554342a7e69851a089719c7fe41db"
+    },
+    {
+      "file": "server/app/sales/products.html",
+      "before": "6839d913fed924ecef6e3510ec362aed1e1398911b43fa08d4503b1b5a9723b0",
+      "after": "157ee30db1f8a006ced2ce42b4a058713f137077fdd2e74c33813ba337f97ab0"
+    },
+    {
+      "file": "server/app/sales/products.rsc",
+      "before": "8edd75313c4ca8b48cdd483a67e47806d392ec2290fe11def6f03cfeae5aa488",
+      "after": "859327ede377987439de0d99a746aed63ebc4f18f561db5d357a98a9f9049691"
+    },
+    {
+      "file": "server/app/sales/purchases.html",
+      "before": "ac44df48edde92c4a3f6ef71f255eb1ef27e44cd8d336075ac044d51f1efd27b",
+      "after": "2b16425982c2bf144eda776b5cb5e6ba888fd956b3ee1dd44756768b51d8a5e3"
+    },
+    {
+      "file": "server/app/sales/purchases.rsc",
+      "before": "b9238acce023427eba582aded9aaa29867287af53fc38ff6d09b5a9aef046f1f",
+      "after": "86666bebf92e59ccebabf4a1ca0f3ad67cf41c70b3cd6ca9678a44ac9bcf7da6"
+    },
+    {
+      "file": "server/app/sales/reports.html",
+      "before": "81401d5e162bfff0ca752032b32ae5d84cfba94bc6117bcc44526721be1eaad2",
+      "after": "21404aa710ba44cc87b5db04f52a78ab98cc0d67cad3735e4fe652452c7d922f"
+    },
+    {
+      "file": "server/app/sales/reports.rsc",
+      "before": "ec9d8acd3b0054cf0ef10ab87f43f635169daba7a9c1317cacfd5e3fe99a8532",
+      "after": "9cb0949bdc95462d77dd3cbb08ec955a07dfaf576160ba364a8c96ce75d4e65e"
+    },
+    {
+      "file": "server/app/sales/stock-movements.html",
+      "before": "74c30b02c2b06b76450ff221f80a5b160d2cc7f9e53040fe6d1428a491aec28f",
+      "after": "50f21f5813edae220c9af7d50870b7f86d056126e76dd4dd8f29f11b6ec3b241"
+    },
+    {
+      "file": "server/app/sales/stock-movements.rsc",
+      "before": "c1a94f6f71229e882fa52799ebf02f2289f7a65c02a36a26da7bb8005eda3cad",
+      "after": "9097a1370bcb3aa6565638dfdc27d17cf2f5d7a854c186fa8402e4d8fd2aed24"
+    },
+    {
+      "file": "server/app/sales/stocktake.html",
+      "before": "f2fdccec575ed002850e9bece1458c2986846c266478d8dd94e7a3366b3d5598",
+      "after": "e6ecb5fe8429a61813612f7da873ae42a050ebb300a90deca5e929913534c4f7"
+    },
+    {
+      "file": "server/app/sales/stocktake.rsc",
+      "before": "39ff8c98d830172f554510597a42851b02b169862bf38e42fabe743a2f6ef997",
+      "after": "657150cc0d0b5ba0a37e7b16903cc0369b643ba64d023f0fc2f58a2330abca0c"
+    },
+    {
+      "file": "server/app/sales.html",
+      "before": "38ad3bdf5e92460f5228d13371c999c736c4bb5a382af33c8f8dd5a7d0ad3113",
+      "after": "1b30115df05cc714ef67fd107e7413576ee7f078e5354babbf85641d57366032"
+    },
+    {
+      "file": "server/app/sales.rsc",
+      "before": "0db4878c724aa9271489343f9cc5932079311b3fe309a10fc6382665f2513b13",
+      "after": "8c573dc22e9a51862feb28414e955a1810a300afcd0c30ccaed394c7c8f047ce"
+    },
+    {
+      "file": "server/app/settings.html",
+      "before": "13a3b5652f26b9bf8e964a762e89b25e62e45b3a6856fe108acfb530ce3e1084",
+      "after": "8e215ac3e04ac61a025a0ef6f82a25385f493a2f2ba681e3b7817612180cc510"
+    },
+    {
+      "file": "server/app/settings.rsc",
+      "before": "efea8861f039347b74e4fd1ff65107dcf304582793cfbb94a5328cfcc844ecf5",
+      "after": "cb7f17f5149085a6852f2315a188e127f693d3afffb7e99b3a27fd67f50dc799"
+    },
+    {
+      "file": "server/app/sitemap.xml/route_client-reference-manifest.js",
+      "before": "4a68fd41f0ba90fbb6e5e0f40e09386ab978c054d5314a0c781ef0af332b3f8f",
+      "after": "c1546108713e712eef8cf67f6f416f0623bd80b28fdc3a9d6fb9880def308c9e"
+    },
+    {
+      "file": "server/app/teleprompter.html",
+      "before": "c1f1a4502b5a15016235f0fd39850f74b4a4fbdca031aaaf9acb2724861ab5ab",
+      "after": "8faf2366f485648f6b84072ad90f2725ed43bf1686cd39ff6860e34f1ec31be5"
+    },
+    {
+      "file": "server/app/teleprompter.rsc",
+      "before": "7d37669f42efba164eebd90f74245cc92e05388ff9b82614e858293e3f4df7fe",
+      "after": "2402203b3efc7452c94eece4ab151a82b4e0214065a8a67fa9833b5f1f7c2f91"
+    },
+    {
+      "file": "server/app/terms/page_client-reference-manifest.js",
+      "before": "9819afa2348e4653f9b8b69943caa27a5f086a4c8d4351eb30bcdc841f3dfa33",
+      "after": "a99a4e08025c099e7c4177c46350955bab077a22d078beaffee108494d57ade4"
+    },
+    {
+      "file": "server/app/terms.html",
+      "before": "af839f75fe72fc9bfcbccf2b6a17b08f5ffbdeb3664883f076fb284d295958a5",
+      "after": "3e7d29909c47cc3dfc8335d7b490eca263e84f96e2bdc7b1c4cb56b157db4fe8"
+    },
+    {
+      "file": "server/app/terms.rsc",
+      "before": "8059e51fb17eccb8d0782bc1b33a7655ddefa42d90772a10e4f718cd44f9fe5b",
+      "after": "a852518465de94452b8f629de6c59a235a3115aa7550b1019435d8b120e11e11"
+    },
+    {
+      "file": "server/app/work-management/calendar.html",
+      "before": "4face9fd2bb5f3390548ce5f328b674ffc50da6e4d61f304d72bfed6f2c397a4",
+      "after": "86eb544943534bdea8507758293e573734900a7121e9e2a8e17a2b885febc0fd"
+    },
+    {
+      "file": "server/app/work-management/calendar.rsc",
+      "before": "85b6d746051aa145c6af0e67247c9f7151c02808728ce8822c93f908e0aeb887",
+      "after": "727e9a59c6725e8330284eddc762862e68e4b9090d6510f33f071f900199eb8a"
+    },
+    {
+      "file": "server/app/work-management/dashboard.html",
+      "before": "6f7ab2f1e9aba41b67cd85567a05826fbd1c87b8cea655d188be116fad53ed75",
+      "after": "cfa345c1a4bab0c9b995ccb803da5f394c85c1513822c8e48180c895b76cd6f0"
+    },
+    {
+      "file": "server/app/work-management/dashboard.rsc",
+      "before": "b9846b45673e904d3fc4349309ec8c6ebdfd737b5c8a107eb18934d9fdc3830e",
+      "after": "ddd7f9b3a8e87c9adf58ab1bc50fc7496e008f65b6ba68ba4d8324bf1d323665"
+    },
+    {
+      "file": "server/app/work-management/my.html",
+      "before": "900d1ef11e4ae31617b2fbb4cc0203f8f9cc2cb95381c77f83a398016ae96e8b",
+      "after": "c4d899866c8d180539b8c4ac0982b80ff7e54b8f826a551d9317c602455a6c98"
+    },
+    {
+      "file": "server/app/work-management/my.rsc",
+      "before": "cf5642927daefef920d10e77e0d1a19c8a19478da120899661095f96530f6275",
+      "after": "55f295734f1d45499d4d454b04d69448ed5cbc3e07b93a571be841f38a5e70ed"
+    },
+    {
+      "file": "server/app/work-management.html",
+      "before": "45c98e38a34d341716a42fcc1916b55f93cf035eaf5442e4b136b2550b3f27b5",
+      "after": "d44e2573e9b628b588139e460a4fd381a59c7423119a2c4e6f191bad0b4d8790"
+    },
+    {
+      "file": "server/app/work-management.rsc",
+      "before": "c9513e6492651f31cace2e4d94e5e75ff0572d0d3992532a706cd426b3d47634",
+      "after": "ed7615cad8bb1dd6d4a821e91117d934d87374fbf6c8ed28df7f958c84ffc6f8"
+    },
+    {
+      "file": "server/app/zalo-marketing.html",
+      "before": "d52fe929e26475ed6e7d7c24666d1aeca3dc26e348256ea2dd3d8e55360884a7",
+      "after": "43eedb3b141e560d755d99db4ed2ee75553b182ee44bdc2313376446b0255934"
+    },
+    {
+      "file": "server/app/zalo-marketing.rsc",
+      "before": "80f0942567bd78356a9d0dd7ca8af0e65421c1dd97ed3cc4870e2351c2734c79",
+      "after": "8339c3d837cb70634e45eae5c66e62e38ba88e1f01aae87e215147f32ae468d6"
+    },
+    {
+      "file": "server/pages/404.html",
+      "before": "09326dba54b6d5ec987a5f809eebc0149a4ca161e826225b9326b0f77294c44a",
+      "after": "20b9641c95d3907fc513823867e83e271b07af6cc106ca52cc02a8d63455b763"
+    }
+  ]
+}

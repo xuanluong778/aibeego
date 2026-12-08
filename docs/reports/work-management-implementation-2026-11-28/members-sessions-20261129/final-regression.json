@@ -1,0 +1,32 @@
+[
+  {
+    "script": "test-subscription-display.cjs",
+    "status": "FAIL",
+    "code": 1
+  },
+  {
+    "script": "test-auth-session-web-logic.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-landing-page-tenant-isolation.cjs",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-landing-page-autosave-identity.cjs",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-landing-page-autosave-stuck.cjs",
+    "status": "FAIL",
+    "code": 1
+  },
+  {
+    "script": "test-content-marketing-logic.cjs",
+    "status": "PASS",
+    "code": 0
+  }
+]

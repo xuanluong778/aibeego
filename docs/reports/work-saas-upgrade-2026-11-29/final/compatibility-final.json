@@ -1,0 +1,37 @@
+[
+  {
+    "script": "test-auth-session-http.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-auth-session-web-logic.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-subscription-pricing-ui.cjs",
+    "status": "FAIL",
+    "code": 1
+  },
+  {
+    "script": "test-credit-service.ts",
+    "status": "FAIL",
+    "code": 1
+  },
+  {
+    "script": "test-landing-page-tenant-isolation.cjs",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-landing-page-autosave-identity.cjs",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-content-marketing-logic.cjs",
+    "status": "PASS",
+    "code": 0
+  }
+]

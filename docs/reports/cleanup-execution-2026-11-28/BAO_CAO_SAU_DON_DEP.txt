@@ -1,0 +1,99 @@
+﻿AIBEEGO — KẾT QUẢ DỌN DẸP VÀ KIỂM CHỨNG
+28/11/2026 | Asia/Saigon
+
+TRẠNG THÁI: ĐÃ DỌN VÀ SẮP XẾP; CHƯA ĐẠT TOÀN BỘ TÍNH NĂNG PASS.
+Đã dọn 53.576 file gốc / 1.23 GiB kích thước logic.
+Đã sắp xếp 25 file vào docs; 24 giữ nguyên SHA-256, 1 chỉ sửa hai liên kết tương đối.
+3.361 file quan trọng khớp SHA-256; source apps/packages và migration giữ nguyên.
+
+KIỂM CHỨNG
+HTTP: 8/8 pass so với baseline. Browser: 5/5 pass cho các trang công khai/login desktop/mobile.
+Baseline: 46/126 pass, 80 chưa đạt (timeout 20s). Sau dọn: 47/126 pass, 79 chưa đạt (timeout 60s).
+Không có ca từ PASS chuyển FAIL. Một timeout baseline pass khi nâng timeout, không phải sửa tính năng.
+Sinh Prisma mới trong container cô lập: PASS. Shared/database/API build: PASS.
+Worker build: FAIL. Web typecheck: FAIL. Next build: compile thành công nhưng timeout tại Collecting page data sau 300s.
+Redis AOF lỗi từ trước dọn và còn restarting; không chỉnh volume/AOF.
+Các luồng có đăng nhập/ghi dữ liệu/provider thật chưa được chứng nhận.
+
+ĐÃ DỌN
+.pnpm-store | 53309 file | 1072871036 bytes
+.tmp/npm-cache | 233 file | 98632393 bytes
+.tmp/lp-conversion/chrome-profile | 4 file | 1219098 bytes
+.tmp/lp-conversion/chrome-profile-2 | 4 file | 1048616 bytes
+.tmp/lp-conversion/chrome-profile-3 | 4 file | 1215146 bytes
+scripts/.lp-qa-shared-shim/dist | 3 file | 4138 bytes
+.tmp-image-frame-qa | 0 file | 0 bytes
+apps/api/tsconfig.auth-session-qa.tsbuildinfo | 1 file | 87139 bytes
+apps/api/tsconfig.build.isolated.tsbuildinfo | 1 file | 420600 bytes
+apps/api/tsconfig.email-ses-qa.tsbuildinfo | 1 file | 86774 bytes
+apps/api/tsconfig.hrm-finance-qa.tsbuildinfo | 1 file | 473484 bytes
+apps/api/tsconfig.lp-cache-qa.tsbuildinfo | 1 file | 551019 bytes
+apps/api/tsconfig.security-mail.tsbuildinfo | 1 file | 88686 bytes
+apps/api/tsconfig.tsbuildinfo | 1 file | 410779 bytes
+apps/api/tsconfig.url-fetch-qa.tsbuildinfo | 1 file | 14323 bytes
+apps/web/tsconfig.tsbuildinfo | 1 file | 961916 bytes
+backups/local-sync/marketingspa.dump | 1 file | 12614617 bytes | giữ ZIP: marketingspa-db-full-20261111_224328.zip
+backups/local-sync/marketingspa.sql | 1 file | 121655349 bytes | giữ ZIP: marketingspa-db-full-20261111_224328.zip
+backups/local-sync/globals.sql | 1 file | 534 bytes | giữ ZIP: marketingspa-db-full-20261111_224328.zip
+backups/local-sync/README-RESTORE.txt | 1 file | 674 bytes | giữ ZIP: marketingspa-db-full-20261111_224328.zip
+backups/local-sync/VERIFY.txt | 1 file | 1842 bytes | giữ ZIP: marketingspa-db-full-20261111_224328.zip
+backups/local-sync/live-rowcounts.tsv | 1 file | 6860 bytes | giữ ZIP: marketingspa-db-full-20261111_224328.zip
+backups/local-sync/live-tables.tsv | 1 file | 9806 bytes | giữ ZIP: marketingspa-db-full-20261111_224328.zip
+backups/local-sync/SHA256SUMS.txt | 1 file | 330 bytes | giữ ZIP: marketingspa-db-full-20261111_224328.zip
+backups/local-sync/top-tables.tsv | 1 file | 610 bytes | giữ ZIP: marketingspa-db-full-20261111_224328.zip
+backups/github-sync/marketingspa.dump | 1 file | 13493574 bytes | giữ ZIP: backups/github-sync/marketingspa-sync-20261116.zip
+
+SẮP XẾP FILE
+HARDENING_REPORT.md -> docs/reports/history/HARDENING_REPORT.md | none
+LANDING_PAGE_BUG_AUDIT.md -> docs/reports/history/LANDING_PAGE_BUG_AUDIT.md | none
+LANDING_PAGE_BUILDER_DRAG_RESIZE_FIX_REPORT.md -> docs/reports/history/LANDING_PAGE_BUILDER_DRAG_RESIZE_FIX_REPORT.md | none
+LANDING_PAGE_BUILDER_FULL_AUDIT.md -> docs/reports/history/LANDING_PAGE_BUILDER_FULL_AUDIT.md | none
+LANDING_PAGE_INTERACTION_AUDIT.md -> docs/reports/history/LANDING_PAGE_INTERACTION_AUDIT.md | none
+LANDING_PAGE_TEMPLATES_PHASE1_AUDIT.md -> docs/reports/history/LANDING_PAGE_TEMPLATES_PHASE1_AUDIT.md | none
+LANDING_PAGE_TEMPLATES_PHASE2_REPORT.md -> docs/reports/history/LANDING_PAGE_TEMPLATES_PHASE2_REPORT.md | none
+LANDING_PAGE_TEMPLATES_PHASE3_REPORT.md -> docs/reports/history/LANDING_PAGE_TEMPLATES_PHASE3_REPORT.md | none
+MarketingAutoAZ_SaaS_Audit.xlsx -> docs/reports/saas-audit/MarketingAutoAZ_SaaS_Audit.xlsx | none
+MarketingAutoAZ_SaaS_Audit_data.json -> docs/reports/saas-audit/MarketingAutoAZ_SaaS_Audit_data.json | none
+Mockup-Tao-noi-dung-cho-mau-bang-AI.png -> docs/design/landing-page/Mockup-Tao-noi-dung-cho-mau-bang-AI.png | none
+Prompt-Nang-cap-Tao-noi-dung-tu-URL-SaaS.md -> docs/prompts/landing-page/Prompt-Nang-cap-Tao-noi-dung-tu-URL-SaaS.md | none
+Prompt-Sua-tong-the-Noi-dung-AI-cho-mau.md -> docs/prompts/landing-page/Prompt-Sua-tong-the-Noi-dung-AI-cho-mau.md | none
+Prompt-Tao-noi-dung-cho-mau-bang-AI.md -> docs/prompts/landing-page/Prompt-Tao-noi-dung-cho-mau-bang-AI.md | none
+Tu-van-Tao-nhanh-noi-dung-Landing-Page.md -> docs/prompts/landing-page/Tu-van-Tao-nhanh-noi-dung-Landing-Page.md | relative links updated
+UI_RESTORE_MANIFEST.txt -> docs/maintenance/manifests/UI_RESTORE_MANIFEST.txt | none
+WAVE1_REPORT.md -> docs/reports/history/WAVE1_REPORT.md | none
+WAVE2_PRECHECK_REPORT.md -> docs/reports/history/WAVE2_PRECHECK_REPORT.md | none
+WAVE2_REPORT.md -> docs/reports/history/WAVE2_REPORT.md | none
+WAVE3_REPORT.md -> docs/reports/history/WAVE3_REPORT.md | none
+WAVE4_REPORT.md -> docs/reports/history/WAVE4_REPORT.md | none
+WAVE5_REPORT.md -> docs/reports/history/WAVE5_REPORT.md | none
+ZALO_MARKETING_E2E_AUDIT_REPORT.md -> docs/reports/history/ZALO_MARKETING_E2E_AUDIT_REPORT.md | none
+apps/api/tsc-errors.txt -> docs/reports/history/build-diagnostics/api-tsc-errors.txt | none
+apps/web/tsc-errors.txt -> docs/reports/history/build-diagnostics/web-tsc-errors.txt | none
+
+BẢO TOÀN
+.env
+apps/api/uploads
+node_modules
+apps/api/dist
+apps/worker/dist
+packages/shared/dist
+packages/database/dist
+tmp-credit-economy-build
+tmp/module-grid-build-tACsQP
+marketingspa-db-full-20261111_224328.zip
+backups/github-sync/marketingspa-sync-20261116.zip
+.git
+
+KHÔI PHỤC
+Xem ROLLBACK_ORGANIZATION.zip, ORGANIZATION_PLAN.json và docs/maintenance/SOURCE_LAYOUT.md.
+Hai ZIP backup gốc giữ nguyên; bản giải nén có thể tái tạo đầy đủ. Cache có thể tải/tạo lại.
+
+GIỚI HẠN
+Không thể cam kết an toàn tuyệt đối hoặc pass toàn bộ. Các lỗi hồi quy/build/Redis cần xử lý riêng.
+Bộ 126 CJS được chọn không đại diện cho toàn bộ test repository.
+Giữ nguyên dữ liệu người dùng, DB/Redis volumes, các build đang giữ và các fixture/harness chưa đủ cơ sở loại bỏ.
+Không stage, commit, deploy hoặc restart ứng dụng.
+Kích thước xóa là kích thước logic, không phải dung lượng cấp phát đĩa; báo cáo và metadata Git mới ảnh hưởng tổng net.
+
+DỮ LIỆU
+EXECUTION_SUMMARY.json, TEST_COMPARISON.json, FAILED_TESTS.txt, SOURCE_VERIFICATION.json, PROTECTED_AFTER.json, DELETED.jsonl.

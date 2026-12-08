@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-28",
+  "mode": "Read-only investigation; only new report artifacts",
+  "tracked_files_checked": 4903,
+  "tracked_changed": [],
+  "tracked_missing": [],
+  "working_diff_unchanged": true,
+  "index_diff_unchanged": true,
+  "runtime_db_transaction_readonly": true,
+  "source_probes": true,
+  "source_reference_errors": [],
+  "runtime_assignment_exists": true,
+  "runtime_cross_organization_mismatch_confirmed": true,
+  "notifications_already_exist": true,
+  "application_mutations_performed": false,
+  "implementation_performed": false,
+  "live_login_or_impersonation": false,
+  "data_writes_performed": false,
+  "proposed_acceptance_tests_not_executed": 22,
+  "passed": true
+}

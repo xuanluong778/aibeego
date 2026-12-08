@@ -1,0 +1,93 @@
+AIBEEGO — ĐÃ CẬP NHẬT GIAO DIỆN MY WORK TRÊN LOCALHOST:8080
+Ngày 30/11/2026, Asia/Saigon
+
+NGUYÊN NHÂN
+Lần trước chỉ chỉnh source. Container marketingspa-web vẫn phục vụ image
+được đóng gói ngày 27/11 nên giao diện thật vẫn có danh sách 2 cột và ô
+thống kê 4 cột. Đã tái hiện trên web đang chạy; baseline.json ghi lại
+class grid gap-4 lg:grid-cols-2 và kích thước cột thực tế.
+
+ĐÃ SỬA VÀ ĐƯA VÀO BẢN ĐANG CHẠY
+- Web: aibeego-web:local-my-work-layout-20261130.
+- Đã thay riêng service web trong stack local aibeego bằng --no-deps.
+- Desktop >=1024px: 3 cột thống kê và 3 cột nhóm việc.
+- Tablet >=768px: 2 cột. Mobile: 1 cột.
+- Việc tôi giao trải toàn hàng; thẻ giao việc bên trong chia 3/2/1 cột.
+- Tiêu đề dài xuống dòng; bổ sung nhãn vùng để hỗ trợ truy cập.
+- Client chunk mới: 6827-d9d21cd3089d8cb3.js. Các manifest, HTML và RSC
+  tương ứng trỏ tới URL mới để tránh dùng bundle giao diện cũ từ cache.
+- Cập nhật deploy/local-members-avatars-topbar.yml và thêm
+  deploy/local-my-work-layout.yml để lưu cấu hình image mới.
+
+PHẠM VI PHÁT HÀNH
+Đây là bản sửa bố cục trên đúng web artifact đang chạy, không phải phát
+hành toàn bộ source nâng cấp Work/AI. API local hiện chưa có các module
+và migration của 12 prompt mới. Build toàn bộ web mới lúc này có thể gọi
+API chưa được phát hành, nên giữ hợp đồng API và mọi tính năng của image
+cũ, chỉ đưa phần bố cục vào bản local.
+
+Source chuẩn của bố cục đã ở:
+apps/web/src/app/(app)/work-management/insights-ui.tsx.
+Bản local đóng gói một hotfix xác định cho bundle đã biên dịch; patch.cjs
+kiểm tra SHA256 chính xác của hai chunk gốc trước khi sửa và dừng nếu
+artifact không khớp. Cả client và server được vá đồng bộ; chỉ dùng CSS
+đã có của sản phẩm. Artifact này là bản local có phạm vi hẹp, không thay
+thế quy trình build từ source khi phát hành toàn bộ Work/AI sau này.
+
+KHÔNG THAY ĐỔI BACKEND/DỮ LIỆU
+- API giữ nguyên container ID, image và thời điểm khởi động; đối chiếu
+  before.txt và after.txt.
+- Không chạy migration hoặc SQL; không khởi động lại API/worker/Redis/DB.
+- Các browser test chặn toàn bộ request /api/v1 bằng fixture: không
+  ghi vào tài khoản, việc thật hoặc database VPS.
+- Bản web local chỉ được thay trên Docker máy này; không deploy VPS,
+  production hoặc push GitHub.
+
+KIỂM CHỨNG TRƯỚC VÀ SAU THAY WEB
+1) Candidate riêng trên 127.0.0.1:18081:
+   1920px/1440px: 3 cột; 820px: 2 cột; 390px: 1 cột. PASS.
+2) Sau triển khai, kiểm tra lại qua đúng http://localhost:8080:
+   - Cả thống kê, nhóm việc và thẻ Việc tôi giao đúng số cột. PASS.
+   - Giữ đủ 7 nhóm và 11 thẻ giao việc trong fixture. PASS.
+   - Không tràn ngang, không pageerror hoặc lỗi tải asset. PASS.
+   - Chuyển My Work -> Tổng quan -> My Work, sau đó reload. PASS.
+3) Hồi quy chọn thành viên/avatar ở bảng việc và hộp chi tiết:
+   31 mục đạt trên desktop/mobile, cả candidate và localhost:8080.
+   Có chọn/bỏ chọn, cập nhật bộ đếm, avatar và PATCH giả lập.
+4) HTTP thực tế: /login, /pricing, /work-management/my,
+   /work-management, /work-management/calendar,
+   /work-management/dashboard và /api/v1/health đều 200.
+5) Ảnh full application do chính web phục vụ, API dùng dữ liệu tổng hợp;
+   không phải ảnh component mock độc lập như lần kiểm tra trước.
+
+GIỚI HẠN
+Không kiểm chứng mọi tính năng toàn hệ thống hoặc chất lượng AI thật.
+31 mục hồi quy xác minh hành vi web với fixture, không chứng minh thao
+tác lưu trên database thật. Các route HTTP 200 cũng không chứng minh
+toàn bộ nghiệp vụ của route đã được kiểm thử.
+Lỗi AOF Redis local đã ghi trong báo cáo audit trước vẫn nằm ngoài bản
+sửa bố cục này; không chạy công cụ phục hồi dữ liệu Redis.
+
+CÁCH MỞ
+http://localhost:8080/work-management/my
+Tải lại tab đang mở; nếu vẫn giữ giao diện cũ, nhấn Ctrl+F5 một lần.
+Không cần đăng xuất hoặc xóa dữ liệu trình duyệt.
+
+TÁI TẠO BẢN LOCAL
+docker build -t aibeego-web:local-my-work-layout-20261130 deploy/my-work-layout-20261130
+docker compose -p aibeego -f docker-compose.yml -f docker-compose.local.yml -f deploy/local-members-avatars-topbar.yml -f deploy/local-my-work-layout.yml up -d --no-deps --no-build web
+
+QUAY LẠI NẾU CẦN
+Image aibeego-web:local-members-avatars-topbar-20261127 vẫn được giữ.
+Dùng một compose override cuối cùng đặt service web về image đó rồi
+up -d --no-deps --no-build web; không cần khôi phục database cho bản CSS/JS này.
+
+CHỨNG CỨ
+baseline.json: tái hiện bản cũ trước khi sửa.
+candidate.json, live.json: kiểm tra full app bằng Chrome.
+http-smoke.json: HTTP sau triển khai.
+before.txt, after.txt: image/container trước và sau.
+artifact-release.json: danh sách artifact và băm thay đổi.
+screenshots/live-desktop-wide.png: giao diện mới ở 1920px.
+avatar-regression-live/: ảnh hồi quy chi tiết việc.
+tools/check-live.cjs: script kiểm chứng, không dùng database thật.

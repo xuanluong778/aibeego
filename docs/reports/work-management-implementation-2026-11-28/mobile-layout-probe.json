@@ -1,0 +1,217 @@
+{
+  "events": [
+    {
+      "socket": "ws://127.0.0.1:14812/_next/webpack-hmr"
+    },
+    {
+      "frame": "{\"action\":\"sync\",\"hash\":\"8fa81791dae79110\",\"errors\":[],\"warnings\":[],\"versionInfo\":{\"installed\":\"15.5.21\",\"staleness\":\"u"
+    },
+    {
+      "frame": "{\"action\":\"isrManifest\",\"data\":{\"/work-management\":true,\"/work-management/my\":true}}"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jr3p1jya",
+      "status": 200,
+      "namespaceConnected": false,
+      "text": "0{\"sid\":\"GGi1KK4yWJXG4mkwAAAq\",\"upgrades\":[\"websocket\"],\"pingInterval\":25000,\"pingTimeout\":20000,\"maxPayload\":1000000}"
+    },
+    {
+      "socket": "ws://127.0.0.1:14812/socket.io/?EIO=4&transport=websocket&sid=klvNqpNeRgGsXZmSAAAr"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jr3p58hx",
+      "status": 200,
+      "namespaceConnected": false,
+      "text": "0{\"sid\":\"klvNqpNeRgGsXZmSAAAr\",\"upgrades\":[\"websocket\"],\"pingInterval\":25000,\"pingTimeout\":20000,\"maxPayload\":1000000}"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jr3raxff&sid=klvNqpNeRgGsXZmSAAAr",
+      "status": 200,
+      "namespaceConnected": false,
+      "text": "ok"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jr3rby1z&sid=klvNqpNeRgGsXZmSAAAr",
+      "status": 200,
+      "namespaceConnected": true,
+      "text": "40/events,{\"sid\":\"QJBcM65bAryu9trHAAAs\"}"
+    },
+    {
+      "frame": "3probe"
+    },
+    {
+      "socketHttp": "http://127.0.0.1:14812/socket.io/?EIO=4&transport=polling&t=jr3t76vo&sid=klvNqpNeRgGsXZmSAAAr",
+      "status": 200,
+      "namespaceConnected": false,
+      "text": "6"
+    },
+    {
+      "console": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://127.0.0.1:14812/api/v1/work-workspaces/context",
+      "status": 200,
+      "body": {
+        "id": "197b1720-673a-40cf-a664-bc6f1d8d9dd3",
+        "email": "recipient@workqa.invalid",
+        "name": "Recipient",
+        "role": "WORK_MEMBER",
+        "organizationId": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+        "employeeId": "8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+        "permissions": [
+          "work.project.read",
+          "work.task.read",
+          "work.task.write"
+        ],
+        "homeOrganizationId": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+        "workspaceMembershipId": "876bd3b8-3356-4d77-b554-8453d4d764a2"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:14812/api/v1/work-workspaces/inbox",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "recipientUserId": "197b1720-673a-40cf-a664-bc6f1d8d9dd3",
+            "eventKey": "assignment:7143985e-53e4-42aa-937e-bd49a4940a10:0:8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+            "id": "7ee1e590-5359-4f15-8908-d1aca28d162d",
+            "organizationId": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+            "recipientId": "8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+            "actorId": "9d276f7f-5ff1-4233-9b9a-504fd2893d6b",
+            "type": "TASK_ASSIGNED",
+            "title": "Được giao việc: Checklist-only QA",
+            "body": "Bạn được giao công việc hoặc hạng mục",
+            "taskId": "7143985e-53e4-42aa-937e-bd49a4940a10",
+            "projectId": "4d0f05bb-2b4d-460e-832b-e5a20994e1d6",
+            "isRead": false,
+            "readAt": null,
+            "createdAt": "2026-11-28T10:40:13.412Z"
+          }
+        ],
+        "invitations": [],
+        "unreadCount": 1
+      }
+    },
+    {
+      "url": "http://127.0.0.1:14812/api/v1/work-workspaces/roster",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+            "name": "Bao QA",
+            "email": "recipient@workqa.invalid",
+            "code": null,
+            "isActive": true,
+            "userId": "197b1720-673a-40cf-a664-bc6f1d8d9dd3"
+          },
+          {
+            "id": "9d276f7f-5ff1-4233-9b9a-504fd2893d6b",
+            "name": "Sender",
+            "email": "sender@workqa.invalid",
+            "code": null,
+            "isActive": true,
+            "userId": "df4fb2f9-9a15-4737-9871-ffd335f69cea"
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://127.0.0.1:14812/api/v1/work-workspaces/projects",
+      "status": 200,
+      "body": [
+        {
+          "ownerUserId": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+          "id": "4d0f05bb-2b4d-460e-832b-e5a20994e1d6",
+          "organizationId": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+          "name": "Private QA",
+          "description": null,
+          "isArchived": false,
+          "createdById": "9d276f7f-5ff1-4233-9b9a-504fd2893d6b",
+          "customFieldDefs": [],
+          "createdAt": "2026-11-28T10:40:02.092Z",
+          "updatedAt": "2026-11-28T10:40:02.092Z",
+          "columns": [
+            {
+              "id": "8220bdf3-efd8-4cd5-aa93-cd63bf2d5168",
+              "projectId": "4d0f05bb-2b4d-460e-832b-e5a20994e1d6",
+              "key": "NEW",
+              "name": "New",
+              "sortOrder": 0,
+              "createdAt": "2026-11-28T10:40:02.092Z",
+              "updatedAt": "2026-11-28T10:40:02.092Z"
+            }
+          ],
+          "_count": {
+            "tasks": 2
+          }
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:14812/api/v1/work-workspaces/roster?taskId=077ba003-7f18-4673-ab10-2f9fe2060f89",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+            "name": "Bao QA",
+            "email": "recipient@workqa.invalid",
+            "code": null,
+            "isActive": true,
+            "userId": "197b1720-673a-40cf-a664-bc6f1d8d9dd3"
+          },
+          {
+            "id": "9d276f7f-5ff1-4233-9b9a-504fd2893d6b",
+            "name": "Sender",
+            "email": "sender@workqa.invalid",
+            "code": null,
+            "isActive": true,
+            "userId": "df4fb2f9-9a15-4737-9871-ffd335f69cea"
+          }
+        ]
+      }
+    },
+    {
+      "dialog": {
+        "x": 8,
+        "y": 25.3203125,
+        "width": 374,
+        "height": 793.359375,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "cssWidth": "374px",
+        "transform": "matrix(1, 0, 0, 1, -187, -396.68)"
+      }
+    }
+  ],
+  "direct": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "recipientUserId": "197b1720-673a-40cf-a664-bc6f1d8d9dd3",
+          "eventKey": "assignment:7143985e-53e4-42aa-937e-bd49a4940a10:0:8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+          "id": "7ee1e590-5359-4f15-8908-d1aca28d162d",
+          "organizationId": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+          "recipientId": "8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+          "actorId": "9d276f7f-5ff1-4233-9b9a-504fd2893d6b",
+          "type": "TASK_ASSIGNED",
+          "title": "Được giao việc: Checklist-only QA",
+          "body": "Bạn được giao công việc hoặc hạng mục",
+          "taskId": "7143985e-53e4-42aa-937e-bd49a4940a10",
+          "projectId": "4d0f05bb-2b4d-460e-832b-e5a20994e1d6",
+          "isRead": false,
+          "readAt": null,
+          "createdAt": "2026-11-28T10:40:13.412Z"
+        }
+      ],
+      "invitations": [],
+      "unreadCount": 1
+    }
+  },
+  "url": "http://127.0.0.1:14812/work-management?workspaceId=d4adfa00-00b2-46b6-b901-3116217ec5eb&projectId=4d0f05bb-2b4d-460e-832b-e5a20994e1d6&taskId=077ba003-7f18-4673-ab10-2f9fe2060f89"
+}

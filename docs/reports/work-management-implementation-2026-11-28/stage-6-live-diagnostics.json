@@ -1,0 +1,210 @@
+[
+  {
+    "at": 1795879760520,
+    "actor": "recipient",
+    "socket": "ws://127.0.0.1:14812/_next/webpack-hmr"
+  },
+  {
+    "at": 1795879760575,
+    "actor": "recipient",
+    "socket": "ws://127.0.0.1:14812/socket.io/?EIO=4&transport=websocket&sid=UZl1bCHLJX-nAuYfAABK"
+  },
+  {
+    "at": 1795879760884,
+    "actor": "recipient",
+    "inboxStatus": 200,
+    "unread": 3,
+    "invitations": 0
+  },
+  {
+    "at": 1795879760905,
+    "actor": "sender",
+    "socket": "ws://127.0.0.1:14812/_next/webpack-hmr"
+  },
+  {
+    "at": 1795879760958,
+    "actor": "sender",
+    "socket": "ws://127.0.0.1:14812/socket.io/?EIO=4&transport=websocket&sid=F2CbFuRuHG31F1G6AABN"
+  },
+  {
+    "at": 1795879761228,
+    "actor": "sender",
+    "inboxStatus": 200,
+    "unread": 0,
+    "invitations": 0
+  },
+  {
+    "at": 1795879762371,
+    "actor": "recipient",
+    "received": "42/events,[\"work:inbox-changed\",{}]"
+  },
+  {
+    "at": 1795879762373,
+    "actor": "sender",
+    "received": "42/events,[\"work:inbox-changed\",{}]"
+  },
+  {
+    "at": 1795879762698,
+    "actor": "sender",
+    "inboxStatus": 200,
+    "unread": 0,
+    "invitations": 0
+  },
+  {
+    "at": 1795879762780,
+    "actor": "recipient",
+    "inboxStatus": 200,
+    "unread": 3,
+    "invitations": 0
+  },
+  {
+    "at": 1795879763846,
+    "actor": "sender",
+    "socket": "ws://127.0.0.1:14812/_next/webpack-hmr"
+  },
+  {
+    "at": 1795879763893,
+    "actor": "sender",
+    "socket": "ws://127.0.0.1:14812/socket.io/?EIO=4&transport=websocket&sid=t5kvq-7BhylD5-jcAABQ"
+  },
+  {
+    "at": 1795879764142,
+    "actor": "sender",
+    "inboxStatus": 200,
+    "unread": 0,
+    "invitations": 0
+  },
+  {
+    "at": 1795879765213,
+    "actor": "recipient",
+    "received": "42/events,[\"work:inbox-changed\",{}]"
+  },
+  {
+    "at": 1795879765215,
+    "actor": "sender",
+    "received": "42/events,[\"work:inbox-changed\",{}]"
+  },
+  {
+    "at": 1795879765437,
+    "actor": "sender",
+    "inboxStatus": 200,
+    "unread": 0,
+    "invitations": 0
+  },
+  {
+    "at": 1795879765485,
+    "actor": "recipient",
+    "inboxStatus": 200,
+    "unread": 3,
+    "invitations": 0
+  },
+  {
+    "at": 1795879766660,
+    "actor": "recipient",
+    "socket": "ws://127.0.0.1:14812/_next/webpack-hmr"
+  },
+  {
+    "at": 1795879766712,
+    "actor": "recipient",
+    "socket": "ws://127.0.0.1:14812/socket.io/?EIO=4&transport=websocket&sid=19WeGQhw6d0-py9MAABT"
+  },
+  {
+    "at": 1795879767016,
+    "actor": "recipient",
+    "inboxStatus": 200,
+    "unread": 3,
+    "invitations": 0
+  },
+  {
+    "at": 1795879767861,
+    "actor": "sender",
+    "received": "42/events,[\"work:inbox-changed\",{}]"
+  },
+  {
+    "at": 1795879767928,
+    "actor": "recipient",
+    "received": "42/events,[\"work:inbox-changed\",{}]"
+  },
+  {
+    "at": 1795879767966,
+    "actor": "sender",
+    "inboxStatus": 200,
+    "unread": 0,
+    "invitations": 0
+  },
+  {
+    "at": 1795879768207,
+    "actor": "recipient",
+    "inboxStatus": 200,
+    "unread": 3,
+    "invitations": 0
+  },
+  {
+    "at": 1795879769334,
+    "actor": "sender",
+    "socket": "ws://127.0.0.1:14812/_next/webpack-hmr"
+  },
+  {
+    "at": 1795879769371,
+    "actor": "sender",
+    "socket": "ws://127.0.0.1:14812/socket.io/?EIO=4&transport=websocket&sid=0gD6MulFFBPkZ43sAABW"
+  },
+  {
+    "at": 1795879769717,
+    "actor": "sender",
+    "inboxStatus": 200,
+    "unread": 0,
+    "invitations": 0
+  },
+  {
+    "at": 1795879771117,
+    "actor": "recipient",
+    "received": "42/events,[\"work:inbox-changed\",{}]"
+  },
+  {
+    "at": 1795879771119,
+    "actor": "sender",
+    "received": "42/events,[\"work:inbox-changed\",{}]"
+  },
+  {
+    "at": 1795879771275,
+    "actor": "sender",
+    "inboxStatus": 200,
+    "unread": 0,
+    "invitations": 0
+  },
+  {
+    "at": 1795879771363,
+    "actor": "recipient",
+    "inboxStatus": 200,
+    "unread": 3,
+    "invitations": 0
+  },
+  {
+    "at": 1795879771950,
+    "actor": "recipient",
+    "received": "42/events,[\"work:inbox-changed\",{}]"
+  },
+  {
+    "at": 1795879772340,
+    "actor": "recipient",
+    "inboxStatus": 200
+  },
+  {
+    "at": 1795879773012,
+    "actor": "recipient",
+    "socket": "ws://127.0.0.1:14812/_next/webpack-hmr"
+  },
+  {
+    "at": 1795879773043,
+    "actor": "recipient",
+    "socket": "ws://127.0.0.1:14812/socket.io/?EIO=4&transport=websocket&sid=hefDiXa9_e-lYjyLAABZ"
+  },
+  {
+    "at": 1795879773335,
+    "actor": "recipient",
+    "inboxStatus": 200,
+    "unread": 3,
+    "invitations": 0
+  }
+]

@@ -1,0 +1,505 @@
+{
+  "release": "opinion-ai-color-20261130",
+  "baseImage": "aibeego-web:local-my-work-width-links-20261130",
+  "newClient": "6269.dec4014fab75af43.js",
+  "changes": [
+    {
+      "file": "static/chunks/6269.dec4014fab75af43.js",
+      "before": "6f892bc3770b8b2a7acf88198d398c7ce7abbbc879c665a82a4dbfd3add726e6",
+      "after": "dec4014fab75af439a6a1792a7a681c4170097314c084871128dae0b0ba13ebb",
+      "buttonClassChanges": 2
+    },
+    {
+      "file": "react-loadable-manifest.json",
+      "before": "b8c4a4538feaecd9f851fa1a0bdb3721e5e7684e83193c2c00fa3adcf34e1e32",
+      "after": "b8cbc5880837d708edca7bc137545a0b244d002040be424034b90747498c6a3f",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/middleware-react-loadable-manifest.js",
+      "before": "6cc13825cbb35afe411fb97f6b55b719b095a000ae70c11f01803a40c43d218a",
+      "after": "484d29f084ab65bef510306d7adb3e42e9079dc7d6d75a105b9e167cff25037b",
+      "referenceOnly": true
+    },
+    {
+      "file": "static/chunks/webpack-52fdf56277773be9.js",
+      "before": "c15e00566f1a54efc0bef3aa37e513c9615e28a473adc923be369e34a8a6a809",
+      "after": "e8b820ce96ba1f708594f9fb39215d3633c493a3b6f3f03e33d72a192b058101",
+      "referenceOnly": true
+    },
+    {
+      "file": "app-build-manifest.json",
+      "before": "07dd5b918ce09b3374696e8592504b7f62590cf35ba3a85c67a86f98d81defe3",
+      "after": "8afbfea4f1c0ce395c6e98bc73d5bc63361aa3b36f7fb1a91790c99b18191a57",
+      "referenceOnly": true
+    },
+    {
+      "file": "build-manifest.json",
+      "before": "6cd4b80c4e5b2f4c25e606ced53fc37488a6dcd672bf9089bd529594625e351b",
+      "after": "928e0e68cccbe1a2ae063ce0b10cab96cb85a3589ad7f37f03446b20d3bd12c5",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/_not-found.html",
+      "before": "2fb2f97cb5a7e340875934a9a9eb2cef73636594c3c0c41f71c35c0298e8659a",
+      "after": "09326dba54b6d5ec987a5f809eebc0149a4ca161e826225b9326b0f77294c44a",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/affiliate.html",
+      "before": "6580fcc797f9c1fb38025149399670dcfefb5889d78d4228fd195dd5215e159a",
+      "after": "fc23244f84d558381cd3750a4c7b4994af6cf254796b450ec057b27f3a418206",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/audit.html",
+      "before": "e9882c0ac4f9a0676b92bc60009621d78be1a0299427b0126d1e9be33216d5e1",
+      "after": "46081f61122b52f8f6af63b2b01383675c6fd3c60245f0956dbde0567a91ed03",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/billing.html",
+      "before": "aea617d2a2cba89a3e9b4e7ca8f29ce1672fa4c1309086a4b7716affbcad3fee",
+      "after": "f82bf921628af1bef60225d27974c58f5d0d640c920ed28fb339d9b7925a4b0c",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/credit-costs.html",
+      "before": "6c37a1ce5667b491beebc2f5a12f09242fd3ac01c8579239939e98c6b39b1884",
+      "after": "74ceecdbe90a8812cf9d5aa254165e880eb9242c43d6a7089caa02ff312c77ca",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/credits.html",
+      "before": "2a3dc9eaeb0e7c8fc3857ce97df813942a37534a6f373d53b1ff16bcebd3fca1",
+      "after": "4babbb64e07736b08396df6c261757960f1a6b43d04829002e705e765b21e4f5",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/integrations.html",
+      "before": "f2cdc10c48281c58ea8bb5cc71dd37344aa7439bf5b900f70fd9f41490fa2a44",
+      "after": "54216f5a4f3af56b0e438f002fcea10e9dafb72a8fea15b38b5edf91e671f53c",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/jobs.html",
+      "before": "75fda1529ede3fe0d155e6e080a15b79bbd8a2176d6ae77eec72609122509748",
+      "after": "aec6e84470b8101122127af3f173a9617d6281295236ca647cafd102751f4f3e",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/organizations.html",
+      "before": "52bd8e29631b3d073c92475035f21a712ac4072eee112e4c0eab95a6c94b2650",
+      "after": "ec582efed4509ddbeabab383f11443ae724b3014d84937e16af1695b6a886b93",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/subscriptions.html",
+      "before": "05e1f9383e064bd31f14c86334bb8cdb02c6543d99c686e419f11e6dbc9f7a76",
+      "after": "672b7c5150e13a2aa43e420ec41ad00188cc32de827d96a4d903d2f442c9131b",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/usage.html",
+      "before": "88f94a297b884a226a2590fc5918418fb52e65a83ef4e0cbc49d169c6e3f8dfa",
+      "after": "573452f4341dc894a8f187d71fb773cfbbe311eaea080f74775f958f09ef1924",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin/users.html",
+      "before": "67456a6f18b0373dee1ca11a415fd6fabc6ce6268d96915c117cd194c1153c6f",
+      "after": "5a93da7fe751e800e3db193f8b61358158715634481b43a177a7505a98bb7d8e",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/admin.html",
+      "before": "b9626efeb0bcfeabc65db0d66e409d73647b6028e9964dc37c2224d369680243",
+      "after": "97073b8d7a4a7f52d0309e64c83d2b6ce8abb44f0c0e9ccf7004b756a74fa41d",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/ads.html",
+      "before": "ba7fb5d3309239100d00dae364f43739d240ba08d023b10a23692d0ce60523bf",
+      "after": "b3c2816f0b6d08e6aed9ffbc5bf8b7a76edb89c0ae5f214ca0366bd32570bf42",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/advertising.html",
+      "before": "500dccf9b5dd36eb6f97831903912ee90535f124031e4e0e8e291783a95c95b7",
+      "after": "8d4f13c5a9c9b6e85fea794e997963b0dbe7fe08aa929bf5938216ea5efc2cbd",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/affiliate.html",
+      "before": "c317f75b32a880d7b21e99ad82ec0428f7e117f0e759283fe948ff16c24dffe1",
+      "after": "1c77dffaf4e62f6e24094df71a78decfc7ef66cb84b64534304d5ecfdd298d00",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/ai.html",
+      "before": "1e76330d0def47a0d077ad4842309cb4884ee6102c4cc05155705116c0bec711",
+      "after": "17e570be834db8ffd2a2ef00ca5ad28b130ec044f7b2eaa3cb3125654dc4a817",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/appointments.html",
+      "before": "4c00298dbd9d0e4db6c05c657d753a5eeb2c4966aa972f12dc28092ed8c8abc2",
+      "after": "3b74b0a48a8d906008c714624c1882adfeb76138b32237d41f348a229bc7b938",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/attribution.html",
+      "before": "c38edb3878a301c9b257ba0b6fee8b6243edef31343460c964aecf2dd5a34c92",
+      "after": "5572a2923427052e2c57aff5f3cd4dd250e251d09b1108d04a3c1835dbf21376",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/auto-post.html",
+      "before": "b6351a8f20b94eb22756775e60bbc21297d8aebd050dd2494b18e0a2dbe064b3",
+      "after": "bb57152e9864aaa58d5dbb747535abcf1d64789f32ccfc3ff35ccd9ed370bb9b",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/automation.html",
+      "before": "2ef8d33a2109f23ba63b71e736089556597a62a602ccc00032fbe0b8dd91766b",
+      "after": "aff76565ed28a94e98d31733d1bfc86a517fcbed5a276638759976a430ca8060",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/business-goals.html",
+      "before": "83f74bf20dae531a17bdb99177d69d99475c069b1de082565d9c90df32a590e3",
+      "after": "99f2e7479e1509d5a0fc4af777923ce849a8118ca191a55a421260f063b49b55",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/chatbot-cskh.html",
+      "before": "b3ddda2c15ec06de88a86bc9b46572f5fed6a089c7784b312152ce06236496ae",
+      "after": "1cdf87cacb4bed7a735b01b31799e22cdfa226bf7393643f49581582edb9e170",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/content-marketing.html",
+      "before": "48a91a1ca50fc9045c6e0c2593ec3ec537ec4682b4aafe4f9a061b81f1d2b60b",
+      "after": "379d955131385fce15119594e1da693ccefe981d271485a515cdd121a27b1110",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/content.html",
+      "before": "96ecc5f54418b5ac73453eee54492e1a70dc48c1d97dfcafc2386b0f06514fa4",
+      "after": "bfc4b5b13c3e484ffbf7cc048615e39b014b5390689263ded36c680464c82215",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/credits.html",
+      "before": "7f6ef32f94467b2079a673ef73f5cf8256466d97d15b0a96f8c159c4c1aa85a7",
+      "after": "d05ca2f200da082b9d13fd08e8aaa6bc9584dbd3ac66ebd091ed587c1404d2b2",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/crm.html",
+      "before": "4079520cf81c222150d8b18a33313aa0e913ea7e7cebdf66a4b83c00809a5ad8",
+      "after": "8e6427500b2679ec2911374e39ea78673e5e74c3c08f88a84073f1093754d77b",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/customers.html",
+      "before": "5aeee0fa4a0d6816f9f2c0c24571c995daf2cf3aee7b9888ca0de7fb24cb0138",
+      "after": "17c1b0ec0709ad8bef03930c8ffd179f125b633f56983507025e35605332344e",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/email-marketing.html",
+      "before": "31f9230b75e9996eba7d0b8137ca102328673befd425d21d315fe60cd2d0f891",
+      "after": "3fce22b706fa89bd84d32b25764bce7c5860cbe2f81e951e7bba7f67a12e4561",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/email-unsubscribe.html",
+      "before": "c8aa55f7209a48ef979792366552f84d1a7c4eafab0c802bc940bc9fbb5d1312",
+      "after": "0cbac8c709b1395a05e9b1a940d64a8468e8af9225a26d82253ab1b698b8e368",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/employees.html",
+      "before": "89b3b696242c1c4b77d90506aedcc2cb7f21927856e0ad014f9df7f0d629b15a",
+      "after": "5bc933630119ea67ce18afa5c65585df8ab79e406d1b668fc74d2a4756814cf9",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/facebook/data-deletion.html",
+      "before": "c9505b4e31bb06b09f727bbf1f8bc47bb72835b4fbb3d48f63805f6d7d86779f",
+      "after": "7ed93174f3fc8870e73910514636d60adc304211f2f5f5fb5c8bd377a0aa2bf7",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/facebook-integration.html",
+      "before": "dde99df5d7683f4be4b7bac5e4087fa15263c839e1223ff5dd9c2ff0af1f1c9e",
+      "after": "5587f270b3f9baadbadb3108c587a5976cc0c2b35328c381d4c3b4da84d35d27",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/finance-billing.html",
+      "before": "66f45f6d80110e6811aa84aa4e239daff15156566ade41d71ed87506c62cb648",
+      "after": "f82d07674abaacb0052ba556b707b829ea003e9ea91fe937c8438674a4d52937",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/finance.html",
+      "before": "6a81283fb61ced1308ec3699d0c6008ba943e79284fa537cb5292abb7ff00ea5",
+      "after": "a5a88aef0d4a4e75a73bbc7be0e1791e28dad63bd85999eecdb0edfa016eb6a1",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/funnel.html",
+      "before": "141c86bf49c2d28c6431ad6f6486cdd0cf54c995d5a4deb0e4bd624bb6fb7c00",
+      "after": "4933b7046511c41401aa60147dbe7591bcce46de5185d9eaaa63b08b0056ce99",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/hrm/attendance.html",
+      "before": "0b138c6a54dd5d01b3196b11c7450aa20ac8947787d4124e873d0dff883b830e",
+      "after": "c4d15f47e0f94e981b72ca69810862913fde6a8cd600a97c534854f7241f134b",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/hrm/employees.html",
+      "before": "72f2a8b167cd0ec96e3e0fe5e26873d0a39ded09b0c7eafe38b08193dafc8982",
+      "after": "b05064f6bd352d902a027ac794e3ef8e63a79223653a8e25eb2cd59708fe4345",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/hrm/leave.html",
+      "before": "03b70e2a5b5875999f5639904e9b7380dcd6c14e25e8410b76b9b0408bc526ed",
+      "after": "c96d4a771488c03332cd66a6ad7e59ea26fc1dabd04de2f07f3ec19ae71c494a",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/hrm/shifts.html",
+      "before": "5668c38cb8f3e543adebc727d6247ed9d86193f12bd9ac24c13234c472aa7cf3",
+      "after": "e288a57d7a2799d241e7fdfccf6e6777743a5cb07067f9cae8cc84823a345fbe",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/hrm.html",
+      "before": "1ca8f255b9257a67da341551a32aeb07abb087908fc0b300d58304c80c4d1724",
+      "after": "27feb316e0fcf348d1dd812b546757ca90b8d8138e4f4d21d73c72957c54824f",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/knowledge-base.html",
+      "before": "5358d9cdd7cc79298500be46be84a0fac9614c84c616cf9dffb8d52025b252a9",
+      "after": "7d758afb3a5bbc3f32fb626fbbf96310e32ce1c47aed64bc46a511f86d8df062",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/landing-pages/analytics.html",
+      "before": "175f7aaba95c8a99310f516504ca779d12f14980ee24d94e41be37fa7d959142",
+      "after": "46fbae1e5e03188ae67754e7d69e95369be18e97e613ead216158a36a1794efe",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/landing-pages/create.html",
+      "before": "1870b198395e3234463dcde4be593d8b4776b34687fce0cee2af777aae7366dd",
+      "after": "45a20885f8083e4c36a9286c5dcf812f1481201faa532c26c0efe2b562b3ea58",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/landing-pages/domain.html",
+      "before": "25b58fb9551e49bbdd598e0ead2003fb3327857b4573f244f92fe83b5b5c019f",
+      "after": "360b981c302688336e3e0efd3bf6a22dbc69a4ac194ddec468e312f4e95b264f",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/landing-pages/manage-templates.html",
+      "before": "402bef6054d0c79274fcc3bed1cc35dea8170987431e457cb9e58e7b43cfafb1",
+      "after": "e9790a6d80aca59b77e2d11581f4dc763b0d71e4f9d3cf1acd56bcfbe52e374d",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/landing-pages/pages.html",
+      "before": "58d6b053b987277818bfc2e8a1f73cdfebedcc0d1fd59a5309a1a04c801a0218",
+      "after": "ca814988b2e07e839747f1100bfb2661f9b69f414a7e047efd211345190581e9",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/landing-pages.html",
+      "before": "6da7021c118b64ea51afb4a507b2ecbc06c6d1f7c888f3cdcfda685207b6c293",
+      "after": "492ce2b286b80fc6c7e74755f7ad962e8c68e6db5c9089985451ed9aa7f7f77e",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/leads.html",
+      "before": "0d0eb0de515955c9e23cc4d4917d238afd20af807ec00a906d4c342d78ab550d",
+      "after": "b4a1c68b2a83056ccb12bf14b4c8237a6f8d2017a8bf931877020c8c0e132d9f",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/login.html",
+      "before": "676d4715d681a72817f7c183fa570dfdb2f94802243299087331461bed342fa2",
+      "after": "9ecc32a627004db9b6ce07bb21dd26af8bec4ef7ef1f67eacd9e681327d8fce4",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/marketing-autopilot.html",
+      "before": "e0c5a02f51e957f13522d1df658cf55a54bdc36952e5c083e1ea4b837c222aec",
+      "after": "29fd171bfa5a1e533e92e608ff98e47eb3c80a4a1ce8f720c22194d6d1941666",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/messages.html",
+      "before": "c55580d674b2f5048746a001a3262f321998a8ef21168a0d4a625b70a20180b5",
+      "after": "b8a8fd2660bc3dd20035e15b0dfc75afb5ba7a73ce35f44a561d1a8284204f21",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/messaging.html",
+      "before": "1947185d21ea995e6fd2d5b6b1af857a796e09cbafd9715c532b984e69843458",
+      "after": "67dea508613c4f5164a1c120a848b5fbc22a7461942101508dfd199584c1a123",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/overview.html",
+      "before": "de146dcd184c0da449dc7717874e5d17e29fa2a3c3c1bd7a342d89a2dce9bdd6",
+      "after": "4b4b27c8521b7957783db855289ed908928282f9b1608a287ac1516143bfdd97",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/pricing.html",
+      "before": "c7178d06389c90b3a9c761e806cccfd382cae1f84900342d6b19682c799cd31e",
+      "after": "42081b6929fb8b50cc82f0c2de9d9c631786ab2ac474f1c1d9f1b7c67bd807aa",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/privacy.html",
+      "before": "1530424c24ec688f139ee369241c08002043e931e83e1ebb83c59b181b759a37",
+      "after": "ad44ef1095c7954b854ca8853cb615d8709013917dfbc3c95746b39db0ede3b6",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/register.html",
+      "before": "05dc9ac84a8607911ba62e94839bfd40d40da1b5b940d1716ab2f5f85178b22a",
+      "after": "1c070ed7d5a490bde6a9cafe54fbd69febba950f3bbb06ad3073e92c1c543a0c",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/reports.html",
+      "before": "41ea00c0d0e3444886fae33f9df89b899dca32496d81717f505d83484610d3bb",
+      "after": "f70acd2e5a0d5f75b0db85a3fa79c86fe257e1e533ba86d90ec1e5f33af8f1f9",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/sales/inventory.html",
+      "before": "477a07cc078421a7d761e386952b9cfa4ef1ccf9418b284c767c6ffe54ca94d4",
+      "after": "89a2ead565b735b1d40c0c755aa703bdaad86331b40d1e05af7d904773cac063",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/sales/orders.html",
+      "before": "dbf31ae2fd3fea39d9f3b3570df9e4e471d3bd6a28d17a1a621e762505344a55",
+      "after": "a4685b5a7097cdeb6f968cc7a8e346acd7e13ed39ab5fb1053c6f244181831b2",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/sales/products.html",
+      "before": "950b2c18f9200fd5f59ca07bd96c8a7181c812adf5750ad1c6b682e078d3df21",
+      "after": "6839d913fed924ecef6e3510ec362aed1e1398911b43fa08d4503b1b5a9723b0",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/sales/purchases.html",
+      "before": "6780c0f4805f9f2b87ad3778a51f4d70cf3a5404970ec958c7f6d359760b3126",
+      "after": "ac44df48edde92c4a3f6ef71f255eb1ef27e44cd8d336075ac044d51f1efd27b",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/sales/reports.html",
+      "before": "5e12bb3c87108de8d00a8708830184ae151d2b054628d36e23f77389151d0f4c",
+      "after": "81401d5e162bfff0ca752032b32ae5d84cfba94bc6117bcc44526721be1eaad2",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/sales/stock-movements.html",
+      "before": "acc96f26f6dadc22dbfcfc974b7c36d5680ac3e212f1bceacb37af776e4dddd5",
+      "after": "74c30b02c2b06b76450ff221f80a5b160d2cc7f9e53040fe6d1428a491aec28f",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/sales/stocktake.html",
+      "before": "29c02e8b1142b8dc153fbbc3c5b0b8a7c67a960cb3a14adbc26d3a8ab2272058",
+      "after": "f2fdccec575ed002850e9bece1458c2986846c266478d8dd94e7a3366b3d5598",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/sales.html",
+      "before": "d5a063f89082fa843548d1c99f3ea5f180c5e597de2dd121c5c47e3086e26672",
+      "after": "38ad3bdf5e92460f5228d13371c999c736c4bb5a382af33c8f8dd5a7d0ad3113",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/settings.html",
+      "before": "e4e50d208fd37b941d71fbe3b8b9ad41e1d3d166f4614561b7959956d0b07909",
+      "after": "13a3b5652f26b9bf8e964a762e89b25e62e45b3a6856fe108acfb530ce3e1084",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/teleprompter.html",
+      "before": "1d4dcc5fa6bca3b2a93046492bc105e8d885538c336dd3385ca8e8397c0b0da5",
+      "after": "c1f1a4502b5a15016235f0fd39850f74b4a4fbdca031aaaf9acb2724861ab5ab",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/terms.html",
+      "before": "09e73a3c778662089ac3b7a4ea1498e9a037885ac8ef78118a639d8edc38c6a8",
+      "after": "af839f75fe72fc9bfcbccf2b6a17b08f5ffbdeb3664883f076fb284d295958a5",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management/calendar.html",
+      "before": "ad9b203e642093b710f0e2beff6490cfff0d61eecf8ee956a3a8a142955237bc",
+      "after": "4face9fd2bb5f3390548ce5f328b674ffc50da6e4d61f304d72bfed6f2c397a4",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management/dashboard.html",
+      "before": "bdd23534cd543206420e42eb462b42b23c934cc7c5dbb90687f5c4513e05ecf1",
+      "after": "6f7ab2f1e9aba41b67cd85567a05826fbd1c87b8cea655d188be116fad53ed75",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management/my.html",
+      "before": "2ccd2fde0c7fed9ca5a8fd1ec09c4da037ef4b84a303eb512b9839074ea7cc73",
+      "after": "900d1ef11e4ae31617b2fbb4cc0203f8f9cc2cb95381c77f83a398016ae96e8b",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management.html",
+      "before": "e72a82fa6edd04ed0e9628fb84aa35bd48bf671d948e6a1f82f61341d675536a",
+      "after": "45c98e38a34d341716a42fcc1916b55f93cf035eaf5442e4b136b2550b3f27b5",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/zalo-marketing.html",
+      "before": "ca3ab51f894c180098e036a7181e489c1829cef077a4b93ccdb4ebc1f68f75f3",
+      "after": "d52fe929e26475ed6e7d7c24666d1aeca3dc26e348256ea2dd3d8e55360884a7",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/middleware-build-manifest.js",
+      "before": "107fc1c6d82d5c2607f9c0349b2ea5633f533946c72cbe42820781a117ca9a74",
+      "after": "278a928899bf64f079f6085d8c92031c1bfb3d91d0c6ae3105cb9e545e6e2f03",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/pages/404.html",
+      "before": "2fb2f97cb5a7e340875934a9a9eb2cef73636594c3c0c41f71c35c0298e8659a",
+      "after": "09326dba54b6d5ec987a5f809eebc0149a4ca161e826225b9326b0f77294c44a",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/pages/500.html",
+      "before": "e2eefb00429fd105c40081f4def960fb609e072e1633fffdf7ad06c14811adcd",
+      "after": "7244724b65c9e73c28a5f8773adb6e97a9f4c451486b656f00747f2b92366823",
+      "referenceOnly": true
+    }
+  ]
+}

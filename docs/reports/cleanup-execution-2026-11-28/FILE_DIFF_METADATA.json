@@ -1,0 +1,149 @@
+{
+  "new_files": [
+    {
+      "path": ".git/objects/20/e790d7be7c7fc94438d40aa29e765abf1e630e",
+      "bytes": 2573
+    },
+    {
+      "path": ".git/objects/29/e5bfcdc84befea070e777ea4af6377e36c2ce9",
+      "bytes": 40773
+    },
+    {
+      "path": ".git/objects/35/098015cc09f913ee501455baf37cd3f3b4e17d",
+      "bytes": 252
+    },
+    {
+      "path": ".git/objects/47/2fa67465ee03716e9863fbda088a04695ad3df",
+      "bytes": 10396
+    },
+    {
+      "path": ".git/objects/47/755b9efd0dca36ceac929c4e4050dd4d0e4ecb",
+      "bytes": 744
+    },
+    {
+      "path": ".git/objects/55/62417ff0553a85ee3f9bedb2cfd5311c080c69",
+      "bytes": 18284
+    },
+    {
+      "path": ".git/objects/5a/6a6e5d69c03fcdbdde192c469ff8edbd662764",
+      "bytes": 87871
+    },
+    {
+      "path": ".git/objects/61/1ff51b1784f83b67bc95be908ceb150d7dc2d2",
+      "bytes": 810029
+    },
+    {
+      "path": ".git/objects/64/12f226e3c135af3e4a2fe33719b3275a68e102",
+      "bytes": 3690
+    },
+    {
+      "path": ".git/objects/66/c8f4d2211f0b69c22b05f3e4cd3187d6d3784f",
+      "bytes": 4294461
+    },
+    {
+      "path": ".git/objects/83/088b9de0d0f1999a86d112be4a1ba4bc4c9fd3",
+      "bytes": 7035531
+    },
+    {
+      "path": ".git/objects/92/9fa5b7b53fdaf6e036ca21e73bcef57bbde310",
+      "bytes": 2623
+    },
+    {
+      "path": ".git/objects/92/b4f221057ff0d4ad8c0b9747c30e5d482e69ae",
+      "bytes": 66081
+    },
+    {
+      "path": ".git/objects/93/f216471575706931dda4f39bae436699e07cc1",
+      "bytes": 901
+    },
+    {
+      "path": ".git/objects/9f/d43cd271ba898fc8986d236c7f28b961ca5489",
+      "bytes": 707
+    },
+    {
+      "path": ".git/objects/b5/8b91930f48d53b3e04fd1894a555b889db0357",
+      "bytes": 223
+    },
+    {
+      "path": ".git/objects/bb/d066fbbb25c2fe6e9b12bcaf1c0c25bee469de",
+      "bytes": 2173
+    },
+    {
+      "path": ".git/objects/c0/8b92448d3b8053b1db867599b771d646bbf3c3",
+      "bytes": 11434
+    },
+    {
+      "path": ".git/objects/c5/72374cfba79017daebba10c7db90c5f85c17e1",
+      "bytes": 22665
+    },
+    {
+      "path": ".git/objects/c9/687734121808c09e1a9061a71912890cb422d0",
+      "bytes": 725
+    },
+    {
+      "path": ".git/objects/cf/27d115589b4ead24f8dac0bb965d058b3192c8",
+      "bytes": 11798901
+    },
+    {
+      "path": ".git/objects/e0/8e4338f07334dc40620be618e5ed8648816131",
+      "bytes": 320
+    },
+    {
+      "path": ".git/objects/eb/792e9be2d4e6be8c9808f1364415ffb05d5c3b",
+      "bytes": 126858
+    },
+    {
+      "path": ".git/objects/f2/d5124935ff8e81c2cb06e21594a3636957c9b9",
+      "bytes": 115043
+    },
+    {
+      "path": ".git/refs/codex/turn-diffs/captures/1795835505214/d523b973-af4f-4409-8038-acb992b4f76b/base",
+      "bytes": 41
+    },
+    {
+      "path": "docs/maintenance/SOURCE_LAYOUT.md",
+      "bytes": 3812
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 1533
+    }
+  ],
+  "size_changed_files": [
+    {
+      "path": ".dockerignore",
+      "before_bytes": 303,
+      "after_bytes": 390
+    },
+    {
+      "path": ".gitignore",
+      "before_bytes": 1353,
+      "after_bytes": 1394
+    },
+    {
+      "path": ".prettierignore",
+      "before_bytes": 67,
+      "after_bytes": 136
+    },
+    {
+      "path": "docs/LANDING_PAGE_TEMPLATE_CONTENT_AI_20261114_VI.md",
+      "before_bytes": 15852,
+      "after_bytes": 15896
+    },
+    {
+      "path": "README.md",
+      "before_bytes": 8384,
+      "after_bytes": 8625
+    },
+    {
+      "path": "scripts/saas-audit-collect.cjs",
+      "before_bytes": 25419,
+      "after_bytes": 25499
+    },
+    {
+      "path": "scripts/test-landing-page-interaction-fixes.cjs",
+      "before_bytes": 4369,
+      "after_bytes": 4390
+    }
+  ]
+}

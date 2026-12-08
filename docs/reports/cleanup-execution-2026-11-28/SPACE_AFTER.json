@@ -1,0 +1,11 @@
+{
+  "scope": "Regular files in original source tree; excludes both cleanup report directories and link targets",
+  "totals": {
+    "files": 96718,
+    "bytes": 3369700923,
+    "links": 3688,
+    "directories": 11945
+  },
+  "errors": [],
+  "temporary_validation_archive_present": false
+}

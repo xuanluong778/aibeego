@@ -1,0 +1,22 @@
+const fs=require('fs'),assert=require('node:assert/strict'),{randomUUID}=require('crypto');
+require('/qa/apps/api/node_modules/reflect-metadata');
+const {PrismaClient}=require('/qa/generated-client');
+const {AssistantPendingActionService}=require('/qa/apps/api/src/assistant/write/pending-action.service');
+const db=new PrismaClient(),out='/results/work-saas-20261129',results=[];
+(async()=>{
+ if(!process.env.DATABASE_URL.includes('aibeego-work-qa-db-20261128'))throw Error('QA only');
+ const org=await db.organization.create({data:{name:'SaaS baseline diagnostic',slug:'saas-baseline-'+randomUUID()}}),role=await db.role.create({data:{organizationId:org.id,code:'OWNER',name:'Owner'}}),user=await db.user.create({data:{organizationId:org.id,roleId:role.id,name:'QA owner',email:randomUUID()+'@qa.invalid'}}),actor={...user,role:'OWNER',permissions:[]};
+ const audit={log:async()=>{}};let writes=0;
+ const execution={run:async()=>{writes++;await new Promise(r=>setTimeout(r,30));return {entityType:'qa_mock',entityId:'same-confirm-action',summary:'Mocked domain execution'}}};
+ const pending=new AssistantPendingActionService(db,audit,execution);
+ const proposal=await pending.propose(actor,{toolName:'work.create_task',args:{projectId:randomUUID(),title:'QA only'},preview:{action:'QA',tool:'work.create_task',actor:{userId:user.id,role:'OWNER',label:'Owner'},targets:[],changes:[]},requestId:randomUUID()});
+ let reads=0,release;const barrier=new Promise(r=>release=r);
+ const proxy=new Proxy(db,{get(target,key){if(key==='$transaction')return callback=>target.$transaction(tx=>callback(new Proxy(tx,{get(t,k){if(k==='assistantPendingAction')return new Proxy(t.assistantPendingAction,{get(model,m){if(m==='findFirst')return async args=>{const row=await model.findFirst(args);if(++reads===2)release();await barrier;return row};return model[m]}});return t[k]}})),{timeout:15000});return target[key]}});
+ const concurrent=new AssistantPendingActionService(proxy,audit,execution);
+ const calls=await Promise.allSettled([1,2].map(()=>concurrent.confirm(actor,{actionId:proposal.actionId,confirmToken:proposal.confirmToken,idempotencyKey:'same-key'})));
+ assert.equal(writes,2,'Diagnostic expects original code to execute twice under forced interleaving');
+ results.push({name:'Concurrent AI confirm race reproduced',status:'FINDING_CONFIRMED',domainExecutions:writes,fulfilled:calls.filter(x=>x.status==='fulfilled').length,scope:'Real PostgreSQL pending-action service, domain write stubbed, no real external action'});
+ const insights=fs.readFileSync('/qa/apps/api/src/assistant/assistant.module.ts','utf8');assert.ok(insights.includes('    WorkInsightsService,'));results.push({name:'Cron provider registered in both Assistant and Work modules',status:'FINDING_CONFIRMED',scope:'Static DI registration; duplicate runtime scheduling must be tested after consolidation'});
+ const dto=fs.readFileSync('/qa/apps/api/src/work-management/dto/work-management.dto.ts','utf8');assert.ok(!dto.includes('recurrenceRule'));results.push({name:'Recurring task backend lacks create/update DTO configuration',status:'FINDING_CONFIRMED'});
+ fs.writeFileSync(out+'/prompt-1-audit.json',JSON.stringify({status:'PASS_DIAGNOSTIC',results},null,2));console.log(JSON.stringify(results));
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>db.$disconnect());

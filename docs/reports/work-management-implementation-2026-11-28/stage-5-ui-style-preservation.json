@@ -1,0 +1,50 @@
+[
+  {
+    "file": "components/work-management/work-task-detail-modal.tsx",
+    "originalStyleAttributes": 159,
+    "removedOrChanged": 0,
+    "status": "PASS"
+  },
+  {
+    "file": "components/work-management/work-checklist-item-row.tsx",
+    "originalStyleAttributes": 40,
+    "removedOrChanged": 0,
+    "status": "PASS"
+  },
+  {
+    "file": "components/work-management/work-task-card-popovers.tsx",
+    "originalStyleAttributes": 88,
+    "removedOrChanged": 0,
+    "status": "PASS"
+  },
+  {
+    "file": "components/work-management/work-task-actions-menu.tsx",
+    "originalStyleAttributes": 25,
+    "removedOrChanged": 0,
+    "status": "PASS"
+  },
+  {
+    "file": "components/work-management/work-task-custom-fields.tsx",
+    "originalStyleAttributes": 11,
+    "removedOrChanged": 0,
+    "status": "PASS"
+  },
+  {
+    "file": "components/layout/messages-header-icon.tsx",
+    "originalStyleAttributes": 18,
+    "removedOrChanged": 0,
+    "status": "PASS"
+  },
+  {
+    "file": "app/(app)/work-management/page.tsx",
+    "originalStyleAttributes": 94,
+    "removedOrChanged": 0,
+    "status": "PASS"
+  },
+  {
+    "file": "app/(app)/work-management/insights-ui.tsx",
+    "originalStyleAttributes": 64,
+    "removedOrChanged": 0,
+    "status": "PASS"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "generated_validation_archive_removed": {
+    "path": ".tmp/cleanup-validation/source-before.tar.gz",
+    "bytes": 102865898,
+    "created_by_this_run": true
+  },
+  "tools_moved_to": "docs/reports/cleanup-execution-2026-11-28/tools",
+  "empty_directories_removed": [
+    ".tmp/cleanup-validation",
+    "backups/local-sync"
+  ],
+  "original_workspace_deletion_totals_exclude_generated_archive": true
+}

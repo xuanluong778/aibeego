@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "apiHealth": 200,
+  "jobs": [
+    {
+      "_count": {
+        "_all": 1
+      },
+      "kind": "WORK_PLAN",
+      "status": "DONE"
+    }
+  ],
+  "plans": [
+    {
+      "status": "APPLIED",
+      "complete": true,
+      "tasks": 2
+    }
+  ],
+  "reports": [
+    {
+      "status": "READY",
+      "credits": 20
+    },
+    {
+      "status": "READY",
+      "credits": 20
+    }
+  ],
+  "localProviderCalls": 8,
+  "providerPurposes": [
+    "ASSIST",
+    "PLAN",
+    "REPORT"
+  ],
+  "smtpMessagesCaptured": 18,
+  "externalProviderCalls": 0,
+  "production": false,
+  "workScheduler": "Work plan processed automatically by application after explicit HTTP confirmation"
+}

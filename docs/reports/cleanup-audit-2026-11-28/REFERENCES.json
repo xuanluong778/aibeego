@@ -1,0 +1,1054 @@
+{
+  "backups/github-sync": [
+    {
+      "file": "backups/github-sync/README.md",
+      "line": 19,
+      "kind": "documentation",
+      "input_hint": false
+    }
+  ],
+  "backups/local-sync": [
+    {
+      "file": "DEPLOY-LOCAL-DOCKER.md",
+      "line": 71,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "DEPLOY-LOCAL-DOCKER.md",
+      "line": 73,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "DEPLOY-LOCAL-DOCKER.md",
+      "line": 74,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "DEPLOY-LOCAL-DOCKER.md",
+      "line": 184,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "DEPLOY-LOCAL-DOCKER.md",
+      "line": 340,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/DEPLOY-LOCAL-DOCKER.md",
+      "line": 71,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/DEPLOY-LOCAL-DOCKER.md",
+      "line": 73,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/DEPLOY-LOCAL-DOCKER.md",
+      "line": 74,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/DEPLOY-LOCAL-DOCKER.md",
+      "line": 184,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/DEPLOY-LOCAL-DOCKER.md",
+      "line": 340,
+      "kind": "documentation",
+      "input_hint": false
+    }
+  ],
+  "tmp/admin-credit-costs-20261122": [
+    {
+      "file": "docs/admin-credit-costs-20261122.md",
+      "line": 15,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/admin-credit-costs-20261122.md",
+      "line": 18,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/deploy-local-admin-credit-costs.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-admin-credit-costs.cjs",
+      "line": 2,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/verify-local-admin-credit-costs.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/content-flat20-20261122": [
+    {
+      "file": "docs/content-flat20-20261122.md",
+      "line": 15,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/deploy-content-flat20.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-content-flat20.cjs",
+      "line": 2,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/verify-content-flat20.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/content-success20-20261122": [
+    {
+      "file": "docs/content-success20-20261122.md",
+      "line": 14,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/deploy-content-success20.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-content-success20.cjs",
+      "line": 2,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/verify-content-success20.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/credit-costs-review-20261122": [
+    {
+      "file": "docs/credit-costs-review-20261122.md",
+      "line": 67,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/deploy-credit-costs-review.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/inspect-current-credit-costs.cjs",
+      "line": 2,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-credit-costs-review.cjs",
+      "line": 2,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/verify-credit-costs-review.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": true
+    }
+  ],
+  "tmp/credit-economy-20261122": [
+    {
+      "file": "docs/credit-economy-20261122.md",
+      "line": 75,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/deploy-local-credit-economy.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-credit-economy.cjs",
+      "line": 2,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/verify-local-credit-economy.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/template-bulk-route-fix-20261122": [
+    {
+      "file": "docs/landing-page-template-bulk-route-fix-20261122.md",
+      "line": 21,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-template-bulk-route-fix.cjs",
+      "line": 5,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/verify-local-template-bulk-route.cjs",
+      "line": 41,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  ".tmp/lp-conversion": [
+    {
+      "file": "docs/LANDING_PAGE_CONVERSION_CONTENT_20261115_VI.md",
+      "line": 9,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/LANDING_PAGE_CONVERSION_CONTENT_20261115_VI.md",
+      "line": 22,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/LANDING_PAGE_COUNTDOWN_AI_PRESERVE_20261115_VI.md",
+      "line": 20,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/LANDING_PAGE_COUNTDOWN_AI_PRESERVE_20261115_VI.md",
+      "line": 24,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/LANDING_PAGE_CRO_RESPONSIVE_20261115_VI.md",
+      "line": 78,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/LANDING_PAGE_CTA_DRAG_20261115_VI.md",
+      "line": 22,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-conversion.cjs",
+      "line": 5,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-conversion.cjs",
+      "line": 23,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  ".tmp/lp-seo-editorial": [
+    {
+      "file": "docs/LANDING_PAGE_CONVERSION_CONTENT_20261115_VI.md",
+      "line": 52,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/LANDING_PAGE_SEO_SOURCE_EDITORIAL_20261114_VI.md",
+      "line": 30,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/LANDING_PAGE_URL_SAAS_AUDIT_20261114_VI.md",
+      "line": 47,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/canary-landing-page-seo-editorial.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/canary-landing-page-seo-editorial.cjs",
+      "line": 11,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/canary-landing-page-seo-editorial.cjs",
+      "line": 13,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/canary-landing-page-seo-editorial.cjs",
+      "line": 22,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-seo-editorial.cjs",
+      "line": 4,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-seo-editorial.cjs",
+      "line": 5,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-seo-editorial.cjs",
+      "line": 6,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-seo-editorial.cjs",
+      "line": 33,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-seo-editorial.cjs",
+      "line": 58,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-seo-editorial.cjs",
+      "line": 61,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-seo-editorial.cjs",
+      "line": 63,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-landing-page-seo-editorial.ts",
+      "line": 10,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-landing-page-url-upgrade.ts",
+      "line": 80,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-landing-page-url-upgrade.ts",
+      "line": 81,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  ".tmp/mobile-audit": [
+    {
+      "file": "docs/LANDING_PAGE_MOBILE_RESPONSIVE_20261114_VI.md",
+      "line": 28,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-mobile-templates.cjs",
+      "line": 242,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-mobile-templates.cjs",
+      "line": 263,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  ".tmp/countdown-bounds": [
+    {
+      "file": "docs/LANDING_PAGE_REGISTRATION_BOUNDS_20261114_VI.md",
+      "line": 13,
+      "kind": "documentation",
+      "input_hint": false
+    }
+  ],
+  ".tmp/lp-template-content": [
+    {
+      "file": "docs/LANDING_PAGE_TEMPLATE_CONTENT_AI_20261114_VI.md",
+      "line": 91,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-content.cjs",
+      "line": 13,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-content.cjs",
+      "line": 216,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-content.cjs",
+      "line": 225,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-content.cjs",
+      "line": 277,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-content.cjs",
+      "line": 334,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  ".tmp/pricing-qa": [
+    {
+      "file": "docs/LANDING_PAGE_TEMPLATE_PRICING_20261114_VI.md",
+      "line": 47,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-pricing.cjs",
+      "line": 8,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-template-pricing.cjs",
+      "line": 10,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  ".tmp/pricing-deploy": [
+    {
+      "file": "docs/LANDING_PAGE_TEMPLATE_PRICING_20261114_VI.md",
+      "line": 51,
+      "kind": "documentation",
+      "input_hint": false
+    }
+  ],
+  ".tmp/lp-url-content": [
+    {
+      "file": "docs/LANDING_PAGE_TEMPLATE_URL_CONTENT_20261114_VI.md",
+      "line": 56,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/canary-landing-page-template-url.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/canary-landing-page-template-url.cjs",
+      "line": 31,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-url-submit.cjs",
+      "line": 4,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-template-url-submit.cjs",
+      "line": 5,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-template-url-submit.cjs",
+      "line": 63,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-url-submit.cjs",
+      "line": 79,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-url.cjs",
+      "line": 4,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-template-url.cjs",
+      "line": 5,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-template-url.cjs",
+      "line": 72,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-url.cjs",
+      "line": 90,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-landing-page-template-url.cjs",
+      "line": 93,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/rag-source-qa": [
+    {
+      "file": "docs/rag-external-sources-20261120.md",
+      "line": 43,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-rag-source-qa.cjs",
+      "line": 24,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-rag-source-qa.cjs",
+      "line": 25,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-rag-source-ui.cjs",
+      "line": 8,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/local-sales-release-20261121": [
+    {
+      "file": "docs/sales-product-import-20261121.md",
+      "line": 11,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/sales-product-import-20261121.md",
+      "line": 14,
+      "kind": "documentation",
+      "input_hint": false
+    }
+  ],
+  "tmp/sales-import-qa": [
+    {
+      "file": "docs/sales-product-import-20261121.md",
+      "line": 80,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-sales-import-qa.cjs",
+      "line": 6,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-sales-product-import.cjs",
+      "line": 17,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/local-product-ux-release-20261121": [
+    {
+      "file": "docs/sales-product-ux-20261121.md",
+      "line": 20,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "docs/sales-product-ux-20261121.md",
+      "line": 29,
+      "kind": "documentation",
+      "input_hint": false
+    }
+  ],
+  "tmp/sales-products-qa": [
+    {
+      "file": "docs/sales-products-entry-20261121.md",
+      "line": 53,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-sales-product-import.cjs",
+      "line": 480,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-sales-product-ux.cjs",
+      "line": 165,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-sales-products.cjs",
+      "line": 158,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-sales-products.cjs",
+      "line": 434,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-sales-woocommerce.cjs",
+      "line": 476,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/local-woocommerce-release-20261121": [
+    {
+      "file": "docs/sales-woocommerce-import-20261121.md",
+      "line": 41,
+      "kind": "documentation",
+      "input_hint": false
+    }
+  ],
+  "tmp/local-woocommerce-urlfix-20261121": [
+    {
+      "file": "docs/sales-woocommerce-import-20261121.md",
+      "line": 54,
+      "kind": "documentation",
+      "input_hint": false
+    }
+  ],
+  "tmp/six-month-bonus-20261122": [
+    {
+      "file": "docs/six-month-plan-bonus-20261122.md",
+      "line": 13,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/deploy-local-six-month-bonus.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-six-month-bonus.cjs",
+      "line": 2,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/verify-local-pro-6m-price.cjs",
+      "line": 65,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/subscription-pricing-ui": [
+    {
+      "file": "docs/subscription-tiers-20261122.md",
+      "line": 103,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-subscription-pricing-ui.cjs",
+      "line": 10,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "review-code": [
+    {
+      "file": "review-code/Flow/README.md",
+      "line": 3,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "review-code.md",
+      "line": 3,
+      "kind": "documentation",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/generate-accurate-flows.cjs",
+      "line": 1409,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/generate-accurate-flows.cjs",
+      "line": 1478,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/generate-accurate-flows.cjs",
+      "line": 1561,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/split-flows.cjs",
+      "line": 15,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/split-flows.cjs",
+      "line": 46,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/split-flows.cjs",
+      "line": 98,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "chatbot_cskh_bundle_20260702_132020": [
+    {
+      "file": "scripts/audit-chatbot-bundle-sql.cjs",
+      "line": 11,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/local-subscription-release-20261122": [
+    {
+      "file": "scripts/deploy-local-subscription-release.cjs",
+      "line": 4,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-local-subscription-release.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/prepare-local-subscription-worker.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-local-subscription-image.cjs",
+      "line": 2,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/verify-local-subscription-release.cjs",
+      "line": 5,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/subscription-tiers-api": [
+    {
+      "file": "scripts/prepare-credit-economy.cjs",
+      "line": 33,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/prepare-six-month-bonus.cjs",
+      "line": 22,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/prepare-six-month-bonus.cjs",
+      "line": 23,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/test-local-subscription-image.cjs",
+      "line": 13,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/test-local-subscription-image.cjs",
+      "line": 14,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/test-subscription-tiers.cjs",
+      "line": 22,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/test-subscription-tiers.cjs",
+      "line": 23,
+      "kind": "code/config",
+      "input_hint": true
+    }
+  ],
+  "tmp/sales-product-ux-qa": [
+    {
+      "file": "scripts/prepare-sales-product-ux-qa.cjs",
+      "line": 8,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-sales-product-ux.cjs",
+      "line": 12,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/sales-woocommerce-qa": [
+    {
+      "file": "scripts/prepare-sales-woocommerce-qa.cjs",
+      "line": 6,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-sales-woocommerce.cjs",
+      "line": 564,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/subscription-tiers-qa": [
+    {
+      "file": "scripts/prepare-subscription-tiers-qa.cjs",
+      "line": 6,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-subscription-tiers.cjs",
+      "line": 255,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  ".tmp/lp-content-v2": [
+    {
+      "file": "scripts/qa-landing-page-content-v2-access.cjs",
+      "line": 2,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-content-v2-browser.cjs",
+      "line": 4,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-content-v2-browser.cjs",
+      "line": 5,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-landing-page-content-v2-browser.cjs",
+      "line": 6,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/test-landing-page-template-content-v2.ts",
+      "line": 18,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  ".tmp/work-ui": [
+    {
+      "file": "scripts/qa-work-management-components.cjs",
+      "line": 13,
+      "kind": "code/config",
+      "input_hint": true
+    }
+  ],
+  ".tmp/work-qa": [
+    {
+      "file": "scripts/qa-work-management-live.cjs",
+      "line": 48,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-work-management-live.cjs",
+      "line": 60,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-work-management-live.cjs",
+      "line": 63,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/run-landing-page-url-upgrade-tests.cjs",
+      "line": 5,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/test-landing-page-button-drag.cjs",
+      "line": 3,
+      "kind": "code/config",
+      "input_hint": true
+    }
+  ],
+  ".tmp/work-actions": [
+    {
+      "file": "scripts/qa-work-task-actions-page.cjs",
+      "line": 46,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-work-task-actions-page.cjs",
+      "line": 47,
+      "kind": "code/config",
+      "input_hint": false
+    },
+    {
+      "file": "scripts/qa-work-task-actions.cjs",
+      "line": 18,
+      "kind": "code/config",
+      "input_hint": true
+    },
+    {
+      "file": "scripts/qa-work-task-actions.cjs",
+      "line": 19,
+      "kind": "code/config",
+      "input_hint": true
+    }
+  ],
+  ".tmp/work-member-avatars": [
+    {
+      "file": "scripts/qa-work-task-member-avatars.cjs",
+      "line": 12,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "MarketingAutoAZ_SaaS_Audit": [
+    {
+      "file": "scripts/saas-audit-collect.cjs",
+      "line": 12,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  ".tmp/image-frame-browser-qa": [
+    {
+      "file": "scripts/test-landing-page-image-frame-release-browser.cjs",
+      "line": 9,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/rag-markdown-ui": [
+    {
+      "file": "scripts/test-rag-markdown-ui.cjs",
+      "line": 9,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/sales-prompt4-ui": [
+    {
+      "file": "scripts/test-sales-prompt4-ui.cjs",
+      "line": 12,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/sidebar-flyout-qa": [
+    {
+      "file": "scripts/test-sidebar-flyout-ui.cjs",
+      "line": 10,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ],
+  "tmp/pro-6m-price-20261122": [
+    {
+      "file": "scripts/update-local-pro-6m-price.cjs",
+      "line": 7,
+      "kind": "code/config",
+      "input_hint": false
+    }
+  ]
+}

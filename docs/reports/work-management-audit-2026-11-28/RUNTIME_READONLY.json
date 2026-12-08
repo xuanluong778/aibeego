@@ -1,0 +1,42 @@
+{
+  "database": {
+    "label": "API configured PostgreSQL; different from local PostgreSQL container",
+    "database": "marketingspa",
+    "endpoint_fingerprint": "c99614eb4fd5b7f8db9dbdde61ef51887bb0fe13b57bb8f682bd2bfb530c4c2f",
+    "host_and_port_omitted_from_report": true
+  },
+  "files": {
+    "work-management.service.js": {
+      "sha256": "1d422f742758e905b8bf89df159e06e7a42eee1b4931c67c6fd7c54af85becdf",
+      "checklistAssigneeCode": true,
+      "checklistDDL": false,
+      "linkedEmployeeResolver": false
+    },
+    "work-management.scope.js": {
+      "sha256": "3053fa064e681f91a646fb725498bbc706365f4150cd5b1b3658c9d280b68425",
+      "checklistAssigneeCode": false,
+      "checklistDDL": false,
+      "linkedEmployeeResolver": true
+    },
+    "work-management-schema.service.js": {
+      "sha256": "876366ed6128b35f00229047b0be8c73bf17a998908024ff055db70e9d9319e8",
+      "checklistAssigneeCode": false,
+      "checklistDDL": true,
+      "linkedEmployeeResolver": false
+    },
+    "work-insights.service.js": {
+      "sha256": "682a4d0b02b064596d50067c31bac7969b704a110dc764e115db6c25dace105b",
+      "checklistAssigneeCode": false,
+      "checklistDDL": false,
+      "linkedEmployeeResolver": false
+    },
+    "work-collab.service.js": {
+      "sha256": "9dcc3ad03cd10737a768cfcbd693a597cecb7bf5954a4d716ea20bf51a4064a6",
+      "checklistAssigneeCode": false,
+      "checklistDDL": false,
+      "linkedEmployeeResolver": true
+    }
+  },
+  "permissionShadow": false,
+  "schema_log_evidence": []
+}

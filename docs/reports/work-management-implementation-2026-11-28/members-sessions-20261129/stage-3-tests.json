@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Manual invitation reserves one seat and delivers one registration link",
+      "status": "PASS"
+    },
+    {
+      "name": "Invite OTP accepts no company name and does not create a company",
+      "status": "PASS"
+    },
+    {
+      "name": "Wrong OTP is rejected without granting membership",
+      "status": "PASS"
+    },
+    {
+      "name": "Verified invite creates WORK_ONLY identity without company, trial, wallet or affiliate",
+      "status": "PASS"
+    },
+    {
+      "name": "Registration does not silently accept invitation or expose work",
+      "status": "PASS"
+    },
+    {
+      "name": "Accepted invite creates one scoped membership and no extra reservation",
+      "status": "PASS"
+    },
+    {
+      "name": "Global API boundary denies paid modules even when sponsor is Pro",
+      "status": "PASS"
+    },
+    {
+      "name": "Invited Google account also creates no company or personal trial",
+      "status": "PASS"
+    },
+    {
+      "name": "An email mismatch cannot register against someone else invitation",
+      "status": "PASS"
+    },
+    {
+      "name": "Declining a pending invitation frees its held seat",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent manual invitations stop at owner plus nine recipients",
+      "status": "PASS"
+    }
+  ]
+}

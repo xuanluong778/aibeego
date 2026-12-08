@@ -1,0 +1,34 @@
+{
+  "tracked_before": 4928,
+  "moved": 25,
+  "moved_content_valid": true,
+  "move_errors": [],
+  "missing_unplanned": [],
+  "modified": [
+    ".dockerignore",
+    ".gitignore",
+    ".prettierignore",
+    "README.md",
+    "docs/LANDING_PAGE_TEMPLATE_CONTENT_AI_20261114_VI.md",
+    "scripts/saas-audit-collect.cjs",
+    "scripts/test-landing-page-interaction-fixes.cjs"
+  ],
+  "unexpected_modified": [],
+  "application_source_unchanged": true,
+  "syntax": [
+    {
+      "file": "scripts/saas-audit-collect.cjs",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "file": "scripts/test-landing-page-interaction-fixes.cjs",
+      "passed": true,
+      "error": ""
+    }
+  ],
+  "broken_checked_links": [],
+  "git_diff_check": 0,
+  "git_diff_check_output": "warning: in the working copy of '.prettierignore', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/LANDING_PAGE_TEMPLATE_CONTENT_AI_20261114_VI.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/saas-audit-collect.cjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/test-landing-page-interaction-fixes.cjs', LF will be replaced by CRLF the next time Git touches it\n",
+  "passed": true
+}

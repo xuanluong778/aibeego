@@ -1,0 +1,78 @@
+{
+  "release": "my-work-layout-20261130",
+  "baseImage": "aibeego-web:local-members-avatars-topbar-20261127",
+  "newClient": "6827-d9d21cd3089d8cb3.js",
+  "newRuntime": "webpack-52fdf56277773be9.js",
+  "changes": [
+    {
+      "file": "static/chunks/6827-d9d21cd3089d8cb3.js",
+      "before": "7ad98f4675ee4d4495d128143ee442690d381ee6d1a0edad68074b3b475d9925",
+      "after": "d9d21cd3089d8cb3c5665baf826d50c81ad7c81a5c9a0131de49fefc4cf31184"
+    },
+    {
+      "file": "server/chunks/8247.js",
+      "before": "ff7858fe8734da92c5bb19d0e8de91c0841178d4e0a88fa09d12c3c5fc74e050",
+      "after": "e39660bc17f4dbdf0c245678b4357017745e9ee84e4dd2d2a285b5f9867d9cf5"
+    },
+    {
+      "file": "app-build-manifest.json",
+      "before": "509b1a1cc5c2950b4e82493a47758c9e654c74633c78edabfa7900a873b7cd85",
+      "after": "0300d74cce8d69af94608bc596aa80578083f10378cc57fac407f04059cff0cb",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/(app)/work-management/calendar/page_client-reference-manifest.js",
+      "before": "4cd7a4806b77bcfbf6211d9b8da123bdef543ec8264477c8c31fd2ee5e49769e",
+      "after": "0dbfe48217eed90345fd3a23ca64d07f96acf487f127807e51acd6aa44a532e3",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/(app)/work-management/dashboard/page_client-reference-manifest.js",
+      "before": "880dcc67ca81b8aff8455adce7e88aa45d355ca6fd8eaf6f3f33fa55ad35d087",
+      "after": "6518d7f75acf64f9f10295b74fb2367153c980da71d337e056e82b4cb8384751",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/(app)/work-management/my/page_client-reference-manifest.js",
+      "before": "835d8f50527f7000dce7bd0ef445b8808ca90c9cd3a22f32d6c7007cb34fd2e2",
+      "after": "d052326b87a9bc4408e4746ea28abcef5a06b9f052b2e2c2a6f7dcd1c0f71d1f",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management/calendar.html",
+      "before": "99c3f745469df898bc0a2c9c071de4fc788b0490286ae8741dcd568895248764",
+      "after": "a015724566125897de57ed720bca70315ce62b768ebbb494bae1a13e69dd9ac1",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management/calendar.rsc",
+      "before": "ed47d49c878569bb7624f48b850ae744bed25e8ba2cd08cd6e32e0255ffb8ed9",
+      "after": "b3c050d282b63d1f62a2e6127fbe4ad34e3ece071c62e97a431046af18cdc147",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management/dashboard.html",
+      "before": "a04a810072307fad021c48c6f0ada9bc56584aaf23abdb1c70cbdd15a40c72d7",
+      "after": "8b9e67d939b80cd1a418dec86efd61e6fa9414e079be907ab38edf5a85e7c797",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management/dashboard.rsc",
+      "before": "823e0eb020ac9ba69d33a9996f69b7632ba202db8e8e0076f6a4bd30c0b8b82b",
+      "after": "c182b63b9d1c222ae7ee2136c73e4df12fd47cecaae14f73dbfa3a00818e3ee2",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management/my.html",
+      "before": "570134b8c66c75f57fcaac8d447047dd86cfe0edf26c647ff087e18e97d0f5b5",
+      "after": "6f54cc6a2134404c93b1f463692bf5725b6517f5f6f9397854865f9d9d3beb80",
+      "referenceOnly": true
+    },
+    {
+      "file": "server/app/work-management/my.rsc",
+      "before": "072404a7ea5fe5371fd1b42b6557019fda8e6a907a2300fc1e60ad75ee847ccb",
+      "after": "8f20a31bea8cdd6dad8125ef13b85810fa394a4fd1cfdf294eeaab3160d65430",
+      "referenceOnly": true
+    }
+  ]
+}

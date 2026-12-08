@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Primary unpaid profile can read its account inbox without payment redirect",
+      "status": "PASS",
+      "durationMs": 2459
+    },
+    {
+      "name": "Manager can read a team task with read capability but cannot delete it",
+      "status": "PASS",
+      "durationMs": 122
+    },
+    {
+      "name": "An arbitrary workspace header cannot inherit the primary OWNER role",
+      "status": "PASS",
+      "durationMs": 32
+    },
+    {
+      "name": "Assigning through the existing member picker delivers a live invitation within five seconds",
+      "status": "PASS",
+      "durationMs": 1533
+    },
+    {
+      "name": "Only the invited account can accept and open the shared task",
+      "status": "PASS",
+      "durationMs": 1668
+    },
+    {
+      "name": "Task sharing exposes one task and its count, without sibling project content",
+      "status": "PASS",
+      "durationMs": 253
+    },
+    {
+      "name": "Assigned profile edits the title through the existing task dialog",
+      "status": "PASS",
+      "durationMs": 582
+    },
+    {
+      "name": "Checklist toggle persists with a stable item ID and stale versions return 409",
+      "status": "PASS",
+      "durationMs": 786
+    },
+    {
+      "name": "Existing member popover grants VIEW and the recipient controls update without reload",
+      "status": "PASS",
+      "durationMs": 910
+    },
+    {
+      "name": "Editor cannot replace the sender, manage checklist structure, archive or self-grant permissions",
+      "status": "PASS",
+      "durationMs": 981
+    },
+    {
+      "name": "Uploader has edit rights but cannot delete a file without the explicit sender grant",
+      "status": "PASS",
+      "durationMs": 598
+    },
+    {
+      "name": "FULL grants file deletion without granting task or checklist deletion",
+      "status": "PASS",
+      "durationMs": 829
+    },
+    {
+      "name": "A task grant does not allow deleting or reading project-only documents",
+      "status": "PASS",
+      "durationMs": 215
+    },
+    {
+      "name": "Revocation removes My Work and stale notification content and clears the open task",
+      "status": "PASS",
+      "durationMs": 2161
+    },
+    {
+      "name": "Undated assignment appears in My Work and opens through its existing link",
+      "status": "PASS",
+      "durationMs": 3182
+    },
+    {
+      "name": "Task dialog remains usable at mobile width",
+      "status": "PASS",
+      "durationMs": 493
+    },
+    {
+      "name": "Only the sender archives, restores and soft-deletes the task",
+      "status": "PASS",
+      "durationMs": 888
+    },
+    {
+      "name": "No new browser runtime exception occurred",
+      "status": "PASS",
+      "durationMs": 1
+    }
+  ],
+  "case": {
+    "projectId": "bbb56d57-4232-4303-a8e4-63495b930072",
+    "taskId": "62cce79e-e944-4412-b12a-f4e6c7de49b7"
+  },
+  "runtimeErrors": []
+}

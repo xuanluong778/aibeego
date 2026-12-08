@@ -1,0 +1,9 @@
+{
+  "baselineErrors": 125,
+  "currentErrors": 125,
+  "baselineExit": 2,
+  "currentExit": 2,
+  "newDiagnostics": [],
+  "scope": "Web code-only TypeScript; existing baseline errors remain",
+  "status": "PASS_NO_NEW_DIAGNOSTICS"
+}

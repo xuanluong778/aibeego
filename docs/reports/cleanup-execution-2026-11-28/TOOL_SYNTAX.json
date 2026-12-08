@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "file": "browser-smoke.cjs",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "file": "build-check.cjs",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "file": "prisma-generate.cjs",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "file": "run-offline.cjs",
+      "passed": true,
+      "error": ""
+    },
+    {
+      "file": "create-build-snapshot.py",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

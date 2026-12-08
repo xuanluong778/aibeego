@@ -1,0 +1,38 @@
+{
+  "scope": "Source-extracted methods, mocked DB; not live E2E and no code/data mutation",
+  "probes": [
+    {
+      "id": "PROBE-01",
+      "source": "WorkManagementService.softDeleteTask + actual assertCanWriteTask",
+      "precondition": "Controller work.task.write permission has already been satisfied",
+      "observed": "A watcher can soft-delete a related task without an explicit task-delete grant",
+      "confirmed": true,
+      "database": "in-memory only"
+    },
+    {
+      "id": "PROBE-02",
+      "source": "Unchanged WorkInsightsService.myWork",
+      "input": "Directly assigned NEW task without deadline",
+      "observed": "Task is returned by the mocked query but placed in no displayed My Work bucket",
+      "confirmed": true,
+      "database": "in-memory only"
+    },
+    {
+      "id": "PROBE-03",
+      "source": "Unchanged WorkCollabService.listNotifications",
+      "input": "Authenticated user with employeeId=null",
+      "observed": "Returns [] without consulting notification rows or email fallback",
+      "confirmed": true,
+      "database": "in-memory only"
+    },
+    {
+      "id": "PROBE-04",
+      "source": "Unchanged WorkInsightsService.myWork",
+      "input": "Related task where recipient is only a watcher (as updateTask uses for checklist assignees)",
+      "observed": "No followed/checklist-assigned bucket; all displayed buckets remain empty",
+      "confirmed": true,
+      "database": "in-memory only"
+    }
+  ],
+  "all_confirmed": true
+}

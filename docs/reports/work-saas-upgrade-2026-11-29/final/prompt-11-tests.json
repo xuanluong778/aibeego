@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Report timezone boundaries and quiet hours respect DST and local dates",
+      "status": "PASS"
+    },
+    {
+      "name": "Facts contain only tasks currently visible to each account",
+      "status": "PASS"
+    },
+    {
+      "name": "An empty authorized report needs no provider call or credit",
+      "status": "PASS"
+    },
+    {
+      "name": "Counts cover 1206 tasks while examples stay bounded and clearly labeled",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent generation uses one provider call and one private report",
+      "status": "PASS"
+    },
+    {
+      "name": "Company owners and foreign accounts cannot read another recipient private report",
+      "status": "PASS"
+    },
+    {
+      "name": "Fabricated source IDs and disciplinary output cannot enter an AI report",
+      "status": "PASS"
+    },
+    {
+      "name": "Newly created tasks do not invalidate a historical report snapshot",
+      "status": "PASS"
+    },
+    {
+      "name": "Revoked task access blocks cached report contents",
+      "status": "PASS"
+    },
+    {
+      "name": "Permissions are rechecked after AI returns before exposing the narrative",
+      "status": "PASS"
+    },
+    {
+      "name": "Schedules default off, are owner-only and reject quiet-hour delivery times",
+      "status": "PASS"
+    },
+    {
+      "name": "Repeated scans and processors deliver one report and one notification per recipient",
+      "status": "PASS"
+    },
+    {
+      "name": "Turning off a schedule or revoking a recipient prevents delayed reports",
+      "status": "PASS"
+    },
+    {
+      "name": "Quiet-hour deferral keeps the durable job pending without consuming retry or AI budget",
+      "status": "PASS"
+    },
+    {
+      "name": "Accounts without an HR employee profile still receive and read report notifications",
+      "status": "PASS"
+    }
+  ],
+  "provider": "deterministic narrative double; real report snapshots, ACL, jobs and notification transactions"
+}

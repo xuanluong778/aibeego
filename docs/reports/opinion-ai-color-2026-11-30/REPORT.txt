@@ -1,0 +1,11 @@
+AIBEEGO — Chữ Gợi ý AI trong Góc nhìn & Chính kiến
+Ngày: 30/11/2026, Asia/Saigon.
+Đã thêm text-white vào đúng hai nút của Tóm tắt sự việc và Vấn đề tranh luận.
+Source: apps/web/src/components/content-marketing/personal-opinion-form.tsx.
+Đã cập nhật web localhost:8080: aibeego-web:local-opinion-ai-white-20261130.
+Quan sát Chrome trên trang /content?tab=create&section=personal, mở Góc nhìn & Chính kiến:
+cả chữ và biểu tượng của hai nút đều rgb(255, 255, 255), không pageerror.
+Chỉ phản hồi API được thay bằng fixture khi quan sát; không gọi AI hoặc ghi dữ liệu thật.
+API giữ nguyên container/image/thời điểm khởi động, health HTTP 200. Không đổi DB, migration hoặc VPS.
+Chứng cứ: candidate.json, live.json, live.png, artifact-release.json, api-before.txt, api-after.txt.
+Bản local chỉ vá lớp màu của hai nút trên đúng image trước; giữ nguyên My Work 80% và liên kết thẻ.

@@ -1,0 +1,1090 @@
+[
+  {
+    "script": "scripts/test-ad-performance-metrics.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 136,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-ai-ads-manager.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 133,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-auto-post.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 111,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-configured-credit-costs-worker.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 861,
+    "status": "FAIL",
+    "failureTail": "    at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)\n    at Module._load (node:internal/modules/cjs/loader:1038:27)\n    at Module.require (node:internal/modules/cjs/loader:1289:19)\n    at require (node:internal/modules/helpers:182:18)\n    at Object.<anonymous> (/workspace/scripts/test-configured-credit-costs-worker.cjs:6:29)\n    at Module._compile (node:internal/modules/cjs/loader:1521:14)\n    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)\n    at Module.load (node:internal/modules/cjs/loader:1266:32)\n    at Module._load (node:internal/modules/cjs/loader:1091:12)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12) {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: [ '/app/package.json' ]\n}\n\nNode.js v20.20.2\n"
+  },
+  {
+    "script": "scripts/test-content-marketing-logic.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 70,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-admin-credit-costs-worker.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 1345,
+    "status": "FAIL",
+    "failureTail": "Require stack:\n- /workspace/scripts/test-admin-credit-costs-worker.cjs\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)\n    at Module._load (node:internal/modules/cjs/loader:1038:27)\n    at Module.require (node:internal/modules/cjs/loader:1289:19)\n    at require (node:internal/modules/helpers:182:18)\n    at /workspace/scripts/test-admin-credit-costs-worker.cjs:4:24\n    at Object.<anonymous> (/workspace/scripts/test-admin-credit-costs-worker.cjs:10:3)\n    at Module._compile (node:internal/modules/cjs/loader:1521:14)\n    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)\n    at Module.load (node:internal/modules/cjs/loader:1266:32)\n    at Module._load (node:internal/modules/cjs/loader:1091:12) {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: [ '/workspace/scripts/test-admin-credit-costs-worker.cjs' ]\n}\n"
+  },
+  {
+    "script": "scripts/test-funnel-design-toggle.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 65,
+    "status": "FAIL",
+    "failureTail": "=== funnel design toggle gates ===\nFAIL EDIT_DIRECT_UNCHANGED\nFAIL DESIGN_FUNNEL_OPEN\nFAIL DESIGN_FUNNEL_HIDE\nPASS STATE_PRESERVED\n\n=== VERDICT ===\nEDIT_DIRECT_UNCHANGED=FAIL\nDESIGN_FUNNEL_OPEN=FAIL\nDESIGN_FUNNEL_HIDE=FAIL\nSTATE_PRESERVED=PASS\nFUNNEL_DESIGN_TOGGLE_E2E=FAIL\n"
+  },
+  {
+    "script": "scripts/test-credit-economy-worker.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 544,
+    "status": "FAIL",
+    "failureTail": "    at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)\n    at Module._load (node:internal/modules/cjs/loader:1038:27)\n    at Module.require (node:internal/modules/cjs/loader:1289:19)\n    at require (node:internal/modules/helpers:182:18)\n    at Object.<anonymous> (/workspace/scripts/test-credit-economy-worker.cjs:6:29)\n    at Module._compile (node:internal/modules/cjs/loader:1521:14)\n    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)\n    at Module.load (node:internal/modules/cjs/loader:1266:32)\n    at Module._load (node:internal/modules/cjs/loader:1091:12)\n    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12) {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: [ '/app/package.json' ]\n}\n\nNode.js v20.20.2\n"
+  },
+  {
+    "script": "scripts/test-google-ads-optimization-engine.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 470,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-add-components-grid.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 59,
+    "status": "FAIL",
+    "failureTail": "PASS Testimonials grid=n sectionLib=Y\nPASS Gallery grid=Y sectionLib=Y\nPASS Video grid=Y sectionLib=Y\nPASS Process grid=n sectionLib=Y\nPASS Speaker grid=Y sectionLib=n\nPASS Guarantee grid=n sectionLib=Y\nPASS FAQ grid=n sectionLib=Y\nPASS LeadForm grid=n sectionLib=Y\nPASS CTA grid=n sectionLib=Y\nPASS Footer grid=Y sectionLib=n\nPASS Countdown grid=Y sectionLib=Y\nFAIL empty LeadForm control missing\nPASS social deep-link\n\nadd-components grid: 1 failure(s)\n"
+  },
+  {
+    "script": "scripts/test-landing-page-add-components-dnd.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 75,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-agency-client-export.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 70,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-autosave-stuck.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 13881,
+    "status": "FAIL",
+    "failureTail": "PASS NO_TIGHT_REFUSH_LOOP\nAssertionError [ERR_ASSERTION]: The validation function is expected to return \"true\". Received false\n\nCaught error:\n\nReferenceError: authStorage is not defined\n    at async main (/workspace/scripts/test-landing-page-autosave-stuck.cjs:155:3) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: ReferenceError: authStorage is not defined\n      at Object.apiClient (evalmachine.<anonymous>:2:28)\n      at main (/workspace/scripts/test-landing-page-autosave-stuck.cjs:156:12),\n  expected: [Function (anonymous)],\n  operator: 'rejects'\n}\n"
+  },
+  {
+    "script": "scripts/test-landing-page-box-duplicate-dimensions.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 360,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-autosave-identity.cjs",
+    "code": null,
+    "signal": "SIGKILL",
+    "timedOut": true,
+    "durationMs": 20034,
+    "status": "FAIL",
+    "failureTail": "PASS two independent tabs never share a save request ID\nPASS different saves in one tab have different IDs\nPASS retry after lost response keeps byte-identical ID and payload\nPASS exhausted retries retain pending request; later edits flush only after its ACK\nPASS server rejects same ID with another draft and leaves revision/data untouched\nPASS server accepts an exact retry once, rejects ID reuse with changed base/name/payload\nPASS exact legacy retry remains identical when normalization allocates missing IDs\nPASS same revision with different content cannot be acknowledged as unchanged\nPASS legitimate no-edit flush is unchanged and does not bump revision\nPASS foreign/missing ID or wrong revision ACK cannot advance base or clear local\nPASS two real persist callbacks with common server preserve loser local and conflict\n"
+  },
+  {
+    "script": "scripts/test-landing-page-builder-fixed-panels.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 155,
+    "status": "FAIL",
+    "failureTail": "FAIL DESKTOP_SCROLL page scroll + floating toolbar + inspector scroll\nFAIL MOBILE_UNCHANGED mobile overflow/touch behavior kept\nFAIL CANVAS_CORE_UNCHANGED canvas/autosave/AI/compact sidebar untouched\n\nBUILDER_FIXED_PANELS=FAIL\nFILES_CHANGED=landing-page-builder-sidebar.tsx,landing-page-builder.tsx,scripts/test-landing-page-toolbar-float.cjs\nTEST_RESULTS:\n  PASS LEFT_SIDEBAR_FIXED — floating toolbar portal — no grid width reserved\n  FAIL INSPECTOR_FIXED — inspector docked column / floating portal; tabs retained\n  PASS INSPECTOR_INNER_SCROLL — inspector sticky + inner scroll capped to viewport\n  FAIL CANVAS_NO_OVERLAP — canvas full column; toolbar floats above\n  PASS NO_HORIZONTAL_OVERFLOW — layout overflow-x-hidden\n  FAIL DESKTOP_SCROLL — page scroll + floating toolbar + inspector scroll\n  FAIL MOBILE_UNCHANGED — mobile overflow/touch behavior kept\n  FAIL CANVAS_CORE_UNCHANGED — canvas/autosave/AI/compact sidebar untouched\n"
+  },
+  {
+    "script": "scripts/test-landing-page-box-free-drag-right.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 6634,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-builder-preview-public-parity.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 141,
+    "status": "FAIL",
+    "failureTail": "PASS BUG04_ELEMENT_FREE_PUBLIC — ElementChrome + InlineEditable apply offset freeLayoutStyle without handlers\nPASS BUG05_HEADLINES_INLINE_EDITABLE — SectionHead + Hero headlines always use InlineEditable (data-lp-element-id)\nFAIL BLOCKS_COVERED — Hero, Benefits/List, Pricing, CTA, Guarantee, LeadForm, Image use shared primitives\nPASS NO_NEW_RENDERER — reuses LandingPageRenderer + InlineEditable + ElementChrome\nPASS CUSTOM_CSS_SELECTOR_ATTR — public nodes expose data-lp-element-id for injected custom CSS\n\nPUBLIC_META_KEPT=PASS\nPUBLIC_META_PROVIDER=FAIL\nBUG03_INLINE_TEXT_PUBLIC=PASS\nBUG04_ELEMENT_FREE_PUBLIC=PASS\nBUG05_HEADLINES_INLINE_EDITABLE=PASS\nBLOCKS_COVERED=FAIL\nNO_NEW_RENDERER=PASS\nCUSTOM_CSS_SELECTOR_ATTR=PASS\nBUILDER_PREVIEW_PUBLIC_PARITY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-builder-responsive.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 100,
+    "status": "FAIL",
+    "failureTail": "\nFILES_CHANGED=landing-page-builder.tsx,landing-page-builder-sidebar.tsx,landing-page-canvas-ux.tsx,scripts/test-landing-page-text-toolbar.cjs,scripts/test-landing-page-builder-responsive.cjs\nBUILDER_RESPONSIVE=FAIL\nTEST_RESULTS:\n  FAIL INSPECTOR_HOST_NOT_UNCONDITIONALLY_INERT — mobile/tablet portal host branch is distinct from the desktop-docked spacer branch\n  FAIL INSPECTOR_HOST_MOBILE_BRANCH_HAS_NO_POINTER_EVENTS_NONE — the tablet/mobile branch's className string ('relative min-h-0 min-w-0 h-[70vh] max-h-[70vh]') does not include pointer-events-none\n  PASS INSPECTOR_HOST_ARIA_HIDDEN_CONDITIONAL — aria-hidden is no longer a static/unconditional attribute — only true for the desktop-docked spacer role\n  FAIL INSPECTOR_MOBILE_HOST_HAS_BOUNDED_HEIGHT — mobile/tablet host has an explicit, bounded height so the portaled panel (height:100%) resolves correctly and can scroll internally instead of forcing the page to full-viewport height\n  FAIL SIDEBAR_RAIL_BELOW_ACTION_BAR_ON_MOBILE — rail moved from top-16 (inside the ~56-111px action bar span) to top-[7rem] (112px, below it), z-index raised above the action bar (45)\n  PASS SIDEBAR_OVERLAY_PANEL_BELOW_ACTION_BAR_AND_SCROLLABLE — flyout panels (Layers/Theme/Add elements/...) moved below the action bar, raised z-index, and capped+scrollable so tall panels cannot run off-screen with no way to reach lower content\n  PASS TEXT_TOOLBAR_WRAPS_ON_NARROW_SCREENS — every child is shrink-0 by design (icon buttons/selects must not squash) — flex-wrap lets the 2nd row of controls become reachable instead of rendering past the (overflow-x:clip) viewport edge\n  PASS HERO_META_GRID_NOT_VIEWPORT_KEYED — removed sm:grid-cols-3 — a viewport media query has no relationship to this panel's own (240-360px) rendered width, so it squeezed date/time inputs at any browser width >= 640px regardless of the panel's real width\n  FAIL DESKTOP_OFFSETS_UNTOUCHED — action-bar spacer height and both CSS offset vars kept at their original values — desktop (>=1024) layout math is byte-identical to before this pass\n  FAIL DESKTOP_INSPECTOR_DOCKED_SPACER_STILL_INERT — the desktop-docked spacer role (pointer-events-none, original offset var) is preserved exactly — only the tablet/mobile branch changed behavior\n  FAIL DESKTOP_VIEWPORT_SIMULATOR_WIDTHS_UNCHANGED — in-canvas Desktop/Tablet/Mobile preview container widths (100%/768px/390px) already matched real device breakpoints — left untouched\n"
+  },
+  {
+    "script": "scripts/test-landing-page-builder-toolbar.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 117,
+    "status": "FAIL",
+    "failureTail": "PASS CANVAS_INTERNAL_SCROLL — Page+builder height-locked; only canvas overflow-y:auto\nPASS NO_OVERLAP — No floating white panels over canvas; chrome offset = header+toolbar\nFAIL NO_DOUBLE_SCROLL — Viewport locked to 100dvh; no page-level scroll competing with canvas\nFAIL TOOLBAR_NO_WHEEL_SCROLL — Toolbar blocks wheel scroll and stays sticky under app header\nFAIL RESPONSIVE — Device switch + compact overflow-safe toolbar row\nFAIL COMPACT_TOOLBAR — Compact icon buttons + orange Publish\nPASS FULLSCREEN_PREVIEW — Preview surface + ESC exits\nFAIL DEVICE_SWITCH — Icon-only device switch\nFAIL SAVE — Save wired\nPASS UNDO_REDO — Undo/Redo wired\nPASS BACK_BUTTON — Back wired\nFAIL PUBLISH — Publish orange wired\nFAIL TOOLBAR_CANVAS_ALIGN — Edit mode centers toolbar in canvas column; preview keeps viewport center\n\nFAILED: NO_DOUBLE_SCROLL, TOOLBAR_NO_WHEEL_SCROLL, RESPONSIVE, COMPACT_TOOLBAR, DEVICE_SWITCH, SAVE, PUBLISH, TOOLBAR_CANVAS_ALIGN\n"
+  },
+  {
+    "script": "scripts/test-landing-page-builder-library.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3974,
+    "status": "FAIL",
+    "failureTail": "BUILDER_LIBRARY_READY=FAIL\nFILES_CHANGED=landing-page-builder-sidebar.tsx,landing-page-builder.tsx,templates/page.tsx,landing-page-lifecycle.ts,landing-pages.service.ts,landing-pages.dto.ts,scripts/test-landing-page-builder-library.cjs\nTEST_RESULTS:\n  PASS ADD_BLOCK — 17 live blocks in + panel; addBlocks wired\n  PASS NEW_BLOCK_SELECT — new block selected + inspector sync\n  PASS UNDO_REDO — add uses pushHistory\n  PASS AUTOSAVE — autosave revision path intact\n  PASS SECTION_PRESET — presets from existing types only\n  PASS TEMPLATE_SEARCH — search UI + API q filter\n  FAIL TEMPLATE_PREVIEW — preview modal retained\n  FAIL TEMPLATE_CLONE — use template clones draft with new IDs\n  FAIL RESPONSIVE — viewport switch keeps selection; no overflow\n  PASS OLD_PAGE_COMPATIBLE — legacy sanitize + canvas select intact\n  PASS CANVAS_CORE_UNCHANGED — canvas UX + autosave concurrency untouched\n  PASS CLONE_IDS_UNIT — cloned block ids differ from master\n"
+  },
+  {
+    "script": "scripts/test-landing-page-builder-upgrade.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3751,
+    "status": "FAIL",
+    "failureTail": "TEST_RESULTS {\n  CLICK_SELECT: 'PASS',\n  RIGHT_PANEL_SYNC: 'PASS',\n  REALTIME_EDIT: 'PASS',\n  IMAGE_UPLOAD: 'PASS',\n  IMAGE_PERSIST: 'PASS',\n  COUNTDOWN: 'PASS',\n  COUNTDOWN_EXPIRE: 'PASS',\n  RESPONSIVE: 'FAIL',\n  UNDO_REDO: 'FAIL',\n  AUTOSAVE: 'PASS',\n  OLD_PAGE_COMPATIBLE: 'PASS',\n  OTHER_MODULES_UNCHANGED: 'PASS'\n}\nBUILDER_UPGRADE_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-button-drag.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 1562,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-button-presets.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 96,
+    "status": "FAIL",
+    "failureTail": "PASS INSERT_REUSES_ENGINE — click → CTA button-only or Benefits nav group + history\nPASS RENDER_PATHS — CTA button-only + Benefits nav-group render paths\nFAIL NEXT_CONFIG_EXPORT — next.config still exports + uploads rewrite intact\n\nFILES_CHANGED=landing-page-button-presets.tsx,landing-page-builder-sidebar.tsx,landing-page-builder.tsx,landing-page-renderer.tsx,scripts/test-landing-page-button-presets.cjs\nPRESETS_ADDED=buttons:35+groups:18\nBUTTON_PRESETS_READY=FAIL\nTEST_RESULTS:\n  PASS PANEL_TABS — panel has Buttons | Groups tabs + scroll\n  PASS BUTTON_CATALOG — single + icon button presets catalog\n  PASS GROUP_CATALOG — button group presets (EN + VI layouts)\n  FAIL RAIL_OPENS_PANEL — Nút bấm rail opens button presets overlay\n  PASS INSERT_REUSES_ENGINE — click → CTA button-only or Benefits nav group + history\n  PASS RENDER_PATHS — CTA button-only + Benefits nav-group render paths\n  FAIL NEXT_CONFIG_EXPORT — next.config still exports + uploads rewrite intact\n"
+  },
+  {
+    "script": "scripts/test-landing-page-canvas-full-scroll.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 91,
+    "status": "FAIL",
+    "failureTail": "FAIL CANVAS_HEIGHT_AUTO — canvas height auto + min-height from viewport chrome\nPASS NO_FIXED_HEIGHT_FRAME — no root/canvas fixed frame or inner wheel scroll on desktop\nFAIL CONTENT_MOVED_UP — reduced top padding + tighter chrome offset\nFAIL PAGE_SCROLL_FULL_CONTENT — desktop canvas overflow visible — page scrolls full content\nPASS INSPECTOR_SCROLL_UNCHANGED — docked inspector sticky with own scroll\nFAIL LANDING_PAGE_CORE_UNCHANGED — canvas/autosave/undo/publish core intact\n\nFAILED: CANVAS_HEIGHT_AUTO, CONTENT_MOVED_UP, PAGE_SCROLL_FULL_CONTENT, LANDING_PAGE_CORE_UNCHANGED\n"
+  },
+  {
+    "script": "scripts/test-landing-page-canvas-production.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 146,
+    "status": "FAIL",
+    "failureTail": "TEST_RESULTS:\n  PASS MOBILE_TAP_SELECT — tap select without hover; move threshold skips scroll\n  FAIL TOOLBAR_NO_OVERLAY — mobile toolbar below section, canvas padding\n  PASS SCROLL_NO_ACCIDENTAL_ACTION — scroll≠select; item drag handle only; Escape deselect\n  PASS NESTED_REORDER_SAFE — item reorder same parent only; section ignores item MIME\n  PASS UNDO_REDO_ORDER_SAFE — item reorder via pushHistory — undo restores order\n  FAIL AUTOSAVE_RACE_SAFE — serial mutex + revision + no draftSpec writeback\n  FAIL STALE_SAVE_BLOCKED — server rejects lower clientRevision\n  FAIL CONTENT_PRESERVED — local content kept; stale flush retries latest\n  PASS OLD_PAGE_COMPATIBLE — legacy specs still render\n  PASS OTHER_MODULES_UNCHANGED — landing-pages scoped\n  PASS NESTED_REORDER_UNIT — stable ids + payload after reorder\n  PASS STALE_REVISION_UNIT — incoming < stored rejected\n\nCritical gate FAIL — do not deploy production.\n"
+  },
+  {
+    "script": "scripts/test-landing-page-canvas-reserve-height.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 115,
+    "status": "FAIL",
+    "failureTail": "  PASS NO_POST_COMMIT_SYNC_IN_FINISH — finish() no longer imperatively re-syncs reserve right after onCommit — LandingPageRenderer owns it\n  PASS NO_LAYOUT_MODE_EFFECT_DUPLICATE — removed the [layout, mode]-keyed effect that duplicated computeCanvasFreeReserveHeight's job on every spec-driven layout change\n  PASS NO_KEYBOARD_NUDGE_POST_COMMIT_SYNC — keyboard nudge commits via onCommit only — no imperative resync races LandingPageRenderer afterward\n  PASS NO_BUILDER_SPEC_BLOCKS_EFFECT_DUPLICATE — removed builder.tsx's own [spec.blocks, viewport] effect — same job as LandingPageRenderer's effect\n  PASS BUILDER_NO_LONGER_IMPORTS_SYNC_RESERVE — dead import removed after the last call site in builder.tsx was deleted\n  PASS RENDERER_STILL_SOLE_POST_COMMIT_WRITER — LandingPageRenderer's render (inline style) + effect are untouched — still the single post-commit authority\n  FAIL LIVE_RESERVE_STILL_SERVES_ACTIVE_GESTURE — all 6 legitimate during-gesture call sites (cancel-cleanup, rotate/resize/move rAF, 2 gesture-start sites) are intact\n  PASS NO_EXTRA_LIVE_RESERVE_CALL_SITES — expected exactly 6 call sites (active-gesture only), found 6\n  PASS UNDO_REDO_RELOAD_DRIVE_SPEC_NOT_IMPERATIVE_SYNC — undo()/redo()/load() all call setSpec — LandingPageRenderer recomputes canvasFreeReserve from the new spec on its own, no separate wiring needed\n  PASS SHARED_DIST_BUILT_FROM_LATEST_SRC — dist is not stale relative to src (run `pnpm --filter @marketingspa/shared build` after editing the .ts source)\n  PASS REAL_MATH_RESERVE_ACCOUNTS_FOR_ROTATE — computeCanvasFreeReserveHeight (real, compiled) matches an independently re-derived rotated-AABB ground truth at 0/45/90/135/180/225/270/315°\n  PASS REAL_MATH_ROTATE_ZERO_AND_180_UNCHANGED — at 0°/180° the formula reduces exactly to the pre-fix y+height (no regression for the common unrotated case)\n  PASS REAL_MATH_MULTI_SECTION_USES_DEEPEST_BOTTOM — canvas reserve is driven by the single deepest section among several free sections (including a rotated one that is NOT the deepest) — prevents overlap with the next flow section\n  PASS REAL_MATH_DEEP_DRAG_NO_CAP — dragging a section far down (large y) scales the reserve linearly — no silent clamp that would let the next section overlap it\n  FAIL CONTENT_OVERFLOW_VISIBLE_BY_DESIGN — free sections use overflow:visible + a spec-committed height (border-box) — organic content growth (e.g. a slow-loading image) intentionally does not auto-grow the canvas reserve; this predates and is unchanged by the BUG-15 fix — only an explicit resize (which does commit a new height) changes the reserve\n"
+  },
+  {
+    "script": "scripts/test-landing-page-canvas-selection.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 90,
+    "status": "FAIL",
+    "failureTail": "PASS SINGLE_SELECT normal click replaces selection array\nFAIL SHIFT_MULTI_SELECT shift+click appends to selection\nFAIL SHIFT_TOGGLE shift+click selected item removes it\nPASS NO_PARENT_DOUBLE_SELECT child clicks stopPropagation; section uses isSectionPrimary\nFAIL ONLY_ONE_TOOLBAR single toolbar host; InlineEditable does not render toolbar\nPASS NO_OVERLAP_TOOLBAR section/image toolbar hidden when text field is primary\nPASS CLICK_EMPTY_CLEAR empty canvas clears selection state\nFAIL SECTION_DRAG_ONLY_BY_HANDLE flow: reorder ⠿ only; free mode: body drag + Tự do toggle (not drag-on-click)\nPASS MARQUEE_MULTI_SELECT empty-area drag marquee selects multiple elements\nPASS NO_SECTION_MOVE_WHILE_SELECTING marquee flag blocks section free-drag\nPASS CHILD_ELEMENT_PRIORITY text/image/button hits excluded from section drag/marquee arm\nPASS LANDING_PAGE_CORE_UNCHANGED renderer/inspector/autosave/undo intact\n"
+  },
+  {
+    "script": "scripts/test-landing-page-canvas-ux.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 95,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-content-image-toolbar.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 94,
+    "status": "FAIL",
+    "failureTail": "FAIL IMAGE_TOOLBAR_UI — ẢNH portal toolbar on content image select\nPASS IMAGE_ACTIONS — actions wired through history updateBlock\nPASS IMAGE_STYLE_FIELDS — flip/motion/bgColor on LandingPageImageStyle\nPASS SECTION_BG_INTACT — section Nền toolbar unchanged\nCONTENT_IMAGE_TOOLBAR_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-content-safe-area.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 89,
+    "status": "FAIL",
+    "failureTail": "PASS CONTENT_SAFE_AREA — shared safe-area + builder overlay guides\nPASS 1200PX_DESKTOP — desktop ≥1280 → 1200px centered (50% ± 600)\nFAIL DRAG_BOUNDARY — content drag clamps to safe-area; sections stay full-width\nFAIL RESIZE_BOUNDARY — content resize clamped inside safe-area width\nPASS RESPONSIVE_GUIDES — tablet 100%-48 / mobile 100%-32; guides recompute on resize\nFAIL PUBLIC_GUIDES_HIDDEN — safe guides only when builder interactive/canvas handlers\nPASS NO_REGRESSION — free-drag/resize/rotate/guides/undo/autosave intact; snap thr 7 for safe guides\n\nFAILED: DRAG_BOUNDARY, RESIZE_BOUNDARY, PUBLIC_GUIDES_HIDDEN\n"
+  },
+  {
+    "script": "scripts/test-landing-page-countdown-library.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 184,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-business-profile.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 5124,
+    "status": "FAIL",
+    "failureTail": "PASS regenerate keeps user custom headline\nPASS event lead fields\nPASS sales lead fields\nPASS autosave sanitize preserves meta\nPASS multi CTA ordinal #1\nPASS multi CTA ordinal #2\nPASS FAQ not overwritten by CTA preserve\nPASS public getBySlug strips provenance via toPublicSpec (keeps canvas meta)\nPASS public controller has no BusinessProfile routes\nPASS org seed only when missing\nPASS PATCH only sent fields\nPASS BP routes behind auth+tenant\nPASS apply is org-scoped page assert\nPASS BP lookup by organizationId only\nBUSINESS_PROFILE_LP=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-custom-css-per-element.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 94,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-design-audit.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 115,
+    "status": "FAIL",
+    "failureTail": "LANDING_PAGE_DESIGN_AUDIT=FAIL\n  PASS CLICK_BOX_BODY_SELECTS_BOX — box body hit selects section/image via pointerUp\n  PASS CLICK_EMPTY_BOX_SELECTS_BOX — empty box (no imgUrl) selects section via same handler\n  FAIL FREE_BODY_DRAG — free mode: body drag armed; Tự do is toggle not drag-only handle\n  FAIL CTA_BODY_SELECTS_CTA — CTA text body selects cta; not stolen by section free drag\n  PASS SECTION_EMPTY_SELECTS_SECTION — empty padding always selects section\n  PASS BACKGROUND_EXPLICIT_ONLY — Nền only via explicit button — bg-hit never auto-selects section-background\n  PASS DELETE_SECTION_ALWAYS_REACHABLE — Xóa section on section + Nền toolbars\n  PASS INLINE_EDIT_DELETE_SAFE — Delete/Backspace blocked during inline edit / form input\n  PASS ONE_RESERVE_PER_FREE_SECTION — canvas-level single reserve; no per-block FlowReserve in renderer\n  PASS FREE_SECTION_HEIGHT_CONTENT_BASED — reserve height = max(y+height)+padding\n  PASS NO_RANDOM_TOOLBAR_SWITCH — toolbar swap only when selection target changes explicitly\n  PASS TOOLBAR_NO_CANVAS_BLOCK — toolbar shells pass clicks outside button chrome\n  PASS FREE_TOGGLE_NOT_DRAG — Tự do toggles free mode — does not start drag on click\n  PASS LEADFORM_SELECT_RESIZE — LeadForm card selectable + resizable; section toolbar stays when form selected\n"
+  },
+  {
+    "script": "scripts/test-landing-page-device-frame.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 110,
+    "status": "FAIL",
+    "failureTail": "PASS MOBILE_DEVICE_FRAME — Builder wraps mobile/tablet in iPhone-style frame 390x844 + notch\nFAIL MOBILE_REAL_VIEWPORT — Viewport sim CSS forces real mobile breakpoint (1-col), not desktop scale-down\nFAIL MOBILE_SCROLL — No inner device scroll; outer canvas scrolls vertically\nFAIL NO_HORIZONTAL_OVERFLOW — No horizontal overflow guards on frame + sim CSS\nPASS TEXT_WRAP — Headings/text wrap on mobile viewport sim\nPASS PUBLISH_NO_DEVICE_FRAME — Public/publish client has no device frame chrome\nFAIL DESKTOP_TABLET_UNCHANGED — Desktop keeps bare canvas; tablet uses device frame + 768 width\n\nFAILED: MOBILE_REAL_VIEWPORT, MOBILE_SCROLL, NO_HORIZONTAL_OVERFLOW, DESKTOP_TABLET_UNCHANGED\n"
+  },
+  {
+    "script": "scripts/test-landing-page-drag-resize-engine.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 79,
+    "status": "FAIL",
+    "failureTail": "PASS EIGHT_HANDLES — section + text box 8-direction resize\nFAIL TEXT_BOX_WH — corners set W+H; no max-width lock; old width-only scale removed\nPASS SECTION_REFLOW — reflow after section change; text box single history\nPASS ONE_HISTORY_GESTURE — commit once; content height folded into drop commit\nPASS POINTER_CAPTURE — Pointer Events + capture + rAF\n\nCOORD_SPACE_SCALE=PASS\nRESIZE_SNAPSHOT_DELTA=PASS\nNO_REACT_FIGHT_WHILE_DRAGGING=FAIL\nEIGHT_HANDLES=PASS\nTEXT_BOX_WH=FAIL\nSECTION_REFLOW=PASS\nONE_HISTORY_GESTURE=PASS\nPOINTER_CAPTURE=PASS\nDRAG_RESIZE_ENGINE_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-element-free-drag.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 92,
+    "status": "FAIL",
+    "failureTail": "PASS CANVAS_HANDLERS — builder wires element free layout commit/read\nPASS INLINE_TEXT_DRAG — InlineEditable arms offset drag when selected\nFAIL SECTION_DOES_NOT_STEAL — section free-drag blocked on inline/box/cta child hits\nFAIL ELEMENT_CHROME_DRAG — ElementChrome (image/button) supports free drag\nPASS COUNTDOWN_CELLS_DRAG — countdown timer cells draggable in builder\nPASS ITEM_BOX_RESIZE — nested cards/boxes expose resize + rotate handles\n\nELEMENT_FREE_LAYOUT_META=PASS\nCANVAS_HANDLERS=PASS\nINLINE_TEXT_DRAG=PASS\nSECTION_DOES_NOT_STEAL=FAIL\nELEMENT_CHROME_DRAG=FAIL\nCOUNTDOWN_CELLS_DRAG=PASS\nITEM_BOX_RESIZE=PASS\nELEMENT_FREE_DRAG_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-create-ai-first.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 4719,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-free-drag-center-guides.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 108,
+    "status": "FAIL",
+    "failureTail": "PASS FREE_DRAG_TEST — X/Y free move within canvas; full-bleed shrink; rAF pointer engine\nPASS CENTER_GUIDE_TEST — v/h center guides + snap; both at mid; hide on drop; thr≈10px\nPASS SCOPE_SAFE — LP free-drag only; sidebar DnD untouched\n\nFILES_CHANGED=packages/shared/src/landing-page-free-position.ts,apps/web/src/components/landing-pages/landing-page-free-drag.tsx,scripts/test-landing-page-free-drag-center-guides.cjs\nFREE_DRAG_TEST=PASS\nCENTER_GUIDE_TEST=PASS\nTEST_RESULTS:\n  PASS ENGINE_REUSED — reuse shared snap + existing pointer free-drag hook\n  FAIL FREE_DRAG_XY_ROOM — expand canvas for X/Y room; preserve box size (no shrink-on-move)\n  PASS SHIFT_AND_ARROWS — Shift axis lock; Arrow 1px / Shift+Arrow 10px\n  PASS UNDO_COMMIT — drop commits freeLayout via existing history\n  PASS FREE_DRAG_TEST — X/Y free move within canvas; full-bleed shrink; rAF pointer engine\n  PASS CENTER_GUIDE_TEST — v/h center guides + snap; both at mid; hide on drop; thr≈10px\n  PASS SCOPE_SAFE — LP free-drag only; sidebar DnD untouched\n"
+  },
+  {
+    "script": "scripts/test-landing-page-free-drag-move-size.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 49,
+    "status": "FAIL",
+    "failureTail": "PASS MOVE_PRESERVES_SIZE — move/rotate lock size; tight-shrink helper removed\nPASS NO_REFLOW — session locks width/height before translate\nFAIL CHILD_LAYOUT_PRESERVED — section size from shell rect, not text-node union\nPASS MOVE_VS_RESIZE — move keeps width/height; resize owns size mutation\nPASS UNDO_REDO — commits still go through onCommit → history\nPASS NO_REGRESSION — resize/rotate/guides/toolbar hooks intact\n\nMOVE_PRESERVES_SIZE=PASS\nNO_REFLOW=PASS\nCHILD_LAYOUT_PRESERVED=FAIL\nMOVE_VS_RESIZE=PASS\nUNDO_REDO=PASS\nNO_REGRESSION=PASS\nFREE_DRAG_MOVE_SIZE_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-free-position-canvas.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 98,
+    "status": "FAIL",
+    "failureTail": "  PASS VERTICAL_GUIDE — vertical smart guides (edges/center/siblings)\n  PASS HORIZONTAL_GUIDE — horizontal smart guides across canvas\n  PASS CENTER_SNAP — snap to canvas/sibling centers ≤10px\n  PASS EDGE_SNAP — snap to left/right/top/bottom edges\n  PASS SIBLING_SNAP — snap against neighboring free boxes\n  PASS EQUAL_SPACING — equal gap snap + pixel spacing labels\n  PASS SHIFT_AXIS_LOCK — Shift locks drag to X or Y\n  PASS KEYBOARD_NUDGE — arrows 1px / Shift+arrow 10px\n  PASS BOUNDARY_SAFE — clamp inside free surface; cards use offset mode (no vanish)\n  PASS INLINE_EDIT_NO_DRAG — no free-drag while inline editing / form / links\n  PASS UNDO_REDO_POSITION — drop pushes one history entry; undo/redo works\n  PASS AUTOSAVE_POSITION — position commits dirty+revision; sanitize persists freeLayout\n  FAIL RESPONSIVE_SAFE — mobile without free layout falls back to flow\n  PASS OLD_PAGE_COMPATIBLE — old pages omit positionMode → stay flow\n  PASS OTHER_MODULES_UNCHANGED — LP-only; doctor/publish/FB untouched\n"
+  },
+  {
+    "script": "scripts/test-landing-page-free-toggle-content-rect-and-drag-handle.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 79,
+    "status": "FAIL",
+    "failureTail": "PASS GRIP_STARTS_DRAG_IMMEDIATELY_VIA_POINTERDOWN — grip is wired to a real pointerdown (not click) so setPointerCapture works, and bypasses the selected/blocked-target gate via force+immediate — same pattern already used by the onFreeHandle fast path in armSectionPointer\nPASS EXISTING_TOGGLE_BUTTON_UNCHANGED — the original Tự do on/off toggle button is untouched — the grip is additive, not a replacement\nPASS ARM_SECTION_POINTER_ALREADY_HONORS_THE_HANDLE — confirms the consuming logic (armSectionPointer) already special-cased this attribute — this fix only had to supply the missing DOM element, not new drag-arming logic\n\nFILES_CHANGED=landing-page-builder.tsx,landing-page-canvas-ux.tsx,scripts/test-landing-page-free-toggle-content-rect-and-drag-handle.cjs\nFREE_SECTION_OUTSIDE_FRAME_AND_UNDRAGGABLE_FIX=FAIL\nTEST_RESULTS:\n  FAIL MEASURES_CHILDREN_UNION_NOT_SHELL — a dedicated helper unions the section's direct children's boxes instead of trusting the (always-100%-wide) <section> shell itself\n  FAIL TOGGLE_USES_CONTENT_RECT_FOR_XY — x/y are derived from the measured visible content box, not shell.getBoundingClientRect()\n  PASS TOGGLE_CAPTURES_WIDTH_ON_FIRST_TOGGLE — width is now explicitly captured from the visible content on first toggle (previously always omitted unless a prior freeLayout.width existed), preventing shrink-to-fit under position:absolute from collapsing a flex-centered card back to the left edge\n  PASS BOTH_CALL_SITES_USE_MEASURED_WIDTH — toggleBlockFreePosition and the \"Vị trí nâng cao\" checkbox handler both use the returned width\n  PASS SECTION_DRAG_GRIP_RENDERED_WHEN_FREE — a section-level element now actually carries data-lp-free-drag-handle (previously only per-item chrome did — the section-level check in armSectionPointer/isFreeDragBlockedTarget existed but had no matching DOM element to find)\n  PASS GRIP_STARTS_DRAG_IMMEDIATELY_VIA_POINTERDOWN — grip is wired to a real pointerdown (not click) so setPointerCapture works, and bypasses the selected/blocked-target gate via force+immediate — same pattern already used by the onFreeHandle fast path in armSectionPointer\n  PASS EXISTING_TOGGLE_BUTTON_UNCHANGED — the original Tự do on/off toggle button is untouched — the grip is additive, not a replacement\n  PASS ARM_SECTION_POINTER_ALREADY_HONORS_THE_HANDLE — confirms the consuming logic (armSectionPointer) already special-cased this attribute — this fix only had to supply the missing DOM element, not new drag-arming logic\n"
+  },
+  {
+    "script": "scripts/test-landing-page-free-toggle-no-collision.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 76,
+    "status": "FAIL",
+    "failureTail": "FAIL BUILDER_IMPORTS_MEASURING_HELPERS — landing-page-builder.tsx imports readRect/resolveFreeSurface\nFAIL SHARED_MEASURE_HELPER_PRESENT — a single measureFreeToggleLayout() computes real on-screen x/y instead of a hardcoded corner\nPASS NO_HARDCODED_24_24_DEFAULT_REMAINS — neither toggle call site still defaults straight to x:24,y:24 — both now go through measureFreeToggleLayout\nPASS BOTH_TOGGLE_CALL_SITES_USE_SHARED_HELPER — toggleBlockFreePosition and the \"Vị trí nâng cao\" checkbox handler both call the same fixed helper — no duplicated (and now-fixed-in-only-one-place) logic\nPASS TOGGLE_FUNCTION_STILL_TURNS_OFF_CORRECTLY — turning free position OFF is untouched by this fix\n\nFILES_CHANGED=landing-page-builder.tsx,landing-page-free-drag.tsx,scripts/test-landing-page-free-toggle-no-collision.cjs\nFREE_TOGGLE_NO_COLLISION=FAIL\nTEST_RESULTS:\n  PASS READ_RECT_AND_SURFACE_EXPORTED — the position-measuring helpers used by the live drag engine are exported for reuse instead of being re-implemented\n  FAIL BUILDER_IMPORTS_MEASURING_HELPERS — landing-page-builder.tsx imports readRect/resolveFreeSurface\n  FAIL SHARED_MEASURE_HELPER_PRESENT — a single measureFreeToggleLayout() computes real on-screen x/y instead of a hardcoded corner\n  PASS NO_HARDCODED_24_24_DEFAULT_REMAINS — neither toggle call site still defaults straight to x:24,y:24 — both now go through measureFreeToggleLayout\n  PASS BOTH_TOGGLE_CALL_SITES_USE_SHARED_HELPER — toggleBlockFreePosition and the \"Vị trí nâng cao\" checkbox handler both call the same fixed helper — no duplicated (and now-fixed-in-only-one-place) logic\n  PASS TOGGLE_FUNCTION_STILL_TURNS_OFF_CORRECTLY — turning free position OFF is untouched by this fix\n"
+  },
+  {
+    "script": "scripts/test-landing-page-graphics-library.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 182,
+    "status": "FAIL",
+    "failureTail": "TEST_RESULTS:\n  PASS INITIAL_SHAPE_GROUP_SCOPED — optional prop; only add-components Social subview sets social group\n  PASS RAIL_RENAMED — rail tab Đồ họa opens graphics library\n  PASS CATEGORY_GRID — Hình dạng + Hình Hộp + other Canva tiles\n  PASS SHAPE_SILHOUETTES — new Hình dạng groups with see-all rows\n  PASS GRAPHICS_ICONS — Đồ họa box has social/contact/scrapbook icons\n  PASS PHOTO_PRESETS — Ảnh box has watercolor/texture/lifestyle/sticker groups + premium badge\n  PASS CHART_PRESETS — Biểu đồ box has bar/line/pie/area/scatter/hierarchy/race/infographic groups\n  PASS FORM_PRESETS — Biểu mẫu has themed LeadForm presets with editable text/fields\n  PASS DRILL_IN_SEARCH_BACK — category → assets with search + back + scroll\n  PASS LEGACY_BOXES_KEPT — old presets kept under Hình Hộp (boxes)\n  PASS DRAG_DROP_INSERT — click + drag-drop reuse sidebar DnD + history\n  PASS FRAME_GRID_IMAGE — frames/grids accept image fill via media apply/drop\n  PASS TRANSFORM_ENGINE — move/resize/rotate/guides reuse existing free-drag engine\n  FAIL SCOPE_SAFE — next config + other rail tabs intact\n"
+  },
+  {
+    "script": "scripts/test-landing-page-heading-toolbar.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 97,
+    "status": "FAIL",
+    "failureTail": "\nHEADING_LEVEL_STYLE_CHANGE=PASS\nHEADING_NO_TEXT_LOSS=FAIL\nHEADING_TEXT_WRAP=FAIL\nHEADING_RESIZE_SMOOTH=FAIL\nHEADING_LINE_HEIGHT=FAIL\nHEADING_AUTO_HEIGHT=FAIL\nHEADING_CORNER_BOX_SCALE=FAIL\nSMALL_RESIZE_HANDLES=FAIL\nHANDLE_BOUND_SYNC=FAIL\nUNDO_REDO=PASS\nAUTOSAVE_RELOAD=PASS\nREGRESSION=PASS\nHEADING_TOOLBAR=FAIL\nFILES_CHANGED=landing-page-canvas-ux.tsx,scripts/test-landing-page-heading-toolbar.cjs\n"
+  },
+  {
+    "script": "scripts/test-landing-page-icon-symbols.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 73,
+    "status": "FAIL",
+    "failureTail": "PASS RAIL_ICON_PANEL — Biểu tượng opens icon library panel\nPASS ICON_GROUPS — reference sheet groups present\nPASS ICON_ASSETS — 126 symbol assets merged into graphics icons\nPASS INSERT_PATH — icons reuse box insert + DnD path\nFAIL NO_FEATURES_HIJACK — Biểu tượng no longer drag-inserts Features block\n\nRAIL_ICON_PANEL=PASS\nICON_GROUPS=PASS\nICON_ASSETS=PASS\nINSERT_PATH=PASS\nNO_FEATURES_HIJACK=FAIL\nICON_SYMBOLS_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-inline-ai-context.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 5580,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-element-visibility-lock.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 11914,
+    "status": "FAIL",
+    "failureTail": "ReferenceError: escCssAttr is not defined\n    at Object.buildElementHiddenCss (evalmachine.<anonymous>:13:29)\n    at main (/workspace/scripts/test-landing-page-element-visibility-lock.cjs:146:22)\n"
+  },
+  {
+    "script": "scripts/test-landing-page-inline-edit-ready.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 95,
+    "status": "FAIL",
+    "failureTail": "FILES_CHANGED=landing-page-canvas-ux.tsx,landing-page-builder.tsx,landing-page-renderer.tsx,scripts/test-landing-page-inline-edit-ready.cjs\nINLINE_EDIT_READY=FAIL\nTEST_RESULTS:\n  PASS INLINE_EDIT_ALL_TEXT — all text roles + nested item/plan/form fields editable\n  PASS AUTOSAVE — live edit marks dirty → autosave path\n  PASS UNDO_REDO — inline history snapshot + undo/redo\n  PASS PASTE_SANITIZE — paste strips HTML to plain text\n  PASS NO_LAYOUT_SHIFT — outline-only selection; no box model jump\n  PASS NO_CONTENT_WIPE_ON_EDIT — double-click keeps text via DOM seed; no React children wipe\n  PASS EDIT_BORDER_VISIBLE — 2px black/white edit chrome; blur clears border\n  PASS EMPTY_TEXT_KEEPS_INLINE_CHROME — empty heading stays mounted while selected; min size keeps border visible\n  PASS NO_ACCIDENTAL_REORDER — block/item drag blocked while editing\n  FAIL MOBILE_INLINE_EDIT — tap-to-edit + toolbar below + scroll does not edit\n  PASS OLD_PAGE_COMPATIBLE — legacy sanitize + layout resolve intact\n  PASS OTHER_MODULES_UNCHANGED — LP-only; doctor/publish untouched\n"
+  },
+  {
+    "script": "scripts/test-landing-page-inspector-canvas-first.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 85,
+    "status": "FAIL",
+    "failureTail": "PASS THREE_TABS — Nội dung | Thiết kế | Nâng cao intact\nPASS STICKY_SCROLL — sticky header+tabs; independent scroll; ~320px\nFAIL CANVAS_FIRST_CONTENT — no duplicate text inputs; CRM/image/button/video element-aware\nPASS DESIGN_GROUPS — design accordion groups + segmented/slider; Filter closed\nPASS IMAGE_ALT_LINK — image Alt + Link reused in image field\nPASS LEFT_SIDEBAR_UNTOUCHED — left sidebar file still present (not the refactor target)\n\nTHREE_TABS=PASS\nSTICKY_SCROLL=PASS\nCANVAS_FIRST_CONTENT=FAIL\nDESIGN_GROUPS=PASS\nIMAGE_ALT_LINK=PASS\nLEFT_SIDEBAR_UNTOUCHED=PASS\nINSPECTOR_CANVAS_FIRST_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-inspector-context-aware.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 104,
+    "status": "FAIL",
+    "failureTail": "FAIL ADVANCED_ACCORDIONS_COLLAPSED — 6 advanced accordions default collapsed\n\nRIGHT_INSPECTOR_TABS_UNCHANGED=PASS\nLEFT_SIDEBAR_UNCHANGED=PASS\nCONTEXT_AWARE=FAIL\nINLINE_EDIT_UNCHANGED=PASS\nCRM_UNCHANGED=FAIL\nAUTOSAVE=PASS\nUNDO_REDO=FAIL\nOLD_PAGE_COMPATIBLE=PASS\nPREVIEW_PUBLISH=PASS\nNO_OVERFLOW=PASS\nFIXED_INSPECTOR_WIDTH_X_CLOSE=PASS\nADVANCED_ACCORDIONS_COLLAPSED=FAIL\nRIGHT_SIDEBAR_OPTIMIZED=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-inspector-design-tab.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 94,
+    "status": "FAIL",
+    "failureTail": "DESIGN_TAB_UNCHANGED_NAME=PASS\nTYPOGRAPHY=PASS\nSIZE=PASS\nBORDER_RADIUS=FAIL\nSHADOW=PASS\nFILTER=FAIL\nTRANSFORM=PASS\nCUSTOM_CLASS=PASS\nCUSTOM_CSS=PASS\nCONTEXT_AWARE=PASS\nAUTOSAVE=PASS\nUNDO_REDO=FAIL\nPREVIEW_PUBLISH=PASS\nLEFT_SIDEBAR_UNCHANGED=PASS\nDESIGN_TAB_OPTIMIZED=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-inspector-modes.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 102,
+    "status": "FAIL",
+    "failureTail": "PASS THIN_SCROLLBAR — ~5px thin scrollbar on canvas + inspector\nPASS INSPECTOR_DOCK_FLOAT — Phóng/Gắn docked ↔ floating\nPASS DRAG_NO_JUMP — drag from live rect + client offset; no left/top+transform mix\nPASS DRAG_STOPS_ON_MOUSE_UP — pointerup/cancel/lostcapture + buttons===0 stop drag\nPASS NO_STUCK_DRAG — cleanup on mode change / unmount / mouse up\nPASS NO_DUPLICATE_LISTENER — detach before attach; single active drag listener set\nPASS NO_STATE_LOSS — toggle/collapse does not reset selection/history\nFAIL MOBILE_UNCHANGED — mobile rail in-flow; floating toolbar desktop-only\nPASS LANDING_PAGE_CORE_UNCHANGED — canvas/autosave/undo core intact\nFAIL DOCKED_CANVAS_SCROLL_INDEPENDENT — docked desktop uses page scroll, not inner canvas frame\nFAIL FLOATING_PAGE_BROWSER_SCROLL — floating + docked share page-level scroll\n\n---\nLP_INSPECTOR_MODES = FAIL (9/13)\nFAILS: CANVAS_EXPAND, MOBILE_UNCHANGED, DOCKED_CANVAS_SCROLL_INDEPENDENT, FLOATING_PAGE_BROWSER_SCROLL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-interaction-fixes.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 94,
+    "status": "FAIL",
+    "failureTail": "PASS SECTION_CLIP — free section shell does not clip with overflow:hidden\nFAIL HERO_FREE_SYNC — Hero slot + canvas-level free reserve sync\nPASS PRICING_DRAG — Pricing plans use ItemReorderChrome + freeLayout schema + commit/get/dup paths\nPASS PRICING_RESIZE_ROTATE — Pricing cards mount ItemReorderChrome which exposes resize/rotate\nFAIL EMPTY_SECTION_CLICK — canvas-level free reserve; empty padding selects section\nPASS TOOLBAR — toolbar portal pointerEvents none + shell auto\n\nLANDING_PAGE_INTERACTION_FIXED=FAIL\n  FAIL SECTION_OVERLAP — free enable measures height; canvas-level reserve prevents overlap stack\n  PASS SECTION_CLIP — free section shell does not clip with overflow:hidden\n  FAIL HERO_FREE_SYNC — Hero slot + canvas-level free reserve sync\n  PASS PRICING_DRAG — Pricing plans use ItemReorderChrome + freeLayout schema + commit/get/dup paths\n  PASS PRICING_RESIZE_ROTATE — Pricing cards mount ItemReorderChrome which exposes resize/rotate\n  FAIL EMPTY_SECTION_CLICK — canvas-level free reserve; empty padding selects section\n  PASS TOOLBAR — toolbar portal pointerEvents none + shell auto\n"
+  },
+  {
+    "script": "scripts/test-landing-page-interaction-p1.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 78,
+    "status": "FAIL",
+    "failureTail": "FAIL PARSE_EMPTY_RETURNS_NULL_BLOCK — parseContextTarget yields blockId null off-block\nPASS MARQUEE_POINTERCANCEL_CLEARS — attachMarqueeWin treats pointercancel like pointerup\nPASS MARQUEE_FLAG_CLEARED_ON_END — clearMarquee resets global flag used by free-drag/select gates\nPASS SECTION_SHELL_POINTERCANCEL — section shell also clears marquee on pointercancel (touch scroll)\nPASS REGRESSION_SELECTION_DRAG_INTACT — marquee multi-select + free-drag + context select still wired\n\nEMPTY_HIT_CLEARS_SELECTION=FAIL\nMENU_ACTIONS_USE_HIT_NOT_STALE_BLOCK=FAIL\nPARSE_EMPTY_RETURNS_NULL_BLOCK=FAIL\nMARQUEE_POINTERCANCEL_CLEARS=PASS\nMARQUEE_FLAG_CLEARED_ON_END=PASS\nSECTION_SHELL_POINTERCANCEL=PASS\nREGRESSION_SELECTION_DRAG_INTACT=PASS\nBUG_08=FAIL\nBUG_09=PASS\n"
+  },
+  {
+    "script": "scripts/test-landing-page-inline-ai.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 4501,
+    "status": "FAIL",
+    "failureTail": "PASS skip OpenAI empty\nPASS suggest timeout\nPASS skip empty input\nPASS keep valid input\nPASS content hash differs\nPASS scrub invented phone/%\nPASS scrub invented price\nPASS force testimonial placeholder\nPASS AI pick → source=ai\nPASS user edit → source=user\nPASS regenerate keeps source=user\nPASS autosave path intact\nPASS suggest does not mutate empty spec locally\nPASS Facebook untouched\nINLINE_AI_LP=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-media-modal.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 154,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-next-chunk-reload.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 60,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-overview-stats.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 105,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-phase2-engine.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 4163,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-phase3-catalog.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 5707,
+    "status": "FAIL",
+    "failureTail": "PASS CAT_quote_CONVERSION_GOAL — lead|contact\nPASS CAT_ebook_CONVERSION_GOAL — download|lead\nPASS CAT_demo_CONVERSION_GOAL — signup|lead\nPASS CAT_lead_magnet_CONVERSION_GOAL — download|lead\nFAIL CAT_saas_CONVERSION_GOAL — bad=saas-trial-enterprise,saas-trial-process\nPASS CAT_clinic_CONVERSION_GOAL — booking|contact\nPASS CAT_restaurant_CONVERSION_GOAL — booking\nFAIL CAT_agency_CONVERSION_GOAL — bad=agency-portfolio-modern-saas\n\n--- PHASE 3 REPORT ---\nSCOPE=full\nTEMPLATES=200\nSIMILARITY_FAIL=6 WARN=23\nPHASE3_CATALOG=FAIL\nFAILED: SIMILARITY_GATES, CAT_saas_CONVERSION_GOAL, CAT_agency_CONVERSION_GOAL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-lock-and-advanced-position.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 12866,
+    "status": "FAIL",
+    "failureTail": "PASS LOCK_GUARD_HELPER / LOCK_GUARDS_STRUCTURAL / LOCK_GUARDS_EDIT\nReferenceError: escCssAttr is not defined\n    at Object.buildElementHiddenCss (evalmachine.<anonymous>:13:29)\n    at Object.main [as run] (/workspace/scripts/test-landing-page-element-visibility-lock.cjs:146:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async main (/workspace/scripts/test-landing-page-lock-and-advanced-position.cjs:49:3)\n"
+  },
+  {
+    "script": "scripts/test-landing-page-preview-mode.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 81,
+    "status": "FAIL",
+    "failureTail": "FAIL PREVIEW_HIDE_ALL_EDITOR_UI — Preview ON: body flag + AppShell hides header/sidebar; builder chrome gated off\nPASS TOOLBAR_ONLY — Preview shell keeps only mini toolbar (no Back); devices + undo/redo + save + publish\nPASS PREVIEW_FULL_CANVAS — Preview fills remaining viewport below toolbar via fixed shell + preview renderer\nFAIL RESTORE_BUILDER — OFF clears body flag, remounts builder chrome; undo/redo/save/publish/autosave unchanged\n\nFAILED: PREVIEW_HIDE_ALL_EDITOR_UI, RESTORE_BUILDER\n"
+  },
+  {
+    "script": "scripts/test-landing-page-preview-toggle.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 139,
+    "status": "FAIL",
+    "failureTail": "PASS PREVIEW_TOGGLE_OFF_LEFT — OFF → knob left-[2px], gray track, LTR forced\nPASS PREVIEW_TOGGLE_ON_RIGHT — ON → knob right left-[20px], emerald track, aria-checked true\nPASS PREVIEW_STATE_SYNC — Toolbar previewOn bound 1:1 to fullscreenPreview; knob polarity not inverted\nFAIL BUILDER_PREVIEW_BEHAVIOR — OFF shows builder chrome; ON shows preview surface; ESC exits preview\n\nFAILED: BUILDER_PREVIEW_BEHAVIOR\n"
+  },
+  {
+    "script": "scripts/test-landing-page-premium.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 5433,
+    "status": "FAIL",
+    "failureTail": "PASS FACEBOOK_UNTOUCHED no FB coupling\nPASS OTHER_MODULES_UNCHANGED doctor/publish/autosave intact; AI service scoped\n\n--- REPORT ---\nTEMPLATES_UPGRADED: renderer premium density (hero/CTA/cards/FAQ/speaker/guarantee) + public hide empty/placeholder\nCONTENT_ENGINE: brief(+businessType/pain/offer/tone) → deep fallback + benefitDetails/featureDetails/processSteps + apply merge\nFILES_CHANGED: landing-page-renderer.tsx, landing-page-generator.ts, landing-page-content-depth.ts, landing-page-ui.ts, landing-page-ai.service.ts, landing-pages.dto.ts, landing-pages.service.ts, index.ts, test-landing-page-premium.cjs\nREGRESSION: FACEBOOK=PASS OTHER=PASS COMPAT=FAIL\nPREMIUM_READY=FAIL\nFAILED_GATES: TEMPLATE_PREMIUM_UI, CONTENT_DEPTH, NO_FAKE_DATA, MOBILE_RESPONSIVE, EXISTING_PAGE_COMPATIBLE\n  TEMPLATE_PREMIUM_UI dense spacing + strong hero/CTA + mobile visual\n  CONTENT_DEPTH subLen=162 details=3\n  NO_FAKE_DATA testimonials/speakers hidden on public; AI skip invent\n  MOBILE_RESPONSIVE viewport + grids + touch CTA\n  EXISTING_PAGE_COMPATIBLE legacy webinar layout preserved; distinct benefit descriptions\n"
+  },
+  {
+    "script": "scripts/test-landing-page-public-free-position.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 109,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-public-meta-keep.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 94,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-pro.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 5703,
+    "status": "FAIL",
+    "failureTail": "TEST_RESULTS:\n  FAIL AI_GENERATE — AI generate form + preview before Apply via pushHistory\n  FAIL AI_SELECTED_BLOCK — rewrite selected block by type via ai-suggest-field\n  FAIL AI_UNDO — AI Apply goes through pushHistory / Undo\n  FAIL AI_NO_AUTO_PUBLISH — AI paths never auto-publish\n  PASS PAGE_DOCTOR — Page Doctor score/issue/before-after wired from AI menu\n  PASS SELECTIVE_APPLY — user selects patches / rewrite options before Apply\n  FAIL NO_FAKE_TESTIMONIAL — testimonials/metrics inventing blocked\n  PASS RIGHT_PANEL_SIMPLE — Inspector Content|Design|Advanced; Advanced not default\n  FAIL CREATE_FLOW — AI|Template|URL|Blank → Preview → Create Draft → Builder\n  PASS AUTOSAVE_AFTER_AI — AI Apply marks dirty for existing autosave; no AI autosave loop\n  FAIL PREVIEW_PUBLISH — Publish stays manual; AI stays draft\n  PASS OLD_PAGE_COMPATIBLE — legacy sanitize + canvas select + sidebar openRequest intact\n  PASS OTHER_MODULES_UNCHANGED — LP-scoped; reuse generate/suggest/doctor/crawl\n  FAIL AI_MENU_COMPACT — topbar AI menu 4 actions\n"
+  },
+  {
+    "script": "scripts/test-landing-page-resize-after-rotate.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 81,
+    "status": "FAIL",
+    "failureTail": "PASS REAL_MATH_ROTATE_ZERO_IDENTICAL_TO_RAW_DELTA — at rotate=0 the projected delta equals the raw screen delta exactly — unrotated behavior unchanged\nPASS REAL_MATH_RESIZE_GROWS_ALONG_DRAGGED_AXIS — applyResizeHandle (real, compiled) grows the correct dimension by the dragged amount for every handle at every angle, with unchanged anchor logic (no position jump beyond normal resize anchoring)\nPASS UNDO_REDO_PIPELINE_UNCHANGED — onCommit payload construction has no dependency on the new rotation-projection locals — history/autosave receive the same shape as before\n\nFILES_CHANGED=landing-page-free-drag.tsx,scripts/test-landing-page-resize-after-rotate.cjs\nBUG_23=FAIL\nTEST_RESULTS:\n  FAIL ROTATION_PROJECTION_PRESENT — inverse-rotation projection (by -s.rotate) applied to resize pointer delta\n  PASS RESIZE_STILL_FEEDS_APPLY_RESIZE_HANDLE — projected (dx,dy) — not raw screen delta — is what reaches applyResizeHandle\n  PASS COMMIT_UNDO_AUTOSAVE_PATH_UNTOUCHED — finish()/commit → onCommit payload shape unchanged by this fix (dx/dy-only change)\n  PASS ROTATE_ZERO_IS_IDENTITY_BY_CONSTRUCTION — no rotate-specific branch — identity at 0° falls out of the same formula as every other angle\n  PASS REAL_MATH_ROUNDTRIP_ALL_HANDLES_ALL_ANGLES — local->screen->local recovers original for 8 handles x 5 angles (0/45/90/180/270°)\n  PASS REAL_MATH_ROTATE_ZERO_IDENTICAL_TO_RAW_DELTA — at rotate=0 the projected delta equals the raw screen delta exactly — unrotated behavior unchanged\n  PASS REAL_MATH_RESIZE_GROWS_ALONG_DRAGGED_AXIS — applyResizeHandle (real, compiled) grows the correct dimension by the dragged amount for every handle at every angle, with unchanged anchor logic (no position jump beyond normal resize anchoring)\n  PASS UNDO_REDO_PIPELINE_UNCHANGED — onCommit payload construction has no dependency on the new rotation-projection locals — history/autosave receive the same shape as before\n"
+  },
+  {
+    "script": "scripts/test-landing-page-resize-rotate.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 110,
+    "status": "FAIL",
+    "failureTail": "PASS REGRESSION_CHECK — reuse free-drag engine; sidebar/AI/publish/FB untouched\nPASS RESIZE_MATH — applyResizeHandle + cursor map + snap 15°\n\nFILES_CHANGED=packages/shared/src/landing-page-free-position.ts,apps/web/src/components/landing-pages/landing-page-free-drag.tsx,apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx,apps/web/src/components/landing-pages/landing-page-renderer.tsx,scripts/test-landing-page-resize-rotate.cjs\nRESIZE_TEST=PASS\nROTATE_TEST=PASS\nREGRESSION_CHECK=PASS\nTEST_RESULTS:\n  PASS SCHEMA_SIZE_ROTATE — freeLayout height+rotate sanitized; resize/rotate helpers\n  PASS RESIZE_TEST — 8 handles + cursors + min/max + commit width/height\n  PASS ROTATE_TEST — rotate handle 360° + angle badge + Shift snap 15°\n  PASS BUTTON_MOVE_FIX — arrow/icon button blocks can free-move like others\n  FAIL UNDO_KEEP_SELECT — move/resize/rotate commit via history; no auto-deselect\n  PASS REGRESSION_CHECK — reuse free-drag engine; sidebar/AI/publish/FB untouched\n  PASS RESIZE_MATH — applyResizeHandle + cursor map + snap 15°\n"
+  },
+  {
+    "script": "scripts/test-landing-page-section-background.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 97,
+    "status": "FAIL",
+    "failureTail": "PASS UNDO_REDO — bg edits go through updateBlock → pushHistory\nPASS NO_SECTION_DELETE — Xóa nền ≠ Xóa section; section delete toolbar untouched\nPASS NO_REGRESSION — existing section toolbar + free-drag intact\n\nBACKGROUND_SELECT=FAIL\nBACKGROUND_TOOLBAR=PASS\nCSS_BG_IMAGE=PASS\nCHILD_ELEMENT_SELECT=PASS\nREMOVE_BG=PASS\nREMOVE_BG_IMAGE=PASS\nBG_POSITION=PASS\nUNDO_REDO=PASS\nNO_SECTION_DELETE=PASS\nNO_REGRESSION=PASS\nSECTION_BACKGROUND_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-section-content-overflow.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 76,
+    "status": "FAIL",
+    "failureTail": "FAIL GROW_WATCHER_YIELDS_TO_LIVE_GESTURE — double-checks inside the rAF callback that no gesture started between scheduling and running — never fights an in-progress drag/resize/rotate\nPASS GROW_WATCHER_SELF_TERMINATES — depends on [layout, mode, dragging] — after it commits, `layout` updates to the new (now-sufficient) height, the watcher reruns once more, measures no further gap, and goes quiet (no polling loop)\nPASS REUSES_EXISTING_COMMIT_PIPELINE_NOT_A_NEW_ONE — the watcher commits through the exact same onCommit -> commitBlockFreeLayout -> pushHistory/autosave path as manual drag/resize/rotate — no separate persistence mechanism was introduced\n\nFILES_CHANGED=landing-page-free-drag.tsx,scripts/test-landing-page-section-content-overflow.cjs\nSECTION_CONTENT_OVERFLOW_FIX=FAIL\nTEST_RESULTS:\n  FAIL SHELL_USES_MIN_HEIGHT_NOT_HARD_HEIGHT — absolute free-section shell renders minHeight only — real content can grow it, never a hard height that clips background/border at a stale size\n  PASS OVERFLOW_VISIBLE_STILL_INTENTIONAL — still never clips content (unchanged design intent) — now paired with minHeight so growth is reflected in the shell's own layout box, not just painted outside it\n  PASS GROW_WATCHER_PRESENT — watcher exists, skips nested/offset items, and never runs during an active gesture\n  FAIL GROW_WATCHER_NEVER_SHRINKS — only commits when measured content NEEDS more room than committed (tolerance guards against 1-2px rounding); never fires to shrink\n  PASS GROW_WATCHER_UPDATES_BOTH_HEIGHT_AND_RESERVE — bumps height AND reserveHeight together — matches the existing codebase convention (finish() commit, ensureSectionFreeLayoutHeight) that the two stay equal, so it survives clampAbsoluteFreeLayout/ensureSectionFreeLayoutHeight without being reset back to the stale value\n  FAIL GROW_WATCHER_YIELDS_TO_LIVE_GESTURE — double-checks inside the rAF callback that no gesture started between scheduling and running — never fights an in-progress drag/resize/rotate\n  PASS GROW_WATCHER_SELF_TERMINATES — depends on [layout, mode, dragging] — after it commits, `layout` updates to the new (now-sufficient) height, the watcher reruns once more, measures no further gap, and goes quiet (no polling loop)\n  PASS REUSES_EXISTING_COMMIT_PIPELINE_NOT_A_NEW_ONE — the watcher commits through the exact same onCommit -> commitBlockFreeLayout -> pushHistory/autosave path as manual drag/resize/rotate — no separate persistence mechanism was introduced\n"
+  },
+  {
+    "script": "scripts/test-landing-page-publish-flush.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 6842,
+    "status": "FAIL",
+    "failureTail": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '/p/fixture'\n- 'fixture'\n    at main (/workspace/scripts/test-landing-page-publish-flush.cjs:59:10) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: '/p/fixture',\n  expected: 'fixture',\n  operator: 'strictEqual'\n}\n"
+  },
+  {
+    "script": "scripts/test-landing-page-section-library-preview.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 118,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-section-overlap.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 153,
+    "status": "FAIL",
+    "failureTail": "FAIL TEXT_WRAP — width on wrap; text reflow; no clip\nPASS UNDO_REDO — undo/redo mutate spec via setSpec; renderer recomputes+resyncs reserve on its own (no separate builder-side call needed)\nPASS AUTOSAVE_RELOAD — freeLayout survives sanitize + reload reserve\nPASS NO_META_CHANGE — LP-only; no FB/Meta edits\n\nSECTION_NO_OVERLAP=PASS\nLIVE_SECTION_HEIGHT=PASS\nRESIZE_SMOOTH=PASS\nRESIZE_4_CORNERS=FAIL\nTEXT_WRAP=FAIL\nUNDO_REDO=PASS\nAUTOSAVE_RELOAD=PASS\nNO_META_CHANGE=PASS\nSECTION_OVERLAP=FAIL\nFILES_CHANGED=landing-page-free-drag.tsx,landing-page-canvas-ux.tsx,landing-page-builder.tsx,landing-page-renderer.tsx,scripts/test-landing-page-section-overlap.cjs\n"
+  },
+  {
+    "script": "scripts/test-landing-page-section-preset-dnd.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 136,
+    "status": "FAIL",
+    "failureTail": "PASS PRESET_PUBLISH — publish flush + Guarantee body for social-proof-cta\nFAIL PRESET_NO_DUPLICATE — suppress click-after-drag; drop stopPropagation\nFAIL PRESET_DND_REGRESSION — click-add kept; free-drag/resize/inspector/FB untouched\n\nSECTION_PRESET_DND_READY=FAIL\nTEST_RESULTS:\n  FAIL PRESET_DRAG_START — section-preset payload + ghost preview on drag start\n  FAIL PRESET_DROP_INDEX — before/after/end insert index from drop edge + canvas end\n  PASS PRESET_ORDERING — drop inserts full stack in preset.types order; conversion-core + social-proof-cta\n  PASS PRESET_UNIQUE_IDS — each new block gets uid() id\n  PASS PRESET_UNDO_REDO — one history entry for whole preset stack\n  PASS PRESET_AUTOSAVE_RELOAD — specRef + dirty/revision for autosave path\n  PASS PRESET_PUBLISH — publish flush + Guarantee body for social-proof-cta\n  FAIL PRESET_NO_DUPLICATE — suppress click-after-drag; drop stopPropagation\n  FAIL PRESET_DND_REGRESSION — click-add kept; free-drag/resize/inspector/FB untouched\n"
+  },
+  {
+    "script": "scripts/test-landing-page-section-presets-fix.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 133,
+    "status": "FAIL",
+    "failureTail": "PASS OVERLAY_NOT_COVER_INSPECTOR — docked inspector z=56 > toolbar portal 55; floating stays 60\nPASS ONE_HISTORY_ENTRY — one pushHistory per addBlocks call\nPASS ORDER_PRESERVED — preset types inserted in order\nFAIL SECTION_PRESET_DND — Section mẫu supports drag & drop with drop-edge index\n\nSECTION_PRESET_PROD_READY=FAIL\nTEST_RESULTS:\n  PASS CLICK_INSERT_SPEC_REF — addBlocks uses specRef.current — no stale closure spec\n  PASS TEN_PRESETS — 10 presets present; social-proof-cta = Testimonials+Guarantee+CTA\n  PASS GUARANTEE_DEFAULT_BODY — defaultBlock(Guarantee) has non-empty body\n  FAIL GUARANTEE_PUBLIC_RENDER — Guarantee has body default + editable; public only hides empty body\n  PASS OVERLAY_NOT_COVER_INSPECTOR — docked inspector z=56 > toolbar portal 55; floating stays 60\n  PASS ONE_HISTORY_ENTRY — one pushHistory per addBlocks call\n  PASS ORDER_PRESERVED — preset types inserted in order\n  FAIL SECTION_PRESET_DND — Section mẫu supports drag & drop with drop-edge index\n"
+  },
+  {
+    "script": "scripts/test-landing-page-section-elements.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 8068,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-section-rows.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 5166,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-sidebar-dnd.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 100,
+    "status": "FAIL",
+    "failureTail": "PASS INSERT_POS_HISTORY — drop inserts at position via existing pushHistory inserts\nPASS PRESET_DRAGGABLE — buttons/text/media/video/box rail are draggable; click still works\nPASS CLICK_PRESERVED — click-to-add callbacks remain\nFAIL SCOPE_SAFE — next config intact; block reorder MIME untouched\n\nFILES_CHANGED=landing-page-sidebar-dnd.ts,landing-page-canvas-ux.tsx,landing-page-renderer.tsx,landing-page-builder.tsx,landing-page-button-presets.tsx,landing-page-title-presets.tsx,landing-page-media-modal.tsx,landing-page-builder-sidebar.tsx,scripts/test-landing-page-sidebar-dnd.cjs\nSIDEBAR_DND_READY=FAIL\nTEST_RESULTS:\n  PASS MIME_HELPERS — shared MIME + drag preview helpers\n  FAIL CANVAS_DROP_HIGHLIGHT — section + canvas root accept drop with highlight\n  FAIL ELEMENT_INSERT_LINE — element drags show the #00E174 slot line and a transparent drag image\n  PASS INSERT_POS_HISTORY — drop inserts at position via existing pushHistory inserts\n  PASS PRESET_DRAGGABLE — buttons/text/media/video/box rail are draggable; click still works\n  PASS CLICK_PRESERVED — click-to-add callbacks remain\n  FAIL SCOPE_SAFE — next config intact; block reorder MIME untouched\n"
+  },
+  {
+    "script": "scripts/test-landing-page-sidebar-height-upgrade.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 89,
+    "status": "FAIL",
+    "failureTail": "FAIL NO_CANVAS_OVERLAP grid slot + fixed offset; canvas/inspector clear\nPASS MOBILE_UNCHANGED fixed only under lg:; mobile keeps prior max-h panels\nFAIL EXISTING_LOGIC_PRESERVED add/layers/theme/dnd/autosave path untouched; LP-only\n\nFILES_CHANGED=landing-page-builder-sidebar.tsx,scripts/test-landing-page-sidebar-height-upgrade.cjs\nLOGIC_CHANGED_YES_NO=NO\nSIDEBAR_READY=FAIL\nTEST_RESULTS:\n  PASS SIDEBAR_HEIGHT_UPGRADED — content-sized height (capped); no horizontal scrollbar\n  PASS ICON_ORDER — Hình ảnh→Tiêu đề→Đoạn văn→Nút→Hộp→Biểu tượng→Video\n  PASS TOOLTIP — hover/focus tooltips on rail icons\n  PASS PLUS_LIBRARY — + opens block library overlay\n  FAIL NO_CANVAS_OVERLAP — grid slot + fixed offset; canvas/inspector clear\n  PASS MOBILE_UNCHANGED — fixed only under lg:; mobile keeps prior max-h panels\n  FAIL EXISTING_LOGIC_PRESERVED — add/layers/theme/dnd/autosave path untouched; LP-only\n"
+  },
+  {
+    "script": "scripts/test-landing-page-sidebar-compact.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 4353,
+    "status": "FAIL",
+    "failureTail": "  PASS PLUS_OPEN_PANEL — + opens add elements overlay\n  PASS PLUS_CLOSE_PANEL — toggle + closes when open\n  PASS CLICK_OUTSIDE_CLOSE — outside click closes panel\n  PASS ESC_CLOSE — Escape closes panel\n  FAIL ADD_ELEMENT — click adds after selected / append\n  PASS NEW_ELEMENT_SELECTED — new block selected after add\n  PASS RIGHT_PANEL_SYNC — inspector still syncs selection\n  PASS UNDO_REDO — add uses pushHistory\n  PASS AUTOSAVE — autosave concurrency path intact\n  PASS MOBILE_DRAWER — mobile near-full overlay drawer\n  FAIL CANVAS_UI_UNCHANGED — canvas handlers/toolbar untouched\n  PASS OTHER_MODULES_UNCHANGED — no facebook coupling in sidebar change\n  PASS FACEBOOK_APP_REVIEW_SAFE — LP types remain FB-isolated\n  PASS ONLY_LIVE_ELEMENTS — 24 live types\n  PASS NO_FAKE_BUTTONS — reference-only items not exposed\n"
+  },
+  {
+    "script": "scripts/test-landing-page-spa-templates.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 4614,
+    "status": "FAIL",
+    "failureTail": "   fp=portfolio|booking|editorial-overlay|Gallery>Hero>Features>Testimonials>CTA>LeadForm>Footer|masonry,editorial-overlay,image-cards,portrait-quotes,minimal,inline,default\n9. spa-local-business\n   slug≈spa-wellness-local-business\n   family=local goal=booking\n   hero=split-left\n   flow=Header>Hero>Features>Benefits>Testimonials>FAQ>LeadForm>CTA>Footer\n   fp=local|booking|split-left|Header>Hero>Features>Benefits>Testimonials>FAQ>LeadForm>CTA>Footer|minimal,split-left,icon-grid,minimal-list,cards,default,booking,banner,columns\n10. spa-social-proof\n   slug≈spa-wellness-social-proof\n   family=editorial goal=booking\n   hero=centered\n   flow=Hero>Testimonials>Benefits>Gallery>Features>Guarantee>CTA>LeadForm>Footer\n   fp=editorial|booking|centered|Hero>Testimonials>Benefits>Gallery>Features>Guarantee>CTA>LeadForm>Footer|centered,metric-plus-quote,icon-grid,grid,editorial-list,banner,centered,card,default\n\nSPA_TEMPLATES_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-ssrf-regression.docker.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 124,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-space-input.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 5043,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-template-bulk-dedup.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 2961,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-template-bulk-folders.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3662,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-template-bulk-upload.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3344,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-template-differentiation.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3654,
+    "status": "FAIL",
+    "failureTail": "STRUCTURAL_SIMILARITY {\n  globalMaxShare: 0.015,\n  globalUniqueSignatures: 173,\n  totalTemplates: 200,\n  primaryUnique: true\n}\nFILES_CHANGED [\n  'packages/shared/src/landing-page-category-architectures.ts',\n  'packages/shared/src/landing-page-template-expand.ts',\n  'packages/shared/src/landing-page-template-select.ts',\n  'packages/shared/src/landing-page-template-flows.ts',\n  'packages/shared/src/index.ts',\n  'scripts/test-landing-page-template-differentiation.cjs'\n]\nTEMPLATE_DIFFERENTIATION_READY=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-template-engine.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3680,
+    "status": "FAIL",
+    "failureTail": "FAIL PREVIEW_RESPONSIVE gallery + viewport preview\nFAIL PERFORMANCE h1Literal=0 h1As=1 variantWired lazy+eager+dims\nPASS AUTOSAVE_UNTOUCHED autosave path present\nPASS PUBLISH_UNTOUCHED publish path present\nPASS FACEBOOK_UNTOUCHED no FB coupling in LP template engine\n\n--- REPORT ---\nWEBINAR_UPGRADED=FAIL | AI_ENGINE=PASS | PREVIEW=FAIL | PERFORMANCE=FAIL\nREGRESSION: AUTOSAVE=PASS PUBLISH=PASS FACEBOOK=PASS SCHEMA=FAIL\nTEMPLATE_SYSTEM_READY=FAIL\nFAILED_GATES: WEBINAR_COMPLETE, SCHEMA_COMPATIBLE, PREVIEW_RESPONSIVE, PERFORMANCE\n  WEBINAR_COMPLETE blocks=Header→Hero→Features→Benefits→Process→Process→Guarantee→FAQ→LeadForm→CTA→Footer heroMeta=true\n  SCHEMA_COMPATIBLE classic=true webinar=true layout=webinar\n  PREVIEW_RESPONSIVE gallery + viewport preview\n  PERFORMANCE h1Literal=0 h1As=1 variantWired lazy+eager+dims\n"
+  },
+  {
+    "script": "scripts/test-landing-page-template-foundation.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3704,
+    "status": "FAIL",
+    "failureTail": "FAIL CATALOG_VERSION_V7 — gallery-v22-commercial-content\nPASS DESIGN_FAMILY_ENUM — count=10\nPASS CONVERSION_GOAL_ENUM — count=6\nPASS HERO_VARIANTS — foundation hero variants present\nPASS FEATURES_VARIANT_ALIASES — legacy grid/icons → icon-grid\nPASS VARIANT_FALLBACK_DEFAULT — unknown → default; legacy mapped\nPASS TEMPLATE_HAS_RECIPE — product-launch family=product goal=purchase\nPASS BLOCKS_STAMPED_VARIANT — all stamped; hero@product-launch=editorial-overlay\nPASS ARCHITECTURE_TO_RECIPE — seo_audit_kpi\nPASS BACKCOMPAT_SANITIZE_CLONE — legacy gallery.architecture → recipe; clone keeps recipe + new ids\nPASS CATALOG_COUNT_200 — n=200\nPASS BUILD_RECIPE_HELPER — helper maps CTA + fallbacks\n\nFAILED: CATALOG_VERSION_V7\n"
+  },
+  {
+    "script": "scripts/test-landing-page-template-gallery.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3696,
+    "status": "FAIL",
+    "failureTail": "\n--- REPORT ---\nCATEGORIES_UPDATED=20 | TOTAL_TEMPLATES=200\nFILES_CHANGED: landing-page-types.ts, landing-page-templates.ts, landing-page-template-flows.ts, landing-page-template-expand.ts, landing-page-lifecycle.ts, templates/page.tsx, template-hover-preview.tsx, landing-pages.service.ts, generate-landing-page-template-previews.cjs, test-landing-page-template-gallery.cjs, public/landing-pages/templates/*\nIMAGE_PREVIEW_SOURCE: public/landing-pages/templates/{slug}-thumb.svg + {slug}-long.svg (replaceable with WebP same basename)\nHOVER_SCROLL_STATUS=FAIL | PERFORMANCE_NOTES=pagination 12/page, lazy images, list API omits definition, catalog sync cached by version\nREGRESSION: FACEBOOK=PASS OTHER=PASS LEGACY=PASS\nTEMPLATE_GALLERY_READY=FAIL\nFAILED_GATES: TEMPLATE_CARD_IMAGE_PREVIEW, HOVER_SCROLL_PREVIEW, PREVIEW_OPEN_WORKS, DESIGN_FAMILY_GOAL_FILTERS, PREVIEW_USES_REAL_RENDERER, NO_LAYOUT_BREAK\n  TEMPLATE_CARD_IMAGE_PREVIEW thumb=/landing-pages/templates/product-launch-thumb.webp\n  HOVER_SCROLL_PREVIEW CSS transform hover scroll\n  PREVIEW_OPEN_WORKS modal + API fetch definition\n  DESIGN_FAMILY_GOAL_FILTERS UI hides Style/Goal filters; API still returns summary meta\n  PREVIEW_USES_REAL_RENDERER modal uses LandingPageRenderer only\n  NO_LAYOUT_BREAK fixed frame + clamp text\n"
+  },
+  {
+    "script": "scripts/test-landing-page-tenant-isolation.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 60,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-text-toolbar.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 76,
+    "status": "FAIL",
+    "failureTail": "FAIL TEXT_TOOLBAR_HORIZONTAL portal + fixed horizontal toolbar (wraps instead of overflowing on narrow screens)\nPASS ALL_EXISTING_ACTIONS_WORK font/bold/align/color/ai/dup/delete/move wired\nPASS CORRECT_SELECTED_ELEMENT toolbar follows primary selection + per-field handlers\nPASS FONT_SIZE_WORK font size input + steppers\nFAIL BOLD_COLOR_ALIGN_WORK bold + align L/C/R + color picker\nPASS DUPLICATE_DELETE_WORK dup/delete cancel free-drag + run\nPASS AI_TOOLS_WORK AI tools + AI prompt popover reuse\nPASS MORE_MENU_VERTICAL vertical ... menu items via portal\nPASS COLOR_PICKER_PANEL portal color picker panel\nPASS HIDE_LOCK_WORK hide/lock persisted in meta\nPASS UNDO_REDO style/hide/lock use pushHistory\nFAIL NO_DUPLICATE_TOOLBAR single TextEditToolbar host; section toolbar hidden for text\nFAIL LANDING_PAGE_CORE_UNCHANGED inspector/sidebar/section toolbars intact\n"
+  },
+  {
+    "script": "scripts/test-landing-page-template-ui.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3526,
+    "status": "FAIL",
+    "failureTail": "PASS FORM lead form card\nFAIL NO_FAKE_DATA fakeNames=false placeholders=true publicHidden=2\nPASS EXISTING_PAGE_COMPATIBLE classic fallback for old specs\nPASS LAYOUT_VARIANTS layouts=webinar,lead_gen,service,course,saas,product,local,agency\nPASS FACEBOOK_UNTOUCHED no facebook coupling\nPASS OTHER_MODULES_UNCHANGED doctor/API paths intact\nPASS DESIGN_TOKENS premium tokens + CSS vars\n\n--- REPORT ---\nTEMPLATES_UPGRADED: product-launch:product, product-launch-trust-reviews:product, product-launch-price-compare:saas, product-launch-how-it-works:product, product-launch-lookbook:product, product-launch-demo-reel:product, product-launch-faq-buy:classic, product-launch-nav-shop:product, product-launch-early-order:lead_gen, product-launch-minimal-buy:classic, local-service:service, local-service-neighborhood-trust:service, local-service-package-pro:saas, local-service-work-process:service, local-service-job-proof:product, local-service-team-video:lead_gen, local-service-faq-booking:classic, local-service-area-nav:service, local-service-early-book:lead_gen, local-service-quick-book:classic, online-course:saas, online-course-trust:saas, online-course-pricing:saas, online-course-process:agency, online-course-gallery:product, online-course-video:lead_gen, online-course-faq:classic, online-course-split:saas, online-course-form:lead_gen, online-course-minimal:classic, webinar-register:webinar, webinar-register-trust:webinar, webinar-register-pricing:saas, webinar-register-process:webinar, webinar-register-gallery:webinar, webinar-register-video:webinar, webinar-register-faq:classic, webinar-register-split:webinar, webinar-register-form:lead_gen, webinar-register-minimal:classic, lead-magnet-checklist:lead_gen, lead-magnet-checklist-trust:lead_gen, lead-magnet-checklist-pricing:saas, lead-magnet-checklist-process:lead_gen, lead-magnet-checklist-gallery:product, lead-magnet-checklist-video:lead_gen, lead-magnet-checklist-faq:classic, lead-magnet-checklist-split:lead_gen, lead-magnet-checklist-form:lead_gen, lead-magnet-checklist-minimal:classic, saas-trial:saas, saas-trial-trust:saas, saas-trial-enterprise:saas, saas-trial-process:saas, saas-trial-gallery:product, saas-trial-ai-modern:saas, saas-trial-faq:classic, saas-trial-split:saas, saas-trial-form:lead_gen, saas-trial-minimal:classic, restaurant-promo:product, restaurant-promo-trust:service, restaurant-promo-pricing:saas, restaurant-promo-process:service, restaurant-promo-gallery:product, restaurant-promo-video:product, restaurant-promo-faq:classic, restaurant-promo-split:product, restaurant-promo-form:lead_gen, restaurant-promo-minimal:classic, agency-portfolio:agency, agency-portfolio-trust:agency, agency-portfolio-cream-editorial:classic, agency-portfolio-process:agency, agency-portfolio-gallery:product, agency-portfolio-modern-saas:saas, agency-portfolio-faq:classic, agency-portfolio-split:agency, agency-portfolio-form:lead_gen, agency-portfolio-minimal:classic\nCOMPONENTS_CHANGED: Hero, Benefits, Features, Process, Pricing, Testimonials, FAQ, LeadForm, CTA, Footer, HeroVisual\nFILES_CHANGED: landing-page-renderer.tsx, landing-page-types.ts, landing-page-templates.ts, landing-page-ui.ts, landing-page-lifecycle.ts, index.ts, p/[slug]/page.tsx, test-landing-page-template-ui.cjs\nREGRESSION: FACEBOOK=PASS OTHER=PASS LAYOUT=PASS\nTEMPLATE_UI_READY=FAIL\nFAILED_GATES: DESKTOP, TABLET, MOBILE, NO_FAKE_DATA\n"
+  },
+  {
+    "script": "scripts/test-landing-page-title-presets.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 108,
+    "status": "FAIL",
+    "failureTail": "PASS SCOPE_TITLE_ONLY — paragraph/list presets live in panel; media rail untouched\n\nFILES_CHANGED=landing-page-title-presets.tsx,landing-page-builder-sidebar.tsx,landing-page-builder.tsx,landing-page-canvas-ux.tsx,landing-page-renderer.tsx,landing-page-lifecycle.ts,landing-page-types.ts,scripts/test-landing-page-title-presets.cjs\nPRESETS_ADDED=23+paragraph:8+list:3\nTITLE_PRESETS_READY=FAIL\nTEST_RESULTS:\n  PASS PRESET_CATALOG — 23 title presets with live preview styles\n  PASS PARAGRAPH_PRESETS — 8 paragraph presets + insert via subheadline\n  PASS LIST_PRESETS — 3 list presets (bullet / orange / check) + plain list render\n  PASS PANEL_TABS — panel has 3 tabs + overflow-y-auto viewport height\n  PASS RAIL_OPENS_PANEL — Tiêu đề rail opens text presets overlay (keeps thin rail)\n  FAIL INSERT_REUSES_ENGINE — click preset → Benefits title-only + inlineTextStyles + history\n  PASS STYLE_EXT_AND_PERSIST — extended styles merge + sanitize preserves meta.inlineTextStyles\n  PASS TITLE_ONLY_RENDER — empty-items Benefits renders as left title block\n  PASS SCOPE_TITLE_ONLY — paragraph/list presets live in panel; media rail untouched\n"
+  },
+  {
+    "script": "scripts/test-landing-page-toolbar-float.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 76,
+    "status": "FAIL",
+    "failureTail": "PASS HEIGHT_400 — vertical rail auto height — wraps all icons\nPASS DRAG_XY — pointer drag + fixed portal toolbar\nPASS NO_STUCK_DRAG — drag stops on pointerup/cancel/lostcapture\nPASS VERTICAL_HORIZONTAL — vertical ↔ horizontal orientation toggle\nPASS COLLAPSE_EXPAND — collapse shrinks toolbar; expand restores icons\nPASS VIEWPORT_CLAMP — position clamped + persisted in localStorage\nFAIL LANDING_PAGE_CORE_UNCHANGED — canvas/autosave/undo/AI intact; no grid slot for toolbar\n\nFAILED: LANDING_PAGE_CORE_UNCHANGED\n"
+  },
+  {
+    "script": "scripts/test-landing-page-toolbar-no-scroll.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 102,
+    "status": "FAIL",
+    "failureTail": "PASS NO_VERTICAL_SCROLLBAR — rail has no overflow-y auto/scroll\nPASS ALL_ICONS_VISIBLE — all rail icons retained; height fits content\nPASS HOVER_TEXT_FULL — wider rail + portal labels with full text width\nPASS TOOLTIP_NOT_CLIPPED — fixed portal tooltips; rail overflow visible\nFAIL LANDING_PAGE_CORE_UNCHANGED — canvas/autosave/undo/AI intact\n\nFAILED: LANDING_PAGE_CORE_UNCHANGED\n"
+  },
+  {
+    "script": "scripts/test-landing-page-toolbar-sidebar-edge-sync.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 59,
+    "status": "FAIL",
+    "failureTail": "FAIL SIDEBAR_EDGE_SYNC — toolbarLeft = websiteSidebarRight + savedGapX; observe live edge + width event\nPASS COLLAPSE_EXACT_DELTA — collapse moves by sidebar width delta via same gapX (no dual lefts)\nPASS EXPAND_EXACT_DELTA — expand recomputes left from same gapX + new sidebarRight\nPASS Y_POSITION_PRESERVED — edge sync keeps Y; only X follows sidebar\nPASS USER_GAP_PRESERVED — gapX persisted; snap 8–16 near edge; not reset on collapse\nPASS DRAG_UNCHANGED — XY drag, orientation, collapse, localStorage key intact\nPASS NO_OVERFLOW — position clamped inside viewport\n\nFAILED: SIDEBAR_EDGE_SYNC\n"
+  },
+  {
+    "script": "scripts/test-landing-page-theme-switcher.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3599,
+    "status": "FAIL",
+    "failureTail": "PASS THEME_AUTOSAVE theme in spec.meta + builder history/autosave path\nPASS THEME_GOLD bg=#0B0B0C primary=#D4AF37 text=#F5F0E6\nPASS THEME_DARK dark bg=#0B1220\nPASS CUSTOM_THEME custom overrides applied\nFAIL AI_THEME_SELECTION spa=rose lux=luxury_gold applied=rose\nPASS EXISTING_PAGE_COMPATIBLE old specs normalize tokens; renderer CSS vars\nPASS FACEBOOK_UNTOUCHED no FB coupling\n\n--- REPORT ---\nQUICK_THEMES=light|dark|orange|luxury_gold|navy|blue|green|purple|rose|custom\nFILES: landing-page-theme-presets.ts, landing-page-theme-switcher.tsx, landing-page-types.ts, landing-page-lifecycle.ts, landing-page-generator.ts, landing-page-renderer.tsx, landing-page-builder.tsx, index.ts\nREGRESSION FACEBOOK=PASS\nTHEME_SWITCHER_READY=FAIL\nFAILED_GATES: AI_THEME_SELECTION\n  AI_THEME_SELECTION spa=rose lux=luxury_gold applied=rose\n"
+  },
+  {
+    "script": "scripts/test-landing-page-url-doctor.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 3550,
+    "status": "FAIL",
+    "failureTail": "PASS extract FAQ\nPASS valid image url\nPASS no script urls\nPASS doctor score 0-100\nPASS doctor dimensions\nPASS doctor patches\nPASS doctor safety warnings\nPASS doctor UX+API\nPASS preview before apply\nPASS apply mutates selected\nPASS apply does not auto-publish\nPASS filter unsafe patches\nPASS version-safe user preserve after doctor\nPASS Facebook untouched\nURL_DOCTOR_LP=FAIL\n"
+  },
+  {
+    "script": "scripts/test-landing-page-undo-page-isolation.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 6400,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-main-app-sidebar-collapse.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 106,
+    "status": "FAIL",
+    "failureTail": "FAIL MAIN_APP_SIDEBAR_EXPAND — → restores full sidebar; toggle aligned with Tổng quan row\nPASS CANVAS_WIDTH_EXPANDS — canvas full width; LP toolbar floats (no grid slot)\nPASS NO_EMPTY_GAP — content padding + LP action bar use CSS var (no fixed 16rem gap)\nFAIL ACTIVE_MENU_PRESERVED — active styles + openGroups survive collapse (submenus reappear on expand)\nPASS LANDING_PAGE_TOOLBAR_UNCHANGED — LP floating toolbar independent from main app sidebar\nPASS INSPECTOR_UNCHANGED — inspector dock/float API untouched\nPASS OTHER_MODULES_UNCHANGED — other modules not wired to mainSidebarCollapsed; transition 200ms\nPASS COLLAPSED_MENU_HOVER_LABEL — hover label only via CollapsedNavHoverLabel when collapsed\nPASS LABEL_SLIDE_RIGHT — fade + slide L→R ~150ms\nPASS LABEL_NOT_CLIPPED — fixed portal to body; z-index above canvas\nFAIL CORRECT_MENU_NAME — label uses translated group.title (menu name)\nPASS NO_LAYOUT_SHIFT — tooltip does not resize sidebar rail\nFAIL EXPANDED_SIDEBAR_UNCHANGED — hover labels disabled when expanded; submenu UI intact\n\nFAILED: MAIN_APP_SIDEBAR_COLLAPSE, NON_BUILDER_ALWAYS_EXPANDED, MAIN_APP_SIDEBAR_EXPAND, ACTIVE_MENU_PRESERVED, CORRECT_MENU_NAME, EXPANDED_SIDEBAR_UNCHANGED\n"
+  },
+  {
+    "script": "scripts/test-meta-fanpage.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 62,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-version-restore-revision.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 9473,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-pro-pricing-catalog.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 1265,
+    "status": "FAIL",
+    "failureTail": "\n\nCan't reach database server at `127.0.0.1:1`\n\nPlease make sure your database server is running at `127.0.0.1:1`.\n    at ei.handleRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:7568)\n    at ei.handleAndLogRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6593)\n    at ei.request (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6300)\n    at async a (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:9551)\n    at async BillingService.listPlans (/app/dist/billing/billing.service.js:66:23)\n    at async main (/workspace/scripts/test-pro-pricing-catalog.cjs:10:19) {\n  clientVersion: '6.19.3',\n  errorCode: undefined,\n  retryable: undefined\n}\n"
+  },
+  {
+    "script": "scripts/test-qa-db-guard.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 96,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-qa-ses-api-guard.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 82,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-rag-markdown.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 5669,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-safe-json-ld-sync.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 68,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-safe-json-ld.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 53,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-security-acceptance-scoring.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 65,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-sidebar-upgrade-nav.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 54,
+    "status": "FAIL",
+    "failureTail": "=== SIDEBAR UPGRADE NAV TEST ===\n\nREMOVED_FROM_FINANCE_SUBMENU | FAIL\nUPGRADE_NAV_EXPORT | FAIL\nNO_DUPLICATE_IN_GROUPS | PASS | count=0\nSIDEBAR_UPGRADE_BUTTON | FAIL\nDESKTOP_FIXED_POSITION | FAIL\nSIDEBAR_WIDTH_CALC | FAIL\nSCROLL_PADDING | FAIL\nMOBILE_SHEET_SIDEBAR | FAIL\nPROMINENT_STYLE | FAIL\nPRICING_ROUTE | FAIL\n\nVERDICT: SIDEBAR UPGRADE NAV FAIL\n\n"
+  },
+  {
+    "script": "scripts/test-subscription-display.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 89,
+    "status": "FAIL",
+    "failureTail": "REMAINING_DAYS_FORMULA | PASS | got 365\nCLAMP_CORRUPT_PAID_6M | PASS | days=184\nPAID_CHAIN_6M | PASS | 184\nFREE | PASS\nTRIAL | PASS\nADMIN_GIFT | PASS\nPRO_6_MONTHS | PASS | days=184 label=Nâng cấp lên 12 tháng\nPRO_12_MONTHS | PASS | days=365\nAPI_DISPLAY_FIELD | FAIL\nAPI_PAID_PERIOD_END | FAIL\nUI_HEADER_USES_DISPLAY | PASS\nUI_SIDEBAR_USES_DISPLAY | PASS\n\nVERDICT: SUBSCRIPTION DISPLAY FAIL\n\n"
+  },
+  {
+    "script": "scripts/test-work-board-filters.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 59,
+    "status": "FAIL",
+    "failureTail": "                                                 ^\n\nSyntaxError: Unexpected token ':'\n    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)\n    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:382:18)\n    at loadESMFromCJS (node:internal/modules/cjs/loader:1363:24)\n    at Module._compile (node:internal/modules/cjs/loader:1503:5)\n    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)\n    at Module.load (node:internal/modules/cjs/loader:1266:32)\n    at Module._load (node:internal/modules/cjs/loader:1091:12)\n    at Module.require (node:internal/modules/cjs/loader:1289:19)\n    at require (node:internal/modules/helpers:182:18)\n    at Object.<anonymous> (/workspace/scripts/test-work-board-filters.cjs:2:65)\n\nNode.js v20.20.2\n"
+  },
+  {
+    "script": "scripts/test-zalo-webhook-signature.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 4398,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-openai-response-format.cjs",
+    "code": null,
+    "signal": "SIGKILL",
+    "timedOut": true,
+    "durationMs": 20007,
+    "status": "FAIL",
+    "failureTail": ""
+  },
+  {
+    "script": "scripts/test-landing-page-element-insert-line.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 534,
+    "status": "FAIL",
+    "failureTail": "FAIL EXTRACT_SLOT_FN — pickInsertSlot source extracted\nFAIL EXTRACT_COL_FN — pickColumnBox source extracted\n\nFILES_CHANGED=landing-page-sidebar-dnd.ts,landing-page-canvas-ux.tsx,landing-page-builder.tsx,landing-page-add-components-panel.tsx,landing-page-renderer.tsx,scripts/test-landing-page-element-insert-line.cjs\nELEMENT_INSERT_LINE_READY=FAIL\nTEST_RESULTS:\n  FAIL LINE_SPEC — single 50px #00E174 line; no drop label\n  FAIL TRANSPARENT_ELEMENT_DRAG_IMAGE — Element drags use a transparent drag image instead of the Văn bản chip\n  FAIL SLOT_NOT_SECTION_EDGE_FOR_ELEMENT — element drop saves section + slot/marker; line and insert share the target\n  FAIL PAGE_LEVEL_KEEPS_BEFORE_AFTER — before/after whole section only for page-level blocks\n  FAIL NO_OVERLAY_ON_ELEMENT_DRAG — no drop-zone wash / outline while dragging an Element\n  FAIL POPUP_AFTER_DROP_ONLY — sidebar Element click does not open/insert; closing picker without a template clears the drop\n  FAIL HIDE_LINE_ON_LEAVE_END — line hides on leave / drop / dragend\n  FAIL EXTRACT_SLOT_FN — pickInsertSlot source extracted\n  FAIL EXTRACT_COL_FN — pickColumnBox source extracted\n"
+  },
+  {
+    "script": "scripts/test-landing-page-canvas-context-menu.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 4984,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-element-toolbar-placement.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 7597,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-header-navigation.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 8419,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-pages-table-redesign.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 101,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-motion.cjs",
+    "code": 1,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 6655,
+    "status": "FAIL",
+    "failureTail": "PASS local keys distinguish card, title, description, image, button, icon\nPASS sanitizer clamps numbers, drops malformed/unknown entries and preserves other style\nPASS 1200ms defaults apply to missing timing while explicit faster values are preserved\nPASS all native targets and eleven presets persist, legacy load normalizes to viewport, field ids remap\nPASS patch/remove affects only the exact target and leaves legacy styles intact\nPASS save, reopen, block/page/template clone remap exact nested IDs\nPASS real builder Undo/Redo, revision, lock and autosave/reopen\nPASS real builder nested card/plan duplication remaps motion in one Undo step\nReferenceError: LandingPagePlatformDomains is not defined\n    at Object.publish (evalmachine.<anonymous>:10:26)\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async /workspace/scripts/test-landing-page-motion.cjs:315:3\n"
+  },
+  {
+    "script": "scripts/test-landing-page-template-export-colors.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 998,
+    "status": "PASS"
+  },
+  {
+    "script": "scripts/test-landing-page-section-library-parity.cjs",
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "durationMs": 6464,
+    "status": "PASS"
+  }
+]

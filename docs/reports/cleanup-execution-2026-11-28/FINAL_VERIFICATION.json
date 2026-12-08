@@ -1,0 +1,23 @@
+{
+  "cleanup_integrity_checks": {
+    "delete_journal_complete": true,
+    "approved_targets_absent": true,
+    "source_verification": true,
+    "protected_verified": true,
+    "render_check": true,
+    "http": true,
+    "browser": true,
+    "no_new_regression_failures": true,
+    "no_application_source_changes": true,
+    "all_features_pass_honestly_false": true,
+    "temporary_snapshot_removed": true,
+    "rollback_zip_crc": true,
+    "all_moved_originals_preserved_in_rollback": true,
+    "all_modified_originals_preserved_in_rollback": true
+  },
+  "cleanup_integrity_passed": true,
+  "feature_test_gate_passed": false,
+  "feature_test_gate_reason": "79 regression suites not passed; worker/web typecheck failures; incomplete full web build; pre-existing Redis AOF corruption.",
+  "git_status": " M .dockerignore\n M .gitignore\n M .prettierignore\n D HARDENING_REPORT.md\n D LANDING_PAGE_BUG_AUDIT.md\n D LANDING_PAGE_BUILDER_DRAG_RESIZE_FIX_REPORT.md\n D LANDING_PAGE_BUILDER_FULL_AUDIT.md\n D LANDING_PAGE_INTERACTION_AUDIT.md\n D LANDING_PAGE_TEMPLATES_PHASE1_AUDIT.md\n D LANDING_PAGE_TEMPLATES_PHASE2_REPORT.md\n D LANDING_PAGE_TEMPLATES_PHASE3_REPORT.md\n D MarketingAutoAZ_SaaS_Audit.xlsx\n D MarketingAutoAZ_SaaS_Audit_data.json\n D Mockup-Tao-noi-dung-cho-mau-bang-AI.png\n D Prompt-Nang-cap-Tao-noi-dung-tu-URL-SaaS.md\n D Prompt-Sua-tong-the-Noi-dung-AI-cho-mau.md\n D Prompt-Tao-noi-dung-cho-mau-bang-AI.md\n M README.md\n D Tu-van-Tao-nhanh-noi-dung-Landing-Page.md\n D UI_RESTORE_MANIFEST.txt\n D WAVE1_REPORT.md\n D WAVE2_PRECHECK_REPORT.md\n D WAVE2_REPORT.md\n D WAVE3_REPORT.md\n D WAVE4_REPORT.md\n D WAVE5_REPORT.md\n D ZALO_MARKETING_E2E_AUDIT_REPORT.md\n D apps/api/tsc-errors.txt\n D apps/web/tsc-errors.txt\n M docs/LANDING_PAGE_TEMPLATE_CONTENT_AI_20261114_VI.md\n M scripts/saas-audit-collect.cjs\n M scripts/test-landing-page-interaction-fixes.cjs\n?? docs/README.md\n?? docs/design/\n?? docs/maintenance/\n?? docs/prompts/\n?? docs/reports/cleanup-audit-2026-11-28/\n?? docs/reports/cleanup-execution-2026-11-28/\n?? docs/reports/history/\n?? docs/reports/saas-audit/\n",
+  "no_commit_or_stage": true
+}

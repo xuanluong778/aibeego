@@ -1,0 +1,287 @@
+{
+  "environment": "Database configured for the running API",
+  "transaction": "READ ONLY",
+  "identity": [
+    {
+      "id": "2dd16660-0486-4142-b07d-737e827d44db",
+      "email": "bao118221@gmail.com",
+      "organization_id": "3516b5ee-189b-4a5b-9095-28700e08a64e",
+      "employee_id": null,
+      "is_active": true,
+      "deleted_at": null,
+      "role_code": "OWNER",
+      "employee_org": null,
+      "employee_active": null,
+      "work_permissions": [
+        "work.project.read",
+        "work.project.write",
+        "work.task.manage",
+        "work.task.read",
+        "work.task.write"
+      ]
+    }
+  ],
+  "employees": [
+    {
+      "id": "bb6efc3a-5435-4ee0-bea0-f7794f62ba72",
+      "email": "bao118221@gmail.com",
+      "name": "bao118221@gmail.com",
+      "organization_id": "5756b22e-c568-4a9f-b5d4-3e4d1a2e03a0",
+      "is_active": true,
+      "manager_id": null,
+      "linked_user_id": null
+    },
+    {
+      "id": "f843e480-38d7-48d4-966e-d5eda86029c5",
+      "email": "bao118221@gmail.com",
+      "name": "Bao Dep Trai",
+      "organization_id": "3516b5ee-189b-4a5b-9095-28700e08a64e",
+      "is_active": true,
+      "manager_id": null,
+      "linked_user_id": null
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "task_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "title",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "is_done",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "sort_order",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "created_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "updated_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "assignee_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "start_date",
+      "data_type": "date"
+    },
+    {
+      "table_name": "work_checklist_items",
+      "column_name": "due_date",
+      "data_type": "date"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "organization_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "project_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "column_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "title",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "description",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "assigner_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "created_by_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "start_date",
+      "data_type": "date"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "deadline",
+      "data_type": "date"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "priority",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "labels",
+      "data_type": "ARRAY"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "progress",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "sort_order",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "is_archived",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "deleted_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "copied_from_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "created_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "updated_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "revision_count",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "last_submitted_by_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "last_submitted_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "last_reviewed_by_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "last_reviewed_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "last_review_note",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "last_review_action",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "estimated_minutes",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "completed_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "recurrence_rule",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "recurrence_interval",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "recurrence_until",
+      "data_type": "date"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "recurrence_series_id",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "recurrence_occurrence_key",
+      "data_type": "character varying"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "is_recurrence_template",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "last_reminder_sent_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "last_overdue_notified_at",
+      "data_type": "timestamp without time zone"
+    },
+    {
+      "table_name": "work_tasks",
+      "column_name": "custom_fields",
+      "data_type": "jsonb"
+    }
+  ],
+  "server": [
+    {
+      "database": "marketingspa",
+      "readonly": "on"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "account_email": "bao118221@gmail.com",
+  "account_user_id": "2dd16660-0486-4142-b07d-737e827d44db",
+  "account_organization_id": "3516b5ee-189b-4a5b-9095-28700e08a64e",
+  "account_role": "OWNER",
+  "account_employee_id": null,
+  "task": {
+    "id": "3d180322-d478-42e5-968e-a20f7a8007a0",
+    "title": "Tạo content",
+    "project_id": "4ebc4848-5bc6-48cb-8eff-a726ceb9f91d",
+    "project_name": "aibeego",
+    "column_key": "NEW",
+    "column_name": "Lượng",
+    "organization_id": "5756b22e-c568-4a9f-b5d4-3e4d1a2e03a0",
+    "created_by_id": "2e07bbec-0546-4d14-b308-947b80ad9c80",
+    "assigner_id": "2e07bbec-0546-4d14-b308-947b80ad9c80",
+    "deadline": null,
+    "checklist": [
+      {
+        "id": "b8ce0e3b-9210-46a5-84c2-3fa0404e2d94",
+        "title": "Content AI",
+        "is_done": false,
+        "due_date": null,
+        "assignee_id": null
+      }
+    ],
+    "active_files": "0"
+  },
+  "assigned_employee_id": "bb6efc3a-5435-4ee0-bea0-f7794f62ba72",
+  "assigned_employee_organization_id": "5756b22e-c568-4a9f-b5d4-3e4d1a2e03a0",
+  "assigned_employee_linked_user": null,
+  "assignment_exists": true,
+  "organization_mismatch": true,
+  "notification_records_for_task": 2,
+  "unread_notification_records_for_task": 2,
+  "task_deleted": false,
+  "task_archived": false,
+  "runtime_checklist_columns_exist": true,
+  "evidence_scope": "Source + read-only queries against API configured DB; no login impersonation or write API calls",
+  "important": "Local PostgreSQL results are not authoritative for this runtime profile. Email text in the task modal header is primary assignee, not proof of current login."
+}

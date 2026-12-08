@@ -1,0 +1,88 @@
+{
+  "status": "PASS_WITH_EXISTING_BASELINE_ERRORS",
+  "date": "2026-11-30",
+  "branch": "codex/work-saas-12-prompts",
+  "newDomainCases": 134,
+  "prompts": [
+    {
+      "prompt": 2,
+      "cases": 9,
+      "status": "PASS"
+    },
+    {
+      "prompt": 3,
+      "cases": 12,
+      "status": "PASS"
+    },
+    {
+      "prompt": 4,
+      "cases": 14,
+      "status": "PASS"
+    },
+    {
+      "prompt": 5,
+      "cases": 8,
+      "status": "PASS"
+    },
+    {
+      "prompt": 6,
+      "cases": 9,
+      "status": "PASS"
+    },
+    {
+      "prompt": 7,
+      "cases": 13,
+      "status": "PASS"
+    },
+    {
+      "prompt": 8,
+      "cases": 14,
+      "status": "PASS"
+    },
+    {
+      "prompt": 9,
+      "cases": 11,
+      "status": "PASS"
+    },
+    {
+      "prompt": 10,
+      "cases": 15,
+      "status": "PASS"
+    },
+    {
+      "prompt": 11,
+      "cases": 15,
+      "status": "PASS"
+    },
+    {
+      "prompt": 12,
+      "cases": 14,
+      "status": "PASS"
+    }
+  ],
+  "workSuites": 6,
+  "existingWorkServiceCases": 35,
+  "assistantSuites": 10,
+  "browserCases": 10,
+  "pricingLive": "PASS",
+  "authHttp": {
+    "pass": 26,
+    "externalBrowserCasesNotInThisSuite": 6
+  },
+  "creditLedgerCases": 15,
+  "build": {
+    "shared": "PASS",
+    "database": "PASS",
+    "api": "PASS",
+    "webNewErrors": 0,
+    "webExistingErrors": 125,
+    "workerNewErrors": 0,
+    "workerExistingErrors": 6
+  },
+  "migration": "11 additive migrations on populated original schema; full Prisma diff empty",
+  "backupRestore": "PASS synthetic PostgreSQL restore",
+  "aiProvider": "Actual local HTTP transport fixture plus real credit ledger; no paid external calls",
+  "productionDeployment": false,
+  "githubPush": false,
+  "qaResourcesStopped": true
+}

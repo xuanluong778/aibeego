@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Real API boots all Work services and authenticates four isolated account sessions",
+      "status": "PASS"
+    },
+    {
+      "name": "HTTP assignment, primary responsibility and recipient inbox agree across profiles",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner opens existing task layout and configures acceptance without redesigning the board",
+      "status": "PASS"
+    },
+    {
+      "name": "Assigned editor accepts and reports a blocker through the actual task dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "VIEW user can read content but cannot accept, block, edit structure or use paid AI",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner exposes template preview and rule dry-run inside existing project/task controls",
+      "status": "PASS"
+    },
+    {
+      "name": "Approved collaborator uses Work AI with one actual local-provider call and company credit",
+      "status": "PASS"
+    },
+    {
+      "name": "AI plan stays editable before confirmation, then creates exactly its approved tasks",
+      "status": "PASS"
+    },
+    {
+      "name": "Dashboard renders grounded AI report, complete counts and restricted operations",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile task layout and operational endpoints keep permissions intact",
+      "status": "PASS"
+    }
+  ],
+  "pageErrors": [],
+  "provider": "local QA HTTP fixture; no paid external provider",
+  "production": false
+}

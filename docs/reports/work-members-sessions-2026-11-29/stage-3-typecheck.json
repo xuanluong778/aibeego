@@ -1,0 +1,6 @@
+{
+  "baseline": 127,
+  "current": 127,
+  "newDiagnosticLocations": [],
+  "note": "Compare file/line/column/TS code; union display ordering differs across unchanged baseline files"
+}

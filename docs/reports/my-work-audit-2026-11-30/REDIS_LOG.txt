@@ -1,0 +1,12 @@
+1:C 30 Nov 2026 05:18:59.377 * Configuration loaded
+1:M 30 Nov 2026 05:18:59.378 * monotonic clock: POSIX clock_gettime
+1:M 30 Nov 2026 05:18:59.379 * Running mode=standalone, port=6379.
+1:M 30 Nov 2026 05:18:59.379 * Server initialized
+1:M 30 Nov 2026 05:18:59.379 * Reading RDB base file on AOF loading...
+1:M 30 Nov 2026 05:18:59.380 * Loading RDB produced by version 7.4.8
+1:M 30 Nov 2026 05:18:59.380 * RDB age 591135 seconds
+1:M 30 Nov 2026 05:18:59.380 * RDB memory usage when created 49.17 Mb
+1:M 30 Nov 2026 05:18:59.380 * RDB is base AOF
+1:M 30 Nov 2026 05:18:59.582 * Done loading RDB, keys loaded: 15628, keys expired: 0.
+1:M 30 Nov 2026 05:18:59.582 * DB loaded from base file appendonly.aof.4.base.rdb: 0.203 seconds
+1:M 30 Nov 2026 05:19:00.301 # Bad file format reading the append only file appendonly.aof.4.incr.aof: make a backup of your AOF file, then use ./redis-check-aof --fix <filename.manifest>

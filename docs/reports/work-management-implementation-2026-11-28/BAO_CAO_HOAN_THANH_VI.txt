@@ -1,0 +1,42 @@
+BÁO CÁO HOÀN THÀNH CODE CÔNG VIỆC VÀ DỰ ÁN — AIBEEGO
+Ngày: 28/11/2026, Asia/Saigon
+
+KẾT QUẢ
+Hoàn thành 6 bước code và kiểm thử tính năng trong môi trường QA riêng. Các cổng tính năng đều PASS. Có 42 file code/schema/test thuộc phạm vi nâng cấp. Bố cục, màu sắc và CSS cũ được giữ nguyên; chức năng mới dùng icon thông báo và popover thành viên có sẵn.
+
+ĐÃ THỰC HIỆN
+1. Tài khoản nhận việc truy cập được task thuộc workspace đã chấp nhận. Tổ chức, vai trò và liên kết nhân viên chính của User được giữ nguyên. Role OWNER ở workspace chính không được mang sang workspace của người giao.
+2. Giao việc hoặc hạng mục tạo thông báo bền vững cùng transaction lưu task. Tài khoản ngoài workspace nhận lời mời riêng tư, xác minh email và chấp nhận trước khi xem nội dung. Sự kiện realtime chỉ mang tín hiệu làm mới, không chứa nội dung task.
+3. Quyền Chỉ xem / Chỉnh sửa / Đầy đủ (gồm xóa file) được kiểm tra ở API. Người giao quản lý thành viên, cấu trúc hạng mục, lưu trữ và xóa task. Quyền xóa file cần được người giao cấp rõ ràng; người upload không tự có quyền xóa.
+4. Checklist giữ ID ổn định. Tick dùng endpoint riêng; lưu đồng thời có kiểm tra version và trả 409 khi dữ liệu đã đổi. Gỡ phân công gỡ quyền phát sinh từ phân công; quyền cấp riêng được thu hồi bằng lựa chọn Thu hồi truy cập.
+5. Việc của tôi tổng hợp các workspace đã chấp nhận, gồm việc NEW chưa có deadline và việc chỉ được giao qua checklist. Link mang đúng workspace/task. Cache tách theo tài khoản và workspace. Thu hồi quyền ẩn nội dung cache, thông báo cũ và việc trong danh sách.
+6. Form sửa từ menu bảng gửi version và giới hạn trường theo quyền. Sửa/đổi tên checklist giữ ID, người phụ trách và ngày. Danh sách nhân viên lấy theo đúng workspace.
+7. Provider realtime đã được gắn vào layout bằng Context không sinh thêm DOM. Bảy nhóm My Work và ngày/múi giờ vẫn có khi danh sách rỗng.
+
+KIỂM THỬ
+- API build: PASS.
+- 42/42 ca tích hợp mới: PASS.
+- 35/35 ca hồi quy service có sẵn: PASS; cả 6 suite hiện có đều PASS.
+- 8/8 ca migration trên database có dữ liệu legacy: PASS.
+- 5/5 ca định danh, trùng email, ngừng hoạt động và rollback: PASS.
+- 18/18 ca Chrome/API thực: PASS. Bao gồm phân công qua member picker, nhận thông báo trong 5 giây, chấp nhận, sửa tiêu đề, tick checklist, đổi quyền, upload/download/xóa file, thu hồi, lưu trữ và xóa mềm.
+- 6/6 ca Chrome form sửa từ menu bảng: PASS; gồm đổi tên hạng mục giữ ID/người phụ trách/ngày, sửa của người giao/người được giao, chặn quyền VIEW và chống lưu đè bản cũ.
+- Socket: 12 tín hiệu đúng người nhận; 0 tín hiệu sang tài khoản không liên quan; 0 payload nội dung riêng.
+- 561 thuộc tính className/style cũ được đối chiếu: giữ nguyên. Mobile 390x844: dialog nằm trong viewport, rộng 374px, x=8px.
+- Diff whitespace, hash source và các thay đổi có sẵn trước đợt sửa: PASS. Git index không thay đổi.
+
+GIỚI HẠN ĐÃ XÁC NHẬN
+Typecheck toàn web vẫn FAIL do 127 lỗi có sẵn, giảm từ 129 ở baseline; không có lỗi mới. Các lỗi này nằm ngoài phạm vi chức năng vừa nâng cấp. Chi tiết: FINAL_TYPECHECK_COMPARISON.json và web-typecheck.log. Kết quả PASS ở trên áp dụng cho các cổng tính năng và phạm vi kiểm thử được liệt kê.
+
+TRƯỜNG HỢP BAO118221@GMAIL.COM
+Task Tạo content thuộc workspace khác với workspace chính của tài khoản Bao. Đọc READ ONLY xác nhận người tạo task có User liên kết đúng tổ chức và đang hoạt động. Hai migration đã chuẩn bị có thể backfill chủ sở hữu từ liên kết rõ ràng và tạo lời mời chờ chấp nhận cho phân công cũ hợp lệ. Các thông báo cũ được giữ lại. Không tự chuyển tổ chức hay tự nhận lời mời thay Bao.
+
+TRIỂN KHAI
+Chưa áp migration, build/restart hoặc sửa dữ liệu production. Có hai migration thêm bảng/cột trong packages/database/prisma/migrations:
+- 20261128100000_work_collaboration_access
+- 20261128110000_work_account_notifications
+Công cụ kiểm tra trước triển khai: scripts/audit-work-collaboration.cjs; luôn dùng transaction READ ONLY và chỉ xuất báo cáo. Các trường hợp không rõ chủ sở hữu hoặc trùng định danh cần được xem trong báo cáo này.
+Khi triển khai theo quy trình môi trường thật: dùng cấu hình database đã chọn, chạy audit đọc, pnpm db:migrate:deploy, pnpm db:generate, rồi build/restart API và web. Các lệnh production này chưa được chạy trong công việc hiện tại.
+
+BẰNG CHỨNG
+MILESTONES.json; FINAL_VERIFICATION.json; CHANGED_FEATURE_FILES.json; FINAL_SOURCE_HASHES.json; FINAL_SOURCE_VERIFY.json; FINAL_PRESERVATION_CHECK.json; các file stage-*-tests.json; thư mục browser.

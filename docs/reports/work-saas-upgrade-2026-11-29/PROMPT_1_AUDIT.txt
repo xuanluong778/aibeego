@@ -1,0 +1,51 @@
+AIBEEGO — PROMPT 1 / 12 — SOURCE AUDIT
+Baseline: f49f794; branch codex/work-saas-12-prompts. No application change during this prompt.
+
+REUSE
+WorkManagementService: task/project CRUD, version checks for updates, scoped access.
+WorkCollabService: comments/files/reviews/notifications.
+WorkInsightsService: my work, calendar, dashboard, timers, recurrence, reminder cron.
+AssistantPendingActionService: proposal preview, one-time confirmation, execution audit.
+CreditService/PlanPolicy: company credits and entitlement limits.
+WorkContextGuard: workspace membership is checked independently of primary organization.
+
+CONFIRMED FINDINGS
+1. Concurrent AI confirmations can execute the same action twice. Reproduced with actual
+   PostgreSQL and the current pending-action service, forcing both requests to read the
+   same PROPOSED row. Two confirmations succeed; the mocked domain executor is called twice.
+   No actual business action or external AI/mail call was made.
+2. WorkInsightsService is registered as a provider in both WorkManagementModule and
+   AssistantModule. Cron annotation resides on this service. Consolidate DI ownership
+   and verify runtime registration plus multi-instance scheduling safety in prompt 3.
+3. Recurrence fields and materialization exist, but create/update DTO and UI do not expose
+   the complete configuration. Preserve occurrence uniqueness and finish the existing flow.
+4. Invitation mail claims mailSentAt before sending; a crash can strand a claim.
+5. Global take=200 recurrence / take=300 reminder batches need cursor fairness.
+6. List/dashboard take=500/1000 truncate large customers; preserve old response contracts
+   while adding explicit pagination and complete authorized aggregates.
+7. Ownership, assigner and creator are distinct. Existing destructive privileges are
+   owner-only and must stay separate from delegated review and editing.
+
+ACCESS CONTRACT TO PRESERVE
+Owner: manage task/members/checklist; delete task; delete file; review.
+Editor: change authorized content/tick existing checklist; cannot change membership,
+        checklist structure, task owner or delete task; file deletion needs explicit grant.
+Viewer: reads authorized task; no writes, time entries or paid tools by default.
+WORK_ONLY: Work/auth APIs and sanitized personal subscription status only.
+Manual NONE and revoked workspace membership override delegated access.
+Legacy company plans and existing module license counts stay unchanged.
+New reviewer permission must not imply delete/file/member rights.
+
+SEQUENTIAL GATES
+Every prompt records service/integration results and relevant build/type checks. Expected
+baseline diagnostics are recorded as findings, never as fixes. A new failing case blocks
+the next prompt until resolved. Existing full-web/worker baseline errors remain explicit.
+Schema changes are additive, backed by actual migration checks, and applied only to QA.
+No production deploy, paid external AI call, real customer email or GitHub push in this run.
+
+IMPLEMENTATION DIRECTION
+Shared domain operations for UI/AI/jobs; explicit workspace policy and feature switches;
+durable outbox with leases/retry; guarded lifecycle transitions; reusable templates;
+versioned dry-run automation; Work-scoped AI with company budgets and approval;
+deterministic eligibility before assignment suggestions; event integration off by default;
+grounded reports; paginated reads/operations/restore and broad regression at prompt 12.

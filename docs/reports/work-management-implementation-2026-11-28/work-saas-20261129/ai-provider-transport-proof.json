@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "providerCalls": 1,
+  "creditSpent": 20,
+  "commits": 1,
+  "mode": "Real OpenAiService + WorkAiService + PostgreSQL ledger; fetch replaced with in-process Response; no external network"
+}

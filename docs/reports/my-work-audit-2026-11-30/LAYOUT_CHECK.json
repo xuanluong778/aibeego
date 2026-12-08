@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "scope": "Actual MyWork React component and product Tailwind CSS; synthetic query data; no live API writes",
+  "results": [
+    {
+      "viewport": "desktop",
+      "width": 1440,
+      "columns": 3,
+      "status": "PASS",
+      "groups": 7,
+      "assignedCards": 11,
+      "noHorizontalOverflow": true
+    },
+    {
+      "viewport": "tablet",
+      "width": 820,
+      "columns": 2,
+      "status": "PASS",
+      "groups": 7,
+      "assignedCards": 11,
+      "noHorizontalOverflow": true
+    },
+    {
+      "viewport": "mobile",
+      "width": 390,
+      "columns": 1,
+      "status": "PASS",
+      "groups": 7,
+      "assignedCards": 11,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "pageErrors": []
+}

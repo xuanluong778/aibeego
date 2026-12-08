@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Free work-only member edits only shared task",
+      "status": "PASS"
+    },
+    {
+      "name": "VIEW grant rejects content, checklist and comment writes",
+      "status": "PASS"
+    },
+    {
+      "name": "Editor cannot add/delete checklist structure, replace sender or delete task",
+      "status": "PASS"
+    },
+    {
+      "name": "Uploader cannot delete without explicit owner delegation",
+      "status": "PASS"
+    },
+    {
+      "name": "Work attachment URLs require scoped download; raw signed paths cannot bypass revocation",
+      "status": "PASS"
+    },
+    {
+      "name": "File-delete grant does not allow task deletion",
+      "status": "PASS"
+    },
+    {
+      "name": "Expired sponsor cannot invite or accept; recipient is not asked to buy personal Pro",
+      "status": "PASS"
+    },
+    {
+      "name": "Free member does not consume full module user budget",
+      "status": "PASS"
+    },
+    {
+      "name": "Member cannot revoke workspace access and owner cannot revoke own account",
+      "status": "PASS"
+    },
+    {
+      "name": "Full workspace revocation frees seat and keeps account and audit data",
+      "status": "PASS"
+    }
+  ]
+}

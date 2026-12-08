@@ -1,0 +1,21 @@
+{
+  "status": "PASS_DIAGNOSTIC",
+  "results": [
+    {
+      "name": "Concurrent AI confirm race reproduced",
+      "status": "FINDING_CONFIRMED",
+      "domainExecutions": 2,
+      "fulfilled": 2,
+      "scope": "Real PostgreSQL pending-action service, domain write stubbed, no real external action"
+    },
+    {
+      "name": "Cron provider registered in both Assistant and Work modules",
+      "status": "FINDING_CONFIRMED",
+      "scope": "Static DI registration; duplicate runtime scheduling must be tested after consolidation"
+    },
+    {
+      "name": "Recurring task backend lacks create/update DTO configuration",
+      "status": "FINDING_CONFIRMED"
+    }
+  ]
+}

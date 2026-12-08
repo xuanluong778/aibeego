@@ -1,0 +1,7 @@
+const fs=require('fs'),{spawnSync}=require('child_process');
+const n=process.argv[2],migration=process.argv[3],steps=process.argv[4]||'database,api',out='/results/work-saas-20261129/prompt-'+n+'-build';fs.mkdirSync(out,{recursive:true});
+function call(file,args,env={}){const r=spawnSync(process.execPath,[file,...args],{cwd:'/qa',stdio:'inherit',timeout:300000,env:{...process.env,...env}});if(r.status!==0)process.exit(1);}
+if(migration && migration!=='none'){call('/workspace/docs/reports/work-management-implementation-2026-11-28/tools/prepare-prisma.cjs',[]);const cli=fs.readFileSync('/qa/prisma-cli','utf8').trim();call(cli,['db','execute','--schema','/qa/packages/database/prisma/schema.prisma','--file','/workspace/packages/database/prisma/migrations/'+migration+'/migration.sql']);}
+call('/workspace/docs/reports/cleanup-execution-2026-11-28/tools/build-check.cjs',['/qa',out],{CLEANUP_BUILD_STEPS:steps});if(JSON.parse(fs.readFileSync(out+'/results.json')).some(x=>x.status!=='PASS'))process.exit(1);
+const test='/workspace/docs/reports/work-saas-upgrade-2026-11-29/tools/prompt-'+n+'-tests.cjs';
+if(fs.existsSync(test)){const r=spawnSync(process.execPath,['-r','/workspace/docs/reports/work-management-implementation-2026-11-28/tools/register-ts.cjs',test],{stdio:'inherit',cwd:'/qa/apps/api',timeout:180000,env:{...process.env,NODE_PATH:'/qa/apps/api/node_modules:/app/node_modules'}});if(r.status!==0)process.exit(1);}

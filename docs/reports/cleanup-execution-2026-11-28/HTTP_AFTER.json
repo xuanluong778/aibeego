@@ -1,0 +1,111 @@
+{
+  "requests": [
+    {
+      "port": 8080,
+      "path": "/",
+      "status": 200,
+      "elapsed_ms": 109
+    },
+    {
+      "port": 8080,
+      "path": "/login",
+      "status": 200,
+      "elapsed_ms": 21
+    },
+    {
+      "port": 8080,
+      "path": "/api/v1/health",
+      "status": 200,
+      "elapsed_ms": 7
+    },
+    {
+      "port": 4000,
+      "path": "/api/v1/health",
+      "status": 200,
+      "elapsed_ms": 4
+    },
+    {
+      "port": 8080,
+      "path": "/privacy",
+      "status": 200,
+      "elapsed_ms": 35
+    },
+    {
+      "port": 8080,
+      "path": "/terms",
+      "status": 200,
+      "elapsed_ms": 11
+    },
+    {
+      "port": 8080,
+      "path": "/api/v1/customers",
+      "status": 401,
+      "elapsed_ms": 6
+    },
+    {
+      "port": 8080,
+      "path": "/api/v1/work-management/projects",
+      "status": 401,
+      "elapsed_ms": 3
+    }
+  ],
+  "comparison": [
+    {
+      "port": 8080,
+      "path": "/",
+      "before": 200,
+      "after": 200,
+      "passed": true
+    },
+    {
+      "port": 8080,
+      "path": "/login",
+      "before": 200,
+      "after": 200,
+      "passed": true
+    },
+    {
+      "port": 8080,
+      "path": "/api/v1/health",
+      "before": 200,
+      "after": 200,
+      "passed": true
+    },
+    {
+      "port": 4000,
+      "path": "/api/v1/health",
+      "before": 200,
+      "after": 200,
+      "passed": true
+    },
+    {
+      "port": 8080,
+      "path": "/privacy",
+      "before": 200,
+      "after": 200,
+      "passed": true
+    },
+    {
+      "port": 8080,
+      "path": "/terms",
+      "before": 200,
+      "after": 200,
+      "passed": true
+    },
+    {
+      "port": 8080,
+      "path": "/api/v1/customers",
+      "before": 401,
+      "after": 401,
+      "passed": true
+    },
+    {
+      "port": 8080,
+      "path": "/api/v1/work-management/projects",
+      "before": 401,
+      "after": 401,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

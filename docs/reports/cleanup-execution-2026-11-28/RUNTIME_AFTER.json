@@ -1,0 +1,52 @@
+{
+  "containers": [
+    {
+      "name": "marketingspa-api",
+      "status": "running",
+      "running": true,
+      "health": null,
+      "started_at": "2026-11-28T02:07:15.616973Z"
+    },
+    {
+      "name": "marketingspa-web",
+      "status": "running",
+      "running": true,
+      "health": null,
+      "started_at": "2026-11-28T02:07:15.5250401Z"
+    },
+    {
+      "name": "marketingspa-worker",
+      "status": "running",
+      "running": true,
+      "health": null,
+      "started_at": "2026-11-28T02:07:16.0912143Z"
+    },
+    {
+      "name": "marketingspa-postgres",
+      "status": "running",
+      "running": true,
+      "health": "healthy",
+      "started_at": "2026-11-28T02:07:16.0671606Z"
+    },
+    {
+      "name": "marketingspa-redis",
+      "status": "restarting",
+      "running": true,
+      "health": "unhealthy",
+      "started_at": "2026-11-28T03:27:21.682660261Z"
+    },
+    {
+      "name": "marketingspa-nginx",
+      "status": "running",
+      "running": true,
+      "health": null,
+      "started_at": "2026-11-28T02:07:16.065775Z"
+    }
+  ],
+  "redis_aof_errors": [
+    "1:M 28 Nov 2026 03:26:21.557 # Bad file format reading the append only file appendonly.aof.4.incr.aof: make a backup of your AOF file, then use ./redis-check-aof --fix <filename.manifest>",
+    "1:M 28 Nov 2026 03:27:23.333 # Bad file format reading the append only file appendonly.aof.4.incr.aof: make a backup of your AOF file, then use ./redis-check-aof --fix <filename.manifest>"
+  ],
+  "redis_error_observed_before_cleanup": true,
+  "runtime_data_modified_by_cleanup": false
+}

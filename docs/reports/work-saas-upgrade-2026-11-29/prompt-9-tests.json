@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Auto assignment defaults off and configuration is company-owner only",
+      "status": "PASS"
+    },
+    {
+      "name": "Profiles validate availability, skills, limits and versions",
+      "status": "PASS"
+    },
+    {
+      "name": "VIEW overrides a project EDIT grant and is excluded from suggestions",
+      "status": "PASS"
+    },
+    {
+      "name": "Unregistered or foreign employees cannot enter an approved auto group",
+      "status": "PASS"
+    },
+    {
+      "name": "Only explicit approved group and skills are enabled",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent automatic jobs cannot exceed one available capacity slot",
+      "status": "PASS"
+    },
+    {
+      "name": "Automatic assignment never upgrades a VIEW task grant",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual suggestion application is versioned and does not alter file permissions",
+      "status": "PASS"
+    },
+    {
+      "name": "Disabled or changed policies reject already queued jobs",
+      "status": "PASS"
+    },
+    {
+      "name": "Unavailable or revoked members are not automatically assigned",
+      "status": "PASS"
+    },
+    {
+      "name": "Workload aggregation counts beyond 1000 tasks without truncation or private titles",
+      "status": "PASS"
+    }
+  ],
+  "workload1101DurationMs": 136
+}

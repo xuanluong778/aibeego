@@ -1,0 +1,155 @@
+{
+  "baselineCommit": "f49f7946a8bd9fcd42886d8b4b06ab60f03ac287",
+  "branch": "codex/work-saas-12-prompts",
+  "productionDeployment": false,
+  "stages": [
+    {
+      "number": 1,
+      "name": "Audit and baseline",
+      "status": "PASS",
+      "evidence": [
+        "baseline-work-regression.json",
+        "baseline-service.json",
+        "baseline-web.json",
+        "prompt-1-audit.json"
+      ],
+      "sourceFilesChanged": 0
+    },
+    {
+      "number": 2,
+      "name": "Ownership, responsibility and access",
+      "status": "PASS",
+      "evidence": [
+        "prompt-2-tests.json",
+        "prompt-2-build/results.json",
+        "prompt-2-work-regression.json",
+        "prompt-2-web.json"
+      ],
+      "sourceFilesChanged": 13
+    },
+    {
+      "number": 3,
+      "name": "Durable notifications and scheduling",
+      "status": "PASS",
+      "evidence": [
+        "prompt-3-tests.json",
+        "prompt-3-build/results.json",
+        "prompt-3-work-regression.json"
+      ],
+      "sourceFilesChanged": 20
+    },
+    {
+      "number": 4,
+      "name": "Acceptance, blockers, dependencies and transitions",
+      "status": "PASS",
+      "evidence": [
+        "prompt-4-tests.json",
+        "prompt-4-build/results.json",
+        "prompt-4-work-regression.json",
+        "prompt-4-web.json"
+      ],
+      "sourceFilesChanged": 28
+    },
+    {
+      "number": 5,
+      "name": "Templates and recurring work",
+      "status": "PASS",
+      "evidence": [
+        "prompt-5-tests.json",
+        "prompt-5-build/results.json",
+        "prompt-5-web.json"
+      ],
+      "sourceFilesChanged": 32
+    },
+    {
+      "number": 6,
+      "name": "Workspace automation rules",
+      "status": "PASS",
+      "evidence": [
+        "prompt-6-tests.json",
+        "prompt-6-build/results.json",
+        "prompt-6-work-regression.json",
+        "prompt-6-web.json"
+      ],
+      "sourceFilesChanged": 37
+    },
+    {
+      "number": 7,
+      "name": "Scoped Work AI and company budgets",
+      "status": "PASS",
+      "evidence": [
+        "prompt-7-tests.json",
+        "prompt-7-build/results.json",
+        "prompt-7-web.json"
+      ],
+      "sourceFilesChanged": 42
+    },
+    {
+      "number": 8,
+      "name": "AI planning and safe confirmed execution",
+      "status": "PASS",
+      "evidence": [
+        "prompt-8-tests.json",
+        "prompt-8-build/results.json",
+        "prompt-8-work-regression.json",
+        "prompt-8-assistant-regression.json",
+        "prompt-8-web.json"
+      ],
+      "sourceFilesChanged": 49
+    },
+    {
+      "number": 9,
+      "name": "Assignment recommendations and guarded auto assignment",
+      "status": "PASS",
+      "evidence": [
+        "prompt-9-tests.json",
+        "prompt-9-build/results.json",
+        "prompt-9-web.json"
+      ],
+      "sourceFilesChanged": 53
+    },
+    {
+      "number": 10,
+      "name": "Business event integrations",
+      "status": "PASS",
+      "evidence": [
+        "prompt-10-tests.json",
+        "prompt-10-build/results.json",
+        "prompt-10-web.json"
+      ],
+      "sourceFilesChanged": 58
+    },
+    {
+      "number": 11,
+      "name": "Grounded AI reports and exceptions",
+      "status": "PASS",
+      "evidence": [
+        "prompt-11-tests.json",
+        "prompt-11-build/results.json",
+        "prompt-11-web.json"
+      ],
+      "sourceFilesChanged": 65
+    },
+    {
+      "number": 12,
+      "name": "SaaS regression, operations and handover",
+      "status": "PASS",
+      "evidence": [
+        "prompt-12-tests.json",
+        "prompt-12-build/results.json",
+        "prompt-12-work-regression.json",
+        "prompt-12-assistant-regression.json",
+        "prompt-12-web.json"
+      ],
+      "sourceFilesChanged": 81
+    }
+  ],
+  "baseline": {
+    "webErrors": 125,
+    "workerErrors": 6,
+    "shared": "PASS",
+    "database": "PASS",
+    "api": "PASS",
+    "knownRace": "Concurrent AI confirmation executes twice under forced interleaving"
+  }
+}

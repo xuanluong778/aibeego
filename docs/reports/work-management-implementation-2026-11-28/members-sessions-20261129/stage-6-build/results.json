@@ -1,0 +1,18 @@
+[
+  {
+    "name": "api",
+    "code": 0,
+    "signal": null,
+    "durationMs": 74514,
+    "status": "PASS",
+    "tail": "\n"
+  },
+  {
+    "name": "web-typecheck",
+    "code": 2,
+    "signal": null,
+    "durationMs": 35939,
+    "status": "FAIL",
+    "tail": "    Matched by include pattern '.next/types/**/*.ts' in 'apps/web/tsconfig.json'\nerror TS6053: File '/qa/apps/web/.next/types/app/(app)/work-management/my/page.ts' not found.\n  The file is in the program because:\n    Matched by include pattern '.next/types/**/*.ts' in 'apps/web/tsconfig.json'\nerror TS6053: File '/qa/apps/web/.next/types/app/(app)/work-management/page.ts' not found.\n  The file is in the program because:\n    Matched by include pattern '.next/types/**/*.ts' in 'apps/web/tsconfig.json'\nerror TS6053: File '/qa/apps/web/.next/types/app/layout.ts' not found.\n  The file is in the program because:\n    Matched by include pattern '.next/types/**/*.ts' in 'apps/web/tsconfig.json'\n\n"
+  }
+]

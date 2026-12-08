@@ -1,0 +1,13 @@
+{
+  "all": 126,
+  "pass": 47,
+  "fail": 79,
+  "search": 1,
+  "width": {
+    "viewport": 390,
+    "document": 390
+  },
+  "errors": [],
+  "missing": [],
+  "passed": true
+}

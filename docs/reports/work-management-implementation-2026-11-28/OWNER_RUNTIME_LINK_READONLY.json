@@ -1,0 +1,13 @@
+{
+  "transaction": "READ ONLY",
+  "rows": [
+    {
+      "employee_id": "2e07bbec-0546-4d14-b308-947b80ad9c80",
+      "organization_id": "5756b22e-c568-4a9f-b5d4-3e4d1a2e03a0",
+      "creator_user_id": "7013afc5-a8d2-405f-b125-3a59fb751ae7",
+      "user_organization_id": "5756b22e-c568-4a9f-b5d4-3e4d1a2e03a0",
+      "user_active": true,
+      "not_deleted": true
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+const fs=require('fs'),path=require('path');for(const rel of ['scripts/test-auth-session-http.ts','apps/api/src','apps/web/src','packages/database/src','packages/shared/src','packages/database/prisma/schema.prisma']){const dst='/qa/'+rel;fs.cpSync('/workspace/'+rel,dst,{recursive:true});}fs.mkdirSync('/results/members-sessions-20261129',{recursive:true});

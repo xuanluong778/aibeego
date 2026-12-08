@@ -1,0 +1,12 @@
+{
+  "scope": "Pro account resource admission on explicitly marked costly human API actions only; no changes to webhook, API key, scheduled job or public routes",
+  "defaults": {
+    "maxConcurrent": 2,
+    "requestsPerMinute": 30,
+    "leaseSeconds": 120
+  },
+  "storage": "PostgreSQL advisory lock and expiring leases; no new Redis availability dependency",
+  "cancellation": "Keep upstream subscription until actual completion so disconnect does not release a still-running expensive operation",
+  "quota": "Preserve existing organization credit ledger and PlanPolicy idempotent usage; test across multiple sessions",
+  "additionalCheck": "Existing free FULL account collaborating in a Pro workspace must also receive the session cap; paid non-Pro home policy stays unchanged"
+}

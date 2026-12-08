@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Saigon",
+  "source": "apps/web/src/app/(app)/work-management/insights-ui.tsx",
+  "sha256": "07DECDB798E3B326ACE12397DD03C9FDAB03B5F61608D3F4955164252457665E",
+  "layout": "PASS: 3 desktop / 2 tablet / 1 mobile",
+  "typecheck": "125 existing errors; 0 new diagnostics",
+  "deployedToLocalhost8080": false,
+  "productionChanged": false,
+  "qaAppStopped": true,
+  "scope": "Layout source change, read-only source/runtime audit, synthetic component browser verification"
+}

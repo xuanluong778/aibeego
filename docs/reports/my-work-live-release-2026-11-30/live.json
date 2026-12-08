@@ -1,0 +1,110 @@
+{
+  "status": "PASS",
+  "base": "http://localhost:8080",
+  "phase": "live",
+  "scope": "Actual full web application and assets; API intercepted with synthetic data; no business data changes",
+  "results": [
+    {
+      "name": "desktop-wide",
+      "width": 1920,
+      "columns": 3,
+      "statisticsColumns": 3,
+      "taskGroups": 7,
+      "assignedCards": 11,
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "width": 1440,
+      "columns": 3,
+      "statisticsColumns": 3,
+      "taskGroups": 7,
+      "assignedCards": 11,
+      "status": "PASS"
+    },
+    {
+      "name": "tablet",
+      "width": 820,
+      "columns": 2,
+      "statisticsColumns": 2,
+      "taskGroups": 7,
+      "assignedCards": 11,
+      "status": "PASS"
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "columns": 1,
+      "statisticsColumns": 1,
+      "taskGroups": 7,
+      "assignedCards": 11,
+      "status": "PASS"
+    }
+  ],
+  "clientNavigationAndReload": "PASS",
+  "pageErrors": [],
+  "assetFailures": [],
+  "assets": [
+    "http://localhost:8080/_next/static/chunks/fe8d2cda-2d2643812b841f0b.js",
+    "http://localhost:8080/_next/static/chunks/9101-2fc10648f4cf1d6d.js",
+    "http://localhost:8080/_next/static/chunks/main-app-8e15332ffca41b02.js",
+    "http://localhost:8080/_next/static/chunks/6408-f12281fe4c1a2bc3.js",
+    "http://localhost:8080/_next/static/chunks/6652-db43d7f21ccd064c.js",
+    "http://localhost:8080/_next/static/chunks/polyfills-42372ed130431b0a.js",
+    "http://localhost:8080/_next/static/chunks/webpack-52fdf56277773be9.js"
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/my-work"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/my-work"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+const fs=require('fs');for(const id of fs.readdirSync('/proc').filter(x=>/^\d+$/.test(x))){try{const cmd=fs.readFileSync('/proc/'+id+'/cmdline','utf8').replace(/\0/g,' ').trim();if(cmd==='node dist/main.js'){process.kill(Number(id),'SIGTERM');console.log('Stopped QA API '+id);}}catch{}}

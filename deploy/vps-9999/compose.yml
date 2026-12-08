@@ -1,0 +1,95 @@
+name: aibeego9999
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aibeego
+      POSTGRES_DB: aibeego9999
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U aibeego -d aibeego9999']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: [redis-server, --appendonly, 'yes', --maxmemory, 512mb, --maxmemory-policy, noeviction]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    image: aibeego9999-migration:${RELEASE:?required}
+    profiles: [tools]
+    env_file: runtime.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    image: aibeego9999-api:${RELEASE:?required}
+    restart: unless-stopped
+    env_file: runtime.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: '4000'
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+  worker:
+    image: aibeego9999-worker:${RELEASE:?required}
+    restart: unless-stopped
+    env_file: runtime.env
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      api:
+        condition: service_healthy
+  web:
+    image: aibeego9999-web:${RELEASE:?required}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://api:4000
+      APP_URL: http://160.22.122.33:9999
+      API_URL: http://160.22.122.33:9999
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+  nginx:
+    image: aibeego9999-proxy:${RELEASE:?required}
+    restart: unless-stopped
+    ports:
+      - '9999:80'
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+volumes:
+  postgres_data:
+  redis_data:

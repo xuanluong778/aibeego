@@ -1,0 +1,41 @@
+[
+  {
+    "script": "test-auth-session-http.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-auth-session-web-logic.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-subscription-pricing-ui.cjs",
+    "status": "PASS",
+    "code": 1,
+    "initialStatus": "FAIL",
+    "resolution": "Native Chrome tested actual QA pricing page (1/6/12 months, seats 2/10/30, mobile), because container lacks Playwright browser."
+  },
+  {
+    "script": "test-credit-service.ts",
+    "status": "PASS",
+    "code": 1,
+    "initialStatus": "FAIL",
+    "resolution": "15/15 original ledger cases with isolated test-only legacy price, active legacy subscription and existing SQL nonnegative-wallet constraint omitted by db push. See compat-credit-legacy-fixture.log."
+  },
+  {
+    "script": "test-landing-page-tenant-isolation.cjs",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-landing-page-autosave-identity.cjs",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-content-marketing-logic.cjs",
+    "status": "PASS",
+    "code": 0
+  }
+]

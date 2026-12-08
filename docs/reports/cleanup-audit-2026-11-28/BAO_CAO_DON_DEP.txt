@@ -1,0 +1,793 @@
+﻿AIBEEGO — BÁO CÁO KIỂM KÊ VÀ ĐỀ XUẤT DỌN SOURCE
+Ngày 28/11/2026 | Asia/Saigon
+Root: D:\Backup VPS\Backup new\aibeego
+Chỉ kiểm tra và tạo báo cáo; không sửa code, không xóa file.
+
+TỔNG QUAN
+150.268 file thường | 12.641 thư mục | 3.688 link/reparse point | 4.35 GiB
+A — Cache có thể xóa khi không có tiến trình sử dụng: 1.10 GiB | 53.566 file | 0 đã track
+B1 — Cần dừng ứng dụng và cài lại dependencies: 1.51 GiB | 79.930 file | 0 đã track
+B2 — Cần build lại; không xóa khi đang chạy: 15.85 MiB | 2.109 file | 0 đã track
+B3 — Bản sao trùng SHA-256; phải giữ bản gốc/ZIP: 266.56 MiB | 4.688 file | 0 đã track
+C — Chưa đủ điều kiện xóa; cần đối chiếu/lưu trữ: 245.34 MiB | 3.055 file | 596 đã track
+D — Giữ lại: source, cấu hình, dữ liệu và lịch sử: 1.23 GiB | 6.920 file | 4.332 đã track
+
+NHẬN ĐỊNH CHÍNH
+1. Không xóa cả tmp hoặc .tmp
+tmp chứa dump trước triển khai, SQL rollback, Dockerfile, fixture và công cụ riêng. .tmp chứa source.html, http-fixture.json, shared.cjs và bundle mà script QA đọc trực tiếp. Git bỏ qua file không đồng nghĩa file đó không quan trọng.
+
+2. Bản sao source không hoàn toàn trùng
+tmp/module-grid-build-tACsQP có 4.754 file: 4.678 file trùng SHA-256 với source gốc (125,62 MiB), 18 file khác nội dung và 58 file chỉ tồn tại ở bản sao. 76 ngoại lệ được liệt kê trong COPY_EXCEPTIONS_KEEP.txt. Không xóa nguyên thư mục.
+
+3. Build tạm đã vào Git
+tmp-credit-economy-build có 516 file JavaScript đã được Git theo dõi, dung lượng 5,10 MiB. So với apps/api/dist: 371 file trùng và 145 file khác. Không có tham chiếu trực tiếp tìm được từ source hiện hành bên ngoài bản sao, nhưng điều này không chứng minh được phép bỏ. Giữ để đối chiếu quyết định riêng.
+
+4. Backup giải nén có bản ZIP khớp từng byte
+9 file trong backups/local-sync trùng từng member của marketingspa-db-full-20261111_224328.zip; backups/github-sync/marketingspa.dump trùng member trong marketingspa-sync-20261116.zip. Đã tính SHA-256 cả hai phía và đọc kiểm tra CRC cả hai ZIP. Tổng bản giải nén: 140,94 MiB. Chỉ loại khi giữ ZIP an toàn; snapshot 11/11 và 16/11 là hai mốc khác nhau.
+
+5. Uploads là dữ liệu ứng dụng
+apps/api/uploads có 733 file / 391,86 MiB, gồm recording, video transcription, tài liệu công việc và tài sản template. Không có quyền truy cập DB để kết luận file nào mồ côi. Không xóa theo đuôi .wav/.mp4/.webm hay theo ngày cũ.
+
+6. Ảnh và template public cần giữ
+apps/web/public có 1.486 file / 93,98 MiB. Có 19 nhóm trùng SHA-256, phần trùng khoảng 1,44 MiB, nhưng URL có thể đã lưu trong template hoặc database. Không đưa vào danh sách xóa an toàn.
+
+7. Lịch sử Git không phải cache để xóa tay
+.git chiếm 712,94 MiB. Kết quả git count-objects: 1.793 loose objects, 8.602 objects trong 2 pack, garbage=0. Xóa file tracked khỏi working tree cũng không tự thu hồi bản đã lưu trong lịch sử.
+
+8. Một số file nhỏ chỉ nên lưu trữ
+apps/api/tsc-errors.txt, apps/web/tsc-errors.txt đều đã track. Audit, prompt, mockup và UI_RESTORE_MANIFEST.txt là bằng chứng/tài liệu lịch sử, không phải cache. review-code là đặc tả nghiệp vụ 62 luồng, cần giữ.
+
+9. Docker chưa loại pnpm store
+.dockerignore hiện loại node_modules, .tmp, tmp, dist, .git, ZIP và backups nhưng thiếu .pnpm-store. Ba Dockerfile API/Web/Worker dùng COPY . . với build context gốc. Đề xuất thêm exclusion sau khi được yêu cầu sửa; lần kiểm tra này không sửa cấu hình.
+
+10. Không kết luận source không dùng chỉ từ tên hoặc import
+Next.js tự khám phá route; NestJS có đăng ký module và cơ chế dependency injection; asset có thể được đọc từ database hoặc ghép đường dẫn động. Source .ts/.tsx/.py, migration, schema, seed, test, lockfile và cấu hình không được đánh dấu xóa an toàn theo heuristic tên file.
+
+PHẠM VI VÀ GIỚI HẠN
+Quét toàn bộ thư mục hiện tại bằng metadata, gồm file ẩn và file bị Git ignore; 150.268 file thường, 12.641 thư mục và 3.688 liên kết/reparse point. Không đi theo liên kết để tránh lặp hoặc vượt phạm vi source.
+Tổng 4,35 GiB là tổng độ dài nội dung các file thường. Không phải dung lượng cấp phát thực tế trên đĩa; không cộng kích thước target của liên kết. Không phát hiện file thường có nlink > 1 trong phạm vi quét; compression/sparse và hoạt động song song vẫn có thể làm mức thu hồi khác.
+Đối chiếu Git tracked/ignore, package.json, pnpm-lock.yaml, turbo.json, next.config.js, PM2, Dockerfile, Compose, script prepare/deploy/QA, tài liệu restore và CI. REFERENCES.json chỉ lưu đường dẫn/dòng, không sao chép token, thông tin người dùng hay SQL dữ liệu.
+SHA-256 chỉ được tính cho các nhóm bản sao/backup/asset đã nêu, không phải kiểm tra toàn vẹn toàn bộ source. ZIP được đọc kiểm tra CRC và đối chiếu member; không giải nén ra source, không restore database.
+Không đọc giá trị .env; không đưa nội dung database, uploads, cookie, token vào báo cáo. Chỉ metadata đường dẫn/kích thước được lưu.
+Chưa xác minh ứng dụng/container nào đang sử dụng file: Docker Desktop API trả permission denied; thông tin tiến trình cũng không đủ để kết luận đang dừng. Không kiểm tra Docker volumes, image/layer cache, Redis hoặc PostgreSQL ngoài source.
+Không chạy install, build, test, deploy, prune, migration hay bất kỳ lệnh xóa nào. Không chứng nhận source hiện tại build thành công. Danh sách B1/B2 luôn yêu cầu cài/build thành công trước khi bỏ bản cần để chạy.
+Thư mục báo cáo được loại khỏi phép thống kê. Không có lỗi đọc metadata trong vùng đã duyệt. Các reparse point chỉ được ghi nhận và bỏ qua target, nên không diễn giải là liên kết hỏng.
+
+THỨ TỰ DỌN ĐỀ XUẤT — CHƯA THỰC THI
+Đọc BAO_CAO_DON_DEP.html và A_CACHE_FILES.txt trước. Xác nhận không có tác vụ install/build/watch/QA hoặc Chrome QA đang dùng những vị trí sẽ dọn.
+Ưu tiên A: .pnpm-store, .tmp/npm-cache, 9 file .tsbuildinfo, 3 profile Chrome QA, shim QA dist và thư mục QA rỗng. Chấp nhận tải lại dependency khi cần; giữ nguyên manifest/lockfile.
+B3: sao lưu và kiểm tra khả năng đọc hai ZIP gốc; chỉ loại các bản giải nén có SHA-256 khớp. Với bản copy build, chỉ dùng danh sách 4.678 file trùng; giữ 76 ngoại lệ. Không chạy xóa đệ quy nguyên thư mục snapshot.
+B1/B2: chỉ dọn trong cửa sổ bảo trì. Chuẩn bị Node >=20 và pnpm@9.15.0 theo package.json, giữ package.json, pnpm-lock.yaml, pnpm-workspace.yaml và source. Kiểm tra cài đặt bằng pnpm install --frozen-lockfile, tạo Prisma client bằng pnpm db:generate và build bằng pnpm build trong môi trường đích. Đây là hướng dẫn cho lần dọn sau, chưa thực thi và chưa xác nhận sẽ thành công.
+C: tách screenshot/log có thể bỏ khỏi fixture/harness/rollback/dump cần giữ. Đối chiếu README, CI và script trước khi lưu trữ hoặc bỏ file tracked. Nếu chưa rõ, giữ nguyên.
+Sau dọn trong tương lai: kiểm tra git status, chạy ứng dụng và kiểm thử luồng chính; lưu manifest những gì đã xóa cùng thời gian, người thực hiện và cách khôi phục. Báo cáo hiện tại không thực hiện các bước thay đổi này.
+
+TỔ CHỨC DỮ LIỆU — CHỈ ĐỀ XUẤT
+Giữ repository aibeego tập trung vào apps/*/src, packages/*/src, public assets, schema/migrations, scripts/tests, cấu hình và tài liệu còn dùng.
+Đề xuất kho ngoài source aibeego-artifacts/qa/YYYY-MM-DD-ten-tac-vu cho screenshot, trace, log và báo cáo QA; aibeego-artifacts/releases cho build/patch đã đóng gói. Không tự di chuyển fixture mà script hiện còn tham chiếu.
+Đề xuất aibeego-backups/YYYY-MM-DD cho ZIP, SHA256SUMS và hướng dẫn restore; lưu thêm bản ngoài máy theo chính sách backup. Giữ riêng uploads/runtime data và database volumes, có retention và xác minh trước khi dọn.
+Đợt cải thiện cấu hình sau: bổ sung exclusion .pnpm-store cho Docker; xem xét các thư mục build tạm không chuẩn và báo cáo build trong Git. File đã tracked không được bỏ track chỉ bằng thêm .gitignore. Không áp dụng thay đổi trong lần này.
+
+DANH SÁCH VỊ TRÍ (133 hàng; hàng cha/con có thể chồng nhau, không cộng tổng)
+
+A · Cache | .pnpm-store
+1023.17 MiB | 53.309 file | 0 Git-tracked
+Kho tải package pnpm, không có file Git-tracked.
+Điều kiện: Không chạy install/build; chấp nhận phải tải lại package và không cần cài offline từ kho này.
+
+A · Cache | .tmp/npm-cache
+94.06 MiB | 233 file | 0 Git-tracked
+Cache npm _cacache và log tải package.
+Điều kiện: Dừng npm/QA đang dùng cache; có thể tải lại khi cần.
+
+A · Cache | .tmp/lp-conversion/chrome-profile
+1.16 MiB | 4 file | 0 Git-tracked
+Profile Chrome riêng của lượt QA, không phải profile trình duyệt cá nhân.
+Điều kiện: Đóng phiên QA/Chrome dùng đúng profile này trước khi xóa.
+
+A · Cache | .tmp/lp-conversion/chrome-profile-3
+1.16 MiB | 4 file | 0 Git-tracked
+Profile Chrome riêng của lượt QA, không phải profile trình duyệt cá nhân.
+Điều kiện: Đóng phiên QA/Chrome dùng đúng profile này trước khi xóa.
+
+A · Cache | .tmp/lp-conversion/chrome-profile-2
+1.00 MiB | 4 file | 0 Git-tracked
+Profile Chrome riêng của lượt QA, không phải profile trình duyệt cá nhân.
+Điều kiện: Đóng phiên QA/Chrome dùng đúng profile này trước khi xóa.
+
+A · Cache | apps/web/tsconfig.tsbuildinfo
+939.37 KiB | 1 file | 0 Git-tracked
+Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.
+Điều kiện: Không chạy tsc/watch/build khi dọn.
+
+A · Cache | apps/api/tsconfig.lp-cache-qa.tsbuildinfo
+538.10 KiB | 1 file | 0 Git-tracked
+Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.
+Điều kiện: Không chạy tsc/watch/build khi dọn.
+
+A · Cache | apps/api/tsconfig.hrm-finance-qa.tsbuildinfo
+462.39 KiB | 1 file | 0 Git-tracked
+Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.
+Điều kiện: Không chạy tsc/watch/build khi dọn.
+
+A · Cache | apps/api/tsconfig.build.isolated.tsbuildinfo
+410.74 KiB | 1 file | 0 Git-tracked
+Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.
+Điều kiện: Không chạy tsc/watch/build khi dọn.
+
+A · Cache | apps/api/tsconfig.tsbuildinfo
+401.15 KiB | 1 file | 0 Git-tracked
+Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.
+Điều kiện: Không chạy tsc/watch/build khi dọn.
+
+A · Cache | apps/api/tsconfig.security-mail.tsbuildinfo
+86.61 KiB | 1 file | 0 Git-tracked
+Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.
+Điều kiện: Không chạy tsc/watch/build khi dọn.
+
+A · Cache | apps/api/tsconfig.auth-session-qa.tsbuildinfo
+85.10 KiB | 1 file | 0 Git-tracked
+Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.
+Điều kiện: Không chạy tsc/watch/build khi dọn.
+
+A · Cache | apps/api/tsconfig.email-ses-qa.tsbuildinfo
+84.74 KiB | 1 file | 0 Git-tracked
+Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.
+Điều kiện: Không chạy tsc/watch/build khi dọn.
+
+A · Cache | apps/api/tsconfig.url-fetch-qa.tsbuildinfo
+13.99 KiB | 1 file | 0 Git-tracked
+Trạng thái build tăng dần của TypeScript; compiler có thể tạo lại.
+Điều kiện: Không chạy tsc/watch/build khi dọn.
+
+A · Cache | scripts/.lp-qa-shared-shim/dist
+4.04 KiB | 3 file | 0 Git-tracked
+Shim QA được script run-landing-page-cache-http.cjs tạo lại ở dòng 98–107.
+Điều kiện: Không chạy QA; giữ scripts/.lp-qa-shared-shim/package.json và script tạo shim.
+
+A · Cache | .tmp-image-frame-qa
+0 B | 0 file | 0 Git-tracked
+Thư mục rỗng ở thời điểm quét; không thu hồi byte nội dung.
+Điều kiện: Không có tác vụ đang ghi vào thư mục.
+
+B2 · Build lại | apps/api/dist
+8.72 MiB | 1.064 file | 0 Git-tracked
+Đầu ra compile; apps API/worker và package shared/database khai báo dùng dist khi chạy.
+Điều kiện: Dừng ứng dụng; xác minh có thể build lại thành công trước khi loại bản build duy nhất. Không coi đây là cache runtime có thể xóa ngay.
+
+B2 · Build lại | packages/shared/dist
+5.85 MiB | 728 file | 0 Git-tracked
+Đầu ra compile; apps API/worker và package shared/database khai báo dùng dist khi chạy.
+Điều kiện: Dừng ứng dụng; xác minh có thể build lại thành công trước khi loại bản build duy nhất. Không coi đây là cache runtime có thể xóa ngay.
+
+B2 · Build lại | apps/worker/dist
+1.01 MiB | 245 file | 0 Git-tracked
+Đầu ra compile; apps API/worker và package shared/database khai báo dùng dist khi chạy.
+Điều kiện: Dừng ứng dụng; xác minh có thể build lại thành công trước khi loại bản build duy nhất. Không coi đây là cache runtime có thể xóa ngay.
+
+B2 · Build lại | packages/database/dist
+277.07 KiB | 72 file | 0 Git-tracked
+Đầu ra compile; apps API/worker và package shared/database khai báo dùng dist khi chạy.
+Điều kiện: Dừng ứng dụng; xác minh có thể build lại thành công trước khi loại bản build duy nhất. Không coi đây là cache runtime có thể xóa ngay.
+
+B3 · Bản trùng | tmp/module-grid-build-tACsQP [CHỈ 4678 FILE TRÙNG]
+125.62 MiB | 4.678 file | 0 Git-tracked
+Đối chiếu theo đường dẫn và SHA-256 với file tương ứng ở source gốc.
+Điều kiện: Chỉ dùng danh sách DUPLICATES_CAN_REVIEW.txt; giữ 18 file khác nội dung và 58 file chỉ có ở bản sao. Dừng mọi build dùng snapshot.
+
+B3 · Bản trùng | backups/local-sync/marketingspa.sql
+116.02 MiB | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member marketingspa.sql trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B3 · Bản trùng | backups/github-sync/marketingspa.dump
+12.87 MiB | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member marketingspa.dump trong backups/github-sync/marketingspa-sync-20261116.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP backups/github-sync/marketingspa-sync-20261116.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B3 · Bản trùng | backups/local-sync/marketingspa.dump
+12.03 MiB | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member marketingspa.dump trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B3 · Bản trùng | backups/local-sync/live-tables.tsv
+9.58 KiB | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member live-tables.tsv trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B3 · Bản trùng | backups/local-sync/live-rowcounts.tsv
+6.70 KiB | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member live-rowcounts.tsv trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B3 · Bản trùng | backups/local-sync/VERIFY.txt
+1.80 KiB | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member VERIFY.txt trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B3 · Bản trùng | backups/local-sync/README-RESTORE.txt
+674 B | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member README-RESTORE.txt trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B3 · Bản trùng | backups/local-sync/top-tables.tsv
+610 B | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member top-tables.tsv trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B3 · Bản trùng | backups/local-sync/globals.sql
+534 B | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member globals.sql trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B3 · Bản trùng | backups/local-sync/SHA256SUMS.txt
+330 B | 1 file | 0 Git-tracked
+SHA-256 trùng hoàn toàn member SHA256SUMS.txt trong marketingspa-db-full-20261111_224328.zip. ZIP đã đọc kiểm tra CRC.
+Điều kiện: Giữ và sao lưu ZIP marketingspa-db-full-20261111_224328.zip; chỉ bỏ bản giải nén khi không có thao tác restore đang dùng. Kiểm tra CRC không thay thế restore thử database.
+
+B1 · Cài lại | node_modules
+1.30 GiB | 66.133 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+B1 · Cài lại | .tmp/work-actions/node_modules
+111.39 MiB | 7.815 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+B1 · Cài lại | .tmp/image-frame-qa/node_modules
+74.71 MiB | 5.781 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+B1 · Cài lại | .tmp/pricing-qa/node_modules
+17.69 MiB | 177 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+B1 · Cài lại | .tmp/work-qa-typescript.cjs
+8.69 MiB | 1 file | 0 Git-tracked
+Bản compiler TypeScript riêng; 2 script có fallback sang package typescript.
+Điều kiện: Chỉ xóa sau khi module typescript chuẩn hoạt động trong môi trường đích; hiện chưa chạy kiểm chứng.
+
+B1 · Cài lại | apps/web/node_modules
+6.91 KiB | 7 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+B1 · Cài lại | packages/config/node_modules
+3.65 KiB | 4 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+B1 · Cài lại | packages/database/node_modules
+3.46 KiB | 4 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+B1 · Cài lại | apps/api/node_modules
+2.76 KiB | 3 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+B1 · Cài lại | apps/worker/node_modules
+2.52 KiB | 3 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+B1 · Cài lại | packages/shared/node_modules
+1.73 KiB | 2 file | 0 Git-tracked
+Dependencies có thể cài lại; giữ nguyên package.json và lockfile tương ứng.
+Điều kiện: Dừng ứng dụng/QA; chuẩn bị môi trường Node và pnpm đúng phiên bản. Xóa liên kết tại chỗ, không đi theo reparse point sang target.
+
+C · Cần xem xét | tmp/module-grid-build-tACsQP
+126.58 MiB | 4.754 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | .tmp/work-actions
+113.22 MiB | 7.821 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/qa-work-task-actions-page.cjs:46; scripts/qa-work-task-actions-page.cjs:47; scripts/qa-work-task-actions.cjs:18; scripts/qa-work-task-actions.cjs:19
+
+C · Cần xem xét | .tmp/image-frame-qa
+74.74 MiB | 5.783 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | tmp/knowledge-worker-local
+57.21 MiB | 24 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | tmp/local-subscription-release-20261122
+27.98 MiB | 89 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/deploy-local-subscription-release.cjs:4; scripts/prepare-local-subscription-release.cjs:3; scripts/prepare-local-subscription-worker.cjs:3; scripts/test-local-subscription-image.cjs:2
+
+C · Cần xem xét | tmp/credit-economy-20261122
+22.20 MiB | 680 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/credit-economy-20261122.md:75; scripts/deploy-local-credit-economy.cjs:3; scripts/prepare-credit-economy.cjs:2; scripts/verify-local-credit-economy.cjs:3
+
+C · Cần xem xét | .tmp/pricing-qa
+20.55 MiB | 189 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/LANDING_PAGE_TEMPLATE_PRICING_20261114_VI.md:47; scripts/qa-landing-page-template-pricing.cjs:8; scripts/qa-landing-page-template-pricing.cjs:10
+
+C · Cần xem xét | tmp/local-product-ux-release-20261121
+14.35 MiB | 15 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/sales-product-ux-20261121.md:20; docs/sales-product-ux-20261121.md:29
+
+C · Cần xem xét | tmp/local-sales-release-20261121
+13.58 MiB | 11 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/sales-product-import-20261121.md:11; docs/sales-product-import-20261121.md:14
+
+C · Cần xem xét | tmp/local-woocommerce-release-20261121
+13.49 MiB | 13 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/sales-woocommerce-import-20261121.md:41
+
+C · Cần xem xét | .tmp/lp-content-v2
+13.37 MiB | 32 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/qa-landing-page-content-v2-access.cjs:2; scripts/qa-landing-page-content-v2-browser.cjs:4; scripts/qa-landing-page-content-v2-browser.cjs:5; scripts/qa-landing-page-content-v2-browser.cjs:6
+
+C · Cần xem xét | .tmp/lp-seo-editorial
+11.28 MiB | 23 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/LANDING_PAGE_CONVERSION_CONTENT_20261115_VI.md:52; docs/LANDING_PAGE_SEO_SOURCE_EDITORIAL_20261114_VI.md:30; docs/LANDING_PAGE_URL_SAAS_AUDIT_20261114_VI.md:47; scripts/canary-landing-page-seo-editorial.cjs:3
+
+C · Cần xem xét | .tmp/mobile-audit
+8.93 MiB | 48 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/LANDING_PAGE_MOBILE_RESPONSIVE_20261114_VI.md:28; scripts/qa-landing-page-mobile-templates.cjs:242; scripts/qa-landing-page-mobile-templates.cjs:263
+
+C · Cần xem xét | tmp/subscription-tiers-api
+8.56 MiB | 1.030 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/prepare-credit-economy.cjs:33; scripts/prepare-six-month-bonus.cjs:22; scripts/prepare-six-month-bonus.cjs:23; scripts/test-local-subscription-image.cjs:13
+
+C · Cần xem xét | .tmp/lp-url-content
+6.45 MiB | 17 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/LANDING_PAGE_TEMPLATE_URL_CONTENT_20261114_VI.md:56; scripts/canary-landing-page-template-url.cjs:3; scripts/canary-landing-page-template-url.cjs:31; scripts/qa-landing-page-template-url-submit.cjs:4
+
+C · Cần xem xét | .tmp/lp-template-content
+5.74 MiB | 19 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/LANDING_PAGE_TEMPLATE_CONTENT_AI_20261114_VI.md:91; scripts/qa-landing-page-template-content.cjs:13; scripts/qa-landing-page-template-content.cjs:216; scripts/qa-landing-page-template-content.cjs:225
+
+C · Cần xem xét | .tmp/image-frame-browser-qa
+5.10 MiB | 5 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/test-landing-page-image-frame-release-browser.cjs:9
+
+C · Cần xem xét | tmp-credit-economy-build
+5.10 MiB | 516 file | 516 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | .tmp/lp-conversion
+4.92 MiB | 57 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/LANDING_PAGE_CONVERSION_CONTENT_20261115_VI.md:9; docs/LANDING_PAGE_CONVERSION_CONTENT_20261115_VI.md:22; docs/LANDING_PAGE_COUNTDOWN_AI_PRESERVE_20261115_VI.md:20; docs/LANDING_PAGE_COUNTDOWN_AI_PRESERVE_20261115_VI.md:24
+
+C · Cần xem xét | tmp/sales-products-qa
+2.68 MiB | 9 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/sales-products-entry-20261121.md:53; scripts/test-sales-product-import.cjs:480; scripts/test-sales-product-ux.cjs:165; scripts/test-sales-products.cjs:158
+
+C · Cần xem xét | tmp/sidebar-flyout-qa
+1.82 MiB | 18 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/test-sidebar-flyout-ui.cjs:10
+
+C · Cần xem xét | tmp/sales-product-ux-qa
+1.65 MiB | 6 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/prepare-sales-product-ux-qa.cjs:8; scripts/test-sales-product-ux.cjs:12
+
+C · Cần xem xét | Mockup-Tao-noi-dung-cho-mau-bang-AI.png
+1.40 MiB | 1 file | 1 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | tmp/sales-prompt4-ui
+1.37 MiB | 3 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/test-sales-prompt4-ui.cjs:12
+
+C · Cần xem xét | tmp/subscription-pricing-ui
+1.37 MiB | 12 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/subscription-tiers-20261122.md:103; scripts/test-subscription-pricing-ui.cjs:10
+
+C · Cần xem xét | tmp/rag-source-qa
+1.34 MiB | 7 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/rag-external-sources-20261120.md:43; scripts/prepare-rag-source-qa.cjs:24; scripts/prepare-rag-source-qa.cjs:25; scripts/test-rag-source-ui.cjs:8
+
+C · Cần xem xét | tmp/rag-markdown-ui
+1.24 MiB | 6 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/test-rag-markdown-ui.cjs:9
+
+C · Cần xem xét | .tmp/work-ui
+1.14 MiB | 7 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/qa-work-management-components.cjs:13
+
+C · Cần xem xét | tmp/sales-import-qa
+1.03 MiB | 4 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/sales-product-import-20261121.md:80; scripts/prepare-sales-import-qa.cjs:6; scripts/test-sales-product-import.cjs:17
+
+C · Cần xem xét | .tmp/work-qa
+822.14 KiB | 32 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/qa-work-management-live.cjs:48; scripts/qa-work-management-live.cjs:60; scripts/qa-work-management-live.cjs:63; scripts/run-landing-page-url-upgrade-tests.cjs:5
+
+C · Cần xem xét | .tmp/countdown-bounds
+808.83 KiB | 18 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/LANDING_PAGE_REGISTRATION_BOUNDS_20261114_VI.md:13
+
+C · Cần xem xét | .tmp/work-member-avatars
+773.66 KiB | 10 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/qa-work-task-member-avatars.cjs:12
+
+C · Cần xem xét | tmp/pricing-monthly-qa
+578.36 KiB | 2 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | tmp/sales-woocommerce-qa
+548.99 KiB | 5 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/prepare-sales-woocommerce-qa.cjs:6; scripts/test-sales-woocommerce.cjs:564
+
+C · Cần xem xét | chatbot_cskh_bundle_20260702_132020
+443.25 KiB | 49 file | 48 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+Tham chiếu: scripts/audit-chatbot-bundle-sql.cjs:11
+
+C · Cần xem xét | tmp/content-success20-20261122
+394.47 KiB | 23 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/content-success20-20261122.md:14; scripts/deploy-content-success20.cjs:3; scripts/prepare-content-success20.cjs:2; scripts/verify-content-success20.cjs:3
+
+C · Cần xem xét | tmp/subscription-tiers-qa
+355.98 KiB | 4 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/prepare-subscription-tiers-qa.cjs:6; scripts/test-subscription-tiers.cjs:255
+
+C · Cần xem xét | tmp/admin-credit-costs-20261122
+306.20 KiB | 15 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/admin-credit-costs-20261122.md:15; docs/admin-credit-costs-20261122.md:18; scripts/deploy-local-admin-credit-costs.cjs:3; scripts/prepare-admin-credit-costs.cjs:2
+
+C · Cần xem xét | tmp/local-woocommerce-urlfix-20261121
+275.78 KiB | 9 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/sales-woocommerce-import-20261121.md:54
+
+C · Cần xem xét | tmp/six-month-bonus-20261122
+273.17 KiB | 9 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/six-month-plan-bonus-20261122.md:13; scripts/deploy-local-six-month-bonus.cjs:3; scripts/prepare-six-month-bonus.cjs:2; scripts/verify-local-pro-6m-price.cjs:65
+
+C · Cần xem xét | tmp/credit-costs-review-20261122
+258.47 KiB | 14 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/credit-costs-review-20261122.md:67; scripts/deploy-credit-costs-review.cjs:3; scripts/inspect-current-credit-costs.cjs:2; scripts/prepare-credit-costs-review.cjs:2
+
+C · Cần xem xét | tmp/content-flat20-20261122
+254.64 KiB | 15 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/content-flat20-20261122.md:15; scripts/deploy-content-flat20.cjs:3; scripts/prepare-content-flat20.cjs:2; scripts/verify-content-flat20.cjs:3
+
+C · Cần xem xét | tmp/template-bulk-route-fix-20261122
+153.89 KiB | 5 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/landing-page-template-bulk-route-fix-20261122.md:21; scripts/prepare-template-bulk-route-fix.cjs:5; scripts/verify-local-template-bulk-route.cjs:41
+
+C · Cần xem xét | apps/api/tsc-errors.txt
+136.21 KiB | 1 file | 1 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | .tmp/text-contrast
+79.30 KiB | 1 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | tmp/pro-6m-price-20261122
+78.86 KiB | 4 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: scripts/update-local-pro-6m-price.cjs:7
+
+C · Cần xem xét | LANDING_PAGE_BUILDER_FULL_AUDIT.md
+59.92 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | tmp/website-api-local
+49.85 KiB | 5 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | MarketingAutoAZ_SaaS_Audit_data.json
+43.81 KiB | 1 file | 1 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | LANDING_PAGE_TEMPLATES_PHASE1_AUDIT.md
+28.02 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | tmp/chatbot-context-fix
+21.04 KiB | 3 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | LANDING_PAGE_BUG_AUDIT.md
+20.23 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | tmp/compact-header-20261122
+19.88 KiB | 6 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | MarketingAutoAZ_SaaS_Audit.xlsx
+19.33 KiB | 1 file | 1 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | tmp/rag-markdown-worker
+18.99 KiB | 4 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | apps/web/tsc-errors.txt
+12.19 KiB | 1 file | 1 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | LANDING_PAGE_INTERACTION_AUDIT.md
+11.34 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | Prompt-Sua-tong-the-Noi-dung-AI-cho-mau.md
+8.77 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | Prompt-Tao-noi-dung-cho-mau-bang-AI.md
+7.69 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | UI_RESTORE_MANIFEST.txt
+7.22 KiB | 1 file | 1 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | WAVE4_REPORT.md
+6.82 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | tmp/publish-schema-fix
+6.49 KiB | 2 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | LANDING_PAGE_TEMPLATES_PHASE2_REPORT.md
+6.17 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | HARDENING_REPORT.md
+5.75 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | LANDING_PAGE_TEMPLATES_PHASE3_REPORT.md
+5.58 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | Tu-van-Tao-nhanh-noi-dung-Landing-Page.md
+5.37 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | WAVE2_REPORT.md
+4.75 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | WAVE5_REPORT.md
+4.66 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | LANDING_PAGE_BUILDER_DRAG_RESIZE_FIX_REPORT.md
+4.40 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | WAVE3_REPORT.md
+4.38 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | ZALO_MARKETING_E2E_AUDIT_REPORT.md
+4.35 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | .tmp/pricing-deploy
+2.59 KiB | 4 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+Tham chiếu: docs/LANDING_PAGE_TEMPLATE_PRICING_20261114_VI.md:51
+
+C · Cần xem xét | Prompt-Nang-cap-Tao-noi-dung-tu-URL-SaaS.md
+2.41 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | apps/ai-service-placeholder
+1.95 KiB | 4 file | 4 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | WAVE1_REPORT.md
+1.91 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | WAVE2_PRECHECK_REPORT.md
+1.14 KiB | 1 file | 1 Git-tracked
+Tài liệu audit, prompt hoặc ghi chú lịch sử, không phải cache.
+Điều kiện: Có thể chuyển kho tài liệu sau khi chốt lưu trữ; không nằm trong danh sách xóa an toàn.
+
+C · Cần xem xét | inspect_db.mjs
+678 B | 1 file | 1 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | .tmp/lp-url-upgrade
+604 B | 1 file | 0 Git-tracked
+Thư mục hỗn hợp: có thể chứa fixture, harness, ảnh QA, dump, patch hoặc rollback; bảng này có thể chồng lên hàng cache/dependencies.
+Điều kiện: Không xóa nguyên thư mục. Xem danh mục từng file và tham chiếu trước khi quyết định.
+
+C · Cần xem xét | index.html
+369 B | 1 file | 1 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+C · Cần xem xét | .htaccess
+101 B | 1 file | 1 Git-tracked
+Bản build đã track / bản export / công cụ / tài liệu lịch sử; chưa có cơ sở kết luận được phép loại bỏ.
+Điều kiện: Lưu trữ và xác nhận mục đích; file tracked cần quyết định thay đổi repository riêng.
+
+D · Giữ lại | .git
+712.94 MiB | 1.853 file | 0 Git-tracked
+Lịch sử và metadata Git; không xóa thủ công objects hoặc packs.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+D · Giữ lại | apps/api/uploads
+391.86 MiB | 733 file | 0 Git-tracked
+733 file dữ liệu do ứng dụng/người dùng lưu; cần đối chiếu DB nếu xử lý file mồ côi.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+D · Giữ lại | apps/web/public
+93.98 MiB | 1.486 file | 1.486 Git-tracked
+Tài sản website: ảnh, template, font, widget; có tham chiếu động.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+D · Giữ lại | marketingspa-db-full-20261111_224328.zip
+21.96 MiB | 1 file | 0 Git-tracked
+ZIP gốc của snapshot 11/11; phải giữ nếu bỏ backups/local-sync.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+D · Giữ lại | backups/github-sync/marketingspa-sync-20261116.zip
+11.89 MiB | 1 file | 1 Git-tracked
+ZIP gốc của bản dump 16/11; phải giữ nếu bỏ bản giải nén.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+D · Giữ lại | docs
+5.34 MiB | 235 file | 235 Git-tracked
+Tài liệu, test case và bằng chứng audit đã track.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+D · Giữ lại | packages/database/prisma/migrations
+402.99 KiB | 97 file | 97 Git-tracked
+Lịch sử migration đang sử dụng.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+D · Giữ lại | review-code
+201.31 KiB | 64 file | 64 Git-tracked
+Đặc tả 62 luồng nghiệp vụ; không phải cache hay source copy.
+Điều kiện: Giữ lại trong đợt dọn cache.
+Tham chiếu: review-code/Flow/README.md:3; review-code.md:3; scripts/generate-accurate-flows.cjs:1409; scripts/generate-accurate-flows.cjs:1478
+
+D · Giữ lại | packages/database/prisma/migrations_preserved_from_github_main
+86.10 KiB | 10 file | 10 Git-tracked
+Migration lịch sử cần bảo toàn.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+D · Giữ lại | .env
+7.44 KiB | 1 file | 0 Git-tracked
+Cấu hình và bí mật môi trường; chỉ ghi metadata, không đọc giá trị.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+D · Giữ lại | packages/database/prisma/migrations_archived_empty_20260802
+0 B | 42 file | 42 Git-tracked
+Migration rỗng có ý nghĩa lịch sử; không tiết kiệm dung lượng nội dung.
+Điều kiện: Giữ lại trong đợt dọn cache.
+
+TỆP ĐÍNH KÈM
+A_CACHE_FILES.txt — A · Từng file cache được đề xuất dọn
+B_REINSTALL_FILES.txt — B1 · Dependency/compiler cần cài lại
+B_BUILD_FILES.txt — B2 · Build output cần tái tạo
+B_DUPLICATE_FILES.txt — B3 · Bản sao có điều kiện
+C_REVIEW_FILES.txt — C · File phải xem xét trước
+D_KEEP_FILES.txt — D · File giữ lại
+COPY_EXCEPTIONS_KEEP.txt — 76 ngoại lệ trong bản sao source
+DUPLICATES_CAN_REVIEW.txt — Ánh xạ bản sao → bản gốc/ZIP
+CLEANUP_MANIFEST.json — Dữ liệu phân loại và 133 mục kiểm tra
+DUPLICATE_ANALYSIS.json — SHA-256, ZIP và bản sao chi tiết
+REFERENCES.json — Tham chiếu source theo file và dòng
+INVENTORY.json — Toàn bộ inventory từng file và liên kết
+
+KIỂM TRA CUỐI
+Toàn bộ kiểm tra số lượng, dung lượng, phân loại và Git: PASS (xem VERIFICATION.json).
+Bộ lọc HTML đã kiểm tra logic; browser headless không khởi chạy trong sandbox nên không tuyên bố đã xác minh render.

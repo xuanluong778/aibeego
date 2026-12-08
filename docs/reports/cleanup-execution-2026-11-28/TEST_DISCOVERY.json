@@ -1,0 +1,2111 @@
+{
+  "builtin_candidates": [
+    {
+      "file": "scripts/test-ad-performance-metrics.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1479
+    },
+    {
+      "file": "scripts/test-admin-credit-costs-worker.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1078
+    },
+    {
+      "file": "scripts/test-ai-ads-manager.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1834
+    },
+    {
+      "file": "scripts/test-auto-post.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2238
+    },
+    {
+      "file": "scripts/test-brevo-queue-send.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist"
+      ],
+      "markers": [],
+      "bytes": 4179
+    },
+    {
+      "file": "scripts/test-configured-credit-costs-worker.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2384
+    },
+    {
+      "file": "scripts/test-content-marketing-logic.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1459
+    },
+    {
+      "file": "scripts/test-credit-economy-worker.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2985
+    },
+    {
+      "file": "scripts/test-email-ses-brevo-router.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist"
+      ],
+      "markers": [],
+      "bytes": 7294
+    },
+    {
+      "file": "scripts/test-funnel-design-toggle.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2789
+    },
+    {
+      "file": "scripts/test-google-ads-auto-e2e.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/database/dist"
+      ],
+      "markers": [],
+      "bytes": 7141
+    },
+    {
+      "file": "scripts/test-google-ads-optimization-engine.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/google-ads-optimization-engine"
+      ],
+      "markers": [],
+      "bytes": 7772
+    },
+    {
+      "file": "scripts/test-landing-page-add-components-dnd.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1294
+    },
+    {
+      "file": "scripts/test-landing-page-add-components-grid.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2025
+    },
+    {
+      "file": "scripts/test-landing-page-agency-client-export.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1429
+    },
+    {
+      "file": "scripts/test-landing-page-autosave-identity.cjs",
+      "external": [],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [],
+      "bytes": 11756
+    },
+    {
+      "file": "scripts/test-landing-page-autosave-stuck.cjs",
+      "external": [],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs",
+        "./helpers/landing-page-source-harness.cjs",
+        "./helpers/landing-page-source-harness.cjs",
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [],
+      "bytes": 8951
+    },
+    {
+      "file": "scripts/test-landing-page-box-duplicate-dimensions.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2330
+    },
+    {
+      "file": "scripts/test-landing-page-box-free-drag-right.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist"
+      ],
+      "markers": [],
+      "bytes": 2153
+    },
+    {
+      "file": "scripts/test-landing-page-builder-fixed-panels.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4586
+    },
+    {
+      "file": "scripts/test-landing-page-builder-library.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 6443
+    },
+    {
+      "file": "scripts/test-landing-page-builder-preview-public-parity.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4355
+    },
+    {
+      "file": "scripts/test-landing-page-builder-responsive.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 9056
+    },
+    {
+      "file": "scripts/test-landing-page-builder-toolbar.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 6045
+    },
+    {
+      "file": "scripts/test-landing-page-builder-upgrade.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 6322
+    },
+    {
+      "file": "scripts/test-landing-page-business-profile.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js",
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 8905
+    },
+    {
+      "file": "scripts/test-landing-page-button-drag.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1823
+    },
+    {
+      "file": "scripts/test-landing-page-button-presets.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3834
+    },
+    {
+      "file": "scripts/test-landing-page-canvas-full-scroll.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3353
+    },
+    {
+      "file": "scripts/test-landing-page-canvas-production.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 8004
+    },
+    {
+      "file": "scripts/test-landing-page-canvas-reserve-height.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 13325
+    },
+    {
+      "file": "scripts/test-landing-page-canvas-selection.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4525
+    },
+    {
+      "file": "scripts/test-landing-page-canvas-ux.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5400
+    },
+    {
+      "file": "scripts/test-landing-page-content-image-toolbar.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2074
+    },
+    {
+      "file": "scripts/test-landing-page-content-safe-area.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4750
+    },
+    {
+      "file": "scripts/test-landing-page-countdown-library.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5179
+    },
+    {
+      "file": "scripts/test-landing-page-create-ai-first.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 4929
+    },
+    {
+      "file": "scripts/test-landing-page-custom-css-per-element.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4030
+    },
+    {
+      "file": "scripts/test-landing-page-design-audit.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5680
+    },
+    {
+      "file": "scripts/test-landing-page-device-frame.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3389
+    },
+    {
+      "file": "scripts/test-landing-page-drag-resize-engine.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3376
+    },
+    {
+      "file": "scripts/test-landing-page-element-free-drag.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3065
+    },
+    {
+      "file": "scripts/test-landing-page-element-visibility-lock.cjs",
+      "external": [],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [],
+      "bytes": 7666
+    },
+    {
+      "file": "scripts/test-landing-page-free-drag-center-guides.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 7628
+    },
+    {
+      "file": "scripts/test-landing-page-free-drag-move-size.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2731
+    },
+    {
+      "file": "scripts/test-landing-page-free-position-canvas.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 8039
+    },
+    {
+      "file": "scripts/test-landing-page-free-toggle-content-rect-and-drag-handle.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 6329
+    },
+    {
+      "file": "scripts/test-landing-page-free-toggle-no-collision.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4225
+    },
+    {
+      "file": "scripts/test-landing-page-graphics-library.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 11711
+    },
+    {
+      "file": "scripts/test-landing-page-heading-toolbar.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5265
+    },
+    {
+      "file": "scripts/test-landing-page-history-live-edit.cjs",
+      "external": [],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [],
+      "bytes": 8858
+    },
+    {
+      "file": "scripts/test-landing-page-icon-symbols.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3009
+    },
+    {
+      "file": "scripts/test-landing-page-inline-ai-context.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4906
+    },
+    {
+      "file": "scripts/test-landing-page-inline-ai.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js",
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 8083
+    },
+    {
+      "file": "scripts/test-landing-page-inline-edit-ready.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 6514
+    },
+    {
+      "file": "scripts/test-landing-page-inspector-canvas-first.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3328
+    },
+    {
+      "file": "scripts/test-landing-page-inspector-context-aware.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 6480
+    },
+    {
+      "file": "scripts/test-landing-page-inspector-design-tab.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5500
+    },
+    {
+      "file": "scripts/test-landing-page-inspector-modes.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5419
+    },
+    {
+      "file": "scripts/test-landing-page-interaction-fixes.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4369
+    },
+    {
+      "file": "scripts/test-landing-page-interaction-p1.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4652
+    },
+    {
+      "file": "scripts/test-landing-page-live-parity.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4368
+    },
+    {
+      "file": "scripts/test-landing-page-lock-and-advanced-position.cjs",
+      "external": [],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs",
+        "./test-landing-page-element-visibility-lock.cjs"
+      ],
+      "markers": [],
+      "bytes": 5460
+    },
+    {
+      "file": "scripts/test-landing-page-media-modal.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3581
+    },
+    {
+      "file": "scripts/test-landing-page-next-chunk-reload.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1978
+    },
+    {
+      "file": "scripts/test-landing-page-overview-stats.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3125
+    },
+    {
+      "file": "scripts/test-landing-page-phase2-engine.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 5470
+    },
+    {
+      "file": "scripts/test-landing-page-phase3-catalog.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 4477
+    },
+    {
+      "file": "scripts/test-landing-page-premium.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 6737
+    },
+    {
+      "file": "scripts/test-landing-page-preview-mode.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3707
+    },
+    {
+      "file": "scripts/test-landing-page-preview-toggle.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2743
+    },
+    {
+      "file": "scripts/test-landing-page-pro.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 7716
+    },
+    {
+      "file": "scripts/test-landing-page-public-free-position.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3246
+    },
+    {
+      "file": "scripts/test-landing-page-public-meta-keep.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2348
+    },
+    {
+      "file": "scripts/test-landing-page-publish-flush.cjs",
+      "external": [],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [],
+      "bytes": 7044
+    },
+    {
+      "file": "scripts/test-landing-page-resize-after-rotate.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 10183
+    },
+    {
+      "file": "scripts/test-landing-page-resize-rotate.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5170
+    },
+    {
+      "file": "scripts/test-landing-page-section-background.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5339
+    },
+    {
+      "file": "scripts/test-landing-page-section-content-overflow.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 6325
+    },
+    {
+      "file": "scripts/test-landing-page-section-elements.cjs",
+      "external": [],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [],
+      "bytes": 11793
+    },
+    {
+      "file": "scripts/test-landing-page-section-library-preview.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1910
+    },
+    {
+      "file": "scripts/test-landing-page-section-overlap.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4886
+    },
+    {
+      "file": "scripts/test-landing-page-section-preset-dnd.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4960
+    },
+    {
+      "file": "scripts/test-landing-page-section-presets-fix.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4073
+    },
+    {
+      "file": "scripts/test-landing-page-section-rows.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist"
+      ],
+      "markers": [],
+      "bytes": 6104
+    },
+    {
+      "file": "scripts/test-landing-page-sidebar-compact.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 6294
+    },
+    {
+      "file": "scripts/test-landing-page-sidebar-dnd.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4341
+    },
+    {
+      "file": "scripts/test-landing-page-sidebar-height-upgrade.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5553
+    },
+    {
+      "file": "scripts/test-landing-page-spa-templates.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 6005
+    },
+    {
+      "file": "scripts/test-landing-page-space-input.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 5121
+    },
+    {
+      "file": "scripts/test-landing-page-ssrf-regression.docker.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3927
+    },
+    {
+      "file": "scripts/test-landing-page-template-bulk-dedup.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4772
+    },
+    {
+      "file": "scripts/test-landing-page-template-bulk-folders.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4679
+    },
+    {
+      "file": "scripts/test-landing-page-template-bulk-upload.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2882
+    },
+    {
+      "file": "scripts/test-landing-page-template-differentiation.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 8199
+    },
+    {
+      "file": "scripts/test-landing-page-template-engine.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 7869
+    },
+    {
+      "file": "scripts/test-landing-page-template-foundation.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 6364
+    },
+    {
+      "file": "scripts/test-landing-page-template-gallery.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 7773
+    },
+    {
+      "file": "scripts/test-landing-page-template-ui.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 6749
+    },
+    {
+      "file": "scripts/test-landing-page-tenant-isolation.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3029
+    },
+    {
+      "file": "scripts/test-landing-page-text-toolbar.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 4753
+    },
+    {
+      "file": "scripts/test-landing-page-theme-switcher.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 6147
+    },
+    {
+      "file": "scripts/test-landing-page-title-presets.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 5866
+    },
+    {
+      "file": "scripts/test-landing-page-toolbar-float.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3279
+    },
+    {
+      "file": "scripts/test-landing-page-toolbar-no-scroll.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3007
+    },
+    {
+      "file": "scripts/test-landing-page-toolbar-sidebar-edge-sync.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3835
+    },
+    {
+      "file": "scripts/test-landing-page-undo-page-isolation.cjs",
+      "external": [],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [],
+      "bytes": 2450
+    },
+    {
+      "file": "scripts/test-landing-page-url-doctor.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 5906
+    },
+    {
+      "file": "scripts/test-landing-page-version-restore-revision.cjs",
+      "external": [],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [],
+      "bytes": 7994
+    },
+    {
+      "file": "scripts/test-main-app-sidebar-collapse.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 6945
+    },
+    {
+      "file": "scripts/test-meta-fanpage.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1946
+    },
+    {
+      "file": "scripts/test-openai-response-format.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1368
+    },
+    {
+      "file": "scripts/test-pro-monthly-plan.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 3686
+    },
+    {
+      "file": "scripts/test-pro-pricing-catalog.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2632
+    },
+    {
+      "file": "scripts/test-public-cache-email-guards.cjs",
+      "external": [],
+      "relative": [
+        "./build-shared-package.cjs",
+        "../packages/shared/dist/landing-page-public-cache",
+        "../packages/shared/dist/email-click-destination",
+        "../packages/shared/dist/landing-page-cache-retry-token",
+        "../packages/shared/dist/email-tracked-links"
+      ],
+      "markers": [],
+      "bytes": 8047
+    },
+    {
+      "file": "scripts/test-qa-db-guard.cjs",
+      "external": [],
+      "relative": [
+        "./lib/security-acceptance-qa-env.cjs"
+      ],
+      "markers": [],
+      "bytes": 1204
+    },
+    {
+      "file": "scripts/test-qa-ses-api-guard.cjs",
+      "external": [],
+      "relative": [
+        "./lib/security-acceptance-qa-env.cjs",
+        "./lib/security-acceptance-api-qa-sidecar.cjs",
+        "./lib/security-acceptance-api-qa-sidecar.cjs"
+      ],
+      "markers": [],
+      "bytes": 1740
+    },
+    {
+      "file": "scripts/test-rag-grounding-live-ai.cjs",
+      "external": [],
+      "relative": [
+        "../apps/api/dist/openai/openai.service",
+        "../apps/api/node_modules/@nestjs/config",
+        "../apps/api/dist/rag-kb/rag-grounded-reply"
+      ],
+      "markers": [],
+      "bytes": 2224
+    },
+    {
+      "file": "scripts/test-rag-markdown.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/rag-website-markdown",
+        "../packages/shared/dist/rag-source-collect"
+      ],
+      "markers": [],
+      "bytes": 3099
+    },
+    {
+      "file": "scripts/test-safe-json-ld-sync.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 467
+    },
+    {
+      "file": "scripts/test-safe-json-ld.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 1625
+    },
+    {
+      "file": "scripts/test-security-acceptance-scoring.cjs",
+      "external": [],
+      "relative": [
+        "./lib/security-acceptance-scoring.cjs"
+      ],
+      "markers": [],
+      "bytes": 2828
+    },
+    {
+      "file": "scripts/test-sidebar-upgrade-nav.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 2763
+    },
+    {
+      "file": "scripts/test-subscription-display.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist/subscription-display"
+      ],
+      "markers": [],
+      "bytes": 5161
+    },
+    {
+      "file": "scripts/test-user-url-fetch-qa.cjs",
+      "external": [],
+      "relative": [
+        "./packages/shared/dist/ssrf-fetch",
+        "./apps/api/dist/chatbot-cskh/utils/website-crawl.util",
+        "./apps/api/dist/content-marketing/facebook-policy/facebook-policy-ssrf-fetch"
+      ],
+      "markers": [],
+      "bytes": 4488
+    },
+    {
+      "file": "scripts/test-user-url-fetch-qa.docker.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [],
+      "bytes": 10962
+    },
+    {
+      "file": "scripts/test-work-board-filters.cjs",
+      "external": [],
+      "relative": [
+        "../apps/web/src/lib/work-board-filters.ts"
+      ],
+      "markers": [],
+      "bytes": 1197
+    },
+    {
+      "file": "scripts/test-zalo-oa-auto-refresh.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../apps/worker/dist/lib/zalo-token-refresh",
+        "../packages/database/dist"
+      ],
+      "markers": [],
+      "bytes": 7478
+    },
+    {
+      "file": "scripts/test-zalo-webhook-signature.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist"
+      ],
+      "markers": [],
+      "bytes": 2490
+    }
+  ],
+  "requires_review": [
+    {
+      "file": "scripts/test-admin-credit-costs.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network",
+        "writes"
+      ],
+      "bytes": 7290
+    },
+    {
+      "file": "scripts/test-agency-portfolio-standard.cjs",
+      "external": [
+        "typescript"
+      ],
+      "relative": [
+        "../packages/shared/dist",
+        "./fixtures/agency-portfolio/catalog-hashes.json",
+        "./fixtures/agency-portfolio/legacy-normalized-spec.json",
+        "./fixtures/agency-portfolio/legacy-spec.json",
+        "../apps/web/src/components/landing-pages/landing-page-legacy-css-scope.ts",
+        "../apps/web/node_modules/postcss"
+      ],
+      "markers": [
+        "writes"
+      ],
+      "bytes": 7592
+    },
+    {
+      "file": "scripts/test-aibeego-web-bundle-recreate.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "process"
+      ],
+      "bytes": 968
+    },
+    {
+      "file": "scripts/test-auth-session-browser.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "browser"
+      ],
+      "bytes": 4402
+    },
+    {
+      "file": "scripts/test-auth-session-proxy-http.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network"
+      ],
+      "bytes": 1776
+    },
+    {
+      "file": "scripts/test-auth-session-two-tab-http.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network"
+      ],
+      "bytes": 4128
+    },
+    {
+      "file": "scripts/test-brevo-email-e2e-live.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "network",
+        "process"
+      ],
+      "bytes": 10882
+    },
+    {
+      "file": "scripts/test-brevo-webhook-e2e.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "network"
+      ],
+      "bytes": 11373
+    },
+    {
+      "file": "scripts/test-configured-credit-costs.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "writes"
+      ],
+      "bytes": 7505
+    },
+    {
+      "file": "scripts/test-content-flat20.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "writes"
+      ],
+      "bytes": 5116
+    },
+    {
+      "file": "scripts/test-content-success20-worker.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "writes"
+      ],
+      "bytes": 1565
+    },
+    {
+      "file": "scripts/test-content-success20.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "writes"
+      ],
+      "bytes": 6932
+    },
+    {
+      "file": "scripts/test-credit-economy.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "writes"
+      ],
+      "bytes": 10600
+    },
+    {
+      "file": "scripts/test-email-campaign-schedule-e2e.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist"
+      ],
+      "markers": [
+        "network"
+      ],
+      "bytes": 10854
+    },
+    {
+      "file": "scripts/test-funnel-inline-edit.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "network",
+        "database"
+      ],
+      "bytes": 10143
+    },
+    {
+      "file": "scripts/test-google-ads-auto-apply.cjs",
+      "external": [
+        "ioredis"
+      ],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist/google-ads-autopilot",
+        "../packages/shared/dist/google-ads-auto-apply",
+        "../packages/shared/dist/ads-actions",
+        "../apps/worker/dist/processors/ads-autopilot"
+      ],
+      "markers": [],
+      "bytes": 18149
+    },
+    {
+      "file": "scripts/test-google-ads-autopilot.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist/google-ads-autopilot",
+        "../packages/shared/dist/ads-actions",
+        "../apps/worker/dist/processors/ads-autopilot"
+      ],
+      "markers": [
+        "network"
+      ],
+      "bytes": 18654
+    },
+    {
+      "file": "scripts/test-google-ads-campaign-builder.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist/google-ads-campaign-builder"
+      ],
+      "markers": [
+        "network"
+      ],
+      "bytes": 13555
+    },
+    {
+      "file": "scripts/test-google-ads-data-engine.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../apps/worker/dist/lib/ads-sync-enqueue.js",
+        "../apps/worker/dist/lib/google-ads-api.js",
+        "../apps/worker/dist/lib/encryption.js"
+      ],
+      "markers": [
+        "network",
+        "database"
+      ],
+      "bytes": 16973
+    },
+    {
+      "file": "scripts/test-google-ads-full-audit.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/database/dist",
+        "../apps/worker/dist/lib/google-ads-api.js"
+      ],
+      "markers": [
+        "network",
+        "database"
+      ],
+      "bytes": 21351
+    },
+    {
+      "file": "scripts/test-google-ads-oauth-redirect-e2e.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist"
+      ],
+      "markers": [
+        "network"
+      ],
+      "bytes": 6075
+    },
+    {
+      "file": "scripts/test-google-ads-prod-e2e.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/database/dist",
+        "../apps/worker/dist/lib/google-ads-api.js",
+        "../apps/api/dist/common/utils/token-security.util"
+      ],
+      "markers": [
+        "network",
+        "database"
+      ],
+      "bytes": 13088
+    },
+    {
+      "file": "scripts/test-google-ads-saas-multi-tenant.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "network",
+        "database"
+      ],
+      "bytes": 21001
+    },
+    {
+      "file": "scripts/test-landing-page-autosave-identity-e2e.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 25469
+    },
+    {
+      "file": "scripts/test-landing-page-blank-create.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network",
+        "writes"
+      ],
+      "bytes": 7777
+    },
+    {
+      "file": "scripts/test-landing-page-box-presets.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "process"
+      ],
+      "bytes": 407
+    },
+    {
+      "file": "scripts/test-landing-page-canvas-context-menu.cjs",
+      "external": [
+        "typescript"
+      ],
+      "relative": [
+        "../packages/shared/dist"
+      ],
+      "markers": [],
+      "bytes": 5139
+    },
+    {
+      "file": "scripts/test-landing-page-column-split.cjs",
+      "external": [
+        "vm",
+        "typescript"
+      ],
+      "relative": [],
+      "markers": [
+        "network"
+      ],
+      "bytes": 11346
+    },
+    {
+      "file": "scripts/test-landing-page-create-template-picker.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "browser",
+        "writes"
+      ],
+      "bytes": 11846
+    },
+    {
+      "file": "scripts/test-landing-page-doctor-gates.cjs",
+      "external": [
+        "dns/promises",
+        "@prisma/client"
+      ],
+      "relative": [
+        "../packages/shared/dist/ssrf-fetch.js",
+        "../packages/shared/dist/index.js",
+        "../packages/database/node_modules/@prisma/client"
+      ],
+      "markers": [
+        "network",
+        "database"
+      ],
+      "bytes": 24345
+    },
+    {
+      "file": "scripts/test-landing-page-drop-indicator.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 10018
+    },
+    {
+      "file": "scripts/test-landing-page-element-insert-line.cjs",
+      "external": [
+        "vm",
+        "typescript"
+      ],
+      "relative": [],
+      "markers": [],
+      "bytes": 7290
+    },
+    {
+      "file": "scripts/test-landing-page-element-toolbar-placement.cjs",
+      "external": [
+        "typescript",
+        "assert/strict"
+      ],
+      "relative": [],
+      "markers": [],
+      "bytes": 3592
+    },
+    {
+      "file": "scripts/test-landing-page-header-navigation.cjs",
+      "external": [
+        "typescript"
+      ],
+      "relative": [
+        "../packages/shared/dist/index.js"
+      ],
+      "markers": [],
+      "bytes": 4148
+    },
+    {
+      "file": "scripts/test-landing-page-heading-box-resize-shrink.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "process",
+        "browser",
+        "writes"
+      ],
+      "bytes": 8085
+    },
+    {
+      "file": "scripts/test-landing-page-hidden-text.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [
+        "browser",
+        "writes"
+      ],
+      "bytes": 3671
+    },
+    {
+      "file": "scripts/test-landing-page-history-live-edit-browser.cjs",
+      "external": [
+        "playwright",
+        "typescript",
+        "typescript"
+      ],
+      "relative": [
+        "./helpers/landing-page-source-harness.cjs"
+      ],
+      "markers": [
+        "browser",
+        "writes"
+      ],
+      "bytes": 13247
+    },
+    {
+      "file": "scripts/test-landing-page-image-frame-drag-browser.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [],
+      "markers": [
+        "browser",
+        "writes"
+      ],
+      "bytes": 13684
+    },
+    {
+      "file": "scripts/test-landing-page-image-frame-release-browser.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "browser"
+      ],
+      "bytes": 6535
+    },
+    {
+      "file": "scripts/test-landing-page-item-resize-shrink.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "process",
+        "browser",
+        "writes"
+      ],
+      "bytes": 8354
+    },
+    {
+      "file": "scripts/test-landing-page-motion.cjs",
+      "external": [
+        "typescript"
+      ],
+      "relative": [
+        "./helpers/landing-page-motion-harness.cjs"
+      ],
+      "markers": [],
+      "bytes": 14192
+    },
+    {
+      "file": "scripts/test-landing-page-no-overlap.cjs",
+      "external": [],
+      "relative": [
+        "../apps/web/node_modules/typescript",
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "writes"
+      ],
+      "bytes": 5493
+    },
+    {
+      "file": "scripts/test-landing-page-pages-table-redesign.cjs",
+      "external": [
+        "vm"
+      ],
+      "relative": [],
+      "markers": [],
+      "bytes": 7184
+    },
+    {
+      "file": "scripts/test-landing-page-saas-ready.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "process"
+      ],
+      "bytes": 9028
+    },
+    {
+      "file": "scripts/test-landing-page-section-library-parity.cjs",
+      "external": [
+        "typescript"
+      ],
+      "relative": [
+        "../packages/shared/dist"
+      ],
+      "markers": [],
+      "bytes": 4742
+    },
+    {
+      "file": "scripts/test-landing-page-section-library-quality.cjs",
+      "external": [
+        "typescript"
+      ],
+      "relative": [
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "writes"
+      ],
+      "bytes": 5129
+    },
+    {
+      "file": "scripts/test-landing-page-sections-responsive.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "process"
+      ],
+      "bytes": 4707
+    },
+    {
+      "file": "scripts/test-landing-page-template-bulk-route-http.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network"
+      ],
+      "bytes": 4666
+    },
+    {
+      "file": "scripts/test-landing-page-template-content-database.cjs",
+      "external": [
+        "@marketingspa/database",
+        "@marketingspa/shared"
+      ],
+      "relative": [],
+      "markers": [
+        "database",
+        "writes"
+      ],
+      "bytes": 7362
+    },
+    {
+      "file": "scripts/test-landing-page-template-content-service.cjs",
+      "external": [
+        "@marketingspa/shared/dist/ssrf-fetch"
+      ],
+      "relative": [],
+      "markers": [],
+      "bytes": 12025
+    },
+    {
+      "file": "scripts/test-landing-page-template-export-colors.cjs",
+      "external": [
+        "assert/strict"
+      ],
+      "relative": [],
+      "markers": [],
+      "bytes": 2181
+    },
+    {
+      "file": "scripts/test-landing-page-template-export-http.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network"
+      ],
+      "bytes": 3419
+    },
+    {
+      "file": "scripts/test-landing-page-template-upload-http.cjs",
+      "external": [
+        "assert/strict"
+      ],
+      "relative": [],
+      "markers": [
+        "network",
+        "writes"
+      ],
+      "bytes": 4274
+    },
+    {
+      "file": "scripts/test-landing-page-text-box-select-resize.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "process",
+        "browser",
+        "writes"
+      ],
+      "bytes": 8349
+    },
+    {
+      "file": "scripts/test-landing-page-text-center-drag-browser.cjs",
+      "external": [
+        "assert/strict"
+      ],
+      "relative": [],
+      "markers": [
+        "browser",
+        "writes"
+      ],
+      "bytes": 11343
+    },
+    {
+      "file": "scripts/test-landing-page-text-contrast.cjs",
+      "external": [],
+      "relative": [
+        "../apps/web/src/components/landing-pages/landing-page-readable-colors.ts"
+      ],
+      "markers": [
+        "browser"
+      ],
+      "bytes": 5116
+    },
+    {
+      "file": "scripts/test-landing-platform-list-ui.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 4931
+    },
+    {
+      "file": "scripts/test-landing-platform-nginx.cjs",
+      "external": [],
+      "relative": [
+        "../apps/api/dist/landing-pages/landing-pages-public.controller",
+        "../apps/api/dist/landing-pages/landing-pages.service",
+        "../apps/api/dist/landing-pages/landing-page-template-pack.service",
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "network",
+        "database",
+        "writes"
+      ],
+      "bytes": 9172
+    },
+    {
+      "file": "scripts/test-landing-platform-publish-ui.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 10332
+    },
+    {
+      "file": "scripts/test-landing-platform-subdomains.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist",
+        "../apps/api/dist/landing-pages/landing-pages.service",
+        "../apps/api/dist/landing-pages/landing-page-platform-domain",
+        "../apps/api/dist/landing-pages/landing-page-domain-manager"
+      ],
+      "markers": [
+        "database"
+      ],
+      "bytes": 16307
+    },
+    {
+      "file": "scripts/test-local-subscription-image.cjs",
+      "external": [
+        "@marketingspa/database",
+        "@marketingspa/shared"
+      ],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist",
+        "../tmp/subscription-tiers-api/billing/billing.service",
+        "./dist/billing/billing.service",
+        "../tmp/subscription-tiers-api/common/uploads/plan-storage",
+        "./dist/common/uploads/plan-storage"
+      ],
+      "markers": [
+        "writes"
+      ],
+      "bytes": 1779
+    },
+    {
+      "file": "scripts/test-messages-composer-e2e.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist"
+      ],
+      "markers": [
+        "network"
+      ],
+      "bytes": 9318
+    },
+    {
+      "file": "scripts/test-pgbouncer.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/node_modules/@prisma/client"
+      ],
+      "markers": [
+        "database"
+      ],
+      "bytes": 1067
+    },
+    {
+      "file": "scripts/test-rag-chatbot-retrieval.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../apps/api/dist/rag-kb/rag-retrieval.service",
+        "../apps/api/dist/rag-kb/rag-kb.service",
+        "../apps/api/dist/rag-kb/rag-source.service",
+        "../apps/api/dist/chatbot-cskh/chatbot-cskh.service",
+        "../apps/api/dist/chatbot-cskh/chatbot-cskh-public.service",
+        "../apps/api/dist/chatbot-cskh/chatbot-facebook-webhook.service",
+        "../apps/api/dist/chatbot-cskh/chatbot-zalo-knowledge.service",
+        "../apps/api/dist/landing-pages/landing-page-chatbot.service",
+        "../apps/api/dist/rag-kb/rag-grounded-reply",
+        "../apps/worker/dist/processors/rag-source-sync",
+        "../packages/shared/dist/ssrf-fetch"
+      ],
+      "markers": [
+        "database"
+      ],
+      "bytes": 15459
+    },
+    {
+      "file": "scripts/test-rag-external-sources.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist/rag-source-collect",
+        "../packages/shared/dist/ssrf-fetch",
+        "../apps/worker/dist/processors/rag-source-sync",
+        "../apps/api/dist/rag-kb/rag-source.service",
+        "../apps/api/dist/rag-kb/rag-kb.service",
+        "../apps/api/dist/rag-kb/rag-retrieval.service",
+        "../apps/worker/dist/lib/encryption"
+      ],
+      "markers": [
+        "database"
+      ],
+      "bytes": 17603
+    },
+    {
+      "file": "scripts/test-rag-markdown-ui.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 6104
+    },
+    {
+      "file": "scripts/test-rag-source-ui.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 8712
+    },
+    {
+      "file": "scripts/test-rag-website-summary.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../apps/worker/dist/processors/rag-source-sync",
+        "../apps/api/dist/rag-kb/rag-source.service",
+        "../apps/api/dist/rag-kb/rag-kb.service",
+        "../apps/api/dist/rag-kb/rag-retrieval.service",
+        "../packages/shared/dist/rag-source-collect"
+      ],
+      "markers": [
+        "database"
+      ],
+      "bytes": 6656
+    },
+    {
+      "file": "scripts/test-sales-idempotency-http.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network"
+      ],
+      "bytes": 2860
+    },
+    {
+      "file": "scripts/test-sales-product-import.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [
+        "./test-sales-products.cjs",
+        "../apps/api/dist/sales/product-import.controller",
+        "../apps/api/dist/sales/product-import.service",
+        "../apps/api/dist/prisma/prisma.service",
+        "../apps/api/dist/sales/product-spreadsheet.util"
+      ],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 27322
+    },
+    {
+      "file": "scripts/test-sales-product-ux.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [
+        "./test-sales-products.cjs",
+        "../packages/shared/dist/sales-product-source"
+      ],
+      "markers": [
+        "network",
+        "database",
+        "browser",
+        "writes"
+      ],
+      "bytes": 12532
+    },
+    {
+      "file": "scripts/test-sales-products.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [
+        "../packages/database/dist",
+        "../apps/api/dist/sales/sales.service",
+        "../apps/api/dist/sales/inventory.service",
+        "../apps/api/dist/sales/sales.controller",
+        "../apps/api/dist/audit/audit.service",
+        "../apps/api/dist/common/services/tenant-kpi-cache.service",
+        "../apps/api/dist/common/filters/http-exception.filter",
+        "../apps/api/dist/common/guards/auth.guard",
+        "../apps/api/dist/common/guards/tenant.guard",
+        "../apps/api/dist/common/guards/permissions.guard",
+        "../apps/api/dist/sales/sales-document-code.service",
+        "../apps/api/dist/sales/"
+      ],
+      "markers": [
+        "network",
+        "database",
+        "browser",
+        "writes"
+      ],
+      "bytes": 27663
+    },
+    {
+      "file": "scripts/test-sales-prompt4-ui.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network",
+        "writes"
+      ],
+      "bytes": 9901
+    },
+    {
+      "file": "scripts/test-sales-woocommerce.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [
+        "./test-sales-products.cjs",
+        "../packages/shared/dist/ssrf-fetch",
+        "../apps/api/dist/sales/woocommerce.service",
+        "../apps/api/dist/sales/woocommerce.controller",
+        "../apps/api/dist/sales/product-import.service",
+        "../apps/api/dist/sales/product-import.controller",
+        "../apps/api/dist/common/services/rate-limit.service",
+        "../apps/api/dist/common/utils/encryption.util",
+        "../apps/api/dist/sales/product-spreadsheet.util"
+      ],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 26145
+    },
+    {
+      "file": "scripts/test-sidebar-flyout-ui.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 15561
+    },
+    {
+      "file": "scripts/test-socket-redis-adapter.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network"
+      ],
+      "bytes": 3316
+    },
+    {
+      "file": "scripts/test-subscription-pricing-ui.cjs",
+      "external": [
+        "playwright"
+      ],
+      "relative": [
+        "../packages/shared/dist/subscription-catalog"
+      ],
+      "markers": [
+        "network",
+        "browser",
+        "writes"
+      ],
+      "bytes": 6595
+    },
+    {
+      "file": "scripts/test-subscription-tiers.cjs",
+      "external": [
+        "reflect-metadata"
+      ],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist",
+        "../tmp/subscription-tiers-api/billing/billing.service",
+        "../tmp/subscription-tiers-api/common/uploads/plan-storage"
+      ],
+      "markers": [
+        "database"
+      ],
+      "bytes": 16456
+    },
+    {
+      "file": "scripts/test-upload-security-e2e.cjs",
+      "external": [],
+      "relative": [],
+      "markers": [
+        "network"
+      ],
+      "bytes": 5090
+    },
+    {
+      "file": "scripts/test-work-management-service-integration.cjs",
+      "external": [],
+      "relative": [
+        "../apps/api/src/work-management/work-management.service",
+        "../apps/api/src/work-management/work-collab.service",
+        "../apps/api/src/work-management/work-insights.service"
+      ],
+      "markers": [
+        "database",
+        "writes"
+      ],
+      "bytes": 16589
+    },
+    {
+      "file": "scripts/test-zalo-marketing-3modes-e2e.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist",
+        "../apps/worker/dist/lib/encryption",
+        "../apps/worker/dist/lib/encryption"
+      ],
+      "markers": [
+        "network"
+      ],
+      "bytes": 17730
+    },
+    {
+      "file": "scripts/test-zalo-marketing-e2e-live.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist"
+      ],
+      "markers": [
+        "network"
+      ],
+      "bytes": 20531
+    },
+    {
+      "file": "scripts/test-zalo-oa-backend.cjs",
+      "external": [],
+      "relative": [
+        "../packages/shared/dist",
+        "../packages/database/dist"
+      ],
+      "markers": [
+        "network",
+        "database"
+      ],
+      "bytes": 15698
+    },
+    {
+      "file": "scripts/test-zalo-oa-cross-org-reconnect.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/database/dist"
+      ],
+      "markers": [
+        "network",
+        "database"
+      ],
+      "bytes": 8964
+    },
+    {
+      "file": "scripts/test-zalo-oa-disconnect.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/database/dist",
+        "../apps/worker/dist/lib/zalo-token-refresh.js"
+      ],
+      "markers": [
+        "network",
+        "database"
+      ],
+      "bytes": 10276
+    },
+    {
+      "file": "scripts/test-zalo-oa-oauth-redirect-e2e.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist",
+        "../packages/shared/dist"
+      ],
+      "markers": [
+        "network"
+      ],
+      "bytes": 8459
+    },
+    {
+      "file": "scripts/test-zalo-production-probes.cjs",
+      "external": [],
+      "relative": [
+        "../packages/database/dist"
+      ],
+      "markers": [
+        "network",
+        "process"
+      ],
+      "bytes": 6553
+    }
+  ]
+}

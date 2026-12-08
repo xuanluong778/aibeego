@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "AI draft creates no work or assignment side effects before explicit confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "Draft edits validate participants, criteria and dependency cycles",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent approval commits one immutable hash and one durable job",
+      "status": "PASS"
+    },
+    {
+      "name": "Two processors create each task and notification exactly once",
+      "status": "PASS"
+    },
+    {
+      "name": "Crash after task commit resumes without duplicate task, history or assignment",
+      "status": "PASS"
+    },
+    {
+      "name": "Canceled or expired drafts never create domain work",
+      "status": "PASS"
+    },
+    {
+      "name": "Modified approved draft fails its bound content hash",
+      "status": "PASS"
+    },
+    {
+      "name": "Draft history and details are isolated by workspace and author",
+      "status": "PASS"
+    },
+    {
+      "name": "Revoked assignee is rejected again at delayed execution",
+      "status": "PASS"
+    },
+    {
+      "name": "Revoked plan actor cannot continue a previously approved plan",
+      "status": "PASS"
+    },
+    {
+      "name": "Original Assistant race is fixed under forced two-reader interleaving",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent cancel versus confirm has exactly one outcome",
+      "status": "PASS"
+    },
+    {
+      "name": "Durable recovery of actual Assistant Work execution cannot duplicate its task",
+      "status": "PASS"
+    },
+    {
+      "name": "Operation key retry never changes ownership or resurrects a deleted task",
+      "status": "PASS"
+    }
+  ],
+  "provider": "plan-only deterministic test double; real task, lifecycle, pending confirmation and PostgreSQL transactions"
+}

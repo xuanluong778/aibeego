@@ -1,0 +1,326 @@
+[
+  {
+    "path": "apps/api/src/assistant/assistant.module.ts",
+    "sha256": "7a88c9380fa8112811dbf776da96219c577fc15550ca15d1b429765db51634d2"
+  },
+  {
+    "path": "apps/api/src/assistant/write/pending-action.service.ts",
+    "sha256": "f822894a67e692900ceed2e8bfd6afdf25b5c6090d397f8af8ce79a6ea45aa65"
+  },
+  {
+    "path": "apps/api/src/assistant/write/write-execute.service.ts",
+    "sha256": "8fbcdf976f700fc6aabcd9833e5e5eae764981893248d85934d8d798ea40939b"
+  },
+  {
+    "path": "apps/api/src/auth/auth-mail.service.ts",
+    "sha256": "bacad6ca0bbf48c486d03df8d8ea5f81c14bad6188a28e347f45e82525b5c4cb"
+  },
+  {
+    "path": "apps/api/src/work-management/dto/work-management.dto.ts",
+    "sha256": "0337a219d404efd6c38bb4c5618c75e34c4ddc84268ca542a0fcc85e96e7c40c"
+  },
+  {
+    "path": "apps/api/src/work-management/work-access.ts",
+    "sha256": "64cd8543b221b7fe113b2cd4fdbf878fa9f887d7da18d4f578b7c6e6cea386c5"
+  },
+  {
+    "path": "apps/api/src/work-management/work-assignment-delivery.ts",
+    "sha256": "9d1a95f15e2305fda1b32cb4e2a4d6dfaae64bfaa42903ffff8ad6ad140762a4"
+  },
+  {
+    "path": "apps/api/src/work-management/work-collab.service.ts",
+    "sha256": "d1d25ecae68669ed487474d362b4108b691faf2d08862045dad3d01abc56a74b"
+  },
+  {
+    "path": "apps/api/src/work-management/work-inbox.service.ts",
+    "sha256": "47533808e0543825dcdcd465c97d960d48cf8c4b0a154bda88182fec82e152fa"
+  },
+  {
+    "path": "apps/api/src/work-management/work-insights.service.ts",
+    "sha256": "785eec0a92069589b24413ec1c3bec4c8b8b261c55dbb36d0d0c705ae92546dc"
+  },
+  {
+    "path": "apps/api/src/work-management/work-invitation-mail.service.ts",
+    "sha256": "3321691f67edb4e80d7f8445470ac699e984884b51cc74100a4060c17485a593"
+  },
+  {
+    "path": "apps/api/src/work-management/work-management.controller.ts",
+    "sha256": "d793be06f3bb3d21aa79c8ed0ca509ff2251ec1607503b386385ef504597e345"
+  },
+  {
+    "path": "apps/api/src/work-management/work-management.module.ts",
+    "sha256": "d50602f75971902e87727242756bbc737cef0251308616f2a8ec07bc58d263ed"
+  },
+  {
+    "path": "apps/api/src/work-management/work-management.scope.ts",
+    "sha256": "9706fe5984e0a7707c50aa2d478a96ae6df11796e873f46bfe3b84274bd70fda"
+  },
+  {
+    "path": "apps/api/src/work-management/work-management.service.ts",
+    "sha256": "7aa4a87628e47f612ed199388e5939b8340e702f8b8ad77b28f8b3185a5d6c6c"
+  },
+  {
+    "path": "apps/api/src/work-management/work-metrics.ts",
+    "sha256": "d0e5009463877408ceb6a97113654e5d327ca863bddd7375dd3390186dab3cdd"
+  },
+  {
+    "path": "apps/api/src/work-management/work-workspace.controller.ts",
+    "sha256": "d9d22eaa0a8fb9bb4e3ffd2c04aab89031a9ba8d9f94ffc6a57e912673c96b97"
+  },
+  {
+    "path": "apps/api/src/work-management/work-workspace.service.ts",
+    "sha256": "308c6238d9c90575b502301691f8cc717d6d9f6ca72a27c96bf23220e1e29c5e"
+  },
+  {
+    "path": "apps/web/src/app/(app)/work-management/insights-ui.tsx",
+    "sha256": "cf4108cab6a250687457138707833b00055d785fde204542a10bc18e008b2ab1"
+  },
+  {
+    "path": "apps/web/src/app/(app)/work-management/page.tsx",
+    "sha256": "923aa76522fd0b02c5b47625920c5e996f49db367653bd4791d7849df9e88349"
+  },
+  {
+    "path": "apps/web/src/components/layout/messages-header-icon.tsx",
+    "sha256": "05a568ae3e0631efaadf012e0765ce15ca7df06e2e3b48976efc07bf3e945f34"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-management-subnav.tsx",
+    "sha256": "f90a5d1925a4bb7976d22641fe4bcbee35f27a43dc51a03237bdd51647e8b2f1"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-project-settings-dialog.tsx",
+    "sha256": "e631420568f31fe4ee4296f8f9f64be59556719f3b2fd25e73f37bd5b64f48b6"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-task-access-controls.tsx",
+    "sha256": "3da7d354bbe4279c2710fa179c0e11fbd1a8a4a3e306aab1001a0a3f79489998"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-task-collab.tsx",
+    "sha256": "e6268eeb5bcf19fd8a986303781ca38a722bfbd25d2642beceaa266f9829eb2c"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-task-detail-modal.tsx",
+    "sha256": "6beb5b43d1087cd6b3c9797824d2df8176df7c651db302278a08d617cc30f574"
+  },
+  {
+    "path": "apps/web/src/hooks/use-work-inbox.ts",
+    "sha256": "85d7c1b042dfe0e548d04cc982fa5285b51055f671765dfb2971d9dddbe74f8f"
+  },
+  {
+    "path": "apps/web/src/hooks/use-work-management.ts",
+    "sha256": "485fd9ec0fb20accbc09edd3c37d5ca3d709595bff459cee72a2933536b53217"
+  },
+  {
+    "path": "apps/web/src/types/work-management.ts",
+    "sha256": "000eb281a98acd0999ef9b9221798860195319d17a2fc0e71d96909daaa7c29f"
+  },
+  {
+    "path": "packages/database/prisma/schema.prisma",
+    "sha256": "8ec4d7fb2637aa1ffd8398955aaf1137d5c62b297efd3b1afdabdbedfc15e855"
+  },
+  {
+    "path": "packages/database/src/credit-ledger.ts",
+    "sha256": "30d2cd2b78db1d4242f175011dceff534f4ded092d3d181d2a2071c6b3952562"
+  },
+  {
+    "path": "packages/shared/src/credit.ts",
+    "sha256": "46425588440a6ee9115f1b5767dde4b99b6d1b994fc326ede54d9c2ef58482fe"
+  },
+  {
+    "path": "scripts/test-assistant-orchestrator.ts",
+    "sha256": "a0432c3879930362fcd86873c375600a35964c93c3a46aca11b7a71e95745c8c"
+  },
+  {
+    "path": "apps/api/src/work-management/dto/work-lifecycle.dto.ts",
+    "sha256": "5c6713d8f89f15af56134530ef41e9ad48c632d135c2d05c89c33a9d4bd6a050"
+  },
+  {
+    "path": "apps/api/src/work-management/dto/work-pagination.dto.ts",
+    "sha256": "75ab6b50656d8708ceb77cd7f998fb807737151c8c91f735081645b654f817dc"
+  },
+  {
+    "path": "apps/api/src/work-management/dto/work-responsibility.dto.ts",
+    "sha256": "34ebb18a5bf5ca3b9664334ba7dc613a08e87758840faa181d10bfd1c9d7e342"
+  },
+  {
+    "path": "apps/api/src/work-management/dto/work-template.dto.ts",
+    "sha256": "8b0c2bdca31dbd88ca5226f3ace9e5bf1b289818b3e2b3530e27d9b086812b5c"
+  },
+  {
+    "path": "apps/api/src/work-management/work-ai.controller.ts",
+    "sha256": "c4d7fab0ac7f87e443e841e36f60b051198a7205541f8eb7779955b33e29cd69"
+  },
+  {
+    "path": "apps/api/src/work-management/work-ai.service.ts",
+    "sha256": "bf85b7979b78efdcc017866846efa14f0f0544f66665a07c55ce4203245deae9"
+  },
+  {
+    "path": "apps/api/src/work-management/work-assignment.controller.ts",
+    "sha256": "1fda2ec886d9b9b0442fb07d99c48b1a7040be91ff88a93b22adf54306ae95a8"
+  },
+  {
+    "path": "apps/api/src/work-management/work-assignment.service.ts",
+    "sha256": "5e507f9930569cb31055b75303a811e2f5a23e0c3c16195cbbbcce34fe2a7678"
+  },
+  {
+    "path": "apps/api/src/work-management/work-automation.controller.ts",
+    "sha256": "427e1fc487ab476183b2620a3743ebf5eaffbe3b2f8dd6f56d019402dbb3d8dc"
+  },
+  {
+    "path": "apps/api/src/work-management/work-automation.service.ts",
+    "sha256": "f60c93d88b6e3f1eb5c02b0890e448a6cccc0f910268d7ac7ceb9b4ff3c52634"
+  },
+  {
+    "path": "apps/api/src/work-management/work-events.ts",
+    "sha256": "6faac3375e999bb88b4bf3029ccea03e9c9bb2a1d858132fc9823f22800be796"
+  },
+  {
+    "path": "apps/api/src/work-management/work-feature-flags.ts",
+    "sha256": "c5f4008136d4afdf6fc24f6cea1a6b62c93cafe0c5aceba9566f510a48f8ec59"
+  },
+  {
+    "path": "apps/api/src/work-management/work-integration.controller.ts",
+    "sha256": "fec9b0ae3c41f4b77dee1039f747c73a6504cb26113d5c63347df4bfaa2d9e51"
+  },
+  {
+    "path": "apps/api/src/work-management/work-integration.service.ts",
+    "sha256": "e93c87dfe7a299b7b4e07dfe7a1bd2bcb4a51efc8432349bd35651817d13df54"
+  },
+  {
+    "path": "apps/api/src/work-management/work-lifecycle.service.ts",
+    "sha256": "b07f129b13e46b9644a93c7725eb5476b7cec3ef27a4962a2829992963621f24"
+  },
+  {
+    "path": "apps/api/src/work-management/work-notification-access.ts",
+    "sha256": "c82501f37d350877e87d12650965682b86b07b511e91d3b516f1e2c0e0b0814f"
+  },
+  {
+    "path": "apps/api/src/work-management/work-operations.controller.ts",
+    "sha256": "80c80ec95db7f6d099278d245f1f37bd326d6c08a3bf8bab3558e72a80922ca4"
+  },
+  {
+    "path": "apps/api/src/work-management/work-operations.service.ts",
+    "sha256": "f5906592e721bf89cf6e9411e2b920373487eb6e2ec0387274c93bdd6a7b6dd4"
+  },
+  {
+    "path": "apps/api/src/work-management/work-outbox.service.ts",
+    "sha256": "6f4c72bd974a5b133309896505d17b8c4a5cfdd40ac18babd8ea1cff71435767"
+  },
+  {
+    "path": "apps/api/src/work-management/work-pagination.ts",
+    "sha256": "3474497f7479ab0a2c746daae8f36188d1125fec4016a95b16d81c7919c845aa"
+  },
+  {
+    "path": "apps/api/src/work-management/work-plan.controller.ts",
+    "sha256": "33cedd7e6ef02bfea278de6e73592d4797f33b439cce42d403321f05f46c4334"
+  },
+  {
+    "path": "apps/api/src/work-management/work-plan.service.ts",
+    "sha256": "1e0a6c79c02cc35fcdc65aae9f5faad6f1141ef6616053be737e47ce028599b6"
+  },
+  {
+    "path": "apps/api/src/work-management/work-report-time.ts",
+    "sha256": "d6d7f8d4b362920f7b7559eb54dcffe514b63f0d0025ebbce0aacf8fb876dbba"
+  },
+  {
+    "path": "apps/api/src/work-management/work-report.controller.ts",
+    "sha256": "3b01890f6c7e63580d5919af1099628bab9b7aeabce86d69537457d0d7dc5fe7"
+  },
+  {
+    "path": "apps/api/src/work-management/work-report.service.ts",
+    "sha256": "bc9b4bc7bac31520028d90dc9681d8d5dd37f90dc2734984903081da3f874cf3"
+  },
+  {
+    "path": "apps/api/src/work-management/work-responsibility.service.ts",
+    "sha256": "1a4d3d9633923c06658b62b76f9cc71b234c60887c4d3f56c733e17ac4a8e718"
+  },
+  {
+    "path": "apps/api/src/work-management/work-scheduler.service.ts",
+    "sha256": "6c07b408b1b0a0e5777997b3b4b73feadbabf380103973b29e2f2f0d36fd7f22"
+  },
+  {
+    "path": "apps/api/src/work-management/work-template.service.ts",
+    "sha256": "8ecc6be68a6e62de14c54e81c441da9002b028bd37330b947b52d91560aadddb"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-ai-panel.tsx",
+    "sha256": "28be2c58149377e52bd9b9812300d110c82da32a2c7382c8d8ebe64dd3f4548e"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-assignment-panel.tsx",
+    "sha256": "528ce148028af8b81290a9ee5a787d420e1d33c07cfd0b6faf15f5fb45f3a330"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-automation-panel.tsx",
+    "sha256": "f0653bf5f65f488022fc8bf141f86881ad939f3adf6e89be990ca01cd9597685"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-integration-panel.tsx",
+    "sha256": "23c0fee9a183136ababcac2c4f96c52558c274121aa57cb490772678820217dc"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-operations-panel.tsx",
+    "sha256": "5fd9f763bba583cc38d5e3773e64562501637db64ea46328303aa6c8749ec218"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-plan-panel.tsx",
+    "sha256": "2d3ea1c90f3cf2b6a0835fa3c56a95422b91e49b58745536e6e8a41c5ed657e6"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-report-panel.tsx",
+    "sha256": "369064ab28be3411c885ca129d5019d1243231cb0ecc728004ac631e32fe7f27"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-task-lifecycle-panel.tsx",
+    "sha256": "18737b68176ebce56dec73a2fb4eb778bad290a2027cf8c09c00ec2d1c92b2c8"
+  },
+  {
+    "path": "apps/web/src/components/work-management/work-task-template-panel.tsx",
+    "sha256": "f58bd33decc0fbd8c559e6259948855f7a6ec4d0bec6f36cb85c7381301fc040"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129130000_work_responsibility/migration.sql",
+    "sha256": "ef316740f1e3f6924e0610681555d9a4282dc021a84b0fdff6ab7b036c388fcf"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129131000_work_durable_jobs/migration.sql",
+    "sha256": "81269b52d2f444911e8a21ef3db8ffcb75f6302555284671dcc6269f72ab8a83"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129132000_work_lifecycle/migration.sql",
+    "sha256": "31882e25fa9bd4bd1ea2ebb5b9aa047ff6d7bd741e7101a19c66c4568644f322"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129133000_work_templates/migration.sql",
+    "sha256": "15be7606fd08124ebc8e453a5f7a3f6d2e50424b9916455174a3caaa87773849"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129134000_work_automation/migration.sql",
+    "sha256": "cfa6c71c6cfc8631cc09a11ebfca0a576124dd9b0094f5a6c4184b4ea5a639a5"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129135000_work_ai/migration.sql",
+    "sha256": "76bdbec2b615ee190bdc120e67042d5a8b97fc9dc100c052856a38018ffb9bbc"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129140000_work_ai_plans/migration.sql",
+    "sha256": "9acd57c01f5ee62d269885e92acec67936e3eea8d1e901d48d13ca637cb95b5a"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129141000_work_assignment/migration.sql",
+    "sha256": "d53b2c65e23bc14257d126c36fd570479564f7e6389b7ee1887987b900452f03"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129142000_work_business_events/migration.sql",
+    "sha256": "01d1dd1c5435d385d6e5032887c615aed2ba69282687bc6c579b8893a21a8582"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261129143000_work_reports/migration.sql",
+    "sha256": "f2d69e488296723a457f01d9b160ed184f7aec951e7c3b0fb46491588b62f7ef"
+  },
+  {
+    "path": "packages/database/prisma/migrations/20261130110000_work_operations/migration.sql",
+    "sha256": "6db13a83ac8f7098a14b87a13ec68294cd3114c2f5eb9afa573d3af483c2f5dd"
+  }
+]

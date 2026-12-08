@@ -1,0 +1,695 @@
+{
+  "title": "Rà soát Công việc & Dự án — case Bao118221@gmail.com",
+  "date": "2026-11-28",
+  "timezone": "Asia/Saigon",
+  "mode": "READ ONLY — chỉ báo cáo và đề xuất; không thay code/dữ liệu",
+  "case": {
+    "account_email": "bao118221@gmail.com",
+    "account_user_id": "2dd16660-0486-4142-b07d-737e827d44db",
+    "account_organization_id": "3516b5ee-189b-4a5b-9095-28700e08a64e",
+    "account_role": "OWNER",
+    "account_employee_id": null,
+    "task": {
+      "id": "3d180322-d478-42e5-968e-a20f7a8007a0",
+      "title": "Tạo content",
+      "project_id": "4ebc4848-5bc6-48cb-8eff-a726ceb9f91d",
+      "project_name": "aibeego",
+      "column_key": "NEW",
+      "column_name": "Lượng",
+      "organization_id": "5756b22e-c568-4a9f-b5d4-3e4d1a2e03a0",
+      "created_by_id": "2e07bbec-0546-4d14-b308-947b80ad9c80",
+      "assigner_id": "2e07bbec-0546-4d14-b308-947b80ad9c80",
+      "deadline": null,
+      "checklist": [
+        {
+          "id": "b8ce0e3b-9210-46a5-84c2-3fa0404e2d94",
+          "title": "Content AI",
+          "is_done": false,
+          "due_date": null,
+          "assignee_id": null
+        }
+      ],
+      "active_files": "0"
+    },
+    "assigned_employee_id": "bb6efc3a-5435-4ee0-bea0-f7794f62ba72",
+    "assigned_employee_organization_id": "5756b22e-c568-4a9f-b5d4-3e4d1a2e03a0",
+    "assigned_employee_linked_user": null,
+    "assignment_exists": true,
+    "organization_mismatch": true,
+    "notification_records_for_task": 2,
+    "unread_notification_records_for_task": 2,
+    "task_deleted": false,
+    "task_archived": false,
+    "runtime_checklist_columns_exist": true,
+    "evidence_scope": "Source + read-only queries against API configured DB; no login impersonation or write API calls",
+    "important": "Local PostgreSQL results are not authoritative for this runtime profile. Email text in the task modal header is primary assignee, not proof of current login."
+  },
+  "findings": [
+    {
+      "id": "WM-01",
+      "priority": "P0",
+      "status": "Đã xác nhận bằng dữ liệu runtime và code",
+      "title": "Giao cho hồ sơ HRM ở tổ chức A, tài khoản Bao đăng nhập ở tổ chức B",
+      "detail": "Thẻ Tạo content được gán employee bb6efc3a…ba72 trong tổ chức 5756b22e…03a0. User bao118221@gmail.com thuộc tổ chức 3516b5ee…64e, role OWNER ở tổ chức B, employeeId=null. Hai hồ sơ nhân viên trùng email ở hai tổ chức đều chưa liên kết User. Task và hai thông báo TASK_ASSIGNED chưa đọc đã tồn tại trong A.",
+      "impact": "GET task lọc organizationId của tài khoản nên không tìm thấy thẻ A; My Work trong B không lấy việc A. OWNER của B không phải thành viên hay chủ việc của A. Đây là sai lệch định danh/cộng tác, không phải thông báo chưa được tạo.",
+      "proposal": "Bổ sung membership/invitation theo workspace, giữ tài khoản và dữ liệu B; mời Bao tham gia A và liên kết đúng employee A sau chấp nhận. Không đổi User.organizationId, không gán employee khác org, không bỏ tenant filter.",
+      "evidence": [
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 302,
+          "end": 309
+        },
+        {
+          "file": "apps/api/src/auth/auth.service.ts",
+          "line": 1182,
+          "end": 1189
+        },
+        {
+          "file": "packages/database/prisma/schema.prisma",
+          "line": 1008,
+          "end": 1039
+        },
+        {
+          "file": "apps/api/src/hrm/hrm-employees.service.ts",
+          "line": 319,
+          "end": 320
+        }
+      ]
+    },
+    {
+      "id": "WM-02",
+      "priority": "P0",
+      "status": "Đã xác nhận code + mô phỏng phương thức gốc",
+      "title": "Quyền sửa đang cho phép xóa task và thay cấu trúc checklist",
+      "detail": "DELETE task yêu cầu work.task.write; service dùng assertCanWriteTask. Helper chấp nhận creator, assigner, assignee và watcher. Nếu một watcher có quyền write toàn module, họ có thể soft-delete task; không cần work.task.manage hay grant delete riêng. Checklist cũng được thay nguyên danh sách qua PATCH task.",
+      "impact": "Không đáp ứng yêu cầu người nhận chỉ xem/sửa và chỉ người giao được thêm/xóa hạng mục. Watcher không đồng nghĩa read-only.",
+      "proposal": "Backend kiểm tra quyền theo hành động và đối tượng: task owner riêng, checklist structure chỉ owner; file-delete grant riêng. Áp dụng object policy cả với role quản trị thông thường; ngoại lệ quản trị phải có quy trình/audit riêng.",
+      "evidence": [
+        {
+          "file": "apps/api/src/work-management/work-management.controller.ts",
+          "line": 158,
+          "end": 162
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.scope.ts",
+          "line": 105,
+          "end": 140
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 673,
+          "end": 694
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 479,
+          "end": 494
+        }
+      ]
+    },
+    {
+      "id": "WM-03",
+      "priority": "P0",
+      "status": "Đã xác nhận code; thẻ đang xét không có file để thử xóa",
+      "title": "Quyền xóa file dựa uploader/role, chưa dựa ủy quyền của người giao",
+      "detail": "softDeleteAttachment cho uploader hoặc canManageAnyTask xóa sau kiểm tra truy cập; không có grant theo task do người giao cấp. Người giao không thuộc nhóm quản trị và không upload file có thể không xóa được; uploader có thể xóa file của mình dù người giao không cấp delete.",
+      "impact": "Không thể biểu diễn chính xác chỉ xem/chỉnh sửa/cấp riêng quyền xóa file. Không kiểm thử DELETE thực tế trên dữ liệu.",
+      "proposal": "task.owner hoặc task-scoped attachment.delete grant mới được xóa file. Mặc định editor, assignee, watcher và uploader không có quyền xóa file. Giữ soft delete, lịch sử và khôi phục.",
+      "evidence": [
+        {
+          "file": "apps/api/src/work-management/work-collab.service.ts",
+          "line": 413,
+          "end": 428
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.scope.ts",
+          "line": 19,
+          "end": 21
+        },
+        {
+          "file": "packages/database/prisma/schema.prisma",
+          "line": 6261,
+          "end": 6287
+        }
+      ]
+    },
+    {
+      "id": "WM-04",
+      "priority": "P1",
+      "status": "Đã xác nhận code + mô phỏng phương thức gốc",
+      "title": "Liên kết tài khoản–nhân viên được xử lý không nhất quán",
+      "detail": "JWT validateUser trả thẳng User.employeeId. My Work có fallback Employee theo email trong cùng org, nhưng listNotifications trả [] ngay khi employeeId=null; scope task thường chỉ đọc employeeId. resolveLinkedEmployeeId hiện được dùng ở createComment, có persistUserLink, không phải resolver thống nhất.",
+      "impact": "Cùng một tài khoản có thể thấy một phần dữ liệu nhưng không có thông báo hoặc bị chặn thao tác. Fallback cùng org cũng không thể giải quyết case khác org của Bao.",
+      "proposal": "Dùng một AuthContext/Membership resolver thống nhất, có kiểm tra trạng thái, workspace, role và employee link; không tự liên kết chéo org bằng email. Quy hoạch chuyển khỏi phụ thuộc HRM cho quyền cộng tác.",
+      "evidence": [
+        {
+          "file": "apps/api/src/auth/auth.service.ts",
+          "line": 1170,
+          "end": 1189
+        },
+        {
+          "file": "apps/api/src/work-management/work-insights.service.ts",
+          "line": 99,
+          "end": 113
+        },
+        {
+          "file": "apps/api/src/work-management/work-collab.service.ts",
+          "line": 80,
+          "end": 92
+        },
+        {
+          "file": "apps/api/src/work-management/work-collab.service.ts",
+          "line": 142,
+          "end": 146
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.scope.ts",
+          "line": 57,
+          "end": 67
+        }
+      ]
+    },
+    {
+      "id": "WM-05",
+      "priority": "P1",
+      "status": "Đã xác nhận code + 2 mô phỏng trên phương thức gốc",
+      "title": "Việc NEW không deadline và việc chỉ được giao checklist có thể biến mất khỏi My Work",
+      "detail": "Các bucket chỉ gồm tới hạn, sắp tới, quá hạn, inProgress, pendingReview, done và assignedByMe. Việc NEW/ASSIGNED được giao nhưng chưa có deadline không vào bucket nào nếu người nhận không đồng thời là assigner. isMineAssigned chỉ xét assignee cấp task, không xét checklist assignee; watcher cũng không có bucket.",
+      "impact": "Ngay cả sau khi sửa membership, Tạo content vẫn có nguy cơ không xuất hiện: hiện NEW, không deadline. Người giao checklist qua watcher có thể mở thẻ từ nơi khác nhưng không có việc trong Inbox.",
+      "proposal": "Thêm Inbox/Tất cả được giao, Mới nhận, Chưa đặt hạn, Được giao hạng mục và Theo dõi. Query trực tiếp quan hệ checklist với định danh thành viên; danh sách tổng là nguồn đầy đủ, bucket thời hạn chỉ là bộ lọc.",
+      "evidence": [
+        {
+          "file": "apps/api/src/work-management/work-insights.service.ts",
+          "line": 159,
+          "end": 189
+        },
+        {
+          "file": "apps/api/src/work-management/work-insights.service.ts",
+          "line": 194,
+          "end": 237
+        },
+        {
+          "file": "apps/web/src/app/(app)/work-management/insights-ui.tsx",
+          "line": 162,
+          "end": 170
+        }
+      ]
+    },
+    {
+      "id": "WM-06",
+      "priority": "P1",
+      "status": "Đã xác nhận UI source",
+      "title": "Dòng công việc trong My Work chưa mở chi tiết",
+      "detail": "TaskList hiển thị li/p/div tiêu đề và badge, không có Link, onClick mở thẻ hay nút mở chi tiết.",
+      "impact": "Thấy được tên việc vẫn chưa hoàn thành yêu cầu truy cập nội dung và chỉnh sửa.",
+      "proposal": "Liên kết sâu chứa workspaceId/projectId/taskId; mở modal hoặc trang detail sau khi kiểm tra quyền. Hỗ trợ Enter, mở tab mới và thông báo rõ quyền hiện tại.",
+      "evidence": [
+        {
+          "file": "apps/web/src/app/(app)/work-management/insights-ui.tsx",
+          "line": 36,
+          "end": 67
+        },
+        {
+          "file": "apps/web/src/app/(app)/work-management/page.tsx",
+          "line": 266,
+          "end": 279
+        }
+      ]
+    },
+    {
+      "id": "WM-07",
+      "priority": "P1",
+      "status": "Đã xác nhận code; chưa tái hiện ghi trên DB thật",
+      "title": "Giao checklist khi tạo/sửa khác nhau; grant watcher tự thêm chưa có cơ chế thu hồi",
+      "detail": "createTask lưu checklist assignee nhưng chỉ tạo watcherIds do client gửi và chỉ notify assignee cấp task. updateTask tự thêm checklist assignee vào watchers và thông báo người mới; khi bỏ giao checklist không tự loại watcher đã thêm. Watcher không lưu nguồn cấp quyền.",
+      "impact": "Tạo mới có thể không cho người nhận checklist quyền xem/thông báo; gỡ giao có thể vẫn để quyền xem/sửa/xóa theo helper hiện hành.",
+      "proposal": "Dùng quan hệ checklist hoặc grant có nguồn gốc assignment để suy ra quyền; create/update/unassign cùng một service, có transaction và thu hồi quyền dẫn xuất nhưng giữ grant thủ công còn hiệu lực.",
+      "evidence": [
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 349,
+          "end": 400
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 448,
+          "end": 460
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 526,
+          "end": 540
+        },
+        {
+          "file": "packages/database/prisma/schema.prisma",
+          "line": 6200,
+          "end": 6210
+        }
+      ]
+    },
+    {
+      "id": "WM-08",
+      "priority": "P1",
+      "status": "Đã xác nhận cơ chế cập nhật; rủi ro đồng thời chưa thử ghi thật",
+      "title": "PATCH checklist xóa/tạo lại toàn bộ, bỏ ID và không có version chống ghi đè",
+      "detail": "DTO nhận id nhưng updateTask deleteMany rồi create lại, không dùng item.id. Frontend persistChecklist gửi cả mảng mỗi lần tick/sửa. Không có expectedVersion/If-Match trong DTO.",
+      "impact": "ID checklist thay đổi và có thể mất thay đổi của người khác khi hai người cùng thao tác; atomic nested write không ngăn lost update.",
+      "proposal": "Giữ ID, PATCH item/status riêng, diff thêm/sửa/xóa trong transaction; version tăng tường minh, 409 khi xung đột. Xóa item có audit và soft delete theo policy.",
+      "evidence": [
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 479,
+          "end": 494
+        },
+        {
+          "file": "apps/api/src/work-management/dto/work-management.dto.ts",
+          "line": 90,
+          "end": 130
+        },
+        {
+          "file": "apps/web/src/components/work-management/work-task-detail-modal.tsx",
+          "line": 418,
+          "end": 424
+        }
+      ]
+    },
+    {
+      "id": "WM-09",
+      "priority": "P1",
+      "status": "Đã xác nhận code; rủi ro cần tránh khi thiết kế ACL mới",
+      "title": "assignerId hiện là trường sửa được, không nên dùng làm owner bất biến",
+      "detail": "Người qua được assertCanWriteTask có thể gửi assignerId thuộc cùng tổ chức; update không yêu cầu owner/chuyển quyền riêng.",
+      "impact": "Nếu chỉ thêm điều kiện chỉ assigner được xóa nhưng vẫn cho editor tự đổi assigner, cơ chế mới sẽ không an toàn.",
+      "proposal": "Tách createdByUserId/ownerMembershipId bất biến khỏi người điều phối giao việc. Chuyển chủ việc qua endpoint, xác nhận và audit riêng; khóa field nhạy cảm theo capability.",
+      "evidence": [
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 429,
+          "end": 445
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 497
+        },
+        {
+          "file": "apps/api/src/work-management/dto/work-management.dto.ts",
+          "line": 193,
+          "end": 196
+        }
+      ]
+    },
+    {
+      "id": "WM-10",
+      "priority": "P1",
+      "status": "Đã xác nhận UI và serializer",
+      "title": "UI chưa dùng bộ quyền hiệu lực theo người dùng/task/item/file",
+      "detail": "Modal chỉ tính canReview theo role/assigner; nút sửa mô tả, thêm/xóa checklist, gán người và loại file không nhận capabilities theo tài nguyên. serializeTask trả canSubmitReview/canReview theo trạng thái, không phải toàn bộ quyền của người gọi.",
+      "impact": "Người chỉ xem vẫn thấy thao tác sửa/xóa; lỗi 403 khó hiểu hoặc thao tác được cho phép quá rộng. Chặn nút ở UI riêng lẻ cũng không bảo vệ API.",
+      "proposal": "Backend trả effectiveCapabilities; frontend thống nhất đọc chúng để hiện/khóa nút và giải thích. Backend luôn kiểm tra lại trên từng mutation.",
+      "evidence": [
+        {
+          "file": "apps/web/src/components/work-management/work-task-detail-modal.tsx",
+          "line": 207,
+          "end": 211
+        },
+        {
+          "file": "apps/web/src/components/work-management/work-task-detail-modal.tsx",
+          "line": 925,
+          "end": 930
+        },
+        {
+          "file": "apps/web/src/components/work-management/work-task-detail-modal.tsx",
+          "line": 982,
+          "end": 1008
+        },
+        {
+          "file": "apps/web/src/components/work-management/work-task-detail-modal.tsx",
+          "line": 1246,
+          "end": 1250
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 832,
+          "end": 836
+        }
+      ]
+    },
+    {
+      "id": "WM-11",
+      "priority": "P1",
+      "status": "Khoảng trống mô hình, cần thiết nếu triển khai dự án riêng tư",
+      "title": "Chưa có membership/ACL dự án để chia sẻ đúng phạm vi",
+      "detail": "WorkProject chưa có WorkProjectMember; listProjects lọc org nhưng trả toàn bộ tên và đếm task, không theo task visibility. Manager/HR/Owner có đường quyền rộng. Cơ chế hiện tại phù hợp mô hình nội bộ đơn giản, chưa đủ cho dự án riêng tư/khách được mời.",
+      "impact": "Không thể mời Bao chỉ vào một dự án/thẻ và giữ kín dự án khác bằng cấu hình hiện có. Không kết luận có lộ chéo tenant: tenant filtering vẫn có.",
+      "proposal": "Project visibility + ProjectMember và TaskGrant rõ ràng; count/search/calendar/file/report đều dùng cùng policy. Guest chỉ thấy phạm vi được chia sẻ.",
+      "evidence": [
+        {
+          "file": "packages/database/prisma/schema.prisma",
+          "line": 6032,
+          "end": 6049
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 68,
+          "end": 84
+        },
+        {
+          "file": "apps/api/src/work-management/work-collab.service.ts",
+          "line": 845,
+          "end": 859
+        }
+      ]
+    },
+    {
+      "id": "WM-12",
+      "priority": "P2",
+      "status": "Đã xác nhận code; không phải nguyên nhân gốc của case Bao",
+      "title": "Thông báo cần hoàn thiện vòng đời và liên kết mở việc",
+      "detail": "notify ghi DB WorkNotification với recipient Employee; hook polling 60 giây. Task save và notify chưa cùng transaction/outbox. Bell đánh dấu đã đọc trước khi biết mở thẻ thành công.",
+      "impact": "Có thể trễ nhận thông báo, mất tính nguyên tử hoặc đánh dấu đã đọc dù mở thất bại. Case này thông báo đã tồn tại, không nên quy ngay cho Redis/realtime.",
+      "proposal": "Recipient membership/user đã xác minh, outbox cùng transaction, idempotency; realtime có polling dự phòng, deep link workspace, xử lý quyền và trạng thái đọc nhất quán.",
+      "evidence": [
+        {
+          "file": "apps/api/src/work-management/work-collab.service.ts",
+          "line": 49,
+          "end": 92
+        },
+        {
+          "file": "apps/api/src/work-management/work-management.service.ts",
+          "line": 513,
+          "end": 541
+        },
+        {
+          "file": "apps/web/src/hooks/use-work-management.ts",
+          "line": 309,
+          "end": 314
+        },
+        {
+          "file": "apps/web/src/components/work-management/work-task-collab.tsx",
+          "line": 189,
+          "end": 194
+        }
+      ]
+    },
+    {
+      "id": "WM-13",
+      "priority": "P2",
+      "status": "Đã xác nhận từ UI source và dữ liệu trùng ảnh",
+      "title": "Email góc trái modal là người được giao, không xác nhận tài khoản đang đăng nhập",
+      "detail": "primaryName lấy người thực hiện đầu tiên trước rồi mới fallback assigner; dropdown thay assigneeIds. Hồ sơ employee A có name là bao118221@gmail.com nên hiện như ảnh.",
+      "impact": "Dễ nhầm đang ở Profile Bao dù chỉ đang chọn Bao là người thực hiện. Ảnh khớp task/project/column/checklist nhưng không chứng minh session người nhận đã mở được việc.",
+      "proposal": "Tách nhãn Người giao / Người thực hiện / Người theo dõi; hiển thị workspace đang dùng và trạng thái đã tham gia/chờ mời. Profile đăng nhập nằm ở vị trí riêng.",
+      "evidence": [
+        {
+          "file": "apps/web/src/components/work-management/work-task-detail-modal.tsx",
+          "line": 330,
+          "end": 333
+        },
+        {
+          "file": "apps/web/src/components/work-management/work-task-detail-modal.tsx",
+          "line": 718,
+          "end": 754
+        }
+      ]
+    }
+  ],
+  "recommended_policy": {
+    "meaning_of_owner": "Người giao/chủ công việc, tách khỏi role OWNER của tổ chức",
+    "default": "Chỉ chủ việc được thêm/xóa checklist và hạng mục. Editor không có quyền xóa file kể cả file mình upload. Cấp file-delete riêng theo task mới được xóa.",
+    "full_permission_label": "UI phải giải thích chính xác phạm vi; không dùng một nhãn Toàn quyền mơ hồ để vô tình mở quản lý cấu trúc/ACL.",
+    "matrix": [
+      {
+        "action": "Xem nội dung và tải file được phép",
+        "owner": "Có",
+        "viewer": "Có",
+        "editor": "Có",
+        "editor_file_delete": "Có"
+      },
+      {
+        "action": "Sửa mô tả/kết quả theo phạm vi được cấp",
+        "owner": "Có",
+        "viewer": "Không",
+        "editor": "Có",
+        "editor_file_delete": "Có"
+      },
+      {
+        "action": "Tick/đổi tiến độ hạng mục được giao cho mình",
+        "owner": "Tất cả mục",
+        "viewer": "Không",
+        "editor": "Mục của mình",
+        "editor_file_delete": "Mục của mình"
+      },
+      {
+        "action": "Bình luận và upload file",
+        "owner": "Có",
+        "viewer": "Không",
+        "editor": "Có",
+        "editor_file_delete": "Có"
+      },
+      {
+        "action": "Thêm/xóa checklist hoặc hạng mục",
+        "owner": "Có",
+        "viewer": "Không",
+        "editor": "Không",
+        "editor_file_delete": "Không"
+      },
+      {
+        "action": "Đổi người nhận, hạn cam kết, người duyệt",
+        "owner": "Có",
+        "viewer": "Không",
+        "editor": "Không mặc định",
+        "editor_file_delete": "Không mặc định"
+      },
+      {
+        "action": "Xóa file kể cả file mình upload",
+        "owner": "Có",
+        "viewer": "Không",
+        "editor": "Không",
+        "editor_file_delete": "Chỉ task được cấp"
+      },
+      {
+        "action": "Xóa/lưu trữ toàn bộ công việc",
+        "owner": "Có",
+        "viewer": "Không",
+        "editor": "Không",
+        "editor_file_delete": "Không mặc định"
+      },
+      {
+        "action": "Cấp/thu hồi quyền hoặc chuyển chủ việc",
+        "owner": "Có",
+        "viewer": "Không",
+        "editor": "Không",
+        "editor_file_delete": "Không"
+      }
+    ]
+  },
+  "architecture": [
+    [
+      "OrganizationMembership",
+      "userId + organizationId + roleId + employeeId tùy chọn + trạng thái; unique(userId,organizationId). User hiện tại vẫn giữ workspace mặc định, không còn là giới hạn duy nhất của quyền."
+    ],
+    [
+      "WorkspaceInvitation",
+      "Email đã xác minh, org, người mời, role/phạm vi mời, token hash, expiry, accepted/revoked; tài khoản đã tồn tại nhận lời mời thay vì tạo User trùng."
+    ],
+    [
+      "WorkProjectMember / TaskGrant",
+      "Thành viên dự án, vai trò và grant theo hành động/tài nguyên; private project và task guest. Ràng buộc cùng tenant cho project/task/member."
+    ],
+    [
+      "Task ownership và capabilities",
+      "ownerMembershipId bất biến; createdByUserId để audit; assigner là vai trò nghiệp vụ. read, content.edit, checklist.toggle_assigned, checklist.structure.manage, attachment.upload/download/delete, task.archive/delete, access.manage tách riêng."
+    ],
+    [
+      "Checklist mutation + version",
+      "Giữ item.id; update field/status theo item; task/item version tăng rõ ràng; expectedVersion + 409. Checklist group/soft delete có thể bổ sung theo nhu cầu."
+    ],
+    [
+      "Notification + outbox",
+      "Recipient là member/user thực, không chỉ HRM employee. Assignment event và grant cùng transaction; consumer dedup/retry, deep link workspace, realtime kèm polling."
+    ],
+    [
+      "Auth/cache/audit/seat quota",
+      "Auth validate membership ở workspace đang dùng; cache key có user+workspace+permission version. Audit actor user/member thực. Tính quota thành viên theo workspace phù hợp PlanPolicy, không nhân bản User."
+    ]
+  ],
+  "roadmap": [
+    {
+      "phase": "P0 — Đúng người, đúng workspace, khóa thao tác phá hủy",
+      "outcome": "Bao nhận được việc trong A qua cùng tài khoản, dữ liệu/quyền ở B còn nguyên; viewer/editor không xóa được item/file bằng gọi API trực tiếp.",
+      "work": [
+        "Tạo membership/invite cho tài khoản đã tồn tại; trạng thái chờ mời/chấp nhận; không tự liên kết theo email khác org.",
+        "AuthContext theo membership/workspace và cơ chế chọn workspace; bảo toàn role OWNER của Bao ở B, cấp role phù hợp trong A.",
+        "Policy owner + quyền theo hành động; checklist structure chỉ người giao theo yêu cầu, attachment.delete cấp riêng; áp dụng cả backend.",
+        "Inbox đầy đủ cho NEW/no-deadline/checklist và mở chi tiết từ My Work/notification."
+      ]
+    },
+    {
+      "phase": "P1 — Cộng tác tin cậy và quyền thống nhất",
+      "outcome": "Sửa đồng thời không mất dữ liệu; UI/API/download/calendar/search thống nhất quyền; gỡ quyền có hiệu lực.",
+      "work": [
+        "ProjectMember/TaskGrant và effectiveCapabilities; cache key theo user/workspace/permission version.",
+        "Giữ UUID checklist; endpoint item/status riêng; version/409; transaction và audit.",
+        "Create/update/unassign chung một vòng đời; quyền dẫn xuất có nguồn để thu hồi đúng.",
+        "Outbox/idempotency/realtime + polling dự phòng; thông báo nhận/mở/đọc phân biệt.",
+        "Soft delete và khôi phục theo policy cho checklist/file; field allowlist, chống đổi assigner để tự tăng quyền."
+      ]
+    },
+    {
+      "phase": "P2 — Quản lý dự án chuyên nghiệp dựa trên nền hiện có",
+      "outcome": "Theo dõi trách nhiệm, tiến độ và tải công việc rõ, không chỉ thêm nhiều màn hình.",
+      "work": [
+        "Chuẩn hóa nhận việc/từ chối/đổi hạn/gửi duyệt/yêu cầu sửa theo từng người và theo cả task.",
+        "Hoàn thiện Calendar, workload, time tracking, recurrence, nhắc hạn và audit vốn đã có trong source.",
+        "Mẫu dự án/checklist, tiêu chí hoàn thành, dependency/blocker, WIP limit và cảnh báo quá tải.",
+        "Dashboard có việc chưa có người nhận, mới giao chưa nhận, quá hạn, chờ duyệt, thời gian xử lý; drill-down theo quyền.",
+        "Tùy chọn co-owner/grant quản lý cấu trúc là nâng cấp riêng, không tự bật trái quy tắc hiện bạn yêu cầu."
+      ]
+    }
+  ],
+  "acceptance_tests": [
+    {
+      "id": "AT-01",
+      "scenario": "Mời Bao đã có tài khoản ở B vào A",
+      "expected": "Chỉ sau chấp nhận mới có membership A; account/email, dữ liệu và OWNER tại B giữ nguyên.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-02",
+      "scenario": "Mở thẻ Tạo content trong workspace A",
+      "expected": "Có trong Inbox, mở đúng project/thẻ, đọc được mô tả/checklist/file cho phép; editor sửa và lưu lại được.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-03",
+      "scenario": "Giữ workspace B / thử ID task A khi chưa được cấp",
+      "expected": "Không trả dữ liệu A; không dùng OWNER B để vượt tenant.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-04",
+      "scenario": "Viewer gọi trực tiếp PATCH/POST/DELETE",
+      "expected": "Bị từ chối mọi sửa/tick/upload/delete/grant, không chỉ ẩn nút.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-05",
+      "scenario": "Editor sửa nội dung và tick mục được giao",
+      "expected": "Được thao tác đúng phạm vi; không sửa/tick mục người khác nếu không được cấp.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-06",
+      "scenario": "Editor thêm/xóa checklist/item",
+      "expected": "Bị từ chối; chỉ chủ việc được thay cấu trúc theo chính sách mặc định.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-07",
+      "scenario": "Editor xóa file mình hoặc người khác upload",
+      "expected": "Bị từ chối nếu không có attachment.delete rõ ràng.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-08",
+      "scenario": "Được cấp attachment.delete cho một task",
+      "expected": "Xóa được file trong task đó, không xóa ở task/project khác; có audit và khôi phục.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-09",
+      "scenario": "Thu hồi quyền khi tab/token/download cũ còn mở",
+      "expected": "Mutation và tải file mới bị từ chối theo quyền hiện tại; không rò qua cache/chuyển workspace.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-10",
+      "scenario": "Tự PATCH assignerId/ownerId để xin quyền cao hơn",
+      "expected": "Không trở thành chủ việc hoặc cấp lại quyền cho mình.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-11",
+      "scenario": "Giao checklist ngay khi tạo và khi cập nhật",
+      "expected": "Cùng quy tắc quyền đọc, Inbox và thông báo; không phụ thuộc việc tạo bằng form nào.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-12",
+      "scenario": "Gỡ người khỏi checklist",
+      "expected": "Thu hồi quyền dẫn xuất, giữ grant thủ công còn hiệu lực, không để watcher tự thêm tồn tại vô hạn.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-13",
+      "scenario": "Task NEW hoặc ASSIGNED chưa đặt deadline",
+      "expected": "Luôn có trong Tất cả được giao/Mới nhận, không biến mất khỏi My Work.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-14",
+      "scenario": "Chỉ được giao một checklist item",
+      "expected": "Thấy item của mình và đủ ngữ cảnh parent được chia sẻ; mở được task theo quyền.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-15",
+      "scenario": "Hai người sửa cùng lúc",
+      "expected": "UUID item giữ ổn định; cập nhật xung đột trả 409/merge có kiểm soát, không mất mục mới hoặc thay đổi của nhau.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-16",
+      "scenario": "Bấm thông báo từ workspace khác",
+      "expected": "Chọn đúng workspace được phép; kiểm tra mở thẻ, xử lý đã đọc nhất quán, không đánh mất thông báo lỗi.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-17",
+      "scenario": "Retry/restart khi giao việc",
+      "expected": "Task, grant, outbox nguyên tử; không gửi thông báo trùng cho cùng event.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-18",
+      "scenario": "Project private và guest",
+      "expected": "Không thấy metadata/count/file/task khác phạm vi; search/calendar/report dùng cùng policy.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-19",
+      "scenario": "Hồ sơ HRM có email nhưng chưa có tài khoản/member",
+      "expected": "Picker báo Chưa liên kết/Chờ mời; không báo đã giao tới tài khoản thành công.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-20",
+      "scenario": "Review và hoàn thành",
+      "expected": "Người làm gửi duyệt; người có quyền duyệt quyết định; tick mục không tự tạo quyền xóa hay vượt trạng thái duyệt.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-21",
+      "scenario": "Chuyển quyền/chủ việc",
+      "expected": "Chỉ thao tác chuyên biệt có thẩm quyền, xác nhận và audit; role ở workspace khác không lan sang.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    },
+    {
+      "id": "AT-22",
+      "scenario": "Thử desktop/mobile/keyboard và refresh",
+      "expected": "Danh sách mở được bằng chuột/Enter; nhãn sender/receiver rõ; dữ liệu đã lưu và quyền không đổi sau reload.",
+      "execution": "Đề xuất, chưa chạy trên dữ liệu thật"
+    }
+  ],
+  "source_probes_executed": 4,
+  "live_mutation_tests_executed": 0,
+  "implementation_performed": false,
+  "limitations": [
+    "Không đăng nhập/giả mạo tài khoản Bao; không gửi lời mời hoặc bấm đánh dấu đã đọc.",
+    "Không gọi create/update/delete API hay migration/DDL. Các query dữ liệu nằm trong transaction READ ONLY.",
+    "Mô phỏng dùng phương thức lấy từ source và DB giả lập; không thay thế E2E hai tài khoản sau triển khai.",
+    "DB local có schema/dữ liệu khác runtime API; không dùng làm kết luận lỗi Profile. Runtime checklist có đủ assignee/start/due.",
+    "Thẻ đang xét không có attachment; quyền xóa file đánh giá bằng code, không xóa file thử.",
+    "Thông báo và task phản ánh thời điểm đọc; người dùng khác có thể thao tác đồng thời."
+  ]
+}

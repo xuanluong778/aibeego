@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "sender task dialog renders with correct controls and no runtime errors",
+      "status": "PASS"
+    },
+    {
+      "name": "recipient task dialog renders with correct controls and no runtime errors",
+      "status": "PASS"
+    }
+  ]
+}

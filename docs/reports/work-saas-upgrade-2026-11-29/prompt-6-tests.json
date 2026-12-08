@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Collaborators cannot configure workspace automation",
+      "status": "PASS"
+    },
+    {
+      "name": "Disabled rule produces no queue or domain changes",
+      "status": "PASS"
+    },
+    {
+      "name": "Dry run is read-only and validates action allowlist",
+      "status": "PASS"
+    },
+    {
+      "name": "Rule versions reject stale updates",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual blocker command atomically queues the configured event",
+      "status": "PASS"
+    },
+    {
+      "name": "Two processors commit one rule run, priority and notification",
+      "status": "PASS"
+    },
+    {
+      "name": "Cooldown and depth guard prevent repetitive or recursive actions",
+      "status": "PASS"
+    },
+    {
+      "name": "Disabling rule or losing task ownership prevents delayed execution",
+      "status": "PASS"
+    },
+    {
+      "name": "Cross-workspace target is never read or changed",
+      "status": "PASS"
+    }
+  ]
+}

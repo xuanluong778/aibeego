@@ -1,0 +1,18 @@
+[
+  {
+    "path": "health",
+    "http": "200"
+  },
+  {
+    "path": "work-management/projects",
+    "http": "401"
+  },
+  {
+    "path": "work-management/plans",
+    "http": "404"
+  },
+  {
+    "path": "work-management/operations",
+    "http": "404"
+  }
+]

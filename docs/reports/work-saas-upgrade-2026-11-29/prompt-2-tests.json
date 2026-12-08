@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Editor and VIEW member cannot assign responsibility or transfer ownership",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner assigns one primary while retaining all participants",
+      "status": "PASS"
+    },
+    {
+      "name": "Delegated reviewer is visible in list and detail but receives no content/delete privileges",
+      "status": "PASS"
+    },
+    {
+      "name": "Delegated reviewer can approve only after submission",
+      "status": "PASS"
+    },
+    {
+      "name": "Stale version is rejected without changing responsible person",
+      "status": "PASS"
+    },
+    {
+      "name": "Foreign and revoked users cannot become reviewer or owner",
+      "status": "PASS"
+    },
+    {
+      "name": "Workspace revocation prevents reviewer privilege from resurrecting after restore",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit file-delete grant remains separate from responsibility",
+      "status": "PASS"
+    },
+    {
+      "name": "Ownership handover is atomic, audited, and removes previous destructive authority",
+      "status": "PASS"
+    }
+  ]
+}

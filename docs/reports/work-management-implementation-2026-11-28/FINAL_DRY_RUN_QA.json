@@ -1,0 +1,117 @@
+{
+  "generatedAt": "2026-11-28T15:12:48.715Z",
+  "transaction": "READ ONLY",
+  "mutations": 0,
+  "ownershipSource": "Immutable owner if present, otherwise explicit same-workspace User.employeeId link",
+  "rowLimit": 5000,
+  "rows": [
+    {
+      "task_id": "58df7962-0fe6-40c4-9bf5-74de2a9ea6d8",
+      "organization_id": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+      "owner_user_id": "197b1720-673a-40cf-a664-bc6f1d8d9dd3",
+      "employee_id": "bfac577f-09c5-4218-aeb9-cf045cd2e18a",
+      "email": "ambiguous-d6831baa-3723-4cd9-ae12-f38532c276eb@workqa.invalid",
+      "recipient_user_id": "a530d442-4b79-4fff-9e02-21301a3cfbb6",
+      "recipient_home_organization_id": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+      "matching_employee_count": 1,
+      "matching_account_count": 1,
+      "disposition": "SAME_WORKSPACE"
+    },
+    {
+      "task_id": "077ba003-7f18-4673-ab10-2f9fe2060f89",
+      "organization_id": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+      "owner_user_id": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+      "employee_id": "8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+      "email": "recipient@workqa.invalid",
+      "recipient_user_id": "197b1720-673a-40cf-a664-bc6f1d8d9dd3",
+      "recipient_home_organization_id": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+      "matching_employee_count": 1,
+      "matching_account_count": 1,
+      "disposition": "REVIEW_OR_CREATE_PENDING_INVITATION"
+    },
+    {
+      "task_id": "5f5e2841-a42e-4321-8331-8d19c11751e9",
+      "organization_id": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+      "owner_user_id": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+      "employee_id": "2cfbeec7-f0cd-467f-a934-4dc290609cf4",
+      "email": "live-receiver-0809f9ec@workqa.invalid",
+      "recipient_user_id": "cc7c4e3f-4dd2-4816-b2eb-28d453dabc68",
+      "recipient_home_organization_id": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+      "matching_employee_count": 1,
+      "matching_account_count": 1,
+      "disposition": "REVIEW_OR_CREATE_PENDING_INVITATION"
+    },
+    {
+      "task_id": "7143985e-53e4-42aa-937e-bd49a4940a10",
+      "organization_id": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+      "owner_user_id": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+      "employee_id": "8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+      "email": "recipient@workqa.invalid",
+      "recipient_user_id": "197b1720-673a-40cf-a664-bc6f1d8d9dd3",
+      "recipient_home_organization_id": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+      "matching_employee_count": 1,
+      "matching_account_count": 1,
+      "disposition": "REVIEW_OR_CREATE_PENDING_INVITATION"
+    },
+    {
+      "task_id": "a7d2253e-ad43-4b6b-8f4d-42620c86a134",
+      "organization_id": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+      "owner_user_id": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+      "employee_id": "f7121a18-e553-41bc-8559-4b852781f02e",
+      "email": "live-receiver-3db0dde2@workqa.invalid",
+      "recipient_user_id": "33ff3540-18cd-4b57-af44-29f0358a5763",
+      "recipient_home_organization_id": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+      "matching_employee_count": 1,
+      "matching_account_count": 1,
+      "disposition": "REVIEW_OR_CREATE_PENDING_INVITATION"
+    },
+    {
+      "task_id": "b87f6a0e-df22-4189-9e96-70131fd5cf88",
+      "organization_id": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+      "owner_user_id": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+      "employee_id": "af0d32d9-1d00-4f6f-b20e-4e1410a644a9",
+      "email": "live-receiver-88e4d7e6@workqa.invalid",
+      "recipient_user_id": "38897604-1b2b-40b0-b9b1-ed8a71f6314e",
+      "recipient_home_organization_id": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+      "matching_employee_count": 1,
+      "matching_account_count": 1,
+      "disposition": "REVIEW_OR_CREATE_PENDING_INVITATION"
+    },
+    {
+      "task_id": "d19d1750-adbc-4710-ba8b-adaa63ca0aca",
+      "organization_id": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+      "owner_user_id": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+      "employee_id": "51cdc3e2-e1cb-4a2f-832c-9d9f97abffc6",
+      "email": "live-receiver@workqa.invalid",
+      "recipient_user_id": "92bb4b2c-2c3c-4a83-8c1c-546f80fab3b5",
+      "recipient_home_organization_id": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+      "matching_employee_count": 1,
+      "matching_account_count": 1,
+      "disposition": "REVIEW_OR_CREATE_PENDING_INVITATION"
+    },
+    {
+      "task_id": "e85e1344-9751-4af3-96c1-71c0be340f1c",
+      "organization_id": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+      "owner_user_id": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+      "employee_id": "19579bbc-b1aa-45aa-9e52-32f0567168c1",
+      "email": "live-receiver-23ba9534@workqa.invalid",
+      "recipient_user_id": "512a88e2-b58c-410c-867c-7723cb07b9f4",
+      "recipient_home_organization_id": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+      "matching_employee_count": 1,
+      "matching_account_count": 1,
+      "disposition": "REVIEW_OR_CREATE_PENDING_INVITATION"
+    },
+    {
+      "task_id": "f6b379e1-9ae1-45ca-acaa-8558c6ecb802",
+      "organization_id": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+      "owner_user_id": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+      "employee_id": "9d276f7f-5ff1-4233-9b9a-504fd2893d6b",
+      "email": "sender@workqa.invalid",
+      "recipient_user_id": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+      "recipient_home_organization_id": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+      "matching_employee_count": 1,
+      "matching_account_count": 1,
+      "disposition": "SAME_WORKSPACE"
+    }
+  ]
+}

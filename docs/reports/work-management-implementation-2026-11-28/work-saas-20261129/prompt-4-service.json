@@ -1,0 +1,147 @@
+{
+  "testedAt": "2026-11-29T16:35:42.451Z",
+  "passed": 35,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Tạo dự án và 7 cột mặc định",
+      "passed": true
+    },
+    {
+      "name": "Đổi tên cột Kanban",
+      "passed": true
+    },
+    {
+      "name": "Đổi tên dự án; từ chối tên rỗng",
+      "passed": true
+    },
+    {
+      "name": "Tạo việc đầy đủ: người phụ trách, người theo dõi, nhãn, ngày, checklist",
+      "passed": true
+    },
+    {
+      "name": "Đọc lại việc đã tạo từ database",
+      "passed": true
+    },
+    {
+      "name": "Từ chối tên chỉ có khoảng trắng",
+      "passed": true
+    },
+    {
+      "name": "Từ chối hạn hoàn thành trước ngày bắt đầu",
+      "passed": true
+    },
+    {
+      "name": "Từ chối ngày không tồn tại",
+      "passed": true
+    },
+    {
+      "name": "Từ chối nhân viên trùng và checklist rỗng",
+      "passed": true
+    },
+    {
+      "name": "Từ chối trường bắt buộc bị thiếu, số vô hạn, ngày tùy chỉnh sai",
+      "passed": true
+    },
+    {
+      "name": "Lưu không hợp lệ không làm mất người phụ trách/checklist",
+      "passed": true
+    },
+    {
+      "name": "Sửa việc và lưu checklist đồng bộ",
+      "passed": true
+    },
+    {
+      "name": "Sửa riêng ngày vẫn kiểm tra khoảng thời gian hiện có",
+      "passed": true
+    },
+    {
+      "name": "Sao chép giữ trường tùy chỉnh và đặt lại tiến độ/checklist",
+      "passed": true
+    },
+    {
+      "name": "Chuyển cột trạng thái và lưu thứ tự",
+      "passed": true
+    },
+    {
+      "name": "Nhân viên không được tự chuyển Hoàn thành khi chưa duyệt",
+      "passed": true
+    },
+    {
+      "name": "Bình luận, trả lời và nhắc tên",
+      "passed": true
+    },
+    {
+      "name": "Sửa và xóa bình luận",
+      "passed": true
+    },
+    {
+      "name": "Nộp duyệt → yêu cầu sửa → nộp lại → duyệt hoàn thành",
+      "passed": true
+    },
+    {
+      "name": "Lịch sử trạng thái và lịch sử duyệt",
+      "passed": true
+    },
+    {
+      "name": "Bắt đầu → tạm dừng → tiếp tục → kết thúc đo giờ",
+      "passed": true
+    },
+    {
+      "name": "Ghi thời gian thủ công và từ chối số phút không hợp lệ",
+      "passed": true
+    },
+    {
+      "name": "Thông báo giao việc/duyệt và đánh dấu đã đọc",
+      "passed": true
+    },
+    {
+      "name": "Tải lên file, liệt kê và tải xuống",
+      "passed": true
+    },
+    {
+      "name": "Tài liệu dự án",
+      "passed": true
+    },
+    {
+      "name": "Việc của tôi, lịch, tổng quan nhân viên và dự án",
+      "passed": true
+    },
+    {
+      "name": "Xuất báo cáo CSV và bảng tính",
+      "passed": true
+    },
+    {
+      "name": "Lịch sử thao tác được ghi và đọc lại đúng cột database",
+      "passed": true
+    },
+    {
+      "name": "Phân quyền: người không liên quan không được xem/sửa việc",
+      "passed": true
+    },
+    {
+      "name": "Cô lập dữ liệu giữa các tổ chức",
+      "passed": true
+    },
+    {
+      "name": "Lưu trữ và khôi phục công việc",
+      "passed": true
+    },
+    {
+      "name": "Việc định kỳ được tạo một lần và giữ thông tin bổ sung",
+      "passed": true
+    },
+    {
+      "name": "Nhắc hạn và quá hạn chỉ gửi một lần mỗi ngày trong tổ chức thử",
+      "passed": true
+    },
+    {
+      "name": "Xóa mềm công việc",
+      "passed": true
+    },
+    {
+      "name": "Lưu trữ và khôi phục dự án",
+      "passed": true
+    }
+  ]
+}

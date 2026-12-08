@@ -1,0 +1,77 @@
+AIBEEGO — NÂNG CẤP CÔNG VIỆC & DỰ ÁN THEO 12 PROMPT
+Ngày bàn giao: 30/11/2026 — Asia/Saigon
+Nhánh: codex/work-saas-12-prompts
+Mốc ban đầu: f49f7946a8bd9fcd42886d8b4b06ab60f03ac287
+
+PHẠM VI
+Thực hiện lần lượt từng prompt; chỉ chuyển bước sau khi kiểm thử của bước trước đạt.
+Giữ bố cục bảng việc, chi tiết việc, bình luận, các nút thao tác và thiết kế đang có.
+Các khả năng mới nằm trong mục mở rộng của chi tiết việc, cài đặt dự án và Tổng quan.
+Không triển khai production, không sửa dữ liệu VPS, không push GitHub trong lần này.
+
+KẾT QUẢ THEO PROMPT
+1. Khảo sát và ghi mốc hồi quy. Tái hiện lỗi hai lần xác nhận AI cùng thực thi; ghi nhận giới hạn số liệu, email lời mời và lịch chạy.
+2. Trách nhiệm: một người phụ trách chính, người duyệt riêng, bàn giao chủ việc với phiên bản và lịch sử. 9/9 ca đạt.
+3. Thông báo bền vững, hàng đợi PostgreSQL, nhận tác vụ nguyên tử, khóa thuê, thử lại, giới hạn số lần lỗi, chống trùng lời mời/nhắc hạn. 12/12 ca đạt.
+4. Nhận/từ chối việc, lý do vướng, tiêu chí nghiệm thu, checklist bắt buộc, phụ thuộc chống vòng lặp; cùng quy tắc cho kéo thả và duyệt. 14/14 ca đạt.
+5. Mẫu và lịch lặp có ngày gốc, ngày/tuần/tháng, ngày làm việc, múi giờ, ngày kết thúc, xem trước, giữ khoảng cách ngày từ mẫu, không phục hồi người đã bị thu hồi. 8/8 ca đạt.
+6. Quy tắc sự kiện/điều kiện/hành động có phiên bản, mặc định tắt, chạy thử, lịch sử, thời gian chờ và chống lặp. Hành động hiện hỗ trợ ưu tiên và thông báo. 9/9 ca đạt.
+7. AI riêng trong công việc, tài khoản cộng tác được công ty duyệt, ngân sách công ty/từng người, giới hạn đồng thời/tần suất, dùng ledger credit hiện có, kiểm tra đầu vào/đầu ra và ACL. 13/13 ca đạt.
+8. AI lập bản nháp có thể sửa, người dùng xác nhận rõ nội dung trước khi tạo; hàng đợi phục hồi từng bước không tạo trùng. Sửa lỗi xác nhận đồng thời của Assistant hiện có, xử lý tranh chấp xác nhận/hủy. 14/14 ca đạt.
+9. Gợi ý theo quyền thực tế, kỹ năng, sức chứa, ước tính, lịch sẵn sàng; tự giao chỉ trong nhóm đã duyệt và đã có quyền EDIT. Không tự mời người hoặc nâng quyền. 11/11 ca đạt.
+10. Sự kiện lead mới/đổi trạng thái và thanh toán bán hàng tạo việc theo mẫu. Mặc định tắt; chạy thử, chống trùng, kiểm tra lại nguồn/quyền/gói, không sao chép PII hoặc số tiền. Giữ nguyên producer CRM/Bán hàng. 15/15 ca đạt.
+11. Báo cáo ngày/7 ngày có số liệu đầy đủ, mẫu liên kết kiểm chứng, bản riêng theo người nhận, lịch và giờ yên lặng; kiểm tra quyền lúc tạo, mở và thông báo. Không dùng AI chấm phẩm chất/kỷ luật nhân viên. 15/15 ca đạt.
+12. Phân trang công việc/hộp thư, số đếm và xuất dữ liệu đủ, công tắc vận hành, theo dõi AI/tác vụ lỗi, thử lại có lý do, phục hồi chủ cũ không còn hoạt động, migration và hồi quy. 14/14 ca đạt.
+
+PHÂN QUYỀN ĐƯỢC GIỮ
+- Chủ việc quản lý cấu trúc checklist, người tham gia, quyền, xóa việc và bàn giao.
+- Editor sửa nội dung/tích checklist được phép; không tự có quyền xóa việc hoặc thêm/xóa hạng mục.
+- Viewer chỉ xem. Quyền xóa tệp cần cấp riêng, không suy ra từ quyền EDIT hoặc quyền duyệt.
+- Người duyệt chỉ có quyền duyệt được ủy quyền; không tự có quyền sửa/xóa/nâng quyền.
+- WORK_ONLY tiếp tục chỉ truy cập các mô-đun được dành cho công việc; AI Work không mở Assistant/CRM/HRM.
+- Lời mời chờ bị thu hồi khi đổi chủ; xác nhận lời mời và gửi email kiểm tra quyền người mời hiện tại.
+
+KIỂM THỬ BÀN GIAO
+- 134 ca nghiệp vụ mới trên PostgreSQL QA đạt; chạy lại prompt 2–12 với schema cuối cùng đạt.
+- 6 bộ hồi quy Work đạt, gồm 35 ca tích hợp service hiện có.
+- 10 bộ hồi quy Assistant đạt.
+- 10 luồng trình duyệt/API thực tế đạt với owner/editor/viewer/reviewer riêng biệt; không có pageerror.
+- Luồng kế hoạch thực tế đi từ APPROVED đến APPLIED qua hàng đợi tự chạy, tác vụ DONE.
+- 26 ca HTTP phiên đăng nhập đạt. Sáu mục browser/OAuth bổ sung của bộ cũ không được bộ đó kiểm chứng; không gộp thành PASS.
+- 15 ca ledger credit cũ đạt với fixture đúng: giá test riêng, subscription test và CHECK balance >= 0 của migration cũ. Không thay giá hoặc ledger production.
+- Trang giá thật ở QA đạt kỳ 1/6/12 tháng, Basic/Pro/VIP và hạn mức cộng tác 2/10/30; mobile không tràn ngang. Không gọi checkout.
+- Kiểm tra tenant Landing Page, danh tính autosave, logic Content và logic phiên web đạt.
+- Kiểm tra client OpenAI hiện có cùng ledger thật: một request lặp chỉ một lần gọi provider và một lần trừ credit.
+- Dữ liệu lớn: 1.101 việc cho tải người phụ trách; 1.206 việc cho báo cáo; 1.106 việc cho phân trang; 305 thông báo cho hộp thư. Có kiểm tra chạy đồng thời/khôi phục sau lỗi.
+- 11 migration mới áp dụng lên schema gốc đã có dữ liệu; giữ nguyên dữ liệu cũ. Prisma migrate diff trả migration rỗng.
+- pg_dump/pg_restore trên database tổng hợp QA đạt, dữ liệu sentinel khớp sau khôi phục. File backup chỉ chứa dữ liệu thử.
+
+PHÁT HIỆN VÀ SỬA TRONG KIỂM THỬ THỰC TẾ
+- Trước đây chỉ có khai báo cron, ứng dụng chưa có scheduler hoạt động. Bổ sung WorkSchedulerService riêng cho Work, không bật lịch của mô-đun khác.
+- Giao diện nhận việc phải chờ tải phiên bản mới trước thao tác tiếp theo. Đã sửa và chạy lại luồng nhận việc/báo vướng.
+- Cải thiện độ tương phản trường nhập mới trong hộp chi tiết hiện có; kiểm tra ảnh desktop/mobile.
+- Tên index/FK và hành vi ON UPDATE của schema mới được đối chiếu với SQL, tránh drift khi phát hành.
+
+LỖI NỀN VÀ GIỚI HẠN XÁC MINH
+- Shared/database/API biên dịch đạt. Web còn đúng 125 lỗi TypeScript có từ mốc gốc; không phát sinh lỗi mới.
+- Worker còn đúng 6 lỗi cũ tại SLA/Google Ads; so sánh diagnostic với baseline không đổi. Không báo toàn bộ repository xanh.
+- Test pricing trong container ban đầu thiếu Playwright; thay bằng Chrome native kiểm tra trang giá thật. Test credit cũ cần fixture subscription/giá/constraint phù hợp; cả lỗi ban đầu và cách giải quyết được lưu.
+- Dịch vụ AI dùng HTTP provider cục bộ có đầu ra xác định. Không xác minh chất lượng câu trả lời từ nhà cung cấp AI thật, không phát sinh phí AI ngoài.
+- SMTP chỉ gửi vào hộp thư QA cục bộ; chưa xác minh email ngoài internet, Google OAuth hoặc môi trường VPS thực tế.
+- Không thể cam kết mọi tính năng toàn hệ thống an toàn 100% từ các kiểm thử này. Kết quả áp dụng cho phạm vi và môi trường đã ghi trong chứng cứ.
+- Gửi SMTP có thể lặp nếu dịch vụ ngoài đã nhận rồi tiến trình chết trước ghi trạng thái; có Message-ID ổn định và chống trùng nội bộ, không tuyên bố exactly-once cho hệ thống bên ngoài.
+- Tác vụ AI có kết quả provider chưa rõ được giữ để đối soát; không tự hoàn credit hoặc gọi lại một cách mù quáng.
+- Luật hiện dùng tập điều kiện/hành động cho phép, không chạy JavaScript tùy ý. CRM/Bán hàng hiện cấu hình bởi chủ không gian có gói nguồn phù hợp. Nhóm tự giao việc có giới hạn 100 tài khoản.
+- Mức credit Work AI tái sử dụng giá assistant.chat được quản trị cấu hình; mỗi lượt giới hạn một đơn vị model mini. Không gọi công cụ nghiệp vụ từ nội dung AI.
+
+TỆP KIỂM CHỨNG
+FINAL_VERIFICATION.json: kết quả tổng hợp và số ca.
+MILESTONES.json: cổng đạt của từng prompt và băm source theo bước.
+final/: kết quả chạy lại, build, auth/credit/hồi quy, migration diff.
+browser/: ảnh desktop/mobile và JSON kết quả trình duyệt/trang giá.
+backup-restore-proof.json + synthetic-migration-backup.dump: bằng chứng backup/restore chỉ dữ liệu thử.
+RUNBOOK.txt: cách chạy thử, vị trí tính năng, phát hành và khôi phục có kiểm soát.
+
+CHƯA PHÁT HÀNH
+Source và báo cáo nằm trong workspace. Chưa push GitHub, chưa triển khai VPS/production.
+Chỉ cần xem kết quả và kế hoạch phát hành trước khi thực hiện một yêu cầu triển khai riêng.

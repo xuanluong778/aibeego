@@ -9,6 +9,7 @@ Tài liệu mô tả tính năng và nhánh đã tìm thấy trong source. Mã F
 - Mỗi Flow có điều kiện, tác nhân, nguồn code, bước thực hiện, dữ liệu vào/ra, ngoại lệ và luồng liên quan. Mục 8 ghi API đúng method/path cùng link tới controller.
 - [MATRIX-CODE.md](./MATRIX-CODE.md) ánh xạ tất cả page.tsx, Next route và khai báo HTTP NestJS được kiểm kê sang Flow. Đây là độ phủ danh mục source, không phải kết quả test mọi nhánh hay xác nhận bản production.
 - [CHANGELOG.md](./CHANGELOG.md) ghi các sửa sai, tính năng mới và cách kiểm tra lại tài liệu.
+- [Test design từng Flow](../Test-Design/README.md) và [ma trận phụ thuộc test case](../Test-Design/DEPENDENCIES.md) được bổ sung ngày 03/12/2026; tách case độc lập khỏi chuỗi E2E có requiresPass.
 - Các checklist nghiệm thu là đề xuất từ đọc code. Lần cập nhật này không chạy API/E2E, migration, gửi tin hoặc thanh toán thật.
 - API NestJS có tiền tố `/api/v1`. Alias, webhook, callback, route QA và worker cũng cần phân biệt với màn hình nghiệp vụ.
 

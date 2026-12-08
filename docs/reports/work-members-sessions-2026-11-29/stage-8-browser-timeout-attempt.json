@@ -1,0 +1,51 @@
+{
+  "status": "FAIL",
+  "results": [
+    {
+      "name": "Owner opens unchanged board and department picker assigns three employees atomically",
+      "status": "PASS"
+    },
+    {
+      "name": "Real SMTP sink receives an invitation registration link for assigned employee",
+      "status": "PASS"
+    },
+    {
+      "name": "Invited employee registers with real OTP without company-name field or personal plan purchase",
+      "status": "PASS"
+    },
+    {
+      "name": "Free employee sees invitation in existing notification dropdown and explicitly accepts",
+      "status": "PASS"
+    },
+    {
+      "name": "Assigned free account edits task through existing dialog",
+      "status": "PASS"
+    },
+    {
+      "name": "Free collaborator ticks existing checklist without changing its ID",
+      "status": "PASS"
+    },
+    {
+      "name": "Free account cannot access CRM, finance, paid AI or company billing orders",
+      "status": "PASS"
+    },
+    {
+      "name": "Free account settings expose personal security and language without company payment controls",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner sees two active sessions in existing security card",
+      "status": "PASS"
+    },
+    {
+      "name": "Third browser is offered explicit session choice instead of silently replacing a user",
+      "status": "PASS"
+    },
+    {
+      "name": "Selecting old desktop session revokes its HTTP and realtime access while new browser signs in",
+      "status": "PASS"
+    }
+  ],
+  "error": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:14812/settings?tab=account\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at D:\\Backup VPS\\Backup new\\aibeego\\docs\\reports\\work-members-sessions-2026-11-29\\tools\\browser-stage-6.cjs:19:108\n    at test (D:\\Backup VPS\\Backup new\\aibeego\\docs\\reports\\work-members-sessions-2026-11-29\\tools\\browser-stage-6.cjs:1:573)\n    at D:\\Backup VPS\\Backup new\\aibeego\\docs\\reports\\work-members-sessions-2026-11-29\\tools\\browser-stage-6.cjs:19:7",
+  "runtimeErrors": []
+}

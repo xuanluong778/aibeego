@@ -1,0 +1,31 @@
+AIBEEGO — CẬP NHẬT BẢNG GIÁ ĐANG CHẠY
+Ngày: 01/12/2026, Asia/Saigon.
+
+Đã cập nhật web tại http://localhost:8080/pricing và http://localhost:3000/pricing.
+Image: aibeego-web:local-pricing-redesign-20261201.
+Basic/Pro/VIP có mô tả đối tượng, lợi ích tăng thêm, hạn mức căn cùng hàng,
+nút chọn gói phía trên và 12 điểm khác biệt mặc định; mở được danh sách đầy đủ.
+Phần tài khoản sử dụng gói và cộng tác Công việc & Dự án hiển thị riêng.
+
+Thành phần React được biên dịch từ source hiện tại bằng esbuild, dùng runtime,
+hooks tải gói và checkout của image đang chạy. Chỉ thay presentation của pricing;
+CSS mới giới hạn trong #pricing-redesign. Asset có URL mới và HTML/manifest được
+cập nhật tham chiếu, giữ asset cũ cho các tab cũ. Đã giữ các sửa đổi giao diện trước.
+
+Kiểm tra candidate và sau triển khai trên localhost:8080: mỗi bản 58 mục đạt.
+Đọc danh mục gói từ API thật, kiểm tra giá/hạn mức và bonus 6 tháng.
+Auth/API trong browser được chặn bằng fixture; 9 lần chọn gói xác minh đúng planCode
+cho 3 hạng x 3 kỳ. Không tạo đơn hàng/thanh toán hoặc ghi dữ liệu khách hàng thật.
+Kiểm tra 1440/1024/820/390/320px, không đè nhãn/số liệu; không lỗi JS/tải asset.
+Reload vẫn dùng chunk pricing mới. HTTP smoke 7 đường dẫn đều 200.
+Ảnh live-desktop.png và live-mobile.png chụp từ web đang chạy với dữ liệu thử.
+
+API/worker giữ nguyên ID, image và thời điểm khởi động. Không migration/database,
+không triển khai VPS/production. Đây là phát hành giao diện; không nâng cấp cơ chế
+cộng tác/phân quyền backend cũ đã được ghi nhận trong trao đổi trước.
+Cấu hình compose hiện có đã trỏ đến image mới để lần khởi động sau giữ giao diện.
+
+Rollback web: dùng image aibeego-web:before-pricing-redesign-20261201 trong override
+cuối, chạy compose up -d --no-deps --no-build web rồi reload nginx.
+Chứng cứ: live.json, candidate.json, catalog-readonly.json, artifact-release.json,
+runtime-before.txt, runtime-after.txt, http-smoke.json và ảnh candidate/live.

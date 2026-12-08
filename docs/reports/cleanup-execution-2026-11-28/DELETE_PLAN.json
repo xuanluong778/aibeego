@@ -1,0 +1,247 @@
+{
+  "workspace": "D:\\Backup VPS\\Backup new\\aibeego",
+  "safety_preflight": "PASS: paths constrained; no reparse points; cache paths/metadata match audit; backup duplicates freshly SHA256 verified against retained ZIP members",
+  "items": [
+    {
+      "path": ".pnpm-store",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\.pnpm-store",
+      "kind": "directory",
+      "files": 53309,
+      "bytes": 1072871036,
+      "category": "A_CACHE"
+    },
+    {
+      "path": ".tmp/npm-cache",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\.tmp\\npm-cache",
+      "kind": "directory",
+      "files": 233,
+      "bytes": 98632393,
+      "category": "A_CACHE"
+    },
+    {
+      "path": ".tmp/lp-conversion/chrome-profile",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\.tmp\\lp-conversion\\chrome-profile",
+      "kind": "directory",
+      "files": 4,
+      "bytes": 1219098,
+      "category": "A_CACHE"
+    },
+    {
+      "path": ".tmp/lp-conversion/chrome-profile-2",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\.tmp\\lp-conversion\\chrome-profile-2",
+      "kind": "directory",
+      "files": 4,
+      "bytes": 1048616,
+      "category": "A_CACHE"
+    },
+    {
+      "path": ".tmp/lp-conversion/chrome-profile-3",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\.tmp\\lp-conversion\\chrome-profile-3",
+      "kind": "directory",
+      "files": 4,
+      "bytes": 1215146,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "scripts/.lp-qa-shared-shim/dist",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\.lp-qa-shared-shim\\dist",
+      "kind": "directory",
+      "files": 3,
+      "bytes": 4138,
+      "category": "A_CACHE"
+    },
+    {
+      "path": ".tmp-image-frame-qa",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\.tmp-image-frame-qa",
+      "kind": "directory",
+      "files": 0,
+      "bytes": 0,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "apps/api/tsconfig.auth-session-qa.tsbuildinfo",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\api\\tsconfig.auth-session-qa.tsbuildinfo",
+      "kind": "file",
+      "files": 1,
+      "bytes": 87139,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "apps/api/tsconfig.build.isolated.tsbuildinfo",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\api\\tsconfig.build.isolated.tsbuildinfo",
+      "kind": "file",
+      "files": 1,
+      "bytes": 420600,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "apps/api/tsconfig.email-ses-qa.tsbuildinfo",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\api\\tsconfig.email-ses-qa.tsbuildinfo",
+      "kind": "file",
+      "files": 1,
+      "bytes": 86774,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "apps/api/tsconfig.hrm-finance-qa.tsbuildinfo",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\api\\tsconfig.hrm-finance-qa.tsbuildinfo",
+      "kind": "file",
+      "files": 1,
+      "bytes": 473484,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "apps/api/tsconfig.lp-cache-qa.tsbuildinfo",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\api\\tsconfig.lp-cache-qa.tsbuildinfo",
+      "kind": "file",
+      "files": 1,
+      "bytes": 551019,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "apps/api/tsconfig.security-mail.tsbuildinfo",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\api\\tsconfig.security-mail.tsbuildinfo",
+      "kind": "file",
+      "files": 1,
+      "bytes": 88686,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "apps/api/tsconfig.tsbuildinfo",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\api\\tsconfig.tsbuildinfo",
+      "kind": "file",
+      "files": 1,
+      "bytes": 410779,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "apps/api/tsconfig.url-fetch-qa.tsbuildinfo",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\api\\tsconfig.url-fetch-qa.tsbuildinfo",
+      "kind": "file",
+      "files": 1,
+      "bytes": 14323,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "apps/web/tsconfig.tsbuildinfo",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\web\\tsconfig.tsbuildinfo",
+      "kind": "file",
+      "files": 1,
+      "bytes": 961916,
+      "category": "A_CACHE"
+    },
+    {
+      "path": "backups/local-sync/marketingspa.dump",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\local-sync\\marketingspa.dump",
+      "kind": "file",
+      "files": 1,
+      "bytes": 12614617,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "marketingspa-db-full-20261111_224328.zip",
+      "restore_member": "marketingspa.dump",
+      "sha256": "1dc1da939741661674e813f0204fe6491c98777ddf960bfddf161a6721359081"
+    },
+    {
+      "path": "backups/local-sync/marketingspa.sql",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\local-sync\\marketingspa.sql",
+      "kind": "file",
+      "files": 1,
+      "bytes": 121655349,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "marketingspa-db-full-20261111_224328.zip",
+      "restore_member": "marketingspa.sql",
+      "sha256": "0ba13320e6a37760826899e20f77ed6e64345e8e12450a2c04904924394d9791"
+    },
+    {
+      "path": "backups/local-sync/globals.sql",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\local-sync\\globals.sql",
+      "kind": "file",
+      "files": 1,
+      "bytes": 534,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "marketingspa-db-full-20261111_224328.zip",
+      "restore_member": "globals.sql",
+      "sha256": "6932251f8efe76029d384110f46c8a3f1efc9511bec8ab189fbc5f29bfd20359"
+    },
+    {
+      "path": "backups/local-sync/README-RESTORE.txt",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\local-sync\\README-RESTORE.txt",
+      "kind": "file",
+      "files": 1,
+      "bytes": 674,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "marketingspa-db-full-20261111_224328.zip",
+      "restore_member": "README-RESTORE.txt",
+      "sha256": "29e83d935d98c254b8bc2193d8cd07371b8f9ffb0159f24f5396ae153af6e55d"
+    },
+    {
+      "path": "backups/local-sync/VERIFY.txt",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\local-sync\\VERIFY.txt",
+      "kind": "file",
+      "files": 1,
+      "bytes": 1842,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "marketingspa-db-full-20261111_224328.zip",
+      "restore_member": "VERIFY.txt",
+      "sha256": "abed2a24a4560cc6d3b63a46f798b51c52522e1477d76f49825f6e5600d276b7"
+    },
+    {
+      "path": "backups/local-sync/live-rowcounts.tsv",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\local-sync\\live-rowcounts.tsv",
+      "kind": "file",
+      "files": 1,
+      "bytes": 6860,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "marketingspa-db-full-20261111_224328.zip",
+      "restore_member": "live-rowcounts.tsv",
+      "sha256": "edc4faaffffee2bacd6167447943b51a1df1a297bd59a52e905819c7d0db91bb"
+    },
+    {
+      "path": "backups/local-sync/live-tables.tsv",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\local-sync\\live-tables.tsv",
+      "kind": "file",
+      "files": 1,
+      "bytes": 9806,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "marketingspa-db-full-20261111_224328.zip",
+      "restore_member": "live-tables.tsv",
+      "sha256": "d27fb31f1a93216d0298216569d4a4d7113eed3aa2c09a78b8137db323fc077e"
+    },
+    {
+      "path": "backups/local-sync/SHA256SUMS.txt",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\local-sync\\SHA256SUMS.txt",
+      "kind": "file",
+      "files": 1,
+      "bytes": 330,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "marketingspa-db-full-20261111_224328.zip",
+      "restore_member": "SHA256SUMS.txt",
+      "sha256": "c721d235afb0ba47eadbd8d97be4d370b27ff92c92e4773db753df2d5e3a6110"
+    },
+    {
+      "path": "backups/local-sync/top-tables.tsv",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\local-sync\\top-tables.tsv",
+      "kind": "file",
+      "files": 1,
+      "bytes": 610,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "marketingspa-db-full-20261111_224328.zip",
+      "restore_member": "top-tables.tsv",
+      "sha256": "2deeb262bded07a798e42522e93b641fe1b968e7a5343dcc0519843ae0170ba4"
+    },
+    {
+      "path": "backups/github-sync/marketingspa.dump",
+      "absolute": "D:\\Backup VPS\\Backup new\\aibeego\\backups\\github-sync\\marketingspa.dump",
+      "kind": "file",
+      "files": 1,
+      "bytes": 13493574,
+      "category": "EXTRACTED_BACKUP_DUPLICATE",
+      "restore_archive": "backups/github-sync/marketingspa-sync-20261116.zip",
+      "restore_member": "marketingspa.dump",
+      "sha256": "d23dc266e77066ff35c262ce56dd3f7f9e57d8ccf01f260891e9ba4f5f5024f2"
+    }
+  ],
+  "files": 53576,
+  "logical_bytes": 1325869343,
+  "protected_hashes": 3361
+}

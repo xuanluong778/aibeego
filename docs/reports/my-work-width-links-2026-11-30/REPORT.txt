@@ -1,0 +1,93 @@
+AIBEEGO — MY WORK RỘNG 80% VÀ BẤM THẺ MỞ ĐÚNG CÔNG VIỆC
+Ngày 30/11/2026 — Asia/Saigon
+
+ĐÃ THỰC HIỆN VÀ CẬP NHẬT LOCALHOST:8080
+- Hai khối thống kê và danh sách công việc rộng 80% vùng nội dung trên
+  desktop >=1024px, căn giữa. Giữ 3 cột và mục Việc tôi giao trải toàn hàng.
+- Tablet vẫn 2 cột, điện thoại 1 cột; dùng 100% chiều rộng vùng nội dung
+  trên hai kích thước này để giữ khả năng đọc và thao tác.
+- Toàn bộ thẻ công việc là liên kết, bấm ở tiêu đề hoặc vùng trống đều
+  mở bảng công việc cùng hộp chi tiết của đúng taskId và projectId.
+- Ví dụ cài phần mềm: chuyển tới /work-management?taskId=...&projectId=...
+  và mở chi tiết công việc, không chỉ chuyển chung về danh sách bảng việc.
+- Khi có organizationId, liên kết giữ workspaceId. Khi API cũ chỉ trả
+  project.id trong object lồng, dùng project.id để chọn đúng dự án.
+- Không tìm việc bằng tên: hai việc trùng tên ở hai dự án vẫn mở đúng ID.
+- Liên kết dùng thẻ a chuẩn; hỗ trợ bàn phím và hành vi mở tab của trình
+  duyệt. Không ép mở tab trình duyệt mới. Nút Back trở về Việc của tôi.
+
+SOURCE VÀ BẢN ĐANG CHẠY
+- apps/web/src/app/(app)/work-management/insights-ui.tsx:
+  vùng grid riêng, thẻ a bao toàn bộ nội dung, giữ nhãn và mức ưu tiên.
+- apps/web/src/app/globals.css:
+  .work-my-content-grid với width 80% ở desktop và margin-inline:auto.
+- apps/web/src/lib/work-context.ts:
+  workTaskHref bổ sung lấy project.id khi thiếu projectId và dùng
+  URLSearchParams để mã hóa ID đúng cách.
+- Image đang phục vụ: aibeego-web:local-my-work-width-links-20261130.
+- deploy/my-work-width-links-20261130/ chứa Dockerfile và patch có kiểm
+  tra SHA256 của bản web gốc. Đây là bản local hẹp, giữ API contract cũ;
+  không phát hành toàn bộ các module Work/AI mới trong source.
+- Client bundle và CSS có URL mới; HTML, manifest và RSC trỏ tới chúng
+  để tránh trình duyệt tiếp tục dùng asset cũ. CSS chỉ thêm selector
+  riêng My Work; các thay đổi tham chiếu ở trang khác không đổi logic.
+- Hai compose override local đã trỏ tới image mới, tránh quay về bản cũ
+  khi dùng lại cấu hình khởi động hiện có.
+
+KIỂM CHỨNG
+1. Full application trên candidate riêng và sau đó localhost:8080:
+   1920px, 1440px: cả hai grid đúng 80% chiều rộng parent, sai lệch dưới
+   0,5%, căn giữa, giữ 3 cột. 820px: 100%, 2 cột. 390px: 100%, 1 cột.
+   Giữ đủ 7 nhóm và 11 thẻ giao việc trong fixture; không tràn ngang.
+2. Tất cả 11 thẻ giao việc có liên kết. Bấm vùng cuối thẻ, ngoài tiêu đề,
+   mở hộp chi tiết và gọi đúng endpoint task được yêu cầu.
+3. Ba ca mở chi tiết đạt trên candidate và bản đang chạy:
+   - cài phần mềm, API chỉ trả project.id lồng, không có projectId.
+   - cài phần mềm cùng tên nhưng thuộc dự án khác, có workspaceId.
+   - một việc ở nhóm Quá hạn.
+   Cả ba kiểm tra taskId/projectId, nội dung chi tiết và Back về My Work.
+4. Chuyển Tổng quan -> My Work và reload đạt; không pageerror hoặc lỗi
+   tải chunk/CSS. Ảnh trong screenshots/ được chụp từ ứng dụng web thật.
+5. Hàm workTaskHref từ source được transpile bằng TypeScript và chạy
+   kiểm tra 4 ca: project/workspace; project lồng; ký tự tiếng Việt và
+   &, /, ? được mã hóa; thiếu metadata tùy chọn. Đạt.
+6. TypeScript web còn 125 lỗi nền như baseline, không có chẩn đoán mới.
+   Không tuyên bố toàn bộ web build hết lỗi. TYPECHECK_COMPARISON.json.
+7. Hồi quy thành viên/avatar trên candidate: 31 mục đạt ở 1440/390px.
+8. HTTP sau triển khai: login, pricing, My Work, bảng việc, lịch,
+   Tổng quan và health API đều 200. http-smoke.json.
+9. git diff --check đạt.
+
+PHẠM VI VÀ GIỚI HẠN
+- Browser test sử dụng HTML/JS/CSS và routing thực của web đang chạy,
+  chặn mọi request /api/v1 bằng dữ liệu thử; không sửa công việc/tài
+  khoản thật hoặc ghi dữ liệu VPS. Các ảnh có dữ liệu tổng hợp.
+- Chỉ thay service web bằng compose up --no-deps --no-build web.
+- API vẫn giữ container ID, image và thời điểm khởi động như trước;
+  chứng cứ before.txt và after.txt. Không migration hoặc SQL.
+- Không khởi động lại worker/DB/Redis, không sửa dữ liệu Redis, không
+  triển khai production/VPS, không push GitHub.
+- Kiểm chứng bố cục và deep link không thay thế kiểm thử lưu dữ liệu
+  backend, mọi chức năng khác hoặc toàn bộ bộ tính năng AI mới.
+
+MỞ GIAO DIỆN
+http://localhost:8080/work-management/my
+Tải lại trang; Ctrl+F5 một lần nếu tab đang giữ phiên bản giao diện cũ.
+
+BUILD/CHẠY LẠI
+docker build -t aibeego-web:local-my-work-width-links-20261130 deploy/my-work-width-links-20261130
+docker compose -p aibeego -f docker-compose.yml -f docker-compose.local.yml -f deploy/local-members-avatars-topbar.yml -f deploy/local-my-work-layout.yml up -d --no-deps --no-build web
+
+KHÔI PHỤC BẢN WEB TRƯỚC NẾU CẦN
+Image aibeego-web:local-my-work-layout-20261130 vẫn được giữ. Dùng
+override cuối cùng đặt riêng service web về image này, up --no-deps
+--no-build web. Bản thay đổi này không cần rollback database.
+
+CHỨNG CỨ
+candidate.json, live.json: số đo chiều rộng, cột, 3 liên kết và lỗi JS.
+screenshots/: ảnh bố cục và mở chi tiết đúng task.
+TYPECHECK_COMPARISON.json, web-typecheck.json/log: kiểm tra source.
+artifact-release.json: băm và tham chiếu asset đã phát hành.
+avatar-regression-candidate.log: 31 mục hồi quy chọn thành viên.
+http-smoke.json, before.txt, after.txt: trạng thái bản đang chạy.
+tools/: script kiểm tra browser và hàm liên kết từ source.

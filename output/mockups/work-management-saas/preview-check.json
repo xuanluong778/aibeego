@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Board presents original navigation and 4 stages",
+      "status": "PASS"
+    },
+    {
+      "name": "Task opens with acceptance, checklist, permissions and activity",
+      "status": "PASS"
+    },
+    {
+      "name": "AI plan requires consent and adds 4 tasks only once",
+      "status": "PASS"
+    },
+    {
+      "name": "Automation switches and simulation respond locally",
+      "status": "PASS"
+    },
+    {
+      "name": "Report includes linked exceptions",
+      "status": "PASS"
+    },
+    {
+      "name": "Recurring template can be configured without changing application data",
+      "status": "PASS"
+    },
+    {
+      "name": "All views fit desktop, tablet and narrow mobile widths",
+      "status": "PASS"
+    },
+    {
+      "name": "No runtime exceptions",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "scope": "Interactive concept with synthetic data; no application source or real API calls"
+}

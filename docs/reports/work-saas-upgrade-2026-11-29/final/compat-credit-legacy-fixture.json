@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "database": "work_credit_legacy_1796012833518",
+  "note": "Original legacy test explicitly expects chatbot.reply=1; supplied only in this isolated QA database. Current product pricing unchanged."
+}

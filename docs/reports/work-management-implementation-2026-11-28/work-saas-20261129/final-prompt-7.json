@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "AI defaults off and only workspace owner can approve its budget",
+      "status": "PASS"
+    },
+    {
+      "name": "VIEW cannot spend company credit even when its account is approved",
+      "status": "PASS"
+    },
+    {
+      "name": "Approved WORK_ONLY editor uses company ledger without changing the task",
+      "status": "PASS"
+    },
+    {
+      "name": "Replayed request returns cached result with one provider call and one charge",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent confirmations of an AI request call provider once",
+      "status": "PASS"
+    },
+    {
+      "name": "Company budget reservation serializes competing requests",
+      "status": "PASS"
+    },
+    {
+      "name": "Failure before provider starts releases ledger and Work budget",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid AI output is rejected while actual provider spend is counted once",
+      "status": "PASS"
+    },
+    {
+      "name": "Prompt injection remains untrusted data with no executable tool output",
+      "status": "PASS"
+    },
+    {
+      "name": "Revoked membership blocks cached responses and foreign task IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "Policy changes use expectedVersion and ordinary members see no approval list",
+      "status": "PASS"
+    },
+    {
+      "name": "Work AI route does not unlock Assistant or CRM for WORK_ONLY accounts",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing provider configuration neither claims Work budget nor spends credit",
+      "status": "PASS"
+    }
+  ],
+  "provider": "deterministic test double; no external paid calls",
+  "ledger": "real isolated PostgreSQL ledger"
+}

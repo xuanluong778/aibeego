@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "database": "work_saas_migration_1796011848277",
+  "urlDatabase": "work_saas_migration_1796011848277",
+  "migrations": [
+    "20261129130000_work_responsibility",
+    "20261129131000_work_durable_jobs",
+    "20261129132000_work_lifecycle",
+    "20261129133000_work_templates",
+    "20261129134000_work_automation",
+    "20261129135000_work_ai",
+    "20261129140000_work_ai_plans",
+    "20261129141000_work_assignment",
+    "20261129142000_work_business_events",
+    "20261129143000_work_reports",
+    "20261130110000_work_operations"
+  ],
+  "results": [
+    {
+      "name": "Original baseline schema creates a separate populated migration database",
+      "status": "PASS"
+    },
+    {
+      "name": "All additive upgrade migrations apply to populated baseline without data loss",
+      "status": "PASS"
+    },
+    {
+      "name": "Foreign keys, uniqueness and lifecycle checks remain enforced after migration",
+      "status": "PASS"
+    },
+    {
+      "name": "Migration SQL agrees with Prisma for newly introduced tables and keys",
+      "status": "PASS"
+    }
+  ],
+  "baselineRowsPreserved": true,
+  "schemaDiffFile": "migration-schema-diff.sql"
+}

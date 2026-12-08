@@ -1,0 +1,23 @@
+{
+  "serviceUnchanged": true,
+  "qaStates": [
+    "/aibeego-work-qa-proxy-http-20261128|exited",
+    "/aibeego-work-qa-app-20261128|exited",
+    "/aibeego-work-qa-redis-20261128|exited",
+    "/aibeego-work-qa-db-20261128|exited"
+  ],
+  "serviceAfter": [
+    "/marketingspa-web|2026-11-29T03:44:04.1067649Z|0",
+    "/marketingspa-api|2026-11-29T03:44:03.8142534Z|0",
+    "/marketingspa-worker|2026-11-29T03:44:04.1823564Z|0",
+    "/marketingspa-nginx|2026-11-29T03:44:03.7107539Z|0",
+    "/marketingspa-postgres|2026-11-29T03:44:04.1715015Z|0"
+  ],
+  "serviceBefore": [
+    "/marketingspa-web|2026-11-29T03:44:04.1067649Z|0",
+    "/marketingspa-api|2026-11-29T03:44:03.8142534Z|0",
+    "/marketingspa-worker|2026-11-29T03:44:04.1823564Z|0",
+    "/marketingspa-nginx|2026-11-29T03:44:03.7107539Z|0",
+    "/marketingspa-postgres|2026-11-29T03:44:04.1715015Z|0"
+  ]
+}

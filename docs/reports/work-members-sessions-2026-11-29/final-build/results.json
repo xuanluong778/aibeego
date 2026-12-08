@@ -1,0 +1,34 @@
+[
+  {
+    "name": "shared",
+    "code": 0,
+    "signal": null,
+    "durationMs": 30982,
+    "status": "PASS",
+    "tail": "\n"
+  },
+  {
+    "name": "database",
+    "code": 0,
+    "signal": null,
+    "durationMs": 15146,
+    "status": "PASS",
+    "tail": "\n"
+  },
+  {
+    "name": "api",
+    "code": 0,
+    "signal": null,
+    "durationMs": 86712,
+    "status": "PASS",
+    "tail": "\n"
+  },
+  {
+    "name": "worker",
+    "code": 2,
+    "signal": null,
+    "durationMs": 15165,
+    "status": "FAIL",
+    "tail": "apps/worker/src/lib/sla-breach-scan.ts(88,35): error TS2339: Property 'notifyManager' does not exist on type '{ id: string; organizationId: string; createdAt: Date; updatedAt: Date; isActive: boolean; branchId: string | null; mode: LeadAssignmentMode; employeeIds: string[]; lastIndex: number; }'.\napps/worker/src/lib/sla-breach-scan.ts(113,17): error TS2339: Property 'reassignOnSla' does not exist on type '{ id: string; organizationId: string; createdAt: Date; updatedAt: Date; isActive: boolean; branchId: string | null; mode: LeadAssignmentMode; employeeIds: string[]; lastIndex: number; }'.\napps/worker/src/lib/sla-breach-scan.ts(216,40): error TS2339: Property 'LEAST_LOADED' does not exist on type '{ BRANCH: \"BRANCH\"; EMPLOYEE: \"EMPLOYEE\"; ROUND_ROBIN: \"ROUND_ROBIN\"; }'.\napps/worker/src/lib/sla-breach-scan.ts(216,89): error TS2339: Property 'BY_SCORE' does not exist on type '{ BRANCH: \"BRANCH\"; EMPLOYEE: \"EMPLOYEE\"; ROUND_ROBIN: \"ROUND_ROBIN\"; }'.\napps/worker/src/processors/ads-autopilot.ts(40,3): error TS2305: Module '\"../lib/google-ads-api\"' has no exported member 'createLiveGoogleAdsAutopilotMutatePort'.\napps/worker/src/processors/ads-campaign-deploy.ts(18,10): error TS2305: Module '\"../lib/google-ads-api\"' has no exported member 'createLiveGoogleAdsMutatePort'.\n\n"
+  }
+]

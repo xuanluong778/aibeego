@@ -1,0 +1,247 @@
+AIBEEGO — KIỂM TRA VIỆC CỦA TÔI, GIAO VIỆC VÀ AI
+Ngày: 30/11/2026 — Asia/Saigon
+Workspace: D:\Backup VPS\Backup new\aibeego
+Nhánh: codex/work-saas-12-prompts
+
+1. KẾT LUẬN
+
+Đã chỉnh source “Việc của tôi” thành 3 cột trên desktop. Tablet 2 cột, điện
+thoại 1 cột. Sáu nhóm cá nhân xếp 3 x 2; “Việc tôi giao” trải toàn hàng, các
+thẻ bên trong chia 3 cột desktop để tránh danh sách dài dồn vào một cột.
+Các ô thống kê cũng dùng bố cục 3 cột. Giữ màu sắc, dữ liệu, liên kết mở
+việc và các thao tác hiện có. Không sửa API, nghiệp vụ, quyền hoặc database.
+
+Chưa thể nhìn thấy thay đổi source này tại localhost:8080: web/API ở đó
+vẫn là image ngày 27/11, chưa chứa bản nâng cấp Work mới. Làm mới trình
+duyệt không cập nhật được mã đã đóng gói trong Docker image.
+
+AI đã có trong source, nhưng chưa có lối vào trực tiếp trên “Việc của tôi”.
+AI lập kế hoạch và AI phân tích là hai luồng riêng với gợi ý người nhận việc.
+Gợi ý người nhận hiện là thuật toán quy tắc theo quyền/kỹ năng/tải việc,
+chưa phải AI giải thích và chọn người bằng mô hình ngôn ngữ.
+
+2. BẢN ĐANG CHẠY SO VỚI SOURCE
+
+Kiểm tra trực tiếp, chỉ đọc, tại localhost:8080:
+- Web: aibeego-web:local-members-avatars-topbar-20261127.
+- API: aibeego-api:local-checklist-item-assign-20261127.
+- GET /api/v1/health: 200.
+- GET /api/v1/work-management/projects: 401 khi không đăng nhập.
+- GET /api/v1/work-management/plans: 404.
+- GET /api/v1/work-management/operations: 404.
+- Trong /app/dist/work-management của API đang chạy, chưa có các module:
+  work-ai.service.js, work-plan.service.js, work-report.service.js,
+  work-assignment.service.js, work-operations.service.js.
+
+404 riêng lẻ chưa đủ kết luận về triển khai; ở đây kết hợp tên image và
+việc thiếu module đã biên dịch xác nhận bản API đang chạy chưa có nâng cấp.
+Không suy diễn cấu hình hoặc tình trạng VPS/production từ localhost này.
+
+Phát hiện môi trường local khi kết thúc kiểm tra:
+- marketingspa-redis ở trạng thái Restarting.
+- Log Redis ghi: Bad file format reading the append only file
+  appendonly.aof.4.incr.aof. Chứng cứ: REDIS_LOG.txt.
+- Cần kiểm tra bản sao volume/AOF và phương án khôi phục trước khi sửa;
+  đây là công việc riêng về dữ liệu/vận hành. Lần này chỉ đọc log, chưa
+  phục hồi Redis. Health API 200 không chứng minh hàng đợi/cache khỏe.
+
+Source đang có các module mới và 11 migration bổ sung theo báo cáo bàn giao
+trước. Chưa build/thay container localhost:8080, chưa triển khai VPS hoặc
+push GitHub trong lần làm việc này. Chứng cứ HTTP: RUNTIME_HTTP.json.
+
+3. ĐỐI CHIẾU 12 HẠNG MỤC NÂNG CẤP
+
+“Đã có” dưới đây nghĩa là đã có trong source và có hồ sơ QA lần trước;
+không đồng nghĩa tính năng đã phát hành trên bản localhost:8080.
+
+01. Khảo sát và mốc hồi quy: ĐÃ CÓ.
+    MILESTONES.json và FINAL_VERIFICATION.json trong báo cáo 29/11 ghi
+    mốc, kết quả từng bước và giới hạn kiểm chứng.
+
+02. Chủ việc, người phụ trách, người duyệt và phân quyền: ĐÃ CÓ.
+    Có chủ việc, người phụ trách chính, người duyệt riêng, bàn giao với
+    kiểm tra phiên bản và lịch sử. Viewer/editor/quyền xóa tệp được tách.
+    Cần sửa cách đưa việc chỉ được giao duyệt vào “Việc của tôi” — mục 5.
+
+03. Thông báo và hàng đợi bền vững: ĐÃ CÓ.
+    Có thông báo, hàng đợi PostgreSQL, thử lại, chống trùng nội bộ và lịch
+    chạy riêng của Work. Email bên ngoài chưa được xác minh trong lần này.
+
+04. Nhận/từ chối, báo vướng, nghiệm thu và phụ thuộc: ĐÃ CÓ.
+    Có luồng nhận việc, lý do vướng, tiêu chí hoàn thành, checklist bắt
+    buộc và chống phụ thuộc vòng. Chưa thể thao tác nhanh từ thẻ My Work.
+
+05. Mẫu và công việc lặp: ĐÃ CÓ.
+    Có lịch ngày/tuần/tháng, ngày làm việc, múi giờ, xem trước, ngày kết
+    thúc và kiểm tra quyền khi sinh việc. Cần giới thiệu dễ tìm hơn.
+
+06. Quy tắc tự động hóa: ĐÃ CÓ TRONG PHẠM VI GIỚI HẠN.
+    Có sự kiện/điều kiện/hành động, chạy thử và lịch sử; mặc định tắt.
+    Hành động hiện gồm ưu tiên và thông báo. Chưa phải bộ workflow tùy
+    ý với mọi hành động hay trình kéo thả quy trình hoàn chỉnh.
+
+07. AI hỗ trợ một công việc và ngân sách công ty: ĐÃ CÓ.
+    Tóm tắt, gợi ý checklist, nêu rủi ro/thông tin thiếu. Có quyền sử
+    dụng theo công ty/tài khoản, hạn mức và ledger credit. Kết quả là
+    gợi ý; không tự sửa nội dung hoặc nâng quyền. My Work chưa gắn panel.
+
+08. AI lập kế hoạch và xác nhận tạo việc: ĐÃ CÓ BẢN NHÁP CÓ KIỂM SOÁT.
+    Từ mục tiêu dự án tạo 1–5 việc nháp, sửa rồi xác nhận, hàng đợi chống
+    tạo trùng. AI được yêu cầu không tự đặt người/ngày; server khởi tạo
+    assigneeId/deadline rỗng. Chưa là một luồng AI tự lập, tự chọn người,
+    tự giao toàn bộ từ trang My Work.
+
+09. Gợi ý người nhận và tự giao trong nhóm được duyệt: ĐÃ CÓ QUY TẮC.
+    Xét quyền EDIT thực tế, tài khoản/thành viên còn hoạt động, kỹ năng,
+    lịch sẵn sàng, sức chứa và ước tính thời gian. Xếp hạng theo khả năng
+    nhận, kỹ năng khớp, số phút đang mở, số việc đang mở. Không gọi LLM
+    để xếp hạng. Chưa có AI giải thích lựa chọn hoặc so sánh phương án.
+
+10. Tạo việc từ CRM/Bán hàng: ĐÃ CÓ TRONG PHẠM VI GIỚI HẠN.
+    Lead mới/đổi trạng thái và sự kiện thanh toán tạo việc từ mẫu khi đã
+    bật cấu hình, có chạy thử, kiểm tra quyền/gói và chống trùng. Chưa
+    phải tự động hóa cho mọi module của sản phẩm.
+
+11. Báo cáo AI ngày/7 ngày: ĐÃ CÓ.
+    Số liệu do server tính, mẫu việc có liên kết kiểm chứng, lịch gửi,
+    giờ yên lặng và phạm vi riêng theo người nhận. AI diễn giải/gợi ý
+    từ dữ kiện; chưa phải mô hình dự báo trễ hạn được kiểm định. Panel
+    ở Tổng quan, chưa nằm trong My Work.
+
+12. Vận hành và hồi quy SaaS: ĐÃ CÓ HỒ SƠ QA, CHƯA PHÁT HÀNH.
+    Có phân trang ở các luồng được nâng cấp, xuất dữ liệu, công tắc,
+    tác vụ lỗi/thử lại, khôi phục chủ việc và migration. Riêng My Work
+    vẫn còn giới hạn danh sách hoàn thành nêu dưới đây. Không thể suy
+    ra toàn bộ hệ thống đã hết lỗi từ việc 12 milestone được ghi PASS.
+
+4. VÌ SAO CHƯA THẤY AI? VỊ TRÍ TRONG SOURCE MỚI
+
+- Chi tiết công việc -> mở “AI hỗ trợ công việc”.
+  work-task-detail-modal.tsx:959 gắn WorkTaskAiPanel.
+  work-ai-panel.tsx:128 có panel mở rộng và nút “Tạo gợi ý AI”.
+- Cài đặt dự án -> WorkAiSettings, WorkPlanPanel, WorkAssignmentSettings.
+  work-project-settings-dialog.tsx:86–88.
+- Thành viên trong chi tiết việc -> WorkAssignmentSuggestions.
+  work-task-access-controls.tsx:109.
+- Tổng quan -> WorkReportPanel và WorkOperationsPanel.
+  insights-ui.tsx:288 trở đi.
+- Trang My Work hiện chỉ có thống kê, 7 nhóm và liên kết công việc,
+  chưa có panel hay nút gọi AI riêng.
+
+AI còn cần được công ty cho phép, cấp tài khoản, có ngân sách/credit và
+nhà cung cấp đã cấu hình; hỗ trợ một việc cần quyền sửa việc đó. Giao diện
+đã có một số thông báo khóa ở panel chi tiết, nhưng chưa có nơi tổng hợp
+trạng thái AI ngay đầu trang. Đây là vấn đề khả năng tìm thấy tính năng.
+
+5. CÁC ĐIỂM NGHIỆP VỤ CẦN SỬA TIẾP — CHỈ BÁO CÁO LẦN NÀY
+
+A. “Đang làm” chưa đúng nghĩa — ưu tiên cao.
+   work-insights.service.ts:200–204 lấy mọi trạng thái khác DONE và
+   PENDING_REVIEW. Do đó việc mới, đã giao hoặc tạm dừng vẫn có thể được
+   tính là đang làm. Nên chỉ lấy trạng thái thực sự IN_PROGRESS, hoặc
+   đổi nhãn thành “Chưa hoàn thành” nếu đó là ý nghĩa kinh doanh mong muốn.
+
+B. Người chỉ được giao duyệt có thể thiếu việc — ưu tiên cao.
+   work-management.scope.ts:105 cho reviewer nhìn thấy việc ở truy vấn.
+   Nhưng isMineAssigned tại work-insights.service.ts:178–183 không xét
+   reviewerUserId. Bộ lọc pendingReview dùng lại hàm này. Nếu người duyệt
+   không đồng thời là owner/assignee/watcher/người có task access, việc
+   có thể không vào nhóm Chờ duyệt. Cần bucket “Cần tôi duyệt” rõ vai trò.
+   Đây là kết luận đọc code; chưa tái hiện bằng dữ liệu tài khoản thật.
+
+C. Hoàn thành giới hạn 50 việc/workspace — ưu tiên cao.
+   work-insights.service.ts:221 cắt done.slice(0,50), dù service có tổng
+   đầy đủ. work-workspace.controller.ts:105 tính counts từ mảng đã gom,
+   nên tổng hiển thị My Work cũng bị giới hạn theo từng workspace.
+   Cần tách tổng số khỏi trang dữ liệu; có cursor/tải thêm theo nhóm.
+   Các luồng phân trang khác đã có không giải quyết tự động trường hợp này.
+
+D. “Hôm nay” bao gồm cả việc đã hoàn thành đến hạn hôm nay.
+   work-insights.service.ts:189–191 không loại DONE. Cần chốt đây là
+   “Đến hạn hôm nay” hay “Cần làm hôm nay”, rồi sửa nhãn/bộ lọc tương ứng.
+
+E. Một việc có thể nằm nhiều nhóm.
+   Ví dụ vừa Quá hạn, vừa Đang làm, vừa Việc tôi giao. Không được cộng
+   các ô thống kê thành tổng số việc duy nhất. Nên có chú thích/phạm vi
+   và một tổng distinct nếu cần báo cáo toàn bộ.
+
+F. “Việc tôi giao” gồm cả việc hoàn thành, chưa có lọc trạng thái riêng.
+   Cần mặc định việc đang mở; bộ lọc hoàn thành/lưu trữ, tìm kiếm và
+   phân trang ở server. Hiện polling 10 giây tải lại danh sách My Work;
+   số lượng lớn nên giảm payload và cập nhật có kiểm soát.
+
+6. CẢI THIỆN GIAO DIỆN ĐỂ DỄ DÙNG VÀ CHUYÊN NGHIỆP HƠN
+
+Đã thực hiện: 3/2/1 cột theo màn hình; mục giao việc không còn một cột
+dài; thêm vùng có nhãn truy cập; cho tiêu đề dài xuống dòng.
+
+Đề xuất chưa thực hiện:
+- Thanh đầu trang gọn: tìm kiếm, dự án/workspace, trạng thái, ưu tiên.
+- Thẻ hiển thị người phụ trách/avatar, hạn đã bản địa hóa, tiến độ
+  checklist và tín hiệu vướng; không dồn mọi thông tin vào một dòng.
+- Nút xem chi tiết/nhận việc/báo vướng theo capabilities thực tế. Việc
+  hoàn thành hoặc duyệt vẫn phải qua điều kiện backend hiện có.
+- Trạng thái rỗng ngắn gọn; cho thu gọn nhóm rỗng và nhớ lựa chọn.
+- Chọn thứ tự nhóm theo nhu cầu: quá hạn/cần duyệt/hôm nay dễ thấy hơn.
+- Ngày dạng 30/11/2026 hoặc “Hôm nay”; múi giờ thành thông tin trợ giúp
+  thay cho chuỗi kỹ thuật chiếm chỗ trên tiêu đề.
+- Lưu bộ lọc cá nhân, điều hướng bàn phím và làm rõ cảnh báo tải lỗi.
+
+7. AI CẦN NÂNG CẤP GÌ? THỨ TỰ THỰC HIỆN ĐỀ XUẤT
+
+Giai đoạn 1 — dữ liệu đúng và tính năng dễ thấy.
+1) Sửa A–D và phân trang My Work, có test reviewer-only, >50 việc,
+   trạng thái tạm dừng/mới/đang làm và ranh giới ngày theo múi giờ.
+2) Thêm khu vực “AI hỗ trợ” ngay trên My Work; hiển thị đã bật/chưa
+   được cấp quyền/hết hạn mức/chưa cấu hình, kèm đường dẫn cấu hình.
+3) Thay container bằng web/API tương thích và migration theo runbook
+   trong một đợt triển khai riêng; kiểm thử lại bản được phục vụ thực tế.
+
+Giai đoạn 2 — trợ lý hành động trên My Work.
+4) Ba tác vụ: “Ưu tiên việc hôm nay”, “Phân tích việc quá hạn/vướng”,
+   “Soạn kế hoạch giao việc”. Kết quả nêu dữ kiện, liên kết việc và
+   lý do; không biến gợi ý thành cam kết dự báo.
+5) My Work gom nhiều workspace: bắt buộc chọn workspace/phạm vi khi
+   dùng AI và xác định ngân sách sẽ trừ. Chỉ gửi dữ liệu người dùng
+   đang được quyền đọc; không mặc định lấy báo cáo cả công ty.
+6) Tái sử dụng ngân sách/ledger và hàng đợi hiện có. Xem trước bản nháp,
+   người nhận, hạn, quyền và credit trước xác nhận; không tự nâng quyền.
+
+Giai đoạn 3 — giao việc và tự động hóa nâng cao.
+7) Dùng thuật toán hiện tại tạo danh sách ứng viên hợp lệ; AI chỉ giải
+   thích/đề xuất trong danh sách đó. Hiển thị tải việc và nguồn dữ liệu;
+   quyền/quota phải được kiểm tra lại khi xác nhận.
+8) Tự giao có công tắc mặc định tắt, nhóm đã duyệt, sức chứa, giờ làm,
+   nhật ký và cách dừng. Không dùng chia sẻ mật khẩu để thay cộng tác.
+9) Bản tin nhắc việc cá nhân, cảnh báo vướng và đề xuất điều chỉnh hạn.
+   Dự báo trễ hạn cần đủ lịch sử và kiểm định chất lượng riêng trước
+   khi được giới thiệu là khả năng dự báo.
+
+8. KIỂM CHỨNG LẦN NÀY VÀ GIỚI HẠN
+
+- Chrome chạy MyWork React component thực cùng Tailwind CSS sản phẩm,
+  dữ liệu truy vấn tổng hợp, không ghi API/database thực tế.
+- Desktop 1440: 3 cột. Tablet 820: 2 cột. Mobile 390: 1 cột.
+- Giữ đủ 7 nhóm và 11 thẻ giao việc của fixture; tiêu đề dài xuống dòng;
+  không tràn ngang; không pageerror. Có kiểm tra liên kết task/workspace.
+- Đã xem ảnh desktop và mobile. Ảnh trong screenshots/ là màn hình
+  component kiểm thử, không phải ảnh chứng minh localhost:8080 đã cập nhật.
+- TypeScript web: vẫn 125 lỗi nền; không có chẩn đoán mới so baseline.
+  Đây là PASS so sánh hồi quy, không phải toàn bộ web build xanh.
+- git diff --check đạt tại thời điểm kiểm tra.
+- Các ca AI/DB/SMTP/full browser từ đợt trước KHÔNG được tính là mới
+  chạy lại ở đây. Hồ sơ trước có 134 ca nghiệp vụ, dùng provider AI
+  HTTP giả lập có đầu ra xác định; chưa kiểm định chất lượng AI thật.
+- Chưa test tài khoản Bao118221@gmail.com, email internet, production
+  hoặc toàn bộ chức năng khác trong lần chỉnh layout này.
+- Không sửa các điểm nghiệp vụ A–F hoặc thêm AI mới trong lần này.
+
+TỆP KÈM THEO
+LAYOUT_CHECK.json: kết quả bố cục và lỗi JavaScript.
+TYPECHECK_COMPARISON.json: so sánh lỗi TypeScript với baseline.
+web-typecheck.json/log: diagnostic đầy đủ.
+RUNTIME_HTTP.json: trạng thái các route tại localhost:8080.
+REDIS_LOG.txt: lỗi AOF của Redis local quan sát khi kết thúc.
+screenshots/: desktop, tablet, mobile.
+tools/: script dựng component kiểm thử và kiểm tra bố cục.
+../work-saas-upgrade-2026-11-29/: hồ sơ kiểm thử 12 prompt trước.

@@ -1,0 +1,51 @@
+{
+  "transaction": "READ ONLY",
+  "scope": "Only organizations linked to the supplied email",
+  "checklist_columns_missing": [
+    "assignee_id",
+    "start_date",
+    "due_date"
+  ],
+  "results": [
+    {
+      "rows": [],
+      "section": "scoped_tasks"
+    },
+    {
+      "rows": [],
+      "section": "target_notifications"
+    },
+    {
+      "rows": [
+        {
+          "finished_at": "2026-11-20T09:26:44.119507+00:00",
+          "migration_name": "20261113100000_work_management_custom_fields",
+          "rolled_back_at": null
+        },
+        {
+          "finished_at": "2026-08-05T04:16:53.510347+00:00",
+          "migration_name": "20260805120000_work_management_insights",
+          "rolled_back_at": null
+        },
+        {
+          "finished_at": "2026-08-05T03:45:58.393459+00:00",
+          "migration_name": "20260805110000_work_management_collab",
+          "rolled_back_at": null
+        },
+        {
+          "finished_at": "2026-08-05T02:26:58.517974+00:00",
+          "migration_name": "20260805090000_work_management",
+          "rolled_back_at": null
+        }
+      ],
+      "section": "migration_status"
+    },
+    {
+      "section": "database_identity",
+      "database": "marketingspa",
+      "readonly": "on"
+    }
+  ],
+  "environment": "LOCAL PostgreSQL container; NOT the API configured database",
+  "not_authoritative_for_runtime_account": true
+}

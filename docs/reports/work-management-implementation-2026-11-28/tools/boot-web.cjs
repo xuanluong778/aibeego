@@ -1,0 +1,5 @@
+const fs=require('fs'),{spawnSync}=require('child_process');const config='/qa/apps/web/next.config.js';let s=fs.readFileSync(config,'utf8');if(!s.includes('WORK_QA_PROXY'))fs.appendFileSync(config,`
+// WORK_QA_PROXY: disposable container only
+const originalWorkQaConfig = module.exports;
+module.exports = phase => { const c = typeof originalWorkQaConfig === 'function' ? originalWorkQaConfig(phase) : originalWorkQaConfig; c.skipTrailingSlashRedirect = true; const previous = c.rewrites; c.rewrites = async () => [{source:'/api/v1/:path*',destination:'http://127.0.0.1:4000/api/v1/:path*'},{source:'/socket.io/:path*',destination:'http://127.0.0.1:4000/socket.io/:path*'},...(previous ? await previous() : [])]; return c; };
+`);const r=spawnSync(process.execPath,['/qa/apps/web/node_modules/next/dist/bin/next','dev','-p','3000','-H','0.0.0.0'],{cwd:'/qa/apps/web',stdio:'inherit',env:{...process.env,NODE_ENV:'development',NODE_OPTIONS:'--max-old-space-size=2048'}});process.exit(r.status||0);

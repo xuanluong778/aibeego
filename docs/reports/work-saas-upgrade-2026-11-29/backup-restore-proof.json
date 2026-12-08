@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "source": "work_saas_migration_1796011848277",
+  "restored": "work_saas_migration_1796011848277_restore",
+  "backup": "synthetic-migration-backup.dump",
+  "scope": "Synthetic QA database only, no customer or production data",
+  "legacyRowsMatch": true
+}

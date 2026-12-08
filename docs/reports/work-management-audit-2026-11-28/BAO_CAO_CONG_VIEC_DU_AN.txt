@@ -1,0 +1,227 @@
+﻿AIBEEGO — RÀ SOÁT CÔNG VIỆC & DỰ ÁN
+28/11/2026 | Asia/Saigon
+CHỈ BÁO CÁO / ĐỀ XUẤT — KHÔNG SỬA CODE HAY DỮ LIỆU.
+
+KẾT LUẬN ĐÚNG CASE BAO
+Task Tạo content, dự án aibeego, cột Lượng, checklist Content AI trùng ảnh.
+User Bao thuộc workspace B 3516b5ee-189b-4a5b-9095-28700e08a64e, OWNER tại B, employeeId=null.
+Task và Employee Bao được gán thuộc workspace A 5756b22e-c568-4a9f-b5d4-3e4d1a2e03a0. Employee A chưa có User liên kết.
+Task ID: 3d180322-d478-42e5-968e-a20f7a8007a0; employee A: bb6efc3a-5435-4ee0-bea0-f7794f62ba72.
+Đã có hai thông báo TASK_ASSIGNED chưa đọc cho employee A. Không phải chưa tạo thông báo.
+Tăng write không giải quyết tenant mismatch; cần membership và lời mời đúng workspace, giữ dữ liệu/quyền B.
+Email góc trái modal là primary assignee, không chứng minh đang đăng nhập Bao.
+
+PHÁT HIỆN
+
+WM-01 [P0] Giao cho hồ sơ HRM ở tổ chức A, tài khoản Bao đăng nhập ở tổ chức B
+Đã xác nhận bằng dữ liệu runtime và code
+Thẻ Tạo content được gán employee bb6efc3a…ba72 trong tổ chức 5756b22e…03a0. User bao118221@gmail.com thuộc tổ chức 3516b5ee…64e, role OWNER ở tổ chức B, employeeId=null. Hai hồ sơ nhân viên trùng email ở hai tổ chức đều chưa liên kết User. Task và hai thông báo TASK_ASSIGNED chưa đọc đã tồn tại trong A.
+Ảnh hưởng: GET task lọc organizationId của tài khoản nên không tìm thấy thẻ A; My Work trong B không lấy việc A. OWNER của B không phải thành viên hay chủ việc của A. Đây là sai lệch định danh/cộng tác, không phải thông báo chưa được tạo.
+Phương án: Bổ sung membership/invitation theo workspace, giữ tài khoản và dữ liệu B; mời Bao tham gia A và liên kết đúng employee A sau chấp nhận. Không đổi User.organizationId, không gán employee khác org, không bỏ tenant filter.
+Bằng chứng: apps/api/src/work-management/work-management.service.ts:302; apps/api/src/auth/auth.service.ts:1182; packages/database/prisma/schema.prisma:1008; apps/api/src/hrm/hrm-employees.service.ts:319
+
+WM-02 [P0] Quyền sửa đang cho phép xóa task và thay cấu trúc checklist
+Đã xác nhận code + mô phỏng phương thức gốc
+DELETE task yêu cầu work.task.write; service dùng assertCanWriteTask. Helper chấp nhận creator, assigner, assignee và watcher. Nếu một watcher có quyền write toàn module, họ có thể soft-delete task; không cần work.task.manage hay grant delete riêng. Checklist cũng được thay nguyên danh sách qua PATCH task.
+Ảnh hưởng: Không đáp ứng yêu cầu người nhận chỉ xem/sửa và chỉ người giao được thêm/xóa hạng mục. Watcher không đồng nghĩa read-only.
+Phương án: Backend kiểm tra quyền theo hành động và đối tượng: task owner riêng, checklist structure chỉ owner; file-delete grant riêng. Áp dụng object policy cả với role quản trị thông thường; ngoại lệ quản trị phải có quy trình/audit riêng.
+Bằng chứng: apps/api/src/work-management/work-management.controller.ts:158; apps/api/src/work-management/work-management.scope.ts:105; apps/api/src/work-management/work-management.service.ts:673; apps/api/src/work-management/work-management.service.ts:479
+
+WM-03 [P0] Quyền xóa file dựa uploader/role, chưa dựa ủy quyền của người giao
+Đã xác nhận code; thẻ đang xét không có file để thử xóa
+softDeleteAttachment cho uploader hoặc canManageAnyTask xóa sau kiểm tra truy cập; không có grant theo task do người giao cấp. Người giao không thuộc nhóm quản trị và không upload file có thể không xóa được; uploader có thể xóa file của mình dù người giao không cấp delete.
+Ảnh hưởng: Không thể biểu diễn chính xác chỉ xem/chỉnh sửa/cấp riêng quyền xóa file. Không kiểm thử DELETE thực tế trên dữ liệu.
+Phương án: task.owner hoặc task-scoped attachment.delete grant mới được xóa file. Mặc định editor, assignee, watcher và uploader không có quyền xóa file. Giữ soft delete, lịch sử và khôi phục.
+Bằng chứng: apps/api/src/work-management/work-collab.service.ts:413; apps/api/src/work-management/work-management.scope.ts:19; packages/database/prisma/schema.prisma:6261
+
+WM-04 [P1] Liên kết tài khoản–nhân viên được xử lý không nhất quán
+Đã xác nhận code + mô phỏng phương thức gốc
+JWT validateUser trả thẳng User.employeeId. My Work có fallback Employee theo email trong cùng org, nhưng listNotifications trả [] ngay khi employeeId=null; scope task thường chỉ đọc employeeId. resolveLinkedEmployeeId hiện được dùng ở createComment, có persistUserLink, không phải resolver thống nhất.
+Ảnh hưởng: Cùng một tài khoản có thể thấy một phần dữ liệu nhưng không có thông báo hoặc bị chặn thao tác. Fallback cùng org cũng không thể giải quyết case khác org của Bao.
+Phương án: Dùng một AuthContext/Membership resolver thống nhất, có kiểm tra trạng thái, workspace, role và employee link; không tự liên kết chéo org bằng email. Quy hoạch chuyển khỏi phụ thuộc HRM cho quyền cộng tác.
+Bằng chứng: apps/api/src/auth/auth.service.ts:1170; apps/api/src/work-management/work-insights.service.ts:99; apps/api/src/work-management/work-collab.service.ts:80; apps/api/src/work-management/work-collab.service.ts:142; apps/api/src/work-management/work-management.scope.ts:57
+
+WM-05 [P1] Việc NEW không deadline và việc chỉ được giao checklist có thể biến mất khỏi My Work
+Đã xác nhận code + 2 mô phỏng trên phương thức gốc
+Các bucket chỉ gồm tới hạn, sắp tới, quá hạn, inProgress, pendingReview, done và assignedByMe. Việc NEW/ASSIGNED được giao nhưng chưa có deadline không vào bucket nào nếu người nhận không đồng thời là assigner. isMineAssigned chỉ xét assignee cấp task, không xét checklist assignee; watcher cũng không có bucket.
+Ảnh hưởng: Ngay cả sau khi sửa membership, Tạo content vẫn có nguy cơ không xuất hiện: hiện NEW, không deadline. Người giao checklist qua watcher có thể mở thẻ từ nơi khác nhưng không có việc trong Inbox.
+Phương án: Thêm Inbox/Tất cả được giao, Mới nhận, Chưa đặt hạn, Được giao hạng mục và Theo dõi. Query trực tiếp quan hệ checklist với định danh thành viên; danh sách tổng là nguồn đầy đủ, bucket thời hạn chỉ là bộ lọc.
+Bằng chứng: apps/api/src/work-management/work-insights.service.ts:159; apps/api/src/work-management/work-insights.service.ts:194; apps/web/src/app/(app)/work-management/insights-ui.tsx:162
+
+WM-06 [P1] Dòng công việc trong My Work chưa mở chi tiết
+Đã xác nhận UI source
+TaskList hiển thị li/p/div tiêu đề và badge, không có Link, onClick mở thẻ hay nút mở chi tiết.
+Ảnh hưởng: Thấy được tên việc vẫn chưa hoàn thành yêu cầu truy cập nội dung và chỉnh sửa.
+Phương án: Liên kết sâu chứa workspaceId/projectId/taskId; mở modal hoặc trang detail sau khi kiểm tra quyền. Hỗ trợ Enter, mở tab mới và thông báo rõ quyền hiện tại.
+Bằng chứng: apps/web/src/app/(app)/work-management/insights-ui.tsx:36; apps/web/src/app/(app)/work-management/page.tsx:266
+
+WM-07 [P1] Giao checklist khi tạo/sửa khác nhau; grant watcher tự thêm chưa có cơ chế thu hồi
+Đã xác nhận code; chưa tái hiện ghi trên DB thật
+createTask lưu checklist assignee nhưng chỉ tạo watcherIds do client gửi và chỉ notify assignee cấp task. updateTask tự thêm checklist assignee vào watchers và thông báo người mới; khi bỏ giao checklist không tự loại watcher đã thêm. Watcher không lưu nguồn cấp quyền.
+Ảnh hưởng: Tạo mới có thể không cho người nhận checklist quyền xem/thông báo; gỡ giao có thể vẫn để quyền xem/sửa/xóa theo helper hiện hành.
+Phương án: Dùng quan hệ checklist hoặc grant có nguồn gốc assignment để suy ra quyền; create/update/unassign cùng một service, có transaction và thu hồi quyền dẫn xuất nhưng giữ grant thủ công còn hiệu lực.
+Bằng chứng: apps/api/src/work-management/work-management.service.ts:349; apps/api/src/work-management/work-management.service.ts:448; apps/api/src/work-management/work-management.service.ts:526; packages/database/prisma/schema.prisma:6200
+
+WM-08 [P1] PATCH checklist xóa/tạo lại toàn bộ, bỏ ID và không có version chống ghi đè
+Đã xác nhận cơ chế cập nhật; rủi ro đồng thời chưa thử ghi thật
+DTO nhận id nhưng updateTask deleteMany rồi create lại, không dùng item.id. Frontend persistChecklist gửi cả mảng mỗi lần tick/sửa. Không có expectedVersion/If-Match trong DTO.
+Ảnh hưởng: ID checklist thay đổi và có thể mất thay đổi của người khác khi hai người cùng thao tác; atomic nested write không ngăn lost update.
+Phương án: Giữ ID, PATCH item/status riêng, diff thêm/sửa/xóa trong transaction; version tăng tường minh, 409 khi xung đột. Xóa item có audit và soft delete theo policy.
+Bằng chứng: apps/api/src/work-management/work-management.service.ts:479; apps/api/src/work-management/dto/work-management.dto.ts:90; apps/web/src/components/work-management/work-task-detail-modal.tsx:418
+
+WM-09 [P1] assignerId hiện là trường sửa được, không nên dùng làm owner bất biến
+Đã xác nhận code; rủi ro cần tránh khi thiết kế ACL mới
+Người qua được assertCanWriteTask có thể gửi assignerId thuộc cùng tổ chức; update không yêu cầu owner/chuyển quyền riêng.
+Ảnh hưởng: Nếu chỉ thêm điều kiện chỉ assigner được xóa nhưng vẫn cho editor tự đổi assigner, cơ chế mới sẽ không an toàn.
+Phương án: Tách createdByUserId/ownerMembershipId bất biến khỏi người điều phối giao việc. Chuyển chủ việc qua endpoint, xác nhận và audit riêng; khóa field nhạy cảm theo capability.
+Bằng chứng: apps/api/src/work-management/work-management.service.ts:429; apps/api/src/work-management/work-management.service.ts:497; apps/api/src/work-management/dto/work-management.dto.ts:193
+
+WM-10 [P1] UI chưa dùng bộ quyền hiệu lực theo người dùng/task/item/file
+Đã xác nhận UI và serializer
+Modal chỉ tính canReview theo role/assigner; nút sửa mô tả, thêm/xóa checklist, gán người và loại file không nhận capabilities theo tài nguyên. serializeTask trả canSubmitReview/canReview theo trạng thái, không phải toàn bộ quyền của người gọi.
+Ảnh hưởng: Người chỉ xem vẫn thấy thao tác sửa/xóa; lỗi 403 khó hiểu hoặc thao tác được cho phép quá rộng. Chặn nút ở UI riêng lẻ cũng không bảo vệ API.
+Phương án: Backend trả effectiveCapabilities; frontend thống nhất đọc chúng để hiện/khóa nút và giải thích. Backend luôn kiểm tra lại trên từng mutation.
+Bằng chứng: apps/web/src/components/work-management/work-task-detail-modal.tsx:207; apps/web/src/components/work-management/work-task-detail-modal.tsx:925; apps/web/src/components/work-management/work-task-detail-modal.tsx:982; apps/web/src/components/work-management/work-task-detail-modal.tsx:1246; apps/api/src/work-management/work-management.service.ts:832
+
+WM-11 [P1] Chưa có membership/ACL dự án để chia sẻ đúng phạm vi
+Khoảng trống mô hình, cần thiết nếu triển khai dự án riêng tư
+WorkProject chưa có WorkProjectMember; listProjects lọc org nhưng trả toàn bộ tên và đếm task, không theo task visibility. Manager/HR/Owner có đường quyền rộng. Cơ chế hiện tại phù hợp mô hình nội bộ đơn giản, chưa đủ cho dự án riêng tư/khách được mời.
+Ảnh hưởng: Không thể mời Bao chỉ vào một dự án/thẻ và giữ kín dự án khác bằng cấu hình hiện có. Không kết luận có lộ chéo tenant: tenant filtering vẫn có.
+Phương án: Project visibility + ProjectMember và TaskGrant rõ ràng; count/search/calendar/file/report đều dùng cùng policy. Guest chỉ thấy phạm vi được chia sẻ.
+Bằng chứng: packages/database/prisma/schema.prisma:6032; apps/api/src/work-management/work-management.service.ts:68; apps/api/src/work-management/work-collab.service.ts:845
+
+WM-12 [P2] Thông báo cần hoàn thiện vòng đời và liên kết mở việc
+Đã xác nhận code; không phải nguyên nhân gốc của case Bao
+notify ghi DB WorkNotification với recipient Employee; hook polling 60 giây. Task save và notify chưa cùng transaction/outbox. Bell đánh dấu đã đọc trước khi biết mở thẻ thành công.
+Ảnh hưởng: Có thể trễ nhận thông báo, mất tính nguyên tử hoặc đánh dấu đã đọc dù mở thất bại. Case này thông báo đã tồn tại, không nên quy ngay cho Redis/realtime.
+Phương án: Recipient membership/user đã xác minh, outbox cùng transaction, idempotency; realtime có polling dự phòng, deep link workspace, xử lý quyền và trạng thái đọc nhất quán.
+Bằng chứng: apps/api/src/work-management/work-collab.service.ts:49; apps/api/src/work-management/work-management.service.ts:513; apps/web/src/hooks/use-work-management.ts:309; apps/web/src/components/work-management/work-task-collab.tsx:189
+
+WM-13 [P2] Email góc trái modal là người được giao, không xác nhận tài khoản đang đăng nhập
+Đã xác nhận từ UI source và dữ liệu trùng ảnh
+primaryName lấy người thực hiện đầu tiên trước rồi mới fallback assigner; dropdown thay assigneeIds. Hồ sơ employee A có name là bao118221@gmail.com nên hiện như ảnh.
+Ảnh hưởng: Dễ nhầm đang ở Profile Bao dù chỉ đang chọn Bao là người thực hiện. Ảnh khớp task/project/column/checklist nhưng không chứng minh session người nhận đã mở được việc.
+Phương án: Tách nhãn Người giao / Người thực hiện / Người theo dõi; hiển thị workspace đang dùng và trạng thái đã tham gia/chờ mời. Profile đăng nhập nằm ở vị trí riêng.
+Bằng chứng: apps/web/src/components/work-management/work-task-detail-modal.tsx:330; apps/web/src/components/work-management/work-task-detail-modal.tsx:718
+
+QUYỀN ĐỀ XUẤT
+Chỉ chủ việc được thêm/xóa checklist và hạng mục. Editor không có quyền xóa file kể cả file mình upload. Cấp file-delete riêng theo task mới được xóa.
+Chủ việc khác role OWNER của tổ chức. Quyền xóa file tách khỏi quyền thêm/xóa hạng mục.
+Xem nội dung và tải file được phép | Chủ: Có | Viewer: Có | Editor: Có | Editor+xóa file: Có
+Sửa mô tả/kết quả theo phạm vi được cấp | Chủ: Có | Viewer: Không | Editor: Có | Editor+xóa file: Có
+Tick/đổi tiến độ hạng mục được giao cho mình | Chủ: Tất cả mục | Viewer: Không | Editor: Mục của mình | Editor+xóa file: Mục của mình
+Bình luận và upload file | Chủ: Có | Viewer: Không | Editor: Có | Editor+xóa file: Có
+Thêm/xóa checklist hoặc hạng mục | Chủ: Có | Viewer: Không | Editor: Không | Editor+xóa file: Không
+Đổi người nhận, hạn cam kết, người duyệt | Chủ: Có | Viewer: Không | Editor: Không mặc định | Editor+xóa file: Không mặc định
+Xóa file kể cả file mình upload | Chủ: Có | Viewer: Không | Editor: Không | Editor+xóa file: Chỉ task được cấp
+Xóa/lưu trữ toàn bộ công việc | Chủ: Có | Viewer: Không | Editor: Không | Editor+xóa file: Không mặc định
+Cấp/thu hồi quyền hoặc chuyển chủ việc | Chủ: Có | Viewer: Không | Editor: Không | Editor+xóa file: Không
+
+LUỒNG SỬ DỤNG
+Khi chọn người nhận: hiện Họ tên · email · workspace · trạng thái Đã tham gia/Chờ mời/Chưa liên kết. HrmEmployee đã có field user nhưng WorkEmployeePicker hiện làm mất thông tin này khi chuyển sang EmployeeOption.
+Sau giao: người giao thấy Đã lưu phân công, Chờ chấp nhận hoặc Đã cấp truy cập; không hiển thị giao thành công tới tài khoản nếu chỉ vừa tạo một hồ sơ HRM.
+Profile giữ một định danh đăng nhập; người nhận chọn workspace A hoặc mở Inbox tổng có nhãn workspace. Tất cả được giao gồm cả NEW/ASSIGNED chưa deadline; Được giao hạng mục và Theo dõi là các nhóm riêng.
+Dòng task là Link/nút mở chi tiết. Khi bấm notification ở workspace khác, chọn đúng ngữ cảnh được phép, tải task thành công rồi cập nhật trạng thái đọc theo quy tắc đã định.
+Trong modal: tách Người giao, Người thực hiện, Người theo dõi, nhãn quyền Chỉ xem/Chỉnh sửa/Có quyền xóa file. Email góc trái hiện tại là primary assignee, không phải chứng cứ đang đăng nhập Bao.
+Editor đọc đủ ngữ cảnh công việc được chia sẻ, sửa mô tả/kết quả được phép, tick mục của mình, bình luận/upload; không thêm/xóa cấu trúc, không tự đổi hạn cam kết/người nhận và không xóa file nếu chưa được cấp.
+Phân biệt Đã giao/Đã nhận/Đang thực hiện/Gửi duyệt/Hoàn thành. Việc có nhiều người nên lưu trạng thái nhận việc theo từng assignment; không lấy một avatar hoặc một tick để suy ra tất cả đã hoàn thành.
+Khi quyền thay đổi: khóa thao tác ngay theo capabilities mới, báo lý do và cách liên hệ chủ việc; backend vẫn kiểm tra mỗi mutation. Hai người cùng sửa nhận 409/so sánh phiên bản thay vì ghi đè im lặng.
+
+NỀN ĐÃ CÓ
+Đã có trong source: Project/Kanban, nhiều người thực hiện, watchers, checklist với người nhận/ngày, bình luận/mention/reply và file.
+Đã có nền workflow: gửi duyệt, duyệt/yêu cầu sửa, lịch sử trạng thái, Calendar, Dashboard/Workload, timer/time log, recurrence/nhắc hạn và WorkAuditLog.
+Khoảng trống cần ưu tiên: thành viên workspace/user thật, quyền theo hành động, chủ việc bất biến, Inbox đủ việc và an toàn khi nhiều người chỉnh cùng lúc. Không cần viết lại toàn bộ giao diện để giải quyết lỗi gốc.
+
+KIẾN TRÚC
+OrganizationMembership: userId + organizationId + roleId + employeeId tùy chọn + trạng thái; unique(userId,organizationId). User hiện tại vẫn giữ workspace mặc định, không còn là giới hạn duy nhất của quyền.
+WorkspaceInvitation: Email đã xác minh, org, người mời, role/phạm vi mời, token hash, expiry, accepted/revoked; tài khoản đã tồn tại nhận lời mời thay vì tạo User trùng.
+WorkProjectMember / TaskGrant: Thành viên dự án, vai trò và grant theo hành động/tài nguyên; private project và task guest. Ràng buộc cùng tenant cho project/task/member.
+Task ownership và capabilities: ownerMembershipId bất biến; createdByUserId để audit; assigner là vai trò nghiệp vụ. read, content.edit, checklist.toggle_assigned, checklist.structure.manage, attachment.upload/download/delete, task.archive/delete, access.manage tách riêng.
+Checklist mutation + version: Giữ item.id; update field/status theo item; task/item version tăng rõ ràng; expectedVersion + 409. Checklist group/soft delete có thể bổ sung theo nhu cầu.
+Notification + outbox: Recipient là member/user thực, không chỉ HRM employee. Assignment event và grant cùng transaction; consumer dedup/retry, deep link workspace, realtime kèm polling.
+Auth/cache/audit/seat quota: Auth validate membership ở workspace đang dùng; cache key có user+workspace+permission version. Audit actor user/member thực. Tính quota thành viên theo workspace phù hợp PlanPolicy, không nhân bản User.
+
+API ĐỀ XUẤT
+POST /workspaces/:id/invitations — Mời user đã có tài khoản tham gia workspace; endpoint mới được đề xuất.
+POST /invitations/:id/accept — Xác minh người nhận, tạo membership; không đổi workspace sở hữu cũ.
+GET /work-management/tasks/:id — Đọc task trong active workspace; trả effectiveCapabilities và lý do giới hạn.
+PATCH /work-management/tasks/:id — Allowlist field theo capability + expectedVersion; không cho editor tự đổi owner/assigner để tăng quyền.
+POST /tasks/:id/checklists/:checklistId/items — Chỉ chủ việc được thêm cấu trúc theo chính sách mặc định.
+PATCH /checklist-items/:id/status — Chỉ tick mục được giao hoặc quyền tương ứng; không gửi/xóa toàn bộ mảng.
+DELETE /checklist-items/:id — Chỉ chủ việc, soft delete + audit; quyền riêng nếu mở rộng co-manager về sau.
+DELETE /work-management/files/:id — Chủ việc hoặc grant attachment.delete của task; uploader không tự có quyền xóa.
+POST /tasks/:id/access-grants — Chủ việc cấp/thu hồi quyền file hoặc quyền nội dung theo member; không tự nâng quyền.
+POST /tasks/:id/transfer-ownership — Thao tác chuyển chủ riêng, xác nhận và audit; không nằm trong PATCH nội dung thông thường.
+
+MIGRATION / ROLLOUT
+Chạy dry-run kiểm kê user/employee/task/notification theo tenant; đánh dấu hồ sơ chưa liên kết và trùng email giữa workspace. Không tự cấp quyền cho các bản ghi khớp email khác tổ chức.
+Tạo OrganizationMembership cho người dùng trong workspace hiện có, giữ role và dữ liệu hiện hành. User Bao vẫn là OWNER của B; không sửa User.organizationId để lấy việc A.
+Tạo lời mời Bao vào A từ chủ thể có quyền trong A. Chỉ sau Bao chấp nhận và email được xác minh mới tạo membership A/employee link A và cấp quyền đúng project/task. Luồng HRM createAccount hiện tại sẽ báo Email đã được sử dụng vì email đã có User.
+Backfill task members/grant từ quan hệ đã xác minh, giữ UUID task/item/file và lịch sử. Nguồn grant từ task assignee/checklist/manual watcher phải tách được để thu hồi đúng; trường hợp mơ hồ cần duyệt thủ công.
+Thêm policy, version, capabilities, outbox qua migration có phiên bản và kiểm thử. Bảo toàn FK cùng tenant; refresh/generated Prisma client đi cùng schema phù hợp.
+Thay AuthContext và cache theo user + activeWorkspace + membership version; cập nhật React Query keys, clear dữ liệu khi logout/chuyển workspace. Không tin workspaceId do client gửi nếu chưa kiểm tra membership.
+Đối chiếu shadow/QA quyền cũ–mới trước bật; không dùng rollback mở lại quyền xóa rộng nếu đã có thu hồi quyền. Có backup, hướng dẫn quay lui và các ca âm tính về tenant/ACL.
+Chỉ nghiệm thu sau bộ 22 ca bên dưới trên dữ liệu QA tách biệt và hai session độc lập; không dùng dữ liệu thật để thử DELETE hoặc gửi thông báo hàng loạt.
+
+LỘ TRÌNH
+P0 — Đúng người, đúng workspace, khóa thao tác phá hủy
+Đầu ra: Bao nhận được việc trong A qua cùng tài khoản, dữ liệu/quyền ở B còn nguyên; viewer/editor không xóa được item/file bằng gọi API trực tiếp.
+Tạo membership/invite cho tài khoản đã tồn tại; trạng thái chờ mời/chấp nhận; không tự liên kết theo email khác org.
+AuthContext theo membership/workspace và cơ chế chọn workspace; bảo toàn role OWNER của Bao ở B, cấp role phù hợp trong A.
+Policy owner + quyền theo hành động; checklist structure chỉ người giao theo yêu cầu, attachment.delete cấp riêng; áp dụng cả backend.
+Inbox đầy đủ cho NEW/no-deadline/checklist và mở chi tiết từ My Work/notification.
+
+P1 — Cộng tác tin cậy và quyền thống nhất
+Đầu ra: Sửa đồng thời không mất dữ liệu; UI/API/download/calendar/search thống nhất quyền; gỡ quyền có hiệu lực.
+ProjectMember/TaskGrant và effectiveCapabilities; cache key theo user/workspace/permission version.
+Giữ UUID checklist; endpoint item/status riêng; version/409; transaction và audit.
+Create/update/unassign chung một vòng đời; quyền dẫn xuất có nguồn để thu hồi đúng.
+Outbox/idempotency/realtime + polling dự phòng; thông báo nhận/mở/đọc phân biệt.
+Soft delete và khôi phục theo policy cho checklist/file; field allowlist, chống đổi assigner để tự tăng quyền.
+
+P2 — Quản lý dự án chuyên nghiệp dựa trên nền hiện có
+Đầu ra: Theo dõi trách nhiệm, tiến độ và tải công việc rõ, không chỉ thêm nhiều màn hình.
+Chuẩn hóa nhận việc/từ chối/đổi hạn/gửi duyệt/yêu cầu sửa theo từng người và theo cả task.
+Hoàn thiện Calendar, workload, time tracking, recurrence, nhắc hạn và audit vốn đã có trong source.
+Mẫu dự án/checklist, tiêu chí hoàn thành, dependency/blocker, WIP limit và cảnh báo quá tải.
+Dashboard có việc chưa có người nhận, mới giao chưa nhận, quá hạn, chờ duyệt, thời gian xử lý; drill-down theo quyền.
+Tùy chọn co-owner/grant quản lý cấu trúc là nâng cấp riêng, không tự bật trái quy tắc hiện bạn yêu cầu.
+
+
+22 CA NGHIỆM THU ĐỀ XUẤT — CHƯA CHẠY THẬT
+AT-01 | Mời Bao đã có tài khoản ở B vào A | Chỉ sau chấp nhận mới có membership A; account/email, dữ liệu và OWNER tại B giữ nguyên.
+AT-02 | Mở thẻ Tạo content trong workspace A | Có trong Inbox, mở đúng project/thẻ, đọc được mô tả/checklist/file cho phép; editor sửa và lưu lại được.
+AT-03 | Giữ workspace B / thử ID task A khi chưa được cấp | Không trả dữ liệu A; không dùng OWNER B để vượt tenant.
+AT-04 | Viewer gọi trực tiếp PATCH/POST/DELETE | Bị từ chối mọi sửa/tick/upload/delete/grant, không chỉ ẩn nút.
+AT-05 | Editor sửa nội dung và tick mục được giao | Được thao tác đúng phạm vi; không sửa/tick mục người khác nếu không được cấp.
+AT-06 | Editor thêm/xóa checklist/item | Bị từ chối; chỉ chủ việc được thay cấu trúc theo chính sách mặc định.
+AT-07 | Editor xóa file mình hoặc người khác upload | Bị từ chối nếu không có attachment.delete rõ ràng.
+AT-08 | Được cấp attachment.delete cho một task | Xóa được file trong task đó, không xóa ở task/project khác; có audit và khôi phục.
+AT-09 | Thu hồi quyền khi tab/token/download cũ còn mở | Mutation và tải file mới bị từ chối theo quyền hiện tại; không rò qua cache/chuyển workspace.
+AT-10 | Tự PATCH assignerId/ownerId để xin quyền cao hơn | Không trở thành chủ việc hoặc cấp lại quyền cho mình.
+AT-11 | Giao checklist ngay khi tạo và khi cập nhật | Cùng quy tắc quyền đọc, Inbox và thông báo; không phụ thuộc việc tạo bằng form nào.
+AT-12 | Gỡ người khỏi checklist | Thu hồi quyền dẫn xuất, giữ grant thủ công còn hiệu lực, không để watcher tự thêm tồn tại vô hạn.
+AT-13 | Task NEW hoặc ASSIGNED chưa đặt deadline | Luôn có trong Tất cả được giao/Mới nhận, không biến mất khỏi My Work.
+AT-14 | Chỉ được giao một checklist item | Thấy item của mình và đủ ngữ cảnh parent được chia sẻ; mở được task theo quyền.
+AT-15 | Hai người sửa cùng lúc | UUID item giữ ổn định; cập nhật xung đột trả 409/merge có kiểm soát, không mất mục mới hoặc thay đổi của nhau.
+AT-16 | Bấm thông báo từ workspace khác | Chọn đúng workspace được phép; kiểm tra mở thẻ, xử lý đã đọc nhất quán, không đánh mất thông báo lỗi.
+AT-17 | Retry/restart khi giao việc | Task, grant, outbox nguyên tử; không gửi thông báo trùng cho cùng event.
+AT-18 | Project private và guest | Không thấy metadata/count/file/task khác phạm vi; search/calendar/report dùng cùng policy.
+AT-19 | Hồ sơ HRM có email nhưng chưa có tài khoản/member | Picker báo Chưa liên kết/Chờ mời; không báo đã giao tới tài khoản thành công.
+AT-20 | Review và hoàn thành | Người làm gửi duyệt; người có quyền duyệt quyết định; tick mục không tự tạo quyền xóa hay vượt trạng thái duyệt.
+AT-21 | Chuyển quyền/chủ việc | Chỉ thao tác chuyên biệt có thẩm quyền, xác nhận và audit; role ở workspace khác không lan sang.
+AT-22 | Thử desktop/mobile/keyboard và refresh | Danh sách mở được bằng chuột/Enter; nhãn sender/receiver rõ; dữ liệu đã lưu và quyền không đổi sau reload.
+
+4 SOURCE PROBE ĐÃ CHẠY
+Tham chiếu SOURCE_PROBES.json; trích phương thức từ source, DB giả lập, không mutation thật.
+
+GIỚI HẠN
+Không đăng nhập/giả mạo tài khoản Bao; không gửi lời mời hoặc bấm đánh dấu đã đọc.
+Không gọi create/update/delete API hay migration/DDL. Các query dữ liệu nằm trong transaction READ ONLY.
+Mô phỏng dùng phương thức lấy từ source và DB giả lập; không thay thế E2E hai tài khoản sau triển khai.
+DB local có schema/dữ liệu khác runtime API; không dùng làm kết luận lỗi Profile. Runtime checklist có đủ assignee/start/due.
+Thẻ đang xét không có attachment; quyền xóa file đánh giá bằng code, không xóa file thử.
+Thông báo và task phản ánh thời điểm đọc; người dùng khác có thể thao tác đồng thời.
+
+Không gọi create/update/delete, migration, grant hay đánh dấu thông báo đã đọc. Truy vấn dữ liệu READ ONLY.
+Đối chiếu không sửa code: READ_ONLY_VERIFICATION.json. Chỉ có báo cáo mới trong thư mục audit này.

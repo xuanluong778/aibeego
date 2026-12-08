@@ -1,0 +1,52 @@
+[
+  {
+    "file": "test-assistant-write.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "file": "test-assistant-write-flow.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "file": "test-assistant-tools.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "file": "test-assistant-session-tenant.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "file": "test-assistant-runtime.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "file": "test-assistant-report.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "file": "test-assistant-orchestrator.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "file": "test-assistant-domain-tools.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "file": "test-assistant-content-intent.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "file": "test-assistant-ui.ts",
+    "status": "PASS",
+    "code": 0
+  }
+]

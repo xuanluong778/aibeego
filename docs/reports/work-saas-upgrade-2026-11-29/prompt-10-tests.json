@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Disabled integrations leave existing CRM data and task behavior unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "WORK_ONLY accounts cannot enable or inspect business integration sources",
+      "status": "PASS"
+    },
+    {
+      "name": "Dry run is read-only, source-scoped and exposes no customer PII",
+      "status": "PASS"
+    },
+    {
+      "name": "Activation excludes historical events",
+      "status": "PASS"
+    },
+    {
+      "name": "Concurrent scans enqueue one durable run for each source event",
+      "status": "PASS"
+    },
+    {
+      "name": "Different same-day events create distinct tasks and assignment notifications",
+      "status": "PASS"
+    },
+    {
+      "name": "Status filters skip unmatched events and reject stale source state at delivery",
+      "status": "PASS"
+    },
+    {
+      "name": "Turning off an integration cancels an already queued event",
+      "status": "PASS"
+    },
+    {
+      "name": "Template ownership changes and source deletion are rechecked at execution",
+      "status": "PASS"
+    },
+    {
+      "name": "Source subscription loss cancels delayed integrations",
+      "status": "PASS"
+    },
+    {
+      "name": "Cross-workspace IDs never create tasks or expose private source references",
+      "status": "PASS"
+    },
+    {
+      "name": "Sales payment events use existing audit records without exposing money or customer data",
+      "status": "PASS"
+    },
+    {
+      "name": "Batch scans progress beyond the first 100 events without duplicating runs",
+      "status": "PASS"
+    },
+    {
+      "name": "Deleting a source record cancels its queued task creation",
+      "status": "PASS"
+    },
+    {
+      "name": "Crash after template task commit resumes with one task and one notification",
+      "status": "PASS"
+    }
+  ],
+  "producers": "Existing AuditService + real isolated Lead/Sales rows; business source services unchanged"
+}

@@ -1,0 +1,38 @@
+{
+  "audit_date": "2026-11-28",
+  "timezone": "Asia/Saigon",
+  "snapshot_at": "2026-11-28T09:56:48.776558+07:00",
+  "checks": {
+    "all_files_classified": true,
+    "bytes_reconciled": true,
+    "tracked_reconciled": true,
+    "no_tracked_files_in_A_or_B": true,
+    "protected_paths_never_safe": true,
+    "link_counts_reconciled": true,
+    "no_scan_errors": true,
+    "backup_duplicates_all_match": true,
+    "zip_crc_pass": true,
+    "copy_exceptions_count": true,
+    "candidate_count": true,
+    "all_report_json_parse": true,
+    "list_matches_A_CACHE": true,
+    "list_matches_B_REINSTALL": true,
+    "list_matches_B_BUILD": true,
+    "list_matches_B_DUPLICATE": true,
+    "list_matches_C_REVIEW": true,
+    "list_matches_D_KEEP": true,
+    "all_html_links_exist": true,
+    "html_rows_match": true,
+    "html_filter_logic_passed": true,
+    "no_tracked_source_changes": true,
+    "only_report_path_untracked": true
+  },
+  "passed": true,
+  "git_status": [
+    "?? docs/reports/cleanup-audit-2026-11-28/"
+  ],
+  "missing_links": [],
+  "runtime_validation": "Not established: Docker API access denied; process state not conclusively available.",
+  "visual_validation": "Headless Edge could not launch under sandbox. No screenshot or visual verification claimed.",
+  "scope": "Only report artifacts created; no code, configs, app data or Git index modified; no deletion/build/install/test/deploy/prune/migration performed."
+}

@@ -1,0 +1,173 @@
+{
+  "date": "2026-11-28",
+  "timezone": "Asia/Saigon",
+  "cleanup_completed": true,
+  "all_features_pass": false,
+  "deleted_original_files": 53576,
+  "deleted_logical_bytes": 1325869343,
+  "moved_files": 25,
+  "protected_files_verified": 3361,
+  "protected_integrity_pass": true,
+  "application_source_unchanged": true,
+  "source_verification_pass": true,
+  "http": {
+    "checked": 8,
+    "passed": 8
+  },
+  "browser": {
+    "checked": 5,
+    "passed": 5
+  },
+  "regression": {
+    "baseline_pass": 46,
+    "baseline_not_passed": 80,
+    "after_pass": 47,
+    "after_not_passed": 79,
+    "new_failures": [],
+    "timeout_before_ms": 20000,
+    "timeout_after_ms": 60000
+  },
+  "build_after_fresh_prisma": [
+    {
+      "name": "shared",
+      "code": 0,
+      "signal": null,
+      "durationMs": 32563,
+      "status": "PASS",
+      "tail": "\n"
+    },
+    {
+      "name": "database",
+      "code": 0,
+      "signal": null,
+      "durationMs": 12152,
+      "status": "PASS",
+      "tail": "\n"
+    },
+    {
+      "name": "api",
+      "code": 0,
+      "signal": null,
+      "durationMs": 109323,
+      "status": "PASS",
+      "tail": "\n"
+    },
+    {
+      "name": "worker",
+      "code": 2,
+      "signal": null,
+      "durationMs": 18136,
+      "status": "FAIL",
+      "tail": "apps/worker/src/lib/sla-breach-scan.ts(88,35): error TS2339: Property 'notifyManager' does not exist on type '{ id: string; organizationId: string; createdAt: Date; updatedAt: Date; isActive: boolean; branchId: string | null; mode: LeadAssignmentMode; employeeIds: string[]; lastIndex: number; }'.\napps/worker/src/lib/sla-breach-scan.ts(113,17): error TS2339: Property 'reassignOnSla' does not exist on type '{ id: string; organizationId: string; createdAt: Date; updatedAt: Date; isActive: boolean; branchId: string | null; mode: LeadAssignmentMode; employeeIds: string[]; lastIndex: number; }'.\napps/worker/src/lib/sla-breach-scan.ts(216,40): error TS2339: Property 'LEAST_LOADED' does not exist on type '{ BRANCH: \"BRANCH\"; EMPLOYEE: \"EMPLOYEE\"; ROUND_ROBIN: \"ROUND_ROBIN\"; }'.\napps/worker/src/lib/sla-breach-scan.ts(216,89): error TS2339: Property 'BY_SCORE' does not exist on type '{ BRANCH: \"BRANCH\"; EMPLOYEE: \"EMPLOYEE\"; ROUND_ROBIN: \"ROUND_ROBIN\"; }'.\napps/worker/src/processors/ads-autopilot.ts(40,3): error TS2305: Module '\"../lib/google-ads-api\"' has no exported member 'createLiveGoogleAdsAutopilotMutatePort'.\napps/worker/src/processors/ads-campaign-deploy.ts(18,10): error TS2305: Module '\"../lib/google-ads-api\"' has no exported member 'createLiveGoogleAdsMutatePort'.\n\n"
+    }
+  ],
+  "prisma_generation": {
+    "code": 0,
+    "status": "PASS",
+    "generatedIntoEphemeralContainerOnly": true,
+    "engine": "not generated; typecheck/build validation only"
+  },
+  "web_typecheck": {
+    "name": "web-typecheck",
+    "code": 2,
+    "signal": null,
+    "durationMs": 103259,
+    "status": "FAIL",
+    "tail": "apps/web/src/i18n/dictionaries/en.ts(2310,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(881,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(889,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(1179,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(1787,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/i18n/dictionaries/vi.ts(2311,5): error TS1117: An object literal cannot have multiple properties with the same name.\napps/web/src/lib/api-client.ts(147,42): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.\n  Type 'null' is not assignable to type 'string'.\napps/web/src/lib/api-client.ts(155,42): error TS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.\n  Type 'null' is not assignable to type 'string'.\n\n"
+  },
+  "web_build": {
+    "name": "web-build",
+    "code": 143,
+    "signal": null,
+    "error": "ETIMEDOUT",
+    "durationMs": 300008,
+    "status": "FAIL",
+    "tail": "   - Experiments (use with caution):\n     · cpus: 1\n     · optimizePackageImports\n\n   Creating an optimized production build ...\n ✓ Compiled successfully in 3.3min\n   Skipping validation of types\n   Skipping linting\n   Collecting page data ...\n\n\nspawnSync /usr/local/bin/node ETIMEDOUT"
+  },
+  "runtime": {
+    "containers": [
+      {
+        "name": "marketingspa-api",
+        "status": "running",
+        "running": true,
+        "health": null,
+        "started_at": "2026-11-28T02:07:15.616973Z"
+      },
+      {
+        "name": "marketingspa-web",
+        "status": "running",
+        "running": true,
+        "health": null,
+        "started_at": "2026-11-28T02:07:15.5250401Z"
+      },
+      {
+        "name": "marketingspa-worker",
+        "status": "running",
+        "running": true,
+        "health": null,
+        "started_at": "2026-11-28T02:07:16.0912143Z"
+      },
+      {
+        "name": "marketingspa-postgres",
+        "status": "running",
+        "running": true,
+        "health": "healthy",
+        "started_at": "2026-11-28T02:07:16.0671606Z"
+      },
+      {
+        "name": "marketingspa-redis",
+        "status": "restarting",
+        "running": true,
+        "health": "unhealthy",
+        "started_at": "2026-11-28T03:27:21.682660261Z"
+      },
+      {
+        "name": "marketingspa-nginx",
+        "status": "running",
+        "running": true,
+        "health": null,
+        "started_at": "2026-11-28T02:07:16.065775Z"
+      }
+    ],
+    "redis_aof_errors": [
+      "1:M 28 Nov 2026 03:26:21.557 # Bad file format reading the append only file appendonly.aof.4.incr.aof: make a backup of your AOF file, then use ./redis-check-aof --fix <filename.manifest>",
+      "1:M 28 Nov 2026 03:27:23.333 # Bad file format reading the append only file appendonly.aof.4.incr.aof: make a backup of your AOF file, then use ./redis-check-aof --fix <filename.manifest>"
+    ],
+    "redis_error_observed_before_cleanup": true,
+    "runtime_data_modified_by_cleanup": false
+  },
+  "retained": [
+    ".env",
+    "apps/api/uploads",
+    "node_modules",
+    "apps/api/dist",
+    "apps/worker/dist",
+    "packages/shared/dist",
+    "packages/database/dist",
+    "tmp-credit-economy-build",
+    "tmp/module-grid-build-tACsQP",
+    "marketingspa-db-full-20261111_224328.zip",
+    "backups/github-sync/marketingspa-sync-20261116.zip",
+    ".git"
+  ],
+  "disposable_snapshot_removed": true,
+  "source_space_after": {
+    "scope": "Regular files in original source tree; excludes both cleanup report directories and link targets",
+    "totals": {
+      "files": 96718,
+      "bytes": 3369700923,
+      "links": 3688,
+      "directories": 11945
+    },
+    "errors": [],
+    "temporary_validation_archive_present": false
+  },
+  "notes": [
+    "All 46 suites passing at baseline still pass. One baseline timeout passed with a longer timeout; this is not a feature fix.",
+    "Initial API build failed with stale Prisma client; regenerating a client only in an isolated container made API build pass.",
+    "Worker typecheck and web typecheck still fail. Next production build compiled but timed out after 300s while collecting page data; no complete build PASS.",
+    "Redis AOF error observed before cleanup is still present. No data repair, truncation, volume deletion or app restart was attempted.",
+    "Authenticated full business workflows and external integrations are not certified by these smoke/static/unit checks.",
+    "Gross logical bytes removed are not actual allocated disk bytes. Reports and Git metadata created during this session affect net totals."
+  ]
+}

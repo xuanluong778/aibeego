@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Operations, export and switches require the actual workspace owner",
+      "status": "PASS"
+    },
+    {
+      "name": "Versioned switches cancel queued automatic work while ordinary task CRUD remains available",
+      "status": "PASS"
+    },
+    {
+      "name": "Permanent authorization failure is canceled instead of silently replayed after access returns",
+      "status": "PASS"
+    },
+    {
+      "name": "Job listings redact payload and retry requires a reason and company scope",
+      "status": "PASS"
+    },
+    {
+      "name": "Active owners cannot be bypassed by administrative recovery",
+      "status": "PASS"
+    },
+    {
+      "name": "Recovery transfers only abandoned work, preserves content and audits the reason",
+      "status": "PASS"
+    },
+    {
+      "name": "Abandoned project recovery uses timestamp CAS",
+      "status": "PASS"
+    },
+    {
+      "name": "Old invitations cannot grant access after ownership handover",
+      "status": "PASS"
+    },
+    {
+      "name": "Primary assignee resets consistently when the owner changes the assignment set",
+      "status": "PASS"
+    },
+    {
+      "name": "Completed work must be reopened before adding a required acceptance gate",
+      "status": "PASS"
+    },
+    {
+      "name": "Task pagination visits all 1106 tasks once and excludes later insertions from the snapshot",
+      "status": "PASS"
+    },
+    {
+      "name": "Inbox counts more than 200 unread notices, pages without duplicates and marks old items directly",
+      "status": "PASS"
+    },
+    {
+      "name": "CSV exports neutralize formula strings without changing numeric values",
+      "status": "PASS"
+    }
+  ]
+}

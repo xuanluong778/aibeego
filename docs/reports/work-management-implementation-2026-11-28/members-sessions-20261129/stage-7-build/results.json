@@ -1,0 +1,26 @@
+[
+  {
+    "name": "shared",
+    "code": 0,
+    "signal": null,
+    "durationMs": 28039,
+    "status": "PASS",
+    "tail": "\n"
+  },
+  {
+    "name": "database",
+    "code": 0,
+    "signal": null,
+    "durationMs": 14663,
+    "status": "PASS",
+    "tail": "\n"
+  },
+  {
+    "name": "api",
+    "code": 0,
+    "signal": null,
+    "durationMs": 72963,
+    "status": "PASS",
+    "tail": "\n"
+  }
+]

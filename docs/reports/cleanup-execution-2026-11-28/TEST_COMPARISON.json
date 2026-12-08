@@ -1,0 +1,2063 @@
+{
+  "baseline": {
+    "pass": 46,
+    "fail": 80,
+    "timeout_ms": 20000
+  },
+  "after": {
+    "pass": 47,
+    "fail": 79,
+    "timeout_ms": 60000
+  },
+  "new_failures": [],
+  "results": [
+    {
+      "script": "scripts/test-ad-performance-metrics.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-ad-performance-metrics.cjs.log"
+    },
+    {
+      "script": "scripts/test-ai-ads-manager.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-ai-ads-manager.cjs.log"
+    },
+    {
+      "script": "scripts/test-auto-post.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-auto-post.cjs.log"
+    },
+    {
+      "script": "scripts/test-admin-credit-costs-worker.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-admin-credit-costs-worker.cjs.log"
+    },
+    {
+      "script": "scripts/test-configured-credit-costs-worker.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-configured-credit-costs-worker.cjs.log"
+    },
+    {
+      "script": "scripts/test-content-marketing-logic.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-content-marketing-logic.cjs.log"
+    },
+    {
+      "script": "scripts/test-funnel-design-toggle.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-funnel-design-toggle.cjs.log"
+    },
+    {
+      "script": "scripts/test-google-ads-optimization-engine.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-google-ads-optimization-engine.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-add-components-dnd.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-add-components-dnd.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-add-components-grid.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-add-components-grid.cjs.log"
+    },
+    {
+      "script": "scripts/test-credit-economy-worker.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-credit-economy-worker.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-agency-client-export.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-agency-client-export.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-autosave-stuck.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-autosave-stuck.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-box-duplicate-dimensions.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-box-duplicate-dimensions.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-box-free-drag-right.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-box-free-drag-right.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-fixed-panels.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-builder-fixed-panels.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-autosave-identity.cjs",
+      "before": "FAIL",
+      "after": "PASS",
+      "before_timeout": true,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-autosave-identity.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-preview-public-parity.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-builder-preview-public-parity.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-responsive.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-builder-responsive.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-toolbar.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-builder-toolbar.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-library.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-builder-library.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-upgrade.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-builder-upgrade.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-button-drag.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-button-drag.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-button-presets.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-button-presets.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-full-scroll.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-canvas-full-scroll.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-production.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-canvas-production.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-reserve-height.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-canvas-reserve-height.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-selection.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-canvas-selection.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-ux.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-canvas-ux.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-content-image-toolbar.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-content-image-toolbar.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-content-safe-area.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-content-safe-area.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-countdown-library.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-countdown-library.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-business-profile.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-business-profile.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-custom-css-per-element.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-custom-css-per-element.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-design-audit.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-design-audit.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-device-frame.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-device-frame.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-drag-resize-engine.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-drag-resize-engine.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-element-free-drag.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-element-free-drag.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-create-ai-first.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-create-ai-first.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-drag-center-guides.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-free-drag-center-guides.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-drag-move-size.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-free-drag-move-size.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-position-canvas.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-free-position-canvas.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-toggle-content-rect-and-drag-handle.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-free-toggle-content-rect-and-drag-handle.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-toggle-no-collision.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-free-toggle-no-collision.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-graphics-library.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-graphics-library.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-heading-toolbar.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-heading-toolbar.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-icon-symbols.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-icon-symbols.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inline-ai-context.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-inline-ai-context.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-element-visibility-lock.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-element-visibility-lock.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inline-edit-ready.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-inline-edit-ready.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inspector-canvas-first.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-inspector-canvas-first.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inspector-context-aware.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-inspector-context-aware.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inspector-design-tab.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-inspector-design-tab.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inspector-modes.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-inspector-modes.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-interaction-fixes.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-interaction-fixes.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-interaction-p1.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-interaction-p1.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inline-ai.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-inline-ai.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-media-modal.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-media-modal.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-next-chunk-reload.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-next-chunk-reload.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-overview-stats.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-overview-stats.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-phase2-engine.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-phase2-engine.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-phase3-catalog.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-phase3-catalog.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-lock-and-advanced-position.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-lock-and-advanced-position.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-preview-mode.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-preview-mode.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-preview-toggle.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-preview-toggle.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-premium.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-premium.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-public-free-position.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-public-free-position.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-public-meta-keep.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-public-meta-keep.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-pro.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-pro.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-resize-after-rotate.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-resize-after-rotate.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-resize-rotate.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-resize-rotate.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-background.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-section-background.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-content-overflow.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-section-content-overflow.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-publish-flush.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-publish-flush.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-library-preview.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-section-library-preview.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-overlap.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-section-overlap.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-preset-dnd.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-section-preset-dnd.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-presets-fix.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-section-presets-fix.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-elements.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-section-elements.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-rows.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-section-rows.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-sidebar-dnd.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-sidebar-dnd.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-sidebar-height-upgrade.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-sidebar-height-upgrade.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-sidebar-compact.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-sidebar-compact.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-spa-templates.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-spa-templates.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-ssrf-regression.docker.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-ssrf-regression.docker.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-space-input.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-space-input.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-bulk-dedup.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-template-bulk-dedup.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-bulk-folders.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-template-bulk-folders.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-bulk-upload.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-template-bulk-upload.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-differentiation.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-template-differentiation.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-engine.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-template-engine.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-foundation.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-template-foundation.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-gallery.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-template-gallery.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-tenant-isolation.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-tenant-isolation.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-text-toolbar.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-text-toolbar.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-ui.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-template-ui.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-title-presets.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-title-presets.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-toolbar-float.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-toolbar-float.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-toolbar-no-scroll.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-toolbar-no-scroll.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-toolbar-sidebar-edge-sync.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-toolbar-sidebar-edge-sync.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-theme-switcher.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-theme-switcher.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-url-doctor.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-url-doctor.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-undo-page-isolation.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-undo-page-isolation.cjs.log"
+    },
+    {
+      "script": "scripts/test-main-app-sidebar-collapse.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-main-app-sidebar-collapse.cjs.log"
+    },
+    {
+      "script": "scripts/test-meta-fanpage.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-meta-fanpage.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-version-restore-revision.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-version-restore-revision.cjs.log"
+    },
+    {
+      "script": "scripts/test-pro-pricing-catalog.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-pro-pricing-catalog.cjs.log"
+    },
+    {
+      "script": "scripts/test-qa-db-guard.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-qa-db-guard.cjs.log"
+    },
+    {
+      "script": "scripts/test-qa-ses-api-guard.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-qa-ses-api-guard.cjs.log"
+    },
+    {
+      "script": "scripts/test-rag-markdown.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-rag-markdown.cjs.log"
+    },
+    {
+      "script": "scripts/test-safe-json-ld-sync.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-safe-json-ld-sync.cjs.log"
+    },
+    {
+      "script": "scripts/test-safe-json-ld.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-safe-json-ld.cjs.log"
+    },
+    {
+      "script": "scripts/test-security-acceptance-scoring.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-security-acceptance-scoring.cjs.log"
+    },
+    {
+      "script": "scripts/test-sidebar-upgrade-nav.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-sidebar-upgrade-nav.cjs.log"
+    },
+    {
+      "script": "scripts/test-subscription-display.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-subscription-display.cjs.log"
+    },
+    {
+      "script": "scripts/test-work-board-filters.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-work-board-filters.cjs.log"
+    },
+    {
+      "script": "scripts/test-zalo-webhook-signature.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-zalo-webhook-signature.cjs.log"
+    },
+    {
+      "script": "scripts/test-openai-response-format.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": true,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-openai-response-format.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-element-insert-line.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-element-insert-line.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-context-menu.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-canvas-context-menu.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-element-toolbar-placement.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-element-toolbar-placement.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-header-navigation.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-header-navigation.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-pages-table-redesign.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-pages-table-redesign.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-motion.cjs",
+      "before": "FAIL",
+      "after": "FAIL",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-motion.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-export-colors.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-template-export-colors.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-library-parity.cjs",
+      "before": "PASS",
+      "after": "PASS",
+      "before_timeout": false,
+      "after_timeout": false,
+      "new_failure": false,
+      "after_log": "after/test-landing-page-section-library-parity.cjs.log"
+    }
+  ],
+  "failed_suites": [
+    {
+      "script": "scripts/test-admin-credit-costs-worker.cjs",
+      "category": "missing_module_or_fixture",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "Error: Cannot find module '/fixtures/worker-readback.json'"
+      ],
+      "log": "after/test-admin-credit-costs-worker.cjs.log"
+    },
+    {
+      "script": "scripts/test-configured-credit-costs-worker.cjs",
+      "category": "missing_module_or_fixture",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "Error: Cannot find module '/app/dist/lib/ad-url-analyze-ai'"
+      ],
+      "log": "after/test-configured-credit-costs-worker.cjs.log"
+    },
+    {
+      "script": "scripts/test-funnel-design-toggle.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL EDIT_DIRECT_UNCHANGED",
+        "FAIL DESIGN_FUNNEL_OPEN",
+        "FAIL DESIGN_FUNNEL_HIDE"
+      ],
+      "log": "after/test-funnel-design-toggle.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-add-components-grid.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL empty LeadForm control missing"
+      ],
+      "log": "after/test-landing-page-add-components-grid.cjs.log"
+    },
+    {
+      "script": "scripts/test-credit-economy-worker.cjs",
+      "category": "missing_module_or_fixture",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "Error: Cannot find module '/app/dist/lib/ad-url-analyze-ai'"
+      ],
+      "log": "after/test-credit-economy-worker.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-autosave-stuck.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "AssertionError [ERR_ASSERTION]: The validation function is expected to return \"true\". Received false",
+        "ReferenceError: authStorage is not defined",
+        "  actual: ReferenceError: authStorage is not defined"
+      ],
+      "log": "after/test-landing-page-autosave-stuck.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-fixed-panels.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL INSPECTOR_FIXED inspector docked column / floating portal; tabs retained",
+        "FAIL CANVAS_NO_OVERLAP canvas full column; toolbar floats above",
+        "FAIL DESKTOP_SCROLL page scroll + floating toolbar + inspector scroll"
+      ],
+      "log": "after/test-landing-page-builder-fixed-panels.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-preview-public-parity.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL PUBLIC_META_PROVIDER — shared meta provider wraps public/preview/canvas render tree",
+        "FAIL BLOCKS_COVERED — Hero, Benefits/List, Pricing, CTA, Guarantee, LeadForm, Image use shared primitives",
+        "PUBLIC_META_PROVIDER=FAIL"
+      ],
+      "log": "after/test-landing-page-builder-preview-public-parity.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-responsive.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL INSPECTOR_HOST_NOT_UNCONDITIONALLY_INERT — mobile/tablet portal host branch is distinct from the desktop-docked spacer branch",
+        "FAIL INSPECTOR_HOST_MOBILE_BRANCH_HAS_NO_POINTER_EVENTS_NONE — the tablet/mobile branch's className string ('relative min-h-0 min-w-0 h-[70vh] max-h-[70vh]') does not include pointer-events-none",
+        "FAIL INSPECTOR_MOBILE_HOST_HAS_BOUNDED_HEIGHT — mobile/tablet host has an explicit, bounded height so the portaled panel (height:100%) resolves correctly and can scroll internally instead of forcing the page to full-viewport height"
+      ],
+      "log": "after/test-landing-page-builder-responsive.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-toolbar.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL NO_DOUBLE_SCROLL — Viewport locked to 100dvh; no page-level scroll competing with canvas",
+        "FAIL TOOLBAR_NO_WHEEL_SCROLL — Toolbar blocks wheel scroll and stays sticky under app header",
+        "FAIL RESPONSIVE — Device switch + compact overflow-safe toolbar row"
+      ],
+      "log": "after/test-landing-page-builder-toolbar.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-library.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL TEMPLATE_PREVIEW preview modal retained",
+        "FAIL TEMPLATE_CLONE use template clones draft with new IDs",
+        "FAIL RESPONSIVE viewport switch keeps selection; no overflow"
+      ],
+      "log": "after/test-landing-page-builder-library.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-builder-upgrade.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL RESPONSIVE viewport + selection by id",
+        "FAIL UNDO_REDO history stack intact",
+        "  RESPONSIVE: 'FAIL',"
+      ],
+      "log": "after/test-landing-page-builder-upgrade.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-button-presets.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL RAIL_OPENS_PANEL — Nút bấm rail opens button presets overlay",
+        "FAIL NEXT_CONFIG_EXPORT — next.config still exports + uploads rewrite intact",
+        "BUTTON_PRESETS_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-button-presets.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-full-scroll.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL CANVAS_HEIGHT_AUTO — canvas height auto + min-height from viewport chrome",
+        "FAIL CONTENT_MOVED_UP — reduced top padding + tighter chrome offset",
+        "FAIL PAGE_SCROLL_FULL_CONTENT — desktop canvas overflow visible — page scrolls full content"
+      ],
+      "log": "after/test-landing-page-canvas-full-scroll.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-production.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL TOOLBAR_NO_OVERLAY mobile toolbar below section, canvas padding",
+        "FAIL AUTOSAVE_RACE_SAFE serial mutex + revision + no draftSpec writeback",
+        "FAIL STALE_SAVE_BLOCKED server rejects lower clientRevision"
+      ],
+      "log": "after/test-landing-page-canvas-production.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-reserve-height.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL LIVE_RESERVE_STILL_SERVES_ACTIVE_GESTURE — all 6 legitimate during-gesture call sites (cancel-cleanup, rotate/resize/move rAF, 2 gesture-start sites) are intact",
+        "FAIL CONTENT_OVERFLOW_VISIBLE_BY_DESIGN — free sections use overflow:visible + a spec-committed height (border-box) — organic content growth (e.g. a slow-loading image) intentionally does not auto-grow the canvas reserve; this predates and is unchanged by the BUG-15 fix — only an explicit resize (which does commit a new height) changes the reserve",
+        "BUG_15=FAIL"
+      ],
+      "log": "after/test-landing-page-canvas-reserve-height.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-canvas-selection.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL SHIFT_MULTI_SELECT shift+click appends to selection",
+        "FAIL SHIFT_TOGGLE shift+click selected item removes it",
+        "FAIL ONLY_ONE_TOOLBAR single toolbar host; InlineEditable does not render toolbar"
+      ],
+      "log": "after/test-landing-page-canvas-selection.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-content-image-toolbar.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL IMAGE_TOOLBAR_UI — ẢNH portal toolbar on content image select",
+        "CONTENT_IMAGE_TOOLBAR_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-content-image-toolbar.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-content-safe-area.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL DRAG_BOUNDARY — content drag clamps to safe-area; sections stay full-width",
+        "FAIL RESIZE_BOUNDARY — content resize clamped inside safe-area width",
+        "FAIL PUBLIC_GUIDES_HIDDEN — safe guides only when builder interactive/canvas handlers"
+      ],
+      "log": "after/test-landing-page-content-safe-area.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-business-profile.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL Builder UX",
+        "BUSINESS_PROFILE_LP=FAIL"
+      ],
+      "log": "after/test-landing-page-business-profile.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-design-audit.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL FREE_BODY_DRAG — free mode: body drag armed; Tự do is toggle not drag-only handle",
+        "FAIL CTA_BODY_SELECTS_CTA — CTA text body selects cta; not stolen by section free drag",
+        "LANDING_PAGE_DESIGN_AUDIT=FAIL"
+      ],
+      "log": "after/test-landing-page-design-audit.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-device-frame.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL MOBILE_REAL_VIEWPORT — Viewport sim CSS forces real mobile breakpoint (1-col), not desktop scale-down",
+        "FAIL MOBILE_SCROLL — No inner device scroll; outer canvas scrolls vertically",
+        "FAIL NO_HORIZONTAL_OVERFLOW — No horizontal overflow guards on frame + sim CSS"
+      ],
+      "log": "after/test-landing-page-device-frame.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-drag-resize-engine.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL NO_REACT_FIGHT_WHILE_DRAGGING — freeLayoutStyle omits geometry while dragging",
+        "FAIL TEXT_BOX_WH — corners set W+H; no max-width lock; old width-only scale removed",
+        "NO_REACT_FIGHT_WHILE_DRAGGING=FAIL"
+      ],
+      "log": "after/test-landing-page-drag-resize-engine.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-element-free-drag.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL SECTION_DOES_NOT_STEAL — section free-drag blocked on inline/box/cta child hits",
+        "FAIL ELEMENT_CHROME_DRAG — ElementChrome (image/button) supports free drag",
+        "SECTION_DOES_NOT_STEAL=FAIL"
+      ],
+      "log": "after/test-landing-page-element-free-drag.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-drag-center-guides.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL FREE_DRAG_XY_ROOM — expand canvas for X/Y room; preserve box size (no shrink-on-move)",
+        "  FAIL FREE_DRAG_XY_ROOM — expand canvas for X/Y room; preserve box size (no shrink-on-move)"
+      ],
+      "log": "after/test-landing-page-free-drag-center-guides.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-drag-move-size.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL CHILD_LAYOUT_PRESERVED — section size from shell rect, not text-node union",
+        "CHILD_LAYOUT_PRESERVED=FAIL",
+        "FREE_DRAG_MOVE_SIZE_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-free-drag-move-size.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-position-canvas.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL RESPONSIVE_SAFE mobile without free layout falls back to flow",
+        "FREE_POSITION_CANVAS_READY=FAIL",
+        "  FAIL RESPONSIVE_SAFE — mobile without free layout falls back to flow"
+      ],
+      "log": "after/test-landing-page-free-position-canvas.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-toggle-content-rect-and-drag-handle.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL MEASURES_CHILDREN_UNION_NOT_SHELL — a dedicated helper unions the section's direct children's boxes instead of trusting the (always-100%-wide) <section> shell itself",
+        "FAIL TOGGLE_USES_CONTENT_RECT_FOR_XY — x/y are derived from the measured visible content box, not shell.getBoundingClientRect()",
+        "FREE_SECTION_OUTSIDE_FRAME_AND_UNDRAGGABLE_FIX=FAIL"
+      ],
+      "log": "after/test-landing-page-free-toggle-content-rect-and-drag-handle.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-free-toggle-no-collision.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL BUILDER_IMPORTS_MEASURING_HELPERS — landing-page-builder.tsx imports readRect/resolveFreeSurface",
+        "FAIL SHARED_MEASURE_HELPER_PRESENT — a single measureFreeToggleLayout() computes real on-screen x/y instead of a hardcoded corner",
+        "FREE_TOGGLE_NO_COLLISION=FAIL"
+      ],
+      "log": "after/test-landing-page-free-toggle-no-collision.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-graphics-library.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL SCOPE_SAFE — next config + other rail tabs intact",
+        "REGRESSION_CHECK=FAIL",
+        "GRAPHICS_LIBRARY_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-graphics-library.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-heading-toolbar.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL HEADING_NO_TEXT_LOSS — level change keeps text + family/align/bold",
+        "FAIL HEADING_TEXT_WRAP — width on wrap only; text fills wrap and reflows",
+        "FAIL HEADING_RESIZE_SMOOTH — pointer capture + scale + rAF during heading resize"
+      ],
+      "log": "after/test-landing-page-heading-toolbar.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-icon-symbols.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL NO_FEATURES_HIJACK — Biểu tượng no longer drag-inserts Features block",
+        "NO_FEATURES_HIJACK=FAIL",
+        "ICON_SYMBOLS_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-icon-symbols.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-element-visibility-lock.cjs",
+      "category": "harness_reference_error",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "ReferenceError: escCssAttr is not defined"
+      ],
+      "log": "after/test-landing-page-element-visibility-lock.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inline-edit-ready.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL MOBILE_INLINE_EDIT tap-to-edit + toolbar below + scroll does not edit",
+        "INLINE_EDIT_READY=FAIL",
+        "  FAIL MOBILE_INLINE_EDIT — tap-to-edit + toolbar below + scroll does not edit"
+      ],
+      "log": "after/test-landing-page-inline-edit-ready.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inspector-canvas-first.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL CANVAS_FIRST_CONTENT — no duplicate text inputs; CRM/image/button/video element-aware",
+        "CANVAS_FIRST_CONTENT=FAIL",
+        "INSPECTOR_CANVAS_FIRST_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-inspector-canvas-first.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inspector-context-aware.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL CONTEXT_AWARE — selection drives content/design; design groups context-aware",
+        "FAIL CRM_UNCHANGED — FORM → CRM inspector preserved",
+        "FAIL UNDO_REDO — undo/redo intact"
+      ],
+      "log": "after/test-landing-page-inspector-context-aware.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inspector-design-tab.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL BORDER_RADIUS — border + linked/unlinked radii",
+        "FAIL FILTER — filter accordion collapsed by default",
+        "FAIL UNDO_REDO — undo/redo untouched"
+      ],
+      "log": "after/test-landing-page-inspector-design-tab.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inspector-modes.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL CANVAS_EXPAND — canvas full width — floating toolbar outside grid",
+        "FAIL MOBILE_UNCHANGED — mobile rail in-flow; floating toolbar desktop-only",
+        "FAIL DOCKED_CANVAS_SCROLL_INDEPENDENT — docked desktop uses page scroll, not inner canvas frame"
+      ],
+      "log": "after/test-landing-page-inspector-modes.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-interaction-fixes.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL SECTION_OVERLAP — free enable measures height; canvas-level reserve prevents overlap stack",
+        "FAIL HERO_FREE_SYNC — Hero slot + canvas-level free reserve sync",
+        "FAIL EMPTY_SECTION_CLICK — canvas-level free reserve; empty padding selects section"
+      ],
+      "log": "after/test-landing-page-interaction-fixes.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-interaction-p1.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL EMPTY_HIT_CLEARS_SELECTION — right-click empty canvas calls onClearSelection/deselectCanvas",
+        "FAIL MENU_ACTIONS_USE_HIT_NOT_STALE_BLOCK — Delete/Duplicate bind to this-open menuHit, not prior selectedBlock",
+        "FAIL PARSE_EMPTY_RETURNS_NULL_BLOCK — parseContextTarget yields blockId null off-block"
+      ],
+      "log": "after/test-landing-page-interaction-p1.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-inline-ai.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL 8 AI actions",
+        "INLINE_AI_LP=FAIL"
+      ],
+      "log": "after/test-landing-page-inline-ai.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-phase3-catalog.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL SIMILARITY_GATES — fail=6 warn=23 | top:website-build-build-steps↔consulting-b2b-engagement-process=100.0%; product-launch-lookbook↔cosmetics-skincare-lookbook=87.5%; seo-service-faq-authority↔website-build-faq-quote=87.5%; website-build-nav-services↔agency-portfolio-split=87.5%; product-launch-early-order↔cosmetics-skincare-early-order=86.7%",
+        "FAIL CAT_saas_CONVERSION_GOAL — bad=saas-trial-enterprise,saas-trial-process",
+        "FAIL CAT_agency_CONVERSION_GOAL — bad=agency-portfolio-modern-saas"
+      ],
+      "log": "after/test-landing-page-phase3-catalog.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-lock-and-advanced-position.cjs",
+      "category": "harness_reference_error",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "ReferenceError: escCssAttr is not defined"
+      ],
+      "log": "after/test-landing-page-lock-and-advanced-position.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-preview-mode.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL PREVIEW_HIDE_ALL_EDITOR_UI — Preview ON: body flag + AppShell hides header/sidebar; builder chrome gated off",
+        "FAIL RESTORE_BUILDER — OFF clears body flag, remounts builder chrome; undo/redo/save/publish/autosave unchanged",
+        "FAILED: PREVIEW_HIDE_ALL_EDITOR_UI, RESTORE_BUILDER"
+      ],
+      "log": "after/test-landing-page-preview-mode.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-preview-toggle.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL BUILDER_PREVIEW_BEHAVIOR — OFF shows builder chrome; ON shows preview surface; ESC exits preview",
+        "FAILED: BUILDER_PREVIEW_BEHAVIOR"
+      ],
+      "log": "after/test-landing-page-preview-toggle.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-premium.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL TEMPLATE_PREMIUM_UI dense spacing + strong hero/CTA + mobile visual",
+        "FAIL CONTENT_DEPTH subLen=162 details=3",
+        "FAIL NO_FAKE_DATA testimonials/speakers hidden on public; AI skip invent"
+      ],
+      "log": "after/test-landing-page-premium.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-pro.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL AI_GENERATE AI generate form + preview before Apply via pushHistory",
+        "FAIL AI_SELECTED_BLOCK rewrite selected block by type via ai-suggest-field",
+        "FAIL AI_UNDO AI Apply goes through pushHistory / Undo"
+      ],
+      "log": "after/test-landing-page-pro.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-resize-after-rotate.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL ROTATION_PROJECTION_PRESENT — inverse-rotation projection (by -s.rotate) applied to resize pointer delta",
+        "BUG_23=FAIL",
+        "  FAIL ROTATION_PROJECTION_PRESENT — inverse-rotation projection (by -s.rotate) applied to resize pointer delta"
+      ],
+      "log": "after/test-landing-page-resize-after-rotate.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-resize-rotate.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL UNDO_KEEP_SELECT — move/resize/rotate commit via history; no auto-deselect",
+        "  FAIL UNDO_KEEP_SELECT — move/resize/rotate commit via history; no auto-deselect"
+      ],
+      "log": "after/test-landing-page-resize-rotate.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-background.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL BACKGROUND_SELECT — empty click=section; Nền only via explicit button",
+        "BACKGROUND_SELECT=FAIL",
+        "SECTION_BACKGROUND_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-section-background.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-content-overflow.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL SHELL_USES_MIN_HEIGHT_NOT_HARD_HEIGHT — absolute free-section shell renders minHeight only — real content can grow it, never a hard height that clips background/border at a stale size",
+        "FAIL GROW_WATCHER_NEVER_SHRINKS — only commits when measured content NEEDS more room than committed (tolerance guards against 1-2px rounding); never fires to shrink",
+        "FAIL GROW_WATCHER_YIELDS_TO_LIVE_GESTURE — double-checks inside the rAF callback that no gesture started between scheduling and running — never fights an in-progress drag/resize/rotate"
+      ],
+      "log": "after/test-landing-page-section-content-overflow.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-publish-flush.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+      ],
+      "log": "after/test-landing-page-publish-flush.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-overlap.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL RESIZE_4_CORNERS — 4 corner handles resize box proportionally",
+        "FAIL TEXT_WRAP — width on wrap; text reflow; no clip",
+        "RESIZE_4_CORNERS=FAIL"
+      ],
+      "log": "after/test-landing-page-section-overlap.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-preset-dnd.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL PRESET_DRAG_START — section-preset payload + ghost preview on drag start",
+        "FAIL PRESET_DROP_INDEX — before/after/end insert index from drop edge + canvas end",
+        "FAIL PRESET_NO_DUPLICATE — suppress click-after-drag; drop stopPropagation"
+      ],
+      "log": "after/test-landing-page-section-preset-dnd.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-section-presets-fix.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL GUARANTEE_PUBLIC_RENDER — Guarantee has body default + editable; public only hides empty body",
+        "FAIL SECTION_PRESET_DND — Section mẫu supports drag & drop with drop-edge index",
+        "SECTION_PRESET_PROD_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-section-presets-fix.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-sidebar-dnd.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL CANVAS_DROP_HIGHLIGHT — section + canvas root accept drop with highlight",
+        "FAIL ELEMENT_INSERT_LINE — element drags show the #00E174 slot line and a transparent drag image",
+        "FAIL SCOPE_SAFE — next config intact; block reorder MIME untouched"
+      ],
+      "log": "after/test-landing-page-sidebar-dnd.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-sidebar-height-upgrade.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL NO_CANVAS_OVERLAP grid slot + fixed offset; canvas/inspector clear",
+        "FAIL EXISTING_LOGIC_PRESERVED add/layers/theme/dnd/autosave path untouched; LP-only",
+        "SIDEBAR_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-sidebar-height-upgrade.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-sidebar-compact.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL SIDEBAR_COLLAPSED icon rail ~48–56px, white, compact grid",
+        "FAIL ADD_ELEMENT click adds after selected / append",
+        "FAIL CANVAS_UI_UNCHANGED canvas handlers/toolbar untouched"
+      ],
+      "log": "after/test-landing-page-sidebar-compact.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-spa-templates.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL CATALOG_VERSION_V7 — gallery-v22-commercial-content",
+        "SPA_TEMPLATES_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-spa-templates.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-differentiation.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL AI_ARCHITECTURE_SELECTION seo=seo_audit_kpi clinic=clinic_trust_clinical webinar=webinar_register_path pricing=saas_product_led",
+        "TEMPLATE_DIFFERENTIATION_READY=FAIL"
+      ],
+      "log": "after/test-landing-page-template-differentiation.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-engine.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL WEBINAR_COMPLETE blocks=Header→Hero→Features→Benefits→Process→Process→Guarantee→FAQ→LeadForm→CTA→Footer heroMeta=true",
+        "FAIL SCHEMA_COMPATIBLE classic=true webinar=true layout=webinar",
+        "FAIL PREVIEW_RESPONSIVE gallery + viewport preview"
+      ],
+      "log": "after/test-landing-page-template-engine.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-foundation.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL CATALOG_VERSION_V7 — gallery-v22-commercial-content",
+        "FAILED: CATALOG_VERSION_V7"
+      ],
+      "log": "after/test-landing-page-template-foundation.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-gallery.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL TEMPLATE_CARD_IMAGE_PREVIEW thumb=/landing-pages/templates/product-launch-thumb.webp",
+        "FAIL HOVER_SCROLL_PREVIEW CSS transform hover scroll",
+        "FAIL PREVIEW_OPEN_WORKS modal + API fetch definition"
+      ],
+      "log": "after/test-landing-page-template-gallery.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-text-toolbar.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL TEXT_TOOLBAR_HORIZONTAL portal + fixed horizontal toolbar (wraps instead of overflowing on narrow screens)",
+        "FAIL BOLD_COLOR_ALIGN_WORK bold + align L/C/R + color picker",
+        "FAIL NO_DUPLICATE_TOOLBAR single TextEditToolbar host; section toolbar hidden for text"
+      ],
+      "log": "after/test-landing-page-text-toolbar.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-template-ui.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL DESKTOP viewport desktop width",
+        "FAIL TABLET viewport tablet",
+        "FAIL MOBILE viewport mobile + responsive grids"
+      ],
+      "log": "after/test-landing-page-template-ui.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-title-presets.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL INSERT_REUSES_ENGINE — click preset → Benefits title-only + inlineTextStyles + history",
+        "TITLE_PRESETS_READY=FAIL",
+        "  FAIL INSERT_REUSES_ENGINE — click preset → Benefits title-only + inlineTextStyles + history"
+      ],
+      "log": "after/test-landing-page-title-presets.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-toolbar-float.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL LANDING_PAGE_CORE_UNCHANGED — canvas/autosave/undo/AI intact; no grid slot for toolbar",
+        "FAILED: LANDING_PAGE_CORE_UNCHANGED"
+      ],
+      "log": "after/test-landing-page-toolbar-float.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-toolbar-no-scroll.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL LANDING_PAGE_CORE_UNCHANGED — canvas/autosave/undo/AI intact",
+        "FAILED: LANDING_PAGE_CORE_UNCHANGED"
+      ],
+      "log": "after/test-landing-page-toolbar-no-scroll.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-toolbar-sidebar-edge-sync.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL SIDEBAR_EDGE_SYNC — toolbarLeft = websiteSidebarRight + savedGapX; observe live edge + width event",
+        "FAILED: SIDEBAR_EDGE_SYNC"
+      ],
+      "log": "after/test-landing-page-toolbar-sidebar-edge-sync.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-theme-switcher.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL AI_THEME_SELECTION spa=rose lux=luxury_gold applied=rose",
+        "THEME_SWITCHER_READY=FAIL",
+        "FAILED_GATES: AI_THEME_SELECTION"
+      ],
+      "log": "after/test-landing-page-theme-switcher.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-url-doctor.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL Generate disabled until summary",
+        "URL_DOCTOR_LP=FAIL"
+      ],
+      "log": "after/test-landing-page-url-doctor.cjs.log"
+    },
+    {
+      "script": "scripts/test-main-app-sidebar-collapse.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL MAIN_APP_SIDEBAR_COLLAPSE — ← closes to ~56px rail; toggle above overview icon when collapsed",
+        "FAIL NON_BUILDER_ALWAYS_EXPANDED — Overview / Trang của tôi / every other tab expand; collapse is not persisted",
+        "FAIL MAIN_APP_SIDEBAR_EXPAND — → restores full sidebar; toggle aligned with Tổng quan row"
+      ],
+      "log": "after/test-main-app-sidebar-collapse.cjs.log"
+    },
+    {
+      "script": "scripts/test-pro-pricing-catalog.cjs",
+      "category": "other",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "PrismaClientInitializationError: "
+      ],
+      "log": "after/test-pro-pricing-catalog.cjs.log"
+    },
+    {
+      "script": "scripts/test-sidebar-upgrade-nav.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "REMOVED_FROM_FINANCE_SUBMENU | FAIL",
+        "UPGRADE_NAV_EXPORT | FAIL",
+        "SIDEBAR_UPGRADE_BUTTON | FAIL"
+      ],
+      "log": "after/test-sidebar-upgrade-nav.cjs.log"
+    },
+    {
+      "script": "scripts/test-subscription-display.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "API_DISPLAY_FIELD | FAIL",
+        "API_PAID_PERIOD_END | FAIL",
+        "VERDICT: SUBSCRIPTION DISPLAY FAIL"
+      ],
+      "log": "after/test-subscription-display.cjs.log"
+    },
+    {
+      "script": "scripts/test-work-board-filters.cjs",
+      "category": "other",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "SyntaxError: Unexpected token ':'"
+      ],
+      "log": "after/test-work-board-filters.cjs.log"
+    },
+    {
+      "script": "scripts/test-openai-response-format.cjs",
+      "category": "other",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [],
+      "log": "after/test-openai-response-format.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-element-insert-line.cjs",
+      "category": "assertion_or_gate",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "FAIL LINE_SPEC — single 50px #00E174 line; no drop label",
+        "FAIL TRANSPARENT_ELEMENT_DRAG_IMAGE — Element drags use a transparent drag image instead of the Văn bản chip",
+        "FAIL SLOT_NOT_SECTION_EDGE_FOR_ELEMENT — element drop saves section + slot/marker; line and insert share the target"
+      ],
+      "log": "after/test-landing-page-element-insert-line.cjs.log"
+    },
+    {
+      "script": "scripts/test-landing-page-motion.cjs",
+      "category": "harness_reference_error",
+      "before": "FAIL",
+      "after": "FAIL",
+      "first_failures": [
+        "ReferenceError: LandingPagePlatformDomains is not defined"
+      ],
+      "log": "after/test-landing-page-motion.cjs.log"
+    }
+  ],
+  "scope": "126 selected CJS suites, not all repository tests. Network disabled; source read-only. Three suites require missing /app or /fixtures integration setup."
+}

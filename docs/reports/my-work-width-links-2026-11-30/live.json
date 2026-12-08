@@ -1,0 +1,429 @@
+{
+  "status": "PASS",
+  "base": "http://localhost:8080",
+  "phase": "live",
+  "scope": "Actual full web application and assets; API intercepted with synthetic data; no business data changes",
+  "results": [
+    {
+      "name": "desktop-wide",
+      "width": 1920,
+      "columns": 3,
+      "statisticsColumns": 3,
+      "taskGroups": 7,
+      "assignedCards": 11,
+      "widths": [
+        {
+          "width": 1305.59375,
+          "parentWidth": 1632,
+          "ratio": 0.7999961703431373,
+          "centerError": 0
+        },
+        {
+          "width": 1305.59375,
+          "parentWidth": 1632,
+          "ratio": 0.7999961703431373,
+          "centerError": 0
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "desktop",
+      "width": 1440,
+      "columns": 3,
+      "statisticsColumns": 3,
+      "taskGroups": 7,
+      "assignedCards": 11,
+      "widths": [
+        {
+          "width": 921.59375,
+          "parentWidth": 1152,
+          "ratio": 0.7999945746527778,
+          "centerError": 0
+        },
+        {
+          "width": 921.59375,
+          "parentWidth": 1152,
+          "ratio": 0.7999945746527778,
+          "centerError": 0
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "tablet",
+      "width": 820,
+      "columns": 2,
+      "statisticsColumns": 2,
+      "taskGroups": 7,
+      "assignedCards": 11,
+      "widths": [
+        {
+          "width": 784.28125,
+          "parentWidth": 784.28125,
+          "ratio": 1,
+          "centerError": 0
+        },
+        {
+          "width": 784.28125,
+          "parentWidth": 784.28125,
+          "ratio": 1,
+          "centerError": 0
+        }
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "columns": 1,
+      "statisticsColumns": 1,
+      "taskGroups": 7,
+      "assignedCards": 11,
+      "widths": [
+        {
+          "width": 358,
+          "parentWidth": 358,
+          "ratio": 1,
+          "centerError": 0
+        },
+        {
+          "width": 358,
+          "parentWidth": 358,
+          "ratio": 1,
+          "centerError": 0
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "deepLinks": [
+    {
+      "id": "qa-layout-3",
+      "title": "cài phần mềm",
+      "projectId": "qa-layout-project",
+      "href": "/work-management?taskId=qa-layout-3&projectId=qa-layout-project",
+      "status": "PASS"
+    },
+    {
+      "id": "qa-layout-4",
+      "title": "cài phần mềm",
+      "projectId": "qa-other-project",
+      "href": "/work-management?taskId=qa-layout-4&projectId=qa-other-project&workspaceId=qa-layout-org",
+      "status": "PASS"
+    },
+    {
+      "id": "qa-overdue",
+      "title": "Công việc kiểm tra overdue",
+      "projectId": "qa-layout-project",
+      "href": "/work-management?taskId=qa-overdue&projectId=qa-layout-project",
+      "status": "PASS"
+    }
+  ],
+  "clientNavigationAndReload": "PASS",
+  "pageErrors": [],
+  "assetFailures": [],
+  "assets": [
+    "http://localhost:8080/_next/static/chunks/fe8d2cda-2d2643812b841f0b.js",
+    "http://localhost:8080/_next/static/chunks/9101-2fc10648f4cf1d6d.js",
+    "http://localhost:8080/_next/static/chunks/main-app-8e15332ffca41b02.js",
+    "http://localhost:8080/_next/static/chunks/6408-f12281fe4c1a2bc3.js",
+    "http://localhost:8080/_next/static/chunks/6652-db43d7f21ccd064c.js",
+    "http://localhost:8080/_next/static/chunks/polyfills-42372ed130431b0a.js",
+    "http://localhost:8080/_next/static/chunks/webpack-52fdf56277773be9.js"
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/my-work"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/dashboard"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/my-work"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/projects"
+    },
+    {
+      "method": "GET",
+      "path": "/hrm/employees"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/projects/qa-layout-project"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-3"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-3/comments"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-3/files"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-3/status-history"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-3/review-events"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/my-work"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/projects"
+    },
+    {
+      "method": "GET",
+      "path": "/hrm/employees"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/projects/qa-other-project"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-4"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-4/comments"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-4/files"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-4/status-history"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-layout-4/review-events"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/my-work"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/projects"
+    },
+    {
+      "method": "GET",
+      "path": "/hrm/employees"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/projects/qa-layout-project"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-overdue"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-overdue/comments"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-overdue/files"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-overdue/status-history"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/tasks/qa-overdue/review-events"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/subscription"
+    },
+    {
+      "method": "GET",
+      "path": "/billing/entitlements"
+    },
+    {
+      "method": "GET",
+      "path": "/credits/balance"
+    },
+    {
+      "method": "GET",
+      "path": "/chatbot-cskh/inbox/unread-summary"
+    },
+    {
+      "method": "GET",
+      "path": "/work-management/my-work"
+    }
+  ]
+}

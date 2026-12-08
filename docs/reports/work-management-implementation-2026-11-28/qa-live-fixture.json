@@ -1,0 +1,18 @@
+{
+  "organizationA": "d4adfa00-00b2-46b6-b901-3116217ec5eb",
+  "organizationB": "2dd56574-672e-4686-bc67-dc5bc68a9ea3",
+  "sender": "df4fb2f9-9a15-4737-9871-ffd335f69cea",
+  "recipient": "197b1720-673a-40cf-a664-bc6f1d8d9dd3",
+  "senderEmployee": "9d276f7f-5ff1-4233-9b9a-504fd2893d6b",
+  "recipientEmployee": "8c410e3b-bdf7-4aed-bf62-0da940c4ca1d",
+  "project": "4d0f05bb-2b4d-460e-832b-e5a20994e1d6",
+  "task": "077ba003-7f18-4673-ab10-2f9fe2060f89",
+  "roleA": "6c0cc2b9-c2f5-41f7-8f5f-5fa2281aa3d1",
+  "roleB": "b42a1b29-8328-480d-8a2e-7526619b78d0",
+  "target": "d29f2302-8ece-460e-b2e8-f6565a78609e",
+  "targetName": "Live Receiver QA 3bf31a80",
+  "targetEmployee": "815e8ce5-ccd9-447a-b55d-13b78c408f15",
+  "other": "fc65e028-70e4-488a-b850-24be1873e65a",
+  "manager": "b173eddb-529b-413b-a86f-6ac7a8b579bb",
+  "managerEmployee": "19746031-9dc8-449e-9131-da5f4ae1f707"
+}

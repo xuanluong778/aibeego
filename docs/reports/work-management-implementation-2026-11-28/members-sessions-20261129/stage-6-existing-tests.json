@@ -1,0 +1,32 @@
+[
+  {
+    "script": "test-work-management-rbac.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-work-management-collab.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-work-management-insights.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-work-task-detail.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-work-management-full-matrix.ts",
+    "status": "PASS",
+    "code": 0
+  },
+  {
+    "script": "test-work-management-service-integration.cjs",
+    "status": "PASS",
+    "code": 0
+  }
+]

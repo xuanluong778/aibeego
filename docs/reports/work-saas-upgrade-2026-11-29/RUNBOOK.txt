@@ -1,0 +1,47 @@
+AIBEEGO WORK SAAS — BÀN GIAO VẬN HÀNH
+
+VỊ TRÍ TÍNH NĂNG
+1. Chi tiết việc: mục mở rộng Tiếp nhận/vướng mắc/nghiệm thu; Mẫu công việc/lịch lặp; AI hỗ trợ; Tham chiếu nghiệp vụ.
+2. Popover Thành viên: người phụ trách chính, người duyệt, chủ sở hữu, quyền tệp riêng, gợi ý phân công.
+3. Cài đặt dự án: quy tắc, quyền/ngân sách AI, bản nháp kế hoạch, kỹ năng/sức chứa, kết nối CRM/Bán hàng, công cụ vận hành.
+4. Tổng quan: báo cáo AI ngày/tuần, lịch báo cáo, công tắc, tác vụ lỗi, danh sách phân trang, phục hồi chủ và xuất CSV.
+5. Hộp thư: thông báo giao việc và báo cáo theo tài khoản; tải thêm thông báo cũ, đếm đầy đủ thông báo chưa đọc có quyền xem.
+
+CẤU HÌNH BAN ĐẦU
+- Kiểm tra gói Work, thành viên và quyền project/task hiện có. Hạn mức tổng gồm chủ tài khoản: Basic 2, Pro 10, VIP 30 theo chính sách đã có.
+- Tạo tiêu chí đầu ra, chọn phụ trách chính/người duyệt; bật yêu cầu nhận/checklist nếu cần.
+- AI mặc định chưa được cho phép. Chủ không gian bật, đặt ngân sách tháng công ty/từng người và danh sách tài khoản được duyệt. Tổng credit công ty vẫn do ledger chung quản lý.
+- Tự giao mặc định tắt. Cấu hình kỹ năng/sức chứa/khung giờ, nhóm duyệt và quyền EDIT có sẵn. Thiếu dữ liệu thì không tự giao.
+- Luật và kết nối mới mặc định tắt. Chạy thử trước rồi bật; không chạy lại lịch sử CRM trước mốc bật.
+- Lịch báo cáo mới mặc định tắt. Mỗi người nhận bản riêng theo ACL, cần quyền AI/ngân sách; không chọn giờ gửi trong giờ yên lặng.
+
+TRƯỚC KHI TRIỂN KHAI RIÊNG
+- Đọc REPORT.txt, FINAL_VERIFICATION.json; xem 125 lỗi web/6 lỗi worker đã có. Không dùng kết quả này để tuyên bố toàn repo không lỗi.
+- Sao lưu PostgreSQL và các tệp upload của môi trường đích; kiểm tra restore ở staging.
+- Kiểm tra migration history của VPS khớp mốc gốc. Không sửa migrations đã áp dụng, không db push hoặc reset production.
+- 11 thư mục migration từ 20261129130000_work_responsibility đến 20261130110000_work_operations là thay đổi bổ sung cho lần này; danh sách chính xác trong final/migration-final.json.
+- Tạo candidate từ đúng source/băm; generate Prisma, build shared/database/API. Áp dụng migration bằng quy trình Prisma migrate deploy đã được dự án dùng sau khi xác minh lịch sử staging.
+- Cấu hình DB/Redis riêng cho staging; AI provider, SMTP, APP_URL và quyền subscription đúng môi trường. Không dùng các giá trị QA trong tools cho production.
+- Chạy lại smoke trên staging: đăng nhập owner/editor/viewer, giao việc/nhận thông báo, quyền tệp/checklist, nhận việc/gửi duyệt, mẫu/lịch lặp, một kế hoạch đã duyệt và ledger credit.
+- Chỉ triển khai khi có yêu cầu triển khai; lần này không có thay đổi VPS.
+
+VẬN HÀNH VÀ SỰ CỐ
+- WorkSchedulerService khởi động cùng API; hàng đợi mỗi 30 giây, lịch scan trong Work dùng khóa thuê PostgreSQL. Nhiều API dùng cùng DB vẫn nhận từng tác vụ nguyên tử.
+- Luật, kế hoạch, tự giao và kết nối phải kiểm tra quyền hiện tại khi thực thi. Nội dung đã được duyệt không tự nâng quyền.
+- Chủ không gian có thể tắt riêng AI/luật/lặp/kết nối/tự giao/báo cáo theo lịch mà không tắt CRUD.
+- Xem tác vụ FAILED/CANCELLED, mã lỗi và số lần. Thử lại cần lý do; handler vẫn kiểm tra lại ACL/gói/cấu hình. Không dùng retry để bỏ qua quyền.
+- AI RUNNING quá lâu được hiển thị để đối soát ledger/provider. Nếu chưa rõ nhà cung cấp đã xử lý hay chưa, không tạo lại hoặc hoàn credit tự động.
+- Kế hoạch dở giữ các task đã tạo và mã thao tác ổn định. Tiếp tục kế hoạch đã duyệt sẽ không tạo trùng. Nếu task đã bị sửa/xóa, cần kiểm tra trước khi can thiệp.
+- Chủ vẫn hoạt động tự bàn giao. Công cụ phục hồi chỉ dành cho chủ cũ không còn hoạt động/mất membership, yêu cầu lý do và phiên bản, lưu lịch sử; không có quyền xóa toàn cục mới.
+
+KHÔI PHỤC PHÁT HÀNH
+- Tắt công tắc chức năng mới; dừng các instance mới nhận tác vụ trước khi thay image.
+- Có thể quay lại image/mã gốc khi đã kiểm tra tương thích. Các cột/bảng mới là bổ sung; giữ nguyên, không chạy DROP để rollback tự động.
+- Nếu khôi phục DB từ backup, xác định rõ các thay đổi sau mốc backup có thể mất; thử restore ở DB khác trước, cần kế hoạch và yêu cầu riêng.
+- Không xóa upload hoặc file khách hàng trong rollback code.
+
+QA VÀ CHỨNG CỨ
+- tools/ có script từng prompt, migration, browser, hồi quy và thu thập kết quả. Các đường dẫn /qa, /workspace, /results là cấu trúc container QA của phiên này, cần điều chỉnh nếu tái tạo môi trường khác.
+- Script fixture/runtimes chỉ dành cho database QA có tên/host được chặn kiểm tra; không chạy trên production.
+- Bộ QA sử dụng SMTP catcher và HTTP AI fixture cục bộ. Các tài khoản/mật khẩu test là tổng hợp, không phải tài khoản khách hàng.
+- Backup kèm báo cáo là database tổng hợp từ schema gốc với sentinel; không phải backup production.

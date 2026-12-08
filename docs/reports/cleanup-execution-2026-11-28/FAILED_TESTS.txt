@@ -1,0 +1,443 @@
+﻿AIBEEGO — 79 SUITE CHƯA ĐẠT SAU DỌN
+Các suite đều chưa pass ở baseline; không có lỗi mới trong nhóm baseline đã pass.
+Có cả lỗi assertion/harness/thiếu môi trường; không quy đổi thành 79 tính năng hỏng.
+Baseline timeout=20s; after timeout=60s.
+
+scripts/test-admin-credit-costs-worker.cjs | missing_module_or_fixture
+Log: after/test-admin-credit-costs-worker.cjs.log
+Error: Cannot find module '/fixtures/worker-readback.json'
+
+scripts/test-configured-credit-costs-worker.cjs | missing_module_or_fixture
+Log: after/test-configured-credit-costs-worker.cjs.log
+Error: Cannot find module '/app/dist/lib/ad-url-analyze-ai'
+
+scripts/test-funnel-design-toggle.cjs | assertion_or_gate
+Log: after/test-funnel-design-toggle.cjs.log
+FAIL EDIT_DIRECT_UNCHANGED
+FAIL DESIGN_FUNNEL_OPEN
+FAIL DESIGN_FUNNEL_HIDE
+
+scripts/test-landing-page-add-components-grid.cjs | assertion_or_gate
+Log: after/test-landing-page-add-components-grid.cjs.log
+FAIL empty LeadForm control missing
+
+scripts/test-credit-economy-worker.cjs | missing_module_or_fixture
+Log: after/test-credit-economy-worker.cjs.log
+Error: Cannot find module '/app/dist/lib/ad-url-analyze-ai'
+
+scripts/test-landing-page-autosave-stuck.cjs | assertion_or_gate
+Log: after/test-landing-page-autosave-stuck.cjs.log
+AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+ReferenceError: authStorage is not defined
+  actual: ReferenceError: authStorage is not defined
+
+scripts/test-landing-page-builder-fixed-panels.cjs | assertion_or_gate
+Log: after/test-landing-page-builder-fixed-panels.cjs.log
+FAIL INSPECTOR_FIXED inspector docked column / floating portal; tabs retained
+FAIL CANVAS_NO_OVERLAP canvas full column; toolbar floats above
+FAIL DESKTOP_SCROLL page scroll + floating toolbar + inspector scroll
+
+scripts/test-landing-page-builder-preview-public-parity.cjs | assertion_or_gate
+Log: after/test-landing-page-builder-preview-public-parity.cjs.log
+FAIL PUBLIC_META_PROVIDER — shared meta provider wraps public/preview/canvas render tree
+FAIL BLOCKS_COVERED — Hero, Benefits/List, Pricing, CTA, Guarantee, LeadForm, Image use shared primitives
+PUBLIC_META_PROVIDER=FAIL
+
+scripts/test-landing-page-builder-responsive.cjs | assertion_or_gate
+Log: after/test-landing-page-builder-responsive.cjs.log
+FAIL INSPECTOR_HOST_NOT_UNCONDITIONALLY_INERT — mobile/tablet portal host branch is distinct from the desktop-docked spacer branch
+FAIL INSPECTOR_HOST_MOBILE_BRANCH_HAS_NO_POINTER_EVENTS_NONE — the tablet/mobile branch's className string ('relative min-h-0 min-w-0 h-[70vh] max-h-[70vh]') does not include pointer-events-none
+FAIL INSPECTOR_MOBILE_HOST_HAS_BOUNDED_HEIGHT — mobile/tablet host has an explicit, bounded height so the portaled panel (height:100%) resolves correctly and can scroll internally instead of forcing the page to full-viewport height
+
+scripts/test-landing-page-builder-toolbar.cjs | assertion_or_gate
+Log: after/test-landing-page-builder-toolbar.cjs.log
+FAIL NO_DOUBLE_SCROLL — Viewport locked to 100dvh; no page-level scroll competing with canvas
+FAIL TOOLBAR_NO_WHEEL_SCROLL — Toolbar blocks wheel scroll and stays sticky under app header
+FAIL RESPONSIVE — Device switch + compact overflow-safe toolbar row
+
+scripts/test-landing-page-builder-library.cjs | assertion_or_gate
+Log: after/test-landing-page-builder-library.cjs.log
+FAIL TEMPLATE_PREVIEW preview modal retained
+FAIL TEMPLATE_CLONE use template clones draft with new IDs
+FAIL RESPONSIVE viewport switch keeps selection; no overflow
+
+scripts/test-landing-page-builder-upgrade.cjs | assertion_or_gate
+Log: after/test-landing-page-builder-upgrade.cjs.log
+FAIL RESPONSIVE viewport + selection by id
+FAIL UNDO_REDO history stack intact
+  RESPONSIVE: 'FAIL',
+
+scripts/test-landing-page-button-presets.cjs | assertion_or_gate
+Log: after/test-landing-page-button-presets.cjs.log
+FAIL RAIL_OPENS_PANEL — Nút bấm rail opens button presets overlay
+FAIL NEXT_CONFIG_EXPORT — next.config still exports + uploads rewrite intact
+BUTTON_PRESETS_READY=FAIL
+
+scripts/test-landing-page-canvas-full-scroll.cjs | assertion_or_gate
+Log: after/test-landing-page-canvas-full-scroll.cjs.log
+FAIL CANVAS_HEIGHT_AUTO — canvas height auto + min-height from viewport chrome
+FAIL CONTENT_MOVED_UP — reduced top padding + tighter chrome offset
+FAIL PAGE_SCROLL_FULL_CONTENT — desktop canvas overflow visible — page scrolls full content
+
+scripts/test-landing-page-canvas-production.cjs | assertion_or_gate
+Log: after/test-landing-page-canvas-production.cjs.log
+FAIL TOOLBAR_NO_OVERLAY mobile toolbar below section, canvas padding
+FAIL AUTOSAVE_RACE_SAFE serial mutex + revision + no draftSpec writeback
+FAIL STALE_SAVE_BLOCKED server rejects lower clientRevision
+
+scripts/test-landing-page-canvas-reserve-height.cjs | assertion_or_gate
+Log: after/test-landing-page-canvas-reserve-height.cjs.log
+FAIL LIVE_RESERVE_STILL_SERVES_ACTIVE_GESTURE — all 6 legitimate during-gesture call sites (cancel-cleanup, rotate/resize/move rAF, 2 gesture-start sites) are intact
+FAIL CONTENT_OVERFLOW_VISIBLE_BY_DESIGN — free sections use overflow:visible + a spec-committed height (border-box) — organic content growth (e.g. a slow-loading image) intentionally does not auto-grow the canvas reserve; this predates and is unchanged by the BUG-15 fix — only an explicit resize (which does commit a new height) changes the reserve
+BUG_15=FAIL
+
+scripts/test-landing-page-canvas-selection.cjs | assertion_or_gate
+Log: after/test-landing-page-canvas-selection.cjs.log
+FAIL SHIFT_MULTI_SELECT shift+click appends to selection
+FAIL SHIFT_TOGGLE shift+click selected item removes it
+FAIL ONLY_ONE_TOOLBAR single toolbar host; InlineEditable does not render toolbar
+
+scripts/test-landing-page-content-image-toolbar.cjs | assertion_or_gate
+Log: after/test-landing-page-content-image-toolbar.cjs.log
+FAIL IMAGE_TOOLBAR_UI — ẢNH portal toolbar on content image select
+CONTENT_IMAGE_TOOLBAR_READY=FAIL
+
+scripts/test-landing-page-content-safe-area.cjs | assertion_or_gate
+Log: after/test-landing-page-content-safe-area.cjs.log
+FAIL DRAG_BOUNDARY — content drag clamps to safe-area; sections stay full-width
+FAIL RESIZE_BOUNDARY — content resize clamped inside safe-area width
+FAIL PUBLIC_GUIDES_HIDDEN — safe guides only when builder interactive/canvas handlers
+
+scripts/test-landing-page-business-profile.cjs | assertion_or_gate
+Log: after/test-landing-page-business-profile.cjs.log
+FAIL Builder UX
+BUSINESS_PROFILE_LP=FAIL
+
+scripts/test-landing-page-design-audit.cjs | assertion_or_gate
+Log: after/test-landing-page-design-audit.cjs.log
+FAIL FREE_BODY_DRAG — free mode: body drag armed; Tự do is toggle not drag-only handle
+FAIL CTA_BODY_SELECTS_CTA — CTA text body selects cta; not stolen by section free drag
+LANDING_PAGE_DESIGN_AUDIT=FAIL
+
+scripts/test-landing-page-device-frame.cjs | assertion_or_gate
+Log: after/test-landing-page-device-frame.cjs.log
+FAIL MOBILE_REAL_VIEWPORT — Viewport sim CSS forces real mobile breakpoint (1-col), not desktop scale-down
+FAIL MOBILE_SCROLL — No inner device scroll; outer canvas scrolls vertically
+FAIL NO_HORIZONTAL_OVERFLOW — No horizontal overflow guards on frame + sim CSS
+
+scripts/test-landing-page-drag-resize-engine.cjs | assertion_or_gate
+Log: after/test-landing-page-drag-resize-engine.cjs.log
+FAIL NO_REACT_FIGHT_WHILE_DRAGGING — freeLayoutStyle omits geometry while dragging
+FAIL TEXT_BOX_WH — corners set W+H; no max-width lock; old width-only scale removed
+NO_REACT_FIGHT_WHILE_DRAGGING=FAIL
+
+scripts/test-landing-page-element-free-drag.cjs | assertion_or_gate
+Log: after/test-landing-page-element-free-drag.cjs.log
+FAIL SECTION_DOES_NOT_STEAL — section free-drag blocked on inline/box/cta child hits
+FAIL ELEMENT_CHROME_DRAG — ElementChrome (image/button) supports free drag
+SECTION_DOES_NOT_STEAL=FAIL
+
+scripts/test-landing-page-free-drag-center-guides.cjs | assertion_or_gate
+Log: after/test-landing-page-free-drag-center-guides.cjs.log
+FAIL FREE_DRAG_XY_ROOM — expand canvas for X/Y room; preserve box size (no shrink-on-move)
+  FAIL FREE_DRAG_XY_ROOM — expand canvas for X/Y room; preserve box size (no shrink-on-move)
+
+scripts/test-landing-page-free-drag-move-size.cjs | assertion_or_gate
+Log: after/test-landing-page-free-drag-move-size.cjs.log
+FAIL CHILD_LAYOUT_PRESERVED — section size from shell rect, not text-node union
+CHILD_LAYOUT_PRESERVED=FAIL
+FREE_DRAG_MOVE_SIZE_READY=FAIL
+
+scripts/test-landing-page-free-position-canvas.cjs | assertion_or_gate
+Log: after/test-landing-page-free-position-canvas.cjs.log
+FAIL RESPONSIVE_SAFE mobile without free layout falls back to flow
+FREE_POSITION_CANVAS_READY=FAIL
+  FAIL RESPONSIVE_SAFE — mobile without free layout falls back to flow
+
+scripts/test-landing-page-free-toggle-content-rect-and-drag-handle.cjs | assertion_or_gate
+Log: after/test-landing-page-free-toggle-content-rect-and-drag-handle.cjs.log
+FAIL MEASURES_CHILDREN_UNION_NOT_SHELL — a dedicated helper unions the section's direct children's boxes instead of trusting the (always-100%-wide) <section> shell itself
+FAIL TOGGLE_USES_CONTENT_RECT_FOR_XY — x/y are derived from the measured visible content box, not shell.getBoundingClientRect()
+FREE_SECTION_OUTSIDE_FRAME_AND_UNDRAGGABLE_FIX=FAIL
+
+scripts/test-landing-page-free-toggle-no-collision.cjs | assertion_or_gate
+Log: after/test-landing-page-free-toggle-no-collision.cjs.log
+FAIL BUILDER_IMPORTS_MEASURING_HELPERS — landing-page-builder.tsx imports readRect/resolveFreeSurface
+FAIL SHARED_MEASURE_HELPER_PRESENT — a single measureFreeToggleLayout() computes real on-screen x/y instead of a hardcoded corner
+FREE_TOGGLE_NO_COLLISION=FAIL
+
+scripts/test-landing-page-graphics-library.cjs | assertion_or_gate
+Log: after/test-landing-page-graphics-library.cjs.log
+FAIL SCOPE_SAFE — next config + other rail tabs intact
+REGRESSION_CHECK=FAIL
+GRAPHICS_LIBRARY_READY=FAIL
+
+scripts/test-landing-page-heading-toolbar.cjs | assertion_or_gate
+Log: after/test-landing-page-heading-toolbar.cjs.log
+FAIL HEADING_NO_TEXT_LOSS — level change keeps text + family/align/bold
+FAIL HEADING_TEXT_WRAP — width on wrap only; text fills wrap and reflows
+FAIL HEADING_RESIZE_SMOOTH — pointer capture + scale + rAF during heading resize
+
+scripts/test-landing-page-icon-symbols.cjs | assertion_or_gate
+Log: after/test-landing-page-icon-symbols.cjs.log
+FAIL NO_FEATURES_HIJACK — Biểu tượng no longer drag-inserts Features block
+NO_FEATURES_HIJACK=FAIL
+ICON_SYMBOLS_READY=FAIL
+
+scripts/test-landing-page-element-visibility-lock.cjs | harness_reference_error
+Log: after/test-landing-page-element-visibility-lock.cjs.log
+ReferenceError: escCssAttr is not defined
+
+scripts/test-landing-page-inline-edit-ready.cjs | assertion_or_gate
+Log: after/test-landing-page-inline-edit-ready.cjs.log
+FAIL MOBILE_INLINE_EDIT tap-to-edit + toolbar below + scroll does not edit
+INLINE_EDIT_READY=FAIL
+  FAIL MOBILE_INLINE_EDIT — tap-to-edit + toolbar below + scroll does not edit
+
+scripts/test-landing-page-inspector-canvas-first.cjs | assertion_or_gate
+Log: after/test-landing-page-inspector-canvas-first.cjs.log
+FAIL CANVAS_FIRST_CONTENT — no duplicate text inputs; CRM/image/button/video element-aware
+CANVAS_FIRST_CONTENT=FAIL
+INSPECTOR_CANVAS_FIRST_READY=FAIL
+
+scripts/test-landing-page-inspector-context-aware.cjs | assertion_or_gate
+Log: after/test-landing-page-inspector-context-aware.cjs.log
+FAIL CONTEXT_AWARE — selection drives content/design; design groups context-aware
+FAIL CRM_UNCHANGED — FORM → CRM inspector preserved
+FAIL UNDO_REDO — undo/redo intact
+
+scripts/test-landing-page-inspector-design-tab.cjs | assertion_or_gate
+Log: after/test-landing-page-inspector-design-tab.cjs.log
+FAIL BORDER_RADIUS — border + linked/unlinked radii
+FAIL FILTER — filter accordion collapsed by default
+FAIL UNDO_REDO — undo/redo untouched
+
+scripts/test-landing-page-inspector-modes.cjs | assertion_or_gate
+Log: after/test-landing-page-inspector-modes.cjs.log
+FAIL CANVAS_EXPAND — canvas full width — floating toolbar outside grid
+FAIL MOBILE_UNCHANGED — mobile rail in-flow; floating toolbar desktop-only
+FAIL DOCKED_CANVAS_SCROLL_INDEPENDENT — docked desktop uses page scroll, not inner canvas frame
+
+scripts/test-landing-page-interaction-fixes.cjs | assertion_or_gate
+Log: after/test-landing-page-interaction-fixes.cjs.log
+FAIL SECTION_OVERLAP — free enable measures height; canvas-level reserve prevents overlap stack
+FAIL HERO_FREE_SYNC — Hero slot + canvas-level free reserve sync
+FAIL EMPTY_SECTION_CLICK — canvas-level free reserve; empty padding selects section
+
+scripts/test-landing-page-interaction-p1.cjs | assertion_or_gate
+Log: after/test-landing-page-interaction-p1.cjs.log
+FAIL EMPTY_HIT_CLEARS_SELECTION — right-click empty canvas calls onClearSelection/deselectCanvas
+FAIL MENU_ACTIONS_USE_HIT_NOT_STALE_BLOCK — Delete/Duplicate bind to this-open menuHit, not prior selectedBlock
+FAIL PARSE_EMPTY_RETURNS_NULL_BLOCK — parseContextTarget yields blockId null off-block
+
+scripts/test-landing-page-inline-ai.cjs | assertion_or_gate
+Log: after/test-landing-page-inline-ai.cjs.log
+FAIL 8 AI actions
+INLINE_AI_LP=FAIL
+
+scripts/test-landing-page-phase3-catalog.cjs | assertion_or_gate
+Log: after/test-landing-page-phase3-catalog.cjs.log
+FAIL SIMILARITY_GATES — fail=6 warn=23 | top:website-build-build-steps↔consulting-b2b-engagement-process=100.0%; product-launch-lookbook↔cosmetics-skincare-lookbook=87.5%; seo-service-faq-authority↔website-build-faq-quote=87.5%; website-build-nav-services↔agency-portfolio-split=87.5%; product-launch-early-order↔cosmetics-skincare-early-order=86.7%
+FAIL CAT_saas_CONVERSION_GOAL — bad=saas-trial-enterprise,saas-trial-process
+FAIL CAT_agency_CONVERSION_GOAL — bad=agency-portfolio-modern-saas
+
+scripts/test-landing-page-lock-and-advanced-position.cjs | harness_reference_error
+Log: after/test-landing-page-lock-and-advanced-position.cjs.log
+ReferenceError: escCssAttr is not defined
+
+scripts/test-landing-page-preview-mode.cjs | assertion_or_gate
+Log: after/test-landing-page-preview-mode.cjs.log
+FAIL PREVIEW_HIDE_ALL_EDITOR_UI — Preview ON: body flag + AppShell hides header/sidebar; builder chrome gated off
+FAIL RESTORE_BUILDER — OFF clears body flag, remounts builder chrome; undo/redo/save/publish/autosave unchanged
+FAILED: PREVIEW_HIDE_ALL_EDITOR_UI, RESTORE_BUILDER
+
+scripts/test-landing-page-preview-toggle.cjs | assertion_or_gate
+Log: after/test-landing-page-preview-toggle.cjs.log
+FAIL BUILDER_PREVIEW_BEHAVIOR — OFF shows builder chrome; ON shows preview surface; ESC exits preview
+FAILED: BUILDER_PREVIEW_BEHAVIOR
+
+scripts/test-landing-page-premium.cjs | assertion_or_gate
+Log: after/test-landing-page-premium.cjs.log
+FAIL TEMPLATE_PREMIUM_UI dense spacing + strong hero/CTA + mobile visual
+FAIL CONTENT_DEPTH subLen=162 details=3
+FAIL NO_FAKE_DATA testimonials/speakers hidden on public; AI skip invent
+
+scripts/test-landing-page-pro.cjs | assertion_or_gate
+Log: after/test-landing-page-pro.cjs.log
+FAIL AI_GENERATE AI generate form + preview before Apply via pushHistory
+FAIL AI_SELECTED_BLOCK rewrite selected block by type via ai-suggest-field
+FAIL AI_UNDO AI Apply goes through pushHistory / Undo
+
+scripts/test-landing-page-resize-after-rotate.cjs | assertion_or_gate
+Log: after/test-landing-page-resize-after-rotate.cjs.log
+FAIL ROTATION_PROJECTION_PRESENT — inverse-rotation projection (by -s.rotate) applied to resize pointer delta
+BUG_23=FAIL
+  FAIL ROTATION_PROJECTION_PRESENT — inverse-rotation projection (by -s.rotate) applied to resize pointer delta
+
+scripts/test-landing-page-resize-rotate.cjs | assertion_or_gate
+Log: after/test-landing-page-resize-rotate.cjs.log
+FAIL UNDO_KEEP_SELECT — move/resize/rotate commit via history; no auto-deselect
+  FAIL UNDO_KEEP_SELECT — move/resize/rotate commit via history; no auto-deselect
+
+scripts/test-landing-page-section-background.cjs | assertion_or_gate
+Log: after/test-landing-page-section-background.cjs.log
+FAIL BACKGROUND_SELECT — empty click=section; Nền only via explicit button
+BACKGROUND_SELECT=FAIL
+SECTION_BACKGROUND_READY=FAIL
+
+scripts/test-landing-page-section-content-overflow.cjs | assertion_or_gate
+Log: after/test-landing-page-section-content-overflow.cjs.log
+FAIL SHELL_USES_MIN_HEIGHT_NOT_HARD_HEIGHT — absolute free-section shell renders minHeight only — real content can grow it, never a hard height that clips background/border at a stale size
+FAIL GROW_WATCHER_NEVER_SHRINKS — only commits when measured content NEEDS more room than committed (tolerance guards against 1-2px rounding); never fires to shrink
+FAIL GROW_WATCHER_YIELDS_TO_LIVE_GESTURE — double-checks inside the rAF callback that no gesture started between scheduling and running — never fights an in-progress drag/resize/rotate
+
+scripts/test-landing-page-publish-flush.cjs | assertion_or_gate
+Log: after/test-landing-page-publish-flush.cjs.log
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+scripts/test-landing-page-section-overlap.cjs | assertion_or_gate
+Log: after/test-landing-page-section-overlap.cjs.log
+FAIL RESIZE_4_CORNERS — 4 corner handles resize box proportionally
+FAIL TEXT_WRAP — width on wrap; text reflow; no clip
+RESIZE_4_CORNERS=FAIL
+
+scripts/test-landing-page-section-preset-dnd.cjs | assertion_or_gate
+Log: after/test-landing-page-section-preset-dnd.cjs.log
+FAIL PRESET_DRAG_START — section-preset payload + ghost preview on drag start
+FAIL PRESET_DROP_INDEX — before/after/end insert index from drop edge + canvas end
+FAIL PRESET_NO_DUPLICATE — suppress click-after-drag; drop stopPropagation
+
+scripts/test-landing-page-section-presets-fix.cjs | assertion_or_gate
+Log: after/test-landing-page-section-presets-fix.cjs.log
+FAIL GUARANTEE_PUBLIC_RENDER — Guarantee has body default + editable; public only hides empty body
+FAIL SECTION_PRESET_DND — Section mẫu supports drag & drop with drop-edge index
+SECTION_PRESET_PROD_READY=FAIL
+
+scripts/test-landing-page-sidebar-dnd.cjs | assertion_or_gate
+Log: after/test-landing-page-sidebar-dnd.cjs.log
+FAIL CANVAS_DROP_HIGHLIGHT — section + canvas root accept drop with highlight
+FAIL ELEMENT_INSERT_LINE — element drags show the #00E174 slot line and a transparent drag image
+FAIL SCOPE_SAFE — next config intact; block reorder MIME untouched
+
+scripts/test-landing-page-sidebar-height-upgrade.cjs | assertion_or_gate
+Log: after/test-landing-page-sidebar-height-upgrade.cjs.log
+FAIL NO_CANVAS_OVERLAP grid slot + fixed offset; canvas/inspector clear
+FAIL EXISTING_LOGIC_PRESERVED add/layers/theme/dnd/autosave path untouched; LP-only
+SIDEBAR_READY=FAIL
+
+scripts/test-landing-page-sidebar-compact.cjs | assertion_or_gate
+Log: after/test-landing-page-sidebar-compact.cjs.log
+FAIL SIDEBAR_COLLAPSED icon rail ~48–56px, white, compact grid
+FAIL ADD_ELEMENT click adds after selected / append
+FAIL CANVAS_UI_UNCHANGED canvas handlers/toolbar untouched
+
+scripts/test-landing-page-spa-templates.cjs | assertion_or_gate
+Log: after/test-landing-page-spa-templates.cjs.log
+FAIL CATALOG_VERSION_V7 — gallery-v22-commercial-content
+SPA_TEMPLATES_READY=FAIL
+
+scripts/test-landing-page-template-differentiation.cjs | assertion_or_gate
+Log: after/test-landing-page-template-differentiation.cjs.log
+FAIL AI_ARCHITECTURE_SELECTION seo=seo_audit_kpi clinic=clinic_trust_clinical webinar=webinar_register_path pricing=saas_product_led
+TEMPLATE_DIFFERENTIATION_READY=FAIL
+
+scripts/test-landing-page-template-engine.cjs | assertion_or_gate
+Log: after/test-landing-page-template-engine.cjs.log
+FAIL WEBINAR_COMPLETE blocks=Header→Hero→Features→Benefits→Process→Process→Guarantee→FAQ→LeadForm→CTA→Footer heroMeta=true
+FAIL SCHEMA_COMPATIBLE classic=true webinar=true layout=webinar
+FAIL PREVIEW_RESPONSIVE gallery + viewport preview
+
+scripts/test-landing-page-template-foundation.cjs | assertion_or_gate
+Log: after/test-landing-page-template-foundation.cjs.log
+FAIL CATALOG_VERSION_V7 — gallery-v22-commercial-content
+FAILED: CATALOG_VERSION_V7
+
+scripts/test-landing-page-template-gallery.cjs | assertion_or_gate
+Log: after/test-landing-page-template-gallery.cjs.log
+FAIL TEMPLATE_CARD_IMAGE_PREVIEW thumb=/landing-pages/templates/product-launch-thumb.webp
+FAIL HOVER_SCROLL_PREVIEW CSS transform hover scroll
+FAIL PREVIEW_OPEN_WORKS modal + API fetch definition
+
+scripts/test-landing-page-text-toolbar.cjs | assertion_or_gate
+Log: after/test-landing-page-text-toolbar.cjs.log
+FAIL TEXT_TOOLBAR_HORIZONTAL portal + fixed horizontal toolbar (wraps instead of overflowing on narrow screens)
+FAIL BOLD_COLOR_ALIGN_WORK bold + align L/C/R + color picker
+FAIL NO_DUPLICATE_TOOLBAR single TextEditToolbar host; section toolbar hidden for text
+
+scripts/test-landing-page-template-ui.cjs | assertion_or_gate
+Log: after/test-landing-page-template-ui.cjs.log
+FAIL DESKTOP viewport desktop width
+FAIL TABLET viewport tablet
+FAIL MOBILE viewport mobile + responsive grids
+
+scripts/test-landing-page-title-presets.cjs | assertion_or_gate
+Log: after/test-landing-page-title-presets.cjs.log
+FAIL INSERT_REUSES_ENGINE — click preset → Benefits title-only + inlineTextStyles + history
+TITLE_PRESETS_READY=FAIL
+  FAIL INSERT_REUSES_ENGINE — click preset → Benefits title-only + inlineTextStyles + history
+
+scripts/test-landing-page-toolbar-float.cjs | assertion_or_gate
+Log: after/test-landing-page-toolbar-float.cjs.log
+FAIL LANDING_PAGE_CORE_UNCHANGED — canvas/autosave/undo/AI intact; no grid slot for toolbar
+FAILED: LANDING_PAGE_CORE_UNCHANGED
+
+scripts/test-landing-page-toolbar-no-scroll.cjs | assertion_or_gate
+Log: after/test-landing-page-toolbar-no-scroll.cjs.log
+FAIL LANDING_PAGE_CORE_UNCHANGED — canvas/autosave/undo/AI intact
+FAILED: LANDING_PAGE_CORE_UNCHANGED
+
+scripts/test-landing-page-toolbar-sidebar-edge-sync.cjs | assertion_or_gate
+Log: after/test-landing-page-toolbar-sidebar-edge-sync.cjs.log
+FAIL SIDEBAR_EDGE_SYNC — toolbarLeft = websiteSidebarRight + savedGapX; observe live edge + width event
+FAILED: SIDEBAR_EDGE_SYNC
+
+scripts/test-landing-page-theme-switcher.cjs | assertion_or_gate
+Log: after/test-landing-page-theme-switcher.cjs.log
+FAIL AI_THEME_SELECTION spa=rose lux=luxury_gold applied=rose
+THEME_SWITCHER_READY=FAIL
+FAILED_GATES: AI_THEME_SELECTION
+
+scripts/test-landing-page-url-doctor.cjs | assertion_or_gate
+Log: after/test-landing-page-url-doctor.cjs.log
+FAIL Generate disabled until summary
+URL_DOCTOR_LP=FAIL
+
+scripts/test-main-app-sidebar-collapse.cjs | assertion_or_gate
+Log: after/test-main-app-sidebar-collapse.cjs.log
+FAIL MAIN_APP_SIDEBAR_COLLAPSE — ← closes to ~56px rail; toggle above overview icon when collapsed
+FAIL NON_BUILDER_ALWAYS_EXPANDED — Overview / Trang của tôi / every other tab expand; collapse is not persisted
+FAIL MAIN_APP_SIDEBAR_EXPAND — → restores full sidebar; toggle aligned with Tổng quan row
+
+scripts/test-pro-pricing-catalog.cjs | other
+Log: after/test-pro-pricing-catalog.cjs.log
+PrismaClientInitializationError: 
+
+scripts/test-sidebar-upgrade-nav.cjs | assertion_or_gate
+Log: after/test-sidebar-upgrade-nav.cjs.log
+REMOVED_FROM_FINANCE_SUBMENU | FAIL
+UPGRADE_NAV_EXPORT | FAIL
+SIDEBAR_UPGRADE_BUTTON | FAIL
+
+scripts/test-subscription-display.cjs | assertion_or_gate
+Log: after/test-subscription-display.cjs.log
+API_DISPLAY_FIELD | FAIL
+API_PAID_PERIOD_END | FAIL
+VERDICT: SUBSCRIPTION DISPLAY FAIL
+
+scripts/test-work-board-filters.cjs | other
+Log: after/test-work-board-filters.cjs.log
+SyntaxError: Unexpected token ':'
+
+scripts/test-openai-response-format.cjs | other
+Log: after/test-openai-response-format.cjs.log
+
+scripts/test-landing-page-element-insert-line.cjs | assertion_or_gate
+Log: after/test-landing-page-element-insert-line.cjs.log
+FAIL LINE_SPEC — single 50px #00E174 line; no drop label
+FAIL TRANSPARENT_ELEMENT_DRAG_IMAGE — Element drags use a transparent drag image instead of the Văn bản chip
+FAIL SLOT_NOT_SECTION_EDGE_FOR_ELEMENT — element drop saves section + slot/marker; line and insert share the target
+
+scripts/test-landing-page-motion.cjs | harness_reference_error
+Log: after/test-landing-page-motion.cjs.log
+ReferenceError: LandingPagePlatformDomains is not defined
+
