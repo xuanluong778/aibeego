@@ -112,20 +112,24 @@ export class ChatbotZaloKnowledgeService implements OnModuleInit {
         settings,
         usageAllowed: usage.allowed,
         knowledge,
-        openAiChat: planBilledChat(this.prisma, organizationId, this.ai.isConfigured()
-          ? (input) =>
-              this.ai.chatCompletion({
-                model: input.model,
-                responseFormat: input.responseFormat,
-                temperature: input.temperature,
-                maxTokens: 700,
-                messages: [
-                  { role: 'system', content: input.systemPrompt },
-                  ...input.history,
-                  { role: 'user', content: input.userText },
-                ],
-              })
-          : undefined),
+        openAiChat: planBilledChat(
+          this.prisma,
+          organizationId,
+          this.ai.isConfigured()
+            ? (input) =>
+                this.ai.chatCompletion({
+                  model: input.model,
+                  responseFormat: input.responseFormat,
+                  temperature: input.temperature,
+                  maxTokens: 700,
+                  messages: [
+                    { role: 'system', content: input.systemPrompt },
+                    ...input.history,
+                    { role: 'user', content: input.userText },
+                  ],
+                })
+            : undefined,
+        ),
       });
       result = await this.chatbot.guardReplyKnowledge(organizationId, botId, knowledge, result);
       const stillLinked: MessagingChannelConnection | null =

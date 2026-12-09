@@ -56,7 +56,11 @@ export function isInsufficientCredits(err: unknown): boolean {
   if (err instanceof CreditError && err.code === 'INSUFFICIENT_CREDITS') return true;
   if (err instanceof BadRequestException) {
     const body = err.getResponse();
-    return typeof body === 'object' && body !== null && (body as { code?: string }).code === 'INSUFFICIENT_CREDITS';
+    return (
+      typeof body === 'object' &&
+      body !== null &&
+      (body as { code?: string }).code === 'INSUFFICIENT_CREDITS'
+    );
   }
   return false;
 }
@@ -85,10 +89,7 @@ export class CreditService {
     return this.wrap(() => this.ledger.resolveFeatureAmount(featureCode, overrideAmount));
   }
 
-  grant(
-    params: CreditGrantParams,
-    tx?: Prisma.TransactionClient,
-  ): Promise<CreditMutationResult> {
+  grant(params: CreditGrantParams, tx?: Prisma.TransactionClient): Promise<CreditMutationResult> {
     return this.wrap(() => this.ledger.grant(params, tx));
   }
 
@@ -162,10 +163,15 @@ export class CreditService {
 
   async listPricing() {
     const rows = await this.prisma.creditFeaturePricing.findMany({
-      where: { isActive: true, featureCode: { notIn: ['content_ai.image', 'assistant.write'] } }, orderBy: { sortOrder: 'asc' },
+      where: { isActive: true, featureCode: { notIn: ['content_ai.image', 'assistant.write'] } },
+      orderBy: { sortOrder: 'asc' },
     });
-    return rows.map(row => ({ featureCode: row.featureCode, name: row.name,
-      creditCost: Number(row.creditCost), description: row.description }));
+    return rows.map((row) => ({
+      featureCode: row.featureCode,
+      name: row.name,
+      creditCost: Number(row.creditCost),
+      description: row.description,
+    }));
   }
 
   async listHistory(
@@ -244,9 +250,17 @@ export class CreditService {
     try {
       return await fn();
     } catch (err) {
-      try { this.toHttp(err); } catch (mapped) {
+      try {
+        this.toHttp(err);
+      } catch (mapped) {
         const context = creditCallContext.getStore();
-        if (context && (err instanceof CreditError || err instanceof PlanPolicyError || mapped instanceof HttpException)) context.billingError = mapped as Error;
+        if (
+          context &&
+          (err instanceof CreditError ||
+            err instanceof PlanPolicyError ||
+            mapped instanceof HttpException)
+        )
+          context.billingError = mapped as Error;
         throw mapped;
       }
     }

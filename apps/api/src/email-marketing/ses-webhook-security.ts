@@ -30,7 +30,10 @@ function parseEnvelope(input: unknown): Record<string, unknown> | null {
   return input as Record<string, unknown>;
 }
 
-function verifyTestWebhookHmac(rawBody: string | undefined, testSignature: string | undefined): boolean {
+function verifyTestWebhookHmac(
+  rawBody: string | undefined,
+  testSignature: string | undefined,
+): boolean {
   const key = snsTestSigningKey();
   if (!key || !rawBody || !testSignature) return false;
   const expected = createHash('sha256').update(`${key}:${rawBody}`).digest('hex');
@@ -61,9 +64,7 @@ export async function authenticateSesWebhook(
     return { ok: false, reason: 'topic_mismatch', statusCode: 403 };
   }
 
-  const rawBody =
-    opts?.rawBody ??
-    (typeof input === 'string' ? input : JSON.stringify(input));
+  const rawBody = opts?.rawBody ?? (typeof input === 'string' ? input : JSON.stringify(input));
 
   const testKey = snsTestSigningKey();
   const testSig = opts?.testSignatureHeader;

@@ -41,16 +41,26 @@ export class OrganizationsService {
   }
 
   async createBranch(organizationId: string, dto: CreateBranchDto) {
-    return new PlanPolicy(this.prisma).resource(organizationId, 'branches', (tx) => tx.branch.count({ where: { organizationId, isActive: true } }), (tx) => tx.branch.create({
-      data: { ...dto, organizationId },
-    }));
+    return new PlanPolicy(this.prisma).resource(
+      organizationId,
+      'branches',
+      (tx) => tx.branch.count({ where: { organizationId, isActive: true } }),
+      (tx) =>
+        tx.branch.create({
+          data: { ...dto, organizationId },
+        }),
+    );
   }
 
   async updateBranch(organizationId: string, branchId: string, dto: UpdateBranchDto) {
     const before = await this.ensureBranch(organizationId, branchId);
-    if (dto.isActive && !before.isActive) return new PlanPolicy(this.prisma).resource(organizationId, 'branches',
-      (tx) => tx.branch.count({ where: { organizationId, isActive: true } }),
-      (tx) => tx.branch.update({ where: { id: branchId }, data: dto }));
+    if (dto.isActive && !before.isActive)
+      return new PlanPolicy(this.prisma).resource(
+        organizationId,
+        'branches',
+        (tx) => tx.branch.count({ where: { organizationId, isActive: true } }),
+        (tx) => tx.branch.update({ where: { id: branchId }, data: dto }),
+      );
     return this.prisma.branch.update({ where: { id: branchId }, data: dto });
   }
 

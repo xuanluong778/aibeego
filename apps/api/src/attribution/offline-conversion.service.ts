@@ -1,8 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import {
-  OfflineConversionProvider,
-  OfflineConversionStatus,
-} from '@marketingspa/database';
+import { OfflineConversionProvider, OfflineConversionStatus } from '@marketingspa/database';
 import type { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { OFFLINE_CONVERSION_QUEUE } from '../queue/queue.constants';

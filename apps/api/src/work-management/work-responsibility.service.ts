@@ -17,7 +17,8 @@ export async function activeWorkUser(
   organizationId: string,
   userId: string,
 ) {
-  if(typeof userId!=='string'||!userId)throw new ForbiddenException('Thiếu danh tính tài khoản');
+  if (typeof userId !== 'string' || !userId)
+    throw new ForbiddenException('Thiếu danh tính tài khoản');
   const account = await db.user.findFirst({
     where: { id: userId, isActive: true, deletedAt: null },
   });
@@ -110,7 +111,11 @@ export class WorkResponsibilityService {
         },
       });
       if (!changed.count) throw new ConflictException('Công việc vừa thay đổi. Vui lòng tải lại.');
-      if(dto.ownerUserId&&dto.ownerUserId!==task.ownerUserId)await tx.workWorkspaceInvitation.updateMany({where:{taskId,status:'PENDING',invitedByUserId:{not:dto.ownerUserId}},data:{status:'REVOKED',pendingKey:null}});
+      if (dto.ownerUserId && dto.ownerUserId !== task.ownerUserId)
+        await tx.workWorkspaceInvitation.updateMany({
+          where: { taskId, status: 'PENDING', invitedByUserId: { not: dto.ownerUserId } },
+          data: { status: 'REVOKED', pendingKey: null },
+        });
       if (dto.primaryAssigneeId) {
         await tx.workTaskAssignee.upsert({
           where: { taskId_employeeId: { taskId, employeeId: dto.primaryAssigneeId } },

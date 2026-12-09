@@ -1,5 +1,4 @@
 import { ForbiddenException } from '@nestjs/common';
-import { SYSTEM_ROLES } from '../common/constants/roles';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 
 /**
@@ -31,9 +30,7 @@ export function assertCanUseServerEnvFanpage(
   const allowlist = parseMetaFanpageAllowedOrgIds(getEnv);
   if (user.organizationId && allowlist.includes(user.organizationId)) return;
 
-  throw new ForbiddenException(
-    'Tính năng này chỉ dành cho quản trị viên hệ thống.',
-  );
+  throw new ForbiddenException('Tính năng này chỉ dành cho quản trị viên hệ thống.');
 }
 
 export function canUseServerEnvFanpage(

@@ -61,9 +61,7 @@ export class MarketingAutopilotAutofillService {
         select: { id: true, name: true, price: true, category: true },
         take: 50,
       }),
-      Promise.resolve(
-        [] as Array<{ id: string; name: string }>,
-      ),
+      Promise.resolve([] as Array<{ id: string; name: string }>),
       this.prisma.leadSavedView.findMany({
         where: { organizationId },
         orderBy: { updatedAt: 'desc' },
@@ -86,7 +84,9 @@ export class MarketingAutopilotAutofillService {
     ]);
 
     const countByService = new Map(
-      bookingCounts.filter((r) => r.serviceId).map((r) => [r.serviceId as string, r._count.serviceId]),
+      bookingCounts
+        .filter((r) => r.serviceId)
+        .map((r) => [r.serviceId as string, r._count.serviceId]),
     );
 
     const products = services
@@ -120,7 +120,11 @@ export class MarketingAutopilotAutofillService {
       segments: [
         ...derivedSegments,
         ...savedViews.map((v) => ({ id: `view:${v.id}`, name: v.name, source: 'crm.savedView' })),
-        ...emailSegments.map((s) => ({ id: `email:${s.id}`, name: s.name, source: 'email.segment' })),
+        ...emailSegments.map((s) => ({
+          id: `email:${s.id}`,
+          name: s.name,
+          source: 'email.segment',
+        })),
       ],
       provinces: VN_PROVINCES.map((p) => p.name),
       defaultProvince,
@@ -138,10 +142,17 @@ export class MarketingAutopilotAutofillService {
 
   async autofill(
     user: AuthUser,
-    input?: { goals?: string[]; productId?: string | null; customerMode?: string; segmentId?: string | null },
+    input?: {
+      goals?: string[];
+      productId?: string | null;
+      customerMode?: string;
+      segmentId?: string | null;
+    },
   ) {
     const options = await this.getFormOptions(user.organizationId);
-    const { snapshot, snapshotId } = await this.contextEngine.getContext(user.organizationId, { user });
+    const { snapshot, snapshotId } = await this.contextEngine.getContext(user.organizationId, {
+      user,
+    });
     const goals = this.normalizeGoals(input?.goals, snapshot);
     const labels = goalLabels(goals);
 
@@ -178,7 +189,13 @@ export class MarketingAutopilotAutofillService {
       generatedAt: snapshot.generatedAt,
       questions,
       evidence: {
-        product: this.field(product.name, product.source, product.evidence, product.confidence, product.name || null),
+        product: this.field(
+          product.name,
+          product.source,
+          product.evidence,
+          product.confidence,
+          product.name || null,
+        ),
         productPrice: this.field(
           product.price,
           product.source,
@@ -193,7 +210,13 @@ export class MarketingAutopilotAutofillService {
           customer.confidence,
           customer.hint,
         ),
-        targetArea: this.field(area.value, area.source, area.evidence, area.confidence, area.value || null),
+        targetArea: this.field(
+          area.value,
+          area.source,
+          area.evidence,
+          area.confidence,
+          area.value || null,
+        ),
         monthlyBudget: this.field(
           budget.amount,
           budget.source,
@@ -236,7 +259,10 @@ export class MarketingAutopilotAutofillService {
     return { value, source, evidence, confidence, hint: hint || null };
   }
 
-  private normalizeGoals(raw: string[] | undefined, snapshot: MarketingContextSnapshotPayload): string[] {
+  private normalizeGoals(
+    raw: string[] | undefined,
+    snapshot: MarketingContextSnapshotPayload,
+  ): string[] {
     const selected = (raw ?? []).filter((id) => AUTOPILOT_GOALS.some((g) => g.id === id));
     if (selected.length) return selected.slice(0, 3);
 
@@ -294,11 +320,17 @@ export class MarketingAutopilotAutofillService {
       evidence: selected
         ? `serviceId=${chosen.id} price=${chosen.price}`
         : `topBookingCount30d=${chosen.bookingCount30d} service=${chosen.name} price=${chosen.price}`,
-      confidence: selected ? ('HIGH' as const) : chosen.bookingCount30d > 0 ? ('HIGH' as const) : ('MEDIUM' as const),
+      confidence: selected
+        ? ('HIGH' as const)
+        : chosen.bookingCount30d > 0
+          ? ('HIGH' as const)
+          : ('MEDIUM' as const),
     };
   }
 
-  private pickArea(options: Awaited<ReturnType<MarketingAutopilotAutofillService['getFormOptions']>>) {
+  private pickArea(
+    options: Awaited<ReturnType<MarketingAutopilotAutofillService['getFormOptions']>>,
+  ) {
     if (options.defaultProvince) {
       return {
         value: options.defaultProvince,
@@ -320,9 +352,9 @@ export class MarketingAutopilotAutofillService {
     snapshot: MarketingContextSnapshotPayload,
     input?: { customerMode?: string; segmentId?: string | null },
   ) {
-    const mode = (['ai', 'segment', 'manual'].includes(input?.customerMode ?? '')
-      ? input?.customerMode
-      : 'ai') as 'ai' | 'segment' | 'manual';
+    const mode = (
+      ['ai', 'segment', 'manual'].includes(input?.customerMode ?? '') ? input?.customerMode : 'ai'
+    ) as 'ai' | 'segment' | 'manual';
 
     if (mode === 'segment' && input?.segmentId) {
       const seg = options.segments.find((s) => s.id === input.segmentId);
@@ -362,7 +394,9 @@ export class MarketingAutopilotAutofillService {
     if (opportunities.some((o) => o.kind === 'hot_leads')) {
       parts.push('cơ hội: lead nóng sẵn sàng chốt');
     }
-    const namedSeg = options.segments.find((s) => s.source === 'email.segment' || s.source === 'crm.savedView');
+    const namedSeg = options.segments.find(
+      (s) => s.source === 'email.segment' || s.source === 'crm.savedView',
+    );
     if (namedSeg) parts.push(`gần với segment "${namedSeg.name}"`);
 
     if (!parts.length) {
@@ -459,7 +493,8 @@ export class MarketingAutopilotAutofillService {
       amount: 10_000_000,
       presetId: '10tr',
       source: 'autofill.default',
-      evidence: 'ads.spend=null cpl=null productPrice=0 — không bịa CPL, dùng preset thận trọng 10tr',
+      evidence:
+        'ads.spend=null cpl=null productPrice=0 — không bịa CPL, dùng preset thận trọng 10tr',
       confidence: 'INSUFFICIENT_DATA' as const,
     };
   }
@@ -477,7 +512,9 @@ export class MarketingAutopilotAutofillService {
     try {
       return await fn();
     } catch (err) {
-      this.logger.warn(`Autofill datasource failed: ${err instanceof Error ? err.message : String(err)}`);
+      this.logger.warn(
+        `Autofill datasource failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
       return fallback;
     }
   }

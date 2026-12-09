@@ -34,12 +34,6 @@ function hashSignal(value?: string | null) {
   return createHash('sha256').update(value.trim().toLowerCase()).digest('hex').slice(0, 32);
 }
 
-function maskEmail(email: string) {
-  const [u, d] = email.split('@');
-  if (!u || !d) return '***';
-  return `${u.slice(0, 2)}***@${d}`;
-}
-
 function maskPhone(phone?: string | null) {
   if (!phone) return null;
   const digits = phone.replace(/\D/g, '');
@@ -129,32 +123,38 @@ export class AffiliateService {
     const settings = await this.getSettings();
     const [pending, available, paid, payoutPending, signupCount, clickCount, paidRefCount] =
       await Promise.all([
-      this.prisma.affiliateCommission.aggregate({
-        where: {
-          affiliateId: profile.id,
-          status: { in: [AffiliateCommissionStatus.PENDING, AffiliateCommissionStatus.APPROVED, AffiliateCommissionStatus.MANUAL_REVIEW] },
-        },
-        _sum: { commissionVnd: true },
-      }),
-      this.prisma.affiliateCommission.aggregate({
-        where: { affiliateId: profile.id, status: AffiliateCommissionStatus.AVAILABLE },
-        _sum: { commissionVnd: true },
-      }),
-      this.prisma.affiliateCommission.aggregate({
-        where: { affiliateId: profile.id, status: AffiliateCommissionStatus.PAID },
-        _sum: { commissionVnd: true },
-      }),
-      this.prisma.affiliateCommission.aggregate({
-        where: { affiliateId: profile.id, status: AffiliateCommissionStatus.PAYOUT_PENDING },
-        _sum: { commissionVnd: true },
-      }),
-      // Đếm đăng ký từ bảng referral (không phụ thuộc counter / chỉ khách đã thanh toán)
-      this.prisma.affiliateReferral.count({ where: { affiliateId: profile.id } }),
-      this.prisma.affiliateClick.count({ where: { affiliateId: profile.id } }),
-      this.prisma.affiliateReferral.count({
-        where: { affiliateId: profile.id, firstPaidAt: { not: null } },
-      }),
-    ]);
+        this.prisma.affiliateCommission.aggregate({
+          where: {
+            affiliateId: profile.id,
+            status: {
+              in: [
+                AffiliateCommissionStatus.PENDING,
+                AffiliateCommissionStatus.APPROVED,
+                AffiliateCommissionStatus.MANUAL_REVIEW,
+              ],
+            },
+          },
+          _sum: { commissionVnd: true },
+        }),
+        this.prisma.affiliateCommission.aggregate({
+          where: { affiliateId: profile.id, status: AffiliateCommissionStatus.AVAILABLE },
+          _sum: { commissionVnd: true },
+        }),
+        this.prisma.affiliateCommission.aggregate({
+          where: { affiliateId: profile.id, status: AffiliateCommissionStatus.PAID },
+          _sum: { commissionVnd: true },
+        }),
+        this.prisma.affiliateCommission.aggregate({
+          where: { affiliateId: profile.id, status: AffiliateCommissionStatus.PAYOUT_PENDING },
+          _sum: { commissionVnd: true },
+        }),
+        // Đếm đăng ký từ bảng referral (không phụ thuộc counter / chỉ khách đã thanh toán)
+        this.prisma.affiliateReferral.count({ where: { affiliateId: profile.id } }),
+        this.prisma.affiliateClick.count({ where: { affiliateId: profile.id } }),
+        this.prisma.affiliateReferral.count({
+          where: { affiliateId: profile.id, firstPaidAt: { not: null } },
+        }),
+      ]);
 
     // Đồng bộ counter denormalized (best-effort)
     if (
@@ -175,7 +175,12 @@ export class AffiliateService {
     }
 
     return {
-      profile: { ...profile, totalSignups: signupCount, totalClicks: clickCount, totalPaidRefs: paidRefCount },
+      profile: {
+        ...profile,
+        totalSignups: signupCount,
+        totalClicks: clickCount,
+        totalPaidRefs: paidRefCount,
+      },
       stats: {
         clicks: clickCount,
         signups: signupCount,
@@ -191,8 +196,7 @@ export class AffiliateService {
         minPayoutVnd: Number(settings.minPayoutVnd),
         cookieDays: settings.cookieDays,
         firstOrderOnly: settings.firstOrderOnlyDefault,
-        allowRenewalCommission:
-          profile.allowRenewalCommission || settings.allowRenewalCommission,
+        allowRenewalCommission: profile.allowRenewalCommission || settings.allowRenewalCommission,
         publicBaseUrl: settings.publicBaseUrl,
       },
     };
@@ -394,16 +398,13 @@ export class AffiliateService {
 
     const isRenewal = priorPaid > 0;
     if (isRenewal) {
-      const allow =
-        referral.affiliate.allowRenewalCommission || settings.allowRenewalCommission;
+      const allow = referral.affiliate.allowRenewalCommission || settings.allowRenewalCommission;
       if (!allow || referral.firstOrderOnly) {
         return { created: false, reason: 'RENEWAL_DISABLED' };
       }
     }
 
-    const rate = Number(
-      referral.affiliate.customRate ?? settings.defaultCommissionRate,
-    );
+    const rate = Number(referral.affiliate.customRate ?? settings.defaultCommissionRate);
     const net = Math.max(0, Math.round(notify.amount));
     const commissionVnd = Math.floor(net * rate);
     if (commissionVnd <= 0) return { created: false, reason: 'ZERO_COMMISSION' };
@@ -621,9 +622,7 @@ export class AffiliateService {
     ]);
 
     // Ưu tiên email user đăng ký (Gmail đầy đủ) — chỉ trả cho chính affiliate sở hữu referral
-    const userIds = items
-      .map((r) => r.referredUserId)
-      .filter((id): id is string => !!id);
+    const userIds = items.map((r) => r.referredUserId).filter((id): id is string => !!id);
     const users = userIds.length
       ? await this.prisma.user.findMany({
           where: { id: { in: userIds } },
@@ -635,8 +634,7 @@ export class AffiliateService {
     return {
       items: items.map((r) => {
         const userEmail = r.referredUserId ? emailByUserId.get(r.referredUserId) : undefined;
-        const fullEmail =
-          userEmail || r.referredOrganization.email || '';
+        const fullEmail = userEmail || r.referredOrganization.email || '';
         return {
           id: r.id,
           registeredAt: r.registeredAt,

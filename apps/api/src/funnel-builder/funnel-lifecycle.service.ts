@@ -6,7 +6,13 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { FunnelPublishStatus, Prisma, SubscriptionStatus, AutomationTriggerType, MessageChannel } from '@marketingspa/database';
+import {
+  FunnelPublishStatus,
+  Prisma,
+  SubscriptionStatus,
+  AutomationTriggerType,
+  MessageChannel,
+} from '@marketingspa/database';
 import {
   assertFunnelCanActivate,
   canTransitionFunnelStatus,
@@ -80,7 +86,13 @@ export class FunnelLifecycleService {
         where: { organizationId, status: FunnelPublishStatus.ACTIVE },
       }),
     ]);
-    return { ...quota, usedFunnels: total, usedActive: active, planCode: sub?.plan?.code ?? null, isTrial };
+    return {
+      ...quota,
+      usedFunnels: total,
+      usedActive: active,
+      planCode: sub?.plan?.code ?? null,
+      isTrial,
+    };
   }
 
   async assertCanCreateFunnel(organizationId: string) {
@@ -413,13 +425,17 @@ export class FunnelLifecycleService {
         await this.pipeline.applyStageProposals(organizationId, stages);
       }
     } catch (err) {
-      this.logger.warn(`Canvas stage bind failed: ${err instanceof Error ? err.message : String(err)}`);
+      this.logger.warn(
+        `Canvas stage bind failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
 
     try {
       await this.upsertCanvasFlows(organizationId, funnelId, spec, canActivateFlows);
     } catch (err) {
-      this.logger.warn(`Canvas automation bind failed: ${err instanceof Error ? err.message : String(err)}`);
+      this.logger.warn(
+        `Canvas automation bind failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
 
     try {
@@ -431,7 +447,9 @@ export class FunnelLifecycleService {
         await this.scoring.applyProposed(organizationId, funnelId);
       }
     } catch (err) {
-      this.logger.warn(`Canvas scoring bind failed: ${err instanceof Error ? err.message : String(err)}`);
+      this.logger.warn(
+        `Canvas scoring bind failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   }
 
@@ -441,14 +459,17 @@ export class FunnelLifecycleService {
     spec: FunnelCompleteSpec,
     canActivateFlows: boolean,
   ) {
-    const desired = new Map<string, {
-      name: string;
-      triggerType: AutomationTriggerType;
-      delayMinutes: number;
-      channel?: MessageChannel;
-      actions: unknown[];
-      triggerConfig: Record<string, unknown>;
-    }>();
+    const desired = new Map<
+      string,
+      {
+        name: string;
+        triggerType: AutomationTriggerType;
+        delayMinutes: number;
+        channel?: MessageChannel;
+        actions: unknown[];
+        triggerConfig: Record<string, unknown>;
+      }
+    >();
 
     for (const [i, flow] of (spec.automations ?? []).entries()) {
       const triggerType = flow.triggerType as AutomationTriggerType;
@@ -526,9 +547,15 @@ export class FunnelLifecycleService {
       if (row) {
         await this.prisma.automationFlow.update({ where: { id: row.id }, data });
       } else {
-        await new PlanPolicy(this.prisma).resource(organizationId, 'flows', (tx) => tx.automationFlow.count({ where: { organizationId } }), (tx) => tx.automationFlow.create({
-          data: { organizationId, ...data },
-        }));
+        await new PlanPolicy(this.prisma).resource(
+          organizationId,
+          'flows',
+          (tx) => tx.automationFlow.count({ where: { organizationId } }),
+          (tx) =>
+            tx.automationFlow.create({
+              data: { organizationId, ...data },
+            }),
+        );
       }
     }
   }
@@ -548,7 +575,9 @@ export class FunnelLifecycleService {
   }
 }
 
-function mapFollowUpTrigger(trigger: string): { triggerType: AutomationTriggerType; stageCode?: string } | null {
+function mapFollowUpTrigger(
+  trigger: string,
+): { triggerType: AutomationTriggerType; stageCode?: string } | null {
   switch (trigger) {
     case 'LEAD_CREATED':
     case 'FORM_SUBMITTED':

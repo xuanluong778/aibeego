@@ -1,13 +1,5 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import {
-  Prisma,
-  SalesOrderStatus,
-  SalesReturnDocStatus,
-} from '@marketingspa/database';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma, SalesOrderStatus, SalesReturnDocStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { InventoryService } from './inventory.service';
@@ -17,10 +9,7 @@ import {
   saveSalesIdempotentResult,
   stablePayloadHash,
 } from './sales-idempotency.util';
-import {
-  allocatePartialReturn,
-  type ReturnAllocationResult,
-} from './sales-return-allocation.util';
+import { allocatePartialReturn, type ReturnAllocationResult } from './sales-return-allocation.util';
 import { SalesDocumentCodeService, SALES_DOC_TYPES } from './sales-document-code.service';
 
 @Injectable()
@@ -108,7 +97,10 @@ export class SalesReturnService {
       allocation,
       amountCollected: undefined,
       amountPaid: Number(order.amountPaid),
-      amountDue: Math.max(0, Math.round((Number(order.total) - Number(order.amountPaid)) * 100) / 100),
+      amountDue: Math.max(
+        0,
+        Math.round((Number(order.total) - Number(order.amountPaid)) * 100) / 100,
+      ),
       suggestedRefundMax: allocation.totals.suggestedRefundMax,
     };
   }
@@ -139,9 +131,7 @@ export class SalesReturnService {
     const seenItems = new Set<string>();
     for (const it of dto.items) {
       if (seenItems.has(it.orderItemId)) {
-        throw new BadRequestException(
-          `Trùng orderItemId trong cùng phiếu trả: ${it.orderItemId}`,
-        );
+        throw new BadRequestException(`Trùng orderItemId trong cùng phiếu trả: ${it.orderItemId}`);
       }
       seenItems.add(it.orderItemId);
     }
@@ -315,9 +305,10 @@ export class SalesReturnService {
             code,
             status: SalesReturnDocStatus.CONFIRMED,
             reason: dto.reason?.trim() || null,
-            note: [dto.disposition ? `DISPOSITION:${dto.disposition}` : '', dto.note?.trim() || '']
-              .filter(Boolean)
-              .join(' ') || null,
+            note:
+              [dto.disposition ? `DISPOSITION:${dto.disposition}` : '', dto.note?.trim() || '']
+                .filter(Boolean)
+                .join(' ') || null,
             refundAmount: this.decimal(refundAmount),
             allocationSnapshot: allocation as unknown as Prisma.InputJsonValue,
             processedById: userId ?? null,

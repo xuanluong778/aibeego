@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, SubscriptionStatus, assertPlanResource } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -40,11 +36,7 @@ const USER_MGMT_ACTIONS = [
   'PLATFORM_USER_GIFT_TIME',
 ] as const;
 
-function addGiftDuration(
-  base: Date,
-  unit: 'days' | 'months' | 'years',
-  amount: number,
-): Date {
+function addGiftDuration(base: Date, unit: 'days' | 'months' | 'years', amount: number): Date {
   const end = new Date(base);
   if (unit === 'days') end.setDate(end.getDate() + amount);
   else if (unit === 'months') end.setMonth(end.getMonth() + amount);
@@ -78,7 +70,10 @@ export class PlatformAdminService {
       this.prisma.user.count({ where: { deletedAt: null } }),
       this.prisma.user.count({ where: { isActive: true, deletedAt: null } }),
       this.prisma.subscription.count({
-        where: { status: { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIALING] }, currentPeriodEnd: { gt: now } },
+        where: {
+          status: { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIALING] },
+          currentPeriodEnd: { gt: now },
+        },
       }),
       this.prisma.subscription.count({
         where: { OR: [{ status: SubscriptionStatus.EXPIRED }, { currentPeriodEnd: { lte: now } }] },
@@ -201,7 +196,12 @@ export class PlatformAdminService {
     };
   }
 
-  async setOrganizationActive(actor: AuthUser, id: string, dto: AdminSetActiveDto, ipAddress?: string) {
+  async setOrganizationActive(
+    actor: AuthUser,
+    id: string,
+    dto: AdminSetActiveDto,
+    ipAddress?: string,
+  ) {
     const before = await this.prisma.organization.findUnique({ where: { id } });
     if (!before) throw new NotFoundException('Không tìm thấy tổ chức');
 
@@ -382,8 +382,22 @@ export class PlatformAdminService {
     }
 
     return this.prisma.$transaction(async (tx) => {
-      if (dto.isActive && !before.isActive && (await tx.user.findUnique({ where: { id }, select: { accountScope: true } }))?.accountScope !== 'WORK_ONLY') await assertPlanResource(tx, before.organizationId, 'users', () =>
-        tx.user.count({ where: { organizationId: before.organizationId, isActive: true, deletedAt: null, accountScope: 'FULL' } }));
+      if (
+        dto.isActive &&
+        !before.isActive &&
+        (await tx.user.findUnique({ where: { id }, select: { accountScope: true } }))
+          ?.accountScope !== 'WORK_ONLY'
+      )
+        await assertPlanResource(tx, before.organizationId, 'users', () =>
+          tx.user.count({
+            where: {
+              organizationId: before.organizationId,
+              isActive: true,
+              deletedAt: null,
+              accountScope: 'FULL',
+            },
+          }),
+        );
       const after = await tx.user.update({
         where: { id },
         data: { isActive: dto.isActive },
@@ -514,12 +528,7 @@ export class PlatformAdminService {
    * Cộng vào hạn hiện tại nếu còn hạn; nếu hết hạn / chưa có gói → từ now.
    * Idempotent theo idempotencyKey.
    */
-  async giftTimeToUser(
-    actor: AuthUser,
-    userId: string,
-    dto: AdminGiftTimeDto,
-    ipAddress?: string,
-  ) {
+  async giftTimeToUser(actor: AuthUser, userId: string, dto: AdminGiftTimeDto, ipAddress?: string) {
     const existingKey = await this.prisma.adminIdempotencyKey.findUnique({
       where: { key: dto.idempotencyKey },
     });
@@ -732,7 +741,10 @@ export class PlatformAdminService {
       where.status = { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIALING] };
     }
     if (query.status === 'expired') {
-      where.OR = [{ currentPeriodEnd: { lte: new Date() } }, { status: SubscriptionStatus.EXPIRED }];
+      where.OR = [
+        { currentPeriodEnd: { lte: new Date() } },
+        { status: SubscriptionStatus.EXPIRED },
+      ];
     }
 
     const [total, items] = await Promise.all([
@@ -741,7 +753,9 @@ export class PlatformAdminService {
         where,
         include: {
           plan: true,
-          organization: { select: { id: true, name: true, slug: true, email: true, isActive: true } },
+          organization: {
+            select: { id: true, name: true, slug: true, email: true, isActive: true },
+          },
         },
         orderBy: { currentPeriodEnd: 'desc' },
         skip: (page - 1) * pageSize,
@@ -808,9 +822,7 @@ export class PlatformAdminService {
       }
 
       const base =
-        before.currentPeriodEnd.getTime() > Date.now()
-          ? before.currentPeriodEnd
-          : new Date();
+        before.currentPeriodEnd.getTime() > Date.now() ? before.currentPeriodEnd : new Date();
       const end = new Date(base);
       end.setDate(end.getDate() + dto.days);
 
@@ -891,9 +903,7 @@ export class PlatformAdminService {
     return this.prisma.$transaction(async (tx) => {
       // Nâng cấp: chuyển plan + cộng thêm (12 - remaining months equivalent) — dùng cộng 6 tháng từ hạn hiện tại nếu còn hạn
       const base =
-        before.currentPeriodEnd.getTime() > Date.now()
-          ? before.currentPeriodEnd
-          : new Date();
+        before.currentPeriodEnd.getTime() > Date.now() ? before.currentPeriodEnd : new Date();
       const end = new Date(base);
       // Từ 6→12: cộng thêm 6 tháng vào kỳ hiện tại (chính sách đơn giản, minh bạch)
       end.setMonth(end.getMonth() + 6);
@@ -948,7 +958,13 @@ export class PlatformAdminService {
     currentPeriodEnd: Date;
     cancelledAt?: Date | null;
     plan: { code: string; name: string; durationMonths: number; priceVnd?: unknown };
-    organization?: { id: string; name: string; slug: string; email: string | null; isActive?: boolean };
+    organization?: {
+      id: string;
+      name: string;
+      slug: string;
+      email: string | null;
+      isActive?: boolean;
+    };
   }) {
     const remainingDays = Math.max(
       0,

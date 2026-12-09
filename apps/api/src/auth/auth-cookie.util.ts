@@ -7,10 +7,7 @@ export function refreshCookieOptions(config: ConfigService) {
   const secure =
     config.get<string>('NODE_ENV') === 'production' ||
     config.get<string>('COOKIE_SECURE') === 'true';
-  const sameSite = (config.get<string>('COOKIE_SAME_SITE') ?? 'lax') as
-    | 'lax'
-    | 'strict'
-    | 'none';
+  const sameSite = (config.get<string>('COOKIE_SAME_SITE') ?? 'lax') as 'lax' | 'strict' | 'none';
   const domain = config.get<string>('COOKIE_DOMAIN')?.trim() || undefined;
   const maxAgeDays = parseInt(config.get<string>('JWT_REFRESH_EXPIRES_DAYS', '7'), 10);
   return {
@@ -23,11 +20,7 @@ export function refreshCookieOptions(config: ConfigService) {
   };
 }
 
-export function setRefreshCookie(
-  res: Response,
-  token: string,
-  config: ConfigService,
-): void {
+export function setRefreshCookie(res: Response, token: string, config: ConfigService): void {
   res.cookie(REFRESH_COOKIE_NAME, token, refreshCookieOptions(config));
 }
 

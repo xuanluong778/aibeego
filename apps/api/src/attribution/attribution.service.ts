@@ -67,7 +67,11 @@ function touchFromInput(input: AttributionInputDto): TouchSnapshot {
 
 function inferChannel(input: AttributionInputDto): AdPlatform | null {
   if (input.channel) return input.channel;
-  if (input.fbclid || input.utmSource?.toLowerCase().includes('facebook') || input.utmSource?.toLowerCase() === 'fb') {
+  if (
+    input.fbclid ||
+    input.utmSource?.toLowerCase().includes('facebook') ||
+    input.utmSource?.toLowerCase() === 'fb'
+  ) {
     return AdPlatform.META;
   }
   if (input.gclid || input.utmSource?.toLowerCase().includes('google')) {
@@ -129,7 +133,8 @@ export class AttributionService {
     for (const c of candidates) {
       const cPhone = normalizePhone(c.phone);
       const cEmail = normalizeEmail(c.email);
-      const phoneMatch = phone && cPhone && (cPhone === phone || cPhone.endsWith(phone) || phone.endsWith(cPhone));
+      const phoneMatch =
+        phone && cPhone && (cPhone === phone || cPhone.endsWith(phone) || phone.endsWith(cPhone));
       const emailMatch = email && cEmail && cEmail === email;
       if (!phoneMatch && !emailMatch) continue;
 
@@ -149,11 +154,7 @@ export class AttributionService {
     return null;
   }
 
-  async upsertLeadAttribution(
-    organizationId: string,
-    leadId: string,
-    input: AttributionInputDto,
-  ) {
+  async upsertLeadAttribution(organizationId: string, leadId: string, input: AttributionInputDto) {
     const lead = await this.prisma.lead.findFirst({
       where: { id: leadId, organizationId },
       include: { attribution: true },

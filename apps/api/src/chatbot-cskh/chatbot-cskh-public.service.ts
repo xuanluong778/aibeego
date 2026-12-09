@@ -113,8 +113,7 @@ export class ChatbotCskhPublicService {
     }
 
     if (conversation.humanTakeover) {
-      const staffMsg =
-        'Nhân viên đang hỗ trợ bạn. Bot đã tạm dừng — vui lòng chờ phản hồi từ spa.';
+      const staffMsg = 'Nhân viên đang hỗ trợ bạn. Bot đã tạm dừng — vui lòng chờ phản hồi từ spa.';
       await this.prisma.chatbotMessage.create({
         data: {
           conversationId: conversation.id,
@@ -132,9 +131,15 @@ export class ChatbotCskhPublicService {
     }
 
     const [sources, history, settings, usage] = await Promise.all([
-      bot.knowledgeBaseId ? Promise.resolve([]) : this.prisma.chatbotKnowledgeSource.findMany({
-        where: { organizationId: bot.organizationId, botId: bot.id, status: { in: ['active', 'ready'] } },
-      }),
+      bot.knowledgeBaseId
+        ? Promise.resolve([])
+        : this.prisma.chatbotKnowledgeSource.findMany({
+            where: {
+              organizationId: bot.organizationId,
+              botId: bot.id,
+              status: { in: ['active', 'ready'] },
+            },
+          }),
       this.prisma.chatbotMessage.findMany({
         where: { conversationId: conversation.id, id: { not: userMessage.id } },
         orderBy: { createdAt: 'desc' },
@@ -144,30 +149,39 @@ export class ChatbotCskhPublicService {
       this.chatbot.getUsageSnapshot(bot.organizationId),
     ]);
 
-    const openAiChat = planBilledChat(this.prisma, bot.organizationId, this.openAi.isConfigured()
-      ? async (input: {
-          model: string;
-          systemPrompt: string;
-          history: Array<{ role: string; content: string }>;
-          userText: string;
-          temperature: number;
-          responseFormat?: 'json_object';
-        }) =>
-          this.openAi.chatCompletion({
-            model: input.model,
-            temperature: input.temperature,
-            maxTokens: 500,
-            responseFormat: input.responseFormat,
-            messages: [
-              { role: 'system', content: input.systemPrompt },
-              ...input.history.slice(-8),
-              { role: 'user', content: input.userText },
-            ],
-          })
-      : undefined);
+    const openAiChat = planBilledChat(
+      this.prisma,
+      bot.organizationId,
+      this.openAi.isConfigured()
+        ? async (input: {
+            model: string;
+            systemPrompt: string;
+            history: Array<{ role: string; content: string }>;
+            userText: string;
+            temperature: number;
+            responseFormat?: 'json_object';
+          }) =>
+            this.openAi.chatCompletion({
+              model: input.model,
+              temperature: input.temperature,
+              maxTokens: 500,
+              responseFormat: input.responseFormat,
+              messages: [
+                { role: 'system', content: input.systemPrompt },
+                ...input.history.slice(-8),
+                { role: 'user', content: input.userText },
+              ],
+            })
+        : undefined,
+    );
 
     history.reverse();
-    const knowledge = await this.chatbot.getReplyKnowledge(bot.organizationId, bot.id, dto.message, history);
+    const knowledge = await this.chatbot.getReplyKnowledge(
+      bot.organizationId,
+      bot.id,
+      dto.message,
+      history,
+    );
     let aiResult = await generateAiReply({
       bot,
       userText: dto.message,
@@ -178,14 +192,23 @@ export class ChatbotCskhPublicService {
       usageAllowed: usage.allowed,
       openAiChat,
     });
-    aiResult = await this.chatbot.guardReplyKnowledge(bot.organizationId, bot.id, knowledge, aiResult);
+    aiResult = await this.chatbot.guardReplyKnowledge(
+      bot.organizationId,
+      bot.id,
+      knowledge,
+      aiResult,
+    );
 
     await this.prisma.chatbotMessage.create({
       data: {
         conversationId: conversation.id,
         role: 'assistant',
         message: aiResult.reply,
-        metadata: { retrievalMode: knowledge?.mode || 'legacy', evidence: aiResult.evidence || [], blockedCode: aiResult.blockedCode || null } as object,
+        metadata: {
+          retrievalMode: knowledge?.mode || 'legacy',
+          evidence: aiResult.evidence || [],
+          blockedCode: aiResult.blockedCode || null,
+        } as object,
       },
     });
 

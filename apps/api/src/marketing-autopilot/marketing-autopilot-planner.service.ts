@@ -176,8 +176,9 @@ export class MarketingAutopilotPlannerService {
     } = {},
   ): AutopilotAnalysis {
     const targetArea = opts.targetArea ?? '';
-    const primaryIcp =
-      [...output.icpProfiles.content.profiles].sort((a, b) => a.priority - b.priority)[0] ??
+    const primaryIcp = [...output.icpProfiles.content.profiles].sort(
+      (a, b) => a.priority - b.priority,
+    )[0] ??
       output.icpProfiles.content.profiles[0] ?? {
         name: 'Khách mục tiêu',
         description: output.goal.content.primaryGoal,
@@ -394,14 +395,16 @@ export class MarketingAutopilotPlannerService {
   ): Promise<{
     output: MarketingAutopilotPlannerV3Output;
     criticPassed: boolean;
-    steps: Array<'context' | 'diagnose' | 'strategy' | 'nba' | 'budget' | 'draft' | 'critic' | 'repair'>;
+    steps: Array<
+      'context' | 'diagnose' | 'strategy' | 'nba' | 'budget' | 'draft' | 'critic' | 'repair'
+    >;
   }> {
     const safeInput = sanitizeMarketingAutopilotUserInput(input);
     const safeContext = redactMarketingContextSnapshot(snapshot) as MarketingContextSnapshotPayload;
     const priorityHints = buildContextPriorityHints(safeContext);
-    const steps: Array<'context' | 'diagnose' | 'strategy' | 'nba' | 'budget' | 'draft' | 'critic' | 'repair'> = [
-      'context',
-    ];
+    const steps: Array<
+      'context' | 'diagnose' | 'strategy' | 'nba' | 'budget' | 'draft' | 'critic' | 'repair'
+    > = ['context'];
     const payloadBase = {
       userInput: safeInput as Record<string, unknown>,
       contextSnapshot: {

@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { LeadAssignmentMode, Prisma } from '@marketingspa/database';
+import { LeadAssignmentMode } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 
 const CLAIM_TTL_MS = 5 * 60_000;
@@ -114,11 +114,7 @@ export class LeadAssignmentService {
   /**
    * Claim lead for exclusive handling. Fails if another open claim exists.
    */
-  async claimLead(
-    organizationId: string,
-    leadId: string,
-    employeeId: string,
-  ) {
+  async claimLead(organizationId: string, leadId: string, employeeId: string) {
     const employee = await this.prisma.employee.findFirst({
       where: { id: employeeId, organizationId },
       select: { id: true },
@@ -132,11 +128,7 @@ export class LeadAssignmentService {
       where: {
         id: leadId,
         organizationId,
-        OR: [
-          { claimedById: null },
-          { claimExpiresAt: { lt: now } },
-          { claimedById: employeeId },
-        ],
+        OR: [{ claimedById: null }, { claimExpiresAt: { lt: now } }, { claimedById: employeeId }],
       },
       data: {
         claimedById: employeeId,

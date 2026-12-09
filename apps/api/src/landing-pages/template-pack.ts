@@ -3,7 +3,11 @@
  * Chỉ đọc JSON và ảnh. Không giải nén ra đĩa, không thực thi file trong gói.
  */
 import { crc32, inflateRawSync } from 'zlib';
-import { describeHtmlImportLimits, landingSpecFromHtml, sanitizeTemplateHtml } from '@marketingspa/shared';
+import {
+  describeHtmlImportLimits,
+  landingSpecFromHtml,
+  sanitizeTemplateHtml,
+} from '@marketingspa/shared';
 
 export const TEMPLATE_PACK_FORMAT = 'aibeego.landing-template';
 export const TEMPLATE_PACK_FORMAT_VERSION = 1;
@@ -47,14 +51,21 @@ export type ParsedTemplatePack = {
   htmlOnly: boolean;
 };
 
-export function isPlatformAdmin(user: { role?: string; platformRole?: string } | null | undefined): boolean {
+export function isPlatformAdmin(
+  user: { role?: string; platformRole?: string } | null | undefined,
+): boolean {
   return user?.role === 'SUPER_ADMIN' || user?.platformRole === 'SUPER_ADMIN';
 }
 
 function assertSafeZipPath(name: string): string {
   const norm = name.replace(/\\/g, '/').replace(/^\/+/, '');
   if (!norm || norm.length > 180) throw new TemplatePackError('Đường dẫn trong ZIP không hợp lệ');
-  if (norm.includes('\0') || norm.includes('..') || norm.startsWith('/') || /^[a-zA-Z]:/.test(norm)) {
+  if (
+    norm.includes('\0') ||
+    norm.includes('..') ||
+    norm.startsWith('/') ||
+    /^[a-zA-Z]:/.test(norm)
+  ) {
     throw new TemplatePackError('ZIP chứa đường dẫn nguy hiểm');
   }
   const parts = norm.split('/');
@@ -70,7 +81,8 @@ function extOf(name: string): string {
 }
 
 function assertAssetName(name: string): string {
-  if (!name.startsWith('assets/')) throw new TemplatePackError('Asset phải nằm trong thư mục assets/');
+  if (!name.startsWith('assets/'))
+    throw new TemplatePackError('Asset phải nằm trong thư mục assets/');
   const base = name.slice('assets/'.length);
   if (!base || base.includes('/') || base.includes('..')) {
     throw new TemplatePackError('Tên file asset không hợp lệ');
@@ -89,7 +101,9 @@ function dosDateTime(d = new Date()): { time: number; date: number } {
   const time =
     ((d.getHours() & 0x1f) << 11) | ((d.getMinutes() & 0x3f) << 5) | ((d.getSeconds() / 2) & 0x1f);
   const date =
-    (((d.getFullYear() - 1980) & 0x7f) << 9) | (((d.getMonth() + 1) & 0xf) << 5) | (d.getDate() & 0x1f);
+    (((d.getFullYear() - 1980) & 0x7f) << 9) |
+    (((d.getMonth() + 1) & 0xf) << 5) |
+    (d.getDate() & 0x1f);
   return { time, date };
 }
 
@@ -207,7 +221,9 @@ export function readZip(buf: Buffer, opts?: { bundle?: boolean }): Map<string, B
     if (method === 0) data = compressed;
     else if (method === 8) {
       try {
-        data = inflateRawSync(compressed, { maxOutputLength: Math.max(1, maxUncompressed - (uncompressedTotal - uncompSize)) });
+        data = inflateRawSync(compressed, {
+          maxOutputLength: Math.max(1, maxUncompressed - (uncompressedTotal - uncompSize)),
+        });
       } catch {
         throw new TemplatePackError('Không đọc được file nén trong ZIP');
       }
@@ -242,7 +258,11 @@ function readJson(buf: Buffer, label: string, max: number): Record<string, unkno
 
 function htmlTitle(html: string): string {
   const raw = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '';
-  return raw.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  return raw
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 120);
 }
 
 function slugifyFileName(input: string): string {
@@ -265,13 +285,23 @@ function isClientOnlyPreviewShell(html: string): boolean {
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
   if (!/\bid\s*=\s*["'](?:app|root|__next)["']/i.test(inert)) return false;
-  if (/<(?:img|video|audio|svg|canvas|iframe|input|textarea|select|button)\b/i.test(inert)) return false;
-  return !inert.replace(/<[^>]*>/g, '').replace(/&(?:nbsp|#160|#xA0);/gi, '').trim();
+  if (/<(?:img|video|audio|svg|canvas|iframe|input|textarea|select|button)\b/i.test(inert))
+    return false;
+  return !inert
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(?:nbsp|#160|#xA0);/gi, '')
+    .trim();
 }
 
-export function templateSpecFromHtml(html: string, name: string, assetNames: string[] = []): Record<string, unknown> {
+export function templateSpecFromHtml(
+  html: string,
+  name: string,
+  assetNames: string[] = [],
+): Record<string, unknown> {
   if (isClientOnlyPreviewShell(html)) {
-    throw new TemplatePackError('HTML xem thử chỉ có khung JavaScript, chưa có nội dung trang. Hãy upload gói manifest.json + template.json trong thư mục packs.');
+    throw new TemplatePackError(
+      'HTML xem thử chỉ có khung JavaScript, chưa có nội dung trang. Hãy upload gói manifest.json + template.json trong thư mục packs.',
+    );
   }
   const isolatedScriptCount = (html.match(/<script\b/gi) || []).length;
   const notes = describeHtmlImportLimits(html);
@@ -317,7 +347,8 @@ function readHtmlEntry(files: Map<string, Buffer>): string | null {
 }
 
 export function parseHtmlDocument(filename: string, buf: Buffer): ParsedTemplatePack {
-  if (buf.length <= 0 || buf.length > 1_500_000) throw new TemplatePackError('Dung lượng file HTML không hợp lệ');
+  if (buf.length <= 0 || buf.length > 1_500_000)
+    throw new TemplatePackError('Dung lượng file HTML không hợp lệ');
   const base = filename.replace(/^.*[\\/]/, '').replace(/\.(html|htm)$/i, '');
   const html = buf.toString('utf8');
   const name = htmlTitle(html) || base.slice(0, 120) || 'HTML template';
@@ -347,7 +378,8 @@ export function parseTemplatePack(buf: Buffer): ParsedTemplatePack {
   const sourceHtml = readHtmlEntry(files);
   // Preserve authored HTML precedence, but ignore an empty JS preview when the
   // same pack has native JSON. Invalid JSON still fails below; no silent fallback.
-  const html = templateBuf && sourceHtml && isClientOnlyPreviewShell(sourceHtml) ? null : sourceHtml;
+  const html =
+    templateBuf && sourceHtml && isClientOnlyPreviewShell(sourceHtml) ? null : sourceHtml;
   if (!manifestBuf && !html) {
     throw new TemplatePackError('ZIP cần manifest.json và template.json, hoặc file index.html');
   }
@@ -376,7 +408,10 @@ export function parseTemplatePack(buf: Buffer): ParsedTemplatePack {
     };
   } else {
     const rawManifest = readJson(manifestBuf, 'manifest.json', 100_000);
-    if (rawManifest.format !== TEMPLATE_PACK_FORMAT || rawManifest.formatVersion !== TEMPLATE_PACK_FORMAT_VERSION) {
+    if (
+      rawManifest.format !== TEMPLATE_PACK_FORMAT ||
+      rawManifest.formatVersion !== TEMPLATE_PACK_FORMAT_VERSION
+    ) {
       throw new TemplatePackError(
         `Định dạng gói không hỗ trợ. Cần ${TEMPLATE_PACK_FORMAT} phiên bản ${TEMPLATE_PACK_FORMAT_VERSION}`,
       );
@@ -391,9 +426,13 @@ export function parseTemplatePack(buf: Buffer): ParsedTemplatePack {
     const description = String(rawManifest.description || '').slice(0, 4000);
     if (!name || name.length > 120) throw new TemplatePackError('Tên mẫu không hợp lệ');
     if (!category || category.length > 40) throw new TemplatePackError('Category không hợp lệ');
-    if (!/^[A-Z_]+$/.test(theme) || theme.length > 32) throw new TemplatePackError('Theme không hợp lệ');
+    if (!/^[A-Z_]+$/.test(theme) || theme.length > 32)
+      throw new TemplatePackError('Theme không hợp lệ');
     const tags = Array.isArray(rawManifest.tags)
-      ? rawManifest.tags.filter((t): t is string => typeof t === 'string').slice(0, 30).map((t) => t.slice(0, 40))
+      ? rawManifest.tags
+          .filter((t): t is string => typeof t === 'string')
+          .slice(0, 30)
+          .map((t) => t.slice(0, 40))
       : [];
     manifest = {
       format: TEMPLATE_PACK_FORMAT,

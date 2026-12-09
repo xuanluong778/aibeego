@@ -49,16 +49,14 @@ export function buildDomainDnsRecords(input: {
   spfValue?: string | null;
   dmarcValue?: string | null;
 }): DomainDnsRecord[] {
-  const domain = input.domain;
   const records: DomainDnsRecord[] = [];
-  const dkims = input.dkimRecords?.length
-    ? input.dkimRecords
-    : [];
+  const dkims = input.dkimRecords?.length ? input.dkimRecords : [];
   dkims.forEach((row, i) => {
     records.push({
       key: `dkim-${i + 1}`,
       purpose: 'DKIM',
-      title: dkims.length > 1 ? `Chữ ký email (DKIM) ${i + 1}/${dkims.length}` : 'Chữ ký email (DKIM)',
+      title:
+        dkims.length > 1 ? `Chữ ký email (DKIM) ${i + 1}/${dkims.length}` : 'Chữ ký email (DKIM)',
       hint: 'Giúp hộp thư nhận biết email do bạn gửi, không phải giả mạo.',
       type: 'CNAME',
       host: row.host,

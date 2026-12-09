@@ -73,7 +73,8 @@ export const BRAND_OPENING_STYLES = [
   {
     id: 'short_story',
     label: 'Câu chuyện ngắn',
-    instruction: 'Mở bằng một cảnh/moment cụ thể, có không gian và chi tiết đời thường — KHÔNG bắt đầu bằng "Mày à".',
+    instruction:
+      'Mở bằng một cảnh/moment cụ thể, có không gian và chi tiết đời thường — KHÔNG bắt đầu bằng "Mày à".',
     example: 'Hôm qua có một khách vào spa, ngồi im lặng gần mười phút trước khi nói câu đầu tiên.',
   },
   {
@@ -115,8 +116,10 @@ export const BRAND_OPENING_STYLES = [
   {
     id: 'observation',
     label: 'Quan sát đời thường',
-    instruction: 'Mở bằng một chi tiết nhỏ quan sát được — quán cà phê, hành lang spa, tin nhắn chưa gửi.',
-    example: 'Có những người phụ nữ bước vào spa không phải vì da xấu — mà vì họ quên cách được chăm sóc.',
+    instruction:
+      'Mở bằng một chi tiết nhỏ quan sát được — quán cà phê, hành lang spa, tin nhắn chưa gửi.',
+    example:
+      'Có những người phụ nữ bước vào spa không phải vì da xấu — mà vì họ quên cách được chăm sóc.',
   },
   {
     id: 'direct_truth',
@@ -128,15 +131,12 @@ export const BRAND_OPENING_STYLES = [
     id: 'dialogue_hook',
     label: 'Mở bằng thoại',
     instruction: 'Mở bằng một câu thoại ngắn (có thể trích) — tự nhiên, không kịch tính quá đà.',
-    example: '"Chị ơi, làm đẹp có ích gì khi nhà vẫn loạn?" — câu hỏi ấy khiến tôi im lặng khá lâu.',
+    example:
+      '"Chị ơi, làm đẹp có ích gì khi nhà vẫn loạn?" — câu hỏi ấy khiến tôi im lặng khá lâu.',
   },
 ] as const;
 
-export const FORBIDDEN_OPENERS = [
-  /^mày à\s*[,!.]/i,
-  /^mày à\s*$/i,
-  /^mày\s*[,!.]\s*$/i,
-];
+export const FORBIDDEN_OPENERS = [/^mày à\s*[,!.]/i, /^mày à\s*$/i, /^mày\s*[,!.]\s*$/i];
 
 export function pickOpeningStyle(seed?: number): (typeof BRAND_OPENING_STYLES)[number] {
   const idx =
@@ -154,8 +154,7 @@ export function getGenrePromptBlock(genre: BrandArticleGenre): string {
       'Thể loại: lời khuyên tình yêu — trưởng thành, tế nhị. Có thể nói về ranh giới, tự trọng, tình dục trong mối quan hệ nhưng KHÔNG dung tục, không khiêu dâm.',
     life_lesson:
       'Thể loại: bài học cuộc sống — rút ra từ trải nghiệm thật, không giáo điều sáo rỗng.',
-    parent_advice:
-      'Thể loại: bố mẹ khuyên con — ấm nhưng thẳng, không áp đặt, không moralizing.',
+    parent_advice: 'Thể loại: bố mẹ khuyên con — ấm nhưng thẳng, không áp đặt, không moralizing.',
     friend_advice:
       'Thể loại: bạn bè khuyên nhau — như cuộc trò chuyện đêm khuya, chân thật, có thể gai góc nhẹ.',
     women_beauty:
@@ -176,8 +175,7 @@ export function getGenrePromptBlock(genre: BrandArticleGenre): string {
 
 export function getPronounPromptBlock(pronoun: BrandPronoun): string {
   const blocks: Record<BrandPronoun, string> = {
-    auto:
-      'Xưng hô: AI tự chọn giọng phù hợp thể loại & đối tượng — đa dạng, không mặc định mày-tao.',
+    auto: 'Xưng hô: AI tự chọn giọng phù hợp thể loại & đối tượng — đa dạng, không mặc định mày-tao.',
     may_tao:
       'Xưng hô: mày / tao — thân thiết, thẳng. TUYỆT ĐỐI không lạm dụng "Mày à," làm mở đầu; xoay cách gọi.',
     anh_em: 'Xưng hô: anh / em — gần gũi, có thể lãng mạn hoặc thân thiện tùy ngữ cảnh.',
@@ -192,8 +190,7 @@ export function getPronounPromptBlock(pronoun: BrandPronoun): string {
 
 export function getIntensityPromptBlock(intensity: BrandVoiceIntensity): string {
   const blocks: Record<BrandVoiceIntensity, string> = {
-    gentle_deep:
-      'Độ mạnh: nhẹ nhưng sâu — câu chậm, có chiều sâu, không la hét, không drama.',
+    gentle_deep: 'Độ mạnh: nhẹ nhưng sâu — câu chậm, có chiều sâu, không la hét, không drama.',
     frank: 'Độ mạnh: thẳng thắn — nói thật, không vòng vo, vẫn tôn trọng.',
     edgy: 'Độ mạnh: gai góc — câu ngắn, có nhịp, chạm nỗi đau, không toxic.',
     strong: 'Độ mạnh: rất mạnh — đánh thức, có lực, không chửi thề, không miệt thị.',
@@ -392,9 +389,7 @@ export function normalizeBrandDefaults(
   const g = BRAND_ARTICLE_GENRES.includes(genre as BrandArticleGenre)
     ? (genre as BrandArticleGenre)
     : 'life_lesson';
-  const p = BRAND_PRONOUNS.includes(pronoun as BrandPronoun)
-    ? (pronoun as BrandPronoun)
-    : 'auto';
+  const p = BRAND_PRONOUNS.includes(pronoun as BrandPronoun) ? (pronoun as BrandPronoun) : 'auto';
   const i = BRAND_VOICE_INTENSITIES.includes(intensity as BrandVoiceIntensity)
     ? (intensity as BrandVoiceIntensity)
     : 'edgy';

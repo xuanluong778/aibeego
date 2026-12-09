@@ -4,7 +4,7 @@ export async function allWorkPages<T extends { id: string }>(
 ): Promise<T[]> {
   const rows: T[] = [];
   let cursor: string | undefined;
-  while (true) {
+  for (;;) {
     const page = await read(cursor);
     rows.push(...page);
     if (page.length < 500) break;

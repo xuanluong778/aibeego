@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import {
   MessageChannel,
   MessageTemplateApprovalStatus,
@@ -119,9 +115,7 @@ export class ZaloMarketingService {
       campaignsCompleted: completed,
       oauthConfigured: this.oauth.isConfigured(),
       oauthRedirectUri: this.oauth.getRedirectUri(),
-      oauthAppIdMasked: this.oauth.getAppId()
-        ? `…${this.oauth.getAppId().slice(-6)}`
-        : null,
+      oauthAppIdMasked: this.oauth.getAppId() ? `…${this.oauth.getAppId().slice(-6)}` : null,
       oauthPkce: this.oauth.isPkceEnabled(),
       oauthFlow: 'oa/permission',
       recentCampaigns: recent.map((c) => ({
@@ -148,11 +142,7 @@ export class ZaloMarketingService {
 
   async refreshOa(organizationId: string, id: string, userId?: string) {
     await this.ensureZaloOaRow(organizationId, id);
-    const refreshed = await this.channelConnections.refreshZaloOaToken(
-      organizationId,
-      id,
-      userId,
-    );
+    const refreshed = await this.channelConnections.refreshZaloOaToken(organizationId, id, userId);
     return { connection: refreshed };
   }
 
@@ -220,7 +210,7 @@ export class ZaloMarketingService {
     return conn;
   }
 
-  async syncZbsTemplates(organizationId: string, connectionId: string, userId?: string) {
+  async syncZbsTemplates(organizationId: string, connectionId: string, _userId?: string) {
     const conn = await this.ensureZbsConnection(organizationId, connectionId);
     const credentials = this.channelConnections.decryptCredentials(conn.encryptedCredentials);
     const accessToken = credentials.accessToken?.trim();
@@ -240,7 +230,9 @@ export class ZaloMarketingService {
         name: item.template_name || templateId,
         body: item.preview_text || item.template_name || templateId,
         variables: vars.map((v) => v.key) as unknown as Prisma.InputJsonValue,
-        variableFallbacks: Object.fromEntries(vars.map((v) => [v.key, ''])) as Prisma.InputJsonValue,
+        variableFallbacks: Object.fromEntries(
+          vars.map((v) => [v.key, '']),
+        ) as Prisma.InputJsonValue,
         providerTemplateId: templateId,
         providerMode: 'ZBS_TEMPLATE',
         campaignKind: MessagingCampaignKind.TEMPLATE,
@@ -322,10 +314,7 @@ export class ZaloMarketingService {
         },
       });
       if (!tmpl) throw new BadRequestException('Template ZBS không tồn tại');
-      if (
-        tmpl.approvalStatus !== MessageTemplateApprovalStatus.APPROVED &&
-        !tmpl.isActive
-      ) {
+      if (tmpl.approvalStatus !== MessageTemplateApprovalStatus.APPROVED && !tmpl.isActive) {
         throw new BadRequestException('Template ZBS chưa được duyệt');
       }
     }
@@ -515,10 +504,9 @@ export class ZaloMarketingService {
   async previewCampaign(organizationId: string, id: string, dto: PreviewZaloCampaignDto) {
     const campaign = await this.getCampaign(organizationId, id);
     const segmentConfig = (campaign.segmentConfig ?? {}) as MessagingSegmentConfig;
-    const identityIds =
-      dto.sampleIdentityIds?.length
-        ? dto.sampleIdentityIds
-        : segmentConfig.identityIds?.slice(0, 5) ?? [];
+    const identityIds = dto.sampleIdentityIds?.length
+      ? dto.sampleIdentityIds
+      : (segmentConfig.identityIds?.slice(0, 5) ?? []);
 
     const samples = await this.prisma.messagingContactIdentity.findMany({
       where: { organizationId, id: { in: identityIds } },
@@ -621,7 +609,10 @@ export class ZaloMarketingService {
     return {
       imported: identityIds.length,
       identityIds,
-      segmentConfig: { identityIds, integrationScopeKey: scopeKey } satisfies MessagingSegmentConfig,
+      segmentConfig: {
+        identityIds,
+        integrationScopeKey: scopeKey,
+      } satisfies MessagingSegmentConfig,
     };
   }
 
@@ -708,7 +699,11 @@ export class ZaloMarketingService {
     return this.campaigns.previewSegment(organizationId, id);
   }
 
-  previewEligibility(organizationId: string, id: string, body: { limit?: number; identityIds?: string[] }) {
+  previewEligibility(
+    organizationId: string,
+    id: string,
+    body: { limit?: number; identityIds?: string[] },
+  ) {
     return this.campaigns.previewEligibility(organizationId, id, body);
   }
 

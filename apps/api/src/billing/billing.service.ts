@@ -27,7 +27,14 @@ import {
   normalizePhoneDigits,
 } from '../common/utils/email-normalize.util';
 import { hashSignal } from '../common/utils/hash-signal.util';
-import { buildSubscriptionDisplay, CREDIT_GRANT_SOURCES, planDefinition, planBonusMonths, requiredPlanFeature, billingAnniversary } from '@marketingspa/shared';
+import {
+  buildSubscriptionDisplay,
+  CREDIT_GRANT_SOURCES,
+  planDefinition,
+  planBonusMonths,
+  requiredPlanFeature,
+  billingAnniversary,
+} from '@marketingspa/shared';
 import { organizationPlan } from '@marketingspa/database';
 
 const ACB_BIN = '970416';
@@ -86,21 +93,33 @@ export class BillingService {
       where: { isActive: true, code: { startsWith: 'abg-' }, durationMonths: { in: [1, 6, 12] } },
       orderBy: [{ sortOrder: 'asc' }, { durationMonths: 'asc' }],
     });
-    return plans.map((plan) => ({ ...plan, entitlement: planDefinition(plan.code),
+    return plans.map((plan) => ({
+      ...plan,
+      entitlement: planDefinition(plan.code),
       bonusMonths: planBonusMonths(plan.code),
-      totalUsageMonths: plan.durationMonths + planBonusMonths(plan.code) }));
+      totalUsageMonths: plan.durationMonths + planBonusMonths(plan.code),
+    }));
   }
 
   async getPlanEntitlements(organizationId: string) {
     const { subscription, definition } = await organizationPlan(this.prisma, organizationId);
     const scheduled = await this.prisma.subscription.findMany({
       where: { organizationId, status: 'ACTIVE', currentPeriodStart: { gt: new Date() } },
-      include: { plan: { select: { name: true } } }, orderBy: { currentPeriodStart: 'asc' },
+      include: { plan: { select: { name: true } } },
+      orderBy: { currentPeriodStart: 'asc' },
     });
-    return { tier: definition?.tier ?? (subscription ? 'LEGACY' : null),
-      features: definition?.features ?? [], limits: definition?.limits ?? null,
-      monthlyCredits: definition?.monthlyCredits ?? 0, legacy: Boolean(subscription && !definition),
-      scheduled: scheduled.map((row) => ({ name: row.plan.name, startsAt: row.currentPeriodStart, endsAt: row.currentPeriodEnd })) };
+    return {
+      tier: definition?.tier ?? (subscription ? 'LEGACY' : null),
+      features: definition?.features ?? [],
+      limits: definition?.limits ?? null,
+      monthlyCredits: definition?.monthlyCredits ?? 0,
+      legacy: Boolean(subscription && !definition),
+      scheduled: scheduled.map((row) => ({
+        name: row.plan.name,
+        startsAt: row.currentPeriodStart,
+        endsAt: row.currentPeriodEnd,
+      })),
+    };
   }
 
   async getTrialSettings() {
@@ -233,10 +252,7 @@ export class BillingService {
   /**
    * Subscription hiện tại — gồm TRIALING / TRIAL_EXPIRED / ACTIVE…
    */
-  async getCurrentSubscription(
-    organizationId: string,
-    viewer?: { email?: string; role?: string },
-  ) {
+  async getCurrentSubscription(organizationId: string, viewer?: { email?: string; role?: string }) {
     await this.expireTrialIfNeeded(organizationId);
     const claim = await this.prisma.trialClaim.findUnique({
       where: { organizationId },
@@ -265,8 +281,7 @@ export class BillingService {
       (!sub ||
         sub.status === SubscriptionStatus.EXPIRED ||
         sub.status === SubscriptionStatus.TRIAL_EXPIRED ||
-        (sub.status !== SubscriptionStatus.ACTIVE &&
-          sub.status !== SubscriptionStatus.TRIALING));
+        (sub.status !== SubscriptionStatus.ACTIVE && sub.status !== SubscriptionStatus.TRIALING));
 
     // Chưa từng có sub / chỉ eligible trial
     if (!sub) {
@@ -311,22 +326,13 @@ export class BillingService {
     const remainingDays = Math.max(0, Math.ceil(remainingMs / 86400000));
     const remainingHours = Math.max(0, Math.ceil(remainingMs / 3600000));
 
-    let status:
-      | 'NONE'
-      | 'ACTIVE'
-      | 'EXPIRING'
-      | 'EXPIRED'
-      | 'TRIALING'
-      | 'TRIAL_EXPIRED' = 'NONE';
+    let status: 'NONE' | 'ACTIVE' | 'EXPIRING' | 'EXPIRED' | 'TRIALING' | 'TRIAL_EXPIRED' = 'NONE';
 
     if (sub.status === SubscriptionStatus.TRIALING) {
       status = remainingMs > 0 ? 'TRIALING' : 'TRIAL_EXPIRED';
     } else if (sub.status === SubscriptionStatus.TRIAL_EXPIRED) {
       status = 'TRIAL_EXPIRED';
-    } else if (
-      expiresMs <= now ||
-      sub.status === SubscriptionStatus.EXPIRED
-    ) {
+    } else if (expiresMs <= now || sub.status === SubscriptionStatus.EXPIRED) {
       status = 'EXPIRED';
     } else if (remainingDays <= 15) {
       status = 'EXPIRING';
@@ -337,22 +343,24 @@ export class BillingService {
     const isExpired = status === 'EXPIRED' || status === 'TRIAL_EXPIRED';
     const hasPlan = status === 'ACTIVE' || status === 'EXPIRING' || status === 'TRIALING';
 
-    const monthlyPayment = sub.plan.code === 'msp-pro-1m'
-      ? await this.prisma.paymentOrder.findFirst({
-          where: { organizationId, planId: sub.planId, status: PaymentOrderStatus.PAID },
-          select: { id: true },
-        })
-      : null;
-    const monthlyDisplay = sub.plan.code === 'msp-pro-1m'
-      ? buildSubscriptionDisplay({
-          status,
-          planCode: sub.plan.code,
-          durationMonths: sub.plan.durationMonths,
-          rawExpiresAt: new Date(expiresMs),
-          paidPeriodEnd: monthlyPayment ? new Date(expiresMs) : null,
-          now,
-        })
-      : null;
+    const monthlyPayment =
+      sub.plan.code === 'msp-pro-1m'
+        ? await this.prisma.paymentOrder.findFirst({
+            where: { organizationId, planId: sub.planId, status: PaymentOrderStatus.PAID },
+            select: { id: true },
+          })
+        : null;
+    const monthlyDisplay =
+      sub.plan.code === 'msp-pro-1m'
+        ? buildSubscriptionDisplay({
+            status,
+            planCode: sub.plan.code,
+            durationMonths: sub.plan.durationMonths,
+            rawExpiresAt: new Date(expiresMs),
+            paidPeriodEnd: monthlyPayment ? new Date(expiresMs) : null,
+            now,
+          })
+        : null;
 
     return {
       ...identity,
@@ -381,12 +389,9 @@ export class BillingService {
         eligible: !claim && status !== 'ACTIVE' && status !== 'EXPIRING' && status !== 'TRIALING',
         activated: !!claim || status === 'TRIALING' || status === 'TRIAL_EXPIRED',
         status:
-          status === 'TRIALING' || status === 'TRIAL_EXPIRED'
-            ? status
-            : claim
-              ? 'USED'
-              : null,
-        trialStartedAt: sub.trialStartedAt?.toISOString() ?? claim?.activatedAt.toISOString() ?? null,
+          status === 'TRIALING' || status === 'TRIAL_EXPIRED' ? status : claim ? 'USED' : null,
+        trialStartedAt:
+          sub.trialStartedAt?.toISOString() ?? claim?.activatedAt.toISOString() ?? null,
         trialEndsAt: sub.trialEndsAt?.toISOString() ?? claim?.trialEndsAt.toISOString() ?? null,
         remainingMs: status === 'TRIALING' ? remainingMs : 0,
         remainingDays: status === 'TRIALING' ? remainingDays : 0,
@@ -401,11 +406,7 @@ export class BillingService {
   /**
    * User chủ động bấm kích hoạt dùng thử 3 ngày — idempotent, 1 lần / email-org-device.
    */
-  async activateTrial(
-    user: AuthUser,
-    dto: ActivateTrialDto,
-    meta?: { ip?: string },
-  ) {
+  async activateTrial(user: AuthUser, dto: ActivateTrialDto, meta?: { ip?: string }) {
     const settings = await this.getTrialSettings();
     if (!settings.enabled) {
       throw new BadRequestException('Tính năng dùng thử đang tạm tắt');
@@ -420,8 +421,7 @@ export class BillingService {
       throw new BadRequestException('Vui lòng xác minh email trước khi dùng thử');
     }
 
-    const emailNorm =
-      dbUser.emailNormalized || normalizeEmailForUniqueness(dbUser.email);
+    const emailNorm = dbUser.emailNormalized || normalizeEmailForUniqueness(dbUser.email);
     const phoneNorm = normalizePhoneDigits(dbUser.organization.phone);
     const deviceHash = hashSignal(dto.deviceFingerprint);
     const ipHash = hashSignal(meta?.ip);
@@ -1060,9 +1060,7 @@ export class BillingService {
                   amount: notify.amount,
                   sepayId: notify.sepayId,
                 })
-                .catch((err) =>
-                  this.logger.warn(`Affiliate commission skipped: ${String(err)}`),
-                );
+                .catch((err) => this.logger.warn(`Affiliate commission skipped: ${String(err)}`));
             }
             const { _notify: _, ...clean } = result as { _notify?: unknown };
             void _;
@@ -1335,13 +1333,13 @@ export class BillingService {
         data: {
           status: PaymentOrderStatus.PAID,
           paidAt: new Date(),
-          reviewNote: force
-            ? `ADMIN_FORCE_REPROCESS: ${dto.reason}`
-            : order.reviewNote,
+          reviewNote: force ? `ADMIN_FORCE_REPROCESS: ${dto.reason}` : order.reviewNote,
         },
       });
       if (paid.count === 0) {
-        throw new BadRequestException('Không cập nhật được đơn — có thể đã PAID (chống double-activate)');
+        throw new BadRequestException(
+          'Không cập nhật được đơn — có thể đã PAID (chống double-activate)',
+        );
       }
 
       const fulfilled = await this.fulfillPaidOrderTx(tx, order, new Date());
@@ -1519,10 +1517,7 @@ export class BillingService {
 
     const authHeader = String(headers['authorization'] || headers['Authorization'] || '');
     const hasAuthHeader = authHeader.length > 0;
-    const hasHmacHeader = !!(
-      headers['x-sepay-signature'] ||
-      headers['X-SePay-Signature']
-    );
+    const hasHmacHeader = !!(headers['x-sepay-signature'] || headers['X-SePay-Signature']);
 
     if (apiToken) {
       if (
@@ -1737,9 +1732,7 @@ export class BillingService {
       existingSub?.status === SubscriptionStatus.TRIALING ||
       existingSub?.status === SubscriptionStatus.TRIAL_EXPIRED;
     const grantSource =
-      existingSub && !fromTrial
-        ? CREDIT_GRANT_SOURCES.RENEWAL
-        : CREDIT_GRANT_SOURCES.PURCHASE;
+      existingSub && !fromTrial ? CREDIT_GRANT_SOURCES.RENEWAL : CREDIT_GRANT_SOURCES.PURCHASE;
     const period = await this.extendSubscriptionTx(
       tx,
       order.organizationId,
@@ -1895,13 +1888,21 @@ export class BillingService {
 
     // Changing tiers starts after the already purchased term. No loss of time or rights.
     if (existing && !fromTrial && existing.currentPeriodEnd > paidAt) {
-      const oldPlan = await tx.subscriptionPlan.findUniqueOrThrow({ where: { id: existing.planId } });
+      const oldPlan = await tx.subscriptionPlan.findUniqueOrThrow({
+        where: { id: existing.planId },
+      });
       const oldTier = planDefinition(oldPlan.code)?.tier ?? oldPlan.code;
       const newTier = planDefinition(newPlan.code)?.tier ?? newPlan.code;
-      if (oldTier !== newTier) return tx.subscription.create({ data: {
-        organizationId, planId, status: SubscriptionStatus.ACTIVE,
-        currentPeriodStart: base, currentPeriodEnd: end,
-      } });
+      if (oldTier !== newTier)
+        return tx.subscription.create({
+          data: {
+            organizationId,
+            planId,
+            status: SubscriptionStatus.ACTIVE,
+            currentPeriodStart: base,
+            currentPeriodEnd: end,
+          },
+        });
     }
 
     if (existing) {
@@ -1910,9 +1911,10 @@ export class BillingService {
         data: {
           planId,
           status: SubscriptionStatus.ACTIVE,
-          currentPeriodStart: fromTrial || existing.currentPeriodEnd.getTime() <= paidAt.getTime()
-            ? paidAt
-            : existing.currentPeriodStart,
+          currentPeriodStart:
+            fromTrial || existing.currentPeriodEnd.getTime() <= paidAt.getTime()
+              ? paidAt
+              : existing.currentPeriodStart,
           currentPeriodEnd: end,
           cancelledAt: null,
           // Giữ lịch sử trial; entitlement ACTIVE không phụ thuộc trialEndsAt

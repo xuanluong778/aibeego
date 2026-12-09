@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import {
   ExpenseCategory,
   LeadPipelineStatus,
@@ -282,8 +278,7 @@ export class FinanceService {
     });
     const paid = completed.reduce((s, p) => s + Number(p.amount), 0);
     const orderTotal = Number(payment.order.total);
-    const nextStatus =
-      paid <= 0 ? OrderStatus.REFUNDED : orderStatusFromPaid(orderTotal, paid);
+    const nextStatus = paid <= 0 ? OrderStatus.REFUNDED : orderStatusFromPaid(orderTotal, paid);
     await this.prisma.order.update({
       where: { id: payment.orderId },
       data: { status: nextStatus },
@@ -305,7 +300,11 @@ export class FinanceService {
       action: 'PAYMENT_REFUNDED',
       entityType: 'PAYMENT',
       entityId: paymentId,
-      metadata: { orderId: payment.orderId, amount: Number(payment.amount), orderStatus: nextStatus },
+      metadata: {
+        orderId: payment.orderId,
+        amount: Number(payment.amount),
+        orderStatus: nextStatus,
+      },
     });
 
     await this.kpiCache?.bump(organizationId);
@@ -342,11 +341,7 @@ export class FinanceService {
     return updated;
   }
 
-  private async promoteLeadPurchased(
-    organizationId: string,
-    leadId: string,
-    userId?: string,
-  ) {
+  private async promoteLeadPurchased(organizationId: string, leadId: string, userId?: string) {
     const lead = await this.prisma.lead.findFirst({
       where: { id: leadId, organizationId },
     });
@@ -510,7 +505,7 @@ export class FinanceService {
       expense: expenseTotal,
       profit,
       paymentCount: payments._count,
-      expenseCount: expensesByCategory.reduce((s, e) => s + 1, 0),
+      expenseCount: expensesByCategory.length,
       margin: revenue > 0 ? ((profit / revenue) * 100).toFixed(1) : '0',
     };
     await this.kpiCache?.setJson(organizationId, cacheName, payload, 20);

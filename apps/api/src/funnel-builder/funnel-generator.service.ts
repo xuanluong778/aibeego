@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { LeadPipelineStatus, OrderStatus, Prisma } from '@marketingspa/database';
 import {
   DEFAULT_FUNNEL_TEMPLATES,
@@ -233,11 +228,7 @@ export class FunnelGeneratorService {
   /**
    * Record user choice of a recommended template — still NO apply/deploy.
    */
-  async select(
-    organizationId: string,
-    id: string,
-    dto: SelectFunnelRecommendationDto,
-  ) {
+  async select(organizationId: string, id: string, dto: SelectFunnelRecommendationDto) {
     if (!ALLOWED_SLUGS.has(dto.templateSlug)) {
       throw new BadRequestException('templateSlug không thuộc Funnel Template Engine');
     }
@@ -396,10 +387,10 @@ export class FunnelGeneratorService {
 
     try {
       const nodes = Array.isArray((incoming as { nodes?: unknown }).nodes)
-        ? ((incoming as { nodes: FunnelCompleteSpec['nodes'] }).nodes)
+        ? (incoming as { nodes: FunnelCompleteSpec['nodes'] }).nodes
         : current.nodes;
       const connections = Array.isArray((incoming as { connections?: unknown }).connections)
-        ? ((incoming as { connections: FunnelCompleteSpec['connections'] }).connections)
+        ? (incoming as { connections: FunnelCompleteSpec['connections'] }).connections
         : current.connections;
 
       const graphOnly = applyFunnelCanvasDraft(current, {
@@ -519,9 +510,7 @@ Ngôn ngữ tiếng Việt.`;
     dto: GenerateFunnelRecommendationsDto,
   ): FunnelGeneratorResult {
     const channels =
-      dto.channels && dto.channels.length > 0
-        ? dto.channels
-        : result.analysis.channels;
+      dto.channels && dto.channels.length > 0 ? dto.channels : result.analysis.channels;
     return parseFunnelGeneratorResult({
       ...result,
       analysis: {
@@ -700,11 +689,14 @@ export function composeFunnelBriefPrompt(dto: GenerateFunnelRecommendationsDto):
     dto.budget || dto.budgetHint
       ? `Ngân sách: ${(dto.budget || dto.budgetHint || '').trim()}`
       : null,
-    dto.region || dto.regionHint
-      ? `Khu vực: ${(dto.region || dto.regionHint || '').trim()}`
-      : null,
+    dto.region || dto.regionHint ? `Khu vực: ${(dto.region || dto.regionHint || '').trim()}` : null,
     dto.audience ? `Đối tượng: ${dto.audience.trim()}` : null,
-    dto.channels?.length ? `Kênh marketing: ${dto.channels.map((c) => c.trim()).filter(Boolean).join(', ')}` : null,
+    dto.channels?.length
+      ? `Kênh marketing: ${dto.channels
+          .map((c) => c.trim())
+          .filter(Boolean)
+          .join(', ')}`
+      : null,
     dto.notes ? `Mô tả thêm: ${dto.notes.trim()}` : null,
     `Bạn muốn AI tạo phễu như thế nào?: ${dto.prompt.trim()}`,
   ].filter(Boolean);

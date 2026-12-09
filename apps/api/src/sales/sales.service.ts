@@ -5,7 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, SalesOrderStatus } from '@marketingspa/database';
-import { sourceDescriptionMarkdown, sourceImages, sourceProductModel } from '@marketingspa/shared/dist/sales-product-source';
+import {
+  sourceDescriptionMarkdown,
+  sourceImages,
+  sourceProductModel,
+} from '@marketingspa/shared/dist/sales-product-source';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
@@ -102,13 +106,18 @@ export class SalesService {
     }
   }
 
-  private async assertCategoryInOrg(organizationId: string, categoryId: string | null | undefined, db: Prisma.TransactionClient = this.prisma) {
+  private async assertCategoryInOrg(
+    organizationId: string,
+    categoryId: string | null | undefined,
+    db: Prisma.TransactionClient = this.prisma,
+  ) {
     if (!categoryId) return;
     const cat = await db.salesProductCategory.findFirst({
       where: { id: categoryId, organizationId },
       select: { id: true },
     });
-    if (!cat) throw new BadRequestException({ message: ['categoryId: Danh mục không thuộc tổ chức.'] });
+    if (!cat)
+      throw new BadRequestException({ message: ['categoryId: Danh mục không thuộc tổ chức.'] });
   }
 
   private serializeOrder<
@@ -244,61 +253,61 @@ export class SalesService {
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
         order = await this.prisma.$transaction(async (tx) => {
-      const code = await this.docCodes.nextInTransaction(
-        tx,
-        organizationId,
-        SALES_DOC_TYPES.SALES_ORDER,
-      );
-      const created = await tx.salesOrder.create({
-        data: {
-          organizationId,
-          branchId: dto.branchId,
-          customerId: customer.id,
-          code,
-          status: SalesOrderStatus.DRAFT,
-          customerName: (dto.customerName || customer.name).trim(),
-          phone: dto.phone?.trim() || customer.phone || null,
-          address: dto.address?.trim() || null,
-          source: dto.source?.trim() || null,
-          subtotal: this.decimal(totals.subtotal),
-          discount: this.decimal(totals.discount),
-          shippingFee: this.decimal(totals.shippingFee),
-          total: this.decimal(totals.total),
-          note: dto.note?.trim() || null,
-          createdById: userId,
-          items: {
-            create: dto.items.map((it, i) => {
-              const line = totals.lines[i]!;
-              return {
-                productId: it.productId || null,
-                productName: it.productName.trim(),
-                sku: it.sku?.trim() || null,
-                quantity: line.qty,
-                unitPrice: this.decimal(line.unitPrice),
-                lineDiscount: this.decimal(line.lineDiscount),
-                totalPrice: this.decimal(line.totalPrice),
-              };
-            }),
-          },
-        },
-        include: {
-          customer: { select: { id: true, name: true, phone: true } },
-          items: true,
-        },
-      });
-      await this.audit.log(
-        {
-          organizationId,
-          userId,
-          action: 'SALES_ORDER_CREATED',
-          entityType: 'SALES_ORDER',
-          entityId: created.id,
-          metadata: { code: created.code, total: totals.total },
-        },
-        tx,
-      );
-      return created;
-    });
+          const code = await this.docCodes.nextInTransaction(
+            tx,
+            organizationId,
+            SALES_DOC_TYPES.SALES_ORDER,
+          );
+          const created = await tx.salesOrder.create({
+            data: {
+              organizationId,
+              branchId: dto.branchId,
+              customerId: customer.id,
+              code,
+              status: SalesOrderStatus.DRAFT,
+              customerName: (dto.customerName || customer.name).trim(),
+              phone: dto.phone?.trim() || customer.phone || null,
+              address: dto.address?.trim() || null,
+              source: dto.source?.trim() || null,
+              subtotal: this.decimal(totals.subtotal),
+              discount: this.decimal(totals.discount),
+              shippingFee: this.decimal(totals.shippingFee),
+              total: this.decimal(totals.total),
+              note: dto.note?.trim() || null,
+              createdById: userId,
+              items: {
+                create: dto.items.map((it, i) => {
+                  const line = totals.lines[i]!;
+                  return {
+                    productId: it.productId || null,
+                    productName: it.productName.trim(),
+                    sku: it.sku?.trim() || null,
+                    quantity: line.qty,
+                    unitPrice: this.decimal(line.unitPrice),
+                    lineDiscount: this.decimal(line.lineDiscount),
+                    totalPrice: this.decimal(line.totalPrice),
+                  };
+                }),
+              },
+            },
+            include: {
+              customer: { select: { id: true, name: true, phone: true } },
+              items: true,
+            },
+          });
+          await this.audit.log(
+            {
+              organizationId,
+              userId,
+              action: 'SALES_ORDER_CREATED',
+              entityType: 'SALES_ORDER',
+              entityId: created.id,
+              metadata: { code: created.code, total: totals.total },
+            },
+            tx,
+          );
+          return created;
+        });
         break;
       } catch (e) {
         if (
@@ -318,14 +327,10 @@ export class SalesService {
     return this.serializeOrder(order!);
   }
 
-  async updateOrder(
-    organizationId: string,
-    id: string,
-    dto: UpdateSalesOrderDto,
-    userId?: string,
-  ) {
+  async updateOrder(organizationId: string, id: string, dto: UpdateSalesOrderDto, userId?: string) {
     if (dto.items?.length) await this.assertProductsInOrg(organizationId, dto.items);
-    if (dto.branchId !== undefined) await assertBranchInOrg(this.prisma, organizationId, dto.branchId);
+    if (dto.branchId !== undefined)
+      await assertBranchInOrg(this.prisma, organizationId, dto.branchId);
 
     let prefCustomerId: string | undefined;
     let prefCustomerName: string | undefined;
@@ -367,13 +372,9 @@ export class SalesService {
         throw new BadRequestException('Đơn đã xuất kho — không sửa dòng hàng');
       }
 
-      const discountBase =
-        dto.discount !== undefined ? dto.discount : Number(row.discount);
-      const shipBase =
-        dto.shippingFee !== undefined ? dto.shippingFee : Number(row.shipping_fee);
-      const totals = items?.length
-        ? this.calcTotals(items, discountBase, shipBase)
-        : null;
+      const discountBase = dto.discount !== undefined ? dto.discount : Number(row.discount);
+      const shipBase = dto.shippingFee !== undefined ? dto.shippingFee : Number(row.shipping_fee);
+      const totals = items?.length ? this.calcTotals(items, discountBase, shipBase) : null;
 
       if (items?.length) {
         await tx.salesOrderItem.deleteMany({ where: { orderId: id } });
@@ -487,9 +488,7 @@ export class SalesService {
         const existing = locked[0]!;
         const allowed = ALLOWED_TRANSITIONS[existing.status] ?? [];
         if (!allowed.includes(status)) {
-          throw new BadRequestException(
-            `Không chuyển được từ ${existing.status} sang ${status}`,
-          );
+          throw new BadRequestException(`Không chuyển được từ ${existing.status} sang ${status}`);
         }
 
         const needsReturn =
@@ -604,10 +603,7 @@ export class SalesService {
           });
         }
 
-        if (
-          row.status === SalesOrderStatus.CANCELLED ||
-          row.status === SalesOrderStatus.RETURNED
-        ) {
+        if (row.status === SalesOrderStatus.CANCELLED || row.status === SalesOrderStatus.RETURNED) {
           throw new BadRequestException('Đơn đã hủy/trả không thể xuất hàng');
         }
         if (
@@ -704,7 +700,14 @@ export class SalesService {
         include: {
           category: { select: { id: true, name: true } },
           _count: { select: { batches: true } },
-          websiteSources: { select: { externalId: true, syncedAt: true, snapshot: true, connection: { select: { websiteUrl: true } } } },
+          websiteSources: {
+            select: {
+              externalId: true,
+              syncedAt: true,
+              snapshot: true,
+              connection: { select: { websiteUrl: true } },
+            },
+          },
         },
       }),
       this.prisma.salesProduct.count({ where }),
@@ -721,18 +724,34 @@ export class SalesService {
         const stock = stockMap.get(p.id) || { physicalQty: 0, sellableQty: 0, expiredQty: 0 };
         return {
           ...p,
-          imageUrl: p.websiteSources.flatMap(source => sourceImages(source.snapshot as Record<string, unknown>))[0] || null,
-          websitePriceMissing: p.websiteSources.length > 0 && p.websiteSources.every(source => {
+          imageUrl:
+            p.websiteSources.flatMap((source) =>
+              sourceImages(source.snapshot as Record<string, unknown>),
+            )[0] || null,
+          websitePriceMissing:
+            p.websiteSources.length > 0 &&
+            p.websiteSources.every((source) => {
+              const snapshot = source.snapshot as Record<string, unknown>;
+              return !snapshot.regularPrice && !snapshot.salePrice;
+            }),
+          websiteSources: p.websiteSources.map((source) => {
             const snapshot = source.snapshot as Record<string, unknown>;
-            return !snapshot.regularPrice && !snapshot.salePrice;
-          }),
-          websiteSources: p.websiteSources.map(source => {
-            const snapshot = source.snapshot as Record<string, unknown>;
-            return { externalId: source.externalId, syncedAt: source.syncedAt, connection: source.connection,
-              snapshot: { url: snapshot.url, stockQuantity: snapshot.stockQuantity, stockStatus: snapshot.stockStatus,
-                stockScope: snapshot.stockScope, fetchedAt: snapshot.fetchedAt,
+            return {
+              externalId: source.externalId,
+              syncedAt: source.syncedAt,
+              connection: source.connection,
+              snapshot: {
+                url: snapshot.url,
+                stockQuantity: snapshot.stockQuantity,
+                stockStatus: snapshot.stockStatus,
+                stockScope: snapshot.stockScope,
+                fetchedAt: snapshot.fetchedAt,
                 images: Array.isArray(snapshot.images) ? snapshot.images.slice(0, 1) : [],
-                description: String(snapshot.description || '').replace(/<[^>]*>/g, ' ').slice(0, 1000) } };
+                description: String(snapshot.description || '')
+                  .replace(/<[^>]*>/g, ' ')
+                  .slice(0, 1000),
+              },
+            };
           }),
           price: Number(p.price),
           costPrice: Number(p.costPrice),
@@ -758,36 +777,77 @@ export class SalesService {
     });
   }
   async getProduct(organizationId: string, id: string) {
-    const product = await this.prisma.salesProduct.findFirst({ where: { id, organizationId },
-      include: { category: { select: { id: true, name: true } }, websiteSources: {
-        select: { externalId: true, syncedAt: true, snapshot: true, connection: { select: { websiteUrl: true } } },
-        orderBy: { syncedAt: 'desc' },
-      } },
+    const product = await this.prisma.salesProduct.findFirst({
+      where: { id, organizationId },
+      include: {
+        category: { select: { id: true, name: true } },
+        websiteSources: {
+          select: {
+            externalId: true,
+            syncedAt: true,
+            snapshot: true,
+            connection: { select: { websiteUrl: true } },
+          },
+          orderBy: { syncedAt: 'desc' },
+        },
+      },
     });
     if (!product) throw new NotFoundException('Không tìm thấy sản phẩm');
     const stock = await this.inventory.stockBreakdown(this.prisma, organizationId, id);
-    const sources = product.websiteSources.map(source => {
+    const sources = product.websiteSources.map((source) => {
       const snapshot = source.snapshot as Record<string, unknown>;
       let url = '';
-      try { const parsed = new URL(String(snapshot.url || '')); if (['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password) url = parsed.href; } catch { /* Missing source URL. */ }
-      return { externalId: source.externalId, websiteUrl: source.connection.websiteUrl, syncedAt: source.syncedAt,
-        url, images: sourceImages(snapshot), model: sourceProductModel(snapshot),
-        description: sourceDescriptionMarkdown(snapshot.description), shortDescription: sourceDescriptionMarkdown(snapshot.shortDescription),
-        attributes: Array.isArray(snapshot.attributes) ? snapshot.attributes.map(a => ({ name: String(a.name || ''), option: String(a.option || '') })) : [],
+      try {
+        const parsed = new URL(String(snapshot.url || ''));
+        if (['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password)
+          url = parsed.href;
+      } catch {
+        /* Missing source URL. */
+      }
+      return {
+        externalId: source.externalId,
+        websiteUrl: source.connection.websiteUrl,
+        syncedAt: source.syncedAt,
+        url,
+        images: sourceImages(snapshot),
+        model: sourceProductModel(snapshot),
+        description: sourceDescriptionMarkdown(snapshot.description),
+        shortDescription: sourceDescriptionMarkdown(snapshot.shortDescription),
+        attributes: Array.isArray(snapshot.attributes)
+          ? snapshot.attributes.map((a) => ({
+              name: String(a.name || ''),
+              option: String(a.option || ''),
+            }))
+          : [],
         stockQuantity: typeof snapshot.stockQuantity === 'number' ? snapshot.stockQuantity : null,
-        stockStatus: String(snapshot.stockStatus || ''), stockScope: String(snapshot.stockScope || ''),
-        status: String(snapshot.status || ''), regularPrice: String(snapshot.regularPrice || ''), salePrice: String(snapshot.salePrice || ''),
+        stockStatus: String(snapshot.stockStatus || ''),
+        stockScope: String(snapshot.stockScope || ''),
+        status: String(snapshot.status || ''),
+        regularPrice: String(snapshot.regularPrice || ''),
+        salePrice: String(snapshot.salePrice || ''),
       };
     });
-    const { websiteSources, ...base } = product;
-    return { ...base, price: Number(product.price), costPrice: Number(product.costPrice),
-      physicalQty: stock.physicalQty, sellableQty: stock.sellableQty, expiredQty: stock.expiredQty,
-      isOutOfStock: stock.sellableQty <= 0, isLowStock: stock.sellableQty > 0 && stock.sellableQty <= product.minStockQty,
-      imageUrl: sources.flatMap(s => s.images)[0] || null, sources,
+    const base = { ...product } as Omit<typeof product, 'websiteSources'>;
+    delete (base as { websiteSources?: unknown }).websiteSources;
+    return {
+      ...base,
+      price: Number(product.price),
+      costPrice: Number(product.costPrice),
+      physicalQty: stock.physicalQty,
+      sellableQty: stock.sellableQty,
+      expiredQty: stock.expiredQty,
+      isOutOfStock: stock.sellableQty <= 0,
+      isLowStock: stock.sellableQty > 0 && stock.sellableQty <= product.minStockQty,
+      imageUrl: sources.flatMap((s) => s.images)[0] || null,
+      sources,
     };
   }
 
-  async createCategory(organizationId: string, name: string, db: Prisma.TransactionClient = this.prisma) {
+  async createCategory(
+    organizationId: string,
+    name: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ) {
     const trimmed = name.trim();
     if (!trimmed) throw new BadRequestException('Tên danh mục trống');
     return db.salesProductCategory.upsert({
@@ -799,7 +859,12 @@ export class SalesService {
     });
   }
 
-  async createProduct(organizationId: string, dto: CreateSalesProductDto, userId?: string, tx?: Prisma.TransactionClient) {
+  async createProduct(
+    organizationId: string,
+    dto: CreateSalesProductDto,
+    userId?: string,
+    tx?: Prisma.TransactionClient,
+  ) {
     dto = this.validateProduct(CreateSalesProductDto, dto);
     const initialStock = dto.stockQty ?? 0;
     await this.assertCategoryInOrg(organizationId, dto.categoryId, tx);
@@ -857,17 +922,21 @@ export class SalesService {
         include: { category: { select: { id: true, name: true } } },
       });
     };
-    const product = await (tx ? write(tx) : this.prisma.$transaction(write))
-      .catch((error: unknown) => this.productConflict(error));
+    const product = await (tx ? write(tx) : this.prisma.$transaction(write)).catch(
+      (error: unknown) => this.productConflict(error),
+    );
 
     if (!tx) await this.invalidateProductCache(organizationId);
-    await this.audit.log({
-      organizationId,
-      userId,
-      action: 'SALES_PRODUCT_CREATED',
-      entityType: 'SALES_PRODUCT',
-      entityId: product.id,
-    }, tx || this.prisma);
+    await this.audit.log(
+      {
+        organizationId,
+        userId,
+        action: 'SALES_PRODUCT_CREATED',
+        entityType: 'SALES_PRODUCT',
+        entityId: product.id,
+      },
+      tx || this.prisma,
+    );
     return {
       ...product,
       price: Number(product.price),
@@ -893,33 +962,36 @@ export class SalesService {
     if (dto.categoryId !== undefined) {
       await this.assertCategoryInOrg(organizationId, dto.categoryId, db);
     }
-    const product = await db.salesProduct.update({
-      where: { id },
-      data: {
-        ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.sku !== undefined ? { sku: dto.sku?.trim() || null } : {}),
-        ...(dto.model !== undefined ? { model: dto.model?.trim() || null } : {}),
-        ...(dto.barcode !== undefined ? { barcode: dto.barcode?.trim() || null } : {}),
-        ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId || null } : {}),
-        ...(dto.unit !== undefined ? { unit: dto.unit?.trim() || 'cái' } : {}),
-        ...(dto.price !== undefined ? { price: new Prisma.Decimal(dto.price) } : {}),
-        ...(dto.costPrice !== undefined ? { costPrice: new Prisma.Decimal(dto.costPrice) } : {}),
-        ...(dto.minStockQty !== undefined
-          ? { minStockQty: dto.minStockQty }
-          : {}),
-        ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
-        ...(dto.note !== undefined ? { note: dto.note?.trim() || null } : {}),
-      },
-      include: { category: { select: { id: true, name: true } } },
-    }).catch((error: unknown) => this.productConflict(error));
+    const product = await db.salesProduct
+      .update({
+        where: { id },
+        data: {
+          ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+          ...(dto.sku !== undefined ? { sku: dto.sku?.trim() || null } : {}),
+          ...(dto.model !== undefined ? { model: dto.model?.trim() || null } : {}),
+          ...(dto.barcode !== undefined ? { barcode: dto.barcode?.trim() || null } : {}),
+          ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId || null } : {}),
+          ...(dto.unit !== undefined ? { unit: dto.unit?.trim() || 'cái' } : {}),
+          ...(dto.price !== undefined ? { price: new Prisma.Decimal(dto.price) } : {}),
+          ...(dto.costPrice !== undefined ? { costPrice: new Prisma.Decimal(dto.costPrice) } : {}),
+          ...(dto.minStockQty !== undefined ? { minStockQty: dto.minStockQty } : {}),
+          ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+          ...(dto.note !== undefined ? { note: dto.note?.trim() || null } : {}),
+        },
+        include: { category: { select: { id: true, name: true } } },
+      })
+      .catch((error: unknown) => this.productConflict(error));
     if (!tx) await this.invalidateProductCache(organizationId);
-    await this.audit.log({
-      organizationId,
-      userId,
-      action: 'SALES_PRODUCT_UPDATED',
-      entityType: 'SALES_PRODUCT',
-      entityId: id,
-    }, db);
+    await this.audit.log(
+      {
+        organizationId,
+        userId,
+        action: 'SALES_PRODUCT_UPDATED',
+        entityType: 'SALES_PRODUCT',
+        entityId: id,
+      },
+      db,
+    );
     return {
       ...product,
       price: Number(product.price),

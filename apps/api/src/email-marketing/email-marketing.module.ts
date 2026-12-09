@@ -8,11 +8,7 @@ import { BrevoWebhookService } from './brevo-webhook.service';
 import { BrevoWebhookController } from '../webhooks/brevo-webhook.controller';
 
 @Module({
-  controllers: [
-    EmailMarketingController,
-    EmailMarketingPublicController,
-    BrevoWebhookController,
-  ],
+  controllers: [EmailMarketingController, EmailMarketingPublicController, BrevoWebhookController],
   providers: [
     EmailMarketingService,
     EmailMarketingQueueService,

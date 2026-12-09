@@ -39,7 +39,10 @@ function isPrismaSchemaMismatch(exception: unknown): boolean {
 function isInfrastructureError(exception: unknown): boolean {
   if (!(exception instanceof Error)) return false;
   const code = prismaErrorCode(exception);
-  if (code.startsWith('P') && !['P1001', 'P1002', 'P1008', 'P1011', 'P1017', 'P2024'].includes(code)) {
+  if (
+    code.startsWith('P') &&
+    !['P1001', 'P1002', 'P1008', 'P1011', 'P1017', 'P2024'].includes(code)
+  ) {
     return false;
   }
   const msg = exception.message.toLowerCase();
@@ -71,22 +74,41 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost) {
-    if(exception instanceof SessionLimitException){
-      host.switchToHttp().getResponse<Response>().status(409).json({success:false,statusCode:409,...exception.getResponse() as object});
+    if (exception instanceof SessionLimitException) {
+      host
+        .switchToHttp()
+        .getResponse<Response>()
+        .status(409)
+        .json({ success: false, statusCode: 409, ...(exception.getResponse() as object) });
       return;
     }
     if (exception instanceof CreditError) {
-      host.switchToHttp().getResponse<Response>().status(400).json({
-        statusCode: 400, code: exception.code, message: exception.message,
-        ...(exception.code === 'INSUFFICIENT_CREDITS' ? { required: exception.extra.required, available: exception.extra.available } : {}),
-      });
+      host
+        .switchToHttp()
+        .getResponse<Response>()
+        .status(400)
+        .json({
+          statusCode: 400,
+          code: exception.code,
+          message: exception.message,
+          ...(exception.code === 'INSUFFICIENT_CREDITS'
+            ? { required: exception.extra.required, available: exception.extra.available }
+            : {}),
+        });
       return;
     }
     if (exception instanceof PlanPolicyError) {
-      host.switchToHttp().getResponse<Response>().status(403).json({
-        statusCode: 403, code: exception.code, message: exception.message,
-        ...exception.details, redirectTo: '/pricing',
-      });
+      host
+        .switchToHttp()
+        .getResponse<Response>()
+        .status(403)
+        .json({
+          statusCode: 403,
+          code: exception.code,
+          message: exception.message,
+          ...exception.details,
+          redirectTo: '/pricing',
+        });
       return;
     }
     const ctx = host.switchToHttp();
@@ -97,7 +119,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     let errors: string[] | undefined;
     let code: string | undefined;
     let redirectTo: string | undefined;
-    let extra: Record<string, unknown> = {};
+    const extra: Record<string, unknown> = {};
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -126,7 +148,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     } else if (isUniqueConflict(exception)) {
       status = HttpStatus.CONFLICT;
       message = 'Địa chỉ trang đã được dùng. Hãy thử lại.';
-      this.logger.warn(redactLogText(exception instanceof Error ? exception.message : String(exception)));
+      this.logger.warn(
+        redactLogText(exception instanceof Error ? exception.message : String(exception)),
+      );
     } else if (isPrismaSchemaMismatch(exception)) {
       status = HttpStatus.SERVICE_UNAVAILABLE;
       message =

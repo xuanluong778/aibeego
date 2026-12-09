@@ -112,7 +112,9 @@ export function buildContextPriorityHints(context: {
     hints.push('Có lead nhưng chưa có active funnel — ưu tiên FUNNEL_DRAFT trước scale Ads.');
   }
   if (totalLeads != null && totalLeads === 0) {
-    hints.push('Chưa có lead trong 30 ngày — nhiều section nên INSUFFICIENT_DATA, tập trung awareness/content.');
+    hints.push(
+      'Chưa có lead trong 30 ngày — nhiều section nên INSUFFICIENT_DATA, tập trung awareness/content.',
+    );
   }
   for (const ins of context.insights?.slice(0, 3) ?? []) {
     if (ins.confidence && ins.confidence !== 'INSUFFICIENT_DATA' && ins.title) {

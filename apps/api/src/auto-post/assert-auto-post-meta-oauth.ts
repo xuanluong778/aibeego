@@ -30,7 +30,12 @@ function isMarketingAutoazProduction(getEnv: (key: string) => string | undefined
   if (explicitUrls.length > 0) {
     return explicitUrls.some((value) => {
       const host = safeHostname(value);
-      return host === 'marketingautoaz.com' || host === 'www.marketingautoaz.com' || host === 'aibeego.com' || host === 'www.aibeego.com';
+      return (
+        host === 'marketingautoaz.com' ||
+        host === 'www.marketingautoaz.com' ||
+        host === 'aibeego.com' ||
+        host === 'www.aibeego.com'
+      );
     });
   }
   // Only infer production when no environment URL is available.
@@ -75,19 +80,16 @@ export function resolveAutoPostOAuthRedirectUri(
 export function assertAutoPostMetaOAuthConfig(
   getEnv: (key: string) => string | undefined,
 ): AutoPostMetaOAuthAssertResult {
-  const appId =
-    getEnv('META_APP_ID')?.trim() || getEnv('FACEBOOK_APP_ID')?.trim() || '';
+  const appId = getEnv('META_APP_ID')?.trim() || getEnv('FACEBOOK_APP_ID')?.trim() || '';
   const loginConfigId =
     getEnv('META_LOGIN_CONFIG_ID')?.trim() ||
     getEnv('FACEBOOK_LOGIN_CONFIG_ID')?.trim() ||
     getEnv('FACEBOOK_CONFIG_ID')?.trim() ||
     '';
   const redirectUri = resolveAutoPostOAuthRedirectUri(getEnv);
-  const expectedAppId =
-    getEnv('META_EXPECTED_APP_ID')?.trim() || MARKETINGAUTOAZ_META_APP_ID;
+  const expectedAppId = getEnv('META_EXPECTED_APP_ID')?.trim() || MARKETINGAUTOAZ_META_APP_ID;
   const expectedConfigId =
-    getEnv('META_EXPECTED_LOGIN_CONFIG_ID')?.trim() ||
-    MARKETINGAUTOAZ_META_LOGIN_CONFIG_ID;
+    getEnv('META_EXPECTED_LOGIN_CONFIG_ID')?.trim() || MARKETINGAUTOAZ_META_LOGIN_CONFIG_ID;
 
   if (!isMarketingAutoazProduction(getEnv)) {
     const oauthConnection = (getEnv('OAUTH_CONNECTION') ?? '').trim().toLowerCase();
@@ -139,7 +141,12 @@ export function assertAutoPostMetaOAuthConfig(
         MARKETINGAUTOAZ_AUTO_POST_OAUTH_REDIRECT_URI,
     );
   }
-  if (host !== 'marketingautoaz.com' && host !== 'www.marketingautoaz.com' && host !== 'aibeego.com' && host !== 'www.aibeego.com') {
+  if (
+    host !== 'marketingautoaz.com' &&
+    host !== 'www.marketingautoaz.com' &&
+    host !== 'aibeego.com' &&
+    host !== 'www.aibeego.com'
+  ) {
     throw new Error(
       `Redirect OAuth domain phải là aibeego.com hoặc marketingautoaz.com (hiện: ${host}).`,
     );
@@ -164,8 +171,7 @@ export function assertAutoPostMetaOAuthConfig(
     );
   }
 
-  const secret =
-    getEnv('META_APP_SECRET')?.trim() || getEnv('FACEBOOK_APP_SECRET')?.trim() || '';
+  const secret = getEnv('META_APP_SECRET')?.trim() || getEnv('FACEBOOK_APP_SECRET')?.trim() || '';
   if (!secret) {
     throw new Error(
       'META_APP_SECRET bắt buộc và phải thuộc App Ai Bee Go ' +

@@ -4,6 +4,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { randomUUID } from 'crypto';
 import { existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import cookieParser from 'cookie-parser';
@@ -37,7 +38,6 @@ async function bootstrap() {
   // Probe aliases without version prefix (k8s / nginx). Logic lives in HealthService.
   app.use(cookieParser());
   app.use((req: Request, res: Response, next: NextFunction) => {
-    const { randomUUID } = require('crypto');
     const incoming = req.headers[REQUEST_ID_HEADER.toLowerCase()];
     const requestId = (typeof incoming === 'string' && incoming.trim()) || randomUUID();
     (req as Request & { requestId?: string }).requestId = requestId;

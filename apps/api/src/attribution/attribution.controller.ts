@@ -6,10 +6,7 @@ import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { AttributionDashboardService } from './attribution-dashboard.service';
 import { AttributionService } from './attribution.service';
 import { OfflineConversionService } from './offline-conversion.service';
-import {
-  AttributionDashboardQueryDto,
-  AttributionInputDto,
-} from './dto/attribution.dto';
+import { AttributionDashboardQueryDto, AttributionInputDto } from './dto/attribution.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException } from '@nestjs/common';
 

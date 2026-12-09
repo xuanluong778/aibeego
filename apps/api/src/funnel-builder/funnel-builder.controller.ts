@@ -45,10 +45,7 @@ import { FunnelInlineEditService } from './funnel-inline-edit.service';
 import { FunnelCanvasRuntimeService } from '../crm/funnel-canvas-runtime.service';
 import { UpsertFunnelScoringDto } from './dto/funnel-scoring.dto';
 import { FunnelJourneyQueryDto } from './dto/customer-journey.dto';
-import {
-  FunnelConsultantApplyDto,
-  FunnelConsultantProposeDto,
-} from './dto/funnel-consultant.dto';
+import { FunnelConsultantApplyDto, FunnelConsultantProposeDto } from './dto/funnel-consultant.dto';
 import { FunnelPublishDto } from './dto/funnel-lifecycle.dto';
 import {
   FunnelInlineContentPatchDto,
@@ -74,8 +71,7 @@ export class FunnelBuilderController {
 
   private canActivateFlows(user: AuthUser) {
     return (
-      user.role === 'OWNER' ||
-      (user.permissions ?? []).includes('automation.campaign.approve')
+      user.role === 'OWNER' || (user.permissions ?? []).includes('automation.campaign.approve')
     );
   }
 
@@ -344,10 +340,7 @@ export class FunnelBuilderController {
 
   @Get('templates')
   @RequirePermissions('lead.read')
-  listTemplates(
-    @CurrentUser() user: AuthUser,
-    @Query() query: ListFunnelTemplatesQueryDto,
-  ) {
+  listTemplates(@CurrentUser() user: AuthUser, @Query() query: ListFunnelTemplatesQueryDto) {
     return this.templates.list(user.organizationId, query);
   }
 

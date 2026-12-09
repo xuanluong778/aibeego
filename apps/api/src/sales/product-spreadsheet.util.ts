@@ -36,13 +36,24 @@ export type ImportSheet = {
   rows: Array<{ rowNumber: number; cells: ImportCell[]; source?: WooProductSnapshot }>;
 };
 export type WooProductSnapshot = {
-  externalId: string; parentId: number; variationId: number | null;
-  url: string; description: string; images: string[]; currency: string;
-  stockQuantity: number | null; stockStatus: string; stockScope: string;
+  externalId: string;
+  parentId: number;
+  variationId: number | null;
+  url: string;
+  description: string;
+  images: string[];
+  currency: string;
+  stockQuantity: number | null;
+  stockStatus: string;
+  stockScope: string;
   attributes: Array<{ name: string; option: string }>;
   categories?: Array<{ id: number; name: string }>;
-  shortDescription?: string; regularPrice?: string; salePrice?: string;
-  status: string; fetchedAt: string; warnings: string[];
+  shortDescription?: string;
+  regularPrice?: string;
+  salePrice?: string;
+  status: string;
+  fetchedAt: string;
+  warnings: string[];
 };
 const fail = (message: string): never => {
   throw new BadRequestException(message);
@@ -135,7 +146,8 @@ function checkedSheet(sheet: ImportSheet): ImportSheet {
     ...sheet.rows.flatMap((row) => row.cells),
   ])
     if (cell.value.length > IMPORT_LIMITS.cellChars) fail('Mỗi ô tối đa 5.000 ký tự.');
-    else if (cell.value.includes('\0')) fail('File có ký tự NUL không hợp lệ. Hãy lưu lại file rồi thử lại.');
+    else if (cell.value.includes('\0'))
+      fail('File có ký tự NUL không hợp lệ. Hãy lưu lại file rồi thử lại.');
   return sheet;
 }
 
@@ -252,6 +264,7 @@ export function spreadsheetCsv(rows: unknown[][]): string {
         row
           .map((value) => {
             const text = String(value ?? '');
+            // eslint-disable-next-line no-control-regex
             const safe = /^[\s\u0000-\u001f]*[=+\-@]/.test(text) ? "'" + text : text;
             return '"' + safe.replace(/"/g, '""') + '"';
           })

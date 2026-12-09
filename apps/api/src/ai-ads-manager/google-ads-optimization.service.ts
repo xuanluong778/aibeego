@@ -1,4 +1,10 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   aggregateDailyStatsToSnapshot,
   buildOptimizationExplanationPrompt,
@@ -29,7 +35,10 @@ export class GoogleAdsOptimizationService {
     private readonly openAi: OpenAiService,
   ) {}
 
-  async analyze(user: AuthUser, dto: GoogleAdsOptimizationAnalyzeDto): Promise<OptimizationEngineResult> {
+  async analyze(
+    user: AuthUser,
+    dto: GoogleAdsOptimizationAnalyzeDto,
+  ): Promise<OptimizationEngineResult> {
     const customerId = normalizeGoogleCustomerId(dto.customerId);
     if (!customerId) throw new BadRequestException('Customer ID không hợp lệ');
 
@@ -63,7 +72,12 @@ export class GoogleAdsOptimizationService {
     });
 
     if (campaigns.length === 0) {
-      const fallback = await this.loadFromAdManagerInsights(user.organizationId, dateFrom, dateTo, dto);
+      const fallback = await this.loadFromAdManagerInsights(
+        user.organizationId,
+        dateFrom,
+        dateTo,
+        dto,
+      );
       return fallback;
     }
 
@@ -162,9 +176,13 @@ export class GoogleAdsOptimizationService {
         gracePeriodHours: dto.gracePeriodHours ?? autopilotCfg?.gracePeriodHours ?? 24,
       }),
       thresholds: optimizationThresholdsSchema.parse({
-        targetCpa: dto.targetCpa ?? (autopilotCfg?.targetCpa ? decimalToNumber(autopilotCfg.targetCpa) : null),
+        targetCpa:
+          dto.targetCpa ??
+          (autopilotCfg?.targetCpa ? decimalToNumber(autopilotCfg.targetCpa) : null),
         targetCpl: autopilotCfg?.targetCpl ? decimalToNumber(autopilotCfg.targetCpl) : null,
-        targetRoas: dto.targetRoas ?? (autopilotCfg?.targetRoas ? decimalToNumber(autopilotCfg.targetRoas) : null),
+        targetRoas:
+          dto.targetRoas ??
+          (autopilotCfg?.targetRoas ? decimalToNumber(autopilotCfg.targetRoas) : null),
       }),
       campaigns: campaignSnapshots,
       keywords: keywordSnapshots,

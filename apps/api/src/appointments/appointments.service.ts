@@ -5,7 +5,6 @@ import {
   AutomationLogStatus,
   AutomationTriggerType,
   LeadPipelineStatus,
-  OrderStatus,
   Prisma,
 } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
@@ -136,17 +135,23 @@ export class AppointmentsService {
               })
             : null);
         if (!customer) {
-          customer = await new PlanPolicy(this.prisma).resource(organizationId, 'customers', (tx) => tx.customer.count({ where: { organizationId, isActive: true } }), (tx) => tx.customer.create({
-            data: {
-              organizationId,
-              branchId: dto.branchId ?? lead.branchId,
-              name: lead.name,
-              phone: phone ?? undefined,
-              email: email ?? undefined,
-              leadSourceId: lead.leadSourceId,
-              source: 'appointment_from_lead',
-            },
-          }));
+          customer = await new PlanPolicy(this.prisma).resource(
+            organizationId,
+            'customers',
+            (tx) => tx.customer.count({ where: { organizationId, isActive: true } }),
+            (tx) =>
+              tx.customer.create({
+                data: {
+                  organizationId,
+                  branchId: dto.branchId ?? lead.branchId,
+                  name: lead.name,
+                  phone: phone ?? undefined,
+                  email: email ?? undefined,
+                  leadSourceId: lead.leadSourceId,
+                  source: 'appointment_from_lead',
+                },
+              }),
+          );
         }
         await this.prisma.lead.update({
           where: { id: lead.id },
@@ -349,8 +354,7 @@ export class AppointmentsService {
         status: dto.status,
         cancelledReason: dto.cancelledReason,
         noShowReason: dto.noShowReason,
-        checkedInAt:
-          dto.status === AppointmentStatus.ARRIVED ? new Date() : existing.checkedInAt,
+        checkedInAt: dto.status === AppointmentStatus.ARRIVED ? new Date() : existing.checkedInAt,
         checkedOutAt:
           dto.status === AppointmentStatus.COMPLETED ? new Date() : existing.checkedOutAt,
       },
@@ -438,16 +442,22 @@ export class AppointmentsService {
       if (!template) {
         throw new NotFoundException('Chưa có mẫu tin nhắn automation');
       }
-      flow = await new PlanPolicy(this.prisma).resource(organizationId, 'flows', (tx) => tx.automationFlow.count({ where: { organizationId } }), (tx) => tx.automationFlow.create({
-        data: {
-          organizationId,
-          messageTemplateId: template.id,
-          name: 'Nhắc lịch hẹn',
-          triggerType: AutomationTriggerType.APPOINTMENT_REMINDER,
-          triggerConfig: { hoursBefore: 24 },
-        },
-        include: { messageTemplate: true },
-      }));
+      flow = await new PlanPolicy(this.prisma).resource(
+        organizationId,
+        'flows',
+        (tx) => tx.automationFlow.count({ where: { organizationId } }),
+        (tx) =>
+          tx.automationFlow.create({
+            data: {
+              organizationId,
+              messageTemplateId: template.id,
+              name: 'Nhắc lịch hẹn',
+              triggerType: AutomationTriggerType.APPOINTMENT_REMINDER,
+              triggerConfig: { hoursBefore: 24 },
+            },
+            include: { messageTemplate: true },
+          }),
+      );
     }
 
     const scheduledAt = appt.scheduledAt;

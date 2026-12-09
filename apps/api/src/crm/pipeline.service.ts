@@ -1,9 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import {
-  FunnelStageCategory,
-  LeadPipelineStatus,
-  Prisma,
-} from '@marketingspa/database';
+import { FunnelStageCategory, LeadPipelineStatus, Prisma } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 
 export type DefaultStageSeed = {
@@ -358,9 +354,7 @@ export class PipelineService {
           position: data.position,
           color: data.color,
           probability:
-            data.probability !== undefined
-              ? new Prisma.Decimal(data.probability)
-              : undefined,
+            data.probability !== undefined ? new Prisma.Decimal(data.probability) : undefined,
           slaMinutes: data.slaMinutes === undefined ? undefined : data.slaMinutes,
           isWon: data.isWon,
           isLost,
@@ -376,7 +370,9 @@ export class PipelineService {
         pipelineId,
         name: data.name,
         code,
-        category: data.category ?? (legacyStatus ? categoryForLegacy(legacyStatus) : FunnelStageCategory.CUSTOM),
+        category:
+          data.category ??
+          (legacyStatus ? categoryForLegacy(legacyStatus) : FunnelStageCategory.CUSTOM),
         position: data.position ?? 99,
         color: data.color,
         probability: new Prisma.Decimal(data.probability ?? 0),
@@ -501,8 +497,7 @@ export class PipelineService {
             color: proposal.color ?? row.color,
             category,
             probability: new Prisma.Decimal(proposal.probability ?? Number(row.probability)),
-            slaMinutes:
-              proposal.slaMinutes === undefined ? row.slaMinutes : proposal.slaMinutes,
+            slaMinutes: proposal.slaMinutes === undefined ? row.slaMinutes : proposal.slaMinutes,
             isWon,
             isLost,
             isActive: true,

@@ -87,19 +87,13 @@ export class LandingPagesController {
 
   @Patch('business-profile')
   @RequirePermissions('lead.write')
-  upsertBusinessProfile(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: UpsertBusinessProfileDto,
-  ) {
+  upsertBusinessProfile(@CurrentUser() user: AuthUser, @Body() dto: UpsertBusinessProfileDto) {
     return this.service.upsertBusinessProfile(user, dto);
   }
 
   @Get('analytics')
   @RequirePermissions('lead.read')
-  analytics(
-    @CurrentUser() user: AuthUser,
-    @Query() query: LandingPageAnalyticsQueryDto,
-  ) {
+  analytics(@CurrentUser() user: AuthUser, @Query() query: LandingPageAnalyticsQueryDto) {
     return this.service.analytics(user.organizationId, query);
   }
 
@@ -126,25 +120,41 @@ export class LandingPagesController {
   @AccountResource('landing-pages.:id.ai-template-content')
   @Post(':id/ai-template-content')
   @RequirePermissions('lead.write')
-  templateContent(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: GenerateTemplateContentDto) {
+  templateContent(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: GenerateTemplateContentDto,
+  ) {
     return this.service.generateTemplateContent(user, id, dto);
   }
 
   @Post(':id/ai-template-content/validate-images')
   @RequirePermissions('lead.write')
-  validateTemplateImages(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: ValidateTemplateContentImagesDto) {
+  validateTemplateImages(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: ValidateTemplateContentImagesDto,
+  ) {
     return this.service.validateTemplateContentImages(user, id, dto.imageIds);
   }
 
   @Post(':id/ai-template-content/read-url')
   @RequirePermissions('lead.write')
-  readTemplateUrl(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: CrawlLandingPageUrlDto) {
+  readTemplateUrl(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: CrawlLandingPageUrlDto,
+  ) {
     return this.service.readTemplateContentUrl(user, id, dto);
   }
 
   @Post(':id/ai-template-content/import-url-image')
   @RequirePermissions('lead.write')
-  importTemplateUrlImage(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: ImportTemplateUrlImageDto) {
+  importTemplateUrlImage(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: ImportTemplateUrlImageDto,
+  ) {
     return this.service.importTemplateUrlImage(user, id, dto);
   }
 
@@ -156,10 +166,7 @@ export class LandingPagesController {
 
   @Get('templates')
   @RequirePermissions('lead.read')
-  listTemplates(
-    @CurrentUser() user: AuthUser,
-    @Query() query: ListLandingPageTemplatesQueryDto,
-  ) {
+  listTemplates(@CurrentUser() user: AuthUser, @Query() query: ListLandingPageTemplatesQueryDto) {
     return this.service.listTemplates(user.organizationId, query, user);
   }
 
@@ -167,7 +174,10 @@ export class LandingPagesController {
   @UseGuards(PlatformAdminGuard)
   @RequirePermissions('lead.write')
   @UseInterceptors(templateZipUpload)
-  importTemplatePack(@CurrentUser() user: AuthUser, @UploadedFile() file: { originalname?: string; buffer?: Buffer; size?: number }) {
+  importTemplatePack(
+    @CurrentUser() user: AuthUser,
+    @UploadedFile() file: { originalname?: string; buffer?: Buffer; size?: number },
+  ) {
     return this.templatePacks.importNew(user, file);
   }
 
@@ -440,7 +450,11 @@ export class LandingPagesController {
 
   @Get(':id/subdomain-availability')
   @RequirePermissions('lead.write')
-  subdomainAvailability(@CurrentUser() user: AuthUser, @Param('id') id: string, @Query('label') label: string) {
+  subdomainAvailability(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Query('label') label: string,
+  ) {
     return this.service.subdomainAvailability(user, id, label);
   }
 
@@ -522,5 +536,4 @@ export class LandingPagesController {
   removeDomain(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.service.removeDomain(user, id);
   }
-
 }

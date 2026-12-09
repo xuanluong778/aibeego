@@ -13,6 +13,11 @@ import { AttributionHooksService } from './attribution-hooks.service';
     OfflineConversionService,
     AttributionHooksService,
   ],
-  exports: [AttributionService, AttributionHooksService, OfflineConversionService, AttributionDashboardService],
+  exports: [
+    AttributionService,
+    AttributionHooksService,
+    OfflineConversionService,
+    AttributionDashboardService,
+  ],
 })
 export class AttributionModule {}

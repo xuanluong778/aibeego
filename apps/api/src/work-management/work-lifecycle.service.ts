@@ -148,8 +148,17 @@ export class WorkLifecycleService {
         );
       const data: Prisma.WorkTaskUncheckedUpdateManyInput = { version: { increment: 1 } };
       if (dto.action === 'CONFIGURE') {
-        if(dto.requireAcceptance&&task.column.key==='DONE')throw new BadRequestException('Mở lại công việc trước khi yêu cầu tiếp nhận');
-        if(dto.estimatedMinutes!==undefined){if(!Number.isInteger(dto.estimatedMinutes)||dto.estimatedMinutes<1||dto.estimatedMinutes>525600)throw new BadRequestException('Ước tính từ 1 đến 525600 phút');data.estimatedMinutes=dto.estimatedMinutes;}
+        if (dto.requireAcceptance && task.column.key === 'DONE')
+          throw new BadRequestException('Mở lại công việc trước khi yêu cầu tiếp nhận');
+        if (dto.estimatedMinutes !== undefined) {
+          if (
+            !Number.isInteger(dto.estimatedMinutes) ||
+            dto.estimatedMinutes < 1 ||
+            dto.estimatedMinutes > 525600
+          )
+            throw new BadRequestException('Ước tính từ 1 đến 525600 phút');
+          data.estimatedMinutes = dto.estimatedMinutes;
+        }
         if (dto.completionCriteria !== undefined)
           data.completionCriteria = dto.completionCriteria.trim() || null;
         if (dto.requireChecklistCompletion !== undefined)
@@ -265,7 +274,7 @@ export class WorkLifecycleService {
           projectId: task.projectId,
           eventKey: 'lifecycle:' + id + ':' + (task.version + 1),
         });
-      await emitWorkAutomation(tx,{...task,version:task.version+1},dto.action);
+      await emitWorkAutomation(tx, { ...task, version: task.version + 1 }, dto.action);
       return { ok: true, recipients };
     });
   }
@@ -451,7 +460,11 @@ export class WorkLifecycleService {
             eventKey: 'transition:' + id + ':' + (task.version + 1),
           });
         await this.audit(tx, user, task, action, { from: task.column.key, to: column.key });
-        await emitWorkAutomation(tx,{...task,version:task.version+1},action==='MOVE'?'TASK_MOVED':action);
+        await emitWorkAutomation(
+          tx,
+          { ...task, version: task.version + 1 },
+          action === 'MOVE' ? 'TASK_MOVED' : action,
+        );
         return { recipients, projectId: task.projectId };
       },
       { timeout: 20000 },

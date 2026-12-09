@@ -67,7 +67,13 @@ const CATALOG: Record<string, CatalogEntry> = {
     ],
   },
   'tham-my-vien': {
-    topics: ['Tư vấn thẩm mỹ an toàn', 'Công nghệ mới', 'Case trước/sau (có consent)', 'Ưu đãi liệu trình', 'Chăm sóc sau thủ thuật'],
+    topics: [
+      'Tư vấn thẩm mỹ an toàn',
+      'Công nghệ mới',
+      'Case trước/sau (có consent)',
+      'Ưu đãi liệu trình',
+      'Chăm sóc sau thủ thuật',
+    ],
     postTypes: [...POST_TYPES],
     tones: ['Chuyên gia', 'Thận trọng', 'Tin cậy'],
     audiences: ['Khách quan tâm thẩm mỹ', 'Nữ 25–45', 'Khách tái khám'],
@@ -83,7 +89,13 @@ const CATALOG: Record<string, CatalogEntry> = {
     ],
   },
   'salon-toc-nail': {
-    topics: ['Xu hướng tóc mùa này', 'Nail design nổi bật', 'Chăm sóc tóc tại nhà', 'Ưu đãi combo', 'Review khách'],
+    topics: [
+      'Xu hướng tóc mùa này',
+      'Nail design nổi bật',
+      'Chăm sóc tóc tại nhà',
+      'Ưu đãi combo',
+      'Review khách',
+    ],
     postTypes: [...POST_TYPES],
     tones: ['Thời trang', 'Vui', 'Gần gũi'],
     audiences: ['Gen Z', 'Văn phòng', 'Cô dâu / dự tiệc'],
@@ -99,7 +111,13 @@ const CATALOG: Record<string, CatalogEntry> = {
     ],
   },
   'nha-khoa': {
-    topics: ['Kiến thức răng miệng', 'Khi nào nên khám', 'Chăm sóc sau điều trị', 'Ưu đãi khám', 'Câu chuyện khách'],
+    topics: [
+      'Kiến thức răng miệng',
+      'Khi nào nên khám',
+      'Chăm sóc sau điều trị',
+      'Ưu đãi khám',
+      'Câu chuyện khách',
+    ],
     postTypes: [...POST_TYPES],
     tones: ['Thận trọng', 'Giáo dục', 'Tin cậy'],
     audiences: ['Gia đình', 'Người đau răng', 'Chỉnh nha'],
@@ -116,7 +134,13 @@ const CATALOG: Record<string, CatalogEntry> = {
     ],
   },
   'nha-hang': {
-    topics: ['Món signature', 'Không gian quán', 'Combo giờ vàng', 'Review khách', 'Nguyên liệu chọn lọc'],
+    topics: [
+      'Món signature',
+      'Không gian quán',
+      'Combo giờ vàng',
+      'Review khách',
+      'Nguyên liệu chọn lọc',
+    ],
     postTypes: [...POST_TYPES],
     tones: ['Gợi cảm giác', 'Vui', 'Gần gũi'],
     audiences: ['Nhóm bạn', 'Gia đình', 'Văn phòng ăn trưa', 'Foodie'],
@@ -166,7 +190,13 @@ const CATALOG: Record<string, CatalogEntry> = {
     ],
   },
   'my-pham-cham-soc': {
-    topics: ['Routine skincare', 'Thành phần nổi bật', 'Review dùng thật', 'Combo tiết kiệm', 'Tips chăm sóc'],
+    topics: [
+      'Routine skincare',
+      'Thành phần nổi bật',
+      'Review dùng thật',
+      'Combo tiết kiệm',
+      'Tips chăm sóc',
+    ],
     postTypes: [...POST_TYPES],
     tones: ['Chuyên gia', 'Thân thiện', 'Thuyết phục'],
     audiences: ['Người mới skincare', 'Da nhạy cảm', 'Makeup lover'],
@@ -272,7 +302,13 @@ const CATALOG: Record<string, CatalogEntry> = {
     ],
   },
   'sua-chua-ky-thuat': {
-    topics: ['Sửa nhanh trong ngày', 'Checklist bảo trì', 'Case sửa thành công', 'Bảng giá tham khảo', 'Tips tránh hỏng'],
+    topics: [
+      'Sửa nhanh trong ngày',
+      'Checklist bảo trì',
+      'Case sửa thành công',
+      'Bảng giá tham khảo',
+      'Tips tránh hỏng',
+    ],
     postTypes: [...POST_TYPES],
     tones: ['Tin cậy', 'Rõ ràng', 'Gần gũi'],
     audiences: ['Hộ gia đình', 'Văn phòng', 'Chủ cửa hàng'],
@@ -288,7 +324,13 @@ const CATALOG: Record<string, CatalogEntry> = {
     ],
   },
   'du-lich': {
-    topics: ['Tour nổi bật', 'Tips chuẩn bị hành lý', 'Review điểm đến', 'Ưu đãi sớm', 'Lịch trình mẫu'],
+    topics: [
+      'Tour nổi bật',
+      'Tips chuẩn bị hành lý',
+      'Review điểm đến',
+      'Ưu đãi sớm',
+      'Lịch trình mẫu',
+    ],
     postTypes: [...POST_TYPES],
     tones: ['Truyền cảm hứng', 'Vui', 'Tin cậy'],
     audiences: ['Gia đình', 'Cặp đôi', 'Nhóm bạn', 'Doanh nghiệp team building'],
@@ -305,7 +347,13 @@ const CATALOG: Record<string, CatalogEntry> = {
     ],
   },
   'noi-that': {
-    topics: ['Thiết kế không gian', 'Vật liệu bền đẹp', 'Trước/sau cải tạo', 'Báo giá minh bạch', 'Tips bố trí'],
+    topics: [
+      'Thiết kế không gian',
+      'Vật liệu bền đẹp',
+      'Trước/sau cải tạo',
+      'Báo giá minh bạch',
+      'Tips bố trí',
+    ],
     postTypes: [...POST_TYPES],
     tones: ['Chuyên gia', 'Thẩm mỹ', 'Tin cậy'],
     audiences: ['Gia đình sửa nhà', 'Chủ căn hộ mới', 'Văn phòng'],
@@ -388,7 +436,10 @@ function fallbackBundle(label: string): CatalogEntry {
   };
 }
 
-function resolveCatalogKey(input: IndustryFields): { ctx: ReturnType<typeof resolveIndustryContext>; key: string } {
+function resolveCatalogKey(input: IndustryFields): {
+  ctx: ReturnType<typeof resolveIndustryContext>;
+  key: string;
+} {
   const ctx = resolveIndustryContext(input);
   const idKey = input.industryId ? ID_TO_SLUG[input.industryId] : undefined;
   const key = idKey || (ctx.isSpaBeauty ? 'spa-beauty' : ctx.slugHint);
@@ -441,9 +492,9 @@ Yêu cầu: thuật ngữ đúng ngành "${ctx.label}"; tuyệt đối không d�
         maxTokens: 900,
         temperature: 0.7,
       });
-      const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim()) as Partial<
-        IndustrySuggestionBundle
-      >;
+      const parsed = JSON.parse(
+        raw.replace(/```json|```/g, '').trim(),
+      ) as Partial<IndustrySuggestionBundle>;
       const base = fallbackBundle(ctx.label);
       return {
         industry: ctx.label,
@@ -452,14 +503,21 @@ Yêu cầu: thuật ngữ đúng ngành "${ctx.label}"; tuyệt đối không d�
         isCustom: ctx.isCustom,
         isRegulated: ctx.isRegulated,
         regulatedWarning: warning,
-        topics: Array.isArray(parsed.topics) && parsed.topics.length ? parsed.topics.slice(0, 8) : base.topics,
+        topics:
+          Array.isArray(parsed.topics) && parsed.topics.length
+            ? parsed.topics.slice(0, 8)
+            : base.topics,
         postTypes: [...POST_TYPES],
-        tones: Array.isArray(parsed.tones) && parsed.tones.length ? parsed.tones.slice(0, 6) : base.tones,
+        tones:
+          Array.isArray(parsed.tones) && parsed.tones.length
+            ? parsed.tones.slice(0, 6)
+            : base.tones,
         audiences:
           Array.isArray(parsed.audiences) && parsed.audiences.length
             ? parsed.audiences.slice(0, 6)
             : base.audiences,
-        ctas: Array.isArray(parsed.ctas) && parsed.ctas.length ? parsed.ctas.slice(0, 6) : base.ctas,
+        ctas:
+          Array.isArray(parsed.ctas) && parsed.ctas.length ? parsed.ctas.slice(0, 6) : base.ctas,
         hashtags:
           Array.isArray(parsed.hashtags) && parsed.hashtags.length
             ? parsed.hashtags.slice(0, 8)

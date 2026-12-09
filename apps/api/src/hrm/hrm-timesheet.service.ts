@@ -7,10 +7,7 @@ import {
 import { Prisma, TimesheetStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import {
-  CreateTimesheetPeriodDto,
-  TimesheetPeriodQueryDto,
-} from './dto/attendance.dto';
+import { CreateTimesheetPeriodDto, TimesheetPeriodQueryDto } from './dto/attendance.dto';
 import type { HrmActor } from './hrm-employees.service';
 import { parseWorkDate } from '@marketingspa/database';
 
@@ -68,11 +65,7 @@ export class HrmTimesheetService {
     }
   }
 
-  async getOrCreateForDate(
-    organizationId: string,
-    branchId: string | null,
-    workDate: Date,
-  ) {
+  async getOrCreateForDate(organizationId: string, branchId: string | null, workDate: Date) {
     const year = workDate.getUTCFullYear();
     const month = workDate.getUTCMonth() + 1;
 
@@ -91,11 +84,7 @@ export class HrmTimesheetService {
     });
   }
 
-  async assertPeriodOpenForDate(
-    organizationId: string,
-    branchId: string | null,
-    workDate: Date,
-  ) {
+  async assertPeriodOpenForDate(organizationId: string, branchId: string | null, workDate: Date) {
     const year = workDate.getUTCFullYear();
     const month = workDate.getUTCMonth() + 1;
 
@@ -112,7 +101,11 @@ export class HrmTimesheetService {
     const period = await this.findPeriod(organizationId, id);
     if (period.status === TimesheetStatus.LOCKED) return period;
 
-    const before = { status: period.status, lockedAt: period.lockedAt, lockedById: period.lockedById };
+    const before = {
+      status: period.status,
+      lockedAt: period.lockedAt,
+      lockedById: period.lockedById,
+    };
 
     const updated = await this.prisma.timesheetPeriod.update({
       where: { id },
@@ -132,7 +125,11 @@ export class HrmTimesheetService {
       entityId: id,
       metadata: {
         before,
-        after: { status: TimesheetStatus.LOCKED, lockedAt: updated.lockedAt, lockedById: updated.lockedById },
+        after: {
+          status: TimesheetStatus.LOCKED,
+          lockedAt: updated.lockedAt,
+          lockedById: updated.lockedById,
+        },
       },
       ipAddress: actor?.ipAddress,
     });
@@ -140,12 +137,7 @@ export class HrmTimesheetService {
     return updated;
   }
 
-  async unlock(
-    organizationId: string,
-    id: string,
-    reason: string,
-    actor?: HrmActor,
-  ) {
+  async unlock(organizationId: string, id: string, reason: string, actor?: HrmActor) {
     const trimmed = reason?.trim();
     if (!trimmed || trimmed.length < 3) {
       throw new BadRequestException('Mở khóa kỳ công bắt buộc nhập lý do (≥ 3 ký tự)');

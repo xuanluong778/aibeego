@@ -8,8 +8,7 @@ export const REQUEST_ID_HEADER = 'x-request-id';
 export class RequestIdMiddleware implements NestMiddleware {
   use(req: Request, _res: Response, next: NextFunction) {
     const incoming = req.headers[REQUEST_ID_HEADER];
-    (req as any).requestId =
-      (typeof incoming === 'string' && incoming.trim()) || randomUUID();
+    (req as any).requestId = (typeof incoming === 'string' && incoming.trim()) || randomUUID();
     next();
   }
 }

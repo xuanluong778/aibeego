@@ -5,10 +5,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 
 function signingKey(): string {
-  const key =
-    process.env.UPLOAD_SIGNING_SECRET?.trim() ||
-    process.env.ENCRYPTION_KEY?.trim() ||
-    '';
+  const key = process.env.UPLOAD_SIGNING_SECRET?.trim() || process.env.ENCRYPTION_KEY?.trim() || '';
   if (!key || key.length < 16) {
     throw new Error('UPLOAD_SIGNING_SECRET or ENCRYPTION_KEY required for signed uploads');
   }
@@ -32,17 +29,12 @@ export function signUploadPath(
 ): { exp: number; sig: string } {
   const path = relativePath.replace(/^\/+/, '').replace(/^uploads\//, '');
   const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
-  const sig = createHmac('sha256', signingKey())
-    .update(`upload:${path}:${exp}`)
-    .digest('hex');
+  const sig = createHmac('sha256', signingKey()).update(`upload:${path}:${exp}`).digest('hex');
   return { exp, sig };
 }
 
 /** Append ?exp=&sig= to a /uploads/... or absolute URL ending with /uploads/... */
-export function withSignedUploadUrl(
-  urlOrPath: string,
-  ttlSeconds = 7 * 24 * 3600,
-): string {
+export function withSignedUploadUrl(urlOrPath: string, ttlSeconds = 7 * 24 * 3600): string {
   if (!urlOrPath) return urlOrPath;
   try {
     let pathPart = urlOrPath;
@@ -59,8 +51,8 @@ export function withSignedUploadUrl(
       return urlOrPath;
     }
     // strip existing query
-    const bare = (prefix.split('?')[0] || prefix);
-    const rel = (pathPart.split('?')[0] || pathPart);
+    const bare = prefix.split('?')[0] || prefix;
+    const rel = pathPart.split('?')[0] || pathPart;
     const { exp, sig } = signUploadPath(rel, ttlSeconds);
     return `${bare}?exp=${exp}&sig=${sig}`;
   } catch {

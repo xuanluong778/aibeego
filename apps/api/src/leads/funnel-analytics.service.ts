@@ -1,9 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  LeadPipelineStatus,
-  MarketingFunnelEventType,
-  Prisma,
-} from '@marketingspa/database';
+import { LeadPipelineStatus, MarketingFunnelEventType, Prisma } from '@marketingspa/database';
 import {
   avgHoursBetween,
   dropOffFromPrevious,
@@ -70,10 +66,7 @@ export class FunnelAnalyticsService {
       this.prisma.lead.count({
         where: {
           ...baseWhere,
-          OR: [
-            { qualification: { in: ['MQL', 'SQL'] } },
-            { mqlReachedAt: { not: null } },
-          ],
+          OR: [{ qualification: { in: ['MQL', 'SQL'] } }, { mqlReachedAt: { not: null } }],
         },
       }),
       this.prisma.lead.count({
@@ -280,10 +273,7 @@ export class FunnelAnalyticsService {
 
       const campaignKey = touch.adCampaignId ?? touch.externalCampaignId ?? 'unknown';
       const label =
-        attr.adCampaign?.name ??
-        touch.utmCampaign ??
-        touch.externalCampaignId ??
-        'Không xác định';
+        attr.adCampaign?.name ?? touch.utmCampaign ?? touch.externalCampaignId ?? 'Không xác định';
       const existing = campaigns.get(campaignKey);
       if (existing) existing.leads += 1;
       else campaigns.set(campaignKey, { label, leads: 1 });

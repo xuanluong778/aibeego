@@ -28,7 +28,11 @@ export class ImportTemplateUrlImageDto {
 }
 
 export class ValidateTemplateContentImagesDto {
-  @IsArray() @ArrayMaxSize(30) @IsString({ each: true }) @MaxLength(300, { each: true }) imageIds!: string[];
+  @IsArray()
+  @ArrayMaxSize(30)
+  @IsString({ each: true })
+  @MaxLength(300, { each: true })
+  imageIds!: string[];
 }
 
 const THEMES = ['MODERN', 'PREMIUM', 'MINIMAL', 'BOLD', 'CORPORATE'] as const;
@@ -240,7 +244,8 @@ export class UpsertCustomDomainDto {
 }
 
 export class SuggestLandingPageBriefDto {
-  @IsIn(['targetCustomer', 'painPoint', 'uspBenefits']) field!: 'targetCustomer' | 'painPoint' | 'uspBenefits';
+  @IsIn(['targetCustomer', 'painPoint', 'uspBenefits']) field!:
+    'targetCustomer' | 'painPoint' | 'uspBenefits';
   @IsOptional() @IsString() @MaxLength(80) businessType?: string;
   @IsOptional() @IsString() @MaxLength(120) brandName?: string;
   @IsOptional() @IsString() @MaxLength(200) productService?: string;

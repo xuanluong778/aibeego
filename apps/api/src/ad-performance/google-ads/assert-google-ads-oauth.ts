@@ -4,9 +4,7 @@ import { BadRequestException } from '@nestjs/common';
 export const MARKETINGAUTOAZ_GOOGLE_ADS_OAUTH_REDIRECT_URI =
   'https://aibeego.com/api/v1/ad-performance/google/oauth/callback';
 
-export function resolveGoogleAdsRedirectUri(
-  get: (key: string) => string | undefined,
-): string {
+export function resolveGoogleAdsRedirectUri(get: (key: string) => string | undefined): string {
   const raw = get('GOOGLE_ADS_REDIRECT_URI')?.trim();
   if (!raw) {
     throw new BadRequestException('GOOGLE_ADS_REDIRECT_URI chưa cấu hình');

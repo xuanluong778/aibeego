@@ -161,9 +161,7 @@ export class MarketingAutopilotOutcomeLearningService {
     const where: Record<string, unknown> = {
       status: 'PENDING',
       ...(organizationId ? { organizationId } : {}),
-      ...(opts?.forceTrackId
-        ? { trackId: opts.forceTrackId }
-        : { dueAt: { lte: now } }),
+      ...(opts?.forceTrackId ? { trackId: opts.forceTrackId } : { dueAt: { lte: now } }),
     };
 
     const due = await this.prisma.marketingAutopilotOutcomeEvaluation.findMany({
@@ -180,7 +178,10 @@ export class MarketingAutopilotOutcomeLearningService {
     return results;
   }
 
-  async evaluateOne(evaluationId: string, opts?: { now?: Date; afterMetrics?: OutcomeMetricsSnapshot; snapshotId?: string | null }) {
+  async evaluateOne(
+    evaluationId: string,
+    opts?: { now?: Date; afterMetrics?: OutcomeMetricsSnapshot; snapshotId?: string | null },
+  ) {
     const evaluation = await this.prisma.marketingAutopilotOutcomeEvaluation.findUnique({
       where: { id: evaluationId },
       include: { track: true },
@@ -261,13 +262,17 @@ export class MarketingAutopilotOutcomeLearningService {
     after: OutcomeMetricsSnapshot,
     horizonDays: number,
   ) {
-    const channels = Array.isArray(track.channelsJson)
-      ? (track.channelsJson as string[])
-      : [];
+    const channels = Array.isArray(track.channelsJson) ? (track.channelsJson as string[]) : [];
     const offer = (track.offerJson ?? {}) as { productName?: string; valueProposition?: string };
 
     const items: Array<{
-      category: 'OFFER' | 'SEGMENT' | 'CONTENT_CHANNEL' | 'METRIC_BASELINE' | 'TACTIC_SUCCESS' | 'TACTIC_FAILED';
+      category:
+        | 'OFFER'
+        | 'SEGMENT'
+        | 'CONTENT_CHANNEL'
+        | 'METRIC_BASELINE'
+        | 'TACTIC_SUCCESS'
+        | 'TACTIC_FAILED';
       key: string;
       title: string;
       summary: string;
@@ -323,7 +328,8 @@ export class MarketingAutopilotOutcomeLearningService {
         key: 'metric-baseline-org',
         title: 'CPL / booking rate lịch sử',
         summary: `CPL=${after.cpl ?? 'n/a'}, conversion=${after.conversionRate ?? 'n/a'}%, bookings=${after.bookings ?? 'n/a'} (snapshot sau ${horizonDays}d).`,
-        confidence: after.cpl != null || after.conversionRate != null ? 'MEDIUM' : 'INSUFFICIENT_DATA',
+        confidence:
+          after.cpl != null || after.conversionRate != null ? 'MEDIUM' : 'INSUFFICIENT_DATA',
         evidence: {
           cpl: after.cpl,
           cpa: after.cpa,
@@ -420,24 +426,26 @@ export class MarketingAutopilotOutcomeLearningService {
       take: limit,
     });
 
-    const items: BusinessLearningPlannerItem[] = rows.map((r: {
-      category: string;
-      key: string;
-      title: string;
-      summary: string;
-      confidence: string;
-      sampleSize: number;
-      evidenceJson: unknown;
-    }) => ({
-      category: r.category,
-      key: r.key,
-      title: r.title,
-      summary: r.summary,
-      confidence: r.confidence,
-      sampleSize: r.sampleSize,
-      correlationOnly: true as const,
-      evidence: (r.evidenceJson ?? {}) as Record<string, unknown>,
-    }));
+    const items: BusinessLearningPlannerItem[] = rows.map(
+      (r: {
+        category: string;
+        key: string;
+        title: string;
+        summary: string;
+        confidence: string;
+        sampleSize: number;
+        evidenceJson: unknown;
+      }) => ({
+        category: r.category,
+        key: r.key,
+        title: r.title,
+        summary: r.summary,
+        confidence: r.confidence,
+        sampleSize: r.sampleSize,
+        correlationOnly: true as const,
+        evidence: (r.evidenceJson ?? {}) as Record<string, unknown>,
+      }),
+    );
 
     return buildPlannerBusinessLearningsPayload(items);
   }

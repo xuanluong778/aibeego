@@ -16,7 +16,7 @@ export function planBilledChat<T>(
       organizationId,
       featureCode: 'chatbot.reply',
       referenceId,
-      fn: async (context) => {
+      fn: async (_context) => {
         return chat(input);
       },
     });

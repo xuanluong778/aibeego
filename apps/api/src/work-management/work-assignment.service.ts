@@ -356,8 +356,9 @@ export class WorkAssignmentService implements OnModuleInit {
         !unknown &&
         !!estimate &&
         !!p &&
-        active + (t.assignees.some(a=>a.employeeId===e.id)?0:1) <= p.maxActiveTasks &&
-        minutes + (t.assignees.some(a=>a.employeeId===e.id)?0:estimate) <= p.capacityMinutes &&
+        active + (t.assignees.some((a) => a.employeeId === e.id) ? 0 : 1) <= p.maxActiveTasks &&
+        minutes + (t.assignees.some((a) => a.employeeId === e.id) ? 0 : estimate) <=
+          p.capacityMinutes &&
         matched.length === required.length;
       candidates.push({
         employeeId: e.id,

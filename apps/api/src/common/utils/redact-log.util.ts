@@ -1,6 +1,11 @@
 /** Strip credentials from log lines — never print tokens/passwords/DB URLs. */
 export function redactLogText(input: unknown): string {
-  const raw = typeof input === 'string' ? input : input instanceof Error ? input.message : String(input ?? '');
+  const raw =
+    typeof input === 'string'
+      ? input
+      : input instanceof Error
+        ? input.message
+        : String(input ?? '');
   return raw
     .replace(/postgres(?:ql)?:\/\/[^@\s'"]+@/gi, 'postgresql://***@')
     .replace(/redis:\/\/[^@\s'"]+@/gi, 'redis://***@')

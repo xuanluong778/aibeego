@@ -61,8 +61,7 @@ export function normalizePublishMedia(input: {
       } else {
         // Có link hợp lệ sẵn → bỏ URL ảnh giả (trang HTML) thay vì fail toàn bộ
         image = undefined;
-        note =
-          'URL ảnh không phải file trực tiếp — đã bỏ ảnh, đăng kèm liên kết.';
+        note = 'URL ảnh không phải file trực tiếp — đã bỏ ảnh, đăng kèm liên kết.';
       }
     }
   }

@@ -1,5 +1,16 @@
 import { AccountResource } from '../common/decorators/account-resource.decorator';
-import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -159,10 +170,7 @@ export class MarketingAutopilotController {
   }
 
   @Get('outcome-tracks')
-  listOutcomeTracks(
-    @CurrentUser() user: AuthUser,
-    @Query('projectId') projectId?: string,
-  ) {
+  listOutcomeTracks(@CurrentUser() user: AuthUser, @Query('projectId') projectId?: string) {
     return this.outcomeLearning.listTracksForOrg(user.organizationId, projectId);
   }
 
@@ -178,10 +186,7 @@ export class MarketingAutopilotController {
   }
 
   @Get('missions/:missionId/optimization-proposals')
-  listOptimizationProposals(
-    @CurrentUser() user: AuthUser,
-    @Param('missionId') missionId: string,
-  ) {
+  listOptimizationProposals(@CurrentUser() user: AuthUser, @Param('missionId') missionId: string) {
     return this.outcomeLoop.listProposals(user.organizationId, missionId);
   }
 

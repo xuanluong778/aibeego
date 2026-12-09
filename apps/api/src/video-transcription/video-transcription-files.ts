@@ -12,7 +12,10 @@ export function videoTranscriptionUploadsRoot(): string {
   return join(process.cwd(), '..', '..', 'uploads', 'video-transcriptions');
 }
 
-export function ensureOrgWorkDir(organizationId: string, transcriptionId: string): {
+export function ensureOrgWorkDir(
+  organizationId: string,
+  transcriptionId: string,
+): {
   absolute: string;
   relative: string;
 } {

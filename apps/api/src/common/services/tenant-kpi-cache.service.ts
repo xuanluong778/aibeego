@@ -30,7 +30,12 @@ export class TenantKpiCacheService {
     }
   }
 
-  async setJson(organizationId: string, name: string, value: unknown, ttlSec: number): Promise<void> {
+  async setJson(
+    organizationId: string,
+    name: string,
+    value: unknown,
+    ttlSec: number,
+  ): Promise<void> {
     if (!this.redis) return;
     try {
       const g = await this.gen(organizationId);

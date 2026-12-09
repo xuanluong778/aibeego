@@ -107,7 +107,11 @@ export class AuthMailService {
       email,
       'Lời mời cộng tác Công việc AiBeeGo',
       'Bạn được mời cộng tác. Đăng nhập hoặc đăng ký miễn phí và chấp nhận lời mời: ' + link,
-      { kind: 'work-invitation', requireSmtp: true, messageId: '<work-invite-' + invitationId + '@aibeego.local>' },
+      {
+        kind: 'work-invitation',
+        requireSmtp: true,
+        messageId: '<work-invite-' + invitationId + '@aibeego.local>',
+      },
     );
   }
   async sendLoginAlert(email: string, userAgent?: string): Promise<void> {

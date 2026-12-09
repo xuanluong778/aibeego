@@ -13,7 +13,11 @@ import {
   MessagingProviderKind,
   Prisma,
 } from '@marketingspa/database';
-import { normalizeAutopilotPlanForDraft, resolveAutopilotDraftEditUrl, sortDraftTypesByDependency } from '@marketingspa/shared';
+import {
+  normalizeAutopilotPlanForDraft,
+  resolveAutopilotDraftEditUrl,
+  sortDraftTypesByDependency,
+} from '@marketingspa/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { AuthUser } from '../../common/interfaces/auth-user.interface';
 import { TeleprompterSourceService } from '../../content-marketing/teleprompter-source.service';
@@ -177,9 +181,9 @@ export class MarketingAutopilotExecutorService {
             };
           };
           const entityId = payload?.adapter?.externalEntityId ?? existing.id;
-          const entityType = payload?.adapter?.externalEntityType ?? `autopilot_${type.toLowerCase()}`;
-          const editUrl =
-            payload?.adapter?.editUrl ?? resolveAutopilotDraftEditUrl(type, entityId);
+          const entityType =
+            payload?.adapter?.externalEntityType ?? `autopilot_${type.toLowerCase()}`;
+          const editUrl = payload?.adapter?.editUrl ?? resolveAutopilotDraftEditUrl(type, entityId);
           draftRegistry.push({
             type,
             draftId: existing.id,
@@ -291,8 +295,8 @@ export class MarketingAutopilotExecutorService {
         (rec as { recommendations?: Array<{ templateSlug?: string }> }).recommendations?.[0]
           ?.templateSlug === 'lead-magnet'
           ? 'consultation'
-          : (rec as { recommendations?: Array<{ templateSlug?: string }> }).recommendations?.[0]
-              ?.templateSlug ?? 'consultation';
+          : ((rec as { recommendations?: Array<{ templateSlug?: string }> }).recommendations?.[0]
+              ?.templateSlug ?? 'consultation');
       if (firstSlug) {
         await this.prisma.marketingAutopilotFunnelSpec.update({
           where: { id: rec.id },
@@ -338,14 +342,16 @@ export class MarketingAutopilotExecutorService {
           sqlThreshold: 80,
           isActive: true,
           source: 'marketing_autopilot_executor',
-          rules: (plan.crm?.lifecycle ?? ['New', 'MQL', 'SQL']).slice(0, 5).map((stage: string, i: number) => ({
-            key: `autopilot_${stage}`.toLowerCase().replace(/\s+/g, '_'),
-            label: `Autopilot: ${stage}`,
-            eventType: 'custom',
-            points: 10 + i * 5,
-            isActive: true,
-            position: i + 1,
-          })),
+          rules: (plan.crm?.lifecycle ?? ['New', 'MQL', 'SQL'])
+            .slice(0, 5)
+            .map((stage: string, i: number) => ({
+              key: `autopilot_${stage}`.toLowerCase().replace(/\s+/g, '_'),
+              label: `Autopilot: ${stage}`,
+              eventType: 'custom',
+              points: 10 + i * 5,
+              isActive: true,
+              position: i + 1,
+            })),
         });
         const cfg = await this.prisma.marketingAutopilotScoringConfig.findFirst({
           where: { organizationId: user.organizationId, funnelId: funnelRecId! },
@@ -424,10 +430,11 @@ export class MarketingAutopilotExecutorService {
           'DRAFT ONLY — không chạy Ads live.',
         ].join('\n'),
         clientContentId: `autopilot-ads-copy-${missionId}`,
-        facebookPost: `${plan.offer.productName}: ${plan.offer.primaryGoal}. ${plan.valueProposition ?? ''}`.slice(
-          0,
-          2000,
-        ),
+        facebookPost:
+          `${plan.offer.productName}: ${plan.offer.primaryGoal}. ${plan.valueProposition ?? ''}`.slice(
+            0,
+            2000,
+          ),
         videoHook: plan.content?.themes?.[0],
       } as any);
       await register({

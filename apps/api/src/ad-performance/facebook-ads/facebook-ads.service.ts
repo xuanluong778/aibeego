@@ -60,9 +60,7 @@ export class FacebookAdsService {
     }
 
     const base =
-      returnTo === 'ads'
-        ? `${appUrl}/ads`
-        : `${appUrl}/business-goals?tab=ad-performance`;
+      returnTo === 'ads' ? `${appUrl}/ads` : `${appUrl}/business-goals?tab=ad-performance`;
 
     if (error) {
       return {
@@ -376,8 +374,9 @@ export class FacebookAdsService {
   }
 
   private ensureMetaConfig() {
-    this.meta.appId;
-    this.meta.appSecret;
+    if (!this.meta.appId || !this.meta.appSecret) {
+      throw new BadRequestException('META_APP_ID / META_APP_SECRET chưa cấu hình');
+    }
   }
 
   private parseDate(iso: string): Date {

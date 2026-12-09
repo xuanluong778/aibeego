@@ -1,15 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
-import {
-  BadRequestException,
-  ConflictException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { Prisma } from '@marketingspa/database';
 
-export type SalesIdempotencyOperation =
-  | 'PO_RECEIVE'
-  | 'ORDER_RETURN'
-  | 'PAYMENT'
-  | 'REFUND';
+export type SalesIdempotencyOperation = 'PO_RECEIVE' | 'ORDER_RETURN' | 'PAYMENT' | 'REFUND';
 
 type Tx = Prisma.TransactionClient;
 

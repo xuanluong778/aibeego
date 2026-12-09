@@ -172,8 +172,19 @@ export class WorkInsightsService {
       assignees: { include: { employee: { select: { id: true, name: true } } } },
     } satisfies Prisma.WorkTaskInclude;
 
-    const allMine = await allWorkPages(after=>this.prisma.workTask.findMany({where:{AND:[related,...(after?[{id:{gt:after}}]:[])]},include,orderBy:{id:'asc'},take:500}));
-    allMine.sort((a,b)=>(a.deadline?+a.deadline:Infinity)-(b.deadline?+b.deadline:Infinity)||+b.updatedAt-+a.updatedAt);
+    const allMine = await allWorkPages((after) =>
+      this.prisma.workTask.findMany({
+        where: { AND: [related, ...(after ? [{ id: { gt: after } }] : [])] },
+        include,
+        orderBy: { id: 'asc' },
+        take: 500,
+      }),
+    );
+    allMine.sort(
+      (a, b) =>
+        (a.deadline ? +a.deadline : Infinity) - (b.deadline ? +b.deadline : Infinity) ||
+        +b.updatedAt - +a.updatedAt,
+    );
 
     const isMineAssigned = (t: (typeof allMine)[0]) =>
       t.assignees.some((a) => a.employeeId === me) ||
@@ -255,19 +266,31 @@ export class WorkInsightsService {
     const today = vnDateString();
 
     // Tasks assigned to employee
-    const asAssignee = await allWorkPages(after=>this.prisma.workTask.findMany({where:{AND:[{
-        organizationId,
-        deletedAt: null,
-        isArchived: false,
-        isRecurrenceTemplate: false,
-        assignees: { some: { employeeId } },
-        ...workTaskVisibilityWhere(scope, user),
-      },...(after?[{id:{gt:after}}]:[])]},include: {
-        column: true,
-        project: { select: { id: true, name: true } },
-        timeLogs: true,
-      },orderBy:{id:'asc'},take:500}));
-    asAssignee.sort((a,b)=>+b.updatedAt-+a.updatedAt);
+    const asAssignee = await allWorkPages((after) =>
+      this.prisma.workTask.findMany({
+        where: {
+          AND: [
+            {
+              organizationId,
+              deletedAt: null,
+              isArchived: false,
+              isRecurrenceTemplate: false,
+              assignees: { some: { employeeId } },
+              ...workTaskVisibilityWhere(scope, user),
+            },
+            ...(after ? [{ id: { gt: after } }] : []),
+          ],
+        },
+        include: {
+          column: true,
+          project: { select: { id: true, name: true } },
+          timeLogs: true,
+        },
+        orderBy: { id: 'asc' },
+        take: 500,
+      }),
+    );
+    asAssignee.sort((a, b) => +b.updatedAt - +a.updatedAt);
 
     const snapshots: WorkloadTaskSnapshot[] = asAssignee.map((t) => ({
       columnKey: t.column.key,
@@ -311,21 +334,33 @@ export class WorkInsightsService {
     const scope = await resolveWorkScope(this.prisma, organizationId, user);
     const visibility = workTaskVisibilityWhere(scope, user);
     if (!q.from || !q.to) throw new BadRequestException('Cần from/to (YYYY-MM-DD)');
-    const tasks = await allWorkPages(after=>this.prisma.workTask.findMany({where:{AND:[{
-        organizationId,
-        deletedAt: null,
-        isArchived: false,
-        isRecurrenceTemplate: false,
-        ...visibility,
-        OR: [
-          { deadline: { gte: new Date(q.from), lte: new Date(q.to) } },
-          { startDate: { gte: new Date(q.from), lte: new Date(q.to) } },
-        ],
-      },...(after?[{id:{gt:after}}]:[])]},include: {
-        column: true,
-        project: { select: { id: true, name: true } },
-        assignees: { include: { employee: { select: { id: true, name: true } } } },
-      },orderBy:{id:'asc'},take:500}));
+    const tasks = await allWorkPages((after) =>
+      this.prisma.workTask.findMany({
+        where: {
+          AND: [
+            {
+              organizationId,
+              deletedAt: null,
+              isArchived: false,
+              isRecurrenceTemplate: false,
+              ...visibility,
+              OR: [
+                { deadline: { gte: new Date(q.from), lte: new Date(q.to) } },
+                { startDate: { gte: new Date(q.from), lte: new Date(q.to) } },
+              ],
+            },
+            ...(after ? [{ id: { gt: after } }] : []),
+          ],
+        },
+        include: {
+          column: true,
+          project: { select: { id: true, name: true } },
+          assignees: { include: { employee: { select: { id: true, name: true } } } },
+        },
+        orderBy: { id: 'asc' },
+        take: 500,
+      }),
+    );
     const today = vnDateString();
     return {
       timezone: WORK_TZ,
@@ -352,29 +387,41 @@ export class WorkInsightsService {
     const scope = await resolveWorkScope(this.prisma, organizationId, user);
     const visibility = workTaskVisibilityWhere(scope, user);
     const today = vnDateString();
-    const tasks = await allWorkPages(after=>this.prisma.workTask.findMany({where:{AND:[{
-        organizationId,
-        deletedAt: null,
-        isArchived: false,
-        isRecurrenceTemplate: false,
-        ...visibility,
-      },...(after?[{id:{gt:after}}]:[])]},include: {
-        column: true,
-        project: { select: { id: true, name: true } },
-        assignees: {
-          include: {
-            employee: {
-              select: {
-                id: true,
-                name: true,
-                departmentId: true,
-                department: { select: { id: true, name: true } },
+    const tasks = await allWorkPages((after) =>
+      this.prisma.workTask.findMany({
+        where: {
+          AND: [
+            {
+              organizationId,
+              deletedAt: null,
+              isArchived: false,
+              isRecurrenceTemplate: false,
+              ...visibility,
+            },
+            ...(after ? [{ id: { gt: after } }] : []),
+          ],
+        },
+        include: {
+          column: true,
+          project: { select: { id: true, name: true } },
+          assignees: {
+            include: {
+              employee: {
+                select: {
+                  id: true,
+                  name: true,
+                  departmentId: true,
+                  department: { select: { id: true, name: true } },
+                },
               },
             },
           },
+          timeLogs: true,
         },
-        timeLogs: true,
-      },orderBy:{id:'asc'},take:500}));
+        orderBy: { id: 'asc' },
+        take: 500,
+      }),
+    );
 
     const summary = this.summarizeTasks(tasks, today);
     const groups: Array<{
@@ -634,7 +681,7 @@ export class WorkInsightsService {
   }
 
   async listTimeLogs(organizationId: string, user: AuthUser, taskId: string) {
-    const scope = await resolveWorkScope(this.prisma, organizationId, user);
+    await resolveWorkScope(this.prisma, organizationId, user);
     const task = await this.prisma.workTask.findFirst({
       where: { id: taskId, organizationId, deletedAt: null },
       include: { assignees: true, watchers: true },
@@ -681,22 +728,47 @@ export class WorkInsightsService {
 
     let created = 0;
     for (const tpl of templates) {
-      if(!await workFeatureEnabled(this.prisma,tpl.organizationId,'recurring'))continue;
-      if (this.billing && !(await this.billing.isFeatureAllowedForOrg(tpl.organizationId, '/work-management'))) continue;
+      if (!(await workFeatureEnabled(this.prisma, tpl.organizationId, 'recurring'))) continue;
+      if (
+        this.billing &&
+        !(await this.billing.isFeatureAllowedForOrg(tpl.organizationId, '/work-management'))
+      )
+        continue;
       if (this.templatesService) {
         try {
           if (!tpl.ownerUserId && !tpl.createdById) continue;
-          const owner = await this.prisma.user.findFirst({where:tpl.ownerUserId?{id:tpl.ownerUserId}:{employeeId:tpl.createdById,organizationId:tpl.organizationId},include:{role:true}});
+          const owner = await this.prisma.user.findFirst({
+            where: tpl.ownerUserId
+              ? { id: tpl.ownerUserId }
+              : { employeeId: tpl.createdById, organizationId: tpl.organizationId },
+            include: { role: true },
+          });
           if (!owner) continue;
-          const member = await this.prisma.organizationMembership.findUnique({where:{userId_organizationId:{userId:owner.id,organizationId:tpl.organizationId}}});
-          const actor: AuthUser = {id:owner.id,email:owner.email,name:owner.name,organizationId:tpl.organizationId,employeeId:member?.employeeId||owner.employeeId,role:owner.organizationId===tpl.organizationId&&owner.accountScope==='FULL'?owner.role.code:'WORK_MEMBER'};
+          const member = await this.prisma.organizationMembership.findUnique({
+            where: {
+              userId_organizationId: { userId: owner.id, organizationId: tpl.organizationId },
+            },
+          });
+          const actor: AuthUser = {
+            id: owner.id,
+            email: owner.email,
+            name: owner.name,
+            organizationId: tpl.organizationId,
+            employeeId: member?.employeeId || owner.employeeId,
+            role:
+              owner.organizationId === tpl.organizationId && owner.accountScope === 'FULL'
+                ? owner.role.code
+                : 'WORK_MEMBER',
+          };
           const config = this.templatesService.config(tpl);
           if (!config.enabled) continue;
-          for(const date of repeatDates(config,localWorkDay(config.timezone),7)) {
-            const result = await this.templatesService.instantiate(actor,tpl.id,date,true);
-            if(result.created)created++;
+          for (const date of repeatDates(config, localWorkDay(config.timezone), 7)) {
+            const result = await this.templatesService.instantiate(actor, tpl.id, date, true);
+            if (result.created) created++;
           }
-        } catch (e) { this.logger.warn(`recurrence skip ${tpl.id}: ${e instanceof Error ? e.name : 'error'}`); }
+        } catch (e) {
+          this.logger.warn(`recurrence skip ${tpl.id}: ${e instanceof Error ? e.name : 'error'}`);
+        }
         continue;
       }
       const rule = (tpl.recurrenceRule || 'WEEKLY') as 'DAILY' | 'WEEKLY' | 'MONTHLY';
@@ -782,7 +854,16 @@ export class WorkInsightsService {
         }
       }
     }
-    await this.prisma.workScheduleLease.upsert({ where: { id: cursorKey }, create: { id: cursorKey, token: '', expiresAt: new Date(0), cursor: templates.length === 200 ? templates.at(-1)!.id : null }, update: { cursor: templates.length === 200 ? templates.at(-1)!.id : null } });
+    await this.prisma.workScheduleLease.upsert({
+      where: { id: cursorKey },
+      create: {
+        id: cursorKey,
+        token: '',
+        expiresAt: new Date(0),
+        cursor: templates.length === 200 ? templates.at(-1)!.id : null,
+      },
+      update: { cursor: templates.length === 200 ? templates.at(-1)!.id : null },
+    });
     return { created, templates: templates.length, today, timezone: WORK_TZ };
   }
 
@@ -827,22 +908,43 @@ export class WorkInsightsService {
     });
     let sentCount = 0;
     for (const t of tasks) {
-      if (this.billing && !(await this.billing.isFeatureAllowedForOrg(t.organizationId, '/work-management'))) continue;
+      if (
+        this.billing &&
+        !(await this.billing.isFeatureAllowedForOrg(t.organizationId, '/work-management'))
+      )
+        continue;
       const recipients = [
         t.assignerId,
         t.createdById,
         ...t.assignees.map((a) => a.employeeId),
-        ...t.checklist.flatMap(c => c.assigneeId ? [c.assigneeId] : []),
+        ...t.checklist.flatMap((c) => (c.assigneeId ? [c.assigneeId] : [])),
       ].filter(Boolean) as string[];
-      const sent = await this.prisma.$transaction(async tx => {
-        const changed = await tx.workTask.updateMany({ where: { id: t.id, OR: [{ lastReminderSentAt: null }, { lastReminderSentAt: { lt: new Date(`${today}T00:00:00+07:00`) } }] }, data: { lastReminderSentAt: new Date() } });
+      const sent = await this.prisma.$transaction(async (tx) => {
+        const changed = await tx.workTask.updateMany({
+          where: {
+            id: t.id,
+            OR: [
+              { lastReminderSentAt: null },
+              { lastReminderSentAt: { lt: new Date(`${today}T00:00:00+07:00`) } },
+            ],
+          },
+          data: { lastReminderSentAt: new Date() },
+        });
         if (!changed.count) return false;
-        await this.collab.notify(t.organizationId, recipients, {
-          type: 'DEADLINE_REMINDER', title: `Sắp đến hạn: ${t.title}`,
-          body: `Deadline ${vnDateString(t.deadline!)} (timezone ${WORK_TZ})`,
-          taskId: t.id, projectId: t.projectId, eventKey: `deadline:${t.id}:${today}`,
-        }, tx);
-        await emitWorkAutomation(tx,t,'DEADLINE',':'+today);
+        await this.collab.notify(
+          t.organizationId,
+          recipients,
+          {
+            type: 'DEADLINE_REMINDER',
+            title: `Sắp đến hạn: ${t.title}`,
+            body: `Deadline ${vnDateString(t.deadline!)} (timezone ${WORK_TZ})`,
+            taskId: t.id,
+            projectId: t.projectId,
+            eventKey: `deadline:${t.id}:${today}`,
+          },
+          tx,
+        );
+        await emitWorkAutomation(tx, t, 'DEADLINE', ':' + today);
         return true;
       });
       if (!sent) continue;
@@ -880,22 +982,43 @@ export class WorkInsightsService {
     });
     let sentCount = 0;
     for (const t of tasks) {
-      if (this.billing && !(await this.billing.isFeatureAllowedForOrg(t.organizationId, '/work-management'))) continue;
+      if (
+        this.billing &&
+        !(await this.billing.isFeatureAllowedForOrg(t.organizationId, '/work-management'))
+      )
+        continue;
       const recipients = [
         t.assignerId,
         t.createdById,
         ...t.assignees.map((a) => a.employeeId),
-        ...t.checklist.flatMap(c => c.assigneeId ? [c.assigneeId] : []),
+        ...t.checklist.flatMap((c) => (c.assigneeId ? [c.assigneeId] : [])),
       ].filter(Boolean) as string[];
-      const sent = await this.prisma.$transaction(async tx => {
-        const changed = await tx.workTask.updateMany({ where: { id: t.id, OR: [{ lastOverdueNotifiedAt: null }, { lastOverdueNotifiedAt: { lt: new Date(`${today}T00:00:00+07:00`) } }] }, data: { lastOverdueNotifiedAt: new Date() } });
+      const sent = await this.prisma.$transaction(async (tx) => {
+        const changed = await tx.workTask.updateMany({
+          where: {
+            id: t.id,
+            OR: [
+              { lastOverdueNotifiedAt: null },
+              { lastOverdueNotifiedAt: { lt: new Date(`${today}T00:00:00+07:00`) } },
+            ],
+          },
+          data: { lastOverdueNotifiedAt: new Date() },
+        });
         if (!changed.count) return false;
-        await this.collab.notify(t.organizationId, recipients, {
-          type: 'OVERDUE', title: `Quá hạn: ${t.title}`,
-          body: `Deadline ${vnDateString(t.deadline!)} đã qua (${WORK_TZ})`,
-          taskId: t.id, projectId: t.projectId, eventKey: `overdue:${t.id}:${today}`,
-        }, tx);
-        await emitWorkAutomation(tx,t,'OVERDUE',':'+today);
+        await this.collab.notify(
+          t.organizationId,
+          recipients,
+          {
+            type: 'OVERDUE',
+            title: `Quá hạn: ${t.title}`,
+            body: `Deadline ${vnDateString(t.deadline!)} đã qua (${WORK_TZ})`,
+            taskId: t.id,
+            projectId: t.projectId,
+            eventKey: `overdue:${t.id}:${today}`,
+          },
+          tx,
+        );
+        await emitWorkAutomation(tx, t, 'OVERDUE', ':' + today);
         return true;
       });
       if (!sent) continue;

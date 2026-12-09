@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
-  landingPagePublicCacheTags,
   signLandingPageCacheRetryToken,
   verifyLandingPageCacheRetryToken,
 } from '@marketingspa/shared';

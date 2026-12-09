@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { LeadPipelineStatus, OrderStatus, AppointmentStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -54,11 +59,7 @@ export class EmployeesService {
     return employee;
   }
 
-  async create(
-    organizationId: string,
-    dto: CreateEmployeeDto,
-    actor?: EmployeeActor,
-  ) {
+  async create(organizationId: string, dto: CreateEmployeeDto, actor?: EmployeeActor) {
     const employee = await this.prisma.employee.create({
       data: {
         organizationId,
@@ -77,19 +78,16 @@ export class EmployeesService {
       action: 'employee.create',
       entityType: 'Employee',
       entityId: employee.id,
-      metadata: { after: { name: employee.name, branchId: employee.branchId, position: employee.position } },
+      metadata: {
+        after: { name: employee.name, branchId: employee.branchId, position: employee.position },
+      },
       ipAddress: actor?.ipAddress,
     });
 
     return employee;
   }
 
-  async update(
-    organizationId: string,
-    id: string,
-    dto: UpdateEmployeeDto,
-    actor?: EmployeeActor,
-  ) {
+  async update(organizationId: string, id: string, dto: UpdateEmployeeDto, actor?: EmployeeActor) {
     const before = await this.findOne(organizationId, id);
 
     if (dto.roleCode && before.user && !roleCodesEqual(before.user.role?.code, dto.roleCode)) {
@@ -151,11 +149,7 @@ export class EmployeesService {
     return employee;
   }
 
-  async remove(
-    organizationId: string,
-    id: string,
-    actor?: EmployeeActor,
-  ) {
+  async remove(organizationId: string, id: string, actor?: EmployeeActor) {
     await this.findOne(organizationId, id);
     const employee = await this.prisma.employee.update({
       where: { id },

@@ -110,7 +110,10 @@ export class AiAdsManagerService {
     return this.googleAds.listCustomers(user);
   }
 
-  selectGoogleCustomer(user: AuthUser, dto: { customerId: string; customerName?: string; loginCustomerId?: string }) {
+  selectGoogleCustomer(
+    user: AuthUser,
+    dto: { customerId: string; customerName?: string; loginCustomerId?: string },
+  ) {
     return this.googleAds.selectCustomer(user, dto);
   }
 
@@ -813,7 +816,9 @@ export class AiAdsManagerService {
       );
 
       for (const ev of evaluations) {
-        if (await this.isRuleInCooldown(user.organizationId, row.campaign.id, ev.ruleId, cooldownMs)) {
+        if (
+          await this.isRuleInCooldown(user.organizationId, row.campaign.id, ev.ruleId, cooldownMs)
+        ) {
           continue;
         }
 
@@ -919,7 +924,10 @@ export class AiAdsManagerService {
         } else if (ev.budgetChangePercent != null && row.campaign.budget != null) {
           const pct = clampBudgetChangePercent(ev.budgetChangePercent, maxBudgetPct);
           const currentBudget = decimalToNumber(row.campaign.budget);
-          const proposedBudget = Math.max(1, Math.round(currentBudget * (1 + pct / 100) * 100) / 100);
+          const proposedBudget = Math.max(
+            1,
+            Math.round(currentBudget * (1 + pct / 100) * 100) / 100,
+          );
           const dailyLimit = settings.dailyBudgetLimit
             ? decimalToNumber(settings.dailyBudgetLimit)
             : null;

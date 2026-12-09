@@ -32,7 +32,11 @@ import {
   GoogleAdsTokenExpiredError,
   GoogleAdsTwoFactorError,
 } from './google-ads-api.service';
-import type { SelectGoogleAccountsDto, SelectGoogleCustomerDto, SyncGoogleAdsDto } from './dto/google-ads.dto';
+import type {
+  SelectGoogleAccountsDto,
+  SelectGoogleCustomerDto,
+  SyncGoogleAdsDto,
+} from './dto/google-ads.dto';
 import {
   mergeGoogleAdsHierarchy,
   normalizeGoogleCustomerId,
@@ -54,7 +58,10 @@ type OAuthStatePayload = {
 export class GoogleAdsService {
   private readonly logger = new Logger(GoogleAdsService.name);
   /** Dev fallback when Redis unavailable — not for production scale. */
-  private readonly memoryStates = new Map<string, { payload: OAuthStatePayload; expiresAt: number }>();
+  private readonly memoryStates = new Map<
+    string,
+    { payload: OAuthStatePayload; expiresAt: number }
+  >();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -421,7 +428,9 @@ export class GoogleAdsService {
       } catch (e) {
         if (e instanceof GoogleAdsRateLimitError || e instanceof GoogleAdsTwoFactorError) throw e;
         if (e instanceof GoogleAdsTokenExpiredError) throw e;
-        this.logger.debug(`Direct access skip …${id.slice(-4)}: ${e instanceof Error ? e.message : e}`);
+        this.logger.debug(
+          `Direct access skip …${id.slice(-4)}: ${e instanceof Error ? e.message : e}`,
+        );
       }
     }
 
@@ -452,11 +461,7 @@ export class GoogleAdsService {
 
     const refreshToken = await this.connections.getGoogleRefreshToken(organizationId);
     const accessToken = await this.googleApi.refreshAccessToken(refreshToken);
-    const detail = await this.googleApi.getCustomerDetail(
-      accessToken,
-      customerId,
-      loginCustomerId,
-    );
+    const detail = await this.googleApi.getCustomerDetail(accessToken, customerId, loginCustomerId);
 
     const connection = await this.connections.upsertEncryptedCredentials({
       organizationId,
@@ -641,11 +646,12 @@ export class GoogleAdsService {
 
   async handleTokenError(organizationId: string, err: unknown): Promise<void> {
     const detail = this.extractParsed(err);
-    const lastError = (detail
-      ? `${detail.errorCode || detail.rpcStatus || `HTTP_${detail.httpStatus}`}: ${detail.message}`
-      : err instanceof Error
-        ? err.message
-        : 'google_ads_error'
+    const lastError = (
+      detail
+        ? `${detail.errorCode || detail.rpcStatus || `HTTP_${detail.httpStatus}`}: ${detail.message}`
+        : err instanceof Error
+          ? err.message
+          : 'google_ads_error'
     ).slice(0, 400);
 
     if (err instanceof GoogleAdsTokenExpiredError) {

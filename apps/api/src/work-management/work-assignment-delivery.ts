@@ -93,8 +93,9 @@ export async function deliverWorkNotification(
         });
       }
     }
-    const eventKey =
-      input.eventKey ? `${input.eventKey}:${employee.id}` : input.type === 'TASK_ASSIGNED' && task
+    const eventKey = input.eventKey
+      ? `${input.eventKey}:${employee.id}`
+      : input.type === 'TASK_ASSIGNED' && task
         ? `assignment:${task.id}:${task.version}:${employee.id}`
         : undefined;
     const result = await tx.workNotification.createMany({

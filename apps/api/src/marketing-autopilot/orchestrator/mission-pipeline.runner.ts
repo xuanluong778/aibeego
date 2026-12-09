@@ -16,7 +16,10 @@ import {
 } from '@marketingspa/shared';
 import type { AuthUser } from '../../common/interfaces/auth-user.interface';
 import type { AdapterDraftResult } from '../marketing-autopilot-draft.adapter';
-import type { MarketingAutopilotDraftType, MarketingAutopilotPlan } from '../marketing-autopilot.types';
+import type {
+  MarketingAutopilotDraftType,
+  MarketingAutopilotPlan,
+} from '../marketing-autopilot.types';
 
 export type MissionPipelinePrisma = {
   marketingMission: {
@@ -158,7 +161,7 @@ export async function runMarketingMissionPipeline(
   };
 
   let steps = asSteps(mission.stepsJson);
-  let analysis =
+  const analysis =
     (await prisma.marketingAutopilotAnalysis.findFirst({
       where: { projectId: project.id, organizationId: mission.organizationId },
       orderBy: { createdAt: 'desc' },

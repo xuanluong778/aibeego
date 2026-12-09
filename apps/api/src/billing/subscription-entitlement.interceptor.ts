@@ -71,8 +71,7 @@ export class SubscriptionEntitlementInterceptor implements NestInterceptor {
 
     const ent = await this.billing.hasValidEntitlement(user.organizationId);
     if (!ent.ok) {
-      const code =
-        ent.reason === 'TRIAL_EXPIRED' ? 'TRIAL_EXPIRED' : 'SUBSCRIPTION_REQUIRED';
+      const code = ent.reason === 'TRIAL_EXPIRED' ? 'TRIAL_EXPIRED' : 'SUBSCRIPTION_REQUIRED';
       const message =
         ent.reason === 'TRIAL_EXPIRED'
           ? 'Thời gian dùng thử đã kết thúc. Vui lòng thanh toán để tiếp tục sử dụng Ai Bee Go.'
@@ -98,8 +97,7 @@ export class SubscriptionEntitlementInterceptor implements NestInterceptor {
         throw new ForbiddenException({
           statusCode: 403,
           code: 'FEATURE_NOT_IN_TRIAL',
-          message:
-            'Tính năng này không nằm trong gói dùng thử. Vui lòng nâng cấp để sử dụng.',
+          message: 'Tính năng này không nằm trong gói dùng thử. Vui lòng nâng cấp để sử dụng.',
           subscriptionStatus: 'TRIALING',
           redirectTo: '/pricing',
         });
@@ -107,8 +105,12 @@ export class SubscriptionEntitlementInterceptor implements NestInterceptor {
     }
 
     if (!ent.isTrial && !(await this.billing.isFeatureAllowedForOrg(user.organizationId, path))) {
-      throw new ForbiddenException({ statusCode: 403, code: 'FEATURE_NOT_IN_PLAN',
-        message: 'Tính năng này cần gói Pro hoặc VIP. Vui lòng nâng gói.', redirectTo: '/pricing' });
+      throw new ForbiddenException({
+        statusCode: 403,
+        code: 'FEATURE_NOT_IN_PLAN',
+        message: 'Tính năng này cần gói Pro hoặc VIP. Vui lòng nâng gói.',
+        redirectTo: '/pricing',
+      });
     }
 
     return next.handle();

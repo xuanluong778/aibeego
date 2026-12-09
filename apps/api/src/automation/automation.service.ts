@@ -1,6 +1,11 @@
 import { PlanPolicy } from '@marketingspa/database';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { AutomationLogStatus, MessageChannel, MessageTemplateApprovalStatus, Prisma } from '@marketingspa/database';
+import {
+  AutomationLogStatus,
+  MessageChannel,
+  MessageTemplateApprovalStatus,
+  Prisma,
+} from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { TenantOwnershipService } from '../common/services/tenant-ownership.service';
@@ -185,26 +190,32 @@ export class AutomationService {
       throw new BadRequestException('Cần quyền automation.campaign.approve để kích hoạt flow');
     }
 
-    const flow = await new PlanPolicy(this.prisma).resource(organizationId, 'flows', (tx) => tx.automationFlow.count({ where: { organizationId } }), (tx) => tx.automationFlow.create({
-      data: {
-        organizationId,
-        funnelId: dto.funnelId,
-        name: dto.name,
-        triggerType: dto.triggerType,
-        messageTemplateId: dto.messageTemplateId,
-        channel: dto.channel,
-        delayMinutes: dto.delayMinutes ?? 0,
-        triggerConfig: (dto.triggerConfig ?? {}) as Prisma.InputJsonValue,
-        actions: (dto.actions ?? []) as Prisma.InputJsonValue,
-        isActive,
-        isPaused: dto.isPaused ?? false,
-        quietHoursStart: dto.quietHoursStart,
-        quietHoursEnd: dto.quietHoursEnd,
-        maxSendsPerDay: dto.maxSendsPerDay,
-        cooldownMinutes: dto.cooldownMinutes ?? 0,
-      },
-      include: { messageTemplate: true },
-    }));
+    const flow = await new PlanPolicy(this.prisma).resource(
+      organizationId,
+      'flows',
+      (tx) => tx.automationFlow.count({ where: { organizationId } }),
+      (tx) =>
+        tx.automationFlow.create({
+          data: {
+            organizationId,
+            funnelId: dto.funnelId,
+            name: dto.name,
+            triggerType: dto.triggerType,
+            messageTemplateId: dto.messageTemplateId,
+            channel: dto.channel,
+            delayMinutes: dto.delayMinutes ?? 0,
+            triggerConfig: (dto.triggerConfig ?? {}) as Prisma.InputJsonValue,
+            actions: (dto.actions ?? []) as Prisma.InputJsonValue,
+            isActive,
+            isPaused: dto.isPaused ?? false,
+            quietHoursStart: dto.quietHoursStart,
+            quietHoursEnd: dto.quietHoursEnd,
+            maxSendsPerDay: dto.maxSendsPerDay,
+            cooldownMinutes: dto.cooldownMinutes ?? 0,
+          },
+          include: { messageTemplate: true },
+        }),
+    );
     await this.audit.log({
       organizationId,
       userId,

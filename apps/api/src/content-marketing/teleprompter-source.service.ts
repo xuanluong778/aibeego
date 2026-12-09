@@ -54,12 +54,7 @@ export class TeleprompterSourceService {
     const estimatedDuration =
       Number(dto.estimatedDuration) > 0
         ? Math.round(Number(dto.estimatedDuration))
-        : Math.max(
-            5,
-            Math.round(
-              (editedScript.split(/\s+/).filter(Boolean).length / 150) * 60,
-            ),
-          );
+        : Math.max(5, Math.round((editedScript.split(/\s+/).filter(Boolean).length / 150) * 60));
 
     const data = {
       sourceType,

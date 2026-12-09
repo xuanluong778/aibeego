@@ -7,12 +7,7 @@ import { AdsSyncQueueService } from '../ads-sync-queue.service';
 
 @Module({
   controllers: [FacebookAdsController],
-  providers: [
-    FacebookAdsService,
-    MetaGraphApiService,
-    AdConnectionFacade,
-    AdsSyncQueueService,
-  ],
+  providers: [FacebookAdsService, MetaGraphApiService, AdConnectionFacade, AdsSyncQueueService],
   exports: [FacebookAdsService, MetaGraphApiService, AdConnectionFacade, AdsSyncQueueService],
 })
 export class FacebookAdsModule {}

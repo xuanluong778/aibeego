@@ -7,11 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
-import {
-  EmployeeStatus,
-  EmploymentContractStatus,
-  Prisma,
-} from '@marketingspa/database';
+import { EmployeeStatus, Prisma } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { buildPaginatedResult, getPaginationParams } from '../common/utils/pagination.util';
@@ -182,12 +178,7 @@ export class HrmEmployeesService {
     return employee;
   }
 
-  async update(
-    organizationId: string,
-    id: string,
-    dto: UpdateHrmEmployeeDto,
-    actor?: HrmActor,
-  ) {
+  async update(organizationId: string, id: string, dto: UpdateHrmEmployeeDto, actor?: HrmActor) {
     const before = await this.findOne(organizationId, id);
 
     if (dto.managerId) {
@@ -335,17 +326,26 @@ export class HrmEmployeesService {
     });
 
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
-    const user = await new PlanPolicy(this.prisma).resource(organizationId, 'users', (tx) => tx.user.count({ where: { organizationId, isActive: true, deletedAt: null, accountScope: 'FULL' } }), (tx) => tx.user.create({
-      data: {
-        email: dto.email,
-        passwordHash,
-        name: dto.name?.trim() || employee.name,
-        organizationId,
-        roleId: role.id,
-        employeeId: employee.id,
-      },
-      include: { role: true },
-    }));
+    const user = await new PlanPolicy(this.prisma).resource(
+      organizationId,
+      'users',
+      (tx) =>
+        tx.user.count({
+          where: { organizationId, isActive: true, deletedAt: null, accountScope: 'FULL' },
+        }),
+      (tx) =>
+        tx.user.create({
+          data: {
+            email: dto.email,
+            passwordHash,
+            name: dto.name?.trim() || employee.name,
+            organizationId,
+            roleId: role.id,
+            employeeId: employee.id,
+          },
+          include: { role: true },
+        }),
+    );
 
     if (!employee.email) {
       await this.prisma.employee.update({

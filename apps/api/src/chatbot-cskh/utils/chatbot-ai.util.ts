@@ -73,7 +73,9 @@ export function searchKnowledge(
     if (score > 0) scored.push({ score, row });
   }
 
-  scored.sort((a, b) => b.score - a.score || (b.row.content?.length ?? 0) - (a.row.content?.length ?? 0));
+  scored.sort(
+    (a, b) => b.score - a.score || (b.row.content?.length ?? 0) - (a.row.content?.length ?? 0),
+  );
 
   return scored.slice(0, limit).map(({ score, row }) => ({
     sourceId: row.id,
@@ -103,7 +105,18 @@ function isGreetingOnly(text: string): boolean {
 function profileMatchesQuery(profileText: string, query: string): boolean {
   if (!profileText.trim()) return false;
   const qlow = query.toLowerCase();
-  const hints = ['liên hệ', 'hotline', 'gọi', 'sđt', 'sdt', 'zalo', 'dịch vụ', 'làm gì', 'cung cấp', 'website'];
+  const hints = [
+    'liên hệ',
+    'hotline',
+    'gọi',
+    'sđt',
+    'sdt',
+    'zalo',
+    'dịch vụ',
+    'làm gì',
+    'cung cấp',
+    'website',
+  ];
   if (hints.some((h) => qlow.includes(h))) return true;
   const tokens = tokenize(query);
   const low = profileText.toLowerCase();
@@ -133,7 +146,10 @@ function buildSystemPrompt(
   const business = (bot.businessName || bot.botName || 'doanh nghiệp').trim();
   const industry = (bot.industry || 'dịch vụ spa/thẩm mỹ').trim();
   const dataBlock =
-    [profileText && `=== THÔNG TIN DOANH NGHIỆP ===\n${profileText}`, knowledgeText && `=== NGUỒN DỮ LIỆU ===\n${knowledgeText}`]
+    [
+      profileText && `=== THÔNG TIN DOANH NGHIỆP ===\n${profileText}`,
+      knowledgeText && `=== NGUỒN DỮ LIỆU ===\n${knowledgeText}`,
+    ]
       .filter(Boolean)
       .join('\n\n') || '(Chưa có dữ liệu)';
 
@@ -161,7 +177,8 @@ function fallbackReplyFromKnowledge(chunks: KnowledgeChunk[], profileText: strin
   }
   if (profileText.includes('Hotline:')) {
     const line = profileText.split('\n').find((l) => l.startsWith('Hotline:'));
-    if (line) return `${line.replace('Hotline:', 'Bạn có thể gọi hotline').trim()} hoặc để lại SĐT để được tư vấn chi tiết.`;
+    if (line)
+      return `${line.replace('Hotline:', 'Bạn có thể gọi hotline').trim()} hoặc để lại SĐT để được tư vấn chi tiết.`;
   }
   return NO_DATA_REPLY;
 }
@@ -198,8 +215,21 @@ export async function generateAiReply(params: {
 
   const profileText = botProfileContext(bot);
   if (isLiveBusinessQuestion(text) || params.knowledge) {
-    if (!usageAllowed) return { reply: CREDIT_EXHAUSTED_MESSAGE, usedAi: false, showLead: true, noData: false, blockedCode: 'limit_exceeded' };
-    return replyFromRag({ packet: params.knowledge || { mode: 'text', knowledgeBaseId: '', hits: [] }, text, history, settings, chat: openAiChat });
+    if (!usageAllowed)
+      return {
+        reply: CREDIT_EXHAUSTED_MESSAGE,
+        usedAi: false,
+        showLead: true,
+        noData: false,
+        blockedCode: 'limit_exceeded',
+      };
+    return replyFromRag({
+      packet: params.knowledge || { mode: 'text', knowledgeBaseId: '', hits: [] },
+      text,
+      history,
+      settings,
+      chat: openAiChat,
+    });
   }
   const chunks = searchKnowledge(sources, text);
   const hasContext = chunks.length > 0 || profileMatchesQuery(profileText, text);
@@ -219,7 +249,12 @@ export async function generateAiReply(params: {
   }
 
   const knowledgeText = knowledgeContext(chunks);
-  const systemPrompt = buildSystemPrompt(bot, knowledgeText, profileText, settings.systemPrompt ?? '');
+  const systemPrompt = buildSystemPrompt(
+    bot,
+    knowledgeText,
+    profileText,
+    settings.systemPrompt ?? '',
+  );
 
   if (openAiChat) {
     const hist = history.map((m) => ({

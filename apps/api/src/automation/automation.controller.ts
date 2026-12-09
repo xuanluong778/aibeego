@@ -34,8 +34,7 @@ export class AutomationController {
 
   private canApprove(user: AuthUser) {
     return (
-      user.role === 'OWNER' ||
-      (user.permissions ?? []).includes('automation.campaign.approve')
+      user.role === 'OWNER' || (user.permissions ?? []).includes('automation.campaign.approve')
     );
   }
 
@@ -98,12 +97,7 @@ export class AutomationController {
   @Post('flows')
   @RequirePermissions('automation.campaign.create')
   createFlow(@CurrentUser() user: AuthUser, @Body() dto: CreateAutomationFlowDto) {
-    return this.service.createFlow(
-      user.organizationId,
-      dto,
-      user.id,
-      this.canApprove(user),
-    );
+    return this.service.createFlow(user.organizationId, dto, user.id, this.canApprove(user));
   }
 
   @Patch('flows/:id')
@@ -113,13 +107,7 @@ export class AutomationController {
     @Param('id') id: string,
     @Body() dto: UpdateAutomationFlowDto,
   ) {
-    return this.service.updateFlow(
-      user.organizationId,
-      id,
-      dto,
-      user.id,
-      this.canApprove(user),
-    );
+    return this.service.updateFlow(user.organizationId, id, dto, user.id, this.canApprove(user));
   }
 
   @Post('flows/:id/approve')
@@ -141,12 +129,7 @@ export class AutomationController {
     @Param('id') id: string,
     @Body() body: { isPaused?: boolean },
   ) {
-    return this.service.pauseFlow(
-      user.organizationId,
-      id,
-      body.isPaused ?? true,
-      user.id,
-    );
+    return this.service.pauseFlow(user.organizationId, id, body.isPaused ?? true, user.id);
   }
 
   @Post('flows/:id/simulate')

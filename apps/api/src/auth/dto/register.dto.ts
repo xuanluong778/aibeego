@@ -1,12 +1,5 @@
 import {
-  IsArray,
-  IsBoolean,
-  IsDateString,
   IsEmail,
-  IsEnum,
-  IsIn,
-  IsInt,
-  IsNumber,
   IsOptional,
   IsString,
   IsUUID,

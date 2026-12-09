@@ -17,9 +17,7 @@ export function analyzeLandingSignals(html: string, text: string): LandingSignal
   const productHints: string[] = [];
   const productMatch = blob.match(/sản phẩm\s*[:：]?\s*([^\n<.!]{3,80})/i);
   if (productMatch?.[1]) productHints.push(productMatch[1].trim());
-  const nameHints = blob.match(
-    /\b([A-ZÀ-Ỹ][\wÀ-ỹ]+(?:\s+[A-ZÀ-Ỹ\wÀ-ỹ]+){0,4})\s+(Pro|Plus|Max)\b/,
-  );
+  const nameHints = blob.match(/\b([A-ZÀ-Ỹ][\wÀ-ỹ]+(?:\s+[A-ZÀ-Ỹ\wÀ-ỹ]+){0,4})\s+(Pro|Plus|Max)\b/);
   if (nameHints?.[0]) productHints.push(nameHints[0].trim());
 
   const priceHints: string[] = [];
@@ -121,9 +119,10 @@ export function extractFacebookCaptionFromHtml(html: string): {
   }
 
   return {
-    title: title && title !== 'Facebook' && !/đăng nhập|log in/i.test(title)
-      ? title.slice(0, 200)
-      : undefined,
+    title:
+      title && title !== 'Facebook' && !/đăng nhập|log in/i.test(title)
+        ? title.slice(0, 200)
+        : undefined,
     text,
   };
 }
@@ -348,8 +347,7 @@ async function importFacebookPublicHtml(
   try {
     await assertPublicHttpUrl(url);
     const fetched = await fetchPublicHtmlSafe(url, {
-      userAgent:
-        'Mozilla/5.0 (compatible; AIBeego-PolicyImporter/1.0; +https://aibeego.com)',
+      userAgent: 'Mozilla/5.0 (compatible; AIBeego-PolicyImporter/1.0; +https://aibeego.com)',
       timeoutMs: 14_000,
       maxBytes: 2_000_000,
       maxRedirects: 4,
@@ -436,7 +434,9 @@ async function importFacebookViaGraph(
     }
   }
   if (resolvedPageId) {
-    ordered.sort((a, b) => Number(a.pageId !== resolvedPageId) - Number(b.pageId !== resolvedPageId));
+    ordered.sort(
+      (a, b) => Number(a.pageId !== resolvedPageId) - Number(b.pageId !== resolvedPageId),
+    );
   }
 
   // 1) Search posts/published_posts on connected Fanpage (best for pfbid + numeric)

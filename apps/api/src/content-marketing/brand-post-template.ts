@@ -23,7 +23,13 @@ const BRAND_PUNCHLINE_POOL = [
 export function templateGenerateBrandPost(
   dto: GenerateContentDto,
   seed?: number,
-): { content: string; hooks: string[]; openers: string[]; punchlines: string[]; source: 'template' } {
+): {
+  content: string;
+  hooks: string[];
+  openers: string[];
+  punchlines: string[];
+  source: 'template';
+} {
   const topic = (dto.postTopic ?? dto.productService).trim();
   const audience = dto.targetAudience?.trim() || 'người đọc trên Facebook';
   const angle = dto.personalAngle?.trim() || 'một sự thật ít ai dám nói thẳng';
@@ -45,21 +51,33 @@ export function templateGenerateBrandPost(
   let content = [openerLine, '', body, '', closing].join('\n');
 
   if (contentUsesForbiddenOpener(content)) {
-    content = [buildTemplateOpener('observation', topic, story, 'ban_toi', angle, (seed ?? 0) + 1), '', body, '', closing].join(
-      '\n',
-    );
+    content = [
+      buildTemplateOpener('observation', topic, story, 'ban_toi', angle, (seed ?? 0) + 1),
+      '',
+      body,
+      '',
+      closing,
+    ].join('\n');
   }
 
   const punchlineStart = Math.abs(seed ?? 0) % BRAND_PUNCHLINE_POOL.length;
-  const punchlines = Array.from({ length: 6 }, (_, i) =>
-    BRAND_PUNCHLINE_POOL[(punchlineStart + i) % BRAND_PUNCHLINE_POOL.length]!,
+  const punchlines = Array.from(
+    { length: 6 },
+    (_, i) => BRAND_PUNCHLINE_POOL[(punchlineStart + i) % BRAND_PUNCHLINE_POOL.length]!,
   );
 
   const hooks = BRAND_OPENING_STYLES.slice(0, 5).map((s, i) =>
     buildTemplateOpener(s.id, topic, story, pronoun, angle, (seed ?? 0) + i + 10).slice(0, 120),
   );
   const openers = BRAND_OPENING_STYLES.slice(0, 5).map((s, i) =>
-    buildTemplateOpener(s.id, topic, `${story} — lần ${i + 1}`, pronoun, angle, (seed ?? 0) + i + 20).slice(0, 100),
+    buildTemplateOpener(
+      s.id,
+      topic,
+      `${story} — lần ${i + 1}`,
+      pronoun,
+      angle,
+      (seed ?? 0) + i + 20,
+    ).slice(0, 100),
   );
 
   return { content, hooks, openers, punchlines, source: 'template' };
@@ -219,7 +237,9 @@ export function collectTemplateOpeners(count: number): {
       productService: `Chủ đề test ${i}`,
       brandArticleGenre: BRAND_ARTICLE_GENRES[i % BRAND_ARTICLE_GENRES.length],
       brandPronoun: (['auto', 'may_tao', 'ban_toi', 'chi_em', 'anh_em'] as const)[i % 5],
-      brandVoiceIntensity: (['gentle_deep', 'frank', 'edgy', 'strong', 'very_strong'] as const)[i % 5],
+      brandVoiceIntensity: (['gentle_deep', 'frank', 'edgy', 'strong', 'very_strong'] as const)[
+        i % 5
+      ],
       personalAngle: `Góc nhìn ${i}`,
       storyIdea: `Câu chuyện ${i}`,
     } as GenerateContentDto;
@@ -227,7 +247,10 @@ export function collectTemplateOpeners(count: number): {
     const result = templateGenerateBrandPost(dto, i * 137);
     const first = result.content.trim().split('\n')[0] ?? '';
     openers.push(first);
-    genres.push(normalizeBrandDefaults(dto.brandArticleGenre, dto.brandPronoun, dto.brandVoiceIntensity).genre);
+    genres.push(
+      normalizeBrandDefaults(dto.brandArticleGenre, dto.brandPronoun, dto.brandVoiceIntensity)
+        .genre,
+    );
     if (contentUsesForbiddenOpener(result.content)) forbiddenCount++;
   }
 

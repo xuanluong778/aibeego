@@ -11,7 +11,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { MessageChannel, MessagingCampaignKind, MessagingCampaignStatus } from '@marketingspa/database';
+import { MessagingCampaignKind, MessagingCampaignStatus } from '@marketingspa/database';
 
 export class ZaloCampaignQueryDto {
   @IsOptional()

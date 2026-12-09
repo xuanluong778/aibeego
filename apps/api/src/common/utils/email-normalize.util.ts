@@ -1,5 +1,7 @@
 export function normalizeEmailForUniqueness(email: string): string {
-  return String(email || '').trim().toLowerCase();
+  return String(email || '')
+    .trim()
+    .toLowerCase();
 }
 
 /** Chuẩn hóa số điện thoại VN về dãy số (dùng chống trial trùng thiết bị/SĐT). */

@@ -1,18 +1,8 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import {
-  EmploymentContractStatus,
-  Prisma,
-} from '@marketingspa/database';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { EmploymentContractStatus, Prisma } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import {
-  CreateEmploymentContractDto,
-  UpdateEmploymentContractDto,
-} from './dto/contract.dto';
+import { CreateEmploymentContractDto, UpdateEmploymentContractDto } from './dto/contract.dto';
 import type { HrmActor } from './hrm-employees.service';
 import { HrmEmployeesService } from './hrm-employees.service';
 
@@ -103,8 +93,7 @@ export class HrmContractsService {
       (dto.endDate !== undefined &&
         (dto.endDate === null
           ? existing.endDate !== null
-          : !existing.endDate ||
-            new Date(dto.endDate).getTime() !== existing.endDate.getTime()));
+          : !existing.endDate || new Date(dto.endDate).getTime() !== existing.endDate.getTime()));
 
     if (termsChanged) {
       const result = await this.prisma.$transaction(async (tx) => {

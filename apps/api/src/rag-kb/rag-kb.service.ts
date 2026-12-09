@@ -1,14 +1,6 @@
 import { PlanPolicy } from '@marketingspa/database';
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import {
-  MessageChannel,
-  MessagingProviderKind,
-  type Prisma,
-} from '@marketingspa/database';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { MessageChannel, MessagingProviderKind, type Prisma } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { createHash } from 'node:crypto';
 import { RagRetrievalService } from './rag-retrieval.service';
@@ -50,7 +42,10 @@ function formatTokenCount(n: number): string {
 
 @Injectable()
 export class RagKbService {
-  constructor(private readonly prisma: PrismaService, private readonly retrieval: RagRetrievalService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly retrieval: RagRetrievalService,
+  ) {}
 
   private async findKbOrThrow(organizationId: string, id: string) {
     const kb = await this.prisma.ragKnowledgeBase.findFirst({
@@ -61,9 +56,7 @@ export class RagKbService {
     return kb;
   }
 
-  private serializeKb(
-    kb: Awaited<ReturnType<RagKbService['findKbOrThrow']>>,
-  ) {
+  private serializeKb(kb: Awaited<ReturnType<RagKbService['findKbOrThrow']>>) {
     const docs = kb.documents ?? [];
     const documentCount = docs.length;
     const chunkCount = docs.reduce((s, d) => s + d.chunkCount, 0);
@@ -136,26 +129,46 @@ export class RagKbService {
       });
     }
 
-    const kb = await new PlanPolicy(this.prisma).resource(organizationId, 'knowledgeBases', (tx) => tx.ragKnowledgeBase.count({ where: { organizationId } }), (tx) => tx.ragKnowledgeBase.create({
-      data: {
-        organizationId,
-        name: dto.name.trim(),
-        description: dto.description?.trim() || null,
-        isDefault: dto.isDefault ?? count === 0,
-      },
-      include: { documents: true },
-    }));
+    const kb = await new PlanPolicy(this.prisma).resource(
+      organizationId,
+      'knowledgeBases',
+      (tx) => tx.ragKnowledgeBase.count({ where: { organizationId } }),
+      (tx) =>
+        tx.ragKnowledgeBase.create({
+          data: {
+            organizationId,
+            name: dto.name.trim(),
+            description: dto.description?.trim() || null,
+            isDefault: dto.isDefault ?? count === 0,
+          },
+          include: { documents: true },
+        }),
+    );
     return this.serializeKb(kb);
   }
 
   async exportMarkdown(organizationId: string, kbId: string) {
-    const kb = await this.prisma.ragKnowledgeBase.findFirst({ where: { id: kbId, organizationId }, select: { name: true } });
+    const kb = await this.prisma.ragKnowledgeBase.findFirst({
+      where: { id: kbId, organizationId },
+      select: { name: true },
+    });
     if (!kb) throw new NotFoundException('Không tìm thấy kho tri thức.');
     const [documents, profile] = await Promise.all([
-      this.prisma.ragKbDocument.findMany({ where: { organizationId, knowledgeBaseId: kbId, status: { in: ['ready', 'active'] }, OR: [{ sourceId: null }, { source: { is: { enabled: true, deletedAt: null } } }] }, orderBy: { createdAt: 'asc' } }),
+      this.prisma.ragKbDocument.findMany({
+        where: {
+          organizationId,
+          knowledgeBaseId: kbId,
+          status: { in: ['ready', 'active'] },
+          OR: [{ sourceId: null }, { source: { is: { enabled: true, deletedAt: null } } }],
+        },
+        orderBy: { createdAt: 'asc' },
+      }),
       this.prisma.businessProfile.findUnique({ where: { organizationId } }),
     ]);
-    return { filename: `knowledge-${kbId}.md`, body: Buffer.from(exportRagMarkdown(kb.name, documents, profile), 'utf8') };
+    return {
+      filename: `knowledge-${kbId}.md`,
+      body: Buffer.from(exportRagMarkdown(kb.name, documents, profile), 'utf8'),
+    };
   }
 
   async update(organizationId: string, id: string, dto: UpdateRagKbDto) {
@@ -170,9 +183,7 @@ export class RagKbService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
-        ...(dto.description !== undefined
-          ? { description: dto.description.trim() || null }
-          : {}),
+        ...(dto.description !== undefined ? { description: dto.description.trim() || null } : {}),
         ...(dto.isDefault !== undefined ? { isDefault: dto.isDefault } : {}),
       },
       include: { documents: true },
@@ -282,7 +293,8 @@ export class RagKbService {
   async reindex(organizationId: string, kbId: string) {
     await this.findKbOrThrow(organizationId, kbId);
     // Database trigger rebuilds actual text chunks atomically; embeddings remain zero.
-    await this.prisma.$executeRaw`UPDATE rag_kb_documents SET content=content WHERE organization_id=${organizationId} AND knowledge_base_id=${kbId}`;
+    await this.prisma
+      .$executeRaw`UPDATE rag_kb_documents SET content=content WHERE organization_id=${organizationId} AND knowledge_base_id=${kbId}`;
     return this.get(organizationId, kbId);
   }
 
@@ -298,7 +310,11 @@ export class RagKbService {
 
   async search(organizationId: string, dto: RagKbSearchDto) {
     const hits = await this.retrieval.search(organizationId, dto.query, dto.knowledgeBaseId);
-    return { query: dto.query, retrievalMode: 'text' as const, results: hits.map(h => ({ ...h, excerpt: h.content })) };
+    return {
+      query: dto.query,
+      retrievalMode: 'text' as const,
+      results: hits.map((h) => ({ ...h, excerpt: h.content })),
+    };
   }
 
   /** Build a system prompt block from KB search hits (assistant / content). */
@@ -452,15 +468,21 @@ export class RagKbService {
       return { botId, knowledgeBaseId: bot.knowledgeBaseId, importedSourceCount: imported };
     }
 
-    const kb = await new PlanPolicy(this.prisma).resource(organizationId, 'knowledgeBases', (tx) => tx.ragKnowledgeBase.count({ where: { organizationId } }), (tx) => tx.ragKnowledgeBase.create({
-      data: {
-        organizationId,
-        name: `${bot.botName} — kho tri thức`,
-        description: 'Tự động gộp từ nguồn Chatbot CSKH',
-        isDefault: false,
-        botId: bot.id,
-      },
-    }));
+    const kb = await new PlanPolicy(this.prisma).resource(
+      organizationId,
+      'knowledgeBases',
+      (tx) => tx.ragKnowledgeBase.count({ where: { organizationId } }),
+      (tx) =>
+        tx.ragKnowledgeBase.create({
+          data: {
+            organizationId,
+            name: `${bot.botName} — kho tri thức`,
+            description: 'Tự động gộp từ nguồn Chatbot CSKH',
+            isDefault: false,
+            botId: bot.id,
+          },
+        }),
+    );
     const imported = await this.importBotSourcesToKb(organizationId, botId, kb.id);
     await this.prisma.chatbotBot.update({
       where: { id: botId },
@@ -504,11 +526,7 @@ export class RagKbService {
     });
   }
 
-  async connectZaloOaBot(
-    organizationId: string,
-    connectionId: string,
-    botId: string | null,
-  ) {
+  async connectZaloOaBot(organizationId: string, connectionId: string, botId: string | null) {
     const row = await this.prisma.messagingChannelConnection.findFirst({
       where: {
         id: connectionId,
@@ -541,7 +559,11 @@ export class RagKbService {
     });
     if (!doc) throw new NotFoundException('Không tìm thấy tài liệu');
     const content = doc.content || '';
-    const chunks = await this.prisma.ragKbChunk.findMany({ where: { documentId: docId, organizationId, knowledgeBaseId: kbId }, orderBy: { chunkIndex: 'asc' }, take: 100 });
+    const chunks = await this.prisma.ragKbChunk.findMany({
+      where: { documentId: docId, organizationId, knowledgeBaseId: kbId },
+      orderBy: { chunkIndex: 'asc' },
+      take: 100,
+    });
     return {
       id: doc.id,
       title: doc.title,
@@ -556,7 +578,7 @@ export class RagKbService {
       updatedAt: doc.updatedAt,
       content,
       contentLength: content.length,
-      chunks: chunks.map(chunk => ({
+      chunks: chunks.map((chunk) => ({
         index: chunk.chunkIndex,
         text: chunk.content,
         charCount: chunk.content.length,

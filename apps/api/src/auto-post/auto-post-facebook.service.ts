@@ -11,10 +11,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  AutoPostFacebookConnectionStatus,
-  AutoPostStatus,
-} from '@marketingspa/database';
+import { AutoPostFacebookConnectionStatus, AutoPostStatus } from '@marketingspa/database';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import type { Queue } from 'bullmq';
 import type Redis from 'ioredis';
@@ -109,7 +106,7 @@ export class AutoPostFacebookService {
     const fail = (technical: string, friendly?: string) => {
       const msg = advanced
         ? technical
-        : humanizeAutoPostFacebookError(friendly ?? technical) ?? technical;
+        : (humanizeAutoPostFacebookError(friendly ?? technical) ?? technical);
       throw new BadRequestException(msg);
     };
 
@@ -565,7 +562,12 @@ export class AutoPostFacebookService {
         );
       }
     } else if (isEnv) {
-      granted = ['env_page_token', 'pages_show_list', 'pages_read_engagement', 'pages_manage_posts'];
+      granted = [
+        'env_page_token',
+        'pages_show_list',
+        'pages_read_engagement',
+        'pages_manage_posts',
+      ];
       permissions = granted.map((p) => ({ permission: p, status: 'granted' as const }));
       source = 'stored';
     }
@@ -708,8 +710,7 @@ export class AutoPostFacebookService {
     organizationId: string,
     user?: AuthUser,
   ): Promise<OAuthPagesListResult> {
-    const finish = (result: OAuthPagesListResult) =>
-      this.presentOAuthPagesList(result, user);
+    const finish = (result: OAuthPagesListResult) => this.presentOAuthPagesList(result, user);
 
     let oauthUser: Awaited<ReturnType<AutoPostFacebookService['resolveOAuthUserAccess']>>;
     try {
@@ -941,10 +942,7 @@ export class AutoPostFacebookService {
         }
 
         const effectiveScopes = [
-          ...new Set([
-            ...grantedScopes,
-            ...oauthUser.scopes.filter((s) => s.startsWith('pages_')),
-          ]),
+          ...new Set([...grantedScopes, ...oauthUser.scopes.filter((s) => s.startsWith('pages_'))]),
         ];
 
         accepted.push({
@@ -979,9 +977,7 @@ export class AutoPostFacebookService {
       throw new BadRequestException(first?.reason || 'Không thể lưu Fanpage đã chọn');
     }
 
-    const unionScopes = [
-      ...new Set([...accepted.flatMap((a) => a.scopes), ...oauthUser.scopes]),
-    ];
+    const unionScopes = [...new Set([...accepted.flatMap((a) => a.scopes), ...oauthUser.scopes])];
     const latestExpiry = accepted.reduce<Date | null>((acc, a) => {
       if (!a.tokenExpiresAt) return acc;
       if (!acc || a.tokenExpiresAt.getTime() > acc.getTime()) return a.tokenExpiresAt;
@@ -1065,9 +1061,7 @@ export class AutoPostFacebookService {
     }));
     const failedPages = failed.map((f) => ({
       pageId: f.pageId,
-      reason:
-        humanizeAutoPostFacebookError(f.reason) ??
-        'Không thể lưu Fanpage này',
+      reason: humanizeAutoPostFacebookError(f.reason) ?? 'Không thể lưu Fanpage này',
     }));
     const warning =
       failedPages.length > 0
@@ -1280,20 +1274,22 @@ export class AutoPostFacebookService {
     if (isEnvConnection) {
       const orgUser =
         user ??
-        (await this.prisma.user.findUnique({
-          where: { id: userId },
-          include: { role: { select: { code: true } } },
-        }).then((u) =>
-          u
-            ? {
-                id: u.id,
-                email: u.email,
-                name: u.name,
-                role: u.role.code,
-                organizationId: u.organizationId,
-              }
-            : null,
-        ));
+        (await this.prisma.user
+          .findUnique({
+            where: { id: userId },
+            include: { role: { select: { code: true } } },
+          })
+          .then((u) =>
+            u
+              ? {
+                  id: u.id,
+                  email: u.email,
+                  name: u.name,
+                  role: u.role.code,
+                  organizationId: u.organizationId,
+                }
+              : null,
+          ));
       if (!orgUser) throw new NotFoundException('User không tồn tại');
       return this.syncEnvPageConnection(orgUser);
     }
@@ -1428,7 +1424,11 @@ export class AutoPostFacebookService {
 
   private canUseOAuthCanary(user: AuthUser): boolean {
     const canaryOn =
-      (this.config.get<string>('AUTO_POST_OAUTH_CANARY') ?? process.env.AUTO_POST_OAUTH_CANARY ?? '')
+      (
+        this.config.get<string>('AUTO_POST_OAUTH_CANARY') ??
+        process.env.AUTO_POST_OAUTH_CANARY ??
+        ''
+      )
         .trim()
         .toLowerCase() === 'true';
     // Canary tắt → OAuth mở theo OAUTH_CONNECTION (sau khi smoke PASS mới tắt canary).

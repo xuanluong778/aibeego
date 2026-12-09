@@ -107,10 +107,7 @@ export class BrevoWebhookService {
         },
       });
     } catch (err) {
-      if (
-        err instanceof Prisma.PrismaClientKnownRequestError &&
-        err.code === 'P2002'
-      ) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
         return { duplicate: true, updated: 0, suppressed: 0 };
       }
       throw err;
@@ -366,11 +363,7 @@ export class BrevoWebhookService {
       return true;
     }
 
-    if (
-      event.kind === 'bounce_hard' ||
-      event.kind === 'invalid' ||
-      event.kind === 'complaint'
-    ) {
+    if (event.kind === 'bounce_hard' || event.kind === 'invalid' || event.kind === 'complaint') {
       const isComplaint = event.kind === 'complaint';
       const already = recipient.status === EmailRecipientStatus.BOUNCED;
       if (!already) {
@@ -413,11 +406,7 @@ export class BrevoWebhookService {
         recipient.contactId,
         EmailContactStatus.UNSUBSCRIBED,
       );
-      const created = await this.ensureUniqueEvent(
-        recipient,
-        EmailEventType.UNSUBSCRIBE,
-        meta,
-      );
+      const created = await this.ensureUniqueEvent(recipient, EmailEventType.UNSUBSCRIBE, meta);
       if (created) {
         await this.prisma.emailCampaign.update({
           where: { id: recipient.campaignId },
@@ -555,11 +544,7 @@ export class BrevoWebhookService {
     }
   }
 
-  private async markContact(
-    organizationId: string,
-    contactId: string,
-    status: EmailContactStatus,
-  ) {
+  private async markContact(organizationId: string, contactId: string, status: EmailContactStatus) {
     const contact = await this.prisma.emailContact.findFirst({
       where: { id: contactId, organizationId },
       select: { status: true },

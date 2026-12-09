@@ -13,10 +13,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AUTO_POST_QUEUE } from '../queue/queue.constants';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import type { CreateMetaFanpagePostDto } from './dto/meta-fanpage.dto';
-import {
-  META_FANPAGE_PUBLISH_JOB,
-  type MetaFanpagePublishJobData,
-} from './meta-fanpage.queue';
+import { META_FANPAGE_PUBLISH_JOB, type MetaFanpagePublishJobData } from './meta-fanpage.queue';
 import { assertCanUseServerEnvFanpage } from './meta-fanpage-access';
 
 type MetaErrorBody = {
@@ -79,17 +76,15 @@ export class MetaFanpageService {
         pageIdMasked: null as string | null,
         pageName: null as string | null,
         graphVersion: this.graphVersion,
-        message:
-          'Chưa cấu hình META_PAGE_ID và Page Token (backend .env).',
+        message: 'Chưa cấu hình META_PAGE_ID và Page Token (backend .env).',
       };
     }
 
     const pageId = this.pageId!;
     try {
-      const page = await this.graphGet<{ id: string; name?: string }>(
-        `/${pageId}`,
-        { fields: 'id,name' },
-      );
+      const page = await this.graphGet<{ id: string; name?: string }>(`/${pageId}`, {
+        fields: 'id,name',
+      });
       return {
         connected: true,
         configured: true,
@@ -241,9 +236,7 @@ export class MetaFanpageService {
     const job = await this.autoPostQueue.add(META_FANPAGE_PUBLISH_JOB, data, {
       delay: Math.max(0, delayMs),
       removeOnComplete: true,
-      jobId: data.historyPostId
-        ? `meta-fanpage-${data.historyPostId}`
-        : undefined,
+      jobId: data.historyPostId ? `meta-fanpage-${data.historyPostId}` : undefined,
     });
     return { jobId: String(job.id) };
   }
@@ -294,10 +287,7 @@ export class MetaFanpageService {
     return `https://graph.facebook.com/${this.graphVersion}${clean}`;
   }
 
-  private async graphGet<T>(
-    path: string,
-    query: Record<string, string> = {},
-  ): Promise<T> {
+  private async graphGet<T>(path: string, query: Record<string, string> = {}): Promise<T> {
     const token = this.pageAccessToken!;
     const params = new URLSearchParams({ ...query, access_token: token });
     const url = `${this.graphUrl(path)}?${params.toString()}`;
@@ -305,10 +295,7 @@ export class MetaFanpageService {
     return this.parseGraphResponse<T>(res);
   }
 
-  private async graphPost<T>(
-    path: string,
-    body: Record<string, string>,
-  ): Promise<T> {
+  private async graphPost<T>(path: string, body: Record<string, string>): Promise<T> {
     const token = this.pageAccessToken!;
     const params = new URLSearchParams({ ...body, access_token: token });
     const res = await fetch(this.graphUrl(path), {
@@ -378,10 +365,7 @@ export class MetaFanpageService {
         exception: new BadRequestException(message),
       };
     }
-    if (
-      code === 100 ||
-      /unsupported get request|does not exist|page id/i.test(msg)
-    ) {
+    if (code === 100 || /unsupported get request|does not exist|page id/i.test(msg)) {
       const message =
         'Page ID không hợp lệ hoặc token không thuộc Fanpage này. Kiểm tra META_PAGE_ID.';
       return {

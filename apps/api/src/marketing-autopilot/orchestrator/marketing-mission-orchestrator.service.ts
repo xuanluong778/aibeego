@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@marketingspa/database';
 import {
   MARKETING_MISSION_STEP_LABELS,
@@ -549,8 +543,7 @@ export class MarketingMissionOrchestratorService {
       idempotencyKey: mission.idempotencyKey,
       status: mission.status,
       currentStep: mission.currentStep,
-      currentStepLabel:
-        MARKETING_MISSION_STEP_LABELS[step] ?? mission.currentStep,
+      currentStepLabel: MARKETING_MISSION_STEP_LABELS[step] ?? mission.currentStep,
       progressPercent: mission.progressPercent,
       steps: mission.stepsJson,
       blueprint: mission.blueprintJson,

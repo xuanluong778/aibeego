@@ -800,7 +800,9 @@ export class AssistantDomainToolsService {
               `Không có lead trong ${range.label} (${range.dateFrom} → ${range.dateTo})`,
             );
           }
-          const purchased = items.filter((i: (typeof items)[number]) => i.pipelineStatus === 'PURCHASED').length;
+          const purchased = items.filter(
+            (i: (typeof items)[number]) => i.pipelineStatus === 'PURCHASED',
+          ).length;
           return okTool(
             ctx,
             ASSISTANT_TOOLS.CRM_LIST_LEADS,

@@ -71,7 +71,8 @@ export function classifyMetaGraphError(err: MetaErrorLike | null | undefined): {
   ) {
     return {
       code: 'invalid_page_token',
-      message: 'Page Access Token không hợp lệ. Vui lòng làm mới Fanpage hoặc kết nối lại Facebook.',
+      message:
+        'Page Access Token không hợp lệ. Vui lòng làm mới Fanpage hoặc kết nối lại Facebook.',
       httpStatus: 401,
     };
   }
@@ -123,7 +124,8 @@ export function classifyMetaGraphError(err: MetaErrorLike | null | undefined): {
 
   // Quyền khác (không phải pages_read_engagement) — giữ message Meta, không gán “chưa cấp quyền đọc”
   if (code === 10 || code === 200 || code === 294) {
-    const safe = msg.slice(0, 280) || 'Facebook từ chối yêu cầu do thiếu quyền hoặc hạn chế đối tượng.';
+    const safe =
+      msg.slice(0, 280) || 'Facebook từ chối yêu cầu do thiếu quyền hoặc hạn chế đối tượng.';
     return {
       code: 'META_API_ERROR',
       message: safe,
@@ -295,14 +297,14 @@ export function mapMetaPageToDetails(
   local: { id: string; pageId: string; pageName: string; pagePictureUrl: string | null },
 ): FanpageDetailsPage {
   const pictureUrl =
-    strOrNull(raw.picture?.data?.url) ??
-    strOrNull(raw.picture?.url) ??
-    local.pagePictureUrl;
+    strOrNull(raw.picture?.data?.url) ?? strOrNull(raw.picture?.url) ?? local.pagePictureUrl;
 
   const loc = raw.location;
   const location = loc
-    ? [loc.street, loc.city, loc.country].map((p) => strOrNull(p)).filter(Boolean).join(', ') ||
-      null
+    ? [loc.street, loc.city, loc.country]
+        .map((p) => strOrNull(p))
+        .filter(Boolean)
+        .join(', ') || null
     : null;
   const emails = Array.isArray(raw.emails)
     ? raw.emails.map((e) => String(e).trim()).filter(Boolean)
@@ -333,10 +335,7 @@ export function mapMetaPostToDetails(raw: RawPost): FanpageDetailsPost | null {
   if (!id) return null;
 
   const attachment = raw.attachments?.data?.[0];
-  const thumb =
-    strOrNull(raw.full_picture) ??
-    strOrNull(attachment?.media?.image?.src) ??
-    null;
+  const thumb = strOrNull(raw.full_picture) ?? strOrNull(attachment?.media?.image?.src) ?? null;
   const mediaType =
     strOrNull(attachment?.media_type) ?? strOrNull(attachment?.type) ?? (thumb ? 'photo' : null);
 

@@ -236,7 +236,13 @@ export class RagSourceService {
     await this.prisma.$transaction(async (tx) => {
       await tx.ragKbSource.updateMany({
         where: { id, organizationId, knowledgeBaseId },
-        data: { deletedAt: new Date(), enabled: false, runId: null, status: 'removed', websitePages: [] },
+        data: {
+          deletedAt: new Date(),
+          enabled: false,
+          runId: null,
+          status: 'removed',
+          websitePages: [],
+        },
       });
       await tx.ragKbDocument.deleteMany({
         where: { sourceId: id, organizationId, knowledgeBaseId, manualEditedAt: null },

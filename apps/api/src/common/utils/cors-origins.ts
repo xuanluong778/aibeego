@@ -24,7 +24,12 @@ export function resolveCorsOrigins(env: NodeJS.ProcessEnv = process.env): string
   const dev =
     env.NODE_ENV === 'production'
       ? []
-      : ['http://localhost:3000', 'http://localhost:3002', 'http://127.0.0.1:3000', 'http://127.0.0.1:3002'];
+      : [
+          'http://localhost:3000',
+          'http://localhost:3002',
+          'http://127.0.0.1:3000',
+          'http://127.0.0.1:3002',
+        ];
 
   return [...new Set([...fromList, ...singles, ...dev])];
 }

@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import {
   AffiliateCommissionStatus,
   AffiliatePayoutStatus,
@@ -45,7 +41,11 @@ export class AffiliateAdminService {
       this.prisma.affiliateProfile.count({ where: { status: AffiliateProfileStatus.ACTIVE } }),
       this.prisma.affiliateReferral.count(),
       this.prisma.affiliateCommission.aggregate({
-        where: { status: { in: [AffiliateCommissionStatus.PENDING, AffiliateCommissionStatus.MANUAL_REVIEW] } },
+        where: {
+          status: {
+            in: [AffiliateCommissionStatus.PENDING, AffiliateCommissionStatus.MANUAL_REVIEW],
+          },
+        },
         _sum: { commissionVnd: true },
         _count: true,
       }),
@@ -340,7 +340,12 @@ export class AffiliateAdminService {
     return { ok: true };
   }
 
-  async reverseCommission(actor: AuthUser, id: string, dto: AdminReverseCommissionDto, ip?: string) {
+  async reverseCommission(
+    actor: AuthUser,
+    id: string,
+    dto: AdminReverseCommissionDto,
+    ip?: string,
+  ) {
     const c = await this.prisma.affiliateCommission.findUnique({ where: { id } });
     if (!c) throw new NotFoundException('Không tìm thấy hoa hồng');
     const result = await this.affiliate.reverseCommissionForOrder(c.orderId, dto.reason);
@@ -437,10 +442,7 @@ export class AffiliateAdminService {
   async rejectPayout(actor: AuthUser, id: string, dto: AffiliateReasonDto, ip?: string) {
     const p = await this.prisma.affiliatePayoutRequest.findUnique({ where: { id } });
     if (!p) throw new NotFoundException('Không tìm thấy yêu cầu rút');
-    if (
-      p.status !== AffiliatePayoutStatus.PENDING &&
-      p.status !== AffiliatePayoutStatus.APPROVED
-    ) {
+    if (p.status !== AffiliatePayoutStatus.PENDING && p.status !== AffiliatePayoutStatus.APPROVED) {
       throw new BadRequestException('Không thể từ chối yêu cầu này');
     }
     await this.prisma.$transaction(async (tx) => {
@@ -486,10 +488,7 @@ export class AffiliateAdminService {
   async markPayoutPaid(actor: AuthUser, id: string, dto: AdminPayoutDecisionDto, ip?: string) {
     const p = await this.prisma.affiliatePayoutRequest.findUnique({ where: { id } });
     if (!p) throw new NotFoundException('Không tìm thấy yêu cầu rút');
-    if (
-      p.status !== AffiliatePayoutStatus.APPROVED &&
-      p.status !== AffiliatePayoutStatus.PENDING
-    ) {
+    if (p.status !== AffiliatePayoutStatus.APPROVED && p.status !== AffiliatePayoutStatus.PENDING) {
       throw new BadRequestException('Chỉ đánh dấu đã chuyển khi PENDING/APPROVED');
     }
     await this.prisma.$transaction(async (tx) => {

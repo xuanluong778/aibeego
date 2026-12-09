@@ -39,9 +39,7 @@ export class ZaloMarketingPublicController {
         this.logger.warn(
           `Zalo OA OAuth callback rejected appId=…${appId.slice(-6)} redirectUri=${redirectUri} reason=${reason || 'missing_code'} hasCookie=${Boolean(cookieValue)} hasState=${Boolean(state)}`,
         );
-        throw new Error(
-          errorDescription || errorReason || error || 'OAuth bị hủy hoặc thiếu mã',
-        );
+        throw new Error(errorDescription || errorReason || error || 'OAuth bị hủy hoặc thiếu mã');
       }
       const payload = this.oauth.resolveCallbackSession(state, cookieValue);
       returnPath = payload.returnPath || returnPath;

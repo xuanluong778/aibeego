@@ -15,7 +15,11 @@ import {
   LandingPageTheme,
   Prisma,
 } from '@marketingspa/database';
-import { LANDING_PAGE_CATEGORIES, sanitizeLandingPageSpec, type LandingPageSpec } from '@marketingspa/shared';
+import {
+  LANDING_PAGE_CATEGORIES,
+  sanitizeLandingPageSpec,
+  type LandingPageSpec,
+} from '@marketingspa/shared';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -29,14 +33,17 @@ import {
   isPlatformAdmin,
   parseHtmlDocument,
   parseTemplatePack,
-  readZip,
   rewriteHtmlAssetRefs,
   stripSensitiveKeys,
   templatePackReadme,
   type ParsedTemplatePack,
 } from './template-pack';
 
-import { expandTemplateBulkFile, deduplicateTemplateBulkFiles, parseTemplateBulkPreferences } from './template-pack-bulk';
+import {
+  expandTemplateBulkFile,
+  deduplicateTemplateBulkFiles,
+  parseTemplateBulkPreferences,
+} from './template-pack-bulk';
 
 const THEMES = new Set<string>(Object.values(LandingPageTheme));
 const ASSET_MIME: Record<string, string> = {
@@ -71,10 +78,14 @@ export class LandingPageTemplatePackService {
     if (!isHtml && !isZip) throw new BadRequestException('Chỉ nhận file .zip, .html hoặc .htm');
     const max = isHtml ? 1_500_000 : TEMPLATE_PACK_MAX_ZIP_BYTES;
     if ((file.size ?? file.buffer.length) > max) {
-      throw new BadRequestException(isHtml ? 'File HTML vượt dung lượng 1.5MB' : 'ZIP vượt dung lượng 20MB');
+      throw new BadRequestException(
+        isHtml ? 'File HTML vượt dung lượng 1.5MB' : 'ZIP vượt dung lượng 20MB',
+      );
     }
     try {
-      return isHtml ? parseHtmlDocument(file.originalname || 'template.html', file.buffer) : parseTemplatePack(file.buffer);
+      return isHtml
+        ? parseHtmlDocument(file.originalname || 'template.html', file.buffer)
+        : parseTemplatePack(file.buffer);
     } catch (err) {
       if (err instanceof TemplatePackError) throw new BadRequestException(err.message);
       throw err;
@@ -126,7 +137,11 @@ export class LandingPageTemplatePackService {
       return next;
     }) as Record<string, unknown>;
     const meta = rewritten.meta;
-    if (meta && typeof meta === 'object' && typeof (meta as { htmlSource?: unknown }).htmlSource === 'string') {
+    if (
+      meta &&
+      typeof meta === 'object' &&
+      typeof (meta as { htmlSource?: unknown }).htmlSource === 'string'
+    ) {
       const withRefs = rewriteHtmlAssetRefs((meta as { htmlSource: string }).htmlSource, urls);
       (meta as { htmlSource: string }).htmlSource = withRefs.replace(
         /url\(\s*(['"]?)([^'")]+)\1\s*\)/gi,
@@ -137,15 +152,20 @@ export class LandingPageTemplatePackService {
         },
       );
     }
-    const sections = meta && typeof meta === 'object'
-      ? (meta as { htmlSections?: Array<{ html?: string }> }).htmlSections
-      : undefined;
+    const sections =
+      meta && typeof meta === 'object'
+        ? (meta as { htmlSections?: Array<{ html?: string }> }).htmlSections
+        : undefined;
     if (Array.isArray(sections)) {
       for (const row of sections) {
         if (typeof row.html === 'string') row.html = rewriteHtmlAssetRefs(row.html, urls);
       }
     }
-    if (meta && typeof meta === 'object' && typeof (meta as { scopedCss?: unknown }).scopedCss === 'string') {
+    if (
+      meta &&
+      typeof meta === 'object' &&
+      typeof (meta as { scopedCss?: unknown }).scopedCss === 'string'
+    ) {
       (meta as { scopedCss: string }).scopedCss = (meta as { scopedCss: string }).scopedCss.replace(
         /url\(\s*(['"]?)([^'")]+)\1\s*\)/gi,
         (full, quote: string, url: string) => {
@@ -158,7 +178,12 @@ export class LandingPageTemplatePackService {
     return this.acceptSpec(rewritten);
   }
 
-  private async snapshot(templateId: string, snapshot: Prisma.InputJsonValue, userId: string, note: string) {
+  private async snapshot(
+    templateId: string,
+    snapshot: Prisma.InputJsonValue,
+    userId: string,
+    note: string,
+  ) {
     const latest = await this.prisma.landingPageTemplateVersion.aggregate({
       where: { templateId },
       _max: { version: true },
@@ -225,17 +250,30 @@ export class LandingPageTemplatePackService {
     // Older exported packs stripped the render-only themeTokens key as if it were a secret.
     // Preserve current colors for such same-theme updates; explicit incoming tokens still win.
     const previousSpec = row.definition as { themeTokens?: unknown } | null;
-    if (!Object.hasOwn(pack.template, 'themeTokens') && pack.manifest.theme === row.theme && previousSpec?.themeTokens) {
+    if (
+      !Object.hasOwn(pack.template, 'themeTokens') &&
+      pack.manifest.theme === row.theme &&
+      previousSpec?.themeTokens
+    ) {
       pack.template.themeTokens = previousSpec.themeTokens;
     }
     if (pack.manifest.slug !== row.slug) {
       throw new BadRequestException(`Slug trong gói phải là ${row.slug}`);
     }
-    await this.snapshot(row.id, row.definition as Prisma.InputJsonValue, user.id, 'Trước khi upload bản cập nhật');
+    await this.snapshot(
+      row.id,
+      row.definition as Prisma.InputJsonValue,
+      user.id,
+      'Trước khi upload bản cập nhật',
+    );
     const assetKey = row.assetKey || randomBytes(18).toString('base64url');
     const spec = await this.applyAssets(row.id, assetKey, pack);
     const published = stripAssetKeys(spec) as LandingPageSpec;
-    const tags = uniqueTags([...(row.tags || []), ...pack.manifest.tags, TEMPLATE_PACK_MANAGED_TAG]);
+    const tags = uniqueTags([
+      ...(row.tags || []),
+      ...pack.manifest.tags,
+      TEMPLATE_PACK_MANAGED_TAG,
+    ]);
     const updated = await this.prisma.landingPageTemplate.update({
       where: { id: row.id },
       data: {
@@ -319,7 +357,9 @@ export class LandingPageTemplatePackService {
         definition: clean as unknown as Prisma.InputJsonValue,
         // Gắn tag để đồng bộ catalog khi khởi động API không ghi đè bản đã sửa tay.
         tags: uniqueTags([...(row.tags || []), TEMPLATE_PACK_MANAGED_TAG]),
-        ...(row.publishedDefinition == null ? { publishStatus: LandingPageTemplatePublishStatus.DRAFT } : {}),
+        ...(row.publishedDefinition == null
+          ? { publishStatus: LandingPageTemplatePublishStatus.DRAFT }
+          : {}),
       },
     });
     if (opts.publish) return this.publish(user, row.id);
@@ -341,7 +381,11 @@ export class LandingPageTemplatePackService {
       entries.push({ name: `packs/${r.slug}.zip`, data: pack.body });
     }
     const stamp = new Date().toISOString().slice(0, 10);
-    return { filename: `all-landing-templates-${stamp}.zip`, body: buildStoredZip(entries), count: rows.length };
+    return {
+      filename: `all-landing-templates-${stamp}.zip`,
+      body: buildStoredZip(entries),
+      count: rows.length,
+    };
   }
 
   /**
@@ -352,20 +396,33 @@ export class LandingPageTemplatePackService {
     this.assertAdmin(user);
     if (!files?.length) throw new BadRequestException('Chưa chọn file nào');
     let queue: UploadFile[] = [];
-    const preferences = parseTemplateBulkPreferences(process.env.LP_TEMPLATE_BULK_PREFERRED_SOURCES);
-    const results: Array<{ file: string; status: 'created' | 'updated' | 'error'; slug?: string; message?: string }> = [];
+    const preferences = parseTemplateBulkPreferences(
+      process.env.LP_TEMPLATE_BULK_PREFERRED_SOURCES,
+    );
+    const results: Array<{
+      file: string;
+      status: 'created' | 'updated' | 'error';
+      slug?: string;
+      message?: string;
+    }> = [];
     for (const f of files) {
       try {
         queue.push(...expandTemplateBulkFile(f, preferences));
       } catch (e) {
         // Preserve the bulk ZIP error instead of retrying it as a 20 MiB single pack.
-        results.push({ file: f.originalname || 'file', status: 'error', message: e instanceof Error ? e.message : 'Không đọc được ZIP tổng' });
+        results.push({
+          file: f.originalname || 'file',
+          status: 'error',
+          message: e instanceof Error ? e.message : 'Không đọc được ZIP tổng',
+        });
       }
     }
     try {
       queue = deduplicateTemplateBulkFiles(queue, preferences);
     } catch (e) {
-      throw new BadRequestException(e instanceof Error ? e.message : 'Không xác định được mẫu trùng');
+      throw new BadRequestException(
+        e instanceof Error ? e.message : 'Không xác định được mẫu trùng',
+      );
     }
     if (queue.length > 300) throw new BadRequestException('Tối đa 300 mẫu mỗi lần upload');
     for (const f of queue) {
@@ -387,7 +444,11 @@ export class LandingPageTemplatePackService {
           results.push({ file: label, status: 'created', slug: row.slug });
         }
       } catch (e) {
-        results.push({ file: label, status: 'error', message: e instanceof Error ? e.message : 'Lỗi không xác định' });
+        results.push({
+          file: label,
+          status: 'error',
+          message: e instanceof Error ? e.message : 'Lỗi không xác định',
+        });
       }
     }
     return {
@@ -434,7 +495,12 @@ export class LandingPageTemplatePackService {
       where: { templateId_version: { templateId: row.id, version } },
     });
     if (!target) throw new NotFoundException('Không có phiên bản này');
-    await this.snapshot(row.id, row.definition as Prisma.InputJsonValue, user.id, `Trước khi khôi phục v${version}`);
+    await this.snapshot(
+      row.id,
+      row.definition as Prisma.InputJsonValue,
+      user.id,
+      `Trước khi khôi phục v${version}`,
+    );
     const updated = await this.prisma.landingPageTemplate.update({
       where: { id: row.id },
       data: {
@@ -502,8 +568,9 @@ export class LandingPageTemplatePackService {
     });
     if (!row) throw new NotFoundException();
     const published = row.publishStatus === LandingPageTemplatePublishStatus.PUBLISHED;
-    if (!published && (!key || !row.assetKey || key !== row.assetKey)) throw new NotFoundException();
-    const raw = (published ? row.publishedDefinition ?? row.definition : row.definition) as {
+    if (!published && (!key || !row.assetKey || key !== row.assetKey))
+      throw new NotFoundException();
+    const raw = (published ? (row.publishedDefinition ?? row.definition) : row.definition) as {
       meta?: { htmlSource?: unknown };
     } | null;
     const html = typeof raw?.meta?.htmlSource === 'string' ? raw.meta.htmlSource : '';
@@ -527,7 +594,8 @@ export class LandingPageTemplatePackService {
     if (!existsSync(full)) throw new NotFoundException();
     const rootReal = realpathSync(root);
     const fileReal = realpathSync(full);
-    if (fileReal !== rootReal && !fileReal.startsWith(rootReal + sep)) throw new NotFoundException();
+    if (fileReal !== rootReal && !fileReal.startsWith(rootReal + sep))
+      throw new NotFoundException();
     const ext = base.slice(base.lastIndexOf('.')).toLowerCase();
     const mime = ASSET_MIME[ext];
     if (!mime) throw new NotFoundException();
@@ -572,7 +640,9 @@ export class LandingPageTemplatePackService {
 }
 
 function cryptoRandomId(): string {
-  return randomBytes(16).toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+  return randomBytes(16)
+    .toString('hex')
+    .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 }
 
 function uniqueTags(tags: string[]): string[] {
@@ -590,7 +660,8 @@ function mapStrings(value: unknown, fn: (s: string) => string): unknown {
   if (Array.isArray(value)) return value.map((item) => mapStrings(item, fn));
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = mapStrings(v, fn);
+    for (const [k, v] of Object.entries(value as Record<string, unknown>))
+      out[k] = mapStrings(v, fn);
     return out;
   }
   return value;

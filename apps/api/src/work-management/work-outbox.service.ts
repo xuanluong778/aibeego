@@ -4,7 +4,7 @@ import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthMailService } from '../auth/auth-mail.service';
 import { BillingService } from '../billing/billing.service';
-import { workFeatureEnabled,type WorkFeatureKey } from './work-feature-flags';
+import { workFeatureEnabled, type WorkFeatureKey } from './work-feature-flags';
 
 export async function queueWorkEvent(
   tx: Prisma.TransactionClient,
@@ -104,8 +104,18 @@ export class WorkOutboxService {
         !(await this.billing.isFeatureAllowedForOrg(event.organizationId, '/work-management')))
     )
       return 'CANCELLED';
-    const feature=({AUTOMATION_EVENT:'automation',WORK_AUTO_ASSIGN:'autoAssignment',WORK_PLAN:'ai',ASSISTANT_WORK_EXECUTE:'ai',WORK_BUSINESS_EVENT:'integrations',WORK_REPORT:'reports'} as Record<string,WorkFeatureKey>)[event.kind];
-    if(feature&&!await workFeatureEnabled(this.prisma,event.organizationId,feature))return 'CANCELLED';
+    const feature = (
+      {
+        AUTOMATION_EVENT: 'automation',
+        WORK_AUTO_ASSIGN: 'autoAssignment',
+        WORK_PLAN: 'ai',
+        ASSISTANT_WORK_EXECUTE: 'ai',
+        WORK_BUSINESS_EVENT: 'integrations',
+        WORK_REPORT: 'reports',
+      } as Record<string, WorkFeatureKey>
+    )[event.kind];
+    if (feature && !(await workFeatureEnabled(this.prisma, event.organizationId, feature)))
+      return 'CANCELLED';
     if (event.kind === 'INVITATION_EMAIL') {
       const payload = event.payload as { invitationId?: string };
       const invite = payload.invitationId
@@ -144,9 +154,15 @@ export class WorkOutboxService {
           senderMembership?.status !== 'ACTIVE')
       )
         return 'CANCELLED';
-      const target=invite.task||invite.project;
-      const senderEmployeeId=senderMembership?.employeeId||invite.invitedByUser.employeeId;
-      if(!target||(target.ownerUserId?target.ownerUserId!==invite.invitedByUserId:!senderEmployeeId||target.createdById!==senderEmployeeId))return 'CANCELLED';
+      const target = invite.task || invite.project;
+      const senderEmployeeId = senderMembership?.employeeId || invite.invitedByUser.employeeId;
+      if (
+        !target ||
+        (target.ownerUserId
+          ? target.ownerUserId !== invite.invitedByUserId
+          : !senderEmployeeId || target.createdById !== senderEmployeeId)
+      )
+        return 'CANCELLED';
       if (!invite.mailSentAt) {
         await this.mail.sendWorkInvitation(invite.email, invite.id);
         await this.prisma.workWorkspaceInvitation.updateMany({
@@ -177,21 +193,32 @@ export class WorkOutboxService {
       const status = await this.deliver(event);
       await this.prisma.workOutbox.updateMany({
         where: { id: event.id, lockToken: event.lockToken, status: 'PROCESSING' },
-        data: { status, lockToken: null, lockedUntil: null, lastErrorCode: status==='CANCELLED'?'WORK_JOB_CANCELLED':null },
+        data: {
+          status,
+          lockToken: null,
+          lockedUntil: null,
+          lastErrorCode: status === 'CANCELLED' ? 'WORK_JOB_CANCELLED' : null,
+        },
       });
     } catch (error) {
-      const code=error&&typeof error==='object'&&'getStatus'in error&&typeof error.getStatus==='function'?Number(error.getStatus()):0;
-      const permanent=[400,403,404].includes(code);
+      const code =
+        error &&
+        typeof error === 'object' &&
+        'getStatus' in error &&
+        typeof error.getStatus === 'function'
+          ? Number(error.getStatus())
+          : 0;
+      const permanent = [400, 403, 404].includes(code);
       await this.prisma.workOutbox.updateMany({
         where: { id: event.id, lockToken: event.lockToken, status: 'PROCESSING' },
         data: {
-          status: permanent?'CANCELLED':event.attempts >= 5 ? 'FAILED' : 'PENDING',
+          status: permanent ? 'CANCELLED' : event.attempts >= 5 ? 'FAILED' : 'PENDING',
           nextAttemptAt: new Date(
             Date.now() + Math.min(3600000, 30000 * 2 ** (event.attempts - 1)),
           ),
           lockToken: null,
           lockedUntil: null,
-          lastErrorCode: permanent?'WORK_PERMISSION_REVIEW':'WORK_DELIVERY_FAILED',
+          lastErrorCode: permanent ? 'WORK_PERMISSION_REVIEW' : 'WORK_DELIVERY_FAILED',
         },
       });
       this.logger.warn('Work event deferred: ' + event.id);
@@ -200,8 +227,18 @@ export class WorkOutboxService {
     }
     return true;
   }
-  async defer(event:WorkOutbox,until:Date,code='WORK_JOB_DEFERRED'){
-    await this.prisma.workOutbox.updateMany({where:{id:event.id,status:'PROCESSING',lockToken:event.lockToken},data:{status:'PENDING',nextAttemptAt:until,attempts:Math.max(0,event.attempts-1),lockedUntil:null,lockToken:null,lastErrorCode:code}});
+  async defer(event: WorkOutbox, until: Date, code = 'WORK_JOB_DEFERRED') {
+    await this.prisma.workOutbox.updateMany({
+      where: { id: event.id, status: 'PROCESSING', lockToken: event.lockToken },
+      data: {
+        status: 'PENDING',
+        nextAttemptAt: until,
+        attempts: Math.max(0, event.attempts - 1),
+        lockedUntil: null,
+        lockToken: null,
+        lastErrorCode: code,
+      },
+    });
   }
   async tick() {
     try {

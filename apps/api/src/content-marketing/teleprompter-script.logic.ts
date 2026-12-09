@@ -27,9 +27,7 @@ const REWRITE_HINT: Record<TeleprompterScriptRewriteMode, string> = {
   shorten_5min: 'Rút còn ~5 phút đọc (650–850 từ). Giữ đủ chi tiết quan trọng.',
 };
 
-const WORD_TARGETS: Partial<
-  Record<TeleprompterScriptRewriteMode, { min: number; max: number }>
-> = {
+const WORD_TARGETS: Partial<Record<TeleprompterScriptRewriteMode, { min: number; max: number }>> = {
   shorten_1min: { min: 130, max: 180 },
   shorten_3min: { min: 350, max: 500 },
   shorten_5min: { min: 650, max: 850 },
@@ -90,7 +88,10 @@ export function breathifyScript(text: string): string {
 
 function trimToWordRange(text: string, min: number, max: number): string {
   const clean = stripScriptOutlineLabels(text);
-  const sentences = clean.split(/(?<=[.!?…])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+  const sentences = clean
+    .split(/(?<=[.!?…])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
   const picked: string[] = [];
   let words = 0;
   for (const s of sentences) {
@@ -108,10 +109,7 @@ function trimToWordRange(text: string, min: number, max: number): string {
   return breathifyScript(result || clean.split(/\s+/).slice(0, max).join(' '));
 }
 
-function applyTemplateRewrite(
-  script: string,
-  mode: TeleprompterScriptRewriteMode,
-): string {
+function applyTemplateRewrite(script: string, mode: TeleprompterScriptRewriteMode): string {
   let out = stripScriptOutlineLabels(script);
 
   if (mode === 'to_spoken') {
@@ -137,9 +135,7 @@ function applyTemplateRewrite(
       .replace(/;\s*/g, '. ');
   }
   if (mode === 'less_preachy') {
-    out = out
-      .replace(/phải\s+/gi, 'nên ')
-      .replace(/đừng\s+bao giờ/gi, 'đừng vội');
+    out = out.replace(/phải\s+/gi, 'nên ').replace(/đừng\s+bao giờ/gi, 'đừng vội');
   }
   if (mode === 'more_frank') {
     if (!/nói thẳng/i.test(out)) {
@@ -166,9 +162,7 @@ function applyTemplateRewrite(
 
 function buildPrompt(script: string, mode: TeleprompterScriptRewriteMode, title?: string): string {
   const target = WORD_TARGETS[mode];
-  const lengthNote = target
-    ? `Độ dài mục tiêu: ${target.min}–${target.max} từ tiếng Việt.`
-    : '';
+  const lengthNote = target ? `Độ dài mục tiêu: ${target.min}–${target.max} từ tiếng Việt.` : '';
   return `${STYLE_RULES}
 
 CHẾ ĐỘ: ${mode}

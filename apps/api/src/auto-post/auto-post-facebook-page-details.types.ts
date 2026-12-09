@@ -105,7 +105,10 @@ export interface FanpagePermissionsDiagnostics {
   tokenUpdatedAt: string | null;
   tokenExpiresAt: string | null;
   scopesStored: string[];
-  permissions: Array<{ permission: string; status: 'granted' | 'declined' | 'expired' | 'unknown' }>;
+  permissions: Array<{
+    permission: string;
+    status: 'granted' | 'declined' | 'expired' | 'unknown';
+  }>;
   granted: string[];
   declined: string[];
   missingRequired: string[];

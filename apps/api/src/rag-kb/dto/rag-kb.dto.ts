@@ -1,5 +1,4 @@
-import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, MinLength, IsIn, MaxLength } from 'class-validator';
-import { Type } from 'class-transformer';
+import { IsBoolean, IsOptional, IsString, MinLength, IsIn, MaxLength } from 'class-validator';
 
 export class CreateRagSourceDto {
   @IsIn(['WEBSITE', 'FACEBOOK']) kind!: 'WEBSITE' | 'FACEBOOK';

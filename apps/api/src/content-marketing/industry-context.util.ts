@@ -1,7 +1,4 @@
-import {
-  SPA_BEAUTY_INDUSTRY_ID,
-  SPA_BEAUTY_INDUSTRY_NAME,
-} from './content-industry.constants';
+import { SPA_BEAUTY_INDUSTRY_ID, SPA_BEAUTY_INDUSTRY_NAME } from './content-industry.constants';
 
 export {
   SPA_BEAUTY_INDUSTRY_ID,
@@ -78,9 +75,11 @@ export function slugifyIndustry(label: string): string {
   );
 }
 
-export function industryExpertIntro(ctx: IndustryContext | string, isSpaBeautyFlag?: boolean): string {
-  const isSpa =
-    typeof ctx === 'string' ? Boolean(isSpaBeautyFlag) : ctx.isSpaBeauty;
+export function industryExpertIntro(
+  ctx: IndustryContext | string,
+  isSpaBeautyFlag?: boolean,
+): string {
+  const isSpa = typeof ctx === 'string' ? Boolean(isSpaBeautyFlag) : ctx.isSpaBeauty;
   const label = typeof ctx === 'string' ? ctx : ctx.label;
   if (isSpa) {
     return 'Bạn là chuyên gia content marketing spa/wellness / làm đẹp tại Việt Nam.';

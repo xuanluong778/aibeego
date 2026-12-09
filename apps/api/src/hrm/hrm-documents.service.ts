@@ -1,9 +1,5 @@
 import { writePlanFile } from '../common/uploads/plan-storage';
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createWriteStream, existsSync, mkdirSync, writeFileSync, copyFileSync } from 'fs';
 import { join } from 'path';
@@ -11,15 +7,9 @@ import { pipeline } from 'stream/promises';
 import { Readable } from 'stream';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import {
-  assertUploadFile,
-  randomStoredFilename,
-} from '../common/uploads/upload-policy';
+import { assertUploadFile, randomStoredFilename } from '../common/uploads/upload-policy';
 import { withSignedUploadUrl } from '../common/uploads/upload-signed-url';
-import {
-  CreateEmployeeDocumentDto,
-  UploadEmployeeDocumentMetaDto,
-} from './dto/document.dto';
+import { CreateEmployeeDocumentDto, UploadEmployeeDocumentMetaDto } from './dto/document.dto';
 import type { HrmActor } from './hrm-employees.service';
 import { HrmEmployeesService } from './hrm-employees.service';
 
@@ -131,16 +121,21 @@ export class HrmDocumentsService {
     const absPath = join(dir, filename);
     const fileKey = `hrm/${organizationId}/${filename}`;
 
-    await writePlanFile(this.prisma, organizationId, absPath, file.buffer?.length ?? file.size ?? 0, async () => {
-    if (file.buffer) {
-      writeFileSync(absPath, file.buffer);
-    } else if (file.stream) {
-      await pipeline(file.stream, createWriteStream(absPath));
-    } else if (file.path) {
-      copyFileSync(file.path, absPath);
-    }
-
-    });
+    await writePlanFile(
+      this.prisma,
+      organizationId,
+      absPath,
+      file.buffer?.length ?? file.size ?? 0,
+      async () => {
+        if (file.buffer) {
+          writeFileSync(absPath, file.buffer);
+        } else if (file.stream) {
+          await pipeline(file.stream, createWriteStream(absPath));
+        } else if (file.path) {
+          copyFileSync(file.path, absPath);
+        }
+      },
+    );
 
     const storedPath = `/uploads/hrm/${organizationId}/${filename}`;
 

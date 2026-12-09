@@ -192,7 +192,7 @@ export class WorkTemplateService {
     scheduled = false,
     operationKey?: string,
   ) {
-    if(scheduled)await requireWorkFeature(this.prisma,user.organizationId,'recurring');
+    if (scheduled) await requireWorkFeature(this.prisma, user.organizationId, 'recurring');
     if (operationKey && operationKey.length > 180)
       throw new BadRequestException('Mã thao tác quá dài');
     day(date);
@@ -260,7 +260,9 @@ export class WorkTemplateService {
             await activeWorkUser(tx, user.organizationId, t.reviewerUserId);
             if (!t.access.some((a) => a.userId === t.reviewerUserId && a.level === 'NONE'))
               reviewer = t.reviewerUserId;
-          } catch {}
+          } catch {
+            /* optional reviewer inactive */
+          }
         }
         const column = await tx.workBoardColumn.findFirst({
           where: { projectId: t.projectId, key: 'NEW' },

@@ -13,11 +13,17 @@ export class CreditCostsAdminController {
   constructor(private readonly costs: CreditCostsAdminService) {}
 
   @Get()
-  list() { return this.costs.list(); }
+  list() {
+    return this.costs.list();
+  }
 
   @Patch(':featureCode')
-  update(@CurrentUser() user: AuthUser, @Param('featureCode') code: string,
-    @Body() dto: AdminUpdateCreditCostDto, @ClientIp() ip?: string) {
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('featureCode') code: string,
+    @Body() dto: AdminUpdateCreditCostDto,
+    @ClientIp() ip?: string,
+  ) {
     return this.costs.update(user, code, dto, ip);
   }
 }

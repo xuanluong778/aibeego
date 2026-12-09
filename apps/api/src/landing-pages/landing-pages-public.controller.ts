@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Header, Param, Post, Query, Req, Res, ForbiddenException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Param,
+  Post,
+  Query,
+  Req,
+  Res,
+  ForbiddenException,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { LandingPagesService } from './landing-pages.service';
 import { LandingPageTemplatePackService } from './landing-page-template-pack.service';
@@ -46,7 +57,10 @@ export class LandingPagesPublicController {
   @Get('template-html/:templateId')
   @Header('Content-Type', 'text/html; charset=utf-8')
   @Header('X-Content-Type-Options', 'nosniff')
-  @Header('Content-Security-Policy', "default-src 'none'; script-src 'none'; style-src 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src https: data:; media-src https: data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'")
+  @Header(
+    'Content-Security-Policy',
+    "default-src 'none'; script-src 'none'; style-src 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src https: data:; media-src https: data:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+  )
   @Header('Cache-Control', 'private, no-cache')
   templateHtml(@Param('templateId') templateId: string, @Query('k') key?: string) {
     return this.templatePacks.openPublicHtml(templateId, key);
@@ -77,7 +91,11 @@ export class LandingPagesPublicController {
     @Query('organizationId') organizationId?: string,
     @Req() req?: Request,
   ) {
-    const org = await this.service.domainOrganization(req?.headers.host || '', slug, organizationId);
+    const org = await this.service.domainOrganization(
+      req?.headers.host || '',
+      slug,
+      organizationId,
+    );
     return this.service.getPublicCacheScope(slug, org);
   }
 
@@ -87,7 +105,11 @@ export class LandingPagesPublicController {
     @Query('organizationId') organizationId?: string,
     @Req() req?: Request,
   ) {
-    const org = await this.service.domainOrganization(req?.headers.host || '', slug, organizationId);
+    const org = await this.service.domainOrganization(
+      req?.headers.host || '',
+      slug,
+      organizationId,
+    );
     return this.service.getPublicBySlug(slug, org);
   }
 

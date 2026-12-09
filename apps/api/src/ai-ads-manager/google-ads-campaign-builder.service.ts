@@ -255,7 +255,8 @@ export class GoogleAdsCampaignBuilderService {
       checks.push({
         id: 'google_read',
         ok: false,
-        message: e instanceof Error ? e.message.slice(0, 240) : 'Không đọc được Google Ads customer',
+        message:
+          e instanceof Error ? e.message.slice(0, 240) : 'Không đọc được Google Ads customer',
       });
     }
 
@@ -279,7 +280,10 @@ export class GoogleAdsCampaignBuilderService {
     if (!draft.previewedAt) {
       throw new BadRequestException('Xem preview chiến dịch trước khi xác nhận');
     }
-    const validation = (draft.validation ?? {}) as { ok?: boolean; checks?: Array<{ ok: boolean }> };
+    const validation = (draft.validation ?? {}) as {
+      ok?: boolean;
+      checks?: Array<{ ok: boolean }>;
+    };
     if (validation.ok !== true) {
       throw new BadRequestException('Chạy kiểm tra (preflight) và sửa lỗi trước khi xác nhận');
     }
@@ -367,7 +371,12 @@ export class GoogleAdsCampaignBuilderService {
       const job = await this.deployQueue.add(
         QUEUE_NAMES.ADS_CAMPAIGN_DEPLOY,
         { organizationId: user.organizationId, deploymentId: deployment.id },
-        { jobId: key, removeOnComplete: 50, attempts: 3, backoff: { type: 'exponential', delay: 15_000 } },
+        {
+          jobId: key,
+          removeOnComplete: 50,
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 15_000 },
+        },
       );
       await this.prisma.googleAdsCampaignDeployment.update({
         where: { id: deployment.id },
@@ -402,7 +411,7 @@ export class GoogleAdsCampaignBuilderService {
       data: {
         status: nextStatus,
         createdResources: result.resources as Prisma.InputJsonValue,
-        lastCompletedStep: result.completed ? 'ads' : result.failedStep ?? null,
+        lastCompletedStep: result.completed ? 'ads' : (result.failedStep ?? null),
         lastError: result.error ?? null,
         attemptCount: { increment: 1 },
         providerWriteEnabled: false,
@@ -469,7 +478,7 @@ export class GoogleAdsCampaignBuilderService {
           featureCode: CREDIT_FEATURE_CODES.ADS_AI_CREATIVE,
           referenceId: `ads.campaign-draft:${user.organizationId}:${randomUUID()}`,
           reason: 'Google Ads AI campaign draft',
-          fn: async (ctx) => {
+          fn: async (_ctx) => {
             const raw = await this.openAi.chatCompletion({
               messages: [
                 {
@@ -492,13 +501,13 @@ export class GoogleAdsCampaignBuilderService {
               ],
               temperature: 0.4,
             });
-            return JSON.parse(raw.replace(/```json\n?|\n?```/g, '').trim()) as Partial<GoogleAdsStructuredDraft>;
+            return JSON.parse(
+              raw.replace(/```json\n?|\n?```/g, '').trim(),
+            ) as Partial<GoogleAdsStructuredDraft>;
           },
         });
       } catch (err) {
-        this.logger.warn(
-          `AI campaign draft fallback: ${err instanceof Error ? err.message : err}`,
-        );
+        this.logger.warn(`AI campaign draft fallback: ${err instanceof Error ? err.message : err}`);
       }
     }
     return mergeStructuredDraft(brief, budget, ai);
@@ -513,34 +522,32 @@ export class GoogleAdsCampaignBuilderService {
     return row;
   }
 
-  private toPublic(
-    row: {
+  private toPublic(row: {
+    id: string;
+    organizationId: string;
+    customerId: string;
+    loginCustomerId: string | null;
+    status: GoogleAdsCampaignDraftStatus;
+    brief: Prisma.JsonValue;
+    structuredDraft: Prisma.JsonValue;
+    validation: Prisma.JsonValue;
+    dailyBudget: Prisma.Decimal;
+    monthlyEstimate: Prisma.Decimal;
+    currency: string;
+    approvedAt: Date | null;
+    previewedAt: Date | null;
+    idempotencyKey: string;
+    lastError: string | null;
+    createdAt: Date;
+    deployments?: Array<{
       id: string;
-      organizationId: string;
-      customerId: string;
-      loginCustomerId: string | null;
-      status: GoogleAdsCampaignDraftStatus;
-      brief: Prisma.JsonValue;
-      structuredDraft: Prisma.JsonValue;
-      validation: Prisma.JsonValue;
-      dailyBudget: Prisma.Decimal;
-      monthlyEstimate: Prisma.Decimal;
-      currency: string;
-      approvedAt: Date | null;
-      previewedAt: Date | null;
-      idempotencyKey: string;
+      status: GoogleAdsCampaignDeployStatus;
+      createdResources: Prisma.JsonValue;
       lastError: string | null;
-      createdAt: Date;
-      deployments?: Array<{
-        id: string;
-        status: GoogleAdsCampaignDeployStatus;
-        createdResources: Prisma.JsonValue;
-        lastError: string | null;
-        attemptCount: number;
-        providerWriteEnabled: boolean;
-      }>;
-    },
-  ) {
+      attemptCount: number;
+      providerWriteEnabled: boolean;
+    }>;
+  }) {
     return {
       id: row.id,
       organizationId: row.organizationId,

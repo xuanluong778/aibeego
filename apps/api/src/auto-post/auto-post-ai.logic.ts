@@ -1,9 +1,6 @@
 import type { AutoPostType } from '@marketingspa/database';
 import type { OpenAiService } from '../openai/openai.service';
-import {
-  buildAutoPostPrompt,
-  buildAutoPostRewritePrompt,
-} from './auto-post-config';
+import { buildAutoPostPrompt, buildAutoPostRewritePrompt } from './auto-post-config';
 
 export interface AutoPostAiResult {
   caption: string;

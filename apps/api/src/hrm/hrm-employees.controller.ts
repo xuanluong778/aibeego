@@ -29,10 +29,7 @@ import {
 } from './dto/employee.dto';
 import { CreateEmployeeAccountDto, ResetEmployeePasswordDto } from './dto/account.dto';
 import { CreateEmploymentContractDto } from './dto/contract.dto';
-import {
-  CreateEmployeeDocumentDto,
-  UploadEmployeeDocumentMetaDto,
-} from './dto/document.dto';
+import { CreateEmployeeDocumentDto, UploadEmployeeDocumentMetaDto } from './dto/document.dto';
 
 @Controller('hrm/employees')
 @UseGuards(JwtAuthGuard, TenantGuard, PermissionsGuard)
@@ -133,9 +130,7 @@ export class HrmEmployeesController {
 
   @Post(':id/documents/upload')
   @RequirePermissions('hrm.document.write')
-  @UseInterceptors(
-    FileInterceptor('file', createUploadMulterOptions('document')),
-  )
+  @UseInterceptors(FileInterceptor('file', createUploadMulterOptions('document')))
   uploadDocument(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,

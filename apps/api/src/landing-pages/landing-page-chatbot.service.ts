@@ -28,10 +28,15 @@ import { EventsGateway } from '../events/events.gateway';
 import { LeadsService } from '../leads/leads.service';
 import { AdPlatform } from '@marketingspa/database';
 import { readLandingPageConversationState } from './landing-page-chatbot-context';
-import { generateLandingPageChatbotReply, requestsLandingPageContact, declinesLandingPageContact, LANDING_PAGE_HANDOFF_REPLY } from './landing-page-chatbot-replies';
+import {
+  generateLandingPageChatbotReply,
+  requestsLandingPageContact,
+  declinesLandingPageContact,
+  LANDING_PAGE_HANDOFF_REPLY,
+} from './landing-page-chatbot-replies';
 import { LandingPageChatbotNotificationService } from './landing-page-chatbot-notification.service';
-import { CREDIT_EXHAUSTED_MESSAGE, defaultGreeting } from '../chatbot-cskh/utils/chatbot-constants';
-import type { PublicMessageDto, PublicLeadDto } from '../chatbot-cskh/dto/chatbot-cskh.dto';
+import { defaultGreeting } from '../chatbot-cskh/utils/chatbot-constants';
+import type { PublicMessageDto } from '../chatbot-cskh/dto/chatbot-cskh.dto';
 import {
   assertLpChatbotOrgTrialAllowed,
   lpChatbotPublicDenyCode,
@@ -64,10 +69,7 @@ export class LandingPageChatbotService {
     private readonly notifications: LandingPageChatbotNotificationService,
   ) {}
 
-  async assertChatbotReadyForPublish(
-    organizationId: string,
-    spec: LandingPageSpec,
-  ): Promise<void> {
+  async assertChatbotReadyForPublish(organizationId: string, spec: LandingPageSpec): Promise<void> {
     const cfg = spec.chatbot;
     if (!cfg?.enabled) return;
     assertLpChatbotOrgTrialAllowed(organizationId);
@@ -127,7 +129,9 @@ export class LandingPageChatbotService {
     if (!slugClean) return null;
 
     if (previewToken) {
-      const clean = String(previewToken).replace(/[^a-f0-9]/gi, '').slice(0, 64);
+      const clean = String(previewToken)
+        .replace(/[^a-f0-9]/gi, '')
+        .slice(0, 64);
       if (clean.length < 32) return null;
       const row = await this.prisma.landingPage.findFirst({
         where: {
@@ -241,14 +245,14 @@ export class LandingPageChatbotService {
 
     const scope = cfg.knowledgeSourceIds?.length ? cfg.knowledgeSourceIds : undefined;
     const ready = await this.chatbot.getReadyKnowledge(organizationId, bot.id);
-    const legacy = scope ? ready.filter(source => scope.includes(source.id)) : ready;
+    const legacy = scope ? ready.filter((source) => scope.includes(source.id)) : ready;
     const sharedKb = bot.knowledgeBaseId
       ? await this.loadSharedKbKnowledgeSources(organizationId, bot.knowledgeBaseId, bot.id)
       : [];
     let sources = bot.knowledgeBaseId ? sharedKb : legacy;
     let effectiveScope = scope;
     if (scope?.length) {
-      const scoped = sources.filter(source => scope.includes(source.id));
+      const scoped = sources.filter((source) => scope.includes(source.id));
       if (scoped.length) sources = scoped;
       else effectiveScope = undefined;
     }
@@ -263,7 +267,9 @@ export class LandingPageChatbotService {
           },
         })
       : 0;
-    const knowledgeCount = bot.knowledgeBaseId ? Math.max(sharedCount, sources.length) : sources.length;
+    const knowledgeCount = bot.knowledgeBaseId
+      ? Math.max(sharedCount, sources.length)
+      : sources.length;
     if (strict && !knowledgeCount) {
       throw new BadRequestException(
         'Chatbot: không có nguồn tri thức sẵn sàng trong phạm vi đã chọn.',
@@ -295,7 +301,7 @@ export class LandingPageChatbotService {
       orderBy: { updatedAt: 'desc' },
       select: { id: true, title: true, content: true, status: true, updatedAt: true },
     });
-    return docs.map(doc => ({
+    return docs.map((doc) => ({
       id: `rag:${doc.id}`,
       organizationId,
       botId,
@@ -360,10 +366,18 @@ export class LandingPageChatbotService {
   ) {
     const page = await this.resolvePageBySlug(slug, organizationId, previewToken, origin, referer);
     if (!page) {
-      return { ok: false, message: 'Chatbot không khả dụng trên trang này.', reply: 'Chatbot không khả dụng.' };
+      return {
+        ok: false,
+        message: 'Chatbot không khả dụng trên trang này.',
+        reply: 'Chatbot không khả dụng.',
+      };
     }
     if (!this.hostAllowed(page, origin, referer)) {
-      return { ok: false, code: 'origin_denied', message: 'Chatbot không khả dụng trên tên miền này.' };
+      return {
+        ok: false,
+        code: 'origin_denied',
+        message: 'Chatbot không khả dụng trên tên miền này.',
+      };
     }
     const deny = this.rolloutDeny(page);
     if (deny) {
@@ -410,7 +424,12 @@ export class LandingPageChatbotService {
     const rateKey = `lp:cb:${page.id}:${ip || 'na'}:${dto.sessionId || 'anon'}`;
     try {
       this.rateLimit.assertWithinLimit(rateKey, 30, 60_000, 'Quá nhiều tin nhắn chatbot');
-      this.rateLimit.assertWithinLimit(`lp:cb:page:${page.id}`, 400, 60_000, 'Chatbot tạm giới hạn');
+      this.rateLimit.assertWithinLimit(
+        `lp:cb:page:${page.id}`,
+        400,
+        60_000,
+        'Chatbot tạm giới hạn',
+      );
     } catch (err) {
       if (err instanceof HttpException && err.getStatus() === 429) {
         const message =
@@ -440,7 +459,9 @@ export class LandingPageChatbotService {
       return {
         ok: true,
         code: 'limit_exceeded',
-        reply: declined ? 'Dạ, em tiếp tục tư vấn trực tiếp tại đây. Anh/chị muốn tìm hiểu thêm nội dung nào ạ?' : LANDING_PAGE_HANDOFF_REPLY,
+        reply: declined
+          ? 'Dạ, em tiếp tục tư vấn trực tiếp tại đây. Anh/chị muốn tìm hiểu thêm nội dung nào ạ?'
+          : LANDING_PAGE_HANDOFF_REPLY,
         show_lead: !declined && page.chatbot.enableHandoff !== false,
         no_data: true,
         used_ai: false,
@@ -448,13 +469,11 @@ export class LandingPageChatbotService {
     }
 
     const sessionId = this.normalizeSession(dto.sessionId, page.preview);
-    const conversation = await this.getOrCreateConversation(
-      page,
-      bot.id,
-      sessionId,
-    );
+    const conversation = await this.getOrCreateConversation(page, bot.id, sessionId);
 
-    const userText = String(dto.message || '').trim().slice(0, 2000);
+    const userText = String(dto.message || '')
+      .trim()
+      .slice(0, 2000);
     if (!userText) {
       return { ok: false, message: 'Tin nhắn trống.', reply: 'Vui lòng nhập nội dung.' };
     }
@@ -480,33 +499,49 @@ export class LandingPageChatbotService {
       this.chatbot.getSettings(page.organizationId),
     ]);
 
-    const openAiChat = planBilledChat(this.prisma, page.organizationId, this.openAi.isConfigured()
-      ? async (input: {
-          model: string;
-          systemPrompt: string;
-          history: Array<{ role: string; content: string }>;
-          userText: string;
-          temperature: number;
-          responseFormat?: 'json_object';
-        }) =>
-          this.openAi.chatCompletion({
-            model: input.model,
-            temperature: input.temperature,
-            maxTokens: 500,
-            responseFormat: input.responseFormat || 'json_object',
-            messages: [
-              { role: 'system', content: input.systemPrompt },
-              ...input.history.slice(-12),
-              { role: 'user', content: input.userText },
-            ],
-          })
-      : undefined);
+    const openAiChat = planBilledChat(
+      this.prisma,
+      page.organizationId,
+      this.openAi.isConfigured()
+        ? async (input: {
+            model: string;
+            systemPrompt: string;
+            history: Array<{ role: string; content: string }>;
+            userText: string;
+            temperature: number;
+            responseFormat?: 'json_object';
+          }) =>
+            this.openAi.chatCompletion({
+              model: input.model,
+              temperature: input.temperature,
+              maxTokens: 500,
+              responseFormat: input.responseFormat || 'json_object',
+              messages: [
+                { role: 'system', content: input.systemPrompt },
+                ...input.history.slice(-12),
+                { role: 'user', content: input.userText },
+              ],
+            })
+        : undefined,
+    );
 
-    const previousState = history.find(message => {
-      const meta = message.metadata as { landingPageId?: string; conversationState?: unknown } | null;
-      return message.role === 'assistant' && meta?.landingPageId === page.id && Boolean(meta.conversationState);
+    const previousState = history.find((message) => {
+      const meta = message.metadata as {
+        landingPageId?: string;
+        conversationState?: unknown;
+      } | null;
+      return (
+        message.role === 'assistant' &&
+        meta?.landingPageId === page.id &&
+        Boolean(meta.conversationState)
+      );
     })?.metadata as { conversationState?: unknown } | undefined;
-    const knowledge = await this.chatbot.getReplyKnowledge(page.organizationId, bot.id, userText, [...history].reverse());
+    const knowledge = await this.chatbot.getReplyKnowledge(
+      page.organizationId,
+      bot.id,
+      userText,
+      [...history].reverse(),
+    );
     let aiResult = await generateLandingPageChatbotReply({
       bot,
       userText,
@@ -521,7 +556,12 @@ export class LandingPageChatbotService {
       customGreeting: page.chatbot.greeting,
       enableHandoff: page.chatbot.enableHandoff,
     });
-    aiResult = await this.chatbot.guardReplyKnowledge(page.organizationId, bot.id, knowledge, aiResult);
+    aiResult = await this.chatbot.guardReplyKnowledge(
+      page.organizationId,
+      bot.id,
+      knowledge,
+      aiResult,
+    );
 
     await this.prisma.chatbotMessage.create({
       data: {
@@ -584,7 +624,14 @@ export class LandingPageChatbotService {
 
   async submitLead(
     slug: string,
-    dto: {name?:string;phone?:string;email?:string;need?:string;sessionId?:string;pageUrl?:string},
+    dto: {
+      name?: string;
+      phone?: string;
+      email?: string;
+      need?: string;
+      sessionId?: string;
+      pageUrl?: string;
+    },
     organizationId: string | undefined,
     previewToken: string | undefined,
     ip?: string,
@@ -592,7 +639,13 @@ export class LandingPageChatbotService {
     referer?: string,
   ) {
     if (previewToken) {
-      const page = await this.resolvePageBySlug(slug, organizationId, previewToken, origin, referer);
+      const page = await this.resolvePageBySlug(
+        slug,
+        organizationId,
+        previewToken,
+        origin,
+        referer,
+      );
       if (!page?.preview) {
         throw new NotFoundException('Preview không hợp lệ hoặc đã hết hạn');
       }
@@ -610,7 +663,12 @@ export class LandingPageChatbotService {
       });
     }
     try {
-      this.rateLimit.assertWithinLimit(`lp:cb:lead:${page.id}:${ip || 'na'}`, 8, 60_000, 'Quá nhiều gửi lead');
+      this.rateLimit.assertWithinLimit(
+        `lp:cb:lead:${page.id}:${ip || 'na'}`,
+        8,
+        60_000,
+        'Quá nhiều gửi lead',
+      );
     } catch (err) {
       if (err instanceof HttpException && err.getStatus() === 429) throw err;
       throw err;
@@ -623,11 +681,19 @@ export class LandingPageChatbotService {
     const phone = String(dto.phone || '')
       .replace(/\s+/g, '')
       .slice(0, 32);
-    const name = String(dto.name || 'Khách chatbot').trim().slice(0, 120);
-    const email=String(dto.email||'').trim().toLowerCase().slice(0,160);
-    if (!phone && !email) throw new BadRequestException('Vui lòng nhập số điện thoại hoặc email để nhân viên liên hệ.');
-    if (phone && !/^\+?[0-9().-]{6,32}$/.test(phone)) throw new BadRequestException('Số điện thoại không hợp lệ.');
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BadRequestException('Email không hợp lệ.');
+    const name = String(dto.name || 'Khách chatbot')
+      .trim()
+      .slice(0, 120);
+    const email = String(dto.email || '')
+      .trim()
+      .toLowerCase()
+      .slice(0, 160);
+    if (!phone && !email)
+      throw new BadRequestException('Vui lòng nhập số điện thoại hoặc email để nhân viên liên hệ.');
+    if (phone && !/^\+?[0-9().-]{6,32}$/.test(phone))
+      throw new BadRequestException('Số điện thoại không hợp lệ.');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      throw new BadRequestException('Email không hợp lệ.');
 
     const sessionId = this.normalizeSession(dto.sessionId, false);
     const conversation = await this.getOrCreateConversation(page, bot.id, sessionId);
@@ -635,51 +701,96 @@ export class LandingPageChatbotService {
     const recentDup = await this.prisma.chatbotLead.findFirst({
       where: {
         conversationId: conversation.id,
-        ...(phone ? {phone} : {phone:null,need:{contains:`Email liên hệ: ${email}\n`}}),
+        ...(phone ? { phone } : { phone: null, need: { contains: `Email liên hệ: ${email}\n` } }),
         createdAt: { gte: new Date(Date.now() - 10 * 60 * 1000) },
       },
       orderBy: { createdAt: 'desc' },
     });
     const pageUrl = (dto.pageUrl || '').slice(0, 2000);
-    const need = `${email?`Email liên hệ: ${email}\n`:''}${dto.need || `Lead landing page «${slug}» (chatbot widget)`}`.slice(0,2000);
+    const need =
+      `${email ? `Email liên hệ: ${email}\n` : ''}${dto.need || `Lead landing page «${slug}» (chatbot widget)`}`.slice(
+        0,
+        2000,
+      );
 
-    const lead = recentDup || await this.prisma.chatbotLead.create({
-      data: {
-        organizationId: page.organizationId,
-        botId: bot.id,
-        conversationId: conversation.id,
-        name,
-        phone: phone || null,
-        need,
-        pageUrl,
-      },
-    });
+    const lead =
+      recentDup ||
+      (await this.prisma.chatbotLead.create({
+        data: {
+          organizationId: page.organizationId,
+          botId: bot.id,
+          conversationId: conversation.id,
+          name,
+          phone: phone || null,
+          need,
+          pageUrl,
+        },
+      }));
 
     await this.prisma.chatbotConversation.update({
       where: { id: conversation.id },
       data: {
         visitorName: name || conversation.visitorName,
-        ...(phone ? {visitorPhone:phone} : {}),
+        ...(phone ? { visitorPhone: phone } : {}),
         status: 'NEEDS_STAFF',
       },
     });
 
     const leadSource = await this.prisma.leadSource.upsert({
-      where:{organizationId_code:{organizationId:page.organizationId,code:'CHATBOT'}},
-      create:{organizationId:page.organizationId,code:'CHATBOT',name:'Chatbot',isActive:true},update:{},
+      where: { organizationId_code: { organizationId: page.organizationId, code: 'CHATBOT' } },
+      create: {
+        organizationId: page.organizationId,
+        code: 'CHATBOT',
+        name: 'Chatbot',
+        isActive: true,
+      },
+      update: {},
     });
     const crm = resolveLeadFormBlockFromSpec(page.spec)?.crm;
-    let crmLead = recentDup && conversation.linkedLeadId ? await this.prisma.lead.findFirst({where:{id:conversation.linkedLeadId,organizationId:page.organizationId,...(phone?{phone}:{email})}}) : null;
-    if (!crmLead) crmLead = await this.leads.create(page.organizationId, {
-      leadSourceId:leadSource.id, name, phone:phone||undefined, email:email||undefined,
-      landingPageId:page.id, pipelineId:crm?.pipelineId,stageId:crm?.stageId,
-      assignedToId:crm?.assignedToId,autoAssign:crm?.autoAssign,
-      note:`${need}\nlandingPageId=${page.id}`,
-      attribution:{landingPage:pageUrl||`landing_page:${page.id}`,channel:AdPlatform.OTHER},
+    let crmLead =
+      recentDup && conversation.linkedLeadId
+        ? await this.prisma.lead.findFirst({
+            where: {
+              id: conversation.linkedLeadId,
+              organizationId: page.organizationId,
+              ...(phone ? { phone } : { email }),
+            },
+          })
+        : null;
+    if (!crmLead)
+      crmLead = await this.leads.create(page.organizationId, {
+        leadSourceId: leadSource.id,
+        name,
+        phone: phone || undefined,
+        email: email || undefined,
+        landingPageId: page.id,
+        pipelineId: crm?.pipelineId,
+        stageId: crm?.stageId,
+        assignedToId: crm?.assignedToId,
+        autoAssign: crm?.autoAssign,
+        note: `${need}\nlandingPageId=${page.id}`,
+        attribution: {
+          landingPage: pageUrl || `landing_page:${page.id}`,
+          channel: AdPlatform.OTHER,
+        },
+      });
+    const crmLeadId = crmLead.id;
+    await this.prisma.chatbotConversation.update({
+      where: { id: conversation.id },
+      data: {
+        linkedLeadId: crmLeadId,
+        ...(phone ? { visitorPhone: phone } : {}),
+        ...(crmLead.assignedToId ? { assignedEmployeeId: crmLead.assignedToId } : {}),
+      },
     });
-    const crmLeadId=crmLead.id;
-    await this.prisma.chatbotConversation.update({where:{id:conversation.id},data:{linkedLeadId:crmLeadId,...(phone?{visitorPhone:phone}:{}),...(crmLead.assignedToId?{assignedEmployeeId:crmLead.assignedToId}:{})}});
-    const notification = await this.notifications.enqueue({organizationId:page.organizationId,landingPageId:page.id,slug:page.slug,chatbotLeadId:lead.id,crmLeadId,conversationId:conversation.id});
+    const notification = await this.notifications.enqueue({
+      organizationId: page.organizationId,
+      landingPageId: page.id,
+      slug: page.slug,
+      chatbotLeadId: lead.id,
+      crmLeadId,
+      conversationId: conversation.id,
+    });
 
     return {
       ok: true,
@@ -694,16 +805,14 @@ export class LandingPageChatbotService {
   }
 
   private normalizeSession(sessionId: string | undefined, preview: boolean): string {
-    const raw = String(sessionId || '').replace(/[^\w-]/g, '').slice(0, 80);
+    const raw = String(sessionId || '')
+      .replace(/[^\w-]/g, '')
+      .slice(0, 80);
     const base = raw || `lp-${Date.now().toString(36)}`;
     return preview ? `preview-${base}` : base;
   }
 
-  private async getOrCreateConversation(
-    page: ResolvedPage,
-    botId: string,
-    sessionId: string,
-  ) {
+  private async getOrCreateConversation(page: ResolvedPage, botId: string, sessionId: string) {
     const channelRef = `landing_page:${page.id}`;
     const existing = await this.prisma.chatbotConversation.findUnique({
       where: { botId_sessionId: { botId, sessionId } },

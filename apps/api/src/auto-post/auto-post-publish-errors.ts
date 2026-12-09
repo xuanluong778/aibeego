@@ -1,7 +1,6 @@
 /** Phân loại / làm sạch lỗi đăng bài Fanpage — không lộ token. */
 
-const TOKEN_LEAK_RE =
-  /\b(?:EAAG|EAAD|EAA|EBA|EAAE)[A-Za-z0-9_-]{10,}\b/gi;
+const TOKEN_LEAK_RE = /\b(?:EAAG|EAAD|EAA|EBA|EAAE)[A-Za-z0-9_-]{10,}\b/gi;
 
 export type MetaGraphErrorShape = {
   message?: string;
@@ -33,7 +32,10 @@ export function formatMetaGraphErrorTechnical(err: MetaGraphErrorShape): string 
 
 /** Thông báo dễ hiểu cho USER. */
 export function formatMetaGraphErrorUserFacing(err: MetaGraphErrorShape): string {
-  if (err.error_subcode === 1366046 || /cannot.*image|không thể.*ảnh|file jpg/i.test(err.error_user_msg || err.message || '')) {
+  if (
+    err.error_subcode === 1366046 ||
+    /cannot.*image|không thể.*ảnh|file jpg/i.test(err.error_user_msg || err.message || '')
+  ) {
     return 'Không đăng được ảnh: đường dẫn phải là file ảnh trực tiếp (JPG/PNG/GIF/WebP), không phải trang web. Hãy sửa ô URL ảnh hoặc để trống và dùng liên kết.';
   }
   if (err.error_user_msg?.trim()) {
@@ -53,7 +55,8 @@ export function isPermanentPublishError(message: string | null | undefined): boo
     m.includes('missing_permission') ||
     (m.includes('hết hạn') && m.includes('token')) ||
     m.includes('token facebook đã hết hạn') ||
-    (m.includes('oauthexception') && (m.includes('190') || m.includes('463') || m.includes('467'))) ||
+    (m.includes('oauthexception') &&
+      (m.includes('190') || m.includes('463') || m.includes('467'))) ||
     m.includes('(#190)') ||
     m.includes('session has expired') ||
     m.includes('error validating access token') ||
@@ -129,4 +132,3 @@ export function buildFacebookPostUrl(
   if (/^https?:\/\//i.test(facebookPostId)) return facebookPostId;
   return `https://www.facebook.com/${facebookPostId}`;
 }
-

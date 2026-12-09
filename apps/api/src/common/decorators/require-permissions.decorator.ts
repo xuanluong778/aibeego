@@ -9,4 +9,7 @@ export const RequirePermissions = (...permissions: string[]) =>
 
 /** Giống RequirePermissions nhưng luôn enforce (không shadow) khi HRM_PERMISSIONS_ENFORCE=false. */
 export const RequirePermissionsEnforced = (...permissions: string[]) =>
-  applyDecorators(SetMetadata(PERMISSIONS_KEY, permissions), SetMetadata(PERMISSIONS_ENFORCE_KEY, true));
+  applyDecorators(
+    SetMetadata(PERMISSIONS_KEY, permissions),
+    SetMetadata(PERMISSIONS_ENFORCE_KEY, true),
+  );

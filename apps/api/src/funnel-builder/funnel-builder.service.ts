@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   AutomationTriggerType,
   FunnelBlueprintStatus,
@@ -81,9 +76,7 @@ export class FunnelBuilderService {
         draft = normalizeFunnelBlueprintDraft(
           buildDefaultFunnelBlueprintDraft(dto.prompt, {
             industryHint: dto.industryHint,
-            flows: includeAutomations
-              ? undefined
-              : [],
+            flows: includeAutomations ? undefined : [],
           }),
         );
         if (!includeAutomations) {
@@ -185,7 +178,11 @@ export class FunnelBuilderService {
           })),
           { deactivateMissing: dto.deactivateMissingStages === true },
         )
-      : { stages: [], pipeline: await this.pipeline.listStages(user.organizationId), pipelineId: undefined };
+      : {
+          stages: [],
+          pipeline: await this.pipeline.listStages(user.organizationId),
+          pipelineId: undefined,
+        };
 
     const createdFlows: Array<{ id: string; name: string; triggerType: string }> = [];
     if (applyFlows && draft.flows.length > 0) {

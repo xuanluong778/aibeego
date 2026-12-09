@@ -6,7 +6,10 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PERMISSIONS_ENFORCE_KEY, PERMISSIONS_KEY } from '../decorators/require-permissions.decorator';
+import {
+  PERMISSIONS_ENFORCE_KEY,
+  PERMISSIONS_KEY,
+} from '../decorators/require-permissions.decorator';
 import type { AuthUser } from '../interfaces/auth-user.interface';
 import { SYSTEM_ROLES } from '../constants/roles';
 
@@ -23,7 +26,9 @@ export class PermissionsGuard implements CanActivate {
     ]);
     if (!required?.length) return true;
 
-    const request = context.switchToHttp().getRequest<{ user?: AuthUser; method?: string; url?: string }>();
+    const request = context
+      .switchToHttp()
+      .getRequest<{ user?: AuthUser; method?: string; url?: string }>();
     const user = request.user;
     if (!user) {
       throw new ForbiddenException('Không có thông tin người dùng');

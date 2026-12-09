@@ -6,11 +6,7 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { ClientIp } from '../common/decorators/client-ip.decorator';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { AffiliateService } from './affiliate.service';
-import {
-  CreatePayoutRequestDto,
-  TrackClickDto,
-  UpsertPayoutMethodDto,
-} from './dto/affiliate.dto';
+import { CreatePayoutRequestDto, TrackClickDto, UpsertPayoutMethodDto } from './dto/affiliate.dto';
 
 @Controller('affiliate')
 export class AffiliateController {

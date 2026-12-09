@@ -90,10 +90,7 @@ export class AiAdsManagerController {
 
   @Post('google/customer')
   @RequirePermissions('ads.connect')
-  selectGoogleCustomer(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: ConnectGoogleDto,
-  ) {
+  selectGoogleCustomer(@CurrentUser() user: AuthUser, @Body() dto: ConnectGoogleDto) {
     return this.service.selectGoogleCustomer(user, {
       customerId: dto.customerId,
       customerName: dto.customerName,
@@ -109,10 +106,7 @@ export class AiAdsManagerController {
 
   @Post('google/accounts')
   @RequirePermissions('ads.connect')
-  selectGoogleAccounts(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: SelectGoogleAccountsDto,
-  ) {
+  selectGoogleAccounts(@CurrentUser() user: AuthUser, @Body() dto: SelectGoogleAccountsDto) {
     return this.service.selectGoogleAccounts(user, dto);
   }
 
@@ -321,13 +315,19 @@ export class AiAdsManagerController {
 
   @Get('google/autopilot/config')
   @RequirePermissions('ads.read')
-  getAutopilotConfig(@CurrentUser() user: AuthUser, @Query() q: GoogleAdsAutopilotCustomerQueryDto) {
+  getAutopilotConfig(
+    @CurrentUser() user: AuthUser,
+    @Query() q: GoogleAdsAutopilotCustomerQueryDto,
+  ) {
     return this.autopilot.getConfig(user, q.customerId);
   }
 
   @Post('google/autopilot/config')
   @RequirePermissions('ads.manage')
-  upsertAutopilotConfig(@CurrentUser() user: AuthUser, @Body() dto: UpsertGoogleAdsAutopilotConfigDto) {
+  upsertAutopilotConfig(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpsertGoogleAdsAutopilotConfigDto,
+  ) {
     return this.autopilot.upsertConfig(user, dto);
   }
 

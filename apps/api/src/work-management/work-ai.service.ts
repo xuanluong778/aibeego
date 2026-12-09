@@ -17,7 +17,7 @@ import { WorkWorkspaceService } from './work-workspace.service';
 import { requireWorkAdmin } from './work-automation.service';
 import { activeWorkUser } from './work-responsibility.service';
 import { requireWorkTaskAccess, requireWorkProjectAccess } from './work-access';
-import { workFeatureEnabled,requireWorkFeature } from './work-feature-flags';
+import { workFeatureEnabled, requireWorkFeature } from './work-feature-flags';
 
 type AiScope = { taskId?: string; projectId?: string };
 const AI_SYSTEM =
@@ -46,7 +46,7 @@ export class WorkAiService {
     private readonly workspace: WorkWorkspaceService,
   ) {}
   async status(user: AuthUser) {
-    const operational=await workFeatureEnabled(this.prisma,user.organizationId,'ai');
+    const operational = await workFeatureEnabled(this.prisma, user.organizationId, 'ai');
     const policy = await this.prisma.workAiPolicy.findUnique({
       where: { organizationId: user.organizationId },
     });
@@ -63,8 +63,9 @@ export class WorkAiService {
         _sum: { chargedCredits: true },
       });
     return {
-      enabled: operational&&!!policy?.enabled,
-      allowed: operational&&!!policy?.enabled && (admin || !!policy.approvedUserIds.includes(user.id)),
+      enabled: operational && !!policy?.enabled,
+      allowed:
+        operational && !!policy?.enabled && (admin || !!policy.approvedUserIds.includes(user.id)),
       configured: this.ai.isConfigured(),
       usedCredits: used._sum.chargedCredits || 0,
       ...(admin
@@ -170,7 +171,7 @@ export class WorkAiService {
     input: object,
     validate: (raw: unknown) => T,
   ): Promise<{ requestId: string; result: T; credits: number }> {
-    await requireWorkFeature(this.prisma,user.organizationId,'ai');
+    await requireWorkFeature(this.prisma, user.organizationId, 'ai');
     const actor = await this.authorize(user, scope, purpose);
     if (typeof key !== 'string' || !/^[-\w:]{8,100}$/.test(key))
       throw new BadRequestException('Mã yêu cầu không hợp lệ');
@@ -235,12 +236,13 @@ export class WorkAiService {
         if (!this.ai.isConfigured())
           throw new ServiceUnavailableException('Chưa cấu hình nhà cung cấp AI');
         const usage = await tx.workAiRequest.groupBy({
-          by:['userId','status'],
+          by: ['userId', 'status'],
           where: { organizationId: actor.organizationId, month },
-          _sum:{reservedCredits:true,chargedCredits:true},_count:{_all:true},
+          _sum: { reservedCredits: true, chargedCredits: true },
+          _count: { _all: true },
         });
         const amount = (r: (typeof usage)[number]) =>
-          (r.status === 'RUNNING' ? r._sum.reservedCredits : r._sum.chargedCredits)||0;
+          (r.status === 'RUNNING' ? r._sum.reservedCredits : r._sum.chargedCredits) || 0;
         if (
           usage.reduce((s, r) => s + amount(r), 0) + cost > policy.monthlyCredits ||
           usage.filter((r) => r.userId === actor.id).reduce((s, r) => s + amount(r), 0) + cost >
@@ -248,7 +250,7 @@ export class WorkAiService {
         )
           throw new ForbiddenException('Đã đạt ngân sách AI công việc được công ty cho phép');
         if (
-          usage.filter((r) => r.status === 'RUNNING').reduce((s,r)=>s+r._count._all,0) >= 3 ||
+          usage.filter((r) => r.status === 'RUNNING').reduce((s, r) => s + r._count._all, 0) >= 3 ||
           (await tx.workAiRequest.count({
             where: {
               organizationId: actor.organizationId,
@@ -284,7 +286,7 @@ export class WorkAiService {
     const referenceId = 'work-ai:' + claim.row.id;
     try {
       // Fresh policy + ACL immediately before the external call.
-      await requireWorkFeature(this.prisma,actor.organizationId,'ai');
+      await requireWorkFeature(this.prisma, actor.organizationId, 'ai');
       await this.authorize(actor, scope, purpose);
       const policy = await this.prisma.workAiPolicy.findUniqueOrThrow({
         where: { organizationId: actor.organizationId },

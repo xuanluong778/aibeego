@@ -87,10 +87,7 @@ export class HrmLeaveController {
       user,
     );
     res.setHeader('Content-Type', mime);
-    res.setHeader(
-      'Content-Disposition',
-      `inline; filename="${encodeURIComponent(filename)}"`,
-    );
+    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(filename)}"`);
     return file;
   }
 

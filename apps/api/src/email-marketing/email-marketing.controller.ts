@@ -213,11 +213,7 @@ export class EmailMarketingController {
 
   @Post('lists/:id/members')
   @RequirePermissions('automation.campaign.create')
-  addMember(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @Body() dto: AddListMemberDto,
-  ) {
+  addMember(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: AddListMemberDto) {
     return this.service.addListMember(user.organizationId, id, dto);
   }
 

@@ -14,7 +14,9 @@ export function contactMergeVars(contact: {
   const name = (contact.name || '').trim() || contact.email;
   const firstName = name.split(/\s+/)[0] || name;
   const fields =
-    contact.customFields && typeof contact.customFields === 'object' && !Array.isArray(contact.customFields)
+    contact.customFields &&
+    typeof contact.customFields === 'object' &&
+    !Array.isArray(contact.customFields)
       ? (contact.customFields as Record<string, unknown>)
       : {};
   const companyRaw = fields.company ?? fields.companyName ?? '';

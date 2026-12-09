@@ -1,9 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  MarketingFunnelEventType,
-  PaymentStatus,
-  Prisma,
-} from '@marketingspa/database';
+import { MarketingFunnelEventType, PaymentStatus, Prisma } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AttributionDashboardQueryDto } from './dto/attribution.dto';
 
@@ -116,9 +112,7 @@ export class AttributionDashboardService {
         : Promise.resolve([]),
     ]);
 
-    const spendByCampaign = new Map(
-      spends.map((s) => [s.adCampaignId, Number(s._sum.spend ?? 0)]),
-    );
+    const spendByCampaign = new Map(spends.map((s) => [s.adCampaignId, Number(s._sum.spend ?? 0)]));
 
     // customer new/returning filter
     const customerFirstOrder = new Map<string, Date>();
@@ -144,7 +138,13 @@ export class AttributionDashboardService {
     };
     const buckets = new Map<string, Bucket>();
 
-    const ensureBucket = (key: string, label: string, adCampaignId: string | null, adId: string | null, channel: string | null) => {
+    const ensureBucket = (
+      key: string,
+      label: string,
+      adCampaignId: string | null,
+      adId: string | null,
+      channel: string | null,
+    ) => {
       let b = buckets.get(key);
       if (!b) {
         b = {
@@ -153,7 +153,7 @@ export class AttributionDashboardService {
           adCampaignId,
           adId,
           channel,
-          spend: adCampaignId ? spendByCampaign.get(adCampaignId) ?? 0 : 0,
+          spend: adCampaignId ? (spendByCampaign.get(adCampaignId) ?? 0) : 0,
           leads: 0,
           qualifiedLeads: 0,
           appointments: 0,
@@ -191,8 +191,8 @@ export class AttributionDashboardService {
         ? `ad:${attr.adId ?? 'none'}:${attr.adCampaignId ?? 'none'}`
         : `campaign:${attr.adCampaignId ?? attr.channel ?? 'unknown'}`;
       const label = groupByAd
-        ? attr.ad?.name ?? attr.externalAdId ?? 'Ad (không xác định)'
-        : attr.adCampaign?.name ?? attr.utmCampaign ?? String(attr.channel ?? 'Không xác định');
+        ? (attr.ad?.name ?? attr.externalAdId ?? 'Ad (không xác định)')
+        : (attr.adCampaign?.name ?? attr.utmCampaign ?? String(attr.channel ?? 'Không xác định'));
 
       const b = ensureBucket(
         key,
@@ -295,7 +295,10 @@ export class AttributionDashboardService {
     }
 
     const rows: AttributionRowMetrics[] = [...buckets.values()].map((b) => {
-      const { leadIdSet: _s, orderIdSet: _o, ...rest } = b;
+      const copy: Partial<typeof b> = { ...b };
+      delete copy.leadIdSet;
+      delete copy.orderIdSet;
+      const rest = copy as AttributionRowMetrics;
       rest.cpl = rest.leads > 0 ? rest.spend / rest.leads : null;
       rest.costPerAppointment = rest.appointments > 0 ? rest.spend / rest.appointments : null;
       rest.cac = rest.orders > 0 ? rest.spend / rest.orders : null;
@@ -332,8 +335,7 @@ export class AttributionDashboardService {
       totals: {
         ...totals,
         cpl: totals.leads > 0 ? totals.spend / totals.leads : null,
-        costPerAppointment:
-          totals.appointments > 0 ? totals.spend / totals.appointments : null,
+        costPerAppointment: totals.appointments > 0 ? totals.spend / totals.appointments : null,
         cac: totals.orders > 0 ? totals.spend / totals.orders : null,
         roas: totals.spend > 0 ? totals.revenue / totals.spend : null,
         estimatedProfit: totals.revenue - totals.spend,

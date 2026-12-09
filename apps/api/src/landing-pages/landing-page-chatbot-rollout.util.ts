@@ -22,7 +22,9 @@ function trialOrgAllowlist(): Set<string> {
 /** Trial gate: only listed orgs may enable/publish/use LP chatbot when LP_CHATBOT_TRIAL_ENFORCE=1. */
 export function lpChatbotOrgTrialAllowed(organizationId: string): boolean {
   if (!trialEnforced()) return true;
-  const org = String(organizationId || '').trim().toLowerCase();
+  const org = String(organizationId || '')
+    .trim()
+    .toLowerCase();
   if (!org) return false;
   return trialOrgAllowlist().has(org);
 }
@@ -31,8 +33,7 @@ export function assertLpChatbotOrgTrialAllowed(organizationId: string): void {
   if (lpChatbotOrgTrialAllowed(organizationId)) return;
   throw new BadRequestException({
     code: TRIAL_DENY_CODE,
-    message:
-      'Chatbot landing page đang thử nghiệm nội bộ. Liên hệ quản trị để được mở org canary.',
+    message: 'Chatbot landing page đang thử nghiệm nội bộ. Liên hệ quản trị để được mở org canary.',
   });
 }
 

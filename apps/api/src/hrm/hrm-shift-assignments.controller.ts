@@ -90,11 +90,7 @@ export class HrmShiftAssignmentsController {
 
   @Delete(':id')
   @RequirePermissions('hrm.attendance.write')
-  remove(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @ClientIp() ipAddress?: string,
-  ) {
+  remove(@CurrentUser() user: AuthUser, @Param('id') id: string, @ClientIp() ipAddress?: string) {
     return this.assignments.remove(user.organizationId, id, {
       userId: user.id,
       ipAddress,

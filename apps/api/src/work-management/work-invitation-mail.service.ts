@@ -3,9 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { queueWorkEvent } from './work-outbox.service';
 @Injectable()
 export class WorkInvitationMailService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
   async flush(organizationId: string, emails?: string[]) {
     const invites = await this.prisma.workWorkspaceInvitation.findMany({
       where: {
@@ -19,7 +17,11 @@ export class WorkInvitationMailService {
       take: 100,
     });
     for (const invite of invites) {
-      await this.prisma.$transaction(tx => queueWorkEvent(tx, organizationId, 'invitation-email:' + invite.id, 'INVITATION_EMAIL', { invitationId: invite.id }));
+      await this.prisma.$transaction((tx) =>
+        queueWorkEvent(tx, organizationId, 'invitation-email:' + invite.id, 'INVITATION_EMAIL', {
+          invitationId: invite.id,
+        }),
+      );
     }
   }
 }

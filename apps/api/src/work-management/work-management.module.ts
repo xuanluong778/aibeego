@@ -34,7 +34,17 @@ import { BillingModule } from '../billing/billing.module';
 
 @Module({
   imports: [EventsModule, BillingModule],
-  controllers: [WorkManagementController, WorkWorkspaceController, WorkAutomationController, WorkAiController,WorkPlanController,WorkAssignmentController,WorkIntegrationController,WorkReportController,WorkOperationsController],
+  controllers: [
+    WorkManagementController,
+    WorkWorkspaceController,
+    WorkAutomationController,
+    WorkAiController,
+    WorkPlanController,
+    WorkAssignmentController,
+    WorkIntegrationController,
+    WorkReportController,
+    WorkOperationsController,
+  ],
   providers: [
     AuthMailService,
     WorkInvitationMailService,
@@ -58,6 +68,12 @@ import { BillingModule } from '../billing/billing.module';
     WorkInsightsService,
     WorkManagementSchemaService,
   ],
-  exports: [WorkManagementService, WorkCollabService, WorkInsightsService,WorkOutboxService,WorkWorkspaceService],
+  exports: [
+    WorkManagementService,
+    WorkCollabService,
+    WorkInsightsService,
+    WorkOutboxService,
+    WorkWorkspaceService,
+  ],
 })
 export class WorkManagementModule {}

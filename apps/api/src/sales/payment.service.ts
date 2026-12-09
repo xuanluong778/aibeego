@@ -1,13 +1,5 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import {
-  Prisma,
-  SalesPaymentKind,
-  SalesPaymentStatus,
-} from '@marketingspa/database';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma, SalesPaymentKind, SalesPaymentStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import {
@@ -117,7 +109,11 @@ export class SalesPaymentService {
       if (cached) {
         const order = await tx.salesOrder.findFirstOrThrow({
           where: { id: orderId, organizationId },
-          include: { payments: true, items: true, customer: { select: { id: true, name: true, phone: true } } },
+          include: {
+            payments: true,
+            items: true,
+            customer: { select: { id: true, name: true, phone: true } },
+          },
         });
         return this.serializeOrderMoney(order);
       }
@@ -156,7 +152,12 @@ export class SalesPaymentService {
           amountPaid: this.decimal(nextPaid),
           paymentStatus: status,
           paymentMethod: method ?? undefined,
-          paidAt: status === SalesPaymentStatus.PAID ? paidAt : row.payment_status === SalesPaymentStatus.PAID ? undefined : paidAt,
+          paidAt:
+            status === SalesPaymentStatus.PAID
+              ? paidAt
+              : row.payment_status === SalesPaymentStatus.PAID
+                ? undefined
+                : paidAt,
           transactionRef: txRef ?? undefined,
         },
         include: {
@@ -242,7 +243,11 @@ export class SalesPaymentService {
       if (cached) {
         const order = await tx.salesOrder.findFirstOrThrow({
           where: { id: orderId, organizationId },
-          include: { payments: true, items: true, customer: { select: { id: true, name: true, phone: true } } },
+          include: {
+            payments: true,
+            items: true,
+            customer: { select: { id: true, name: true, phone: true } },
+          },
         });
         return this.serializeOrderMoney(order);
       }

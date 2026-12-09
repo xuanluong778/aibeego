@@ -279,7 +279,10 @@ export class GoogleAdsApiService {
     customerId: string,
     query: string,
     loginCustomerId?: string | null,
-  ): Promise<{ results?: Array<Record<string, unknown>>; error?: { message?: string; status?: string } }> {
+  ): Promise<{
+    results?: Array<Record<string, unknown>>;
+    error?: { message?: string; status?: string };
+  }> {
     const cid = normalizeGoogleCustomerId(customerId);
     const res = await fetch(
       `https://googleads.googleapis.com/${this.apiVersion()}/customers/${cid}/googleAds:search`,
@@ -341,9 +344,7 @@ export class GoogleAdsApiService {
       body,
       requestIdHeader,
     });
-    this.logger.warn(
-      `Google Ads API error ${formatGoogleAdsLogLine(parsed, this.apiVersion())}`,
-    );
+    this.logger.warn(`Google Ads API error ${formatGoogleAdsLogLine(parsed, this.apiVersion())}`);
 
     const userMsg = formatGoogleAdsUserMessage(parsed);
     if (

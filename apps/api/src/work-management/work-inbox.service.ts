@@ -117,7 +117,7 @@ export class WorkInboxService {
     }
     let unreadCount = 0,
       afterId: string | undefined;
-    while (true) {
+    for (;;) {
       const rows = await this.prisma.workNotification.findMany({
         where: {
           AND: [recipient, { isRead: false }, ...(afterId ? [{ id: { gt: afterId } }] : [])],

@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   AdsActionRequestStatus,
@@ -658,7 +653,7 @@ export class PlatformAdminOpsService {
                 role: r.user.role.code,
               }
             : null,
-          reason: typeof meta.reason === 'string' ? meta.reason : meta.note ?? null,
+          reason: typeof meta.reason === 'string' ? meta.reason : (meta.note ?? null),
           before: meta.before ?? null,
           after: meta.after ?? null,
           result: meta.result ?? null,

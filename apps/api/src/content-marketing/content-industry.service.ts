@@ -18,17 +18,23 @@ import {
   normalizeIndustrySearch,
 } from './content-industry.constants';
 
-export { SPA_BEAUTY_INDUSTRY_ID, SPA_BEAUTY_INDUSTRY_NAME, SPA_BEAUTY_SLUG } from './content-industry.constants';
+export {
+  SPA_BEAUTY_INDUSTRY_ID,
+  SPA_BEAUTY_INDUSTRY_NAME,
+  SPA_BEAUTY_SLUG,
+} from './content-industry.constants';
 
 function slugifyName(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/đ/g, 'd')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80) || `industry-${Date.now()}`;
+  return (
+    name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/đ/g, 'd')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 80) || `industry-${Date.now()}`
+  );
 }
 
 @Injectable()
@@ -129,7 +135,9 @@ export class ContentIndustryService {
         user.role === SYSTEM_ROLES.OWNER ||
         user.role === SYSTEM_ROLES.MANAGER;
       if (!can) {
-        throw new ForbiddenException('Chỉ OWNER/MANAGER/SUPER_ADMIN được đặt ngành mặc định cho tổ chức');
+        throw new ForbiddenException(
+          'Chỉ OWNER/MANAGER/SUPER_ADMIN được đặt ngành mặc định cho tổ chức',
+        );
       }
     }
 

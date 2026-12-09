@@ -59,10 +59,7 @@ export function missingRequiredPageScopes(granted: string[]): string[] {
   return AUTO_POST_REQUIRED_PAGE_SCOPES.filter((s) => !set.has(s));
 }
 
-export function mergeGrantedScopes(
-  fromPermissions: string[],
-  fromDebugToken?: string[],
-): string[] {
+export function mergeGrantedScopes(fromPermissions: string[], fromDebugToken?: string[]): string[] {
   return [...new Set([...fromPermissions, ...(fromDebugToken ?? [])].filter(Boolean))];
 }
 
@@ -73,9 +70,7 @@ export function parseMetaPageAccount(raw: RawMetaPage): MetaPageAccountParsed | 
   if (!id || !name) return null;
 
   const pictureUrl = raw.picture?.data?.url ?? raw.picture?.url ?? null;
-  const tasks = Array.isArray(raw.tasks)
-    ? raw.tasks.map((t) => String(t)).filter(Boolean)
-    : [];
+  const tasks = Array.isArray(raw.tasks) ? raw.tasks.map((t) => String(t)).filter(Boolean) : [];
 
   return {
     id,

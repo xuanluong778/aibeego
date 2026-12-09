@@ -1,7 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@marketingspa/database';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { MarketingContextDatasourceResult, MarketingContextTimeRange } from './marketing-context.types';
+import type {
+  MarketingContextDatasourceResult,
+  MarketingContextTimeRange,
+} from './marketing-context.types';
 
 type DateRange = { from: Date; to: Date };
 
@@ -74,10 +77,7 @@ export class MarketingContextDatasourcesService {
       this.prisma.lead.count({
         where: {
           ...where,
-          OR: [
-            { slaBreached: true },
-            { assignedToId: null, lastContactedAt: null },
-          ],
+          OR: [{ slaBreached: true }, { assignedToId: null, lastContactedAt: null }],
         },
       }),
     ]);

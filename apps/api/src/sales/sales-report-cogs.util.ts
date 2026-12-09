@@ -53,8 +53,7 @@ export function rollupMovementCogs(
     cogsEstimatedQty: 0,
     cogsNet: 0,
   };
-  const sign = (t: SalesStockMovementType) =>
-    t === SalesStockMovementType.OUTBOUND ? 1 : -1;
+  const sign = (t: SalesStockMovementType) => (t === SalesStockMovementType.OUTBOUND ? 1 : -1);
 
   for (const m of movements) {
     const s = sign(m.type);

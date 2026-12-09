@@ -43,7 +43,10 @@ async function main() {
 
   const spaSug = await buildIndustrySuggestions({ industryName: 'Spa/Làm đẹp' });
   assert(spaSug.source === 'catalog', 'spa catalog');
-  assert(spaSug.hashtags.some((h) => /spa/i.test(h)), 'spa hashtags');
+  assert(
+    spaSug.hashtags.some((h) => /spa/i.test(h)),
+    'spa hashtags',
+  );
 
   const techSug = await buildIndustrySuggestions({ industryName: 'Công nghệ' });
   assert(techSug.source === 'catalog', 'tech catalog');
@@ -53,7 +56,10 @@ async function main() {
   assert(eduSug.topics.length >= 3, 'edu topics');
 
   const foodSug = await buildIndustrySuggestions({ industryName: 'Ẩm thực' });
-  assert(foodSug.ctas.some((c) => /đặt bàn|order|ship|check-in/i.test(c)), 'food cta');
+  assert(
+    foodSug.ctas.some((c) => /đặt bàn|order|ship|check-in/i.test(c)),
+    'food cta',
+  );
 
   const customSug = await buildIndustrySuggestions({ customIndustry: 'Xe máy điện' });
   assert(customSug.isCustom, 'custom flag');

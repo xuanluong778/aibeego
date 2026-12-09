@@ -27,13 +27,13 @@ export function buildRagQuery(...parts: Array<string | null | undefined>): strin
 }
 
 /** Format hits thành block đưa vào system/user prompt. */
-export function formatRagForPrompt(
-  hits: RagPromptHit[],
-  mode: RagPromptMode = 'content',
-): string {
+export function formatRagForPrompt(hits: RagPromptHit[], mode: RagPromptMode = 'content'): string {
   if (!hits.length) return '';
   const body = hits
-    .map((h, i) => `[KB ${i + 1}: ${h.title}] URL: ${h.url || 'Tài liệu nhập tay'}; Cập nhật: ${h.updatedAt || 'chưa rõ'}\n${h.content.slice(0, 2100)}`)
+    .map(
+      (h, i) =>
+        `[KB ${i + 1}: ${h.title}] URL: ${h.url || 'Tài liệu nhập tay'}; Cập nhật: ${h.updatedAt || 'chưa rõ'}\n${h.content.slice(0, 2100)}`,
+    )
     .join('\n\n')
     .slice(0, 10000);
 
@@ -68,10 +68,7 @@ export function prependKnowledgeToMessages(
  * Proxy OpenAiService: mọi chatCompletion / chatCompletionWithTools
  * tự gắn Knowledge Base — dùng cho content/auto-post mà không sửa từng logic file.
  */
-export function withKnowledgeOpenAi(
-  openai: OpenAiService,
-  knowledgeBlock: string,
-): OpenAiService {
+export function withKnowledgeOpenAi(openai: OpenAiService, knowledgeBlock: string): OpenAiService {
   const block = knowledgeBlock.trim();
   if (!block) return openai;
 

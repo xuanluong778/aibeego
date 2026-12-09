@@ -37,9 +37,7 @@ export function parseMetaUsageHeader(
     const totalCputime = Number(parsed.total_cputime ?? parsed.totalCputime ?? 0) || 0;
     const totalTime = Number(parsed.total_time ?? parsed.totalTime ?? 0) || 0;
     const nearLimit =
-      callCount >= NEAR_LIMIT_PCT ||
-      totalCputime >= NEAR_LIMIT_PCT ||
-      totalTime >= NEAR_LIMIT_PCT;
+      callCount >= NEAR_LIMIT_PCT || totalCputime >= NEAR_LIMIT_PCT || totalTime >= NEAR_LIMIT_PCT;
     return { callCount, totalCputime, totalTime, nearLimit, source };
   } catch {
     return null;
@@ -87,10 +85,7 @@ export function isPermanentMetaError(err: {
   return false;
 }
 
-export function isRateLimitMetaError(err: {
-  message?: string;
-  code?: number;
-}): boolean {
+export function isRateLimitMetaError(err: { message?: string; code?: number }): boolean {
   const code = err.code;
   const m = String(err.message ?? '').toLowerCase();
   return (
@@ -154,7 +149,7 @@ export async function metaGraphFetchJson<T>(
     if (attempt > 0) options?.onRetry?.();
     try {
       const headers: Record<string, string> = { ...(options?.headers ?? {}) };
-      let body = options?.body ?? null;
+      const body = options?.body ?? null;
       if (accessToken && method === 'POST') {
         // form body already may include token; don't duplicate in logs
         if (body instanceof URLSearchParams && !body.has('access_token')) {

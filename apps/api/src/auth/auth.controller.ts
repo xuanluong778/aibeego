@@ -72,6 +72,17 @@ function authMeta(req: Request, ip?: string, bodyCode?: string) {
   };
 }
 
+function stripRefreshCookie<T extends { refreshToken: string }>(
+  res: Response,
+  result: T,
+  config: ConfigService,
+): Omit<T, 'refreshToken'> {
+  setRefreshCookie(res, result.refreshToken, config);
+  const body = { ...result } as Omit<T, 'refreshToken'> & { refreshToken?: string };
+  delete body.refreshToken;
+  return body;
+}
+
 @Controller('auth')
 @SkipSubscription()
 export class AuthController {
@@ -88,9 +99,7 @@ export class AuthController {
     @ClientIp() ip?: string,
   ) {
     const result = await this.authService.register(dto, authMeta(req, ip));
-    setRefreshCookie(res, result.refreshToken, this.config);
-    const { refreshToken: _rt, ...body } = result;
-    return body;
+    return stripRefreshCookie(res, result, this.config);
   }
 
   /** Gửi OTP đăng ký (chưa tạo tài khoản) */
@@ -122,9 +131,7 @@ export class AuthController {
       dto.otp,
       authMeta(req, ip),
     );
-    setRefreshCookie(res, result.refreshToken, this.config);
-    const { refreshToken: _rt, ...body } = result;
-    return body;
+    return stripRefreshCookie(res, result, this.config);
   }
 
   @Post('login')
@@ -135,9 +142,7 @@ export class AuthController {
     @ClientIp() ip?: string,
   ) {
     const result = await this.authService.login(dto, authMeta(req, ip));
-    setRefreshCookie(res, result.refreshToken, this.config);
-    const { refreshToken: _rt, ...body } = result;
-    return body;
+    return stripRefreshCookie(res, result, this.config);
   }
 
   @Post('google')
@@ -151,9 +156,7 @@ export class AuthController {
       ...authMeta(req, ip, dto.referralCode),
       invitationId: dto.invitationId,
     });
-    setRefreshCookie(res, result.refreshToken, this.config);
-    const { refreshToken: _rt, ...body } = result;
-    return body;
+    return stripRefreshCookie(res, result, this.config);
   }
 
   @Get('sessions')
@@ -175,9 +178,7 @@ export class AuthController {
       dto.challengeToken,
       dto.revokeSessionIds,
     );
-    setRefreshCookie(res, result.refreshToken, this.config);
-    const { refreshToken: _rt, ...body } = result;
-    return body;
+    return stripRefreshCookie(res, result, this.config);
   }
   @Post('refresh')
   async refresh(
@@ -198,9 +199,7 @@ export class AuthController {
     if (holdMs > 0 && req.headers['x-auth-session-qa-hold'] === '1') {
       await new Promise((resolve) => setTimeout(resolve, holdMs));
     }
-    setRefreshCookie(res, result.refreshToken, this.config);
-    const { refreshToken: _rt, ...body } = result;
-    return body;
+    return stripRefreshCookie(res, result, this.config);
   }
 
   @Post('logout')

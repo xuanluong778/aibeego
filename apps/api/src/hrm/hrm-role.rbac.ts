@@ -26,7 +26,10 @@ export function roleAuthorityRank(code: string | null | undefined): number {
   return RANK[canonical] ?? 40;
 }
 
-export function roleCodesEqual(current: string | null | undefined, next: string | null | undefined) {
+export function roleCodesEqual(
+  current: string | null | undefined,
+  next: string | null | undefined,
+) {
   if (!current || !next) return false;
   return canonicalizeRoleCode(current) === canonicalizeRoleCode(next);
 }

@@ -101,7 +101,12 @@ export function defaultPermissionCodesForRole(roleCode: string): string[] {
   const hrmRead = HRM_PERMISSION_DEFS.filter((p) => p.code.endsWith('.read')).map((p) => p.code);
   const hrmAll = HRM_PERMISSION_DEFS.map((p) => p.code);
   const workAll = WORK_PERMISSION_DEFS.map((p) => p.code);
-  const workStaff = ['work.project.read', 'work.project.write', 'work.task.read', 'work.task.write'];
+  const workStaff = [
+    'work.project.read',
+    'work.project.write',
+    'work.task.read',
+    'work.task.write',
+  ];
   const crmRead = ['customer.read', 'lead.read', 'order.read', 'report.view'];
   const crmWrite = ['customer.write', 'lead.write', 'order.write'];
   /** Vận hành kho/thu — không gồm giá vốn, lợi nhuận, hoàn tiền, xuất báo cáo. */

@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, SalesPurchaseOrderStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -118,10 +114,7 @@ export class SalesPurchaseService {
 
   // ── Purchase Orders ──────────────────────────────────────────────────────
 
-  async listPurchaseOrders(
-    organizationId: string,
-    query: PaginationDto & { status?: string },
-  ) {
+  async listPurchaseOrders(organizationId: string, query: PaginationDto & { status?: string }) {
     const { page, pageSize, skip, take } = getPaginationParams(query);
     const where: Prisma.SalesPurchaseOrderWhereInput = { organizationId };
     if (query.status) where.status = query.status as SalesPurchaseOrderStatus;
@@ -435,7 +428,9 @@ export class SalesPurchaseService {
       if (!raw.purchaseOrderItemId && !raw.productId) {
         throw new BadRequestException('Mỗi dòng nhận cần purchaseOrderItemId hoặc productId');
       }
-      const key = raw.purchaseOrderItemId ? `id:${raw.purchaseOrderItemId}` : `pid:${raw.productId}`;
+      const key = raw.purchaseOrderItemId
+        ? `id:${raw.purchaseOrderItemId}`
+        : `pid:${raw.productId}`;
       keyCounts.set(key, (keyCounts.get(key) ?? 0) + 1);
     }
     for (const [key, count] of keyCounts) {

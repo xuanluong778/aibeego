@@ -7,7 +7,11 @@ import { PermissionsGuard } from '../../common/guards/permissions.guard';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { AuthUser } from '../../common/interfaces/auth-user.interface';
-import { SelectGoogleAccountsDto, SelectGoogleCustomerDto, SyncGoogleAdsDto } from './dto/google-ads.dto';
+import {
+  SelectGoogleAccountsDto,
+  SelectGoogleCustomerDto,
+  SyncGoogleAdsDto,
+} from './dto/google-ads.dto';
 
 @Controller('ad-performance/google')
 export class GoogleAdsController {

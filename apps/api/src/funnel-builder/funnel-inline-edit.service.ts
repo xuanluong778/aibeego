@@ -77,11 +77,7 @@ export class FunnelInlineEditService {
     };
   }
 
-  async saveInlineContent(
-    user: AuthUser,
-    recommendationId: string,
-    rawPatch: unknown,
-  ) {
+  async saveInlineContent(user: AuthUser, recommendationId: string, rawPatch: unknown) {
     if (!this.canEditFunnel(user)) {
       throw new ForbiddenException('Không có quyền chỉnh sửa phễu');
     }
@@ -132,18 +128,20 @@ export class FunnelInlineEditService {
   }
 
   diffDraftVsLive(recommendationId: string, organizationId: string) {
-    return this.prisma.funnelRecommendation.findFirst({
-      where: { id: recommendationId, organizationId },
-      select: { completeSpec: true, publishedSpec: true, status: true },
-    }).then((rec) => {
-      if (!rec?.completeSpec || !rec.publishedSpec || rec.status !== 'ACTIVE') return [];
-      try {
-        const before = parseFunnelCompleteSpec(rec.publishedSpec);
-        const after = parseFunnelCompleteSpec(rec.completeSpec);
-        return diffFunnelCompleteSpecs(before, after);
-      } catch {
-        return [{ path: 'spec', before: 'invalid', after: 'invalid' }];
-      }
-    });
+    return this.prisma.funnelRecommendation
+      .findFirst({
+        where: { id: recommendationId, organizationId },
+        select: { completeSpec: true, publishedSpec: true, status: true },
+      })
+      .then((rec) => {
+        if (!rec?.completeSpec || !rec.publishedSpec || rec.status !== 'ACTIVE') return [];
+        try {
+          const before = parseFunnelCompleteSpec(rec.publishedSpec);
+          const after = parseFunnelCompleteSpec(rec.completeSpec);
+          return diffFunnelCompleteSpecs(before, after);
+        } catch {
+          return [{ path: 'spec', before: 'invalid', after: 'invalid' }];
+        }
+      });
   }
 }

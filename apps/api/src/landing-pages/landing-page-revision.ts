@@ -52,13 +52,15 @@ export function decideLandingPageAutosave(input: {
     if (input.incomingRevision != null && input.incomingRevision < stored) {
       return { action: 'reject', storedRevision: stored };
     }
-    const incoming = input.incomingRevision == null ? stored : Math.max(0, Math.floor(input.incomingRevision));
+    const incoming =
+      input.incomingRevision == null ? stored : Math.max(0, Math.floor(input.incomingRevision));
     if (incoming <= stored) return { action: 'unchanged', nextRevision: stored };
     return { action: 'accept', nextRevision: incoming };
   }
   const base = Math.max(0, Math.floor(input.baseRevision));
   if (base !== stored) return { action: 'reject', storedRevision: stored };
-  const incoming = input.incomingRevision == null ? stored + 1 : Math.max(0, Math.floor(input.incomingRevision));
+  const incoming =
+    input.incomingRevision == null ? stored + 1 : Math.max(0, Math.floor(input.incomingRevision));
   if (incoming <= stored) return { action: 'unchanged', nextRevision: stored };
   return { action: 'accept', nextRevision: Math.max(stored + 1, incoming) };
 }

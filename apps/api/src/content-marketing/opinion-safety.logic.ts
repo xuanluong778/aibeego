@@ -41,7 +41,8 @@ export function anonymizeNames(text: string, names: string[]): string {
   let out = text;
   const sorted = [...names].sort((a, b) => b.length - a.length);
   sorted.forEach((name, i) => {
-    const label = i === 0 ? 'nhân vật A' : i === 1 ? 'nhân vật B' : `nhân vật ${String.fromCharCode(65 + i)}`;
+    const label =
+      i === 0 ? 'nhân vật A' : i === 1 ? 'nhân vật B' : `nhân vật ${String.fromCharCode(65 + i)}`;
     const re = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu');
     out = out.replace(re, label);
   });

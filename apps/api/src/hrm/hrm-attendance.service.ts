@@ -14,7 +14,6 @@ import {
   AttendancePunchType,
   LeaveRequestStatus,
   Prisma,
-  TimesheetStatus,
 } from '@marketingspa/database';
 import { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
@@ -249,10 +248,7 @@ export class HrmAttendanceService {
     };
   }
 
-  async getTodayPunchState(
-    organizationId: string,
-    user: Pick<AuthUser, 'role' | 'employeeId'>,
-  ) {
+  async getTodayPunchState(organizationId: string, user: Pick<AuthUser, 'role' | 'employeeId'>) {
     if (!user.employeeId) {
       return { employeeId: null, workDate: null, canCheckIn: false, canCheckOut: false, day: null };
     }
@@ -290,9 +286,7 @@ export class HrmAttendanceService {
   async punch(organizationId: string, dto: AttendancePunchDto, actor?: ActorWithRole) {
     const scope = await this.scopeFor(
       organizationId,
-      actor?.role
-        ? { role: actor.role, employeeId: actor.employeeId }
-        : undefined,
+      actor?.role ? { role: actor.role, employeeId: actor.employeeId } : undefined,
     );
 
     const employeeId = dto.employeeId ?? actor?.employeeId ?? undefined;
@@ -626,10 +620,7 @@ export class HrmAttendanceService {
       );
     }
 
-    if (
-      dto.status === undefined &&
-      (dto.checkInAt !== undefined || dto.checkOutAt !== undefined)
-    ) {
+    if (dto.status === undefined && (dto.checkInAt !== undefined || dto.checkOutAt !== undefined)) {
       if (nextCheckIn && nextCheckOut) {
         data.status = AttendanceDayStatus.PRESENT;
       } else if (nextCheckIn || nextCheckOut) {
@@ -781,11 +772,7 @@ export class HrmAttendanceService {
     return adjustment;
   }
 
-  async createQrToken(
-    organizationId: string,
-    dto: CreateAttendanceQrTokenDto,
-    actor?: HrmActor,
-  ) {
+  async createQrToken(organizationId: string, dto: CreateAttendanceQrTokenDto, actor?: HrmActor) {
     const rawToken = randomBytes(24).toString('hex');
     const tokenHash = this.hashToken(rawToken);
 

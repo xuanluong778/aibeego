@@ -18,10 +18,7 @@ import { REDIS_CLIENT } from '../redis/redis.constants';
 import { QueueEnqueueService } from '../common/services/queue-enqueue.service';
 import { AutoPostFacebookService } from './auto-post-facebook.service';
 import { AutoPostMetaService } from './auto-post-meta.service';
-import {
-  generateAutoPostContent,
-  rewriteAutoPostContent,
-} from './auto-post-ai.logic';
+import { generateAutoPostContent, rewriteAutoPostContent } from './auto-post-ai.logic';
 import {
   buildFacebookPostUrl,
   friendlyPublishError,
@@ -33,10 +30,7 @@ import {
   canUseServerEnvFanpage,
   parseMetaFanpageAllowedOrgIds,
 } from '../meta-fanpage/meta-fanpage-access';
-import {
-  acquireAutoPostPublishLock,
-  releaseAutoPostPublishLock,
-} from './auto-post-publish-lock';
+import { acquireAutoPostPublishLock, releaseAutoPostPublishLock } from './auto-post-publish-lock';
 import { MetaGraphMetricsService } from './meta-graph-metrics.service';
 import type {
   GenerateAutoPostDto,
@@ -79,7 +73,7 @@ export class AutoPostService {
   status(user?: AuthUser) {
     const metaConfigured = Boolean(
       (process.env.META_APP_ID || process.env.FACEBOOK_APP_ID) &&
-        (process.env.META_APP_SECRET || process.env.FACEBOOK_APP_SECRET),
+      (process.env.META_APP_SECRET || process.env.FACEBOOK_APP_SECRET),
     );
     const metaLoginConfigIdValue =
       process.env.META_LOGIN_CONFIG_ID?.trim() ||
@@ -92,8 +86,7 @@ export class AutoPostService {
     );
     const oauthConnectionEnabled =
       (process.env.OAUTH_CONNECTION ?? '').trim().toLowerCase() === 'true';
-    const oauthCanary =
-      (process.env.AUTO_POST_OAUTH_CANARY ?? '').trim().toLowerCase() === 'true';
+    const oauthCanary = (process.env.AUTO_POST_OAUTH_CANARY ?? '').trim().toLowerCase() === 'true';
 
     const allowedOrgIds = parseMetaFanpageAllowedOrgIds((k) => process.env[k]);
     const canUseServerEnv = user
@@ -104,8 +97,7 @@ export class AutoPostService {
       : false;
 
     // USER: chỉ biết có thể kết nối Facebook hay không — không lộ env/config kỹ thuật
-    const facebookConnectAvailable =
-      oauthConnectionEnabled && metaConfigured && metaLoginConfigId;
+    const facebookConnectAvailable = oauthConnectionEnabled && metaConfigured && metaLoginConfigId;
 
     const publicStatus = {
       aiConfigured: this.openai.isConfigured(),
@@ -122,8 +114,7 @@ export class AutoPostService {
       metaConfigured,
       metaLoginConfigId,
       metaLoginConfigIdValue,
-      metaAppId:
-        process.env.META_APP_ID?.trim() || process.env.FACEBOOK_APP_ID?.trim() || null,
+      metaAppId: process.env.META_APP_ID?.trim() || process.env.FACEBOOK_APP_ID?.trim() || null,
       metaPageEnvConfigured,
       canUseServerEnv: true,
       oauthConnectionEnabled,
@@ -244,15 +235,8 @@ export class AutoPostService {
       let pageId: string;
       let accessToken: string;
       try {
-        const tok = await this.facebook.getPageAccessToken(
-          userId,
-          organizationId,
-          fanpageId,
-        );
-        const usable = await this.meta.assertPageTokenUsable(
-          tok.pageId,
-          tok.accessToken,
-        );
+        const tok = await this.facebook.getPageAccessToken(userId, organizationId, fanpageId);
+        const usable = await this.meta.assertPageTokenUsable(tok.pageId, tok.accessToken);
         if (!usable) {
           this.logger.warn(`purge: page token not usable for fanpage ${fanpageId}`);
           continue;
@@ -272,11 +256,7 @@ export class AutoPostService {
       const oldestMs = times.length ? Math.min(...times) : Date.now() - 7 * 86400_000;
       const sinceUnix = Math.floor(oldestMs / 1000) - 86400;
 
-      const liveIds = await this.meta.listPublishedPostIds(
-        pageId,
-        accessToken,
-        sinceUnix,
-      );
+      const liveIds = await this.meta.listPublishedPostIds(pageId, accessToken, sinceUnix);
       if (!liveIds) continue;
 
       for (const post of posts) {
@@ -310,10 +290,7 @@ export class AutoPostService {
 
   async deletePost(userId: string, organizationId: string, id: string) {
     const post = await this.requireOwnedPost(userId, organizationId, id);
-    if (
-      post.status === AutoPostStatus.PUBLISHING ||
-      post.status === AutoPostStatus.PUBLISHED
-    ) {
+    if (post.status === AutoPostStatus.PUBLISHING || post.status === AutoPostStatus.PUBLISHED) {
       throw new BadRequestException('Không thể xóa bài đã/đang đăng');
     }
     await this.prisma.autoPost.delete({ where: { id } });
@@ -326,11 +303,7 @@ export class AutoPostService {
    * - Idempotent theo từng post/page
    * - Không fallback SERVER_ENV
    */
-  async publishNow(
-    userId: string,
-    organizationId: string,
-    dto: PublishAutoPostDto | string,
-  ) {
+  async publishNow(userId: string, organizationId: string, dto: PublishAutoPostDto | string) {
     const postId = typeof dto === 'string' ? dto : dto.postId;
     const fanpageIds = typeof dto === 'string' ? undefined : dto.fanpageIds;
 
@@ -342,12 +315,7 @@ export class AutoPostService {
       fanpageIds,
     );
 
-    const postIds = await this.ensurePostsForFanpages(
-      userId,
-      organizationId,
-      source,
-      targets,
-    );
+    const postIds = await this.ensurePostsForFanpages(userId, organizationId, source, targets);
 
     const items = [];
     for (const id of postIds) {
@@ -372,12 +340,7 @@ export class AutoPostService {
       source.fanpageId,
       dto.fanpageIds,
     );
-    const postIds = await this.ensurePostsForFanpages(
-      userId,
-      organizationId,
-      source,
-      targets,
-    );
+    const postIds = await this.ensurePostsForFanpages(userId, organizationId, source, targets);
 
     const items = [];
     for (const id of postIds) {
@@ -579,7 +542,9 @@ export class AutoPostService {
       },
     });
     if (pages.length !== ids.length) {
-      throw new NotFoundException('Một hoặc nhiều Fanpage không tồn tại hoặc không thuộc tổ chức của bạn');
+      throw new NotFoundException(
+        'Một hoặc nhiều Fanpage không tồn tại hoặc không thuộc tổ chức của bạn',
+      );
     }
     // Preserve requested order
     const byId = new Map(pages.map((p) => [p.id, p]));
@@ -909,11 +874,7 @@ export class AutoPostService {
     };
   }
 
-  private async resolveFanpage(
-    userId: string,
-    organizationId: string,
-    fanpageId?: string,
-  ) {
+  private async resolveFanpage(userId: string, organizationId: string, fanpageId?: string) {
     if (!fanpageId) return null;
     const page = await this.prisma.autoPostFacebookPage.findFirst({
       where: { id: fanpageId, userId, connection: { organizationId } },
@@ -966,8 +927,7 @@ export class AutoPostService {
       customIndustry: post.customIndustry ?? null,
       facebookPermalink: post.facebookPermalink ?? null,
       facebookPostUrl:
-        post.facebookPermalink ||
-        buildFacebookPostUrl(post.facebookPostId, post.fanpagePageId),
+        post.facebookPermalink || buildFacebookPostUrl(post.facebookPostId, post.fanpagePageId),
       scheduledAt: post.scheduledAt?.toISOString() ?? null,
       publishedAt: post.publishedAt?.toISOString() ?? null,
       approvedAt: post.approvedAt?.toISOString() ?? null,

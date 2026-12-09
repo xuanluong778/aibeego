@@ -18,7 +18,10 @@ export const AUTOPILOT_BUDGET_PRESETS = [
 
 export const VN_PROVINCES: Array<{ name: string; aliases: string[] }> = [
   { name: 'Hà Nội', aliases: ['ha noi', 'hn'] },
-  { name: 'TP.HCM', aliases: ['ho chi minh', 'hcm', 'sài gòn', 'sai gon', 'thành phố hồ chí minh', 'tphcm'] },
+  {
+    name: 'TP.HCM',
+    aliases: ['ho chi minh', 'hcm', 'sài gòn', 'sai gon', 'thành phố hồ chí minh', 'tphcm'],
+  },
   { name: 'Đà Nẵng', aliases: ['da nang', 'dn'] },
   { name: 'Hải Phòng', aliases: ['hai phong'] },
   { name: 'Cần Thơ', aliases: ['can tho'] },

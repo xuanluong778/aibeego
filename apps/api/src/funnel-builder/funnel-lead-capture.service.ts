@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ChatbotBotStatus, ChatbotSourceType } from '@marketingspa/database';
 import {
   funnelChatbotGreetingFromFlow,
@@ -101,8 +96,7 @@ export class FunnelLeadCaptureService {
     const attribution = {
       ...(dto.attribution ?? {}),
       utmSource:
-        (typeof dto.attribution?.utmSource === 'string' && dto.attribution.utmSource) ||
-        'funnel',
+        (typeof dto.attribution?.utmSource === 'string' && dto.attribution.utmSource) || 'funnel',
       utmMedium:
         (typeof dto.attribution?.utmMedium === 'string' && dto.attribution.utmMedium) ||
         'lead_form',

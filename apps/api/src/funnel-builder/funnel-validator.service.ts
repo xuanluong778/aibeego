@@ -54,7 +54,9 @@ export class FunnelValidatorService {
     }
   }
 
-  async explain(result: FunnelValidatorResult): Promise<{ explanation: string; source: 'ai' | 'rules' }> {
+  async explain(
+    result: FunnelValidatorResult,
+  ): Promise<{ explanation: string; source: 'ai' | 'rules' }> {
     if (!this.openAi.isConfigured()) {
       return {
         explanation: buildFunnelValidatorExplanation(result),
@@ -74,12 +76,14 @@ export class FunnelValidatorService {
             { score: v.score, max: v.max, issues: v.issues },
           ]),
         ),
-        failedChecks: result.checks.filter((c) => !c.passed).map((c) => ({
-          id: c.id,
-          label: c.label,
-          message: c.message,
-          hint: c.hint,
-        })),
+        failedChecks: result.checks
+          .filter((c) => !c.passed)
+          .map((c) => ({
+            id: c.id,
+            label: c.label,
+            message: c.message,
+            hint: c.hint,
+          })),
       };
 
       const text = await this.openAi.chatCompletion({

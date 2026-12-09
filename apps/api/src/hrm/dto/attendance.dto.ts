@@ -9,11 +9,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import {
-  AttendanceDayStatus,
-  AttendanceMethod,
-  AttendancePunchType,
-} from '@marketingspa/database';
+import { AttendanceDayStatus, AttendanceMethod, AttendancePunchType } from '@marketingspa/database';
 import { Type } from 'class-transformer';
 
 export class AttendancePunchDto {

@@ -3,10 +3,7 @@
  * Kept separate so Advanced / Personal / facebook-policy stay untouched.
  */
 import type { OpenAiService } from '../openai/openai.service';
-import {
-  getAdObjectiveConfig,
-  normalizeAdObjective,
-} from './ad-objective-config';
+import { getAdObjectiveConfig, normalizeAdObjective } from './ad-objective-config';
 import {
   buildFullIndustryPromptContext,
   industryExpertIntro,
@@ -68,19 +65,15 @@ Bằng chứng: ${s?.proof ?? ''}
 }
 
 function templateExtras(dto: GenerateContentDto, kind: 'product' | 'service'): AdGenerateExtras {
-  const name =
-    (kind === 'product' ? dto.product?.name : dto.service?.name) || dto.productService;
+  const name = (kind === 'product' ? dto.product?.name : dto.service?.name) || dto.productService;
   const brand = dto.brandName?.trim() || '';
-  const offer =
-    (kind === 'product' ? dto.product?.offer : dto.service?.offer) || dto.offer || '';
+  const offer = (kind === 'product' ? dto.product?.offer : dto.service?.offer) || dto.offer || '';
   const benefit =
     (kind === 'product' ? dto.product?.benefits : dto.service?.expectedBenefits) ||
     dto.benefits ||
     '';
   const cta = dto.cta || 'Inbox "TƯ VẤN" để nhận tư vấn';
-  const headline = brand
-    ? `${brand} — ${name}`.slice(0, 80)
-    : `${name}`.slice(0, 80);
+  const headline = brand ? `${brand} — ${name}`.slice(0, 80) : `${name}`.slice(0, 80);
   const shortDescription = [benefit, offer].filter(Boolean).join(' · ').slice(0, 160);
   const content = [
     headline,
@@ -144,7 +137,7 @@ export async function generateProductOrServiceAdContent(
     productService: subjectName,
     targetAudience:
       kind === 'service'
-        ? dto.service?.suitableCustomers ?? dto.targetAudience
+        ? (dto.service?.suitableCustomers ?? dto.targetAudience)
         : dto.targetAudience,
     goal: objective ? `${objective.label} — ${objective.description}` : dto.adObjective,
     tone,

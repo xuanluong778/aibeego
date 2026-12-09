@@ -10,7 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { activeWorkUser } from './work-responsibility.service';
 import { requireWorkTaskAccess } from './work-access';
-import { queueWorkEvent, WorkOutboxService } from './work-outbox.service';
+import { WorkOutboxService } from './work-outbox.service';
 import { WorkWorkspaceService } from './work-workspace.service';
 import { deliverWorkNotification } from './work-assignment-delivery';
 
@@ -227,7 +227,12 @@ export class WorkAutomationService implements OnModuleInit {
     const p = event.payload as { taskId?: string; trigger?: string; depth?: number };
     if (!p.taskId || !p.trigger || p.depth !== 0) return;
     const rules = await this.prisma.workAutomationRule.findMany({
-      where: { organizationId: event.organizationId, enabled: true, trigger: p.trigger, updatedAt: {lte:event.createdAt} },
+      where: {
+        organizationId: event.organizationId,
+        enabled: true,
+        trigger: p.trigger,
+        updatedAt: { lte: event.createdAt },
+      },
       orderBy: { id: 'asc' },
       take: 100,
     });

@@ -358,10 +358,7 @@ export class AdsActionService {
       metadata: { actor: 'MCP_AUTO', actionType: row.actionType },
     });
 
-    return this.enqueue(
-      { organizationId, id: requestedByUserId } as AuthUser,
-      actionRequestId,
-    );
+    return this.enqueue({ organizationId, id: requestedByUserId } as AuthUser, actionRequestId);
   }
 
   async reject(user: AuthUser, id: string, rejectionReason: string) {

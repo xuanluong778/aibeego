@@ -151,7 +151,10 @@ export class TeleprompterRecordingService {
     if (!check.ok) throw new BadRequestException(check.message);
     const { definition } = await organizationPlan(this.prisma, user.organizationId);
     if (definition && dto.size > definition.limits.uploadMb * 1024 * 1024) {
-      throw new PlanPolicyError('PLAN_LIMIT_REACHED', 'Bản quay vượt dung lượng mỗi tệp của gói.', { resource: 'uploadMb', limit: definition.limits.uploadMb });
+      throw new PlanPolicyError('PLAN_LIMIT_REACHED', 'Bản quay vượt dung lượng mỗi tệp của gói.', {
+        resource: 'uploadMb',
+        limit: definition.limits.uploadMb,
+      });
     }
 
     let teleprompterSourceId: string | null = null;
@@ -311,8 +314,13 @@ export class TeleprompterRecordingService {
 
     let finalSize: number;
     try {
-      finalSize = await writePlanFile(this.prisma, user.organizationId, absoluteFromKey(row.storageKey), row.size,
-        () => assemblePartsAsync(row.storageKey, expected));
+      finalSize = await writePlanFile(
+        this.prisma,
+        user.organizationId,
+        absoluteFromKey(row.storageKey),
+        row.size,
+        () => assemblePartsAsync(row.storageKey, expected),
+      );
     } catch (err) {
       await this.prisma.contentTeleprompterRecording.update({
         where: { id: row.id },

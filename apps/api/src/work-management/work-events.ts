@@ -8,7 +8,7 @@ export async function emitWorkAutomation(
   trigger: string,
   suffix = '',
 ) {
-  if(!await workFeatureEnabled(tx,task.organizationId,'automation'))return;
+  if (!(await workFeatureEnabled(tx, task.organizationId, 'automation'))) return;
   if (
     !(await tx.workAutomationRule.count({
       where: { organizationId: task.organizationId, enabled: true, trigger },
@@ -33,7 +33,7 @@ export async function emitWorkAssignment(
     primaryAssigneeId: string | null;
   },
 ) {
-  if(!await workFeatureEnabled(tx,t.organizationId,'autoAssignment'))return;
+  if (!(await workFeatureEnabled(tx, t.organizationId, 'autoAssignment'))) return;
   const p = await tx.workAssignmentPolicy.findUnique({
     where: { organizationId: t.organizationId },
   });

@@ -54,10 +54,7 @@ export class SalesReportsService {
     }
   }
 
-  async summary(
-    organizationId: string,
-    opts: { preset?: string; from?: string; to?: string },
-  ) {
+  async summary(organizationId: string, opts: { preset?: string; from?: string; to?: string }) {
     const timeZone = await this.getOrgReportTimezone(organizationId);
     const range = this.resolveRange(organizationId, opts, timeZone);
     const { fromUtc, toUtc, preset, fromDate, toDate } = range;
@@ -81,93 +78,93 @@ export class SalesReportsService {
       stockMovements,
       returnsInPeriod,
     ] = await Promise.all([
-        this.prisma.salesOrder.count({ where: orderWhereCreated }),
-        this.prisma.salesOrder.aggregate({
-          where: orderWhereCreated,
-          _sum: { total: true, discount: true, shippingFee: true },
-        }),
-        this.prisma.salesOrder.findMany({
-          where: {
-            organizationId,
-            exportedAt: { gte: fromUtc, lte: toUtc },
-            status: {
-              notIn: [SalesOrderStatus.DRAFT, SalesOrderStatus.CANCELLED],
+      this.prisma.salesOrder.count({ where: orderWhereCreated }),
+      this.prisma.salesOrder.aggregate({
+        where: orderWhereCreated,
+        _sum: { total: true, discount: true, shippingFee: true },
+      }),
+      this.prisma.salesOrder.findMany({
+        where: {
+          organizationId,
+          exportedAt: { gte: fromUtc, lte: toUtc },
+          status: {
+            notIn: [SalesOrderStatus.DRAFT, SalesOrderStatus.CANCELLED],
+          },
+        },
+        select: {
+          id: true,
+          customerId: true,
+          customerName: true,
+          total: true,
+          discount: true,
+          shippingFee: true,
+          status: true,
+          amountPaid: true,
+          items: {
+            select: {
+              id: true,
+              productId: true,
+              productName: true,
+              quantity: true,
+              returnedQty: true,
+              totalPrice: true,
+              unitPrice: true,
+              lineDiscount: true,
             },
           },
-          select: {
-            id: true,
-            customerId: true,
-            customerName: true,
-            total: true,
-            discount: true,
-            shippingFee: true,
-            status: true,
-            amountPaid: true,
-            items: {
-              select: {
-                id: true,
-                productId: true,
-                productName: true,
-                quantity: true,
-                returnedQty: true,
-                totalPrice: true,
-                unitPrice: true,
-                lineDiscount: true,
-              },
+        },
+      }),
+      this.prisma.salesPayment.aggregate({
+        where: {
+          organizationId,
+          kind: SalesPaymentKind.PAYMENT,
+          paidAt: { gte: fromUtc, lte: toUtc },
+        },
+        _sum: { amount: true },
+        _count: true,
+      }),
+      this.prisma.salesPayment.aggregate({
+        where: {
+          organizationId,
+          kind: SalesPaymentKind.REFUND,
+          paidAt: { gte: fromUtc, lte: toUtc },
+        },
+        _sum: { amount: true },
+        _count: true,
+      }),
+      this.prisma.salesStockMovement.findMany({
+        where: {
+          organizationId,
+          createdAt: { gte: fromUtc, lte: toUtc },
+          type: {
+            in: [SalesStockMovementType.OUTBOUND, SalesStockMovementType.RETURN_IN],
+          },
+        },
+        select: {
+          type: true,
+          productId: true,
+          lines: {
+            select: {
+              quantity: true,
+              unitCost: true,
+              costAmount: true,
+              costBasis: true,
             },
           },
-        }),
-        this.prisma.salesPayment.aggregate({
-          where: {
-            organizationId,
-            kind: SalesPaymentKind.PAYMENT,
-            paidAt: { gte: fromUtc, lte: toUtc },
-          },
-          _sum: { amount: true },
-          _count: true,
-        }),
-        this.prisma.salesPayment.aggregate({
-          where: {
-            organizationId,
-            kind: SalesPaymentKind.REFUND,
-            paidAt: { gte: fromUtc, lte: toUtc },
-          },
-          _sum: { amount: true },
-          _count: true,
-        }),
-        this.prisma.salesStockMovement.findMany({
-          where: {
-            organizationId,
-            createdAt: { gte: fromUtc, lte: toUtc },
-            type: {
-              in: [SalesStockMovementType.OUTBOUND, SalesStockMovementType.RETURN_IN],
-            },
-          },
-          select: {
-            type: true,
-            productId: true,
-            lines: {
-              select: {
-                quantity: true,
-                unitCost: true,
-                costAmount: true,
-                costBasis: true,
-              },
-            },
-          },
-        }),
-        this.prisma.salesReturn.findMany({
-          where: {
-            organizationId,
-            status: SalesReturnDocStatus.CONFIRMED,
-            confirmedAt: { gte: fromUtc, lte: toUtc },
-          },
-          select: {
-            allocationSnapshot: true,
-            refundAmount: true,
-          },
-        }),
-      ]);
+        },
+      }),
+      this.prisma.salesReturn.findMany({
+        where: {
+          organizationId,
+          status: SalesReturnDocStatus.CONFIRMED,
+          confirmedAt: { gte: fromUtc, lte: toUtc },
+        },
+        select: {
+          allocationSnapshot: true,
+          refundAmount: true,
+        },
+      }),
+    ]);
 
     const orderValue = Number(orderValueAgg._sum.total ?? 0);
 
@@ -224,14 +221,14 @@ export class SalesReportsService {
     }
     returnRevenueReversal = Math.round(returnRevenueReversal * 100) / 100;
     refundObligationSuggested = Math.round(refundObligationSuggested * 100) / 100;
-    const netRecognizedRevenue = Math.round((recognizedRevenue - returnRevenueReversal) * 100) / 100;
+    const netRecognizedRevenue =
+      Math.round((recognizedRevenue - returnRevenueReversal) * 100) / 100;
 
     const cogsRollup = rollupMovementCogs(stockMovements);
     const cogsNet = Math.round(cogsRollup.cogsNet * 100) / 100;
 
     for (const row of productAgg.values()) {
-      const share =
-        recognizedRevenue > 0 ? row.revenue / recognizedRevenue : 0;
+      const share = recognizedRevenue > 0 ? row.revenue / recognizedRevenue : 0;
       row.cogs = Math.round(cogsNet * share * 100) / 100;
     }
 
@@ -239,9 +236,7 @@ export class SalesReportsService {
     const refunded = Number(refunds._sum.amount ?? 0);
     const netCollected = Math.round((collected - refunded) * 100) / 100;
     const grossProfit = Math.round((netRecognizedRevenue - cogsNet) * 100) / 100;
-    const aov = exportedOrders.length
-      ? recognizedRevenue / exportedOrders.length
-      : 0;
+    const aov = exportedOrders.length ? recognizedRevenue / exportedOrders.length : 0;
 
     const cancelled = await this.prisma.salesOrder.count({
       where: {
@@ -335,9 +330,7 @@ export class SalesReportsService {
       take: 50,
     });
 
-    const topProducts = [...productAgg.values()]
-      .sort((a, b) => b.revenue - a.revenue)
-      .slice(0, 10);
+    const topProducts = [...productAgg.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
     const topCustomers = [...customerAgg.values()]
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 10);
@@ -428,10 +421,7 @@ export class SalesReportsService {
     return payload;
   }
 
-  async exportCsv(
-    organizationId: string,
-    opts: { preset?: string; from?: string; to?: string },
-  ) {
+  async exportCsv(organizationId: string, opts: { preset?: string; from?: string; to?: string }) {
     const data = (await this.summary(organizationId, opts)) as {
       kpis: Record<string, number>;
       topProducts: Array<Record<string, unknown>>;
@@ -452,15 +442,11 @@ export class SalesReportsService {
     }
     lines.push('section,productId,name,qty,revenue,cogs');
     for (const p of data.topProducts) {
-      lines.push(
-        ['topProduct', p.productId, esc(p.name), p.qty, p.revenue, p.cogs].join(','),
-      );
+      lines.push(['topProduct', p.productId, esc(p.name), p.qty, p.revenue, p.cogs].join(','));
     }
     lines.push('section,customerId,name,orders,revenue');
     for (const c of data.topCustomers) {
-      lines.push(
-        ['topCustomer', c.customerId, esc(c.name), c.orders, c.revenue].join(','),
-      );
+      lines.push(['topCustomer', c.customerId, esc(c.name), c.orders, c.revenue].join(','));
     }
     for (const w of data.warnings ?? []) {
       lines.push(`warning,,${esc(w)}`);

@@ -217,184 +217,190 @@ export class AssistantOrchestratorService {
     let finalContent = 'Xin lỗi, tôi chưa tổng hợp được câu trả lời. Vui lòng thử lại.';
 
     // Pure content + canned reply: skip LLM long essay, ensure deterministic CTA path
-    const skipLlmForContent =
-      Boolean(contentIntent?.pure && contentIntent.preferredReply && contentIntent.links.length);
+    const skipLlmForContent = Boolean(
+      contentIntent?.pure && contentIntent.preferredReply && contentIntent.links.length,
+    );
 
     try {
       if (skipLlmForContent && contentIntent?.preferredReply) {
         finalContent = contentIntent.preferredReply;
         for (const l of contentIntent.links) collectedLinks.push(l);
       } else {
-      await this.credit.runPaidFeature({
-        organizationId: user.organizationId,
-        featureCode: CREDIT_FEATURE_CODES.ASSISTANT_CHAT,
-        referenceId: `assistant.chat:${requestId}`,
-        reason: 'assistant chat LLM',
-        fn: async (creditCtx) => {
-      for (let round = 0; round < ASSISTANT_TOOL_LIMITS.maxLlmRounds; round++) {
-        const pureContent = Boolean(contentIntent?.pure);
-        const llm = await this.llmWithRetry({
-          messages: llmMessages,
-          tools: tools.length && !pureContent ? tools : undefined,
-          toolChoice: tools.length && !pureContent ? 'auto' : 'none',
-          maxTokens: pureContent ? 400 : 900,
-          temperature: 0.45,
-          timeoutMs: ASSISTANT_TOOL_LIMITS.llmTimeoutMs,
-        });
+        await this.credit.runPaidFeature({
+          organizationId: user.organizationId,
+          featureCode: CREDIT_FEATURE_CODES.ASSISTANT_CHAT,
+          referenceId: `assistant.chat:${requestId}`,
+          reason: 'assistant chat LLM',
+          fn: async (_creditCtx) => {
+            for (let round = 0; round < ASSISTANT_TOOL_LIMITS.maxLlmRounds; round++) {
+              const pureContent = Boolean(contentIntent?.pure);
+              const llm = await this.llmWithRetry({
+                messages: llmMessages,
+                tools: tools.length && !pureContent ? tools : undefined,
+                toolChoice: tools.length && !pureContent ? 'auto' : 'none',
+                maxTokens: pureContent ? 400 : 900,
+                temperature: 0.45,
+                timeoutMs: ASSISTANT_TOOL_LIMITS.llmTimeoutMs,
+              });
 
-        const assistantMsg = llm.message;
-        const calls = assistantMsg.tool_calls ?? [];
+              const assistantMsg = llm.message;
+              const calls = assistantMsg.tool_calls ?? [];
 
-        if (calls.length > 0) {
-          // Append assistant tool_calls message for protocol continuity (not persisted raw)
-          llmMessages.push({
-            role: 'assistant',
-            content: assistantMsg.content,
-            tool_calls: calls,
-          });
+              if (calls.length > 0) {
+                // Append assistant tool_calls message for protocol continuity (not persisted raw)
+                llmMessages.push({
+                  role: 'assistant',
+                  content: assistantMsg.content,
+                  tool_calls: calls,
+                });
 
-          for (const call of calls) {
-            if (toolCallsThisTurn >= ASSISTANT_TOOL_LIMITS.maxToolCallsPerTurn) {
+                for (const call of calls) {
+                  if (toolCallsThisTurn >= ASSISTANT_TOOL_LIMITS.maxToolCallsPerTurn) {
+                    break;
+                  }
+                  toolCallsThisTurn += 1;
+
+                  const rawLlmName = call.function?.name?.trim() || '';
+                  const toolName = fromOpenAiFunctionName(rawLlmName);
+                  const toolCallId = call.id || randomUUID();
+                  let rawArgs: unknown = {};
+                  try {
+                    rawArgs = call.function?.arguments ? JSON.parse(call.function.arguments) : {};
+                  } catch {
+                    rawArgs = {};
+                  }
+
+                  let result: AssistantToolResult;
+                  const started = Date.now();
+
+                  if (!toolName || !allowSet.has(toolName) || !this.registry.get(toolName)) {
+                    result = {
+                      ok: false,
+                      code: 'FORBIDDEN',
+                      message: 'Tool không nằm trong allowlist hoặc không có quyền',
+                      tool: toolName || rawLlmName || 'unknown',
+                      organizationId: ctx.organizationId,
+                      retryable: false,
+                    };
+                  } else {
+                    const cleaned = applyDefaultPeriodArgs(
+                      toolName,
+                      stripForbiddenToolArgs(rawArgs),
+                      body.filters ?? null,
+                    );
+                    // Inject page filters for inbox/report when set in session
+                    if (
+                      body.filters?.pageId &&
+                      cleaned.pageId == null &&
+                      cleaned.fanpagePageId == null
+                    ) {
+                      cleaned.pageId = body.filters.pageId;
+                    }
+                    if (
+                      body.filters?.pageName &&
+                      cleaned.pageName == null &&
+                      cleaned.fanpageName == null
+                    ) {
+                      cleaned.pageName = body.filters.pageName;
+                    }
+                    if (
+                      body.filters?.compare === true &&
+                      (toolName === 'report.executive' || toolName.startsWith('finance.')) &&
+                      cleaned.compare == null
+                    ) {
+                      cleaned.compare = true;
+                    }
+                    result = await this.runtime.invoke(toolName, cleaned, ctx);
+                  }
+
+                  const durationMs = Date.now() - started;
+                  await this.audit.log(user, {
+                    requestId,
+                    sessionId,
+                    toolName: toolName || null,
+                    action: 'TOOL_INVOKE',
+                    ok: result.ok,
+                    errorCode: result.ok ? null : result.code,
+                    durationMs,
+                    meta: {
+                      toolCallId,
+                      retryable: result.ok ? false : Boolean(result.retryable),
+                    },
+                  });
+
+                  toolTraces.push(
+                    publicToolTrace({
+                      toolCallId,
+                      tool: toolName || 'unknown',
+                      ok: result.ok,
+                      code: result.ok ? null : result.code,
+                      durationMs,
+                      evidence: result.ok ? result.evidence : undefined,
+                    }),
+                  );
+
+                  if (result.ok && Array.isArray(result.links)) {
+                    for (const link of result.links) {
+                      collectedLinks.push(link);
+                    }
+                  }
+
+                  // Collect pending write confirmations (token only for HTTP client, not re-logged)
+                  if (result.ok && result.data && typeof result.data === 'object') {
+                    const d = result.data as Record<string, unknown>;
+                    if (
+                      d.requiresConfirmation === true &&
+                      typeof d.actionId === 'string' &&
+                      typeof d.confirmToken === 'string'
+                    ) {
+                      pendingActions.push({
+                        actionId: d.actionId,
+                        tool: toolName || String(d.tool ?? ''),
+                        confirmToken: d.confirmToken,
+                        expiresAt: String(d.expiresAt ?? ''),
+                        preview: (d.preview as Record<string, unknown>) ?? {},
+                        requiresConfirmation: true,
+                      });
+                    }
+                  }
+
+                  // Persist redacted TOOL message (no full raw args, no confirm token)
+                  await this.sessions.appendMessage(user, sessionId, {
+                    role: 'TOOL',
+                    content: summarizeToolForStorage(result),
+                    toolName: toolName || null,
+                    toolCallId,
+                    meta: {
+                      ok: result.ok,
+                      code: result.ok ? 'OK' : result.code,
+                      durationMs,
+                      requiresConfirmation: result.ok
+                        ? Boolean(
+                            result.data &&
+                            typeof result.data === 'object' &&
+                            (result.data as { requiresConfirmation?: boolean })
+                              .requiresConfirmation,
+                          )
+                        : false,
+                    },
+                  });
+
+                  llmMessages.push({
+                    role: 'tool',
+                    tool_call_id: toolCallId,
+                    content: redactToolResultForLlm(result),
+                  });
+                }
+                continue;
+              }
+
+              // Final text answer
+              finalContent = (assistantMsg.content ?? '').trim() || finalContent;
               break;
             }
-            toolCallsThisTurn += 1;
-
-            const rawLlmName = call.function?.name?.trim() || '';
-            const toolName = fromOpenAiFunctionName(rawLlmName);
-            const toolCallId = call.id || randomUUID();
-            let rawArgs: unknown = {};
-            try {
-              rawArgs = call.function?.arguments ? JSON.parse(call.function.arguments) : {};
-            } catch {
-              rawArgs = {};
-            }
-
-            let result: AssistantToolResult;
-            const started = Date.now();
-
-            if (!toolName || !allowSet.has(toolName) || !this.registry.get(toolName)) {
-              result = {
-                ok: false,
-                code: 'FORBIDDEN',
-                message: 'Tool không nằm trong allowlist hoặc không có quyền',
-                tool: toolName || rawLlmName || 'unknown',
-                organizationId: ctx.organizationId,
-                retryable: false,
-              };
-            } else {
-              const cleaned = applyDefaultPeriodArgs(
-                toolName,
-                stripForbiddenToolArgs(rawArgs),
-                body.filters ?? null,
-              );
-              // Inject page filters for inbox/report when set in session
-              if (body.filters?.pageId && cleaned.pageId == null && cleaned.fanpagePageId == null) {
-                cleaned.pageId = body.filters.pageId;
-              }
-              if (
-                body.filters?.pageName &&
-                cleaned.pageName == null &&
-                cleaned.fanpageName == null
-              ) {
-                cleaned.pageName = body.filters.pageName;
-              }
-              if (
-                body.filters?.compare === true &&
-                (toolName === 'report.executive' || toolName.startsWith('finance.')) &&
-                cleaned.compare == null
-              ) {
-                cleaned.compare = true;
-              }
-              result = await this.runtime.invoke(toolName, cleaned, ctx);
-            }
-
-            const durationMs = Date.now() - started;
-            await this.audit.log(user, {
-              requestId,
-              sessionId,
-              toolName: toolName || null,
-              action: 'TOOL_INVOKE',
-              ok: result.ok,
-              errorCode: result.ok ? null : result.code,
-              durationMs,
-              meta: {
-                toolCallId,
-                retryable: result.ok ? false : Boolean(result.retryable),
-              },
-            });
-
-            toolTraces.push(
-              publicToolTrace({
-                toolCallId,
-                tool: toolName || 'unknown',
-                ok: result.ok,
-                code: result.ok ? null : result.code,
-                durationMs,
-                evidence: result.ok ? result.evidence : undefined,
-              }),
-            );
-
-            if (result.ok && Array.isArray(result.links)) {
-              for (const link of result.links) {
-                collectedLinks.push(link);
-              }
-            }
-
-            // Collect pending write confirmations (token only for HTTP client, not re-logged)
-            if (result.ok && result.data && typeof result.data === 'object') {
-              const d = result.data as Record<string, unknown>;
-              if (
-                d.requiresConfirmation === true &&
-                typeof d.actionId === 'string' &&
-                typeof d.confirmToken === 'string'
-              ) {
-                pendingActions.push({
-                  actionId: d.actionId,
-                  tool: toolName || String(d.tool ?? ''),
-                  confirmToken: d.confirmToken,
-                  expiresAt: String(d.expiresAt ?? ''),
-                  preview: (d.preview as Record<string, unknown>) ?? {},
-                  requiresConfirmation: true,
-                });
-              }
-            }
-
-            // Persist redacted TOOL message (no full raw args, no confirm token)
-            await this.sessions.appendMessage(user, sessionId, {
-              role: 'TOOL',
-              content: summarizeToolForStorage(result),
-              toolName: toolName || null,
-              toolCallId,
-              meta: {
-                ok: result.ok,
-                code: result.ok ? 'OK' : result.code,
-                durationMs,
-                requiresConfirmation: result.ok
-                  ? Boolean(
-                      result.data &&
-                      typeof result.data === 'object' &&
-                      (result.data as { requiresConfirmation?: boolean }).requiresConfirmation,
-                    )
-                  : false,
-              },
-            });
-
-            llmMessages.push({
-              role: 'tool',
-              tool_call_id: toolCallId,
-              content: redactToolResultForLlm(result),
-            });
-          }
-          continue;
-        }
-
-        // Final text answer
-        finalContent = (assistantMsg.content ?? '').trim() || finalContent;
-        break;
-      }
-          return true as const;
-        },
-      });
+            return true as const;
+          },
+        });
       } // end else (LLM path)
 
       // Always attach CONTENT_MARKETING CTAs when detected (server-side; no auto-navigate)
@@ -404,10 +410,7 @@ export class AssistantOrchestratorService {
             collectedLinks.push(l);
           }
         }
-        if (
-          contentIntent.preferredReply &&
-          (!finalContent || finalContent.length > 800)
-        ) {
+        if (contentIntent.preferredReply && (!finalContent || finalContent.length > 800)) {
           // Prefer short canned guidance over a long generic essay when user stuck
           if (contentIntent.variants.includes('generic')) {
             finalContent = contentIntent.preferredReply;

@@ -15,9 +15,7 @@ function contextBits(dto: OpinionSuggestFieldDto): string {
     dto.subtopic ? `Chủ đề: ${dto.subtopic}` : '',
     dto.sourceText ? `Nguồn:\n${dto.sourceText.slice(0, 1500)}` : '',
     dto.currentSummary ? `Tóm tắt hiện có: ${dto.currentSummary.slice(0, 400)}` : '',
-    dto.currentDebateIssue
-      ? `Vấn đề đang có: ${dto.currentDebateIssue.slice(0, 400)}`
-      : '',
+    dto.currentDebateIssue ? `Vấn đề đang có: ${dto.currentDebateIssue.slice(0, 400)}` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -58,8 +56,7 @@ function templateDebate(dto: OpinionSuggestFieldDto): string[] {
 export function suggestOpinionFieldTemplate(
   dto: OpinionSuggestFieldDto,
 ): OpinionSuggestFieldResult {
-  const options =
-    dto.field === 'summary' ? templateSummary(dto) : templateDebate(dto);
+  const options = dto.field === 'summary' ? templateSummary(dto) : templateDebate(dto);
   return { options, source: 'template' };
 }
 
@@ -70,8 +67,7 @@ export async function suggestOpinionField(
   const fallback = suggestOpinionFieldTemplate(dto);
   if (!openai?.isConfigured()) return fallback;
 
-  const fieldLabel =
-    dto.field === 'summary' ? 'Tóm tắt sự việc' : 'Vấn đề tranh luận';
+  const fieldLabel = dto.field === 'summary' ? 'Tóm tắt sự việc' : 'Vấn đề tranh luận';
   const rules =
     dto.field === 'summary'
       ? `Viết 5 biến thể TÓM TẮT SỰ VIỆC:
@@ -104,8 +100,7 @@ Trả JSON thuần: {"options":["...","...","...","...","..."]}`;
       messages: [
         {
           role: 'system',
-          content:
-            'Bạn viết gợi ý ngắn tiếng Việt, dân dã, trung lập. Chỉ trả JSON.',
+          content: 'Bạn viết gợi ý ngắn tiếng Việt, dân dã, trung lập. Chỉ trả JSON.',
         },
         { role: 'user', content: prompt },
       ],
@@ -116,7 +111,10 @@ Trả JSON thuần: {"options":["...","...","...","...","..."]}`;
       options?: string[];
     };
     const options = Array.isArray(parsed.options)
-      ? parsed.options.map((s) => String(s).trim()).filter(Boolean).slice(0, 5)
+      ? parsed.options
+          .map((s) => String(s).trim())
+          .filter(Boolean)
+          .slice(0, 5)
       : [];
     if (options.length >= 3) return { options, source: 'ai' };
   } catch {

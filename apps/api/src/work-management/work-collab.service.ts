@@ -24,12 +24,7 @@ import {
   resolveWorkScope,
   WORK_EMPLOYEE_LINK_REQUIRED_MSG,
 } from './work-management.scope';
-import {
-  WORK_COLUMN_KEYS,
-  WORK_NOTIFICATION_TYPES,
-  WORK_REVIEW_TYPES,
-  WORK_STATUS_ACTIONS,
-} from './work-management.constants';
+import { WORK_NOTIFICATION_TYPES, WORK_STATUS_ACTIONS } from './work-management.constants';
 import { classifyWorkUpload, WORK_UPLOAD_MAX_BYTES } from './work-file-policy';
 import type {
   CreateWorkCommentDto,
@@ -117,7 +112,10 @@ export class WorkCollabService {
     const rows = await this.prisma.workNotification.findMany({
       where: {
         organizationId,
-        OR:[...(user.id?[{recipientUserId:user.id}]:[]),...(user.employeeId?[{recipientId:user.employeeId,recipientUserId:null}]:[])],
+        OR: [
+          ...(user.id ? [{ recipientUserId: user.id }] : []),
+          ...(user.employeeId ? [{ recipientId: user.employeeId, recipientUserId: null }] : []),
+        ],
         ...(unreadOnly ? { isRead: false } : {}),
       },
       include: {
@@ -143,7 +141,14 @@ export class WorkCollabService {
 
   async markNotificationRead(organizationId: string, user: AuthUser, id: string) {
     const n = await this.prisma.workNotification.findFirst({
-      where: { id, organizationId,OR:[...(user.id?[{recipientUserId:user.id}]:[]),...(user.employeeId?[{recipientId:user.employeeId,recipientUserId:null}]:[])] },
+      where: {
+        id,
+        organizationId,
+        OR: [
+          ...(user.id ? [{ recipientUserId: user.id }] : []),
+          ...(user.employeeId ? [{ recipientId: user.employeeId, recipientUserId: null }] : []),
+        ],
+      },
     });
     if (!n) throw new NotFoundException('Không tìm thấy thông báo');
     if (n.taskId) await requireWorkTaskAccess(this.prisma, organizationId, user, n.taskId);
@@ -155,7 +160,14 @@ export class WorkCollabService {
 
   async markAllNotificationsRead(organizationId: string, user: AuthUser) {
     await this.prisma.workNotification.updateMany({
-      where: { organizationId, OR:[...(user.id?[{recipientUserId:user.id}]:[]),...(user.employeeId?[{recipientId:user.employeeId,recipientUserId:null}]:[])], isRead: false },
+      where: {
+        organizationId,
+        OR: [
+          ...(user.id ? [{ recipientUserId: user.id }] : []),
+          ...(user.employeeId ? [{ recipientId: user.employeeId, recipientUserId: null }] : []),
+        ],
+        isRead: false,
+      },
       data: { isRead: true, readAt: new Date() },
     });
     return { ok: true };
@@ -479,20 +491,42 @@ export class WorkCollabService {
 
   // ── Review flow ──────────────────────────────────────────────────────────
 
-  async submitForReview(organizationId: string, user: AuthUser, taskId: string, dto: SubmitReviewDto) {
-    const result = await (this.lifecycle ?? new WorkLifecycleService(this.prisma)).transition(user, taskId, { ...dto, action: 'SUBMIT_REVIEW' });
+  async submitForReview(
+    organizationId: string,
+    user: AuthUser,
+    taskId: string,
+    dto: SubmitReviewDto,
+  ) {
+    const result = await (this.lifecycle ?? new WorkLifecycleService(this.prisma)).transition(
+      user,
+      taskId,
+      { ...dto, action: 'SUBMIT_REVIEW' },
+    );
     await this.invalidateInbox(organizationId, result.recipients);
     return this.reloadTask(organizationId, user, taskId);
   }
 
-  async approveTask(organizationId: string, user: AuthUser, taskId: string, dto: ReviewDecisionDto) {
-    const result = await (this.lifecycle ?? new WorkLifecycleService(this.prisma)).transition(user, taskId, { ...dto, action: 'APPROVE' });
+  async approveTask(
+    organizationId: string,
+    user: AuthUser,
+    taskId: string,
+    dto: ReviewDecisionDto,
+  ) {
+    const result = await (this.lifecycle ?? new WorkLifecycleService(this.prisma)).transition(
+      user,
+      taskId,
+      { ...dto, action: 'APPROVE' },
+    );
     await this.invalidateInbox(organizationId, result.recipients);
     return this.reloadTask(organizationId, user, taskId);
   }
 
   async requestFix(organizationId: string, user: AuthUser, taskId: string, dto: ReviewDecisionDto) {
-    const result = await (this.lifecycle ?? new WorkLifecycleService(this.prisma)).transition(user, taskId, { ...dto, action: 'REQUEST_FIX' });
+    const result = await (this.lifecycle ?? new WorkLifecycleService(this.prisma)).transition(
+      user,
+      taskId,
+      { ...dto, action: 'REQUEST_FIX' },
+    );
     await this.invalidateInbox(organizationId, result.recipients);
     return this.reloadTask(organizationId, user, taskId);
   }

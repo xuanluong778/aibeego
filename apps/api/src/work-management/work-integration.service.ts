@@ -306,9 +306,12 @@ export class WorkIntegrationService implements OnModuleInit {
         await this.sourcePermission(actor, rule.trigger);
         const source = await this.source(rule.trigger, event.organizationId, run.sourceEntityId);
         if (!source) throw new ForbiddenException();
-        const currentStatus='pipelineStatus' in source?source.pipelineStatus:source.paymentStatus;
-        if(rule.statuses.length&&!rule.statuses.includes(currentStatus))throw new ForbiddenException();
-        if('status' in source&&['CANCELLED','RETURNED'].includes(source.status))throw new ForbiddenException();
+        const currentStatus =
+          'pipelineStatus' in source ? source.pipelineStatus : source.paymentStatus;
+        if (rule.statuses.length && !rule.statuses.includes(currentStatus))
+          throw new ForbiddenException();
+        if ('status' in source && ['CANCELLED', 'RETURNED'].includes(source.status))
+          throw new ForbiddenException();
         const template = await requireWorkTaskAccess(
           this.prisma,
           event.organizationId,
@@ -373,7 +376,7 @@ export class WorkIntegrationService implements OnModuleInit {
           label:
             run.sourceType === 'LEAD'
               ? 'Sự kiện khách hàng tiềm năng'
-              : 'Thanh toán đơn ' + ('code' in source?source.code:''),
+              : 'Thanh toán đơn ' + ('code' in source ? source.code : ''),
           href:
             run.sourceType === 'LEAD'
               ? '/leads?id=' + encodeURIComponent(source.id)

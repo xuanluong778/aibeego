@@ -200,8 +200,7 @@ export class AutoPostController {
     @Param('fanpageId') fanpageId: string,
     @Query('refresh') refresh?: string,
   ) {
-    const forceRefresh =
-      refresh === '1' || refresh === 'true' || refresh === 'yes';
+    const forceRefresh = refresh === '1' || refresh === 'true' || refresh === 'yes';
     return this.pageDetails.getPageDetails(user.id, user.organizationId, fanpageId, {
       refresh: forceRefresh,
     });
@@ -222,10 +221,7 @@ export class AutoPostController {
   @Delete('facebook/pages/:fanpageId')
   @UseGuards(...FanpageGuards)
   @RequirePermissions('automation.integration.manage')
-  facebookDisconnectPage(
-    @CurrentUser() user: AuthUser,
-    @Param('fanpageId') fanpageId: string,
-  ) {
+  facebookDisconnectPage(@CurrentUser() user: AuthUser, @Param('fanpageId') fanpageId: string) {
     return this.facebook.disconnectPage(user.id, user.organizationId, fanpageId);
   }
 
@@ -248,7 +244,10 @@ export class AutoPostController {
   @HttpCode(200)
   @UseGuards(...FanpageGuards)
   @RequirePermissions('automation.integration.manage')
-  oauthSelectPage(@CurrentUser() user: AuthUser, @Body() dto: SelectOAuthPagesDto & { pageId?: string }) {
+  oauthSelectPage(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: SelectOAuthPagesDto & { pageId?: string },
+  ) {
     const pageIds =
       Array.isArray(dto?.pageIds) && dto.pageIds.length > 0
         ? dto.pageIds
@@ -267,10 +266,7 @@ export class AutoPostController {
    * POST application/x-www-form-urlencoded: signed_request=...
    */
   @Post('facebook/deauthorize')
-  facebookDeauthorize(
-    @Req() req: MetaCallbackRequest,
-    @Body() body: { signed_request?: string },
-  ) {
+  facebookDeauthorize(@Req() req: MetaCallbackRequest, @Body() body: { signed_request?: string }) {
     const signedRequest = this.extractSignedRequest(req, body);
     return this.metaCompliance.handleDeauthorize({
       signedRequest,
@@ -286,10 +282,7 @@ export class AutoPostController {
    * Returns { url, confirmation_code } per Meta Platform Terms.
    */
   @Post('facebook/data-deletion')
-  facebookDataDeletion(
-    @Req() req: MetaCallbackRequest,
-    @Body() body: { signed_request?: string },
-  ) {
+  facebookDataDeletion(@Req() req: MetaCallbackRequest, @Body() body: { signed_request?: string }) {
     const signedRequest = this.extractSignedRequest(req, body);
     return this.metaCompliance.handleDataDeletion({
       signedRequest,
@@ -315,8 +308,7 @@ export class AutoPostController {
       (typeof (req.body as { signed_request?: string })?.signed_request === 'string' &&
         (req.body as { signed_request?: string }).signed_request) ||
       '';
-    const fromQuery =
-      typeof req.query?.signed_request === 'string' ? req.query.signed_request : '';
+    const fromQuery = typeof req.query?.signed_request === 'string' ? req.query.signed_request : '';
     const signedRequest = (fromBody || fromQuery).trim();
     if (!signedRequest) {
       throw new BadRequestException('signed_request is required');

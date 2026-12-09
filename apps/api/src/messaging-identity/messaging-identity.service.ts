@@ -5,15 +5,8 @@ import {
   NotFoundException,
   forwardRef,
 } from '@nestjs/common';
-import {
-  MessageChannel,
-  MessagingIdentityLinkSource,
-  Prisma,
-} from '@marketingspa/database';
-import {
-  buildIntegrationScopeKey,
-  normalizeMessagingPhone,
-} from '@marketingspa/database';
+import { MessagingIdentityLinkSource, Prisma } from '@marketingspa/database';
+import { buildIntegrationScopeKey, normalizeMessagingPhone } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { TenantOwnershipService } from '../common/services/tenant-ownership.service';
 import { AuditService } from '../audit/audit.service';
@@ -84,10 +77,7 @@ export class MessagingIdentityService {
     }
     if (query.tag) {
       andClauses.push({
-        OR: [
-          { customer: { tags: { has: query.tag } } },
-          { lead: { tags: { has: query.tag } } },
-        ],
+        OR: [{ customer: { tags: { has: query.tag } } }, { lead: { tags: { has: query.tag } } }],
       });
     }
     if (query.hasAppointment) {
@@ -236,15 +226,14 @@ export class MessagingIdentityService {
 
     const phoneVerifiedAt =
       dto.phoneVerified && phoneNormalized
-        ? existing?.phoneVerifiedAt ?? now
+        ? (existing?.phoneVerifiedAt ?? now)
         : existing?.phoneVerifiedAt;
 
     if (existing) {
       const identity = await this.prisma.messagingContactIdentity.update({
         where: { id: existing.id },
         data: {
-          externalConversationId:
-            dto.externalConversationId ?? existing.externalConversationId,
+          externalConversationId: dto.externalConversationId ?? existing.externalConversationId,
           displayName: dto.displayName ?? existing.displayName,
           avatarUrl: dto.avatarUrl ?? existing.avatarUrl,
           phoneRaw: dto.phone ?? existing.phoneRaw,
@@ -254,10 +243,12 @@ export class MessagingIdentityService {
           consentStatus: dto.consentStatus ?? existing.consentStatus,
           isBlocked: dto.isBlocked ?? existing.isBlocked,
           optedOut: dto.optedOut ?? existing.optedOut,
-          chatbotConversationId:
-            dto.chatbotConversationId ?? existing.chatbotConversationId,
+          chatbotConversationId: dto.chatbotConversationId ?? existing.chatbotConversationId,
           metadata: dto.metadata
-            ? ({ ...((existing.metadata as object) ?? {}), ...dto.metadata } as Prisma.InputJsonValue)
+            ? ({
+                ...((existing.metadata as object) ?? {}),
+                ...dto.metadata,
+              } as Prisma.InputJsonValue)
             : undefined,
           lastInboundAt: direction === 'inbound' ? now : existing.lastInboundAt,
           lastOutboundAt: direction === 'outbound' ? now : existing.lastOutboundAt,
@@ -382,13 +373,12 @@ export class MessagingIdentityService {
     const customer = await this.prisma.customer.findFirst({
       where: { organizationId, phone, isActive: true },
     });
-    const lead =
-      customer
-        ? null
-        : await this.prisma.lead.findFirst({
-            where: { organizationId, phone },
-            orderBy: { createdAt: 'desc' },
-          });
+    const lead = customer
+      ? null
+      : await this.prisma.lead.findFirst({
+          where: { organizationId, phone },
+          orderBy: { createdAt: 'desc' },
+        });
 
     if (!customer && !lead) {
       throw new NotFoundException('Không tìm thấy Customer/Lead khớp SĐT đã xác minh');
@@ -482,11 +472,7 @@ export class MessagingIdentityService {
   }
 
   /** Gộp thủ công Messenger + Zalo identity vào một primary */
-  async mergeIdentities(
-    organizationId: string,
-    dto: MergeIdentitiesDto,
-    userId?: string,
-  ) {
+  async mergeIdentities(organizationId: string, dto: MergeIdentitiesDto, userId?: string) {
     if (dto.secondaryIdentityIds.includes(dto.primaryIdentityId)) {
       throw new BadRequestException('Primary không được nằm trong danh sách secondary');
     }
@@ -589,9 +575,7 @@ export class MessagingIdentityService {
             linkSource: snap.linkSource as MessagingIdentityLinkSource,
             phoneNormalized: (snap.phoneNormalized as string) ?? null,
             phoneRaw: (snap.phoneRaw as string) ?? null,
-            phoneVerifiedAt: snap.phoneVerifiedAt
-              ? new Date(snap.phoneVerifiedAt as string)
-              : null,
+            phoneVerifiedAt: snap.phoneVerifiedAt ? new Date(snap.phoneVerifiedAt as string) : null,
           },
         });
       }

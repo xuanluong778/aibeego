@@ -1,4 +1,4 @@
-import { lookupCname, normalizeSenderDomain, isValidSenderDomain } from '../email-marketing/email-domain-dns.util';
+import { lookupCname, isValidSenderDomain } from '../email-marketing/email-domain-dns.util';
 import { normalizeWebDomain } from './landing-page-domain-manager';
 
 /** Default CNAME target for Ai Bee Go landing pages. Override via LANDING_PAGE_CNAME_TARGET. */

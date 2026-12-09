@@ -1,4 +1,10 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@marketingspa/database';
 import {
@@ -119,10 +125,7 @@ export class MarketingAutopilotService {
           ...item,
           drafts: this.enrichDraftRecords(item.drafts ?? []),
           mission: latestMission
-            ? await this.missionOrchestrator.toPublicMissionDetailed(
-                latestMission,
-                analysisJson,
-              )
+            ? await this.missionOrchestrator.toPublicMissionDetailed(latestMission, analysisJson)
             : null,
           missions: undefined,
         };
@@ -206,16 +209,15 @@ export class MarketingAutopilotService {
     if (!item) {
       throw new NotFoundException('Không tìm thấy project Marketing Autopilot');
     }
-    const analysisJson = (item.analyses?.[0]?.recommendationJson ??
-      item.analysisJson) as Record<string, unknown>;
+    const analysisJson = (item.analyses?.[0]?.recommendationJson ?? item.analysisJson) as Record<
+      string,
+      unknown
+    >;
     return {
       ...item,
       drafts: this.enrichDraftRecords(item.drafts ?? []),
       mission: item.missions?.[0]
-        ? await this.missionOrchestrator.toPublicMissionDetailed(
-            item.missions[0],
-            analysisJson,
-          )
+        ? await this.missionOrchestrator.toPublicMissionDetailed(item.missions[0], analysisJson)
         : null,
       missions: undefined,
     };
@@ -236,7 +238,9 @@ export class MarketingAutopilotService {
       project.inputSnapshot && typeof project.inputSnapshot === 'object'
         ? (project.inputSnapshot as Record<string, unknown>)
         : {};
-    const goals = dto.goals?.filter((g) => g.trim()).length ? dto.goals!.map((g) => g.trim()) : undefined;
+    const goals = dto.goals?.filter((g) => g.trim()).length
+      ? dto.goals!.map((g) => g.trim())
+      : undefined;
     const primaryGoal =
       dto.primaryGoal?.trim() ??
       (goals?.length ? goals.join(', ') : undefined) ??
@@ -267,10 +271,12 @@ export class MarketingAutopilotService {
       updateData.name = `${(dto.productName ?? project.productName).trim()} - ${primaryGoal.trim()}`;
     }
     if (dto.productName !== undefined) updateData.productName = dto.productName.trim();
-    if (dto.productPrice !== undefined) updateData.productPrice = new Prisma.Decimal(dto.productPrice);
+    if (dto.productPrice !== undefined)
+      updateData.productPrice = new Prisma.Decimal(dto.productPrice);
     if (dto.customerProfile !== undefined) updateData.customerProfile = dto.customerProfile.trim();
     if (dto.targetArea !== undefined) updateData.targetArea = dto.targetArea.trim();
-    if (dto.monthlyBudget !== undefined) updateData.monthlyBudget = new Prisma.Decimal(dto.monthlyBudget);
+    if (dto.monthlyBudget !== undefined)
+      updateData.monthlyBudget = new Prisma.Decimal(dto.monthlyBudget);
 
     await this.prisma.marketingAutopilotProject.update({
       where: { id: project.id },
@@ -355,7 +361,9 @@ export class MarketingAutopilotService {
     }
     const elevated = user.role === 'OWNER' || user.role === 'ADMIN';
     if (!elevated && project.createdById !== user.id) {
-      throw new ForbiddenException('Chỉ người tạo hoặc quản trị viên mới được chỉnh sửa/xóa project');
+      throw new ForbiddenException(
+        'Chỉ người tạo hoặc quản trị viên mới được chỉnh sửa/xóa project',
+      );
     }
   }
 
@@ -414,9 +422,10 @@ export class MarketingAutopilotService {
         unknown
       >;
       const adapterRaw = payload.adapter;
-      const adapter = (
-        adapterRaw && typeof adapterRaw === 'object' ? adapterRaw : {}
-      ) as Record<string, unknown>;
+      const adapter = (adapterRaw && typeof adapterRaw === 'object' ? adapterRaw : {}) as Record<
+        string,
+        unknown
+      >;
       const externalEntityId =
         typeof adapter.externalEntityId === 'string' && adapter.externalEntityId.trim()
           ? adapter.externalEntityId.trim()
@@ -646,67 +655,67 @@ export class MarketingAutopilotService {
     let confirmResult: any;
     try {
       confirmResult = await this.prisma.$transaction(async (tx) => {
-      const draftRun = await tx.marketingAutopilotDraftRun.create({
-        data: {
-          organizationId: user.organizationId,
-          createdById: user.id,
-          projectId: project.id,
-          idempotencyKey: key,
-          status: runStatus as any,
-          blockedActionsJson: {
-            blockedHighRiskActionSuggestions,
-          } as Prisma.InputJsonValue,
-        },
-      });
-
-      const createdDrafts = await Promise.all(
-        adapterResults.map(({ type, adapterResult }) =>
-          tx.marketingAutopilotDraft.create({
-            data: {
-              organizationId: user.organizationId,
-              createdById: user.id,
-              projectId: project.id,
-              runId: draftRun.id,
-              type,
-              status: 'DRAFT',
-              payload: {
-                ...payloadCommon,
-                adapter: adapterResult,
-              } as Prisma.InputJsonValue,
-            },
-          }),
-        ),
-      );
-
-      this.audit.log(
-        {
-          organizationId: user.organizationId,
-          userId: user.id,
-          action: 'marketing_autopilot_confirm_draft',
-          entityType: 'marketing_autopilot_draft_run',
-          entityId: draftRun.id,
-          metadata: {
+        const draftRun = await tx.marketingAutopilotDraftRun.create({
+          data: {
+            organizationId: user.organizationId,
+            createdById: user.id,
             projectId: project.id,
             idempotencyKey: key,
-            blockedHighRiskActionSuggestions,
-            draftTypes: uniqueDraftTypesToCreate,
-            externalEntities: adapterResults.map((r) => ({
-              type: r.type,
-              externalEntityType: r.adapterResult.externalEntityType,
-              externalEntityId: r.adapterResult.externalEntityId,
-            })),
+            status: runStatus as any,
+            blockedActionsJson: {
+              blockedHighRiskActionSuggestions,
+            } as Prisma.InputJsonValue,
           },
-        },
-        tx,
-      );
+        });
 
-      await tx.marketingAutopilotProject.update({
-        where: { id: project.id },
-        data: { status: 'DRAFTS_CREATED' },
+        const createdDrafts = await Promise.all(
+          adapterResults.map(({ type, adapterResult }) =>
+            tx.marketingAutopilotDraft.create({
+              data: {
+                organizationId: user.organizationId,
+                createdById: user.id,
+                projectId: project.id,
+                runId: draftRun.id,
+                type,
+                status: 'DRAFT',
+                payload: {
+                  ...payloadCommon,
+                  adapter: adapterResult,
+                } as Prisma.InputJsonValue,
+              },
+            }),
+          ),
+        );
+
+        this.audit.log(
+          {
+            organizationId: user.organizationId,
+            userId: user.id,
+            action: 'marketing_autopilot_confirm_draft',
+            entityType: 'marketing_autopilot_draft_run',
+            entityId: draftRun.id,
+            metadata: {
+              projectId: project.id,
+              idempotencyKey: key,
+              blockedHighRiskActionSuggestions,
+              draftTypes: uniqueDraftTypesToCreate,
+              externalEntities: adapterResults.map((r) => ({
+                type: r.type,
+                externalEntityType: r.adapterResult.externalEntityType,
+                externalEntityId: r.adapterResult.externalEntityId,
+              })),
+            },
+          },
+          tx,
+        );
+
+        await tx.marketingAutopilotProject.update({
+          where: { id: project.id },
+          data: { status: 'DRAFTS_CREATED' },
+        });
+
+        return { draftRun, drafts: createdDrafts };
       });
-
-      return { draftRun, drafts: createdDrafts };
-    });
     } catch (err) {
       const code = (err as { code?: string })?.code;
       if (code === 'P2002') {
@@ -815,7 +824,9 @@ export class MarketingAutopilotService {
 
   async create(user: AuthUser, dto: CreateMarketingAutopilotProjectDto) {
     this.assertEnabled();
-    const { snapshot, snapshotId } = await this.contextEngine.getContext(user.organizationId, { user });
+    const { snapshot, snapshotId } = await this.contextEngine.getContext(user.organizationId, {
+      user,
+    });
     const businessLearnings = await this.outcomeLearning.getBusinessLearningsForPlanner(
       user.organizationId,
     );
@@ -1077,9 +1088,21 @@ export class MarketingAutopilotService {
       },
       timeline: {
         phases: [
-          { phase: 'Tuần 1-2', focus: 'Chốt funnel + content outline + lead scoring', durationWeeks: 2 },
-          { phase: 'Tuần 3', focus: 'Soạn chatbot/automation kịch bản + sequence email/Messenger/Zalo', durationWeeks: 1 },
-          { phase: 'Tuần 4', focus: 'Chuẩn bị campaign draft + remarketing segments', durationWeeks: 1 },
+          {
+            phase: 'Tuần 1-2',
+            focus: 'Chốt funnel + content outline + lead scoring',
+            durationWeeks: 2,
+          },
+          {
+            phase: 'Tuần 3',
+            focus: 'Soạn chatbot/automation kịch bản + sequence email/Messenger/Zalo',
+            durationWeeks: 1,
+          },
+          {
+            phase: 'Tuần 4',
+            focus: 'Chuẩn bị campaign draft + remarketing segments',
+            durationWeeks: 1,
+          },
         ],
       },
     };
@@ -1090,7 +1113,9 @@ export class MarketingAutopilotService {
     ];
 
     if (safeBudget < price) {
-      risks.push('Ngân sách tháng đang thấp hơn giá sản phẩm; nên ưu tiên content + nurturing trước scale.');
+      risks.push(
+        'Ngân sách tháng đang thấp hơn giá sản phẩm; nên ưu tiên content + nurturing trước scale.',
+      );
     }
 
     const nextSteps = [
@@ -1189,7 +1214,9 @@ export class MarketingAutopilotService {
       summary:
         `Autopilot (context-aware) đề xuất triển khai "${input.primaryGoal.trim()}" cho "${input.productName.trim()}" ` +
         `theo khu vực ${targetArea}.` +
-        (actualLeads ? ` Dữ liệu thật: ${actualLeads} lead trong 30 ngày.` : ' Chưa đủ dữ liệu lead — dùng ước tính.') +
+        (actualLeads
+          ? ` Dữ liệu thật: ${actualLeads} lead trong 30 ngày.`
+          : ' Chưa đủ dữ liệu lead — dùng ước tính.') +
         ` MVP sẽ tạo draft để bạn review trước khi bật action thật.`,
       score: Math.max(45, scoreBase + contextBoost),
       suggestedChannels,
@@ -1254,7 +1281,7 @@ export class MarketingAutopilotService {
 
   async getProjectContentIdeas(user: AuthUser, projectId: string) {
     this.assertEnabled();
-    const { project } = await this.loadProjectPlan(user, projectId);
+    await this.loadProjectPlan(user, projectId);
 
     const contentDraft = await this.prisma.marketingAutopilotDraft.findFirst({
       where: { projectId, organizationId: user.organizationId, type: 'CONTENT_DRAFT' },
@@ -1293,11 +1320,7 @@ export class MarketingAutopilotService {
     };
   }
 
-  async regenerateProjectContentDraft(
-    user: AuthUser,
-    projectId: string,
-    ideaIndex?: number,
-  ) {
+  async regenerateProjectContentDraft(user: AuthUser, projectId: string, ideaIndex?: number) {
     this.assertEnabled();
     const { project, plan } = await this.loadProjectPlan(user, projectId);
     const existing = await this.prisma.contentTeleprompterSource.findFirst({
@@ -1335,7 +1358,9 @@ export class MarketingAutopilotService {
         if (replacement) {
           bundle = {
             ...current,
-            ideas: current.ideas.map((i) => (i.index === ideaIndex ? { ...replacement, index: ideaIndex } : i)),
+            ideas: current.ideas.map((i) =>
+              i.index === ideaIndex ? { ...replacement, index: ideaIndex } : i,
+            ),
           };
         }
       }

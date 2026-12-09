@@ -34,7 +34,5 @@ export const ALL_INTEGRATION_PROVIDERS: IntegrationProvider[] = [
 ];
 
 export function isAdsIntegrationProvider(provider: IntegrationProvider): boolean {
-  return (
-    provider === IntegrationProvider.META_ADS || provider === IntegrationProvider.GOOGLE_ADS
-  );
+  return provider === IntegrationProvider.META_ADS || provider === IntegrationProvider.GOOGLE_ADS;
 }

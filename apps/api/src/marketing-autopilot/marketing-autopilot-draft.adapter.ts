@@ -258,7 +258,9 @@ export class MarketingAutopilotDraftAdapter {
       const rawSlug =
         (rec as { recommendations?: Array<{ templateSlug?: string }> }).recommendations?.[0]
           ?.templateSlug ?? this.defaultFunnelSlug();
-      const slug = (rawSlug === 'lead-magnet' ? this.defaultFunnelSlug() : rawSlug) as FunnelTemplateSlug;
+      const slug = (
+        rawSlug === 'lead-magnet' ? this.defaultFunnelSlug() : rawSlug
+      ) as FunnelTemplateSlug;
       try {
         await this.prisma.marketingAutopilotFunnelSpec.update({
           where: { id: rec.id },

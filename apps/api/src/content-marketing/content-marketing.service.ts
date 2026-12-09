@@ -58,15 +58,9 @@ import {
   checkFacebookAdPolicy,
   rewriteFacebookAdPolicy,
 } from './facebook-policy/facebook-policy.logic';
-import {
-  analyzeOpinionStory,
-  generateOpinionContent,
-} from './opinion-story.logic';
+import { analyzeOpinionStory, generateOpinionContent } from './opinion-story.logic';
 import { analyzeOpinionSource } from './opinion-analyze.logic';
-import {
-  generateOpinionPair,
-  rewriteOpinionPair,
-} from './opinion-generate.logic';
+import { generateOpinionPair, rewriteOpinionPair } from './opinion-generate.logic';
 import { scoreOpinionNaturalness } from './opinion-score-naturalness.logic';
 import { suggestOpinionField } from './opinion-suggest-field.logic';
 import { rewriteTeleprompterScript } from './teleprompter-script.logic';
@@ -94,11 +88,11 @@ export class ContentMarketingService {
     return buildIndustrySuggestions(dto, this.openai);
   }
 
-  async generateAdvanced(dto: GenerateAdvancedArticleDto, organizationId?: string) {
+  async generateAdvanced(dto: GenerateAdvancedArticleDto, _organizationId?: string) {
     return generateAdvancedArticle(dto, this.openai);
   }
 
-  async rewriteAdvanced(dto: RewriteAdvancedArticleDto, organizationId?: string) {
+  async rewriteAdvanced(dto: RewriteAdvancedArticleDto, _organizationId?: string) {
     return rewriteAdvancedArticle(dto, this.openai);
   }
 
@@ -287,8 +281,7 @@ export class ContentMarketingService {
 
   rewriteFacebookPolicy(dto: FacebookPolicyRewriteDto, organizationId?: string | null) {
     const input = this.normalizeFacebookPolicyInput(dto, organizationId);
-    const primaryText =
-      input.primaryText?.trim() || input.contentToRewrite?.trim() || '';
+    const primaryText = input.primaryText?.trim() || input.contentToRewrite?.trim() || '';
     return rewriteFacebookAdPolicy(
       {
         ...input,
@@ -303,13 +296,7 @@ export class ContentMarketingService {
     dto: FacebookPolicyCheckDto,
     organizationId?: string | null,
   ) {
-    const primaryText = [
-      dto.primaryText,
-      dto.content,
-      dto.text,
-      dto.adCopy,
-      dto.contentToRewrite,
-    ]
+    const primaryText = [dto.primaryText, dto.content, dto.text, dto.adCopy, dto.contentToRewrite]
       .map((s) => (typeof s === 'string' ? s.trim() : ''))
       .find((s) => s.length > 0);
 

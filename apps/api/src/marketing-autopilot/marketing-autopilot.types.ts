@@ -145,7 +145,4 @@ export type AutopilotAnalysis = {
 };
 
 export type MarketingAutopilotDraftType =
-  | 'CONTENT_DRAFT'
-  | 'FUNNEL_DRAFT'
-  | 'AUTOMATION_DRAFT'
-  | 'CAMPAIGN_DRAFT';
+  'CONTENT_DRAFT' | 'FUNNEL_DRAFT' | 'AUTOMATION_DRAFT' | 'CAMPAIGN_DRAFT';

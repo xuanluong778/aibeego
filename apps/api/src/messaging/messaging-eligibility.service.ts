@@ -246,7 +246,10 @@ export class MessagingEligibilityService {
           automationFlowId: flow.id,
           createdAt: { gte: dayStart },
           status: { in: ['SENT', 'SUCCESS'] },
-          OR: [{ leadId: params.leadId ?? undefined }, { customerId: params.customerId ?? undefined }],
+          OR: [
+            { leadId: params.leadId ?? undefined },
+            { customerId: params.customerId ?? undefined },
+          ],
         },
       });
     }
@@ -265,7 +268,7 @@ export class MessagingEligibilityService {
   private estimateCost(
     channel: MessageChannel,
     providerKind?: MessagingProviderKind,
-    template?: { channel: MessageChannel } | null,
+    _template?: { channel: MessageChannel } | null,
   ): number {
     if (providerKind === MessagingProviderKind.ZBS_TEMPLATE) {
       return (

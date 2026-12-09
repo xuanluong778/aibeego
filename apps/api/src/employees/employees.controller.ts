@@ -77,11 +77,7 @@ export class EmployeesController {
 
   @Delete(':id')
   @RequirePermissions('hrm.employee.write')
-  remove(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @ClientIp() ipAddress?: string,
-  ) {
+  remove(@CurrentUser() user: AuthUser, @Param('id') id: string, @ClientIp() ipAddress?: string) {
     return this.service.remove(user.organizationId, id, {
       userId: user.id,
       ipAddress,

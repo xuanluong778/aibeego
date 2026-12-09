@@ -1,4 +1,4 @@
-import { IsArray, IsBoolean, IsIn, IsNumber, IsOptional, IsString, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, Min, MinLength } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class AdminAuditQueryDto {
@@ -141,4 +141,3 @@ export class AdminUsageQueryDto {
   @IsString()
   q?: string;
 }
-

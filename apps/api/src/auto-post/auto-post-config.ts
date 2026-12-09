@@ -1,7 +1,5 @@
 import type { AutoPostType } from '@marketingspa/database';
-import {
-  resolveAutoPostOAuthRedirectUri,
-} from './assert-auto-post-meta-oauth';
+import { resolveAutoPostOAuthRedirectUri } from './assert-auto-post-meta-oauth';
 
 export const AUTO_POST_TYPE_LABELS: Record<AutoPostType, string> = {
   SPA_SALES: 'Bài bán hàng spa',
@@ -89,10 +87,9 @@ export function resolveMetaOAuthRedirectUri(
   return resolveAutoPostOAuthRedirectUri(getEnv);
 }
 
-export function resolveAutoPostMetaScopes(
-  getEnv: (key: string) => string | undefined,
-): string[] {
-  const fromEnv = getEnv('META_AUTO_POST_SCOPES')?.trim() || getEnv('FACEBOOK_OAUTH_SCOPES')?.trim();
+export function resolveAutoPostMetaScopes(getEnv: (key: string) => string | undefined): string[] {
+  const fromEnv =
+    getEnv('META_AUTO_POST_SCOPES')?.trim() || getEnv('FACEBOOK_OAUTH_SCOPES')?.trim();
   if (fromEnv) {
     return fromEnv
       .split(',')

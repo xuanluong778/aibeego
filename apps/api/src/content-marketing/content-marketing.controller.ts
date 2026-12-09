@@ -235,10 +235,7 @@ export class ContentMarketingController {
 
   @AccountResource('content-marketing.opinion.analyze')
   @Post('opinion/analyze')
-  analyzeOpinion(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: OpinionAnalyzeDto,
-  ) {
+  analyzeOpinion(@CurrentUser() user: AuthUser, @Body() dto: OpinionAnalyzeDto) {
     return this.service.analyzeOpinion(dto, user.id, user.organizationId);
   }
 
@@ -297,27 +294,18 @@ export class ContentMarketingController {
 
   @AccountResource('content-marketing.facebook-policy.check')
   @Post('facebook-policy/check')
-  checkFacebookPolicy(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: FacebookPolicyCheckDto,
-  ) {
+  checkFacebookPolicy(@CurrentUser() user: AuthUser, @Body() dto: FacebookPolicyCheckDto) {
     return this.service.checkFacebookPolicy(dto, user.organizationId);
   }
 
   @AccountResource('content-marketing.facebook-policy.rewrite')
   @Post('facebook-policy/rewrite')
-  rewriteFacebookPolicy(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: FacebookPolicyRewriteDto,
-  ) {
+  rewriteFacebookPolicy(@CurrentUser() user: AuthUser, @Body() dto: FacebookPolicyRewriteDto) {
     return this.service.rewriteFacebookPolicy(dto, user.organizationId);
   }
 
   @Post('facebook-policy/import-url')
-  importFacebookPolicyUrl(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: FacebookPolicyImportUrlDto,
-  ) {
+  importFacebookPolicyUrl(@CurrentUser() user: AuthUser, @Body() dto: FacebookPolicyImportUrlDto) {
     return this.service.importFacebookPolicyUrl(dto, user.id, user.organizationId);
   }
 
@@ -343,10 +331,6 @@ export class ContentMarketingController {
       thumbnail?: Array<{ buffer: Buffer; mimetype?: string }>;
     },
   ) {
-    return this.service.analyzeFacebookPolicyMedia(
-      dto,
-      files?.file?.[0],
-      files?.thumbnail?.[0],
-    );
+    return this.service.analyzeFacebookPolicyMedia(dto, files?.file?.[0], files?.thumbnail?.[0]);
   }
 }

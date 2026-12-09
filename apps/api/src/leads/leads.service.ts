@@ -19,7 +19,11 @@ import { LeadScoringService } from '../crm/lead-scoring.service';
 import { CustomerJourneyService } from '../crm/customer-journey.service';
 import { FunnelCanvasRuntimeService } from '../crm/funnel-canvas-runtime.service';
 import { CustomersService } from '../customers/customers.service';
-import { isFunnelPlaceholderLeadName, type FunnelScoringEventType, CUSTOMER_SOURCE } from '@marketingspa/shared';
+import {
+  isFunnelPlaceholderLeadName,
+  type FunnelScoringEventType,
+  CUSTOMER_SOURCE,
+} from '@marketingspa/shared';
 import {
   CreateLeadDto,
   UpdateLeadDto,
@@ -245,11 +249,7 @@ export class LeadsService {
     };
   }
 
-  async bulkAction(
-    organizationId: string,
-    dto: BulkLeadActionDto,
-    userId?: string,
-  ) {
+  async bulkAction(organizationId: string, dto: BulkLeadActionDto, userId?: string) {
     const leads = await this.prisma.lead.findMany({
       where: { organizationId, id: { in: dto.leadIds } },
       select: { id: true },
@@ -262,12 +262,7 @@ export class LeadsService {
       if (!dto.pipelineStatus) throw new BadRequestException('Thiếu pipelineStatus');
       let updated = 0;
       for (const id of dto.leadIds) {
-        await this.updateStatus(
-          organizationId,
-          id,
-          { pipelineStatus: dto.pipelineStatus },
-          userId,
-        );
+        await this.updateStatus(organizationId, id, { pipelineStatus: dto.pipelineStatus }, userId);
         updated += 1;
       }
       return { updated };
@@ -303,11 +298,7 @@ export class LeadsService {
     });
   }
 
-  async createSavedView(
-    organizationId: string,
-    userId: string,
-    dto: CreateLeadSavedViewDto,
-  ) {
+  async createSavedView(organizationId: string, userId: string, dto: CreateLeadSavedViewDto) {
     if (dto.isDefault) {
       await this.prisma.leadSavedView.updateMany({
         where: { organizationId, userId, isDefault: true },
@@ -551,12 +542,16 @@ export class LeadsService {
       tags,
       reminderAt,
       score,
-      funnelStageId: _legacyStage,
-      stageId: _stageId,
       pipelineId: dtoPipelineId,
       captureMeta,
-      ...leadFields
+      ...rawLeadFields
     } = dto;
+    const leadFields = { ...rawLeadFields } as Omit<
+      typeof rawLeadFields,
+      'funnelStageId' | 'stageId'
+    >;
+    delete (leadFields as { funnelStageId?: unknown }).funnelStageId;
+    delete (leadFields as { stageId?: unknown }).stageId;
     const platformExternalLeadId = this.readAttributionString(attrDto, 'platformExternalLeadId');
     const attributionPlatform = this.readAttributionPlatform(attrDto);
 
@@ -602,7 +597,8 @@ export class LeadsService {
             : duplicate.note,
           tags: mergedTags,
           funnelRecommendationId: dto.funnelRecommendationId ?? duplicate.funnelRecommendationId,
-          landingPageId: dto.landingPageId ?? (duplicate as { landingPageId?: string | null }).landingPageId,
+          landingPageId:
+            dto.landingPageId ?? (duplicate as { landingPageId?: string | null }).landingPageId,
           landingPageBlockId:
             dto.landingPageBlockId ??
             (duplicate as { landingPageBlockId?: string | null }).landingPageBlockId,
@@ -872,7 +868,10 @@ export class LeadsService {
       pipelineId: dto.pipelineId,
     });
 
-    const { funnelStageId: _fs, stageId: _s, pipelineId: dtoPipelineId, ...rest } = dto;
+    const { pipelineId: dtoPipelineId, ...rawRest } = dto;
+    const rest = { ...rawRest } as Omit<typeof rawRest, 'funnelStageId' | 'stageId'>;
+    delete (rest as { funnelStageId?: unknown }).funnelStageId;
+    delete (rest as { stageId?: unknown }).stageId;
     let pointers: {
       stageId?: string;
       pipelineId?: string;
@@ -1331,8 +1330,7 @@ export class LeadsService {
         return { status, label: s.name, color: s.color as string | null };
       })
       .filter(
-        (s): s is { status: LeadPipelineStatus; label: string; color: string | null } =>
-          s !== null,
+        (s): s is { status: LeadPipelineStatus; label: string; color: string | null } => s !== null,
       );
 
     const stages: { status: LeadPipelineStatus; label: string; color?: string | null }[] =

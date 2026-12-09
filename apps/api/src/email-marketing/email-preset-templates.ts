@@ -1,4 +1,5 @@
-export type PresetTemplateCategory = 'welcome' | 'nurturing' | 'voucher' | 'birthday' | 'reengagement';
+export type PresetTemplateCategory =
+  'welcome' | 'nurturing' | 'voucher' | 'birthday' | 'reengagement';
 
 export type PresetEmailTemplate = {
   category: PresetTemplateCategory;

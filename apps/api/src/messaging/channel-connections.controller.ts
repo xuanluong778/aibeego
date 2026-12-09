@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ChannelConnectionsService } from './channel-connections.service';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
@@ -70,11 +61,7 @@ export class ChannelConnectionsController {
 
   @Patch(':id/pause')
   @RequirePermissions('automation.integration.manage')
-  pause(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @Body() dto: PauseChannelDto,
-  ) {
+  pause(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: PauseChannelDto) {
     return this.service.setPaused(user.organizationId, id, dto.isPaused ?? true, user.id);
   }
 

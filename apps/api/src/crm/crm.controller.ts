@@ -209,11 +209,7 @@ export class CrmController {
 
   @Post('leads/:id/claim')
   @RequirePermissions('lead.write')
-  claim(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @Body() dto: ClaimLeadDto,
-  ) {
+  claim(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: ClaimLeadDto) {
     return this.assignment.claimLead(user.organizationId, id, dto.employeeId);
   }
 

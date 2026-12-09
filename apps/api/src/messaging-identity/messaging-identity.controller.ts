@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { MessagingIdentityService } from './messaging-identity.service';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
@@ -62,11 +53,7 @@ export class MessagingIdentityController {
 
   @Patch(':id/link')
   @RequirePermissions('automation.integration.manage')
-  linkManual(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @Body() dto: LinkIdentityDto,
-  ) {
+  linkManual(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: LinkIdentityDto) {
     return this.service.linkManual(user.organizationId, id, dto, user.id);
   }
 

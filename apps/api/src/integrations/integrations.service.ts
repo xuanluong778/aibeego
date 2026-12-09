@@ -11,7 +11,11 @@ import {
   redactForAudit,
   sanitizePublicMetadata,
 } from '../common/utils/token-security.util';
-import { ALL_INTEGRATION_PROVIDERS, createConnector, isAdsIntegrationProvider } from '../marketing/connectors';
+import {
+  ALL_INTEGRATION_PROVIDERS,
+  createConnector,
+  isAdsIntegrationProvider,
+} from '../marketing/connectors';
 import { ConnectIntegrationDto } from './dto/integration.dto';
 
 const PROVIDER_LABELS: Record<IntegrationProvider, string> = {
@@ -123,7 +127,10 @@ export class IntegrationsService {
       action: 'INTEGRATION_CONNECTED',
       entityType: 'INTEGRATION',
       entityId: row.id,
-      metadata: redactForAudit({ provider, status: IntegrationStatus.ACTIVE }) as Prisma.InputJsonValue,
+      metadata: redactForAudit({
+        provider,
+        status: IntegrationStatus.ACTIVE,
+      }) as Prisma.InputJsonValue,
     });
 
     return {
@@ -152,9 +159,7 @@ export class IntegrationsService {
       throw new BadRequestException('Chưa cấu hình credentials');
     }
 
-    const credentials = JSON.parse(
-      decryptSecret(row.encryptedCredentials, this.getEncryptionKey()),
-    ) as Record<string, string>;
+    JSON.parse(decryptSecret(row.encryptedCredentials, this.getEncryptionKey()));
     const connector = createConnector(provider);
     const result = await connector.testConnection();
     const nextStatus = this.mapTestStatus(result.message, result.success);

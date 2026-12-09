@@ -1,4 +1,12 @@
-import { IsBoolean, IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsObject,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { FUNNEL_CONSULTANT_INTENTS, type FunnelConsultantIntent } from '@marketingspa/shared';
 
 export class FunnelConsultantProposeDto {

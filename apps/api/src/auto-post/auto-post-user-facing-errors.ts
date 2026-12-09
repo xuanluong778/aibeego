@@ -9,8 +9,7 @@ const FRIENDLY_MISSING_PERMISSION =
 const FRIENDLY_RECONNECT =
   'Phiên đăng nhập Facebook đã hết hạn hoặc bị thu hồi. Vui lòng kết nối lại Facebook.';
 
-const FRIENDLY_NOT_READY =
-  'Kết nối Facebook chưa sẵn sàng. Vui lòng liên hệ hỗ trợ.';
+const FRIENDLY_NOT_READY = 'Kết nối Facebook chưa sẵn sàng. Vui lòng liên hệ hỗ trợ.';
 
 const FRIENDLY_GENERIC =
   'Đã xảy ra lỗi khi kết nối Facebook. Vui lòng thử lại hoặc liên hệ hỗ trợ.';
@@ -96,10 +95,7 @@ export function humanizeAutoPostFacebookError(
   return cleaned;
 }
 
-export function humanizeOAuthPagesStatusMessage(
-  status: string,
-  fallback?: string | null,
-): string {
+export function humanizeOAuthPagesStatusMessage(status: string, fallback?: string | null): string {
   switch (status) {
     case 'MISSING_PERMISSION':
       return FRIENDLY_MISSING_PERMISSION;

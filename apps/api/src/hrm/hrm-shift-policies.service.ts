@@ -4,17 +4,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import {
-  Prisma,
-  buildShiftPayloadFromPolicy,
-  resolveShiftWindow,
-} from '@marketingspa/database';
+import { Prisma, buildShiftPayloadFromPolicy, resolveShiftWindow } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import {
-  CreateWorkShiftPolicyDto,
-  UpdateWorkShiftPolicyDto,
-} from './dto/shift.dto';
+import { CreateWorkShiftPolicyDto, UpdateWorkShiftPolicyDto } from './dto/shift.dto';
 import type { HrmActor } from './hrm-employees.service';
 import { SYSTEM_ROLES } from '../common/constants/roles';
 import { isHrmOrgWideRole } from './hrm-attendance-scope';
@@ -34,10 +27,7 @@ export class HrmShiftPoliciesService {
     private readonly audit: AuditService,
   ) {}
 
-  async findAll(
-    organizationId: string,
-    query?: { branchId?: string; includeInactive?: boolean },
-  ) {
+  async findAll(organizationId: string, query?: { branchId?: string; includeInactive?: boolean }) {
     return this.prisma.workShiftPolicy.findMany({
       where: {
         organizationId,
@@ -66,26 +56,19 @@ export class HrmShiftPoliciesService {
     return policy;
   }
 
-  private normalizeTimes(dto: {
-    startTime: string;
-    endTime: string;
-    crossesMidnight?: boolean;
-  }) {
+  private normalizeTimes(dto: { startTime: string; endTime: string; crossesMidnight?: boolean }) {
     const [sh, sm] = dto.startTime.split(':').map(Number);
     const [eh, em] = dto.endTime.split(':').map(Number);
     const startMins = (sh ?? 0) * 60 + (sm ?? 0);
     const endMins = (eh ?? 0) * 60 + (em ?? 0);
-    const crossesMidnight =
-      dto.crossesMidnight === true || endMins <= startMins;
+    const crossesMidnight = dto.crossesMidnight === true || endMins <= startMins;
     return { crossesMidnight };
   }
 
   async create(organizationId: string, dto: CreateWorkShiftPolicyDto, actor?: ActorCtx) {
     assertCanManagePolicies(actor?.role);
     const { crossesMidnight } = this.normalizeTimes(dto);
-    const effectiveFrom = dto.effectiveFrom
-      ? new Date(dto.effectiveFrom)
-      : new Date();
+    const effectiveFrom = dto.effectiveFrom ? new Date(dto.effectiveFrom) : new Date();
 
     const fields = {
       startTime: dto.startTime,
@@ -180,8 +163,7 @@ export class HrmShiftPoliciesService {
       endTime,
       breakMinutes: dto.breakMinutes ?? existing.breakMinutes,
       lateGraceMinutes: dto.lateGraceMinutes ?? existing.lateGraceMinutes,
-      earlyLeaveGraceMinutes:
-        dto.earlyLeaveGraceMinutes ?? existing.earlyLeaveGraceMinutes,
+      earlyLeaveGraceMinutes: dto.earlyLeaveGraceMinutes ?? existing.earlyLeaveGraceMinutes,
       otBeforeMinutes: dto.otBeforeMinutes ?? existing.otBeforeMinutes,
       otAfterMinutes: dto.otAfterMinutes ?? existing.otAfterMinutes,
       crossesMidnight,
@@ -245,12 +227,7 @@ export class HrmShiftPoliciesService {
     return updated;
   }
 
-  async setActive(
-    organizationId: string,
-    id: string,
-    isActive: boolean,
-    actor?: ActorCtx,
-  ) {
+  async setActive(organizationId: string, id: string, isActive: boolean, actor?: ActorCtx) {
     assertCanManagePolicies(actor?.role);
     const existing = await this.findOne(organizationId, id);
     if (existing.isActive === isActive) return existing;
@@ -294,8 +271,7 @@ export class HrmShiftPoliciesService {
       return {
         deleted: false,
         deactivated: true,
-        message:
-          'Ca đã có phân ca — không xóa cứng. Đã chuyển sang trạng thái ngưng.',
+        message: 'Ca đã có phân ca — không xóa cứng. Đã chuyển sang trạng thái ngưng.',
         policy: deactivated,
       };
     }

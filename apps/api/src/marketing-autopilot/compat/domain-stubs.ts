@@ -14,18 +14,11 @@ import { PrismaService } from '../../prisma/prisma.service';
 export class FunnelBuilderService {
   private readonly logger = new Logger(FunnelBuilderService.name);
 
-  async generate(
-    _user?: unknown,
-    _dto?: unknown,
-  ): Promise<{ id: string }> {
+  async generate(_user?: unknown, _dto?: unknown): Promise<{ id: string }> {
     throw new Error('FunnelBuilder CRM seed not available on this baseline');
   }
 
-  async apply(
-    _user?: unknown,
-    _dto?: unknown,
-    _canActivateFlows?: boolean,
-  ): Promise<void> {
+  async apply(_user?: unknown, _dto?: unknown, _canActivateFlows?: boolean): Promise<void> {
     throw new Error('FunnelBuilder apply not available on this baseline');
   }
 }

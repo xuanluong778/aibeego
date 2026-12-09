@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, SalesStocktakeStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -55,7 +51,14 @@ export class StocktakeService {
         lines: {
           include: {
             product: {
-              select: { id: true, name: true, sku: true, barcode: true, unit: true, stockQty: true },
+              select: {
+                id: true,
+                name: true,
+                sku: true,
+                barcode: true,
+                unit: true,
+                stockQty: true,
+              },
             },
           },
           orderBy: { product: { name: 'asc' } },

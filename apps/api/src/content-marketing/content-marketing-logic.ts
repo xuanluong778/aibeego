@@ -1,13 +1,9 @@
 import type { OpenAiService } from '../openai/openai.service';
-import {
-  getAdObjectiveConfig,
-  normalizeAdObjective,
-} from './ad-objective-config';
+import { getAdObjectiveConfig, normalizeAdObjective } from './ad-objective-config';
 import {
   BOLD_MAY_TAO_TONE_LABEL,
   getPersonalTonePromptBlock,
   isBoldMayTaoTone,
-  MAY_TAO_INSPIRATION_CTAS,
 } from './personal-tone-prompts';
 import {
   buildBrandPostPrompt,
@@ -209,7 +205,8 @@ const REGULATED_EXTRA_RULES: Array<{
     penalty: 30,
   },
   {
-    pattern: /kết quả chắc chắn|đảm bảo hiệu quả|chắc chắn giảm|giảm \d+\s*kg trong|100%\s*hiệu quả/giu,
+    pattern:
+      /kết quả chắc chắn|đảm bảo hiệu quả|chắc chắn giảm|giảm \d+\s*kg trong|100%\s*hiệu quả/giu,
     reason: 'Cam kết kết quả chắc chắn',
     suggestion: 'Dùng "có thể hỗ trợ", "tùy cơ địa", không hứa kết quả chắc chắn',
     penalty: 28,
@@ -298,13 +295,15 @@ export function scoreAdContent(
     getAdObjectiveConfig(input.adObjective) ??
     getAdObjectiveConfig(normalizeAdObjective(input.adObjective));
 
-  const policyResult = policy ?? checkAdPolicyRisk({
-    content,
-    platform: input.platform,
-    industryId: input.industryId,
-    industryName: input.industryName,
-    customIndustry: input.customIndustry,
-  });
+  const policyResult =
+    policy ??
+    checkAdPolicyRisk({
+      content,
+      platform: input.platform,
+      industryId: input.industryId,
+      industryName: input.industryName,
+      customIndustry: input.customIndustry,
+    });
 
   let hook =
     (clampScore(
@@ -433,7 +432,9 @@ export function scoreAdContent(
 
   if (objective) {
     if (!objective.hookPattern.test(firstLine) && criteria.hook < 9) {
-      improvements.push(`Hook chưa phù hợp mục tiêu "${objective.label}" — ${objective.description}`);
+      improvements.push(
+        `Hook chưa phù hợp mục tiêu "${objective.label}" — ${objective.description}`,
+      );
     }
     if (!objective.ctaPattern.test(lower) && criteria.cta < 9) {
       improvements.push(`CTA nên hướng tới: ${objective.description.toLowerCase()}`);
@@ -503,7 +504,9 @@ export function scorePersonalContent(input: ScoreContentDto): PersonalScoreResul
     clampScore(
       (/cảm|xúc|yêu|buồn|vui|đau|hạnh phúc|mất mát|biết ơn|hy vọng|sợ|lo/i.test(content)
         ? 55
-        : 20) + (/…|!/u.test(content) ? 20 : 0) + (lines.length >= 3 ? 25 : 0),
+        : 20) +
+        (/…|!/u.test(content) ? 20 : 0) +
+        (lines.length >= 3 ? 25 : 0),
       100,
     ) * 0.2,
   );
@@ -547,9 +550,7 @@ export function scorePersonalContent(input: ScoreContentDto): PersonalScoreResul
     naturalness,
   };
 
-  const total = safeNum(
-    Object.values(criteria).reduce((sum, v) => sum + v, 0),
-  );
+  const total = safeNum(Object.values(criteria).reduce((sum, v) => sum + v, 0));
 
   const strengths: string[] = [];
   const improvements: string[] = [];
@@ -579,8 +580,10 @@ export function scorePersonalContent(input: ScoreContentDto): PersonalScoreResul
     else if (v < max * 0.5) improvements.push(`Cải thiện ${labels[key].toLowerCase()}`);
   });
 
-  if (strengths.length === 0) strengths.push('Bài có nền tảng, cần thêm cảm xúc và góc nhìn cá nhân');
-  if (improvements.length === 0) improvements.push('Có thể thử thêm câu hỏi mở để kích thích bình luận');
+  if (strengths.length === 0)
+    strengths.push('Bài có nền tảng, cần thêm cảm xúc và góc nhìn cá nhân');
+  if (improvements.length === 0)
+    improvements.push('Có thể thử thêm câu hỏi mở để kích thích bình luận');
 
   let interactionReadiness: PersonalScoreResult['interactionReadiness'] = 'low';
   if (total >= 75 && !detectSalesCta(content)) interactionReadiness = 'high';
@@ -604,56 +607,6 @@ function templateGeneratePersonal(dto: GenerateContentDto): GeneratePersonalResu
     enriched.brandArticleGenre = enriched.brandArticleGenre ?? 'edgy_motivation';
   }
   return templateGenerateBrandPost(enriched);
-}
-
-function templateGenerate(dto: GenerateContentDto): GenerateContentResult {
-  const product = dto.productService.trim();
-  const audience = dto.targetAudience?.trim() || 'khách hàng mục tiêu';
-  const pain = dto.painPoints?.trim() || 'nỗi đau thường gặp';
-  const benefit = dto.benefits?.trim() || 'giải pháp rõ ràng';
-  const offer = dto.offer?.trim() || '';
-  const objective =
-    getAdObjectiveConfig(dto.adObjective) ??
-    getAdObjectiveConfig(normalizeAdObjective(dto.adObjective));
-  const cta = dto.cta?.trim() || objective?.defaultCta || 'Inbox ngay để được tư vấn';
-  const platform = dto.platform ?? 'facebook';
-  const objectiveLine = objective
-    ? `Mục tiêu: ${objective.label} — ${objective.description}`
-    : dto.adObjective
-      ? `Mục tiêu: ${dto.adObjective}`
-      : '';
-
-  const content = [
-    `🎯 [${platform.toUpperCase()}] ${product}`,
-    '',
-    `Hook: ${pain}? Đừng bỏ lỡ cơ hội ${benefit}.`,
-    '',
-    `Insight: ${audience} thường gặp ${pain}.`,
-    `Lợi ích: ${benefit}.`,
-    offer ? `Ưu đãi: ${offer}` : '',
-    objectiveLine,
-    '',
-    `CTA: ${cta}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
-
-  const defaultHooks = [
-    `${pain}? Có giải pháp rồi.`,
-    `90% ${audience} mắc sai lầm này`,
-    `3 giây để hiểu vì sao ${product} khác biệt`,
-    `Dừng ${pain} — bắt đầu từ hôm nay`,
-    `Bí quyết ${benefit} (thực tế)`,
-  ];
-
-  return {
-    content,
-    hooks: objective?.defaultHooks ?? defaultHooks,
-    ctas: [cta, 'Inbox "TƯ VẤN"', 'Đặt lịch ngay', 'Nhận ưu đãi', 'Comment "OK" để nhận tư vấn'].filter(
-      (v, i, arr) => arr.indexOf(v) === i,
-    ).slice(0, 5),
-    source: 'template',
-  };
 }
 
 export async function generateMarketingContent(
@@ -688,7 +641,7 @@ export async function generatePersonalContent(
   const openingStyle = pickOpeningStyle(Date.now() + topic.length);
   const legacyTone = isBoldMayTaoTone(dto.personalTone)
     ? BOLD_MAY_TAO_TONE_LABEL
-    : dto.personalTone ?? 'approachable';
+    : (dto.personalTone ?? 'approachable');
 
   const prompt = buildBrandPostPrompt({
     topic,
@@ -713,9 +666,10 @@ export async function generatePersonalContent(
       temperature: intensity === 'very_strong' || intensity === 'strong' ? 0.9 : 0.85,
     });
     const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim()) as GeneratePersonalResult;
-    if (typeof parsed.content !== 'string' || !parsed.content.trim()) return templateGeneratePersonal(dto);
+    if (typeof parsed.content !== 'string' || !parsed.content.trim())
+      return templateGeneratePersonal(dto);
     const fallback = templateGeneratePersonal(dto);
-    let content = parsed.content || fallback.content;
+    const content = parsed.content || fallback.content;
     if (contentUsesForbiddenOpener(content)) {
       return fallback;
     }
@@ -780,12 +734,16 @@ function rewritePersonalFallback(dto: RewriteContentDto): { variants: string[]; 
   }
   if (dto.mode === 'funnier')
     return {
-      variants: [`${dto.content}\n\n(Thật ra lúc viết bài này tôi cũng hơi... buồn cười về chính mình.)`],
+      variants: [
+        `${dto.content}\n\n(Thật ra lúc viết bài này tôi cũng hơi... buồn cười về chính mình.)`,
+      ],
       mode: dto.mode,
     };
   if (dto.mode === 'deeper')
     return {
-      variants: [`${dto.content}\n\nĐôi khi ta cần dừng lại và hỏi: mình đang sống hay chỉ đang chạy?`],
+      variants: [
+        `${dto.content}\n\nĐôi khi ta cần dừng lại và hỏi: mình đang sống hay chỉ đang chạy?`,
+      ],
       mode: dto.mode,
     };
   if (dto.mode === 'more_emotional')
@@ -795,7 +753,9 @@ function rewritePersonalFallback(dto: RewriteContentDto): { variants: string[]; 
     };
   if (dto.mode === 'more_motivational')
     return {
-      variants: [`${dto.content}\n\nNếu hôm nay khó khăn, hãy nhớ: bạn đã từng vượt qua những ngày tệ hơn.`],
+      variants: [
+        `${dto.content}\n\nNếu hôm nay khó khăn, hãy nhớ: bạn đã từng vượt qua những ngày tệ hơn.`,
+      ],
       mode: dto.mode,
     };
   return { variants: [dto.content], mode: dto.mode };
@@ -1038,10 +998,8 @@ function templateSuggestAdInsights(dto: {
     getAdObjectiveConfig(dto.adObjective) ??
     getAdObjectiveConfig(normalizeAdObjective(dto.adObjective));
 
-  let painPoints =
-    `Khó chọn giải pháp phù hợp ngành ${industry.label}, lo hiệu quả không như mong đợi, thiếu thời gian tìm hiểu kỹ`;
-  let benefits =
-    `Giải pháp rõ ràng cho ${product}, quy trình minh bạch, được tư vấn tận tâm`;
+  let painPoints = `Khó chọn giải pháp phù hợp ngành ${industry.label}, lo hiệu quả không như mong đợi, thiếu thời gian tìm hiểu kỹ`;
+  let benefits = `Giải pháp rõ ràng cho ${product}, quy trình minh bạch, được tư vấn tận tâm`;
   let features = `Thành phần / công nghệ nổi bật của ${product}, dễ dùng, phù hợp nhu cầu thực tế`;
   let differentiators = `Khác biệt rõ so với lựa chọn thông thường — quy trình minh bạch, hỗ trợ sau bán tốt`;
 
@@ -1056,30 +1014,23 @@ function templateSuggestAdInsights(dto: {
       differentiators =
         'Liệu trình cá nhân hóa theo tình trạng da, theo dõi sau liệu trình, không “một công thức cho tất cả”';
     } else if (/massage|thư giãn|body|gội/i.test(lower)) {
-      painPoints =
-        'Mỏi vai gáy, căng cơ, mất ngủ, stress công việc, cơ thể luôn mệt mỏi';
+      painPoints = 'Mỏi vai gáy, căng cơ, mất ngủ, stress công việc, cơ thể luôn mệt mỏi';
       benefits =
         'Thư giãn sâu, giảm đau nhức, ngủ ngon hơn, tái tạo năng lượng, cảm giác nhẹ người';
-      features =
-        'Kỹ thuật massage chuyên sâu, liệu pháp nhiệt/đá hỗ trợ, không gian yên tĩnh';
+      features = 'Kỹ thuật massage chuyên sâu, liệu pháp nhiệt/đá hỗ trợ, không gian yên tĩnh';
       differentiators =
         'Kỹ thuật viên được đào tạo bài bản, áp lực massage điều chỉnh theo người, thư giãn thật sự không vội';
     } else if (/giảm cân|slim|eo|dáng|fit/i.test(lower)) {
-      painPoints =
-        'Mỡ bụng tích tụ, khó giảm cân dù đã thử nhiều cách, mất tự tin về vóc dáng';
+      painPoints = 'Mỡ bụng tích tụ, khó giảm cân dù đã thử nhiều cách, mất tự tin về vóc dáng';
       benefits =
         'Vóc dáng săn chắc hơn, giảm số đo có căn cứ, quy trình an toàn, tự tin hơn khi mặc đồ';
-      features =
-        'Công nghệ hỗ trợ đốt mỡ/ săn chắc, đo số liệu trước–sau, lộ trình theo dõi';
+      features = 'Công nghệ hỗ trợ đốt mỡ/ săn chắc, đo số liệu trước–sau, lộ trình theo dõi';
       differentiators =
         'Cam kết quy trình an toàn, số liệu đo thực tế, tư vấn duy trì sau liệu trình';
     } else if (/nail|mi|lash|phun xăm|làm đẹp/i.test(lower)) {
-      painPoints =
-        'Khó giữ nét đẹp lâu, sợ hỏng tự nhiên, không biết chọn dịch vụ uy tín';
-      benefits =
-        'Lên form chuẩn, bền màu, tự nhiên, được chăm sóc kỹ, phù hợp phong cách cá nhân';
-      features =
-        'Vật liệu chính hãng, kỹ thuật chuẩn form, vệ sinh dụng cụ nghiêm ngặt';
+      painPoints = 'Khó giữ nét đẹp lâu, sợ hỏng tự nhiên, không biết chọn dịch vụ uy tín';
+      benefits = 'Lên form chuẩn, bền màu, tự nhiên, được chăm sóc kỹ, phù hợp phong cách cá nhân';
+      features = 'Vật liệu chính hãng, kỹ thuật chuẩn form, vệ sinh dụng cụ nghiêm ngặt';
       differentiators =
         'Tự nhiên – bền – đúng form cá nhân, không làm quá tay, hậu mãi khi cần chỉnh';
     }
@@ -1180,8 +1131,7 @@ Trả JSON (không markdown):
       painPoints: (parsed.painPoints ?? '').trim() || fallback.painPoints,
       benefits: (parsed.benefits ?? '').trim() || fallback.benefits,
       features: (parsed.features ?? '').trim() || fallback.features,
-      differentiators:
-        (parsed.differentiators ?? '').trim() || fallback.differentiators,
+      differentiators: (parsed.differentiators ?? '').trim() || fallback.differentiators,
       source: 'ai',
     };
   } catch {
@@ -1298,9 +1248,7 @@ function templateSuggestAdCta(dto: {
   const platform = dto.platform ?? 'facebook';
   const cta =
     list[0] ??
-    (platform === 'tiktok'
-      ? 'Comment hoặc follow để xem thêm tips'
-      : 'Inbox ngay để được tư vấn');
+    (platform === 'tiktok' ? 'Comment hoặc follow để xem thêm tips' : 'Inbox ngay để được tư vấn');
 
   return {
     cta,
@@ -1505,18 +1453,14 @@ function templateSuggestPersonalIdeas(dto: {
   const angles = PERSONAL_ANGLE_BY_GOAL[goal] ?? PERSONAL_ANGLE_BY_GOAL.engagement ?? [];
   const stories = PERSONAL_STORY_BY_TYPE[postType] ?? PERSONAL_STORY_BY_TYPE.personal_story ?? [];
 
-  const personalAngle =
-    angles[0] ?? 'Góc nhìn thực tế từ trải nghiệm cá nhân — không giảng đạo';
-  const storyIdea =
-    `${stories[0] ?? 'Kể một khoảnh khắc đời thường liên quan đến chủ đề'} — gợi ý cho "${topic}", phù hợp ${audience}`;
+  const personalAngle = angles[0] ?? 'Góc nhìn thực tế từ trải nghiệm cá nhân — không giảng đạo';
+  const storyIdea = `${stories[0] ?? 'Kể một khoảnh khắc đời thường liên quan đến chủ đề'} — gợi ý cho "${topic}", phù hợp ${audience}`;
 
   return {
     personalAngle: `${personalAngle} (chủ đề: ${topic})`,
     storyIdea,
     angleAlternatives: angles.slice(1, 4).map((a) => `${a} — ${topic}`),
-    storyAlternatives: stories.slice(1, 4).map(
-      (s) => `${s} — hướng tới ${audience}`,
-    ),
+    storyAlternatives: stories.slice(1, 4).map((s) => `${s} — hướng tới ${audience}`),
     source: 'template',
   };
 }

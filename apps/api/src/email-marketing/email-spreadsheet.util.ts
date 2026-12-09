@@ -2,7 +2,10 @@ import { inflateRawSync } from 'zlib';
 
 export type SpreadsheetRow = Record<string, string>;
 
-const HEADER_ALIASES: Record<string, 'name' | 'email' | 'phone' | 'source' | 'tags' | 'listName' | 'uid'> = {
+const HEADER_ALIASES: Record<
+  string,
+  'name' | 'email' | 'phone' | 'source' | 'tags' | 'listName' | 'uid'
+> = {
   ten: 'name',
   hoten: 'name',
   name: 'name',
@@ -80,7 +83,10 @@ export function splitCsvLine(line: string, delimiter: string): string[] {
 }
 
 export function parseCsv(text: string): SpreadsheetRow[] {
-  const cleaned = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const cleaned = text
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n');
   const lines = cleaned.split('\n').filter((l) => l.trim().length > 0);
   if (lines.length < 2) return [];
   const first = lines[0] ?? '';
@@ -115,7 +121,9 @@ function unzipEntries(buf: Buffer): Record<string, string> {
     const name = buf.subarray(nameStart, nameStart + nameLen).toString('utf8');
     const dataStart = nameStart + nameLen + extraLen;
     if (gpFlags & 0x08) {
-      throw new Error('XLSX không hỗ trợ data descriptor — lưu lại file Excel rồi thử lại, hoặc dùng CSV.');
+      throw new Error(
+        'XLSX không hỗ trợ data descriptor — lưu lại file Excel rồi thử lại, hoặc dùng CSV.',
+      );
     }
     const compressed = buf.subarray(dataStart, dataStart + compSize);
     let raw: Buffer;
@@ -181,7 +189,7 @@ export function parseXlsx(buf: Buffer): SpreadsheetRow[] {
       let value = '';
       if (type === 's') {
         const v = Number(cell.match(/<v[^>]*>([^<]*)<\/v>/)?.[1] ?? '');
-        value = Number.isFinite(v) ? shared[v] ?? '' : '';
+        value = Number.isFinite(v) ? (shared[v] ?? '') : '';
       } else if (type === 'inlineStr') {
         value = decodeXml(cell.match(/<t[^>]*>([\s\S]*?)<\/t>/)?.[1] ?? '');
       } else {
@@ -203,7 +211,11 @@ export function parseXlsx(buf: Buffer): SpreadsheetRow[] {
   });
 }
 
-export function parseContactSpreadsheet(file: { originalname?: string; buffer: Buffer; mimetype?: string }): SpreadsheetRow[] {
+export function parseContactSpreadsheet(file: {
+  originalname?: string;
+  buffer: Buffer;
+  mimetype?: string;
+}): SpreadsheetRow[] {
   const name = (file.originalname || '').toLowerCase();
   const head = file.buffer.subarray(0, 8);
   const isZip = head[0] === 0x50 && head[1] === 0x4b;

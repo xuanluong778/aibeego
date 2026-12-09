@@ -23,8 +23,7 @@ function safeEqualUtf8(a: string, b: string): boolean {
 
 /** Meta X-Hub-Signature-256: sha256=<hmac-hex> */
 function verifyMetaSha256Signature(rawBody: Buffer, signature: string, secret: string): boolean {
-  const expected =
-    'sha256=' + createHmac('sha256', secret).update(rawBody).digest('hex');
+  const expected = 'sha256=' + createHmac('sha256', secret).update(rawBody).digest('hex');
   return safeEqualUtf8(expected, signature.trim());
 }
 

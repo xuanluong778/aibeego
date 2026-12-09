@@ -12,8 +12,7 @@ const STATE_TTL_MS = 10 * 60 * 1000;
 export const ZALO_OA_OAUTH_COOKIE = 'zalo_oa_oauth';
 
 /** Canonical production callback — must match Zalo Developer Console exactly. */
-export const ZALO_OA_OAUTH_CALLBACK_PATH =
-  '/api/v1/zalo-marketing/public/oauth/callback';
+export const ZALO_OA_OAUTH_CALLBACK_PATH = '/api/v1/zalo-marketing/public/oauth/callback';
 
 export const ZALO_OA_OAUTH_CANONICAL_REDIRECT_URI =
   'https://aibeego.com/api/v1/zalo-marketing/public/oauth/callback';
@@ -88,9 +87,7 @@ export class ZaloOAuthService {
       (this.config.get<string>('API_PUBLIC_URL') ?? '').trim() ||
       (this.config.get<string>('NEXT_PUBLIC_API_URL') ?? '').trim() ||
       'http://localhost:4000';
-    return this.normalizeRedirectUri(
-      `${apiBase.replace(/\/$/, '')}${ZALO_OA_OAUTH_CALLBACK_PATH}`,
-    );
+    return this.normalizeRedirectUri(`${apiBase.replace(/\/$/, '')}${ZALO_OA_OAUTH_CALLBACK_PATH}`);
   }
 
   normalizeRedirectUri(raw: string): string {
@@ -152,11 +149,7 @@ export class ZaloOAuthService {
     return Buffer.from(`${raw}:${sig}`).toString('base64url');
   }
 
-  createPendingSession(params: {
-    userId: string;
-    organizationId: string;
-    returnPath?: string;
-  }): {
+  createPendingSession(params: { userId: string; organizationId: string; returnPath?: string }): {
     state: string;
     url: string;
     redirectUri: string;
@@ -219,11 +212,7 @@ export class ZaloOAuthService {
   }
 
   /** @deprecated use createPendingSession */
-  createState(params: {
-    userId: string;
-    organizationId: string;
-    returnPath?: string;
-  }) {
+  createState(params: { userId: string; organizationId: string; returnPath?: string }) {
     return this.createPendingSession(params);
   }
 

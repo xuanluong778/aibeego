@@ -36,7 +36,9 @@ export class MarketingAutopilotContentDraftService {
   ): AutopilotContentDraftInput {
     return {
       productName: plan.offer?.productName || project.productName || 'Sản phẩm',
-      productPrice: plan.offer?.productPrice ?? (project.productPrice != null ? Number(project.productPrice) : undefined),
+      productPrice:
+        plan.offer?.productPrice ??
+        (project.productPrice != null ? Number(project.productPrice) : undefined),
       customerProfile: plan.customersTarget?.targetProfile || project.customerProfile || '',
       targetArea: plan.customersTarget?.targetArea || project.targetArea || '',
       primaryGoal: plan.offer?.primaryGoal || project.primaryGoal || '',

@@ -67,17 +67,39 @@ export class WorkManagementController {
   // ── Projects / Tasks (existing) ─────────────────────────────────────────
   @Get('tasks/:id/template')
   @RequirePermissions(WORK_PERMISSIONS.TASK_READ)
-  templatePreview(@CurrentUser() user: AuthUser,@Param('id') id: string,@Query('from') from?: string) { return this.templates.preview(user,id,from); }
+  templatePreview(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Query('from') from?: string,
+  ) {
+    return this.templates.preview(user, id, from);
+  }
   @Patch('tasks/:id/template')
   @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
-  templateConfigure(@CurrentUser() user: AuthUser,@Param('id') id: string,@Body() dto: ConfigureWorkTemplateDto) { return this.templates.configure(user,id,dto); }
+  templateConfigure(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: ConfigureWorkTemplateDto,
+  ) {
+    return this.templates.configure(user, id, dto);
+  }
   @Post('tasks/:id/template/instantiate')
   @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
-  templateInstantiate(@CurrentUser() user: AuthUser,@Param('id') id: string,@Body() dto: InstantiateWorkTemplateDto) { return this.templates.instantiate(user,id,dto.date); }
+  templateInstantiate(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: InstantiateWorkTemplateDto,
+  ) {
+    return this.templates.instantiate(user, id, dto.date);
+  }
 
   @Patch('tasks/:id/responsibility')
   @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
-  updateResponsibility(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: WorkResponsibilityDto) {
+  updateResponsibility(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: WorkResponsibilityDto,
+  ) {
     return this.responsibility.update(user, id, dto);
   }
 
@@ -88,7 +110,11 @@ export class WorkManagementController {
   }
   @Patch('tasks/:id/workflow')
   @RequirePermissions(WORK_PERMISSIONS.TASK_WRITE)
-  async updateWorkflow(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: WorkLifecycleDto) {
+  async updateWorkflow(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: WorkLifecycleDto,
+  ) {
     const result = await this.lifecycle.apply(user, id, dto);
     await this.collab.invalidateInbox(user.organizationId, result.recipients);
     return { ok: true };
@@ -157,8 +183,8 @@ export class WorkManagementController {
 
   @Get('task-pages')
   @RequirePermissions(WORK_PERMISSIONS.TASK_READ)
-  taskPage(@CurrentUser() user:AuthUser,@Query() query:WorkTaskPageDto){
-    return this.service.taskPage(user.organizationId,user,query);
+  taskPage(@CurrentUser() user: AuthUser, @Query() query: WorkTaskPageDto) {
+    return this.service.taskPage(user.organizationId, user, query);
   }
 
   @Post('tasks')

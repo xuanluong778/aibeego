@@ -205,20 +205,14 @@ export class MarketingAutopilotExecutionEngineService {
         snapshotAssetIds.size === 0 ||
         snapshotAssetIds.has(`${asset.entityType}:${asset.entityId}`);
 
-      const integration = await this.checkIntegrationHealth(
-        user.organizationId,
-        action,
-        asset,
-      );
+      const integration = await this.checkIntegrationHealth(user.organizationId, action, asset);
 
       const gate = evaluateExecutionGate({
         permissionOk: mission.organizationId === user.organizationId,
         integrationOk: integration.ok,
         integrationReason: integration.reason,
         approvalOk: !!approval && inSnapshot,
-        approvalReason: inSnapshot
-          ? undefined
-          : 'Asset không nằm trong Approval Snapshot',
+        approvalReason: inSnapshot ? undefined : 'Asset không nằm trong Approval Snapshot',
         guardrail,
         action,
         channel: this.channelForAction(action, asset),
@@ -321,9 +315,7 @@ export class MarketingAutopilotExecutionEngineService {
       } catch (err) {
         failed += 1;
         const message = err instanceof Error ? err.message : String(err);
-        this.logger.warn(
-          `[execution] ${action} ${asset.entityId} soft-fail: ${message}`,
-        );
+        this.logger.warn(`[execution] ${action} ${asset.entityId} soft-fail: ${message}`);
         results.push({
           module: asset.module,
           entityType: asset.entityType,
@@ -666,7 +658,9 @@ export class MarketingAutopilotExecutionEngineService {
       }
       case 'ENABLE_ADS_CAMPAIGN': {
         // Spend path — only if gates passed; still avoid unless real campaign id
-        throw new Error('ENABLE_ADS_CAMPAIGN requires live campaign id — not auto-enabled from draft');
+        throw new Error(
+          'ENABLE_ADS_CAMPAIGN requires live campaign id — not auto-enabled from draft',
+        );
       }
       default:
         return { message: `Unhandled action ${action}`, after: {} };

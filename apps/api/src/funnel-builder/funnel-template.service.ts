@@ -167,8 +167,7 @@ export class FunnelTemplateService implements OnModuleInit {
         requiredInputs: dto.requiredInputs ?? definition.requiredInputs,
         nodes: dto.nodes ?? definition.nodes,
         connections: dto.connections ?? definition.connections,
-        recommendedAutomation:
-          dto.recommendedAutomation ?? definition.recommendedAutomation,
+        recommendedAutomation: dto.recommendedAutomation ?? definition.recommendedAutomation,
       });
     }
 
@@ -280,9 +279,9 @@ export class FunnelTemplateService implements OnModuleInit {
   }
 
   private async uniqueOrgSlug(organizationId: string, base: string) {
-    let slug = base.slice(0, 56) || 'template';
+    const slug = base.slice(0, 56) || 'template';
     let i = 0;
-    while (true) {
+    for (;;) {
       const candidate = i === 0 ? slug : `${slug}-${i}`;
       const hit = await this.prisma.funnelTemplate.findFirst({
         where: { organizationId, slug: candidate },
@@ -302,9 +301,7 @@ export class FunnelTemplateService implements OnModuleInit {
     const filled = def.requiredInputs.map((input) => ({
       ...input,
       helpText:
-        values[input.key] != null
-          ? `Giá trị: ${String(values[input.key])}`
-          : input.helpText,
+        values[input.key] != null ? `Giá trị: ${String(values[input.key])}` : input.helpText,
     }));
     const summaryBits = def.requiredInputs
       .filter((i) => values[i.key] != null)

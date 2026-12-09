@@ -177,8 +177,7 @@ export function buildAdvancedArticlePrompt(params: {
 }): string {
   const steps = ADVANCED_16_STEPS.map((s, i) => `${i + 1}. ${s}.`).join('\n');
   const industry = params.industryLabel?.trim() || 'Spa/Làm đẹp';
-  const isSpa =
-    params.isSpaBeauty ?? /spa|làm đẹp|lam dep/i.test(industry);
+  const isSpa = params.isSpaBeauty ?? /spa|làm đẹp|lam dep/i.test(industry);
   const expert = isSpa
     ? 'Bạn là chuyên gia copywriting bán hàng cho ngành spa, thẩm mỹ, làm đẹp và chăm sóc sức khỏe.'
     : `Bạn là chuyên gia copywriting bán hàng cho ngành "${industry}". Tuyệt đối không dùng ngữ cảnh spa/làm đẹp.`;

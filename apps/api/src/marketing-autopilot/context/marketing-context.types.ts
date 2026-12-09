@@ -111,7 +111,8 @@ export type MarketingContextWindowSlice = {
 
 export type MarketingContextBottleneck = {
   id: string;
-  kind: 'crm_followup' | 'conversion' | 'funnel' | 'ads_efficiency' | 'automation' | 'email' | 'other';
+  kind:
+    'crm_followup' | 'conversion' | 'funnel' | 'ads_efficiency' | 'automation' | 'email' | 'other';
   title: string;
   summary: string;
   evidence: string;

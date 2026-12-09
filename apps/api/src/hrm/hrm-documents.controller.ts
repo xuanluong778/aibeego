@@ -15,11 +15,7 @@ export class HrmDocumentsController {
 
   @Delete(':id')
   @RequirePermissions('hrm.document.write')
-  archive(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @ClientIp() ipAddress?: string,
-  ) {
+  archive(@CurrentUser() user: AuthUser, @Param('id') id: string, @ClientIp() ipAddress?: string) {
     return this.documents.archive(user.organizationId, id, {
       userId: user.id,
       ipAddress,

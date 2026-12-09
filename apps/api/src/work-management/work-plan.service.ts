@@ -357,7 +357,11 @@ export class WorkPlanService implements OnModuleInit {
         await this.eligible(actor, steps);
       } catch (e) {
         await this.prisma.workPlan.updateMany({
-          where: { id: seed.id,status:{in:['APPROVED','APPLYING','FAILED']},approvedHash:seed.approvedHash },
+          where: {
+            id: seed.id,
+            status: { in: ['APPROVED', 'APPLYING', 'FAILED'] },
+            approvedHash: seed.approvedHash,
+          },
           data: { status: 'FAILED', errorCode: 'WORK_PLAN_PERMISSION_REVIEW' },
         });
         throw e;
@@ -393,7 +397,11 @@ export class WorkPlanService implements OnModuleInit {
           );
           tasks.push({ stepId: s.id, taskId: t.id });
           await this.prisma.workPlan.updateMany({
-            where: { id: seed.id,status:{in:['APPROVED','APPLYING','FAILED']},approvedHash:seed.approvedHash },
+            where: {
+              id: seed.id,
+              status: { in: ['APPROVED', 'APPLYING', 'FAILED'] },
+              approvedHash: seed.approvedHash,
+            },
             data: { result: { complete: false, tasks } },
           });
         }
@@ -417,12 +425,20 @@ export class WorkPlanService implements OnModuleInit {
           });
         }
         await this.prisma.workPlan.updateMany({
-          where: { id: seed.id,status:{in:['APPROVED','APPLYING','FAILED']},approvedHash:seed.approvedHash },
+          where: {
+            id: seed.id,
+            status: { in: ['APPROVED', 'APPLYING', 'FAILED'] },
+            approvedHash: seed.approvedHash,
+          },
           data: { status: 'APPLIED', result: { complete: true, tasks }, errorCode: null },
         });
       } catch (e) {
         await this.prisma.workPlan.updateMany({
-          where: { id: seed.id,status:{in:['APPROVED','APPLYING','FAILED']},approvedHash:seed.approvedHash },
+          where: {
+            id: seed.id,
+            status: { in: ['APPROVED', 'APPLYING', 'FAILED'] },
+            approvedHash: seed.approvedHash,
+          },
           data: {
             status: 'FAILED',
             result: { complete: false, tasks },

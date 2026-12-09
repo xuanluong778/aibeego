@@ -11,10 +11,7 @@ export interface ChannelQualityResult {
 }
 
 function wordCount(text: string): number {
-  return (text || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
+  return (text || '').trim().split(/\s+/).filter(Boolean).length;
 }
 
 function normalizeForCompare(text: string): string {
@@ -29,8 +26,16 @@ function normalizeForCompare(text: string): string {
 
 /** Jaccard similarity on word sets — 1 = identical */
 export function textSimilarity(a: string, b: string): number {
-  const wa = new Set(normalizeForCompare(a).split(' ').filter((w) => w.length > 2));
-  const wb = new Set(normalizeForCompare(b).split(' ').filter((w) => w.length > 2));
+  const wa = new Set(
+    normalizeForCompare(a)
+      .split(' ')
+      .filter((w) => w.length > 2),
+  );
+  const wb = new Set(
+    normalizeForCompare(b)
+      .split(' ')
+      .filter((w) => w.length > 2),
+  );
   if (!wa.size || !wb.size) return 0;
   let inter = 0;
   for (const w of wa) if (wb.has(w)) inter += 1;
@@ -48,12 +53,8 @@ const PAIN_HINTS = [
 const BENEFIT_HINTS = [
   /lợi ích|bạn sẽ|giúp|cải thiện|tự tin|nhẹ nhõm|hiệu quả|kết quả|trải nghiệm|thay đổi/i,
 ];
-const OFFER_HINTS = [
-  /ưu đãi|combo|quà|giá|chỉ từ|khuyến mãi|deadline|hạn|suất|gói|offer/i,
-];
-const CTA_HINTS = [
-  /inbox|comment|nhắn|gọi|đặt lịch|liên hệ|hotline|zalo|đăng ký|giữ chỗ|tư vấn/i,
-];
+const OFFER_HINTS = [/ưu đãi|combo|quà|giá|chỉ từ|khuyến mãi|deadline|hạn|suất|gói|offer/i];
+const CTA_HINTS = [/inbox|comment|nhắn|gọi|đặt lịch|liên hệ|hotline|zalo|đăng ký|giữ chỗ|tư vấn/i];
 
 export function evaluateFacebookChannel(
   facebook: string,
@@ -119,9 +120,10 @@ export function evaluateAdsChannel(ads: string): ChannelQualityResult {
   const primaryCount = (ads.match(/primary\s*text/gi) || []).length;
   const headlineCount = (ads.match(/headline/gi) || []).length;
   const descCount = (ads.match(/description/gi) || []).length;
-  const angleCount = (ads.match(/(^|\n)##?\s*góc\s*\d+/gi) || []).length
-    || (ads.match(/angle\s*\d+/gi) || []).length
-    || primaryCount;
+  const angleCount =
+    (ads.match(/(^|\n)##?\s*góc\s*\d+/gi) || []).length ||
+    (ads.match(/angle\s*\d+/gi) || []).length ||
+    primaryCount;
 
   if (primaryCount < 3) reasons.push(`ads cần ≥3 primaryText (có ${primaryCount})`);
   if (headlineCount < 3) reasons.push(`ads cần ≥3 headline (có ${headlineCount})`);
@@ -173,7 +175,9 @@ export function parseAdsPackFromDisplay(ads: string): AdsAnglePack[] {
       'Ads angle';
     const primaryText =
       block.match(/\*\*Primary text:\*\*\s*([\s\S]*?)(?=\n\*\*|$)/i)?.[1]?.trim() ||
-      block.match(/Primary text:\s*([\s\S]*?)(?=\n(?:Headline|Description|CTA)|\n\n|$)/i)?.[1]?.trim() ||
+      block
+        .match(/Primary text:\s*([\s\S]*?)(?=\n(?:Headline|Description|CTA)|\n\n|$)/i)?.[1]
+        ?.trim() ||
       '';
     const headline =
       block.match(/\*\*Headline:\*\*\s*([\s\S]*?)(?=\n\*\*|$)/i)?.[1]?.trim() ||

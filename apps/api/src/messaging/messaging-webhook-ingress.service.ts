@@ -23,8 +23,13 @@ export type MessagingWebhookJobData = {
 export class MessagingWebhookIngressService {
   private readonly logger = new Logger(MessagingWebhookIngressService.name);
   private chatbotPageHandler: ((payload: unknown) => void) | null = null;
-  private chatbotZaloHandler: ((connectionId: string, organizationId: string, payload: unknown) => void) | null = null;
-  registerChatbotZaloHandler(handler: (connectionId: string, organizationId: string, payload: unknown) => void) { this.chatbotZaloHandler = handler; }
+  private chatbotZaloHandler:
+    ((connectionId: string, organizationId: string, payload: unknown) => void) | null = null;
+  registerChatbotZaloHandler(
+    handler: (connectionId: string, organizationId: string, payload: unknown) => void,
+  ) {
+    this.chatbotZaloHandler = handler;
+  }
 
   constructor(
     private readonly prisma: PrismaService,
@@ -225,16 +230,11 @@ export class MessagingWebhookIngressService {
         payload,
       };
 
-      await this.queueEnqueue.add(
-        this.webhookQueue,
-        'process-webhook',
-        jobData,
-        {
-          jobId: `${connection.channel}:${eventKey}`.slice(0, 120),
-          removeOnComplete: 1000,
-          removeOnFail: 5000,
-        },
-      );
+      await this.queueEnqueue.add(this.webhookQueue, 'process-webhook', jobData, {
+        jobId: `${connection.channel}:${eventKey}`.slice(0, 120),
+        removeOnComplete: 1000,
+        removeOnFail: 5000,
+      });
     }
   }
 

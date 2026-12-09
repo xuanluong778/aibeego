@@ -3,9 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { SYSTEM_ROLES } from '../common/constants/roles';
 
-export type HrmAccessScope =
-  | { mode: 'all' }
-  | { mode: 'ids'; employeeIds: string[] };
+export type HrmAccessScope = { mode: 'all' } | { mode: 'ids'; employeeIds: string[] };
 
 /** @deprecated alias — dùng HrmAccessScope */
 export type AttendanceScope = HrmAccessScope;
@@ -25,11 +23,7 @@ export function canCorrectAttendanceDay(role: string): boolean {
 }
 
 export function canApproveLeaveOt(role: string): boolean {
-  return (
-    role === SYSTEM_ROLES.OWNER ||
-    role === SYSTEM_ROLES.HR ||
-    role === SYSTEM_ROLES.MANAGER
-  );
+  return role === SYSTEM_ROLES.OWNER || role === SYSTEM_ROLES.HR || role === SYSTEM_ROLES.MANAGER;
 }
 
 export async function resolveHrmAccessScope(

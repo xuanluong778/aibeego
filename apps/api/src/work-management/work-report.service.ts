@@ -149,7 +149,7 @@ export class WorkReportService implements OnModuleInit {
     };
     let cursor: string | undefined,
       examples = 0;
-    while (true) {
+    for (;;) {
       const page = await db.workTask.findMany({
         where: {
           organizationId: user.organizationId,

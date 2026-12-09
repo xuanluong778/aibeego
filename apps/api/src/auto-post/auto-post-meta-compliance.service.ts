@@ -6,10 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  AutoPostMetaDeletionStatus,
-  AutoPostStatus,
-} from '@marketingspa/database';
+import { AutoPostMetaDeletionStatus, AutoPostStatus } from '@marketingspa/database';
 import type { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -246,10 +243,7 @@ export class AutoPostMetaComplianceService {
     }
   }
 
-  private ensureHttps(input: {
-    secure?: boolean;
-    forwardedProto?: string | string[];
-  }) {
+  private ensureHttps(input: { secure?: boolean; forwardedProto?: string | string[] }) {
     try {
       assertHttpsRequest({
         secure: input.secure,

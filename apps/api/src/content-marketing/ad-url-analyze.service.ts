@@ -16,10 +16,7 @@ import {
   type AdUrlAnalyzeJobPublic,
   type AdUrlAnalyzeQueuePayload,
 } from '@marketingspa/shared';
-import {
-  assertPublicHttpUrl,
-  SsrfValidationError,
-} from '@marketingspa/shared/dist/ssrf-fetch';
+import { assertPublicHttpUrl, SsrfValidationError } from '@marketingspa/shared/dist/ssrf-fetch';
 import { REDIS_CLIENT } from '../redis/redis.constants';
 import { AD_URL_ANALYZE_QUEUE } from '../queue/queue.constants';
 import { RateLimitService } from '../common/services/rate-limit.service';

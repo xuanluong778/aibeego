@@ -74,7 +74,10 @@ const EXT_RULES: Record<string, Rule> = {
       'application/octet-stream',
     ],
   },
-  '.csv': { maxBytes: 10 * 1024 * 1024, mimes: ['text/csv', 'application/vnd.ms-excel', 'text/plain', 'application/octet-stream'] },
+  '.csv': {
+    maxBytes: 10 * 1024 * 1024,
+    mimes: ['text/csv', 'application/vnd.ms-excel', 'text/plain', 'application/octet-stream'],
+  },
   '.txt': { maxBytes: 2 * 1024 * 1024, mimes: ['text/plain', 'application/octet-stream'] },
   '.mp4': { maxBytes: 100 * 1024 * 1024, mimes: ['video/mp4'] },
   '.webm': { maxBytes: 100 * 1024 * 1024, mimes: ['video/webm'] },
@@ -95,7 +98,22 @@ const PROFILE_EXTS: Record<UploadProfile, string[]> = {
   document: ['.pdf', '.doc', '.docx', '.txt'],
   spreadsheet: ['.csv', '.xls', '.xlsx'],
   media: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4', '.webm', '.mov'],
-  work: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.mp4', '.webm', '.mov', '.zip'],
+  work: [
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.gif',
+    '.webp',
+    '.pdf',
+    '.doc',
+    '.docx',
+    '.xls',
+    '.xlsx',
+    '.mp4',
+    '.webm',
+    '.mov',
+    '.zip',
+  ],
   diagram: ['.txt', '.png', '.jpg', '.jpeg', '.webp', '.pdf'],
   kb_text: ['.txt', '.pdf', '.md', '.csv'],
   video_transcription: ['.mp4', '.webm', '.mov', '.mp3', '.wav'],
@@ -103,7 +121,10 @@ const PROFILE_EXTS: Record<UploadProfile, string[]> = {
 };
 
 // Allow .md for kb via temporary rule
-EXT_RULES['.md'] = { maxBytes: 2 * 1024 * 1024, mimes: ['text/markdown', 'text/plain', 'application/octet-stream'] };
+EXT_RULES['.md'] = {
+  maxBytes: 2 * 1024 * 1024,
+  mimes: ['text/markdown', 'text/plain', 'application/octet-stream'],
+};
 
 const PROFILE_MAX: Record<UploadProfile, number> = {
   image: 10 * 1024 * 1024,
@@ -125,17 +146,22 @@ export const PUBLIC_UPLOAD_PREFIX = 'public/';
 
 export const SERVE_ALLOWED_EXT = new Set(Object.keys(EXT_RULES));
 export const SERVE_BLOCKED_EXT = BLOCKED_EXT;
-export const PUBLIC_MEDIA_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4', '.webm']);
+export const PUBLIC_MEDIA_EXT = new Set([
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.gif',
+  '.webp',
+  '.mp4',
+  '.webm',
+]);
 export const PUBLIC_IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp']);
 
 export function sanitizeOriginalName(name: string): string {
   if (!name || !name.trim()) {
     throw new BadRequestException('Tên file không hợp lệ');
   }
-  const base = String(name)
-    .replace(/[/\\]/g, '_')
-    .replace(/\0/g, '')
-    .trim();
+  const base = String(name).replace(/[/\\]/g, '_').replace(/\0/g, '').trim();
   if (!base || base === '.' || base === '..') {
     throw new BadRequestException('Tên file không hợp lệ');
   }
@@ -203,7 +229,9 @@ export function assertUploadFile(
   if (size <= 0) throw new BadRequestException('File rỗng');
   const cap = Math.min(rule.maxBytes, PROFILE_MAX[profile]);
   if (size > cap) {
-    throw new BadRequestException(`File vượt dung lượng tối đa ${(cap / (1024 * 1024)).toFixed(0)}MB`);
+    throw new BadRequestException(
+      `File vượt dung lượng tối đa ${(cap / (1024 * 1024)).toFixed(0)}MB`,
+    );
   }
   const mime = (file.mimetype || 'application/octet-stream').toLowerCase();
   if (mime !== 'application/octet-stream' && !rule.mimes.includes(mime)) {
@@ -227,7 +255,11 @@ export function createUploadMulterOptions(profile: UploadProfile): Record<string
         const originalName = sanitizeOriginalName(file.originalname || 'file');
         const ext = extname(originalName).toLowerCase();
         if (!allowed.has(ext) || BLOCKED_EXT.has(ext) || !EXT_RULES[ext]) {
-          cb(new BadRequestException(`Loại file không được phép (${ext || 'unknown'})`) as unknown as Error);
+          cb(
+            new BadRequestException(
+              `Loại file không được phép (${ext || 'unknown'})`,
+            ) as unknown as Error,
+          );
           return;
         }
         const mime = (file.mimetype || '').toLowerCase();

@@ -63,11 +63,7 @@ export class InventoryService {
   }
 
   /** physical / sellable / expired — backend source of truth */
-  async stockBreakdown(
-    db: StockTx | PrismaService,
-    organizationId: string,
-    productId: string,
-  ) {
+  async stockBreakdown(db: StockTx | PrismaService, organizationId: string, productId: string) {
     const map = await this.stockBreakdownMany(db, organizationId, [productId]);
     return map.get(productId) || { physicalQty: 0, sellableQty: 0, expiredQty: 0 };
   }
@@ -78,10 +74,7 @@ export class InventoryService {
     organizationId: string,
     productIds: string[],
   ) {
-    const out = new Map<
-      string,
-      { physicalQty: number; sellableQty: number; expiredQty: number }
-    >();
+    const out = new Map<string, { physicalQty: number; sellableQty: number; expiredQty: number }>();
     for (const id of productIds) {
       out.set(id, { physicalQty: 0, sellableQty: 0, expiredQty: 0 });
     }
@@ -110,11 +103,7 @@ export class InventoryService {
   }
 
   /** Tồn bán được (chỉ lô còn hạn) — dùng kiểm tra xuất */
-  async sellableStock(
-    db: StockTx | PrismaService,
-    organizationId: string,
-    productId: string,
-  ) {
+  async sellableStock(db: StockTx | PrismaService, organizationId: string, productId: string) {
     const b = await this.stockBreakdown(db, organizationId, productId);
     return b.sellableQty;
   }
@@ -200,8 +189,7 @@ export class InventoryService {
       });
       const snap = snapshotFromBatchUnitCost(Number(batch.unitCost));
       const costBasis =
-        batch.costBasis ??
-        (snap.unitCost > 0 ? SalesCostBasis.CONFIRMED : snap.costBasis);
+        batch.costBasis ?? (snap.unitCost > 0 ? SalesCostBasis.CONFIRMED : snap.costBasis);
       alloc.push({
         batchId: batch.id,
         batchCode: batch.batchCode,
@@ -256,8 +244,7 @@ export class InventoryService {
             batchId: a.batchId,
             quantity: a.quantity,
             unitCost: a.unitCost > 0 ? this.decimal(a.unitCost) : null,
-            costAmount:
-              a.unitCost > 0 ? this.decimal(a.unitCost * a.quantity) : null,
+            costAmount: a.unitCost > 0 ? this.decimal(a.unitCost * a.quantity) : null,
             costBasis: a.costBasis,
           })),
         },
@@ -396,7 +383,12 @@ export class InventoryService {
                 batchId,
                 quantity: qty,
                 unitCost:
-                  inboundCost.unitCost > 0 ? this.decimal(inboundCost.unitCost) : inboundCost.unitCost === 0 && inboundCost.costBasis === SalesCostBasis.CONFIRMED ? this.decimal(0) : null,
+                  inboundCost.unitCost > 0
+                    ? this.decimal(inboundCost.unitCost)
+                    : inboundCost.unitCost === 0 &&
+                        inboundCost.costBasis === SalesCostBasis.CONFIRMED
+                      ? this.decimal(0)
+                      : null,
                 costAmount:
                   inboundCost.unitCost > 0
                     ? this.decimal(inboundCost.unitCost * qty)
@@ -689,15 +681,13 @@ export class InventoryService {
       }
       if (available <= 0) continue;
       const take = Math.min(available, need);
-      const lineUnit =
-        line.unitCost != null ? Number(line.unitCost) : 0;
+      const lineUnit = line.unitCost != null ? Number(line.unitCost) : 0;
       alloc.push({
         batchId: line.batchId,
         quantity: take,
         unitCost: lineUnit,
         costBasis:
-          line.costBasis ??
-          (lineUnit > 0 ? SalesCostBasis.CONFIRMED : SalesCostBasis.UNKNOWN),
+          line.costBasis ?? (lineUnit > 0 ? SalesCostBasis.CONFIRMED : SalesCostBasis.UNKNOWN),
       });
       need -= take;
     }
@@ -749,8 +739,7 @@ export class InventoryService {
             batchId: l.batchId,
             quantity: l.quantity,
             unitCost: l.unitCost > 0 ? this.decimal(l.unitCost) : null,
-            costAmount:
-              l.unitCost > 0 ? this.decimal(l.unitCost * l.quantity) : null,
+            costAmount: l.unitCost > 0 ? this.decimal(l.unitCost * l.quantity) : null,
             costBasis: l.costBasis,
           })),
         },
@@ -780,11 +769,7 @@ export class InventoryService {
   }
 
   /** Tổng qty đã RETURN_IN gắn outbound (RETURN_OF full hoặc note parentOutbound) */
-  async returnedQtyAgainstOutbound(
-    tx: StockTx,
-    organizationId: string,
-    outboundId: string,
-  ) {
+  async returnedQtyAgainstOutbound(tx: StockTx, organizationId: string, outboundId: string) {
     const returns = await tx.salesStockMovement.findMany({
       where: {
         organizationId,
@@ -1035,7 +1020,9 @@ export class InventoryService {
         orderBy: { createdAt: 'desc' },
         include: {
           product: { select: { id: true, name: true, sku: true } },
-          lines: { include: { batch: { select: { id: true, batchCode: true, expiryDate: true } } } },
+          lines: {
+            include: { batch: { select: { id: true, batchCode: true, expiryDate: true } } },
+          },
         },
       }),
       this.prisma.salesStockMovement.count({ where }),
@@ -1123,12 +1110,8 @@ export class InventoryService {
 
     const expired = batches.filter((b) => b.expiryDate! < today);
     const expiring7 = batches.filter((b) => b.expiryDate! >= today && b.expiryDate! <= d7);
-    const expiring30 = batches.filter(
-      (b) => b.expiryDate! > d7 && b.expiryDate! <= d30,
-    );
-    const expiring60 = batches.filter(
-      (b) => b.expiryDate! > d30 && b.expiryDate! <= d60,
-    );
+    const expiring30 = batches.filter((b) => b.expiryDate! > d7 && b.expiryDate! <= d30);
+    const expiring60 = batches.filter((b) => b.expiryDate! > d30 && b.expiryDate! <= d60);
 
     const mapBatch = (b: (typeof batches)[0]) => ({
       batchId: b.id,
@@ -1179,15 +1162,26 @@ export class InventoryService {
       include: { category: { select: { id: true, name: true } } },
       take: 2,
     });
-    if (!products.length) products = await this.prisma.salesProduct.findMany({ where: {
-      organizationId, isActive: true, OR: [
-        { name: { contains: code, mode: 'insensitive' } },
-        { model: { contains: code, mode: 'insensitive' } },
-        { sku: { contains: code, mode: 'insensitive' } },
-      ],
-    }, include: { category: { select: { id: true, name: true } } }, take: 2 });
-    if (!products.length) throw new NotFoundException('Không tìm thấy sản phẩm theo tên/model/SKU/barcode');
-    if (products.length > 1) throw new ConflictException('Có nhiều sản phẩm phù hợp. Chọn sản phẩm cụ thể trong danh sách tìm kiếm.');
+    if (!products.length)
+      products = await this.prisma.salesProduct.findMany({
+        where: {
+          organizationId,
+          isActive: true,
+          OR: [
+            { name: { contains: code, mode: 'insensitive' } },
+            { model: { contains: code, mode: 'insensitive' } },
+            { sku: { contains: code, mode: 'insensitive' } },
+          ],
+        },
+        include: { category: { select: { id: true, name: true } } },
+        take: 2,
+      });
+    if (!products.length)
+      throw new NotFoundException('Không tìm thấy sản phẩm theo tên/model/SKU/barcode');
+    if (products.length > 1)
+      throw new ConflictException(
+        'Có nhiều sản phẩm phù hợp. Chọn sản phẩm cụ thể trong danh sách tìm kiếm.',
+      );
     const product = products[0]!;
     const stock = await this.stockBreakdown(this.prisma, organizationId, product.id);
     return {
@@ -1287,9 +1281,7 @@ export class InventoryService {
           data: {
             organizationId,
             code,
-            reason:
-              opts.reason?.trim() ||
-              'Đồng bộ stockQty = SUM(batch.remainingQuantity > 0)',
+            reason: opts.reason?.trim() || 'Đồng bộ stockQty = SUM(batch.remainingQuantity > 0)',
             performedById: opts.performedById ?? null,
             lines: {
               create: mismatches.map((m) => ({

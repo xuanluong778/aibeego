@@ -160,10 +160,7 @@ export class ChatbotCskhController {
   }
 
   @Get('inbox/channel-options')
-  listInboxChannelOptions(
-    @CurrentUser() user: AuthUser,
-    @Query('botId') botId?: string,
-  ) {
+  listInboxChannelOptions(@CurrentUser() user: AuthUser, @Query('botId') botId?: string) {
     return this.service.listInboxChannelOptions(user.organizationId, botId || null);
   }
 
@@ -204,15 +201,11 @@ export class ChatbotCskhController {
     @Query('channel') channel?: string,
     @Query('channelId') channelId?: string,
   ) {
-    return this.service.getUnreadInboxSummary(
-      user.organizationId,
-      limit ? Number(limit) : 15,
-      {
-        botId: botId || null,
-        channel: channel || null,
-        channelId: channelId || null,
-      },
-    );
+    return this.service.getUnreadInboxSummary(user.organizationId, limit ? Number(limit) : 15, {
+      botId: botId || null,
+      channel: channel || null,
+      channelId: channelId || null,
+    });
   }
 
   @Get('inbox/:id')

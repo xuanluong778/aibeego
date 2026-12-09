@@ -2,13 +2,7 @@ import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { canViewSalesCost, canViewSalesProfit } from './sales.rbac';
 
 /** Giá vốn — cần sales.cost.view */
-const COST_KEYS = new Set([
-  'costPrice',
-  'unitCost',
-  'costAmount',
-  'costBasis',
-  'productCostPrice',
-]);
+const COST_KEYS = new Set(['costPrice', 'unitCost', 'costAmount', 'costBasis', 'productCostPrice']);
 
 /** Lợi nhuận / COGS báo cáo — cần sales.profit.view */
 const PROFIT_KEYS = new Set([
@@ -65,7 +59,11 @@ export function redactReportCsvBody(body: string, user: AuthUser): string {
     const key = h.trim().toLowerCase();
     const cost = ['unitcost', 'costprice', 'costamount', 'costbasis'].some((x) => key.includes(x));
     const profit = ['cogs', 'grossprofit', 'inventoryvalue'].some((x) => key.includes(x));
-    if ((!canViewSalesCost(user) && cost) || (!canViewSalesProfit(user) && profit) || key.includes('cost')) {
+    if (
+      (!canViewSalesCost(user) && cost) ||
+      (!canViewSalesProfit(user) && profit) ||
+      key.includes('cost')
+    ) {
       if (!canViewSalesCost(user) || !canViewSalesProfit(user)) {
         if (key.includes('cost') && !canViewSalesCost(user)) dropIdx.add(i);
         if (profit && !canViewSalesProfit(user)) dropIdx.add(i);

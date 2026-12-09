@@ -33,9 +33,9 @@ function parseMarkdownNodes(text: string, defaultTitle: string): KnowledgeDiagra
     const heading = line.match(/^#{1,6}\s+(.+)$/);
     if (heading) {
       flush();
-    if (heading?.[1]) {
-      currentTitle = heading[1].trim();
-    }
+      if (heading?.[1]) {
+        currentTitle = heading[1].trim();
+      }
       continue;
     }
     currentLines.push(line);

@@ -265,7 +265,14 @@ export class FunnelCanvasRuntimeService {
           branch: 'failure',
         },
       });
-      await this.follow(live, nodeId, { ...ctx, branch: 'failure', event: 'FAILURE' }, extra, seen, depth + 1);
+      await this.follow(
+        live,
+        nodeId,
+        { ...ctx, branch: 'failure', event: 'FAILURE' },
+        extra,
+        seen,
+        depth + 1,
+      );
       return;
     }
 
@@ -281,14 +288,7 @@ export class FunnelCanvasRuntimeService {
 
     if (result.scheduledDelay) return;
 
-    await this.follow(
-      live,
-      nodeId,
-      { ...ctx, branch },
-      extra,
-      seen,
-      depth + 1,
-    );
+    await this.follow(live, nodeId, { ...ctx, branch }, extra, seen, depth + 1);
   }
 
   private async follow(
@@ -386,19 +386,14 @@ export class FunnelCanvasRuntimeService {
       revenue: extra.revenue,
       fromSchedule: true,
     };
-    await this.queueEnqueue.add(
-      this.queue,
-      'run-canvas-runtime',
-      payload,
-      {
-        jobId: `canvas:${idempotencyKey}`.slice(0, 120),
-        delay: Math.max(0, t.delayMinutes) * 60_000,
-        attempts: 3,
-        backoff: { type: 'exponential', delay: 15_000 },
-        removeOnComplete: 200,
-        removeOnFail: 100,
-      },
-    );
+    await this.queueEnqueue.add(this.queue, 'run-canvas-runtime', payload, {
+      jobId: `canvas:${idempotencyKey}`.slice(0, 120),
+      delay: Math.max(0, t.delayMinutes) * 60_000,
+      attempts: 3,
+      backoff: { type: 'exponential', delay: 15_000 },
+      removeOnComplete: 200,
+      removeOnFail: 100,
+    });
   }
 
   private async claim(
@@ -533,7 +528,12 @@ export class FunnelCanvasRuntimeService {
     const nextStatus = pointers.pipelineStatus ?? live.lead.pipelineStatus;
     if (nextStatus !== live.lead.pipelineStatus) {
       if (!shouldAdvancePipeline(live.lead.pipelineStatus, nextStatus)) {
-        return { skipped: true, reason: 'no_regress', from: live.lead.pipelineStatus, to: nextStatus };
+        return {
+          skipped: true,
+          reason: 'no_regress',
+          from: live.lead.pipelineStatus,
+          to: nextStatus,
+        };
       }
       try {
         assertLeadTransition(live.lead.pipelineStatus, nextStatus);
@@ -583,7 +583,12 @@ export class FunnelCanvasRuntimeService {
     live: NonNullable<Awaited<ReturnType<FunnelCanvasRuntimeService['loadLive']>>>,
     nodeId: string,
     ctx: FunnelCanvasRuntimeContext,
-    extra: { organizationId: string; leadId: string; appointmentId?: string | null; fromSchedule?: boolean },
+    extra: {
+      organizationId: string;
+      leadId: string;
+      appointmentId?: string | null;
+      fromSchedule?: boolean;
+    },
   ) {
     const node = live.spec.nodes.find((n) => n.id === nodeId)!;
     const inbound = String(ctx.event);
@@ -595,12 +600,13 @@ export class FunnelCanvasRuntimeService {
     );
     let triggerName =
       metaTrigger ||
-      (inbound === 'TIMEOUT' || inbound === 'LEAD_UNTOUCHED'
-        ? 'LEAD_UNTOUCHED'
-        : mapped);
+      (inbound === 'TIMEOUT' || inbound === 'LEAD_UNTOUCHED' ? 'LEAD_UNTOUCHED' : mapped);
     if (!triggerName) return { skipped: true, reason: 'no_trigger' };
 
-    if ((inbound === 'FORM_SUBMITTED' || inbound === 'LEAD_CREATED') && triggerName === 'LEAD_CREATED') {
+    if (
+      (inbound === 'FORM_SUBMITTED' || inbound === 'LEAD_CREATED') &&
+      triggerName === 'LEAD_CREATED'
+    ) {
       if (!delayed) {
         return { skipped: true, reason: 'already_dispatched_on_lead_create', trigger: triggerName };
       }
@@ -789,10 +795,12 @@ export class FunnelCanvasRuntimeService {
       },
     });
 
-    const trigger = (meta.triggerType &&
-    Object.values(AutomationTriggerType).includes(meta.triggerType as AutomationTriggerType)
-      ? meta.triggerType
-      : 'LEAD_UNTOUCHED') as AutomationTriggerType;
+    const trigger = (
+      meta.triggerType &&
+      Object.values(AutomationTriggerType).includes(meta.triggerType as AutomationTriggerType)
+        ? meta.triggerType
+        : 'LEAD_UNTOUCHED'
+    ) as AutomationTriggerType;
     void this.automation.dispatch(extra.organizationId, trigger, {
       leadId: extra.leadId,
       customerId: live.lead.customerId,

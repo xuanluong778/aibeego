@@ -91,7 +91,10 @@ export async function consumeOAuthStateRecord(
   params: { state: string; encryptionKey: string; ttlMs?: number; now?: Date },
 ): Promise<OAuthStateInfo> {
   const now = params.now ?? new Date();
-  const info = verifyOAuthState(params.state, { encryptionKey: params.encryptionKey, ttlMs: params.ttlMs });
+  const info = verifyOAuthState(params.state, {
+    encryptionKey: params.encryptionKey,
+    ttlMs: params.ttlMs,
+  });
 
   const consumed = await prisma.autoPostFacebookOAuthState.updateMany({
     where: { stateHash: info.stateHash, usedAt: null, expiresAt: { gt: now } },
@@ -112,8 +115,12 @@ export async function oauthCallbackConnect(
     state: string;
     encryptionKey: string;
     meta: {
-      exchangeCodeForToken: (code: string) => Promise<{ access_token: string; expires_in?: number }>;
-      exchangeForLongLivedToken: (shortLivedToken: string) => Promise<{ access_token: string; expires_in?: number }>;
+      exchangeCodeForToken: (
+        code: string,
+      ) => Promise<{ access_token: string; expires_in?: number }>;
+      exchangeForLongLivedToken: (
+        shortLivedToken: string,
+      ) => Promise<{ access_token: string; expires_in?: number }>;
       getMe: (accessToken: string) => Promise<{ id: string; name?: string }>;
       getOAuthScopes: () => string[];
       resolveGrantedScopes?: (accessToken: string) => Promise<string[]>;
@@ -135,12 +142,16 @@ export async function oauthCallbackConnect(
         ? await params.meta.getGrantedPermissions(accessToken)
         : params.meta.getOAuthScopes();
 
-    const expiresAt = longLived.expires_in ? new Date(Date.now() + longLived.expires_in * 1000) : null;
+    const expiresAt = longLived.expires_in
+      ? new Date(Date.now() + longLived.expires_in * 1000)
+      : null;
     const encryptedAccessToken = encryptSecret(accessToken, encryptionKey);
 
     // Phase 3: chỉ lưu pending, không ghi đè active connection/page.
     await prisma.autoPostFacebookOAuthPendingConnection.upsert({
-      where: { userId_organizationId: { userId: info.userId, organizationId: info.organizationId } },
+      where: {
+        userId_organizationId: { userId: info.userId, organizationId: info.organizationId },
+      },
       create: {
         userId: info.userId,
         organizationId: info.organizationId,
@@ -177,7 +188,9 @@ export async function listOAuthManagedPages(
   },
 ): Promise<OAuthPublicPage[]> {
   const pending = await prisma.autoPostFacebookOAuthPendingConnection.findUnique({
-    where: { userId_organizationId: { userId: params.userId, organizationId: params.organizationId } },
+    where: {
+      userId_organizationId: { userId: params.userId, organizationId: params.organizationId },
+    },
   });
   if (!pending) throw new Error('Chưa có OAuth pending — vui lòng kết nối lại');
 
@@ -205,7 +218,9 @@ export async function selectOAuthPages(
     encryptionKey: string;
     meta: {
       getManagedPages: (accessToken: string) => Promise<MetaPageAccount[]>;
-      debugToken: (accessToken: string) => Promise<{ is_valid: boolean; expires_at?: number; scopes?: string[] }>;
+      debugToken: (
+        accessToken: string,
+      ) => Promise<{ is_valid: boolean; expires_at?: number; scopes?: string[] }>;
     };
   },
 ): Promise<{
@@ -285,7 +300,11 @@ export async function selectOAuthPages(
 
   if (accepted.length === 0) {
     const first = failed[0];
-    throw new Error(first?.reason === 'MISSING_PERMISSION' ? 'MISSING_PERMISSION' : first?.reason || 'select_failed');
+    throw new Error(
+      first?.reason === 'MISSING_PERMISSION'
+        ? 'MISSING_PERMISSION'
+        : first?.reason || 'select_failed',
+    );
   }
 
   // Union scopes from accepted pages (connection-level)
@@ -326,10 +345,10 @@ export async function selectOAuthPages(
     // Upsert only selected pages — do NOT delete pages user still keeps / previously connected
     for (const item of accepted) {
       await assertPlanResource(tx, params.organizationId, 'fanpages', async () => {
-          const ids = await planFanpageIds(tx, params.organizationId);
-          return ids.size - (ids.has(item.page.id) ? 1 : 0);
-        });
-        await tx.autoPostFacebookPage.upsert({
+        const ids = await planFanpageIds(tx, params.organizationId);
+        return ids.size - (ids.has(item.page.id) ? 1 : 0);
+      });
+      await tx.autoPostFacebookPage.upsert({
         where: {
           connectionId_pageId: { connectionId: newConn.id, pageId: item.page.id },
         },
@@ -369,7 +388,9 @@ export async function selectOAuthPage(
     encryptionKey: string;
     meta: {
       getManagedPages: (accessToken: string) => Promise<MetaPageAccount[]>;
-      debugToken: (accessToken: string) => Promise<{ is_valid: boolean; expires_at?: number; scopes?: string[] }>;
+      debugToken: (
+        accessToken: string,
+      ) => Promise<{ is_valid: boolean; expires_at?: number; scopes?: string[] }>;
     };
   },
 ): Promise<void> {
@@ -381,4 +402,3 @@ export async function selectOAuthPage(
     meta: params.meta,
   });
 }
-

@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import {
@@ -52,10 +57,7 @@ import {
   normalizeSenderDomain,
   type DkimCname,
 } from './email-domain-dns.util';
-import {
-  isAllowedSnsSubscribeUrl,
-  type ParsedSesEvent,
-} from './ses-webhook.util';
+import { isAllowedSnsSubscribeUrl, type ParsedSesEvent } from './ses-webhook.util';
 import { authenticateSesWebhook } from './ses-webhook-security';
 import type {
   AddListMemberDto,
@@ -138,7 +140,9 @@ type AudienceUpsert = {
 };
 
 function mergeTags(current: string[] | undefined, incoming: string[] | undefined): string[] {
-  return [...new Set([...(current ?? []), ...(incoming ?? [])].map((t) => t.trim()).filter(Boolean))];
+  return [
+    ...new Set([...(current ?? []), ...(incoming ?? [])].map((t) => t.trim()).filter(Boolean)),
+  ];
 }
 
 const EDITABLE_CAMPAIGN: EmailCampaignStatus[] = [
@@ -194,7 +198,7 @@ export class EmailMarketingService {
         where: {
           organizationId,
           status: EmailContactStatus.SUBSCRIBED,
-          NOT: { tags: { has: CUSTOMER_360_TEST_TAG || "__c360_e2e__" } },
+          NOT: { tags: { has: CUSTOMER_360_TEST_TAG || '__c360_e2e__' } },
         },
       }),
       this.prisma.emailList.count({ where: { organizationId } }),
@@ -370,10 +374,12 @@ export class EmailMarketingService {
         include: { _count: { select: { members: true } } },
       }),
     ]);
-    const tags = [...new Set(contacts.flatMap((c) => c.tags))].sort((a, b) => a.localeCompare(b, 'vi'));
-    const sources = [...new Set(contacts.map((c) => c.source).filter((s): s is string => !!s))].sort((a, b) =>
+    const tags = [...new Set(contacts.flatMap((c) => c.tags))].sort((a, b) =>
       a.localeCompare(b, 'vi'),
     );
+    const sources = [
+      ...new Set(contacts.map((c) => c.source).filter((s): s is string => !!s)),
+    ].sort((a, b) => a.localeCompare(b, 'vi'));
     const crmStages = [
       ...new Set(contacts.map((c) => c.crmStage).filter((s): s is string => !!s)),
     ].sort((a, b) => a.localeCompare(b, 'vi'));
@@ -593,7 +599,14 @@ export class EmailMarketingService {
           ...customerExcludeTestWhere(),
         },
         take: 2000,
-        select: { id: true, email: true, name: true, phone: true, tags: true, leadSource: { select: { name: true } } },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          phone: true,
+          tags: true,
+          leadSource: { select: { name: true } },
+        },
       }),
       this.prisma.lead.findMany({
         where: { organizationId, email: { not: null } },
@@ -636,7 +649,8 @@ export class EmailMarketingService {
         phone: lead.phone,
         source: lead.leadSource?.name || (lead.funnelRecommendationId ? 'Funnel' : 'CRM'),
         tags: lead.tags,
-        crmStage: lead.stage?.name || CRM_STAGE_FALLBACK[lead.pipelineStatus] || lead.pipelineStatus,
+        crmStage:
+          lead.stage?.name || CRM_STAGE_FALLBACK[lead.pipelineStatus] || lead.pipelineStatus,
         leadId: lead.id,
         customerId: lead.customerId,
       })),
@@ -673,7 +687,8 @@ export class EmailMarketingService {
     } catch (err) {
       throw new BadRequestException(err instanceof Error ? err.message : 'Không đọc được file');
     }
-    if (!rows.length) throw new BadRequestException('File không có dữ liệu (cần dòng tiêu đề + ít nhất 1 khách)');
+    if (!rows.length)
+      throw new BadRequestException('File không có dữ liệu (cần dòng tiêu đề + ít nhất 1 khách)');
     if (rows.length > 2000) throw new BadRequestException('Tối đa 2.000 dòng mỗi lần nhập');
 
     let imported = 0;
@@ -965,7 +980,12 @@ export class EmailMarketingService {
       }),
       this.prisma.emailCampaign.count({ where }),
     ]);
-    return buildPaginatedResult(items.map((row) => withCampaignRates(row)), total, page, pageSize);
+    return buildPaginatedResult(
+      items.map((row) => withCampaignRates(row)),
+      total,
+      page,
+      pageSize,
+    );
   }
 
   async getCampaign(organizationId: string, id: string) {
@@ -983,7 +1003,13 @@ export class EmailMarketingService {
   }
 
   async createCampaign(organizationId: string, dto: CreateEmailCampaignDto, userId?: string) {
-    await this.assertAudience(organizationId, dto.templateId, dto.listId, dto.segmentId, dto.senderDomainId);
+    await this.assertAudience(
+      organizationId,
+      dto.templateId,
+      dto.listId,
+      dto.segmentId,
+      dto.senderDomainId,
+    );
     const contactIds = await this.normalizeContactIds(organizationId, dto.contactIds);
     return this.prisma.emailCampaign.create({
       data: {
@@ -1105,7 +1131,11 @@ export class EmailMarketingService {
     });
   }
 
-  async listRecipients(organizationId: string, campaignId: string, query: CampaignRecipientQueryDto) {
+  async listRecipients(
+    organizationId: string,
+    campaignId: string,
+    query: CampaignRecipientQueryDto,
+  ) {
     await this.scopedCampaign(organizationId, campaignId);
     const { page, pageSize, skip, take } = getPaginationParams(query);
     const where: Prisma.EmailCampaignRecipientWhereInput = { organizationId, campaignId };
@@ -1225,7 +1255,9 @@ export class EmailMarketingService {
           fromName,
           fromEmail,
           replyTo,
-          dkimHost: dkimCnames[0]?.host ? `${dkimCnames[0].host}.${domain}` : `mail._domainkey.${domain}`,
+          dkimHost: dkimCnames[0]?.host
+            ? `${dkimCnames[0].host}.${domain}`
+            : `mail._domainkey.${domain}`,
           dkimValue: dkimCnames[0]?.value ?? null,
           spfValue,
           dmarcHost: `_dmarc.${domain}`,
@@ -1243,7 +1275,9 @@ export class EmailMarketingService {
   }
 
   async updateDomain(organizationId: string, id: string, dto: UpdateSenderDomainDto) {
-    const current = await this.prisma.emailSenderDomain.findFirst({ where: { id, organizationId } });
+    const current = await this.prisma.emailSenderDomain.findFirst({
+      where: { id, organizationId },
+    });
     if (!current) throw new NotFoundException('Không tìm thấy tên miền gửi');
     const fromEmail = dto.fromEmail ? normalizeEmail(dto.fromEmail) : current.fromEmail;
     if (!fromEmailMatchesDomain(fromEmail, current.domain)) {
@@ -1254,7 +1288,9 @@ export class EmailMarketingService {
       data: {
         ...(dto.fromName != null ? { fromName: dto.fromName.trim() } : {}),
         ...(dto.fromEmail !== undefined ? { fromEmail } : {}),
-        ...(dto.replyTo !== undefined ? { replyTo: dto.replyTo ? normalizeEmail(dto.replyTo) : null } : {}),
+        ...(dto.replyTo !== undefined
+          ? { replyTo: dto.replyTo ? normalizeEmail(dto.replyTo) : null }
+          : {}),
       },
     });
     return this.presentSenderDomain(row);
@@ -1276,7 +1312,9 @@ export class EmailMarketingService {
       ]),
     ]);
     const refreshed =
-      !dkimRecords.length && ses?.tokens?.length ? sesDkimCnameRecords(row.domain, ses.tokens) : dkimRecords;
+      !dkimRecords.length && ses?.tokens?.length
+        ? sesDkimCnameRecords(row.domain, ses.tokens)
+        : dkimRecords;
     const dkimVerified = dns.dkim || ses?.dkimStatus === 'SUCCESS';
     const sesVerified = ses?.verificationStatus === 'SUCCESS' || ses?.dkimStatus === 'SUCCESS';
     const allDns = dkimVerified && dns.spf && dns.dmarc;
@@ -1298,7 +1336,7 @@ export class EmailMarketingService {
         dmarcVerified: dns.dmarc,
         lastCheckedAt: new Date(),
         status,
-        verifiedAt: domainVerified ? row.verifiedAt ?? new Date() : row.verifiedAt,
+        verifiedAt: domainVerified ? (row.verifiedAt ?? new Date()) : row.verifiedAt,
       },
     });
     return this.presentSenderDomain(updated);
@@ -1422,10 +1460,7 @@ export class EmailMarketingService {
       scoreDelta: dto.scoreDelta ?? recipe.defaultScoreDelta,
       targetStage: dto.targetStage ?? recipe.defaultStage,
       recipeId: recipe.id,
-      status:
-        dto.activate === false
-          ? EmailAutomationStatus.DRAFT
-          : EmailAutomationStatus.ACTIVE,
+      status: dto.activate === false ? EmailAutomationStatus.DRAFT : EmailAutomationStatus.ACTIVE,
     };
 
     const existing = await this.prisma.emailAutomation.findFirst({
@@ -1505,8 +1540,13 @@ export class EmailMarketingService {
   }
 
   private async planAllowsEmailAutomation(organizationId: string) {
-    try { await new PlanPolicy(this.prisma).assertFeature(organizationId, 'email_automation'); return true; }
-    catch (error) { if (error instanceof PlanPolicyError) return false; throw error; }
+    try {
+      await new PlanPolicy(this.prisma).assertFeature(organizationId, 'email_automation');
+      return true;
+    } catch (error) {
+      if (error instanceof PlanPolicyError) return false;
+      throw error;
+    }
   }
 
   async runAutomation(organizationId: string, id: string) {
@@ -1522,7 +1562,7 @@ export class EmailMarketingService {
           where: {
             organizationId,
             status: EmailContactStatus.SUBSCRIBED,
-            NOT: { tags: { has: CUSTOMER_360_TEST_TAG || "__c360_e2e__" } },
+            NOT: { tags: { has: CUSTOMER_360_TEST_TAG || '__c360_e2e__' } },
             listMembers: { some: { listId: automation.listId, organizationId } },
           },
         })
@@ -1530,7 +1570,7 @@ export class EmailMarketingService {
           where: {
             organizationId,
             status: EmailContactStatus.SUBSCRIBED,
-            NOT: { tags: { has: CUSTOMER_360_TEST_TAG || "__c360_e2e__" } },
+            NOT: { tags: { has: CUSTOMER_360_TEST_TAG || '__c360_e2e__' } },
           },
           take: 500,
         });
@@ -1573,11 +1613,9 @@ export class EmailMarketingService {
       recipient.email,
       EmailSuppressionReason.UNSUBSCRIBE,
     );
-    const created = await this.ensureUniqueEvent(
-      recipient,
-      EmailEventType.UNSUBSCRIBE,
-      { source: 'unsubscribe' },
-    );
+    const created = await this.ensureUniqueEvent(recipient, EmailEventType.UNSUBSCRIBE, {
+      source: 'unsubscribe',
+    });
     if (created) {
       await this.prisma.emailCampaign.update({
         where: { id: recipient.campaignId },
@@ -1775,7 +1813,8 @@ export class EmailMarketingService {
         phone: lead.phone,
         source: lead.leadSource?.name || (lead.funnelRecommendationId ? 'Funnel' : 'CRM'),
         tags: lead.tags,
-        crmStage: lead.stage?.name || CRM_STAGE_FALLBACK[lead.pipelineStatus] || lead.pipelineStatus,
+        crmStage:
+          lead.stage?.name || CRM_STAGE_FALLBACK[lead.pipelineStatus] || lead.pipelineStatus,
         leadId: lead.id,
         customerId: lead.customerId,
       });
@@ -1794,7 +1833,14 @@ export class EmailMarketingService {
     if (payload.customerId) {
       const customer = await this.prisma.customer.findFirst({
         where: { id: payload.customerId, organizationId },
-        select: { id: true, email: true, name: true, phone: true, tags: true, leadSource: { select: { name: true } } },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          phone: true,
+          tags: true,
+          leadSource: { select: { name: true } },
+        },
       });
       if (!customer?.email?.trim()) return;
 
@@ -1980,7 +2026,11 @@ export class EmailMarketingService {
     });
   }
 
-  private async applyCrmStage(organizationId: string, contactId: string, targetStage: string | null) {
+  private async applyCrmStage(
+    organizationId: string,
+    contactId: string,
+    targetStage: string | null,
+  ) {
     const resolved = await this.resolveStageUpdate(organizationId, targetStage);
     if (!resolved) return;
 
@@ -2155,12 +2205,12 @@ export class EmailMarketingService {
       featureCode: CREDIT_FEATURE_CODES.EMAIL_AI_SUBJECT,
       referenceId: `email.ai:${organizationId}:${randomUUID()}`,
       reason: 'email AI generate',
-      fn: async (ctx) => {
+      fn: async (_ctx) => {
         const raw = await this.openAi.chatCompletion({
-      messages: [
-        {
-          role: 'system',
-          content: `Bạn viết email marketing spa/clinic tiếng Việt, thân thiện, ngắn.
+          messages: [
+            {
+              role: 'system',
+              content: `Bạn viết email marketing spa/clinic tiếng Việt, thân thiện, ngắn.
 Chỉ trả JSON:
 {"subject":"","previewText":"","heading":"","body":"","ctaLabel":"","ctaUrl":"","footer":""}
 Quy tắc:
@@ -2169,35 +2219,35 @@ Quy tắc:
 - Dùng {{firstName}}, {{email}}, {{company}} khi hợp lý (không bịa dữ liệu khách).
 - ctaUrl luôn https://aibeego.com trừ khi mô tả nêu link khác.
 - footer 1-2 dòng, không spam.`,
-        },
-        { role: 'user', content: prompt.trim() },
-      ],
-      temperature: 0.6,
-      maxTokens: 900,
-      timeoutMs: 45_000,
-    });
-    let parsed: Record<string, unknown> = {};
-    try {
-      parsed = JSON.parse(extractJsonObject(raw)) as Record<string, unknown>;
-    } catch {
-      parsed = {};
-    }
-    const str = (key: string, fallback: string) => {
-      const value = parsed[key];
-      return typeof value === 'string' && value.trim() ? value.trim() : fallback;
-    };
-    return {
-      subject: str('subject', `Ưu đãi dành cho bạn`).slice(0, 90),
-      previewText: str('previewText', 'Mở email để xem ưu đãi trong tuần này.').slice(0, 120),
-      heading: str('heading', 'Xin chào {{firstName}},'),
-      body: str(
-        'body',
-        `Cảm ơn bạn đã quan tâm. Chúng tôi dành một ưu đãi ngắn cho {{firstName}} tại {{company}}.\n\n${prompt.trim()}`,
-      ),
-      ctaLabel: str('ctaLabel', 'Đặt lịch ngay'),
-      ctaUrl: str('ctaUrl', 'https://aibeego.com'),
-      footer: str('footer', 'Bạn nhận email này vì đã để lại thông tin liên hệ.\n{{company}}'),
-    };
+            },
+            { role: 'user', content: prompt.trim() },
+          ],
+          temperature: 0.6,
+          maxTokens: 900,
+          timeoutMs: 45_000,
+        });
+        let parsed: Record<string, unknown> = {};
+        try {
+          parsed = JSON.parse(extractJsonObject(raw)) as Record<string, unknown>;
+        } catch {
+          parsed = {};
+        }
+        const str = (key: string, fallback: string) => {
+          const value = parsed[key];
+          return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+        };
+        return {
+          subject: str('subject', `Ưu đãi dành cho bạn`).slice(0, 90),
+          previewText: str('previewText', 'Mở email để xem ưu đãi trong tuần này.').slice(0, 120),
+          heading: str('heading', 'Xin chào {{firstName}},'),
+          body: str(
+            'body',
+            `Cảm ơn bạn đã quan tâm. Chúng tôi dành một ưu đãi ngắn cho {{firstName}} tại {{company}}.\n\n${prompt.trim()}`,
+          ),
+          ctaLabel: str('ctaLabel', 'Đặt lịch ngay'),
+          ctaUrl: str('ctaUrl', 'https://aibeego.com'),
+          footer: str('footer', 'Bạn nhận email này vì đã để lại thông tin liên hệ.\n{{company}}'),
+        };
       },
     });
   }
@@ -2232,28 +2282,29 @@ Quy tắc:
         : (process.env.SMTP_FROM || '').trim() ||
           `Ai Bee Go <${(process.env.SMTP_USER || 'noreply@aibeego.com').trim()}>`;
     try {
-      await this.credit.runPaidFeature({ organizationId, featureCode: 'email.send',
-        referenceId: `email.test:${randomUUID()}`, fn: async context => {
-      const result = await provider.send({
-        to,
-        from,
-        subject: `[Thử] ${subject}`,
-        html,
-        text,
+      await this.credit.runPaidFeature({
+        organizationId,
+        featureCode: 'email.send',
+        referenceId: `email.test:${randomUUID()}`,
+        fn: async (context) => {
+          const result = await provider.send({
+            to,
+            from,
+            subject: `[Thử] ${subject}`,
+            html,
+            text,
+          });
+          context.markProviderStarted();
+          return result;
+        },
       });
-      context.markProviderStarted();
-      return result;
-      } });
     } catch (err) {
       throw new BadRequestException(formatEmailSendError(err, provider.name));
     }
     return { ok: true, to, provider: provider.name };
   }
 
-  async handleSesEvent(
-    input: unknown,
-    opts?: { rawBody?: string; testSignatureHeader?: string },
-  ) {
+  async handleSesEvent(input: unknown, opts?: { rawBody?: string; testSignatureHeader?: string }) {
     const auth = await authenticateSesWebhook(input, opts);
     if (!auth.ok) {
       return { ok: false, reason: auth.reason, statusCode: auth.statusCode };
@@ -2376,12 +2427,7 @@ Quy tắc:
       return !before;
     }
     if (event.kind === 'bounce' || event.kind === 'complaint') {
-      return this.applyBounceOrComplaint(
-        recipient,
-        event.kind,
-        event.messageId,
-        event.permanent,
-      );
+      return this.applyBounceOrComplaint(recipient, event.kind, event.messageId, event.permanent);
     }
     if (event.kind === 'unsubscribe') {
       const result = await this.unsubscribeByRecipient(recipient.id);
@@ -2569,7 +2615,9 @@ Quy tắc:
     campaignIds?: string[];
     emails?: string[];
   }) {
-    const tagCampaignIds = [...new Set((input.campaignIds ?? []).map((id) => id.trim()).filter(Boolean))];
+    const tagCampaignIds = [
+      ...new Set((input.campaignIds ?? []).map((id) => id.trim()).filter(Boolean)),
+    ];
     const campaigns = tagCampaignIds.length
       ? await this.prisma.emailCampaign.findMany({
           where: { id: { in: tagCampaignIds } },
@@ -2580,7 +2628,9 @@ Quy tắc:
     const validCampaignIds = campaigns.map((c) => c.id);
     const organizationIds = [...new Set(campaigns.map((c) => c.organizationId))];
 
-    const tagRecipientIds = [...new Set((input.recipientIds ?? []).map((id) => id.trim()).filter(Boolean))];
+    const tagRecipientIds = [
+      ...new Set((input.recipientIds ?? []).map((id) => id.trim()).filter(Boolean)),
+    ];
 
     if (tagRecipientIds.length) {
       if (!validCampaignIds.length) return [];
@@ -2662,9 +2712,12 @@ function parseDkimRecords(value: Prisma.JsonValue): DkimCname[] {
   const out: DkimCname[] = [];
   for (const item of value) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
-    const host = typeof (item as { host?: unknown }).host === 'string' ? (item as { host: string }).host : '';
+    const host =
+      typeof (item as { host?: unknown }).host === 'string' ? (item as { host: string }).host : '';
     const recValue =
-      typeof (item as { value?: unknown }).value === 'string' ? (item as { value: string }).value : '';
+      typeof (item as { value?: unknown }).value === 'string'
+        ? (item as { value: string }).value
+        : '';
     if (host && recValue) out.push({ host, value: recValue });
   }
   return out;

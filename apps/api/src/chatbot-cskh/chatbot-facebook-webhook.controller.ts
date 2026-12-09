@@ -43,12 +43,7 @@ export class ChatbotFacebookWebhookController {
       verifyTokenConfigured: Boolean(this.webhook.getVerifyToken()),
       appSecretConfigured: Boolean(this.webhook.getAppSecret()),
       signatureMode: this.webhook.getAppSecret() ? 'required' : 'fail-closed-missing-secret',
-      subscribedFields: [
-        'messages',
-        'messaging_postbacks',
-        'message_deliveries',
-        'message_reads',
-      ],
+      subscribedFields: ['messages', 'messaging_postbacks', 'message_deliveries', 'message_reads'],
       note: 'Chatbot dùng chung Fanpage Auto Post. Khi có META_APP_SECRET, chữ ký X-Hub-Signature-256 bắt buộc (fail-closed).',
     };
   }

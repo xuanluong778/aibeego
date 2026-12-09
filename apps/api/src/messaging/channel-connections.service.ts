@@ -1,12 +1,6 @@
 import { planFanpageIds } from '@marketingspa/database';
 import { PlanPolicy } from '@marketingspa/database';
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   AutoPostFacebookConnectionStatus,
@@ -104,10 +98,7 @@ export class ChannelConnectionsService {
     ]);
 
     const sourceIds = [
-      ...new Set([
-        ...chatbotPages.map((p) => p.pageId),
-        ...autoPostPages.map((p) => p.pageId),
-      ]),
+      ...new Set([...chatbotPages.map((p) => p.pageId), ...autoPostPages.map((p) => p.pageId)]),
     ];
     if (sourceIds.length === 0) return;
     const missing = sourceIds.some((id) => !have.has(id));
@@ -133,7 +124,11 @@ export class ChannelConnectionsService {
     const chatbotPages = await this.prisma.chatbotFacebookPage.findMany({
       where: {
         organizationId,
-        OR: [{ status: 'connected' }, { status: 'CONNECTED' }, { pageAccessTokenEncrypted: { not: '' } }],
+        OR: [
+          { status: 'connected' },
+          { status: 'CONNECTED' },
+          { pageAccessTokenEncrypted: { not: '' } },
+        ],
       },
       orderBy: { updatedAt: 'desc' },
     });
@@ -268,9 +263,10 @@ export class ChannelConnectionsService {
           {
             oaId,
             accessToken,
-            oaName: typeof row.metadata === 'object' && row.metadata && 'name' in row.metadata
-              ? String((row.metadata as { name?: string }).name ?? oaId)
-              : oaId,
+            oaName:
+              typeof row.metadata === 'object' && row.metadata && 'name' in row.metadata
+                ? String((row.metadata as { name?: string }).name ?? oaId)
+                : oaId,
           },
           userId,
         );
@@ -402,9 +398,7 @@ export class ChannelConnectionsService {
       const reason = e instanceof Error ? e.message : String(e);
       const lower = reason.toLowerCase();
       const missingPerm =
-        lower.includes('permission') ||
-        lower.includes('thiếu quyền') ||
-        lower.includes('(#10)');
+        lower.includes('permission') || lower.includes('thiếu quyền') || lower.includes('(#10)');
       // Fallback: lưu credentials + REAUTH_REQUIRED nếu Meta reject token
       // Thiếu quyền Messenger → báo bổ sung quyền, không coi như mất toàn bộ kết nối.
       const encrypted = encryptSecret(JSON.stringify(credentials), this.getEncryptionKey());
@@ -619,10 +613,7 @@ export class ChannelConnectionsService {
         where: { id: row.id },
         data: {
           status: MessagingChannelAccountStatus.DISCONNECTED,
-          encryptedCredentials: encryptSecret(
-            JSON.stringify(preserved),
-            this.getEncryptionKey(),
-          ),
+          encryptedCredentials: encryptSecret(JSON.stringify(preserved), this.getEncryptionKey()),
           tokenExpiresAt: null,
           isPaused: false,
           permissions: [],
@@ -756,9 +747,7 @@ export class ChannelConnectionsService {
       throw new BadRequestException('OA đã ngắt kết nối — thiếu access token');
     }
     const expiresAt =
-      row.tokenExpiresAt ??
-      this.parseOptionalDate(credentials.accessTokenExpiresAt) ??
-      null;
+      row.tokenExpiresAt ?? this.parseOptionalDate(credentials.accessTokenExpiresAt) ?? null;
     const needsRefresh =
       Boolean(credentials.refreshToken?.trim()) &&
       (!expiresAt || expiresAt.getTime() - Date.now() < 45 * 60_000);
@@ -805,7 +794,8 @@ export class ChannelConnectionsService {
       accessTokenEncrypted: Boolean(creds.accessToken),
       refreshTokenEncrypted: Boolean(creds.refreshToken),
       webhookSecret: Boolean(creds.webhookSecret || creds.oaSecretKey),
-      accessTokenExpiresAt: row.tokenExpiresAt ?? this.parseOptionalDate(creds.accessTokenExpiresAt),
+      accessTokenExpiresAt:
+        row.tokenExpiresAt ?? this.parseOptionalDate(creds.accessTokenExpiresAt),
       refreshTokenExpiresAt: refreshExpires,
       status: row.isPaused ? MessagingChannelAccountStatus.PAUSED : row.status,
       lastTestedAt: row.lastTestedAt,
@@ -878,12 +868,7 @@ export class ChannelConnectionsService {
     return { ...result, connection: this.toPublic(updated) };
   }
 
-  async reconnect(
-    organizationId: string,
-    id: string,
-    dto: ReconnectChannelDto,
-    userId?: string,
-  ) {
+  async reconnect(organizationId: string, id: string, dto: ReconnectChannelDto, userId?: string) {
     const row = await this.ensureConnection(organizationId, id);
     const encrypted = encryptSecret(JSON.stringify(dto.credentials), this.getEncryptionKey());
     const provider = this.providers.get(row.providerKind);
@@ -1176,50 +1161,61 @@ export class ChannelConnectionsService {
       throw new NotFoundException('Kết nối kênh không tồn tại');
     }
 
-    const row = await new PlanPolicy(this.prisma).resource(params.organizationId, params.channel === 'ZALO' ? 'zaloOas' : 'fanpages',
+    const row = await new PlanPolicy(this.prisma).resource(
+      params.organizationId,
+      params.channel === 'ZALO' ? 'zaloOas' : 'fanpages',
       async (tx) => {
         if (params.channel === 'MESSENGER') {
           const ids = await planFanpageIds(tx, params.organizationId);
           return ids.size - (ids.has(params.accountRef) ? 1 : 0);
         }
-        return tx.messagingChannelConnection.count({ where: { organizationId: params.organizationId, channel: params.channel, status: 'ACTIVE' } });
+        return tx.messagingChannelConnection.count({
+          where: {
+            organizationId: params.organizationId,
+            channel: params.channel,
+            status: 'ACTIVE',
+          },
+        });
       },
-      (tx) => tx.messagingChannelConnection.upsert({
-      where: {
-        organizationId_channel_accountRef: {
-          organizationId: params.organizationId,
-          channel: params.channel,
-          accountRef: params.accountRef,
-        },
-      },
-      create: {
-        organizationId: params.organizationId,
-        channel: params.channel,
-        providerKind: params.providerKind,
-        accountRef: params.accountRef,
-        displayName: validated.displayName ?? params.displayName,
-        encryptedCredentials: encrypted,
-        status: MessagingChannelAccountStatus.ACTIVE,
-        permissions: (validated.permissions ?? []) as Prisma.InputJsonValue,
-        tokenExpiresAt: validated.tokenExpiresAt,
-        lastTestedAt: new Date(),
-        lastSyncedAt: new Date(),
-        webhookSubscribed: params.webhookSubscribed ?? false,
-        metadata: metadata as Prisma.InputJsonValue,
-      },
-      update: {
-        displayName: validated.displayName ?? params.displayName,
-        encryptedCredentials: encrypted,
-        status: MessagingChannelAccountStatus.ACTIVE,
-        permissions: (validated.permissions ?? []) as Prisma.InputJsonValue,
-        tokenExpiresAt: validated.tokenExpiresAt,
-        lastTestedAt: new Date(),
-        lastSyncedAt: new Date(),
-        isPaused: false,
-        webhookSubscribed: params.webhookSubscribed ?? undefined,
-        metadata: metadata as Prisma.InputJsonValue,
-      },
-    }), params.channel !== 'MESSENGER' && existingGlobal?.status === 'ACTIVE' ? 0 : 1);
+      (tx) =>
+        tx.messagingChannelConnection.upsert({
+          where: {
+            organizationId_channel_accountRef: {
+              organizationId: params.organizationId,
+              channel: params.channel,
+              accountRef: params.accountRef,
+            },
+          },
+          create: {
+            organizationId: params.organizationId,
+            channel: params.channel,
+            providerKind: params.providerKind,
+            accountRef: params.accountRef,
+            displayName: validated.displayName ?? params.displayName,
+            encryptedCredentials: encrypted,
+            status: MessagingChannelAccountStatus.ACTIVE,
+            permissions: (validated.permissions ?? []) as Prisma.InputJsonValue,
+            tokenExpiresAt: validated.tokenExpiresAt,
+            lastTestedAt: new Date(),
+            lastSyncedAt: new Date(),
+            webhookSubscribed: params.webhookSubscribed ?? false,
+            metadata: metadata as Prisma.InputJsonValue,
+          },
+          update: {
+            displayName: validated.displayName ?? params.displayName,
+            encryptedCredentials: encrypted,
+            status: MessagingChannelAccountStatus.ACTIVE,
+            permissions: (validated.permissions ?? []) as Prisma.InputJsonValue,
+            tokenExpiresAt: validated.tokenExpiresAt,
+            lastTestedAt: new Date(),
+            lastSyncedAt: new Date(),
+            isPaused: false,
+            webhookSubscribed: params.webhookSubscribed ?? undefined,
+            metadata: metadata as Prisma.InputJsonValue,
+          },
+        }),
+      params.channel !== 'MESSENGER' && existingGlobal?.status === 'ACTIVE' ? 0 : 1,
+    );
 
     await this.audit.log({
       organizationId: params.organizationId,

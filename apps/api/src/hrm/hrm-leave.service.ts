@@ -212,11 +212,7 @@ export class HrmLeaveService {
     if (!employeeId) throw new BadRequestException('Thiếu employeeId');
 
     if (actor?.role) {
-      assertCanCreateLeaveOt(
-        { role: actor.role, employeeId: actor.employeeId },
-        employeeId,
-        scope,
-      );
+      assertCanCreateLeaveOt({ role: actor.role, employeeId: actor.employeeId }, employeeId, scope);
     }
 
     const employee = await this.employees.ensureEmployee(organizationId, employeeId);
@@ -269,9 +265,7 @@ export class HrmLeaveService {
     const request = await this.prisma.leaveRequest.update({
       where: { id: created.id },
       data: {
-        attachmentUrl: attachment
-          ? `/api/v1/hrm/leave-requests/${created.id}/attachment`
-          : null,
+        attachmentUrl: attachment ? `/api/v1/hrm/leave-requests/${created.id}/attachment` : null,
       },
       include: LEAVE_INCLUDE,
     });
@@ -435,12 +429,7 @@ export class HrmLeaveService {
     return updated;
   }
 
-  async cancelLeave(
-    organizationId: string,
-    id: string,
-    dto: LeaveCancelDto,
-    actor?: ActorCtx,
-  ) {
+  async cancelLeave(organizationId: string, id: string, dto: LeaveCancelDto, actor?: ActorCtx) {
     if (!dto.reason?.trim() || dto.reason.trim().length < 3) {
       throw new BadRequestException('Hủy đơn bắt buộc nhập lý do (≥ 3 ký tự)');
     }
@@ -585,11 +574,7 @@ export class HrmLeaveService {
     return buildPaginatedResult(items, total, page, pageSize);
   }
 
-  async createOvertime(
-    organizationId: string,
-    dto: CreateOvertimeRequestDto,
-    actor?: ActorCtx,
-  ) {
+  async createOvertime(organizationId: string, dto: CreateOvertimeRequestDto, actor?: ActorCtx) {
     const scope = await this.scopeFor(
       organizationId,
       actor?.role ? { role: actor.role, employeeId: actor.employeeId } : undefined,
@@ -599,11 +584,7 @@ export class HrmLeaveService {
     if (!employeeId) throw new BadRequestException('Thiếu employeeId');
 
     if (actor?.role) {
-      assertCanCreateLeaveOt(
-        { role: actor.role, employeeId: actor.employeeId },
-        employeeId,
-        scope,
-      );
+      assertCanCreateLeaveOt({ role: actor.role, employeeId: actor.employeeId }, employeeId, scope);
     }
 
     const employee = await this.employees.ensureEmployee(organizationId, employeeId);
@@ -817,12 +798,7 @@ export class HrmLeaveService {
     return updated;
   }
 
-  async cancelOvertime(
-    organizationId: string,
-    id: string,
-    dto: LeaveCancelDto,
-    actor?: ActorCtx,
-  ) {
+  async cancelOvertime(organizationId: string, id: string, dto: LeaveCancelDto, actor?: ActorCtx) {
     if (!dto.reason?.trim() || dto.reason.trim().length < 3) {
       throw new BadRequestException('Hủy đơn bắt buộc nhập lý do (≥ 3 ký tự)');
     }
@@ -915,9 +891,7 @@ export class HrmLeaveService {
     }
     const mime = file.mimetype || '';
     if (!LEAVE_MIME_ALLOW.has(mime)) {
-      throw new BadRequestException(
-        'MIME không hợp lệ — chỉ PDF, JPG, PNG, WEBP, DOC, DOCX',
-      );
+      throw new BadRequestException('MIME không hợp lệ — chỉ PDF, JPG, PNG, WEBP, DOC, DOCX');
     }
 
     const dir = join(process.cwd(), 'uploads', 'hrm', organizationId, 'leave');
@@ -926,7 +900,9 @@ export class HrmLeaveService {
     const safeExt = extname(file.originalname || '').slice(0, 16);
     const filename = `${randomUUID()}${safeExt}`;
     const absPath = join(dir, filename);
-    await writePlanFile(this.prisma, organizationId, absPath, file.buffer.length, async () => writeFileSync(absPath, file.buffer!));
+    await writePlanFile(this.prisma, organizationId, absPath, file.buffer.length, async () =>
+      writeFileSync(absPath, file.buffer!),
+    );
 
     const key = `hrm/${organizationId}/leave/${filename}`;
     return {

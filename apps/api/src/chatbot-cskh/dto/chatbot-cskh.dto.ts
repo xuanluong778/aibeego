@@ -1,9 +1,17 @@
-import { IsArray, IsBoolean, IsDateString, IsEmail, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
 import {
-  ChatbotBotStatus,
-  ChatbotChannelType,
-  ChatbotSourceType,
-} from '@marketingspa/database';
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
+import { ChatbotBotStatus, ChatbotChannelType, ChatbotSourceType } from '@marketingspa/database';
 
 export class CreateChatbotBotDto {
   @IsString()

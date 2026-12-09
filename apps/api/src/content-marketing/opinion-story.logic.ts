@@ -56,17 +56,16 @@ const LENGTH_HINT: Record<string, string> = {
 
 function templateAnalyze(source: string): OpinionStoryAnalysis {
   const trimmed = source.trim().slice(0, 1200);
-  const firstLine = trimmed.split(/\n/).find((l) => l.trim())?.trim() || 'Sự việc đang được bàn luận';
+  const firstLine =
+    trimmed
+      .split(/\n/)
+      .find((l) => l.trim())
+      ?.trim() || 'Sự việc đang được bàn luận';
   return {
     summary: `Tóm tắt: ${firstLine.slice(0, 220)}${firstLine.length > 220 ? '…' : ''}`,
     debateIssue:
       'Vấn đề tranh luận: công chúng đang bất đồng về cách nhìn nhận đúng–sai / trách nhiệm trong sự việc này.',
-    suggestedAngles: [
-      'Cuộc sống',
-      'Đạo đức',
-      'Trách nhiệm cộng đồng',
-      'Bài học cá nhân',
-    ],
+    suggestedAngles: ['Cuộc sống', 'Đạo đức', 'Trách nhiệm cộng đồng', 'Bài học cá nhân'],
     keyPoints: [
       'Người trong cuộc bị đẩy vào ánh đèn dư luận',
       'Có nhiều góc nhìn đối lập trên mạng xã hội',
@@ -118,7 +117,9 @@ ${source.slice(0, 6000)}
       maxTokens: 900,
       temperature: 0.3,
     });
-    const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim()) as Partial<OpinionStoryAnalysis>;
+    const parsed = JSON.parse(
+      raw.replace(/```json|```/g, '').trim(),
+    ) as Partial<OpinionStoryAnalysis>;
     const fallback = templateAnalyze(source);
     return {
       summary: (parsed.summary || fallback.summary).trim(),

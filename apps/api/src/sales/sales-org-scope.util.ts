@@ -2,7 +2,8 @@ import { BadRequestException } from '@nestjs/common';
 import { Prisma } from '@marketingspa/database';
 
 export async function assertBranchInOrg(
-  db: Prisma.TransactionClient | { branch: { findFirst: Function } },
+  db:
+    Prisma.TransactionClient | { branch: { findFirst: (...args: unknown[]) => Promise<unknown> } },
   organizationId: string,
   branchId: string | null | undefined,
 ) {

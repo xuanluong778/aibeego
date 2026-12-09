@@ -110,12 +110,12 @@ export class ChecklistItemInputDto {
 }
 
 export class CreateWorkTaskDto {
-  @IsOptional() @IsInt() @Min(1) @Max(525600) estimatedMinutes?:number;
-  @IsOptional() @IsString() @MaxLength(5000) completionCriteria?:string;
-  @IsOptional() @IsBoolean() requireChecklistCompletion?:boolean;
-  @IsOptional() @IsBoolean() requireAcceptance?:boolean;
-  @IsOptional() @IsUUID() primaryAssigneeId?:string;
-  @IsOptional() @IsUUID() reviewerUserId?:string;
+  @IsOptional() @IsInt() @Min(1) @Max(525600) estimatedMinutes?: number;
+  @IsOptional() @IsString() @MaxLength(5000) completionCriteria?: string;
+  @IsOptional() @IsBoolean() requireChecklistCompletion?: boolean;
+  @IsOptional() @IsBoolean() requireAcceptance?: boolean;
+  @IsOptional() @IsUUID() primaryAssigneeId?: string;
+  @IsOptional() @IsUUID() reviewerUserId?: string;
   @IsUUID()
   projectId!: string;
 

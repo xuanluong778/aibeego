@@ -35,12 +35,7 @@ export class EmailMarketingQueueService {
     );
   }
 
-  enqueueSend(
-    organizationId: string,
-    campaignId: string,
-    recipientId: string,
-    delayMs = 0,
-  ) {
+  enqueueSend(organizationId: string, campaignId: string, recipientId: string, delayMs = 0) {
     return this.queueEnqueue.add(
       this.sendQueue,
       'send-email',

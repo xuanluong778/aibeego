@@ -11,7 +11,7 @@ import {
   Min,
 } from 'class-validator';
 export class WorkLifecycleDto {
-  @IsOptional() @IsInt() @Min(1) estimatedMinutes?:number;
+  @IsOptional() @IsInt() @Min(1) estimatedMinutes?: number;
   @IsIn(['ACCEPT', 'DECLINE', 'BLOCK', 'UNBLOCK', 'CONFIGURE', 'DEPENDENCIES']) action!:
     'ACCEPT' | 'DECLINE' | 'BLOCK' | 'UNBLOCK' | 'CONFIGURE' | 'DEPENDENCIES';
   @IsInt() @Min(0) expectedVersion!: number;

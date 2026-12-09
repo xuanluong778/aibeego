@@ -1,4 +1,13 @@
-import { IsArray, IsBoolean, IsDateString, IsEmail, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import {
   ADVANCED_ARTICLE_GOALS,
@@ -202,13 +211,7 @@ export const POST_LENGTHS = ['short', 'medium', 'long'] as const;
 
 export const PERSONAL_CREATION_MODES = ['topic', 'opinion'] as const;
 
-export const OPINION_STANCES = [
-  'agree',
-  'disagree',
-  'neutral',
-  'multi',
-  'custom',
-] as const;
+export const OPINION_STANCES = ['agree', 'disagree', 'neutral', 'multi', 'custom'] as const;
 
 export const OPINION_ANGLES = [
   'life',
@@ -1207,4 +1210,3 @@ export class StartAdUrlAnalyzeDto {
   @MaxLength(200)
   brandName?: string;
 }
-

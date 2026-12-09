@@ -14,4 +14,3 @@ export class ZbsTemplateProvider {
   @IsOptional()
   _?: unknown;
 }
-

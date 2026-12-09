@@ -137,30 +137,28 @@ export class VideoTranscriptionService {
       FACEBOOK: 'facebook',
       TIKTOK: 'tiktok',
     };
-    const progress = row.chunkProgress as
-      | {
-          chunkCount?: number;
-          chunksCompleted?: number;
-          audioDurationSeconds?: number;
-          processedDurationSeconds?: number;
-          firstTimestamp?: number | null;
-          lastTimestamp?: number | null;
-          resultCharCount?: number;
-          chunks?: Array<{
-            index: number;
-            startSec: number;
-            endSec: number;
-            status: string;
-            charCount: number;
-            error?: string | null;
-          }>;
-        }
-      | null;
+    const progress = row.chunkProgress as {
+      chunkCount?: number;
+      chunksCompleted?: number;
+      audioDurationSeconds?: number;
+      processedDurationSeconds?: number;
+      firstTimestamp?: number | null;
+      lastTimestamp?: number | null;
+      resultCharCount?: number;
+      chunks?: Array<{
+        index: number;
+        startSec: number;
+        endSec: number;
+        status: string;
+        charCount: number;
+        error?: string | null;
+      }>;
+    } | null;
 
     const videoDownloadAvailable = Boolean(
       row.tempDir &&
-        (!row.tempExpiresAt || row.tempExpiresAt.getTime() > Date.now()) &&
-        this.findSourceInDir(row.tempDir),
+      (!row.tempExpiresAt || row.tempExpiresAt.getTime() > Date.now()) &&
+      this.findSourceInDir(row.tempDir),
     );
     const transcriptDownloadAvailable = Boolean(
       (row.cleanedTranscript || row.correctedTranscript || row.rawTranscript)?.trim(),
@@ -192,8 +190,7 @@ export class VideoTranscriptionService {
       firstTimestamp: progress?.firstTimestamp ?? null,
       lastTimestamp: progress?.lastTimestamp ?? null,
       resultCharCount:
-        progress?.resultCharCount ??
-        (row.cleanedTranscript ? row.cleanedTranscript.length : null),
+        progress?.resultCharCount ?? (row.cleanedTranscript ? row.cleanedTranscript.length : null),
       chunks: (progress?.chunks || []).map((c) => ({
         index: c.index,
         startSec: c.startSec,
@@ -228,9 +225,7 @@ export class VideoTranscriptionService {
     }
   }
 
-  private mapSourceType(
-    sourceType: string,
-  ): VideoTranscriptionSourceType {
+  private mapSourceType(sourceType: string): VideoTranscriptionSourceType {
     if (sourceType === 'youtube') return VideoTranscriptionSourceType.YOUTUBE;
     if (sourceType === 'facebook') return VideoTranscriptionSourceType.FACEBOOK;
     if (sourceType === 'tiktok') return VideoTranscriptionSourceType.TIKTOK;
@@ -274,10 +269,7 @@ export class VideoTranscriptionService {
 
     try {
       const meta = await probeVideoUrlMeta(url, classified.platform);
-      if (
-        meta.durationSeconds != null &&
-        meta.durationSeconds > this.maxDurationSeconds()
-      ) {
+      if (meta.durationSeconds != null && meta.durationSeconds > this.maxDurationSeconds()) {
         return {
           ok: false,
           platform: classified.platform,
@@ -314,11 +306,7 @@ export class VideoTranscriptionService {
     }
   }
 
-  async create(
-    user: AuthUser,
-    dto: CreateVideoTranscriptionDto,
-    file?: UploadedFile,
-  ) {
+  async create(user: AuthUser, dto: CreateVideoTranscriptionDto, file?: UploadedFile) {
     if (!dto.ownershipConfirmed) {
       throw new BadRequestException({
         code: 'OWNERSHIP_REQUIRED',
@@ -341,8 +329,7 @@ export class VideoTranscriptionService {
     if (!hasFile && !sourceUrl) {
       throw new BadRequestException({
         code: 'SOURCE_REQUIRED',
-        message:
-          'Nhập link YouTube / Facebook / TikTok công khai hoặc tải lên file video/audio.',
+        message: 'Nhập link YouTube / Facebook / TikTok công khai hoặc tải lên file video/audio.',
       });
     }
     if (hasFile && sourceUrl) {
@@ -443,7 +430,13 @@ export class VideoTranscriptionService {
       if (hasFile && file) {
         const ext = this.safeExt(file.originalname);
         const dest = join(work.absolute, `source${ext}`);
-        await writePlanFile(this.prisma, user.organizationId, dest, file.buffer?.length ?? file.size, () => this.writeUpload(file, dest));
+        await writePlanFile(
+          this.prisma,
+          user.organizationId,
+          dest,
+          file.buffer?.length ?? file.size,
+          () => this.writeUpload(file, dest),
+        );
       }
 
       await this.prisma.videoTranscription.update({
@@ -541,7 +534,10 @@ export class VideoTranscriptionService {
     return this.toPublic(updated);
   }
 
-  async downloadVideo(user: AuthUser, id: string): Promise<{ file: StreamableFile; filename: string }> {
+  async downloadVideo(
+    user: AuthUser,
+    id: string,
+  ): Promise<{ file: StreamableFile; filename: string }> {
     const row = await this.findOwned(user, id);
     await this.cleanupIfExpired(row);
     const fresh = await this.findOwned(user, id);
@@ -674,7 +670,9 @@ export class VideoTranscriptionService {
         message: 'File tạm đã bị xóa. Vui lòng tạo yêu cầu mới.',
       });
     }
-    const progress = row.chunkProgress as { chunks?: Array<{ index: number; status: string }> } | null;
+    const progress = row.chunkProgress as {
+      chunks?: Array<{ index: number; status: string }>;
+    } | null;
     const chunk = progress?.chunks?.find((c) => c.index === chunkIndex);
     if (!chunk) {
       throw new BadRequestException({
@@ -829,7 +827,7 @@ export class VideoTranscriptionService {
 
   private async writeUpload(file: UploadedFile, dest: string): Promise<void> {
     if (file.buffer && file.buffer.length) {
-      const { writeFileSync, unlinkSync } = await import('fs');
+      const { writeFileSync } = await import('fs');
       writeFileSync(dest, file.buffer);
       return;
     }

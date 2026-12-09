@@ -60,12 +60,18 @@ export class EmailRouterService {
           subject: input.subject,
           status: 'PENDING',
           idempotencyKey: input.idempotencyKey,
-          metadata: (input.metadata || {}) as import('@marketingspa/database').Prisma.InputJsonValue,
+          metadata: (input.metadata ||
+            {}) as import('@marketingspa/database').Prisma.InputJsonValue,
         },
       }));
 
     const provider = createEmailProvider({ purpose: input.purpose });
-    if (input.purpose === 'marketing') await new PlanPolicy(this.prisma).consume(input.organizationId, 'emails', `routed:${input.idempotencyKey}`);
+    if (input.purpose === 'marketing')
+      await new PlanPolicy(this.prisma).consume(
+        input.organizationId,
+        'emails',
+        `routed:${input.idempotencyKey}`,
+      );
     const from = input.from || defaultFromForProvider(provider.name);
     if (!from) {
       await this.prisma.emailOutboundMessage.update({
@@ -94,12 +100,19 @@ export class EmailRouterService {
     };
 
     try {
-      const result = input.purpose === 'marketing'
-        ? await new CreditLedger(this.prisma).runPaidFeature({ organizationId: input.organizationId,
-            featureCode: 'email.send', referenceId: `email.routed:${row.id}`,
-            fn: async context => { const sent = await provider.send(message); context.markProviderStarted(); return sent; },
-          })
-        : await provider.send(message);
+      const result =
+        input.purpose === 'marketing'
+          ? await new CreditLedger(this.prisma).runPaidFeature({
+              organizationId: input.organizationId,
+              featureCode: 'email.send',
+              referenceId: `email.routed:${row.id}`,
+              fn: async (context) => {
+                const sent = await provider.send(message);
+                context.markProviderStarted();
+                return sent;
+              },
+            })
+          : await provider.send(message);
       await this.prisma.emailOutboundMessage.update({
         where: { id: row.id },
         data: {

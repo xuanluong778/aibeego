@@ -124,9 +124,7 @@ export class CustomerJourneyService {
 
     if (lead.attribution) {
       const first = lead.attribution.firstTouchJson as TouchSnapshot | null;
-      const touchAt = first?.capturedAt
-        ? new Date(first.capturedAt)
-        : lead.attribution.createdAt;
+      const touchAt = first?.capturedAt ? new Date(first.capturedAt) : lead.attribution.createdAt;
       const hasClick =
         first?.fbclid ||
         first?.gclid ||
@@ -244,8 +242,7 @@ export class CustomerJourneyService {
     if (query?.leadId) {
       const journey = await this.getLeadJourney(organizationId, query.leadId);
       const belongs =
-        journey.funnelId === funnelId ||
-        journey.timeline.some((t) => t.funnelId === funnelId);
+        journey.funnelId === funnelId || journey.timeline.some((t) => t.funnelId === funnelId);
       if (!belongs) {
         throw new NotFoundException('Lead không thuộc funnel này');
       }
@@ -312,9 +309,7 @@ export class CustomerJourneyService {
       case 'LEAD':
         return 'Lead được tạo';
       case 'STAGE_CHANGE':
-        return metadata?.toStatus
-          ? `Chuyển stage → ${metadata.toStatus}`
-          : 'Đổi giai đoạn';
+        return metadata?.toStatus ? `Chuyển stage → ${metadata.toStatus}` : 'Đổi giai đoạn';
       case 'SALE':
         return metadata?.crossed ? `Đạt ${metadata.crossed}` : 'Qualified / Sale';
       case 'BOOKING':

@@ -84,7 +84,9 @@ export function scoreOpinionNaturalnessHeuristic(
   const spokenHits = (text.match(SPOKEN) || []).length;
   const spokenFeel = clamp(40 + spokenHits * 12);
   if (spokenFeel < 60) {
-    suggestions.push('Thêm cách nói đời thường (thật ra, thôi thì, mình thấy…) để giống lời nói thật.');
+    suggestions.push(
+      'Thêm cách nói đời thường (thật ra, thôi thì, mình thấy…) để giống lời nói thật.',
+    );
   }
 
   const hasFormal = /do đó|tuy nhiên|hơn nữa|chẳng những|hơn hết/i.test(text);
@@ -101,13 +103,15 @@ export function scoreOpinionNaturalnessHeuristic(
 
   const clicheCount = (text.match(CLICHES) || []).length;
   const clicheFree = clamp(100 - clicheCount * 22);
-  if (clicheCount) suggestions.push('Bỏ sáo ngữ AI (hành trình, bức tranh lớn, đánh thức tiềm năng…).');
+  if (clicheCount)
+    suggestions.push('Bỏ sáo ngữ AI (hành trình, bức tranh lớn, đánh thức tiềm năng…).');
 
   const rep = mechanicalRepeatScore(text);
   if (rep.note) suggestions.push(rep.note);
 
-  const emotionHits =
-    (text.match(/cảm|xúc|buồn|vui|lo|sợ|thấy tiếc|bức xúc|bình tĩnh|đau/giu) || []).length;
+  const emotionHits = (
+    text.match(/cảm|xúc|buồn|vui|lo|sợ|thấy tiếc|bức xúc|bình tĩnh|đau/giu) || []
+  ).length;
   const naturalEmotion = clamp(35 + emotionHits * 14);
   if (naturalEmotion < 55) {
     suggestions.push('Thêm một nhịp cảm xúc tự nhiên (không kịch tính giả).');
@@ -182,8 +186,7 @@ ${content.slice(0, 5000)}
       total?: number;
       suggestions?: string[];
     };
-    const aiTotal =
-      typeof parsed.total === 'number' ? clamp(parsed.total) : base.total;
+    const aiTotal = typeof parsed.total === 'number' ? clamp(parsed.total) : base.total;
     const suggestions = [
       ...(Array.isArray(parsed.suggestions) ? parsed.suggestions.filter(Boolean) : []),
       ...base.suggestions,

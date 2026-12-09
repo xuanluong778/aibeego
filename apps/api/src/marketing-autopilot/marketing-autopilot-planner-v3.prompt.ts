@@ -77,7 +77,11 @@ export function buildPlannerPayloadMessage(parts: {
     blocks.push('', '## Diagnosis', JSON.stringify(parts.diagnosis));
   }
   if (parts.criticIssues?.length) {
-    blocks.push('', '## Critic issues to fix', parts.criticIssues.map((x, i) => `${i + 1}. ${x}`).join('\n'));
+    blocks.push(
+      '',
+      '## Critic issues to fix',
+      parts.criticIssues.map((x, i) => `${i + 1}. ${x}`).join('\n'),
+    );
   }
   blocks.push('', 'Trả về JSON duy nhất theo schema. Không markdown.');
   return blocks.join('\n');

@@ -193,8 +193,14 @@ export class ProductImportService {
     return raw as Options;
   }
   /** Server-created WooCommerce snapshots use the existing preview/confirm/batch pipeline. */
-  async createWooDraft(organizationId: string, userId: string, connectionId: string,
-    clientToken: string, requestHash: string, sheet: ImportSheet) {
+  async createWooDraft(
+    organizationId: string,
+    userId: string,
+    connectionId: string,
+    clientToken: string,
+    requestHash: string,
+    sheet: ImportSheet,
+  ) {
     const existing = await this.prisma.salesProductImport.findUnique({
       where: { organizationId_clientToken: { organizationId, clientToken } },
     });
@@ -204,18 +210,28 @@ export class ProductImportService {
       return this.publicSession(existing);
     }
     try {
-      const result = await this.prisma.salesProductImport.create({ data: {
-        organizationId, createdById: userId, clientToken, fileHash: requestHash,
-        fileName: `WooCommerce (${sheet.rows.length} sản phẩm/biến thể)`,
-        wooConnectionId: connectionId, workbook: json([sheet]),
-        sheetMeta: json([{ index: 0, name: sheet.name, headers: sheet.headers, rowCount: sheet.rows.length }]),
-      }});
+      const result = await this.prisma.salesProductImport.create({
+        data: {
+          organizationId,
+          createdById: userId,
+          clientToken,
+          fileHash: requestHash,
+          fileName: `WooCommerce (${sheet.rows.length} sản phẩm/biến thể)`,
+          wooConnectionId: connectionId,
+          workbook: json([sheet]),
+          sheetMeta: json([
+            { index: 0, name: sheet.name, headers: sheet.headers, rowCount: sheet.rows.length },
+          ]),
+        },
+      });
       return this.publicSession(result);
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        const previous = await this.prisma.salesProductImport.findUnique({ where: {
-          organizationId_clientToken: { organizationId, clientToken },
-        }});
+        const previous = await this.prisma.salesProductImport.findUnique({
+          where: {
+            organizationId_clientToken: { organizationId, clientToken },
+          },
+        });
         if (previous?.fileHash === requestHash && previous.wooConnectionId === connectionId)
           return this.publicSession(previous);
         if (previous) throw new ConflictException('Mã phiên đã dùng cho lựa chọn khác.');
@@ -223,15 +239,33 @@ export class ProductImportService {
       throw error;
     }
   }
-  private sourcePlan(cells: ImportCells, options: Options, matches: Match[], categories: Map<string, string>,
-    source?: WooProductSnapshot | null, linked?: Match | null): Plan {
-    const combined = linked ? [...new Map([...matches, linked].map(p => [p.id, p])).values()] : matches;
+  private sourcePlan(
+    cells: ImportCells,
+    options: Options,
+    matches: Match[],
+    categories: Map<string, string>,
+    source?: WooProductSnapshot | null,
+    linked?: Match | null,
+  ): Plan {
+    const combined = linked
+      ? [...new Map([...matches, linked].map((p) => [p.id, p])).values()]
+      : matches;
     const plan = this.plan(cells, options, combined, categories);
     if (source) {
-      plan.warnings.push(...source.warnings, 'Tồn website chỉ lưu tham khảo; không nhập kho nội bộ. Giá vốn không được cung cấp.');
-      if (!linked && matches.length) plan.errors.push('Mã đã có trong app nhưng chưa liên kết nguồn này. Không tự ghép; hãy xử lý mã trước khi nhập.');
-      if (cells.stockQty?.value.trim()) plan.errors.push('Nguồn website không được nhập tồn đầu kỳ.');
-      if (source.currency !== 'VND') plan.errors.push(`Website dùng ${source.currency}; app hiện dùng VND. Chưa hỗ trợ quy đổi.`);
+      plan.warnings.push(
+        ...source.warnings,
+        'Tồn website chỉ lưu tham khảo; không nhập kho nội bộ. Giá vốn không được cung cấp.',
+      );
+      if (!linked && matches.length)
+        plan.errors.push(
+          'Mã đã có trong app nhưng chưa liên kết nguồn này. Không tự ghép; hãy xử lý mã trước khi nhập.',
+        );
+      if (cells.stockQty?.value.trim())
+        plan.errors.push('Nguồn website không được nhập tồn đầu kỳ.');
+      if (source.currency !== 'VND')
+        plan.errors.push(
+          `Website dùng ${source.currency}; app hiện dùng VND. Chưa hỗ trợ quy đổi.`,
+        );
       if (plan.errors.length) plan.action = 'ERROR';
     }
     return plan;
@@ -356,10 +390,13 @@ export class ProductImportService {
           ) as ImportCells,
           source: session.wooConnectionId ? row.source : undefined,
         }));
-        const links = session.wooConnectionId ? await tx.wooCommerceProduct.findMany({
-          where: { organizationId, connectionId: session.wooConnectionId }, include: { product: { select: { id: true, sku: true, barcode: true } } },
-        }) : [];
-        const linkMap = new Map(links.map(link => [link.externalId, link.product]));
+        const links = session.wooConnectionId
+          ? await tx.wooCommerceProduct.findMany({
+              where: { organizationId, connectionId: session.wooConnectionId },
+              include: { product: { select: { id: true, sku: true, barcode: true } } },
+            })
+          : [];
+        const linkMap = new Map(links.map((link) => [link.externalId, link.product]));
         const skus = rows.flatMap((row) =>
           row.cells.sku?.kind === 'text' && row.cells.sku.value.trim()
             ? [row.cells.sku.value.trim()]
@@ -477,18 +514,30 @@ export class ProductImportService {
           });
           if (!row) return; // The session lock and the committed row result fence retries, including code-less rows.
           const cells = row.cells as unknown as ImportCells;
-          const source = session.wooConnectionId ? row.source as unknown as WooProductSnapshot | null : null;
-          if (source) await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${organizationId + ':' + session.wooConnectionId + ':' + source.externalId}, 0))::text AS locked`;
-          const linked = source ? await tx.wooCommerceProduct.findUnique({ where: {
-            connectionId_externalId: { connectionId: session.wooConnectionId!, externalId: source.externalId },
-          }, include: { product: { select: { id: true, sku: true, barcode: true } } } }) : null;
+          const source = session.wooConnectionId
+            ? (row.source as unknown as WooProductSnapshot | null)
+            : null;
+          if (source)
+            await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${organizationId + ':' + session.wooConnectionId + ':' + source.externalId}, 0))::text AS locked`;
+          const linked = source
+            ? await tx.wooCommerceProduct.findUnique({
+                where: {
+                  connectionId_externalId: {
+                    connectionId: session.wooConnectionId!,
+                    externalId: source.externalId,
+                  },
+                },
+                include: { product: { select: { id: true, sku: true, barcode: true } } },
+              })
+            : null;
           const cats = await tx.salesProductCategory.findMany({ where: { organizationId } });
           const plan = this.sourcePlan(
             cells,
             session.options as unknown as Options,
             await this.matches(organizationId, cells, tx),
             new Map(cats.map((cat) => [cat.name, cat.id])),
-            source, linked?.product,
+            source,
+            linked?.product,
           );
           if (
             plan.action !== 'SKIP' &&
@@ -522,8 +571,19 @@ export class ProductImportService {
             productId = product.id;
             if (source && session.wooConnectionId) {
               await tx.wooCommerceProduct.upsert({
-                where: { connectionId_externalId: { connectionId: session.wooConnectionId, externalId: source.externalId } },
-                create: { organizationId, connectionId: session.wooConnectionId, externalId: source.externalId, productId, snapshot: json(source) },
+                where: {
+                  connectionId_externalId: {
+                    connectionId: session.wooConnectionId,
+                    externalId: source.externalId,
+                  },
+                },
+                create: {
+                  organizationId,
+                  connectionId: session.wooConnectionId,
+                  externalId: source.externalId,
+                  productId,
+                  snapshot: json(source),
+                },
                 update: { snapshot: json(source), syncedAt: new Date() },
               });
             }

@@ -14,7 +14,6 @@ import {
 } from './auto-post-config';
 import {
   assertAutoPostMetaOAuthConfig,
-  assertMetaAppSecretMatchesAppId,
   resolveAutoPostOAuthRedirectUri,
 } from './assert-auto-post-meta-oauth';
 import { normalizePublishMedia } from './auto-post-media.util';
@@ -105,9 +104,8 @@ export class AutoPostMetaService {
     if (configId) {
       params.set('config_id', configId);
       const overrideDefault =
-        (this.env('META_LOGIN_OVERRIDE_DEFAULT_RESPONSE_TYPE') ?? '')
-          .trim()
-          .toLowerCase() === 'true';
+        (this.env('META_LOGIN_OVERRIDE_DEFAULT_RESPONSE_TYPE') ?? '').trim().toLowerCase() ===
+        'true';
       if (overrideDefault) {
         params.set('override_default_response_type', 'true');
       }
@@ -167,7 +165,9 @@ export class AutoPostMetaService {
   /** Toàn bộ /me/permissions (granted + declined) — không log token. */
   async getPermissionStatuses(
     accessToken: string,
-  ): Promise<Array<{ permission: string; status: 'granted' | 'declined' | 'expired' | 'unknown' }>> {
+  ): Promise<
+    Array<{ permission: string; status: 'granted' | 'declined' | 'expired' | 'unknown' }>
+  > {
     const data = await this.getJson<{
       data: Array<{ permission?: string; status?: string }>;
     }>(`https://graph.facebook.com/${this.apiVersion}/me/permissions`, accessToken);
@@ -201,7 +201,10 @@ export class AutoPostMetaService {
    * Trả về granted + declined + missing required.
    */
   async diagnoseUserPermissions(accessToken: string): Promise<{
-    permissions: Array<{ permission: string; status: 'granted' | 'declined' | 'expired' | 'unknown' }>;
+    permissions: Array<{
+      permission: string;
+      status: 'granted' | 'declined' | 'expired' | 'unknown';
+    }>;
     granted: string[];
     declined: string[];
     missingRequired: string[];
@@ -227,9 +230,7 @@ export class AutoPostMetaService {
       }
     }
     const granted = [...grantedSet];
-    const declined = permissions
-      .filter((p) => p.status === 'declined')
-      .map((p) => p.permission);
+    const declined = permissions.filter((p) => p.status === 'declined').map((p) => p.permission);
     const missingRequired = missingRequiredPageScopes(granted);
     this.logger.log(
       `Meta permissions diag granted=[${granted.join(',')}] declined=[${declined.join(',')}] missing=[${missingRequired.join(',')}]`,
@@ -239,10 +240,7 @@ export class AutoPostMetaService {
 
   /** Lấy toàn bộ Fanpage user quản trị — pagination, fields id/name/access_token/tasks. */
   async getManagedPages(accessToken: string): Promise<MetaPageAccountParsed[]> {
-    return fetchAllManagedPages(
-      (url) => this.getJson(url, accessToken),
-      this.apiVersion,
-    );
+    return fetchAllManagedPages((url) => this.getJson(url, accessToken), this.apiVersion);
   }
 
   async publishPagePost(
@@ -439,10 +437,7 @@ export class AutoPostMetaService {
   }
 
   /** Xác nhận page token còn dùng được trước khi tin kết quả "post deleted". */
-  async assertPageTokenUsable(
-    pageId: string,
-    pageAccessToken: string,
-  ): Promise<boolean> {
+  async assertPageTokenUsable(pageId: string, pageAccessToken: string): Promise<boolean> {
     const id = pageId?.trim();
     if (!id || !pageAccessToken) return false;
     try {
@@ -467,9 +462,7 @@ export class AutoPostMetaService {
     });
     const res = await this.getJson<{
       data: { is_valid: boolean; expires_at?: number; scopes?: string[] };
-    }>(
-      `https://graph.facebook.com/${this.apiVersion}/debug_token?${params.toString()}`,
-    );
+    }>(`https://graph.facebook.com/${this.apiVersion}/debug_token?${params.toString()}`);
     return res.data;
   }
 

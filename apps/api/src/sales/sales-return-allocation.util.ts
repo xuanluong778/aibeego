@@ -97,8 +97,7 @@ export function allocatePartialReturn(opts: {
       throw new Error(`Trả vượt còn lại dòng ${r.orderItemId} (còn ${remain})`);
     }
     const lineTotal = Number(oi.totalPrice) || 0;
-    const merchandise =
-      oi.quantity > 0 ? round2((lineTotal / oi.quantity) * qty) : 0;
+    const merchandise = oi.quantity > 0 ? round2((lineTotal / oi.quantity) * qty) : 0;
     built.push({ orderItemId: r.orderItemId, quantity: qty, merchandise });
     merchandiseWeights.push(merchandise);
   }
@@ -119,9 +118,7 @@ export function allocatePartialReturn(opts: {
     const discountShare = discountParts[i] ?? 0;
     const shippingShare = shippingParts[i] ?? 0;
     const revenueReversal = round2(b.merchandise - discountShare + shippingShare);
-    const suggestedRefundMax = round2(
-      Math.min(revenueReversal, Math.max(0, amountPaid)),
-    );
+    const suggestedRefundMax = round2(Math.min(revenueReversal, Math.max(0, amountPaid)));
     return {
       orderItemId: b.orderItemId,
       quantity: b.quantity,
@@ -144,9 +141,7 @@ export function allocatePartialReturn(opts: {
   const prior = Math.max(0, opts.priorReturnedMerchandise ?? 0);
   const newReturnedMerch = prior + totals.merchandise;
   const impliedOrderValueAfter = round2(orderTotal - totals.revenueReversal);
-  const amountReceivableAfter = round2(
-    Math.max(0, impliedOrderValueAfter - amountPaid),
-  );
+  const amountReceivableAfter = round2(Math.max(0, impliedOrderValueAfter - amountPaid));
 
   if (newReturnedMerch > subtotal + 0.01) {
     throw new Error('Tổng merchandise trả vượt subtotal');

@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PaymentStatus, Prisma } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -25,62 +21,61 @@ export class Customer360Service {
     });
     if (!customer) throw new NotFoundException('Khách hàng không tồn tại');
 
-    const [leads, appointments, orders, noteLogs, activities, tasks] =
-      await Promise.all([
-        this.prisma.lead.findMany({
-          where: { organizationId, customerId },
-          orderBy: { createdAt: 'desc' },
-          take: 50,
-          include: {
-            leadSource: true,
-            assignedTo: true,
-            attribution: true,
-            stage: true,
-          },
-        }),
-        this.prisma.appointment.findMany({
-          where: { organizationId, customerId },
-          orderBy: { scheduledAt: 'desc' },
-          take: 50,
-          include: {
-            employee: true,
-            service: true,
-            branch: true,
-            room: true,
-            bed: true,
-            adCampaign: { select: { id: true, name: true } },
-          },
-        }),
-        this.prisma.order.findMany({
-          where: { organizationId, customerId },
-          orderBy: { orderedAt: 'desc' },
-          take: 50,
-          include: { items: true, payments: true },
-        }),
-        this.prisma.auditLog.findMany({
-          where: {
-            organizationId,
-            entityType: 'CUSTOMER',
-            entityId: customerId,
-          },
-          orderBy: { createdAt: 'desc' },
-          take: 50,
-          include: { user: { select: { id: true, name: true } } },
-        }),
-        this.prisma.leadActivity.findMany({
-          where: {
-            organizationId,
-            lead: { customerId },
-          },
-          orderBy: { createdAt: 'desc' },
-          take: 100,
-        }),
-        this.prisma.crmTask.findMany({
-          where: { organizationId, customerId, status: 'OPEN' },
-          orderBy: { dueAt: 'asc' },
-          take: 50,
-        }),
-      ]);
+    const [leads, appointments, orders, noteLogs, activities, tasks] = await Promise.all([
+      this.prisma.lead.findMany({
+        where: { organizationId, customerId },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        include: {
+          leadSource: true,
+          assignedTo: true,
+          attribution: true,
+          stage: true,
+        },
+      }),
+      this.prisma.appointment.findMany({
+        where: { organizationId, customerId },
+        orderBy: { scheduledAt: 'desc' },
+        take: 50,
+        include: {
+          employee: true,
+          service: true,
+          branch: true,
+          room: true,
+          bed: true,
+          adCampaign: { select: { id: true, name: true } },
+        },
+      }),
+      this.prisma.order.findMany({
+        where: { organizationId, customerId },
+        orderBy: { orderedAt: 'desc' },
+        take: 50,
+        include: { items: true, payments: true },
+      }),
+      this.prisma.auditLog.findMany({
+        where: {
+          organizationId,
+          entityType: 'CUSTOMER',
+          entityId: customerId,
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        include: { user: { select: { id: true, name: true } } },
+      }),
+      this.prisma.leadActivity.findMany({
+        where: {
+          organizationId,
+          lead: { customerId },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      }),
+      this.prisma.crmTask.findMany({
+        where: { organizationId, customerId, status: 'OPEN' },
+        orderBy: { dueAt: 'asc' },
+        take: 50,
+      }),
+    ]);
 
     const leadIds = leads.map((l) => l.id);
     const conversations = await this.prisma.chatbotConversation.findMany({

@@ -14,11 +14,11 @@ import {
   DEMOGRAPHIC_LABELS,
   WRITING_STYLE_PROMPTS,
 } from './advanced-article-config';
-import { formatArticleForFacebookPost, formatArticleForReadability } from './advanced-article-format.util';
 import {
-  regulatedComplianceBlock,
-  resolveIndustryContext,
-} from './industry-context.util';
+  formatArticleForFacebookPost,
+  formatArticleForReadability,
+} from './advanced-article-format.util';
+import { regulatedComplianceBlock, resolveIndustryContext } from './industry-context.util';
 
 export interface AdvancedStepAnalysis {
   step: number;
@@ -90,14 +90,18 @@ function defaultCta(dto: Pick<GenerateAdvancedArticleDto, 'productService' | 'ct
 
 function buildAnalysisFromForm(dto: GenerateAdvancedArticleDto): AdvancedStepAnalysis[] {
   const industry = resolveIndustryContext(dto);
-  const solutionWord = industry.isSpaBeauty ? 'giải pháp spa phù hợp' : `giải pháp ngành ${industry.label}`;
+  const solutionWord = industry.isSpaBeauty
+    ? 'giải pháp spa phù hợp'
+    : `giải pháp ngành ${industry.label}`;
   return ADVANCED_16_STEPS.map((label, i) => {
     const step = i + 1;
     let summary = 'Đã tích hợp trong bài viết.';
     if (step === 1) summary = dto.painPoints.slice(0, 120);
     if (step === 3) summary = `${dto.productService} — ${solutionWord}.`;
-    if (step === 10) summary = [dto.combo, dto.gift].filter(Boolean).join('; ') || 'Ưu đãi theo chương trình.';
-    if (step === 11) summary = dto.certification || `Cam kết dịch vụ chuẩn ngành ${industry.label}.`;
+    if (step === 10)
+      summary = [dto.combo, dto.gift].filter(Boolean).join('; ') || 'Ưu đãi theo chương trình.';
+    if (step === 11)
+      summary = dto.certification || `Cam kết dịch vụ chuẩn ngành ${industry.label}.`;
     if (step === 13) summary = dto.caseStudy?.slice(0, 120) || 'Case study minh họa (nếu có).';
     if (step === 16) summary = defaultCta(dto);
     return { step, label, summary };
@@ -123,14 +127,17 @@ function polishAdvancedResult(result: AdvancedArticleResult): AdvancedArticleRes
 export function templateGenerateAdvanced(dto: GenerateAdvancedArticleDto): AdvancedArticleResult {
   const industry = resolveIndustryContext(dto);
   const painFirst =
-    dto.painPoints.split(/[.,;]/)[0]?.toLowerCase() ?? `chưa hài lòng với lựa chọn hiện tại trong ngành ${industry.label}`;
+    dto.painPoints.split(/[.,;]/)[0]?.toLowerCase() ??
+    `chưa hài lòng với lựa chọn hiện tại trong ngành ${industry.label}`;
   const hook = `Bạn có đang ${painFirst} — và cần một giải pháp thực sự phù hợp cho ${industry.label}?`;
   const cta = defaultCta(dto);
   const title = `${dto.productService}${dto.price ? ` — chỉ từ ${dto.price}` : ''} | Ưu đãi có hạn`;
 
   const body = [
     dto.painPoints,
-    dto.desires ? `Bạn mong muốn ${dto.desires.charAt(0).toLowerCase()}${dto.desires.slice(1)}.` : '',
+    dto.desires
+      ? `Bạn mong muốn ${dto.desires.charAt(0).toLowerCase()}${dto.desires.slice(1)}.`
+      : '',
     `Nhiều người thử nhiều cách nhưng chưa hiệu quả bền vững — thường do thiếu quy trình chuẩn hoặc chưa chọn đúng giải pháp ngành ${industry.label}.`,
     `${dto.productService} là giải pháp phù hợp${dto.differentiator ? `: ${dto.differentiator}` : ` — rõ ràng, minh bạch, đúng nhu cầu ngành ${industry.label}.`}`,
     `Khi trải nghiệm, bạn có thể cảm nhận sự khác biệt (kết quả có thể khác nhau tùy tình trạng). Gói dịch vụ gọn, phù hợp người bận rộn.`,
@@ -205,7 +212,8 @@ export async function generateAdvancedArticle(
       temperature: 0.72,
     });
     const parsed = parseJson<AdvancedArticleResult>(raw);
-    if (typeof parsed.final_article !== 'string' || !parsed.final_article.trim()) return templateGenerateAdvanced(dto);
+    if (typeof parsed.final_article !== 'string' || !parsed.final_article.trim())
+      return templateGenerateAdvanced(dto);
     const fallback = templateGenerateAdvanced(dto);
     return polishAdvancedResult({
       title: parsed.title || fallback.title,
@@ -270,7 +278,12 @@ export async function rewriteAdvancedArticle(
 export async function optimizeAdvancedCta(
   dto: OptimizeAdvancedCtaDto,
   openai?: OpenAiService,
-): Promise<{ cta: string; alternatives: string[]; updated_article: string; source: 'ai' | 'template' }> {
+): Promise<{
+  cta: string;
+  alternatives: string[];
+  updated_article: string;
+  source: 'ai' | 'template';
+}> {
   const industry = resolveIndustryContext(dto);
   const product = dto.productService ?? `dịch vụ ${industry.label}`;
   const fallbackCta = defaultCta({

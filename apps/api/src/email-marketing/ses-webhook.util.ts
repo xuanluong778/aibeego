@@ -84,7 +84,10 @@ function extractEmail(raw: string): string | null {
   return value.includes('@') ? value : null;
 }
 
-function normalizeEventEmails(values: Array<string | undefined> | undefined, fallback: string[] = []): string[] {
+function normalizeEventEmails(
+  values: Array<string | undefined> | undefined,
+  fallback: string[] = [],
+): string[] {
   const out: string[] = [];
   for (const raw of [...(values ?? []), ...fallback]) {
     if (!raw) continue;

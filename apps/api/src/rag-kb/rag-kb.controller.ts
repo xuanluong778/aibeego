@@ -35,13 +35,22 @@ import {
 @Controller('rag-kb')
 @UseGuards(JwtAuthGuard, TenantGuard)
 export class RagKbController {
-  constructor(private readonly service: RagKbService, private readonly sources: RagSourceService) {}
+  constructor(
+    private readonly service: RagKbService,
+    private readonly sources: RagSourceService,
+  ) {}
 
   @Get('facebook-pages')
-  facebookPages(@CurrentUser() user: AuthUser) { return this.sources.pages(user.organizationId); }
+  facebookPages(@CurrentUser() user: AuthUser) {
+    return this.sources.pages(user.organizationId);
+  }
 
   @Get(':id/export.md')
-  async exportMarkdown(@CurrentUser() user: AuthUser, @Param('id') id: string, @Res() res: Response) {
+  async exportMarkdown(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Res() res: Response,
+  ) {
     const file = await this.service.exportMarkdown(user.organizationId, id);
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
@@ -50,19 +59,46 @@ export class RagKbController {
   }
 
   @Get(':id/sources')
-  listSources(@CurrentUser() user: AuthUser, @Param('id') id: string) { return this.sources.list(user.organizationId, id); }
+  listSources(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.sources.list(user.organizationId, id);
+  }
 
   @Post(':id/sources')
-  createSource(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: CreateRagSourceDto) { return this.sources.create(user.organizationId, id, dto); }
+  createSource(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: CreateRagSourceDto,
+  ) {
+    return this.sources.create(user.organizationId, id, dto);
+  }
 
   @Post(':id/sources/:sourceId/sync')
-  syncSource(@CurrentUser() user: AuthUser, @Param('id') id: string, @Param('sourceId') sourceId: string) { return this.sources.sync(user.organizationId, id, sourceId); }
+  syncSource(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('sourceId') sourceId: string,
+  ) {
+    return this.sources.sync(user.organizationId, id, sourceId);
+  }
 
   @Patch(':id/sources/:sourceId')
-  toggleSource(@CurrentUser() user: AuthUser, @Param('id') id: string, @Param('sourceId') sourceId: string, @Body() dto: ToggleRagSourceDto) { return this.sources.toggle(user.organizationId, id, sourceId, dto.enabled); }
+  toggleSource(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('sourceId') sourceId: string,
+    @Body() dto: ToggleRagSourceDto,
+  ) {
+    return this.sources.toggle(user.organizationId, id, sourceId, dto.enabled);
+  }
 
   @Delete(':id/sources/:sourceId')
-  removeSource(@CurrentUser() user: AuthUser, @Param('id') id: string, @Param('sourceId') sourceId: string) { return this.sources.remove(user.organizationId, id, sourceId); }
+  removeSource(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('sourceId') sourceId: string,
+  ) {
+    return this.sources.remove(user.organizationId, id, sourceId);
+  }
 
   @Get()
   list(@CurrentUser() user: AuthUser) {
@@ -109,11 +145,7 @@ export class RagKbController {
     @Param('connectionId') connectionId: string,
     @Body() dto: ConnectKnowledgeZaloOaDto,
   ) {
-    return this.service.connectZaloOaBot(
-      user.organizationId,
-      connectionId,
-      dto.botId ?? null,
-    );
+    return this.service.connectZaloOaBot(user.organizationId, connectionId, dto.botId ?? null);
   }
 
   @Get(':id')
@@ -122,11 +154,7 @@ export class RagKbController {
   }
 
   @Patch(':id')
-  update(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @Body() dto: UpdateRagKbDto,
-  ) {
+  update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: UpdateRagKbDto) {
     return this.service.update(user.organizationId, id, dto);
   }
 

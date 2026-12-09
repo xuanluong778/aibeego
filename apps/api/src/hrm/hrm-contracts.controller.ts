@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Param, UseGuards } from '@nestjs/common';
+import { Body, Controller, Patch, Param, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';

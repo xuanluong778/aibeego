@@ -16,7 +16,14 @@ import { PermissionsGuard } from '../common/guards/permissions.guard';
 import { RequirePermissions } from '../common/decorators/require-permissions.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
-import { FINANCE_PERMISSIONS, assertFinanceExpenseManage, assertFinanceOrderManage, assertFinancePaymentRecord, assertFinancePaymentRefund, assertFinanceRead } from './finance.rbac';
+import {
+  FINANCE_PERMISSIONS,
+  assertFinanceExpenseManage,
+  assertFinanceOrderManage,
+  assertFinancePaymentRecord,
+  assertFinancePaymentRefund,
+  assertFinanceRead,
+} from './finance.rbac';
 import {
   CreateOrderDto,
   CreatePaymentDto,

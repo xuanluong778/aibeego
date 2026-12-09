@@ -114,10 +114,7 @@ export class ZaloMarketingController {
 
   @Get('templates')
   @RequirePermissions('automation.view')
-  listTemplates(
-    @CurrentUser() user: AuthUser,
-    @Query('connectionId') connectionId?: string,
-  ) {
+  listTemplates(@CurrentUser() user: AuthUser, @Query('connectionId') connectionId?: string) {
     return this.service.listZbsTemplates(user.organizationId, connectionId);
   }
 

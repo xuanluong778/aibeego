@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsUUID, IsInt, Min } from 'class-validator';
+import { IsOptional, IsUUID, IsInt, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class FunnelJourneyQueryDto {

@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { LeadPipelineStatus } from '@marketingspa/database';
 import {
   FunnelCanvasValidationError,
@@ -217,11 +212,12 @@ export class FunnelConsultantService {
       purchased,
       conversionRate: pctRate(purchased, leads),
       bookingRate: pctRate(booking, leads),
-      cpl: leads > 0 ? orgAnalytics?.kpis.cpl ?? null : null,
-      spend: leads > 0 ? orgAnalytics?.kpis.spend ?? null : null,
+      cpl: leads > 0 ? (orgAnalytics?.kpis.cpl ?? null) : null,
+      spend: leads > 0 ? (orgAnalytics?.kpis.spend ?? null) : null,
       slaBreached,
       slaRate: pctRate(slaBreached, leads),
-      avgConversionTimeHours: leads > 0 ? orgAnalytics?.kpis.avgConversionTimeHours ?? null : null,
+      avgConversionTimeHours:
+        leads > 0 ? (orgAnalytics?.kpis.avgConversionTimeHours ?? null) : null,
       dropOff,
     };
   }

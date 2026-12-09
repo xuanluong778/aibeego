@@ -3,7 +3,6 @@ import {
   DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL,
   isFullAutopilotActive,
   marketingAutopilotGuardrailSchema,
-  normalizeMarketingAutopilotMode,
   normalizeGuardrailFromDb,
   type MarketingAutopilotGuardrailConfig,
 } from '@marketingspa/shared';

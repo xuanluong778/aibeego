@@ -21,10 +21,7 @@ import { ChatbotCskhService } from './chatbot-cskh.service';
 import { EventsGateway } from '../events/events.gateway';
 import { MessagingWebhookIngressService } from '../messaging/messaging-webhook-ingress.service';
 import { generateAiReply } from './utils/chatbot-ai.util';
-import {
-  CREDIT_EXHAUSTED_MESSAGE,
-  NO_DATA_REPLY,
-} from './utils/chatbot-constants';
+import { CREDIT_EXHAUSTED_MESSAGE, NO_DATA_REPLY } from './utils/chatbot-constants';
 import {
   CSKH_FB_ERROR,
   CSKH_FB_REQUIRED_SCOPES,
@@ -327,7 +324,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       // Thiếu scope thật (vd pages_manage_metadata) — khác Standard Access
       if (
         low.includes('pages_manage_metadata') ||
-        low.includes('pages_messaging') && !standardAccess
+        (low.includes('pages_messaging') && !standardAccess)
       ) {
         return CSKH_FB_ERROR.MISSING_SCOPE;
       }
@@ -359,10 +356,14 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       );
     }
     if (input.connectedPageCount > 0 && !input.botActive) {
-      hints.push('Bot gắn Fanpage chưa ở trạng thái Đang chạy — tin vẫn lưu Inbox nhưng AI không trả lời.');
+      hints.push(
+        'Bot gắn Fanpage chưa ở trạng thái Đang chạy — tin vẫn lưu Inbox nhưng AI không trả lời.',
+      );
     }
     if (input.tokenHealth === 'decode_failed' || input.tokenHealth === 'missing') {
-      hints.push('Page Access Token thiếu hoặc không giải mã được — kiểm tra ENCRYPTION_KEY / token.');
+      hints.push(
+        'Page Access Token thiếu hoặc không giải mã được — kiểm tra ENCRYPTION_KEY / token.',
+      );
     }
     if (input.tokenHealth === 'expired') {
       hints.push(
@@ -588,9 +589,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
             160,
           );
       } else {
-        this.logger.log(
-          `Subscribed page=${pageId} fields=${CSKH_FB_SUBSCRIBED_FIELDS}`,
-        );
+        this.logger.log(`Subscribed page=${pageId} fields=${CSKH_FB_SUBSCRIBED_FIELDS}`);
       }
       return ok;
     } catch (err) {
@@ -651,7 +650,10 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
   private async resolveFacebookPage(pageId: string): Promise<FacebookPageWithBot | null> {
     const row = await this.prisma.chatbotFacebookPage.findFirst({
       where: {
-        OR: [{ pageId }, ...(this.getEnvPageId() === pageId ? [{ pageId: this.getEnvPageId() }] : [])],
+        OR: [
+          { pageId },
+          ...(this.getEnvPageId() === pageId ? [{ pageId: this.getEnvPageId() }] : []),
+        ],
         status: 'connected',
       },
       include: { bot: true },
@@ -671,10 +673,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
     return null;
   }
 
-  private async handleMessagingEvent(
-    fbPage: FacebookPageWithBot,
-    event: MetaMessagingEvent,
-  ) {
+  private async handleMessagingEvent(fbPage: FacebookPageWithBot, event: MetaMessagingEvent) {
     const psid = String(event.sender?.id || '').trim();
     const eventId =
       String(event.message?.mid || '').trim() ||
@@ -764,9 +763,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
 
     if (fbPage.bot.status !== ChatbotBotStatus.ACTIVE) {
       await this.markNeedsStaff(conversation.id);
-      this.logger.warn(
-        `Bot ${fbPage.botId} not ACTIVE — message saved, AI skipped`,
-      );
+      this.logger.warn(`Bot ${fbPage.botId} not ACTIVE — message saved, AI skipped`);
       return;
     }
 
@@ -849,10 +846,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       });
     } catch (err) {
       // Unique (conversationId, externalMessageId) race
-      if (
-        err instanceof Error &&
-        /unique|Unique constraint/i.test(err.message)
-      ) {
+      if (err instanceof Error && /unique|Unique constraint/i.test(err.message)) {
         return { conversation, isDuplicate: true as const };
       }
       throw err;
@@ -893,10 +887,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       await this.ensurePagePicture(fbPage, pageToken);
     }
 
-    const displayName =
-      profile?.name ||
-      conversation.visitorName ||
-      `PSID …${psid.slice(-4)}`;
+    const displayName = profile?.name || conversation.visitorName || `PSID …${psid.slice(-4)}`;
 
     await this.upsertMessengerContact({
       organizationId: fbPage.organizationId,
@@ -1208,9 +1199,15 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
     });
 
     const [sources, history, settings] = await Promise.all([
-      fbPage.bot.knowledgeBaseId ? Promise.resolve([]) : this.prisma.chatbotKnowledgeSource.findMany({
-        where: { organizationId: fbPage.organizationId, botId: fbPage.botId, status: { in: ['active', 'ready'] } },
-      }),
+      fbPage.bot.knowledgeBaseId
+        ? Promise.resolve([])
+        : this.prisma.chatbotKnowledgeSource.findMany({
+            where: {
+              organizationId: fbPage.organizationId,
+              botId: fbPage.botId,
+              status: { in: ['active', 'ready'] },
+            },
+          }),
       this.prisma.chatbotMessage.findMany({
         where: { conversationId, id: { not: processingMsg.id } },
         orderBy: { createdAt: 'desc' },
@@ -1219,28 +1216,32 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       this.chatbot.getSettings(fbPage.organizationId),
     ]);
 
-    const openAiChat = planBilledChat(this.prisma, fbPage.organizationId, this.openAi.isConfigured()
-      ? async (input: {
-          model: string;
-          systemPrompt: string;
-          history: Array<{ role: string; content: string }>;
-          userText: string;
-          temperature: number;
-          responseFormat?: 'json_object';
-        }) =>
-          this.openAi.chatCompletion({
-            model: input.model,
-            temperature: input.temperature,
-            maxTokens: 500,
-            responseFormat: input.responseFormat,
-            timeoutMs: 12_000,
-            messages: [
-              { role: 'system', content: input.systemPrompt },
-              ...input.history.slice(-8),
-              { role: 'user', content: input.userText },
-            ],
-          })
-      : undefined);
+    const openAiChat = planBilledChat(
+      this.prisma,
+      fbPage.organizationId,
+      this.openAi.isConfigured()
+        ? async (input: {
+            model: string;
+            systemPrompt: string;
+            history: Array<{ role: string; content: string }>;
+            userText: string;
+            temperature: number;
+            responseFormat?: 'json_object';
+          }) =>
+            this.openAi.chatCompletion({
+              model: input.model,
+              temperature: input.temperature,
+              maxTokens: 500,
+              responseFormat: input.responseFormat,
+              timeoutMs: 12_000,
+              messages: [
+                { role: 'system', content: input.systemPrompt },
+                ...input.history.slice(-8),
+                { role: 'user', content: input.userText },
+              ],
+            })
+        : undefined,
+    );
 
     let aiResult: {
       reply: string;
@@ -1253,7 +1254,12 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
     try {
       history.reverse();
       if (history.at(-1)?.role === 'user' && history.at(-1)?.message === text) history.pop();
-      const knowledge = await this.chatbot.getReplyKnowledge(fbPage.organizationId, fbPage.botId, text, history);
+      const knowledge = await this.chatbot.getReplyKnowledge(
+        fbPage.organizationId,
+        fbPage.botId,
+        text,
+        history,
+      );
       aiResult = await generateAiReply({
         bot: fbPage.bot,
         userText: text,
@@ -1265,10 +1271,18 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
         openAiChat,
         maxRetries: 1,
       });
-      aiResult = await this.chatbot.guardReplyKnowledge(fbPage.organizationId, fbPage.botId, knowledge, aiResult);
+      aiResult = await this.chatbot.guardReplyKnowledge(
+        fbPage.organizationId,
+        fbPage.botId,
+        knowledge,
+        aiResult,
+      );
     } catch (err) {
       this.logger.warn(`FB AI error: ${(err as Error).message}`);
-      this.lastWebhookError = `${CSKH_FB_ERROR.OPENAI_ERROR}:${(err as Error).message}`.slice(0, 160);
+      this.lastWebhookError = `${CSKH_FB_ERROR.OPENAI_ERROR}:${(err as Error).message}`.slice(
+        0,
+        160,
+      );
       aiResult = {
         reply: NO_DATA_REPLY,
         usedAi: false,
@@ -1278,9 +1292,11 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       };
     }
 
-    if (aiResult.blockedCode === 'ai_error' || aiResult.blockedCode === CSKH_FB_ERROR.OPENAI_ERROR) {
-      this.lastWebhookError =
-        this.lastWebhookError || `${CSKH_FB_ERROR.OPENAI_ERROR}:fallback`;
+    if (
+      aiResult.blockedCode === 'ai_error' ||
+      aiResult.blockedCode === CSKH_FB_ERROR.OPENAI_ERROR
+    ) {
+      this.lastWebhookError = this.lastWebhookError || `${CSKH_FB_ERROR.OPENAI_ERROR}:fallback`;
     }
 
     if (aiResult.showLead || aiResult.noData) {
@@ -1343,13 +1359,14 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       where: { id: processingMsg.id },
       data: {
         message: aiResult.reply.slice(0, 2000),
-        metadata: { evidence: aiResult.evidence || [], blockedCode: aiResult.blockedCode || null } as object,
+        metadata: {
+          evidence: aiResult.evidence || [],
+          blockedCode: aiResult.blockedCode || null,
+        } as object,
         status: sent ? 'SENT' : 'FAILED',
         direction: 'OUTBOUND',
         senderType: 'BOT',
-        externalMessageId: sendResult.messageId
-          ? sendResult.messageId.slice(0, 128)
-          : undefined,
+        externalMessageId: sendResult.messageId ? sendResult.messageId.slice(0, 128) : undefined,
         errorCode: sent
           ? null
           : this.classifyErrorCode(this.lastWebhookError) || CSKH_FB_ERROR.MESSENGER_SEND_FAILED,

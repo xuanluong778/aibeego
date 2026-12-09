@@ -1,16 +1,6 @@
-import {
-  IsDateString,
-  IsEnum,
-  IsNumber,
-  IsOptional,
-  IsString,
-  MinLength,
-} from 'class-validator';
+import { IsDateString, IsEnum, IsNumber, IsOptional, IsString, MinLength } from 'class-validator';
 import { Type } from 'class-transformer';
-import {
-  EmploymentContractStatus,
-  EmploymentContractType,
-} from '@marketingspa/database';
+import { EmploymentContractStatus, EmploymentContractType } from '@marketingspa/database';
 
 export class CreateEmploymentContractDto {
   @IsString()

@@ -31,9 +31,7 @@ import { MarketingAutopilotOutcomeLearningService } from './marketing-autopilot-
 type OutcomeLoopPublicView = {
   correlationOnly: true;
   disclaimer: string;
-  proposals: Awaited<
-    ReturnType<MarketingAutopilotOutcomeLoopService['listProposals']>
-  >;
+  proposals: Awaited<ReturnType<MarketingAutopilotOutcomeLoopService['listProposals']>>;
   stopLossEvents: Array<{
     id: string;
     organizationId: string;
@@ -85,7 +83,7 @@ export class MarketingAutopilotOutcomeLoopService {
       return this.getLoopPublic(input.organizationId, input.missionId);
     }
 
-    const loop = await this.prisma.marketingAutopilotOutcomeLoop.upsert({
+    await this.prisma.marketingAutopilotOutcomeLoop.upsert({
       where: { missionId: input.missionId },
       create: {
         organizationId: input.organizationId,
@@ -396,43 +394,43 @@ export class MarketingAutopilotOutcomeLoopService {
       if (existing) return;
 
       await this.prisma.marketingAutopilotStopLossEvent.create({
-      data: {
-        organizationId,
-        missionId,
-        reason: stopLoss.reason,
-        triggerJson: (stopLoss.trigger ?? {}) as Prisma.InputJsonValue,
-        pausedModules: (stopLoss.pauseModules ?? []) as Prisma.InputJsonValue,
-      },
-    });
+        data: {
+          organizationId,
+          missionId,
+          reason: stopLoss.reason,
+          triggerJson: (stopLoss.trigger ?? {}) as Prisma.InputJsonValue,
+          pausedModules: (stopLoss.pauseModules ?? []) as Prisma.InputJsonValue,
+        },
+      });
 
-    const modules = stopLoss.pauseModules ?? ['ADS'];
-    await this.prisma.marketingMissionAsset.updateMany({
-      where: {
-        missionId,
-        organizationId,
-        module: { in: modules },
-        status: { in: ['EXECUTED', 'APPROVED', 'DRAFT'] },
-      },
-      data: { status: 'PAUSED_STOP_LOSS' },
-    });
+      const modules = stopLoss.pauseModules ?? ['ADS'];
+      await this.prisma.marketingMissionAsset.updateMany({
+        where: {
+          missionId,
+          organizationId,
+          module: { in: modules },
+          status: { in: ['EXECUTED', 'APPROVED', 'DRAFT'] },
+        },
+        data: { status: 'PAUSED_STOP_LOSS' },
+      });
 
-    for (const mod of modules) {
-      if (mod === 'AUTOMATION') {
-        const assets = await this.prisma.marketingMissionAsset.findMany({
-          where: { missionId, organizationId, module: 'AUTOMATION' },
-        });
-        for (const a of assets) {
-          await this.prisma.automationFlow.updateMany({
-            where: { id: a.entityId, organizationId },
-            data: { isPaused: true },
+      for (const mod of modules) {
+        if (mod === 'AUTOMATION') {
+          const assets = await this.prisma.marketingMissionAsset.findMany({
+            where: { missionId, organizationId, module: 'AUTOMATION' },
           });
+          for (const a of assets) {
+            await this.prisma.automationFlow.updateMany({
+              where: { id: a.entityId, organizationId },
+              data: { isPaused: true },
+            });
+          }
         }
       }
-    }
 
-    this.logger.warn(
-      `[stop-loss] mission ${missionId} ${stopLoss.reason}: paused ${modules.join(',')}`,
-    );
+      this.logger.warn(
+        `[stop-loss] mission ${missionId} ${stopLoss.reason}: paused ${modules.join(',')}`,
+      );
     } finally {
       await this.releaseMutationLock(organizationId, lockKey);
     }
@@ -533,10 +531,7 @@ export class MarketingAutopilotOutcomeLoopService {
     return this.advanceLoop(organizationId, missionId);
   }
 
-  async runLearn(
-    organizationId: string,
-    missionId: string,
-  ): Promise<OutcomeLoopPublicView | null> {
+  async runLearn(organizationId: string, missionId: string): Promise<OutcomeLoopPublicView | null> {
     const loop = await this.prisma.marketingAutopilotOutcomeLoop.findFirst({
       where: { missionId, organizationId },
     });
@@ -730,53 +725,53 @@ export class MarketingAutopilotOutcomeLoopService {
         return { applied: false, reason: 'already_applied' };
       }
 
-    // Safe apply within guardrail — pause related assets, no live send/publish
-    if (
-      proposal.diagnosisKind === 'TRACKING_ERROR' ||
-      proposal.diagnosisKind === 'ADS_INEFFICIENT'
-    ) {
-      await this.prisma.marketingMissionAsset.updateMany({
-        where: {
-          missionId: proposal.missionId,
-          organizationId,
-          module: { in: ['ADS', 'CONTENT'] },
-        },
-        data: { status: 'PAUSED_OPTIMIZATION' },
-      });
-    }
-
-    if (proposal.diagnosisKind === 'AUTOMATION_ERROR') {
-      const assets = await this.prisma.marketingMissionAsset.findMany({
-        where: { missionId: proposal.missionId, organizationId, module: 'AUTOMATION' },
-      });
-      for (const a of assets) {
-        await this.prisma.automationFlow.updateMany({
-          where: { id: a.entityId, organizationId },
-          data: { isPaused: true },
+      // Safe apply within guardrail — pause related assets, no live send/publish
+      if (
+        proposal.diagnosisKind === 'TRACKING_ERROR' ||
+        proposal.diagnosisKind === 'ADS_INEFFICIENT'
+      ) {
+        await this.prisma.marketingMissionAsset.updateMany({
+          where: {
+            missionId: proposal.missionId,
+            organizationId,
+            module: { in: ['ADS', 'CONTENT'] },
+          },
+          data: { status: 'PAUSED_OPTIMIZATION' },
         });
       }
-    }
 
-    await this.prisma.marketingAutopilotOptimizationProposal.update({
-      where: { id: proposalId },
-      data: { status: 'APPLIED', appliedAt: new Date() },
-    });
+      if (proposal.diagnosisKind === 'AUTOMATION_ERROR') {
+        const assets = await this.prisma.marketingMissionAsset.findMany({
+          where: { missionId: proposal.missionId, organizationId, module: 'AUTOMATION' },
+        });
+        for (const a of assets) {
+          await this.prisma.automationFlow.updateMany({
+            where: { id: a.entityId, organizationId },
+            data: { isPaused: true },
+          });
+        }
+      }
 
-    await this.audit.log({
-      organizationId,
-      userId: userId ?? undefined,
-      action: 'AUTOPILOT_OPTIMIZATION_APPLIED',
-      entityType: 'MARKETING_OPTIMIZATION_PROPOSAL',
-      entityId: proposalId,
-      metadata: {
-        missionId: proposal.missionId,
-        diagnosisKind: proposal.diagnosisKind,
-        module,
-        correlationOnly: true,
-      },
-    });
+      await this.prisma.marketingAutopilotOptimizationProposal.update({
+        where: { id: proposalId },
+        data: { status: 'APPLIED', appliedAt: new Date() },
+      });
 
-    return { applied: true, proposalId, module };
+      await this.audit.log({
+        organizationId,
+        userId: userId ?? undefined,
+        action: 'AUTOPILOT_OPTIMIZATION_APPLIED',
+        entityType: 'MARKETING_OPTIMIZATION_PROPOSAL',
+        entityId: proposalId,
+        metadata: {
+          missionId: proposal.missionId,
+          diagnosisKind: proposal.diagnosisKind,
+          module,
+          correlationOnly: true,
+        },
+      });
+
+      return { applied: true, proposalId, module };
     } finally {
       if (!opts?.lockAlreadyHeld) {
         await this.releaseMutationLock(organizationId, lockKey);
@@ -810,8 +805,7 @@ export class MarketingAutopilotOutcomeLoopService {
       proposals,
       stopLossEvents,
       correlationOnly: true,
-      disclaimer:
-        'Outcome Learning dựa trên tương quan — không dự báo, không khẳng định nhân quả.',
+      disclaimer: 'Outcome Learning dựa trên tương quan — không dự báo, không khẳng định nhân quả.',
     };
   }
 

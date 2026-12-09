@@ -1074,10 +1074,7 @@ export class MessagingCampaignService {
     const latestAppt = await this.prisma.appointment.findFirst({
       where: {
         organizationId,
-        OR: [
-          ...(customerId ? [{ customerId }] : []),
-          ...(leadId ? [{ leadId }] : []),
-        ],
+        OR: [...(customerId ? [{ customerId }] : []), ...(leadId ? [{ leadId }] : [])],
       },
       orderBy: { scheduledAt: 'desc' },
       include: { service: true, branch: true },

@@ -153,7 +153,9 @@ function factsBlock(dto: OpinionGenerateDto): string {
   const facts = (dto.confirmedFacts || []).map((x) => x.trim()).filter(Boolean);
   const claims = (dto.unverifiedClaims || []).map((x) => x.trim()).filter(Boolean);
   return [
-    facts.length ? `Dữ kiện đã xác nhận:\n- ${facts.join('\n- ')}` : 'Dữ kiện đã xác nhận: (chưa có)',
+    facts.length
+      ? `Dữ kiện đã xác nhận:\n- ${facts.join('\n- ')}`
+      : 'Dữ kiện đã xác nhận: (chưa có)',
     claims.length
       ? `Thông tin chưa xác minh:\n- ${claims.join('\n- ')}`
       : 'Thông tin chưa xác minh: (chưa có)',
@@ -161,10 +163,7 @@ function factsBlock(dto: OpinionGenerateDto): string {
 }
 
 function voiceBlock(dto: OpinionGenerateDto): string {
-  const preferred = [
-    ...(dto.preferredWords || []),
-    ...(dto.commonPhrases || []),
-  ]
+  const preferred = [...(dto.preferredWords || []), ...(dto.commonPhrases || [])]
     .map((s) => s.trim())
     .filter(Boolean);
   const avoid = (dto.avoidWords || []).map((s) => s.trim()).filter(Boolean);
@@ -286,7 +285,8 @@ function hasPersonalExperience(dto: OpinionGenerateDto): boolean {
 
 function emptyWarnings(dto: OpinionGenerateDto): string[] {
   const w: string[] = [];
-  if (!(dto.sourceSummary || '').trim()) w.push('Thiếu tóm tắt sự việc — bài dựa trên thông tin tối thiểu.');
+  if (!(dto.sourceSummary || '').trim())
+    w.push('Thiếu tóm tắt sự việc — bài dựa trên thông tin tối thiểu.');
   if (!(dto.userViewpoint || '').trim())
     w.push('Chưa có quan điểm riêng — chỉ nêu góc nhìn trung lập, không bịa trải nghiệm.');
   if (!hasPersonalExperience(dto))
@@ -653,9 +653,7 @@ function buildGeneratePrompt(dto: OpinionGenerateDto): string {
   const personalNote = hasPersonalExperience(dto)
     ? 'User ĐÃ nêu trải nghiệm trong quan điểm — chỉ dùng đúng những gì họ viết, không thêm.'
     : 'User CHƯA cung cấp trải nghiệm cá nhân — CẤM bịa “tôi từng / hôm qua tôi…”.';
-  const hideNote = dto.hideNames
-    ? 'ẨN TÊN: chỉ dùng “nhân vật A/B”, không nêu tên thật.'
-    : '';
+  const hideNote = dto.hideNames ? 'ẨN TÊN: chỉ dùng “nhân vật A/B”, không nêu tên thật.' : '';
   const themeBlock = clip
     ? `${CLIP_LIFE_VOICE_BLOCK}
 
@@ -752,7 +750,10 @@ function normalizeResult(
   }
   const ban =
     /chào mừng (bạn )?quay trở lại kênh|hello mọi người đến với|welcome back to (my )?channel/gi;
-  videoScript = videoScript.replace(ban, '').replace(/\n{3,}/g, '\n\n').trim();
+  videoScript = videoScript
+    .replace(ban, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   videoHook = videoHook.replace(ban, '').trim();
   facebookPost = stripOutlineLabels(facebookPost);
   videoScript = stripOutlineLabels(videoScript);
@@ -786,7 +787,9 @@ export async function generateOpinionPair(
       maxTokens: 2800,
       temperature: prepared.intensity === 'strong' ? 0.86 : 0.78,
     });
-    const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim()) as Partial<OpinionGenerateResult>;
+    const parsed = JSON.parse(
+      raw.replace(/```json|```/g, '').trim(),
+    ) as Partial<OpinionGenerateResult>;
     if (typeof parsed.facebookPost !== 'string' || !parsed.facebookPost.trim()) return fallback;
     return finalizeResult(normalizeResult(parsed, templateGenerate(prepared)), prepared);
   } catch {
@@ -809,7 +812,10 @@ export async function rewriteOpinionPair(
   };
   if (!seed.facebookPost && !seed.videoScript) {
     const generated = await generateOpinionPair(prepared, openai);
-    return finalizeResult(applyRewriteTemplate(generated, prepared.rewriteMode, prepared), prepared);
+    return finalizeResult(
+      applyRewriteTemplate(generated, prepared.rewriteMode, prepared),
+      prepared,
+    );
   }
 
   const fallback = finalizeResult(
@@ -836,11 +842,10 @@ export async function rewriteOpinionPair(
       maxTokens: 2800,
       temperature: prepared.rewriteMode === 'more_frank' ? 0.85 : 0.75,
     });
-    const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim()) as Partial<OpinionGenerateResult>;
-    return finalizeResult(
-      normalizeResult(parsed, fallback, prepared.rewriteMode),
-      prepared,
-    );
+    const parsed = JSON.parse(
+      raw.replace(/```json|```/g, '').trim(),
+    ) as Partial<OpinionGenerateResult>;
+    return finalizeResult(normalizeResult(parsed, fallback, prepared.rewriteMode), prepared);
   } catch {
     return fallback;
   }

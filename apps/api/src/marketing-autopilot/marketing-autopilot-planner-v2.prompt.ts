@@ -66,8 +66,7 @@ export function buildPlannerPayloadMessage(parts: {
     parts.businessLearnings?.learnings?.length
       ? JSON.stringify(parts.businessLearnings)
       : JSON.stringify({
-          disclaimer:
-            'Chưa có business learning đủ tin cậy. Correlation ≠ causation.',
+          disclaimer: 'Chưa có business learning đủ tin cậy. Correlation ≠ causation.',
           learnings: [],
         }),
     '',
@@ -80,7 +79,11 @@ export function buildPlannerPayloadMessage(parts: {
     blocks.push('', '## Diagnosis (step 1)', JSON.stringify(parts.diagnosis));
   }
   if (parts.criticIssues?.length) {
-    blocks.push('', '## Critic issues to fix', parts.criticIssues.map((x, i) => `${i + 1}. ${x}`).join('\n'));
+    blocks.push(
+      '',
+      '## Critic issues to fix',
+      parts.criticIssues.map((x, i) => `${i + 1}. ${x}`).join('\n'),
+    );
   }
   blocks.push('', 'Trả về JSON duy nhất theo schema. Không markdown.');
   return blocks.join('\n');

@@ -134,32 +134,29 @@ export class AutomationEngineService {
     }
 
     if (this.isInQuietHours(flow)) {
-      await this.prisma.automationLog.create({
-        data: {
-          organizationId: data.organizationId,
-          automationFlowId: flow.id,
-          leadId: data.leadId ?? undefined,
-          customerId: data.customerId ?? undefined,
-          appointmentId: data.appointmentId ?? undefined,
-          status: AutomationLogStatus.SKIPPED,
-          stepName: 'quiet_hours',
-          idempotencyKey: `${data.idempotencyKey}:quiet`,
-          executedAt: new Date(),
-          result: { reason: 'quiet_hours', retryHint: flow.quietHoursEnd },
-        },
-      }).catch(() => undefined);
+      await this.prisma.automationLog
+        .create({
+          data: {
+            organizationId: data.organizationId,
+            automationFlowId: flow.id,
+            leadId: data.leadId ?? undefined,
+            customerId: data.customerId ?? undefined,
+            appointmentId: data.appointmentId ?? undefined,
+            status: AutomationLogStatus.SKIPPED,
+            stepName: 'quiet_hours',
+            idempotencyKey: `${data.idempotencyKey}:quiet`,
+            executedAt: new Date(),
+            result: { reason: 'quiet_hours', retryHint: flow.quietHoursEnd },
+          },
+        })
+        .catch(() => undefined);
       // Re-enqueue after quiet hours end (approx + delay to end)
       const delayMs = 30 * 60_000;
-      await this.queueEnqueue.add(
-        this.queue,
-        'run-automation',
-        data,
-        {
-          jobId: `auto-retry-quiet:${data.idempotencyKey}`.slice(0, 120),
-          delay: delayMs,
-          attempts: 2,
-        },
-      );
+      await this.queueEnqueue.add(this.queue, 'run-automation', data, {
+        jobId: `auto-retry-quiet:${data.idempotencyKey}`.slice(0, 120),
+        delay: delayMs,
+        attempts: 2,
+      });
       return { skipped: true, reason: 'quiet_hours_rescheduled' };
     }
 
@@ -211,11 +208,7 @@ export class AutomationEngineService {
 
     const actions = (Array.isArray(flow.actions) ? flow.actions : []) as AutomationAction[];
     const effectiveActions: AutomationAction[] =
-      actions.length > 0
-        ? actions
-        : flow.messageTemplate
-          ? [{ type: 'SEND_MESSAGE' }]
-          : [];
+      actions.length > 0 ? actions : flow.messageTemplate ? [{ type: 'SEND_MESSAGE' }] : [];
 
     const stepResults: unknown[] = [];
     let lastContent: string | undefined;
@@ -234,40 +227,44 @@ export class AutomationEngineService {
           lastContent = (result as { renderedContent?: string }).renderedContent;
         }
         stepResults.push({ step: i, stepName, ok: true, result });
-        await this.prisma.automationLog.create({
-          data: {
-            organizationId: data.organizationId,
-            automationFlowId: flow.id,
-            leadId: data.leadId ?? undefined,
-            customerId: data.customerId ?? undefined,
-            appointmentId: data.appointmentId ?? undefined,
-            channel: flow.channel ?? flow.messageTemplate?.channel ?? MessageChannel.ZALO,
-            renderedContent: lastContent,
-            status: AutomationLogStatus.SUCCESS,
-            stepIndex: i,
-            stepName,
-            idempotencyKey: `${data.idempotencyKey}:step:${i}`,
-            executedAt: new Date(),
-            result: result as Prisma.InputJsonValue,
-          },
-        }).catch(() => undefined);
+        await this.prisma.automationLog
+          .create({
+            data: {
+              organizationId: data.organizationId,
+              automationFlowId: flow.id,
+              leadId: data.leadId ?? undefined,
+              customerId: data.customerId ?? undefined,
+              appointmentId: data.appointmentId ?? undefined,
+              channel: flow.channel ?? flow.messageTemplate?.channel ?? MessageChannel.ZALO,
+              renderedContent: lastContent,
+              status: AutomationLogStatus.SUCCESS,
+              stepIndex: i,
+              stepName,
+              idempotencyKey: `${data.idempotencyKey}:step:${i}`,
+              executedAt: new Date(),
+              result: result as Prisma.InputJsonValue,
+            },
+          })
+          .catch(() => undefined);
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'action failed';
         this.logger.warn(`automation step failed: ${msg}`);
-        await this.prisma.automationLog.create({
-          data: {
-            organizationId: data.organizationId,
-            automationFlowId: flow.id,
-            leadId: data.leadId ?? undefined,
-            customerId: data.customerId ?? undefined,
-            status: AutomationLogStatus.FAILED,
-            stepIndex: i,
-            stepName,
-            idempotencyKey: `${data.idempotencyKey}:step:${i}:fail`,
-            executedAt: new Date(),
-            result: { error: msg },
-          },
-        }).catch(() => undefined);
+        await this.prisma.automationLog
+          .create({
+            data: {
+              organizationId: data.organizationId,
+              automationFlowId: flow.id,
+              leadId: data.leadId ?? undefined,
+              customerId: data.customerId ?? undefined,
+              status: AutomationLogStatus.FAILED,
+              stepIndex: i,
+              stepName,
+              idempotencyKey: `${data.idempotencyKey}:step:${i}:fail`,
+              executedAt: new Date(),
+              result: { error: msg },
+            },
+          })
+          .catch(() => undefined);
         throw err;
       }
     }
@@ -311,8 +308,7 @@ export class AutomationEngineService {
     switch (action.type) {
       case 'SEND_MESSAGE':
       case 'SEND_EMAIL': {
-        const channel =
-          flow.channel ?? flow.messageTemplate?.channel ?? MessageChannel.ZALO;
+        const channel = flow.channel ?? flow.messageTemplate?.channel ?? MessageChannel.ZALO;
         const eligibility = await this.eligibility.checkBeforeSend({
           organizationId,
           channel,
@@ -363,8 +359,7 @@ export class AutomationEngineService {
       case 'ASSIGN_EMPLOYEE': {
         if (!ctx.leadId) return { skipped: true };
         const employeeId =
-          action.employeeId ??
-          (await this.assignment.autoAssign(organizationId, {}));
+          action.employeeId ?? (await this.assignment.autoAssign(organizationId, {}));
         if (!employeeId) return { skipped: true, reason: 'no_employee' };
         await this.prisma.lead.update({
           where: { id: ctx.leadId },

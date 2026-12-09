@@ -124,7 +124,13 @@ function spaTemplateOptions(
 
   if (field === 'painPoints') {
     const base =
-      cat === 'skin' ? skinPain : cat === 'massage' ? massagePain : cat === 'slim' ? slimPain : generalPain;
+      cat === 'skin'
+        ? skinPain
+        : cat === 'massage'
+          ? massagePain
+          : cat === 'slim'
+            ? slimPain
+            : generalPain;
     return pick(base);
   }
   if (field === 'desires') {
@@ -255,12 +261,7 @@ export function templateSuggestAdvancedField(
   } & IndustryFields,
 ): AdvancedFieldSuggestion {
   const industry = resolveIndustryContext(dto);
-  const options = templateOptions(
-    dto.field,
-    dto.productService.trim(),
-    industry,
-    dto.demographic,
-  );
+  const options = templateOptions(dto.field, dto.productService.trim(), industry, dto.demographic);
   return { options, source: 'template' };
 }
 
@@ -320,7 +321,10 @@ Trả JSON (không markdown):
     });
     const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim()) as { options?: string[] };
     const options = Array.isArray(parsed.options)
-      ? parsed.options.map((o) => String(o).trim()).filter(Boolean).slice(0, 5)
+      ? parsed.options
+          .map((o) => String(o).trim())
+          .filter(Boolean)
+          .slice(0, 5)
       : [];
     if (options.length >= 3) {
       return { options, source: 'ai' };

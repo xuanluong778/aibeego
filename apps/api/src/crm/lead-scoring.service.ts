@@ -1,9 +1,12 @@
-import { Inject, Injectable, Logger, NotFoundException, BadRequestException, forwardRef } from '@nestjs/common';
 import {
-  AutomationTriggerType,
-  LeadPipelineStatus,
-  Prisma,
-} from '@marketingspa/database';
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+  forwardRef,
+} from '@nestjs/common';
+import { AutomationTriggerType, LeadPipelineStatus, Prisma } from '@marketingspa/database';
 import {
   applyScoreDelta,
   clampLeadScore,
@@ -263,9 +266,7 @@ export class LeadScoringService {
         config,
       });
     } catch (err) {
-      this.logger.warn(
-        `applyEvent failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      this.logger.warn(`applyEvent failed: ${err instanceof Error ? err.message : String(err)}`);
       return { skipped: true, reason: 'error' };
     }
   }
@@ -296,7 +297,11 @@ export class LeadScoringService {
             where: { organizationId, funnelId: lead.funnelRecommendationId, isActive: true },
           })
         : null;
-      const { previous, next, delta } = applyScoreDelta(lead.score, points, config?.maxScore ?? 100);
+      const { previous, next, delta } = applyScoreDelta(
+        lead.score,
+        points,
+        config?.maxScore ?? 100,
+      );
       if (delta === 0) return { skipped: true, reason: 'noop' as const, previous, next };
       if (!config) {
         await this.prisma.lead.update({ where: { id: lead.id }, data: { score: next } });
@@ -313,7 +318,13 @@ export class LeadScoringService {
         source: 'funnel-canvas',
         config,
       });
-      return { previous, next, delta, qualification: result.qualification, crossed: result.crossed };
+      return {
+        previous,
+        next,
+        delta,
+        qualification: result.qualification,
+        crossed: result.crossed,
+      };
     } catch (err) {
       this.logger.warn(
         `applyCanvasScoreDelta failed: ${err instanceof Error ? err.message : String(err)}`,
@@ -571,7 +582,10 @@ export class LeadScoringService {
 
     const pointers = this.pipeline.leadPointersFromStage(stage);
     const nextStatus = pointers.pipelineStatus ?? live.pipelineStatus;
-    if (nextStatus !== live.pipelineStatus && !shouldAdvancePipeline(live.pipelineStatus, nextStatus)) {
+    if (
+      nextStatus !== live.pipelineStatus &&
+      !shouldAdvancePipeline(live.pipelineStatus, nextStatus)
+    ) {
       return;
     }
     if (nextStatus !== live.pipelineStatus) {
@@ -644,10 +658,12 @@ export class LeadScoringService {
     config: { mqlStageId: string | null; sqlStageId: string | null };
     assignedToId: string | null;
   }) {
-    const targetStageId = input.crossed === 'SQL' ? input.config.sqlStageId : input.config.mqlStageId;
-    const fallbackCode = input.crossed === 'SQL' ? LeadPipelineStatus.BOOKED : LeadPipelineStatus.QUALIFIED;
+    const targetStageId =
+      input.crossed === 'SQL' ? input.config.sqlStageId : input.config.mqlStageId;
+    const fallbackCode =
+      input.crossed === 'SQL' ? LeadPipelineStatus.BOOKED : LeadPipelineStatus.QUALIFIED;
 
-    let stage = targetStageId
+    const stage = targetStageId
       ? await this.prisma.funnelStage.findFirst({
           where: { id: targetStageId, organizationId: input.organizationId, isActive: true },
         })

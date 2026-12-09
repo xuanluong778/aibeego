@@ -469,7 +469,7 @@ export class WorkOperationsService {
     const scope = await resolveWorkScope(this.prisma, user.organizationId, user),
       rows: Array<Record<string, unknown>> = [];
     let cursor: string | undefined;
-    while (true) {
+    for (;;) {
       const page = await this.prisma.workTask.findMany({
         where: {
           organizationId: user.organizationId,

@@ -19,7 +19,7 @@ import {
 } from '@marketingspa/database';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
-import type { AuthUser } from '../common/interfaces/auth-user.interface';
+
 import {
   ConnectFacebookPageDto,
   CreateChannelDto,
@@ -147,21 +147,27 @@ export class ChatbotCskhService {
       throw new BadRequestException(`Tối đa ${MAX_BOTS} chatbot.`);
     }
 
-    const bot = await new PlanPolicy(this.prisma).resource(organizationId, 'bots', (tx) => tx.chatbotBot.count({ where: { organizationId } }), (tx) => tx.chatbotBot.create({
-      data: {
-        organizationId,
-        botName: dto.botName,
-        websiteUrl: dto.websiteUrl,
-        businessName: dto.businessName,
-        industry: dto.industry,
-        hotline: dto.hotline,
-        mainServices: dto.mainServices,
-        consultationTone: dto.consultationTone ?? 'friendly',
-        greeting: dto.greeting,
-        allowedDomains: dto.allowedDomains,
-        status: dto.status ?? ChatbotBotStatus.DRAFT,
-      },
-    }));
+    const bot = await new PlanPolicy(this.prisma).resource(
+      organizationId,
+      'bots',
+      (tx) => tx.chatbotBot.count({ where: { organizationId } }),
+      (tx) =>
+        tx.chatbotBot.create({
+          data: {
+            organizationId,
+            botName: dto.botName,
+            websiteUrl: dto.websiteUrl,
+            businessName: dto.businessName,
+            industry: dto.industry,
+            hotline: dto.hotline,
+            mainServices: dto.mainServices,
+            consultationTone: dto.consultationTone ?? 'friendly',
+            greeting: dto.greeting,
+            allowedDomains: dto.allowedDomains,
+            status: dto.status ?? ChatbotBotStatus.DRAFT,
+          },
+        }),
+    );
 
     await this.prisma.chatbotChannel.create({
       data: {
@@ -271,9 +277,7 @@ export class ChatbotCskhService {
 
     const allowed = /\.(txt|md|markdown|csv|json)$/i;
     if (!allowed.test(params.filename || '')) {
-      throw new BadRequestException(
-        'Chỉ hỗ trợ file .txt, .md, .csv, .json cho sơ đồ tri thức.',
-      );
+      throw new BadRequestException('Chỉ hỗ trợ file .txt, .md, .csv, .json cho sơ đồ tri thức.');
     }
     if (!params.buffer?.length) {
       throw new BadRequestException('File trống hoặc không đọc được.');
@@ -580,21 +584,15 @@ export class ChatbotCskhService {
     if (now - last < ChatbotCskhService.INBOX_MAINTENANCE_TTL_MS) return;
     this.inboxMaintenanceAt.set(organizationId, now);
     void this.backfillMessengerProfiles(organizationId, 6).catch((e) =>
-      this.logger.warn(
-        `backfillMessengerProfiles: ${e instanceof Error ? e.message : String(e)}`,
-      ),
+      this.logger.warn(`backfillMessengerProfiles: ${e instanceof Error ? e.message : String(e)}`),
     );
   }
 
   private encodeInboxCursor(row: { updatedAt: Date; id: string }) {
-    return Buffer.from(`${row.updatedAt.toISOString()}|${row.id}`, 'utf8').toString(
-      'base64url',
-    );
+    return Buffer.from(`${row.updatedAt.toISOString()}|${row.id}`, 'utf8').toString('base64url');
   }
 
-  private decodeInboxCursor(
-    cursor: string,
-  ): { updatedAt: Date; id: string } | null {
+  private decodeInboxCursor(cursor: string): { updatedAt: Date; id: string } | null {
     try {
       const raw = Buffer.from(cursor, 'base64url').toString('utf8');
       const sep = raw.lastIndexOf('|');
@@ -1065,7 +1063,11 @@ export class ChatbotCskhService {
     const messages = (conv.messages || []).map((m) => {
       const direction =
         m.direction ||
-        (m.role === 'user' ? 'INBOUND' : m.role === 'assistant' || m.role === 'system' ? 'OUTBOUND' : null);
+        (m.role === 'user'
+          ? 'INBOUND'
+          : m.role === 'assistant' || m.role === 'system'
+            ? 'OUTBOUND'
+            : null);
       const senderType =
         m.senderType ||
         (m.role === 'user'
@@ -1127,14 +1129,13 @@ export class ChatbotCskhService {
               avatarUrl: cleanPageAvatar ?? null,
             }
           : null,
-      zaloOa:
-        isZalo
-          ? {
-              accountRef: extras?.zaloOa?.accountRef || conv.channelRef,
-              oaName: extras?.zaloOa?.oaName || null,
-              avatarUrl: extras?.zaloOa?.avatarUrl || cleanPageAvatar || null,
-            }
-          : null,
+      zaloOa: isZalo
+        ? {
+            accountRef: extras?.zaloOa?.accountRef || conv.channelRef,
+            oaName: extras?.zaloOa?.oaName || null,
+            avatarUrl: extras?.zaloOa?.avatarUrl || cleanPageAvatar || null,
+          }
+        : null,
       messages: includeAllMessages || messages.length ? messages : messages,
     };
   }
@@ -1298,11 +1299,10 @@ export class ChatbotCskhService {
     });
     if (!conv) throw new NotFoundException('Không tìm thấy hội thoại');
 
-    const channel = this.normalizeInboxChannel(conv.channel) || String(conv.channel || '').toLowerCase();
+    const channel =
+      this.normalizeInboxChannel(conv.channel) || String(conv.channel || '').toLowerCase();
     if (channel !== 'zalo' && channel !== 'facebook' && channel !== 'website') {
-      throw new BadRequestException(
-        `Kênh "${conv.channel}" chưa hỗ trợ trả lời từ Hộp thư`,
-      );
+      throw new BadRequestException(`Kênh "${conv.channel}" chưa hỗ trợ trả lời từ Hộp thư`);
     }
 
     if (!conv.humanTakeover) {
@@ -1425,9 +1425,7 @@ export class ChatbotCskhService {
     }
 
     if (!sendResult.success) {
-      const tierBlocked = /upgrade OA Tier|-224|chưa đủ gói Zalo/i.test(
-        sendResult.message || '',
-      );
+      const tierBlocked = /upgrade OA Tier|-224|chưa đủ gói Zalo/i.test(sendResult.message || '');
       await this.prisma.chatbotMessage.update({
         where: { id: messageId },
         data: {
@@ -1530,9 +1528,7 @@ export class ChatbotCskhService {
           errorCode: String(classified || 'MESSENGER_SEND_FAILED').slice(0, 64),
         },
       });
-      throw new BadRequestException(
-        sendResult.errorMessage || 'Gửi Messenger thất bại',
-      );
+      throw new BadRequestException(sendResult.errorMessage || 'Gửi Messenger thất bại');
     }
 
     await this.prisma.chatbotMessage.update({
@@ -1571,7 +1567,13 @@ export class ChatbotCskhService {
 
     const bots = await this.prisma.chatbotBot.findMany({
       where: { organizationId },
-      select: { id: true, botName: true, businessName: true, websiteUrl: true, allowedDomains: true },
+      select: {
+        id: true,
+        botName: true,
+        businessName: true,
+        websiteUrl: true,
+        allowedDomains: true,
+      },
     });
 
     const fromConv = await this.prisma.chatbotConversation.findMany({
@@ -1637,10 +1639,7 @@ export class ChatbotCskhService {
 
     // Nếu đang chọn Project — đưa kênh của Project đó lên đầu
     const sortedFanpages = botId
-      ? [
-          ...fanpages.filter((p) => p.botId === botId),
-          ...fanpages.filter((p) => p.botId !== botId),
-        ]
+      ? [...fanpages.filter((p) => p.botId === botId), ...fanpages.filter((p) => p.botId !== botId)]
       : fanpages;
 
     const websites = [...webMap.values()].sort((a, b) => {
@@ -1694,8 +1693,12 @@ export class ChatbotCskhService {
       websites,
       oas: sortedOas,
       /** Số Fanpage thuộc Project đang chọn (tiện UI) */
-      projectFanpageCount: botId ? fanpages.filter((p) => p.botId === botId).length : fanpages.length,
-      projectWebsiteCount: botId ? websites.filter((w) => w.botId === botId).length : websites.length,
+      projectFanpageCount: botId
+        ? fanpages.filter((p) => p.botId === botId).length
+        : fanpages.length,
+      projectWebsiteCount: botId
+        ? websites.filter((w) => w.botId === botId).length
+        : websites.length,
       projectOaCount: botId ? oas.filter((o) => o.botId === botId).length : oas.length,
     };
   }
@@ -1748,8 +1751,7 @@ export class ChatbotCskhService {
 
     // Ưu tiên token/pageId gửi kèm (reconnect), fallback env server
     const pageAccessToken = (
-      dto.pageAccessToken?.trim() ||
-      this.facebookWebhook.getMessengerPageToken()
+      dto.pageAccessToken?.trim() || this.facebookWebhook.getMessengerPageToken()
     ).trim();
     const pageId = (dto.pageId?.trim() || this.facebookWebhook.getEnvPageId()).trim();
     let pageName = (
@@ -1808,31 +1810,38 @@ export class ChatbotCskhService {
       throw new NotFoundException('Không tìm thấy Fanpage');
     }
 
-    const page = await new PlanPolicy(this.prisma).resource(organizationId, 'fanpages', async (tx) => {
-          const ids = await planFanpageIds(tx, organizationId); return ids.size - (ids.has(pageId) ? 1 : 0);
-        }, (tx) => tx.chatbotFacebookPage.upsert({
-      where: { pageId },
-      create: {
-        organizationId,
-        botId: dto.botId,
-        pageId,
-        pageName,
-        pageAccessTokenEncrypted: tokenStored,
-        aiEnabled: dto.aiEnabled ?? true,
-        status: 'connected',
-        webhookSubscribed: subscribed,
+    const page = await new PlanPolicy(this.prisma).resource(
+      organizationId,
+      'fanpages',
+      async (tx) => {
+        const ids = await planFanpageIds(tx, organizationId);
+        return ids.size - (ids.has(pageId) ? 1 : 0);
       },
-      update: {
-        organizationId,
-        botId: dto.botId,
-        pageName,
-        pageAccessTokenEncrypted: tokenStored,
-        aiEnabled: dto.aiEnabled ?? true,
-        status: 'connected',
-        webhookSubscribed: subscribed,
-      },
-      include: { bot: { select: { id: true, botName: true } } },
-    }));
+      (tx) =>
+        tx.chatbotFacebookPage.upsert({
+          where: { pageId },
+          create: {
+            organizationId,
+            botId: dto.botId,
+            pageId,
+            pageName,
+            pageAccessTokenEncrypted: tokenStored,
+            aiEnabled: dto.aiEnabled ?? true,
+            status: 'connected',
+            webhookSubscribed: subscribed,
+          },
+          update: {
+            organizationId,
+            botId: dto.botId,
+            pageName,
+            pageAccessTokenEncrypted: tokenStored,
+            aiEnabled: dto.aiEnabled ?? true,
+            status: 'connected',
+            webhookSubscribed: subscribed,
+          },
+          include: { bot: { select: { id: true, botName: true } } },
+        }),
+    );
 
     // Chuẩn hóa channelRef cũ (từng lưu nhầm pageName) → pageId
     await this.prisma.chatbotConversation.updateMany({
@@ -1846,15 +1855,12 @@ export class ChatbotCskhService {
 
     // Đồng bộ sang MessagingChannelConnection để nhắn tin hàng loạt dùng chung Page
     try {
-      await this.channelConnections.upsertMessengerFromChatbot(
-        organizationId,
-        {
-          pageId,
-          pageAccessToken,
-          pageName,
-          subscribeWebhook: subscribed,
-        },
-      );
+      await this.channelConnections.upsertMessengerFromChatbot(organizationId, {
+        pageId,
+        pageAccessToken,
+        pageName,
+        subscribeWebhook: subscribed,
+      });
     } catch (e) {
       this.logger.warn(
         `Sync chatbot page → messaging connection failed: ${
@@ -2015,29 +2021,36 @@ export class ChatbotCskhService {
           continue;
         }
 
-        await new PlanPolicy(this.prisma).resource(organizationId, 'fanpages', async (tx) => {
-          const ids = await planFanpageIds(tx, organizationId); return ids.size - (ids.has(page.pageId) ? 1 : 0);
-        }, (tx) => tx.chatbotFacebookPage.upsert({
-          where: { pageId: page.pageId },
-          create: {
-            organizationId,
-            botId: bot.id,
-            pageId: page.pageId,
-            pageName,
-            pageAccessTokenEncrypted: tokenStored,
-            aiEnabled: true,
-            status: 'connected',
-            webhookSubscribed: subscribed,
+        await new PlanPolicy(this.prisma).resource(
+          organizationId,
+          'fanpages',
+          async (tx) => {
+            const ids = await planFanpageIds(tx, organizationId);
+            return ids.size - (ids.has(page.pageId) ? 1 : 0);
           },
-          update: {
-            organizationId,
-            botId: bot.id,
-            pageName,
-            pageAccessTokenEncrypted: tokenStored,
-            status: 'connected',
-            webhookSubscribed: subscribed,
-          },
-        }));
+          (tx) =>
+            tx.chatbotFacebookPage.upsert({
+              where: { pageId: page.pageId },
+              create: {
+                organizationId,
+                botId: bot.id,
+                pageId: page.pageId,
+                pageName,
+                pageAccessTokenEncrypted: tokenStored,
+                aiEnabled: true,
+                status: 'connected',
+                webhookSubscribed: subscribed,
+              },
+              update: {
+                organizationId,
+                botId: bot.id,
+                pageName,
+                pageAccessTokenEncrypted: tokenStored,
+                status: 'connected',
+                webhookSubscribed: subscribed,
+              },
+            }),
+        );
 
         try {
           await this.channelConnections.upsertMessengerFromChatbot(
@@ -2092,13 +2105,32 @@ export class ChatbotCskhService {
     });
   }
 
-  getReplyKnowledge(organizationId: string, botId: string, text: string, history: Array<{ role: string; message: string }> = []) {
+  getReplyKnowledge(
+    organizationId: string,
+    botId: string,
+    text: string,
+    history: Array<{ role: string; message: string }> = [],
+  ) {
     return this.ragRetrieval.forBot(organizationId, botId, text, history);
   }
 
-  async guardReplyKnowledge<T extends AiReplyResult>(organizationId: string, botId: string, packet: RagPacket | undefined, result: T): Promise<T> {
-    if (!packet || await this.ragRetrieval.isCurrent(organizationId, botId, packet)) return result;
-    return { ...result, reply: 'Nguồn tri thức vừa được cập nhật hoặc tắt/gỡ. Vui lòng hỏi lại để sử dụng dữ liệu hiện hành.', noData: true, showLead: false, blockedCode: 'knowledge_changed', evidence: [] };
+  async guardReplyKnowledge<T extends AiReplyResult>(
+    organizationId: string,
+    botId: string,
+    packet: RagPacket | undefined,
+    result: T,
+  ): Promise<T> {
+    if (!packet || (await this.ragRetrieval.isCurrent(organizationId, botId, packet)))
+      return result;
+    return {
+      ...result,
+      reply:
+        'Nguồn tri thức vừa được cập nhật hoặc tắt/gỡ. Vui lòng hỏi lại để sử dụng dữ liệu hiện hành.',
+      noData: true,
+      showLead: false,
+      blockedCode: 'knowledge_changed',
+      evidence: [],
+    };
   }
 
   async recordAiReplyUsage(organizationId: string, botId: string) {

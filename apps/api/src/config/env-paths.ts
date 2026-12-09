@@ -10,7 +10,12 @@ export function resolveEnvFilePaths(): string[] {
   const rootEnv = resolve(apiRoot, '../../.env');
   const localEnv = resolve(apiRoot, '.env');
 
-  const candidates = [rootEnv, localEnv, resolve(process.cwd(), '.env'), resolve(process.cwd(), '../../.env')];
+  const candidates = [
+    rootEnv,
+    localEnv,
+    resolve(process.cwd(), '.env'),
+    resolve(process.cwd(), '../../.env'),
+  ];
 
   return [...new Set(candidates)].filter((p) => existsSync(p));
 }

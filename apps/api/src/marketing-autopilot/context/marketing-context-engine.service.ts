@@ -71,10 +71,13 @@ export class MarketingContextEngineService {
 
     const bottlenecks = this.detectBottlenecks(windows);
     const opportunities = this.detectOpportunities(windows);
-    const insights = this.buildInsights(metrics, timeRange, sources, bottlenecks, opportunities).slice(
-      0,
-      8,
-    );
+    const insights = this.buildInsights(
+      metrics,
+      timeRange,
+      sources,
+      bottlenecks,
+      opportunities,
+    ).slice(0, 8);
 
     const payload: MarketingContextSnapshotPayload = {
       organizationId,
@@ -186,8 +189,7 @@ export class MarketingContextEngineService {
       | { total: number; new?: number; hot: number; unassigned: number; noFollowUp: number }
       | undefined;
     const bookings = byDomain['bookings']?.data as
-      | { total: number; upcoming: number; completed: number }
-      | undefined;
+      { total: number; upcoming: number; completed: number } | undefined;
     const revenue = byDomain['revenue']?.data as { total: number; currency: string } | undefined;
     const ads = byDomain['ads.adDailyStat']?.data as
       | {
@@ -205,14 +207,11 @@ export class MarketingContextEngineService {
       | { campaigns: number; sent: number; openRate: number | null; clickRate: number | null }
       | undefined;
     const chatbot = byDomain['chatbot']?.data as
-      | { bots: number; openConversations: number; leadsCaptured: number }
-      | undefined;
+      { bots: number; openConversations: number; leadsCaptured: number } | undefined;
     const funnel = byDomain['funnel']?.data as
-      | { activeFunnels: number; pipelineStages: number; leadsInFunnel: number }
-      | undefined;
+      { activeFunnels: number; pipelineStages: number; leadsInFunnel: number } | undefined;
     const campaigns = byDomain['campaigns']?.data as
-      | { messagingActive: number; messagingSent: number; legacyCampaigns: number }
-      | undefined;
+      { messagingActive: number; messagingSent: number; legacyCampaigns: number } | undefined;
     const content = byDomain['content']?.data as
       | { teleprompterSources: number; autoPostDrafts: number; autoPostPublished: number }
       | undefined;
@@ -220,14 +219,10 @@ export class MarketingContextEngineService {
       | { activeFlows: number; pausedFlows: number; logsSuccess: number; logsFailed: number }
       | undefined;
     const customers = byDomain['customer360']?.data as
-      | { total: number; repurchaseCandidates: number }
-      | undefined;
-    const zalo = byDomain['zalo']?.data as
-      | { sent: number; campaigns: number }
-      | undefined;
+      { total: number; repurchaseCandidates: number } | undefined;
+    const zalo = byDomain['zalo']?.data as { sent: number; campaigns: number } | undefined;
     const businessEvents = byDomain['businessEvents']?.data as
-      | { counts: Record<string, number> }
-      | undefined;
+      { counts: Record<string, number> } | undefined;
 
     const leadTotal = crm?.total ?? null;
     const bookingTotal = bookings?.total ?? null;
@@ -430,7 +425,10 @@ export class MarketingContextEngineService {
       });
     }
 
-    if ((m.automation.logsFailed ?? 0) > (m.automation.logsSuccess ?? 0) && (m.automation.logsFailed ?? 0) > 0) {
+    if (
+      (m.automation.logsFailed ?? 0) > (m.automation.logsSuccess ?? 0) &&
+      (m.automation.logsFailed ?? 0) > 0
+    ) {
       out.push({
         id: randomUUID(),
         kind: 'automation',
@@ -443,7 +441,12 @@ export class MarketingContextEngineService {
       });
     }
 
-    if (m.email.sent != null && m.email.sent >= 50 && m.email.openRate != null && m.email.openRate < 15) {
+    if (
+      m.email.sent != null &&
+      m.email.sent >= 50 &&
+      m.email.openRate != null &&
+      m.email.openRate < 15
+    ) {
       out.push({
         id: randomUUID(),
         kind: 'email',
@@ -459,7 +462,9 @@ export class MarketingContextEngineService {
     return out.slice(0, 6);
   }
 
-  private detectOpportunities(windows: MarketingContextWindowSlice[]): MarketingContextOpportunity[] {
+  private detectOpportunities(
+    windows: MarketingContextWindowSlice[],
+  ): MarketingContextOpportunity[] {
     const out: MarketingContextOpportunity[] = [];
     const w30 = windows.find((w) => w.days === 30);
     const w7 = windows.find((w) => w.days === 7);
@@ -597,7 +602,9 @@ export class MarketingContextEngineService {
         'Chi phí Ads & hiệu quả',
         `Spend ${Math.round(metrics.ads.spend).toLocaleString('vi-VN')} VND` +
           (metrics.ads.roas !== null ? `, ROAS ${metrics.ads.roas.toFixed(2)}` : '') +
-          (metrics.ads.cpl !== null ? `, CPL ${Math.round(metrics.ads.cpl).toLocaleString('vi-VN')}` : ''),
+          (metrics.ads.cpl !== null
+            ? `, CPL ${Math.round(metrics.ads.cpl).toLocaleString('vi-VN')}`
+            : ''),
         `spend=${metrics.ads.spend}, ctr=${metrics.ads.ctr}, cpc=${metrics.ads.cpc}, roas=${metrics.ads.roas}`,
         'ads.adDailyStat',
         'HIGH',

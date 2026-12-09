@@ -40,7 +40,13 @@ export class CheckMessagingEligibilityDto {
   leadId?: string;
 
   @IsOptional()
-  @IsIn(['MESSENGER_STANDARD', 'MESSENGER_UTILITY', 'ZALO_OA_CONSULT', 'ZALO_OA_BROADCAST', 'ZBS_TEMPLATE'])
+  @IsIn([
+    'MESSENGER_STANDARD',
+    'MESSENGER_UTILITY',
+    'ZALO_OA_CONSULT',
+    'ZALO_OA_BROADCAST',
+    'ZBS_TEMPLATE',
+  ])
   providerModeHint?: MessagingProviderMode;
 
   @IsOptional()

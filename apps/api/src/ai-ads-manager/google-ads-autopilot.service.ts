@@ -14,7 +14,6 @@ import {
 } from '@marketingspa/database';
 import {
   AUTOPILOT_OUTCOME_HORIZONS_MS,
-  QUEUE_NAMES,
   buildAutopilotActionIdempotencyKey,
   canAutopilotProviderWrite,
   googleAdsAutopilotGuardrailSchema,
@@ -244,11 +243,18 @@ export class GoogleAdsAutopilotService {
       action: 'GOOGLE_ADS_AUTOPILOT_PROPOSAL_APPROVED',
       entityType: 'GoogleAdsAutopilotProposal',
       entityId: proposalId,
-      metadata: { actionId: result.actionId, note: dto.note, alreadyApproved: result.alreadyApproved },
+      metadata: {
+        actionId: result.actionId,
+        note: dto.note,
+        alreadyApproved: result.alreadyApproved,
+      },
     });
 
     return {
-      proposal: this.toPublicProposal({ ...proposal, status: GoogleAdsAutopilotProposalStatus.APPROVED }),
+      proposal: this.toPublicProposal({
+        ...proposal,
+        status: GoogleAdsAutopilotProposalStatus.APPROVED,
+      }),
       actionId: result.actionId,
     };
   }

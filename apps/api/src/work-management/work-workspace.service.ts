@@ -127,8 +127,7 @@ export class WorkWorkspaceService {
     const owns = target.ownerUserId
       ? target.ownerUserId === user.id
       : !!user.employeeId && target.createdById === user.employeeId;
-    if (!owns)
-      throw new ForbiddenException('Chỉ chủ sở hữu được mời cộng tác');
+    if (!owns) throw new ForbiddenException('Chỉ chủ sở hữu được mời cộng tác');
     const email = dto.email.trim().toLowerCase();
     if (dto.employeeId) {
       const employee = await this.prisma.employee.findFirst({
@@ -147,12 +146,36 @@ export class WorkWorkspaceService {
     });
     const pendingKey = `${org}:${dto.taskId || dto.projectId}:${email}`;
     const invitation = await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${dto.taskId?'work-task:'+dto.taskId:'work-project:'+dto.projectId}))`);
-      const sender=await tx.user.findFirst({where:{id:user.id,isActive:true,deletedAt:null}}),membership=await tx.organizationMembership.findUnique({where:{userId_organizationId:{userId:user.id,organizationId:org}}});
-      if(!sender||(membership&&membership.status!=='ACTIVE')||((sender.organizationId!==org||sender.accountScope==='WORK_ONLY')&&membership?.status!=='ACTIVE'))throw new ForbiddenException('Quyền cộng tác đã thay đổi');
-      const freshTarget=dto.taskId?await tx.workTask.findFirst({where:{id:dto.taskId,organizationId:org,deletedAt:null}}):await tx.workProject.findFirst({where:{id:dto.projectId,organizationId:org}});
-      const employeeId=membership?.employeeId||(sender.organizationId===org?sender.employeeId:null);
-      if(!freshTarget||(freshTarget.ownerUserId?freshTarget.ownerUserId!==user.id:!employeeId||freshTarget.createdById!==employeeId))throw new ForbiddenException('Chủ sở hữu đã thay đổi; cần chủ mới gửi lời mời');
+      await tx.$executeRaw(
+        Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${dto.taskId ? 'work-task:' + dto.taskId : 'work-project:' + dto.projectId}))`,
+      );
+      const sender = await tx.user.findFirst({
+          where: { id: user.id, isActive: true, deletedAt: null },
+        }),
+        membership = await tx.organizationMembership.findUnique({
+          where: { userId_organizationId: { userId: user.id, organizationId: org } },
+        });
+      if (
+        !sender ||
+        (membership && membership.status !== 'ACTIVE') ||
+        ((sender.organizationId !== org || sender.accountScope === 'WORK_ONLY') &&
+          membership?.status !== 'ACTIVE')
+      )
+        throw new ForbiddenException('Quyền cộng tác đã thay đổi');
+      const freshTarget = dto.taskId
+        ? await tx.workTask.findFirst({
+            where: { id: dto.taskId, organizationId: org, deletedAt: null },
+          })
+        : await tx.workProject.findFirst({ where: { id: dto.projectId, organizationId: org } });
+      const employeeId =
+        membership?.employeeId || (sender.organizationId === org ? sender.employeeId : null);
+      if (
+        !freshTarget ||
+        (freshTarget.ownerUserId
+          ? freshTarget.ownerUserId !== user.id
+          : !employeeId || freshTarget.createdById !== employeeId)
+      )
+        throw new ForbiddenException('Chủ sở hữu đã thay đổi; cần chủ mới gửi lời mời');
       await assertWorkMemberCapacity(tx, org, email);
       return tx.workWorkspaceInvitation.upsert({
         where: { pendingKey },
@@ -192,7 +215,8 @@ export class WorkWorkspaceService {
         email: { equals: account.email.trim(), mode: 'insensitive' },
         status: 'PENDING',
         expiresAt: { gt: new Date() },
-        organization:{isActive:true},invitedByUser:{isActive:true,deletedAt:null},
+        organization: { isActive: true },
+        invitedByUser: { isActive: true, deletedAt: null },
         OR: [{ targetUserId: user.id }, { targetUserId: null }],
       },
       select: {
@@ -211,12 +235,14 @@ export class WorkWorkspaceService {
   async accept(user: AuthUser, id: string) {
     const initial = await this.prisma.workWorkspaceInvitation.findUnique({
       where: { id },
-      select: { organizationId: true,taskId:true,projectId:true },
+      select: { organizationId: true, taskId: true, projectId: true },
     });
     if (!initial) throw new NotFoundException('Không tìm thấy lời mời');
     await this.requirePaidWorkspace(initial.organizationId);
     const result = await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${initial.taskId?'work-task:'+initial.taskId:'work-project:'+initial.projectId}))`);
+      await tx.$executeRaw(
+        Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${initial.taskId ? 'work-task:' + initial.taskId : 'work-project:' + initial.projectId}))`,
+      );
       await lockWorkMembers(tx, initial.organizationId);
       await tx.$queryRaw`SELECT id FROM work_workspace_invitations WHERE id = ${id} FOR UPDATE`;
       const invite = await tx.workWorkspaceInvitation.findUnique({ where: { id } });
@@ -280,11 +306,13 @@ export class WorkWorkspaceService {
       });
       const senderOwns = target.ownerUserId
         ? target.ownerUserId === sender?.id
-        : !!(senderMembership?.employeeId||sender?.employeeId) && target.createdById === (senderMembership?.employeeId||sender?.employeeId);
+        : !!(senderMembership?.employeeId || sender?.employeeId) &&
+          target.createdById === (senderMembership?.employeeId || sender?.employeeId);
       if (
         !sender ||
         !senderOwns ||
-        ((sender.organizationId!==invite.organizationId||sender.accountScope==='WORK_ONLY')&&senderMembership?.status!=='ACTIVE') ||
+        ((sender.organizationId !== invite.organizationId || sender.accountScope === 'WORK_ONLY') &&
+          senderMembership?.status !== 'ACTIVE') ||
         (senderMembership && senderMembership.status !== 'ACTIVE')
       )
         throw new ForbiddenException('Người mời không còn quyền chia sẻ');
@@ -606,7 +634,10 @@ export class WorkWorkspaceService {
         where: {
           organizationId: user.organizationId,
           status: 'PENDING',
-          OR:[{email: { equals: member.email, mode: 'insensitive' }},{invitedByUserId:userId}],
+          OR: [
+            { email: { equals: member.email, mode: 'insensitive' } },
+            { invitedByUserId: userId },
+          ],
         },
         data: { status: 'REVOKED', pendingKey: null },
       });
@@ -618,7 +649,10 @@ export class WorkWorkspaceService {
     if (!['OWNER', 'SUPER_ADMIN'].includes(user.role))
       throw new ForbiddenException('Chỉ quản trị viên được xem hạn mức');
     return this.prisma.$transaction(async (tx) => {
-      const { members, reservations, ...usage } = await workMemberUsage(tx, user.organizationId);
+      const usageRaw = await workMemberUsage(tx, user.organizationId);
+      const usage = { ...usageRaw } as Omit<typeof usageRaw, 'members' | 'reservations'>;
+      delete (usage as { members?: unknown }).members;
+      delete (usage as { reservations?: unknown }).reservations;
       return {
         ...usage,
         remaining: usage.limit === null ? null : Math.max(0, usage.limit - usage.used),

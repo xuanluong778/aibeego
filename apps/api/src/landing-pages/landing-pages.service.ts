@@ -30,7 +30,6 @@ import {
   LANDING_PAGE_TEMPLATE_CATALOG_VERSION,
   applyBusinessProfileToSpec,
   buildLandingPageChatbotPublicConfig,
-  businessProfileToAiBrief,
   createEmptyLandingPageSpec,
   createBlankLandingPageSpec,
   cloneLandingPageSpecWithNewIds,
@@ -39,7 +38,6 @@ import {
   applyLandingPageDoctorPatches,
   extractLandingPageUrlSummary,
   landingPageDoctorReportSchema,
-  landingPageUrlSummaryToBriefNotes,
   selectLandingPageTemplate,
   mergeLandingPageAiBrief,
   normalizeLandingPageBriefSuggestInput,
@@ -59,8 +57,6 @@ import {
   CREDIT_FEATURE_CODES,
   hashInlineAiFieldContent,
   isBusinessProfileEmpty,
-  markLandingPageAiSources,
-  preserveUserEditedFields,
   sanitizeLandingPageChatbotConfig,
   sanitizeLandingPageSpec,
   shouldSkipOpenAiInlineSuggest,
@@ -129,13 +125,10 @@ import {
   readLandingPageRequestId,
   readLandingPageRevision,
 } from './landing-page-revision';
-import { hashLandingPageAutosaveRequest, landingPageAutosaveContentKey } from './landing-page-autosave-receipt';
 import {
-  isValidLandingCustomDomain,
-  landingPageCnameTarget,
-  normalizeLandingCustomDomain,
-  verifyLandingPageCname,
-} from './landing-page-domain-dns.util';
+  hashLandingPageAutosaveRequest,
+  landingPageAutosaveContentKey,
+} from './landing-page-autosave-receipt';
 
 const THEME_MAP: Record<string, LandingPageTheme> = {
   MODERN: LandingPageTheme.MODERN,
@@ -158,17 +151,30 @@ type IdemEntry<T> = {
 @Injectable()
 export class LandingPagesService implements OnModuleInit {
   private readonly logger = new Logger(LandingPagesService.name);
-  private readonly createIdem = new Map<string, IdemEntry<ReturnType<LandingPagesService['serializePage']>>>();
+  private readonly createIdem = new Map<
+    string,
+    IdemEntry<ReturnType<LandingPagesService['serializePage']>>
+  >();
   private readonly generateIdem = new Map<string, IdemEntry<unknown>>();
   /** Retain provider output even when saving conflicts with a concurrent edit. */
-  private readonly generateContentIdem = new Map<string, IdemEntry<Awaited<ReturnType<LandingPageAiService['generate']>>>>();
+  private readonly generateContentIdem = new Map<
+    string,
+    IdemEntry<Awaited<ReturnType<LandingPageAiService['generate']>>>
+  >();
   private readonly templateContentIdem = new Map<string, IdemEntry<TemplateContentResult>>();
-  private readonly templateUrlSources = new Map<string, { expiresAt: number; source: TemplateUrlSource }>();
+  private readonly templateUrlSources = new Map<
+    string,
+    { expiresAt: number; source: TemplateUrlSource }
+  >();
   private readonly doctorApplyIdem = new Map<string, IdemEntry<unknown>>();
   /** Org-scoped crawl cache: key = orgId:urlHash → summary + expiry */
   private readonly urlCrawlCache = new Map<
     string,
-    { expiresAt: number; summary: LandingPageUrlSummary; content?: Omit<TemplateUrlSource, 'sourceId'> }
+    {
+      expiresAt: number;
+      summary: LandingPageUrlSummary;
+      content?: Omit<TemplateUrlSource, 'sourceId'>;
+    }
   >();
   private static readonly URL_CRAWL_TTL_MS = 10 * 60 * 1000;
 
@@ -209,9 +215,12 @@ export class LandingPagesService implements OnModuleInit {
       if (existing.promise) return existing.promise;
     }
     const entry: IdemEntry<T> = { expiresAt: Date.now() + IDEMPOTENCY_TTL_MS };
-    const promise = (this.redis && /^(?:lp:generate:|lp:create:|lp:brief-suggest:|lp:template-content:)/.test(cacheKey)
-      ? this.withSharedAiIdempotency(cacheKey, factory)
-      : factory())
+    const promise = (
+      this.redis &&
+      /^(?:lp:generate:|lp:create:|lp:brief-suggest:|lp:template-content:)/.test(cacheKey)
+        ? this.withSharedAiIdempotency(cacheKey, factory)
+        : factory()
+    )
       .then((value) => {
         entry.value = value;
         entry.promise = undefined;
@@ -229,7 +238,10 @@ export class LandingPagesService implements OnModuleInit {
 
   private async withSharedAiIdempotency<T>(key: string, factory: () => Promise<T>): Promise<T> {
     const redis = this.redis!;
-    if (redis.status !== 'ready') throw new ServiceUnavailableException('Hệ thống đang kết nối lại. Vui lòng thử lại với yêu cầu hiện tại.');
+    if (redis.status !== 'ready')
+      throw new ServiceUnavailableException(
+        'Hệ thống đang kết nối lại. Vui lòng thử lại với yêu cầu hiện tại.',
+      );
     const lock = `${key}:lock`;
     const resultKey = `${key}:result`;
     const token = randomUUID();
@@ -245,12 +257,19 @@ export class LandingPagesService implements OnModuleInit {
           await redis.set(resultKey, JSON.stringify(value), 'PX', IDEMPOTENCY_TTL_MS);
           return value;
         } finally {
-          await redis.eval("if redis.call('get',KEYS[1]) == ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end", 1, lock, token);
+          await redis.eval(
+            "if redis.call('get',KEYS[1]) == ARGV[1] then return redis.call('del',KEYS[1]) else return 0 end",
+            1,
+            lock,
+            token,
+          );
         }
       }
-      await new Promise(resolve => setTimeout(resolve, 200));
+      await new Promise((resolve) => setTimeout(resolve, 200));
     }
-    throw new ConflictException('Yêu cầu này vẫn đang xử lý. Vui lòng thử lại, hệ thống sẽ dùng lại kết quả hiện tại.');
+    throw new ConflictException(
+      'Yêu cầu này vẫn đang xử lý. Vui lòng thử lại, hệ thống sẽ dùng lại kết quả hiện tại.',
+    );
   }
 
   async onModuleInit() {
@@ -315,8 +334,9 @@ export class LandingPagesService implements OnModuleInit {
     }
 
     const allPresent = catalogSlugs.every((s) => bySlug.has(s));
-    const countOk = unmanaged.length === catalogSlugs.filter((s) => unmanaged.some((r) => r.slug === s)).length
-      && unmanaged.every((r) => catalogSet.has(r.slug));
+    const countOk =
+      unmanaged.length === catalogSlugs.filter((s) => unmanaged.some((r) => r.slug === s)).length &&
+      unmanaged.every((r) => catalogSet.has(r.slug));
     const thumbsOk = unmanaged.every((r) =>
       Boolean(r.thumbnailUrl && r.thumbnailUrl.includes(`${r.slug}-thumb.webp`)),
     );
@@ -523,14 +543,11 @@ export class LandingPagesService implements OnModuleInit {
       this.prisma.landingPage.count({
         where: { organizationId, status: LandingPageStatus.ARCHIVED },
       }),
-        this.prisma.landingPageTemplate.count({
+      this.prisma.landingPageTemplate.count({
         where: {
           AND: [
             {
-              OR: [
-                { organizationId: null, isSystem: true },
-                { organizationId },
-              ],
+              OR: [{ organizationId: null, isSystem: true }, { organizationId }],
             },
             {
               OR: [
@@ -639,7 +656,9 @@ export class LandingPagesService implements OnModuleInit {
           ? gallery?.thumbnail || null
           : t.thumbnailUrl || gallery?.thumbnail || null,
         previewLongImage: def.meta?.htmlConverted ? null : gallery?.previewLongImage || null,
-        htmlPreviewUrl: def.meta?.htmlConverted ? null : htmlPreviewPath(t.id, visibleRaw, t.updatedAt),
+        htmlPreviewUrl: def.meta?.htmlConverted
+          ? null
+          : htmlPreviewPath(t.id, visibleRaw, t.updatedAt),
         badges,
         designFamily,
         conversionGoal,
@@ -714,9 +733,7 @@ export class LandingPagesService implements OnModuleInit {
 
   async listPages(organizationId: string, query: ListLandingPagesQueryDto) {
     const status =
-      !query.status || query.status === 'ALL'
-        ? undefined
-        : (query.status as LandingPageStatus);
+      !query.status || query.status === 'ALL' ? undefined : (query.status as LandingPageStatus);
     const q = query.q?.trim();
     const items = await this.prisma.landingPage.findMany({
       where: {
@@ -815,15 +832,26 @@ export class LandingPagesService implements OnModuleInit {
       }
 
       if (dto.draftSpec) {
-        if (dto.templateId || dto.templateSlug) throw new BadRequestException('Chỉ chọn một nguồn bản nháp.');
+        if (dto.templateId || dto.templateSlug)
+          throw new BadRequestException('Chỉ chọn một nguồn bản nháp.');
         const candidate = sanitizeLandingPageSpec(dto.draftSpec);
         const validation = validateLandingPageSpec(candidate);
-        if (!validation.ok) throw new BadRequestException({ code: 'INVALID_SPEC', message: validation.errors.join('; ') });
+        if (!validation.ok)
+          throw new BadRequestException({
+            code: 'INVALID_SPEC',
+            message: validation.errors.join('; '),
+          });
         if (candidate.meta?.aiGenerationId) {
-          const existing = await this.prisma.landingPage.findFirst({ where: {
-            organizationId: user.organizationId, createdById: user.id,
-            draftSpec: { path: ['meta', 'aiGenerationId'], equals: candidate.meta.aiGenerationId },
-          } });
+          const existing = await this.prisma.landingPage.findFirst({
+            where: {
+              organizationId: user.organizationId,
+              createdById: user.id,
+              draftSpec: {
+                path: ['meta', 'aiGenerationId'],
+                equals: candidate.meta.aiGenerationId,
+              },
+            },
+          });
           if (existing) return this.serializePage(existing);
         }
         spec = candidate;
@@ -894,7 +922,7 @@ export class LandingPagesService implements OnModuleInit {
       slug = await this.uniqueSlug(user.organizationId, dto.slug, row.id);
     }
 
-    const theme = dto.theme ? THEME_MAP[dto.theme] ?? row.theme : row.theme;
+    const theme = dto.theme ? (THEME_MAP[dto.theme] ?? row.theme) : row.theme;
     const updated = await this.prisma.landingPage.update({
       where: { id: row.id },
       data: {
@@ -907,9 +935,7 @@ export class LandingPagesService implements OnModuleInit {
         seoCanonical: dto.seoCanonical?.slice(0, 2000),
         ogImage: dto.ogImage?.slice(0, 2000),
         robotsIndex: dto.robotsIndex,
-        subdomainSlug: dto.subdomainSlug
-          ? slugifyLandingPage(dto.subdomainSlug)
-          : undefined,
+        subdomainSlug: dto.subdomainSlug ? slugifyLandingPage(dto.subdomainSlug) : undefined,
         trackingConfig:
           dto.trackingConfig !== undefined
             ? (this.sanitizeTrackingConfig(dto.trackingConfig) as unknown as Prisma.InputJsonValue)
@@ -977,11 +1003,11 @@ export class LandingPagesService implements OnModuleInit {
         storedRequestHash: readLandingPageRequestHash(fresh.draftSpec),
         requestHash,
       });
-      const differentUnchangedDraft = decision.action === 'unchanged' && (
-        landingPageAutosaveContentKey(sanitizedIncoming) !==
+      const differentUnchangedDraft =
+        decision.action === 'unchanged' &&
+        (landingPageAutosaveContentKey(sanitizedIncoming) !==
           landingPageAutosaveContentKey(sanitizeLandingPageSpec(fresh.draftSpec)) ||
-        (dto.name !== undefined && dto.name.trim().slice(0, 120) !== fresh.name)
-      );
+          (dto.name !== undefined && dto.name.trim().slice(0, 120) !== fresh.name));
       if (decision.action === 'reject' || differentUnchangedDraft) {
         return {
           id: fresh.id,
@@ -1005,11 +1031,13 @@ export class LandingPagesService implements OnModuleInit {
       sanitized.meta = {
         ...(sanitized.meta || {}),
         clientRevision: decision.nextRevision,
-        ...(dto.requestId ? {
-          lastAutosaveRequestId: dto.requestId.slice(0, 64),
-          // Server-only receipt; shared spec sanitization does not trust/copy it.
-          lastAutosaveRequestHash: requestHash,
-        } : {}),
+        ...(dto.requestId
+          ? {
+              lastAutosaveRequestId: dto.requestId.slice(0, 64),
+              // Server-only receipt; shared spec sanitization does not trust/copy it.
+              lastAutosaveRequestHash: requestHash,
+            }
+          : {}),
       };
       const updated = await tx.landingPage.update({
         where: { id: fresh.id },
@@ -1079,7 +1107,10 @@ export class LandingPagesService implements OnModuleInit {
             landingPageId: fresh.id,
             version: guardVersion,
             snapshot: currentDraft as unknown as Prisma.InputJsonValue,
-            note: `before-local-recovery|base=${baseRevision ?? 'none'}|stored=${freshRevision}`.slice(0, 500),
+            note: `before-local-recovery|base=${baseRevision ?? 'none'}|stored=${freshRevision}`.slice(
+              0,
+              500,
+            ),
             createdById: user.id,
           },
         });
@@ -1134,8 +1165,12 @@ export class LandingPagesService implements OnModuleInit {
           where: { id: gate.id, organizationId: user.organizationId },
         });
         if (!row) throw new NotFoundException('Landing page not found');
-        if (row.status !== LandingPageStatus.PUBLISHED) await assertPlanResource(tx, user.organizationId, 'landingPages', () =>
-          tx.landingPage.count({ where: { organizationId: user.organizationId, status: LandingPageStatus.PUBLISHED } }));
+        if (row.status !== LandingPageStatus.PUBLISHED)
+          await assertPlanResource(tx, user.organizationId, 'landingPages', () =>
+            tx.landingPage.count({
+              where: { organizationId: user.organizationId, status: LandingPageStatus.PUBLISHED },
+            }),
+          );
         this.assertMutable(row.status);
         const storedRevision = readLandingPageRevision(row.draftSpec);
         const allowed = publishRevisionAllowed(storedRevision, expected);
@@ -1377,12 +1412,24 @@ export class LandingPagesService implements OnModuleInit {
     return { success: true, deletedCount: res.count, publicCacheRefreshes };
   }
 
-  async listDomains(organizationId: string) { return domainMethods.listDomains.call(this, organizationId); }
-  async upsertDomain(user: AuthUser, id: string, dto: UpsertCustomDomainDto) { return domainMethods.upsertDomain.call(this, user, id, dto); }
-  async verifyDomain(user: AuthUser, id: string) { return domainMethods.verifyDomain.call(this, user, id); }
-  async removeDomain(user: AuthUser, id: string) { return domainMethods.removeDomain.call(this, user, id); }
-  async resolveDomainHost(host: string) { return domainMethods.resolveDomainHost.call(this, host); }
-  async domainOrganization(host: string, slug: string, requested?: string) { return domainMethods.domainOrganization.call(this, host, slug, requested); }
+  async listDomains(organizationId: string) {
+    return domainMethods.listDomains.call(this, organizationId);
+  }
+  async upsertDomain(user: AuthUser, id: string, dto: UpsertCustomDomainDto) {
+    return domainMethods.upsertDomain.call(this, user, id, dto);
+  }
+  async verifyDomain(user: AuthUser, id: string) {
+    return domainMethods.verifyDomain.call(this, user, id);
+  }
+  async removeDomain(user: AuthUser, id: string) {
+    return domainMethods.removeDomain.call(this, user, id);
+  }
+  async resolveDomainHost(host: string) {
+    return domainMethods.resolveDomainHost.call(this, host);
+  }
+  async domainOrganization(host: string, slug: string, requested?: string) {
+    return domainMethods.domainOrganization.call(this, host, slug, requested);
+  }
 
   private sanitizeTrackingConfig(input: Record<string, unknown>) {
     const str = (v: unknown, max: number) =>
@@ -1534,11 +1581,7 @@ export class LandingPagesService implements OnModuleInit {
     return this.serializeBusinessProfile(row);
   }
 
-  async applyBusinessProfileToPage(
-    user: AuthUser,
-    pageId: string,
-    dto: ApplyBusinessProfileDto,
-  ) {
+  async applyBusinessProfileToPage(user: AuthUser, pageId: string, dto: ApplyBusinessProfileDto) {
     const row = await this.assertPage(user.organizationId, pageId);
     this.assertMutable(row.status);
     const profile = await this.getBusinessProfile(user.organizationId);
@@ -1559,9 +1602,7 @@ export class LandingPagesService implements OnModuleInit {
         draftSpec: nextSpec as unknown as Prisma.InputJsonValue,
         seoTitle: nextSpec.seo.title.slice(0, 200),
         seoDescription: nextSpec.seo.metaDescription.slice(0, 500),
-        ...(profile.brandColor
-          ? { theme: THEME_MAP[nextSpec.theme] ?? row.theme }
-          : {}),
+        ...(profile.brandColor ? { theme: THEME_MAP[nextSpec.theme] ?? row.theme } : {}),
       },
     });
     return this.serializePage(updated);
@@ -1640,10 +1681,18 @@ export class LandingPagesService implements OnModuleInit {
     };
 
     const skipOpenAi =
-      shouldSkipOpenAiInlineSuggest(content) && !blockContext.trim() && !profile?.productService?.trim();
+      shouldSkipOpenAiInlineSuggest(content) &&
+      !blockContext.trim() &&
+      !profile?.productService?.trim();
 
     let out: {
-      result: { options: [string, string, string]; fieldKind: string; action: string; schemaVersion: string; mode: string };
+      result: {
+        options: [string, string, string];
+        fieldKind: string;
+        action: string;
+        schemaVersion: string;
+        mode: string;
+      };
       source: 'ai' | 'fallback';
       warning?: string;
     };
@@ -1663,7 +1712,7 @@ export class LandingPagesService implements OnModuleInit {
             action: dto.action,
             blockType: dto.blockType || 'Hero',
           },
-          fn: async (ctx) => {
+          fn: async (_ctx) => {
             return this.ai.suggestFieldStrict(request, profile);
           },
         });
@@ -1750,7 +1799,9 @@ export class LandingPagesService implements OnModuleInit {
         text: fetched.text,
         html: fetched.html,
       });
-      const content = templateMode ? extractTemplateUrlSource(fetched.html || '', url, fetched.finalUrl) : undefined;
+      const content = templateMode
+        ? extractTemplateUrlSource(fetched.html || '', url, fetched.finalUrl)
+        : undefined;
       this.urlCrawlCache.set(cacheKey, {
         expiresAt: Date.now() + LandingPagesService.URL_CRAWL_TTL_MS,
         summary,
@@ -1762,7 +1813,8 @@ export class LandingPagesService implements OnModuleInit {
         for (const [k, v] of this.urlCrawlCache) {
           if (v.expiresAt < now) this.urlCrawlCache.delete(k);
         }
-        while (this.urlCrawlCache.size > 200) this.urlCrawlCache.delete(this.urlCrawlCache.keys().next().value!);
+        while (this.urlCrawlCache.size > 200)
+          this.urlCrawlCache.delete(this.urlCrawlCache.keys().next().value!);
       }
       return { summary, content, cached: false };
     } catch (err) {
@@ -1772,9 +1824,16 @@ export class LandingPagesService implements OnModuleInit {
           : 'FETCH_FAILED';
       const message = err instanceof Error ? err.message : 'Không phân tích được URL';
       throw new BadRequestException({
-        code: code.startsWith('SSRF') || code === 'PRIVATE_IP' || code === 'LOCALHOST' || code === 'METADATA' || code === 'BAD_SCHEME' || code === 'EMPTY_URL' || code === 'INVALID_URL'
-          ? 'SSRF_BLOCKED'
-          : code,
+        code:
+          code.startsWith('SSRF') ||
+          code === 'PRIVATE_IP' ||
+          code === 'LOCALHOST' ||
+          code === 'METADATA' ||
+          code === 'BAD_SCHEME' ||
+          code === 'EMPTY_URL' ||
+          code === 'INVALID_URL'
+            ? 'SSRF_BLOCKED'
+            : code,
         message,
       });
     }
@@ -1783,34 +1842,56 @@ export class LandingPagesService implements OnModuleInit {
   async readTemplateContentUrl(user: AuthUser, pageId: string, dto: CrawlLandingPageUrlDto) {
     await this.templateContentPage(user, pageId);
     const crawled = await this.crawlPublicUrl(user, dto, true);
-    if (!crawled.content) throw new BadRequestException('Không đọc được nội dung chính. Hãy nhập thủ công.');
+    if (!crawled.content)
+      throw new BadRequestException('Không đọc được nội dung chính. Hãy nhập thủ công.');
     const source = { ...crawled.content, sourceId: randomUUID() };
     const key = `${user.organizationId}:${user.id}:${pageId}:${source.sourceId}`;
     if (this.redis) {
       this.assertTemplateRedisReady();
-      await this.redis.set(`lp:template-source:${key}`, JSON.stringify(source), 'PX', IDEMPOTENCY_TTL_MS);
+      await this.redis.set(
+        `lp:template-source:${key}`,
+        JSON.stringify(source),
+        'PX',
+        IDEMPOTENCY_TTL_MS,
+      );
     } else {
       const now = Date.now();
-      for (const [id, receipt] of this.templateUrlSources) if (receipt.expiresAt <= now) this.templateUrlSources.delete(id);
+      for (const [id, receipt] of this.templateUrlSources)
+        if (receipt.expiresAt <= now) this.templateUrlSources.delete(id);
       this.templateUrlSources.set(key, { source, expiresAt: now + IDEMPOTENCY_TTL_MS });
-      while (this.templateUrlSources.size > 100) this.templateUrlSources.delete(this.templateUrlSources.keys().next().value!);
+      while (this.templateUrlSources.size > 100)
+        this.templateUrlSources.delete(this.templateUrlSources.keys().next().value!);
     }
     return { source, brief: templateUrlBrief(source) };
   }
 
   private assertTemplateRedisReady() {
-    if (this.redis && this.redis.status !== 'ready') throw new ServiceUnavailableException('Hệ thống đang kết nối lại. Vui lòng thử lại sau.');
+    if (this.redis && this.redis.status !== 'ready')
+      throw new ServiceUnavailableException('Hệ thống đang kết nối lại. Vui lòng thử lại sau.');
   }
 
   /** Shared atomic quota across API replicas; local mode remains available without Redis. */
-  private async assertTemplateContentLimit(key: string, limit: number, windowMs: number, message?: string) {
+  private async assertTemplateContentLimit(
+    key: string,
+    limit: number,
+    windowMs: number,
+    message?: string,
+  ) {
     if (!this.redis) return this.rateLimit.assertWithinLimit(key, limit, windowMs, message);
     this.assertTemplateRedisReady();
-    const count = Number(await this.redis.eval(
-      "local n=redis.call('incr',KEYS[1]); if n==1 then redis.call('pexpire',KEYS[1],ARGV[1]) end; return n",
-      1, `lp:quota:${key}`, windowMs,
-    ));
-    if (count > limit) throw new HttpException(message || 'Quá nhiều yêu cầu. Vui lòng thử lại sau.', HttpStatus.TOO_MANY_REQUESTS);
+    const count = Number(
+      await this.redis.eval(
+        "local n=redis.call('incr',KEYS[1]); if n==1 then redis.call('pexpire',KEYS[1],ARGV[1]) end; return n",
+        1,
+        `lp:quota:${key}`,
+        windowMs,
+      ),
+    );
+    if (count > limit)
+      throw new HttpException(
+        message || 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
   }
 
   private async templateUrlSource(user: AuthUser, pageId: string, sourceId: string) {
@@ -1823,7 +1904,11 @@ export class LandingPagesService implements OnModuleInit {
     const receipt = this.templateUrlSources.get(key);
     if (this.redis || !receipt || receipt.expiresAt <= Date.now()) {
       this.templateUrlSources.delete(key);
-      throw new BadRequestException({ code: 'URL_SOURCE_EXPIRED', message: 'Nội dung URL đã hết hạn hoặc không thuộc phiên này. Đọc lại URL hoặc chuyển sang nhập thủ công.' });
+      throw new BadRequestException({
+        code: 'URL_SOURCE_EXPIRED',
+        message:
+          'Nội dung URL đã hết hạn hoặc không thuộc phiên này. Đọc lại URL hoặc chuyển sang nhập thủ công.',
+      });
     }
     return receipt.source;
   }
@@ -1831,16 +1916,30 @@ export class LandingPagesService implements OnModuleInit {
   async importTemplateUrlImage(user: AuthUser, pageId: string, dto: ImportTemplateUrlImageDto) {
     await this.templateContentPage(user, pageId);
     const source = await this.templateUrlSource(user, pageId, dto.sourceId);
-    if (!source.images.some(image => image.url === dto.imageUrl)) throw new BadRequestException('Ảnh không thuộc trang nguồn đã đọc.');
-    await this.assertTemplateContentLimit(`lp:url-image:${user.organizationId}:${user.id}`, 10, 60_000, 'Nhập ảnh quá nhanh. Vui lòng thử lại sau một phút.');
+    if (!source.images.some((image) => image.url === dto.imageUrl))
+      throw new BadRequestException('Ảnh không thuộc trang nguồn đã đọc.');
+    await this.assertTemplateContentLimit(
+      `lp:url-image:${user.organizationId}:${user.id}`,
+      10,
+      60_000,
+      'Nhập ảnh quá nhanh. Vui lòng thử lại sau một phút.',
+    );
     try {
       const { fetchPublicImageSafe } = await import('@marketingspa/shared/dist/ssrf-fetch');
       const file = await fetchPublicImageSafe(dto.imageUrl);
       const upload = await this.uploadPublicImage(user, pageId, file);
       const library = await this.listMedia(user, pageId, { scope: 'org' });
-      return { image: library.items.find(image => image.url === upload.url), sourceUrl: source.sourceUrl, originalImageUrl: dto.imageUrl };
-    } catch (error) {
-      throw new BadRequestException({ code: 'URL_IMAGE_FAILED', message: 'Không nhập được ảnh công khai này. Bạn có thể tải ảnh lên thư viện theo cách thông thường.' });
+      return {
+        image: library.items.find((image) => image.url === upload.url),
+        sourceUrl: source.sourceUrl,
+        originalImageUrl: dto.imageUrl,
+      };
+    } catch {
+      throw new BadRequestException({
+        code: 'URL_IMAGE_FAILED',
+        message:
+          'Không nhập được ảnh công khai này. Bạn có thể tải ảnh lên thư viện theo cách thông thường.',
+      });
     }
   }
 
@@ -1876,9 +1975,7 @@ export class LandingPagesService implements OnModuleInit {
    */
   async applyPageDoctor(user: AuthUser, pageId: string, dto: ApplyPageDoctorDto) {
     const idemKey = this.normalizeIdemKey(dto.idempotencyKey);
-    const cacheKey = idemKey
-      ? `lp:doctor-apply:${user.organizationId}:${pageId}:${idemKey}`
-      : null;
+    const cacheKey = idemKey ? `lp:doctor-apply:${user.organizationId}:${pageId}:${idemKey}` : null;
 
     return this.withIdempotency(this.doctorApplyIdem, cacheKey, async () => {
       const row = await this.assertPage(user.organizationId, pageId);
@@ -2044,11 +2141,7 @@ export class LandingPagesService implements OnModuleInit {
   }
 
   /** Issue / rotate opaque draft-preview token (read-only public URL). */
-  async issuePreviewToken(
-    user: AuthUser,
-    pageId: string,
-    opts?: { expiresInHours?: number },
-  ) {
+  async issuePreviewToken(user: AuthUser, pageId: string, opts?: { expiresInHours?: number }) {
     const row = await this.assertPage(user.organizationId, pageId);
     this.assertMutable(row.status);
     const hours =
@@ -2187,45 +2280,48 @@ export class LandingPagesService implements OnModuleInit {
     const restoredSpec = this.parseSpec(target.snapshot);
     const restoredSnapshotRevision = readLandingPageRevision(restoredSpec);
 
-    const { updated, guardVersion, nextClientRevision } = await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM landing_pages WHERE id = ${row.id} FOR UPDATE`;
-      const fresh = await tx.landingPage.findFirst({ where: { id: row.id } });
-      if (!fresh) throw new NotFoundException('Landing page not found');
-      const currentDraft = this.parseSpec(fresh.draftSpec);
-      const nextClientRevision = Math.max(readLandingPageRevision(currentDraft), restoredSnapshotRevision) + 1;
-      restoredSpec.meta = {
-        ...(restoredSpec.meta || {}),
-        clientRevision: nextClientRevision,
-      };
-      delete restoredSpec.meta.lastAutosaveRequestId;
-      const lastVersion = await tx.landingPageVersion.findFirst({
-        where: { landingPageId: row.id, organizationId: user.organizationId },
-        orderBy: { version: 'desc' },
-        select: { version: true },
-      });
-      const guardVersion = (lastVersion?.version ?? 0) + 1;
-      const note = (dto?.note || `before-restore-v${version}|from=${guardVersion}`).slice(0, 500);
-      await tx.landingPageVersion.create({
-        data: {
-          organizationId: user.organizationId,
-          landingPageId: row.id,
-          version: guardVersion,
-          snapshot: currentDraft as unknown as Prisma.InputJsonValue,
-          note,
-          createdById: user.id,
-        },
-      });
-      const updated = await tx.landingPage.update({
-        where: { id: row.id },
-        data: {
-          draftSpec: restoredSpec as unknown as Prisma.InputJsonValue,
-          seoTitle: restoredSpec.seo.title.slice(0, 200),
-          seoDescription: restoredSpec.seo.metaDescription.slice(0, 500),
-          // publishedSpec, domain, status, and tracking stay as they are.
-        },
-      });
-      return { updated, guardVersion, nextClientRevision };
-    });
+    const { updated, guardVersion, nextClientRevision } = await this.prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM landing_pages WHERE id = ${row.id} FOR UPDATE`;
+        const fresh = await tx.landingPage.findFirst({ where: { id: row.id } });
+        if (!fresh) throw new NotFoundException('Landing page not found');
+        const currentDraft = this.parseSpec(fresh.draftSpec);
+        const nextClientRevision =
+          Math.max(readLandingPageRevision(currentDraft), restoredSnapshotRevision) + 1;
+        restoredSpec.meta = {
+          ...(restoredSpec.meta || {}),
+          clientRevision: nextClientRevision,
+        };
+        delete restoredSpec.meta.lastAutosaveRequestId;
+        const lastVersion = await tx.landingPageVersion.findFirst({
+          where: { landingPageId: row.id, organizationId: user.organizationId },
+          orderBy: { version: 'desc' },
+          select: { version: true },
+        });
+        const guardVersion = (lastVersion?.version ?? 0) + 1;
+        const note = (dto?.note || `before-restore-v${version}|from=${guardVersion}`).slice(0, 500);
+        await tx.landingPageVersion.create({
+          data: {
+            organizationId: user.organizationId,
+            landingPageId: row.id,
+            version: guardVersion,
+            snapshot: currentDraft as unknown as Prisma.InputJsonValue,
+            note,
+            createdById: user.id,
+          },
+        });
+        const updated = await tx.landingPage.update({
+          where: { id: row.id },
+          data: {
+            draftSpec: restoredSpec as unknown as Prisma.InputJsonValue,
+            seoTitle: restoredSpec.seo.title.slice(0, 200),
+            seoDescription: restoredSpec.seo.metaDescription.slice(0, 500),
+            // publishedSpec, domain, status, and tracking stay as they are.
+          },
+        });
+        return { updated, guardVersion, nextClientRevision };
+      },
+    );
 
     this.logger.log(
       JSON.stringify({
@@ -2249,70 +2345,169 @@ export class LandingPagesService implements OnModuleInit {
 
   async suggestAiBrief(user: AuthUser, dto: SuggestLandingPageBriefDto) {
     const input = normalizeLandingPageBriefSuggestInput(dto);
-    if (!input.productService && !input.businessType) throw new BadRequestException('Nhập ngành hoặc sản phẩm / dịch vụ trước khi lấy gợi ý.');
+    if (!input.productService && !input.businessType)
+      throw new BadRequestException('Nhập ngành hoặc sản phẩm / dịch vụ trước khi lấy gợi ý.');
     const key = this.normalizeIdemKey(dto.idempotencyKey);
     if (!key) throw new BadRequestException('Thiếu mã yêu cầu. Vui lòng thử lại.');
-    return this.withIdempotency(this.generateIdem, `lp:brief-suggest:${user.organizationId}:${user.id}:${input.field}:${key}`, async () => {
-      this.rateLimit.assertWithinLimit(`lp:brief-suggest:u:${user.organizationId}:${user.id}`, 12, 60_000, 'Bạn đang lấy gợi ý quá nhanh. Vui lòng thử lại sau một phút.');
-      this.rateLimit.assertWithinLimit(`lp:brief-suggest:o:${user.organizationId}`, 60, 60_000, 'Hệ thống đang xử lý nhiều gợi ý. Vui lòng thử lại sau.');
-      return this.ai.suggestBriefField(input);
-    });
+    return this.withIdempotency(
+      this.generateIdem,
+      `lp:brief-suggest:${user.organizationId}:${user.id}:${input.field}:${key}`,
+      async () => {
+        this.rateLimit.assertWithinLimit(
+          `lp:brief-suggest:u:${user.organizationId}:${user.id}`,
+          12,
+          60_000,
+          'Bạn đang lấy gợi ý quá nhanh. Vui lòng thử lại sau một phút.',
+        );
+        this.rateLimit.assertWithinLimit(
+          `lp:brief-suggest:o:${user.organizationId}`,
+          60,
+          60_000,
+          'Hệ thống đang xử lý nhiều gợi ý. Vui lòng thử lại sau.',
+        );
+        return this.ai.suggestBriefField(input);
+      },
+    );
   }
 
   private async templateContentPage(user: AuthUser, pageId: string) {
     const page = await this.assertPage(user.organizationId, pageId);
     this.assertMutable(page.status);
     if (!page.templateId) throw new BadRequestException('Chọn một mẫu trước khi tạo nội dung.');
-    const template = await this.prisma.landingPageTemplate.findFirst({ where: {
-      id: page.templateId,
-      OR: [{ organizationId: user.organizationId }, { organizationId: null, isSystem: true }],
-    } });
-    if (!template) throw new NotFoundException('Template không tồn tại hoặc bạn không có quyền truy cập.');
+    const template = await this.prisma.landingPageTemplate.findFirst({
+      where: {
+        id: page.templateId,
+        OR: [{ organizationId: user.organizationId }, { organizationId: null, isSystem: true }],
+      },
+    });
+    if (!template)
+      throw new NotFoundException('Template không tồn tại hoặc bạn không có quyền truy cập.');
     return { page, template };
   }
 
   async validateTemplateContentImages(user: AuthUser, pageId: string, imageIds: string[]) {
     await this.templateContentPage(user, pageId);
-    if (!Array.isArray(imageIds) || imageIds.length > 30 || imageIds.some(id => typeof id !== 'string' || id.length > 300)) throw new BadRequestException('Danh sách ảnh không hợp lệ.');
+    if (
+      !Array.isArray(imageIds) ||
+      imageIds.length > 30 ||
+      imageIds.some((id) => typeof id !== 'string' || id.length > 300)
+    )
+      throw new BadRequestException('Danh sách ảnh không hợp lệ.');
     const library = await this.listMedia(user, pageId, { scope: 'org' });
-    const images = imageIds.map(id => library.items.find(image => image.id === id));
-    if (images.some(image => !image)) throw new BadRequestException('Ảnh không còn tồn tại hoặc không thuộc thư viện của bạn. Vui lòng chọn lại.');
-    return { images: images.map(image => ({ id: image!.id, url: image!.url, name: image!.name })) };
+    const images = imageIds.map((id) => library.items.find((image) => image.id === id));
+    if (images.some((image) => !image))
+      throw new BadRequestException(
+        'Ảnh không còn tồn tại hoặc không thuộc thư viện của bạn. Vui lòng chọn lại.',
+      );
+    return {
+      images: images.map((image) => ({ id: image!.id, url: image!.url, name: image!.name })),
+    };
   }
 
   async generateTemplateContent(user: AuthUser, pageId: string, dto: GenerateTemplateContentDto) {
     const { template } = await this.templateContentPage(user, pageId);
-    const urlSource = dto.sourceId ? await this.templateUrlSource(user, pageId, dto.sourceId) : undefined;
+    const urlSource = dto.sourceId
+      ? await this.templateUrlSource(user, pageId, dto.sourceId)
+      : undefined;
     let brief: TemplateContentBrief;
-    try { brief = normalizeTemplateContentBrief({ ...dto.brief, sourceText: urlSource?.text } as unknown as TemplateContentBrief, !!urlSource); }
-    catch (error) { throw new BadRequestException(error instanceof Error ? error.message : 'Thông tin sản phẩm không hợp lệ.'); }
-    if(urlSource){brief.sourceContext=buildEditorialContext(urlSource); if(!brief.curriculum)brief.curriculum=templateUrlBrief(urlSource).curriculum;}
+    try {
+      brief = normalizeTemplateContentBrief(
+        { ...dto.brief, sourceText: urlSource?.text } as unknown as TemplateContentBrief,
+        !!urlSource,
+      );
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Thông tin sản phẩm không hợp lệ.',
+      );
+    }
+    if (urlSource) {
+      brief.sourceContext = buildEditorialContext(urlSource);
+      if (!brief.curriculum) brief.curriculum = templateUrlBrief(urlSource).curriculum;
+    }
     const { images } = await this.validateTemplateContentImages(user, pageId, brief.imageIds);
     const snapshot = sanitizeLandingPageSpec(dto.snapshot);
-    if (!validateLandingPageSpec(snapshot).ok || snapshot.meta?.htmlSource) throw new BadRequestException('Mẫu này chưa hỗ trợ tạo nội dung theo vị trí.');
+    if (!validateLandingPageSpec(snapshot).ok || snapshot.meta?.htmlSource)
+      throw new BadRequestException('Mẫu này chưa hỗ trợ tạo nội dung theo vị trí.');
     const allSlots = collectTemplateContentSlots(snapshot, !!brief.originalPrice);
-    if (brief.originalPrice && brief.pricingTargetId && !allSlots.some(slot => slot.id === brief.pricingTargetId && slot.blockType === 'Pricing' && slot.field === 'price'))
-      throw new BadRequestException('Box nhận giá đã thay đổi hoặc không còn hiển thị. Hãy chọn lại box báo giá.');
-    const slots = dto.blockId ? allSlots.filter(slot => slot.blockId === dto.blockId) : allSlots;
-    if (!slots.length || slots.length > 400) throw new BadRequestException('Không tìm thấy vị trí nội dung phù hợp trong mẫu.');
+    if (
+      brief.originalPrice &&
+      brief.pricingTargetId &&
+      !allSlots.some(
+        (slot) =>
+          slot.id === brief.pricingTargetId &&
+          slot.blockType === 'Pricing' &&
+          slot.field === 'price',
+      )
+    )
+      throw new BadRequestException(
+        'Box nhận giá đã thay đổi hoặc không còn hiển thị. Hãy chọn lại box báo giá.',
+      );
+    const slots = dto.blockId ? allSlots.filter((slot) => slot.blockId === dto.blockId) : allSlots;
+    if (!slots.length || slots.length > 400)
+      throw new BadRequestException('Không tìm thấy vị trí nội dung phù hợp trong mẫu.');
     const key = this.normalizeIdemKey(dto.idempotencyKey);
     if (!key) throw new BadRequestException('Thiếu mã yêu cầu.');
-    const requestHash = hashInlineAiFieldContent(JSON.stringify({ brief, snapshot, blockId: dto.blockId || '' }));
-    return this.withIdempotency(this.templateContentIdem, `lp:template-content:${user.organizationId}:${user.id}:${pageId}:${key}:${requestHash}`, async () => {
-      await this.assertTemplateContentLimit(`lp:template-content:${user.organizationId}:${user.id}`, 8, 60_000, 'Bạn đang tạo nội dung quá nhanh. Vui lòng thử lại sau một phút.');
-      await this.assertTemplateContentLimit(`lp:template-content:org:${user.organizationId}`, 24, 60_000, 'Tổ chức đang tạo nội dung quá nhanh. Vui lòng thử lại sau một phút.');
-      const generated = await this.ai.generateTemplateContent(slots, brief, planTemplateContent(allSlots, brief));
-      const original = this.creationTemplateSpec(template, template.publishedDefinition ?? template.definition);
-        return { ...generated, ...(urlSource ? { urlSource: { sourceUrl: urlSource.sourceUrl, finalUrl: urlSource.finalUrl, readAt: urlSource.readAt } } : {}), slots, images, protectedSlotIds: protectedTemplateSlotIds(snapshot, original, !!brief.originalPrice).filter(id => slots.some(slot => slot.id === id)) };
-    });
+    const requestHash = hashInlineAiFieldContent(
+      JSON.stringify({ brief, snapshot, blockId: dto.blockId || '' }),
+    );
+    return this.withIdempotency(
+      this.templateContentIdem,
+      `lp:template-content:${user.organizationId}:${user.id}:${pageId}:${key}:${requestHash}`,
+      async () => {
+        await this.assertTemplateContentLimit(
+          `lp:template-content:${user.organizationId}:${user.id}`,
+          8,
+          60_000,
+          'Bạn đang tạo nội dung quá nhanh. Vui lòng thử lại sau một phút.',
+        );
+        await this.assertTemplateContentLimit(
+          `lp:template-content:org:${user.organizationId}`,
+          24,
+          60_000,
+          'Tổ chức đang tạo nội dung quá nhanh. Vui lòng thử lại sau một phút.',
+        );
+        const generated = await this.ai.generateTemplateContent(
+          slots,
+          brief,
+          planTemplateContent(allSlots, brief),
+        );
+        const original = this.creationTemplateSpec(
+          template,
+          template.publishedDefinition ?? template.definition,
+        );
+        return {
+          ...generated,
+          ...(urlSource
+            ? {
+                urlSource: {
+                  sourceUrl: urlSource.sourceUrl,
+                  finalUrl: urlSource.finalUrl,
+                  readAt: urlSource.readAt,
+                },
+              }
+            : {}),
+          slots,
+          images,
+          protectedSlotIds: protectedTemplateSlotIds(
+            snapshot,
+            original,
+            !!brief.originalPrice,
+          ).filter((id) => slots.some((slot) => slot.id === id)),
+        };
+      },
+    );
   }
 
   async generateAi(user: AuthUser, dto: GenerateLandingPageAiDto) {
     const idemKey = this.normalizeIdemKey(dto.idempotencyKey);
-    const cacheKey = idemKey ? `lp:generate:${user.organizationId}:${idemKey}:${dto.landingPageId || 'none'}` : null;
+    const cacheKey = idemKey
+      ? `lp:generate:${user.organizationId}:${idemKey}:${dto.landingPageId || 'none'}`
+      : null;
     return this.withIdempotency(this.generateIdem, cacheKey, async () => {
       // Check ownership and snapshot BEFORE an AI call; save only if the draft is unchanged.
-      const original = dto.landingPageId ? await this.assertPage(user.organizationId, dto.landingPageId) : null;
+      const original = dto.landingPageId
+        ? await this.assertPage(user.organizationId, dto.landingPageId)
+        : null;
       if (original) this.assertMutable(original.status);
       let profile: BusinessProfileData | null = null;
       let summary: LandingPageUrlSummary | null = null;
@@ -2327,7 +2522,9 @@ export class LandingPagesService implements OnModuleInit {
           const crawled = await this.crawlPublicUrl(user, { url: dto.sourceUrl.trim() });
           summary = crawled.summary;
         } catch {
-          warnings.push('Không đọc được website tham khảo. Bản nháp sử dụng thông tin trong biểu mẫu.');
+          warnings.push(
+            'Không đọc được website tham khảo. Bản nháp sử dụng thông tin trong biểu mẫu.',
+          );
         }
       }
       const brief = mergeLandingPageAiBrief(dto, profile, summary);
@@ -2335,12 +2532,24 @@ export class LandingPagesService implements OnModuleInit {
       const { assertPublicHttpUrl } = await import('@marketingspa/shared/dist/ssrf-fetch');
       for (const field of ['imageUrl', 'logoUrl'] as const) {
         if (!brief[field] || brief[field].startsWith('/')) continue;
-        try { await assertPublicHttpUrl(brief[field], { skipCommerceHostBlock: true }); }
-        catch { brief[field] = ''; warnings.push(field === 'imageUrl' ? 'Ảnh tham khảo không hợp lệ; bản nháp dùng bố cục không ảnh.' : 'Logo tham khảo không hợp lệ và đã được bỏ qua.'); }
+        try {
+          await assertPublicHttpUrl(brief[field], { skipCommerceHostBlock: true });
+        } catch {
+          brief[field] = '';
+          warnings.push(
+            field === 'imageUrl'
+              ? 'Ảnh tham khảo không hợp lệ; bản nháp dùng bố cục không ảnh.'
+              : 'Logo tham khảo không hợp lệ và đã được bỏ qua.',
+          );
+        }
       }
       const templateSelection = selectLandingPageTemplate({
-        businessType: brief.businessType, pageGoal: brief.pageGoal, offer: brief.offer,
-        audience: brief.targetCustomer, productService: brief.productService, templateSlug: dto.templateSlug,
+        businessType: brief.businessType,
+        pageGoal: brief.pageGoal,
+        offer: brief.offer,
+        audience: brief.targetCustomer,
+        productService: brief.productService,
+        templateSlug: dto.templateSlug,
       });
       const result = await this.withIdempotency(
         this.generateContentIdem,
@@ -2353,13 +2562,29 @@ export class LandingPagesService implements OnModuleInit {
         const existingSpec = this.parseSpec(original.draftSpec);
         draftSpec = protectLandingPageAiUserContent(existingSpec, draftSpec);
         const validation = validateLandingPageSpec(draftSpec);
-        if (!validation.ok) throw new BadRequestException({ code: 'INVALID_SPEC', message: validation.errors.join('; ') });
+        if (!validation.ok)
+          throw new BadRequestException({
+            code: 'INVALID_SPEC',
+            message: validation.errors.join('; '),
+          });
         const saved = await this.prisma.landingPage.updateMany({
-          where: { id: original.id, organizationId: user.organizationId, updatedAt: original.updatedAt, status: original.status },
-          data: { draftSpec: draftSpec as unknown as Prisma.InputJsonValue, theme: THEME_MAP[draftSpec.theme],
-            seoTitle: draftSpec.seo.title, seoDescription: draftSpec.seo.metaDescription },
+          where: {
+            id: original.id,
+            organizationId: user.organizationId,
+            updatedAt: original.updatedAt,
+            status: original.status,
+          },
+          data: {
+            draftSpec: draftSpec as unknown as Prisma.InputJsonValue,
+            theme: THEME_MAP[draftSpec.theme],
+            seoTitle: draftSpec.seo.title,
+            seoDescription: draftSpec.seo.metaDescription,
+          },
         });
-        if (saved.count !== 1) throw new ConflictException('Trang đã thay đổi trong khi AI xử lý. Nội dung mới của bạn được giữ nguyên; hãy tải lại trước khi thử lại.');
+        if (saved.count !== 1)
+          throw new ConflictException(
+            'Trang đã thay đổi trong khi AI xử lý. Nội dung mới của bạn được giữ nguyên; hãy tải lại trước khi thử lại.',
+          );
         page = this.serializePage(await this.assertPage(user.organizationId, original.id));
       }
       const warning = [...warnings, result.warning].filter(Boolean).join(' · ') || undefined;
@@ -2385,9 +2610,10 @@ export class LandingPagesService implements OnModuleInit {
       where,
       _count: { _all: true },
     });
-    const counts = Object.fromEntries(
-      byType.map((r) => [r.eventType, r._count._all]),
-    ) as Record<string, number>;
+    const counts = Object.fromEntries(byType.map((r) => [r.eventType, r._count._all])) as Record<
+      string,
+      number
+    >;
 
     const uniqueVisitors = await this.prisma.landingPageEvent.findMany({
       where: { ...where, eventType: LandingPageEventType.PAGE_VIEW, visitorId: { not: null } },
@@ -2421,9 +2647,7 @@ export class LandingPagesService implements OnModuleInit {
       where: { ...where, eventType: LandingPageEventType.PAGE_VIEW },
       _count: { _all: true },
     });
-    const byUtm = [...byUtmRaw]
-      .sort((a, b) => b._count._all - a._count._all)
-      .slice(0, 20);
+    const byUtm = [...byUtmRaw].sort((a, b) => b._count._all - a._count._all).slice(0, 20);
 
     // Aggregate views-by-day + CTA-by-block from existing event rows (no schema change).
     const viewRows = await this.prisma.landingPageEvent.findMany({
@@ -2570,7 +2794,8 @@ export class LandingPagesService implements OnModuleInit {
 
   /** Public published page by org-scoped slug (default path /p/:slug). */
   async getPublicBySlug(slug: string, organizationId?: string) {
-    if (slug.startsWith('lp-domain-') || isPlatformDomainKey(slug)) return domainMethods.getPublicByDomainKey.call(this, slug);
+    if (slug.startsWith('lp-domain-') || isPlatformDomainKey(slug))
+      return domainMethods.getPublicByDomainKey.call(this, slug);
     const row = await this.prisma.landingPage.findFirst({
       where: {
         slug,
@@ -2784,7 +3009,9 @@ export class LandingPagesService implements OnModuleInit {
 
     const fields: Record<string, string> = {};
     for (const [k, v] of Object.entries(dto.fields || {})) {
-      const key = String(k).replace(/[^\w.-]/g, '').slice(0, 64);
+      const key = String(k)
+        .replace(/[^\w.-]/g, '')
+        .slice(0, 64);
       if (!key) continue;
       fields[key] = String(v ?? '')
         .replace(/<[^>]+>/g, '')
@@ -2793,7 +3020,13 @@ export class LandingPagesService implements OnModuleInit {
 
     const email = fields.email || fields.Email || fields.mail || fields.email_address || undefined;
     const phone =
-      fields.phone || fields.Phone || fields.tel || fields.mobile || fields.sdt || fields.dien_thoai || undefined;
+      fields.phone ||
+      fields.Phone ||
+      fields.tel ||
+      fields.mobile ||
+      fields.sdt ||
+      fields.dien_thoai ||
+      undefined;
     const name = (fields.name || fields.fullName || fields.Name || 'Landing lead').slice(0, 200);
     const company = fields.company || fields.Company || '';
     const need = fields.need || fields.nhu_cau || fields.requirement || '';
@@ -2848,9 +3081,7 @@ export class LandingPagesService implements OnModuleInit {
       noteExtra ? `Ghi chú: ${noteExtra}` : '',
       `landingPageId=${page.id}`,
       blockId ? `blockId=${blockId}` : '',
-      Object.keys(fields).length
-        ? `fields=${JSON.stringify(fields).slice(0, 1500)}`
-        : '',
+      Object.keys(fields).length ? `fields=${JSON.stringify(fields).slice(0, 1500)}` : '',
     ].filter(Boolean);
 
     const lead = await this.leads.create(page.organizationId, {
@@ -2897,7 +3128,8 @@ export class LandingPagesService implements OnModuleInit {
         utmContent:
           typeof attribution.utmContent === 'string' ? attribution.utmContent.slice(0, 160) : null,
         utmTerm: typeof attribution.utmTerm === 'string' ? attribution.utmTerm.slice(0, 160) : null,
-        referrer: typeof attribution.referrer === 'string' ? attribution.referrer.slice(0, 2000) : null,
+        referrer:
+          typeof attribution.referrer === 'string' ? attribution.referrer.slice(0, 2000) : null,
         meta: { updated: isUpdate, blockId } as Prisma.InputJsonValue,
       },
     });
@@ -2982,8 +3214,7 @@ export class LandingPagesService implements OnModuleInit {
           source: String(attribution.utmSource ?? ''),
           medium: String(attribution.utmMedium ?? ''),
           campaign: String(attribution.utmCampaign ?? ''),
-          content:
-            typeof attribution.utmContent === 'string' ? attribution.utmContent : undefined,
+          content: typeof attribution.utmContent === 'string' ? attribution.utmContent : undefined,
           term: typeof attribution.utmTerm === 'string' ? attribution.utmTerm : undefined,
         },
         fields,
@@ -3042,7 +3273,9 @@ export class LandingPagesService implements OnModuleInit {
     if (existsSync(absPath)) {
       throw new BadRequestException('Xung đột tên file — thử lại');
     }
-    await writePlanFile(this.prisma, user.organizationId, absPath, file.buffer.length, async () => writeFileSync(absPath, file.buffer!));
+    await writePlanFile(this.prisma, user.organizationId, absPath, file.buffer.length, async () =>
+      writeFileSync(absPath, file.buffer!),
+    );
     const url = `/uploads/${relDir.replace(/\\/g, '/')}/${filename}`;
     return {
       ok: true,
@@ -3080,7 +3313,9 @@ export class LandingPagesService implements OnModuleInit {
     if (existsSync(absPath)) {
       throw new BadRequestException('Xung đột tên file — thử lại');
     }
-    await writePlanFile(this.prisma, user.organizationId, absPath, file.buffer.length, async () => writeFileSync(absPath, file.buffer!));
+    await writePlanFile(this.prisma, user.organizationId, absPath, file.buffer.length, async () =>
+      writeFileSync(absPath, file.buffer!),
+    );
     const url = `/uploads/${relDir.replace(/\\/g, '/')}/${filename}`;
     return {
       ok: true,
@@ -3095,11 +3330,7 @@ export class LandingPagesService implements OnModuleInit {
    * List images already uploaded for this org under landing-pages/ (same store as uploadPublicImage).
    * scope=page → current page folder only; scope=org (default) → all pages in the org.
    */
-  async listMedia(
-    user: AuthUser,
-    pageId: string,
-    query?: { scope?: string; q?: string },
-  ) {
+  async listMedia(user: AuthUser, pageId: string, query?: { scope?: string; q?: string }) {
     await this.assertPage(user.organizationId, pageId);
     const scope = query?.scope === 'page' ? 'page' : 'org';
     const q = (query?.q || '').trim().toLowerCase();

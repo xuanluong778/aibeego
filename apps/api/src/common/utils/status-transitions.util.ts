@@ -1,6 +1,10 @@
 import { LeadPipelineStatus, OrderStatus } from '@marketingspa/database';
 
-export function assertStatusTransition(from: string, to: string, allowed: Record<string, string[]>): void {
+export function assertStatusTransition(
+  from: string,
+  to: string,
+  allowed: Record<string, string[]>,
+): void {
   const next = allowed[from] || [];
   if (!next.includes(to)) {
     throw new Error(`Invalid status transition ${from} -> ${to}`);

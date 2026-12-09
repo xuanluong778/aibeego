@@ -320,11 +320,7 @@ export class HrmShiftAssignmentsService {
     return { status: 'created' as const, assignment: created };
   }
 
-  async create(
-    organizationId: string,
-    dto: CreateShiftAssignmentDto,
-    actor?: ActorCtx,
-  ) {
+  async create(organizationId: string, dto: CreateShiftAssignmentDto, actor?: ActorCtx) {
     this.assertCanWriteAssignments(actor?.role);
     const scope = await this.scopeFor(
       organizationId,
@@ -365,11 +361,7 @@ export class HrmShiftAssignmentsService {
     return result.assignment;
   }
 
-  async bulkAssign(
-    organizationId: string,
-    dto: BulkShiftAssignmentDto,
-    actor?: ActorCtx,
-  ) {
+  async bulkAssign(organizationId: string, dto: BulkShiftAssignmentDto, actor?: ActorCtx) {
     this.assertCanWriteAssignments(actor?.role);
     const scope = await this.scopeFor(
       organizationId,

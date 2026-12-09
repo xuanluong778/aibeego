@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
@@ -47,11 +39,7 @@ export class HrmTimesheetController {
 
   @Post(':id/lock')
   @RequirePermissions('hrm.attendance.lock')
-  lock(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @ClientIp() ipAddress?: string,
-  ) {
+  lock(@CurrentUser() user: AuthUser, @Param('id') id: string, @ClientIp() ipAddress?: string) {
     return this.timesheet.lock(user.organizationId, id, {
       userId: user.id,
       ipAddress,

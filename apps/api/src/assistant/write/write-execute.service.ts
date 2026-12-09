@@ -30,7 +30,7 @@ export class AssistantWriteExecuteService {
     user: AuthUser,
     toolName: string,
     args: Record<string, unknown>,
-    options?: {operationKey?:string},
+    options?: { operationKey?: string },
   ): Promise<WriteExecuteResult> {
     switch (toolName) {
       case ASSISTANT_TOOLS.WORK_CREATE_TASK:
@@ -51,7 +51,7 @@ export class AssistantWriteExecuteService {
   private async execCreateTask(
     user: AuthUser,
     args: Record<string, unknown>,
-    operationKey?:string,
+    operationKey?: string,
   ): Promise<WriteExecuteResult> {
     const projectId = str(args.projectId);
     const title = str(args.title);

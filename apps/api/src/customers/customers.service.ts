@@ -1,5 +1,5 @@
 import { PlanPolicy } from '@marketingspa/database';
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CUSTOMER_360_TEST_TAG, type Customer, type Prisma } from '@marketingspa/database';
 import { listCustomerSources, normalizeCustomerSource } from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
@@ -64,10 +64,7 @@ export class CustomersService {
     if (!query.includeTest && query.tag !== CUSTOMER_360_TEST_TAG && query.tag !== '__test__') {
       andFilters.push({
         NOT: {
-          OR: [
-            { tags: { has: CUSTOMER_360_TEST_TAG } },
-            { tags: { has: '__test__' } },
-          ],
+          OR: [{ tags: { has: CUSTOMER_360_TEST_TAG } }, { tags: { has: '__test__' } }],
         },
       });
     }
@@ -88,7 +85,10 @@ export class CustomersService {
         skip,
         take,
         orderBy: { createdAt: 'desc' },
-        include: { leadSource: { select: { id: true, name: true } }, branch: { select: { id: true, name: true } } },
+        include: {
+          leadSource: { select: { id: true, name: true } },
+          branch: { select: { id: true, name: true } },
+        },
       }),
       this.prisma.customer.count({ where }),
     ]);
@@ -196,22 +196,28 @@ export class CustomersService {
       if (dup) return dup;
     }
 
-    const row = await new PlanPolicy(this.prisma).resource(organizationId, 'customers', (tx) => tx.customer.count({ where: { organizationId, isActive: true } }), (tx) => tx.customer.create({
-      data: {
-        organizationId,
-        name: dto.name,
-        phone: dto.phone,
-        email: dto.email,
-        gender: dto.gender,
-        birthday: dto.birthday ? new Date(dto.birthday) : undefined,
-        note: dto.note,
-        tags: dto.tags ?? [],
-        source: dto.source,
-        leadSourceId: dto.leadSourceId,
-        branchId: dto.branchId,
-      },
-      include: { leadSource: true, branch: true },
-    }));
+    const row = await new PlanPolicy(this.prisma).resource(
+      organizationId,
+      'customers',
+      (tx) => tx.customer.count({ where: { organizationId, isActive: true } }),
+      (tx) =>
+        tx.customer.create({
+          data: {
+            organizationId,
+            name: dto.name,
+            phone: dto.phone,
+            email: dto.email,
+            gender: dto.gender,
+            birthday: dto.birthday ? new Date(dto.birthday) : undefined,
+            note: dto.note,
+            tags: dto.tags ?? [],
+            source: dto.source,
+            leadSourceId: dto.leadSourceId,
+            branchId: dto.branchId,
+          },
+          include: { leadSource: true, branch: true },
+        }),
+    );
     await this.kpiCache?.bump(organizationId);
     return row;
   }

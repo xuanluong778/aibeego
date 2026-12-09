@@ -17,10 +17,7 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { ClientIp } from '../common/decorators/client-ip.decorator';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { HrmShiftPoliciesService } from './hrm-shift-policies.service';
-import {
-  CreateWorkShiftPolicyDto,
-  UpdateWorkShiftPolicyDto,
-} from './dto/shift.dto';
+import { CreateWorkShiftPolicyDto, UpdateWorkShiftPolicyDto } from './dto/shift.dto';
 
 @Controller('hrm/shift-policies')
 @UseGuards(JwtAuthGuard, TenantGuard, PermissionsGuard)
@@ -94,11 +91,7 @@ export class HrmShiftPoliciesController {
 
   @Post(':id/activate')
   @RequirePermissions('hrm.attendance.write')
-  activate(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @ClientIp() ipAddress?: string,
-  ) {
+  activate(@CurrentUser() user: AuthUser, @Param('id') id: string, @ClientIp() ipAddress?: string) {
     return this.policies.setActive(user.organizationId, id, true, {
       userId: user.id,
       ipAddress,
@@ -109,11 +102,7 @@ export class HrmShiftPoliciesController {
 
   @Delete(':id')
   @RequirePermissions('hrm.attendance.write')
-  remove(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @ClientIp() ipAddress?: string,
-  ) {
+  remove(@CurrentUser() user: AuthUser, @Param('id') id: string, @ClientIp() ipAddress?: string) {
     return this.policies.remove(user.organizationId, id, {
       userId: user.id,
       ipAddress,

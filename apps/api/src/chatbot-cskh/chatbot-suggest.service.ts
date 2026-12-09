@@ -69,7 +69,8 @@ export class ChatbotSuggestService {
       return text || template;
     } catch {
       return template;
-    }  }
+    }
+  }
 
   private suggestServices(dto: ChatbotSuggestDto): string[] {
     const base = servicesForIndustry(dto.industry);

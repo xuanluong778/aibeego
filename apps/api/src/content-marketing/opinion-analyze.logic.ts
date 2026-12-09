@@ -27,8 +27,7 @@ export type OpinionAnalyzeResult = {
   analysisSource?: 'ai' | 'template';
 };
 
-const SINGLE_SOURCE_WARNING =
-  'Thông tin chưa được kiểm chứng từ nhiều phía';
+const SINGLE_SOURCE_WARNING = 'Thông tin chưa được kiểm chứng từ nhiều phía';
 
 const DEFAULT_ANGLES = [
   'Cuộc sống',
@@ -63,8 +62,10 @@ function ensureSingleSourceWarning(warnings: string[], sourceCount: number): str
 function templateOpinionAnalyze(sourceText: string): OpinionAnalyzeResult {
   const text = sourceText.trim().slice(0, 4000);
   const first =
-    text.split(/\n/).find((l) => l.trim())?.trim() ||
-    'Sự việc đang được bàn luận trên dư luận.';
+    text
+      .split(/\n/)
+      .find((l) => l.trim())
+      ?.trim() || 'Sự việc đang được bàn luận trên dư luận.';
   const claimish = Array.from(
     text.matchAll(
       /(?:bị cáo buộc|bị tố|người ta nói|đồn rằng|theo tin đồn|có ý kiến cho rằng)[^.!?\n]{0,120}/giu,
@@ -166,14 +167,11 @@ async function resolveSourceText(params: {
       else if (!pasted && !transcript) {
         insufficientData = true;
         message =
-          message ||
-          'Không lấy được nội dung từ URL — hãy dán nội dung hoặc transcript thủ công.';
+          message || 'Không lấy được nội dung từ URL — hãy dán nội dung hoặc transcript thủ công.';
       }
     } catch (e) {
       if (e instanceof CrawlValidationError || e instanceof BadRequestException) {
-        throw e instanceof BadRequestException
-          ? e
-          : new BadRequestException(e.message);
+        throw e instanceof BadRequestException ? e : new BadRequestException(e.message);
       }
       warnings.push(e instanceof Error ? e.message : 'Lỗi khi tải URL');
       if (!pasted && !transcript) {
@@ -205,8 +203,7 @@ async function resolveSourceText(params: {
       sourceCount: 0,
       insufficientData: true,
       message:
-        message ||
-        'Thiếu nội dung nguồn. Cung cấp URL, dán nội dung hoặc transcript thủ công.',
+        message || 'Thiếu nội dung nguồn. Cung cấp URL, dán nội dung hoặc transcript thủ công.',
     };
   }
 
@@ -255,7 +252,9 @@ ${sourceText.slice(0, 7000)}
     maxTokens: 1200,
     temperature: 0.2,
   });
-  const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim()) as Partial<OpinionAnalyzeResult>;
+  const parsed = JSON.parse(
+    raw.replace(/```json|```/g, '').trim(),
+  ) as Partial<OpinionAnalyzeResult>;
   const fallback = templateOpinionAnalyze(sourceText);
   const warnings = ensureSingleSourceWarning(
     Array.isArray(parsed.warnings) ? parsed.warnings.filter(Boolean) : fallback.warnings,
@@ -296,8 +295,7 @@ export async function analyzeOpinionSource(params: {
   const transcript = (params.dto.transcript ?? '').trim();
   if (!url && !pasted && !transcript) {
     return emptyResult({
-      message:
-        'Thiếu nội dung nguồn. Cung cấp URL website/Facebook, dán nội dung hoặc transcript.',
+      message: 'Thiếu nội dung nguồn. Cung cấp URL website/Facebook, dán nội dung hoặc transcript.',
       warnings: [],
     });
   }
