@@ -276,13 +276,21 @@ export function BusinessGoalPlanner({
                     {count(r.monthlyUnits)} {config.unit} trong tháng
                   </p>
                   <p className="goal-hero-hint">
-                    {project
-                      ? 'Tính theo phần doanh thu hoàn thành trong tháng.'
-                      : r.dailyAverage == null
-                        ? 'Nhập số ngày hoạt động để xem mục tiêu mỗi ngày.'
-                        : r.dailyAverage !== r.dailyWhole
-                          ? `Làm tròn lên từ ${count(r.dailyAverage)} ${config.unit}/ngày.`
-                          : `Chia đều trong ${count(plan.days!)} ngày hoạt động.`}
+                    {project ? (
+                      'Tính theo phần doanh thu hoàn thành trong tháng.'
+                    ) : r.dailyAverage == null ? (
+                      <button
+                        type="button"
+                        className="cursor-pointer bg-transparent p-0 text-left text-inherit underline decoration-dotted underline-offset-4"
+                        onClick={() => document.getElementById('plan-days')?.focus()}
+                      >
+                        Nhập số ngày hoạt động để xem mục tiêu mỗi ngày.
+                      </button>
+                    ) : r.dailyAverage !== r.dailyWhole ? (
+                      `Làm tròn lên từ ${count(r.dailyAverage)} ${config.unit}/ngày.`
+                    ) : (
+                      `Chia đều trong ${count(plan.days!)} ngày hoạt động.`
+                    )}
                   </p>
                 </div>
                 <p className="sr-only" data-testid="plan-summary">

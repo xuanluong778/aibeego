@@ -96,7 +96,7 @@ export const DEFAULT_BUSINESS_PLAN: BusinessGoalPlan = {
   fixedCost: 90_000_000,
   targetRevenue: 300_000_000,
   targetProfit: 80_000_000,
-  days: null,
+  days: 26,
   capacityMode: 'direct',
   dailyCapacity: null,
   seats: null,

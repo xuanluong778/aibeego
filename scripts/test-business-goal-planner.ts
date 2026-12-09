@@ -28,6 +28,8 @@ assert.equal(
   businessGoalPlannerSchema.safeParse({ ...DEFAULT_BUSINESS_PLAN, injected: true }).success,
   false,
 );
+const defaultCalc = calculateBusinessPlan(DEFAULT_BUSINESS_PLAN);
+assert.ok(defaultCalc.ok && DEFAULT_BUSINESS_PLAN.days === 26 && defaultCalc.dailyWhole === 8);
 console.log('PASS planner configuration, sample schema and non-destructive model changes');
 
 const pho = sampleBusinessPlan('food', 'pho');
