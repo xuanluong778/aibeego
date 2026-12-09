@@ -3,8 +3,8 @@ import { getLandingPageSystemTemplate } from '@marketingspa/shared';
 import { LandingPageRenderer } from '@/components/landing-pages/landing-page-renderer';
 
 type Props = {
-  params: Promise<{ slug: string }> | { slug: string };
-  searchParams?: Promise<{ viewport?: string }> | { viewport?: string };
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ viewport?: string }>;
 };
 
 /**
@@ -13,8 +13,8 @@ type Props = {
  * Not linked in app navigation.
  */
 export default async function LpTemplateShotPage({ params, searchParams }: Props) {
-  const p = await Promise.resolve(params);
-  const sp = await Promise.resolve(searchParams || {});
+  const p = await params;
+  const sp = (await searchParams) ?? {};
   const slug = decodeURIComponent(p.slug || '');
   const tpl = getLandingPageSystemTemplate(slug);
   if (!tpl) notFound();

@@ -2,8 +2,6 @@
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   transpilePackages: ['@marketingspa/shared'],
-  eslint: { ignoreDuringBuilds: true },
-  typescript: { ignoreBuildErrors: true },
   experimental: {
     ...(process.env.LP_RELEASE_BUILD === '1' ? { cpus: 1, workerThreads: false } : {}),
     optimizePackageImports: [
@@ -86,7 +84,8 @@ module.exports = (phase) => {
     require('../../scripts/assert-landing-page-builder-release.cjs').assertLandingPageBuilderSource();
     const fs = require('node:fs');
     const path = require('node:path');
-    const buildId = process.env.LP_BUILDER_RELEASE_ID || `lpb-${require('node:crypto').randomUUID()}`;
+    const buildId =
+      process.env.LP_BUILDER_RELEASE_ID || `lpb-${require('node:crypto').randomUUID()}`;
     process.env.LP_BUILDER_RELEASE_ID = buildId;
     const publicDir = path.join(__dirname, 'public');
     fs.mkdirSync(publicDir, { recursive: true });

@@ -5121,6 +5121,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setSaveMsg(direction === 'up' ? 'Đã đưa lên một lớp' : 'Đã đưa xuống một lớp');
   }
 
+  function toggleBlockLock(blockId: string) {
+    const block = specRef.current.blocks.find((b) => b.id === blockId);
+    if (!block) return;
+    updateBlock(blockId, { locked: !block.locked } as Partial<LandingPageBlock>);
+    setSaveMsg(block.locked ? 'Đã mở khóa' : 'Đã khóa section');
+  }
+
   function insertSectionRelative(blockId: string, where: 'above' | 'below') {
     const blocks = [...specRef.current.blocks];
     const idx = blocks.findIndex((b) => b.id === blockId);
@@ -9287,10 +9294,18 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                               tử.
                                             </p>
                                           )}
+                                          <div className="flex flex-wrap items-center gap-1.5">
+                                            <button
+                                              type="button"
+                                              className="rounded border border-white/10 px-2 py-1 text-[11px] hover:bg-white/5"
+                                              onClick={() => toggleBlockLock(selected.id)}
+                                            >
+                                              {selected.locked ? 'Mở khóa section' : 'Khóa section'}
+                                            </button>
+                                          </div>
                                           {selected.locked ? (
                                             <p className="text-[10px] text-amber-200/80">
-                                              Section đang khóa — mở khóa trên canvas hoặc context
-                                              menu.
+                                              Section đang khóa — mở khóa để chỉnh sửa.
                                             </p>
                                           ) : null}
                                         </>

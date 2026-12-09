@@ -52,9 +52,9 @@ async function fetchPublic(slug: string): Promise<PublicLandingPayload | null> {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }> | { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await Promise.resolve(params);
+  const { slug } = await params;
   const data = await fetchPublic(slug);
   if (!data) {
     return { title: 'Landing page', robots: { index: false, follow: false } };
@@ -101,12 +101,8 @@ export async function generateMetadata({
  * Public landing page — Server Component (ISR).
  * Apex /p/:slug — cache gắn tag theo org/page từ cache-scope API (xem LANDING_PAGE_APEX_SLUG_AMBIGUITY_NOTE).
  */
-export default async function PublicLandingPage({
-  params,
-}: {
-  params: Promise<{ slug: string }> | { slug: string };
-}) {
-  const { slug } = await Promise.resolve(params);
+export default async function PublicLandingPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const data = await fetchPublic(slug);
   if (!data) notFound();
 

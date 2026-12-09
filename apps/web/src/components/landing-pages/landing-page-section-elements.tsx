@@ -524,7 +524,7 @@ export function LandingPageSectionElements({
     if (!root) return;
     let raf = 0;
     const sync = () => {
-      observer.disconnect();
+      observer?.disconnect();
       try {
         for (const hostBlock of spec.blocks) {
           if (hostBlock.sectionPlacement) continue;
@@ -597,10 +597,10 @@ export function LandingPageSectionElements({
       } catch {
         /* Keep the builder mounted if a one-frame DOM cycle is still settling. */
       } finally {
-        if (root.isConnected) observer.observe(root, { childList: true, subtree: true });
+        if (root.isConnected) observer?.observe(root, { childList: true, subtree: true });
       }
     };
-    const observer = new MutationObserver(() => {
+    const observer: MutationObserver | undefined = new MutationObserver(() => {
       if (!raf)
         raf = requestAnimationFrame(() => {
           raf = 0;
@@ -618,7 +618,7 @@ export function LandingPageSectionElements({
     sizeObserver.observe(root);
     return () => {
       sizeObserver.disconnect();
-      observer.disconnect();
+      observer?.disconnect();
       cancelAnimationFrame(raf);
     };
     // Text/style updates render through current spec below; only ownership changes relocate slots.

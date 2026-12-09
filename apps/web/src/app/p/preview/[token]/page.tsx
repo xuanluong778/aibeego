@@ -34,12 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Read-only draft preview by opaque token — never indexes; never mutates published. */
-export default async function DraftPreviewPage({
-  params,
-}: {
-  params: Promise<{ token: string }> | { token: string };
-}) {
-  const { token } = await Promise.resolve(params);
+export default async function DraftPreviewPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
   const data = await fetchPreview(token);
   if (!data) notFound();
 
