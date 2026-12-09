@@ -171,7 +171,7 @@ rollback() {
       log_warn "3. Khoi phuc cac container truoc do (${SERVICES_TO_UP})..."
       cd "${DOCKER_DIR}"
       run_compose up -d --no-deps --no-build ${SERVICES_TO_UP} || true
-      if docker ps --format '{{.Names}}' | grep -qx "${NGINX_CONTAINER}"; then
+      if docker ps --format '{{.Names}}' | grep -Fx "${NGINX_CONTAINER}" >/dev/null; then
         docker exec "${NGINX_CONTAINER}" nginx -s reload || true
       fi
     fi
@@ -306,7 +306,7 @@ cd "${REPO_DIR}"
 PREV_COMMIT=$(git rev-parse HEAD)
 log_info "Commit hien tai: ${PREV_COMMIT}"
 
-if ! git remote | grep -q "^${GIT_REMOTE_NAME}$"; then
+if ! git remote | grep -Fx "${GIT_REMOTE_NAME}" >/dev/null; then
   log_info "Them remote ${GIT_REMOTE_NAME}: ${GIT_REMOTE_URL}"
   git remote add "${GIT_REMOTE_NAME}" "${GIT_REMOTE_URL}"
 else
@@ -465,7 +465,7 @@ fi
 log_info "--- BUOC 4: KIEM TRA VA CHAY PRISMA MIGRATIONS ---"
 MIGRATION_CHANGED=0
 if [[ -n "${PREV_COMMIT}" && -n "${NEW_COMMIT}" && "${PREV_COMMIT}" != "${NEW_COMMIT}" ]]; then
-  if git -C "${REPO_DIR}" diff --name-only "${PREV_COMMIT}" "${NEW_COMMIT}" | grep -q "^packages/database/prisma"; then
+  if [[ -n "$(git -C "${REPO_DIR}" diff --name-only "${PREV_COMMIT}" "${NEW_COMMIT}" -- packages/database/prisma)" ]]; then
     MIGRATION_CHANGED=1
   fi
 fi
@@ -521,7 +521,7 @@ RELEASE_OVERRIDE_UPDATED=1
 CONTAINERS_UPDATED=1
 run_compose up -d --no-deps --no-build ${SERVICES_TO_UP}
 
-if docker ps --format '{{.Names}}' | grep -qx "${NGINX_CONTAINER}"; then
+if docker ps --format '{{.Names}}' | grep -Fx "${NGINX_CONTAINER}" >/dev/null; then
   log_info "Reload Nginx container de lam moi upstream DNS..."
   docker exec "${NGINX_CONTAINER}" nginx -t
   docker exec "${NGINX_CONTAINER}" nginx -s reload
