@@ -10,6 +10,7 @@ on:
       - 'scripts/test-landing-page*.cjs'
       - 'scripts/validate-landing-page-template-catalog.cjs'
       - 'scripts/release-landing-page.cjs'
+      - '.github/workflows/landing-page-saas.yml'
   pull_request:
     paths:
       - 'apps/web/src/app/p/**'
@@ -20,11 +21,14 @@ on:
       - 'scripts/test-landing-page*.cjs'
       - 'scripts/validate-landing-page-template-catalog.cjs'
       - 'scripts/release-landing-page.cjs'
+      - '.github/workflows/landing-page-saas.yml'
   workflow_dispatch:
 
 jobs:
   landing-page-gates:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -34,6 +38,11 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client & build workspace dependencies
+        run: |
+          pnpm db:generate
+          pnpm --filter @marketingspa/shared build
+          pnpm --filter @marketingspa/database build
       - name: Critical Landing Page gates
         run: node scripts/test-landing-page-saas-ready.cjs
       - name: Phase 2 engine gates

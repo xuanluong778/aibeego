@@ -23,6 +23,8 @@ on:
 jobs:
   security-gates-offline:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -42,6 +44,10 @@ jobs:
         run: node scripts/test-landing-page-tenant-isolation.cjs
       - name: Build shared (package tsconfig)
         run: node scripts/build-shared-package.cjs
+      - name: Generate Prisma client & build database
+        run: |
+          pnpm db:generate
+          pnpm --filter @marketingspa/database build
       - name: LP cache + email click unit
         run: node scripts/test-public-cache-email-guards.cjs
       - name: JSON-LD safe
