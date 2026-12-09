@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 
 const BRAND_GREEN = '#0A3D30';
 const BRAND_ORANGE = '#F97316';
-const PAGE_BG = '#F7FBF9';
+const PAGE_BG = 'var(--ui-bg)';
 
 const FEATURES = [
   { label: 'Content AI', icon: FileText },
@@ -66,13 +66,13 @@ function DashboardMockup() {
               <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                 Dashboard
               </p>
-              <p className="text-sm font-semibold md:text-base" style={{ color: BRAND_GREEN }}>
+              <p className="text-sm font-semibold md:text-base" style={{ color: 'var(--ui-text)' }}>
                 Hiệu suất marketing hôm nay
               </p>
             </div>
             <div
               className="rounded-full px-2.5 py-1 text-[10px] font-semibold"
-              style={{ backgroundColor: 'rgba(249,115,22,0.15)', color: BRAND_ORANGE }}
+              style={{ backgroundColor: 'rgba(249,115,22,0.15)', color: 'hsl(var(--heading))' }}
             >
               Live
             </div>
@@ -90,7 +90,7 @@ function DashboardMockup() {
               >
                 <p className="text-[10px] text-slate-500">{kpi.label}</p>
                 <div className="mt-1 flex items-end justify-between gap-1">
-                  <p className="text-lg font-bold md:text-xl" style={{ color: BRAND_GREEN }}>
+                  <p className="text-lg font-bold md:text-xl" style={{ color: 'var(--ui-text)' }}>
                     {kpi.value}
                   </p>
                   <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-600">
@@ -105,30 +105,32 @@ function DashboardMockup() {
           <div className="grid flex-1 gap-2.5 md:grid-cols-2 md:gap-3">
             <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
               <div className="mb-3 flex items-center gap-2">
-                <Calendar className="h-3.5 w-3.5" style={{ color: BRAND_ORANGE }} />
-                <p className="text-xs font-semibold" style={{ color: BRAND_GREEN }}>
+                <Calendar className="h-3.5 w-3.5" style={{ color: 'hsl(var(--heading))' }} />
+                <p className="text-xs font-semibold" style={{ color: 'var(--ui-text)' }}>
                   Lịch hẹn hôm nay
                 </p>
               </div>
               <div className="space-y-2">
-                {['09:30 · Tư vấn trị nám', '14:00 · Follow-up lead Zalo', '16:30 · Review campaign'].map(
-                  (row) => (
-                    <div
-                      key={row}
-                      className="rounded-lg px-2.5 py-2 text-[11px] text-slate-600"
-                      style={{ backgroundColor: PAGE_BG }}
-                    >
-                      {row}
-                    </div>
-                  ),
-                )}
+                {[
+                  '09:30 · Tư vấn trị nám',
+                  '14:00 · Follow-up lead Zalo',
+                  '16:30 · Review campaign',
+                ].map((row) => (
+                  <div
+                    key={row}
+                    className="rounded-lg px-2.5 py-2 text-[11px] text-slate-600"
+                    style={{ backgroundColor: PAGE_BG }}
+                  >
+                    {row}
+                  </div>
+                ))}
               </div>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
               <div className="mb-3 flex items-center gap-2">
-                <Zap className="h-3.5 w-3.5" style={{ color: BRAND_ORANGE }} />
-                <p className="text-xs font-semibold" style={{ color: BRAND_GREEN }}>
+                <Zap className="h-3.5 w-3.5" style={{ color: 'hsl(var(--heading))' }} />
+                <p className="text-xs font-semibold" style={{ color: 'var(--ui-text)' }}>
                   Automation đang chạy
                 </p>
               </div>
@@ -175,7 +177,12 @@ export default function HomePage() {
             priority
           />
           <div className="flex items-center gap-2 md:gap-3">
-            <Button variant="ghost" className="hover:bg-slate-100" style={{ color: BRAND_GREEN }} asChild>
+            <Button
+              variant="ghost"
+              className="hover:bg-slate-100"
+              style={{ color: 'var(--ui-text)' }}
+              asChild
+            >
               <Link href="/login">Đăng nhập</Link>
             </Button>
             <Button
@@ -201,11 +208,11 @@ export default function HomePage() {
                 >
                   <div
                     className="flex h-10 w-10 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: 'rgba(10,61,48,0.1)', color: BRAND_GREEN }}
+                    style={{ backgroundColor: 'rgba(10,61,48,0.1)', color: 'var(--ui-text)' }}
                   >
                     <Icon className="h-5 w-5" />
                   </div>
-                  <p className="text-sm font-semibold" style={{ color: BRAND_GREEN }}>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--ui-text)' }}>
                     {label}
                   </p>
                 </div>
@@ -219,11 +226,11 @@ export default function HomePage() {
             <div className="max-w-xl">
               <p
                 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] md:text-[13px]"
-                style={{ color: 'rgba(10,61,48,0.75)' }}
+                style={{ color: 'var(--ui-muted)' }}
               >
                 Nền tảng Marketing Automation bằng AI
               </p>
-              <h1 className="mb-4 tracking-tight" style={{ color: BRAND_GREEN }}>
+              <h1 className="mb-4 tracking-tight" style={{ color: 'var(--ui-text)' }}>
                 <span className="block whitespace-nowrap text-2xl font-bold leading-tight sm:text-3xl md:text-4xl lg:text-5xl">
                   Tự động hóa Marketing.
                 </span>
@@ -247,7 +254,7 @@ export default function HomePage() {
                   size="lg"
                   variant="outline"
                   className="rounded-xl border-slate-300 bg-white hover:bg-white"
-                  style={{ color: BRAND_GREEN }}
+                  style={{ color: 'var(--ui-text)' }}
                   asChild
                 >
                   <Link href="#tinh-nang">Xem tính năng</Link>

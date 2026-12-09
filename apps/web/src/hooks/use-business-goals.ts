@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
+import { useCurrentUser } from './use-auth';
 import type {
   BusinessGoalCalculationResult,
   BusinessGoalInput,
@@ -9,18 +10,21 @@ import type {
 } from '@/types/business-goals';
 
 export function useBusinessGoalScenarios() {
+  const { data: user } = useCurrentUser();
   return useQuery({
-    queryKey: ['business-goals'],
+    queryKey: ['business-goals', user?.organizationId, user?.id],
     queryFn: () => apiClient<BusinessGoalScenarioList>('/business-goals'),
     retry: false,
+    enabled: !!user?.organizationId,
   });
 }
 
 export function useBusinessGoalScenario(id: string | null) {
+  const { data: user } = useCurrentUser();
   return useQuery({
-    queryKey: ['business-goals', id],
+    queryKey: ['business-goals', user?.organizationId, user?.id, id],
     queryFn: () => apiClient<BusinessGoalScenario>(`/business-goals/${id}`),
-    enabled: !!id,
+    enabled: !!id && !!user?.organizationId,
   });
 }
 

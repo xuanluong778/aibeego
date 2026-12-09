@@ -258,40 +258,13 @@ export default function MarketingAutopilotPage() {
   const isCreateTab = activeTab === 'create';
 
   return (
-    <div
-      className={cn(
-        'mx-auto max-w-7xl',
-        isCreateTab
-          ? 'flex min-h-0 flex-col gap-1.5 lg:h-[calc(100dvh-6.5rem)] lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-hidden'
-          : 'space-y-6',
-      )}
-    >
-      {!isCreateTab ? (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="rounded-lg bg-primary/10 p-2">
-                <Sparkles className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight">{t('autopilot.title')}</h1>
-                <p className="text-sm text-muted-foreground">
-                  {t('autopilot.extendedDescription')}
-                </p>
-              </div>
-            </div>
-          </div>
+    <div className="autopilot-workspace mx-auto max-w-7xl flex min-h-0 flex-col gap-1.5 lg:h-[calc(100dvh-6.5rem)] lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-hidden">
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="rounded-md bg-primary/10 p-1.5">
+          <Sparkles className="h-4 w-4 text-primary" />
         </div>
-      ) : (
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="rounded-md bg-primary/10 p-1.5">
-            <Sparkles className="h-4 w-4 text-primary" />
-          </div>
-          <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
-            {t('autopilot.title')}
-          </h1>
-        </div>
-      )}
+        <h1 className="text-lg font-semibold tracking-tight sm:text-xl">{t('autopilot.title')}</h1>
+      </div>
 
       {!status.data.enabled ? (
         <Alert>
@@ -304,13 +277,13 @@ export default function MarketingAutopilotPage() {
       <Tabs
         value={activeTab}
         onValueChange={(v) => patchPageQuery({ tab: v as AutopilotPageTab })}
-        className={cn(isCreateTab ? 'flex min-h-0 flex-1 flex-col gap-1.5' : 'space-y-4')}
+        className="flex min-h-0 flex-1 flex-col gap-1.5"
       >
         <TabsList
           className={cn(
             'grid h-auto w-full grid-cols-1 gap-1 p-1 sm:grid-cols-3',
             'bg-muted',
-            isCreateTab && 'h-9 shrink-0 sm:grid-cols-3',
+            'shrink-0',
           )}
         >
           <TabsTrigger
@@ -357,7 +330,10 @@ export default function MarketingAutopilotPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="analysis" className="mt-4 focus-visible:outline-none">
+        <TabsContent
+          value="analysis"
+          className="mt-0 min-h-0 flex-1 overflow-y-auto focus-visible:outline-none"
+        >
           {activeTab === 'analysis' ? (
             <AutopilotAnalysisTab
               enabled={status.data.enabled}
@@ -391,7 +367,10 @@ export default function MarketingAutopilotPage() {
           ) : null}
         </TabsContent>
 
-        <TabsContent value="history" className="mt-4 focus-visible:outline-none">
+        <TabsContent
+          value="history"
+          className="mt-0 min-h-0 flex-1 overflow-y-auto focus-visible:outline-none"
+        >
           {activeTab === 'history' ? (
             <div className="space-y-3 rounded-lg border bg-card p-4">
               <div>

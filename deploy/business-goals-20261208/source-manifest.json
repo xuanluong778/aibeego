@@ -1,0 +1,27 @@
+{
+  "release": "business-goals-20261208",
+  "baseWebImage": "aibeego-web:local-pricing-redesign-20261201",
+  "baseApiImage": "aibeego-api:local-checklist-item-assign-20261127",
+  "baseClient": "083c514708086d97c22a0fab3a0f937f0847621e7f955528a19d825c9f29f2a2",
+  "baseServer": "f5c218885a9e6da90e989ed3b2b41fe1f985d1997caa6d428d7e510357c93062",
+  "sources": {
+    "apps/web/src/app/(app)/business-goals/page.tsx": "315f6fd98bc4388521c1eb779b1939d97ad0d004317244db62d0368f9f95257c",
+    "apps/web/src/lib/utils.ts": "9304a861c8673bee09e0f12de31773abbde503b02e59dfd74763ddec2e37cf05",
+    "apps/web/src/lib/business-goal-plan.ts": "dc76f073b84d89bd0af7e01ef6250b4d58af7abb67c82dc27c622145b9c2de0f",
+    "packages/shared/src/business-goal-planner.ts": "f3cd7b766c80a127eaa344f751a9d1bc02101a2c5a05460a5c2bbe050e79ff14",
+    "apps/web/src/lib/format.ts": "f12e0cc440f68ab154536481e39f39662f75c0888e2fe3b38451d0b46b3df36c",
+    "apps/web/src/components/business-goals/business-goal-planner-layout.tsx": "e53f1260777bcd2691f7aba836ffcc118bc119b1bc46e19b5d517b21fb0cca45",
+    "apps/web/src/components/crm/confirm-dialog.tsx": "2369895c110fbac9e9790e79169fa39eaeafcc35e1f91a2b56dcad707b194c92",
+    "apps/web/src/hooks/use-business-goals.ts": "cbd6d5f5a83fa1088dc204ea4c55e9397bc7c44d7cadd6a09322ccd818beedf9",
+    "apps/web/src/lib/business-goal-form.ts": "68f8fbdcdd56effa61dae4497cc538f01306ff54c8ac5e55f547ae41e8fd8db5",
+    "apps/web/src/hooks/use-auth.ts": "098647a69218741c2fe1f632ee2b9a760b323b3d32e917eca74832fa12764a5f",
+    "apps/web/src/lib/auth-storage.ts": "e9ad86ae2f677a6887309923d9617a7efd999a00dd970ea2a8709c7a9fc8a46f",
+    "apps/web/src/lib/auth-coordinator.ts": "7605b98a28669f2df44ee252a04f82c32607414d286605285aa99d5e650ae7ca",
+    "apps/web/src/components/business-goals/business-goal-planner.tsx": "395d22b55d85838159ec18bfcbf871f7b5e2e88393539e66c889cd3849143c30",
+    "apps/web/src/components/business-goals/business-goals-readable.css": "7a566f19ffb6f9a07f9f945490c67e832bb0a129fa670e0f2eb17c453bd38785",
+    "apps/api/src/business-goals/business-goals.service.ts": "449bc3e9e758a512d383c3c4e7a1769ef49a0ff5323f6939ea74203c364dafca",
+    "apps/api/src/business-goals/dto/business-goal.dto.ts": "4d10af2da4aa9dbdde5cf95103837292f4957e6c3ecf56d14d2c51517f09a133",
+    "apps/api/src/business-goals/utils/calculate.util.ts": "2e8d4a1e5e9be0ae9563d72dabd52d0f7534b6b06369aebe8a48fa1a4615be57",
+    "apps/api/src/business-goals/utils/resolve-plan.util.ts": "cb6667208b924991c992ce9b16f72954d4e56ee4bd6375260d27b8ae63563936"
+  }
+}

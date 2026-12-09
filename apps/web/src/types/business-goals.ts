@@ -1,4 +1,5 @@
 import type { PaginatedResult } from './api';
+import type { BusinessGoalPlan } from '@marketingspa/shared/dist/business-goal-planner';
 
 export interface BusinessGoalInput {
   averageRevenuePerTransaction: number;
@@ -36,6 +37,7 @@ export interface BusinessGoalCalculationResult {
 }
 
 export interface BusinessGoalScenario extends BusinessGoalInput {
+  planner?: BusinessGoalPlan | null;
   id: string;
   organizationId: string;
   branchId: string | null;
@@ -57,6 +59,7 @@ export interface BusinessGoalScenario extends BusinessGoalInput {
 export type BusinessGoalScenarioList = PaginatedResult<BusinessGoalScenario>;
 
 export interface CreateBusinessGoalScenarioPayload extends BusinessGoalInput {
+  planner?: BusinessGoalPlan;
   name: string;
   branchId?: string;
 }

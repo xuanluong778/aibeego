@@ -1,0 +1,25 @@
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {createRequire}=require('node:module');
+const postcss=createRequire('/app/apps/web/node_modules/tailwindcss/package.json')('postcss');
+const root='/workspace',out='/release';
+const source=fs.readFileSync(path.join(root,'tmp/dark-theme-20261208/base-globals.css'),'utf8');
+const ast=postcss.parse(source);let removed=0;
+const conflicting=/\.(?:content-create-tab|content-result-box|personal-title-box)\b/;
+const properties=new Set(['color','background-color','border-color','-webkit-text-fill-color']);
+ast.walkRules(rule=>{
+ const old=rule.selectors.filter(selector=>conflicting.test(selector));
+ if(!old.length)return;
+ const rest=rule.selectors.filter(selector=>!conflicting.test(selector));
+ const target=rest.length?rule.cloneAfter({selectors:old}):rule;
+ if(rest.length)rule.selectors=rest;
+ target.walkDecls(decl=>{if(properties.has(decl.prop)){decl.remove();removed++;}});
+ if(!target.nodes.length)target.remove();
+});
+const themeFiles=['apps/web/src/styles/dark-theme-utilities.css','apps/web/src/styles/dark-theme.css'];
+const appended=themeFiles.map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n');
+postcss.parse(appended);
+const output=ast.toString()+'\n'+appended;
+fs.writeFileSync(path.join(out,'unified-dark.css'),output);
+const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
+fs.writeFileSync(path.join(out,'source-manifest.json'),JSON.stringify({release:'unified-dark-theme-20261208',baseImage:'aibeego-web:local-goals-dark-20261208',baseCssHash:hash(source),removedLegacyColorDeclarations:removed,sources:Object.fromEntries(themeFiles.concat(['apps/web/src/app/globals.css','apps/web/src/components/ui/popover.tsx','apps/web/src/app/page.tsx','apps/web/src/components/auth/google-sign-in-button.tsx','apps/web/src/components/teleprompter/teleprompter-recorder.tsx','scripts/build-dark-theme.cjs']).map(file=>[file,hash(fs.readFileSync(path.join(root,file)))]))},null,2));
+console.log(JSON.stringify({cssBytes:Buffer.byteLength(output),removedLegacyColorDeclarations:removed}));

@@ -126,7 +126,7 @@ export function GoogleSignInButton({
 
         window.google.accounts.id.renderButton(hostRef.current, {
           type: 'standard',
-          theme: 'outline',
+          theme: 'filled_black',
           size: 'large',
           text: 'continue_with',
           shape: 'rectangular',

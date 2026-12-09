@@ -37,6 +37,12 @@ function main() {
   assert.equal(server.grossProfit, 200_000_000);
   assert.ok(server.grossProfitMargin != null && Math.abs(server.grossProfitMargin - 33.33) < 0.02);
   assert.equal(server.netProfit, 183_000_000);
+  assert.equal(
+    server.breakEvenTransactions,
+    2_040,
+    'Do not round contribution before unit calculations',
+  );
+  assert.equal(server.targetTransactions, 24_000);
   assert.equal(server.ordersForRevenueTarget, 24_000);
   assert.equal(server.leadsForRevenueTarget, 160_000);
 
@@ -44,6 +50,8 @@ function main() {
   assert.equal(client.totalRevenue, 600_000_000);
   assert.equal(client.variableCost, 400_000_000);
   assert.equal(client.netProfit, 183_000_000);
+  assert.equal(client.breakEvenTransactions, 2_040);
+  assert.equal(client.targetTransactions, 24_000);
   assert.equal(client.ordersForRevenueTarget, 24_000);
   assert.equal(client.leadsForRevenueTarget, 160_000);
 

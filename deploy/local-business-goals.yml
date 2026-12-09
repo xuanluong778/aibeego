@@ -1,0 +1,7 @@
+# Add this after the current local overrides. Only web and API images are changed.
+# Build instructions and migration verification: deploy/business-goals-20261208.
+services:
+  web:
+    image: aibeego-web:local-business-goals-20261208
+  api:
+    image: aibeego-api:local-business-goals-20261208

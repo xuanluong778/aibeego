@@ -1,0 +1,4 @@
+# Last local override: stable typography and frame for all Marketing Autopilot tabs.
+services:
+  web:
+    image: aibeego-web:local-autopilot-tabs-20261208

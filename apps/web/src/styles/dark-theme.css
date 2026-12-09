@@ -1,0 +1,245 @@
+/* Shared screen palette. Exported artwork, authored landing pages and print keep their own colors. */
+@media screen {
+  :root {
+    color-scheme: dark;
+    --ui-bg: #0b3d30;
+    --ui-surface: #0b2115;
+    --ui-field: #20382d;
+    --ui-raised: #193d2e;
+    --ui-selected: #285b43;
+    --ui-text: #f2f7f3;
+    --ui-muted: #bdd0c3;
+    --ui-placeholder: #a8bfb0;
+    --ui-border: #365548;
+    --ui-success: #90e4b7;
+    --ui-success-bg: #163d2a;
+    --ui-warning: #ffd29b;
+    --ui-warning-bg: #432f1e;
+    --ui-danger: #ffb4b4;
+    --ui-danger-bg: #48282b;
+    --ui-info: #acd7ff;
+    --ui-info-bg: #17374c;
+    --ui-purple: #dfc2ff;
+    --ui-purple-bg: #342640;
+    --heading: 26 100% 70%;
+    --background: 165 69% 14%;
+    --foreground: 132 24% 96%;
+    --card: 147 50% 9%;
+    --card-foreground: 132 24% 96%;
+    --popover: 147 50% 9%;
+    --popover-foreground: 132 24% 96%;
+    --secondary: 155 42% 17%;
+    --secondary-foreground: 132 24% 96%;
+    --muted: 155 42% 17%;
+    --muted-foreground: 140 17% 78%;
+    --accent: 152 39% 26%;
+    --accent-foreground: 132 24% 96%;
+    --border: 155 22% 27%;
+    --input: 155 22% 27%;
+  }
+  body {
+    background-color: var(--ui-bg);
+    color: var(--ui-text);
+  }
+  :root body .text-destructive {
+    color: var(--ui-danger) !important;
+    -webkit-text-fill-color: var(--ui-danger) !important;
+  }
+  :root body :is(.content-create-tab, .content-result-box, .personal-title-box) label {
+    color: var(--ui-text) !important;
+    -webkit-text-fill-color: var(--ui-text) !important;
+  }
+  :root
+    body
+    :is(.text-primary, [class~='text-[#F97316]'], [class~='text-[#f97316]']):not(
+      [data-lp-canvas-root] *,
+      [data-lp-public-root] *,
+      [data-theme-preserve] *
+    ) {
+    color: #ffa366 !important;
+  }
+  /* The public home used inline light colors before the shared theme existed. */
+  :root body .min-h-screen.text-slate-900[style] {
+    background-color: var(--ui-bg) !important;
+  }
+  :root
+    body
+    .min-h-screen.text-slate-900
+    :is([style*='background-color: rgb(247, 251, 249)'], [style*='#f7fbf9' i]) {
+    background-color: var(--ui-raised) !important;
+  }
+  :root
+    body
+    .min-h-screen.text-slate-900
+    :is(
+      [style^='color: rgb(10, 61, 48)'],
+      [style*='; color: rgb(10, 61, 48)'],
+      [style^='color: rgba(10, 61, 48'],
+      [style*='; color: rgba(10, 61, 48'],
+      [style^='color:#0a3d30' i],
+      [style^='color: #0a3d30' i],
+      [style*=';color:#0a3d30' i],
+      [style*='; color: #0a3d30' i],
+      [style^='color:rgba(10,61,48'],
+      [style*=';color:rgba(10,61,48']
+    ) {
+    color: var(--ui-text) !important;
+    -webkit-text-fill-color: var(--ui-text) !important;
+  }
+  :root
+    body
+    .min-h-screen.text-slate-900
+    :is(
+      [style^='color: rgb(249, 115, 22)'],
+      [style*='; color: rgb(249, 115, 22)'],
+      [style^='color:#f97316' i],
+      [style*=';color:#f97316' i]
+    ) {
+    color: #ffa366 !important;
+  }
+  :root body label:has([data-tp-sync]),
+  :root body label:has([data-tp-sync]) > span {
+    color: var(--ui-text) !important;
+    -webkit-text-fill-color: var(--ui-text) !important;
+  }
+
+  /* Controls include portaled dialogs, dropdowns and native option lists. */
+  :root
+    body
+    :is(
+      input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(
+          [type='hidden']
+        ),
+      textarea,
+      select,
+      [role='combobox']
+    ):not(
+      [data-theme-preserve],
+      [data-theme-preserve] *,
+      [data-lp-canvas-root] *,
+      [data-lp-public-root] *,
+      [data-email-preview] *
+    ) {
+    color-scheme: dark;
+    background-color: var(--ui-field) !important;
+    color: var(--ui-text) !important;
+    -webkit-text-fill-color: var(--ui-text) !important;
+    border-color: var(--ui-border) !important;
+    caret-color: var(--ui-text);
+  }
+  :root
+    body
+    :is(input, textarea):not(
+      [data-theme-preserve] *,
+      [data-lp-canvas-root] *,
+      [data-lp-public-root] *,
+      [data-email-preview] *
+    )::placeholder {
+    color: var(--ui-placeholder) !important;
+    -webkit-text-fill-color: var(--ui-placeholder) !important;
+    opacity: 1;
+  }
+  :root
+    body
+    :is(select option, select optgroup):not(
+      [data-theme-preserve] *,
+      [data-lp-canvas-root] *,
+      [data-lp-public-root] *,
+      [data-email-preview] *
+    ) {
+    background-color: var(--ui-field) !important;
+    color: var(--ui-text) !important;
+  }
+  :root body :is([data-slot='popover-content'], [role='listbox'], [role='menu']) {
+    background-color: var(--ui-surface);
+    color: var(--ui-text);
+    border-color: var(--ui-border);
+  }
+  :root body .content-create-tab,
+  :root body .content-result-box,
+  :root body .personal-title-box {
+    color: var(--ui-text) !important;
+    -webkit-text-fill-color: var(--ui-text);
+  }
+  :root
+    body
+    :is(.content-create-tab, .content-result-box, .personal-title-box)
+    :is(label, p, li, span, h3, h4) {
+    -webkit-text-fill-color: currentColor;
+  }
+  :root
+    body
+    :is(.content-create-tab, .content-result-box, .personal-title-box)
+    .text-muted-foreground {
+    color: var(--ui-muted) !important;
+    -webkit-text-fill-color: var(--ui-muted) !important;
+  }
+  :root body [role='tab'][data-state='active'][class] {
+    background-color: var(--ui-selected) !important;
+    color: var(--ui-text) !important;
+    -webkit-text-fill-color: var(--ui-text) !important;
+    box-shadow: inset 0 -2px 0 #90e4b7;
+  }
+  /* Primary actions retain the brand orange and a contrasting dark label. */
+  :root
+    body
+    [class]:is(
+      .bg-primary,
+      .bg-heading,
+      .bg-orange-500,
+      .bg-orange-400,
+      .bg-amber-400,
+      .bg-yellow-300,
+      .bg-teal-400,
+      .bg-emerald-500,
+      .bg-green-500,
+      .bg-teal-500,
+      .bg-lime-400,
+      [class~='bg-[#F97316]'],
+      [class~='bg-[#f97316]'],
+      [class~='bg-[#00E073]'],
+      [class~='from-amber-400']
+    ):not([data-lp-canvas-root] *, [data-lp-public-root] *, [data-theme-preserve] *) {
+    color: #10291c !important;
+    -webkit-text-fill-color: #10291c !important;
+  }
+  :root
+    body
+    :is(button, a)[class]:is(
+      .bg-primary,
+      .bg-heading,
+      .bg-orange-500,
+      .bg-orange-400,
+      .bg-amber-400,
+      .bg-yellow-300,
+      .bg-teal-400,
+      .bg-emerald-500,
+      .bg-green-500,
+      .bg-teal-500,
+      .bg-lime-400,
+      [class~='bg-[#F97316]'],
+      [class~='bg-[#f97316]'],
+      [class~='bg-[#00E073]'],
+      [class~='from-amber-400']
+    )
+    :is(span, svg) {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  :root
+    body
+    :is(button, a):is(
+      .bg-primary,
+      .bg-heading,
+      .bg-orange-500,
+      .bg-orange-400,
+      .bg-amber-400,
+      .bg-yellow-300,
+      .bg-teal-400
+    )[disabled] {
+    opacity: 0.65;
+  }
+  :root body :is(button, a, input, textarea, select, summary):focus-visible {
+    outline-color: #ffa366;
+  }
+}

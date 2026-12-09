@@ -1,3 +1,5 @@
+import { ceilPlanUnits } from '@marketingspa/shared/dist/business-goal-planner';
+
 export type ProfitStatus = 'profit' | 'break_even' | 'loss';
 
 export interface BusinessGoalInput {
@@ -24,6 +26,9 @@ export interface BusinessGoalCalculationResult {
   netProfit: number;
   profitMargin: number | null;
   status: ProfitStatus;
+  breakEvenRevenue: number | null;
+  ordersForRevenueTarget: number | null;
+  leadsForRevenueTarget: number | null;
 }
 
 function roundMoney(value: number): number {
@@ -50,11 +55,11 @@ export function calculateBusinessGoals(input: BusinessGoalInput): BusinessGoalCa
   const grossProfitMargin =
     totalRevenue > 0 ? roundPercent((grossProfit / totalRevenue) * 100) : null;
 
-  const grossProfitPerTransaction = avgRev > 0 ? roundMoney(avgRev * (1 - varRate / 100)) : null;
+  const grossProfitPerTransaction = avgRev > 0 ? avgRev * (1 - varRate / 100) : null;
 
   let breakEvenTransactions: number | null = null;
   if (grossProfitPerTransaction !== null && grossProfitPerTransaction > 0) {
-    breakEvenTransactions = Math.ceil(fixedCost / grossProfitPerTransaction);
+    breakEvenTransactions = ceilPlanUnits(fixedCost / grossProfitPerTransaction);
   }
 
   let breakEvenLeads: number | null = null;
@@ -69,7 +74,7 @@ export function calculateBusinessGoals(input: BusinessGoalInput): BusinessGoalCa
 
   let targetTransactions: number | null = null;
   if (grossProfitPerTransaction !== null && grossProfitPerTransaction > 0) {
-    targetTransactions = Math.ceil((fixedCost + targetProfit) / grossProfitPerTransaction);
+    targetTransactions = ceilPlanUnits((fixedCost + targetProfit) / grossProfitPerTransaction);
   }
 
   let targetLeads: number | null = null;
@@ -105,5 +110,11 @@ export function calculateBusinessGoals(input: BusinessGoalInput): BusinessGoalCa
     netProfit,
     profitMargin,
     status,
+    breakEvenRevenue: varRate < 100 ? fixedCost / (1 - varRate / 100) : null,
+    ordersForRevenueTarget: avgRev > 0 ? Math.ceil(totalRevenue / avgRev) : null,
+    leadsForRevenueTarget:
+      avgRev > 0 && convRate > 0
+        ? Math.ceil(Math.ceil(totalRevenue / avgRev) / (convRate / 100))
+        : null,
   };
 }

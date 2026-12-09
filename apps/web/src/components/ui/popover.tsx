@@ -24,10 +24,9 @@ const PopoverContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={12}
       className={cn(
-        'z-[300] w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white text-slate-900 shadow-lg outline-none',
+        'z-[300] w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-border bg-popover text-popover-foreground shadow-lg outline-none',
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
         'data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
-        'dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100',
         className,
       )}
       data-slot="popover-content"

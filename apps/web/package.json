@@ -6,7 +6,7 @@
     "dev": "node ../../scripts/ensure-api-dev.cjs && next dev --port 3000",
     "dev:web-only": "next dev --port 3000",
     "dev:clean": "node ../../scripts/restart-web-dev.cjs",
-    "prebuild": "node ../../scripts/guard-web-build.cjs",
+    "prebuild": "node ../../scripts/build-dark-theme.cjs && node ../../scripts/guard-web-build.cjs",
     "build": "next build",
     "postbuild": "node ../../scripts/reload-dev-web-after-build.cjs",
     "start": "next start --port 3000",

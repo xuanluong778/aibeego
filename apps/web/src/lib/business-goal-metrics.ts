@@ -1,4 +1,5 @@
 import type { BusinessGoalInput } from '@/types/business-goals';
+import { ceilPlanUnits } from '@marketingspa/shared/dist/business-goal-planner';
 import {
   computeTotalFixedCost,
   computeTotalMarketing,
@@ -104,11 +105,11 @@ function calculateFromInput(
   const grossProfitMargin =
     totalRevenue > 0 ? roundPercent((grossProfit / totalRevenue) * 100) : null;
 
-  const grossProfitPerTransaction = avgRev > 0 ? roundMoney(avgRev * (1 - varRate / 100)) : null;
+  const grossProfitPerTransaction = avgRev > 0 ? avgRev * (1 - varRate / 100) : null;
 
   let breakEvenTransactions: number | null = null;
   if (grossProfitPerTransaction !== null && grossProfitPerTransaction > 0) {
-    breakEvenTransactions = Math.ceil(fixedCost / grossProfitPerTransaction);
+    breakEvenTransactions = ceilPlanUnits(fixedCost / grossProfitPerTransaction);
   }
 
   let breakEvenLeads: number | null = null;
@@ -123,7 +124,7 @@ function calculateFromInput(
 
   let targetTransactions: number | null = null;
   if (grossProfitPerTransaction !== null && grossProfitPerTransaction > 0) {
-    targetTransactions = Math.ceil((fixedCost + targetProfit) / grossProfitPerTransaction);
+    targetTransactions = ceilPlanUnits((fixedCost + targetProfit) / grossProfitPerTransaction);
   }
 
   let targetLeads: number | null = null;
@@ -184,8 +185,8 @@ export function extendBusinessGoalCore(
   const leads = Math.max(0, Math.round(formLeadCount));
 
   const breakEvenRevenue =
-    core.grossProfitMargin != null && core.grossProfitMargin > 0
-      ? roundMoney(fixed / (core.grossProfitMargin / 100))
+    input.variableCostRate < 100
+      ? fixed / (1 - input.variableCostRate / 100)
       : null;
 
   const ordersForRevenueTarget =

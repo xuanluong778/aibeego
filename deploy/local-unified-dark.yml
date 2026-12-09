@@ -1,0 +1,4 @@
+# Last local override: consistent dark colors across the website.
+services:
+  web:
+    image: aibeego-web:local-unified-dark-20261208

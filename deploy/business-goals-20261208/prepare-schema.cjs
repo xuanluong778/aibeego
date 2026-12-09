@@ -1,0 +1,13 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const file='/release/runtime-schema.prisma';
+const original=fs.readFileSync(file,'utf8');
+const pattern=/model BusinessGoalScenario \{[\s\S]*?\n\}/;
+const model=original.match(pattern)?.[0];
+assert.ok(model&&!/\bplanner\s+Json/.test(model),'Expected original deployed goal schema');
+const next=model.replace(/(\n\s+name\s+String[^\n]*)/, '$1\n  planner Json?');
+assert.notEqual(next,model);
+let schema=original.replace(model,next);
+schema=schema.replace(/generator client \{/, 'generator client {\n  output = "/release/generated-client"');
+fs.writeFileSync('/release/runtime-schema.planner.prisma',schema);
+fs.writeFileSync('/app/packages/database/prisma/business-goals-release.prisma',schema);
+console.log('Only the deployed BusinessGoalScenario model gains planner Json?.');

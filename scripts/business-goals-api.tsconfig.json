@@ -1,0 +1,6 @@
+{
+  "extends": "../apps/api/tsconfig.json",
+  "compilerOptions": { "rootDir": "..", "incremental": false, "noEmit": true },
+  "include": ["../apps/api/src/business-goals/**/*.ts"],
+  "exclude": ["../node_modules"]
+}

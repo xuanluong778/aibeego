@@ -1,0 +1,18 @@
+{
+  "extends": "../apps/web/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "../apps/web",
+    "paths": { "@/*": ["src/*"] },
+    "incremental": false,
+    "noEmit": true
+  },
+  "include": [
+    "../apps/web/src/app/(app)/business-goals/page.tsx",
+    "../apps/web/src/hooks/use-business-goals.ts",
+    "../apps/web/src/components/business-goals/business-goal-planner.tsx",
+    "../apps/web/src/components/business-goals/business-goal-planner-layout.tsx",
+    "../apps/web/src/lib/business-goal-plan.ts",
+    "../packages/shared/src/business-goal-planner.ts"
+  ],
+  "exclude": ["../node_modules"]
+}

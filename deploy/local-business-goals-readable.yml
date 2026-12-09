@@ -1,0 +1,4 @@
+# Place after deploy/local-business-goals.yml. This redesign updates web only.
+services:
+  web:
+    image: aibeego-web:local-goals-dark-20261208

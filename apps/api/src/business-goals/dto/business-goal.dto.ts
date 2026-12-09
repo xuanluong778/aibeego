@@ -3,6 +3,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
@@ -10,8 +11,13 @@ import {
   Min,
 } from 'class-validator';
 import { PaginationDto } from '../../common/dto/pagination.dto';
+import type { BusinessGoalPlan } from '@marketingspa/shared/dist/business-goal-planner';
 
 export class BusinessGoalInputDto {
+  @IsOptional()
+  @IsObject()
+  planner?: BusinessGoalPlan;
+
   @Type(() => Number)
   @IsNumber()
   @Min(0)

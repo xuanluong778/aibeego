@@ -901,7 +901,7 @@ export function TeleprompterRecorder({
           <div className="space-y-2 rounded-md border border-slate-100 p-2 dark:border-slate-800">
             <label
               className="flex cursor-pointer items-center gap-2 text-xs font-medium"
-              style={{ color: '#000000' }}
+              style={{ color: 'var(--ui-text)' }}
             >
               <input
                 type="checkbox"
@@ -910,11 +910,11 @@ export function TeleprompterRecorder({
                 onChange={(e) => setAutoStartTp(e.target.checked)}
                 data-tp-sync="auto-start"
               />
-              <span style={{ color: '#000000' }}>Teleprompter tự chạy khi bắt đầu quay</span>
+              <span style={{ color: 'var(--ui-text)' }}>Teleprompter tự chạy khi bắt đầu quay</span>
             </label>
             <label
               className="flex cursor-pointer items-center gap-2 text-xs font-medium"
-              style={{ color: '#000000' }}
+              style={{ color: 'var(--ui-text)' }}
             >
               <input
                 type="checkbox"
@@ -923,7 +923,7 @@ export function TeleprompterRecorder({
                 onChange={(e) => setStopTpOnStop(e.target.checked)}
                 data-tp-sync="stop-on-stop"
               />
-              <span style={{ color: '#000000' }}>Dừng Teleprompter khi dừng quay</span>
+              <span style={{ color: 'var(--ui-text)' }}>Dừng Teleprompter khi dừng quay</span>
             </label>
           </div>
 

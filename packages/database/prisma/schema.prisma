@@ -4584,6 +4584,7 @@ model BusinessGoalScenario {
   organizationId               String   @map("organization_id")
   branchId                     String?  @map("branch_id")
   name                         String
+  planner                      Json?
   averageRevenuePerTransaction Decimal  @map("average_revenue_per_transaction") @db.Decimal(14, 2)
   currentTransactionCount      Int      @map("current_transaction_count")
   variableCostRate             Decimal  @map("variable_cost_rate") @db.Decimal(5, 2)

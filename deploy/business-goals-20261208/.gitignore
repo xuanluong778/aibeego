@@ -1,0 +1,10 @@
+page.cjs
+page.css
+goals.css
+product-tailwind.cjs
+tailwind.cjs
+input.css
+api-business-goals/
+generated-client/
+business-goal-planner.js
+runtime-schema*.prisma
