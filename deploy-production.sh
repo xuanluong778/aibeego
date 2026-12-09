@@ -151,7 +151,7 @@ rollback() {
 
     if [[ "${GIT_UPDATED}" -eq 1 && -n "${PREV_COMMIT}" && -d "${REPO_DIR}" ]]; then
       log_warn "1. Rollback ma nguon git ve commit cu: ${PREV_COMMIT}"
-      git -C "${REPO_DIR}" checkout -f "${PREV_COMMIT}" || true
+      git -C "${REPO_DIR}" checkout -B "${GIT_BRANCH}" "${PREV_COMMIT}" || git -C "${REPO_DIR}" checkout -f "${PREV_COMMIT}" || true
       if [[ "${MIRROR_UPDATED}" -eq 1 && -n "${MIRROR_DIR}" && "${MIRROR_DIR}" != "${REPO_DIR}" && -d "${MIRROR_DIR}" ]]; then
         rsync -a --exclude '.git' --exclude 'node_modules' --exclude '.next' --exclude 'tmp' --exclude '.env*' --exclude 'backups' --exclude 'uploads' "${REPO_DIR}/" "${MIRROR_DIR}/" || true
       fi
@@ -579,7 +579,8 @@ log_info "4. Kiem tra Web SSR tai ${INTERNAL_WEB_URL}..."
 WEB_OK=0
 WEB_CODE="000"
 for i in $(seq 1 15); do
-  WEB_CODE=$(curl -s --connect-timeout "${CURL_CONNECT_TIMEOUT}" --max-time "${CURL_MAX_TIME}" -o /dev/null -w "%{http_code}" "${INTERNAL_WEB_URL}" || echo "000")
+  WEB_CODE=$(curl -s --connect-timeout "${CURL_CONNECT_TIMEOUT}" --max-time "${CURL_MAX_TIME}" -o /dev/null -w "%{http_code}" "${INTERNAL_WEB_URL}" || true)
+  WEB_CODE="${WEB_CODE:-000}"
   if [[ "${WEB_CODE}" == "200" ]]; then
     WEB_OK=1
     break
@@ -604,8 +605,10 @@ else
   PUBLIC_HEALTH_CODE="000"
   PUBLIC_HEALTH_URL="${PUBLIC_DOMAIN_URL%/}/api/v1/health"
   for i in $(seq 1 5); do
-    DOMAIN_HTTP_CODE=$(curl -s --connect-timeout "${CURL_CONNECT_TIMEOUT}" --max-time "${CURL_MAX_TIME}" -o /dev/null -w "%{http_code}" -I "${PUBLIC_DOMAIN_URL}" || echo "000")
-    PUBLIC_HEALTH_CODE=$(curl -s --connect-timeout "${CURL_CONNECT_TIMEOUT}" --max-time "${CURL_MAX_TIME}" -o /dev/null -w "%{http_code}" "${PUBLIC_HEALTH_URL}" || echo "000")
+    DOMAIN_HTTP_CODE=$(curl -s --connect-timeout "${CURL_CONNECT_TIMEOUT}" --max-time "${CURL_MAX_TIME}" -o /dev/null -w "%{http_code}" -I "${PUBLIC_DOMAIN_URL}" || true)
+    DOMAIN_HTTP_CODE="${DOMAIN_HTTP_CODE:-000}"
+    PUBLIC_HEALTH_CODE=$(curl -s --connect-timeout "${CURL_CONNECT_TIMEOUT}" --max-time "${CURL_MAX_TIME}" -o /dev/null -w "%{http_code}" "${PUBLIC_HEALTH_URL}" || true)
+    PUBLIC_HEALTH_CODE="${PUBLIC_HEALTH_CODE:-000}"
     if [[ "${DOMAIN_HTTP_CODE}" =~ ^(200|301|302|307|308)$ && "${PUBLIC_HEALTH_CODE}" == "200" ]]; then
       DOMAIN_OK=1
       break
