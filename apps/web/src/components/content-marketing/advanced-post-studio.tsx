@@ -73,6 +73,9 @@ import { useT } from '@/i18n/i18n-provider';
 
 type VariantTab = 'main' | 'facebook' | 'website' | 'ads';
 
+const ADVANCED_RESULT_ACTION_BTN_CLASS =
+  'h-7 shrink-0 gap-1 whitespace-nowrap px-1.5 text-xs text-slate-800 hover:text-slate-900 [&_svg]:mr-0 [&_svg]:h-3.5 [&_svg]:w-3.5';
+
 export interface AdvancedPostStudioProps {
   historyEditItem?: ContentHistoryItem | null;
   onHistoryEditApplied?: () => void;
@@ -732,71 +735,71 @@ export function AdvancedPostStudio({
           {result && !isGeneratingResult && (
             <>
               <div className="space-y-3 rounded-xl border border-white/20 bg-[#0A3D30] p-0 text-white md:p-0 overflow-hidden">
-                <div className="advanced-result-actions flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 text-slate-900">
+                <div className="advanced-result-actions flex flex-col gap-2 border-b border-slate-200 bg-white px-3 py-3 text-slate-900 md:px-4">
                   <h3 className="font-semibold text-slate-900">Kết quả content</h3>
-                  <div className="flex flex-wrap items-center gap-1 text-slate-800">
+                  <div className="flex flex-nowrap items-center gap-0.5 overflow-x-auto text-slate-800 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-slate-800 hover:text-slate-900"
+                      className={ADVANCED_RESULT_ACTION_BTN_CLASS}
                       onClick={() => void handleRewriteChannel()}
                       disabled={busy || !displayContent().trim()}
                       title="Viết lại đúng tab đang chọn"
                     >
                       {rewriteAdvanced.isPending ? (
-                        <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                        <Loader2 className="animate-spin" />
                       ) : (
-                        <PencilLine className="mr-1 h-4 w-4" />
+                        <PencilLine />
                       )}
                       Viết lại
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-slate-800 hover:text-slate-900"
+                      className={ADVANCED_RESULT_ACTION_BTN_CLASS}
                       onClick={() => void handleOptimizeCta()}
                       disabled={busy || !displayContent().trim()}
                       title="Tối ưu CTA cho nội dung đang xem"
                     >
                       {optimizeAdvancedCta.isPending ? (
-                        <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                        <Loader2 className="animate-spin" />
                       ) : (
-                        <Megaphone className="mr-1 h-4 w-4" />
+                        <Megaphone />
                       )}
                       Tối ưu CTA
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-slate-800 hover:text-slate-900"
+                      className={ADVANCED_RESULT_ACTION_BTN_CLASS}
                       onClick={() => void handleSuggestTitles()}
                       disabled={busy || !result.final_article.trim()}
                       title="Gợi ý tiêu đề"
                     >
                       {generateAdvancedTitles.isPending ? (
-                        <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                        <Loader2 className="animate-spin" />
                       ) : (
-                        <Type className="mr-1 h-4 w-4" />
+                        <Type />
                       )}
                       Gợi ý tiêu đề
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-slate-800 hover:text-slate-900"
+                      className={ADVANCED_RESULT_ACTION_BTN_CLASS}
                       onClick={() => setContentPreviewOpen(true)}
                       disabled={!displayContent().trim()}
                     >
-                      <Maximize2 className="mr-1 h-4 w-4" />
+                      <Maximize2 />
                       Xem lớn
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-slate-800 hover:text-slate-900"
+                      className={ADVANCED_RESULT_ACTION_BTN_CLASS}
                       onClick={() => void handleCopy()}
                     >
-                      <Copy className="mr-1 h-4 w-4" />
+                      <Copy />
                       {copyMsg || 'Copy'}
                     </Button>
                     <SendToAutoPostButton
@@ -816,6 +819,7 @@ export function AdvancedPostStudio({
                           : displayContent()
                       }
                       variant="ghost"
+                      className={ADVANCED_RESULT_ACTION_BTN_CLASS}
                     />
                   </div>
                 </div>
