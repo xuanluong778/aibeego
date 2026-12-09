@@ -2,12 +2,13 @@ name: security-acceptance-prompt1-5
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'ci/**', 'feat/**']
     paths:
       - 'apps/api/**'
       - 'apps/web/**'
       - 'packages/**'
       - 'scripts/**'
+      - '.gitignore'
       - '.github/workflows/security-acceptance-prompt1-5.yml'
   pull_request:
     paths:
@@ -15,6 +16,8 @@ on:
       - 'apps/web/**'
       - 'packages/**'
       - 'scripts/**'
+      - '.gitignore'
+      - '.github/workflows/security-acceptance-prompt1-5.yml'
   workflow_dispatch:
 
 jobs:
@@ -23,8 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 9
       - uses: actions/setup-node@v4
         with:
           node-version: 20

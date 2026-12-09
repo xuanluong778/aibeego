@@ -77,6 +77,7 @@ apps/api/uploads/
 marketingspa-db-full-*.zip
 # Dump thô (chỉ giữ bản zip trong backups/github-sync/)
 backups/github-sync/*.dump
+docs/reports/**/*.dump
 
 # Legacy chatbot export — không commit data SQL (chỉ schema tham chiếu)
 chatbot_cskh_bundle_*/database/*_data_*.sql

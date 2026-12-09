@@ -1,0 +1,180 @@
+name: cd
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target deployment environment
+        type: choice
+        options:
+          - production
+          - staging
+        default: production
+      git_ref:
+        description: Branch, tag, or commit SHA to build and deploy
+        type: string
+        default: main
+      run_migration:
+        description: Force running Prisma migrate deploy
+        type: boolean
+        default: false
+      force_deploy:
+        description: Force container recreate even if commit SHA is unchanged
+        type: boolean
+        default: false
+      skip_public_domain_check:
+        description: Skip public domain HTTP check (for staging without public DNS)
+        type: boolean
+        default: false
+
+concurrency:
+  group: cd-${{ github.event.inputs.environment || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-push-ghcr:
+    name: Build & Push Images to GHCR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+      api_image: ${{ steps.meta.outputs.api_image }}
+      web_image: ${{ steps.meta.outputs.web_image }}
+    steps:
+      - name: Checkout target ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.git_ref || 'main' }}
+
+      - name: Resolve image tags
+        id: meta
+        run: |
+          SHA="${{ github.sha }}"
+          SHORT_SHA="${SHA::7}"
+          OWNER="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          ENV_NAME="${{ github.event.inputs.environment || 'production' }}"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "api_image=ghcr.io/${OWNER}/aibeego-api:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "web_image=ghcr.io/${OWNER}/aibeego-web:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "api_env_tag=ghcr.io/${OWNER}/aibeego-api:${ENV_NAME}" >> "$GITHUB_OUTPUT"
+          echo "web_env_tag=ghcr.io/${OWNER}/aibeego-web:${ENV_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.api_image }}
+            ${{ steps.meta.outputs.api_env_tag }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build and push Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          build-args: |
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL || 'https://aibeego.com' }}
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'https://aibeego.com' }}
+            NEXT_PUBLIC_WS_URL=${{ vars.NEXT_PUBLIC_WS_URL || 'wss://aibeego.com' }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '' }}
+            API_INTERNAL_URL=http://api:4000
+            LP_RELEASE_BUILD=1
+          tags: |
+            ${{ steps.meta.outputs.web_image }}
+            ${{ steps.meta.outputs.web_env_tag }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+  deploy-to-vps:
+    name: Deploy GHCR Images to VPS
+    needs: build-and-push-ghcr
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'production' }}
+    steps:
+      - name: Validate VPS deployment secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          missing=0
+          for var in VPS_HOST VPS_USER VPS_SSH_KEY; do
+            if [ -z "${!var:-}" ]; then
+              echo "::error::Missing required secret: ${var}"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Prepare SSH credentials
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy on VPS via GHCR pull
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          REPO_DIR: ${{ vars.VPS_REPO_DIR || '/var/www/aibeego_com_usr/aibeego-github' }}
+          DOCKER_DIR: ${{ vars.VPS_DOCKER_DIR || '/opt/marketingaz' }}
+          PUBLIC_DOMAIN_URL: ${{ vars.PUBLIC_DOMAIN_URL || 'https://aibeego.com' }}
+          TARGET_COMMIT: ${{ needs.build-and-push-ghcr.outputs.sha }}
+          PREBUILT_API_IMAGE: ${{ needs.build-and-push-ghcr.outputs.api_image }}
+          PREBUILT_WEB_IMAGE: ${{ needs.build-and-push-ghcr.outputs.web_image }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GHCR_READ_TOKEN || secrets.GITHUB_TOKEN }}
+          RUN_MIGRATION: ${{ github.event.inputs.run_migration == true && '1' || '0' }}
+          FORCE_DEPLOY: ${{ github.event.inputs.force_deploy == true && '1' || '0' }}
+          SKIP_PUBLIC_DOMAIN_CHECK: ${{ github.event.inputs.skip_public_domain_check == true && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/deploy_key -p "$VPS_PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "${VPS_USER}@${VPS_HOST}" \
+            "REPO_DIR='${REPO_DIR}' DOCKER_DIR='${DOCKER_DIR}' PUBLIC_DOMAIN_URL='${PUBLIC_DOMAIN_URL}' TARGET_COMMIT='${TARGET_COMMIT}' PREBUILT_API_IMAGE='${PREBUILT_API_IMAGE}' PREBUILT_WEB_IMAGE='${PREBUILT_WEB_IMAGE}' GHCR_USER='${GHCR_USER}' GHCR_TOKEN='${GHCR_TOKEN}' RUN_MIGRATION='${RUN_MIGRATION}' FORCE_DEPLOY='${FORCE_DEPLOY}' SKIP_PUBLIC_DOMAIN_CHECK='${SKIP_PUBLIC_DOMAIN_CHECK}' bash -s" <<'REMOTE_EOF'
+          set -euo pipefail
+          git -C "$REPO_DIR" fetch origin
+          TMP_SCRIPT="$(mktemp)"
+          trap 'rm -f "$TMP_SCRIPT"' EXIT
+          git -C "$REPO_DIR" show "${TARGET_COMMIT}:deploy-production.sh" > "$TMP_SCRIPT"
+          chmod +x "$TMP_SCRIPT"
+          IMAGE_SOURCE=ghcr bash "$TMP_SCRIPT"
+          REMOTE_EOF
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
