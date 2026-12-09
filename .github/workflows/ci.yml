@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  packages-and-api:
-    name: Packages & API (Build + Lint)
+  build-packages-api-web:
+    name: Build Packages, API & Web
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
@@ -32,23 +32,36 @@ jobs:
           pnpm exec prisma validate --schema=packages/database/prisma/schema.prisma
           pnpm db:generate
 
-      - name: Build & Lint shared package
+      - name: Build shared & database packages
         run: |
           pnpm --filter @marketingspa/shared build
-          pnpm --filter @marketingspa/shared lint
-
-      - name: Build & Lint database package
-        run: |
           pnpm --filter @marketingspa/database build
-          pnpm --filter @marketingspa/database lint
 
-      - name: Build & Lint API
+      - name: Build API
+        run: pnpm --filter @marketingspa/api build
+
+      - name: Check dark-theme CSS is up to date
         run: |
-          pnpm --filter @marketingspa/api build
-          pnpm --filter @marketingspa/api exec eslint "src/**/*.ts"
+          node scripts/build-dark-theme.cjs
+          git diff --exit-code apps/web/src/styles/dark-theme-utilities.css
 
-  web:
-    name: Web (Typecheck + Lint + Build)
+      - name: Build Web
+        env:
+          SKIP_PM2_WEB_RELOAD: "1"
+          DOCKER_BUILD: "true"
+          NEXT_TELEMETRY_DISABLED: "1"
+          NODE_ENV: production
+          NEXT_PUBLIC_APP_URL: https://aibeego.com
+          NEXT_PUBLIC_API_URL: https://aibeego.com
+          NEXT_PUBLIC_WS_URL: wss://aibeego.com
+          API_INTERNAL_URL: http://api:4000
+        run: pnpm --filter @marketingspa/web build
+
+      - name: Verify Landing Page Builder release bundle
+        run: node scripts/assert-landing-page-builder-release.cjs apps/web/.next
+
+  api-and-packages-lint:
+    name: Lint Shared, Database & API
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
@@ -68,31 +81,38 @@ jobs:
           pnpm db:generate
           pnpm --filter @marketingspa/shared build
 
-      - name: Check dark-theme CSS is up to date
+      - name: Lint shared, database, and API
         run: |
-          node scripts/build-dark-theme.cjs
-          git diff --exit-code apps/web/src/styles/dark-theme-utilities.css
+          pnpm exec eslint "packages/shared/src/**/*.ts"
+          pnpm exec eslint "packages/database/src/**/*.ts"
+          pnpm exec eslint "apps/api/src/**/*.ts"
+
+  web-typecheck-and-lint:
+    name: Typecheck & Lint Web
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client & build shared
+        run: |
+          pnpm db:generate
+          pnpm --filter @marketingspa/shared build
 
       - name: Typecheck Web
         run: pnpm --filter @marketingspa/web exec tsc --noEmit
 
       - name: Lint Web
         run: pnpm --filter @marketingspa/web exec eslint src --ext .ts,.tsx
-
-      - name: Build Web
-        env:
-          SKIP_PM2_WEB_RELOAD: "1"
-          DOCKER_BUILD: "true"
-          NEXT_TELEMETRY_DISABLED: "1"
-          NODE_ENV: production
-          NEXT_PUBLIC_APP_URL: https://aibeego.com
-          NEXT_PUBLIC_API_URL: https://aibeego.com
-          NEXT_PUBLIC_WS_URL: wss://aibeego.com
-          API_INTERNAL_URL: http://api:4000
-        run: pnpm --filter @marketingspa/web build
-
-      - name: Verify Landing Page Builder release bundle
-        run: node scripts/assert-landing-page-builder-release.cjs apps/web/.next
 
   worker:
     name: Worker (Build + Lint)
@@ -119,7 +139,7 @@ jobs:
       - name: Build & Lint Worker
         run: |
           pnpm --filter @marketingspa/worker build
-          pnpm --filter @marketingspa/worker lint
+          pnpm exec eslint "apps/worker/src/**/*.ts"
 
   unit-tests:
     name: Offline Unit Tests
