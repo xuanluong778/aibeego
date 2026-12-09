@@ -46,7 +46,7 @@ export const marketingMissionApprovalSnapshotSchema = z.object({
   missionId: z.string().uuid(),
   projectId: z.string().uuid(),
   organizationId: z.string().uuid(),
-  strategy: z.record(z.unknown()),
+  strategy: z.record(z.string(), z.unknown()),
   assets: z.array(
     z.object({
       module: z.string(),
@@ -56,7 +56,7 @@ export const marketingMissionApprovalSnapshotSchema = z.object({
       adapter: z.string().optional(),
     }),
   ),
-  budget: z.record(z.unknown()),
+  budget: z.record(z.string(), z.unknown()),
   channels: z.array(z.string()),
   kpi: z.unknown().optional(),
   confidence: z.unknown().optional(),

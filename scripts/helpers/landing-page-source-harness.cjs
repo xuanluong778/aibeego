@@ -233,6 +233,7 @@ function harness(locked = false, hidden = false) {
     'toggleElementHidden',
     'hideCanvasElements',
     'updateBlock',
+    'applyNestedBlockField',
     'toggleBlockLock',
     'blurInspectorEditors',
     'undo',
@@ -248,6 +249,7 @@ function harness(locked = false, hidden = false) {
   ctx.decideDraftRecovery = evaluate(definition(recoverySource, 'decideDraftRecovery'), ctx);
   ctx.isSectionLevelElement = evaluate(definition(selectionSource, 'isSectionLevelElement'), ctx);
   ctx.inspectorTextFieldKey = evaluate(definition(fieldSource, 'inspectorTextFieldKey'), ctx);
+  ctx.escCssAttr = evaluate(definition(rendererSource, 'escCssAttr'), ctx);
   ctx.buildElementHiddenCss = evaluate(definition(rendererSource, 'buildElementHiddenCss'), ctx);
   ctx.canvasActionRef = {
     current: {

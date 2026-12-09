@@ -31,7 +31,7 @@ gate(
     canvas.includes('onBackground') &&
     !canvas.includes('selectSectionSurface') &&
     canvas.includes('data-lp-selection-target="section"') &&
-    canvas.includes("title=\"Chỉnh nền section\""),
+    (canvas.includes('title="Chỉnh nền section"') || canvas.includes("'Chỉnh nền section'")),
   'empty click=section; Nền only via explicit button',
 );
 

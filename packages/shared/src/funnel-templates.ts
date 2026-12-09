@@ -72,7 +72,7 @@ export const funnelTemplateNodeSchema = z.object({
       y: z.number(),
     })
     .optional(),
-  meta: z.record(z.unknown()).optional(),
+  meta: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const funnelTemplateConnectionSchema = z.object({

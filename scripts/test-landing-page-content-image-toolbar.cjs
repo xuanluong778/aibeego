@@ -22,8 +22,8 @@ gate(
   toolbar.includes("variant?: 'section' | 'image'") &&
     toolbar.includes("isImage ? 'Ảnh' : 'Nền'") &&
     toolbar.includes('data-lp-image-toolbar') &&
-    canvas.includes("variant=\"image\"") &&
-    canvas.includes('showImageToolbar'),
+    canvas.includes('onContentImageAction') &&
+    canvas.includes('getContentImageMeta'),
   'ẢNH portal toolbar on content image select',
 );
 

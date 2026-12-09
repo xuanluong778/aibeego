@@ -14,6 +14,7 @@ const {
   calls,
   definition,
   evaluate,
+  jsxCallback,
   harness,
   clock,
   snapshot,
@@ -56,7 +57,7 @@ async function main() {
   assert.equal(trace.length, 1, 'publish waits for the existing autosave');
   release();
   await inflight;
-  assert.equal(await publishing, 'fixture');
+  assert.equal(await publishing, '/p/fixture');
   assert.deepEqual(trace, [
     '/landing-pages/p/autosave',
     '/landing-pages/p/autosave',
@@ -88,10 +89,13 @@ async function main() {
   const live = harness();
   const start = snapshot(live.specRef.current);
   live.specRef.current.blocks[0].headline = 'Live ref newer than closure';
-  for (const name of ['setTheme', 'applyAiToBlockField'])
-    live[name] = evaluate(definition(builder, name), live);
+  live.applyAiToBlockField = evaluate(definition(builder, 'applyAiToBlockField'), live);
   const theme = Object.keys(shared.LANDING_PAGE_THEME_PRESETS).at(-1);
-  live.setTheme(theme);
+  evaluate(jsxCallback(builder, 'LandingPageInspectorGlobalDesign', 'onChange'), live)({
+    ...start,
+    theme,
+    themeTokens: { ...shared.LANDING_PAGE_THEME_PRESETS[theme] },
+  });
   assert.equal(live.specRef.current.blocks[0].headline, 'Live ref newer than closure');
   assert.equal(live.specRef.current.theme, theme);
   const themed = snapshot(live.specRef.current);

@@ -57,7 +57,7 @@ gate(
 gate(
   'FREE_DRAG_XY_ROOM',
   drag.includes('dragH + 560') &&
-    drag.includes('movingTop + s.height + 240') &&
+    /movingTop\s*\+\s*(?:s\.height|sess\.height|dragH)\s*\+\s*240/.test(drag) &&
     /maxX0|surfaceRect\.width - dragW/.test(drag) &&
     drag.includes('preserveBoxSize: true') &&
     !/function\s+measureTightFreeSize/.test(drag),

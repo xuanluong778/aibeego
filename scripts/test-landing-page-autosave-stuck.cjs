@@ -145,6 +145,14 @@ async function main() {
     DOMException,
     Error,
     process: { env: {} },
+    authStorage: {
+      getSessionEpoch: () => 0,
+      getAccessToken: () => null,
+      setAccessToken() {},
+      clear() {},
+    },
+    workContextHeaders: () => ({}),
+    abortIfSessionEpochChanged: () => {},
     getStoredAffiliateRef: () => null,
     fetch: async () => {
       throw abort;
@@ -207,6 +215,8 @@ async function main() {
     ...require('./helpers/landing-page-source-harness.cjs').shared,
     THEME_MAP: {},
     NotFoundException: Error,
+    BadRequestException: Error,
+    assertLpChatbotOrgTrialAllowed: () => {},
     createHash: require('node:crypto').createHash,
   });
   const revision = require('./helpers/landing-page-source-harness.cjs').revisionSource;
@@ -247,7 +257,7 @@ async function main() {
     },
   };
   const result = await autosave.call(receiver, { organizationId: 'org' }, 'p', {
-    draftSpec: {},
+    draftSpec: { blocks: [] },
     baseRevision: 10,
     clientRevision: 11,
   });

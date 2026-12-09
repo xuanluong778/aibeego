@@ -36,8 +36,8 @@ export const autoApplyPreWriteResultSchema = z.object({
   allowed: z.boolean(),
   failedStep: autoApplyPreWriteStepSchema.optional(),
   reasons: z.array(z.string()),
-  steps: z.record(z.object({ ok: z.boolean(), detail: z.string().optional() })),
-  rollbackSnapshot: z.record(z.unknown()).optional(),
+  steps: z.record(z.string(), z.object({ ok: z.boolean(), detail: z.string().optional() })),
+  rollbackSnapshot: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type AutoApplyPreWriteResult = z.infer<typeof autoApplyPreWriteResultSchema>;

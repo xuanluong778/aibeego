@@ -257,7 +257,8 @@ gate(
 
 gate(
   'SCOPE_SAFE',
-  nextCfg.includes('module.exports = nextConfig') &&
+  (nextCfg.includes('module.exports = nextConfig') ||
+    (nextCfg.includes('module.exports = (phase)') && nextCfg.includes('return nextConfig'))) &&
     sidebar.includes("label: 'Nút bấm'") &&
     sidebar.includes("label: 'Hình ảnh'") &&
     sidebar.includes("label: 'Video'"),

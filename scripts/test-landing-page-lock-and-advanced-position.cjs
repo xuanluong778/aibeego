@@ -64,7 +64,17 @@ async function main() {
       evaluate(reorderProps[0].initializer.expression.getText(canvas), locked),
       !sectionLocked,
     );
-    assert.equal(evaluate(definition(menu, 'editDisabled'), locked), sectionLocked);
+    for (const actions of [
+      { selectedBlock: { locked: sectionLocked } },
+      { selectionLocked: sectionLocked, canEditSelection: !sectionLocked },
+    ]) {
+      const menuCtx = harness(sectionLocked);
+      menuCtx.actions = actions;
+      menuCtx.count = 1;
+      menuCtx.locked = evaluate(definition(menu, 'locked'), menuCtx);
+      assert.equal(menuCtx.locked, sectionLocked);
+      assert.equal(evaluate(definition(menu, 'editable'), menuCtx), !sectionLocked);
+    }
   }
   console.log('PASS LOCK_UI_DISABLE');
 

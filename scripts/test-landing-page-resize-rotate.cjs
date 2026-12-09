@@ -77,7 +77,7 @@ gate(
   'UNDO_KEEP_SELECT',
   builder.includes('commitBlockFreeLayout') &&
     builder.includes('pushHistory') &&
-    drag.includes('const flowH = Math.round(s.lastH)') &&
+    /(?:const|let)\s+flowH\s*=\s*Math\.round\(s\.lastH\)/.test(drag) &&
     drag.includes('height: flowH') &&
     drag.includes('rotate: normalizeRotate(s.lastRotate)') &&
     !drag.includes('onDeselect'),

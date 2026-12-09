@@ -36,7 +36,7 @@ gate(
 
 gate(
   'CHILD_LAYOUT_PRESERVED',
-  free.includes('never union-of-text-nodes') &&
+  (free.includes('never union-of-text-nodes') || free.includes('Do NOT union direct shell children')) &&
     free.includes('Math.round(box.width)') &&
     free.includes('Math.round(box.height)'),
   'section size from shell rect, not text-node union',

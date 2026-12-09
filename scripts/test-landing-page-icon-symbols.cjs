@@ -76,7 +76,7 @@ gate(
 gate(
   'NO_FEATURES_HIJACK',
   !sidebar.includes("item.id === 'video' || item.id === 'icon'") &&
-    sidebar.includes("item.id === 'video' ? item.type"),
+    /item\.id === 'video'\s*\?\s*\{\s*kind:\s*'block-type',\s*type:\s*item\.type/.test(sidebar),
   'Biểu tượng no longer drag-inserts Features block',
 );
 

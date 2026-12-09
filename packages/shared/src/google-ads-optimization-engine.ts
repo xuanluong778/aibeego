@@ -108,7 +108,7 @@ export const optimizationProposalSchema = z.object({
     adGroupId: z.string().optional(),
   }),
   reason: z.string().max(2000),
-  evidence: z.record(z.unknown()),
+  evidence: z.record(z.string(), z.unknown()),
   confidence: z.number().min(0).max(1),
   currentValue: z.unknown(),
   proposedValue: z.unknown(),

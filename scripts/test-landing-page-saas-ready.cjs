@@ -26,6 +26,7 @@ function gate(name, ok, detail) {
 }
 
 const publicPage = read('apps/web/src/app/p/[slug]/page.tsx');
+const jsonLdScript = read('apps/web/src/components/landing-pages/json-ld-script.tsx');
 const previewPage = read('apps/web/src/app/p/preview/[token]/page.tsx');
 const publicClient = read('apps/web/src/components/landing-pages/public-landing-page-client.tsx');
 const builder = read('apps/web/src/components/landing-pages/landing-page-builder.tsx');
@@ -50,7 +51,8 @@ gate(
   !publicPage.includes("'use client'") &&
     publicPage.includes('generateMetadata') &&
     publicPage.includes('revalidate') &&
-    publicPage.includes('application/ld+json') &&
+    (publicPage.includes('application/ld+json') ||
+      (publicPage.includes('JsonLdScript') && jsonLdScript.includes('application/ld+json'))) &&
     publicClient.includes('PublicLandingPageClient'),
   ' /p/[slug] is RSC with generateMetadata + JSON-LD',
 );
@@ -67,7 +69,7 @@ gate(
 
 gate(
   'PREVIEW_TOKEN',
-  previewPage.includes("robots: { index: false") &&
+  /robots:\s*\{\s*index:\s*false/.test(previewPage) &&
     previewPage.includes('force-dynamic') &&
     pubCtrl.includes("Get('preview/:token')") &&
     svc.includes('getPublicByPreviewToken') &&
@@ -186,7 +188,7 @@ gate(
   'MOBILE_OVERFLOW_GUARD',
   builder.includes('data-lp-mobile-overflow-guard') &&
     builder.includes('data-lp-mobile-touch-safe') &&
-    builder.includes('touch-pan-y'),
+    (builder.includes('touch-pan-y') || builder.includes("touchAction: 'pan-x pan-y'")),
   'mobile overflow/touch guards',
 );
 

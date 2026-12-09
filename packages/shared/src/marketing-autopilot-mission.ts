@@ -65,7 +65,7 @@ export const marketingMissionStepStateSchema = z.object({
   startedAt: z.string().optional(),
   finishedAt: z.string().optional(),
   error: z.string().optional(),
-  meta: z.record(z.unknown()).optional(),
+  meta: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type MarketingMissionStepState = z.infer<typeof marketingMissionStepStateSchema>;

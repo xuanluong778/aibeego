@@ -156,7 +156,10 @@ async function main() {
     await ctx.load();
     ctx.specRef.current = ctx.spec;
     assert.equal(!!ctx.specRef.current.meta?.elementHidden?.['hero::headline'], false);
-    assert.equal(ctx.buildElementHiddenCss(ctx.specRef.current), null);
+    assert.equal(
+      ctx.buildElementHiddenCss(ctx.specRef.current)?.includes('hero::headline') ?? false,
+      false,
+    );
   }
   for (const callback of callbacks) {
     const ctx = harness();

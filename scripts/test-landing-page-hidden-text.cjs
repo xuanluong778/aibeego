@@ -17,10 +17,9 @@ const spec = { meta: { elementHidden: { 'hero::subheadline': true } } };
 // Exact legacy selector responsible for the video's blank text node.
 const oldCss =
   '[data-lp-block-id="hero"] [data-lp-inline-field="subheadline"]{display:none!important}';
-const newCss = evaluate(
-  definition(rendererSource, 'buildElementHiddenCss'),
-  vm.createContext({}),
-)(spec);
+const hiddenCssCtx = vm.createContext({});
+hiddenCssCtx.escCssAttr = evaluate(definition(rendererSource, 'escCssAttr'), hiddenCssCtx);
+const newCss = evaluate(definition(rendererSource, 'buildElementHiddenCss'), hiddenCssCtx)(spec);
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({
