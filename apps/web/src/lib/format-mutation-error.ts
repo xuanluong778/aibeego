@@ -4,11 +4,7 @@ import type { TranslateParams } from '@/i18n/types';
 type TranslateFn = (key: string, params?: TranslateParams) => string;
 
 /** Hiển thị message từ mutation error, gồm chi tiết validation nếu có */
-export function formatMutationError(
-  error: unknown,
-  fallback = '',
-  t?: TranslateFn,
-): string {
+export function formatMutationError(error: unknown, fallback = '', t?: TranslateFn): string {
   const tr = t ?? ((k: string) => k);
   if (!error) return fallback;
   if (error instanceof ApiError) {

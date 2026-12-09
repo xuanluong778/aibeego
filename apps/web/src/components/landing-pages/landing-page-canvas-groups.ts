@@ -192,7 +192,9 @@ export function writeCanvasGroups(
       const style = { ...block.style },
         rows = groups.filter((g) => g.ownerId === block.id);
       if (rows.length)
-        style.lpElementGroups = JSON.stringify(rows.map(({ ownerId, ...row }) => row));
+        style.lpElementGroups = JSON.stringify(
+          rows.map(({ id, boxKey, members }) => ({ id, boxKey, members })),
+        );
       else delete style.lpElementGroups;
       return { ...block, style } as LandingPageBlock;
     }),

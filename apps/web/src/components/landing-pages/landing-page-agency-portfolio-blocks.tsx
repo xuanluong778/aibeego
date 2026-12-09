@@ -104,7 +104,10 @@ export function AgencyPortfolioBlock({
       if (vars[variable]) style[property] = vars[variable]!;
     }
     // A saved item fill can differ from both the theme surface and its section.
-    const colors = readableSurfaceColors(vars['--lp-item-box-bg-color'], block.background || spec.themeTokens?.surface);
+    const colors = readableSurfaceColors(
+      vars['--lp-item-box-bg-color'],
+      block.background || spec.themeTokens?.surface,
+    );
     if (colors && !vars['--lp-item-box-bg-image']) {
       style['--lp-card-ink'] = colors.ink;
       style['--lp-card-muted'] = colors.muted;
@@ -172,13 +175,17 @@ export function AgencyPortfolioBlock({
       <Icon name="arrow" />
     </a>
   );
-  const navLinks = resolveHeaderLinks(block.type === 'Header' ? block.body : '', spec.blocks, block.id);
+  const navLinks = resolveHeaderLinks(
+    block.type === 'Header' ? block.body : '',
+    spec.blocks,
+    block.id,
+  );
   const nav = (mobile = false) => (
     <nav
       className={mobile ? 'container mobile-nav open' : 'desktop-nav'}
       aria-label={mobile ? 'Menu di động' : 'Điều hướng chính'}
     >
-      {navLinks.map(({label, href}, i) => {
+      {navLinks.map(({ label, href }, i) => {
         return (
           <a
             key={i}
@@ -205,7 +212,8 @@ export function AgencyPortfolioBlock({
         ? text(
             'headline',
             block.type === 'Process' &&
-              block.headline === 'Bốn bước phối hợp.' && spec.meta?.fieldSources?.[block.id + '.headline'] !== 'user' &&
+              block.headline === 'Bốn bước phối hợp.' &&
+              spec.meta?.fieldSources?.[block.id + '.headline'] !== 'user' &&
               block.items.length !== 4
               ? `${block.items.length} bước phối hợp.`
               : block.headline,
@@ -269,49 +277,65 @@ export function AgencyPortfolioBlock({
   switch (block.type) {
     case 'Header':
       return (
-        <LandingPageFixedHeader blockId={block.id} disabled={Boolean(canvas)} background={block.background}>
-        <header
-          ref={headerRef}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              setMenuOpen(false);
-              headerRef.current?.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
-            }
-          }}
-          className="header"
-          id="top"
-          style={landingPageSectionSurfaceStyle(block)}
+        <LandingPageFixedHeader
+          blockId={block.id}
+          disabled={Boolean(canvas)}
+          background={block.background}
         >
-          <div className="container header-inner">
-            <div className="brand">
-              {block.imageUrl ? media(block.imageUrl, block.headline || '', 'image', {fit:'contain',...block.imageStyle}) : <Mark />}
-              <span>
-                {text('headline', block.headline, 'span')}
-                <small>{text('subheadline', block.subheadline, 'span')}</small>
+          <header
+            ref={headerRef}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                setMenuOpen(false);
+                headerRef.current?.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
+              }
+            }}
+            className="header"
+            id="top"
+            style={landingPageSectionSurfaceStyle(block)}
+          >
+            <div className="container header-inner">
+              <div className="brand">
+                {block.imageUrl ? (
+                  media(block.imageUrl, block.headline || '', 'image', {
+                    fit: 'contain',
+                    ...block.imageStyle,
+                  })
+                ) : (
+                  <Mark />
+                )}
+                <span>
+                  {text('headline', block.headline, 'span')}
+                  <small>{text('subheadline', block.subheadline, 'span')}</small>
+                </span>
+              </div>
+              {nav()}
+              <span className="header-cta">
+                {link(
+                  block.ctaLabel || '',
+                  block.ctaUrl || '#lead-form',
+                  'btn-primary',
+                  'ctaLabel',
+                )}
               </span>
+              <button
+                className="menu-toggle"
+                type="button"
+                aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
+                aria-expanded={menuOpen}
+                aria-controls={'menu-' + block.id}
+                onClick={() => setMenuOpen((v) => !v)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setMenuOpen(false);
+                }}
+              >
+                <Icon name="menu" />
+              </button>
             </div>
-            {nav()}
-            <span className="header-cta">
-              {link(block.ctaLabel || '', block.ctaUrl || '#lead-form', 'btn-primary', 'ctaLabel')}
-            </span>
-            <button
-              className="menu-toggle"
-              type="button"
-              aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
-              aria-expanded={menuOpen}
-              aria-controls={'menu-' + block.id}
-              onClick={() => setMenuOpen((v) => !v)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setMenuOpen(false);
-              }}
-            >
-              <Icon name="menu" />
-            </button>
-          </div>
-          <div id={'menu-' + block.id} hidden={!menuOpen}>
-            {menuOpen ? nav(true) : null}
-          </div>
-        </header>
+            <div id={'menu-' + block.id} hidden={!menuOpen}>
+              {menuOpen ? nav(true) : null}
+            </div>
+          </header>
         </LandingPageFixedHeader>
       );
     case 'Hero':
@@ -478,9 +502,17 @@ export function AgencyPortfolioBlock({
         'pricing',
         <div className="container">
           {head('CÁCH HỢP TÁC', true)}
-          <div className="pricing-grid" data-lp-free-surface="1"
-            style={block.plans.filter(plan => !spec.meta?.elementHidden?.[`${block.id}::item:${plan.id}`]).length === 1
-              ? { gridTemplateColumns: 'minmax(0, 1fr)', maxWidth: '36rem', marginInline: 'auto' } : undefined}>
+          <div
+            className="pricing-grid"
+            data-lp-free-surface="1"
+            style={
+              block.plans.filter(
+                (plan) => !spec.meta?.elementHidden?.[`${block.id}::item:${plan.id}`],
+              ).length === 1
+                ? { gridTemplateColumns: 'minmax(0, 1fr)', maxWidth: '36rem', marginInline: 'auto' }
+                : undefined
+            }
+          >
             {block.plans.map((p, i) => (
               <ItemReorderChrome
                 blockId={block.id}

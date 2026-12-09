@@ -67,10 +67,7 @@ export function resolveHeroComposition(
   return 'centered';
 }
 
-export function resolveListComposition(
-  type: LandingPageBlockType,
-  rawVariant: unknown,
-): string {
+export function resolveListComposition(type: LandingPageBlockType, rawVariant: unknown): string {
   const v = canonicalBlockVariant(type, rawVariant);
   if (type === 'Gallery') {
     if (v === 'default') return 'grid';
@@ -81,9 +78,7 @@ export function resolveListComposition(
 }
 
 /** designFamily → soft visual defaults (never reorders sections). Keep in sync with shared design-tokens. */
-export function designFamilyTokenOverrides(
-  familyRaw: unknown,
-): Partial<LandingPageThemeTokens> {
+export function designFamilyTokenOverrides(familyRaw: unknown): Partial<LandingPageThemeTokens> {
   const family = resolveDesignFamily(familyRaw);
   const map: Record<LandingPageDesignFamily, Partial<LandingPageThemeTokens>> = {
     editorial: {
@@ -231,14 +226,12 @@ export function mergeDesignFamilyTokens(
   const baseIsDark = baseLum != null && baseLum < 0.35;
   if (baseIsDark) {
     // Preserve dark industry palettes — family must not paint light canvas/surface over them.
-    const {
-      canvas: _c,
-      surface: _s,
-      surfaceAlt: _sa,
-      background: _b,
-      gradient: _g,
-      ...safeOver
-    } = over;
+    const safeOver = { ...over };
+    delete safeOver.canvas;
+    delete safeOver.surface;
+    delete safeOver.surfaceAlt;
+    delete safeOver.background;
+    delete safeOver.gradient;
     return { ...tokens, ...safeOver };
   }
   return { ...tokens, ...over };
@@ -309,7 +302,11 @@ function hexRelativeLuminance(hex: string | undefined): number | null {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((hex || '').trim());
   if (!m || !m[1]) return null;
   let h = m[1];
-  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  if (h.length === 3)
+    h = h
+      .split('')
+      .map((c) => c + c)
+      .join('');
   const r = parseInt(h.slice(0, 2), 16) / 255;
   const g = parseInt(h.slice(2, 4), 16) / 255;
   const b = parseInt(h.slice(4, 6), 16) / 255;
@@ -323,7 +320,8 @@ export function extendedTokenStyle(tokens: LandingPageThemeTokens): CSSPropertie
   const fonts = resolveFontPairing(tokens.fontFamily || 'system-ui, sans-serif');
   // Card / forced-light section ink — derived from theme surface luminance.
   // Prefer token.text when it already contrasts; otherwise fall back to AA ink.
-  const surfaceLum = hexRelativeLuminance(tokens.surface) ?? hexRelativeLuminance(tokens.background);
+  const surfaceLum =
+    hexRelativeLuminance(tokens.surface) ?? hexRelativeLuminance(tokens.background);
   const surfaceIsDark = surfaceLum != null && surfaceLum < 0.35;
   const canvasLum = hexRelativeLuminance(tokens.canvas) ?? surfaceLum;
   const canvasIsDark = canvasLum != null && canvasLum < 0.35;
@@ -335,9 +333,7 @@ export function extendedTokenStyle(tokens: LandingPageThemeTokens): CSSPropertie
     if (lum == null) return '#ffffff';
     return lum < 0.179 ? '#ffffff' : '#0B1220';
   })();
-  const mutedSafe = canvasIsDark
-    ? tokens.muted || '#CBD5E1'
-    : tokens.muted || mutedOnLight;
+  const mutedSafe = canvasIsDark ? tokens.muted || '#CBD5E1' : tokens.muted || mutedOnLight;
   return {
     ['--lp-text-on-light' as string]: textOnLight,
     ['--lp-muted-on-light' as string]: mutedOnLight,
@@ -373,7 +369,8 @@ export function extendedTokenStyle(tokens: LandingPageThemeTokens): CSSPropertie
     ['--lp-radius-lg' as string]: tokens.radiusLg || `calc(${tokens.radius} + 6px)`,
     ['--lp-radius-pill' as string]: tokens.radiusPill || '9999px',
     ['--lp-shadow-sm' as string]: tokens.shadowSm || '0 4px 14px rgba(15, 23, 42, 0.06)',
-    ['--lp-shadow-md' as string]: tokens.shadowMd || tokens.shadow || '0 12px 36px rgba(15, 23, 42, 0.10)',
+    ['--lp-shadow-md' as string]:
+      tokens.shadowMd || tokens.shadow || '0 12px 36px rgba(15, 23, 42, 0.10)',
     ['--lp-shadow-lg' as string]: tokens.shadowLg || '0 24px 60px rgba(15, 23, 42, 0.14)',
     ['--lp-button-style' as string]: tokens.buttonStyle || 'solid',
     ['--lp-image-treatment' as string]: tokens.imageTreatment || 'photo-real',

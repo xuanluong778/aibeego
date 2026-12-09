@@ -34,9 +34,7 @@ function normalizeContentFormState(state: ContentFormState): ContentFormState {
   const adObjective = normalizeAdObjective(state.adObjective as string);
   const opt = AD_OBJECTIVE_OPTIONS.find((o) => o.value === adObjective);
   const adPostKind: AdPostKind =
-    state.adPostKind === 'service' || state.adPostKind === 'product'
-      ? state.adPostKind
-      : 'product';
+    state.adPostKind === 'service' || state.adPostKind === 'product' ? state.adPostKind : 'product';
   return {
     ...state,
     adPostKind,
@@ -409,7 +407,8 @@ export function savePersonalWorkspaceDraft(
             content: existing.content,
             videoScript:
               typeof existing.videoScript === 'string' ? existing.videoScript : draft.videoScript,
-            videoHook: typeof existing.videoHook === 'string' ? existing.videoHook : draft.videoHook,
+            videoHook:
+              typeof existing.videoHook === 'string' ? existing.videoHook : draft.videoHook,
             scoreResult: draft.scoreResult ?? existing.scoreResult ?? null,
             videoAnalysis: draft.videoAnalysis ?? existing.videoAnalysis ?? null,
             policySnapshot: draft.policySnapshot ?? existing.policySnapshot ?? null,
@@ -639,9 +638,9 @@ export function saveAdWorkspaceDraft(
             policy: draft.policy ?? existing.policy ?? null,
             videoAnalysis: draft.videoAnalysis ?? existing.videoAnalysis ?? null,
             lastGeneratedAt: draft.lastGeneratedAt ?? existing.lastGeneratedAt,
-            variants: draft.variants?.length ? draft.variants : existing.variants ?? [],
-            hooks: draft.hooks?.length ? draft.hooks : existing.hooks ?? [],
-            ctas: draft.ctas?.length ? draft.ctas : existing.ctas ?? [],
+            variants: draft.variants?.length ? draft.variants : (existing.variants ?? []),
+            hooks: draft.hooks?.length ? draft.hooks : (existing.hooks ?? []),
+            ctas: draft.ctas?.length ? draft.ctas : (existing.ctas ?? []),
             headline: draft.headline ?? existing.headline,
             shortDescription: draft.shortDescription ?? existing.shortDescription,
             mediaSuggestions: draft.mediaSuggestions?.length
@@ -881,7 +880,7 @@ export function saveAdvancedWorkspaceDraft(
             variantTab: draft.variantTab || existing.variantTab || 'main',
             titleOptions: draft.titleOptions?.length
               ? draft.titleOptions
-              : existing.titleOptions ?? [],
+              : (existing.titleOptions ?? []),
           };
         }
       }

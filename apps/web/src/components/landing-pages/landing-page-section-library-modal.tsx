@@ -5,13 +5,7 @@
  * Cards + right panel use lazy scaled LandingPageRenderer (not wireframes).
  */
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, X } from 'lucide-react';
 import type { LandingPageTheme, LandingPageThemeTokens } from '@marketingspa/shared';
@@ -81,10 +75,7 @@ export function LandingPageSectionLibraryModal({
     };
   }, [open, onClose]);
 
-  const filtered = useMemo(
-    () => searchSectionLibraryTemplates(query, category),
-    [query, category],
-  );
+  const filtered = useMemo(() => searchSectionLibraryTemplates(query, category), [query, category]);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -92,10 +83,7 @@ export function LandingPageSectionLibraryModal({
     if (filtered[0]) setPreviewId(filtered[0].id);
   }, [query, category, filtered]);
 
-  const visible = useMemo(
-    () => filtered.slice(0, visibleCount),
-    [filtered, visibleCount],
-  );
+  const visible = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
 
   useEffect(() => {
     if (!open) return;
@@ -158,8 +146,8 @@ export function LandingPageSectionLibraryModal({
               THƯ VIỆN SECTION
             </h2>
             <p className="text-[11px] text-zinc-500">
-              {LP_SECTION_LIBRARY_TEMPLATES.length} mẫu thiết kế · {filtered.length} đang lọc · preview
-              thật (lazy)
+              {LP_SECTION_LIBRARY_TEMPLATES.length} mẫu thiết kế · {filtered.length} đang lọc ·
+              preview thật (lazy)
             </p>
           </div>
           <div className="relative hidden min-w-[220px] flex-1 max-w-sm sm:block">
@@ -311,13 +299,10 @@ export function LandingPageSectionLibraryModal({
                 </button>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto p-3">
-                <LandingPageSectionLibraryPreview
-                  template={preview}
-                  size="panel"
-                  eager
-                />
+                <LandingPageSectionLibraryPreview template={preview} size="panel" eager />
                 <p className="mt-3 text-[10px] leading-relaxed text-zinc-400">
-                  Khi <strong>Thêm section</strong>, bố cục, nội dung và màu sắc của mẫu được giữ nguyên.
+                  Khi <strong>Thêm section</strong>, bố cục, nội dung và màu sắc của mẫu được giữ
+                  nguyên.
                 </p>
               </div>
               <div className="border-t border-zinc-100 p-3">
@@ -345,7 +330,9 @@ export function LandingPageSectionLibraryModal({
             <header className="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold text-zinc-900">{lightbox.label}</div>
-                <div className="mt-0.5 truncate text-[11px] text-zinc-500">{lightbox.description}</div>
+                <div className="mt-0.5 truncate text-[11px] text-zinc-500">
+                  {lightbox.description}
+                </div>
               </div>
               <button
                 type="button"
@@ -419,15 +406,7 @@ function CatBtn({
   );
 }
 
-function Chip({
-  active,
-  onClick,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-}) {
+function Chip({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
   return (
     <button
       type="button"
@@ -469,11 +448,7 @@ function TemplateCard({
       onMouseEnter={onSelect}
       onFocus={onSelect}
     >
-      <LandingPageSectionLibraryPreview
-        template={template}
-        rootEl={rootEl}
-        size="card"
-      />
+      <LandingPageSectionLibraryPreview template={template} rootEl={rootEl} size="card" />
       <div className="space-y-0.5 px-2.5 py-2">
         <div className="truncate text-[12px] font-semibold text-zinc-900">{template.label}</div>
         <div className="truncate text-[10px] text-zinc-500">

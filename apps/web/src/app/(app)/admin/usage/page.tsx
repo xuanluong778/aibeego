@@ -85,9 +85,7 @@ export default function AdminUsagePage() {
                   <td className="px-3 py-2 text-right">{row.usage.images}</td>
                   <td className="px-3 py-2 text-right">{row.usage.chatbot.aiReplies}</td>
                   <td className="px-3 py-2 text-right">{row.usage.leads}</td>
-                  <td className="px-3 py-2 text-right">
-                    {formatCurrency(row.usage.ads.spend)}
-                  </td>
+                  <td className="px-3 py-2 text-right">{formatCurrency(row.usage.ads.spend)}</td>
                   <td className="px-3 py-2 text-right">
                     {row.usage.cost.creditDebits}
                     <div className="text-[10px] text-muted-foreground">

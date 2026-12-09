@@ -71,7 +71,11 @@ export default function SalesStocktakePage() {
   const isDraft = st?.status === 'DRAFT';
 
   const varianceTotal = useMemo(
-    () => lines.reduce((s, l) => s + (Number(draftCounts[l.productId] ?? l.countedQty) - l.systemQty), 0),
+    () =>
+      lines.reduce(
+        (s, l) => s + (Number(draftCounts[l.productId] ?? l.countedQty) - l.systemQty),
+        0,
+      ),
     [lines, draftCounts],
   );
 
@@ -79,28 +83,28 @@ export default function SalesStocktakePage() {
     <div className="space-y-6 pb-8">
       <PageHeader title={t('nav.salesStocktake')} description={t('sales.stocktakeDesc')}>
         {canStocktake ? (
-        <Button
-          type="button"
-          className="bg-[#F97316] text-white"
-          disabled={create.isPending}
-          onClick={() => {
-            setMsg('');
-            setErr('');
-            create.mutate(
-              {},
-              {
-                onSuccess: (row: { id: string }) => {
-                  setMsg(t('sales.stocktakeCreated'));
-                  setSelectedId(row.id);
-                  void list.refetch();
+          <Button
+            type="button"
+            className="bg-[#F97316] text-white"
+            disabled={create.isPending}
+            onClick={() => {
+              setMsg('');
+              setErr('');
+              create.mutate(
+                {},
+                {
+                  onSuccess: (row: { id: string }) => {
+                    setMsg(t('sales.stocktakeCreated'));
+                    setSelectedId(row.id);
+                    void list.refetch();
+                  },
+                  onError: (e) => setErr(formatMutationError(e, t('sales.stockFailed'))),
                 },
-                onError: (e) => setErr(formatMutationError(e, t('sales.stockFailed'))),
-              },
-            );
-          }}
-        >
-          {t('sales.newStocktake')}
-        </Button>
+              );
+            }}
+          >
+            {t('sales.newStocktake')}
+          </Button>
         ) : null}
       </PageHeader>
 
@@ -111,23 +115,23 @@ export default function SalesStocktakePage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-white">{t('sales.reconcileTitle')}</h2>
           {canAdjustStock ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={reconcileFix.isPending || reconcile.data?.ok}
-            onClick={() => {
-              reconcileFix.mutate(undefined, {
-                onSuccess: () => {
-                  setMsg(t('sales.reconcileFixed'));
-                  void reconcile.refetch();
-                },
-                onError: (e) => setErr(formatMutationError(e, t('sales.stockFailed'))),
-              });
-            }}
-          >
-            {t('sales.reconcileFix')}
-          </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={reconcileFix.isPending || reconcile.data?.ok}
+              onClick={() => {
+                reconcileFix.mutate(undefined, {
+                  onSuccess: () => {
+                    setMsg(t('sales.reconcileFixed'));
+                    void reconcile.refetch();
+                  },
+                  onError: (e) => setErr(formatMutationError(e, t('sales.stockFailed'))),
+                });
+              }}
+            >
+              {t('sales.reconcileFix')}
+            </Button>
           ) : null}
         </div>
         {reconcile.isLoading ? <LoadingState /> : null}
@@ -306,8 +310,7 @@ export default function SalesStocktakePage() {
                             setMsg(t('sales.stocktakeSaved'));
                             void detail.refetch();
                           },
-                          onError: (e) =>
-                            setErr(formatMutationError(e, t('sales.stockFailed'))),
+                          onError: (e) => setErr(formatMutationError(e, t('sales.stockFailed'))),
                         },
                       );
                     }}
@@ -340,8 +343,7 @@ export default function SalesStocktakePage() {
                                 setErr(formatMutationError(e, t('sales.stockFailed'))),
                             });
                           },
-                          onError: (e) =>
-                            setErr(formatMutationError(e, t('sales.stockFailed'))),
+                          onError: (e) => setErr(formatMutationError(e, t('sales.stockFailed'))),
                         },
                       );
                     }}
@@ -359,8 +361,7 @@ export default function SalesStocktakePage() {
                           void list.refetch();
                           setSelectedId(null);
                         },
-                        onError: (e) =>
-                          setErr(formatMutationError(e, t('sales.stockFailed'))),
+                        onError: (e) => setErr(formatMutationError(e, t('sales.stockFailed'))),
                       })
                     }
                   >

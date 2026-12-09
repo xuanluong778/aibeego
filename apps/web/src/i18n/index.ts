@@ -1,11 +1,6 @@
 import { en } from './dictionaries/en';
 import { vi } from './dictionaries/vi';
-import {
-  DEFAULT_UI_LOCALE,
-  type Dictionary,
-  type TranslateParams,
-  type UiLocale,
-} from './types';
+import { DEFAULT_UI_LOCALE, type Dictionary, type TranslateParams, type UiLocale } from './types';
 
 export type { Dictionary, TranslateParams, UiLocale } from './types';
 export { DEFAULT_UI_LOCALE, UI_LOCALES, isUiLocale } from './types';
@@ -37,11 +32,7 @@ function interpolate(template: string, params?: TranslateParams): string {
  * Fallback chain: requested locale → vi (always) → key string.
  * When locale is `en`, missing keys fall back to `vi` then the key.
  */
-export function translate(
-  locale: UiLocale,
-  key: string,
-  params?: TranslateParams,
-): string {
+export function translate(locale: UiLocale, key: string, params?: TranslateParams): string {
   const path = key.split('.').filter(Boolean);
   if (path.length === 0) return key;
 

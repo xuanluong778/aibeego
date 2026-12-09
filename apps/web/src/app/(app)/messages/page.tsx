@@ -50,7 +50,13 @@ function deliveryStatusLabel(
 ) {
   const ch = (channel || '').toLowerCase();
   const via =
-    ch === 'zalo' ? 'Zalo' : ch === 'facebook' ? 'Messenger' : ch === 'website' ? 'Website' : 'kênh';
+    ch === 'zalo'
+      ? 'Zalo'
+      : ch === 'facebook'
+        ? 'Messenger'
+        : ch === 'website'
+          ? 'Website'
+          : 'kênh';
   if (failed || status === 'FAILED') return `Thất bại · ${via}`;
   const s = String(status || '').toUpperCase();
   if (s === 'SENDING' || s === 'PROCESSING') return 'Đang gửi…';
@@ -209,9 +215,7 @@ export default function MessagesPage() {
               <EmptyState
                 title={t('inbox.emptyConversations')}
                 description={
-                  channel === 'zalo'
-                    ? t('inbox.emptyZaloHint')
-                    : t('inbox.emptyMessengerHint')
+                  channel === 'zalo' ? t('inbox.emptyZaloHint') : t('inbox.emptyMessengerHint')
                 }
               />
             ) : (
@@ -293,13 +297,10 @@ export default function MessagesPage() {
                   <div className="flex min-w-0 items-center gap-2">
                     <ChatbotVisitorAvatar
                       name={
-                        conversation.data.customer?.name ||
-                        conversation.data.visitorName ||
-                        'Khách'
+                        conversation.data.customer?.name || conversation.data.visitorName || 'Khách'
                       }
                       src={
-                        conversation.data.customer?.avatarUrl ||
-                        conversation.data.visitorAvatarUrl
+                        conversation.data.customer?.avatarUrl || conversation.data.visitorAvatarUrl
                       }
                       size={32}
                     />
@@ -314,9 +315,7 @@ export default function MessagesPage() {
                           conversation.data.zaloOa?.oaName ||
                           conversation.data.channelRef ||
                           channelLabel(conversation.data.channel)}
-                        {conversation.data.humanTakeover
-                          ? ' · AI tạm dừng'
-                          : ' · AI đang trả lời'}
+                        {conversation.data.humanTakeover ? ' · AI tạm dừng' : ' · AI đang trả lời'}
                       </p>
                     </div>
                   </div>
@@ -326,9 +325,7 @@ export default function MessagesPage() {
                         size="sm"
                         variant="outline"
                         disabled={takeover.isPending}
-                        onClick={() =>
-                          takeover.mutate({ id: conversationId, resumeBot: true })
-                        }
+                        onClick={() => takeover.mutate({ id: conversationId, resumeBot: true })}
                       >
                         Bật lại AI
                       </Button>
@@ -337,9 +334,7 @@ export default function MessagesPage() {
                         size="sm"
                         variant="outline"
                         disabled={takeover.isPending}
-                        onClick={() =>
-                          takeover.mutate({ id: conversationId, resumeBot: false })
-                        }
+                        onClick={() => takeover.mutate({ id: conversationId, resumeBot: false })}
                       >
                         Tiếp quản
                       </Button>
@@ -396,7 +391,9 @@ export default function MessagesPage() {
                               : statusLabel
                                 ? `${statusLabel} · `
                                 : ''}
-                            {!failed ? formatDateTime(m.createdAt) : ` · ${formatDateTime(m.createdAt)}`}
+                            {!failed
+                              ? formatDateTime(m.createdAt)
+                              : ` · ${formatDateTime(m.createdAt)}`}
                           </p>
                         </div>
                       </div>

@@ -236,13 +236,7 @@ function PaymentOrderBody({
         )}
 
         <dl className="min-w-0 space-y-0 text-sm">
-          <Row
-            label="Mã đơn"
-            value={order.code}
-            copyKey="code"
-            copied={copied}
-            onCopy={onCopy}
-          />
+          <Row label="Mã đơn" value={order.code} copyKey="code" copied={copied} onCopy={onCopy} />
           <Row
             label="Số tiền"
             value={`${formatCurrency(order.amountVnd)}`}
@@ -395,10 +389,7 @@ function TrialCard({
             Dùng thử còn dưới 24 giờ. Nâng cấp ngay để không bị gián đoạn.
           </p>
         )}
-        <Button
-          className="mt-4 bg-heading text-white hover:bg-heading/90 hover:text-white"
-          asChild
-        >
+        <Button className="mt-4 bg-heading text-white hover:bg-heading/90 hover:text-white" asChild>
           <a href="#plans">Nâng cấp ngay</a>
         </Button>
       </section>
@@ -417,10 +408,7 @@ function TrialCard({
             Kết thúc lúc {formatDateTime(trial.trialEndsAt)}
           </p>
         )}
-        <Button
-          className="mt-4 bg-heading text-white hover:bg-heading/90 hover:text-white"
-          asChild
-        >
+        <Button className="mt-4 bg-heading text-white hover:bg-heading/90 hover:text-white" asChild>
           <a href="#plans">Thanh toán ngay</a>
         </Button>
       </section>
@@ -545,9 +533,13 @@ function PricingPageInner() {
   return (
     <div id="pricing-redesign" className="mx-auto max-w-7xl space-y-7 pb-12">
       <header className="space-y-3 text-center">
-        <p className="text-sm font-medium tracking-wide text-emerald-300">Ai Bee Go — Basic · Pro · VIP</p>
+        <p className="text-sm font-medium tracking-wide text-emerald-300">
+          Ai Bee Go — Basic · Pro · VIP
+        </p>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('pricing.title')}</h1>
-        <p className="mx-auto max-w-2xl text-muted-foreground">Basic để bắt đầu · Pro để tự động hóa · VIP để mở rộng quy mô.</p>
+        <p className="mx-auto max-w-2xl text-muted-foreground">
+          Basic để bắt đầu · Pro để tự động hóa · VIP để mở rộng quy mô.
+        </p>
         {reason === 'trial_expired' && (
           <p className="mx-auto max-w-2xl rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
             Thời gian dùng thử đã kết thúc. Vui lòng thanh toán để tiếp tục sử dụng Ai Bee Go.
@@ -576,19 +568,32 @@ function PricingPageInner() {
 
       <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Kỳ thanh toán">
         {BILLING_MONTHS.map((months) => (
-          <Button key={months} variant={billingMonths === months ? 'default' : 'outline'}
-            aria-pressed={billingMonths === months} onClick={() => setBillingMonths(months)}>
+          <Button
+            key={months}
+            variant={billingMonths === months ? 'default' : 'outline'}
+            aria-pressed={billingMonths === months}
+            onClick={() => setBillingMonths(months)}
+          >
             {months} tháng{months === 12 ? ' · Tiết kiệm 2 tháng' : ''}
           </Button>
         ))}
       </div>
       {entitlements?.scheduled?.map((scheduled) => (
-        <p key={scheduled.startsAt} className="rounded-lg border border-teal-300 bg-teal-50 p-3 text-sm text-teal-900">
+        <p
+          key={scheduled.startsAt}
+          className="rounded-lg border border-teal-300 bg-teal-50 p-3 text-sm text-teal-900"
+        >
           Đã thanh toán {scheduled.name}. Bắt đầu lúc {formatDateTime(scheduled.startsAt)}.
         </p>
       ))}
-      {sorted.length === 0 && <p className="text-center text-muted-foreground">Chưa có gói cho kỳ thanh toán này.</p>}
-      <PricingPlanOverview plans={sorted} pending={createOrder.isPending} onChoose={plan => void register(plan)} />
+      {sorted.length === 0 && (
+        <p className="text-center text-muted-foreground">Chưa có gói cho kỳ thanh toán này.</p>
+      )}
+      <PricingPlanOverview
+        plans={sorted}
+        pending={createOrder.isPending}
+        onChoose={(plan) => void register(plan)}
+      />
 
       <PaymentModal
         orderId={activeOrderId}

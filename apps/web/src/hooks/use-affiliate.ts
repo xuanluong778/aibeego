@@ -26,8 +26,7 @@ export function useAffiliateReferrals(page = 1) {
 export function useAffiliateCommissions(page = 1, status?: string) {
   return useQuery({
     queryKey: ['affiliate', 'commissions', page, status],
-    queryFn: () =>
-      apiClient(`/affiliate/commissions?${qs({ page, status, pageSize: 20 })}`),
+    queryFn: () => apiClient(`/affiliate/commissions?${qs({ page, status, pageSize: 20 })}`),
   });
 }
 
@@ -136,7 +135,12 @@ export function useAdminAffiliateMut() {
       onSuccess: inv,
     }),
     setRate: useMutation({
-      mutationFn: (b: { id: string; customRate: number; reason: string; allowRenewalCommission?: boolean }) =>
+      mutationFn: (b: {
+        id: string;
+        customRate: number;
+        reason: string;
+        allowRenewalCommission?: boolean;
+      }) =>
         apiClient(`/admin/affiliate/partners/${b.id}/rate`, {
           method: 'PATCH',
           body: JSON.stringify(b),

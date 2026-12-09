@@ -46,10 +46,7 @@ import {
   POLICY_SEVERITY_STYLE,
   POLICY_STATUS_STYLE,
 } from '@/lib/facebook-policy-ui';
-import {
-  createHistoryId,
-  saveContentHistoryItem,
-} from '@/lib/content-marketing-form';
+import { createHistoryId, saveContentHistoryItem } from '@/lib/content-marketing-form';
 import { buildLiveAiPayload, sendToAutoPost } from '@/lib/auto-post-ai-marketing-bridge';
 import { FacebookPolicyStatusBadge } from './facebook-policy-status-badge';
 import type {
@@ -70,8 +67,6 @@ const BUCKET_ORDER: PolicyFindingBucket[] = [
   'Targeting',
 ];
 
-const emptyForm = (): FacebookPolicyCheckPayload => formFieldsFromInitial(null);
-
 export type CheckContentAdsInitial = Partial<FacebookPolicyCheckPayload> & {
   mode?: PolicyCheckMode;
   importUrl?: string;
@@ -86,7 +81,10 @@ export function CheckContentAdsPanel({
 }: {
   initial?: CheckContentAdsInitial | null;
   compact?: boolean;
-  onSnapshotChange?: (snapshot: ContentPolicySnapshot | null, form: FacebookPolicyCheckPayload) => void;
+  onSnapshotChange?: (
+    snapshot: ContentPolicySnapshot | null,
+    form: FacebookPolicyCheckPayload,
+  ) => void;
   onClose?: () => void;
 }) {
   const router = useRouter();
@@ -169,17 +167,13 @@ export function CheckContentAdsPanel({
       };
       setForm(next);
       if (res.insufficientData) {
-        setMsg(
-          `${res.message || 'INSUFFICIENT_DATA'} ${(res.warnings || []).join(' ')}`.trim(),
-        );
+        setMsg(`${res.message || 'INSUFFICIENT_DATA'} ${(res.warnings || []).join(' ')}`.trim());
       } else if ((res.primaryText || '').trim()) {
         setMsg(
           `Đã lấy nội dung (${res.sourceType}${res.pageName ? ` · ${res.pageName}` : ''}) — ${(res.primaryText || '').trim().length} ký tự. Kiểm tra rồi bấm Kiểm tra Content Ads. ${(res.warnings || []).join(' ')}`.trim(),
         );
       } else {
-        setMsg(
-          `Import xong nhưng thiếu caption. ${(res.warnings || []).join(' ')}`.trim(),
-        );
+        setMsg(`Import xong nhưng thiếu caption. ${(res.warnings || []).join(' ')}`.trim());
       }
     } catch (err) {
       setMsg(formatMutationError(err) || 'Import URL thất bại');
@@ -220,8 +214,8 @@ export function CheckContentAdsPanel({
     setPendingApply(null);
     const hasText = Boolean(
       (form.primaryText || '').trim() ||
-        (form.headline || '').trim() ||
-        (form.description || '').trim(),
+      (form.headline || '').trim() ||
+      (form.description || '').trim(),
     );
     if (!hasText && !(form.imageOcrText || '').trim() && !(form.transcript || '').trim()) {
       setMsg('Nhập nội dung (tiêu đề / nội dung chính) trước khi kiểm tra.');
@@ -241,9 +235,7 @@ export function CheckContentAdsPanel({
 
   const handleRewriteSelected = async (all: boolean) => {
     setMsg('');
-    const targets = all
-      ? activeFindings
-      : activeFindings.filter((f) => selectedIds.has(f.id));
+    const targets = all ? activeFindings : activeFindings.filter((f) => selectedIds.has(f.id));
     if (!targets.length) {
       setMsg('Chọn ít nhất một lỗi có nội dung thay thế.');
       return;
@@ -344,7 +336,11 @@ export function CheckContentAdsPanel({
     if (gate.level === 'confirm' && !window.confirm(gate.message)) return;
     sendToAutoPost(
       router,
-      buildLiveAiPayload('ad', form.headline || form.productService || 'Bài đăng', form.primaryText || ''),
+      buildLiveAiPayload(
+        'ad',
+        form.headline || form.productService || 'Bài đăng',
+        form.primaryText || '',
+      ),
     );
   };
 
@@ -379,7 +375,12 @@ export function CheckContentAdsPanel({
   };
 
   return (
-    <div className={cn('space-y-5', compact ? 'p-1' : 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6')}>
+    <div
+      className={cn(
+        'space-y-5',
+        compact ? 'p-1' : 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6',
+      )}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
@@ -500,7 +501,10 @@ export function CheckContentAdsPanel({
         <div className="space-y-3">
           <div className="space-y-1.5">
             <Label>Tiêu đề</Label>
-            <Input value={form.headline ?? ''} onChange={(e) => patch({ headline: e.target.value })} />
+            <Input
+              value={form.headline ?? ''}
+              onChange={(e) => patch({ headline: e.target.value })}
+            />
           </div>
           <div className="space-y-1.5">
             <Label>Nội dung chính</Label>
@@ -624,7 +628,13 @@ export function CheckContentAdsPanel({
           <GitCompare className="mr-2 h-4 w-4" />
           So sánh trước và sau
         </Button>
-        <Button type="button" variant="outline" className="text-white" disabled={busy} onClick={handleCheck}>
+        <Button
+          type="button"
+          variant="outline"
+          className="text-white"
+          disabled={busy}
+          onClick={handleCheck}
+        >
           Kiểm tra lại
         </Button>
         <Button type="button" variant="outline" className="text-white" onClick={handleCopy}>
@@ -654,7 +664,9 @@ export function CheckContentAdsPanel({
             <Textarea rows={6} readOnly value={compareBefore} />
           </div>
           <div>
-            <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Sau (chưa áp dụng)</p>
+            <p className="mb-1 text-xs font-semibold uppercase text-slate-500">
+              Sau (chưa áp dụng)
+            </p>
             <Textarea
               rows={6}
               value={compareAfter}
@@ -722,7 +734,8 @@ export function CheckContentAdsPanel({
                   rel="noreferrer"
                   className="text-xs underline"
                 >
-                  {result.policyMeta.policyCode} · v{result.policyMeta.policyVersion} — nguồn chính sách
+                  {result.policyMeta.policyCode} · v{result.policyMeta.policyVersion} — nguồn chính
+                  sách
                 </a>
               ) : null}
             </div>
@@ -764,8 +777,7 @@ export function CheckContentAdsPanel({
                         “{f.evidence || f.excerpt}”
                       </p>
                       <p className="mt-2">
-                        <span className="font-medium">Lý do:</span>{' '}
-                        {f.explanation || f.reason}
+                        <span className="font-medium">Lý do:</span> {f.explanation || f.reason}
                       </p>
                       <p>
                         <span className="font-medium">Cách xử lý:</span>{' '}

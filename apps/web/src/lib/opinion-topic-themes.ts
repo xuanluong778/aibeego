@@ -537,11 +537,9 @@ export const OPINION_TOPIC_GROUPS: OpinionTopicGroup[] = [
   ),
 ];
 
-export const OPINION_TOPIC_GROUP_LABELS: Record<OpinionTopicGroupId, string> =
-  Object.fromEntries(OPINION_TOPIC_GROUPS.map((g) => [g.id, g.label])) as Record<
-    OpinionTopicGroupId,
-    string
-  >;
+export const OPINION_TOPIC_GROUP_LABELS: Record<OpinionTopicGroupId, string> = Object.fromEntries(
+  OPINION_TOPIC_GROUPS.map((g) => [g.id, g.label]),
+) as Record<OpinionTopicGroupId, string>;
 
 export function getOpinionTopicGroup(id?: string | null): OpinionTopicGroup | null {
   if (!id) return null;

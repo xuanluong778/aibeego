@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { LandingPageColorPickerPopover } from './landing-page-color-picker-popover';
 import type { LandingPageSpec } from '@marketingspa/shared';
@@ -44,7 +43,8 @@ export function LandingPageThemeSwitcher({ spec, onChange, aiSuggested }: Props)
   });
 
   const activeId = useMemo(() => {
-    if (isLandingPageQuickThemeId(spec.meta?.themePreset)) return spec.meta!.themePreset as LandingPageQuickThemeId;
+    if (isLandingPageQuickThemeId(spec.meta?.themePreset))
+      return spec.meta!.themePreset as LandingPageQuickThemeId;
     return selected === 'custom' ? 'custom' : selected;
   }, [spec.meta?.themePreset, selected]);
 
@@ -126,7 +126,9 @@ export function LandingPageThemeSwitcher({ spec, onChange, aiSuggested }: Props)
   return (
     <div className="space-y-2 rounded-lg border border-white/10 p-2" data-lp-theme-switcher>
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wide opacity-60">Quick Theme</div>
+        <div className="text-[10px] font-semibold uppercase tracking-wide opacity-60">
+          Quick Theme
+        </div>
         {aiSuggested ? (
           <button
             type="button"
@@ -155,7 +157,9 @@ export function LandingPageThemeSwitcher({ spec, onChange, aiSuggested }: Props)
                 applyPreset(p.id);
               }}
               className={`rounded-md border p-1.5 text-left transition ${
-                active ? 'border-white/50 ring-1 ring-white/30' : 'border-white/10 hover:border-white/25'
+                active
+                  ? 'border-white/50 ring-1 ring-white/30'
+                  : 'border-white/10 hover:border-white/25'
               }`}
             >
               <div className="mb-1 flex h-5 overflow-hidden rounded-sm">
@@ -209,7 +213,13 @@ export function LandingPageThemeSwitcher({ spec, onChange, aiSuggested }: Props)
       ) : null}
 
       <div className="flex flex-wrap gap-1.5">
-        <Button size="sm" variant="outline" className="h-7 px-2 text-[10px]" onClick={applyCustom} disabled={selected !== 'custom' && activeId !== 'custom'}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 px-2 text-[10px]"
+          onClick={applyCustom}
+          disabled={selected !== 'custom' && activeId !== 'custom'}
+        >
           Apply
         </Button>
         <Button size="sm" variant="outline" className="h-7 px-2 text-[10px]" onClick={undo}>

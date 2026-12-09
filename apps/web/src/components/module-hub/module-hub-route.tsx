@@ -24,12 +24,7 @@ export function ModuleHubRoute({
   const t = useT();
   const hub = getModuleHubById(hubId);
   if (!hub) {
-    return (
-      <EmptyState
-        title={t('moduleHub.missing')}
-        description={t('moduleHub.missingDesc')}
-      />
-    );
+    return <EmptyState title={t('moduleHub.missing')} description={t('moduleHub.missingDesc')} />;
   }
   return (
     <ModuleHubPage

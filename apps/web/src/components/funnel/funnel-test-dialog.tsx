@@ -36,8 +36,8 @@ export function FunnelTestDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-            <DialogTitle>{t('funnel.testForm')}</DialogTitle>
-            <DialogDescription>{t('funnel.testFormDesc')}</DialogDescription>
+          <DialogTitle>{t('funnel.testForm')}</DialogTitle>
+          <DialogDescription>{t('funnel.testFormDesc')}</DialogDescription>
         </DialogHeader>
         {detail.isLoading ? (
           <LoadingState message={t('funnel.loadingForm')} />

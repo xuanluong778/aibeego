@@ -1,16 +1,9 @@
-import type {
-  SubscriptionTier,
-  SubscriptionUpgradeVariant,
-} from '@marketingspa/shared';
+import type { SubscriptionTier, SubscriptionUpgradeVariant } from '@marketingspa/shared';
 import type { TranslateParams } from '@/i18n/types';
 
 type TFn = (key: string, params?: TranslateParams) => string;
 
-export function localizedPlanLabel(
-  t: TFn,
-  tier: SubscriptionTier,
-  trialDays = 3,
-): string {
+export function localizedPlanLabel(t: TFn, tier: SubscriptionTier, trialDays = 3): string {
   const catalog = /^(BASIC|VIP)_(1|6|12)M$/.exec(tier);
   if (catalog) return `${catalog[1] === 'BASIC' ? 'Basic' : 'VIP'} · ${catalog[2]} tháng`;
   switch (tier) {
@@ -30,10 +23,7 @@ export function localizedPlanLabel(
   }
 }
 
-export function localizedUpgradeLabel(
-  t: TFn,
-  variant: SubscriptionUpgradeVariant,
-): string {
+export function localizedUpgradeLabel(t: TFn, variant: SubscriptionUpgradeVariant): string {
   switch (variant) {
     case 'compare_plans':
       return 'Xem các gói';

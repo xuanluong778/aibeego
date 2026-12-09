@@ -8,10 +8,7 @@ import {
   type LandingPageCanvasElementKey,
   type LandingPageCanvasHandlers,
 } from './landing-page-canvas-ux';
-import {
-  FreeTransformChrome,
-  type FreeResizeHandle,
-} from './landing-page-free-drag';
+import { FreeTransformChrome, type FreeResizeHandle } from './landing-page-free-drag';
 import './landing-page-countdown.css';
 import { LandingPagePriceComparison } from './landing-page-price-comparison';
 import { InlineEditable } from './landing-page-canvas-ux';
@@ -54,18 +51,13 @@ function CountdownCellChrome({
   const element = `countdown:${label.toLowerCase()}` as LandingPageCanvasElementKey;
   const selected =
     handlers.selection?.blockId === blockId && handlers.selection.element === element;
-  const {
-    freeDrag,
-    bindShellRef,
-    shellStyle,
-    consumePointerUpForDrag,
-    showTransformChrome,
-  } = useCanvasElementFreeDrag({
-    blockId,
-    field,
-    handlers,
-    selected: Boolean(selected),
-  });
+  const { freeDrag, bindShellRef, shellStyle, consumePointerUpForDrag, showTransformChrome } =
+    useCanvasElementFreeDrag({
+      blockId,
+      field,
+      handlers,
+      selected: Boolean(selected),
+    });
   const pointerRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
   return (
@@ -86,7 +78,11 @@ function CountdownCellChrome({
           : '[@media(hover:hover)]:hover:outline [@media(hover:hover)]:hover:outline-1 [@media(hover:hover)]:hover:outline-dashed [@media(hover:hover)]:hover:outline-[#F97316]/40'
       }`}
       onPointerDown={(e) => {
-        if ((e.target as HTMLElement | null)?.closest?.('[data-lp-resize-handle],[data-lp-rotate-handle]')) {
+        if (
+          (e.target as HTMLElement | null)?.closest?.(
+            '[data-lp-resize-handle],[data-lp-rotate-handle]',
+          )
+        ) {
           return;
         }
         if (e.button !== 0) return;
@@ -144,13 +140,27 @@ function wrapCell(
 ) {
   if (!canvas) {
     return (
-      <div key={label} data-lp-countdown-unit={label} className={className} style={style} data-lp-motion-key={`countdown:${label.toLowerCase()}`} data-lp-motion-field={`countdownCell:${label}`}>
+      <div
+        key={label}
+        data-lp-countdown-unit={label}
+        className={className}
+        style={style}
+        data-lp-motion-key={`countdown:${label.toLowerCase()}`}
+        data-lp-motion-field={`countdownCell:${label}`}
+      >
         {children}
       </div>
     );
   }
   return (
-    <CountdownCellChrome key={label} blockId={blockId} label={label} handlers={canvas} className={className} style={style}>
+    <CountdownCellChrome
+      key={label}
+      blockId={blockId}
+      label={label}
+      handlers={canvas}
+      className={className}
+      style={style}
+    >
       {children}
     </CountdownCellChrome>
   );
@@ -189,10 +199,11 @@ function LandingPageCountdownClock({
     return () => window.clearInterval(id);
   }, [previewParts]);
 
-  const live: Parts = nowMs === null ? { days: 0, hours: 0, minutes: 0, seconds: 0, expired: false } : calcParts(block.endsAt, nowMs);
-  const parts: Parts = previewParts
-    ? { ...previewParts, expired: false }
-    : live;
+  const live: Parts =
+    nowMs === null
+      ? { days: 0, hours: 0, minutes: 0, seconds: 0, expired: false }
+      : calcParts(block.endsAt, nowMs);
+  const parts: Parts = previewParts ? { ...previewParts, expired: false } : live;
   const style = block.styleVariant || 'boxes';
   const cellBlockId = blockId || block.id;
 
@@ -201,7 +212,10 @@ function LandingPageCountdownClock({
     if (behavior === 'hide') return null;
     if (behavior === 'message') {
       return (
-        <div className="text-center text-base font-semibold" style={{ color: 'var(--lp-secondary)' }}>
+        <div
+          className="text-center text-base font-semibold"
+          style={{ color: 'var(--lp-secondary)' }}
+        >
           {block.expireMessage || 'Đã kết thúc'}
         </div>
       );
@@ -256,7 +270,11 @@ function LandingPageCountdownClock({
 
   if (style === 'minimal') {
     return (
-      <p className="text-center text-sm tabular-nums" style={{ color: 'var(--lp-muted)' }} aria-live="polite">
+      <p
+        className="text-center text-sm tabular-nums"
+        style={{ color: 'var(--lp-muted)' }}
+        aria-live="polite"
+      >
         {cells.map((c, i) => (
           <span key={c.label}>
             {wrapCell(
@@ -277,14 +295,7 @@ function LandingPageCountdownClock({
   }
 
   if (isCountdownLaunchStyle(style)) {
-    return (
-      <LaunchClock
-        styleId={style}
-        cells={cells}
-        cellBlockId={cellBlockId}
-        canvas={canvas}
-      />
-    );
+    return <LaunchClock styleId={style} cells={cells} cellBlockId={cellBlockId} canvas={canvas} />;
   }
 
   return (
@@ -326,7 +337,10 @@ function LandingPageCountdownClock({
 
 export function LandingPageCountdownLive(props: Parameters<typeof LandingPageCountdownClock>[0]) {
   const { block, canvas, primary } = props;
-  const isExpired = () => block.clockMode !== 'offer' && Number.isFinite(Date.parse(block.endsAt)) && Date.parse(block.endsAt) <= Date.now();
+  const isExpired = () =>
+    block.clockMode !== 'offer' &&
+    Number.isFinite(Date.parse(block.endsAt)) &&
+    Date.parse(block.endsAt) <= Date.now();
   const [expired, setExpired] = useState(false);
   useEffect(() => {
     setExpired(isExpired());
@@ -334,26 +348,81 @@ export function LandingPageCountdownLive(props: Parameters<typeof LandingPageCou
     const timer = window.setInterval(() => setExpired(isExpired()), 1000);
     return () => window.clearInterval(timer);
   }, [block.endsAt, block.clockMode, block.price]);
-  return <>
-    {block.price && !expired && <div data-lp-countdown-offer style={{ marginBlock: '1.25rem', textAlign: 'center', containerType: 'inline-size', width: '100%', minWidth: 0 }}>
-      <LandingPagePriceComparison originalPrice={block.originalPrice} price={block.price} center />
-      <InlineEditable as="div" blockId={block.id} field="price" value={block.price} handlers={canvas}
-        blockStyle={(block.style || {}) as Record<string, unknown>} textRole="pricing"
-        className="lp-countdown-price"
-        style={{ fontSize: 'clamp(1.25rem, 9cqi, 3rem)', fontWeight: 900, lineHeight: 1.2, marginBottom: '1rem', overflowWrap: 'normal', wordBreak: 'normal', whiteSpace: 'nowrap' }} />
-      <a href={block.ctaUrl || '#lead-form'} onClick={event => {
-        if (canvas) { event.preventDefault(); return; }
-        if (!block.ctaUrl || block.ctaUrl === '#lead-form') {
-          const root = event.currentTarget.closest('[data-lp-canvas-root]') || document;
-          const form = root.querySelector('form');
-          if (form) { event.preventDefault(); form.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        }
-      }} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: '0.8rem 1.5rem', borderRadius: '0.75rem', background: primary, color: '#fff', fontWeight: 800, textDecoration: 'none', maxWidth: '100%', overflowWrap: 'anywhere' }}>
-        {block.ctaLabel || 'Đăng ký ngay'}
-      </a>
-    </div>}
-    {block.clockMode !== 'offer' && <LandingPageCountdownClock {...props} />}
-  </>;
+  return (
+    <>
+      {block.price && !expired && (
+        <div
+          data-lp-countdown-offer
+          style={{
+            marginBlock: '1.25rem',
+            textAlign: 'center',
+            containerType: 'inline-size',
+            width: '100%',
+            minWidth: 0,
+          }}
+        >
+          <LandingPagePriceComparison
+            originalPrice={block.originalPrice}
+            price={block.price}
+            center
+          />
+          <InlineEditable
+            as="div"
+            blockId={block.id}
+            field="price"
+            value={block.price}
+            handlers={canvas}
+            blockStyle={(block.style || {}) as Record<string, unknown>}
+            textRole="pricing"
+            className="lp-countdown-price"
+            style={{
+              fontSize: 'clamp(1.25rem, 9cqi, 3rem)',
+              fontWeight: 900,
+              lineHeight: 1.2,
+              marginBottom: '1rem',
+              overflowWrap: 'normal',
+              wordBreak: 'normal',
+              whiteSpace: 'nowrap',
+            }}
+          />
+          <a
+            href={block.ctaUrl || '#lead-form'}
+            onClick={(event) => {
+              if (canvas) {
+                event.preventDefault();
+                return;
+              }
+              if (!block.ctaUrl || block.ctaUrl === '#lead-form') {
+                const root = event.currentTarget.closest('[data-lp-canvas-root]') || document;
+                const form = root.querySelector('form');
+                if (form) {
+                  event.preventDefault();
+                  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: 48,
+              padding: '0.8rem 1.5rem',
+              borderRadius: '0.75rem',
+              background: primary,
+              color: '#fff',
+              fontWeight: 800,
+              textDecoration: 'none',
+              maxWidth: '100%',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {block.ctaLabel || 'Đăng ký ngay'}
+          </a>
+        </div>
+      )}
+      {block.clockMode !== 'offer' && <LandingPageCountdownClock {...props} />}
+    </>
+  );
 }
 
 function pad2(n: number) {
@@ -375,7 +444,8 @@ const SEG_ON: Record<string, string> = {
 
 function SevenSegDigit({ d }: { d: string }) {
   const on = SEG_ON[d] || '';
-  const fill = (id: string) => (on.includes(id) ? 'var(--cd-digit, #d6f25c)' : 'rgba(214,242,92,.07)');
+  const fill = (id: string) =>
+    on.includes(id) ? 'var(--cd-digit, #d6f25c)' : 'rgba(214,242,92,.07)';
   const bars: Array<[string, number, number, number, number]> = [
     ['a', 8, 2, 20, 6],
     ['f', 2, 9, 6, 18],
@@ -429,10 +499,17 @@ function LaunchClock({
   };
 
   const digit = (value: number) => (
-    <span className="lp-cd-digit" style={{ flexShrink: 0, textTransform: 'none' }}>{pad2(value)}</span>
+    <span className="lp-cd-digit" style={{ flexShrink: 0, textTransform: 'none' }}>
+      {pad2(value)}
+    </span>
   );
   const labelEl = (label: string) => (
-    <div className="lp-cd-unit-label" style={{ textTransform: 'none', letterSpacing: '0.01em', wordBreak: 'normal' }}>{label}</div>
+    <div
+      className="lp-cd-unit-label"
+      style={{ textTransform: 'none', letterSpacing: '0.01em', wordBreak: 'normal' }}
+    >
+      {label}
+    </div>
   );
   const lock = (size: string): React.CSSProperties => ({
     width: size,
@@ -447,16 +524,17 @@ function LaunchClock({
     overflow: 'hidden',
   });
 
-  const unit = (
-    cell: { label: string; value: number },
-    className: string,
-    inner: ReactNode,
-  ) =>
+  const unit = (cell: { label: string; value: number }, className: string, inner: ReactNode) =>
     wrapCell(cellBlockId, canvas, cell.label, className, undefined, inner);
 
   if (styleId === 'silver-minimal') {
     return (
-      <div className="lp-cd-clock" data-clock={styleId} style={{ '--lp-countdown-units': cells.length } as React.CSSProperties} aria-live="polite">
+      <div
+        className="lp-cd-clock"
+        data-clock={styleId}
+        style={{ '--lp-countdown-units': cells.length } as React.CSSProperties}
+        aria-live="polite"
+      >
         <div className="lp-cd-bar">
           {cells.map((c) =>
             unit(
@@ -475,7 +553,12 @@ function LaunchClock({
 
   if (styleId === 'opal-ribbon') {
     return (
-      <div className="lp-cd-clock" data-clock={styleId} style={{ '--lp-countdown-units': cells.length } as React.CSSProperties} aria-live="polite">
+      <div
+        className="lp-cd-clock"
+        data-clock={styleId}
+        style={{ '--lp-countdown-units': cells.length } as React.CSSProperties}
+        aria-live="polite"
+      >
         <div className="lp-cd-capsule">
           {cells.map((c) =>
             unit(
@@ -494,7 +577,12 @@ function LaunchClock({
 
   if (styleId === 'cobalt-orbit') {
     return (
-      <div className="lp-cd-clock" data-clock={styleId} style={{ '--lp-countdown-units': cells.length } as React.CSSProperties} aria-live="polite">
+      <div
+        className="lp-cd-clock"
+        data-clock={styleId}
+        style={{ '--lp-countdown-units': cells.length } as React.CSSProperties}
+        aria-live="polite"
+      >
         <div className="lp-cd-units">
           {cells.map((c, i) => (
             <span key={c.label} className="inline-flex items-end">
@@ -515,7 +603,12 @@ function LaunchClock({
   }
 
   return (
-    <div className="lp-cd-clock" data-clock={styleId} style={{ '--lp-countdown-units': cells.length } as React.CSSProperties} aria-live="polite">
+    <div
+      className="lp-cd-clock"
+      data-clock={styleId}
+      style={{ '--lp-countdown-units': cells.length } as React.CSSProperties}
+      aria-live="polite"
+    >
       <div className="lp-cd-units">
         {cells.map((c) => {
           if (styleId === 'amethyst-flip') {

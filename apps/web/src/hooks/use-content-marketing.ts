@@ -168,11 +168,11 @@ export function useContentMarketingMutations() {
     ...refreshCredits,
   });
 
-type IndustryBody = {
-  industryId?: string;
-  industryName?: string;
-  customIndustry?: string;
-};
+  type IndustryBody = {
+    industryId?: string;
+    industryName?: string;
+    customIndustry?: string;
+  };
 
   const checkPolicy = useMutation({
     mutationFn: (body: { content: string; platform?: string } & IndustryBody) =>
@@ -183,12 +183,14 @@ type IndustryBody = {
   });
 
   const score = useMutation({
-    mutationFn: (body: {
-      content: string;
-      platform?: string;
-      mode?: ContentStudioTab;
-      adObjective?: string;
-    } & IndustryBody) =>
+    mutationFn: (
+      body: {
+        content: string;
+        platform?: string;
+        mode?: ContentStudioTab;
+        adObjective?: string;
+      } & IndustryBody,
+    ) =>
       apiClient<ContentScoreResult & { policy: PolicyCheckResult }>(`${BASE}/score`, {
         method: 'POST',
         body: JSON.stringify(body),
@@ -222,12 +224,14 @@ type IndustryBody = {
   });
 
   const suggestInsights = useMutation({
-    mutationFn: (body: {
-      productService: string;
-      targetAudience?: string;
-      platform?: string;
-      adObjective?: string;
-    } & IndustryBody) =>
+    mutationFn: (
+      body: {
+        productService: string;
+        targetAudience?: string;
+        platform?: string;
+        adObjective?: string;
+      } & IndustryBody,
+    ) =>
       apiClient<AdInsightsSuggestion>(`${BASE}/suggest-insights`, {
         method: 'POST',
         body: JSON.stringify(body),
@@ -236,14 +240,16 @@ type IndustryBody = {
   });
 
   const suggestCta = useMutation({
-    mutationFn: (body: {
-      productService: string;
-      targetAudience?: string;
-      platform?: string;
-      offer?: string;
-      adObjective?: string;
-      adContentType?: string;
-    } & IndustryBody) =>
+    mutationFn: (
+      body: {
+        productService: string;
+        targetAudience?: string;
+        platform?: string;
+        offer?: string;
+        adObjective?: string;
+        adContentType?: string;
+      } & IndustryBody,
+    ) =>
       apiClient<AdCtaSuggestion>(`${BASE}/suggest-cta`, {
         method: 'POST',
         body: JSON.stringify(body),
@@ -288,11 +294,7 @@ type IndustryBody = {
   });
 
   const analyzeOpinionStory = useMutation({
-    mutationFn: async (body: {
-      sourceUrl?: string;
-      sourceText?: string;
-      transcript?: string;
-    }) => {
+    mutationFn: async (body: { sourceUrl?: string; sourceText?: string; transcript?: string }) => {
       // Prefer structured opinion/analyze; map to legacy OpinionStoryAnalysis for existing form.
       try {
         const res = await apiClient<OpinionAnalyzeResult>(`${BASE}/opinion/analyze`, {
@@ -307,10 +309,7 @@ type IndustryBody = {
           summary: res.sourceSummary || '',
           debateIssue: res.mainControversy || '',
           suggestedAngles: res.suggestedAngles || [],
-          keyPoints: [...(res.confirmedFacts || []), ...(res.unverifiedClaims || [])].slice(
-            0,
-            8,
-          ),
+          keyPoints: [...(res.confirmedFacts || []), ...(res.unverifiedClaims || [])].slice(0, 8),
           source: (res.analysisSource === 'ai' ? 'ai' : 'template') as 'ai' | 'template',
           _full: res,
         } satisfies OpinionStoryAnalysis & { _full?: OpinionAnalyzeResult };
@@ -390,10 +389,7 @@ type IndustryBody = {
   });
 
   const scoreOpinionNaturalness = useMutation({
-    mutationFn: (body: {
-      content: string;
-      contentType?: 'facebook_post' | 'video_script';
-    }) =>
+    mutationFn: (body: { content: string; contentType?: 'facebook_post' | 'video_script' }) =>
       apiClient<OpinionNaturalnessResult>(`${BASE}/opinion/score-naturalness`, {
         method: 'POST',
         body: JSON.stringify(body),
@@ -412,10 +408,10 @@ type IndustryBody = {
       currentDebateIssue?: string;
       currentValue?: string;
     }) =>
-      apiClient<{ options: string[]; source: 'ai' | 'template' }>(
-        `${BASE}/opinion/suggest-field`,
-        { method: 'POST', body: JSON.stringify(body) },
-      ),
+      apiClient<{ options: string[]; source: 'ai' | 'template' }>(`${BASE}/opinion/suggest-field`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
     ...refreshCredits,
   });
 
@@ -461,11 +457,7 @@ type IndustryBody = {
   });
 
   const importFacebookPolicyUrl = useMutation({
-    mutationFn: (body: {
-      url: string;
-      urlKind?: FacebookPolicyUrlKind;
-      fanpageId?: string;
-    }) =>
+    mutationFn: (body: { url: string; urlKind?: FacebookPolicyUrlKind; fanpageId?: string }) =>
       apiClient<FacebookPolicyImportResult>(`${BASE}/facebook-policy/import-url`, {
         method: 'POST',
         body: JSON.stringify(body),
@@ -487,10 +479,7 @@ type IndustryBody = {
       if (body.transcript) fd.append('transcript', body.transcript);
       if (body.file) fd.append('file', body.file);
       if (body.thumbnail) fd.append('thumbnail', body.thumbnail);
-      return apiUpload<FacebookPolicyMediaAnalysis>(
-        `${BASE}/facebook-policy/analyze-media`,
-        fd,
-      );
+      return apiUpload<FacebookPolicyMediaAnalysis>(`${BASE}/facebook-policy/analyze-media`, fd);
     },
     ...refreshCredits,
   });
@@ -505,10 +494,12 @@ type IndustryBody = {
   });
 
   const rewriteAdvanced = useMutation({
-    mutationFn: (body: AdvancedFormState & {
-      previousArticle?: string;
-      channel?: 'main' | 'facebook' | 'website' | 'ads';
-    }) =>
+    mutationFn: (
+      body: AdvancedFormState & {
+        previousArticle?: string;
+        channel?: 'main' | 'facebook' | 'website' | 'ads';
+      },
+    ) =>
       apiClient<AdvancedArticleResult>(`${BASE}/advanced/rewrite`, {
         method: 'POST',
         body: JSON.stringify(body),
@@ -517,12 +508,14 @@ type IndustryBody = {
   });
 
   const optimizeAdvancedCta = useMutation({
-    mutationFn: (body: {
-      finalArticle: string;
-      ctaType: string;
-      productService?: string;
-      articleGoal?: string;
-    } & IndustryBody) =>
+    mutationFn: (
+      body: {
+        finalArticle: string;
+        ctaType: string;
+        productService?: string;
+        articleGoal?: string;
+      } & IndustryBody,
+    ) =>
       apiClient<{ cta: string; alternatives: string[]; updated_article: string }>(
         `${BASE}/advanced/optimize-cta`,
         { method: 'POST', body: JSON.stringify(body) },
@@ -542,19 +535,21 @@ type IndustryBody = {
   });
 
   const suggestAdvancedField = useMutation({
-    mutationFn: (body: {
-      field: string;
-      productService: string;
-      demographic?: string;
-      articleGoal?: string;
-      writingStyle?: string;
-      painPoints?: string;
-      currentValue?: string;
-    } & IndustryBody) =>
-      apiClient<AdvancedFieldSuggestion>(
-        `${BASE}/advanced/suggest-field`,
-        { method: 'POST', body: JSON.stringify(body) },
-      ),
+    mutationFn: (
+      body: {
+        field: string;
+        productService: string;
+        demographic?: string;
+        articleGoal?: string;
+        writingStyle?: string;
+        painPoints?: string;
+        currentValue?: string;
+      } & IndustryBody,
+    ) =>
+      apiClient<AdvancedFieldSuggestion>(`${BASE}/advanced/suggest-field`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
     ...refreshCredits,
   });
 

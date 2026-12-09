@@ -20,7 +20,11 @@ import {
   FunnelSavedToast,
 } from '@/components/funnel/funnel-inline-editable';
 import { useFunnelInlineEditor } from '@/hooks/use-funnel-inline-edit';
-import type { FunnelAppearance, FunnelCompleteSpec, FunnelDatetimeParts } from '@marketingspa/shared';
+import type {
+  FunnelAppearance,
+  FunnelCompleteSpec,
+  FunnelDatetimeParts,
+} from '@marketingspa/shared';
 
 export type FunnelFormPayload = {
   id: string;
@@ -148,8 +152,7 @@ export function FunnelPublicFormView({
       }
       if (field.type === 'datetime' || field.key === 'preferred_time') {
         const draft =
-          datetimeDrafts[field.key] ??
-          parseFunnelDatetimeLocal(String(answers[field.key] ?? ''));
+          datetimeDrafts[field.key] ?? parseFunnelDatetimeLocal(String(answers[field.key] ?? ''));
         const combined = combineFunnelDatetimeLocal(draft.date, draft.time);
         if (combined) {
           out[field.key] = combined;
@@ -230,7 +233,8 @@ export function FunnelPublicFormView({
             <p className="font-medium text-amber-100">Chế độ chỉnh sửa trực tiếp</p>
             {payload.liveFrozen ? (
               <p className="text-xs text-white/75">
-                Thay đổi lưu vào bản nháp. Khách live vẫn thấy phiên bản cũ cho đến khi bạn cập nhật.
+                Thay đổi lưu vào bản nháp. Khách live vẫn thấy phiên bản cũ cho đến khi bạn cập
+                nhật.
               </p>
             ) : (
               <p className="text-xs text-white/75">Xem trước — chưa gửi lead thật.</p>
@@ -582,10 +586,7 @@ function ContactChannelField({
 function FunnelShell({ children, style }: { children: React.ReactNode; style?: CSSProperties }) {
   return (
     <main className="mx-auto min-h-screen max-w-lg px-4 py-6 sm:py-10">
-      <div
-        className="rounded-xl border border-white/10 bg-card p-4 shadow-sm sm:p-6"
-        style={style}
-      >
+      <div className="rounded-xl border border-white/10 bg-card p-4 shadow-sm sm:p-6" style={style}>
         {children}
       </div>
     </main>

@@ -22,11 +22,18 @@ export type BillingPlan = {
 };
 
 export function usePlanEntitlements() {
-  return useQuery({ queryKey: ['billing', 'entitlements'], queryFn: () => apiClient<{
-    tier: string | null; features: string[]; limits: PlanDefinition['limits'] | null;
-    monthlyCredits: number; legacy: boolean;
-    scheduled: Array<{ name: string; startsAt: string; endsAt: string }>;
-  }>('/billing/entitlements') });
+  return useQuery({
+    queryKey: ['billing', 'entitlements'],
+    queryFn: () =>
+      apiClient<{
+        tier: string | null;
+        features: string[];
+        limits: PlanDefinition['limits'] | null;
+        monthlyCredits: number;
+        legacy: boolean;
+        scheduled: Array<{ name: string; startsAt: string; endsAt: string }>;
+      }>('/billing/entitlements'),
+  });
 }
 
 export type PaymentOrder = {
@@ -67,12 +74,7 @@ export type PaymentOrder = {
 };
 
 export type SubscriptionLifecycleStatus =
-  | 'NONE'
-  | 'ACTIVE'
-  | 'EXPIRING'
-  | 'EXPIRED'
-  | 'TRIALING'
-  | 'TRIAL_EXPIRED';
+  'NONE' | 'ACTIVE' | 'EXPIRING' | 'EXPIRED' | 'TRIALING' | 'TRIAL_EXPIRED';
 
 export type TrialInfo = {
   enabled: boolean;
@@ -209,7 +211,9 @@ export function useCancelPaymentOrder() {
 }
 
 export type AdminOrdersResult = {
-  items: Array<PaymentOrder & { organization?: { id: string; name: string; email: string | null } }>;
+  items: Array<
+    PaymentOrder & { organization?: { id: string; name: string; email: string | null } }
+  >;
   total: number;
   page: number;
   pageSize: number;

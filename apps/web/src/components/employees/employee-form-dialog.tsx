@@ -19,11 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  EMPLOYEE_POSITION_OPTIONS,
-  ROLE_OPTIONS,
-  type EmployeeDetail,
-} from '@/types/appointments';
+import { EMPLOYEE_POSITION_OPTIONS, ROLE_OPTIONS, type EmployeeDetail } from '@/types/appointments';
 import type { EmployeeInput } from '@/hooks/use-employees';
 import { useCreateBranch } from '@/hooks/use-crm';
 
@@ -143,9 +139,7 @@ export function EmployeeFormDialog({
               <Label>Chức vụ</Label>
               <Select
                 value={form.position || 'none'}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, position: v === 'none' ? '' : v }))
-                }
+                onValueChange={(v) => setForm((f) => ({ ...f, position: v === 'none' ? '' : v }))}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Chọn chức vụ" />
@@ -198,9 +192,7 @@ export function EmployeeFormDialog({
                 <Label>Vai trò</Label>
                 <Select
                   value={form.roleCode || 'none'}
-                  onValueChange={(v) =>
-                    setForm((f) => ({ ...f, roleCode: v === 'none' ? '' : v }))
-                  }
+                  onValueChange={(v) => setForm((f) => ({ ...f, roleCode: v === 'none' ? '' : v }))}
                 >
                   <SelectTrigger>
                     <SelectValue />

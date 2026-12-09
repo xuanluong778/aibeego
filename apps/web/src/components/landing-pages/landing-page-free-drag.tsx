@@ -1,5 +1,10 @@
 'use client';
-import { protectFreeRect, collisionNodes, elementRect, intersects } from './landing-page-no-overlap';
+import {
+  protectFreeRect,
+  collisionNodes,
+  elementRect,
+  intersects,
+} from './landing-page-no-overlap';
 
 /**
  * Free-drag pointer engine + smart guides overlay (Canva-style).
@@ -148,9 +153,7 @@ export function FreeGuidesProvider({
     <FreeGuidesCtx.Provider value={api}>
       <div className="relative" data-lp-guides-host="1">
         {children}
-        {contentSafeArea ? (
-          <ContentSafeAreaGuidesOverlay viewport={viewport} />
-        ) : null}
+        {contentSafeArea ? <ContentSafeAreaGuidesOverlay viewport={viewport} /> : null}
         <div
           ref={hostRef}
           data-lp-smart-guides="1"
@@ -165,11 +168,7 @@ export function FreeGuidesProvider({
 }
 
 /** Persistent vertical dashed guides for the 1200px (responsive) content column — builder only. */
-function ContentSafeAreaGuidesOverlay({
-  viewport,
-}: {
-  viewport: 'desktop' | 'tablet' | 'mobile';
-}) {
+function ContentSafeAreaGuidesOverlay({ viewport }: { viewport: 'desktop' | 'tablet' | 'mobile' }) {
   const leftRef = useRef<HTMLDivElement | null>(null);
   const rightRef = useRef<HTMLDivElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -217,8 +216,7 @@ function ContentSafeAreaGuidesOverlay({
     sync();
     const ro = new ResizeObserver(sync);
     ro.observe(canvas);
-    const pageHeader =
-      (canvas.querySelector('header') as HTMLElement | null) || null;
+    const pageHeader = (canvas.querySelector('header') as HTMLElement | null) || null;
     if (pageHeader) ro.observe(pageHeader);
     window.addEventListener('resize', sync);
     const mo = new MutationObserver(sync);
@@ -399,7 +397,10 @@ export function readRect(el: HTMLElement, origin: DOMRect, scale = 1): FreeRect 
 }
 
 /** CSS layout width of a surface (unscaled) — preferred over getBoundingClientRect under zoom. */
-function surfaceLayoutSize(surfaceEl: HTMLElement, scale: number): { width: number; height: number } {
+function surfaceLayoutSize(
+  surfaceEl: HTMLElement,
+  scale: number,
+): { width: number; height: number } {
   const s = scale > 0.05 && Number.isFinite(scale) ? scale : 1;
   const rect = surfaceEl.getBoundingClientRect();
   const w = surfaceEl.clientWidth > 0 ? surfaceEl.clientWidth : rect.width / s;
@@ -535,8 +536,7 @@ export function resolveClippedPaintHost(el: HTMLElement): HTMLElement {
         ),
       );
       const imageOnlyFrame =
-        kind === 'image' &&
-        editableChildren.every((child) => child === el || el.contains(child));
+        kind === 'image' && editableChildren.every((child) => child === el || el.contains(child));
       if (imageOnlyFrame) return node;
       const nw = node.offsetWidth;
       const nh = node.offsetHeight;
@@ -544,8 +544,7 @@ export function resolveClippedPaintHost(el: HTMLElement): HTMLElement {
       const eh = el.offsetHeight;
       if (nw >= 8 && nh >= 8 && ew >= 8 && eh >= 8) {
         const similar = Math.abs(nw - ew) <= 20 && Math.abs(nh - eh) <= 20;
-        const covers =
-          nw >= ew - 2 && nh >= eh - 2 && nw - ew < 48 && nh - eh < 48;
+        const covers = nw >= ew - 2 && nh >= eh - 2 && nw - ew < 48 && nh - eh < 48;
         if (similar || covers) return node;
       }
     }
@@ -665,7 +664,13 @@ export function FreeDragGuidesOverlay({
  * canvas scroll / scroll-anchoring jump mid-drag does not separate box and cursor.
  */
 function surfacePointerDelta(
-  sess: { startClientX: number; startClientY: number; canvasEl?: HTMLElement | null; startSurfaceLeft?: number; startSurfaceTop?: number },
+  sess: {
+    startClientX: number;
+    startClientY: number;
+    canvasEl?: HTMLElement | null;
+    startSurfaceLeft?: number;
+    startSurfaceTop?: number;
+  },
   clientX: number,
   clientY: number,
   scale: number,
@@ -705,11 +710,14 @@ function resolveDropOverlap(s: {
   try {
     const scale = s.canvasScale && s.canvasScale > 0 ? s.canvasScale : 1;
     const offset = s.mode === 'offset';
-    const bx = offset ? s.baseLeft ?? 0 : 0;
-    const by = offset ? s.baseTop ?? 0 : 0;
+    const bx = offset ? (s.baseLeft ?? 0) : 0;
+    const by = offset ? (s.baseTop ?? 0) : 0;
     const cur = { left: bx + s.lastX, top: by + s.lastY, width: s.lastW, height: s.lastH };
     const surface = s.canvasEl.getBoundingClientRect();
-    const bounds = { ...s.canvasBox, height: Math.max(s.canvasBox.height, cur.top + cur.height + 240) };
+    const bounds = {
+      ...s.canvasBox,
+      height: Math.max(s.canvasBox.height, cur.top + cur.height + 240),
+    };
     const a = protectFreeRect(s.el, cur, cur, bounds, surface, scale, [], { x: 1, y: 0 });
     const b = protectFreeRect(s.el, cur, cur, bounds, surface, scale, [], { x: 0, y: 1 });
     const d = (r: { left: number; top: number }) => Math.hypot(r.left - cur.left, r.top - cur.top);
@@ -738,7 +746,8 @@ function setFreeDragScrollAnchorLock(on: boolean) {
     if (!document.getElementById(FREE_DRAG_ANCHOR_STYLE_ID)) {
       const st = document.createElement('style');
       st.id = FREE_DRAG_ANCHOR_STYLE_ID;
-      st.textContent = 'html[data-lp-free-drag-active="1"], html[data-lp-free-drag-active="1"] *{overflow-anchor:none !important}';
+      st.textContent =
+        'html[data-lp-free-drag-active="1"], html[data-lp-free-drag-active="1"] *{overflow-anchor:none !important}';
       document.head.appendChild(st);
     }
     root.setAttribute('data-lp-free-drag-active', '1');
@@ -875,14 +884,8 @@ export function readCanvasPointerScale(fromEl: HTMLElement | null): number {
  * transform:translate or position:absolute — those paint outside the box and
  * cause the next section to overlap. This walks descendants instead.
  */
-export function measureSectionContentHeightCss(
-  shell: HTMLElement,
-  pointerScale?: number,
-): number {
-  const scale =
-    pointerScale && pointerScale > 0.05
-      ? pointerScale
-      : readCanvasPointerScale(shell);
+export function measureSectionContentHeightCss(shell: HTMLElement, pointerScale?: number): number {
+  const scale = pointerScale && pointerScale > 0.05 ? pointerScale : readCanvasPointerScale(shell);
   const shellRect = shell.getBoundingClientRect();
   // Do NOT floor with shell.offsetHeight — that includes a previously inflated
   // minHeight and permanently locks mega-sections that overlap drop targets.
@@ -920,9 +923,12 @@ export function measureSectionContentHeightCss(
  * which made heal/toggle think painted content was hundreds of px taller than
  * the real cards/text and left empty chrome overlapping the next section.
  */
-export function measureVisibleContentRect(
-  shell: HTMLElement,
-): { left: number; top: number; width: number; height: number } {
+export function measureVisibleContentRect(shell: HTMLElement): {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+} {
   const scale = readCanvasPointerScale(shell);
   const shellRect = shell.getBoundingClientRect();
   let minLeft = Infinity;
@@ -987,9 +993,7 @@ export function syncCanvasFreeReserve(
   const rootTop = rootRect.top;
   let maxBottom = 0;
   root
-    .querySelectorAll<HTMLElement>(
-      '[data-lp-section-chrome="1"][data-lp-position-mode="free"]',
-    )
+    .querySelectorAll<HTMLElement>('[data-lp-section-chrome="1"][data-lp-position-mode="free"]')
     .forEach((shell) => {
       // Include transformed/absolute children that paint past the shell box.
       const contentH = measureSectionContentHeightCss(shell, scale);
@@ -1018,8 +1022,7 @@ function applyParentSectionLiveFit(fromEl: HTMLElement | null) {
   const section = fromEl.closest('[data-lp-section-chrome="1"]') as HTMLElement | null;
   if (!section) return;
   const scale = readCanvasPointerScale(section);
-  const needed =
-    measureSectionContentHeightCss(section, scale) + SECTION_CONTENT_FIT_PADDING;
+  const needed = measureSectionContentHeightCss(section, scale) + SECTION_CONTENT_FIT_PADDING;
   // Cap live growth — page-wide snap used to push this into thousands of px.
   const capped = Math.min(needed, 2400);
   if (section.getAttribute('data-lp-position-mode') === 'free') {
@@ -1076,57 +1079,63 @@ export function useFreeDragBox({
   const paintHostRef = useRef<HTMLElement | null>(null);
   const paintHostOriginalStyleRef = useRef<string>('');
 
-  const restorePaintHost = useCallback((host: HTMLElement | null | undefined, original?: string) => {
-    if (!host) return;
-    if (original != null) host.style.cssText = original;
-    else {
-      host.style.transform = '';
-      host.style.willChange = '';
-      host.style.cursor = '';
-    }
-    host.removeAttribute('data-lp-free-dragging');
-    host.removeAttribute('data-lp-free-resizing');
-    host.removeAttribute('data-lp-free-rotating');
-    host.removeAttribute('data-lp-free-paint-host');
-  }, []);
-
-  const clearTransform = useCallback((preserveGeometry = false) => {
-    const el = shellRef.current;
-    const session = sessionRef.current;
-    const paint = session?.paintEl;
-    if (paint && paint !== el) {
-      restorePaintHost(paint, session?.paintOriginalStyle);
-    }
-    const persisted = paintHostRef.current;
-    if (persisted && persisted !== el && persisted !== paint) {
-      restorePaintHost(persisted);
-    }
-    if (!el) return;
-    if (!preserveGeometry) el.style.transform = '';
-    el.style.willChange = '';
-    el.style.cursor = '';
-    el.removeAttribute('data-lp-free-dragging');
-    el.removeAttribute('data-lp-free-resizing');
-    el.removeAttribute('data-lp-free-rotating');
-    if (modeRef.current === 'offset' && !preserveGeometry) {
-      // Never leave absolute pin on card items (legacy bug residue).
-      el.style.position = '';
-      el.style.left = '';
-      el.style.top = '';
-      el.style.margin = '';
-      if (!layoutRef.current?.width) el.style.width = '';
-      // Text hug / no locked height: always clear imperative height after gesture.
-      // Keep locked text-box height (inlineTextStyles.height / --lp-text-box-height).
-      if (
-        el.getAttribute('data-lp-heading-height-locked') !== '1' &&
-        (el.getAttribute('data-lp-text-hug') === '1' || !layoutRef.current?.height)
-      ) {
-        el.style.height = '';
-        el.style.minHeight = '';
+  const restorePaintHost = useCallback(
+    (host: HTMLElement | null | undefined, original?: string) => {
+      if (!host) return;
+      if (original != null) host.style.cssText = original;
+      else {
+        host.style.transform = '';
+        host.style.willChange = '';
+        host.style.cursor = '';
       }
-      el.style.zIndex = '';
-    }
-  }, [restorePaintHost]);
+      host.removeAttribute('data-lp-free-dragging');
+      host.removeAttribute('data-lp-free-resizing');
+      host.removeAttribute('data-lp-free-rotating');
+      host.removeAttribute('data-lp-free-paint-host');
+    },
+    [],
+  );
+
+  const clearTransform = useCallback(
+    (preserveGeometry = false) => {
+      const el = shellRef.current;
+      const session = sessionRef.current;
+      const paint = session?.paintEl;
+      if (paint && paint !== el) {
+        restorePaintHost(paint, session?.paintOriginalStyle);
+      }
+      const persisted = paintHostRef.current;
+      if (persisted && persisted !== el && persisted !== paint) {
+        restorePaintHost(persisted);
+      }
+      if (!el) return;
+      if (!preserveGeometry) el.style.transform = '';
+      el.style.willChange = '';
+      el.style.cursor = '';
+      el.removeAttribute('data-lp-free-dragging');
+      el.removeAttribute('data-lp-free-resizing');
+      el.removeAttribute('data-lp-free-rotating');
+      if (modeRef.current === 'offset' && !preserveGeometry) {
+        // Never leave absolute pin on card items (legacy bug residue).
+        el.style.position = '';
+        el.style.left = '';
+        el.style.top = '';
+        el.style.margin = '';
+        if (!layoutRef.current?.width) el.style.width = '';
+        // Text hug / no locked height: always clear imperative height after gesture.
+        // Keep locked text-box height (inlineTextStyles.height / --lp-text-box-height).
+        if (
+          el.getAttribute('data-lp-heading-height-locked') !== '1' &&
+          (el.getAttribute('data-lp-text-hug') === '1' || !layoutRef.current?.height)
+        ) {
+          el.style.height = '';
+          el.style.minHeight = '';
+        }
+        el.style.zIndex = '';
+      }
+    },
+    [restorePaintHost],
+  );
 
   const detachWindow = useRef<(() => void) | null>(null);
   const cancelerRef = useRef<(() => void) | null>(null);
@@ -1221,8 +1230,7 @@ export function useFreeDragBox({
       // no-op pushHistory so Undo stays disabled.
       if (s.mode !== 'offset' && s.el && s.kind !== 'resize') {
         const scale = readCanvasPointerScale(s.el);
-        const contentH =
-          measureSectionContentHeightCss(s.el, scale) + SECTION_CONTENT_FIT_PADDING;
+        const contentH = measureSectionContentHeightCss(s.el, scale) + SECTION_CONTENT_FIT_PADDING;
         if (contentH > flowH) flowH = contentH;
       }
       const textHug = s.el?.getAttribute('data-lp-text-hug') === '1';
@@ -1282,8 +1290,7 @@ export function useFreeDragBox({
       if (sessionRef.current || pendingRef.current) return;
       if (performance.now() - lastUserResizeAtRef.current < 1200) return;
       const scale = readCanvasPointerScale(el);
-      const needed =
-        measureSectionContentHeightCss(el, scale) + SECTION_CONTENT_FIT_PADDING;
+      const needed = measureSectionContentHeightCss(el, scale) + SECTION_CONTENT_FIT_PADDING;
       const committed = Math.round(layout.height || 0);
       // Only rescue severe clipping — small deltas are intentional authoring.
       if (needed > committed + 48) {
@@ -1340,7 +1347,13 @@ export function useFreeDragBox({
         next = snapRotateDegrees(next, shiftKey);
         const priorTransform = visual.style.transform;
         visual.style.transform = `rotate(${next}deg)`;
-        if (visual.closest('[data-lp-non-overlap="1"]') && collisionNodes(visual).some(n=>intersects(elementRect(visual),elementRect(n),1))) { visual.style.transform=priorTransform; return; }
+        if (
+          visual.closest('[data-lp-non-overlap="1"]') &&
+          collisionNodes(visual).some((n) => intersects(elementRect(visual), elementRect(n), 1))
+        ) {
+          visual.style.transform = priorTransform;
+          return;
+        }
         sess.lastRotate = next;
         sess.lastX = sess.originX;
         sess.lastY = sess.originY;
@@ -1356,7 +1369,13 @@ export function useFreeDragBox({
       }
 
       if (sess.kind === 'resize' && sess.handle) {
-        const previous={x:sess.lastX,y:sess.lastY,w:sess.lastW,h:sess.lastH,css:sessionVisualEl(sess).style.cssText};
+        const previous = {
+          x: sess.lastX,
+          y: sess.lastY,
+          w: sess.lastW,
+          h: sess.lastH,
+          css: sessionVisualEl(sess).style.cssText,
+        };
         const scale = sess.canvasScale && sess.canvasScale > 0 ? sess.canvasScale : 1;
         // Snapshot geometry at pointerdown — never re-measure DOM size per frame.
         const { dx: rawDx, dy: rawDy } = surfacePointerDelta(sess, clientX, clientY, scale);
@@ -1379,11 +1398,7 @@ export function useFreeDragBox({
         if (sess.clampToSafeArea && sess.safeArea) {
           sess.canvasBox = {
             ...sess.canvasBox,
-            height: Math.max(
-              sess.canvasBox.height,
-              next.y + next.height + 240,
-              next.height + 560,
-            ),
+            height: Math.max(sess.canvasBox.height, next.y + next.height + 240, next.height + 560),
           };
           const clamped = clampBoxToContentSafeArea(
             next.x,
@@ -1401,11 +1416,7 @@ export function useFreeDragBox({
           sess.canvasBox = {
             ...sess.canvasBox,
             width: Math.max(sess.canvasBox.width, next.x + next.width + 48),
-            height: Math.max(
-              sess.canvasBox.height,
-              next.y + next.height + 240,
-              next.height + 560,
-            ),
+            height: Math.max(sess.canvasBox.height, next.y + next.height + 240, next.height + 560),
           };
           const maxX = Math.max(0, sess.canvasBox.width - next.width);
           const maxY = Math.max(0, sess.canvasBox.height - next.height);
@@ -1435,7 +1446,16 @@ export function useFreeDragBox({
           sess.el.style.transform = sess.rotate ? `rotate(${sess.rotate}deg)` : '';
           syncCanvasFreeReserve(sess.el);
         }
-        if(visual.closest('[data-lp-non-overlap="1"]')&&collisionNodes(visual).some(n=>intersects(elementRect(visual),elementRect(n),1))){visual.style.cssText=previous.css;sess.lastX=previous.x;sess.lastY=previous.y;sess.lastW=previous.w;sess.lastH=previous.h;}
+        if (
+          visual.closest('[data-lp-non-overlap="1"]') &&
+          collisionNodes(visual).some((n) => intersects(elementRect(visual), elementRect(n), 1))
+        ) {
+          visual.style.cssText = previous.css;
+          sess.lastX = previous.x;
+          sess.lastY = previous.y;
+          sess.lastW = previous.w;
+          sess.lastH = previous.h;
+        }
         publishGuidesRef.current?.(EMPTY_GUIDES);
         emitFreeDragFrame();
         return;
@@ -1446,7 +1466,13 @@ export function useFreeDragBox({
       const { dx, dy } = surfacePointerDelta(sess, clientX, clientY, scale);
       let proposedX = sess.originX + dx;
       let proposedY = sess.originY + dy;
-      const locked = applyAxisLock(sess.originX, sess.originY, proposedX, proposedY, sess.shiftLock);
+      const locked = applyAxisLock(
+        sess.originX,
+        sess.originY,
+        proposedX,
+        proposedY,
+        sess.shiftLock,
+      );
       proposedX = locked.x;
       proposedY = locked.y;
 
@@ -1464,10 +1490,11 @@ export function useFreeDragBox({
       const movingLeft = isOffset ? (sess.baseLeft ?? 0) + proposedX : proposedX;
       const movingTop = isOffset ? (sess.baseTop ?? 0) + proposedY : proposedY;
 
-      if (!sess.constrainToSurface) sess.canvasBox = {
-        ...sess.canvasBox,
-        height: Math.max(sess.canvasBox.height, movingTop + sess.height + 240, sess.height + 560),
-      };
+      if (!sess.constrainToSurface)
+        sess.canvasBox = {
+          ...sess.canvasBox,
+          height: Math.max(sess.canvasBox.height, movingTop + sess.height + 240, sess.height + 560),
+        };
 
       const snap = computeFreeSnap({
         moving: {
@@ -1671,7 +1698,10 @@ export function useFreeDragBox({
       const originalWidth = el.style.width;
       const originalMaxWidth = el.style.maxWidth;
       const savedLayout = layoutRef.current;
-      const currentLayout = el.dataset.lpOverlapOverride!==undefined && modeRef.current==='offset' && savedLayout ? {...savedLayout,x:0,y:0,rotate:0} : savedLayout;
+      const currentLayout =
+        el.dataset.lpOverlapOverride !== undefined && modeRef.current === 'offset' && savedLayout
+          ? { ...savedLayout, x: 0, y: 0, rotate: 0 }
+          : savedLayout;
       const canvasScale = readCanvasPointerScale(el);
       const surfaceRect = surfaceEl.getBoundingClientRect();
       const surfaceCss = surfaceLayoutSize(surfaceEl, canvasScale);
@@ -1696,9 +1726,9 @@ export function useFreeDragBox({
       let dragH = Math.round(box.height);
       const isButtonShell = Boolean(
         el.getAttribute('data-lp-button-shell') === '1' ||
-          el.querySelector(
-            '[data-lp-button-block],[data-lp-box-block],[data-lp-button-hit],[data-lp-box-hit]',
-          ),
+        el.querySelector(
+          '[data-lp-button-block],[data-lp-box-block],[data-lp-button-hit],[data-lp-box-hit]',
+        ),
       );
       const isFormShell = Boolean(
         el.querySelector('[data-lp-form-hit],[data-lp-form-block],[data-lp-form-card]'),
@@ -1788,7 +1818,12 @@ export function useFreeDragBox({
           layoutY == null ||
           Math.abs(layoutX - paintedX) > 2 ||
           Math.abs(layoutY - paintedY) > 2;
-        if (opts?.preferPaintedOrigin || layoutDrifted || isFormShell || (isButtonShell && !currentLayout)) {
+        if (
+          opts?.preferPaintedOrigin ||
+          layoutDrifted ||
+          isFormShell ||
+          (isButtonShell && !currentLayout)
+        ) {
           originX = paintedX;
           originY = paintedY;
         } else {
@@ -1826,15 +1861,13 @@ export function useFreeDragBox({
       const rotate = normalizeRotate(currentLayout?.rotate ?? 0);
 
       // For offset mode, snap/clamp against the visual box inside the surface.
-      const movingLeft = useOffset ? box.left - (currentLayout?.x ?? 0) + originX : originX;
       const movingTop = useOffset ? box.top - (currentLayout?.y ?? 0) + originY : originY;
       const constrainToSurface = useOffset && Boolean(el.closest('[data-lp-section-element="1"]'));
-      const canvasH = constrainToSurface ? surfaceCss.height : Math.max(surfaceCss.height, dragH + 560, movingTop + dragH + 240);
+      const canvasH = constrainToSurface
+        ? surfaceCss.height
+        : Math.max(surfaceCss.height, dragH + 560, movingTop + dragH + 240);
 
-      const clampToSafeArea = shouldClampToContentSafeArea(
-        el,
-        useOffset ? 'offset' : 'absolute',
-      );
+      const clampToSafeArea = shouldClampToContentSafeArea(el, useOffset ? 'offset' : 'absolute');
       const safeArea = clampToSafeArea
         ? resolveSurfaceContentSafeArea(surfaceEl, viewportRef.current)
         : null;
@@ -1859,8 +1892,11 @@ export function useFreeDragBox({
         originalMaxWidth,
         siblings,
         alignmentBounds: {
-          id: 'surface-alignment', left: 0, top: 0,
-          width: surfaceCss.width, height: surfaceCss.height,
+          id: 'surface-alignment',
+          left: 0,
+          top: 0,
+          width: surfaceCss.width,
+          height: surfaceCss.height,
         },
         canvasBox: {
           id: 'surface',
@@ -1908,8 +1944,7 @@ export function useFreeDragBox({
         el.style.transform = 'none';
       }
       const from = opts?.captureFrom;
-      const pressInsideShell =
-        !from || from === el || (from instanceof Node && el.contains(from));
+      const pressInsideShell = !from || from === el || (from instanceof Node && el.contains(from));
       if (pressInsideShell) {
         try {
           el.setPointerCapture(pointerId);
@@ -1940,13 +1975,14 @@ export function useFreeDragBox({
       if (!force && isFreeDragBlockedTarget(e.target)) return;
       const el = shellRef.current;
       if (!el) return;
-      if (
-        !force &&
-        el.querySelector('[data-lp-inline-editing="1"]')
-      ) {
+      if (!force && el.querySelector('[data-lp-inline-editing="1"]')) {
         return;
       }
-      if ((e.target as HTMLElement | null)?.closest?.('[data-lp-resize-handle],[data-lp-rotate-handle]')) {
+      if (
+        (e.target as HTMLElement | null)?.closest?.(
+          '[data-lp-resize-handle],[data-lp-rotate-handle]',
+        )
+      ) {
         return;
       }
 
@@ -2172,9 +2208,10 @@ export function useFreeDragBox({
   // translation again to its inner chrome during a parent render mid-gesture.
   const shell = shellRef.current;
   const visual = sessionRef.current?.paintEl || paintHostRef.current;
-  const shellStyle = shell && visual && visual !== shell
-    ? { ...geometryStyle, transform: 'none', width: '100%', height: '100%', minHeight: 0 }
-    : geometryStyle;
+  const shellStyle =
+    shell && visual && visual !== shell
+      ? { ...geometryStyle, transform: 'none', width: '100%', height: '100%', minHeight: 0 }
+      : geometryStyle;
 
   return {
     shellRef,
@@ -2218,9 +2255,7 @@ function clampNumber(n: number, min: number, max: number): number {
 }
 
 /** Clamp absolute freeLayout so freeLayoutStyle never returns undefined for typed inputs. */
-export function clampAbsoluteFreeLayout(
-  layout: LandingPageFreeLayout,
-): LandingPageFreeLayout {
+export function clampAbsoluteFreeLayout(layout: LandingPageFreeLayout): LandingPageFreeLayout {
   const { minPos, maxPos, minSize, maxSize } = FREE_LAYOUT_ABSOLUTE_BOUNDS;
   const next: LandingPageFreeLayout = {
     ...layout,
@@ -2316,16 +2351,17 @@ export function freeLayoutStyle(
   live?: FreeLayoutLiveGeometry | null,
 ): CSSProperties | undefined {
   if (!layout || !isPlausibleFreeLayout(layout, mode)) return undefined;
-  const src = live && dragging
-    ? {
-        x: live.x,
-        y: live.y,
-        width: live.width > 0 ? live.width : layout.width,
-        height: live.height > 0 ? live.height : layout.height,
-        rotate: live.rotate,
-        reserveHeight: layout.reserveHeight,
-      }
-    : layout;
+  const src =
+    live && dragging
+      ? {
+          x: live.x,
+          y: live.y,
+          width: live.width > 0 ? live.width : layout.width,
+          height: live.height > 0 ? live.height : layout.height,
+          rotate: live.rotate,
+          reserveHeight: layout.reserveHeight,
+        }
+      : layout;
   const rot = normalizeRotate(src.rotate ?? 0);
   // During drag: ALWAYS keep geometry keys in the React style object.
   // Omitting them lets React clear prior transform/left/top → visible jump.

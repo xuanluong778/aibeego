@@ -137,7 +137,10 @@ export default function CustomersPage() {
             key: 'source',
             header: t('crm.source'),
             cell: (r) =>
-              customerSourceDisplay(r.latestSource ?? r.firstSource ?? r.source, r.leadSource?.name),
+              customerSourceDisplay(
+                r.latestSource ?? r.firstSource ?? r.source,
+                r.leadSource?.name,
+              ),
           },
           {
             key: 'tags',

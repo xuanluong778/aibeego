@@ -2,10 +2,7 @@
 
 import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import type { LandingPageCountdownBlock } from '@marketingspa/shared';
-import {
-  countdownPresetById,
-  isCountdownLaunchStyle,
-} from '@marketingspa/shared';
+import { countdownPresetById, isCountdownLaunchStyle } from '@marketingspa/shared';
 import {
   InlineEditable,
   mergeTextStyle,
@@ -68,7 +65,9 @@ function ensureCountdownFonts() {
   fontsInjected = true;
 }
 
-function tokenStyle(tokens: NonNullable<ReturnType<typeof countdownPresetById>>['tokens']): CSSProperties {
+function tokenStyle(
+  tokens: NonNullable<ReturnType<typeof countdownPresetById>>['tokens'],
+): CSSProperties {
   return {
     ['--cd-bg' as string]: tokens.bg,
     ['--cd-bg-image' as string]: tokens.bgImage || 'none',
@@ -121,8 +120,7 @@ export function LandingPageCountdownLaunch({
   if (typeof document !== 'undefined') ensureCountdownFonts();
   if (!tokens || !isCountdownLaunchStyle(block.styleVariant)) return null;
 
-  const kicker =
-    typeof block.kicker === 'string' ? block.kicker : preset?.kicker ?? 'Aibeego';
+  const kicker = typeof block.kicker === 'string' ? block.kicker : (preset?.kicker ?? 'Aibeego');
   const formTitle =
     typeof block.formHeadline === 'string'
       ? block.formHeadline
@@ -136,7 +134,7 @@ export function LandingPageCountdownLaunch({
     if (canvas) return;
     const form = e.currentTarget;
     const data = new FormData(form);
-    const fields: Record<string, string> = {
+    const fields = {
       name: String(data.get('name') || ''),
       phone: String(data.get('phone') || ''),
       email: String(data.get('email') || ''),
@@ -374,7 +372,12 @@ export function LandingPageCountdownLaunch({
               <p className="lp-cd-form-msg">Cảm ơn bạn! Chúng tôi sẽ thông báo khi ra mắt.</p>
             ) : (
               <>
-                <label htmlFor={`${block.id}-cd-name`} style={{ color: tokens.muted, fontFamily: champ ? face : sans }}>Họ và tên *</label>
+                <label
+                  htmlFor={`${block.id}-cd-name`}
+                  style={{ color: tokens.muted, fontFamily: champ ? face : sans }}
+                >
+                  Họ và tên *
+                </label>
                 <input
                   id={`${block.id}-cd-name`}
                   name="name"
@@ -385,7 +388,12 @@ export function LandingPageCountdownLaunch({
                   readOnly={Boolean(canvas)}
                   style={inputStyle}
                 />
-                <label htmlFor={`${block.id}-cd-phone`} style={{ color: tokens.muted, fontFamily: champ ? face : sans }}>Số điện thoại / Zalo *</label>
+                <label
+                  htmlFor={`${block.id}-cd-phone`}
+                  style={{ color: tokens.muted, fontFamily: champ ? face : sans }}
+                >
+                  Số điện thoại / Zalo *
+                </label>
                 <input
                   id={`${block.id}-cd-phone`}
                   name="phone"
@@ -396,7 +404,12 @@ export function LandingPageCountdownLaunch({
                   readOnly={Boolean(canvas)}
                   style={inputStyle}
                 />
-                <label htmlFor={`${block.id}-cd-email`} style={{ color: tokens.muted, fontFamily: champ ? face : sans }}>Email</label>
+                <label
+                  htmlFor={`${block.id}-cd-email`}
+                  style={{ color: tokens.muted, fontFamily: champ ? face : sans }}
+                >
+                  Email
+                </label>
                 <input
                   id={`${block.id}-cd-email`}
                   name="email"
@@ -406,7 +419,12 @@ export function LandingPageCountdownLaunch({
                   readOnly={Boolean(canvas)}
                   style={inputStyle}
                 />
-                <label htmlFor={`${block.id}-cd-need`} style={{ color: tokens.muted, fontFamily: champ ? face : sans }}>Nhu cầu của bạn (không bắt buộc)</label>
+                <label
+                  htmlFor={`${block.id}-cd-need`}
+                  style={{ color: tokens.muted, fontFamily: champ ? face : sans }}
+                >
+                  Nhu cầu của bạn (không bắt buộc)
+                </label>
                 <textarea
                   id={`${block.id}-cd-need`}
                   name="need"

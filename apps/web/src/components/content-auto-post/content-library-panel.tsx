@@ -11,17 +11,12 @@ import {
 import { ContentHistoryModal } from '@/components/content-marketing/content-history-modal';
 import { ContentHistoryTable } from '@/components/content-marketing/content-history-table';
 import { useCurrentUser } from '@/hooks/use-auth';
-import {
-  AI_MARKETING_TAB_FILTER_OPTIONS,
-} from '@/lib/auto-post-ai-marketing-bridge';
+import { AI_MARKETING_TAB_FILTER_OPTIONS } from '@/lib/auto-post-ai-marketing-bridge';
 import {
   contentStudioTabToShellTab,
   type ContentAutoPostTab,
 } from '@/lib/content-auto-post-routes';
-import {
-  deleteContentHistoryItem,
-  loadContentHistory,
-} from '@/lib/content-marketing-form';
+import { deleteContentHistoryItem, loadContentHistory } from '@/lib/content-marketing-form';
 import type { ContentHistoryItem, ContentStudioTab } from '@/types/content-marketing';
 import { useT } from '@/i18n/i18n-provider';
 

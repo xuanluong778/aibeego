@@ -95,8 +95,8 @@ export default function AdminBillingPage() {
       <div>
         <h2 className="text-lg font-semibold tracking-tight">Thanh toán SePay</h2>
         <p className="text-sm text-muted-foreground">
-          Đơn MKTA, giao dịch SePay, HMAC/API key, lỗi xử lý. Webhook idempotent theo
-          transactionId — gửi trùng không kích hoạt lại.
+          Đơn MKTA, giao dịch SePay, HMAC/API key, lỗi xử lý. Webhook idempotent theo transactionId
+          — gửi trùng không kích hoạt lại.
         </p>
       </div>
 
@@ -280,9 +280,7 @@ export default function AdminBillingPage() {
             </select>
           </div>
           {transactionsQ.isLoading && <LoadingState />}
-          {transactionsQ.isError && (
-            <ErrorState onRetry={() => void transactionsQ.refetch()} />
-          )}
+          {transactionsQ.isError && <ErrorState onRetry={() => void transactionsQ.refetch()} />}
           {transactionsQ.data && !transactionsQ.data.items.length && (
             <p className="text-sm text-muted-foreground">Không có giao dịch.</p>
           )}
@@ -353,11 +351,7 @@ export default function AdminBillingPage() {
                   ))}
                 </tbody>
               </table>
-              <Pager
-                page={page}
-                totalPages={transactionsQ.data.totalPages}
-                onPage={setPage}
-              />
+              <Pager page={page} totalPages={transactionsQ.data.totalPages} onPage={setPage} />
             </div>
           )}
         </div>

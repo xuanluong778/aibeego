@@ -87,8 +87,13 @@ export function AdvancedPostStudio({
   const t = useT();
   const { data: user } = useCurrentUser();
   const { data: aiStatus } = useContentMarketingStatus();
-  const { generateAdvanced, suggestAdvancedField, rewriteAdvanced, optimizeAdvancedCta, generateAdvancedTitles } =
-    useContentMarketingMutations();
+  const {
+    generateAdvanced,
+    suggestAdvancedField,
+    rewriteAdvanced,
+    optimizeAdvancedCta,
+    generateAdvancedTitles,
+  } = useContentMarketingMutations();
 
   const [suggestingField, setSuggestingField] = useState<AdvancedSuggestField | null>(null);
 
@@ -106,13 +111,16 @@ export function AdvancedPostStudio({
   const resultSectionRef = useRef<HTMLDivElement>(null);
   const scrollToResultLockRef = useRef(false);
 
-  const patch = useCallback((p: Partial<AdvancedFormState>) => {
-    setForm((prev) => {
-      const next = { ...prev, ...p };
-      saveAdvancedDraft(next, user?.id);
-      return next;
-    });
-  }, [user?.id]);
+  const patch = useCallback(
+    (p: Partial<AdvancedFormState>) => {
+      setForm((prev) => {
+        const next = { ...prev, ...p };
+        saveAdvancedDraft(next, user?.id);
+        return next;
+      });
+    },
+    [user?.id],
+  );
 
   useEffect(() => {
     const draft = loadAdvancedWorkspaceDraft(user?.id);
@@ -157,7 +165,11 @@ export function AdvancedPostStudio({
         analysis_16_steps: [],
         suggested_images: [],
         suggested_ads_angle: '',
-        variants: { facebook: historyEditItem.content, website: historyEditItem.content, ads: historyEditItem.content },
+        variants: {
+          facebook: historyEditItem.content,
+          website: historyEditItem.content,
+          ads: historyEditItem.content,
+        },
         source: 'template',
       });
       onHistoryEditApplied?.();
@@ -375,11 +387,9 @@ export function AdvancedPostStudio({
   };
 
   const handleSave = () => {
-    saveAdvancedWorkspaceDraft(
-      { form, result, variantTab, titleOptions },
-      user?.id,
-      { force: true },
-    );
+    saveAdvancedWorkspaceDraft({ form, result, variantTab, titleOptions }, user?.id, {
+      force: true,
+    });
     if (!result) return;
     const item: ContentHistoryItem = {
       id: createHistoryId(),
@@ -427,9 +437,7 @@ export function AdvancedPostStudio({
 
   const isGeneratingResult = isCreatingLoading || generateAdvanced.isPending;
   const channelBusy =
-    rewriteAdvanced.isPending ||
-    optimizeAdvancedCta.isPending ||
-    generateAdvancedTitles.isPending;
+    rewriteAdvanced.isPending || optimizeAdvancedCta.isPending || generateAdvancedTitles.isPending;
   const busy = isGeneratingResult || channelBusy;
 
   return (
@@ -461,11 +469,19 @@ export function AdvancedPostStudio({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-white">Giá bán</Label>
-              <Input value={form.price} onChange={(e) => patch({ price: e.target.value })} placeholder="2.990.000đ" />
+              <Input
+                value={form.price}
+                onChange={(e) => patch({ price: e.target.value })}
+                placeholder="2.990.000đ"
+              />
             </div>
             <div className="space-y-1.5">
               <Label className="text-white">Thời hạn ưu đãi</Label>
-              <Input value={form.offerDeadline} onChange={(e) => patch({ offerDeadline: e.target.value })} placeholder="31/12/2026" />
+              <Input
+                value={form.offerDeadline}
+                onChange={(e) => patch({ offerDeadline: e.target.value })}
+                placeholder="31/12/2026"
+              />
             </div>
           </div>
 
@@ -495,7 +511,11 @@ export function AdvancedPostStudio({
 
           <div className="space-y-1.5">
             <Label className="text-white">Khu vực bán hàng</Label>
-            <Input value={form.salesArea} onChange={(e) => patch({ salesArea: e.target.value })} placeholder="Quận 1, TP.HCM" />
+            <Input
+              value={form.salesArea}
+              onChange={(e) => patch({ salesArea: e.target.value })}
+              placeholder="Quận 1, TP.HCM"
+            />
           </div>
 
           <AiSuggestTextareaField
@@ -557,22 +577,38 @@ export function AdvancedPostStudio({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-white">Phong cách viết</Label>
-              <Select value={form.writingStyle} onValueChange={(v) => patch({ writingStyle: v as AdvancedFormState['writingStyle'] })}>
-                <SelectTrigger className="border-slate-200 bg-white text-slate-900"><SelectValue /></SelectTrigger>
+              <Select
+                value={form.writingStyle}
+                onValueChange={(v) =>
+                  patch({ writingStyle: v as AdvancedFormState['writingStyle'] })
+                }
+              >
+                <SelectTrigger className="border-slate-200 bg-white text-slate-900">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {ADVANCED_WRITING_STYLE_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label className="text-white">Nhân khẩu học</Label>
-              <Select value={form.demographic} onValueChange={(v) => patch({ demographic: v as AdvancedFormState['demographic'] })}>
-                <SelectTrigger className="border-slate-200 bg-white text-slate-900"><SelectValue /></SelectTrigger>
+              <Select
+                value={form.demographic}
+                onValueChange={(v) => patch({ demographic: v as AdvancedFormState['demographic'] })}
+              >
+                <SelectTrigger className="border-slate-200 bg-white text-slate-900">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {ADVANCED_DEMOGRAPHIC_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -582,22 +618,36 @@ export function AdvancedPostStudio({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-white">Mục tiêu bài viết</Label>
-              <Select value={form.articleGoal} onValueChange={(v) => patch({ articleGoal: v as AdvancedFormState['articleGoal'] })}>
-                <SelectTrigger className="border-slate-200 bg-white text-slate-900"><SelectValue /></SelectTrigger>
+              <Select
+                value={form.articleGoal}
+                onValueChange={(v) => patch({ articleGoal: v as AdvancedFormState['articleGoal'] })}
+              >
+                <SelectTrigger className="border-slate-200 bg-white text-slate-900">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {ADVANCED_ARTICLE_GOAL_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label className="text-white">CTA</Label>
-              <Select value={form.ctaType} onValueChange={(v) => patch({ ctaType: v as AdvancedFormState['ctaType'] })}>
-                <SelectTrigger className="border-slate-200 bg-white text-slate-900"><SelectValue /></SelectTrigger>
+              <Select
+                value={form.ctaType}
+                onValueChange={(v) => patch({ ctaType: v as AdvancedFormState['ctaType'] })}
+              >
+                <SelectTrigger className="border-slate-200 bg-white text-slate-900">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {ADVANCED_CTA_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -606,11 +656,18 @@ export function AdvancedPostStudio({
 
           <div className="space-y-1.5">
             <Label className="text-white">Độ dài bài viết</Label>
-            <Select value={form.postLength} onValueChange={(v) => patch({ postLength: v as AdvancedFormState['postLength'] })}>
-              <SelectTrigger className="border-slate-200 bg-white text-slate-900"><SelectValue /></SelectTrigger>
+            <Select
+              value={form.postLength}
+              onValueChange={(v) => patch({ postLength: v as AdvancedFormState['postLength'] })}
+            >
+              <SelectTrigger className="border-slate-200 bg-white text-slate-900">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {ADVANCED_LENGTH_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>{o.label} ({o.hint})</SelectItem>
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label} ({o.hint})
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -764,103 +821,103 @@ export function AdvancedPostStudio({
                 </div>
 
                 <div className="space-y-3 px-4 py-4 md:px-5">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="w-full space-y-2">
-                    <h3 className="text-lg font-bold leading-snug text-white">{result.title}</h3>
-                    {result.hook && variantTab !== 'main' && (
-                      <blockquote className="rounded-r-md border-l-4 border-orange-400/70 bg-white/10 px-4 py-2.5 text-sm italic text-white">
-                        {result.hook}
-                      </blockquote>
-                    )}
-                    <Badge className="border-white/30 bg-white/15 text-white hover:bg-white/20">
-                      {result.source === 'ai' ? 'AI' : 'Mẫu'}
-                    </Badge>
-                  </div>
-                </div>
-
-                <Tabs value={variantTab} onValueChange={(v) => setVariantTab(v as VariantTab)}>
-                  <TabsList className="flex h-auto flex-wrap border border-white/20 bg-[#083028]">
-                    <TabsTrigger
-                      value="main"
-                      className="text-white data-[state=active]:bg-white data-[state=active]:text-slate-900"
-                    >
-                      Bài chính
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="facebook"
-                      className="text-white data-[state=active]:bg-white data-[state=active]:text-slate-900"
-                    >
-                      Facebook
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="website"
-                      className="text-white data-[state=active]:bg-white data-[state=active]:text-slate-900"
-                    >
-                      Website
-                    </TabsTrigger>
-                    <TabsTrigger
-                      value="ads"
-                      className="text-white data-[state=active]:bg-white data-[state=active]:text-slate-900"
-                    >
-                      Quảng cáo
-                    </TabsTrigger>
-                  </TabsList>
-                </Tabs>
-
-                <div className="advanced-result-article max-h-[min(560px,70vh)] overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 text-slate-900 shadow-inner md:p-5">
-                  {variantTab === 'main' || variantTab === 'facebook' ? (
-                    <div className="space-y-4">
-                      {variantTab === 'main' && result.hook && (
-                        <p className="whitespace-pre-wrap text-[15px] font-medium leading-[1.85] text-slate-800">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="w-full space-y-2">
+                      <h3 className="text-lg font-bold leading-snug text-white">{result.title}</h3>
+                      {result.hook && variantTab !== 'main' && (
+                        <blockquote className="rounded-r-md border-l-4 border-orange-400/70 bg-white/10 px-4 py-2.5 text-sm italic text-white">
                           {result.hook}
-                        </p>
+                        </blockquote>
                       )}
-                      <FacebookPostContent content={displayContent()} />
+                      <Badge className="border-white/30 bg-white/15 text-white hover:bg-white/20">
+                        {result.source === 'ai' ? 'AI' : 'Mẫu'}
+                      </Badge>
                     </div>
-                  ) : (
-                    <AdvancedArticleContent content={displayContent()} />
-                  )}
-                </div>
-
-                {(variantTab === 'main' || variantTab === 'facebook') && (
-                  <p className="text-xs text-white/80">
-                    Bài viết liền mạch — sẵn sàng copy đăng Facebook
-                  </p>
-                )}
-
-                {result.cta && (
-                  <div className="rounded-lg border border-orange-400/50 bg-white/10 px-4 py-3">
-                    <p className="mb-1 text-xs font-medium uppercase tracking-wide text-orange-300">
-                      Kêu gọi hành động
-                    </p>
-                    <p className="text-sm font-semibold text-white">{result.cta}</p>
                   </div>
-                )}
 
-                {result.hashtags.length > 0 && (
-                  <p className="text-xs text-white/80">{result.hashtags.join(' ')}</p>
-                )}
-
-                {titleOptions.length > 0 && (
-                  <ul className="space-y-1 border-t border-white/20 pt-3 text-sm text-white">
-                    <li className="font-medium text-white">Tiêu đề gợi ý:</li>
-                    {titleOptions.map((t, i) => (
-                      <li
-                        key={i}
-                        className="cursor-pointer text-white/80 hover:text-orange-400"
-                        onClick={() => setResult({ ...result, title: t })}
+                  <Tabs value={variantTab} onValueChange={(v) => setVariantTab(v as VariantTab)}>
+                    <TabsList className="flex h-auto flex-wrap border border-white/20 bg-[#083028]">
+                      <TabsTrigger
+                        value="main"
+                        className="text-white data-[state=active]:bg-white data-[state=active]:text-slate-900"
                       >
-                        • {t}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                        Bài chính
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="facebook"
+                        className="text-white data-[state=active]:bg-white data-[state=active]:text-slate-900"
+                      >
+                        Facebook
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="website"
+                        className="text-white data-[state=active]:bg-white data-[state=active]:text-slate-900"
+                      >
+                        Website
+                      </TabsTrigger>
+                      <TabsTrigger
+                        value="ads"
+                        className="text-white data-[state=active]:bg-white data-[state=active]:text-slate-900"
+                      >
+                        Quảng cáo
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
 
-                {result.suggested_ads_angle && (
-                  <p className="border-t border-white/20 pt-2 text-xs text-white/85">
-                    Góc quảng cáo: {result.suggested_ads_angle}
-                  </p>
-                )}
+                  <div className="advanced-result-article max-h-[min(560px,70vh)] overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 text-slate-900 shadow-inner md:p-5">
+                    {variantTab === 'main' || variantTab === 'facebook' ? (
+                      <div className="space-y-4">
+                        {variantTab === 'main' && result.hook && (
+                          <p className="whitespace-pre-wrap text-[15px] font-medium leading-[1.85] text-slate-800">
+                            {result.hook}
+                          </p>
+                        )}
+                        <FacebookPostContent content={displayContent()} />
+                      </div>
+                    ) : (
+                      <AdvancedArticleContent content={displayContent()} />
+                    )}
+                  </div>
+
+                  {(variantTab === 'main' || variantTab === 'facebook') && (
+                    <p className="text-xs text-white/80">
+                      Bài viết liền mạch — sẵn sàng copy đăng Facebook
+                    </p>
+                  )}
+
+                  {result.cta && (
+                    <div className="rounded-lg border border-orange-400/50 bg-white/10 px-4 py-3">
+                      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-orange-300">
+                        Kêu gọi hành động
+                      </p>
+                      <p className="text-sm font-semibold text-white">{result.cta}</p>
+                    </div>
+                  )}
+
+                  {result.hashtags.length > 0 && (
+                    <p className="text-xs text-white/80">{result.hashtags.join(' ')}</p>
+                  )}
+
+                  {titleOptions.length > 0 && (
+                    <ul className="space-y-1 border-t border-white/20 pt-3 text-sm text-white">
+                      <li className="font-medium text-white">Tiêu đề gợi ý:</li>
+                      {titleOptions.map((t, i) => (
+                        <li
+                          key={i}
+                          className="cursor-pointer text-white/80 hover:text-orange-400"
+                          onClick={() => setResult({ ...result, title: t })}
+                        >
+                          • {t}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {result.suggested_ads_angle && (
+                    <p className="border-t border-white/20 pt-2 text-xs text-white/85">
+                      Góc quảng cáo: {result.suggested_ads_angle}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -923,8 +980,7 @@ export function AdvancedPostStudio({
             ? variantTab === 'main' || variantTab === 'facebook'
               ? buildFacebookPostText({
                   hook: result.hook,
-                  body:
-                    variantTab === 'main' ? result.final_article : result.variants.facebook,
+                  body: variantTab === 'main' ? result.final_article : result.variants.facebook,
                   cta: result.cta,
                   hashtags: result.hashtags,
                 })

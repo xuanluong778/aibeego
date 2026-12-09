@@ -201,10 +201,7 @@ export const VIDEO_TRANSCRIPT_SEED_KEY = 'ms_video_transcript_seed';
 
 export function stashTranscriptForArticle(text: string) {
   if (typeof window === 'undefined') return;
-  sessionStorage.setItem(
-    VIDEO_TRANSCRIPT_SEED_KEY,
-    JSON.stringify({ text, at: Date.now() }),
-  );
+  sessionStorage.setItem(VIDEO_TRANSCRIPT_SEED_KEY, JSON.stringify({ text, at: Date.now() }));
 }
 
 export function takeTranscriptSeed(): string | null {
@@ -220,8 +217,7 @@ export function takeTranscriptSeed(): string | null {
   }
 }
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function loadPersistedJobId(): string | null {
   if (typeof window === 'undefined') return null;

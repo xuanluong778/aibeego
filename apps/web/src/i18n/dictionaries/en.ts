@@ -373,7 +373,7 @@ export const en: Dictionary = {
     errorStatus: 'Failed to load Marketing Autopilot status.',
     disabledTitle: 'Feature disabled',
     disabledDescription: 'Marketing Autopilot is not enabled.',
-  
+
     emptyProjects: 'No projects yet',
     emptyProjectsHint: 'Your first Autopilot project will appear here.',
     loadingHistory: 'Loading project history...',
@@ -416,7 +416,7 @@ export const en: Dictionary = {
     budgetAllocProposed: 'Proposed budget allocation',
     analyzeAndSave: 'Analyze and save project',
     actionPlan: 'Action plan',
-},
+  },
   reports: {
     title: 'Reports',
     description: 'Operations and performance reports',
@@ -693,7 +693,8 @@ export const en: Dictionary = {
     advancedDesc: 'MQL/SQL scores, versions / restore, and technical tools.',
     versionsPane: 'Versions',
     versionsNeedFunnel: 'Open Edit on a funnel to view versions, restore and archive.',
-    testFormDesc: 'This is the form customers will see. After the funnel is live, use Copy link to share.',
+    testFormDesc:
+      'This is the form customers will see. After the funnel is live, use Copy link to share.',
     testFormEmpty: 'Funnel has no form to test yet. Click Edit to finish the design.',
     loadingDesign: 'Loading funnel design…',
     noFunnelToDesign: 'No funnel to design yet',
@@ -720,7 +721,8 @@ export const en: Dictionary = {
     packVersions: 'Versions',
     packRestore: 'Restore',
     packWorking: 'Working…',
-    packDraftHint: 'An update accepts a .zip or .html file and applies the new layout immediately. Existing pages stay unchanged.',
+    packDraftHint:
+      'An update accepts a .zip or .html file and applies the new layout immediately. Existing pages stay unchanged.',
     packPublished: 'Draft published.',
     packUploaded: 'Draft saved. Preview it, then publish.',
     packUpdatedLive: 'Source and layout updated.',
@@ -765,8 +767,6 @@ export const en: Dictionary = {
       logs: 'Logs',
       channels: 'Channel connections',
     },
-    createTemplate: 'Create template',
-    createFlow: 'Create flow',
     disabled: 'Disabled',
     simulate: 'Simulate',
     hideTemplateTitle: 'Hide template?',
@@ -830,8 +830,7 @@ export const en: Dictionary = {
     runNowConfirm: 'Saved. Run the campaign now?',
     loadingChannels: 'Loading channel connections…',
     emptyChannels: 'No channel connections yet',
-    emptyChannelsHint:
-      'Click “Sync from Chatbot” to pull connected Fanpage/Zalo, or add manually.',
+    emptyChannelsHint: 'Click “Sync from Chatbot” to pull connected Fanpage/Zalo, or add manually.',
     channelTitle: 'Messaging channel connections',
     connectMessenger: 'Connect Messenger Page',
     connectZaloOa: 'Connect Zalo OA',
@@ -1160,7 +1159,6 @@ export const en: Dictionary = {
   },
   finance: {
     title: 'Revenue & P&L',
-    description: 'Spa finance overview',
     emptyExpenses: 'No expenses in this period',
     emptyOrders: 'No orders yet',
     revenue: 'Revenue',
@@ -1362,8 +1360,7 @@ export const en: Dictionary = {
     emptySavedSales: 'No saved sales ad posts yet',
     emptySavedBrand: 'No saved brand-building posts yet',
     emptySavedAdvanced: 'No saved advanced posts yet',
-    emptyAiMarketingPosts:
-      'No AI Marketing posts yet. Create posts in the AI Marketing tab first.',
+    emptyAiMarketingPosts: 'No AI Marketing posts yet. Create posts in the AI Marketing tab first.',
   },
   autoPost: {
     loadingFanpages: 'Loading Fanpages...',
@@ -1766,7 +1763,6 @@ export const en: Dictionary = {
   },
   work: {
     title: 'Work & Projects',
-    description: 'Manage projects and Kanban boards per organization',
     myWork: 'My work',
     myWorkDesc: 'Timezone {timezone} · Date {today}',
     dashboard: 'Work dashboard',
@@ -2067,8 +2063,6 @@ export const en: Dictionary = {
   },
   facebookFlow: {
     studioTitle: 'Content Studio',
-    studioDescription:
-      'Content Studio — create multi-industry content, build your brand, and auto-publish posts',
     tabs: {
       create: 'Create content',
       library: 'Post library',
@@ -2113,8 +2107,7 @@ export const en: Dictionary = {
     accountLabel: 'Account',
     envFanpageLabel: 'Fanpage (server token)',
     connectedPages: 'Connected Fanpages ({count})',
-    noPagesSelected:
-      'No Fanpage selected — click Connect Facebook or Select more Fanpages.',
+    noPagesSelected: 'No Fanpage selected — click Connect Facebook or Select more Fanpages.',
     lastUpdated: 'Last updated: {when} · Data refreshed live from Facebook',
     neverSynced: 'Not yet synced from Facebook',
     latestPost: 'Latest post: {when}',
@@ -2151,8 +2144,7 @@ export const en: Dictionary = {
     scopeReadBody:
       'Sync Page information and Refresh from Facebook call the Facebook Graph API with a Page Access Token (pages_read_engagement) to read Page metadata and posts published by the Page itself. Data is not taken from an old cache or database. Auto Post still uses pages_manage_posts separately to publish.',
     detailsTitle: 'Fanpage details',
-    detailsSubtitle:
-      'Data and posts from the latest Facebook sync (pages_read_engagement)',
+    detailsSubtitle: 'Data and posts from the latest Facebook sync (pages_read_engagement)',
     noCover: 'No cover photo from Facebook yet',
     noInfo: 'No information yet',
     syncingFromFacebook: 'Syncing Fanpage information from Facebook...',
@@ -2175,8 +2167,7 @@ export const en: Dictionary = {
     description: 'Description',
     postsFromFacebook: 'Posts from Facebook',
     postsFetchError: 'Could not load posts from Facebook: {error}',
-    postsHiddenOnError:
-      'Posts are hidden because the Facebook API failed — old data is not shown.',
+    postsHiddenOnError: 'Posts are hidden because the Facebook API failed — old data is not shown.',
     noPublishedPosts: 'This Fanpage has no posts published by the Page itself (published_posts).',
     videoNoThumb: 'Video post — no thumbnail',
     noImage: 'No image',
@@ -2191,14 +2182,12 @@ export const en: Dictionary = {
       generic: 'A Facebook connection error occurred. Please try again or contact support.',
       missingPermission:
         'You have not granted enough Fanpage management permissions. Please reconnect and allow the requested permissions.',
-      reconnect:
-        'The Facebook session expired or was revoked. Please reconnect Facebook.',
+      reconnect: 'The Facebook session expired or was revoked. Please reconnect Facebook.',
       notReady: 'Facebook is not ready to connect. Please contact support.',
       adminOnly: 'This feature is available to system administrators only.',
       graphUnavailable: 'Facebook is unavailable right now. Please try again later.',
       noPendingOauth: 'Facebook sign-in is incomplete. Please click Reconnect Facebook.',
-      noPages:
-        'No managed Fanpages were found. Check your Facebook permissions and reconnect.',
+      noPages: 'No managed Fanpages were found. Check your Facebook permissions and reconnect.',
       metaApi: 'Could not load Fanpages from Facebook right now. Please try again later.',
     },
     autoPostFromLibrary: 'Post from library',
@@ -2292,8 +2281,7 @@ export const en: Dictionary = {
     colFanpage: 'Fanpage',
     landingLink: 'Landing link',
     ctaLabel: 'CTA: {cta}',
-    publishedOkWithId:
-      'Published successfully. Facebook post: {id}. Saved to Auto Post history.',
+    publishedOkWithId: 'Published successfully. Facebook post: {id}. Saved to Auto Post history.',
     tokenOnServer:
       'The Page token is stored only on the server (environment variable). Do not enter a token in the browser.',
     checkConnection: 'Check connection',

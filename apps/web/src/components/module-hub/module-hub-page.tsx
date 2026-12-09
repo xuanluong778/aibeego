@@ -84,10 +84,7 @@ export function ModuleHubPage({
           </div>
         ) : null}
         {!kpisLoading && !kpisError && (!kpis || kpis.length === 0) ? (
-          <EmptyState
-            title={t('moduleHub.emptyKpis')}
-            description={t('moduleHub.emptyKpisDesc')}
-          />
+          <EmptyState title={t('moduleHub.emptyKpis')} description={t('moduleHub.emptyKpisDesc')} />
         ) : null}
         {overview}
       </section>

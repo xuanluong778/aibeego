@@ -3,7 +3,10 @@
  * Pointer moves only show the shared drop indicator (no spec writes); the drop dispatches one
  * `lp-section-row-move` event that the builder commits as a single undo/redo transaction.
  */
-import { resolveSectionRowDrop, type SidebarDropTarget } from './landing-page-section-insert-target';
+import {
+  resolveSectionRowDrop,
+  type SidebarDropTarget,
+} from './landing-page-section-insert-target';
 import { showSidebarDropTarget } from './landing-page-sidebar-dnd';
 
 export const LP_SECTION_ROW_MOVE_EVENT = 'lp-section-row-move';

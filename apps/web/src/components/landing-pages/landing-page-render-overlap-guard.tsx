@@ -1,7 +1,12 @@
 'use client';
 import { useLayoutEffect, useRef } from 'react';
 import type { LandingPageSpec } from '@marketingspa/shared';
-import { collisionNodes, elementRect, intersects, isUserPlacedLayoutField } from './landing-page-no-overlap';
+import {
+  collisionNodes,
+  elementRect,
+  intersects,
+  isUserPlacedLayoutField,
+} from './landing-page-no-overlap';
 /** Render-only safety net for inspector edits / later text reflow. Never writes draft data. */
 export function LandingPageRenderOverlapGuard({ spec }: { spec: LandingPageSpec }) {
   const marker = useRef<HTMLSpanElement>(null);
@@ -9,7 +14,10 @@ export function LandingPageRenderOverlapGuard({ spec }: { spec: LandingPageSpec 
     const root = marker.current?.closest<HTMLElement>('[data-lp-canvas-root]');
     if (!root) return;
     let raf = 0;
-    let mo: MutationObserver | undefined;
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    const mo = new MutationObserver(queue);
     const check = () => {
       raf = 0;
       if (
@@ -19,7 +27,7 @@ export function LandingPageRenderOverlapGuard({ spec }: { spec: LandingPageSpec 
         document.documentElement.hasAttribute('data-lp-group-dragging')
       )
         return;
-      mo?.disconnect();
+      mo.disconnect();
       try {
         const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-lp-free-id]'));
         for (const n of nodes) {
@@ -62,24 +70,19 @@ export function LandingPageRenderOverlapGuard({ spec }: { spec: LandingPageSpec 
           }
         }
       } finally {
-        mo?.observe(root, { subtree: true, childList: true, characterData: true });
+        mo.observe(root, { subtree: true, childList: true, characterData: true });
       }
-    };
-    const queue = () => {
-      if (!raf) raf = requestAnimationFrame(check);
     };
     check();
     const ro = new ResizeObserver(queue);
     ro.observe(root);
     root.querySelectorAll('[data-lp-free-id]').forEach((n) => ro.observe(n));
-    mo = new MutationObserver(queue);
-    mo.observe(root, { subtree: true, childList: true, characterData: true });
     window.addEventListener('resize', queue);
     document.addEventListener('pointerup', queue, true);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      mo?.disconnect();
+      mo.disconnect();
       window.removeEventListener('resize', queue);
       document.removeEventListener('pointerup', queue, true);
     };

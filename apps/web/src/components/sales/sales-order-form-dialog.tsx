@@ -164,9 +164,7 @@ export function SalesOrderFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
-            {initial ? t('sales.editOrder') : t('sales.createOrder')}
-          </DialogTitle>
+          <DialogTitle>{initial ? t('sales.editOrder') : t('sales.createOrder')}</DialogTitle>
         </DialogHeader>
         <form
           className="space-y-4"
@@ -211,7 +209,9 @@ export function SalesOrderFormDialog({
                 className="mb-2"
               />
               {fieldErrors.customer ? (
-                <p role="alert" className="mb-1 text-xs text-destructive">{fieldErrors.customer}</p>
+                <p role="alert" className="mb-1 text-xs text-destructive">
+                  {fieldErrors.customer}
+                </p>
               ) : null}
               <Select value={customerId || undefined} onValueChange={pickCustomer}>
                 <SelectTrigger>
@@ -259,7 +259,12 @@ export function SalesOrderFormDialog({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <Label>{t('sales.products')}</Label>
-              <Button type="button" size="sm" variant="outline" onClick={() => setLines((p) => [...p, emptyLine()])}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setLines((p) => [...p, emptyLine()])}
+              >
                 <Plus className="mr-1 h-4 w-4" />
                 {t('sales.addLine')}
               </Button>
@@ -283,7 +288,10 @@ export function SalesOrderFormDialog({
             />
             <div className="space-y-3">
               {lines.map((line) => (
-                <div key={line.key} className="grid gap-2 rounded-lg border border-white/10 p-3 sm:grid-cols-12">
+                <div
+                  key={line.key}
+                  className="grid gap-2 rounded-lg border border-white/10 p-3 sm:grid-cols-12"
+                >
                   <div className="sm:col-span-4 space-y-1">
                     <Label className="text-xs">{t('sales.product')}</Label>
                     <SalesProductPicker
@@ -307,7 +315,9 @@ export function SalesOrderFormDialog({
                       onChange={(p) => applyProduct(line.key, p)}
                     />
                     {fieldErrors[line.key] ? (
-                      <p role="alert" className="text-xs text-destructive">{fieldErrors[line.key]}</p>
+                      <p role="alert" className="text-xs text-destructive">
+                        {fieldErrors[line.key]}
+                      </p>
                     ) : null}
                     <Input
                       className="mt-1"
@@ -393,7 +403,12 @@ export function SalesOrderFormDialog({
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="space-y-1">
               <Label>{t('sales.discount')}</Label>
-              <Input type="number" min={0} value={discount} onChange={(e) => setDiscount(e.target.value)} />
+              <Input
+                type="number"
+                min={0}
+                value={discount}
+                onChange={(e) => setDiscount(e.target.value)}
+              />
             </div>
             <div className="space-y-1">
               <Label>{t('sales.shippingFee')}</Label>

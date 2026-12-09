@@ -1,6 +1,10 @@
 'use client';
 import { LandingPageFixedHeader } from './landing-page-fixed-header';
-import { readHeaderMenu, resolveHeaderLinks, followHeaderLink } from './landing-page-header-navigation';
+import {
+  readHeaderMenu,
+  resolveHeaderLinks,
+  followHeaderLink,
+} from './landing-page-header-navigation';
 import { LandingPagePriceComparison } from './landing-page-price-comparison';
 import { useState, type ReactNode } from 'react';
 import type { LandingPageBlock, LandingPageSpec } from '@marketingspa/shared';
@@ -68,60 +72,75 @@ export function WebsiteBriefBlock({
   switch (block.type) {
     case 'Header':
       return (
-        <LandingPageFixedHeader blockId={block.id} disabled={Boolean(canvas)} background={block.background}>
-        <header id={block.id} className="webstudio-header">
-          <div className="webstudio-shell webstudio-header-row">
-            <div className="webstudio-brand">
-              {text('headline', block.headline, 'span')}
-              <small>{text('subheadline', block.subheadline, 'span')}</small>
-            </div>
-            <button
-              className="webstudio-menu-toggle"
-              type="button"
-              aria-controls={'nav-' + block.id}
-              aria-expanded={open}
-              aria-label={open ? 'Đóng menu' : 'Mở menu'}
-              onClick={() => setOpen((v) => !v)}
-            >
-              ☰
-            </button>
-            <nav
-              id={'nav-' + block.id}
-              className={'webstudio-nav' + (open ? ' open' : '')}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setOpen(false);
-              }}
-            >
-              {readHeaderMenu(block.body, spec.blocks, block.id) !== null
-                ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(({ label, href }, i) => (
-                    <span key={i}><a className="webstudio-nav-link" href={href} onClick={(event) => {
-                      event.preventDefault();
-                      if (!canvas) followHeaderLink(event.currentTarget, href);
-                      setOpen(false);
-                    }}>{label}<span aria-hidden>→</span></a></span>
-                  ))
-                : (['Features', 'Process', 'Pricing'] as const).map((type, i) =>
-                target(type) ? (
-                  <span key={type}>
-                    {link(
-                      (block.body || '').split('|')[i] || type,
-                      '#' + target(type),
-                      undefined,
-                      'webstudio-nav-link',
+        <LandingPageFixedHeader
+          blockId={block.id}
+          disabled={Boolean(canvas)}
+          background={block.background}
+        >
+          <header id={block.id} className="webstudio-header">
+            <div className="webstudio-shell webstudio-header-row">
+              <div className="webstudio-brand">
+                {text('headline', block.headline, 'span')}
+                <small>{text('subheadline', block.subheadline, 'span')}</small>
+              </div>
+              <button
+                className="webstudio-menu-toggle"
+                type="button"
+                aria-controls={'nav-' + block.id}
+                aria-expanded={open}
+                aria-label={open ? 'Đóng menu' : 'Mở menu'}
+                onClick={() => setOpen((v) => !v)}
+              >
+                ☰
+              </button>
+              <nav
+                id={'nav-' + block.id}
+                className={'webstudio-nav' + (open ? ' open' : '')}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setOpen(false);
+                }}
+              >
+                {readHeaderMenu(block.body, spec.blocks, block.id) !== null
+                  ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(
+                      ({ label, href }, i) => (
+                        <span key={i}>
+                          <a
+                            className="webstudio-nav-link"
+                            href={href}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              if (!canvas) followHeaderLink(event.currentTarget, href);
+                              setOpen(false);
+                            }}
+                          >
+                            {label}
+                            <span aria-hidden>→</span>
+                          </a>
+                        </span>
+                      ),
+                    )
+                  : (['Features', 'Process', 'Pricing'] as const).map((type, i) =>
+                      target(type) ? (
+                        <span key={type}>
+                          {link(
+                            (block.body || '').split('|')[i] || type,
+                            '#' + target(type),
+                            undefined,
+                            'webstudio-nav-link',
+                          )}
+                        </span>
+                      ) : null,
                     )}
-                  </span>
-                ) : null,
-              )}
-            </nav>
-            <div className="webstudio-header-cta">
-              {link(
-                block.ctaLabel || 'Gửi brief',
-                block.ctaUrl || '#' + target('LeadForm'),
-                'ctaLabel',
-              )}
+              </nav>
+              <div className="webstudio-header-cta">
+                {link(
+                  block.ctaLabel || 'Gửi brief',
+                  block.ctaUrl || '#' + target('LeadForm'),
+                  'ctaLabel',
+                )}
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
         </LandingPageFixedHeader>
       );
     case 'Hero':
@@ -234,7 +253,10 @@ export function WebsiteBriefBlock({
                     data-highlighted={plan.highlighted ? '1' : undefined}
                   >
                     {text('planName:' + plan.id, plan.name, 'h3')}
-                    <LandingPagePriceComparison originalPrice={plan.originalPrice} price={plan.price} />
+                    <LandingPagePriceComparison
+                      originalPrice={plan.originalPrice}
+                      price={plan.price}
+                    />
                     {text('planPrice:' + plan.id, plan.price)}
                     <ul>
                       {plan.features.filter(Boolean).map((f, n) => (

@@ -1,6 +1,9 @@
 export function vietnamWorkDate(now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).format(now);
 }
 
@@ -20,7 +23,8 @@ export function matchesWorkDeadline(
   now = new Date(),
 ) {
   const date = task.deadline?.slice(0, 10);
-  if (filter === 'overdue') return !!date && task.columnKey !== 'DONE' && date < vietnamWorkDate(now);
+  if (filter === 'overdue')
+    return !!date && task.columnKey !== 'DONE' && date < vietnamWorkDate(now);
   if (filter === 'this_week') {
     const { start, end } = workWeekRange(now);
     return !!date && date >= start && date <= end;

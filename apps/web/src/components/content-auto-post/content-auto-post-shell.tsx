@@ -39,7 +39,7 @@ export function ContentAutoPostShell() {
   const sectionParam = searchParams.get('section');
   const activeTab: ContentAutoPostTab = isContentAutoPostTab(tabParam)
     ? tabParam
-    : legacyTabToContentAutoPostTab(tabParam) ?? 'create';
+    : (legacyTabToContentAutoPostTab(tabParam) ?? 'create');
   const { section: resolvedSection, invalid: sectionInvalid } =
     resolveContentCreateSection(sectionParam);
 

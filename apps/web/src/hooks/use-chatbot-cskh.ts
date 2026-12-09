@@ -30,16 +30,23 @@ export function useChatbotOverview() {
 export function useChatbotBots(options?: { refetchOnWindowFocus?: boolean | 'always' }) {
   return useQuery({
     queryKey: [...KEY, 'bots'],
-    ...(options?.refetchOnWindowFocus ? { refetchOnWindowFocus: options.refetchOnWindowFocus } : {}),
+    ...(options?.refetchOnWindowFocus
+      ? { refetchOnWindowFocus: options.refetchOnWindowFocus }
+      : {}),
     queryFn: () => apiClient<ChatbotBot[]>('/chatbot-cskh/bots'),
   });
 }
 
-export function useChatbotKnowledge(botId?: string, options?: { refetchOnWindowFocus?: boolean | 'always' }) {
+export function useChatbotKnowledge(
+  botId?: string,
+  options?: { refetchOnWindowFocus?: boolean | 'always' },
+) {
   const qs = botId ? `?botId=${botId}` : '';
   return useQuery({
     queryKey: [...KEY, 'knowledge', botId],
-    ...(options?.refetchOnWindowFocus ? { refetchOnWindowFocus: options.refetchOnWindowFocus } : {}),
+    ...(options?.refetchOnWindowFocus
+      ? { refetchOnWindowFocus: options.refetchOnWindowFocus }
+      : {}),
     queryFn: () => apiClient<ChatbotKnowledgeSource[]>(`/chatbot-cskh/knowledge${qs}`),
   });
 }
@@ -75,12 +82,12 @@ export function useChatbotInbox(opts?: {
       // Compat: API cũ trả mảng; API mới trả { items, nextCursor }.
       const raw = await apiClient<ChatbotInboxPage | unknown[]>(`/chatbot-cskh/inbox?${qs}`);
       if (Array.isArray(raw)) {
-        return { items: raw, nextCursor: null } as ChatbotInboxPage;
+        return { items: raw as ChatbotInboxPage['items'], nextCursor: null, hasMore: false };
       }
       if (raw && typeof raw === 'object' && Array.isArray((raw as ChatbotInboxPage).items)) {
         return raw as ChatbotInboxPage;
       }
-      return { items: [], nextCursor: null } as ChatbotInboxPage;
+      return { items: [], nextCursor: null, hasMore: false };
     },
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
@@ -93,7 +100,12 @@ export function useChatbotInbox(opts?: {
 
 export function useChatbotUnreadSummary(
   limit = 15,
-  opts?: { botId?: string | null; channel?: string | null; channelId?: string | null; enabled?:boolean },
+  opts?: {
+    botId?: string | null;
+    channel?: string | null;
+    channelId?: string | null;
+    enabled?: boolean;
+  },
 ) {
   const botId = opts?.botId || null;
   const channel = opts?.channel || null;
@@ -107,7 +119,7 @@ export function useChatbotUnreadSummary(
       if (channelId) qs.set('channelId', channelId);
       return apiClient<ChatbotUnreadSummary>(`/chatbot-cskh/inbox/unread-summary?${qs}`);
     },
-    enabled:opts?.enabled??true,
+    enabled: opts?.enabled ?? true,
     refetchInterval: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,

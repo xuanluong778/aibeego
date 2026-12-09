@@ -34,7 +34,13 @@ export type ProductImportSession = {
   updatedAt: string;
 };
 export type ProductImportRow = {
-  source?: { externalId: string; url: string; stockQuantity: number | null; stockStatus: string; images: string[] } | null;
+  source?: {
+    externalId: string;
+    url: string;
+    stockQuantity: number | null;
+    stockStatus: string;
+    images: string[];
+  } | null;
   id: string;
   rowNumber: number;
   status: string;

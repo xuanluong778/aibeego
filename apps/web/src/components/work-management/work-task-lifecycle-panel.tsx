@@ -58,7 +58,10 @@ function LifecycleBody({ task }: { task: WorkTask }) {
       setReason('');
       await qc.invalidateQueries({ queryKey: ['work-management'] });
     },
-    onError: async (error) => {setError(error.message);await qc.invalidateQueries({queryKey:['work-management']});},
+    onError: async (error) => {
+      setError(error.message);
+      await qc.invalidateQueries({ queryKey: ['work-management'] });
+    },
   });
   const canEdit = !!task.capabilities?.edit && !task.isArchived && task.columnKey !== 'DONE';
   const primary =
@@ -94,7 +97,7 @@ function LifecycleBody({ task }: { task: WorkTask }) {
       {canEdit && (
         <>
           <Textarea
-              className="mt-1 border-slate-200 bg-white text-slate-900 placeholder:text-slate-400"
+            className="mt-1 border-slate-200 bg-white text-slate-900 placeholder:text-slate-400"
             aria-label="Lý do từ chối hoặc nội dung đang vướng"
             placeholder="Lý do từ chối hoặc nội dung đang cần hỗ trợ..."
             value={reason}

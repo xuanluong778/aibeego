@@ -151,8 +151,7 @@ export function useCreatePayment() {
 export function useRefundPayment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      apiClient(`/finance/payments/${id}/refund`, { method: 'POST' }),
+    mutationFn: (id: string) => apiClient(`/finance/payments/${id}/refund`, { method: 'POST' }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['finance'] });
       qc.invalidateQueries({ queryKey: ['attribution'] });
@@ -163,8 +162,7 @@ export function useRefundPayment() {
 export function useCancelOrder() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      apiClient(`/finance/orders/${id}/cancel`, { method: 'POST' }),
+    mutationFn: (id: string) => apiClient(`/finance/orders/${id}/cancel`, { method: 'POST' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['finance'] }),
   });
 }

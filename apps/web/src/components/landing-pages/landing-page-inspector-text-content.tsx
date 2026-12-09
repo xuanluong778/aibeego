@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CompositionEvent, type FocusEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type CompositionEvent,
+  type FocusEvent,
+} from 'react';
 import type { LandingPageBlock } from '@marketingspa/shared';
 import {
   buildLandingPageInlineAiContext,
@@ -24,7 +32,9 @@ export function readBlockFieldString(block: LandingPageBlock, field: string): st
     const arr = b.trustPoints as string[];
     return typeof arr[idx] === 'string' ? arr[idx] : '';
   }
-  const itemM = /^(itemTitle|itemDesc|itemQuestion|itemAnswer|itemQuote|itemAuthor):(.+)$/.exec(field);
+  const itemM = /^(itemTitle|itemDesc|itemQuestion|itemAnswer|itemQuote|itemAuthor):(.+)$/.exec(
+    field,
+  );
   if (itemM && Array.isArray(b.items)) {
     const kind = itemM[1];
     const itemId = itemM[2];
@@ -173,7 +183,8 @@ export function LandingPageInspectorTextContent({
           value={draft}
           requestKey={`${pageId}::${block.id}::${field}`}
           pageGoal={
-            (pageMeta?.aiPageGoal as 'lead' | 'sales' | 'signup' | 'consult' | 'event' | undefined) ||
+            (pageMeta?.aiPageGoal as
+              'lead' | 'sales' | 'signup' | 'consult' | 'event' | undefined) ||
             (pageMeta?.pageGoal as 'lead' | 'sales' | 'signup' | 'consult' | 'event' | undefined) ||
             'lead'
           }
@@ -188,9 +199,13 @@ export function LandingPageInspectorTextContent({
         />
       ) : null}
       {tone === 'dark' ? (
-        <p className="text-[10px] opacity-40">Cập nhật realtime trên canvas. Double-click canvas để sửa trực tiếp.</p>
+        <p className="text-[10px] opacity-40">
+          Cập nhật realtime trên canvas. Double-click canvas để sửa trực tiếp.
+        </p>
       ) : (
-        <p className="text-[11px] text-slate-400">Chữ đang gõ giữ nguyên con trỏ. Định dạng chữ nằm trên thanh công cụ.</p>
+        <p className="text-[11px] text-slate-400">
+          Chữ đang gõ giữ nguyên con trỏ. Định dạng chữ nằm trên thanh công cụ.
+        </p>
       )}
     </>
   );

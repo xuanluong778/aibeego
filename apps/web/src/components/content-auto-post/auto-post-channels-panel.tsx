@@ -2,15 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  CheckCircle2,
-  Eye,
-  Facebook,
-  Loader2,
-  RefreshCw,
-  ShieldCheck,
-  Unplug,
-} from 'lucide-react';
+import { CheckCircle2, Eye, Facebook, Loader2, RefreshCw, ShieldCheck, Unplug } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorState, LoadingState } from '@/components/shared/page-state';
 import { FanpageDetailsDrawer } from '@/components/content-auto-post/fanpage-details-drawer';
@@ -23,7 +15,10 @@ import {
 } from '@/hooks/use-auto-post';
 import { formatFanpageSyncDisplay } from '@/lib/format-fanpage-sync';
 import { formatMutationError } from '@/lib/format-mutation-error';
-import { humanizeFacebookChannelError, humanizeOAuthPagesStatus } from '@/lib/humanize-facebook-channel-error';
+import {
+  humanizeFacebookChannelError,
+  humanizeOAuthPagesStatus,
+} from '@/lib/humanize-facebook-channel-error';
 import { redactClientSecrets } from '@/lib/redact-client-secrets';
 import { buildContentAutoPostHref } from '@/lib/content-auto-post-routes';
 import { useT } from '@/i18n/i18n-provider';
@@ -234,13 +229,7 @@ export function AutoPostChannelsPanel() {
     } catch (error) {
       setErrorMsg(formatMutationError(error, t('facebookFlow.saveSelectedFailed')));
     }
-  }, [
-    selectedPageIds,
-    mutations.selectOauthPages,
-    clearOauthQuery,
-    refetchFbStatus,
-    t,
-  ]);
+  }, [selectedPageIds, mutations.selectOauthPages, clearOauthQuery, refetchFbStatus, t]);
 
   const selectablePages = useMemo(() => oauthPages?.pages ?? [], [oauthPages?.pages]);
 
@@ -379,9 +368,7 @@ export function AutoPostChannelsPanel() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-white">
                 {t('facebookFlow.selectPagesTitle')}
-                {oauthPages?.facebookUserName
-                  ? ` — ${oauthPages.facebookUserName}`
-                  : ''}
+                {oauthPages?.facebookUserName ? ` — ${oauthPages.facebookUserName}` : ''}
               </h3>
               <Button
                 type="button"
@@ -573,109 +560,107 @@ export function AutoPostChannelsPanel() {
                     p.lastPostCreatedAt,
                   );
                   return (
-                  <li
-                    key={p.id}
-                    className="flex flex-wrap items-center gap-3 rounded-md border border-white/10 bg-[#0A3D30] px-3 py-2.5 text-sm text-white"
-                  >
-                    <PageAvatar page={p} />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium">{p.pageName}</p>
-                      <p className="break-all text-xs text-white/55">
-                        {t('facebookFlow.pageId')}: {p.pageId}
-                      </p>
-                      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300">
-                        <CheckCircle2 className="h-3 w-3" />
-                        {t('facebookFlow.connected')}
-                      </span>
-                      {lastSynced ? (
-                        <p className="mt-1.5 text-xs text-white/70">
-                          {t('facebookFlow.lastUpdated', { when: lastSynced })}
+                    <li
+                      key={p.id}
+                      className="flex flex-wrap items-center gap-3 rounded-md border border-white/10 bg-[#0A3D30] px-3 py-2.5 text-sm text-white"
+                    >
+                      <PageAvatar page={p} />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium">{p.pageName}</p>
+                        <p className="break-all text-xs text-white/55">
+                          {t('facebookFlow.pageId')}: {p.pageId}
                         </p>
-                      ) : (
-                        <p className="mt-1.5 text-xs text-white/45">
-                          {t('facebookFlow.neverSynced')}
-                        </p>
-                      )}
-                      {lastPost ? (
-                        <p className="text-xs text-white/70">
-                          {t('facebookFlow.latestPost', { when: lastPost })}
-                        </p>
-                      ) : null}
-                      {p.lastSyncError ? (
-                        <p className="mt-1 text-xs text-red-300">
-                          {t('facebookFlow.syncError', {
-                            error: humanizeFacebookChannelError(p.lastSyncError, t),
-                          })}
-                        </p>
-                      ) : null}
-                    </div>
-                    <div className="flex shrink-0 flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="border-white/25 bg-transparent text-white hover:bg-white/10"
-                        onClick={() => {
-                          setDetailsPage(p);
-                          setDetailsAutoSync(false);
-                          setDetailsOpen(true);
-                        }}
-                      >
-                        <Eye className="mr-1 h-3.5 w-3.5" />
-                        {t('facebookFlow.viewDetails')}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="bg-[#F97316] text-white hover:bg-[#ea6a0c]"
-                        disabled={syncingId === p.id}
-                        onClick={async () => {
-                          setSyncingId(p.id);
-                          setErrorMsg('');
-                          try {
-                            const synced = await syncFanpage.mutateAsync(p.id);
-                            const when = formatFanpageSyncDisplay(
-                              synced.lastSyncedAtDisplay,
-                              synced.lastSyncedAt,
-                            );
-                            setMsg(
-                              when
-                                ? t('facebookFlow.syncSuccessWithTime', { when })
-                                : t('facebookFlow.syncSuccess'),
-                            );
-                            await refetchFbStatus();
-                          } catch (err) {
-                            setErrorMsg(
-                              formatMutationError(err, t('facebookFlow.syncKeepOld')),
-                            );
-                          } finally {
-                            setSyncingId(null);
-                          }
-                        }}
-                      >
-                        {syncingId === p.id ? (
-                          <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                        <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300">
+                          <CheckCircle2 className="h-3 w-3" />
+                          {t('facebookFlow.connected')}
+                        </span>
+                        {lastSynced ? (
+                          <p className="mt-1.5 text-xs text-white/70">
+                            {t('facebookFlow.lastUpdated', { when: lastSynced })}
+                          </p>
                         ) : (
-                          <RefreshCw className="mr-1 h-3.5 w-3.5" />
+                          <p className="mt-1.5 text-xs text-white/45">
+                            {t('facebookFlow.neverSynced')}
+                          </p>
                         )}
-                        {t('facebookFlow.syncPageInfo')}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="destructive"
-                        disabled={disconnectingId === p.id}
-                        onClick={() => handleDisconnectPage(p.id)}
-                      >
-                        {disconnectingId === p.id ? (
-                          <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Unplug className="mr-1 h-3.5 w-3.5" />
-                        )}
-                        {t('facebookFlow.disconnect')}
-                      </Button>
-                    </div>
-                  </li>
+                        {lastPost ? (
+                          <p className="text-xs text-white/70">
+                            {t('facebookFlow.latestPost', { when: lastPost })}
+                          </p>
+                        ) : null}
+                        {p.lastSyncError ? (
+                          <p className="mt-1 text-xs text-red-300">
+                            {t('facebookFlow.syncError', {
+                              error: humanizeFacebookChannelError(p.lastSyncError, t),
+                            })}
+                          </p>
+                        ) : null}
+                      </div>
+                      <div className="flex shrink-0 flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="border-white/25 bg-transparent text-white hover:bg-white/10"
+                          onClick={() => {
+                            setDetailsPage(p);
+                            setDetailsAutoSync(false);
+                            setDetailsOpen(true);
+                          }}
+                        >
+                          <Eye className="mr-1 h-3.5 w-3.5" />
+                          {t('facebookFlow.viewDetails')}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="bg-[#F97316] text-white hover:bg-[#ea6a0c]"
+                          disabled={syncingId === p.id}
+                          onClick={async () => {
+                            setSyncingId(p.id);
+                            setErrorMsg('');
+                            try {
+                              const synced = await syncFanpage.mutateAsync(p.id);
+                              const when = formatFanpageSyncDisplay(
+                                synced.lastSyncedAtDisplay,
+                                synced.lastSyncedAt,
+                              );
+                              setMsg(
+                                when
+                                  ? t('facebookFlow.syncSuccessWithTime', { when })
+                                  : t('facebookFlow.syncSuccess'),
+                              );
+                              await refetchFbStatus();
+                            } catch (err) {
+                              setErrorMsg(formatMutationError(err, t('facebookFlow.syncKeepOld')));
+                            } finally {
+                              setSyncingId(null);
+                            }
+                          }}
+                        >
+                          {syncingId === p.id ? (
+                            <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <RefreshCw className="mr-1 h-3.5 w-3.5" />
+                          )}
+                          {t('facebookFlow.syncPageInfo')}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          disabled={disconnectingId === p.id}
+                          onClick={() => handleDisconnectPage(p.id)}
+                        >
+                          {disconnectingId === p.id ? (
+                            <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Unplug className="mr-1 h-3.5 w-3.5" />
+                          )}
+                          {t('facebookFlow.disconnect')}
+                        </Button>
+                      </div>
+                    </li>
                   );
                 })}
               </ul>

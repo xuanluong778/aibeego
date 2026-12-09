@@ -6,7 +6,11 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { LandingPageSpec, LandingPageTheme, LandingPageThemeTokens } from '@marketingspa/shared';
+import type {
+  LandingPageSpec,
+  LandingPageTheme,
+  LandingPageThemeTokens,
+} from '@marketingspa/shared';
 import {
   createEmptyLandingPageSpec,
   LANDING_PAGE_THEME_PRESETS,
@@ -66,7 +70,9 @@ export function buildSectionLibraryPreviewSpec(
       designFamily: template.designFamily || 'conversion',
       conversionGoal: 'lead',
       sectionLibraryPreview: true,
-      ...(template.presentation?.revision === 2 ? {rendererVersion: 'section-library-preview-v2'} : {}),
+      ...(template.presentation?.revision === 2
+        ? { rendererVersion: 'section-library-preview-v2' }
+        : {}),
     },
   });
 }
@@ -139,9 +145,7 @@ export function LandingPageSectionLibraryPreview({
   useEffect(() => {
     if (isFull || !active) return;
     const id = requestAnimationFrame(() => {
-      const root = hostRef.current?.querySelector(
-        '[data-lp-canvas-root]',
-      ) as HTMLElement | null;
+      const root = hostRef.current?.querySelector('[data-lp-canvas-root]') as HTMLElement | null;
       if (!root) return;
       const h = Math.max(420, root.scrollHeight || root.offsetHeight || 560);
       setMeasuredH(h);

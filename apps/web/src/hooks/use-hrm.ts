@@ -22,8 +22,7 @@ function toQuery(filters: HrmEmployeeFilters = {}) {
 export function useHrmEmployees(filters: HrmEmployeeFilters = {}) {
   return useQuery({
     queryKey: ['hrm', 'employees', filters],
-    queryFn: () =>
-      apiClient<PaginatedResult<HrmEmployee>>(`/hrm/employees${toQuery(filters)}`),
+    queryFn: () => apiClient<PaginatedResult<HrmEmployee>>(`/hrm/employees${toQuery(filters)}`),
   });
 }
 
@@ -83,8 +82,7 @@ export function useHrmEmployeeMutations() {
       onSuccess: invalidate,
     }),
     deactivate: useMutation({
-      mutationFn: (id: string) =>
-        apiClient(`/hrm/employees/${id}/deactivate`, { method: 'POST' }),
+      mutationFn: (id: string) => apiClient(`/hrm/employees/${id}/deactivate`, { method: 'POST' }),
       onSuccess: invalidate,
     }),
     createAccount: useMutation({
@@ -138,8 +136,7 @@ export function useHrmEmployeeMutations() {
           method: 'POST',
           body: JSON.stringify(body),
         }),
-      onSuccess: (_, v) =>
-        qc.invalidateQueries({ queryKey: ['hrm', 'employees', v.employeeId] }),
+      onSuccess: (_, v) => qc.invalidateQueries({ queryKey: ['hrm', 'employees', v.employeeId] }),
     }),
     createDocument: useMutation({
       mutationFn: ({

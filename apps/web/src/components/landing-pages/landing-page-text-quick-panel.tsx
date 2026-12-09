@@ -15,7 +15,7 @@ import {
   type LandingPageTextBoxChrome,
   type LandingPageTextBoxVisibility,
 } from '@marketingspa/shared';
-import { GradientFillEditor, GradientModeSwitch, seedGradientStops } from './landing-page-gradient-fill-fields';
+import { seedGradientStops } from './landing-page-gradient-fill-fields';
 import { LandingPageColorPickerPopover } from './landing-page-color-picker-popover';
 import type { LandingPageInlineTextStyle } from './landing-page-canvas-ux';
 import {
@@ -24,8 +24,6 @@ import {
   resolveBoxBackgroundDisplayHex,
 } from './landing-page-item-box';
 import { LandingPageInspectorTextContent } from './landing-page-inspector-text-content';
-
-type BoxPatch = (next: LandingPageTextBoxChrome) => void;
 
 function Toggle({
   on,
@@ -83,7 +81,12 @@ function Stepper({
       className="inline-flex items-center rounded-lg border border-slate-200 bg-white shadow-sm"
       data-lp-text-box-stepper={label}
     >
-      <button type="button" className="h-8 w-7 text-slate-500 hover:bg-slate-50" aria-label={`Giảm ${label}`} onClick={() => set(value - 1)}>
+      <button
+        type="button"
+        className="h-8 w-7 text-slate-500 hover:bg-slate-50"
+        aria-label={`Giảm ${label}`}
+        onClick={() => set(value - 1)}
+      >
         −
       </button>
       <input
@@ -95,7 +98,12 @@ function Stepper({
           if (Number.isFinite(n)) set(n);
         }}
       />
-      <button type="button" className="h-8 w-7 text-slate-500 hover:bg-slate-50" aria-label={`Tăng ${label}`} onClick={() => set(value + 1)}>
+      <button
+        type="button"
+        className="h-8 w-7 text-slate-500 hover:bg-slate-50"
+        aria-label={`Tăng ${label}`}
+        onClick={() => set(value + 1)}
+      >
         +
       </button>
     </div>
@@ -294,11 +302,14 @@ export function LandingPageTextQuickPanel({
       patch({ gradientOn: false });
       return;
     }
-    const seeded = seedGradientStops(box.background || (sampledBgHex ? hexWithAlpha(sampledBgHex, 1) : null), {
-      from: box.gradientFrom,
-      to: box.gradientTo,
-      angle: box.gradientAngle,
-    });
+    const seeded = seedGradientStops(
+      box.background || (sampledBgHex ? hexWithAlpha(sampledBgHex, 1) : null),
+      {
+        from: box.gradientFrom,
+        to: box.gradientTo,
+        angle: box.gradientAngle,
+      },
+    );
     const next: LandingPageTextBoxChrome = {
       ...box,
       gradientOn: true,
@@ -406,28 +417,35 @@ export function LandingPageTextQuickPanel({
       onMouseDown={(e) => e.stopPropagation()}
     >
       {embedded ? null : (
-      <header className="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800">Nội dung sửa nhanh</h2>
-        <button type="button" className="rounded p-1 text-slate-400 hover:bg-slate-100" aria-label="Đóng nội dung sửa nhanh" onClick={onClose}>
-          <X className="h-4 w-4" />
-        </button>
-      </header>
+        <header className="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
+          <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800">
+            Nội dung sửa nhanh
+          </h2>
+          <button
+            type="button"
+            className="rounded p-1 text-slate-400 hover:bg-slate-100"
+            aria-label="Đóng nội dung sửa nhanh"
+            onClick={onClose}
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </header>
       )}
       <div className={embedded ? 'max-h-[70vh] overflow-y-auto' : 'min-h-0 flex-1 overflow-y-auto'}>
         {embedded ? null : (
-        <div className="space-y-2 bg-white px-3 py-3">
-          <LandingPageInspectorTextContent
-            key={`${block.id}::${field}`}
-            block={block}
-            field={field}
-            tone="light"
-            pageId={pageId}
-            pageMeta={pageMeta}
-            onSaveTopicHint={onSaveTopicHint}
-            onLive={onLive}
-            onCommit={onCommit}
-          />
-        </div>
+          <div className="space-y-2 bg-white px-3 py-3">
+            <LandingPageInspectorTextContent
+              key={`${block.id}::${field}`}
+              block={block}
+              field={field}
+              tone="light"
+              pageId={pageId}
+              pageMeta={pageMeta}
+              onSaveTopicHint={onSaveTopicHint}
+              onLive={onLive}
+              onCommit={onCommit}
+            />
+          </div>
         )}
 
         <Section title="Cài đặt khối" testId="chrome">
@@ -459,14 +477,31 @@ export function LandingPageTextQuickPanel({
               label="Lớp đệm"
               testId="padding"
               on={box.paddingOn === true}
-              onChange={(paddingOn) => patch({ paddingOn, padding: box.padding || defaultTextBoxPadding() })}
+              onChange={(paddingOn) =>
+                patch({ paddingOn, padding: box.padding || defaultTextBoxPadding() })
+              }
             />
             {box.paddingOn ? (
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-2" data-lp-text-box-padding="1">
+              <div
+                className="grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-2"
+                data-lp-text-box-padding="1"
+              >
                 <span />
-                <Stepper label="trên" value={padding.t} min={0} max={240} onChange={(n) => setPad('t', n)} />
+                <Stepper
+                  label="trên"
+                  value={padding.t}
+                  min={0}
+                  max={240}
+                  onChange={(n) => setPad('t', n)}
+                />
                 <span />
-                <Stepper label="trái" value={padding.l} min={0} max={240} onChange={(n) => setPad('l', n)} />
+                <Stepper
+                  label="trái"
+                  value={padding.l}
+                  min={0}
+                  max={240}
+                  onChange={(n) => setPad('l', n)}
+                />
                 <button
                   type="button"
                   className={
@@ -480,15 +515,39 @@ export function LandingPageTextQuickPanel({
                     if (padding.linked) {
                       patch({ padding: { ...padding, linked: false } });
                     } else {
-                      patch({ padding: { t: padding.t, r: padding.t, b: padding.t, l: padding.t, linked: true } });
+                      patch({
+                        padding: {
+                          t: padding.t,
+                          r: padding.t,
+                          b: padding.t,
+                          l: padding.t,
+                          linked: true,
+                        },
+                      });
                     }
                   }}
                 >
-                  {padding.linked ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />}
+                  {padding.linked ? (
+                    <Lock className="h-3.5 w-3.5" />
+                  ) : (
+                    <LockOpen className="h-3.5 w-3.5" />
+                  )}
                 </button>
-                <Stepper label="phải" value={padding.r} min={0} max={240} onChange={(n) => setPad('r', n)} />
+                <Stepper
+                  label="phải"
+                  value={padding.r}
+                  min={0}
+                  max={240}
+                  onChange={(n) => setPad('r', n)}
+                />
                 <span />
-                <Stepper label="dưới" value={padding.b} min={0} max={240} onChange={(n) => setPad('b', n)} />
+                <Stepper
+                  label="dưới"
+                  value={padding.b}
+                  min={0}
+                  max={240}
+                  onChange={(n) => setPad('b', n)}
+                />
                 <span />
               </div>
             ) : null}
@@ -497,7 +556,9 @@ export function LandingPageTextQuickPanel({
               label="Viền"
               testId="border"
               on={box.borderOn === true}
-              onChange={(borderOn) => patch({ borderOn, border: box.border || defaultTextBoxBorder() })}
+              onChange={(borderOn) =>
+                patch({ borderOn, border: box.border || defaultTextBoxBorder() })
+              }
             />
             {box.borderOn ? (
               <div className="space-y-2" data-lp-text-box-border="1">
@@ -514,7 +575,12 @@ export function LandingPageTextQuickPanel({
                     className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-sm text-slate-700"
                     value={border.style}
                     onChange={(e) =>
-                      patch({ border: { ...border, style: e.target.value === 'dashed' ? 'dashed' : 'solid' } })
+                      patch({
+                        border: {
+                          ...border,
+                          style: e.target.value === 'dashed' ? 'dashed' : 'solid',
+                        },
+                      })
                     }
                   >
                     <option value="solid">Liền</option>
@@ -552,13 +618,30 @@ export function LandingPageTextQuickPanel({
               label="Bán kính"
               testId="radius"
               on={box.radiusOn === true}
-              onChange={(radiusOn) => patch({ radiusOn, radius: box.radius || defaultTextBoxRadius() })}
+              onChange={(radiusOn) =>
+                patch({ radiusOn, radius: box.radius || defaultTextBoxRadius() })
+              }
             />
             {box.radiusOn ? (
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-2" data-lp-text-box-radius="1">
-                <Stepper label="góc trên trái" value={radius.tl} min={0} max={240} onChange={(n) => setRadius('tl', n)} />
+              <div
+                className="grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-2"
+                data-lp-text-box-radius="1"
+              >
+                <Stepper
+                  label="góc trên trái"
+                  value={radius.tl}
+                  min={0}
+                  max={240}
+                  onChange={(n) => setRadius('tl', n)}
+                />
                 <span />
-                <Stepper label="góc trên phải" value={radius.tr} min={0} max={240} onChange={(n) => setRadius('tr', n)} />
+                <Stepper
+                  label="góc trên phải"
+                  value={radius.tr}
+                  min={0}
+                  max={240}
+                  onChange={(n) => setRadius('tr', n)}
+                />
                 <span />
                 <button
                   type="button"
@@ -571,15 +654,40 @@ export function LandingPageTextQuickPanel({
                   data-lp-text-box-radius-link={radius.linked ? '1' : '0'}
                   onClick={() => {
                     if (radius.linked) patch({ radius: { ...radius, linked: false } });
-                    else patch({ radius: { tl: radius.tl, tr: radius.tl, br: radius.tl, bl: radius.tl, linked: true } });
+                    else
+                      patch({
+                        radius: {
+                          tl: radius.tl,
+                          tr: radius.tl,
+                          br: radius.tl,
+                          bl: radius.tl,
+                          linked: true,
+                        },
+                      });
                   }}
                 >
-                  {radius.linked ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />}
+                  {radius.linked ? (
+                    <Lock className="h-3.5 w-3.5" />
+                  ) : (
+                    <LockOpen className="h-3.5 w-3.5" />
+                  )}
                 </button>
                 <span />
-                <Stepper label="góc dưới trái" value={radius.bl} min={0} max={240} onChange={(n) => setRadius('bl', n)} />
+                <Stepper
+                  label="góc dưới trái"
+                  value={radius.bl}
+                  min={0}
+                  max={240}
+                  onChange={(n) => setRadius('bl', n)}
+                />
                 <span />
-                <Stepper label="góc dưới phải" value={radius.br} min={0} max={240} onChange={(n) => setRadius('br', n)} />
+                <Stepper
+                  label="góc dưới phải"
+                  value={radius.br}
+                  min={0}
+                  max={240}
+                  onChange={(n) => setRadius('br', n)}
+                />
               </div>
             ) : null}
 
@@ -587,14 +695,40 @@ export function LandingPageTextQuickPanel({
               label="Đổ bóng"
               testId="shadow"
               on={box.shadowOn === true}
-              onChange={(shadowOn) => patch({ shadowOn, shadow: box.shadow || defaultTextBoxShadow() })}
+              onChange={(shadowOn) =>
+                patch({ shadowOn, shadow: box.shadow || defaultTextBoxShadow() })
+              }
             />
             {box.shadowOn ? (
               <div className="space-y-2" data-lp-text-box-shadow="1">
-                <SliderNumber label="X" value={shadow.x} min={-200} max={200} onChange={(x) => patch({ shadow: { ...shadow, x } })} />
-                <SliderNumber label="Y" value={shadow.y} min={-200} max={200} onChange={(y) => patch({ shadow: { ...shadow, y } })} />
-                <SliderNumber label="Độ lan" value={shadow.spread} min={-80} max={80} onChange={(spread) => patch({ shadow: { ...shadow, spread } })} />
-                <SliderNumber label="Độ mờ" value={shadow.blur} min={0} max={120} onChange={(blur) => patch({ shadow: { ...shadow, blur } })} />
+                <SliderNumber
+                  label="X"
+                  value={shadow.x}
+                  min={-200}
+                  max={200}
+                  onChange={(x) => patch({ shadow: { ...shadow, x } })}
+                />
+                <SliderNumber
+                  label="Y"
+                  value={shadow.y}
+                  min={-200}
+                  max={200}
+                  onChange={(y) => patch({ shadow: { ...shadow, y } })}
+                />
+                <SliderNumber
+                  label="Độ lan"
+                  value={shadow.spread}
+                  min={-80}
+                  max={80}
+                  onChange={(spread) => patch({ shadow: { ...shadow, spread } })}
+                />
+                <SliderNumber
+                  label="Độ mờ"
+                  value={shadow.blur}
+                  min={0}
+                  max={120}
+                  onChange={(blur) => patch({ shadow: { ...shadow, blur } })}
+                />
                 <ColorRow
                   label="Màu bóng"
                   testId="shadow"
@@ -623,7 +757,11 @@ export function LandingPageTextQuickPanel({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={box.mediaUrl} alt="" className="h-28 w-full object-cover" />
                   <div className="flex gap-2 p-2">
-                    <button type="button" className="text-xs font-medium text-sky-600" onClick={onPickMedia}>
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-sky-600"
+                      onClick={onPickMedia}
+                    >
                       Thay
                     </button>
                     <button
@@ -645,7 +783,11 @@ export function LandingPageTextQuickPanel({
                   Thêm hình ảnh
                 </button>
               )}
-              <button type="button" className="text-xs text-sky-600" onClick={() => setUrlOpen((v) => !v)}>
+              <button
+                type="button"
+                className="text-xs text-sky-600"
+                onClick={() => setUrlOpen((v) => !v)}
+              >
                 Nhúng một tệp từ URL {urlOpen ? '▴' : '▾'}
               </button>
               {urlOpen ? (

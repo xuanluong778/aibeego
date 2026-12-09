@@ -38,7 +38,10 @@ export function AdvancedArticleContent({ content }: { content: string }) {
           );
         }
 
-        const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
+        const lines = trimmed
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
         const isList = lines.length > 0 && lines.every((l) => /^[-•*]\s/.test(l));
 
         if (isList) {
@@ -55,7 +58,10 @@ export function AdvancedArticleContent({ content }: { content: string }) {
 
         if (/^\*.*\*$/.test(trimmed) || trimmed.startsWith('Lưu ý:')) {
           return (
-            <p key={i} className="rounded-md border border-amber-100 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+            <p
+              key={i}
+              className="rounded-md border border-amber-100 bg-amber-50/80 px-3 py-2 text-xs text-amber-900"
+            >
               {trimmed.replace(/^\*|\*$/g, '')}
             </p>
           );

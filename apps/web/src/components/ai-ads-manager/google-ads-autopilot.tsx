@@ -66,8 +66,9 @@ export function GoogleAdsAutopilotPanel() {
             <Bot className="h-5 w-5" /> Google Ads Autopilot
           </CardTitle>
           <CardDescription>
-            RECOMMEND_ONLY: AI đề xuất, bạn duyệt mới mutate. AUTO_APPLY: action nhỏ tự chạy khi vượt
-            guardrail; action rủi ro chờ duyệt. Tắt Auto-Apply có hiệu lực ngay trước mọi write.
+            RECOMMEND_ONLY: AI đề xuất, bạn duyệt mới mutate. AUTO_APPLY: action nhỏ tự chạy khi
+            vượt guardrail; action rủi ro chờ duyệt. Tắt Auto-Apply có hiệu lực ngay trước mọi
+            write.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -189,7 +190,9 @@ export function GoogleAdsAutopilotPanel() {
           {cfg && (
             <p className="text-xs text-muted-foreground">
               Hành động hôm nay: {cfg.actionsToday}/{cfg.maxActionsPerDay}
-              {cfg.lastScanAt ? ` · Quét lần cuối: ${new Date(cfg.lastScanAt).toLocaleString('vi-VN')}` : ''}
+              {cfg.lastScanAt
+                ? ` · Quét lần cuối: ${new Date(cfg.lastScanAt).toLocaleString('vi-VN')}`
+                : ''}
             </p>
           )}
         </CardContent>

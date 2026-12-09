@@ -53,8 +53,8 @@ export function FunnelAdvancedLifecycle({
         )}
         {quota.data && (
           <span className="text-xs text-muted-foreground">
-            Đang chạy {quota.data.usedActive}/{quota.data.maxActive} · Tổng {quota.data.usedFunnels}/
-            {quota.data.maxFunnels}
+            Đang chạy {quota.data.usedActive}/{quota.data.maxActive} · Tổng {quota.data.usedFunnels}
+            /{quota.data.maxFunnels}
           </span>
         )}
       </div>
@@ -112,7 +112,9 @@ export function FunnelAdvancedLifecycle({
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
       <div className="space-y-1">
-        <p className="text-xs font-medium text-muted-foreground">Phiên bản đã xuất bản / Khôi phục</p>
+        <p className="text-xs font-medium text-muted-foreground">
+          Phiên bản đã xuất bản / Khôi phục
+        </p>
         {versions.isLoading ? (
           <p className="text-xs text-muted-foreground">{t('common.loading')}</p>
         ) : (versions.data?.length ?? 0) === 0 ? (
@@ -121,7 +123,8 @@ export function FunnelAdvancedLifecycle({
           versions.data!.slice(0, 8).map((v) => (
             <div key={v.id} className="flex items-center justify-between gap-2 text-xs">
               <span>
-                v{v.version} · {v.summary ?? 'xuất bản'} · {new Date(v.createdAt).toLocaleString('vi-VN')}
+                v{v.version} · {v.summary ?? 'xuất bản'} ·{' '}
+                {new Date(v.createdAt).toLocaleString('vi-VN')}
               </span>
               {status !== 'ARCHIVED' && (
                 <Button

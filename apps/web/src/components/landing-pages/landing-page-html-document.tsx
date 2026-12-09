@@ -34,7 +34,10 @@ type Props = {
 
 function hasDirectText(el: HTMLElement): boolean {
   for (const child of el.childNodes) {
-    if (child.nodeType === Node.TEXT_NODE && (child.textContent || '').replace(/\u00a0/g, ' ').trim()) {
+    if (
+      child.nodeType === Node.TEXT_NODE &&
+      (child.textContent || '').replace(/\u00a0/g, ' ').trim()
+    ) {
       return true;
     }
   }
@@ -45,7 +48,10 @@ function scrollParent(start: HTMLElement): Element | null {
   let node: HTMLElement | null = start.parentElement;
   while (node) {
     const overflow = getComputedStyle(node).overflowY;
-    if ((overflow === 'auto' || overflow === 'scroll') && node.scrollHeight > node.clientHeight + 8) {
+    if (
+      (overflow === 'auto' || overflow === 'scroll') &&
+      node.scrollHeight > node.clientHeight + 8
+    ) {
       return node;
     }
     node = node.parentElement;
@@ -55,13 +61,15 @@ function scrollParent(start: HTMLElement): Element | null {
 
 function snapshotBody(body: HTMLElement): string {
   const clone = body.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('[contenteditable], [data-lp-html-edit], .lp-html-selected').forEach((el) => {
-    el.removeAttribute('contenteditable');
-    el.removeAttribute('data-lp-html-edit');
-    el.removeAttribute('spellcheck');
-    el.removeAttribute('title');
-    el.classList.remove('lp-html-selected');
-  });
+  clone
+    .querySelectorAll('[contenteditable], [data-lp-html-edit], .lp-html-selected')
+    .forEach((el) => {
+      el.removeAttribute('contenteditable');
+      el.removeAttribute('data-lp-html-edit');
+      el.removeAttribute('spellcheck');
+      el.removeAttribute('title');
+      el.classList.remove('lp-html-selected');
+    });
   return clone.innerHTML;
 }
 
@@ -86,13 +94,15 @@ function fragmentMarkup(body: HTMLElement): string {
   const root = body.firstElementChild;
   if (!(root instanceof HTMLElement)) return snapshotBody(body);
   const clone = root.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('[contenteditable], [data-lp-html-edit], .lp-html-selected').forEach((el) => {
-    el.removeAttribute('contenteditable');
-    el.removeAttribute('data-lp-html-edit');
-    el.removeAttribute('spellcheck');
-    el.removeAttribute('title');
-    el.classList.remove('lp-html-selected');
-  });
+  clone
+    .querySelectorAll('[contenteditable], [data-lp-html-edit], .lp-html-selected')
+    .forEach((el) => {
+      el.removeAttribute('contenteditable');
+      el.removeAttribute('data-lp-html-edit');
+      el.removeAttribute('spellcheck');
+      el.removeAttribute('title');
+      el.classList.remove('lp-html-selected');
+    });
   return clone.outerHTML;
 }
 
@@ -251,7 +261,10 @@ export function LandingPageHtmlDocument({
           img.addEventListener('dblclick', (event) => {
             event.preventDefault();
             event.stopPropagation();
-            const nextUrl = window.prompt('Dán URL ảnh (https:// hoặc /uploads/...)', img.getAttribute('src') || '');
+            const nextUrl = window.prompt(
+              'Dán URL ảnh (https:// hoặc /uploads/...)',
+              img.getAttribute('src') || '',
+            );
             if (!nextUrl || !/^(https:\/\/|\/)/i.test(nextUrl.trim())) return;
             img.src = nextUrl.trim();
             commit();
@@ -268,7 +281,9 @@ export function LandingPageHtmlDocument({
           const picked = pickHtmlTarget(target);
           if (!picked) return;
           if (picked.matches('a, button')) event.preventDefault();
-          body.querySelectorAll('.lp-html-selected').forEach((el) => el.classList.remove('lp-html-selected'));
+          body
+            .querySelectorAll('.lp-html-selected')
+            .forEach((el) => el.classList.remove('lp-html-selected'));
           picked.classList.add('lp-html-selected');
           const snap = readHtmlNode(picked);
           if (snap) onSelectRef.current?.(snap);
@@ -360,7 +375,9 @@ export function LandingPageHtmlDocument({
   useEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
-    body.querySelectorAll('.lp-html-selected').forEach((el) => el.classList.remove('lp-html-selected'));
+    body
+      .querySelectorAll('.lp-html-selected')
+      .forEach((el) => el.classList.remove('lp-html-selected'));
     if (!selectedNodeId || !/^n\d+$/.test(selectedNodeId)) return;
     body.querySelector(`[data-lp-node="${selectedNodeId}"]`)?.classList.add('lp-html-selected');
   }, [selectedNodeId, sourceKey]);

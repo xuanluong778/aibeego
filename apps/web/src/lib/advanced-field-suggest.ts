@@ -158,8 +158,7 @@ export function suggestAdvancedFieldLocal(input: {
   };
 
   const fieldMap = byField[input.field];
-  let options: string[] =
-    (fieldMap[cat]?.length ? fieldMap[cat] : fieldMap.general) ?? [];
+  let options: string[] = (fieldMap[cat]?.length ? fieldMap[cat] : fieldMap.general) ?? [];
 
   if (input.field === 'differentiator' && (!options.length || cat !== 'skin')) {
     options = [

@@ -66,7 +66,13 @@ export function FunnelMinePanel({
   }
 
   const counts = useMemo(() => {
-    const out: Record<string, number> = { all: 0, ACTIVE: 0, DRAFT: 0, PAUSED: 0, ARCHIVED: 0 };
+    const out: { all: number } & Record<string, number> = {
+      all: 0,
+      ACTIVE: 0,
+      DRAFT: 0,
+      PAUSED: 0,
+      ARCHIVED: 0,
+    };
     for (const row of items) {
       const st = row.status ?? 'DRAFT';
       out.all += 1;
@@ -95,10 +101,7 @@ export function FunnelMinePanel({
     <div className="space-y-6">
       {items.length === 0 ? (
         <div className="space-y-4">
-          <EmptyState
-            title={t('funnel.emptyTitle')}
-            description={t('funnel.emptyDesc')}
-          />
+          <EmptyState title={t('funnel.emptyTitle')} description={t('funnel.emptyDesc')} />
           <div className="flex justify-center">
             <Button onClick={() => router.replace(funnelHref({ tab: 'create', create: true }))}>
               {t('funnel.createFunnel')}
@@ -110,7 +113,10 @@ export function FunnelMinePanel({
           <p className="text-sm text-muted-foreground">{t('funnel.hintSort')}</p>
           <div className="flex flex-wrap gap-2">
             {FILTERS.map((f) => {
-              const n = f.id === 'all' ? items.filter((r) => (r.status ?? 'DRAFT') !== 'ARCHIVED').length : counts[f.id] ?? 0;
+              const n =
+                f.id === 'all'
+                  ? items.filter((r) => (r.status ?? 'DRAFT') !== 'ARCHIVED').length
+                  : (counts[f.id] ?? 0);
               if (f.id === 'ARCHIVED' && n === 0) return null;
               return (
                 <Button

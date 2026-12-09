@@ -85,7 +85,10 @@ export default function HrmEmployeesPage() {
         </div>
         <div className="space-y-1">
           <Label className="text-xs">{t('hrm.branch')}</Label>
-          <Select value={branchId || 'all'} onValueChange={(v) => setBranchId(v === 'all' ? '' : v)}>
+          <Select
+            value={branchId || 'all'}
+            onValueChange={(v) => setBranchId(v === 'all' ? '' : v)}
+          >
             <SelectTrigger>
               <SelectValue placeholder={t('common.all')} />
             </SelectTrigger>
@@ -141,9 +144,7 @@ export default function HrmEmployeesPage() {
           <Label className="text-xs">{t('hrm.employmentType')}</Label>
           <Select
             value={employmentType || 'all'}
-            onValueChange={(v) =>
-              setEmploymentType(v === 'all' ? '' : (v as EmploymentType))
-            }
+            onValueChange={(v) => setEmploymentType(v === 'all' ? '' : (v as EmploymentType))}
           >
             <SelectTrigger>
               <SelectValue placeholder={t('common.all')} />
@@ -181,7 +182,11 @@ export default function HrmEmployeesPage() {
           { key: 'phone', header: t('hrm.phone'), cell: (r) => r.phone ?? '—' },
           { key: 'position', header: t('hrm.position'), cell: (r) => r.position ?? '—' },
           { key: 'branch', header: t('hrm.branch'), cell: (r) => r.branch?.name ?? '—' },
-          { key: 'department', header: t('hrm.department'), cell: (r) => r.department?.name ?? '—' },
+          {
+            key: 'department',
+            header: t('hrm.department'),
+            cell: (r) => r.department?.name ?? '—',
+          },
           {
             key: 'status',
             header: t('hrm.status'),
@@ -199,7 +204,11 @@ export default function HrmEmployeesPage() {
             key: 'role',
             header: t('hrm.account'),
             cell: (r) =>
-              r.user?.role ? <StatusBadge status={roleLabel(r.user.role.code)} /> : t('hrm.notCreated'),
+              r.user?.role ? (
+                <StatusBadge status={roleLabel(r.user.role.code)} />
+              ) : (
+                t('hrm.notCreated')
+              ),
           },
           {
             key: 'actions',

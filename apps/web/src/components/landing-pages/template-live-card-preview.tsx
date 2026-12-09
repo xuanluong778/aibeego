@@ -6,7 +6,8 @@ import type { LandingPageSpec } from '@marketingspa/shared';
 import { apiClient } from '@/lib/api-client';
 
 const LandingPageRenderer = dynamic(
-  () => import('@/components/landing-pages/landing-page-renderer').then((m) => m.LandingPageRenderer),
+  () =>
+    import('@/components/landing-pages/landing-page-renderer').then((m) => m.LandingPageRenderer),
   { ssr: false },
 );
 
@@ -56,12 +57,7 @@ type Props = {
  * Catalog card shows the live template HTML (same spec as "Xem trước"),
  * not a stale static screenshot. Hover pans top → bottom inside a tall frame.
  */
-export function TemplateLiveCardPreview({
-  slug,
-  name,
-  category,
-  enableHoverScroll = true,
-}: Props) {
+export function TemplateLiveCardPreview({ slug, name, category, enableHoverScroll = true }: Props) {
   const frameRef = useRef<HTMLDivElement>(null);
   const moverRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -192,7 +188,8 @@ export function TemplateLiveCardPreview({
     );
     animationRef.current = animation;
     animation.onfinish = () => {
-      if (activeHover.current && frameRef.current) frameRef.current.dataset.previewState = 'complete';
+      if (activeHover.current && frameRef.current)
+        frameRef.current.dataset.previewState = 'complete';
     };
   }, [measuredH, scale]);
 
@@ -260,7 +257,10 @@ export function TemplateLiveCardPreview({
           <p className="line-clamp-2 text-sm font-semibold text-white">{name}</p>
         </div>
       ) : null}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/35 to-transparent opacity-80" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/35 to-transparent opacity-80"
+        aria-hidden
+      />
       <div className="absolute inset-0 z-[1]" data-lp-live-card-inert="1" aria-hidden />
     </div>
   );

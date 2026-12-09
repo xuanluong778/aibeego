@@ -103,7 +103,9 @@ export function EmailAutomationsTab() {
       templateId: draft.templateId || undefined,
       listId: draft.listId || undefined,
       waitDays: recipe.needsWaitDays ? Number(draft.waitDays) || recipe.defaultWaitDays : undefined,
-      scoreDelta: recipe.needsScore ? Number(draft.scoreDelta) || recipe.defaultScoreDelta : undefined,
+      scoreDelta: recipe.needsScore
+        ? Number(draft.scoreDelta) || recipe.defaultScoreDelta
+        : undefined,
       targetStage: recipe.needsStage ? draft.targetStage || recipe.defaultStage : undefined,
       activate: true,
     });
@@ -163,7 +165,9 @@ export function EmailAutomationsTab() {
                           </SelectItem>
                         ))}
                         {(templates.data?.items ?? [])
-                          .filter((t) => !t.category?.startsWith('preset:') && t.category !== 'campaign')
+                          .filter(
+                            (t) => !t.category?.startsWith('preset:') && t.category !== 'campaign',
+                          )
                           .map((t) => (
                             <SelectItem key={t.id} value={t.id}>
                               {t.name}

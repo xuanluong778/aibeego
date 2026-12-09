@@ -152,9 +152,7 @@ export function FunnelTemplateGallery({
                     {CATEGORY_LABEL[t.category ?? ''] ?? t.category ?? '—'}
                   </Badge>
                 </div>
-                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                  {t.description}
-                </p>
+                <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{t.description}</p>
               </button>
             ))}
           </CardContent>
@@ -275,11 +273,7 @@ export function FunnelTemplateGallery({
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Button
-                variant="secondary"
-                onClick={onClone}
-                disabled={clone.isPending}
-              >
+              <Button variant="secondary" onClick={onClone} disabled={clone.isPending}>
                 {clone.isPending ? 'Đang clone…' : 'Clone về org'}
               </Button>
               <Button onClick={onApply} disabled={apply.isPending}>

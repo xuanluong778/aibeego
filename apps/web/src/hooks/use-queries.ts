@@ -88,10 +88,10 @@ export function useEmployees() {
   });
 }
 
-export function useOrganization(options?:{enabled?:boolean}) {
+export function useOrganization(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ['organization'],
-    enabled:options?.enabled??true,
+    enabled: options?.enabled ?? true,
     queryFn: () =>
       apiClient<{
         id: string;

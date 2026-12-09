@@ -187,7 +187,8 @@ export function LandingPageFormLibraryModal({
                       {/* Inputs representation */}
                       {tpl.fields.slice(0, 2).map((field, idx) => {
                         const style = tpl.preview.inputStyle;
-                        const labelPos = tpl.preview.labelPosition || (style === 'underline' ? 'above' : 'inside');
+                        const labelPos =
+                          tpl.preview.labelPosition || (style === 'underline' ? 'above' : 'inside');
 
                         if (style === 'underline' || labelPos === 'above') {
                           return (
@@ -196,7 +197,10 @@ export function LandingPageFormLibraryModal({
                                 className="text-[11px] font-medium tracking-wider"
                                 style={{
                                   color: tpl.preview.labelColor,
-                                  fontFamily: tpl.preview.fontFamily === 'serif' ? 'Georgia, serif' : 'inherit',
+                                  fontFamily:
+                                    tpl.preview.fontFamily === 'serif'
+                                      ? 'Georgia, serif'
+                                      : 'inherit',
                                 }}
                               >
                                 {field.label || 'FIELD *'}
@@ -205,7 +209,8 @@ export function LandingPageFormLibraryModal({
                                 <div
                                   className="w-full h-4"
                                   style={{
-                                    borderBottom: tpl.preview.inputBorderBottom || '1.5px solid currentColor',
+                                    borderBottom:
+                                      tpl.preview.inputBorderBottom || '1.5px solid currentColor',
                                   }}
                                 />
                               ) : style === 'pill' ? (
@@ -239,7 +244,8 @@ export function LandingPageFormLibraryModal({
                                 border: tpl.preview.inputBorder || 'none',
                                 borderRadius: '9999px',
                                 color: tpl.preview.inputTextColor,
-                                fontFamily: tpl.preview.fontFamily === 'serif' ? 'Georgia, serif' : 'inherit',
+                                fontFamily:
+                                  tpl.preview.fontFamily === 'serif' ? 'Georgia, serif' : 'inherit',
                               }}
                             >
                               <span>{field.label || 'FIELD *'}</span>
@@ -257,7 +263,8 @@ export function LandingPageFormLibraryModal({
                               border: tpl.preview.inputBorder || 'none',
                               borderRadius: '6px',
                               color: tpl.preview.inputTextColor,
-                              fontFamily: tpl.preview.fontFamily === 'serif' ? 'Georgia, serif' : 'inherit',
+                              fontFamily:
+                                tpl.preview.fontFamily === 'serif' ? 'Georgia, serif' : 'inherit',
                             }}
                           >
                             <span>
@@ -279,7 +286,8 @@ export function LandingPageFormLibraryModal({
                             backgroundColor: tpl.preview.buttonBg,
                             color: tpl.preview.buttonColor,
                             borderRadius: tpl.preview.buttonRadius || '9999px',
-                            fontFamily: tpl.preview.fontFamily === 'serif' ? 'Georgia, serif' : 'inherit',
+                            fontFamily:
+                              tpl.preview.fontFamily === 'serif' ? 'Georgia, serif' : 'inherit',
                           }}
                         >
                           {tpl.preview.buttonText}
@@ -300,9 +308,7 @@ export function LandingPageFormLibraryModal({
                     <span className="truncate text-xs font-semibold text-zinc-800">
                       {tpl.label}
                     </span>
-                    <span className="text-[10px] font-medium text-amber-600">
-                      Sử dụng mẫu →
-                    </span>
+                    <span className="text-[10px] font-medium text-amber-600">Sử dụng mẫu →</span>
                   </div>
                 </div>
               ))}
@@ -314,4 +320,3 @@ export function LandingPageFormLibraryModal({
     document.body,
   );
 }
-

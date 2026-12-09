@@ -5,13 +5,7 @@ import { apiClient } from '@/lib/api-client';
 
 /** Public Zalo OA connection — never includes plaintext tokens/secrets. */
 export type ZaloConnectionStatus =
-  | 'DISCONNECTED'
-  | 'ACTIVE'
-  | 'EXPIRED'
-  | 'REAUTH_REQUIRED'
-  | 'ERROR'
-  | 'PAUSED'
-  | 'REFRESH_FAILED';
+  'DISCONNECTED' | 'ACTIVE' | 'EXPIRED' | 'REAUTH_REQUIRED' | 'ERROR' | 'PAUSED' | 'REFRESH_FAILED';
 
 export interface ZaloConnectionItem {
   id: string;
@@ -126,8 +120,7 @@ export function useRefreshZaloConnectionToken() {
 export function useDeleteZaloConnection() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      apiClient(`/zalo/connections/${id}`, { method: 'DELETE' }),
+    mutationFn: (id: string) => apiClient(`/zalo/connections/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['zalo', 'connections'] });
     },

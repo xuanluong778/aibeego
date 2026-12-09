@@ -24,18 +24,37 @@ type BulkResult = {
   created: number;
   updated: number;
   failed: number;
-  results: Array<{ file: string; status: 'created' | 'updated' | 'error'; slug?: string; message?: string }>;
+  results: Array<{
+    file: string;
+    status: 'created' | 'updated' | 'error';
+    slug?: string;
+    message?: string;
+  }>;
 };
 
 async function authedFetch(path: string, init: RequestInit = {}) {
   const token = authStorage.getAccessToken();
   const headers = new Headers(init.headers);
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  const res = await fetch(`${getApiBaseUrl()}${path}`, { ...init, headers, credentials: 'include' });
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
+    ...init,
+    headers,
+    credentials: 'include',
+  });
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { message?: string | string[] };
-    const msg = res.status === 413 ? 'Máy chủ từ chối dung lượng upload. ZIP tổng tối đa 256 MiB; hãy tải lại trang và kiểm tra kích thước file.' : Array.isArray(body.message) ? body.message.join('; ') : body.message;
-    throw new Error(msg || (res.status === 413 ? 'File upload vượt giới hạn dung lượng. ZIP tổng tối đa 256 MiB, mỗi mẫu riêng tối đa 20 MiB.' : 'Không thực hiện được'));
+    const msg =
+      res.status === 413
+        ? 'Máy chủ từ chối dung lượng upload. ZIP tổng tối đa 256 MiB; hãy tải lại trang và kiểm tra kích thước file.'
+        : Array.isArray(body.message)
+          ? body.message.join('; ')
+          : body.message;
+    throw new Error(
+      msg ||
+        (res.status === 413
+          ? 'File upload vượt giới hạn dung lượng. ZIP tổng tối đa 256 MiB, mỗi mẫu riêng tối đa 20 MiB.'
+          : 'Không thực hiện được'),
+    );
   }
   return res;
 }
@@ -125,16 +144,24 @@ export default function ManageTemplatesPage() {
         if (batches.length > 1) setNotice(`Đang upload đợt ${i + 1}/${batches.length}…`);
         const body = new FormData();
         batches[i]!.forEach((f) => body.append('files', f, f.name));
-        const res = await authedFetch('/landing-pages/templates/packs/bulk', { method: 'POST', body });
+        const res = await authedFetch('/landing-pages/templates/packs/bulk', {
+          method: 'POST',
+          body,
+        });
         const part = (await res.json()) as BulkResult;
-        data.total += part.total; data.created += part.created; data.updated += part.updated;
-        data.failed += part.failed; data.results.push(...part.results);
+        data.total += part.total;
+        data.created += part.created;
+        data.updated += part.updated;
+        data.failed += part.failed;
+        data.results.push(...part.results);
         setReport({ ...data, results: [...data.results] });
       }
       if (data.failed && data.created + data.updated === 0) {
         setError(`Chưa nhập được mẫu nào: ${data.failed} lỗi. Xem chi tiết bên dưới.`);
       } else {
-        setNotice(`${data.failed ? 'Đã nhập một phần' : 'Hoàn tất'}: ${data.created} tạo mới, ${data.updated} cập nhật, ${data.failed} lỗi.`);
+        setNotice(
+          `${data.failed ? 'Đã nhập một phần' : 'Hoàn tất'}: ${data.created} tạo mới, ${data.updated} cập nhật, ${data.failed} lỗi.`,
+        );
       }
       await load();
     } catch (e) {
@@ -150,7 +177,9 @@ export default function ManageTemplatesPage() {
     setBusy(`p:${slug}`);
     setError(null);
     try {
-      await authedFetch(`/landing-pages/templates/${encodeURIComponent(slug)}/publish`, { method: 'POST' });
+      await authedFetch(`/landing-pages/templates/${encodeURIComponent(slug)}/publish`, {
+        method: 'POST',
+      });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không xuất bản được');
@@ -176,7 +205,9 @@ export default function ManageTemplatesPage() {
 
   if (isLoading) return <p className="p-6 text-sm text-white/70">Đang tải…</p>;
   if (!isAdmin) {
-    return <p className="p-6 text-sm text-white/70">Chỉ quản trị hệ thống mới dùng được trang này.</p>;
+    return (
+      <p className="p-6 text-sm text-white/70">Chỉ quản trị hệ thống mới dùng được trang này.</p>
+    );
   }
 
   const drafts = items.filter((i) => i.publishStatus === 'DRAFT').length;
@@ -211,14 +242,17 @@ export default function ManageTemplatesPage() {
         />
       </div>
       <p className="text-xs text-white/60">
-        Upload nhận nhiều file .zip hoặc .html cùng lúc, hoặc ZIP tổng chứa các gói ZIP/thư mục mẫu đã giải nén. ZIP tổng tối đa 256 MiB, mỗi mẫu riêng tối đa 20 MiB. Slug đã có thì cập nhật
-        (và xuất bản ngay), slug mới thì tạo ở dạng nháp. Trang khách đã tạo từ mẫu không bị ảnh hưởng. Mỗi lần ghi đều
-        lưu bản cũ vào lịch sử phiên bản.
+        Upload nhận nhiều file .zip hoặc .html cùng lúc, hoặc ZIP tổng chứa các gói ZIP/thư mục mẫu
+        đã giải nén. ZIP tổng tối đa 256 MiB, mỗi mẫu riêng tối đa 20 MiB. Slug đã có thì cập nhật
+        (và xuất bản ngay), slug mới thì tạo ở dạng nháp. Trang khách đã tạo từ mẫu không bị ảnh
+        hưởng. Mỗi lần ghi đều lưu bản cũ vào lịch sử phiên bản.
         {drafts ? ` Hiện có ${drafts} mẫu đang ở dạng nháp.` : ''}
       </p>
 
       {error ? <p className="rounded-md bg-red-500/15 p-2 text-sm text-red-200">{error}</p> : null}
-      {notice ? <p className="rounded-md bg-emerald-500/15 p-2 text-sm text-emerald-100">{notice}</p> : null}
+      {notice ? (
+        <p className="rounded-md bg-emerald-500/15 p-2 text-sm text-emerald-100">{notice}</p>
+      ) : null}
 
       {report ? (
         <div className="max-h-64 overflow-auto rounded-lg border border-white/10 text-xs">
@@ -235,7 +269,11 @@ export default function ManageTemplatesPage() {
                 <tr key={`${r.file}-${i}`} className="border-t border-white/10">
                   <td className="p-2">{r.file}</td>
                   <td className="p-2">
-                    {r.status === 'created' ? 'Tạo mới (nháp)' : r.status === 'updated' ? 'Đã cập nhật' : 'Lỗi'}
+                    {r.status === 'created'
+                      ? 'Tạo mới (nháp)'
+                      : r.status === 'updated'
+                        ? 'Đã cập nhật'
+                        : 'Lỗi'}
                   </td>
                   <td className="p-2">{r.status === 'error' ? r.message : r.slug}</td>
                 </tr>
@@ -267,14 +305,28 @@ export default function ManageTemplatesPage() {
                   {t.tags.includes('pack:managed') ? ' · đã chỉnh tay' : ''}
                 </td>
                 <td className="space-x-1 p-2 text-right whitespace-nowrap">
-                  <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void editSource(t.slug)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy !== null}
+                    onClick={() => void editSource(t.slug)}
+                  >
                     Sửa
                   </Button>
-                  <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void downloadOne(t.slug)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy !== null}
+                    onClick={() => void downloadOne(t.slug)}
+                  >
                     Tải
                   </Button>
                   {t.publishStatus === 'DRAFT' ? (
-                    <Button size="sm" disabled={busy !== null} onClick={() => void publishOne(t.slug)}>
+                    <Button
+                      size="sm"
+                      disabled={busy !== null}
+                      onClick={() => void publishOne(t.slug)}
+                    >
                       Xuất bản
                     </Button>
                   ) : null}

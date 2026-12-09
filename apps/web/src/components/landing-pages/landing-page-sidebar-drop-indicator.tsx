@@ -56,7 +56,9 @@ export function LandingPageSidebarDropIndicator() {
             boxShadow: '0 0 0 1px rgba(37,99,235,0.22)',
           }}
         >
-          <span data-lp-drop-plus aria-hidden>+</span>
+          <span data-lp-drop-plus aria-hidden>
+            +
+          </span>
         </div>
       ) : (
         <div
@@ -76,7 +78,9 @@ export function LandingPageSidebarDropIndicator() {
             border: '2px dashed #2563EB',
           }}
         >
-          <span data-lp-drop-plus aria-hidden>+</span>
+          <span data-lp-drop-plus aria-hidden>
+            +
+          </span>
         </div>
       )}
     </div>,

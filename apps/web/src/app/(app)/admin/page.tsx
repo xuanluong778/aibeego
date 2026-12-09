@@ -29,9 +29,7 @@ export default function AdminOverviewPage() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        {t('admin.platformOverview')}
-      </p>
+      <p className="text-sm text-muted-foreground">{t('admin.platformOverview')}</p>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Tổ chức / Spa" value={data.organizations} />
         <Stat label="Người dùng" value={data.users} />

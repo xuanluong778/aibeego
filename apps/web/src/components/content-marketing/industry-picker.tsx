@@ -1,1 +1,3 @@
-export default function StubPage(){return null;}
+export default function StubPage() {
+  return null;
+}

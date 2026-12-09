@@ -2,12 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ErrorState, LoadingState } from '@/components/shared/page-state';
 import { formatCredit, formatDateTime } from '@/lib/format';
 import { useAdminCreditHistory } from '@/hooks/use-platform-admin';
@@ -37,7 +32,7 @@ function formatSigned(amount: number) {
 export function AdminCreditHistoryDialog({ open, org, onOpenChange }: Props) {
   const t = useT();
   const [page, setPage] = useState(1);
-  const history = useAdminCreditHistory(open ? org?.organizationId ?? null : null, {
+  const history = useAdminCreditHistory(open ? (org?.organizationId ?? null) : null, {
     page,
     pageSize: 15,
   });

@@ -39,7 +39,7 @@ export function LeadFormCrmInspector({
   });
 
   const employees = useMemo(() => {
-    const raw = Array.isArray(employeesRes) ? employeesRes : employeesRes?.items ?? [];
+    const raw = Array.isArray(employeesRes) ? employeesRes : (employeesRes?.items ?? []);
     return raw.filter((e) => e.isActive !== false);
   }, [employeesRes]);
 
@@ -57,16 +57,17 @@ export function LeadFormCrmInspector({
   }
 
   return (
-    <div className="space-y-2 rounded border border-violet-500/30 bg-violet-500/5 p-2" data-lp-crm-inspector>
+    <div
+      className="space-y-2 rounded border border-violet-500/30 bg-violet-500/5 p-2"
+      data-lp-crm-inspector
+    >
       <div className="text-[10px] font-semibold uppercase text-violet-300">CRM — Form → Lead</div>
       <label className="block text-[11px] opacity-70">
         Pipeline
         <select
           className="lp-dark-select mt-0.5 w-full rounded border border-white/10 bg-zinc-900 px-2 py-1.5 text-sm"
           value={crm.pipelineId ?? ''}
-          onChange={(e) =>
-            patch({ pipelineId: e.target.value || undefined, stageId: undefined })
-          }
+          onChange={(e) => patch({ pipelineId: e.target.value || undefined, stageId: undefined })}
         >
           <option value="">Mặc định tổ chức</option>
           {pipelines.map((p) => (

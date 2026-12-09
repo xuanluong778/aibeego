@@ -5,13 +5,9 @@
  * Portal-based so overflow:hidden on ancestors cannot clip it.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  LP_BG_PRESET_COLORS,
-  loadRecentBgColors,
-  pushRecentBgColor,
-} from './landing-page-section-surface';
+import { pushRecentBgColor } from './landing-page-section-surface';
 import { LandingPageColorPickerPopover } from './landing-page-color-picker-popover';
 import { cn } from '@/lib/utils';
 
@@ -49,13 +45,7 @@ type Props = {
 const btn =
   'inline-flex h-7 shrink-0 items-center gap-1 rounded px-1.5 text-[11px] font-medium text-zinc-800 hover:bg-zinc-100 disabled:opacity-40 sm:px-2';
 
-function Menu({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+function Menu({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
@@ -87,15 +77,11 @@ export function SectionBackgroundToolbar({
 }: Props) {
   const isImage = variant === 'image';
   const barRef = useRef<HTMLDivElement | null>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; placement: 'above' | 'below' } | null>(
-    null,
-  );
-  const [recent, setRecent] = useState<string[]>([]);
-  const [colorOpen, setColorOpen] = useState(false);
-
-  useEffect(() => {
-    setRecent(loadRecentBgColors());
-  }, []);
+  const [pos, setPos] = useState<{
+    left: number;
+    top: number;
+    placement: 'above' | 'below';
+  } | null>(null);
 
   useLayoutEffect(() => {
     if (!anchorEl) return;
@@ -182,13 +168,15 @@ export function SectionBackgroundToolbar({
         color="#ffffff"
         onColorChange={(color) => {
           pushRecentBgColor(color);
-          setRecent(loadRecentBgColors());
           onAction({ type: 'set-color', color });
         }}
         onGradientChange={(g) => {
           if (g.from && g.to) {
             const angle = g.angle ?? 135;
-            onAction({ type: 'set-color', color: `linear-gradient(${angle}deg, ${g.from}, ${g.to})` });
+            onAction({
+              type: 'set-color',
+              color: `linear-gradient(${angle}deg, ${g.from}, ${g.to})`,
+            });
           }
         }}
         side="bottom"
@@ -223,10 +211,20 @@ export function SectionBackgroundToolbar({
       </Menu>
 
       <Menu label="Lật">
-        <button type="button" className={cn(btn, 'w-full justify-start')} disabled={!hasImage} onClick={run({ type: 'flip', axis: 'x' })}>
+        <button
+          type="button"
+          className={cn(btn, 'w-full justify-start')}
+          disabled={!hasImage}
+          onClick={run({ type: 'flip', axis: 'x' })}
+        >
           Lật ngang
         </button>
-        <button type="button" className={cn(btn, 'w-full justify-start')} disabled={!hasImage} onClick={run({ type: 'flip', axis: 'y' })}>
+        <button
+          type="button"
+          className={cn(btn, 'w-full justify-start')}
+          disabled={!hasImage}
+          onClick={run({ type: 'flip', axis: 'y' })}
+        >
           Lật dọc
         </button>
       </Menu>
@@ -288,13 +286,25 @@ export function SectionBackgroundToolbar({
       </Menu>
 
       <Menu label="⋯">
-        <button type="button" className={cn(btn, 'w-full justify-start')} onClick={run({ type: 'replace-image' })}>
+        <button
+          type="button"
+          className={cn(btn, 'w-full justify-start')}
+          onClick={run({ type: 'replace-image' })}
+        >
           Replace image
         </button>
-        <button type="button" className={cn(btn, 'w-full justify-start')} onClick={run({ type: 'reset' })}>
+        <button
+          type="button"
+          className={cn(btn, 'w-full justify-start')}
+          onClick={run({ type: 'reset' })}
+        >
           {isImage ? 'Reset image' : 'Reset background'}
         </button>
-        <button type="button" className={cn(btn, 'w-full justify-start')} onClick={run({ type: 'copy-style' })}>
+        <button
+          type="button"
+          className={cn(btn, 'w-full justify-start')}
+          onClick={run({ type: 'copy-style' })}
+        >
           Copy style
         </button>
       </Menu>
@@ -327,7 +337,15 @@ export function SectionBackgroundToolbar({
           Xóa section
         </button>
       ) : null}
-      <button type="button" className={btn} title="Bỏ chọn" onClick={(e) => { e.stopPropagation(); onDeselect(); }}>
+      <button
+        type="button"
+        className={btn}
+        title="Bỏ chọn"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDeselect();
+        }}
+      >
         ✕
       </button>
     </div>,

@@ -74,9 +74,7 @@ export function AdUrlAnalyzePanel({
   const busy =
     startMut.isPending ||
     cancelMut.isPending ||
-    (jobId != null &&
-      job != null &&
-      (job.status === 'pending' || job.status === 'processing'));
+    (jobId != null && job != null && (job.status === 'pending' || job.status === 'processing'));
 
   const handleAnalyze = async () => {
     setLocalError('');
@@ -187,7 +185,10 @@ export function AdUrlAnalyzePanel({
       {applyMsg ? <p className="text-xs text-emerald-700">{applyMsg}</p> : null}
 
       {jobId && job ? (
-        <div ref={resultRef} className="space-y-2 rounded-md border border-emerald-200 bg-white p-3">
+        <div
+          ref={resultRef}
+          className="space-y-2 rounded-md border border-emerald-200 bg-white p-3"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-medium text-slate-900">
@@ -241,7 +242,8 @@ export function AdUrlAnalyzePanel({
               ) : null}
               {job.result.omittedFields?.length ? (
                 <p className="text-xs text-slate-500">
-                  Không điền (thiếu bằng chứng nguồn): {job.result.omittedFields.slice(0, 8).join(', ')}
+                  Không điền (thiếu bằng chứng nguồn):{' '}
+                  {job.result.omittedFields.slice(0, 8).join(', ')}
                   {job.result.omittedFields.length > 8 ? '…' : ''}
                 </p>
               ) : null}
@@ -299,8 +301,8 @@ export function AdUrlAnalyzePanel({
                     Áp dụng vào form
                   </Button>
                   <p className="text-[11px] text-slate-500">
-                    Mặc định chỉ điền trường trống. Nếu trường đã có nội dung, hệ thống sẽ hỏi xác nhận
-                    trước khi ghi đè.
+                    Mặc định chỉ điền trường trống. Nếu trường đã có nội dung, hệ thống sẽ hỏi xác
+                    nhận trước khi ghi đè.
                   </p>
                 </>
               )}

@@ -5,7 +5,11 @@ import { HelpCircle, Sparkles } from 'lucide-react';
 import { MoneyInput } from '@/components/business-goals/money-input';
 import { PercentInput } from '@/components/business-goals/percent-input';
 import { FieldHint, FieldLabel } from '@/components/business-goals/field-hint';
-import { BG_BOX, BG_BOX_FIELDS, BG_BOX_MUTED } from '@/components/business-goals/business-goals-theme';
+import {
+  BG_BOX,
+  BG_BOX_FIELDS,
+  BG_BOX_MUTED,
+} from '@/components/business-goals/business-goals-theme';
 import {
   buildAdGoalHighlights,
   buildAdGoalPlainSummary,
@@ -115,7 +119,9 @@ export function AdGoalPanel() {
           )}
         >
           <CardHeader className="pb-2">
-            <CardTitle className="text-base text-white">{t('businessGoals.enterFigures')}</CardTitle>
+            <CardTitle className="text-base text-white">
+              {t('businessGoals.enterFigures')}
+            </CardTitle>
             <p className={cn('text-xs font-normal', BG_BOX_MUTED)}>5 chỉ số — kết quả bên phải</p>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -226,7 +232,9 @@ export function AdGoalPanel() {
                       <td className="whitespace-nowrap px-3 py-3 align-top text-right font-semibold text-white">
                         {row.resultText}
                       </td>
-                      <td className={cn('px-3 py-3 align-top text-xs leading-relaxed', BG_BOX_MUTED)}>
+                      <td
+                        className={cn('px-3 py-3 align-top text-xs leading-relaxed', BG_BOX_MUTED)}
+                      >
                         {row.explanation}
                       </td>
                     </tr>

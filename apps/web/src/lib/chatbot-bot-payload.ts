@@ -1,8 +1,16 @@
 import type { ChatbotBot } from '@/types/chatbot-cskh';
 
 const EDITABLE_FIELDS = [
-  'botName', 'websiteUrl', 'businessName', 'industry', 'hotline',
-  'mainServices', 'consultationTone', 'greeting', 'allowedDomains', 'status',
+  'botName',
+  'websiteUrl',
+  'businessName',
+  'industry',
+  'hotline',
+  'mainServices',
+  'consultationTone',
+  'greeting',
+  'allowedDomains',
+  'status',
 ] as const;
 
 export type ChatbotBotWriteInput = Partial<Pick<ChatbotBot, (typeof EDITABLE_FIELDS)[number]>>;

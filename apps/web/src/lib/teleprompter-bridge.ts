@@ -72,12 +72,7 @@ function pickScript(input: {
   facebookPost?: string | null;
   editedScript?: string | null;
 }): string {
-  const candidates = [
-    input.videoScript,
-    input.editedScript,
-    input.facebookPost,
-    input.content,
-  ];
+  const candidates = [input.videoScript, input.editedScript, input.facebookPost, input.content];
   for (const c of candidates) {
     const t = (c || '').trim();
     if (t) return t;
@@ -137,7 +132,12 @@ function parseHandoff(raw: string): TeleprompterHandoff | null {
     const parsed = JSON.parse(raw) as Partial<TeleprompterHandoff> & TeleprompterPayload;
     // New shape
     if (parsed.editedScript?.trim() || parsed.originalScript?.trim()) {
-      const edited = (parsed.editedScript || parsed.originalScript || parsed.videoScript || '').trim();
+      const edited = (
+        parsed.editedScript ||
+        parsed.originalScript ||
+        parsed.videoScript ||
+        ''
+      ).trim();
       if (!edited) return null;
       return {
         sourceType: (parsed.sourceType as TeleprompterSourceType) || 'manual',

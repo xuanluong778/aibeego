@@ -6,17 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { LoadingState, EmptyState, ErrorState } from '@/components/shared/page-state';
 import { formatDateTime } from '@/lib/format';
-import {
-  useCreateZaloCampaign,
-  useStartZaloCampaign,
-  useUpdateZaloCampaign,
-  useZaloCampaigns,
-  useZaloOas,
-  useZaloTemplates,
-  usePreviewZaloAudience,
-  usePreviewZaloCampaign,
-  useImportZaloAudience,
-} from '@/hooks/use-zalo-marketing';
+import { useStartZaloCampaign, useZaloCampaigns } from '@/hooks/use-zalo-marketing';
 import { ZaloCampaignWizard } from './campaign-wizard';
 import { useT } from '@/i18n/i18n-provider';
 
@@ -39,8 +29,11 @@ export function ZaloCampaignsTab() {
 
   const items = campaigns.data?.items ?? [];
 
-  if (campaigns.isLoading) return <LoadingState label={t('zalo.loadingCampaigns')} />;
-  if (campaigns.isError) return <ErrorState message={t('zalo.loadCampaignsFailed')} onRetry={() => campaigns.refetch()} />;
+  if (campaigns.isLoading) return <LoadingState message={t('zalo.loadingCampaigns')} />;
+  if (campaigns.isError)
+    return (
+      <ErrorState message={t('zalo.loadCampaignsFailed')} onRetry={() => campaigns.refetch()} />
+    );
 
   return (
     <div className="space-y-4">
@@ -81,8 +74,12 @@ export function ZaloCampaignsTab() {
               {items.map((c) => (
                 <tr key={c.id} className="border-t">
                   <td className="px-3 py-2 font-medium">{c.name}</td>
-                  <td className="px-3 py-2">{c.campaignType === 'TEMPLATE' ? 'ZBS' : 'Broadcast'}</td>
-                  <td className="px-3 py-2">{c.channelConnection?.displayName || c.channelConnection?.accountRef || '—'}</td>
+                  <td className="px-3 py-2">
+                    {c.campaignType === 'TEMPLATE' ? 'ZBS' : 'Broadcast'}
+                  </td>
+                  <td className="px-3 py-2">
+                    {c.channelConnection?.displayName || c.channelConnection?.accountRef || '—'}
+                  </td>
                   <td className="px-3 py-2">
                     <Badge variant="outline">{STATUS_LABELS[c.status] ?? c.status}</Badge>
                   </td>
@@ -110,7 +107,7 @@ export function ZaloCampaignsTab() {
         </div>
       )}
 
-      <ZaloCampaignWizard open={wizardOpen} onOpenChange={setWizardOpen} />
+      <ZaloCampaignWizard open={wizardOpen} onOpenChange={setWizardOpen} lockedMode="BROADCAST" />
     </div>
   );
 }

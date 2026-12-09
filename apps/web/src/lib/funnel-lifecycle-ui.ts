@@ -14,7 +14,9 @@ const CHECK_FIX: Record<string, string> = {
   path_traffic_goal: 'Chưa nối từ Nguồn khách tới Mua hàng.',
 };
 
-export function blockingChecks(result: FunnelValidatorResult | null | undefined): FunnelValidationCheck[] {
+export function blockingChecks(
+  result: FunnelValidatorResult | null | undefined,
+): FunnelValidationCheck[] {
   if (!result) return [];
   const fromChecks = (result.checks ?? []).filter((c) => !c.passed && c.severity === 'blocking');
   if (fromChecks.length) return fromChecks;
@@ -31,7 +33,9 @@ export function friendlyCheckFix(check: FunnelValidationCheck): string {
   return CHECK_FIX[check.id] ?? check.hint ?? check.message;
 }
 
-export function activateBlockedReason(result: FunnelValidatorResult | null | undefined): string | null {
+export function activateBlockedReason(
+  result: FunnelValidatorResult | null | undefined,
+): string | null {
   if (!result) return null;
   if (result.canActivate) return null;
   const blocking = blockingChecks(result);

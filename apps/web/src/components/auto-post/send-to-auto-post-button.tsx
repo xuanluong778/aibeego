@@ -3,10 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  buildLiveAiPayload,
-  sendToAutoPost,
-} from '@/lib/auto-post-ai-marketing-bridge';
+import { buildLiveAiPayload, sendToAutoPost } from '@/lib/auto-post-ai-marketing-bridge';
 import type { ContentStudioTab } from '@/types/content-marketing';
 
 import { useT } from '@/i18n/i18n-provider';
@@ -40,12 +37,7 @@ export function SendToAutoPostButton({
       variant={variant}
       className={className}
       disabled={disabled || !content.trim()}
-      onClick={() =>
-        sendToAutoPost(
-          router,
-          buildLiveAiPayload(tab, title, content, contentScore),
-        )
-      }
+      onClick={() => sendToAutoPost(router, buildLiveAiPayload(tab, title, content, contentScore))}
     >
       <Send className="mr-1 h-4 w-4" />
       {t('facebookFlow.sendToAutoPost')}

@@ -282,7 +282,11 @@ function AutomationPageInner() {
                 header: tr('automation.logs.customer'),
                 cell: (r) => r.customer?.name ?? r.lead?.name ?? '—',
               },
-              { key: 'channel', header: tr('automation.logs.channel'), cell: (r) => channelLabel(r.channel) },
+              {
+                key: 'channel',
+                header: tr('automation.logs.channel'),
+                cell: (r) => channelLabel(r.channel),
+              },
               {
                 key: 'content',
                 header: tr('automation.logs.content'),
@@ -332,10 +336,7 @@ function AutomationPageInner() {
         isPending={createFlow.isPending || updateFlow.isPending}
         onSubmit={(data) => {
           if (flowForm && flowForm !== 'new') {
-            updateFlow.mutate(
-              { id: flowForm.id, ...data },
-              { onSuccess: () => setFlowForm(null) },
-            );
+            updateFlow.mutate({ id: flowForm.id, ...data }, { onSuccess: () => setFlowForm(null) });
           } else {
             createFlow.mutate(data, { onSuccess: () => setFlowForm(null) });
           }

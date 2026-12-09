@@ -21,7 +21,6 @@ export function HeaderSubscriptionChips() {
         ? 'bg-amber-500/25 text-amber-100 ring-amber-300/40'
         : 'bg-white/10 text-white/90 ring-white/15';
 
-
   return (
     <>
       {display.showDaysChip ? (
@@ -39,7 +38,6 @@ export function HeaderSubscriptionChips() {
           </span>
         </Link>
       ) : null}
-
     </>
   );
 }

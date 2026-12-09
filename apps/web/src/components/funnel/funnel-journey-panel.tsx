@@ -18,12 +18,7 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/shared/page-s
 import { FunnelLeadDashboard } from '@/components/funnel/funnel-lead-dashboard';
 import { LeadFormDialog } from '@/components/crm/lead-form-dialog';
 import { useFunnelJourney } from '@/hooks/use-customer-journey';
-import {
-  useBranches,
-  useLead,
-  useLeadSources,
-  useUpdateLead,
-} from '@/hooks/use-crm';
+import { useBranches, useLead, useLeadSources, useUpdateLead } from '@/hooks/use-crm';
 import { useEmployees } from '@/hooks/use-queries';
 import { funnelHref, funnelListTitle } from '@/lib/funnel-tabs';
 import { pipelineLabel } from '@/types/crm';

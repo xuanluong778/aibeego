@@ -165,7 +165,9 @@ function ImportContent({ initialSession }: { initialSession?: ProductImportSessi
   return (
     <div className="min-w-0 space-y-5">
       <p className="text-sm text-muted-foreground">
-        {session?.wooConnectionId ? 'Đã đọc WooCommerce. Kiểm tra ánh xạ/tùy chọn → xem trước → xác nhận nhập. Ảnh và mô tả giữ trong dữ liệu nguồn; tồn website không nhập vào kho nội bộ. ' : ''}
+        {session?.wooConnectionId
+          ? 'Đã đọc WooCommerce. Kiểm tra ánh xạ/tùy chọn → xem trước → xác nhận nhập. Ảnh và mô tả giữ trong dữ liệu nguồn; tồn website không nhập vào kho nội bộ. '
+          : ''}
         Chọn file/sheet → ánh xạ cột → xem trước → xác nhận nhập. Tối đa 5MB, 2.000 dòng cho toàn
         file, 40 cột và 10 sheet. Giá dùng dấu chấm thập phân, không dùng dấu phân nhóm; lưu
         SKU/Barcode dạng Text trong Excel.
@@ -533,12 +535,36 @@ function ImportContent({ initialSession }: { initialSession?: ProductImportSessi
                                 : ''}
                           </p>
                           {row.productId ? <p className="break-all">{row.productId}</p> : null}
-                          {row.source ? <div className="mt-1 text-xs text-muted-foreground">
-                            <p>WooCommerce #{row.source.externalId}</p>
-                            {row.source.images?.[0] ? <img src={row.source.images[0]} alt="Ảnh sản phẩm nguồn" width={48} height={48} loading="lazy" referrerPolicy="no-referrer" className="my-1 h-12 w-12 rounded object-contain" /> : null}
-                            <p>Tồn web: {row.source.stockQuantity ?? 'Chưa có số lượng'} ({row.source.stockStatus})</p>
-                            {row.source.url ? <a className="underline" href={row.source.url} target="_blank" rel="noreferrer">Xem nguồn</a> : null}
-                          </div> : null}
+                          {row.source ? (
+                            <div className="mt-1 text-xs text-muted-foreground">
+                              <p>WooCommerce #{row.source.externalId}</p>
+                              {row.source.images?.[0] ? (
+                                <img
+                                  src={row.source.images[0]}
+                                  alt="Ảnh sản phẩm nguồn"
+                                  width={48}
+                                  height={48}
+                                  loading="lazy"
+                                  referrerPolicy="no-referrer"
+                                  className="my-1 h-12 w-12 rounded object-contain"
+                                />
+                              ) : null}
+                              <p>
+                                Tồn web: {row.source.stockQuantity ?? 'Chưa có số lượng'} (
+                                {row.source.stockStatus})
+                              </p>
+                              {row.source.url ? (
+                                <a
+                                  className="underline"
+                                  href={row.source.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  Xem nguồn
+                                </a>
+                              ) : null}
+                            </div>
+                          ) : null}
                         </td>
                         {fields.map((field) => (
                           <td className="max-w-48 whitespace-pre-wrap break-words p-2" key={field}>
@@ -669,22 +695,50 @@ export function ProductImportDialog({
   const [source, setSource] = useState<'file' | 'woo'>('file');
   const [initialSession, setInitialSession] = useState<ProductImportSession>();
   return (
-    <Dialog open={open} onOpenChange={next => {
-      if (!next) { setSource('file'); setInitialSession(undefined); }
-      onOpenChange(next);
-    }}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) {
+          setSource('file');
+          setInitialSession(undefined);
+        }
+        onOpenChange(next);
+      }}
+    >
       <DialogContent className="max-h-[90vh] max-w-6xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Nhập nhanh sản phẩm</DialogTitle>
         </DialogHeader>
-        {open ? <>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant={source === 'file' ? 'default' : 'outline'} onClick={() => setSource('file')}>Excel/CSV và lịch sử</Button>
-            <Button type="button" variant={source === 'woo' ? 'default' : 'outline'} onClick={() => setSource('woo')}>Kết nối WooCommerce</Button>
-          </div>
-          {source === 'woo' ? <WooCommerceImportPanel onReady={session => { setInitialSession(session); setSource('file'); }} />
-            : <ImportContent key={initialSession?.id || 'file'} initialSession={initialSession} />}
-        </> : null}
+        {open ? (
+          <>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant={source === 'file' ? 'default' : 'outline'}
+                onClick={() => setSource('file')}
+              >
+                Excel/CSV và lịch sử
+              </Button>
+              <Button
+                type="button"
+                variant={source === 'woo' ? 'default' : 'outline'}
+                onClick={() => setSource('woo')}
+              >
+                Kết nối WooCommerce
+              </Button>
+            </div>
+            {source === 'woo' ? (
+              <WooCommerceImportPanel
+                onReady={(session) => {
+                  setInitialSession(session);
+                  setSource('file');
+                }}
+              />
+            ) : (
+              <ImportContent key={initialSession?.id || 'file'} initialSession={initialSession} />
+            )}
+          </>
+        ) : null}
       </DialogContent>
     </Dialog>
   );

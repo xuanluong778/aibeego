@@ -80,7 +80,7 @@ export type LpSidebarInsertPos =
       clientX?: number;
       clientY?: number;
     }
-    | {
+  | {
       mode: 'section-element';
       blockId: string;
       anchor: LandingPageSectionPlacement['anchor'];
@@ -214,7 +214,9 @@ export function readSidebarDragPayload(dt: DataTransfer): LpSidebarPresetPayload
   let raw = '';
   try {
     raw = dt.getData(LP_SIDEBAR_PRESET_MIME);
-  } catch {}
+  } catch {
+    /* protected MIME may not be readable during drag */
+  }
   return raw ? parseSidebarPresetPayload(raw) : activePayload;
 }
 export function cancelSidebarDrag() {
@@ -237,8 +239,9 @@ export function beginSidebarPresetDrag(
   activePayload = payload;
   showSidebarDropTarget(null);
   const json = JSON.stringify(payload);
+  const textPreview = opts?.subtitle ? `${previewLabel} — ${opts.subtitle}` : previewLabel;
   e.dataTransfer.setData(LP_SIDEBAR_PRESET_MIME, json);
-  e.dataTransfer.setData('text/plain', previewLabel.slice(0, 80));
+  e.dataTransfer.setData('text/plain', textPreview.slice(0, 80));
   e.dataTransfer.effectAllowed = 'copy';
 
   if (typeof document === 'undefined') return;

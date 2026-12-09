@@ -1,10 +1,5 @@
 export type EmailCampaignStatus =
-  | 'DRAFT'
-  | 'SCHEDULED'
-  | 'RUNNING'
-  | 'PAUSED'
-  | 'COMPLETED'
-  | 'CANCELLED';
+  'DRAFT' | 'SCHEDULED' | 'RUNNING' | 'PAUSED' | 'COMPLETED' | 'CANCELLED';
 
 export type EmailContactStatus = 'SUBSCRIBED' | 'UNSUBSCRIBED' | 'BOUNCED';
 export type EmailDomainStatus = 'PENDING' | 'VERIFIED' | 'FAILED';
@@ -183,7 +178,8 @@ export type EmailRecipientStatus =
   | 'UNSUBSCRIBED'
   | 'SKIPPED';
 
-export type EmailCampaignKpi = 'sent' | 'delivered' | 'opened' | 'clicked' | 'bounced' | 'unsubscribed';
+export type EmailCampaignKpi =
+  'sent' | 'delivered' | 'opened' | 'clicked' | 'bounced' | 'unsubscribed';
 
 export interface EmailCampaignRecipient {
   id: string;

@@ -16,9 +16,7 @@ function fallbackDisplay(sub: CurrentSubscription): SubscriptionDisplay {
 /** UI subscription display — ưu tiên `display` từ API. */
 export function useSubscriptionDisplay() {
   const query = useCurrentSubscription();
-  const display =
-    query.data?.display ??
-    (query.data ? fallbackDisplay(query.data) : null);
+  const display = query.data?.display ?? (query.data ? fallbackDisplay(query.data) : null);
 
   return { ...query, display };
 }

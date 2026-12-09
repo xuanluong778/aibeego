@@ -8,7 +8,10 @@ import { authStorage } from '@/lib/auth-storage';
 import { useCurrentUser } from '@/hooks/use-auth';
 import { useT } from '@/i18n/i18n-provider';
 import { Button } from '@/components/ui/button';
-import { TemplateLiveCardPreview, peekTemplateCardSpec } from '@/components/landing-pages/template-live-card-preview';
+import {
+  TemplateLiveCardPreview,
+  peekTemplateCardSpec,
+} from '@/components/landing-pages/template-live-card-preview';
 import { TemplateFullscreenPreview } from '@/components/landing-pages/template-fullscreen-preview';
 import type { TemplateViewport } from '@/components/landing-pages/template-viewport-switcher';
 import type { LandingPageSpec } from '@marketingspa/shared';
@@ -74,28 +77,6 @@ const BADGE_CLASS: Record<TemplateBadge, string> = {
   high_conversion: 'bg-emerald-600/90 text-white',
 };
 
-const FAMILY_LABEL: Record<string, string> = {
-  editorial: 'Editorial',
-  minimal: 'Minimal',
-  luxury: 'Luxury',
-  bold: 'Bold',
-  organic: 'Organic',
-  corporate: 'Corporate',
-  conversion: 'Conversion',
-  portfolio: 'Portfolio',
-  local: 'Local',
-  product: 'Product',
-};
-
-const GOAL_LABEL: Record<string, string> = {
-  lead: 'Lead',
-  booking: 'Booking',
-  purchase: 'Purchase',
-  signup: 'Signup',
-  download: 'Download',
-  contact: 'Contact',
-};
-
 function parseBadges(t: Template): TemplateBadge[] {
   if (t.badges?.length) return t.badges;
   const fromTags = (t.tags || [])
@@ -157,7 +138,9 @@ export default function LandingPagesTemplatesPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [versionsFor, setVersionsFor] = useState<string | null>(null);
-  const [versions, setVersions] = useState<Array<{ version: number; note: string | null; createdAt: string }>>([]);
+  const [versions, setVersions] = useState<
+    Array<{ version: number; note: string | null; createdAt: string }>
+  >([]);
 
   useEffect(() => {
     setLoading(true);
@@ -254,7 +237,9 @@ export default function LandingPagesTemplatesPage() {
     setBusy(`publish:${slug}`);
     setError(null);
     try {
-      await packRequest(`/landing-pages/templates/${encodeURIComponent(slug)}/publish`, { method: 'POST' });
+      await packRequest(`/landing-pages/templates/${encodeURIComponent(slug)}/publish`, {
+        method: 'POST',
+      });
       await reloadTemplates();
       setNotice(t('landingPages.packPublished'));
     } catch (e) {
@@ -272,8 +257,12 @@ export default function LandingPagesTemplatesPage() {
     setBusy(`versions:${slug}`);
     setError(null);
     try {
-      const res = await packRequest(`/landing-pages/templates/${encodeURIComponent(slug)}/versions`);
-      const body = (await res.json()) as { versions: Array<{ version: number; note: string | null; createdAt: string }> };
+      const res = await packRequest(
+        `/landing-pages/templates/${encodeURIComponent(slug)}/versions`,
+      );
+      const body = (await res.json()) as {
+        versions: Array<{ version: number; note: string | null; createdAt: string }>;
+      };
       setVersions(body.versions || []);
       setVersionsFor(slug);
     } catch (e) {
@@ -287,9 +276,12 @@ export default function LandingPagesTemplatesPage() {
     setBusy(`restore:${slug}`);
     setError(null);
     try {
-      await packRequest(`/landing-pages/templates/${encodeURIComponent(slug)}/versions/${version}/restore`, {
-        method: 'POST',
-      });
+      await packRequest(
+        `/landing-pages/templates/${encodeURIComponent(slug)}/versions/${version}/restore`,
+        {
+          method: 'POST',
+        },
+      );
       await reloadTemplates();
       setNotice(t('landingPages.packRestored'));
       setVersionsFor(null);
@@ -300,7 +292,7 @@ export default function LandingPagesTemplatesPage() {
     }
   }
 
-  async function useTemplate(slug: string, name: string) {
+  async function applyTemplate(slug: string, name: string) {
     setUsing(true);
     try {
       const pageRow = await apiClient<{ id: string }>('/landing-pages', {
@@ -360,8 +352,15 @@ export default function LandingPagesTemplatesPage() {
           Tìm
         </Button>
         {isAdmin ? (
-          <Button size="sm" disabled={Boolean(busy)} onClick={() => pickZip(null)} data-lp-upload-new>
-            {busy === 'upload-new' ? t('landingPages.packWorking') : t('landingPages.packUploadNew')}
+          <Button
+            size="sm"
+            disabled={Boolean(busy)}
+            onClick={() => pickZip(null)}
+            data-lp-upload-new
+          >
+            {busy === 'upload-new'
+              ? t('landingPages.packWorking')
+              : t('landingPages.packUploadNew')}
           </Button>
         ) : null}
         <input
@@ -387,7 +386,12 @@ export default function LandingPagesTemplatesPage() {
       </div>
 
       <div className="mb-5 flex flex-wrap gap-2" data-lp-template-categories>
-        <Button size="sm" className="w-auto flex-none whitespace-nowrap" variant={category === '' ? 'default' : 'outline'} onClick={() => setCategory('')}>
+        <Button
+          size="sm"
+          className="w-auto flex-none whitespace-nowrap"
+          variant={category === '' ? 'default' : 'outline'}
+          onClick={() => setCategory('')}
+        >
           Tất cả
         </Button>
         {(category ? LANDING_PAGE_CATEGORIES : categories).map((c) => (
@@ -409,19 +413,29 @@ export default function LandingPagesTemplatesPage() {
           {category ? ` · ${CATEGORY_LABEL[category] || category}` : ' · mọi category'}
         </span>
         <span className="hidden sm:inline">
-          {hoverOk ? 'Rê chuột vào ảnh để xem toàn trang' : 'Chạm Xem trước để xem đầy đủ trên mobile'}
+          {hoverOk
+            ? 'Rê chuột vào ảnh để xem toàn trang'
+            : 'Chạm Xem trước để xem đầy đủ trên mobile'}
         </span>
       </div>
 
-      {isAdmin ? <p className="mb-3 text-xs text-amber-100/80">{t('landingPages.packDraftHint')}</p> : null}
+      {isAdmin ? (
+        <p className="mb-3 text-xs text-amber-100/80">{t('landingPages.packDraftHint')}</p>
+      ) : null}
       {notice ? <p className="mb-3 text-sm text-emerald-200">{notice}</p> : null}
       {error ? <p className="mb-3 text-sm text-red-300">{error}</p> : null}
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.02]">
-              <div style={{ height: 'clamp(340px,28vw,420px)' }} className="animate-pulse bg-white/10" />
+            <div
+              key={i}
+              className="overflow-hidden rounded-xl border border-white/10 bg-white/[0.02]"
+            >
+              <div
+                style={{ height: 'clamp(340px,28vw,420px)' }}
+                className="animate-pulse bg-white/10"
+              />
               <div className="space-y-2 p-4">
                 <div className="h-4 w-2/3 animate-pulse rounded bg-white/10" />
                 <div className="h-3 w-full animate-pulse rounded bg-white/5" />
@@ -458,9 +472,16 @@ export default function LandingPagesTemplatesPage() {
                   </div>
                 </div>
                 <div className="flex flex-1 flex-col p-2.5">
-                  <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug">{tpl.name}</h3>
+                  <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug">
+                    {tpl.name}
+                  </h3>
                   <div className="mt-2 grid grid-cols-2 gap-2" data-lp-template-actions>
-                    <Button size="sm" variant="outline" className="w-full" onClick={() => void openPreview(tpl.slug)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => void openPreview(tpl.slug)}
+                    >
                       Xem trước
                     </Button>
                     <Button
@@ -468,7 +489,7 @@ export default function LandingPagesTemplatesPage() {
                       className="w-full"
                       disabled={using}
                       data-lp-use-template
-                      onClick={() => void useTemplate(tpl.slug, tpl.name)}
+                      onClick={() => void applyTemplate(tpl.slug, tpl.name)}
                     >
                       Sử dụng mẫu
                     </Button>
@@ -479,10 +500,15 @@ export default function LandingPagesTemplatesPage() {
                         Khác
                       </summary>
                       <div className="absolute bottom-7 right-0 z-20 flex w-44 flex-col gap-1 rounded-md border border-white/15 bg-zinc-950 p-1 shadow-lg">
-                        <Button size="sm" variant="ghost" className="w-full justify-start" disabled={using}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="w-full justify-start"
+                          disabled={using}
                           data-lp-edit-template-source
                           title="Sửa trực tiếp mẫu gốc. Người dùng sẽ thấy thay đổi sau khi bạn xuất bản mẫu."
-                          onClick={() => void editTemplateSource(tpl.slug)}>
+                          onClick={() => void editTemplateSource(tpl.slug)}
+                        >
                           Sửa mẫu gốc
                         </Button>
                         <Button
@@ -493,7 +519,9 @@ export default function LandingPagesTemplatesPage() {
                           data-lp-download-template
                           onClick={() => void downloadPack(tpl.slug)}
                         >
-                          {busy === `download:${tpl.slug}` ? t('landingPages.packWorking') : t('landingPages.packDownload')}
+                          {busy === `download:${tpl.slug}`
+                            ? t('landingPages.packWorking')
+                            : t('landingPages.packDownload')}
                         </Button>
                         <Button
                           size="sm"
@@ -503,7 +531,9 @@ export default function LandingPagesTemplatesPage() {
                           data-lp-upload-update
                           onClick={() => pickZip(tpl.slug)}
                         >
-                          {busy === `upload:${tpl.slug}` ? t('landingPages.packWorking') : t('landingPages.packUploadUpdate')}
+                          {busy === `upload:${tpl.slug}`
+                            ? t('landingPages.packWorking')
+                            : t('landingPages.packUploadUpdate')}
                         </Button>
                         <Button
                           size="sm"
@@ -522,16 +552,27 @@ export default function LandingPagesTemplatesPage() {
                       <span className="rounded bg-amber-500/90 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
                         {t('landingPages.packDraft')}
                       </span>
-                      <Button size="sm" disabled={Boolean(busy)} onClick={() => void publishPack(tpl.slug)}>
-                        {busy === `publish:${tpl.slug}` ? t('landingPages.packWorking') : t('landingPages.packPublish')}
+                      <Button
+                        size="sm"
+                        disabled={Boolean(busy)}
+                        onClick={() => void publishPack(tpl.slug)}
+                      >
+                        {busy === `publish:${tpl.slug}`
+                          ? t('landingPages.packWorking')
+                          : t('landingPages.packPublish')}
                       </Button>
                     </div>
                   ) : null}
                   {isAdmin && versionsFor === tpl.slug ? (
                     <ul className="mt-2 space-y-1 text-xs">
-                      {versions.length === 0 ? <li className="opacity-60">Chưa có phiên bản.</li> : null}
+                      {versions.length === 0 ? (
+                        <li className="opacity-60">Chưa có phiên bản.</li>
+                      ) : null}
                       {versions.map((v) => (
-                        <li key={v.version} className="flex flex-wrap items-center justify-between gap-2">
+                        <li
+                          key={v.version}
+                          className="flex flex-wrap items-center justify-between gap-2"
+                        >
                           <span>
                             v{v.version}
                             {v.note ? ` · ${v.note}` : ''}
@@ -595,7 +636,7 @@ export default function LandingPagesTemplatesPage() {
         }}
         onUseTemplate={() => {
           if (!previewSlug) return;
-          void useTemplate(previewSlug, previewMeta?.name || previewSlug);
+          void applyTemplate(previewSlug, previewMeta?.name || previewSlug);
         }}
         using={using}
       />

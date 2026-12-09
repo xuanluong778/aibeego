@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { contrastStopHex8, parseHexAlpha } from '@marketingspa/shared';
 import { LandingPageColorPickerPopover } from './landing-page-color-picker-popover';
 
@@ -21,8 +20,15 @@ const ANGLES = [
   [135, 'Chéo'],
 ] as const;
 
-export function seedGradientStops(currentHex8: string | null | undefined, stored?: { from?: string; to?: string; angle?: number }) {
-  const from = stored?.from || (currentHex8 && parseHexAlpha(currentHex8).alpha > 0 ? parseHexAlpha(currentHex8).hex8 : '#0F3D34FF');
+export function seedGradientStops(
+  currentHex8: string | null | undefined,
+  stored?: { from?: string; to?: string; angle?: number },
+) {
+  const from =
+    stored?.from ||
+    (currentHex8 && parseHexAlpha(currentHex8).alpha > 0
+      ? parseHexAlpha(currentHex8).hex8
+      : '#0F3D34FF');
   return {
     from,
     to: stored?.to || contrastStopHex8(from),
@@ -38,7 +44,10 @@ export function GradientModeSwitch({
   onChange: (gradient: boolean) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-0.5 rounded-md bg-slate-200/80 p-0.5" data-lp-fill-mode="1">
+    <div
+      className="grid grid-cols-2 gap-0.5 rounded-md bg-slate-200/80 p-0.5"
+      data-lp-fill-mode="1"
+    >
       {(
         [
           [false, 'Một màu'],
@@ -78,7 +87,11 @@ export function GradientFillEditor({
   const preview = `linear-gradient(${angle}deg, ${fromPaint.css}, ${toPaint.css})`;
   return (
     <div className="space-y-2" data-lp-gradient-fill="1">
-      <div className="h-8 rounded-md border border-slate-200" style={{ background: preview }} data-lp-gradient-preview="1" />
+      <div
+        className="h-8 rounded-md border border-slate-200"
+        style={{ background: preview }}
+        data-lp-gradient-preview="1"
+      />
       <div className="flex flex-wrap gap-1.5" data-lp-gradient-presets="1">
         {LP_GRADIENT_PRESETS.map((preset) => (
           <button
@@ -88,7 +101,9 @@ export function GradientFillEditor({
             aria-label={`Mẫu gradient ${preset.label}`}
             data-lp-gradient-preset={preset.id}
             className="h-6 w-6 rounded-full border border-slate-300"
-            style={{ background: `linear-gradient(${preset.angle}deg, ${preset.from}, ${preset.to})` }}
+            style={{
+              background: `linear-gradient(${preset.angle}deg, ${preset.from}, ${preset.to})`,
+            }}
             onClick={() => {
               onChange({ from: preset.from, to: preset.to, angle: preset.angle });
               onGestureEnd?.();
@@ -96,8 +111,18 @@ export function GradientFillEditor({
           />
         ))}
       </div>
-      <GradientStop label="Màu đầu" value={fromPaint.hex8} onChange={(hex8) => onChange({ from: hex8 })} onGestureEnd={onGestureEnd} />
-      <GradientStop label="Màu cuối" value={toPaint.hex8} onChange={(hex8) => onChange({ to: hex8 })} onGestureEnd={onGestureEnd} />
+      <GradientStop
+        label="Màu đầu"
+        value={fromPaint.hex8}
+        onChange={(hex8) => onChange({ from: hex8 })}
+        onGestureEnd={onGestureEnd}
+      />
+      <GradientStop
+        label="Màu cuối"
+        value={toPaint.hex8}
+        onChange={(hex8) => onChange({ to: hex8 })}
+        onGestureEnd={onGestureEnd}
+      />
       <label className="block space-y-1">
         <span className="flex items-center justify-between text-xs text-slate-600">
           Góc

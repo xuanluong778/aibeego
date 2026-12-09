@@ -2,12 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { LoadingState, ErrorState } from '@/components/shared/page-state';
 import { apiClient, getApiBaseUrl } from '@/lib/api-client';
 import { authStorage } from '@/lib/auth-storage';
@@ -45,8 +40,7 @@ type Props = {
 export function CampaignDashboardDialog({ open, onOpenChange, campaignId }: Props) {
   const q = useQuery({
     queryKey: ['automation', 'messaging-campaigns', campaignId, 'dashboard'],
-    queryFn: () =>
-      apiClient<Dashboard>(`/automation/messaging-campaigns/${campaignId}/dashboard`),
+    queryFn: () => apiClient<Dashboard>(`/automation/messaging-campaigns/${campaignId}/dashboard`),
     enabled: open && !!campaignId,
   });
 

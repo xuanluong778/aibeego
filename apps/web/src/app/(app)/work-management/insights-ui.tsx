@@ -184,7 +184,11 @@ export default function MyWorkPage() {
         {sections.map((s) => (
           <div
             key={s.key}
-            className={cn('min-w-0 rounded-xl border p-3', s.key === 'assignedByMe' && 'md:col-span-2 lg:col-span-3 flex items-center justify-between gap-3')}
+            className={cn(
+              'min-w-0 rounded-xl border p-3',
+              s.key === 'assignedByMe' &&
+                'md:col-span-2 lg:col-span-3 flex items-center justify-between gap-3',
+            )}
           >
             <p className="text-xs text-muted-foreground">{s.title}</p>
             <p className="text-2xl font-semibold">{q.data!.counts[s.key] ?? 0}</p>
@@ -196,7 +200,10 @@ export default function MyWorkPage() {
           <section
             key={s.key}
             aria-label={s.title}
-            className={cn('min-w-0 rounded-xl border p-3 space-y-2', s.key === 'assignedByMe' && 'md:col-span-2 lg:col-span-3')}
+            className={cn(
+              'min-w-0 rounded-xl border p-3 space-y-2',
+              s.key === 'assignedByMe' && 'md:col-span-2 lg:col-span-3',
+            )}
           >
             <h3 className="text-sm font-semibold">
               {s.title}{' '}

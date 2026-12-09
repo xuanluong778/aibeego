@@ -65,8 +65,7 @@ export function useUpsertIndustryPreference() {
 export function useAdminContentIndustries(enabled = false) {
   return useQuery({
     queryKey: ['content-marketing', 'admin', 'industries'],
-    queryFn: () =>
-      apiClient<{ items: ContentIndustryItem[] }>(`${BASE}/admin/industries`),
+    queryFn: () => apiClient<{ items: ContentIndustryItem[] }>(`${BASE}/admin/industries`),
     enabled,
   });
 }

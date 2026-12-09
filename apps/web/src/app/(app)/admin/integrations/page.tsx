@@ -10,7 +10,12 @@ function StatusPill({ ok, label }: { ok: boolean; label: string }) {
     <div className="rounded-xl border border-white/10 bg-[#0A3D30]/40 p-4">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 flex items-center gap-2">
-        <Badge variant="outline" className={ok ? 'border-emerald-400/50 text-emerald-200' : 'border-red-400/50 text-red-200'}>
+        <Badge
+          variant="outline"
+          className={
+            ok ? 'border-emerald-400/50 text-emerald-200' : 'border-red-400/50 text-red-200'
+          }
+        >
           {ok ? 'OK' : 'DOWN'}
         </Badge>
       </div>
@@ -40,7 +45,12 @@ export default function AdminIntegrationsPage() {
     sepay?: { configured?: boolean; authModes?: string[] };
     redis?: { ok?: boolean };
     worker?: { ok?: boolean };
-    bullmq?: Array<{ key: string; name: string; ok: boolean; counts?: Record<string, number> | null }>;
+    bullmq?: Array<{
+      key: string;
+      name: string;
+      ok: boolean;
+      counts?: Record<string, number> | null;
+    }>;
     meta?: Record<string, unknown>;
     google?: Record<string, unknown>;
     zalo?: Record<string, unknown>;
@@ -64,10 +74,7 @@ export default function AdminIntegrationsPage() {
         <StatusPill ok={!!d.sepay?.configured} label="SePay cấu hình" />
         <StatusPill ok={!!d.redis?.ok} label="Redis" />
         <StatusPill ok={!!d.worker?.ok} label="Worker heartbeat" />
-        <StatusPill
-          ok={(d.bullmq ?? []).every((q) => q.ok)}
-          label="BullMQ queues"
-        />
+        <StatusPill ok={(d.bullmq ?? []).every((q) => q.ok)} label="BullMQ queues" />
       </div>
 
       <div className="grid gap-3 lg:grid-cols-3">

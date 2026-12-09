@@ -6,21 +6,21 @@
 export const LP_DISPLAY_TRANSLATION_MAP: Record<string, string> = {
   // Common page names & system templates
   'marketing pro': 'Tiếp thị chuyên nghiệp',
-  'marketing': 'Tiếp thị số',
+  marketing: 'Tiếp thị số',
   'agency portfolio': 'Hồ sơ năng lực Agency',
   'split hero': 'Hero chia đôi',
   'cream editorial sales': 'Bán hàng Editorial tông kem',
   'dark direct-response': 'Phản hồi trực tiếp nền tối',
-  'gallery': 'Bộ sưu tập dự án',
+  gallery: 'Bộ sưu tập dự án',
   'faq heavy': 'Hỏi đáp chuyên sâu',
   'trust first': 'Tối ưu độ tin cậy',
   'lead capture': 'Thu thập khách hàng tiềm năng',
   'webinar registration': 'Đăng ký Hội thảo trực tuyến',
-  'webinar': 'Hội thảo trực tuyến Webinar',
+  webinar: 'Hội thảo trực tuyến Webinar',
   'product launch': 'Ra mắt sản phẩm mới',
   'spa & wellness': 'Spa & Chăm sóc sức khỏe',
-  'spa': 'Spa & Thẩm mỹ',
-  'skincare': 'Chăm sóc da & Mỹ phẩm',
+  spa: 'Spa & Thẩm mỹ',
+  skincare: 'Chăm sóc da & Mỹ phẩm',
   'fashion drop': 'Bộ sưu tập thời trang',
   'real estate': 'Dự án Bất động sản',
   'seo services': 'Dịch vụ SEO tổng thể',
@@ -28,15 +28,15 @@ export const LP_DISPLAY_TRANSLATION_MAP: Record<string, string> = {
   'local service': 'Dịch vụ địa phương',
   'online course': 'Khóa học trực tuyến',
   'coaching 1:1': 'Huấn luyện cá nhân 1:1',
-  'coaching': 'Huấn luyện cá nhân',
+  coaching: 'Huấn luyện cá nhân',
   'b2b consulting': 'Tư vấn doanh nghiệp B2B',
   'b2b consult': 'Tư vấn doanh nghiệp B2B',
-  'cosmetics': 'Mỹ phẩm & Làm đẹp',
-  'fitness': 'Thể hình & Gym',
-  'education': 'Giáo dục & Đào tạo',
+  cosmetics: 'Mỹ phẩm & Làm đẹp',
+  fitness: 'Thể hình & Gym',
+  education: 'Giáo dục & Đào tạo',
   'sales page': 'Trang bán hàng chuyển đổi',
-  'event': 'Sự kiện & Hội thảo',
-  'untitled': 'Trang chưa đặt tên',
+  event: 'Sự kiện & Hội thảo',
+  untitled: 'Trang chưa đặt tên',
   'untitled page': 'Trang chưa đặt tên',
 };
 
@@ -89,4 +89,3 @@ export function formatLandingPageDisplayName(rawName?: string | null): string {
 
   return name + copySuffix;
 }
-

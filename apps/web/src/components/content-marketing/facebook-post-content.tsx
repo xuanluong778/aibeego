@@ -11,9 +11,7 @@ export function FacebookPostContent({ content }: { content: string }) {
   }
 
   return (
-    <div className="text-[15px] leading-[1.85] text-slate-800 whitespace-pre-wrap">
-      {formatted}
-    </div>
+    <div className="text-[15px] leading-[1.85] text-slate-800 whitespace-pre-wrap">{formatted}</div>
   );
 }
 

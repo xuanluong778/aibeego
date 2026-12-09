@@ -34,7 +34,12 @@ export function TemplateImacPreviewFrame(props: HoverPreviewProps) {
           bottom: SCREEN_INSET.bottom,
         }}
       >
-        <TemplateHoverPreview {...props} fitContainer hideBottomFade className="h-full w-full bg-black" />
+        <TemplateHoverPreview
+          {...props}
+          fitContainer
+          hideBottomFade
+          className="h-full w-full bg-black"
+        />
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

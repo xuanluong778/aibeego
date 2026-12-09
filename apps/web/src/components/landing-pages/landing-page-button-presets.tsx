@@ -251,21 +251,219 @@ export const LP_BUTTON_PRESETS: LandingPageButtonPreset[] = [
     fontSize: '13px',
   }),
   // Icon buttons
-  btn('ico-doc', '📄', { background: '#7c3aed', color: '#fff', borderRadius: '10px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-home', '🏠', { background: '#1e3a8a', color: '#fff', borderRadius: '10px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-up', '↑', { background: '#06b6d4', color: '#fff', borderRadius: '10px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center', fontWeight: 800 }, true),
-  btn('ico-bag', '🛒', { background: '#38bdf8', color: '#0c4a6e', borderRadius: '10px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-mail', '✉', { background: '#f9a8d4', color: '#831843', borderRadius: '10px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-arrow', '→', { background: '#facc15', color: '#713f12', borderRadius: '999px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center', fontWeight: 800 }, true),
-  btn('ico-x', '✕', { background: '#0f172a', color: '#fff', borderRadius: '999px', padding: '12px', fontSize: '14px', width: '44px', textAlign: 'center', fontWeight: 700 }, true),
-  btn('ico-msg', '💬', { background: '#a78bfa', color: '#fff', borderRadius: '999px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-edit', '✎', { background: '#3b82f6', color: '#fff', borderRadius: '999px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-pin', '📍', { background: '#14b8a6', color: '#fff', borderRadius: '999px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-phone', '📞', { background: '#1d4ed8', color: '#fff', borderRadius: '999px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-video', '📹', { background: '#92400e', color: '#fff', borderRadius: '999px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-user', '👤', { background: '#d6b48c', color: '#3f2e1e', borderRadius: '999px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-star', '★', { background: '#ea580c', color: '#fff', borderRadius: '999px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
-  btn('ico-home2', '⌂', { background: '#64748b', color: '#fff', borderRadius: '999px', padding: '12px', fontSize: '16px', width: '44px', textAlign: 'center' }, true),
+  btn(
+    'ico-doc',
+    '📄',
+    {
+      background: '#7c3aed',
+      color: '#fff',
+      borderRadius: '10px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-home',
+    '🏠',
+    {
+      background: '#1e3a8a',
+      color: '#fff',
+      borderRadius: '10px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-up',
+    '↑',
+    {
+      background: '#06b6d4',
+      color: '#fff',
+      borderRadius: '10px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+      fontWeight: 800,
+    },
+    true,
+  ),
+  btn(
+    'ico-bag',
+    '🛒',
+    {
+      background: '#38bdf8',
+      color: '#0c4a6e',
+      borderRadius: '10px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-mail',
+    '✉',
+    {
+      background: '#f9a8d4',
+      color: '#831843',
+      borderRadius: '10px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-arrow',
+    '→',
+    {
+      background: '#facc15',
+      color: '#713f12',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+      fontWeight: 800,
+    },
+    true,
+  ),
+  btn(
+    'ico-x',
+    '✕',
+    {
+      background: '#0f172a',
+      color: '#fff',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '14px',
+      width: '44px',
+      textAlign: 'center',
+      fontWeight: 700,
+    },
+    true,
+  ),
+  btn(
+    'ico-msg',
+    '💬',
+    {
+      background: '#a78bfa',
+      color: '#fff',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-edit',
+    '✎',
+    {
+      background: '#3b82f6',
+      color: '#fff',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-pin',
+    '📍',
+    {
+      background: '#14b8a6',
+      color: '#fff',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-phone',
+    '📞',
+    {
+      background: '#1d4ed8',
+      color: '#fff',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-video',
+    '📹',
+    {
+      background: '#92400e',
+      color: '#fff',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-user',
+    '👤',
+    {
+      background: '#d6b48c',
+      color: '#3f2e1e',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-star',
+    '★',
+    {
+      background: '#ea580c',
+      color: '#fff',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
+  btn(
+    'ico-home2',
+    '⌂',
+    {
+      background: '#64748b',
+      color: '#fff',
+      borderRadius: '999px',
+      padding: '12px',
+      fontSize: '16px',
+      width: '44px',
+      textAlign: 'center',
+    },
+    true,
+  ),
 ];
 
 function group(
@@ -303,7 +501,9 @@ export function navIconForVariant(variant: LandingPageButtonGroupVariant): strin
   return `nav:${variant}`.slice(0, 40);
 }
 
-export function parseNavVariant(icon: string | null | undefined): LandingPageButtonGroupVariant | null {
+export function parseNavVariant(
+  icon: string | null | undefined,
+): LandingPageButtonGroupVariant | null {
   const raw = String(icon || '');
   if (!raw.startsWith('nav:')) return null;
   return raw.slice(4) as LandingPageButtonGroupVariant;
@@ -390,7 +590,14 @@ export function navGroupItemStyle(
       };
     case 'row-mixed':
       return on
-        ? { background: '#14532d', color: '#fff', fontSize: 14, fontWeight: 700, padding: '9px 14px', borderRadius: 6 }
+        ? {
+            background: '#14532d',
+            color: '#fff',
+            fontSize: 14,
+            fontWeight: 700,
+            padding: '9px 14px',
+            borderRadius: 6,
+          }
         : { color: '#14532d', fontSize: 14, fontWeight: 600, padding: '9px 12px' };
     case 'col-teal':
       return {
@@ -416,20 +623,88 @@ export function navGroupItemStyle(
       };
     case 'col-orange':
       return on
-        ? { background: '#ea580c', color: '#fff', fontSize: 15, fontWeight: 700, padding: '12px 16px', borderRadius: 8, display: 'block', textAlign: 'center' }
-        : { background: '#fff', color: '#ea580c', border: '1px solid #ea580c', fontSize: 15, fontWeight: 600, padding: '12px 16px', borderRadius: 8, display: 'block', textAlign: 'center' };
+        ? {
+            background: '#ea580c',
+            color: '#fff',
+            fontSize: 15,
+            fontWeight: 700,
+            padding: '12px 16px',
+            borderRadius: 8,
+            display: 'block',
+            textAlign: 'center',
+          }
+        : {
+            background: '#fff',
+            color: '#ea580c',
+            border: '1px solid #ea580c',
+            fontSize: 15,
+            fontWeight: 600,
+            padding: '12px 16px',
+            borderRadius: 8,
+            display: 'block',
+            textAlign: 'center',
+          };
     case 'col-blue':
       return on
-        ? { background: '#2563eb', color: '#fff', fontSize: 15, fontWeight: 700, padding: '12px 16px', display: 'block', textAlign: 'center' }
-        : { background: '#dbeafe', color: '#1e3a8a', fontSize: 15, fontWeight: 600, padding: '12px 16px', display: 'block', textAlign: 'center', borderTop: '1px solid #bfdbfe' };
+        ? {
+            background: '#2563eb',
+            color: '#fff',
+            fontSize: 15,
+            fontWeight: 700,
+            padding: '12px 16px',
+            display: 'block',
+            textAlign: 'center',
+          }
+        : {
+            background: '#dbeafe',
+            color: '#1e3a8a',
+            fontSize: 15,
+            fontWeight: 600,
+            padding: '12px 16px',
+            display: 'block',
+            textAlign: 'center',
+            borderTop: '1px solid #bfdbfe',
+          };
     case 'col-black':
       return on
-        ? { background: '#0f172a', color: '#fff', fontSize: 15, fontWeight: 700, fontStyle: 'italic', padding: '12px 16px', display: 'block', textAlign: 'center' }
-        : { color: '#0f172a', fontSize: 15, fontWeight: 500, padding: '12px 16px', display: 'block', textAlign: 'center', borderTop: '1px solid #e2e8f0' };
+        ? {
+            background: '#0f172a',
+            color: '#fff',
+            fontSize: 15,
+            fontWeight: 700,
+            fontStyle: 'italic',
+            padding: '12px 16px',
+            display: 'block',
+            textAlign: 'center',
+          }
+        : {
+            color: '#0f172a',
+            fontSize: 15,
+            fontWeight: 500,
+            padding: '12px 16px',
+            display: 'block',
+            textAlign: 'center',
+            borderTop: '1px solid #e2e8f0',
+          };
     case 'col-yellow':
       return on
-        ? { background: '#facc15', color: '#422006', fontSize: 15, fontWeight: 800, padding: '12px 16px', display: 'block', textAlign: 'center' }
-        : { color: '#0f172a', fontSize: 15, fontWeight: 700, padding: '12px 16px', display: 'block', textAlign: 'center' };
+        ? {
+            background: '#facc15',
+            color: '#422006',
+            fontSize: 15,
+            fontWeight: 800,
+            padding: '12px 16px',
+            display: 'block',
+            textAlign: 'center',
+          }
+        : {
+            color: '#0f172a',
+            fontSize: 15,
+            fontWeight: 700,
+            padding: '12px 16px',
+            display: 'block',
+            textAlign: 'center',
+          };
     case 'col-green':
       return {
         background: on ? '#14532d' : '#166534',
@@ -577,7 +852,14 @@ function GroupPreview({ preset }: { preset: LandingPageButtonGroupPreset }) {
         };
       case 'row-mixed':
         return on
-          ? { background: '#14532d', color: '#fff', fontSize: 11, fontWeight: 700, padding: '6px 10px', borderRadius: 4 }
+          ? {
+              background: '#14532d',
+              color: '#fff',
+              fontSize: 11,
+              fontWeight: 700,
+              padding: '6px 10px',
+              borderRadius: 4,
+            }
           : { color: '#14532d', fontSize: 11, fontWeight: 600, padding: '6px 8px' };
       case 'col-teal':
         return {
@@ -603,20 +885,88 @@ function GroupPreview({ preset }: { preset: LandingPageButtonGroupPreset }) {
         };
       case 'col-orange':
         return on
-          ? { background: '#ea580c', color: '#fff', fontSize: 12, fontWeight: 700, padding: '10px 14px', borderRadius: 6, width: '100%', textAlign: 'center' }
-          : { background: '#fff', color: '#ea580c', border: '1px solid #ea580c', fontSize: 12, fontWeight: 600, padding: '10px 14px', borderRadius: 6, width: '100%', textAlign: 'center' };
+          ? {
+              background: '#ea580c',
+              color: '#fff',
+              fontSize: 12,
+              fontWeight: 700,
+              padding: '10px 14px',
+              borderRadius: 6,
+              width: '100%',
+              textAlign: 'center',
+            }
+          : {
+              background: '#fff',
+              color: '#ea580c',
+              border: '1px solid #ea580c',
+              fontSize: 12,
+              fontWeight: 600,
+              padding: '10px 14px',
+              borderRadius: 6,
+              width: '100%',
+              textAlign: 'center',
+            };
       case 'col-blue':
         return on
-          ? { background: '#2563eb', color: '#fff', fontSize: 12, fontWeight: 700, padding: '10px 14px', width: '100%', textAlign: 'center' }
-          : { background: '#dbeafe', color: '#1e3a8a', fontSize: 12, fontWeight: 600, padding: '10px 14px', width: '100%', textAlign: 'center', borderTop: '1px solid #bfdbfe' };
+          ? {
+              background: '#2563eb',
+              color: '#fff',
+              fontSize: 12,
+              fontWeight: 700,
+              padding: '10px 14px',
+              width: '100%',
+              textAlign: 'center',
+            }
+          : {
+              background: '#dbeafe',
+              color: '#1e3a8a',
+              fontSize: 12,
+              fontWeight: 600,
+              padding: '10px 14px',
+              width: '100%',
+              textAlign: 'center',
+              borderTop: '1px solid #bfdbfe',
+            };
       case 'col-black':
         return on
-          ? { background: '#0f172a', color: '#fff', fontSize: 12, fontWeight: 700, fontStyle: 'italic', padding: '10px 14px', width: '100%', textAlign: 'center' }
-          : { color: '#0f172a', fontSize: 12, fontWeight: 500, padding: '10px 14px', width: '100%', textAlign: 'center', borderTop: '1px solid #e2e8f0' };
+          ? {
+              background: '#0f172a',
+              color: '#fff',
+              fontSize: 12,
+              fontWeight: 700,
+              fontStyle: 'italic',
+              padding: '10px 14px',
+              width: '100%',
+              textAlign: 'center',
+            }
+          : {
+              color: '#0f172a',
+              fontSize: 12,
+              fontWeight: 500,
+              padding: '10px 14px',
+              width: '100%',
+              textAlign: 'center',
+              borderTop: '1px solid #e2e8f0',
+            };
       case 'col-yellow':
         return on
-          ? { background: '#facc15', color: '#422006', fontSize: 12, fontWeight: 800, padding: '10px 14px', width: '100%', textAlign: 'center' }
-          : { color: '#0f172a', fontSize: 12, fontWeight: 700, padding: '10px 14px', width: '100%', textAlign: 'center' };
+          ? {
+              background: '#facc15',
+              color: '#422006',
+              fontSize: 12,
+              fontWeight: 800,
+              padding: '10px 14px',
+              width: '100%',
+              textAlign: 'center',
+            }
+          : {
+              color: '#0f172a',
+              fontSize: 12,
+              fontWeight: 700,
+              padding: '10px 14px',
+              width: '100%',
+              textAlign: 'center',
+            };
       case 'col-green':
         return {
           background: on ? '#14532d' : '#166534',
@@ -645,7 +995,11 @@ function GroupPreview({ preset }: { preset: LandingPageButtonGroupPreset }) {
   return (
     <div
       className={cn('flex w-full gap-1', isCol ? 'flex-col' : 'flex-row flex-wrap items-center')}
-      style={variant === 'row-active-block' ? { borderBottom: '1px solid #e2e8f0', paddingBottom: 4 } : undefined}
+      style={
+        variant === 'row-active-block'
+          ? { borderBottom: '1px solid #e2e8f0', paddingBottom: 4 }
+          : undefined
+      }
     >
       {labels.map((label, i) => (
         <span key={`${label}-${i}`} style={itemClass(i)}>
@@ -713,7 +1067,10 @@ export function LandingPageButtonPresetsPanel({
           >
             {t.label}
             {tab === t.id ? (
-              <span className="absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-violet-600" aria-hidden />
+              <span
+                className="absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-violet-600"
+                aria-hidden
+              />
             ) : null}
           </button>
         ))}
@@ -731,7 +1088,9 @@ export function LandingPageButtonPresetsPanel({
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3" data-lp-button-presets-scroll>
         {tab === 'buttons' ? (
           <>
-            <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Nút bấm</div>
+            <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+              Nút bấm
+            </div>
             <div
               className="grid grid-cols-2 gap-2"
               data-lp-button-preset-list

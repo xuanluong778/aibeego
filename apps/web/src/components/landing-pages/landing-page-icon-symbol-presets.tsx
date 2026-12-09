@@ -9,12 +9,7 @@
 import type { LandingPageBoxPreset } from './landing-page-box-presets';
 
 export type IconSymbolGroupId =
-  | 'social'
-  | 'solid'
-  | 'material'
-  | 'arrows'
-  | 'pattern'
-  | 'background';
+  'social' | 'solid' | 'material' | 'arrows' | 'pattern' | 'background';
 
 export type IconSymbolAsset = {
   id: string;

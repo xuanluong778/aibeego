@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   ChevronDown,
@@ -18,7 +18,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
 import {
   Select,
   SelectContent,
@@ -47,7 +46,7 @@ import {
 } from '@/hooks/use-work-management';
 import { useWorkRoster, useWorkContext } from '@/hooks/use-work-management';
 import { workWorkspaceId, workKey } from '@/lib/work-context';
-import { useCurrentUser, hasPermission } from '@/hooks/use-auth';
+import { hasPermission } from '@/hooks/use-auth';
 import { WorkEmployeePicker } from '@/components/work-management/work-employee-picker';
 import { PRIORITY_LABELS, type WorkTask } from '@/types/work-management';
 import { cn } from '@/lib/utils';
@@ -289,25 +288,6 @@ function WorkManagementBoard() {
 
   const columns = useMemo(() => projectQ.data?.columns ?? [], [projectQ.data?.columns]);
 
-  const workflowFilterOptions = useMemo(() => {
-    const byKey = new Map<string, string>();
-    for (const c of columns) {
-      if (!byKey.has(c.key)) byKey.set(c.key, c.name);
-    }
-    const order = [
-      'NEW',
-      'ASSIGNED',
-      'IN_PROGRESS',
-      'PENDING_REVIEW',
-      'NEEDS_FIX',
-      'DONE',
-      'PAUSED',
-    ];
-    return Array.from(byKey.entries()).sort(
-      (a, b) => (order.indexOf(a[0]) + 1 || 99) - (order.indexOf(b[0]) + 1 || 99),
-    );
-  }, [columns]);
-
   useEffect(() => {
     if (workflowFilter === 'all' || workflowFilter === 'open') return;
     if (!workflowFilter.startsWith('key:')) {
@@ -317,8 +297,6 @@ function WorkManagementBoard() {
     const key = workflowFilter.slice(4);
     if (!columns.some((c) => c.key === key)) setWorkflowFilterPersisted('all');
   }, [columns, workflowFilter, setWorkflowFilterPersisted]);
-
-  const workflowHighlightKey = workflowFilter.startsWith('key:') ? workflowFilter.slice(4) : null;
 
   const tasks = useMemo(() => {
     let list = projectQ.data?.tasks ?? [];
@@ -854,7 +832,7 @@ function WorkManagementBoard() {
                   </div>
                 </div>
                 <div className="max-h-[min(55vh,480px)] overflow-y-auto p-2 space-y-2">
-                  {items.map((task, index) => (
+                  {items.map((task) => (
                     <div
                       key={task.id}
                       draggable={canWriteTask && !!task.capabilities?.edit}
@@ -879,7 +857,9 @@ function WorkManagementBoard() {
                         const targetIdx = fullList.findIndex((t) => t.id === task.id);
                         moveTask.mutate({
                           id: draggingId,
-                          expectedVersion: projectQ.data?.tasks.find((item) => item.id === draggingId)?.version,
+                          expectedVersion: projectQ.data?.tasks.find(
+                            (item) => item.id === draggingId,
+                          )?.version,
                           columnId: col.id,
                           sortOrder: targetIdx >= 0 ? targetIdx : fullList.length,
                         });

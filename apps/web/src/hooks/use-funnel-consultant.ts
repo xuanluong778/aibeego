@@ -1,10 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import type { FunnelCompleteSpec } from '@/types/funnel';
-import type {
-  FunnelConsultantIntent,
-  FunnelConsultantProposal,
-} from '@/types/funnel-consultant';
+import type { FunnelConsultantIntent, FunnelConsultantProposal } from '@/types/funnel-consultant';
 
 export function useFunnelConsultantPropose() {
   return useMutation({
@@ -31,11 +28,7 @@ export function useFunnelConsultantPropose() {
 export function useFunnelConsultantApply() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (vars: {
-      id: string;
-      complete: FunnelCompleteSpec;
-      specHash: string;
-    }) =>
+    mutationFn: (vars: { id: string; complete: FunnelCompleteSpec; specHash: string }) =>
       apiClient<{
         recommendationId: string;
         complete: FunnelCompleteSpec;

@@ -2,11 +2,7 @@
 
 export type AutopilotAnalysisView = 'overview' | 'todos' | 'budget';
 
-export const ANALYSIS_VIEW_VALUES = new Set<string>([
-  'overview',
-  'todos',
-  'budget',
-]);
+export const ANALYSIS_VIEW_VALUES = new Set<string>(['overview', 'todos', 'budget']);
 
 const MISSION_STATUS_VI: Record<string, string> = {
   PENDING: 'Đang chờ',

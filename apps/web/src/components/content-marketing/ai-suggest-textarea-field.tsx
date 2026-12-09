@@ -46,7 +46,11 @@ export function AiSuggestTextareaField({
       const result = await onSuggest();
       setOptions(result.options);
       setOpen(true);
-      setMsg(result.source === 'ai' ? 'Gợi ý từ AI — chọn 1 option bên dưới' : 'Gợi ý mẫu — chọn 1 option bên dưới');
+      setMsg(
+        result.source === 'ai'
+          ? 'Gợi ý từ AI — chọn 1 option bên dưới'
+          : 'Gợi ý mẫu — chọn 1 option bên dưới',
+      );
       setTimeout(() => setMsg(''), 4000);
     } catch {
       setMsg('Không tải được gợi ý — thử lại');

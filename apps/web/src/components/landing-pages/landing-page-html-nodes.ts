@@ -143,7 +143,8 @@ export function readHtmlNode(el: HTMLElement): HtmlNodeSnapshot | null {
   const fontSize = Math.round(parseFloat(style.fontSize) || 16);
   const radius = Math.round(parseFloat(style.borderTopLeftRadius) || 0);
   const padding = Math.round(parseFloat(style.paddingTop) || 0);
-  const align = style.textAlign === 'start' ? 'left' : style.textAlign === 'end' ? 'right' : style.textAlign;
+  const align =
+    style.textAlign === 'start' ? 'left' : style.textAlign === 'end' ? 'right' : style.textAlign;
   const linePx = parseFloat(style.lineHeight);
   const letter = parseFloat(style.letterSpacing);
   const decoration = style.textDecorationLine || style.textDecoration || 'none';
@@ -151,7 +152,9 @@ export function readHtmlNode(el: HTMLElement): HtmlNodeSnapshot | null {
     id,
     kind: nodeKind(el),
     tag: el.tagName.toLowerCase(),
-    text: el.matches('img') ? el.getAttribute('alt') || '' : (el.innerText || '').replace(/\s+/g, ' ').trim(),
+    text: el.matches('img')
+      ? el.getAttribute('alt') || ''
+      : (el.innerText || '').replace(/\s+/g, ' ').trim(),
     href: el.getAttribute('href') || '',
     src: el.getAttribute('src') || '',
     alt: el.getAttribute('alt') || '',
@@ -162,7 +165,8 @@ export function readHtmlNode(el: HTMLElement): HtmlNodeSnapshot | null {
     textDecoration: decoration,
     textTransform: style.textTransform || 'none',
     letterSpacing: Number.isFinite(letter) ? Math.round(letter * 10) / 10 : 0,
-    lineHeight: Number.isFinite(linePx) && fontSize ? Math.round((linePx / fontSize) * 100) / 100 : 1.4,
+    lineHeight:
+      Number.isFinite(linePx) && fontSize ? Math.round((linePx / fontSize) * 100) / 100 : 1.4,
     textAlign: align === 'center' || align === 'right' || align === 'justify' ? align : 'left',
     fontFamily: style.fontFamily,
     background: rgbToHex(style.backgroundColor),
@@ -240,7 +244,8 @@ export function applyHtmlNodePatch(el: HTMLElement, patch: HtmlNodePatch): HTMLE
   }
   if (typeof patch.fontWeight === 'string') node.style.fontWeight = patch.fontWeight;
   if (typeof patch.fontStyle === 'string') node.style.fontStyle = patch.fontStyle;
-  if (typeof patch.textDecoration === 'string') node.style.textDecoration = patch.textDecoration || 'none';
+  if (typeof patch.textDecoration === 'string')
+    node.style.textDecoration = patch.textDecoration || 'none';
   if (typeof patch.textTransform === 'string') node.style.textTransform = patch.textTransform;
   if (typeof patch.letterSpacing === 'number' && Number.isFinite(patch.letterSpacing)) {
     node.style.letterSpacing = patch.letterSpacing === 0 ? '' : `${patch.letterSpacing}px`;
@@ -250,7 +255,8 @@ export function applyHtmlNodePatch(el: HTMLElement, patch: HtmlNodePatch): HTMLE
   }
   if (typeof patch.textAlign === 'string') node.style.textAlign = patch.textAlign;
   if (typeof patch.fontFamily === 'string') node.style.fontFamily = patch.fontFamily;
-  if (typeof patch.background === 'string') node.style.background = patch.background || 'transparent';
+  if (typeof patch.background === 'string')
+    node.style.background = patch.background || 'transparent';
   if (typeof patch.radius === 'number' && Number.isFinite(patch.radius)) {
     node.style.borderRadius = `${Math.round(patch.radius)}px`;
   }
@@ -261,7 +267,8 @@ export function applyHtmlNodePatch(el: HTMLElement, patch: HtmlNodePatch): HTMLE
     node.style.borderStyle = patch.borderWidth > 0 ? 'solid' : '';
     node.style.borderWidth = `${Math.round(patch.borderWidth)}px`;
   }
-  if (typeof patch.borderColor === 'string' && patch.borderColor) node.style.borderColor = patch.borderColor;
+  if (typeof patch.borderColor === 'string' && patch.borderColor)
+    node.style.borderColor = patch.borderColor;
   if (typeof patch.hidden === 'boolean') node.style.display = patch.hidden ? 'none' : '';
   return node;
 }

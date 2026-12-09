@@ -68,8 +68,7 @@ const MINT = '#86efac';
 const SKY = '#7dd3fc';
 
 /** Placeholder landscape for clip-shape previews. */
-const LANDSCAPE =
-  'linear-gradient(180deg, #7dd3fc 0%, #7dd3fc 42%, #86efac 42%, #4ade80 100%)';
+const LANDSCAPE = 'linear-gradient(180deg, #7dd3fc 0%, #7dd3fc 42%, #86efac 42%, #4ade80 100%)';
 
 export const LP_BOX_PRESETS: LandingPageBoxPreset[] = [
   // —— Cơ bản (ảnh 1) ——
@@ -443,8 +442,7 @@ export const LP_BOX_PRESETS: LandingPageBoxPreset[] = [
     width: '88px',
     height: '88px',
     background: LANDSCAPE,
-    clipPath:
-      'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)',
+    clipPath: 'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)',
   }),
   box('clip-star4', 'Sao 4 cánh', 'clip', {
     width: '88px',
@@ -528,13 +526,15 @@ export const LP_BOX_PRESETS: LandingPageBoxPreset[] = [
     width: '120px',
     height: '56px',
     background: LANDSCAPE,
-    clipPath: 'polygon(0 50%, 22% 0, 22% 30%, 78% 30%, 78% 0, 100% 50%, 78% 100%, 78% 70%, 22% 70%, 22% 100%)',
+    clipPath:
+      'polygon(0 50%, 22% 0, 22% 30%, 78% 30%, 78% 0, 100% 50%, 78% 100%, 78% 70%, 22% 70%, 22% 100%)',
   }),
   box('clip-arrow-v', 'Mũi tên ↕', 'clip', {
     width: '56px',
     height: '120px',
     background: LANDSCAPE,
-    clipPath: 'polygon(50% 0, 100% 22%, 70% 22%, 70% 78%, 100% 78%, 50% 100%, 0 78%, 30% 78%, 30% 22%, 0 22%)',
+    clipPath:
+      'polygon(50% 0, 100% 22%, 70% 22%, 70% 78%, 100% 78%, 50% 100%, 0 78%, 30% 78%, 30% 22%, 0 22%)',
   }),
   box('clip-tag', 'Tag mũi tên', 'clip', {
     width: '120px',
@@ -609,8 +609,7 @@ export const LP_BOX_PRESETS: LandingPageBoxPreset[] = [
     width: '88px',
     height: '88px',
     background: LANDSCAPE,
-    clipPath:
-      'polygon(12% 0, 88% 0, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0 88%, 0 12%)',
+    clipPath: 'polygon(12% 0, 88% 0, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0 88%, 0 12%)',
   }),
   box('clip-bevel', 'Vuông vát', 'clip', {
     width: '88px',

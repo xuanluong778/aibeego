@@ -54,10 +54,7 @@ function errorKeyFromMessage(message: string | null | undefined): string {
   return 'facebookFlow.errors.generic';
 }
 
-export function humanizeFacebookChannelError(
-  message: string | null | undefined,
-  t: TFn,
-): string {
+export function humanizeFacebookChannelError(message: string | null | undefined, t: TFn): string {
   return t(errorKeyFromMessage(message));
 }
 

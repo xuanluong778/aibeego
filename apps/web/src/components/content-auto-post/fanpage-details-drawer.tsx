@@ -2,13 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { CheckCircle2, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { useFanpageDetails, useSyncFanpageDetails } from '@/hooks/use-auto-post';
 import { useCurrentUser } from '@/hooks/use-auth';
@@ -22,20 +16,12 @@ function displayText(value: string | null | undefined, empty: string): string {
   return text || empty;
 }
 
-function displayCount(
-  value: number | null | undefined,
-  empty: string,
-  dateLocale: string,
-): string {
+function displayCount(value: number | null | undefined, empty: string, dateLocale: string): string {
   if (value == null || Number.isNaN(value)) return empty;
   return value.toLocaleString(dateLocale);
 }
 
-function formatPostTime(
-  iso: string | null | undefined,
-  empty: string,
-  dateLocale: string,
-): string {
+function formatPostTime(iso: string | null | undefined, empty: string, dateLocale: string): string {
   if (!iso) return empty;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return empty;
@@ -125,7 +111,7 @@ export function FanpageDetailsDrawer({
   const isLoading = !liveData && (isSyncing || detailsQuery.isLoading);
   const syncError = sync.isError ? sync.error : null;
   const error = !liveData
-    ? syncError ?? (detailsQuery.isError ? detailsQuery.error : null)
+    ? (syncError ?? (detailsQuery.isError ? detailsQuery.error : null))
     : null;
   const lastSyncLabel = formatFanpageSyncDisplay(
     liveData?.lastSyncedAtDisplay,
@@ -257,8 +243,14 @@ export function FanpageDetailsDrawer({
                   {t('facebookFlow.pageInfo')}
                 </h4>
                 <dl className="space-y-3 rounded-lg border border-white/10 bg-[#083028] p-4">
-                  <MetaRow label={t('facebookFlow.pageName')} value={displayText(liveData.page.name, empty)} />
-                  <MetaRow label={t('facebookFlow.pageId')} value={displayText(liveData.page.pageId, empty)} />
+                  <MetaRow
+                    label={t('facebookFlow.pageName')}
+                    value={displayText(liveData.page.name, empty)}
+                  />
+                  <MetaRow
+                    label={t('facebookFlow.pageId')}
+                    value={displayText(liveData.page.pageId, empty)}
+                  />
                   <MetaRow
                     label={t('facebookFlow.username')}
                     value={displayText(liveData.page.username, empty)}
@@ -281,9 +273,7 @@ export function FanpageDetailsDrawer({
                   />
                   <MetaRow
                     label={t('facebookFlow.email')}
-                    value={
-                      liveData.page.emails?.length ? liveData.page.emails.join(', ') : empty
-                    }
+                    value={liveData.page.emails?.length ? liveData.page.emails.join(', ') : empty}
                   />
                   <MetaRow
                     label={t('facebookFlow.location')}

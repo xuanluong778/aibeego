@@ -104,6 +104,7 @@ export function InspectorSliderNumber({
   min = 0,
   max = 120,
   step = 1,
+  onLiveChange,
   onChange,
   unit = 'px',
 }: {
@@ -112,6 +113,7 @@ export function InspectorSliderNumber({
   min?: number;
   max?: number;
   step?: number;
+  onLiveChange?: (n: number) => void;
   onChange: (n: number) => void;
   unit?: string;
 }) {
@@ -132,7 +134,10 @@ export function InspectorSliderNumber({
           max={max}
           step={step}
           value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
+          onChange={(e) => (onLiveChange ?? onChange)(Number(e.target.value))}
+          onPointerUp={onLiveChange ? (e) => onChange(Number(e.currentTarget.value)) : undefined}
+          onTouchEnd={onLiveChange ? (e) => onChange(Number(e.currentTarget.value)) : undefined}
+          onKeyUp={onLiveChange ? (e) => onChange(Number(e.currentTarget.value)) : undefined}
         />
         <input
           type="number"

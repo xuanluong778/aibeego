@@ -30,7 +30,10 @@ function kpiValue(campaign: EmailCampaign | undefined, metric: EmailCampaignKpi)
   return String(campaign.unsubscribeCount);
 }
 
-function kpiHint(campaign: EmailCampaign | undefined, metric: EmailCampaignKpi): string | undefined {
+function kpiHint(
+  campaign: EmailCampaign | undefined,
+  metric: EmailCampaignKpi,
+): string | undefined {
   if (!campaign) return undefined;
   if (metric === 'opened') return `${campaign.openCount} khách`;
   if (metric === 'clicked') return `${campaign.clickCount} khách`;

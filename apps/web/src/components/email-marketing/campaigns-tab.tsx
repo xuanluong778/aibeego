@@ -52,13 +52,7 @@ function ictLocalToIso(local: string) {
   return new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00+07:00`).toISOString();
 }
 
-function KpiButton({
-  value,
-  onClick,
-}: {
-  value: string | number;
-  onClick: () => void;
-}) {
+function KpiButton({ value, onClick }: { value: string | number; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -134,7 +128,8 @@ export function EmailCampaignsTab() {
           {
             key: 'audience',
             header: t('emailMarketing.recipients'),
-            cell: (r) => r.list?.name || (r.segment?.name ? r.segment.name : t('emailMarketing.allReceiving')),
+            cell: (r) =>
+              r.list?.name || (r.segment?.name ? r.segment.name : t('emailMarketing.allReceiving')),
           },
           {
             key: 'sent',
@@ -147,7 +142,10 @@ export function EmailCampaignsTab() {
             key: 'delivered',
             header: 'Tới',
             cell: (r: EmailCampaign) => (
-              <KpiButton value={r.deliveredCount ?? 0} onClick={() => openDash(r.id, 'delivered')} />
+              <KpiButton
+                value={r.deliveredCount ?? 0}
+                onClick={() => openDash(r.id, 'delivered')}
+              />
             ),
           },
           {
@@ -184,7 +182,8 @@ export function EmailCampaignsTab() {
           {
             key: 'when',
             header: 'Lịch',
-            cell: (r) => (r.scheduledAt ? formatDateTime(r.scheduledAt) : formatDateTime(r.createdAt)),
+            cell: (r) =>
+              r.scheduledAt ? formatDateTime(r.scheduledAt) : formatDateTime(r.createdAt),
           },
           {
             key: 'actions',
@@ -202,7 +201,12 @@ export function EmailCampaignsTab() {
                   </Button>
                 )}
                 {r.status === 'RUNNING' && (
-                  <Button size="icon" variant="ghost" title="Tạm dừng" onClick={() => pause.mutate(r.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    title="Tạm dừng"
+                    onClick={() => pause.mutate(r.id)}
+                  >
                     <Pause className="h-4 w-4" />
                   </Button>
                 )}
@@ -216,11 +220,18 @@ export function EmailCampaignsTab() {
                     <X className="h-4 w-4" />
                   </Button>
                 )}
-                {r.status !== 'COMPLETED' && r.status !== 'CANCELLED' && r.status !== 'SCHEDULED' && (
-                  <Button size="icon" variant="ghost" title="Hủy" onClick={() => cancel.mutate(r.id)}>
-                    <X className="h-4 w-4" />
-                  </Button>
-                )}
+                {r.status !== 'COMPLETED' &&
+                  r.status !== 'CANCELLED' &&
+                  r.status !== 'SCHEDULED' && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      title="Hủy"
+                      onClick={() => cancel.mutate(r.id)}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  )}
                 {r.status !== 'RUNNING' && (
                   <Button size="icon" variant="ghost" onClick={() => setDeleteId(r.id)}>
                     <Trash2 className="h-4 w-4" />

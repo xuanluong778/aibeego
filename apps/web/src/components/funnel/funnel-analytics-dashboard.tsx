@@ -22,13 +22,7 @@ import type { FunnelAnalyticsDashboard, FunnelFilters } from '@/types/funnel';
 import { CONVERSION_LABELS } from '@/types/funnel';
 import { useT } from '@/i18n/i18n-provider';
 
-const STAGE_COLORS = [
-  'bg-blue-500',
-  'bg-cyan-500',
-  'bg-teal-500',
-  'bg-amber-500',
-  'bg-green-500',
-];
+const STAGE_COLORS = ['bg-blue-500', 'bg-cyan-500', 'bg-teal-500', 'bg-amber-500', 'bg-green-500'];
 
 function metric(v: number | null | undefined, suffix = '') {
   if (v == null || Number.isNaN(v)) return '—';
@@ -83,8 +77,8 @@ export function FunnelAnalyticsDashboard({ filters, onFiltersChange }: Props) {
 
   const spendReady = hasAdsSpend(data);
   const maxStage = Math.max(...data.funnelStages.map((s) => s.count), 1);
-  const simpleStages = data.funnelStages.filter((s) =>
-    s.key === 'LEAD' || s.key === 'BOOKING' || s.key === 'PURCHASED',
+  const simpleStages = data.funnelStages.filter(
+    (s) => s.key === 'LEAD' || s.key === 'BOOKING' || s.key === 'PURCHASED',
   );
 
   return (
@@ -114,7 +108,10 @@ export function FunnelAnalyticsDashboard({ filters, onFiltersChange }: Props) {
         ].map((kpi) => (
           <Card
             key={kpi.label}
-            className={cn('shadow-sm', kpi.goCustomers && 'cursor-pointer transition-colors hover:bg-muted/40')}
+            className={cn(
+              'shadow-sm',
+              kpi.goCustomers && 'cursor-pointer transition-colors hover:bg-muted/40',
+            )}
             onClick={
               kpi.goCustomers
                 ? () =>
@@ -137,9 +134,7 @@ export function FunnelAnalyticsDashboard({ filters, onFiltersChange }: Props) {
 
       {data.kpis.leads === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {t('funnel.noCustomersInRange')}
-          {' '}
-          rồi gửi link.
+          {t('funnel.noCustomersInRange')} rồi gửi link.
         </p>
       ) : (
         <Card>
@@ -169,7 +164,10 @@ export function FunnelAnalyticsDashboard({ filters, onFiltersChange }: Props) {
                 <div className="flex items-center justify-between text-sm">
                   <span className="flex items-center gap-2 font-medium">
                     <span
-                      className={cn('h-2.5 w-2.5 rounded-full', STAGE_COLORS[i % STAGE_COLORS.length])}
+                      className={cn(
+                        'h-2.5 w-2.5 rounded-full',
+                        STAGE_COLORS[i % STAGE_COLORS.length],
+                      )}
                     />
                     {stage.key === 'LEAD'
                       ? 'Lead'
@@ -192,14 +190,11 @@ export function FunnelAnalyticsDashboard({ filters, onFiltersChange }: Props) {
         </Card>
       )}
 
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => setAdvanced((v) => !v)}
-      >
+      <Button type="button" variant="outline" size="sm" onClick={() => setAdvanced((v) => !v)}>
         Xem nâng cao
-        <ChevronDown className={cn('ml-1 h-4 w-4 transition-transform', advanced && 'rotate-180')} />
+        <ChevronDown
+          className={cn('ml-1 h-4 w-4 transition-transform', advanced && 'rotate-180')}
+        />
       </Button>
 
       {advanced && (
@@ -256,15 +251,15 @@ export function FunnelAnalyticsDashboard({ filters, onFiltersChange }: Props) {
                     type="button"
                     className="w-full space-y-2 rounded-lg p-2 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() =>
-                  router.replace(
-                    filters.funnelRecommendationId
-                      ? funnelHref({
-                          tab: 'customers',
-                          funnel: filters.funnelRecommendationId,
-                        })
-                      : funnelStageToLeadsUrl(stage.leadFilter),
-                  )
-                }
+                      router.replace(
+                        filters.funnelRecommendationId
+                          ? funnelHref({
+                              tab: 'customers',
+                              funnel: filters.funnelRecommendationId,
+                            })
+                          : funnelStageToLeadsUrl(stage.leadFilter),
+                      )
+                    }
                   >
                     <div className="flex items-center justify-between text-sm">
                       <span className="flex items-center gap-2 font-medium">

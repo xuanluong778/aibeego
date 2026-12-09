@@ -78,10 +78,9 @@ export function BusinessGoalForm({ state, onChange }: BusinessGoalFormProps) {
       state.totalVariableCostManualEnabled && state.totalVariableCostManual > 0
         ? safeNumber(state.totalVariableCostManual)
         : Math.round(
-            (targetRevenue *
-              (avg > 0 ? safeNumber(state.variableCostPerTransaction) / avg : 0)) /
+            (targetRevenue * (avg > 0 ? safeNumber(state.variableCostPerTransaction) / avg : 0)) /
               1,
-          ) || Math.round((targetRevenue * (variableCostDisplay / Math.max(1, revenueDisplay))) * 1);
+          ) || Math.round(targetRevenue * (variableCostDisplay / Math.max(1, revenueDisplay)) * 1);
     // Prefer keeping same variable cost absolute if user set it; else keep rate
     const keepVar = variableCostDisplay > 0 ? variableCostDisplay : varTotal;
     patch({
@@ -92,21 +91,25 @@ export function BusinessGoalForm({ state, onChange }: BusinessGoalFormProps) {
       totalVariableCostManual: keepVar,
       totalVariableCostManualEnabled: true,
       variableCostLines: [],
-      variableCostPerTransaction: avg > 0 ? Math.round(keepVar / tx) : state.variableCostPerTransaction,
+      variableCostPerTransaction:
+        avg > 0 ? Math.round(keepVar / tx) : state.variableCostPerTransaction,
     });
   };
 
   const setAvg = (avgRevenuePerTransaction: number) => {
     const avg = Math.max(0, avgRevenuePerTransaction);
     const target = revenueDisplay > 0 ? revenueDisplay : safeNumber(state.targetRevenue);
-    const tx = avg > 0 && target > 0 ? Math.max(1, Math.round(target / avg)) : state.transactionCount;
+    const tx =
+      avg > 0 && target > 0 ? Math.max(1, Math.round(target / avg)) : state.transactionCount;
     const revenue = avg * tx;
     const varTotal = variableCostDisplay > 0 ? variableCostDisplay : Math.round(revenue * 0.33);
     patch({
       avgRevenuePerTransaction: avg,
       avgSellingPrice: avg,
       transactionCount: tx,
-      totalRevenueManual: state.totalRevenueManualEnabled ? target || revenue : state.totalRevenueManual,
+      totalRevenueManual: state.totalRevenueManualEnabled
+        ? target || revenue
+        : state.totalRevenueManual,
       targetRevenue: state.totalRevenueManualEnabled ? target || revenue : state.targetRevenue,
       totalVariableCostManual: varTotal,
       totalVariableCostManualEnabled: true,

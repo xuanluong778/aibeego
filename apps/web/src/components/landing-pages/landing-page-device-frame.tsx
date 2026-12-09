@@ -111,7 +111,7 @@ export function LandingPageDeviceFrame({ device, children, className, chrome = t
 
       // Unscaled layout height — NEVER getBoundingClientRect (returns scaled visual px
       // and can feedback-loop with transform scale).
-      let nextH = screen.height;
+      let nextH: number = screen.height;
       if (content) {
         nextH = Math.max(screen.height, Math.ceil(content.offsetHeight || 0));
       }
@@ -177,10 +177,7 @@ export function LandingPageDeviceFrame({ device, children, className, chrome = t
   return (
     <div
       ref={hostRef}
-      className={
-        'flex min-h-[560px] w-full items-start justify-center py-2 ' +
-        (className || '')
-      }
+      className={'flex min-h-[560px] w-full items-start justify-center py-2 ' + (className || '')}
       data-lp-device-frame-host="1"
       data-lp-device={device}
     >
@@ -252,15 +249,17 @@ export function LandingPageDeviceFrame({ device, children, className, chrome = t
               />
             ) : null}
 
-            <div
-              className="mx-auto h-auto w-full max-w-full"
-              data-lp-device-no-inner-scroll="1"
-            >
+            <div className="mx-auto h-auto w-full max-w-full" data-lp-device-no-inner-scroll="1">
               <div
                 ref={contentRef}
                 className="mx-auto min-h-full w-full max-w-full"
                 data-lp-device-content="1"
-                style={{ width: screen.width, minHeight: screen.height, marginLeft: 'auto', marginRight: 'auto' }}
+                style={{
+                  width: screen.width,
+                  minHeight: screen.height,
+                  marginLeft: 'auto',
+                  marginRight: 'auto',
+                }}
               >
                 {children}
               </div>

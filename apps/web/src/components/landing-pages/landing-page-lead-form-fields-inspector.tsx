@@ -10,10 +10,7 @@ import type {
   LandingPageLeadFormField,
   LandingPageLeadFormFieldType,
 } from '@marketingspa/shared';
-import {
-  InspectorAccordion,
-  InspectorFieldLabel,
-} from './landing-page-inspector-ui';
+import { InspectorAccordion, InspectorFieldLabel } from './landing-page-inspector-ui';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 

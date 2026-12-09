@@ -97,7 +97,8 @@ function IconBtn({
           'inline-flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-[10px] text-white transition ' +
           'hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 ' +
           (active ? 'bg-white/15 text-white ring-1 ring-emerald-300/50' : 'text-white/95') +
-          ' ' + className
+          ' ' +
+          className
         }
       >
         {children}
@@ -250,30 +251,34 @@ export function LandingPageBuilderToolbar({
         data-lp-toolbar-actions
       >
         {onTemplateContent && !previewOn ? (
-          <button type="button" onClick={onTemplateContent} aria-label="Tạo nội dung cho mẫu bằng AI" title="Tạo nội dung cho mẫu bằng AI" data-lp-template-content-button className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-orange-400 px-2 text-xs font-semibold text-orange-200 hover:bg-white/10">
-            <Sparkles className="h-4 w-4" /><span className="hidden xl:inline">Tạo nội dung cho mẫu bằng AI</span><span className="hidden sm:inline xl:hidden">Nội dung AI</span>
+          <button
+            type="button"
+            onClick={onTemplateContent}
+            aria-label="Tạo nội dung cho mẫu bằng AI"
+            title="Tạo nội dung cho mẫu bằng AI"
+            data-lp-template-content-button
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-orange-400 px-2 text-xs font-semibold text-orange-200 hover:bg-white/10"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span className="hidden xl:inline">Tạo nội dung cho mẫu bằng AI</span>
+            <span className="hidden sm:inline xl:hidden">Nội dung AI</span>
           </button>
         ) : null}
         {onOpenPanel && !previewOn ? (
-          <IconBtn label="Mở bảng thuộc tính" onClick={onOpenPanel} testId="inspector" className="xl:hidden">
+          <IconBtn
+            label="Mở bảng thuộc tính"
+            onClick={onOpenPanel}
+            testId="inspector"
+            className="xl:hidden"
+          >
             <SlidersHorizontal className="h-4 w-4" />
           </IconBtn>
         ) : null}
         <div className="flex shrink-0 items-center gap-0.5" data-lp-toolbar-history>
-          <IconBtn
-            label="Undo (Ctrl+Z)"
-            disabled={!canUndo}
-            onClick={onUndo}
-            testId="undo"
-          >
+          <IconBtn label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={onUndo} testId="undo">
             <Undo2 className="h-4 w-4" strokeWidth={2} />
           </IconBtn>
-          <IconBtn
-            label="Redo (Ctrl+Y)"
-            disabled={!canRedo}
-            onClick={onRedo}
-            testId="redo"
-          >
+          <IconBtn label="Redo (Ctrl+Y)" disabled={!canRedo} onClick={onRedo} testId="redo">
             <Redo2 className="h-4 w-4" strokeWidth={2} />
           </IconBtn>
           <IconBtn

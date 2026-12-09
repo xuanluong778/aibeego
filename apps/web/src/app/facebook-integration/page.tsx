@@ -1,14 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  ChevronRight,
-  Facebook,
-  Link2,
-  ListChecks,
-  Lock,
-  Shield,
-  Unplug,
-} from 'lucide-react';
+import { ChevronRight, Facebook, Link2, ListChecks, Lock, Shield, Unplug } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BrandLogo } from '@/components/brand/brand-logo';
 
@@ -33,9 +25,7 @@ export const metadata: Metadata = {
     siteName: 'Ai Bee Go',
     type: 'website',
     locale: 'en_US',
-    images: [
-      { url: `${SITE_URL}/brand/logo.png`, width: 1024, height: 1024, alt: 'Ai Bee Go' },
-    ],
+    images: [{ url: `${SITE_URL}/brand/logo.png`, width: 1024, height: 1024, alt: 'Ai Bee Go' }],
   },
 };
 
@@ -87,8 +77,8 @@ export default function FacebookIntegrationPage() {
             Facebook Fanpage integration
           </h1>
           <p className="mt-4 max-w-3xl text-base text-muted-foreground">
-            Ai Bee Go uses Facebook Login for Business so spa / business owners can connect
-            Fanpages they manage and schedule posts from Content Studio. We request{' '}
+            Ai Bee Go uses Facebook Login for Business so spa / business owners can connect Fanpages
+            they manage and schedule posts from Content Studio. We request{' '}
             <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm text-white">
               pages_show_list
             </code>{' '}
@@ -138,13 +128,16 @@ export default function FacebookIntegrationPage() {
             <p>
               After Facebook Login for Business, Ai Bee Go calls Meta Graph{' '}
               <code className="rounded bg-white/10 px-1 text-white">/me/accounts</code> to retrieve
-              Fanpages the user manages. <strong className="text-white">pages_show_list</strong>{' '}
-              is required for that listing step.
+              Fanpages the user manages. <strong className="text-white">pages_show_list</strong> is
+              required for that listing step.
             </p>
             <ul className="list-disc space-y-2 pl-5">
               <li>Show only Pages the user administers (with Page access token from Meta).</li>
               <li>Let the user choose which Fanpages to save for Auto Post.</li>
-              <li>We do not scrape public Pages, paste tokens manually, or attach Pages the user does not manage.</li>
+              <li>
+                We do not scrape public Pages, paste tokens manually, or attach Pages the user does
+                not manage.
+              </li>
             </ul>
             <p className="text-sm">
               Related publishing scopes (configured on the same Login Configuration):{' '}
@@ -166,7 +159,9 @@ export default function FacebookIntegrationPage() {
                 </Link>
                 .
               </li>
-              <li>Click <strong className="text-white">Kết nối Facebook</strong>.</li>
+              <li>
+                Click <strong className="text-white">Kết nối Facebook</strong>.
+              </li>
               <li>
                 Complete Facebook Login for Business (App ID{' '}
                 <code className="text-white">1045516051171576</code>, Login Configuration{' '}
@@ -213,8 +208,8 @@ export default function FacebookIntegrationPage() {
                 {SITE_URL}/login
               </Link>{' '}
               with the credentials in the App Review notes (no payment gate, no SMS OTP for this
-              test account). Then open Connect Fanpage and complete Facebook Login for Business
-              with a Facebook user that manages at least one Fanpage.
+              test account). Then open Connect Fanpage and complete Facebook Login for Business with
+              a Facebook user that manages at least one Fanpage.
             </p>
           </section>
 
@@ -243,7 +238,8 @@ export default function FacebookIntegrationPage() {
               </li>
             </ul>
             <p className="text-sm">
-              Operator: <strong className="text-white">CÔNG TY TNHH THẾ GIỚI DIGI</strong> · Contact:{' '}
+              Operator: <strong className="text-white">CÔNG TY TNHH THẾ GIỚI DIGI</strong> ·
+              Contact:{' '}
               <a
                 className="text-[#F97316] hover:underline"
                 href="mailto:thegioimarketingdigi@gmail.com"
@@ -257,9 +253,9 @@ export default function FacebookIntegrationPage() {
             <h3 className="mb-2 text-lg font-semibold text-white">Tiếng Việt (tóm tắt)</h3>
             <p>
               Ai Bee Go dùng Facebook Login for Business và quyền{' '}
-              <strong className="text-white">pages_show_list</strong> để liệt kê Fanpage mà bạn
-              quản lý, rồi cho phép chọn/lưu Fanpage để Auto Post. Không kết nối Page bạn không
-              quản trị. Vào{' '}
+              <strong className="text-white">pages_show_list</strong> để liệt kê Fanpage mà bạn quản
+              lý, rồi cho phép chọn/lưu Fanpage để Auto Post. Không kết nối Page bạn không quản trị.
+              Vào{' '}
               <Link className="text-[#F97316] hover:underline" href="/content?tab=channels">
                 Content → Kết nối Fanpage
               </Link>

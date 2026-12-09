@@ -36,9 +36,7 @@ const SERVICE_LABELS: Record<string, string> = {
   offer: 'Ưu đãi',
 };
 
-export function buildAdUrlPreviewFields(
-  suggestion: AdUrlAnalyzeSuggestion,
-): AdUrlPreviewField[] {
+export function buildAdUrlPreviewFields(suggestion: AdUrlAnalyzeSuggestion): AdUrlPreviewField[] {
   const fields: AdUrlPreviewField[] = [];
   if (suggestion.brandName?.trim()) {
     fields.push({

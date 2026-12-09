@@ -219,9 +219,7 @@ export function FunnelCreatePanel({
                     className="rounded-md border px-3 py-3 text-left text-sm hover:bg-muted/40"
                     onClick={() => void createDraft(slug)}
                   >
-                    <span className="font-medium">
-                      {FUNNEL_TEMPLATE_SIMPLE_NAME[slug] ?? slug}
-                    </span>
+                    <span className="font-medium">{FUNNEL_TEMPLATE_SIMPLE_NAME[slug] ?? slug}</span>
                     {TEMPLATE_HINT[slug] && (
                       <span className="mt-0.5 block text-muted-foreground">
                         {TEMPLATE_HINT[slug]}

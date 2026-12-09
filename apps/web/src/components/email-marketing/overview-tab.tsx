@@ -91,7 +91,10 @@ export function EmailOverviewTab() {
           ) : (
             <ul className="space-y-2 text-sm">
               {domains.data.map((row) => (
-                <li key={row.id} className="flex items-center justify-between rounded-md border px-3 py-2">
+                <li
+                  key={row.id}
+                  className="flex items-center justify-between rounded-md border px-3 py-2"
+                >
                   <span>
                     {row.fromName} &lt;{row.fromEmail}&gt;
                   </span>

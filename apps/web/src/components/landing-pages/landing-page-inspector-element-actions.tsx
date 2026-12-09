@@ -125,7 +125,12 @@ export function LandingPageInspectorElementActions(props: LandingPageInspectorEl
             </ActionBtn>
           </>
         ) : null}
-        <ActionBtn title="Nhân bản" disabled={sectionLocked} onClick={onDuplicate} dataLp="duplicate">
+        <ActionBtn
+          title="Nhân bản"
+          disabled={sectionLocked}
+          onClick={onDuplicate}
+          dataLp="duplicate"
+        >
           Nhân bản
         </ActionBtn>
         {onAi ? (
@@ -134,7 +139,12 @@ export function LandingPageInspectorElementActions(props: LandingPageInspectorEl
           </ActionBtn>
         ) : null}
         {canReplaceImage && onReplaceImage ? (
-          <ActionBtn title="Thay ảnh" disabled={sectionLocked} onClick={onReplaceImage} dataLp="replace-image">
+          <ActionBtn
+            title="Thay ảnh"
+            disabled={sectionLocked}
+            onClick={onReplaceImage}
+            dataLp="replace-image"
+          >
             Thay ảnh
           </ActionBtn>
         ) : null}
@@ -144,7 +154,10 @@ export function LandingPageInspectorElementActions(props: LandingPageInspectorEl
       </div>
 
       {showTextExtras ? (
-        <div className="mt-2 flex flex-wrap gap-1.5 border-t border-white/10 pt-2" data-lp-inspector-text-actions>
+        <div
+          className="mt-2 flex flex-wrap gap-1.5 border-t border-white/10 pt-2"
+          data-lp-inspector-text-actions
+        >
           <ActionBtn title="Sao chép block" onClick={onCopy} dataLp="copy">
             Copy
           </ActionBtn>

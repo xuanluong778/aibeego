@@ -165,7 +165,9 @@ export function LandingPageInlineAiField({
           isStale
             ? 'Bạn đã sửa field sau khi gọi AI — xem gợi ý được, Apply sẽ cảnh báo'
             : res.warning ||
-                (res.source === 'ai' ? 'Chọn 1 trong 3 gợi ý' : 'Gợi ý fallback — chọn 1 phiên bản'),
+                (res.source === 'ai'
+                  ? 'Chọn 1 trong 3 gợi ý'
+                  : 'Gợi ý fallback — chọn 1 phiên bản'),
         );
       } catch (e) {
         if (!mountedRef.current || ac.signal.aborted) return;
@@ -235,10 +237,18 @@ export function LandingPageInlineAiField({
       }
     >
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={inputId} className="min-w-0 shrink text-xs">{label}</Label>
+        <Label htmlFor={inputId} className="min-w-0 shrink text-xs">
+          {label}
+        </Label>
         <div className="relative flex shrink-0 items-center gap-1">
           {loading ? (
-            <Button type="button" size="sm" variant="ghost" className="h-6 px-1.5 text-[10px]" onClick={cancel}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-6 px-1.5 text-[10px]"
+              onClick={cancel}
+            >
               Hủy
             </Button>
           ) : null}
@@ -249,9 +259,15 @@ export function LandingPageInlineAiField({
             className="h-7 shrink-0 border-emerald-400/45 bg-emerald-500/20 px-2 text-[10px] font-medium text-emerald-50 hover:border-emerald-300/60 hover:bg-emerald-500/35 hover:text-white"
             disabled={disabled || loading}
             data-lp-inline-ai-trigger
-            onClick={() => directSuggest ? void runSuggest('suggest_3') : setMenuOpen((v) => !v)}
+            onClick={() => (directSuggest ? void runSuggest('suggest_3') : setMenuOpen((v) => !v))}
           >
-            {loading ? (directSuggest ? 'Đang tạo…' : '…') : directSuggest ? '✨ Gợi ý AI' : '✨ AI'}
+            {loading
+              ? directSuggest
+                ? 'Đang tạo…'
+                : '…'
+              : directSuggest
+                ? '✨ Gợi ý AI'
+                : '✨ AI'}
           </Button>
           {menuOpen ? (
             <div className="absolute right-0 top-7 z-30 w-48 rounded-md border border-white/15 bg-zinc-950 p-1 shadow-lg">
@@ -294,7 +310,12 @@ export function LandingPageInlineAiField({
       )}
 
       {msg ? (
-        <p role="status" className={cn('text-[10px]', stale ? 'text-amber-300' : 'text-emerald-400/90')}>{msg}</p>
+        <p
+          role="status"
+          className={cn('text-[10px]', stale ? 'text-amber-300' : 'text-emerald-400/90')}
+        >
+          {msg}
+        </p>
       ) : null}
 
       {optionsOpen && options.length > 0 ? (

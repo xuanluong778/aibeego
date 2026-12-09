@@ -304,9 +304,7 @@ export function ZaloCampaignWizard({ open, onOpenChange, lockedMode }: Props) {
                   </SelectContent>
                 </Select>
                 {zbsConnections.length === 0 && (
-                  <p className="text-sm text-amber-700">
-                    {t('zalo.noZbsConnect')}
-                  </p>
+                  <p className="text-sm text-amber-700">{t('zalo.noZbsConnect')}</p>
                 )}
               </>
             )}
@@ -420,14 +418,18 @@ export function ZaloCampaignWizard({ open, onOpenChange, lockedMode }: Props) {
 
         {step === 'preview' && (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Xem trước (tối đa 5 mẫu) — chưa gửi thật</p>
+            <p className="text-sm text-muted-foreground">
+              Xem trước (tối đa 5 mẫu) — chưa gửi thật
+            </p>
             {previewRows.length === 0 ? (
               <p className="text-sm">{t('zalo.noPreviewTemplate')}</p>
             ) : (
               previewRows.map((row, idx) => (
                 <div key={idx} className="rounded border p-3 text-sm">
                   <div className="font-medium">{row.displayName || row.phone || 'Khách'}</div>
-                  <pre className="mt-2 whitespace-pre-wrap text-muted-foreground">{row.rendered}</pre>
+                  <pre className="mt-2 whitespace-pre-wrap text-muted-foreground">
+                    {row.rendered}
+                  </pre>
                 </div>
               ))
             )}
@@ -448,9 +450,7 @@ export function ZaloCampaignWizard({ open, onOpenChange, lockedMode }: Props) {
               <Button
                 variant="outline"
                 onClick={() =>
-                  setStep(
-                    step === 'audience' ? 'oa' : step === 'content' ? 'audience' : 'content',
-                  )
+                  setStep(step === 'audience' ? 'oa' : step === 'content' ? 'audience' : 'content')
                 }
               >
                 Quay lại

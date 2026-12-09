@@ -21,9 +21,10 @@ function ZaloMarketingInner() {
   const tabParam = searchParams.get('tab');
   const oauthParam = searchParams.get('oauth');
   const oauthMsg = searchParams.get('msg');
-  const [oauthBanner, setOauthBanner] = useState<{ kind: 'success' | 'error'; message: string } | null>(
-    null,
-  );
+  const [oauthBanner, setOauthBanner] = useState<{
+    kind: 'success' | 'error';
+    message: string;
+  } | null>(null);
   const legacyMap: Record<string, TabValue> = {
     campaigns: 'broadcast',
     templates: 'zbs',
@@ -65,10 +66,7 @@ function ZaloMarketingInner() {
 
   return (
     <div>
-      <PageHeader
-        title={t('zalo.title')}
-        description={t('zalo.extendedDescription')}
-      />
+      <PageHeader title={t('zalo.title')} description={t('zalo.extendedDescription')} />
       <Tabs value={activeTab} onValueChange={changeTab}>
         <TabsList className="mb-4 flex h-auto flex-wrap gap-1">
           <TabsTrigger value="broadcast">{t('zalo.tabs.broadcast')}</TabsTrigger>

@@ -162,9 +162,7 @@ export function HrmEmployeeFormDialog({
                 <Label>{t('hrm.position')}</Label>
                 <Select
                   value={form.position || 'none'}
-                  onValueChange={(v) =>
-                    setForm((f) => ({ ...f, position: v === 'none' ? '' : v }))
-                  }
+                  onValueChange={(v) => setForm((f) => ({ ...f, position: v === 'none' ? '' : v }))}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder={t('hrm.selectPosition')} />
@@ -184,7 +182,10 @@ export function HrmEmployeeFormDialog({
                 <Select
                   value={form.employmentType ?? 'FULL_TIME'}
                   onValueChange={(v) =>
-                    setForm((f) => ({ ...f, employmentType: v as HrmEmployeeInput['employmentType'] }))
+                    setForm((f) => ({
+                      ...f,
+                      employmentType: v as HrmEmployeeInput['employmentType'],
+                    }))
                   }
                 >
                   <SelectTrigger>

@@ -35,10 +35,7 @@ export function LandingPageImageField({
     if (!file) return;
     setErr('');
     const ext = file.name.toLowerCase();
-    if (
-      !ALLOWED.has(file.type) &&
-      !/\.(jpe?g|png|webp|gif)$/i.test(ext)
-    ) {
+    if (!ALLOWED.has(file.type) && !/\.(jpe?g|png|webp|gif)$/i.test(ext)) {
       setErr('Chỉ JPG/PNG/WebP (GIF ok)');
       return;
     }
@@ -74,7 +71,11 @@ export function LandingPageImageField({
   }
 
   return (
-    <div className="space-y-2 rounded border border-white/10 p-2" data-lp-image-field data-inspector-field="image">
+    <div
+      className="space-y-2 rounded border border-white/10 p-2"
+      data-lp-image-field
+      data-inspector-field="image"
+    >
       <div className="text-[10px] font-semibold uppercase opacity-60">{label}</div>
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

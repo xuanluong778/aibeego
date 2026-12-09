@@ -7,7 +7,6 @@ export function useMessagingIdentities(params?: Record<string, string>) {
   const qs = params ? `?${new URLSearchParams(params)}` : '';
   return useQuery({
     queryKey: ['messaging-identities', params],
-    queryFn: () =>
-      apiClient<PaginatedResult<MessagingIdentityRow>>(`/messaging-identities${qs}`),
+    queryFn: () => apiClient<PaginatedResult<MessagingIdentityRow>>(`/messaging-identities${qs}`),
   });
 }

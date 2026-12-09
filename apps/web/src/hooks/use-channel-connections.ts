@@ -5,12 +5,7 @@ import { apiClient } from '@/lib/api-client';
 import { invalidateFanpageConnectionCaches } from '@/lib/invalidate-fanpage-connection-caches';
 
 export type ChannelConnectionStatus =
-  | 'DISCONNECTED'
-  | 'ACTIVE'
-  | 'EXPIRED'
-  | 'REAUTH_REQUIRED'
-  | 'ERROR'
-  | 'PAUSED';
+  'DISCONNECTED' | 'ACTIVE' | 'EXPIRED' | 'REAUTH_REQUIRED' | 'ERROR' | 'PAUSED';
 
 export type ChannelProviderKind = 'MESSENGER' | 'ZALO_OA' | 'ZBS_TEMPLATE';
 
@@ -50,10 +45,11 @@ export function useConnectMessengerChannel() {
       pageAccessToken: string;
       pageName?: string;
       subscribeWebhook?: boolean;
-    }) => apiClient<ChannelConnectionItem>('/automation/channel-connections/messenger', {
-      method: 'POST',
-      body: JSON.stringify(body),
-    }),
+    }) =>
+      apiClient<ChannelConnectionItem>('/automation/channel-connections/messenger', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
     onSuccess: () => invalidateFanpageConnectionCaches(qc),
   });
 }

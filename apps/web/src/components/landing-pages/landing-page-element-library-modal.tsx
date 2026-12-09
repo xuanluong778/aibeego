@@ -87,7 +87,9 @@ export function LandingPageElementLibraryModal({
                 : `flex items-center justify-between border-b px-5 py-3.5 ${countdownLibrary ? 'border-white/10' : ''}`
             }
           >
-            <Dialog.Title className={`font-semibold tracking-tight ${countdownLibrary ? 'text-zinc-50' : ''}`}>
+            <Dialog.Title
+              className={`font-semibold tracking-tight ${countdownLibrary ? 'text-zinc-50' : ''}`}
+            >
               Thư viện {label}
             </Dialog.Title>
             {!textLibrary ? (

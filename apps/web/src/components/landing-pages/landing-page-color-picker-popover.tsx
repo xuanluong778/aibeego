@@ -70,13 +70,34 @@ export function hsvToHex8(h: number, s: number, v: number, a: number): string {
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = v - c;
 
-  let r1 = 0, g1 = 0, b1 = 0;
-  if (h < 60) { r1 = c; g1 = x; b1 = 0; }
-  else if (h < 120) { r1 = x; g1 = c; b1 = 0; }
-  else if (h < 180) { r1 = 0; g1 = c; b1 = x; }
-  else if (h < 240) { r1 = 0; g1 = x; b1 = c; }
-  else if (h < 300) { r1 = x; g1 = 0; b1 = c; }
-  else { r1 = c; g1 = 0; b1 = x; }
+  let r1 = 0,
+    g1 = 0,
+    b1 = 0;
+  if (h < 60) {
+    r1 = c;
+    g1 = x;
+    b1 = 0;
+  } else if (h < 120) {
+    r1 = x;
+    g1 = c;
+    b1 = 0;
+  } else if (h < 180) {
+    r1 = 0;
+    g1 = c;
+    b1 = x;
+  } else if (h < 240) {
+    r1 = 0;
+    g1 = x;
+    b1 = c;
+  } else if (h < 300) {
+    r1 = x;
+    g1 = 0;
+    b1 = c;
+  } else {
+    r1 = c;
+    g1 = 0;
+    b1 = x;
+  }
 
   const r = Math.round((r1 + m) * 255);
   const g = Math.round((g1 + m) * 255);
@@ -187,7 +208,7 @@ export function LandingPageColorPickerPopover({
   // Determine which color is currently being actively edited
   const currentColorHex8 = useMemo(() => {
     if (mode === 'gradient' && allowGradient) {
-      return activeStop === 1 ? (gradientFrom || '#1A1717FF') : (gradientTo || '#B89C94FF');
+      return activeStop === 1 ? gradientFrom || '#1A1717FF' : gradientTo || '#B89C94FF';
     }
     return color || '#000000FF';
   }, [mode, allowGradient, activeStop, gradientFrom, gradientTo, color]);
@@ -201,7 +222,9 @@ export function LandingPageColorPickerPopover({
   }, [currentColorHex8]);
 
   // Hex drafts for editable inputs
-  const [hexDraft1, setHexDraft1] = useState(() => (mode === 'gradient' ? gradientFrom : currentColorHex8));
+  const [hexDraft1, setHexDraft1] = useState(() =>
+    mode === 'gradient' ? gradientFrom : currentColorHex8,
+  );
   const [hexDraft2, setHexDraft2] = useState(() => gradientTo);
 
   useEffect(() => {
@@ -257,7 +280,15 @@ export function LandingPageColorPickerPopover({
       }
       onGestureEnd?.();
     },
-    [mode, allowGradient, activeStop, pushRecentColor, onGradientChange, onColorChange, onGestureEnd],
+    [
+      mode,
+      allowGradient,
+      activeStop,
+      pushRecentColor,
+      onGradientChange,
+      onColorChange,
+      onGestureEnd,
+    ],
   );
 
   // Eyedropper API
@@ -274,7 +305,10 @@ export function LandingPageColorPickerPopover({
         // User cancelled eyedropper
       }
     } else {
-      const manual = window.prompt('Nhập mã màu HEX (ví dụ #FF5500 hoặc #FF5500FF):', currentColorHex8);
+      const manual = window.prompt(
+        'Nhập mã màu HEX (ví dụ #FF5500 hoặc #FF5500FF):',
+        currentColorHex8,
+      );
       if (manual && /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(manual.trim())) {
         applyHex8(parseHexAlpha(manual.trim()).hex8);
       }
@@ -429,7 +463,17 @@ export function LandingPageColorPickerPopover({
     const midHue = hsvToRgbString(hsv.h, hsv.s, hsv.v);
     const lightTint = hsvToRgbString(hsv.h, 0.15, 0.98);
     return `linear-gradient(to right, ${darkShade}, ${midHue}, ${lightTint})`;
-  }, [mode, allowGradient, gradientFrom, gradientTo, stop1Percent, stop2Percent, hsv.h, hsv.s, hsv.v]);
+  }, [
+    mode,
+    allowGradient,
+    gradientFrom,
+    gradientTo,
+    stop1Percent,
+    stop2Percent,
+    hsv.h,
+    hsv.s,
+    hsv.v,
+  ]);
 
   // Current color preview for the trigger
   const triggerPreviewStyle = useMemo(() => {
@@ -564,7 +608,9 @@ export function LandingPageColorPickerPopover({
 
           {/* MÀU GẦN ĐÂY (Recent Colors) */}
           <div>
-            <div className="mb-1.5 text-[10px] font-bold tracking-wider text-slate-700">MÀU GẦN ĐÂY</div>
+            <div className="mb-1.5 text-[10px] font-bold tracking-wider text-slate-700">
+              MÀU GẦN ĐÂY
+            </div>
             <div className="flex items-center justify-between">
               {recents.map((rc, idx) => {
                 const paint = parseHexAlpha(rc);
@@ -679,7 +725,10 @@ export function LandingPageColorPickerPopover({
                     style={{
                       left: `${stop1Percent}%`,
                       backgroundColor: parseHexAlpha(gradientFrom).hex,
-                      backgroundImage: parseHexAlpha(gradientFrom).alpha < 1 ? `url('${CHECKERBOARD_SVG}')` : undefined,
+                      backgroundImage:
+                        parseHexAlpha(gradientFrom).alpha < 1
+                          ? `url('${CHECKERBOARD_SVG}')`
+                          : undefined,
                     }}
                   />
 
@@ -707,7 +756,10 @@ export function LandingPageColorPickerPopover({
                     style={{
                       left: `${stop2Percent}%`,
                       backgroundColor: parseHexAlpha(gradientTo).hex,
-                      backgroundImage: parseHexAlpha(gradientTo).alpha < 1 ? `url('${CHECKERBOARD_SVG}')` : undefined,
+                      backgroundImage:
+                        parseHexAlpha(gradientTo).alpha < 1
+                          ? `url('${CHECKERBOARD_SVG}')`
+                          : undefined,
                     }}
                   />
                 </>
@@ -783,7 +835,10 @@ export function LandingPageColorPickerPopover({
                 }}
                 className={cn(
                   'h-8 w-full rounded-md border border-slate-200 bg-white px-2 font-mono text-xs uppercase text-slate-800 shadow-sm focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500',
-                  mode === 'gradient' && allowGradient && activeStop === 1 && 'border-sky-500 ring-1 ring-sky-500/30',
+                  mode === 'gradient' &&
+                    allowGradient &&
+                    activeStop === 1 &&
+                    'border-sky-500 ring-1 ring-sky-500/30',
                 )}
               />
             </div>

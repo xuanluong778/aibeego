@@ -141,18 +141,21 @@ export function LandingPageChatbotWidget({
     if ((!phone && !email) || leadSending) return;
     setLeadSending(true);
     try {
-      const r = await fetch(`${api}/landing-pages/public/${encodeURIComponent(slug)}/chatbot/lead${q}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: leadName.trim() || 'Khách chatbot',
-          phone: phone || undefined,
-          email: email || undefined,
-          need: leadNeed.trim() || undefined,
-          sessionId,
-          pageUrl: typeof window !== 'undefined' ? window.location.href : '',
-        }),
-      });
+      const r = await fetch(
+        `${api}/landing-pages/public/${encodeURIComponent(slug)}/chatbot/lead${q}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: leadName.trim() || 'Khách chatbot',
+            phone: phone || undefined,
+            email: email || undefined,
+            need: leadNeed.trim() || undefined,
+            sessionId,
+            pageUrl: typeof window !== 'undefined' ? window.location.href : '',
+          }),
+        },
+      );
       const data = (await r.json()) as { ok?: boolean; preview?: boolean; message?: string };
       if (data.preview) {
         append({ role: 'sys', text: 'Preview: không ghi lead.' });
@@ -180,16 +183,19 @@ export function LandingPageChatbotWidget({
     append({ role: 'user', text });
 
     try {
-      const r = await fetch(`${api}/landing-pages/public/${encodeURIComponent(slug)}/chatbot/message${q}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: text,
-          sessionId,
-          pageUrl: typeof window !== 'undefined' ? window.location.href : '',
-          previewToken: previewMode ? previewToken : undefined,
-        }),
-      });
+      const r = await fetch(
+        `${api}/landing-pages/public/${encodeURIComponent(slug)}/chatbot/message${q}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            sessionId,
+            pageUrl: typeof window !== 'undefined' ? window.location.href : '',
+            previewToken: previewMode ? previewToken : undefined,
+          }),
+        },
+      );
       const data = (await r.json()) as {
         ok?: boolean;
         reply?: string;
@@ -204,7 +210,11 @@ export function LandingPageChatbotWidget({
       } else {
         append({ role: 'bot', text: data.reply });
         if (data.contact_requested) setDismissedLead(false);
-        setShowLead(Boolean(data.show_lead && cfg.enableHandoff && (!dismissedLead || data.contact_requested)));
+        setShowLead(
+          Boolean(
+            data.show_lead && cfg?.enableHandoff && (!dismissedLead || data.contact_requested),
+          ),
+        );
       }
     } catch {
       const err = 'Lỗi mạng. Vui lòng thử lại.';
@@ -275,7 +285,10 @@ export function LandingPageChatbotWidget({
             </button>
           </div>
 
-          <div ref={messageListRef} className="min-h-16 flex-1 space-y-2 overflow-y-auto bg-slate-50 p-3">
+          <div
+            ref={messageListRef}
+            className="min-h-16 flex-1 space-y-2 overflow-y-auto bg-slate-50 p-3"
+          >
             {msgs.map((m, i) => (
               <div
                 key={`${i}-${m.role}`}
@@ -291,9 +304,7 @@ export function LandingPageChatbotWidget({
                 {m.text}
               </div>
             ))}
-            {loading ? (
-              <div className="text-xs text-slate-500">Đang trả lời…</div>
-            ) : null}
+            {loading ? <div className="text-xs text-slate-500">Đang trả lời…</div> : null}
             {error ? (
               <button
                 type="button"
@@ -319,8 +330,20 @@ export function LandingPageChatbotWidget({
               ) : (
                 <>
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs text-slate-600">Nhân viên liên hệ qua email hoặc điện thoại.</p>
-                    <button type="button" aria-label="Để sau, tiếp tục trò chuyện" className="shrink-0 text-xs text-emerald-700 underline" onClick={() => { setShowLead(false); setDismissedLead(true); }}>Để sau</button>
+                    <p className="text-xs text-slate-600">
+                      Nhân viên liên hệ qua email hoặc điện thoại.
+                    </p>
+                    <button
+                      type="button"
+                      aria-label="Để sau, tiếp tục trò chuyện"
+                      className="shrink-0 text-xs text-emerald-700 underline"
+                      onClick={() => {
+                        setShowLead(false);
+                        setDismissedLead(true);
+                      }}
+                    >
+                      Để sau
+                    </button>
                   </div>
                   <input
                     aria-label="Họ tên"
@@ -347,18 +370,27 @@ export function LandingPageChatbotWidget({
                   />
                   <details className="text-xs text-slate-600">
                     <summary className="cursor-pointer py-1">Bổ sung nhu cầu (tuỳ chọn)</summary>
-                  <textarea
-                    aria-label="Nhu cầu"
-                    className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm"
-                    rows={2}
-                    placeholder="Nhu cầu (tuỳ chọn)"
-                    value={leadNeed}
-                    onChange={(e) => setLeadNeed(e.target.value)}
-                  />
+                    <textarea
+                      aria-label="Nhu cầu"
+                      className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm"
+                      rows={2}
+                      placeholder="Nhu cầu (tuỳ chọn)"
+                      value={leadNeed}
+                      onChange={(e) => setLeadNeed(e.target.value)}
+                    />
                   </details>
                   <button
                     type="submit"
-                    disabled={leadSending || (!leadPhone.trim() && !leadEmail.trim()) || Boolean(leadPhone.trim() && !/^\+?[0-9(). -]{6,32}$/.test(leadPhone.trim())) || Boolean(leadEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail.trim()))}
+                    disabled={
+                      leadSending ||
+                      (!leadPhone.trim() && !leadEmail.trim()) ||
+                      Boolean(
+                        leadPhone.trim() && !/^\+?[0-9(). -]{6,32}$/.test(leadPhone.trim()),
+                      ) ||
+                      Boolean(
+                        leadEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail.trim()),
+                      )
+                    }
                     className="w-full rounded-lg py-2 text-sm font-semibold text-white disabled:opacity-50"
                     style={{ background: cfg.accentColor }}
                   >

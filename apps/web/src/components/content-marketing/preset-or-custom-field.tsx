@@ -27,10 +27,7 @@ export function PresetOrCustomField({
   placeholder: string;
   onChange: (next: string) => void;
 }) {
-  const isPresetValue = useMemo(
-    () => options.some((o) => o.value === value),
-    [options, value],
-  );
+  const isPresetValue = useMemo(() => options.some((o) => o.value === value), [options, value]);
 
   const [customActive, setCustomActive] = useState(
     () => value.trim() !== '' && !options.some((o) => o.value === value),
@@ -42,11 +39,7 @@ export function PresetOrCustomField({
     }
   }, [value, options]);
 
-  const selectValue = customActive
-    ? FORM_CUSTOM_VALUE
-    : isPresetValue
-      ? value
-      : undefined;
+  const selectValue = customActive ? FORM_CUSTOM_VALUE : isPresetValue ? value : undefined;
 
   return (
     <div className="space-y-1.5">

@@ -24,7 +24,12 @@ async function fetchPreview(token: string): Promise<PublicLandingPayload | null>
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Draft preview',
-    robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
+    robots: {
+      index: false,
+      follow: false,
+      nocache: true,
+      googleBot: { index: false, follow: false },
+    },
   };
 }
 

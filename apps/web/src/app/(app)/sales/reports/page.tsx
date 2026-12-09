@@ -34,19 +34,22 @@ export default function SalesReportsPage() {
     if (!k) return [];
     const revenue = k.recognizedRevenue ?? k.revenue ?? 0;
     const orders = k.exportedOrderCount ?? k.orderCount ?? 0;
-  return [
+    return [
       { label: t('sales.reportRevenue'), value: formatCurrency(revenue) },
       { label: t('sales.reportOrders'), value: String(orders) },
       { label: 'Giá trị đơn (tạo trong kỳ)', value: formatCurrency(k.orderValue ?? 0) },
       { label: 'Thu trong kỳ', value: formatCurrency(k.collected ?? 0) },
       { label: 'Hoàn trong kỳ', value: formatCurrency(k.refunded ?? 0) },
       { label: 'Thuần thu', value: formatCurrency(k.netCollected ?? 0) },
-      { label: t('sales.reportAov'), value: formatCurrency(k.aov) },
+      { label: t('sales.reportAov'), value: formatCurrency(k.aov ?? 0) },
       ...(canProfit
         ? [
-            { label: t('sales.reportCogs'), value: formatCurrency(k.cogs) },
-            { label: t('sales.reportGrossProfit'), value: formatCurrency(k.grossProfit) },
-            { label: t('sales.reportInventoryValue'), value: formatCurrency(k.inventoryValue) },
+            { label: t('sales.reportCogs'), value: formatCurrency(k.cogs ?? 0) },
+            { label: t('sales.reportGrossProfit'), value: formatCurrency(k.grossProfit ?? 0) },
+            {
+              label: t('sales.reportInventoryValue'),
+              value: formatCurrency(k.inventoryValue ?? 0),
+            },
           ]
         : []),
       { label: t('sales.reportCancelled'), value: String(k.cancelledOrders) },
@@ -89,10 +92,10 @@ export default function SalesReportsPage() {
             </SelectContent>
           </Select>
           {canExport ? (
-          <Button type="button" variant="outline" onClick={() => void exportCsv()}>
-            <Download className="mr-1 h-4 w-4" />
-            CSV
-          </Button>
+            <Button type="button" variant="outline" onClick={() => void exportCsv()}>
+              <Download className="mr-1 h-4 w-4" />
+              CSV
+            </Button>
           ) : null}
         </div>
       </PageHeader>
@@ -102,9 +105,9 @@ export default function SalesReportsPage() {
 
       {k ? (
         <>
-          {(report.data as { warnings?: string[] })?.warnings?.length ? (
+          {report.data?.warnings?.length ? (
             <ul className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-100">
-              {(report.data as { warnings: string[] }).warnings.map((w) => (
+              {report.data.warnings.map((w) => (
                 <li key={w}>{w}</li>
               ))}
             </ul>

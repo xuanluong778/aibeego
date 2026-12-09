@@ -1,15 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import {
-  Plus,
-  Pencil,
-  Power,
-  PowerOff,
-  Trash2,
-  CalendarDays,
-  Users,
-} from 'lucide-react';
+import { Plus, Pencil, Power, PowerOff, Trash2, CalendarDays, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -113,11 +105,15 @@ export default function HrmShiftsPage() {
     departmentId: assignDept || undefined,
     pageSize: 200,
   });
-  const { data: policies, isLoading: policiesLoading, isError: policiesError, refetch: refetchPolicies } =
-    useHrmShiftPolicies({
-      branchId: branchId || undefined,
-      includeInactive,
-    });
+  const {
+    data: policies,
+    isLoading: policiesLoading,
+    isError: policiesError,
+    refetch: refetchPolicies,
+  } = useHrmShiftPolicies({
+    branchId: branchId || undefined,
+    includeInactive,
+  });
   const mutations = useHrmShiftMutations();
 
   const branchList = Array.isArray(branches) ? branches : [];
@@ -280,7 +276,10 @@ export default function HrmShiftsPage() {
       <div className="mb-4 grid gap-3 md:grid-cols-3">
         <div className="space-y-1">
           <Label className="text-xs">Chi nhánh</Label>
-          <Select value={branchId || '__all'} onValueChange={(v) => setBranchId(v === '__all' ? '' : v)}>
+          <Select
+            value={branchId || '__all'}
+            onValueChange={(v) => setBranchId(v === '__all' ? '' : v)}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Tất cả" />
             </SelectTrigger>
@@ -296,11 +295,7 @@ export default function HrmShiftsPage() {
         </div>
         {tab === 'policies' && isManager && (
           <div className="flex items-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIncludeInactive((v) => !v)}
-            >
+            <Button variant="outline" size="sm" onClick={() => setIncludeInactive((v) => !v)}>
               {includeInactive ? 'Ẩn ca đã ngưng' : 'Hiện ca đã ngưng'}
             </Button>
           </div>
@@ -353,9 +348,7 @@ export default function HrmShiftsPage() {
             {
               key: 'status',
               header: 'TT',
-              cell: (row) => (
-                <StatusBadge status={row.isActive ? 'Đang dùng' : 'Đã ngưng'} />
-              ),
+              cell: (row) => <StatusBadge status={row.isActive ? 'Đang dùng' : 'Đã ngưng'} />,
             },
             ...(isManager
               ? [
@@ -439,7 +432,11 @@ export default function HrmShiftsPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label>Từ ngày</Label>
-              <Input type="date" value={assignFrom} onChange={(e) => setAssignFrom(e.target.value)} />
+              <Input
+                type="date"
+                value={assignFrom}
+                onChange={(e) => setAssignFrom(e.target.value)}
+              />
             </div>
             <div className="space-y-1">
               <Label>Đến ngày</Label>
@@ -587,18 +584,14 @@ export default function HrmShiftsPage() {
                       })}
                     </div>
                     <div className="space-y-1">
-                      {items.length === 0 && (
-                        <span className="text-muted-foreground">—</span>
-                      )}
+                      {items.length === 0 && <span className="text-muted-foreground">—</span>}
                       {items.map((it) => (
                         <div
                           key={it.id}
                           className="rounded bg-muted/60 px-1.5 py-1"
                           title={it.policy?.name}
                         >
-                          <div className="font-medium truncate">
-                            {it.employee?.name ?? '—'}
-                          </div>
+                          <div className="font-medium truncate">{it.employee?.name ?? '—'}</div>
                           <div className="text-muted-foreground">
                             {it.policy?.startTime ?? ''}–{it.policy?.endTime ?? ''}
                             {it.policy?.crossesMidnight ? ' ★' : ''}
@@ -632,9 +625,7 @@ export default function HrmShiftsPage() {
               <Input
                 value={form.code}
                 disabled={!!editing}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
               />
             </div>
             <div className="space-y-1">
@@ -737,9 +728,7 @@ export default function HrmShiftsPage() {
                 id="crosses"
                 type="checkbox"
                 checked={!!form.crossesMidnight}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, crossesMidnight: e.target.checked }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, crossesMidnight: e.target.checked }))}
               />
               <Label htmlFor="crosses">Ca qua ngày (ca đêm)</Label>
             </div>

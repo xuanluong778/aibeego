@@ -150,9 +150,7 @@ export const moduleHubs: ModuleHubDefinition[] = sidebarNavGroups
 export function getModuleHubByHref(pathname: string): ModuleHubDefinition | undefined {
   const exact = moduleHubs.find((h) => h.href === pathname);
   if (exact) return exact;
-  return moduleHubs.find(
-    (h) => pathname === h.href || pathname.startsWith(`${h.href}/`),
-  );
+  return moduleHubs.find((h) => pathname === h.href || pathname.startsWith(`${h.href}/`));
 }
 
 export function getModuleHubById(id: string): ModuleHubDefinition | undefined {

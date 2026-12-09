@@ -45,8 +45,7 @@ export function GoogleAdsCampaignBuilder() {
     [drafts.data, activeId],
   );
 
-  const picked =
-    selected.find((a) => a.customerId === customerId) ?? selected[0] ?? null;
+  const picked = selected.find((a) => a.customerId === customerId) ?? selected[0] ?? null;
 
   return (
     <Card>
@@ -63,10 +62,7 @@ export function GoogleAdsCampaignBuilder() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
             <Label>Tài khoản Google Ads</Label>
-            <Select
-              value={picked?.customerId ?? ''}
-              onValueChange={setCustomerId}
-            >
+            <Select value={picked?.customerId ?? ''} onValueChange={setCustomerId}>
               <SelectTrigger>
                 <SelectValue placeholder="Chọn tài khoản đã kết nối" />
               </SelectTrigger>
@@ -81,7 +77,11 @@ export function GoogleAdsCampaignBuilder() {
           </div>
           <div className="space-y-1">
             <Label>Sản phẩm / dịch vụ</Label>
-            <Input value={product} onChange={(e) => setProduct(e.target.value)} placeholder="VD: chăm sóc da mặt" />
+            <Input
+              value={product}
+              onChange={(e) => setProduct(e.target.value)}
+              placeholder="VD: chăm sóc da mặt"
+            />
           </div>
           <div className="space-y-1 sm:col-span-2">
             <Label>Website / Landing page</Label>
@@ -101,7 +101,11 @@ export function GoogleAdsCampaignBuilder() {
           </div>
           <div className="space-y-1">
             <Label>Ngân sách ngày</Label>
-            <Input type="number" value={dailyBudget} onChange={(e) => setDailyBudget(e.target.value)} />
+            <Input
+              type="number"
+              value={dailyBudget}
+              onChange={(e) => setDailyBudget(e.target.value)}
+            />
           </div>
         </div>
         <Button
@@ -130,7 +134,8 @@ export function GoogleAdsCampaignBuilder() {
         {active ? (
           <div className="space-y-3 rounded-md border p-3 text-sm">
             <p className="font-medium">
-              {(active.structuredDraft as { campaignName?: string })?.campaignName} · {active.status}
+              {(active.structuredDraft as { campaignName?: string })?.campaignName} ·{' '}
+              {active.status}
             </p>
             <p>
               Ngân sách ngày: <strong>{money(active.dailyBudget, active.currency)}</strong>
@@ -142,18 +147,22 @@ export function GoogleAdsCampaignBuilder() {
                 <p>Loại: {(active.structuredDraft as { campaignType?: string }).campaignType}</p>
                 <p>
                   Headlines:{' '}
-                  {((active.structuredDraft as { headlines?: string[] }).headlines ?? []).join(' · ')}
+                  {((active.structuredDraft as { headlines?: string[] }).headlines ?? []).join(
+                    ' · ',
+                  )}
                 </p>
                 <p>
                   Mô tả:{' '}
-                  {((active.structuredDraft as { descriptions?: string[] }).descriptions ?? []).join(
-                    ' | ',
-                  )}
+                  {(
+                    (active.structuredDraft as { descriptions?: string[] }).descriptions ?? []
+                  ).join(' | ')}
                 </p>
                 <p>URL: {(active.structuredDraft as { finalUrl?: string }).finalUrl}</p>
               </div>
             ) : (
-              <p className="text-muted-foreground">Chưa xem preview — bấm xem trước toàn bộ chiến dịch.</p>
+              <p className="text-muted-foreground">
+                Chưa xem preview — bấm xem trước toàn bộ chiến dịch.
+              </p>
             )}
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => m.preview.mutate(active.id)}>

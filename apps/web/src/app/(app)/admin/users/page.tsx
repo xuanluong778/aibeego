@@ -190,7 +190,12 @@ export default function AdminUsersPage() {
             </tbody>
           </table>
           <div className="flex justify-end gap-2 border-t px-3 py-2">
-            <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
               Trước
             </Button>
             <span className="self-center text-xs text-muted-foreground">

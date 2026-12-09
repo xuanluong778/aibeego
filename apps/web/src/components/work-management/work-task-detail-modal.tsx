@@ -32,7 +32,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { WorkTaskCustomFields } from './work-task-custom-fields';
-import { useCurrentUser } from '@/hooks/use-auth';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {

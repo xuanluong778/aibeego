@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
@@ -95,244 +94,262 @@ export default function SalesStockMovementsPage() {
 
         <TabsContent value="inbound" className="mt-4">
           <fieldset disabled={!canWrite} className="min-w-0">
-          <form
-            className="grid max-w-2xl gap-3 rounded-xl border border-white/10 p-4 sm:grid-cols-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!canWrite) return;
-              resetFlash();
-              if (!productId) {
-                setErr(t('sales.pickProductRequired'));
-                return;
-              }
-              const quantity = Number(qty);
-              if (!Number.isInteger(quantity) || quantity < 1) {
-                setErr(t('sales.qtyRequired'));
-                return;
-              }
-              if (!batchCode.trim()) {
-                setErr(t('sales.batchCodeRequired'));
-                return;
-              }
-              inbound.mutate(
-                {
-                  productId,
-                  batchCode: batchCode.trim(),
-                  quantity,
-                  expiryDate: expiryDate || undefined,
-                  unitCost: unitCost !== '' ? Number(unitCost) : undefined,
-                  reason: reason.trim() || undefined,
-                },
-                {
-                  onSuccess: () => {
-                    setMsg(t('sales.inboundOk'));
-                    setBatchCode('');
-                    setQty('1');
-                    setExpiryDate('');
-                    void movements.refetch();
-                    void products.refetch();
+            <form
+              className="grid max-w-2xl gap-3 rounded-xl border border-white/10 p-4 sm:grid-cols-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!canWrite) return;
+                resetFlash();
+                if (!productId) {
+                  setErr(t('sales.pickProductRequired'));
+                  return;
+                }
+                const quantity = Number(qty);
+                if (!Number.isInteger(quantity) || quantity < 1) {
+                  setErr(t('sales.qtyRequired'));
+                  return;
+                }
+                if (!batchCode.trim()) {
+                  setErr(t('sales.batchCodeRequired'));
+                  return;
+                }
+                inbound.mutate(
+                  {
+                    productId,
+                    batchCode: batchCode.trim(),
+                    quantity,
+                    expiryDate: expiryDate || undefined,
+                    unitCost: unitCost !== '' ? Number(unitCost) : undefined,
+                    reason: reason.trim() || undefined,
                   },
-                  onError: (e2) => setErr(formatMutationError(e2, t('sales.stockFailed'))),
-                },
-              );
-            }}
-          >
-            <div className="sm:col-span-2"><SalesProductPicker value={selectedProduct} onChange={onPickProduct} disabled={inbound.isPending || outbound.isPending || adjust.isPending} /></div>
-            <div className="space-y-1">
-              <Label htmlFor="inbound-batch">{t('sales.batchCode')} *</Label>
-              <Input
-                id="inbound-batch"
-                value={batchCode}
-                onChange={(e) => setBatchCode(e.target.value)}
-                placeholder="VD: LOT-20260825"
-                required
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="inbound-qty">{t('sales.qty')} *</Label>
-              <Input
-                id="inbound-qty"
-                type="number"
-                min={1}
-                step={1}
-                value={qty}
-                onChange={(e) => setQty(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="inbound-expiry">{t('sales.expiryDate')}</Label>
-              <Input
-                id="inbound-expiry"
-                type="date"
-                value={expiryDate}
-                onChange={(e) => setExpiryDate(e.target.value)}
-              />
-            </div>
-            {canSeeCost ? (
-            <div className="space-y-1">
-              <Label htmlFor="inbound-cost">{t('sales.costPrice')}</Label>
-              <Input
-                id="inbound-cost"
-                type="number"
-                min={0}
-                value={unitCost}
-                onChange={(e) => setUnitCost(e.target.value)}
-              />
-            </div>
-            ) : null}
-            <div className="space-y-1 sm:col-span-2">
-              <Label htmlFor="inbound-reason">{t('sales.reason')}</Label>
-              <Input
-                id="inbound-reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-            </div>
-            <Button
-              type="submit"
-              className="bg-[#F97316] text-white sm:col-span-2"
-              disabled={inbound.isPending || (!!productId && products.isFetching)}
+                  {
+                    onSuccess: () => {
+                      setMsg(t('sales.inboundOk'));
+                      setBatchCode('');
+                      setQty('1');
+                      setExpiryDate('');
+                      void movements.refetch();
+                      void products.refetch();
+                    },
+                    onError: (e2) => setErr(formatMutationError(e2, t('sales.stockFailed'))),
+                  },
+                );
+              }}
             >
-              {inbound.isPending ? t('common.saving') : t('sales.inbound')}
-            </Button>
-          </form>
+              <div className="sm:col-span-2">
+                <SalesProductPicker
+                  value={selectedProduct}
+                  onChange={onPickProduct}
+                  disabled={inbound.isPending || outbound.isPending || adjust.isPending}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="inbound-batch">{t('sales.batchCode')} *</Label>
+                <Input
+                  id="inbound-batch"
+                  value={batchCode}
+                  onChange={(e) => setBatchCode(e.target.value)}
+                  placeholder="VD: LOT-20260825"
+                  required
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="inbound-qty">{t('sales.qty')} *</Label>
+                <Input
+                  id="inbound-qty"
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={qty}
+                  onChange={(e) => setQty(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="inbound-expiry">{t('sales.expiryDate')}</Label>
+                <Input
+                  id="inbound-expiry"
+                  type="date"
+                  value={expiryDate}
+                  onChange={(e) => setExpiryDate(e.target.value)}
+                />
+              </div>
+              {canSeeCost ? (
+                <div className="space-y-1">
+                  <Label htmlFor="inbound-cost">{t('sales.costPrice')}</Label>
+                  <Input
+                    id="inbound-cost"
+                    type="number"
+                    min={0}
+                    value={unitCost}
+                    onChange={(e) => setUnitCost(e.target.value)}
+                  />
+                </div>
+              ) : null}
+              <div className="space-y-1 sm:col-span-2">
+                <Label htmlFor="inbound-reason">{t('sales.reason')}</Label>
+                <Input
+                  id="inbound-reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </div>
+              <Button
+                type="submit"
+                className="bg-[#F97316] text-white sm:col-span-2"
+                disabled={inbound.isPending || (!!productId && products.isFetching)}
+              >
+                {inbound.isPending ? t('common.saving') : t('sales.inbound')}
+              </Button>
+            </form>
           </fieldset>
         </TabsContent>
 
         <TabsContent value="outbound" className="mt-4">
           <fieldset disabled={!canWrite} className="min-w-0">
-          <form
-            className="grid max-w-xl gap-3 rounded-xl border border-white/10 p-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!canWrite) return;
-              resetFlash();
-              if (!productId) {
-                setErr(t('sales.pickProductRequired'));
-                return;
-              }
-              const quantity = Number(qty);
-              if (!Number.isInteger(quantity) || quantity < 1) {
-                setErr(t('sales.qtyRequired'));
-                return;
-              }
-              outbound.mutate(
-                {
-                  productId,
-                  quantity,
-                  reason: reason.trim() || undefined,
-                },
-                {
-                  onSuccess: () => {
-                    setMsg(t('sales.outboundOk'));
-                    void movements.refetch();
-                    void products.refetch();
+            <form
+              className="grid max-w-xl gap-3 rounded-xl border border-white/10 p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!canWrite) return;
+                resetFlash();
+                if (!productId) {
+                  setErr(t('sales.pickProductRequired'));
+                  return;
+                }
+                const quantity = Number(qty);
+                if (!Number.isInteger(quantity) || quantity < 1) {
+                  setErr(t('sales.qtyRequired'));
+                  return;
+                }
+                outbound.mutate(
+                  {
+                    productId,
+                    quantity,
+                    reason: reason.trim() || undefined,
                   },
-                  onError: (e2) => setErr(formatMutationError(e2, t('sales.stockFailed'))),
-                },
-              );
-            }}
-          >
-            <div className="sm:col-span-2"><SalesProductPicker value={selectedProduct} onChange={onPickProduct} disabled={inbound.isPending || outbound.isPending || adjust.isPending} /></div>
-            <div className="space-y-1">
-              <Label htmlFor="outbound-qty">{t('sales.qty')} * (FEFO)</Label>
-              <Input
-                id="outbound-qty"
-                type="number"
-                min={1}
-                step={1}
-                value={qty}
-                onChange={(e) => setQty(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="outbound-reason">{t('sales.reason')}</Label>
-              <Input
-                id="outbound-reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">{t('sales.fefoHint')}</p>
-            <Button
-              type="submit"
-              className="bg-[#F97316] text-white"
-              disabled={outbound.isPending || (!!productId && products.isFetching)}
+                  {
+                    onSuccess: () => {
+                      setMsg(t('sales.outboundOk'));
+                      void movements.refetch();
+                      void products.refetch();
+                    },
+                    onError: (e2) => setErr(formatMutationError(e2, t('sales.stockFailed'))),
+                  },
+                );
+              }}
             >
-              {outbound.isPending ? t('common.saving') : t('sales.outbound')}
-            </Button>
-          </form>
+              <div className="sm:col-span-2">
+                <SalesProductPicker
+                  value={selectedProduct}
+                  onChange={onPickProduct}
+                  disabled={inbound.isPending || outbound.isPending || adjust.isPending}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="outbound-qty">{t('sales.qty')} * (FEFO)</Label>
+                <Input
+                  id="outbound-qty"
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={qty}
+                  onChange={(e) => setQty(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="outbound-reason">{t('sales.reason')}</Label>
+                <Input
+                  id="outbound-reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">{t('sales.fefoHint')}</p>
+              <Button
+                type="submit"
+                className="bg-[#F97316] text-white"
+                disabled={outbound.isPending || (!!productId && products.isFetching)}
+              >
+                {outbound.isPending ? t('common.saving') : t('sales.outbound')}
+              </Button>
+            </form>
           </fieldset>
         </TabsContent>
 
         <TabsContent value="adjust" className="mt-4">
           <fieldset disabled={!canWrite} className="min-w-0">
-          <form
-            className="grid max-w-xl gap-3 rounded-xl border border-white/10 p-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!canWrite) return;
-              resetFlash();
-              if (!productId) {
-                setErr(t('sales.pickProductRequired'));
-                return;
-              }
-              if (!reason.trim()) {
-                setErr(t('sales.reasonRequired'));
-                return;
-              }
-              const d = Math.trunc(Number(delta) || 0);
-              if (d === 0) {
-                setErr(t('sales.adjustDeltaRequired'));
-                return;
-              }
-              adjust.mutate(
-                {
-                  productId,
-                  delta: d,
-                  reason: reason.trim(),
-                },
-                {
-                  onSuccess: () => {
-                    setMsg(t('sales.adjustOk'));
-                    void movements.refetch();
-                    void products.refetch();
+            <form
+              className="grid max-w-xl gap-3 rounded-xl border border-white/10 p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!canWrite) return;
+                resetFlash();
+                if (!productId) {
+                  setErr(t('sales.pickProductRequired'));
+                  return;
+                }
+                if (!reason.trim()) {
+                  setErr(t('sales.reasonRequired'));
+                  return;
+                }
+                const d = Math.trunc(Number(delta) || 0);
+                if (d === 0) {
+                  setErr(t('sales.adjustDeltaRequired'));
+                  return;
+                }
+                adjust.mutate(
+                  {
+                    productId,
+                    delta: d,
+                    reason: reason.trim(),
                   },
-                  onError: (e2) => setErr(formatMutationError(e2, t('sales.stockFailed'))),
-                },
-              );
-            }}
-          >
-            <div className="sm:col-span-2"><SalesProductPicker value={selectedProduct} onChange={onPickProduct} disabled={inbound.isPending || outbound.isPending || adjust.isPending} /></div>
-            <div className="space-y-1">
-              <Label htmlFor="adjust-delta">{t('sales.adjustDelta')} *</Label>
-              <Input
-                id="adjust-delta"
-                value={delta}
-                onChange={(e) => setDelta(e.target.value)}
-                required
-              />
-              <p className="text-xs text-muted-foreground">{t('sales.adjustHint')}</p>
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="adjust-reason">{t('sales.reason')} *</Label>
-              <Input
-                id="adjust-reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                required
-              />
-            </div>
-            <Button
-              type="submit"
-              className="bg-[#F97316] text-white"
-              disabled={adjust.isPending || (!!productId && products.isFetching)}
+                  {
+                    onSuccess: () => {
+                      setMsg(t('sales.adjustOk'));
+                      void movements.refetch();
+                      void products.refetch();
+                    },
+                    onError: (e2) => setErr(formatMutationError(e2, t('sales.stockFailed'))),
+                  },
+                );
+              }}
             >
-              {adjust.isPending ? t('common.saving') : t('sales.adjust')}
-            </Button>
-          </form>
+              <div className="sm:col-span-2">
+                <SalesProductPicker
+                  value={selectedProduct}
+                  onChange={onPickProduct}
+                  disabled={inbound.isPending || outbound.isPending || adjust.isPending}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="adjust-delta">{t('sales.adjustDelta')} *</Label>
+                <Input
+                  id="adjust-delta"
+                  value={delta}
+                  onChange={(e) => setDelta(e.target.value)}
+                  required
+                />
+                <p className="text-xs text-muted-foreground">{t('sales.adjustHint')}</p>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="adjust-reason">{t('sales.reason')} *</Label>
+                <Input
+                  id="adjust-reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  required
+                />
+              </div>
+              <Button
+                type="submit"
+                className="bg-[#F97316] text-white"
+                disabled={adjust.isPending || (!!productId && products.isFetching)}
+              >
+                {adjust.isPending ? t('common.saving') : t('sales.adjust')}
+              </Button>
+            </form>
           </fieldset>
         </TabsContent>
       </Tabs>

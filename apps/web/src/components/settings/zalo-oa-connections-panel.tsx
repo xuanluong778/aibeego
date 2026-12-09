@@ -37,9 +37,7 @@ const EMPTY_FORM = {
   webhookSecret: '',
 };
 
-function statusBadgeVariant(
-  ui: ZaloUiStatus,
-): 'default' | 'secondary' | 'destructive' | 'outline' {
+function statusBadgeVariant(ui: ZaloUiStatus): 'default' | 'secondary' | 'destructive' | 'outline' {
   switch (ui) {
     case 'Connected':
       return 'default';
@@ -193,12 +191,11 @@ export function ZaloOaConnectionsPanel() {
               Zalo OA
             </CardTitle>
             <p className="text-sm text-muted-foreground font-normal">
-              Lưu OA theo tổ chức (JWT). Access / Refresh / OA Secret Key chỉ gửi lên server khi
-              kết nối — hiển thị dạng •••••••• sau khi lưu. Không lưu token trên trình duyệt.
+              Lưu OA theo tổ chức (JWT). Access / Refresh / OA Secret Key chỉ gửi lên server khi kết
+              nối — hiển thị dạng •••••••• sau khi lưu. Không lưu token trên trình duyệt.
             </p>
             <p className="text-xs text-muted-foreground font-normal">
-              Webhook:{' '}
-              <code className="text-[11px]">https://aibeego.com/api/v1/webhooks/zalo</code>
+              Webhook: <code className="text-[11px]">https://aibeego.com/api/v1/webhooks/zalo</code>
             </p>
           </div>
           <Button size="sm" onClick={() => setOpen(true)}>
@@ -267,9 +264,7 @@ export function ZaloOaConnectionsPanel() {
                     </div>
                     <div>
                       <dt className="font-medium text-foreground/80">Kiểm tra gần nhất</dt>
-                      <dd>
-                        {item.lastTestedAt ? formatDateTime(item.lastTestedAt) : '—'}
-                      </dd>
+                      <dd>{item.lastTestedAt ? formatDateTime(item.lastTestedAt) : '—'}</dd>
                     </div>
                     <div>
                       <dt className="font-medium text-foreground/80">Trạng thái server</dt>

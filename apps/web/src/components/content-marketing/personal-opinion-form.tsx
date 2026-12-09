@@ -308,9 +308,7 @@ export function PersonalOpinionForm({
             <div className="flex items-center gap-2">
               <Select
                 value={String(form.opinionTitleCount || 10)}
-                onValueChange={(v) =>
-                  onChange({ opinionTitleCount: Number(v) as 5 | 10 })
-                }
+                onValueChange={(v) => onChange({ opinionTitleCount: Number(v) as 5 | 10 })}
               >
                 <SelectTrigger className="h-8 w-[88px]">
                   <SelectValue />
@@ -431,8 +429,8 @@ export function PersonalOpinionForm({
           {analyzeMsg ? <p className="text-xs text-muted-foreground">{analyzeMsg}</p> : null}
           {!hasSource ? (
             <p className="text-xs text-amber-700">
-              Nhập URL hoặc dán caption/transcript để phân tích. Nếu không lấy được nội dung
-              video, hãy dán thủ công.
+              Nhập URL hoặc dán caption/transcript để phân tích. Nếu không lấy được nội dung video,
+              hãy dán thủ công.
             </p>
           ) : null}
         </>
@@ -655,9 +653,7 @@ export function PersonalOpinionForm({
         <Label>Góc nhìn (bổ sung)</Label>
         <Select
           value={form.opinionAngle}
-          onValueChange={(v) =>
-            onChange({ opinionAngle: v as PersonalFormState['opinionAngle'] })
-          }
+          onValueChange={(v) => onChange({ opinionAngle: v as PersonalFormState['opinionAngle'] })}
         >
           <SelectTrigger>
             <SelectValue />

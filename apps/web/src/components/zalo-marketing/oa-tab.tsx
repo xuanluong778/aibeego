@@ -76,8 +76,9 @@ export function ZaloOaTab({
     else setActionError(t('zalo.somethingWrong'));
   };
 
-  if (oas.isLoading) return <LoadingState label={t('zalo.loadingOa')} />;
-  if (oas.isError) return <ErrorState message={t('zalo.loadOaFailed')} onRetry={() => oas.refetch()} />;
+  if (oas.isLoading) return <LoadingState message={t('zalo.loadingOa')} />;
+  if (oas.isError)
+    return <ErrorState message={t('zalo.loadOaFailed')} onRetry={() => oas.refetch()} />;
 
   const oauthReady = overview.data?.oauthConfigured !== false;
   const detail = detailQuery.data ?? detailTarget;
@@ -155,11 +156,17 @@ export function ZaloOaTab({
           <div className="grid gap-3 rounded-lg border p-4 md:grid-cols-2">
             <div>
               <Label>App ID</Label>
-              <Input value={zbsForm.appId} onChange={(e) => setZbsForm({ ...zbsForm, appId: e.target.value })} />
+              <Input
+                value={zbsForm.appId}
+                onChange={(e) => setZbsForm({ ...zbsForm, appId: e.target.value })}
+              />
             </div>
             <div>
               <Label>Secret Key</Label>
-              <Input value={zbsForm.secretKey} onChange={(e) => setZbsForm({ ...zbsForm, secretKey: e.target.value })} />
+              <Input
+                value={zbsForm.secretKey}
+                onChange={(e) => setZbsForm({ ...zbsForm, secretKey: e.target.value })}
+              />
             </div>
             <div>
               <Label>Access Token (ZBS)</Label>
@@ -233,7 +240,9 @@ export function ZaloOaTab({
                       <td className="px-3 py-2">{isOa ? 'OA' : 'ZBS'}</td>
                       <td className="px-3 py-2 font-mono text-xs">{oa.accountRef}</td>
                       <td className="px-3 py-2">
-                        <Badge variant={isActive ? 'default' : 'outline'}>{oaStatusLabel(oa, t)}</Badge>
+                        <Badge variant={isActive ? 'default' : 'outline'}>
+                          {oaStatusLabel(oa, t)}
+                        </Badge>
                       </td>
                       <td className="px-3 py-2 text-right">
                         {isOa && isDisconnected ? (
@@ -343,7 +352,7 @@ export function ZaloOaTab({
               ) : null}
             </dl>
           ) : (
-            <LoadingState label={t('zalo.loading')} />
+            <LoadingState message={t('zalo.loading')} />
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDetailTarget(null)}>
@@ -353,7 +362,10 @@ export function ZaloOaTab({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={Boolean(disconnectTarget)} onOpenChange={(open) => !open && setDisconnectTarget(null)}>
+      <Dialog
+        open={Boolean(disconnectTarget)}
+        onOpenChange={(open) => !open && setDisconnectTarget(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Ngắt kết nối Zalo OA?</DialogTitle>

@@ -305,9 +305,7 @@ export function EmailAudienceTab() {
             key: 'groups',
             header: 'Nhóm',
             cell: (r) =>
-              r.listMembers?.length
-                ? r.listMembers.map((m) => m.list.name).join(', ')
-                : '—',
+              r.listMembers?.length ? r.listMembers.map((m) => m.list.name).join(', ') : '—',
           },
           { key: 'stage', header: 'CRM Stage', cell: (r) => r.crmStage || '—' },
           {
@@ -338,7 +336,12 @@ export function EmailAudienceTab() {
             {total} khách · trang {page}/{totalPages}
           </span>
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
               Trước
             </Button>
             <Button
@@ -375,7 +378,10 @@ export function EmailAudienceTab() {
               };
               const done = () => setFormOpen(false);
               if (editing) {
-                updateContact.mutate({ id: editing.id, ...payload, status: form.status }, { onSuccess: done });
+                updateContact.mutate(
+                  { id: editing.id, ...payload, status: form.status },
+                  { onSuccess: done },
+                );
               } else {
                 createContact.mutate({ email: form.email, ...payload }, { onSuccess: done });
               }
@@ -383,7 +389,10 @@ export function EmailAudienceTab() {
           >
             <div className="space-y-1">
               <Label>Tên</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <Input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
             </div>
             <div className="space-y-1">
               <Label>Email</Label>
@@ -397,7 +406,10 @@ export function EmailAudienceTab() {
             </div>
             <div className="space-y-1">
               <Label>Điện thoại</Label>
-              <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              <Input
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
             </div>
             <div className="space-y-1">
               <Label>Nguồn</Label>

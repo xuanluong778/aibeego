@@ -33,18 +33,32 @@ export function WorkTaskTimePanel({ taskId, open }: { taskId: string; open: bool
   const [note, setNote] = useState('');
 
   const totalSeconds = useMemo(
-    () => (logsQ.data ?? []).reduce((s, l) => s + (l.durationSeconds || 0)
-      + (l.status === 'RUNNING' && l.startedAt ? Math.max(0, Math.floor((now - Date.parse(l.startedAt)) / 1000)) : 0), 0),
+    () =>
+      (logsQ.data ?? []).reduce(
+        (s, l) =>
+          s +
+          (l.durationSeconds || 0) +
+          (l.status === 'RUNNING' && l.startedAt
+            ? Math.max(0, Math.floor((now - Date.parse(l.startedAt)) / 1000))
+            : 0),
+        0,
+      ),
     [logsQ.data, now],
   );
 
   const running = useMemo(
-    () => (logsQ.data ?? []).find((l) => l.status === 'RUNNING' && l.employeeId === userQ.data?.employeeId),
+    () =>
+      (logsQ.data ?? []).find(
+        (l) => l.status === 'RUNNING' && l.employeeId === userQ.data?.employeeId,
+      ),
     [logsQ.data, userQ.data?.employeeId],
   );
-  const ownOpenTimer = (logsQ.data ?? []).some(l => l.employeeId === userQ.data?.employeeId && ['RUNNING', 'PAUSED'].includes(l.status));
+  const ownOpenTimer = (logsQ.data ?? []).some(
+    (l) => l.employeeId === userQ.data?.employeeId && ['RUNNING', 'PAUSED'].includes(l.status),
+  );
   const busy = start.isPending || pause.isPending || stop.isPending;
-  const validMinutes = Number.isFinite(Number(minutes)) && Number(minutes) >= 1 && Number(minutes) <= 1440;
+  const validMinutes =
+    Number.isFinite(Number(minutes)) && Number(minutes) >= 1 && Number(minutes) <= 1440;
   useEffect(() => {
     if (!open) return;
     const interval = setInterval(() => setNow(Date.now()), 1000);
@@ -96,8 +110,19 @@ export function WorkTaskTimePanel({ taskId, open }: { taskId: string; open: bool
           Kết thúc
         </Button>
       </div>
-      {logsQ.isError && <p role="alert" className="text-sm text-destructive">Không tải được thời gian làm việc. <button type="button" className="underline" onClick={() => logsQ.refetch()}>Thử lại</button></p>}
-      {(start.error || pause.error || stop.error || manual.error) && <p role="alert" className="text-sm text-destructive">{(start.error || pause.error || stop.error || manual.error)?.message}</p>}
+      {logsQ.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          Không tải được thời gian làm việc.{' '}
+          <button type="button" className="underline" onClick={() => logsQ.refetch()}>
+            Thử lại
+          </button>
+        </p>
+      )}
+      {(start.error || pause.error || stop.error || manual.error) && (
+        <p role="alert" className="text-sm text-destructive">
+          {(start.error || pause.error || stop.error || manual.error)?.message}
+        </p>
+      )}
       {running && (
         <p className="text-xs text-emerald-700 dark:text-emerald-400">Đang ghi nhận thời gian…</p>
       )}

@@ -39,11 +39,19 @@ export interface RagKnowledgeBase {
 const KEY = ['rag-kb'];
 
 export function useExportRagKbMarkdown() {
-  return useMutation({ mutationFn: async (kbId: string) => {
-    const { blob, filename } = await apiDownload(`/rag-kb/${kbId}/export.md`);
-    const url = URL.createObjectURL(blob), anchor = document.createElement('a');
-    anchor.href = url; anchor.download = filename; document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
-  } });
+  return useMutation({
+    mutationFn: async (kbId: string) => {
+      const { blob, filename } = await apiDownload(`/rag-kb/${kbId}/export.md`);
+      const url = URL.createObjectURL(blob),
+        anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    },
+  });
 }
 
 function invalidateKnowledge(qc: ReturnType<typeof useQueryClient>) {
@@ -52,7 +60,6 @@ function invalidateKnowledge(qc: ReturnType<typeof useQueryClient>) {
     qc.invalidateQueries({ queryKey: ['chatbot-cskh', 'knowledge'] }),
   ]);
 }
-
 
 export function useRagKnowledgeBases() {
   return useQuery({
@@ -161,8 +168,7 @@ export interface RagKbDocumentDetail extends RagKbDocument {
 export function useRagKbDocument(kbId: string | null, docId: string | null, enabled = true) {
   return useQuery({
     queryKey: [...KEY, 'document', kbId, docId],
-    queryFn: () =>
-      apiClient<RagKbDocumentDetail>(`/rag-kb/${kbId}/documents/${docId}`),
+    queryFn: () => apiClient<RagKbDocumentDetail>(`/rag-kb/${kbId}/documents/${docId}`),
     enabled: Boolean(kbId && docId && enabled),
   });
 }
@@ -170,9 +176,7 @@ export function useRagKbDocument(kbId: string | null, docId: string | null, enab
 export function useDownloadRagKbDocument() {
   return useMutation({
     mutationFn: async ({ kbId, docId }: { kbId: string; docId: string }) => {
-      const { blob, filename } = await apiDownload(
-        `/rag-kb/${kbId}/documents/${docId}/download`,
-      );
+      const { blob, filename } = await apiDownload(`/rag-kb/${kbId}/documents/${docId}/download`);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -230,14 +234,35 @@ export interface SharedKnowledgeBot {
 }
 
 export function useSharedKnowledgeBots() {
-  return useQuery({ queryKey: [...KEY, 'chatbots'], queryFn: () => apiClient<SharedKnowledgeBot[]>('/rag-kb/chatbots'), refetchOnWindowFocus: 'always' });
+  return useQuery({
+    queryKey: [...KEY, 'chatbots'],
+    queryFn: () => apiClient<SharedKnowledgeBot[]>('/rag-kb/chatbots'),
+    refetchOnWindowFocus: 'always',
+  });
 }
 
 export function useConnectSharedKnowledge() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ botId, knowledgeBaseId, zaloAutoReply }: { botId: string; knowledgeBaseId: string; zaloAutoReply?: boolean }) =>
-      apiClient<{ botId: string; knowledgeBaseId: string; importedSourceCount: number }>(`/rag-kb/chatbots/${botId}`, { method: 'PATCH', body: JSON.stringify({ knowledgeBaseId, ...(typeof zaloAutoReply === 'boolean' ? { zaloAutoReply } : {}) }) }),
+    mutationFn: ({
+      botId,
+      knowledgeBaseId,
+      zaloAutoReply,
+    }: {
+      botId: string;
+      knowledgeBaseId: string;
+      zaloAutoReply?: boolean;
+    }) =>
+      apiClient<{ botId: string; knowledgeBaseId: string; importedSourceCount: number }>(
+        `/rag-kb/chatbots/${botId}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({
+            knowledgeBaseId,
+            ...(typeof zaloAutoReply === 'boolean' ? { zaloAutoReply } : {}),
+          }),
+        },
+      ),
     onSuccess: () => invalidateKnowledge(qc),
   });
 }
@@ -245,7 +270,11 @@ export function useConnectSharedKnowledge() {
 export function useConsolidateChatbotKnowledge() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (botId: string) => apiClient<{ botId: string; knowledgeBaseId: string; importedSourceCount: number }>(`/rag-kb/chatbots/${botId}/consolidate`, { method: 'POST' }),
+    mutationFn: (botId: string) =>
+      apiClient<{ botId: string; knowledgeBaseId: string; importedSourceCount: number }>(
+        `/rag-kb/chatbots/${botId}/consolidate`,
+        { method: 'POST' },
+      ),
     onSuccess: () => invalidateKnowledge(qc),
   });
 }
@@ -253,20 +282,44 @@ export function useConsolidateChatbotKnowledge() {
 export function useUpdateRagDocument() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ kbId, docId, title, content }: { kbId: string; docId: string; title: string; content: string }) =>
-      apiClient<RagKbDocumentDetail>(`/rag-kb/${kbId}/documents/${docId}`, { method: 'PATCH', body: JSON.stringify({ title, content }) }),
+    mutationFn: ({
+      kbId,
+      docId,
+      title,
+      content,
+    }: {
+      kbId: string;
+      docId: string;
+      title: string;
+      content: string;
+    }) =>
+      apiClient<RagKbDocumentDetail>(`/rag-kb/${kbId}/documents/${docId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ title, content }),
+      }),
     onSuccess: () => invalidateKnowledge(qc),
   });
 }
 
 export function useKnowledgeZaloOas() {
-  return useQuery({ queryKey: [...KEY, 'zalo-oas'], queryFn: () => apiClient<Array<{ id: string; name: string; status: string; isPaused: boolean; botId: string | null }>>('/rag-kb/zalo-oas'), refetchOnWindowFocus: 'always' });
+  return useQuery({
+    queryKey: [...KEY, 'zalo-oas'],
+    queryFn: () =>
+      apiClient<
+        Array<{ id: string; name: string; status: string; isPaused: boolean; botId: string | null }>
+      >('/rag-kb/zalo-oas'),
+    refetchOnWindowFocus: 'always',
+  });
 }
 
 export function useConnectKnowledgeZaloOa() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ connectionId, botId }: { connectionId: string; botId: string | null }) => apiClient(`/rag-kb/zalo-oas/${connectionId}`, { method: 'PATCH', body: JSON.stringify({ botId }) }),
+    mutationFn: ({ connectionId, botId }: { connectionId: string; botId: string | null }) =>
+      apiClient(`/rag-kb/zalo-oas/${connectionId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ botId }),
+      }),
     onSuccess: () => invalidateKnowledge(qc),
   });
 }

@@ -350,8 +350,8 @@ export function BulkCampaignPanel({ prefill, onPrefillConsumed }: Props) {
               <div>
                 <h3 className="font-semibold">{c.name}</h3>
                 <p className="text-sm text-muted-foreground">
-                  {c.channel} · {c.channelConnection?.displayName || c.messageTemplate?.name || '—'} ·{' '}
-                  {formatDateTime(c.createdAt)}
+                  {c.channel} · {c.channelConnection?.displayName || c.messageTemplate?.name || '—'}{' '}
+                  · {formatDateTime(c.createdAt)}
                   {c.scheduledAt ? ` · Lịch ${formatDateTime(c.scheduledAt)}` : ''}
                 </p>
                 <div className="mt-1 flex flex-wrap gap-1">
@@ -541,8 +541,7 @@ export function BulkCampaignPanel({ prefill, onPrefillConsumed }: Props) {
                         }
                         const start = el.selectionStart ?? form.body.length;
                         const end = el.selectionEnd ?? start;
-                        const next =
-                          form.body.slice(0, start) + token + form.body.slice(end);
+                        const next = form.body.slice(0, start) + token + form.body.slice(end);
                         setForm((f) => ({ ...f, body: next }));
                         requestAnimationFrame(() => {
                           el.focus();
@@ -668,15 +667,15 @@ export function BulkCampaignPanel({ prefill, onPrefillConsumed }: Props) {
                 </Button>
               </div>
               {!form.channelConnectionId && (
-                <p className="text-xs text-muted-foreground">Chọn Fanpage/OA để tải danh sách nick.</p>
+                <p className="text-xs text-muted-foreground">
+                  Chọn Fanpage/OA để tải danh sách nick.
+                </p>
               )}
               {form.channelConnectionId && identities.isLoading && (
                 <p className="text-xs text-muted-foreground">{t('automation.loadingContacts')}</p>
               )}
               {form.channelConnectionId && !identities.isLoading && contactItems.length === 0 && (
-                <p className="text-xs text-muted-foreground">
-                  {t('automation.noNicksOnPage')}
-                </p>
+                <p className="text-xs text-muted-foreground">{t('automation.noNicksOnPage')}</p>
               )}
               {contactItems.length > 0 && (
                 <div className="max-h-48 overflow-y-auto rounded border">

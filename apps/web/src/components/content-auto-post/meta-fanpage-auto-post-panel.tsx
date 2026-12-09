@@ -84,9 +84,7 @@ export function MetaFanpageAutoPostPanel() {
               <Facebook className="h-5 w-5 text-[#1877F2]" />
               {t('facebookFlow.connectTitle')}
             </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              {t('facebookFlow.tokenOnServer')}
-            </p>
+            <p className="text-sm text-muted-foreground mt-1">{t('facebookFlow.tokenOnServer')}</p>
           </div>
           <Button
             type="button"
@@ -106,7 +104,9 @@ export function MetaFanpageAutoPostPanel() {
         <div className="grid gap-3 sm:grid-cols-3 text-sm">
           <div className="rounded-md border px-3 py-2">
             <p className="text-muted-foreground text-xs">{t('facebookFlow.statusLabel')}</p>
-            <p className={connected ? 'font-medium text-emerald-700' : 'font-medium text-amber-700'}>
+            <p
+              className={connected ? 'font-medium text-emerald-700' : 'font-medium text-amber-700'}
+            >
               {connected ? t('facebookFlow.connected') : t('facebookFlow.notConnected')}
             </p>
           </div>
@@ -140,9 +140,7 @@ export function MetaFanpageAutoPostPanel() {
         <div className="rounded-lg border bg-card p-5 shadow-sm space-y-4">
           <h3 className="font-semibold">{t('facebookFlow.postToFanpage')}</h3>
           {!connected ? (
-            <p className="text-xs text-amber-700">
-              {t('facebookFlow.composeWhileDisconnected')}
-            </p>
+            <p className="text-xs text-amber-700">{t('facebookFlow.composeWhileDisconnected')}</p>
           ) : null}
           <div className="space-y-2">
             <Label htmlFor="meta-fp-message">{t('facebookFlow.content')}</Label>

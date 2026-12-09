@@ -72,7 +72,10 @@ export function AffiliateDashboard() {
   const link = useMemo(() => {
     if (!data?.profile?.code) return '';
     if (data.profile.referralLink) return data.profile.referralLink;
-    return buildAffiliateLink(data.settings?.publicBaseUrl || 'https://aibeego.com', data.profile.code);
+    return buildAffiliateLink(
+      data.settings?.publicBaseUrl || 'https://aibeego.com',
+      data.profile.code,
+    );
   }, [data]);
 
   const copyLink = useCallback(async () => {
@@ -141,10 +144,22 @@ export function AffiliateDashboard() {
         <StatCard label={t('affiliateDash.totalClicks')} value={String(stats.clicks)} />
         <StatCard label={t('affiliateDash.totalSignups')} value={`${stats.signups} (${conv}%)`} />
         <StatCard label={t('affiliateDash.customerPaid')} value={String(stats.paidCustomers)} />
-        <StatCard label={t('affiliateDash.pendingApproval')} value={formatCurrency(stats.pendingCommission)} />
-        <StatCard label={t('affiliateDash.withdrawable')} value={formatCurrency(stats.availableCommission)} />
-        <StatCard label={t('affiliateDash.pendingPayout')} value={formatCurrency(stats.payoutPendingCommission)} />
-        <StatCard label={t('affiliateDash.received')} value={formatCurrency(stats.paidCommission)} />
+        <StatCard
+          label={t('affiliateDash.pendingApproval')}
+          value={formatCurrency(stats.pendingCommission)}
+        />
+        <StatCard
+          label={t('affiliateDash.withdrawable')}
+          value={formatCurrency(stats.availableCommission)}
+        />
+        <StatCard
+          label={t('affiliateDash.pendingPayout')}
+          value={formatCurrency(stats.payoutPendingCommission)}
+        />
+        <StatCard
+          label={t('affiliateDash.received')}
+          value={formatCurrency(stats.paidCommission)}
+        />
         <StatCard label={t('affiliateDash.totalCommission')} value={formatCurrency(totalEarned)} />
       </div>
 
@@ -182,13 +197,7 @@ export function AffiliateDashboard() {
       )}
       {tab === 'referrals' && <ReferralsPanel />}
       {tab === 'commissions' && <CommissionsPanel />}
-      {tab === 'payouts' && (
-        <PayoutsPanel
-          overview={data}
-          onMsg={setMsg}
-          onErr={setErr}
-        />
-      )}
+      {tab === 'payouts' && <PayoutsPanel overview={data} onMsg={setMsg} onErr={setErr} />}
       {tab === 'bank' && (
         <BankPanel
           overview={data}

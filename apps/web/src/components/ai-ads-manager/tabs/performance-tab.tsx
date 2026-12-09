@@ -65,7 +65,9 @@ export function AdsPerformanceTab({
             <CardHeader>
               <CardTitle className="text-base flex items-center gap-2">
                 {platformLabel(p.platform)}
-                <Badge variant="secondary">{campaigns.filter((c) => c.platform === p.platform).length}</Badge>
+                <Badge variant="secondary">
+                  {campaigns.filter((c) => c.platform === p.platform).length}
+                </Badge>
               </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-2 text-sm">

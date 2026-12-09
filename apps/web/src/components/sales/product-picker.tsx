@@ -37,7 +37,12 @@ export function SalesProductPicker({
     pageSize: 10,
     search: query || undefined,
   });
-  const pick = (product: SalesProduct) => { onChange(product); setExpanded(false); setText(''); setActive(-1); };
+  const pick = (product: SalesProduct) => {
+    onChange(product);
+    setExpanded(false);
+    setText('');
+    setActive(-1);
+  };
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="text-sm font-medium">
@@ -64,13 +69,21 @@ export function SalesProductPicker({
           }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-              e.preventDefault(); setExpanded(true);
-              setActive(index => e.key === 'ArrowDown' ? Math.min(index + 1, (results.data?.items.length || 1) - 1) : Math.max(0, index - 1));
+              e.preventDefault();
+              setExpanded(true);
+              setActive((index) =>
+                e.key === 'ArrowDown'
+                  ? Math.min(index + 1, (results.data?.items.length || 1) - 1)
+                  : Math.max(0, index - 1),
+              );
             }
             if (e.key === 'Enter') {
               e.preventDefault();
               const product = results.data?.items[active];
-              if (expanded && product && !results.isFetching && text.trim() === query) { pick(product); return; }
+              if (expanded && product && !results.isFetching && text.trim() === query) {
+                pick(product);
+                return;
+              }
               setQuery(text.trim());
               setExpanded(true);
             }
@@ -118,8 +131,8 @@ export function SalesProductPicker({
                   <span className="block text-sm font-medium">{product.name}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">
                     Model: {product.model || '—'} · SKU: {product.sku || '—'} · ĐVT:{' '}
-                    {product.unit || '—'} · Tồn bán được: {product.sellableQty ?? product.stockQty} · Giá:{' '}
-                    {formatCurrency(product.price)}
+                    {product.unit || '—'} · Tồn bán được: {product.sellableQty ?? product.stockQty}{' '}
+                    · Giá: {formatCurrency(product.price)}
                   </span>
                 </span>
               </button>

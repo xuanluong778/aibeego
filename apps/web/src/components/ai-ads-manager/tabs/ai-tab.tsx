@@ -5,7 +5,6 @@ import { Bot, Sparkles, StopCircle, ShieldAlert } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -216,9 +215,7 @@ export function AdsAiTab({
                   ruleType,
                   threshold: Number(ruleThreshold),
                   spendThreshold:
-                    ruleType === 'PAUSE_SPEND_NO_CONVERSION'
-                      ? Number(ruleThreshold)
-                      : undefined,
+                    ruleType === 'PAUSE_SPEND_NO_CONVERSION' ? Number(ruleThreshold) : undefined,
                 })
               }
             >
@@ -231,8 +228,7 @@ export function AdsAiTab({
                   className="flex items-center justify-between rounded border px-3 py-2 text-sm"
                 >
                   <span>
-                    {r.name} — {r.ruleType}{' '}
-                    {r.threshold != null && `(ngưỡng ${r.threshold})`}
+                    {r.name} — {r.ruleType} {r.threshold != null && `(ngưỡng ${r.threshold})`}
                   </span>
                   <Button size="sm" variant="ghost" onClick={() => onDeleteRule(r.id)}>
                     Xóa
@@ -252,11 +248,7 @@ export function AdsAiTab({
   );
 }
 
-export function AdsSettingsEmergencyHint({
-  emergencyStop,
-}: {
-  emergencyStop?: boolean;
-}) {
+export function AdsSettingsEmergencyHint({ emergencyStop }: { emergencyStop?: boolean }) {
   if (!emergencyStop) return null;
   return (
     <p className="text-sm text-amber-700 flex items-center gap-1">

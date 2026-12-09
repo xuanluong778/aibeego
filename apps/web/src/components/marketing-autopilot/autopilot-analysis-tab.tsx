@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  BarChart3,
   Check,
   CheckCircle2,
   Coins,
@@ -22,19 +21,13 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/shared/page-state';
 import { formatMutationError } from '@/lib/format-mutation-error';
 import { formatDateTime } from '@/lib/format';
 import { BudgetScenarioPanel } from '@/components/marketing-autopilot/budget-scenario-panel';
 import { ContentDraftPanel } from '@/components/marketing-autopilot/content-draft-panel';
 import {
-  draftStatusLabel,
   draftTypeLabel,
   formatCompactNumber,
   formatVnd,
@@ -52,14 +45,7 @@ import type {
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useT } from '@/i18n/i18n-provider';
 
-const AUTOPILOT_DRAFT_TYPES = [
-  'CONTENT_DRAFT',
-  'FUNNEL_DRAFT',
-  'AUTOMATION_DRAFT',
-  'CAMPAIGN_DRAFT',
-] as const;
-
-type AutopilotDraftType = (typeof AUTOPILOT_DRAFT_TYPES)[number];
+type AutopilotDraftType = 'CONTENT_DRAFT' | 'FUNNEL_DRAFT' | 'AUTOMATION_DRAFT' | 'CAMPAIGN_DRAFT';
 
 const DRAFT_EDIT_FALLBACK: Record<AutopilotDraftType, string> = {
   CONTENT_DRAFT: '/teleprompter',
@@ -83,10 +69,6 @@ const DEPLOYMENT_STEPS = [
   'Tạo tài sản',
   'Chờ duyệt',
 ] as const;
-
-function isAutopilotDraftType(raw: unknown): raw is AutopilotDraftType {
-  return typeof raw === 'string' && (AUTOPILOT_DRAFT_TYPES as readonly string[]).includes(raw);
-}
 
 type AnalysisJson = {
   summary?: string;
@@ -200,7 +182,11 @@ function statusBadgeClass(status: string) {
   if (status.includes('Chờ duyệt') || status.includes('Sẵn sàng')) {
     return 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30';
   }
-  if (status.includes('Đang chạy') || status.includes('Hoàn thành') || status.includes('Đã duyệt')) {
+  if (
+    status.includes('Đang chạy') ||
+    status.includes('Hoàn thành') ||
+    status.includes('Đã duyệt')
+  ) {
     return 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30';
   }
   if (status.includes('lỗi') || status.includes('Lỗi')) {
@@ -209,7 +195,15 @@ function statusBadgeClass(status: string) {
   return 'bg-white/10 text-white/80 ring-1 ring-white/15';
 }
 
-function Panel({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+function Panel({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <div className={cn('rounded-2xl border border-white/10 bg-[#0f2a24]/60 p-4', className)}>
       <h3 className="mb-3 text-sm font-semibold text-white/90">{title}</h3>
@@ -271,7 +265,8 @@ function ActionPlanTable({
       <ul className="divide-y divide-white/5">
         {rows.map((row) => {
           const Icon = row.icon;
-          const pending = row.draftType && confirmDraftPending && pendingDraftType === row.draftType;
+          const pending =
+            row.draftType && confirmDraftPending && pendingDraftType === row.draftType;
           return (
             <li key={row.key} className={cn('py-3', gridCols, 'gap-y-2')}>
               <div className="flex min-w-0 items-center gap-2.5">
@@ -284,12 +279,7 @@ function ActionPlanTable({
                   <Icon className="h-4 w-4" />
                 </span>
                 <div className={cn(wrapText ? 'min-w-0' : 'min-w-0')}>
-                  <p
-                    className={cn(
-                      'text-sm font-semibold text-white/90',
-                      !wrapText && 'truncate',
-                    )}
-                  >
+                  <p className={cn('text-sm font-semibold text-white/90', !wrapText && 'truncate')}>
                     {row.title}
                   </p>
                   <p className="text-[11px] text-white/45">{row.countLabel}</p>
@@ -297,19 +287,13 @@ function ActionPlanTable({
               </div>
 
               <p
-                className={cn(
-                  'text-xs leading-5 text-white/70 lg:py-0',
-                  wrapText && 'break-words',
-                )}
+                className={cn('text-xs leading-5 text-white/70 lg:py-0', wrapText && 'break-words')}
               >
                 {row.purpose}
               </p>
 
               <p
-                className={cn(
-                  'text-xs leading-5 text-white/60 lg:py-0',
-                  wrapText && 'break-words',
-                )}
+                className={cn('text-xs leading-5 text-white/60 lg:py-0', wrapText && 'break-words')}
               >
                 {row.impact}
               </p>
@@ -378,7 +362,13 @@ function ActionPlanTable({
   );
 }
 
-function BudgetDonut({ split, totalBudget }: { split: Array<{ channel: string; percent: number }>; totalBudget: number }) {
+function BudgetDonut({
+  split,
+  totalBudget,
+}: {
+  split: Array<{ channel: string; percent: number }>;
+  totalBudget: number;
+}) {
   if (!split.length) return null;
   let cursor = 0;
   const gradient = split
@@ -491,7 +481,10 @@ export function AutopilotAnalysisTab({
   );
 
   const strategyText = useMemo(() => {
-    if (currentMission?.approvalSummary?.strategy && currentMission.approvalSummary.strategy !== '—') {
+    if (
+      currentMission?.approvalSummary?.strategy &&
+      currentMission.approvalSummary.strategy !== '—'
+    ) {
       return currentMission.approvalSummary.strategy;
     }
     const fromPlan = planText(currentAnalysis?.plan, 'strategy');
@@ -500,7 +493,10 @@ export function AutopilotAnalysisTab({
   }, [currentMission, currentAnalysis]);
 
   const audienceText = useMemo(() => {
-    if (currentMission?.approvalSummary?.audience && currentMission.approvalSummary.audience !== '—') {
+    if (
+      currentMission?.approvalSummary?.audience &&
+      currentMission.approvalSummary.audience !== '—'
+    ) {
       return currentMission.approvalSummary.audience;
     }
     return shortText(currentProject?.customerProfile, 180);
@@ -516,14 +512,12 @@ export function AutopilotAnalysisTab({
     const s = currentMission?.approvalSummary;
     const content = s?.contentCount ?? contentDraftFallback.length ?? 0;
     const funnel =
-      (createdDraftsByType.FUNNEL_DRAFT ? 1 : 0) ||
-      (s?.funnel && s.funnel !== '—' ? 1 : 0);
+      (createdDraftsByType.FUNNEL_DRAFT ? 1 : 0) || (s?.funnel && s.funnel !== '—' ? 1 : 0);
     const automation =
       (createdDraftsByType.AUTOMATION_DRAFT ? 1 : 0) ||
       (s?.automation && s.automation !== '—' ? 1 : 0);
     const campaign =
-      (createdDraftsByType.CAMPAIGN_DRAFT ? 1 : 0) ||
-      (s?.campaign && s.campaign !== '—' ? 1 : 0);
+      (createdDraftsByType.CAMPAIGN_DRAFT ? 1 : 0) || (s?.campaign && s.campaign !== '—' ? 1 : 0);
     let email = 0;
     let ads = 0;
     for (const a of currentMission?.assets ?? []) {
@@ -534,20 +528,20 @@ export function AutopilotAnalysisTab({
     if (s?.email && s.email !== '—') email = Math.max(email, 1);
     if (s?.ads && s.ads !== '—') ads = Math.max(ads, 1);
     const total = content + funnel + automation + campaign + email + ads;
-    return { content, funnel, automation, campaign, email, ads, total: total || contentDraftFallback.length };
+    return {
+      content,
+      funnel,
+      automation,
+      campaign,
+      email,
+      ads,
+      total: total || contentDraftFallback.length,
+    };
   }, [currentMission, contentDraftFallback.length, createdDraftsByType]);
 
   const confidencePct = parseConfidencePercent(
     currentMission?.approvalSummary?.confidence,
     currentAnalysis?.score,
-  );
-
-  const todos = useMemo(
-    () =>
-      [...(currentAnalysis?.nextBestActions ?? [])]
-        .sort((a, b) => ((a.priority as number) ?? 99) - ((b.priority as number) ?? 99))
-        .slice(0, 8),
-    [currentAnalysis],
   );
 
   const draftRows = useMemo((): ActionPlanRow[] => {
@@ -593,8 +587,7 @@ export function AutopilotAnalysisTab({
         countLabel: `${funnelCount || 0} funnel`,
         purpose: 'Thiết kế hành trình chuyển đổi tối ưu',
         impact:
-          currentMission?.approvalSummary?.funnel &&
-          currentMission.approvalSummary.funnel !== '—'
+          currentMission?.approvalSummary?.funnel && currentMission.approvalSummary.funnel !== '—'
             ? currentMission.approvalSummary.funnel
             : 'Tăng tỷ lệ chuyển đổi booking',
         ready: funnelCount > 0 || Boolean(createdDraftsByType.FUNNEL_DRAFT),
@@ -821,7 +814,9 @@ export function AutopilotAnalysisTab({
             <h3 className="text-sm font-semibold">Ngân sách đề xuất</h3>
           </div>
           <p className="text-lg font-bold text-white">{formatVnd(currentProject.monthlyBudget)}</p>
-          <p className="text-[10px] text-white/45">/ tháng · {budgetSplit.length || channels.length || '—'} kênh</p>
+          <p className="text-[10px] text-white/45">
+            / tháng · {budgetSplit.length || channels.length || '—'} kênh
+          </p>
           {budgetSplit.length > 0 ? (
             <div className="mt-2 flex h-1.5 overflow-hidden rounded-full">
               {budgetSplit.map((row, i) => (
@@ -868,104 +863,112 @@ export function AutopilotAnalysisTab({
       {analysisView === 'overview' ? (
         <div className="space-y-4">
           <div className="grid gap-4 xl:grid-cols-2">
-          <Panel title={t('autopilot.strategyOverview')}>
-            <p className="mb-3 text-xs font-medium text-white/50">Tóm tắt bởi AI</p>
-            <p className="mb-4 text-sm leading-6 text-white/75">
-              {currentAnalysis.summary || strategyText}
-            </p>
+            <Panel title={t('autopilot.strategyOverview')}>
+              <p className="mb-3 text-xs font-medium text-white/50">Tóm tắt bởi AI</p>
+              <p className="mb-4 text-sm leading-6 text-white/75">
+                {currentAnalysis.summary || strategyText}
+              </p>
 
-            {stages.length > 0 ? (
-              <div className="mb-4">
-                <p className="mb-2 text-xs text-white/50">Funnel đề xuất</p>
-                <div className="space-y-1">
-                  {stages.slice(0, 4).map((s, i) => (
-                    <div
-                      key={s.name}
-                      className="rounded-lg bg-white/5 px-3 py-1.5 text-xs"
-                      style={{ marginLeft: `${i * 8}px`, width: `calc(100% - ${i * 8}px)` }}
-                    >
-                      {s.name}
-                    </div>
-                  ))}
+              {stages.length > 0 ? (
+                <div className="mb-4">
+                  <p className="mb-2 text-xs text-white/50">Funnel đề xuất</p>
+                  <div className="space-y-1">
+                    {stages.slice(0, 4).map((s, i) => (
+                      <div
+                        key={s.name}
+                        className="rounded-lg bg-white/5 px-3 py-1.5 text-xs"
+                        style={{ marginLeft: `${i * 8}px`, width: `calc(100% - ${i * 8}px)` }}
+                      >
+                        {s.name}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ) : null}
+              ) : null}
 
-            {currentMission?.approvalSummary?.kpi && currentMission.approvalSummary.kpi !== '—' ? (
-              <div className="mb-4">
-                <p className="mb-1 text-xs text-white/50">KPI chính</p>
-                <p className="text-sm text-white/80">{currentMission.approvalSummary.kpi}</p>
-              </div>
-            ) : null}
+              {currentMission?.approvalSummary?.kpi &&
+              currentMission.approvalSummary.kpi !== '—' ? (
+                <div className="mb-4">
+                  <p className="mb-1 text-xs text-white/50">KPI chính</p>
+                  <p className="text-sm text-white/80">{currentMission.approvalSummary.kpi}</p>
+                </div>
+              ) : null}
 
-            {channels.length > 0 ? (
-              <div className="mb-4">
-                <p className="mb-2 text-xs text-white/50">Kênh đề xuất</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {channels.map((ch) => (
-                    <span key={ch} className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/75">
-                      {ch}
+              {channels.length > 0 ? (
+                <div className="mb-4">
+                  <p className="mb-2 text-xs text-white/50">Kênh đề xuất</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {channels.map((ch) => (
+                      <span
+                        key={ch}
+                        className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/75"
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {confidencePct != null ? (
+                <div className="mb-4 flex items-center gap-3">
+                  <div
+                    className="relative flex h-14 w-14 items-center justify-center rounded-full"
+                    style={{
+                      background: `conic-gradient(#22c55e ${confidencePct}%, rgba(255,255,255,0.08) 0)`,
+                    }}
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0f2a24] text-xs font-bold">
+                      {confidencePct}%
                     </span>
-                  ))}
+                  </div>
+                  <p className="text-xs text-white/60">Độ tin cậy cao</p>
                 </div>
+              ) : null}
+
+              <p className="mb-2 text-xs text-white/50">Tiến trình triển khai</p>
+              <DeploymentStepper progress={progress} statusLabel={displayStatus} />
+            </Panel>
+
+            <Panel title="Mô phỏng ngân sách">
+              <p className="mb-2 text-xs text-white/50">Dự báo hiệu quả (30 ngày)</p>
+              <div className="mb-4 grid grid-cols-2 gap-2">
+                {[
+                  { label: 'Lead dự kiến', value: forecast.leads, fmt: formatCompactNumber },
+                  { label: 'Booking dự kiến', value: forecast.bookings, fmt: formatCompactNumber },
+                  {
+                    label: 'Doanh thu dự kiến',
+                    value: forecast.revenue,
+                    fmt: (v: number) => formatVnd(v),
+                  },
+                  { label: 'CPL dự kiến', value: forecast.cpl, fmt: (v: number) => formatVnd(v) },
+                ].map((m) => (
+                  <div key={m.label} className="rounded-xl bg-white/5 px-3 py-2">
+                    <p className="text-[10px] text-white/45">{m.label}</p>
+                    <p className="text-sm font-semibold tabular-nums text-white">
+                      {forecast.hasData && m.value != null ? m.fmt(m.value) : 'Chưa đủ dữ liệu'}
+                    </p>
+                  </div>
+                ))}
               </div>
-            ) : null}
 
-            {confidencePct != null ? (
-              <div className="mb-4 flex items-center gap-3">
-                <div
-                  className="relative flex h-14 w-14 items-center justify-center rounded-full"
-                  style={{
-                    background: `conic-gradient(#22c55e ${confidencePct}%, rgba(255,255,255,0.08) 0)`,
-                  }}
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0f2a24] text-xs font-bold">
-                    {confidencePct}%
-                  </span>
-                </div>
-                <p className="text-xs text-white/60">Độ tin cậy cao</p>
-              </div>
-            ) : null}
+              {budgetSplit.length > 0 && monthlyBudget > 0 ? (
+                <>
+                  <p className="mb-2 text-xs text-white/50">Phân bổ ngân sách đề xuất</p>
+                  <BudgetDonut split={budgetSplit} totalBudget={monthlyBudget} />
+                </>
+              ) : (
+                <p className="text-xs text-white/50">{t('autopilot.emptyBudgetDetail')}</p>
+              )}
 
-            <p className="mb-2 text-xs text-white/50">Tiến trình triển khai</p>
-            <DeploymentStepper progress={progress} statusLabel={displayStatus} />
-          </Panel>
-
-          <Panel title="Mô phỏng ngân sách">
-            <p className="mb-2 text-xs text-white/50">Dự báo hiệu quả (30 ngày)</p>
-            <div className="mb-4 grid grid-cols-2 gap-2">
-              {[
-                { label: 'Lead dự kiến', value: forecast.leads, fmt: formatCompactNumber },
-                { label: 'Booking dự kiến', value: forecast.bookings, fmt: formatCompactNumber },
-                { label: 'Doanh thu dự kiến', value: forecast.revenue, fmt: (v: number) => formatVnd(v) },
-                { label: 'CPL dự kiến', value: forecast.cpl, fmt: (v: number) => formatVnd(v) },
-              ].map((m) => (
-                <div key={m.label} className="rounded-xl bg-white/5 px-3 py-2">
-                  <p className="text-[10px] text-white/45">{m.label}</p>
-                  <p className="text-sm font-semibold tabular-nums text-white">
-                    {forecast.hasData && m.value != null ? m.fmt(m.value) : 'Chưa đủ dữ liệu'}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {budgetSplit.length > 0 && monthlyBudget > 0 ? (
-              <>
-                <p className="mb-2 text-xs text-white/50">Phân bổ ngân sách đề xuất</p>
-                <BudgetDonut split={budgetSplit} totalBudget={monthlyBudget} />
-              </>
-            ) : (
-              <p className="text-xs text-white/50">{t('autopilot.emptyBudgetDetail')}</p>
-            )}
-
-            <button
-              type="button"
-              className="mt-3 text-xs text-white/60 hover:text-white"
-              onClick={() => onAnalysisViewChange('budget')}
-            >
-              Xem chi tiết mô phỏng →
-            </button>
-          </Panel>
+              <button
+                type="button"
+                className="mt-3 text-xs text-white/60 hover:text-white"
+                onClick={() => onAnalysisViewChange('budget')}
+              >
+                Xem chi tiết mô phỏng →
+              </button>
+            </Panel>
           </div>
 
           <Panel title="Việc AI đề xuất triển khai">
@@ -987,7 +990,10 @@ export function AutopilotAnalysisTab({
             {draftRows.map((row) => {
               const Icon = row.icon;
               return (
-                <div key={row.key} className="rounded-2xl border border-white/10 bg-[#0f2a24]/60 p-4">
+                <div
+                  key={row.key}
+                  className="rounded-2xl border border-white/10 bg-[#0f2a24]/60 p-4"
+                >
                   <div className="mb-2 flex items-center gap-2">
                     <Icon className="h-4 w-4 text-primary" />
                     <h4 className="text-sm font-semibold">{row.title}</h4>
@@ -1039,12 +1045,19 @@ export function AutopilotAnalysisTab({
             {[
               { label: 'Lead dự kiến', value: forecast.leads, fmt: formatCompactNumber },
               { label: 'Booking dự kiến', value: forecast.bookings, fmt: formatCompactNumber },
-              { label: 'Doanh thu dự kiến', value: forecast.revenue, fmt: (v: number) => formatVnd(v) },
+              {
+                label: 'Doanh thu dự kiến',
+                value: forecast.revenue,
+                fmt: (v: number) => formatVnd(v),
+              },
               { label: 'CPL', value: forecast.cpl, fmt: (v: number) => formatVnd(v) },
               { label: 'CPA', value: forecast.cpa, fmt: (v: number) => formatVnd(v) },
               { label: 'ROAS', value: forecast.roas, fmt: formatCompactNumber },
             ].map((m) => (
-              <div key={m.label} className="rounded-2xl border border-white/10 bg-[#0f2a24]/60 px-4 py-3">
+              <div
+                key={m.label}
+                className="rounded-2xl border border-white/10 bg-[#0f2a24]/60 px-4 py-3"
+              >
                 <p className="text-xs text-white/50">{m.label}</p>
                 <p className="mt-1 text-lg font-semibold tabular-nums">
                   {forecast.hasData && m.value != null ? m.fmt(m.value) : 'Chưa đủ dữ liệu'}

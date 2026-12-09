@@ -204,7 +204,10 @@ export function FunnelScoringPanel({ recommendationId }: { recommendationId?: st
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label>Stage khi đạt MQL</Label>
-              <Select value={mqlStageId || 'auto'} onValueChange={(v) => setMqlStageId(v === 'auto' ? '' : v)}>
+              <Select
+                value={mqlStageId || 'auto'}
+                onValueChange={(v) => setMqlStageId(v === 'auto' ? '' : v)}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -220,7 +223,10 @@ export function FunnelScoringPanel({ recommendationId }: { recommendationId?: st
             </div>
             <div className="space-y-1">
               <Label>Stage khi đạt SQL</Label>
-              <Select value={sqlStageId || 'auto'} onValueChange={(v) => setSqlStageId(v === 'auto' ? '' : v)}>
+              <Select
+                value={sqlStageId || 'auto'}
+                onValueChange={(v) => setSqlStageId(v === 'auto' ? '' : v)}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -237,17 +243,32 @@ export function FunnelScoringPanel({ recommendationId }: { recommendationId?: st
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Đạt ngưỡng → đổi stage + activity + automation SCORE_CHANGED/STAGE_CHANGED + task/notify sale.
+            Đạt ngưỡng → đổi stage + activity + automation SCORE_CHANGED/STAGE_CHANGED + task/notify
+            sale.
           </p>
 
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" onClick={() => void onPropose()} disabled={propose.isPending}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void onPropose()}
+              disabled={propose.isPending}
+            >
               {propose.isPending ? 'Đang đề xuất…' : 'AI đề xuất rule'}
             </Button>
-            <Button type="button" variant="secondary" onClick={() => void onApplyAi()} disabled={applyAi.isPending}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => void onApplyAi()}
+              disabled={applyAi.isPending}
+            >
               {applyAi.isPending ? 'Đang lưu…' : 'Lưu đề xuất AI'}
             </Button>
-            <Button type="button" onClick={() => void onSave()} disabled={save.isPending || !rules.length}>
+            <Button
+              type="button"
+              onClick={() => void onSave()}
+              disabled={save.isPending || !rules.length}
+            >
               {save.isPending ? 'Đang lưu…' : 'Lưu cấu hình'}
             </Button>
           </div>

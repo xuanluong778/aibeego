@@ -275,10 +275,7 @@ export function FunnelGeneratorPanel({ autoFocusForm = false }: { autoFocusForm?
                           checked && 'border-primary bg-primary/5',
                         )}
                       >
-                        <Checkbox
-                          checked={checked}
-                          onCheckedChange={() => toggleChannel(ch)}
-                        />
+                        <Checkbox checked={checked} onCheckedChange={() => toggleChannel(ch)} />
                         {ch}
                       </label>
                     );
@@ -562,9 +559,7 @@ function CompleteFunnelPreview({
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
-            onClick={() =>
-              router.push(funnelHref({ tab: 'mine', design: recommendationId }))
-            }
+            onClick={() => router.push(funnelHref({ tab: 'mine', design: recommendationId }))}
           >
             Mở thiết kế phễu
           </Button>

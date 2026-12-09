@@ -281,7 +281,18 @@ export function LandingPageMotionPanel({
               onChange={(e) => setDuration(e.target.value)}
               onPointerUp={(e) => confirmNumber('duration', e.currentTarget.value)}
               onKeyUp={(e) => {
-                if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key))
+                if (
+                  [
+                    'ArrowLeft',
+                    'ArrowRight',
+                    'ArrowUp',
+                    'ArrowDown',
+                    'Home',
+                    'End',
+                    'PageUp',
+                    'PageDown',
+                  ].includes(e.key)
+                )
                   confirmNumber('duration', e.currentTarget.value);
               }}
               onBlur={(e) => confirmNumber('duration', e.currentTarget.value)}

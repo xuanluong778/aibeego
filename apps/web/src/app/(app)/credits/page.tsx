@@ -16,12 +16,13 @@ import {
 } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState, LoadingState } from '@/components/shared/page-state';
-import { useCreditBalance, useCreditHistory, useCreditPackages, useCreditPricing } from '@/hooks/use-credit';
 import {
-  useCancelPaymentOrder,
-  useCreateCreditOrder,
-  usePaymentOrder,
-} from '@/hooks/use-billing';
+  useCreditBalance,
+  useCreditHistory,
+  useCreditPackages,
+  useCreditPricing,
+} from '@/hooks/use-credit';
+import { useCancelPaymentOrder, useCreateCreditOrder, usePaymentOrder } from '@/hooks/use-billing';
 import { formatCredit, formatCurrency, formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/i18n-provider';
@@ -62,10 +63,7 @@ export default function CreditsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t('credits.title')}
-        description={t('credits.extendedDescription')}
-      />
+      <PageHeader title={t('credits.title')} description={t('credits.extendedDescription')} />
 
       {isZero && (
         <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
@@ -86,7 +84,9 @@ export default function CreditsPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t('creditsPage.balance')}</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              {t('creditsPage.balance')}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2 text-2xl font-bold">
@@ -97,7 +97,9 @@ export default function CreditsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t('creditsPage.used')}</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              {t('creditsPage.used')}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCredit(used)}</div>
@@ -116,21 +118,42 @@ export default function CreditsPage() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Mức sử dụng AI credit</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle className="text-base">Mức sử dụng AI credit</CardTitle>
+        </CardHeader>
         <CardContent>
           <p className="mb-3 text-sm text-muted-foreground">
-            Chỉ trừ credit khi tạo Content AI thành công. Gợi ý và các thao tác khác trong phần Content miễn phí.
-            Các tác vụ khác có thể dùng nhiều credit hơn theo độ dài, mô hình hoặc số lần gọi AI.
-            Phiên âm tính theo phút; email Marketing tính theo người nhận. Xem, sửa dữ liệu và phản hồi theo luật không dùng AI credit.
+            Chỉ trừ credit khi tạo Content AI thành công. Gợi ý và các thao tác khác trong phần
+            Content miễn phí. Các tác vụ khác có thể dùng nhiều credit hơn theo độ dài, mô hình hoặc
+            số lần gọi AI. Phiên âm tính theo phút; email Marketing tính theo người nhận. Xem, sửa
+            dữ liệu và phản hồi theo luật không dùng AI credit.
           </p>
-          {pricing.isError ? <p className="text-sm text-muted-foreground">Chưa tải được mức sử dụng credit.</p> : (
-            <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-              <thead><tr className="border-b"><th className="py-2">Tác vụ</th><th className="py-2 text-right">Credit cơ bản</th></tr></thead>
-              <tbody>{pricing.data?.map(row => <tr key={row.featureCode} className="border-b last:border-0">
-                <td className="py-2 pr-3"><p>{row.name}</p><p className="text-xs text-muted-foreground">{row.description}</p></td>
-                <td className="py-2 text-right font-semibold">{formatCredit(row.creditCost)}</td>
-              </tr>)}</tbody>
-            </table></div>
+          {pricing.isError ? (
+            <p className="text-sm text-muted-foreground">Chưa tải được mức sử dụng credit.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="py-2">Tác vụ</th>
+                    <th className="py-2 text-right">Credit cơ bản</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pricing.data?.map((row) => (
+                    <tr key={row.featureCode} className="border-b last:border-0">
+                      <td className="py-2 pr-3">
+                        <p>{row.name}</p>
+                        <p className="text-xs text-muted-foreground">{row.description}</p>
+                      </td>
+                      <td className="py-2 text-right font-semibold">
+                        {formatCredit(row.creditCost)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -330,9 +353,15 @@ function CreditPaymentDialog({
             )}
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">Mã đơn</span>
-              <button type="button" className="inline-flex items-center gap-1 font-medium" onClick={() => void copy(order.code, 'code')}>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 font-medium"
+                onClick={() => void copy(order.code, 'code')}
+              >
                 {order.code} <Copy className="h-3 w-3" />
-                {copied === 'code' ? <span className="text-xs text-emerald-600">Đã copy</span> : null}
+                {copied === 'code' ? (
+                  <span className="text-xs text-emerald-600">Đã copy</span>
+                ) : null}
               </button>
             </div>
             <div className="flex justify-between gap-2">

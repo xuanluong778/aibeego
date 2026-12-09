@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { FunnelLeadDashboard } from '@/components/funnel/funnel-lead-dashboard';
 import { useT } from '@/i18n/i18n-provider';
 
@@ -18,12 +13,7 @@ type LeadDetailDrawerProps = {
   onEdit?: () => void;
 };
 
-export function LeadDetailDrawer({
-  leadId,
-  open,
-  onOpenChange,
-  onEdit,
-}: LeadDetailDrawerProps) {
+export function LeadDetailDrawer({ leadId, open, onOpenChange, onEdit }: LeadDetailDrawerProps) {
   const t = useT();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

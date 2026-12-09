@@ -43,7 +43,10 @@ export function normalizeLpSelectionTarget(target: LpSelectionTarget): LpSelecti
 }
 
 /** Match primary/selected against normalized + legacy (field-less) keys. */
-export function lpSelectionKeyMatches(storedKey: string | null | undefined, target: LpSelectionTarget): boolean {
+export function lpSelectionKeyMatches(
+  storedKey: string | null | undefined,
+  target: LpSelectionTarget,
+): boolean {
   if (!storedKey) return false;
   const normalized = normalizeLpSelectionTarget(target);
   const withField = lpSelectionKey(normalized);
@@ -163,17 +166,24 @@ export function rectsIntersect(a: DOMRect, b: DOMRect): boolean {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-export function normalizeClientRect(
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-): DOMRect {
+export function normalizeClientRect(x0: number, y0: number, x1: number, y1: number): DOMRect {
   const left = Math.min(x0, x1);
   const top = Math.min(y0, y1);
   const width = Math.abs(x1 - x0);
   const height = Math.abs(y1 - y0);
-  return { left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() { return {}; } };
+  return {
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+    x: left,
+    y: top,
+    toJSON() {
+      return {};
+    },
+  };
 }
 
 /** Collect canvas targets inside a section whose boxes intersect the marquee rect. */
@@ -197,8 +207,7 @@ export function collectMarqueeTargetsInBlock(
     const field = node.getAttribute('data-lp-inline-field');
     if (!field) return;
     const box =
-      (node.closest('[data-lp-inline-wrap]') as HTMLElement | null) ||
-      (node as HTMLElement);
+      (node.closest('[data-lp-inline-wrap]') as HTMLElement | null) || (node as HTMLElement);
     if (rectsIntersect(box.getBoundingClientRect(), marqueeRect)) {
       add({ blockId, element: elementFromField(field), field });
     }
@@ -264,7 +273,12 @@ export function applySelectionClick(
 ): { ids: string[]; primaryId: string | null } {
   const key = lpSelectionKey(normalizeLpSelectionTarget(target));
   if (opts?.shiftKey) {
-    if (ids.includes(key) || (primaryId && lpSelectionKeyMatches(primaryId, target) && ids.some((id) => lpSelectionKeyMatches(id, target)))) {
+    if (
+      ids.includes(key) ||
+      (primaryId &&
+        lpSelectionKeyMatches(primaryId, target) &&
+        ids.some((id) => lpSelectionKeyMatches(id, target)))
+    ) {
       const nextIds = ids.filter((id) => !lpSelectionKeyMatches(id, target));
       const nextPrimary =
         primaryId && lpSelectionKeyMatches(primaryId, target)
@@ -274,7 +288,10 @@ export function applySelectionClick(
           : primaryId;
       return { ids: nextIds, primaryId: nextPrimary };
     }
-    return { ids: [...ids.filter((id) => !lpSelectionKeyMatches(id, target)), key], primaryId: key };
+    return {
+      ids: [...ids.filter((id) => !lpSelectionKeyMatches(id, target)), key],
+      primaryId: key,
+    };
   }
   return { ids: [key], primaryId: key };
 }

@@ -32,9 +32,7 @@ import {
   type LandingPageButtonPreset,
   type ButtonPresetTab,
 } from './landing-page-button-presets';
-import {
-  type LandingPageBoxPreset,
-} from './landing-page-box-presets';
+import { type LandingPageBoxPreset } from './landing-page-box-presets';
 import type { LandingPageFormPreset } from './landing-page-form-presets';
 import { LandingPageGraphicsLibraryPanel } from './landing-page-graphics-library';
 import {
@@ -180,8 +178,6 @@ export const LP_SECTION_PRESETS: Array<{
 }>;
 
 const LP_TOOLBAR_STORAGE_KEY = 'mkspa.lpBuilderToolbar.v1';
-const TOOLBAR_MAX_HEIGHT = 400;
-const TOOLBAR_MAX_WIDTH = 400;
 /** Snap gap when user drops near the website sidebar edge. */
 const GAP_SNAP_NEAR = 20;
 const GAP_SNAP_CLOSE = 8;
@@ -263,9 +259,7 @@ function measureDefaultToolbarPosition(): { x: number; y: number; gapX: number }
   const gapX = GAP_SNAP_CLOSE;
   const layout = document.querySelector('[data-lp-builder-layout]');
   const y =
-    layout instanceof HTMLElement
-      ? Math.round(layout.getBoundingClientRect().top + 8)
-      : 108;
+    layout instanceof HTMLElement ? Math.round(layout.getBoundingClientRect().top + 8) : 108;
   return { x: Math.round(sidebarRight + gapX), y, gapX };
 }
 
@@ -340,7 +334,6 @@ export function LandingPageBuilderSidebar({
   onDupBlock,
   onRemoveBlock,
   onAddBlock,
-  onAddBlocks,
   themeSpec,
   onThemeChange,
   aiSuggestedTheme,
@@ -386,27 +379,15 @@ export function LandingPageBuilderSidebar({
   gapXRef.current = savedGapX;
 
   const applyPositionFromGap = useCallback(
-    (
-      gapX: number,
-      y: number,
-      opts?: { mode?: 'live' | 'target'; animate?: boolean },
-    ) => {
+    (gapX: number, y: number, opts?: { mode?: 'live' | 'target'; animate?: boolean }) => {
       const el = toolbarRef.current;
       const mode = opts?.mode ?? 'live';
       const animate = opts?.animate ?? false;
-      const next = positionFromGap(
-        gapX,
-        y,
-        el?.offsetWidth || 48,
-        el?.offsetHeight || 48,
-        mode,
-      );
+      const next = positionFromGap(gapX, y, el?.offsetWidth || 48, el?.offsetHeight || 48, mode);
       toolbarPosRef.current = next;
       setToolbarPos(next);
       if (el && !toolbarDragRef.current) {
-        el.style.transition = animate
-          ? 'left 200ms ease-out'
-          : 'none';
+        el.style.transition = animate ? 'left 200ms ease-out' : 'none';
         el.style.left = `${next.x}px`;
         el.style.top = `${next.y}px`;
       }
@@ -471,52 +452,49 @@ export function LandingPageBuilderSidebar({
     }
   }, [desktopFloating, toolbarPos, savedGapX, orientation, railCollapsed]);
 
-  const endToolbarDrag = useCallback(
-    (pointerId?: number) => {
-      const drag = toolbarDragRef.current;
-      if (!drag) {
-        detachToolbarDragRef.current?.();
-        detachToolbarDragRef.current = null;
-        setIsToolbarDragging(false);
-        return;
-      }
-      if (pointerId != null && drag.pointerId !== pointerId) return;
-      toolbarDragRef.current = null;
+  const endToolbarDrag = useCallback((pointerId?: number) => {
+    const drag = toolbarDragRef.current;
+    if (!drag) {
       detachToolbarDragRef.current?.();
       detachToolbarDragRef.current = null;
-      const handle = dragHandleRef.current;
-      if (handle && pointerId != null) {
-        try {
-          if (handle.hasPointerCapture?.(pointerId)) {
-            handle.releasePointerCapture(pointerId);
-          }
-        } catch {
-          /* already released */
-        }
-      }
-      const abs = toolbarPosRef.current;
-      const el = toolbarRef.current;
-      const gapX = snapGapToSidebarEdge(abs.x - getWebsiteSidebarRight('live'));
-      gapXRef.current = gapX;
-      setSavedGapX(gapX);
-      const next = positionFromGap(
-        gapX,
-        abs.y,
-        el?.offsetWidth || 48,
-        el?.offsetHeight || 48,
-        'live',
-      );
-      toolbarPosRef.current = next;
-      setToolbarPos(next);
-      if (el) {
-        el.style.transition = 'left 200ms ease-out, top 200ms ease-out';
-        el.style.left = `${next.x}px`;
-        el.style.top = `${next.y}px`;
-      }
       setIsToolbarDragging(false);
-    },
-    [],
-  );
+      return;
+    }
+    if (pointerId != null && drag.pointerId !== pointerId) return;
+    toolbarDragRef.current = null;
+    detachToolbarDragRef.current?.();
+    detachToolbarDragRef.current = null;
+    const handle = dragHandleRef.current;
+    if (handle && pointerId != null) {
+      try {
+        if (handle.hasPointerCapture?.(pointerId)) {
+          handle.releasePointerCapture(pointerId);
+        }
+      } catch {
+        /* already released */
+      }
+    }
+    const abs = toolbarPosRef.current;
+    const el = toolbarRef.current;
+    const gapX = snapGapToSidebarEdge(abs.x - getWebsiteSidebarRight('live'));
+    gapXRef.current = gapX;
+    setSavedGapX(gapX);
+    const next = positionFromGap(
+      gapX,
+      abs.y,
+      el?.offsetWidth || 48,
+      el?.offsetHeight || 48,
+      'live',
+    );
+    toolbarPosRef.current = next;
+    setToolbarPos(next);
+    if (el) {
+      el.style.transition = 'left 200ms ease-out, top 200ms ease-out';
+      el.style.left = `${next.x}px`;
+      el.style.top = `${next.y}px`;
+    }
+    setIsToolbarDragging(false);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -841,132 +819,152 @@ export function LandingPageBuilderSidebar({
             data-lp-toolbar-icons-scroll
             data-lp-toolbar-no-scroll="1"
           >
-        <RailIcon
-          label="Danh sách section"
-          active={panel === 'layers'}
-          onClick={() => toggle('layers')}
-          dataAttr="layers"
-          compact
-        >
-          <GripIcon />
-        </RailIcon>
-        <RailIcon
-          label="Quick Theme"
-          active={panel === 'theme'}
-          onClick={() => toggle('theme')}
-          dataAttr="theme"
-          compact
-        >
-          <PaletteIcon />
-        </RailIcon>
-
-        {aiMenu ? (
-          <div
-            className={cn(
-              'flex shrink-0 items-center justify-center',
-              isVertical ? 'w-full py-0.5' : 'px-0.5',
-            )}
-            data-lp-sidebar-ai
-          >
-            {aiMenu}
-          </div>
-        ) : null}
-
-        <div
-          className={cn(
-            'shrink-0 bg-zinc-200',
-            isVertical ? 'my-0.5 h-px w-7' : 'mx-0.5 h-7 w-px',
-          )}
-          aria-hidden
-          data-lp-rail-divider
-        />
-
-        <div
-          className={cn(
-            'flex items-center',
-            isVertical ? 'w-full flex-col gap-0.5' : 'flex-row gap-0.5',
-          )}
-          data-lp-rail-quick-insert
-          data-lp-rail-quick-order="image,heading,paragraph,button,graphics,icon,video"
-        >
-          {LP_RAIL_QUICK_INSERT.map((item) => (
             <RailIcon
-              key={item.id}
-              label={item.label}
-              dataAttr={`quick-${item.id}`}
+              label="Danh sách section"
+              active={panel === 'layers'}
+              onClick={() => toggle('layers')}
+              dataAttr="layers"
               compact
-              draggablePayload={item.id==='video'?{kind:'block-type',type:item.type}:item.id==='button'?{kind:'button-library-open'}:{kind:'add-picker-open',picker:item.id==='heading'||item.id==='paragraph'?'text':item.id==='image'?'media':item.id==='graphics'?'graphics':'icon',...(item.id==='heading'||item.id==='paragraph'?{initialTab:item.id==='heading'?'title':'paragraph'}:{})}}
-
-              active={
-                item.id === 'heading' || item.id === 'paragraph'
-                  ? panel === 'text' &&
-                    ((item.id === 'heading' && textTab === 'title') ||
-                      (item.id === 'paragraph' && (textTab === 'paragraph' || textTab === 'list')))
-                  : item.id === 'button'
-                    ? panel === 'button'
-                    : item.id === 'graphics'
-                      ? panel === 'graphics'
-                      : item.id === 'icon'
-                        ? panel === 'icon'
-                        : false
-              }
-              onClick={() => {
-                if (item.id === 'image' && onOpenMediaLibrary) {
-                  onOpenMediaLibrary();
-                  return;
-                }
-                if (item.id === 'heading' && onInsertTitlePreset) {
-                  setTextTab('title');
-                  toggle('text');
-                  return;
-                }
-                if (item.id === 'paragraph' && onInsertParagraphPreset) {
-                  setTextTab('paragraph');
-                  setPanel('text');
-                  return;
-                }
-                if (item.id === 'button' && onInsertButtonPreset) {
-                  setButtonTab('buttons');
-                  toggle('button');
-                  return;
-                }
-                if (item.id === 'graphics' && onInsertBoxPreset) {
-                  toggle('graphics');
-                  return;
-                }
-                if (item.id === 'icon' && onInsertBoxPreset) {
-                  toggle('icon');
-                  return;
-                }
-                onAddBlock(item.type);
-              }}
             >
-              <QuickInsertIcon id={item.id} />
+              <GripIcon />
             </RailIcon>
-          ))}
-        </div>
+            <RailIcon
+              label="Quick Theme"
+              active={panel === 'theme'}
+              onClick={() => toggle('theme')}
+              dataAttr="theme"
+              compact
+            >
+              <PaletteIcon />
+            </RailIcon>
 
-        <div
-          className={cn(
-            'shrink-0 bg-zinc-200',
-            isVertical ? 'my-0.5 h-px w-7' : 'mx-0.5 h-7 w-px',
-          )}
-          aria-hidden
-        />
+            {aiMenu ? (
+              <div
+                className={cn(
+                  'flex shrink-0 items-center justify-center',
+                  isVertical ? 'w-full py-0.5' : 'px-0.5',
+                )}
+                data-lp-sidebar-ai
+              >
+                {aiMenu}
+              </div>
+            ) : null}
 
-        <RailIcon
-          label="Thư viện block"
-          active={panel === 'add'}
-          onClick={() => {
-            setAddTab('elements');
-            toggle('add');
-          }}
-          dataAttr="add"
-          primary
-          compact
-        >
-          <PlusIcon />
-        </RailIcon>
+            <div
+              className={cn(
+                'shrink-0 bg-zinc-200',
+                isVertical ? 'my-0.5 h-px w-7' : 'mx-0.5 h-7 w-px',
+              )}
+              aria-hidden
+              data-lp-rail-divider
+            />
+
+            <div
+              className={cn(
+                'flex items-center',
+                isVertical ? 'w-full flex-col gap-0.5' : 'flex-row gap-0.5',
+              )}
+              data-lp-rail-quick-insert
+              data-lp-rail-quick-order="image,heading,paragraph,button,graphics,icon,video"
+            >
+              {LP_RAIL_QUICK_INSERT.map((item) => (
+                <RailIcon
+                  key={item.id}
+                  label={item.label}
+                  dataAttr={`quick-${item.id}`}
+                  compact
+                  draggablePayload={
+                    item.id === 'video'
+                      ? { kind: 'block-type', type: item.type }
+                      : item.id === 'button'
+                        ? { kind: 'button-library-open' }
+                        : {
+                            kind: 'add-picker-open',
+                            picker:
+                              item.id === 'heading' || item.id === 'paragraph'
+                                ? 'text'
+                                : item.id === 'image'
+                                  ? 'media'
+                                  : item.id === 'graphics'
+                                    ? 'graphics'
+                                    : 'icon',
+                            ...(item.id === 'heading' || item.id === 'paragraph'
+                              ? { initialTab: item.id === 'heading' ? 'title' : 'paragraph' }
+                              : {}),
+                          }
+                  }
+
+                  active={
+                    item.id === 'heading' || item.id === 'paragraph'
+                      ? panel === 'text' &&
+                        ((item.id === 'heading' && textTab === 'title') ||
+                          (item.id === 'paragraph' &&
+                            (textTab === 'paragraph' || textTab === 'list')))
+                      : item.id === 'button'
+                        ? panel === 'button'
+                        : item.id === 'graphics'
+                          ? panel === 'graphics'
+                          : item.id === 'icon'
+                            ? panel === 'icon'
+                            : false
+                  }
+                  onClick={() => {
+                    if (item.id === 'image' && onOpenMediaLibrary) {
+                      onOpenMediaLibrary();
+                      return;
+                    }
+                    if (item.id === 'heading' && onInsertTitlePreset) {
+                      setTextTab('title');
+                      toggle('text');
+                      return;
+                    }
+                    if (item.id === 'paragraph' && onInsertParagraphPreset) {
+                      setTextTab('paragraph');
+                      setPanel('text');
+                      return;
+                    }
+                    if (item.id === 'button' && onInsertButtonPreset) {
+                      setButtonTab('buttons');
+                      toggle('button');
+                      return;
+                    }
+                    if (item.id === 'graphics' && onInsertBoxPreset) {
+                      toggle('graphics');
+                      return;
+                    }
+                    if (item.id === 'icon' && onInsertBoxPreset) {
+                      toggle('icon');
+                      return;
+                    }
+                    onAddBlock(item.type);
+                  }}
+                >
+                  <QuickInsertIcon id={item.id} />
+                </RailIcon>
+              ))}
+            </div>
+
+            <div
+              className={cn(
+                'shrink-0 bg-zinc-200',
+                isVertical ? 'my-0.5 h-px w-7' : 'mx-0.5 h-7 w-px',
+              )}
+              aria-hidden
+            />
+
+            <RailIcon
+              label="Thư viện block"
+              active={panel === 'add'}
+              onClick={() => {
+                setAddTab('elements');
+                toggle('add');
+              }}
+              dataAttr="add"
+              primary
+              compact
+            >
+              <PlusIcon />
+            </RailIcon>
           </div>
         ) : null}
       </nav>
@@ -995,7 +993,9 @@ export function LandingPageBuilderSidebar({
                 }}
                 className={cn(
                   'flex cursor-grab items-center gap-1 rounded-md px-2 py-1.5 text-sm text-zinc-800',
-                  selectedId === b.id ? 'bg-orange-50 ring-1 ring-[#F97316]/40' : 'hover:bg-zinc-100',
+                  selectedId === b.id
+                    ? 'bg-orange-50 ring-1 ring-[#F97316]/40'
+                    : 'hover:bg-zinc-100',
                 )}
                 onClick={() => onSelectBlock(b.id)}
               >
@@ -1091,7 +1091,15 @@ export function LandingPageBuilderSidebar({
                   type="button"
                   data-lp-add-element={item.type}
                   draggable
-                  onDragStart={e=>beginSidebarPresetDrag(e,item.type==='LeadForm'?{kind:'form-library-open'}:{kind:'block-type',type:item.type},item.label)}
+                  onDragStart={(e) =>
+                    beginSidebarPresetDrag(
+                      e,
+                      item.type === 'LeadForm'
+                        ? { kind: 'form-library-open' }
+                        : { kind: 'block-type', type: item.type },
+                      item.label,
+                    )
+                  }
                   className="flex h-11 items-center gap-2 rounded-md px-2.5 text-left text-[13px] text-zinc-800 transition hover:bg-zinc-100"
                   onClick={ignoreSidebarElementClick}
                   onDoubleClick={ignoreSidebarElementClick}
@@ -1351,7 +1359,9 @@ function RailIcon({
         aria-pressed={active ? true : false}
         data-lp-rail-icon={dataAttr}
         data-lp-rail-active={active ? '1' : '0'}
-        data-lp-sidebar-draggable={draggablePayload ? 'picker' : draggableType ? 'block-type' : undefined}
+        data-lp-sidebar-draggable={
+          draggablePayload ? 'picker' : draggableType ? 'block-type' : undefined
+        }
         draggable={Boolean(draggableType || draggablePayload)}
         onDragStart={
           draggableType || draggablePayload
@@ -1474,7 +1484,15 @@ function QuickInsertIcon({ id }: { id: string }) {
 }
 function PaletteIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden
+    >
       <circle cx="12" cy="12" r="9" />
       <circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none" />
       <circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none" />
@@ -1485,7 +1503,15 @@ function PaletteIcon() {
 }
 function PlusIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      aria-hidden
+    >
       <path d="M12 5v14M5 12h14" />
     </svg>
   );

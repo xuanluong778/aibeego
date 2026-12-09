@@ -23,10 +23,7 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import { Minus, Plus } from 'lucide-react';
-import {
-  INSPECTOR_RAIL_WIDTH,
-  INSPECTOR_SHELL_RIGHT_PX,
-} from './landing-page-inspector-rail';
+import { INSPECTOR_RAIL_WIDTH, INSPECTOR_SHELL_RIGHT_PX } from './landing-page-inspector-rail';
 
 export const LP_CANVAS_ZOOM_MIN = 0.25;
 export const LP_CANVAS_ZOOM_MAX = 2;
@@ -120,8 +117,11 @@ function resolveDesignWidth(scroll: HTMLElement): number {
   if (isDeviceViewport(scroll)) {
     next = raw;
   } else if (isInspectorDockOpen(scroll)) {
-    const slot = scroll.closest('[data-lp-builder-layout]')?.querySelector('[data-lp-inspector-slot]') as HTMLElement | null;
-    next = raw + Math.max(0, (slot?.offsetWidth || 0) - INSPECTOR_RAIL_WIDTH - INSPECTOR_SHELL_RIGHT_PX);
+    const slot = scroll
+      .closest('[data-lp-builder-layout]')
+      ?.querySelector('[data-lp-inspector-slot]') as HTMLElement | null;
+    next =
+      raw + Math.max(0, (slot?.offsetWidth || 0) - INSPECTOR_RAIL_WIDTH - INSPECTOR_SHELL_RIGHT_PX);
   }
   if (!isDeviceViewport(scroll)) next = Math.max(1280, next);
   if (store.lockedDesignW > 0 && Math.abs(next - store.lockedDesignW) < 2) {
@@ -137,11 +137,7 @@ function resolveDesignWidth(scroll: HTMLElement): number {
  *
  * Device frames handle their own upscale/fit — keep canvas fit at 1.
  */
-function resolveFitScale(
-  scroll: HTMLElement,
-  designW: number,
-  _designH: number,
-): number {
+function resolveFitScale(scroll: HTMLElement, designW: number, _designH: number): number {
   if (isDeviceViewport(scroll)) return 1;
   const availW = Math.max(1, scroll.clientWidth - DESKTOP_SCROLL_PAD_PX);
   const sx = availW / Math.max(1, designW);
@@ -162,10 +158,7 @@ function measureNatural(): { w: number; h: number } {
   if (scroll && isDeviceViewport(scroll)) {
     const w = resolveDesignWidth(scroll);
     const content = layer.firstElementChild as HTMLElement | null;
-    const h = Math.max(
-      1,
-      content?.offsetHeight || layer.offsetHeight || store.naturalH || 1,
-    );
+    const h = Math.max(1, content?.offsetHeight || layer.offsetHeight || store.naturalH || 1);
     store.naturalW = w;
     store.naturalH = h;
     return { w, h };
@@ -173,14 +166,8 @@ function measureNatural(): { w: number; h: number } {
   // Measure the content root (not the slot) so slot width = natural*scale
   // never feeds back into a percentage-based layer width.
   const content = layer.firstElementChild as HTMLElement | null;
-  const w = Math.max(
-    1,
-    content?.offsetWidth || layer.offsetWidth || store.naturalW || 1,
-  );
-  const h = Math.max(
-    1,
-    content?.offsetHeight || layer.offsetHeight || store.naturalH || 1,
-  );
+  const w = Math.max(1, content?.offsetWidth || layer.offsetWidth || store.naturalW || 1);
+  const h = Math.max(1, content?.offsetHeight || layer.offsetHeight || store.naturalH || 1);
   store.naturalW = w;
   store.naturalH = h;
   return { w, h };
@@ -195,8 +182,7 @@ function applyZoomDom(scale: number, anchor: { clientX: number; clientY: number 
   store.applying = true;
 
   const prevEffective =
-    (store.snap.scale > 0.05 ? store.snap.scale : 1) *
-    (store.fitScale > 0.05 ? store.fitScale : 1);
+    (store.snap.scale > 0.05 ? store.snap.scale : 1) * (store.fitScale > 0.05 ? store.fitScale : 1);
   const user = clampZoom(scale);
 
   // Lock CSS layout width to design size BEFORE measuring height / applying fit.

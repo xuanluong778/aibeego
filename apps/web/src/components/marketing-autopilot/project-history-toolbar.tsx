@@ -65,13 +65,13 @@ export function ProjectHistoryToolbar({ query, filterOptions, onChange, onReset 
     () =>
       Boolean(
         query.q ||
-          query.datePreset ||
-          query.status ||
-          query.goal ||
-          query.product ||
-          query.budgetMin != null ||
-          query.budgetMax != null ||
-          query.quickFilter,
+        query.datePreset ||
+        query.status ||
+        query.goal ||
+        query.product ||
+        query.budgetMin != null ||
+        query.budgetMax != null ||
+        query.quickFilter,
       ),
     [query],
   );
@@ -239,7 +239,9 @@ export function ProjectHistoryToolbar({ query, filterOptions, onChange, onReset 
           className="h-8"
           onClick={() =>
             onChange({
-              quickFilter: (query.quickFilter === 'running' ? undefined : 'running') as ProjectQuickFilter,
+              quickFilter: (query.quickFilter === 'running'
+                ? undefined
+                : 'running') as ProjectQuickFilter,
               page: 1,
             })
           }
@@ -254,7 +256,9 @@ export function ProjectHistoryToolbar({ query, filterOptions, onChange, onReset 
           onClick={() =>
             onChange({
               quickFilter:
-                query.quickFilter === 'needs_approval' ? undefined : ('needs_approval' as ProjectQuickFilter),
+                query.quickFilter === 'needs_approval'
+                  ? undefined
+                  : ('needs_approval' as ProjectQuickFilter),
               page: 1,
             })
           }

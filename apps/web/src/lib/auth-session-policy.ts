@@ -1,6 +1,10 @@
 /** Quy tắc refresh phiên — thuần, dùng cho api-client và QA. */
 
-export function accessTokenExpiringSoon(token: string | null, nowMs = Date.now(), skewMs = 45_000): boolean {
+export function accessTokenExpiringSoon(
+  token: string | null,
+  nowMs = Date.now(),
+  skewMs = 45_000,
+): boolean {
   if (!token) return true;
   try {
     const parts = token.split('.');

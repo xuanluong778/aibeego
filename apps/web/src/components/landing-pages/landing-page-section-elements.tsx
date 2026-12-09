@@ -34,7 +34,8 @@ export function attachNewSectionElement(
 ): LandingPageSpec {
   const placement = sectionPlacementFromInsertPos(pos);
   if (!placement) return next;
-  if (pos.mode === 'section-element' && pos.rowOp) return attachRowElement(previous, next, pos.rowOp);
+  if (pos.mode === 'section-element' && pos.rowOp)
+    return attachRowElement(previous, next, pos.rowOp);
   const host = previous.blocks.find((b) => b.id === placement.sectionId && !b.sectionPlacement);
   if (!host || host.locked)
     throw Error('Section đích không còn tồn tại hoặc đang khóa. Chưa chèn element.');
@@ -69,7 +70,10 @@ export function attachNewSectionElement(
       };
     }
     if (b.id !== added[0]!.id) return b;
-    const { freeLayout, responsiveFreeLayout, positionMode, ...rest } = b;
+    const rest = { ...b } as Partial<LandingPageBlock>;
+    delete rest.freeLayout;
+    delete rest.responsiveFreeLayout;
+    delete rest.positionMode;
     return { ...rest, sectionPlacement: placement, spacing: 'none' } as LandingPageBlock;
   });
   return { ...next, blocks: attached };
@@ -519,10 +523,8 @@ export function LandingPageSectionElements({
     const root = marker.current?.closest<HTMLElement>('[data-lp-canvas-root]');
     if (!root) return;
     let raf = 0;
-    let observer: MutationObserver | undefined;
-    let sizeObserver: ResizeObserver | undefined;
     const sync = () => {
-      observer?.disconnect();
+      observer.disconnect();
       try {
         for (const hostBlock of spec.blocks) {
           if (hostBlock.sectionPlacement) continue;
@@ -534,7 +536,9 @@ export function LandingPageSectionElements({
               const ids = JSON.parse(String(hostBlock.style?.lpNativeItemIds || '[]'));
               if (Array.isArray(ids))
                 nativeIds = ids.filter((id: unknown): id is string => typeof id === 'string');
-            } catch {}
+            } catch {
+              /* ignore malformed native item ids */
+            }
             ensureSectionColumns(host, count, readNativeColumnIndices(hostBlock.style), nativeIds);
           }
         }
@@ -593,10 +597,10 @@ export function LandingPageSectionElements({
       } catch {
         /* Keep the builder mounted if a one-frame DOM cycle is still settling. */
       } finally {
-        if (root.isConnected) observer?.observe(root, { childList: true, subtree: true });
+        if (root.isConnected) observer.observe(root, { childList: true, subtree: true });
       }
     };
-    observer = new MutationObserver(() => {
+    const observer = new MutationObserver(() => {
       if (!raf)
         raf = requestAnimationFrame(() => {
           raf = 0;
@@ -604,7 +608,7 @@ export function LandingPageSectionElements({
         });
     });
     sync();
-    sizeObserver = new ResizeObserver(() => {
+    const sizeObserver = new ResizeObserver(() => {
       if (!raf)
         raf = requestAnimationFrame(() => {
           raf = 0;
@@ -613,8 +617,8 @@ export function LandingPageSectionElements({
     });
     sizeObserver.observe(root);
     return () => {
-      sizeObserver?.disconnect();
-      observer?.disconnect();
+      sizeObserver.disconnect();
+      observer.disconnect();
       cancelAnimationFrame(raf);
     };
     // Text/style updates render through current spec below; only ownership changes relocate slots.

@@ -98,143 +98,141 @@ export function FunnelMineCard({
 
   return (
     <div className="space-y-0">
-    <Card className={cn('shadow-sm', status === 'ARCHIVED' && 'opacity-70')}>
-      <CardContent className="space-y-4 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0 space-y-1">
-            <h3 className="text-base font-semibold leading-snug">{funnelListTitle(row)}</h3>
-            {row.offer ? (
-              <p className="line-clamp-2 text-sm text-muted-foreground">{row.offer}</p>
-            ) : null}
-            <p className="text-xs text-muted-foreground">{nextHint(row, t)}</p>
-          </div>
-          <Badge
-            variant={status === 'ACTIVE' ? 'default' : 'outline'}
-            className={STATUS_CLASS[status]}
-          >
-            {statusLabel(status, t)}
-          </Badge>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { label: 'Lead', value: kpis.leads },
-            { label: 'Booking', value: kpis.booking },
-            { label: 'Purchase', value: kpis.purchase },
-            { label: 'Revenue', value: formatCurrency(kpis.revenue), raw: true },
-          ].map((kpi) => (
-            <button
-              key={kpi.label}
-              type="button"
-              className="rounded-md border bg-muted/30 px-2 py-2 text-left hover:bg-muted/50"
-              onClick={() => router.replace(funnelHref({ tab: 'customers', funnel: row.id }))}
+      <Card className={cn('shadow-sm', status === 'ARCHIVED' && 'opacity-70')}>
+        <CardContent className="space-y-4 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0 space-y-1">
+              <h3 className="text-base font-semibold leading-snug">{funnelListTitle(row)}</h3>
+              {row.offer ? (
+                <p className="line-clamp-2 text-sm text-muted-foreground">{row.offer}</p>
+              ) : null}
+              <p className="text-xs text-muted-foreground">{nextHint(row, t)}</p>
+            </div>
+            <Badge
+              variant={status === 'ACTIVE' ? 'default' : 'outline'}
+              className={STATUS_CLASS[status]}
             >
-              <p className="text-[11px] text-muted-foreground">{kpi.label}</p>
-              <p className="text-base font-semibold tabular-nums">{kpi.value}</p>
-            </button>
-          ))}
-        </div>
+              {statusLabel(status, t)}
+            </Badge>
+          </div>
 
-        {status !== 'ARCHIVED' && (
-          <FunnelLifecycleBar
-            compact
-            recommendationId={row.id}
-            status={status}
-            copied={copied}
-            onCopied={onCopied}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[
+              { label: 'Lead', value: kpis.leads },
+              { label: 'Booking', value: kpis.booking },
+              { label: 'Purchase', value: kpis.purchase },
+              { label: 'Revenue', value: formatCurrency(kpis.revenue), raw: true },
+            ].map((kpi) => (
+              <button
+                key={kpi.label}
+                type="button"
+                className="rounded-md border bg-muted/30 px-2 py-2 text-left hover:bg-muted/50"
+                onClick={() => router.replace(funnelHref({ tab: 'customers', funnel: row.id }))}
+              >
+                <p className="text-[11px] text-muted-foreground">{kpi.label}</p>
+                <p className="text-base font-semibold tabular-nums">{kpi.value}</p>
+              </button>
+            ))}
+          </div>
+
+          {status !== 'ARCHIVED' && (
+            <FunnelLifecycleBar
+              compact
+              recommendationId={row.id}
+              status={status}
+              copied={copied}
+              onCopied={onCopied}
+            />
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => onToggleDesign?.()}>
+              {designVisible ? t('funnel.hideFunnel') : t('funnel.designFunnel')}
+            </Button>
+            {status !== 'ACTIVE' ? <FunnelDirectEditButton funnelId={row.id} /> : null}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button size="sm" variant="ghost" aria-label={t('common.more')}>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  disabled={busy}
+                  onClick={() => {
+                    void clone
+                      .mutateAsync(row.id)
+                      .then((res) => onOpenDesign?.(res.id))
+                      .catch((e) =>
+                        setError(e instanceof Error ? e.message : t('funnel.cloneFailed')),
+                      );
+                  }}
+                >
+                  {t('common.copy')}
+                </DropdownMenuItem>
+                {status !== 'ARCHIVED' && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      disabled={busy}
+                      onClick={() => {
+                        if (window.confirm(t('funnel.archiveConfirm'))) {
+                          archive.mutate(row.id);
+                        }
+                      }}
+                    >
+                      {t('common.archive')}
+                    </DropdownMenuItem>
+                  </>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  disabled={busy}
+                  className="text-destructive focus:text-destructive"
+                  onSelect={(e) => {
+                    e.preventDefault();
+                    setDeleteOpen(true);
+                  }}
+                >
+                  {t('common.delete')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          <ConfirmDialog
+            open={deleteOpen}
+            onOpenChange={setDeleteOpen}
+            title={t('funnel.deleteTitle')}
+            description={deleteDescription}
+            confirmLabel={t('common.delete')}
+            destructive
+            isPending={del.isPending}
+            onConfirm={() => {
+              void del
+                .mutateAsync(row.id)
+                .then(() => {
+                  setDeleteOpen(false);
+                  setError(null);
+                })
+                .catch((e) => setError(e instanceof Error ? e.message : t('funnel.deleteFailed')));
+            }}
           />
-        )}
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => onToggleDesign?.()}
-          >
-            {designVisible ? t('funnel.hideFunnel') : t('funnel.designFunnel')}
-          </Button>
-          {status !== 'ACTIVE' ? <FunnelDirectEditButton funnelId={row.id} /> : null}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="sm" variant="ghost" aria-label={t('common.more')}>
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                disabled={busy}
-                onClick={() => {
-                  void clone
-                    .mutateAsync(row.id)
-                    .then((res) => onOpenDesign?.(res.id))
-                    .catch((e) => setError(e instanceof Error ? e.message : t('funnel.cloneFailed')));
-                }}
-              >
-                {t('common.copy')}
-              </DropdownMenuItem>
-              {status !== 'ARCHIVED' && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    disabled={busy}
-                    onClick={() => {
-                      if (window.confirm(t('funnel.archiveConfirm'))) {
-                        archive.mutate(row.id);
-                      }
-                    }}
-                  >
-                    {t('common.archive')}
-                  </DropdownMenuItem>
-                </>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                disabled={busy}
-                className="text-destructive focus:text-destructive"
-                onSelect={(e) => {
-                  e.preventDefault();
-                  setDeleteOpen(true);
-                }}
-              >
-                {t('common.delete')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        <ConfirmDialog
-          open={deleteOpen}
-          onOpenChange={setDeleteOpen}
-          title={t('funnel.deleteTitle')}
-          description={deleteDescription}
-          confirmLabel={t('common.delete')}
-          destructive
-          isPending={del.isPending}
-          onConfirm={() => {
-            void del
-              .mutateAsync(row.id)
-              .then(() => {
-                setDeleteOpen(false);
-                setError(null);
-              })
-              .catch((e) => setError(e instanceof Error ? e.message : t('funnel.deleteFailed')));
-          }}
-        />
-
-        {error && <p className="text-sm text-destructive">{error}</p>}
-      </CardContent>
-    </Card>
-    {designMounted ? (
-      <Suspense fallback={<LoadingState message={t('funnel.loadingCanvas')} />}>
-        <FunnelCanvasPanel
-          recommendationId={row.id}
-          embedded
-          visible={designVisible}
-          advancedOpen={advancedOpen}
-          advancedPane={advancedPane}
-        />
-      </Suspense>
-    ) : null}
+          {error && <p className="text-sm text-destructive">{error}</p>}
+        </CardContent>
+      </Card>
+      {designMounted ? (
+        <Suspense fallback={<LoadingState message={t('funnel.loadingCanvas')} />}>
+          <FunnelCanvasPanel
+            recommendationId={row.id}
+            embedded
+            visible={designVisible}
+            advancedOpen={advancedOpen}
+            advancedPane={advancedPane}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

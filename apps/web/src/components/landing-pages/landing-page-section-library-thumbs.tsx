@@ -219,7 +219,10 @@ function ThumbInner({ layout }: { layout: LpSectionThumbLayout }) {
           <div className={`mx-auto h-2 w-1/3 ${bar}`} />
           <div className="grid flex-1 grid-cols-3 gap-0.5">
             {Array.from({ length: 9 }).map((_, i) => (
-              <div key={i} className={`rounded-sm ${i % 3 === 1 ? 'bg-orange-100' : 'bg-zinc-200/80'}`} />
+              <div
+                key={i}
+                className={`rounded-sm ${i % 3 === 1 ? 'bg-orange-100' : 'bg-zinc-200/80'}`}
+              />
             ))}
           </div>
         </div>
@@ -263,7 +266,10 @@ function ThumbInner({ layout }: { layout: LpSectionThumbLayout }) {
       return (
         <div className="flex h-full flex-col justify-center gap-1 px-2">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="flex items-center justify-between rounded-sm bg-white/80 px-1.5 py-1 ring-1 ring-zinc-200">
+            <div
+              key={i}
+              className="flex items-center justify-between rounded-sm bg-white/80 px-1.5 py-1 ring-1 ring-zinc-200"
+            >
               <div className={`h-1 w-3/5 ${muted}`} />
               <div className="h-2 w-2 rounded-sm bg-zinc-300" />
             </div>
@@ -339,7 +345,10 @@ function ThumbInner({ layout }: { layout: LpSectionThumbLayout }) {
           <div className={`h-1.5 w-1/3 ${bar}`} />
           <div className="flex gap-1">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="flex h-7 w-7 flex-col items-center justify-center rounded-sm bg-zinc-800 text-[8px] text-white">
+              <div
+                key={i}
+                className="flex h-7 w-7 flex-col items-center justify-center rounded-sm bg-zinc-800 text-[8px] text-white"
+              >
                 00
               </div>
             ))}
@@ -360,7 +369,10 @@ function Cards({ n, quote }: { n: number; quote?: boolean }) {
         style={{ gridTemplateColumns: `repeat(${Math.min(n, 4)}, minmax(0, 1fr))` }}
       >
         {Array.from({ length: n }).map((_, i) => (
-          <div key={i} className="flex flex-col gap-1 rounded-sm bg-white p-1.5 ring-1 ring-zinc-200">
+          <div
+            key={i}
+            className="flex flex-col gap-1 rounded-sm bg-white p-1.5 ring-1 ring-zinc-200"
+          >
             {quote ? (
               <>
                 <div className={`h-1 w-full ${muted}`} />

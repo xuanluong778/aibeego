@@ -23,7 +23,9 @@ export function EmailReportsTab() {
             <CardHeader>
               <CardTitle className="text-sm text-muted-foreground">Sự kiện</CardTitle>
             </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">{t('emailMarketing.emptyEvents')}</CardContent>
+            <CardContent className="text-sm text-muted-foreground">
+              {t('emailMarketing.emptyEvents')}
+            </CardContent>
           </Card>
         ) : (
           events.map((e) => (

@@ -60,9 +60,10 @@ export function useDashboardData(scope: DashboardScope = 'overview') {
     staleTime: DASHBOARD_STALE_MS,
   });
 
-  const queries = full && canFinanceRead
-    ? [leadsToday, appointmentsToday, finance, staleLeads, pipelineCounts]
-    : [leadsToday, appointmentsToday, staleLeads, pipelineCounts];
+  const queries =
+    full && canFinanceRead
+      ? [leadsToday, appointmentsToday, finance, staleLeads, pipelineCounts]
+      : [leadsToday, appointmentsToday, staleLeads, pipelineCounts];
 
   const isLoading = queries.some((q) => q.isLoading);
   const isError = queries.some((q) => q.isError);

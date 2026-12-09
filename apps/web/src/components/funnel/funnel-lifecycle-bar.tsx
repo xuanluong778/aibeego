@@ -71,7 +71,12 @@ export function FunnelLifecycleBar({
 
       {showActivate && (
         <div className="flex flex-wrap gap-2">
-          <Button type="button" size={compact ? 'default' : 'sm'} disabled={busy} onClick={() => void onActivate()}>
+          <Button
+            type="button"
+            size={compact ? 'default' : 'sm'}
+            disabled={busy}
+            onClick={() => void onActivate()}
+          >
             {publish.isPending || prepare.isPending
               ? t('common.checking')
               : status === 'PAUSED'
@@ -84,7 +89,9 @@ export function FunnelLifecycleBar({
         </div>
       )}
 
-      {showActivate && !validation.isLoading ? <FunnelBlockingAlert result={validation.data} /> : null}
+      {showActivate && !validation.isLoading ? (
+        <FunnelBlockingAlert result={validation.data} />
+      ) : null}
 
       {status === 'ACTIVE' && (
         <FunnelLiveActions

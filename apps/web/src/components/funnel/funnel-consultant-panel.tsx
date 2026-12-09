@@ -170,7 +170,9 @@ export function FunnelConsultantPanel({ recommendationId, spec, dirty, onApplied
                 </div>
               )}
               {proposal.diff.length === 0 && (
-                <p className="text-xs text-muted-foreground">Không có thay đổi cấu hình so với draft hiện tại.</p>
+                <p className="text-xs text-muted-foreground">
+                  Không có thay đổi cấu hình so với draft hiện tại.
+                </p>
               )}
               <div className="flex gap-2 pt-1">
                 <Button
@@ -182,18 +184,14 @@ export function FunnelConsultantPanel({ recommendationId, spec, dirty, onApplied
                   <Check className="mr-1 h-3.5 w-3.5" />
                   {apply.isPending ? 'Đang lưu draft…' : 'Xác nhận áp vào draft'}
                 </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setProposal(null)}
-                >
+                <Button type="button" size="sm" variant="ghost" onClick={() => setProposal(null)}>
                   <X className="mr-1 h-3.5 w-3.5" />
                   Bỏ
                 </Button>
               </div>
               <p className={cn('text-[11px] text-muted-foreground')}>
-                Áp dụng chỉ ghi Funnel draft ({spec.schemaVersion}). Không deploy ads / không đổi budget.
+                Áp dụng chỉ ghi Funnel draft ({spec.schemaVersion}). Không deploy ads / không đổi
+                budget.
               </p>
             </div>
           </ScrollArea>

@@ -24,10 +24,13 @@ export function KnowledgeMarkdownEditor({
     element.style.height = 'auto';
     element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
   }, []);
-  const attachEditor = useCallback((element: HTMLTextAreaElement | null) => {
-    editor.current = element;
-    resizeEditor();
-  }, [resizeEditor]);
+  const attachEditor = useCallback(
+    (element: HTMLTextAreaElement | null) => {
+      editor.current = element;
+      resizeEditor();
+    },
+    [resizeEditor],
+  );
   useLayoutEffect(resizeEditor, [value, resizeEditor]);
   useLayoutEffect(() => {
     window.addEventListener('resize', resizeEditor);
@@ -37,7 +40,10 @@ export function KnowledgeMarkdownEditor({
     const url = URL.createObjectURL(new Blob([value], { type: 'text/markdown;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${(title || 'tri-thuc').replace(/[<>:"/\\|?*\x00-\x1f]/g, '-').slice(0, 150)}.md`;
+    link.download = `${Array.from(title || 'tri-thuc')
+      .map((ch) => (ch.charCodeAt(0) < 32 || '<>:"/\\|?*'.includes(ch) ? '-' : ch))
+      .join('')
+      .slice(0, 150)}.md`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -62,13 +68,34 @@ export function KnowledgeMarkdownEditor({
             remarkPlugins={[remarkGfm]}
             skipHtml
             components={{
-              a: ({ node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
+              a: (rawProps) => {
+                const clean = { ...rawProps } as Omit<typeof rawProps, 'node'> & {
+                  node?: unknown;
+                };
+                delete clean.node;
+                return (
+                  <a
+                    {...(clean as Omit<typeof rawProps, 'node'>)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                );
+              },
               img: () => null,
-              table: ({ node, ...props }) => (
-                <div className="my-4 overflow-x-auto">
-                  <table {...props} className="w-full border-collapse text-sm" />
-                </div>
-              ),
+              table: (rawProps) => {
+                const clean = { ...rawProps } as Omit<typeof rawProps, 'node'> & {
+                  node?: unknown;
+                };
+                delete clean.node;
+                return (
+                  <div className="my-4 overflow-x-auto">
+                    <table
+                      {...(clean as Omit<typeof rawProps, 'node'>)}
+                      className="w-full border-collapse text-sm"
+                    />
+                  </div>
+                );
+              },
             }}
           >
             {value}

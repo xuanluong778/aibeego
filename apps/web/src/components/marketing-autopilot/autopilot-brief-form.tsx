@@ -101,9 +101,7 @@ export function AutopilotBriefForm({
   const t = useT();
   const products = options?.products ?? [];
   const provinces =
-    options?.provinces && options.provinces.length > 0
-      ? options.provinces
-      : [...VN_PROVINCE_NAMES];
+    options?.provinces && options.provinces.length > 0 ? options.provinces : [...VN_PROVINCE_NAMES];
   const goalChips = options?.goals?.length ? options.goals : GOAL_CHIPS;
   const [audienceOptions, setAudienceOptions] = useState<AudienceOption[]>([]);
   const [audienceHint, setAudienceHint] = useState<string | null>(null);
@@ -294,9 +292,7 @@ export function AutopilotBriefForm({
       ) : (
         <Select
           value={
-            form.budgetPresetId && form.budgetPresetId !== 'ai'
-              ? form.budgetPresetId
-              : SELECT_UNSET
+            form.budgetPresetId && form.budgetPresetId !== 'ai' ? form.budgetPresetId : SELECT_UNSET
           }
           onValueChange={(v) => {
             if (v === SELECT_UNSET) return;

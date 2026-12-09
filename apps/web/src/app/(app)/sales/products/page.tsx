@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -30,7 +29,6 @@ import {
   useSalesProducts,
   useUpdateSalesProduct,
 } from '@/hooks/use-sales';
-import { formatCurrency } from '@/lib/format';
 import { formatMutationError } from '@/lib/format-mutation-error';
 import { ApiError } from '@/lib/api-client';
 import { hasPermission, useCurrentUser } from '@/hooks/use-auth';
@@ -256,7 +254,11 @@ export default function SalesProductsPage() {
   return (
     <div className="space-y-4 pb-8">
       <PageHeader title={t('sales.productsTitle')} description={t('sales.productsDesc')}>
-        {canWrite ? <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>Nhập nhanh sản phẩm</Button> : null}
+        {canWrite ? (
+          <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
+            Nhập nhanh sản phẩm
+          </Button>
+        ) : null}
         {canWrite ? (
           <Button type="button" onClick={openCreate} className="bg-[#F97316] text-white">
             <Plus className="mr-1 h-4 w-4" />
@@ -291,7 +293,13 @@ export default function SalesProductsPage() {
         <EmptyState title={t('sales.emptyProducts')} />
       ) : null}
 
-      {items.length ? <ProductCatalogTable products={items} onView={setViewingId} onEdit={canWrite ? openEdit : undefined} /> : null}
+      {items.length ? (
+        <ProductCatalogTable
+          products={items}
+          onView={setViewingId}
+          onEdit={canWrite ? openEdit : undefined}
+        />
+      ) : null}
 
       {list.data ? (
         <nav
@@ -322,7 +330,11 @@ export default function SalesProductsPage() {
         </nav>
       ) : null}
 
-      <ProductDetailDialog id={viewingId} onClose={() => setViewingId(null)} onEdit={canWrite ? openEdit : undefined} />
+      <ProductDetailDialog
+        id={viewingId}
+        onClose={() => setViewingId(null)}
+        onEdit={canWrite ? openEdit : undefined}
+      />
       {canWrite ? <ProductImportDialog open={importOpen} onOpenChange={setImportOpen} /> : null}
       <Dialog
         open={open}

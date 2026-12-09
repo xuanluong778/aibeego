@@ -75,14 +75,24 @@ function DnsRow({ record }: { record: EmailDomainDnsRecord }) {
         <div className="flex items-center gap-1">
           <code className="flex-1 break-all rounded bg-muted px-2 py-1 text-xs">{record.host}</code>
           <Button type="button" size="sm" variant="ghost" onClick={() => void copy('host')}>
-            {copied === 'host' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied === 'host' ? (
+              <Check className="h-3.5 w-3.5" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
           </Button>
         </div>
         <div className="text-xs text-muted-foreground">Giá trị</div>
         <div className="flex items-center gap-1">
-          <code className="flex-1 break-all rounded bg-muted px-2 py-1 text-xs">{record.value}</code>
+          <code className="flex-1 break-all rounded bg-muted px-2 py-1 text-xs">
+            {record.value}
+          </code>
           <Button type="button" size="sm" variant="ghost" onClick={() => void copy('value')}>
-            {copied === 'value' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied === 'value' ? (
+              <Check className="h-3.5 w-3.5" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
           </Button>
         </div>
       </div>
@@ -114,7 +124,8 @@ export function EmailDomainsTab() {
     .replace(/^https?:\/\//, '')
     .replace(/\/.*$/, '')
     .replace(/^www\./, '');
-  const fromEmail = fromLocal.trim() && domainHost ? `${fromLocal.trim().toLowerCase()}@${domainHost}` : '';
+  const fromEmail =
+    fromLocal.trim() && domainHost ? `${fromLocal.trim().toLowerCase()}@${domainHost}` : '';
   const busy = createDomain.isPending || updateDomain.isPending || checkDomain.isPending;
 
   function resetWizard() {
@@ -215,7 +226,8 @@ export function EmailDomainsTab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          Thêm tên miền của spa để khách thấy email gửi từ thương hiệu của bạn. Chỉ cần làm theo 3 bước, không cần hiểu kỹ thuật.
+          Thêm tên miền của spa để khách thấy email gửi từ thương hiệu của bạn. Chỉ cần làm theo 3
+          bước, không cần hiểu kỹ thuật.
         </p>
         <Button onClick={openNew}>
           <Plus className="mr-2 h-4 w-4" /> Thêm tên miền
@@ -242,16 +254,33 @@ export function EmailDomainsTab() {
                     {row.fromName} &lt;{row.fromEmail}&gt;
                     {row.replyTo ? ` · Trả lời về ${row.replyTo}` : ''}
                   </p>
-                  <p className="text-xs text-muted-foreground">{DOMAIN_STATUS_LABELS[row.status]}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {DOMAIN_STATUS_LABELS[row.status]}
+                  </p>
                 </div>
                 <div className="flex gap-1">
-                  <Button size="icon" variant="ghost" title="Tiếp tục" onClick={() => openExisting(row)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    title="Tiếp tục"
+                    onClick={() => openExisting(row)}
+                  >
                     <RefreshCw className="h-4 w-4" />
                   </Button>
-                  <Button size="icon" variant="ghost" title="Tên người gửi" onClick={() => setEditRow({ ...row })}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    title="Tên người gửi"
+                    onClick={() => setEditRow({ ...row })}
+                  >
                     <Pencil className="h-4 w-4" />
                   </Button>
-                  <Button size="icon" variant="ghost" title="Xóa" onClick={() => setDeleteId(row.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    title="Xóa"
+                    onClick={() => setDeleteId(row.id)}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -277,7 +306,9 @@ export function EmailDomainsTab() {
         <DialogContent className="flex max-h-[92vh] max-w-2xl flex-col gap-4 overflow-hidden">
           <DialogHeader>
             <DialogTitle>Cấu hình tên miền gửi</DialogTitle>
-            <DialogDescription>Làm lần lượt 3 bước. Có thể nhờ người giữ tên miền thêm bản ghi giúp bạn.</DialogDescription>
+            <DialogDescription>
+              Làm lần lượt 3 bước. Có thể nhờ người giữ tên miền thêm bản ghi giúp bạn.
+            </DialogDescription>
           </DialogHeader>
           <div className="flex gap-2 text-xs">
             {STEPS.map((s) => (
@@ -285,7 +316,9 @@ export function EmailDomainsTab() {
                 key={s.n}
                 className={cn(
                   'flex-1 rounded-full px-2 py-1 text-center',
-                  step === s.n ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
+                  step === s.n
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground',
                 )}
               >
                 {s.n}. {s.label}
@@ -303,7 +336,9 @@ export function EmailDomainsTab() {
                     onChange={(e) => setDomainInput(e.target.value)}
                     disabled={!!current}
                   />
-                  <p className="text-xs text-muted-foreground">Không cần gõ https://. Ví dụ: spaabc.com</p>
+                  <p className="text-xs text-muted-foreground">
+                    Không cần gõ https://. Ví dụ: spaabc.com
+                  </p>
                 </div>
                 <div className="space-y-1">
                   <Label>Tên người gửi</Label>
@@ -312,7 +347,9 @@ export function EmailDomainsTab() {
                     value={fromName}
                     onChange={(e) => setFromName(e.target.value)}
                   />
-                  <p className="text-xs text-muted-foreground">Tên khách thấy trong hộp thư, ví dụ: Spa Hoa Sen</p>
+                  <p className="text-xs text-muted-foreground">
+                    Tên khách thấy trong hộp thư, ví dụ: Spa Hoa Sen
+                  </p>
                 </div>
                 <div className="space-y-1">
                   <Label>Email gửi đi</Label>
@@ -323,7 +360,9 @@ export function EmailDomainsTab() {
                       value={fromLocal}
                       onChange={(e) => setFromLocal(e.target.value.replace(/@.*/g, ''))}
                     />
-                    <span className="shrink-0 text-sm text-muted-foreground">@{domainHost || 'tendomain.com'}</span>
+                    <span className="shrink-0 text-sm text-muted-foreground">
+                      @{domainHost || 'tendomain.com'}
+                    </span>
                   </div>
                 </div>
                 <div className="space-y-1">
@@ -340,8 +379,8 @@ export function EmailDomainsTab() {
             {step === 2 && current && (
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  Đăng nhập nơi bạn mua tên miền (như Cloudflare, Nhà tên miền) → mục DNS → thêm từng dòng dưới đây. Sao
-                  chép từng ô, không cần sửa.
+                  Đăng nhập nơi bạn mua tên miền (như Cloudflare, Nhà tên miền) → mục DNS → thêm
+                  từng dòng dưới đây. Sao chép từng ô, không cần sửa.
                 </p>
                 {current.dnsRecords?.filter((r) => r.purpose === 'DKIM').length === 0 ? (
                   <p className="text-sm text-muted-foreground">
@@ -356,7 +395,8 @@ export function EmailDomainsTab() {
             {step === 3 && current && (
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  Hệ thống tự kiểm tra. DNS đôi khi mất vài phút mới cập nhật — cứ để trang này mở, không cần làm gì thêm.
+                  Hệ thống tự kiểm tra. DNS đôi khi mất vài phút mới cập nhật — cứ để trang này mở,
+                  không cần làm gì thêm.
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Mark ok={current.dkimVerified} label="DKIM" />
@@ -364,13 +404,17 @@ export function EmailDomainsTab() {
                   <Mark ok={current.dmarcVerified} label="DMARC" />
                   <Mark ok={current.domainVerified} label="Domain Verified" />
                 </div>
-                {current.domainVerified && current.dkimVerified && current.spfVerified && current.dmarcVerified ? (
+                {current.domainVerified &&
+                current.dkimVerified &&
+                current.spfVerified &&
+                current.dmarcVerified ? (
                   <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
                     Hoàn tất. Chiến dịch email sẽ gửi với tên {current.fromName}.
                   </p>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    Nếu vẫn ❌ sau 10–15 phút, xem lại bản ghi DNS vừa thêm hoặc nhờ người giữ tên miền kiểm tra giúp.
+                    Nếu vẫn ❌ sau 10–15 phút, xem lại bản ghi DNS vừa thêm hoặc nhờ người giữ tên
+                    miền kiểm tra giúp.
                   </p>
                 )}
               </div>
@@ -379,7 +423,12 @@ export function EmailDomainsTab() {
           {error && <p className="text-sm text-destructive">{error}</p>}
           <div className="flex items-center justify-between gap-2 border-t pt-3">
             {step > 1 ? (
-              <Button type="button" variant="outline" onClick={() => setStep((s) => s - 1)} disabled={busy}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setStep((s) => s - 1)}
+                disabled={busy}
+              >
                 Quay lại
               </Button>
             ) : (
@@ -399,7 +448,12 @@ export function EmailDomainsTab() {
             )}
             {step === 3 && (
               <div className="flex gap-2">
-                <Button type="button" variant="outline" onClick={() => void runCheck()} disabled={busy}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void runCheck()}
+                  disabled={busy}
+                >
                   Kiểm tra lại
                 </Button>
                 <Button type="button" onClick={() => setWizardOpen(false)}>
@@ -415,7 +469,9 @@ export function EmailDomainsTab() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Tên người gửi</DialogTitle>
-            <DialogDescription>Thay đổi tên và email khách nhìn thấy. Không đổi tên miền.</DialogDescription>
+            <DialogDescription>
+              Thay đổi tên và email khách nhìn thấy. Không đổi tên miền.
+            </DialogDescription>
           </DialogHeader>
           {editRow && (
             <div className="space-y-3">
@@ -433,7 +489,10 @@ export function EmailDomainsTab() {
                     className="max-w-[10rem]"
                     value={editRow.fromEmail.split('@')[0] || ''}
                     onChange={(e) =>
-                      setEditRow({ ...editRow, fromEmail: `${e.target.value.replace(/@.*/g, '')}@${editRow.domain}` })
+                      setEditRow({
+                        ...editRow,
+                        fromEmail: `${e.target.value.replace(/@.*/g, '')}@${editRow.domain}`,
+                      })
                     }
                   />
                   <span className="text-sm text-muted-foreground">@{editRow.domain}</span>

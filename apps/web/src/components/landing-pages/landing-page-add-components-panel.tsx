@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { LandingPageBlock, LandingPageBlockType } from '@marketingspa/shared';
 import { LP_ADD_ELEMENTS_LIVE } from './landing-page-builder-sidebar';
-import { beginSidebarPresetDrag, suppressClickAfterSidebarDrag, ignoreSidebarElementClick } from './landing-page-sidebar-dnd';
+import { beginSidebarPresetDrag, ignoreSidebarElementClick } from './landing-page-sidebar-dnd';
 import {
   LandingPageTextPresetsPanel,
   type LandingPageListPreset,
@@ -24,11 +24,7 @@ import {
 } from './landing-page-button-presets';
 import { LandingPageGraphicsLibraryPanel } from './landing-page-graphics-library';
 import type { LandingPageBoxPreset } from './landing-page-box-presets';
-import {
-  LP_FORM_GROUPS,
-  LP_FORM_PRESETS,
-  type LandingPageFormPreset,
-} from './landing-page-form-presets';
+import { type LandingPageFormPreset } from './landing-page-form-presets';
 import { cn } from '@/lib/utils';
 
 type RootMode = 'add' | 'layers';
@@ -144,7 +140,6 @@ const EMBEDDED_PRESET_CLASS =
 
 export function LandingPageAddComponentsPanel({
   onAddBlock,
-  onAddBlocks,
   onOpenMediaLibrary,
   onOpenSectionLibrary,
   onOpenButtonLibrary,
@@ -358,7 +353,6 @@ export function LandingPageAddComponentsPanel({
     );
   }
 
-
   function renderComponentCard(card: QuickCard) {
     const dropHint = 'Thả vào canvas → hiện mẫu để chọn';
     const blockDragType = card.kind === 'block' ? card.blockType : null;
@@ -441,12 +435,18 @@ export function LandingPageAddComponentsPanel({
     return card.kind === 'text' ? (
       <div key={card.id} className="flex min-w-0 flex-col gap-1">
         {cardNode}
-        <button type="button" data-lp-open-text-library="1"
+        <button
+          type="button"
+          data-lp-open-text-library="1"
           className="rounded px-1 py-1 text-[10px] text-slate-700 underline hover:bg-white"
-          onClick={() => runQuick(card)}>Chọn mẫu văn bản</button>
+          onClick={() => runQuick(card)}
+        >
+          Chọn mẫu văn bản
+        </button>
       </div>
-    ) : cardNode;
-
+    ) : (
+      cardNode
+    );
   }
 
   const showSocial = Boolean(onInsertBoxPreset);
@@ -532,22 +532,27 @@ export function LandingPageAddComponentsPanel({
                     {!b.enabled ? ' (ẩn)' : ''}
                     {b.locked ? ' 🔒' : ''}
                   </span>
-                  {onReorderBlocks ? (['up', 'down'] as const).map((direction) => (
-                    <button
-                      key={direction}
-                      type="button"
-                      aria-label={direction === 'up' ? 'Đưa block lên' : 'Đưa block xuống'}
-                      data-lp-layer-move={direction}
-                      disabled={b.locked || (direction === 'up' ? index === 0 : index === blocks.length - 1)}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100 disabled:opacity-30"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onReorderBlocks(index, index + (direction === 'up' ? -1 : 1));
-                      }}
-                    >
-                      {direction === 'up' ? '↑' : '↓'}
-                    </button>
-                  )) : null}
+                  {onReorderBlocks
+                    ? (['up', 'down'] as const).map((direction) => (
+                        <button
+                          key={direction}
+                          type="button"
+                          aria-label={direction === 'up' ? 'Đưa block lên' : 'Đưa block xuống'}
+                          data-lp-layer-move={direction}
+                          disabled={
+                            b.locked ||
+                            (direction === 'up' ? index === 0 : index === blocks.length - 1)
+                          }
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onReorderBlocks(index, index + (direction === 'up' ? -1 : 1));
+                          }}
+                        >
+                          {direction === 'up' ? '↑' : '↓'}
+                        </button>
+                      ))
+                    : null}
                   {onDupBlock ? (
                     <button
                       type="button"
@@ -598,7 +603,9 @@ export function LandingPageAddComponentsPanel({
           ) : null}
 
           <CardGroup title={GROUP_SECTION_FALLBACK}>
-            {filterLiveCards(SECTION_BLOCKS_WITHOUT_LIBRARY).map((card) => renderComponentCard(card))}
+            {filterLiveCards(SECTION_BLOCKS_WITHOUT_LIBRARY).map((card) =>
+              renderComponentCard(card),
+            )}
           </CardGroup>
 
           <CardGroup title={GROUP_ECOMMERCE}>
@@ -651,15 +658,14 @@ function ComponentCard({
         draggable && 'cursor-grab active:cursor-grabbing',
       )}
       onClick={(e) => {
-        if(card.kind!=='layers'){ignoreSidebarElementClick(e);return;}
+        if (card.kind !== 'layers') {
+          ignoreSidebarElementClick(e);
+          return;
+        }
         onClick();
       }}
-      onDoubleClick={card.kind==='layers'?undefined:ignoreSidebarElementClick}
-      title={
-        dragKind
-          ? `${card.label} — giữ kéo vào canvas để chọn mẫu`
-          : card.label
-      }
+      onDoubleClick={card.kind === 'layers' ? undefined : ignoreSidebarElementClick}
+      title={dragKind ? `${card.label} — giữ kéo vào canvas để chọn mẫu` : card.label}
     >
       <span
         className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-base text-sky-600"

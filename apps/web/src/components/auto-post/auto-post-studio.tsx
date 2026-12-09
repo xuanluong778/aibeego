@@ -3,15 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import {
-  CalendarClock,
-  Facebook,
-  Loader2,
-  Save,
-  Send,
-  Sparkles,
-  Unplug,
-} from 'lucide-react';
+import { CalendarClock, Facebook, Loader2, Save, Send, Sparkles, Unplug } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState, LoadingState } from '@/components/shared/page-state';
 import { FacebookFanpagePreview } from '@/components/auto-post/facebook-fanpage-preview';
@@ -78,7 +70,11 @@ export function AutoPostStudio() {
     const fb = searchParams.get('facebook');
     if (fb === 'connected') setMsg(t('facebookFlow.connectedFacebookOk'));
     if (fb === 'error') {
-      setErrorMsg(searchParams.get('message') ? t('facebookFlow.connectFailed') : t('facebookFlow.connectFailed'));
+      setErrorMsg(
+        searchParams.get('message')
+          ? t('facebookFlow.connectFailed')
+          : t('facebookFlow.connectFailed'),
+      );
     }
   }, [searchParams, t]);
 
@@ -130,9 +126,7 @@ export function AutoPostStudio() {
   );
 
   const isBusy =
-    mutations.saveDraft.isPending ||
-    mutations.publishNow.isPending ||
-    mutations.schedule.isPending;
+    mutations.saveDraft.isPending || mutations.publishNow.isPending || mutations.schedule.isPending;
 
   const buildDraftPayload = () => {
     if (!selected) throw new Error(t('facebookFlow.pickAiPost'));
@@ -217,11 +211,7 @@ export function AutoPostStudio() {
       setErrorMsg(t('facebookFlow.cannotSchedulePast'));
       return;
     }
-    if (
-      !window.confirm(
-        `Lên lịch đăng lúc ${new Date(scheduledAt).toLocaleString('vi-VN')}?`,
-      )
-    ) {
+    if (!window.confirm(`Lên lịch đăng lúc ${new Date(scheduledAt).toLocaleString('vi-VN')}?`)) {
       return;
     }
 
@@ -241,10 +231,7 @@ export function AutoPostStudio() {
 
   return (
     <div className="space-y-6 pb-10">
-      <PageHeader
-        title="Auto Post"
-        description={t('facebookFlow.studioDescription')}
-      >
+      <PageHeader title="Auto Post" description={t('facebookFlow.studioDescription')}>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
             <Link href="/ai">
@@ -429,11 +416,7 @@ export function AutoPostStudio() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            onClick={handleSaveDraft}
-            disabled={isBusy || !selected}
-          >
+          <Button variant="outline" onClick={handleSaveDraft} disabled={isBusy || !selected}>
             <Save className="mr-2 h-4 w-4" />
             Lưu nháp đăng
           </Button>
@@ -459,9 +442,7 @@ export function AutoPostStudio() {
           </Button>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          {t('facebookFlow.libraryHint')}
-        </p>
+        <p className="text-xs text-muted-foreground">{t('facebookFlow.libraryHint')}</p>
       </div>
 
       <div className="rounded-xl border bg-card p-5 shadow-sm space-y-4">
@@ -475,11 +456,7 @@ export function AutoPostStudio() {
             onRetry={(id) => mutations.retry.mutate(id)}
             onCancel={(id) => mutations.cancelSchedule.mutate(id)}
             onDelete={(id) => {
-              if (
-                window.confirm(
-                  t('facebookFlow.confirmDeleteSchedule'),
-                )
-              ) {
+              if (window.confirm(t('facebookFlow.confirmDeleteSchedule'))) {
                 mutations.deletePost.mutate(id);
               }
             }}

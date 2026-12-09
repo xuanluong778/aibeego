@@ -89,13 +89,7 @@ function formatPageDate(iso: string) {
   }
 }
 
-function PageThumbnail({
-  src,
-  alt,
-}: {
-  src?: string | null;
-  alt: string;
-}) {
+function PageThumbnail({ src, alt }: { src?: string | null; alt: string }) {
   const [hasError, setHasError] = useState(false);
 
   if (!src || hasError) {
@@ -126,10 +120,7 @@ function LandingPagesListInner() {
   const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const status = useMemo(
-    () => normalizeStatus(searchParams.get('status')),
-    [searchParams],
-  );
+  const status = useMemo(() => normalizeStatus(searchParams.get('status')), [searchParams]);
   const [items, setItems] = useState<PageRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -142,9 +133,7 @@ function LandingPagesListInner() {
     setError(null);
     try {
       const q =
-        status === 'ALL'
-          ? '/landing-pages'
-          : `/landing-pages?status=${encodeURIComponent(status)}`;
+        status === 'ALL' ? '/landing-pages' : `/landing-pages?status=${encodeURIComponent(status)}`;
       const res = await apiClient<{ items: PageRow[] }>(q);
       setItems(Array.isArray(res?.items) ? res.items : []);
     } catch (e) {
@@ -246,8 +235,7 @@ function LandingPagesListInner() {
   }
 
   function setFilter(next: StatusFilter) {
-    const url =
-      next === 'ALL' ? '/landing-pages/pages' : `/landing-pages/pages?status=${next}`;
+    const url = next === 'ALL' ? '/landing-pages/pages' : `/landing-pages/pages?status=${next}`;
     router.push(url);
   }
 
@@ -263,9 +251,7 @@ function LandingPagesListInner() {
   }
 
   function toggleSelectOne(id: string, checked: boolean) {
-    setSelectedIds((prev) =>
-      checked ? [...prev, id] : prev.filter((item) => item !== id),
-    );
+    setSelectedIds((prev) => (checked ? [...prev, id] : prev.filter((item) => item !== id)));
   }
 
   const filterLabel = (f: StatusFilter) => {
@@ -401,9 +387,7 @@ function LandingPagesListInner() {
                       className="border-white/30 data-[state=checked]:bg-[#F97316] data-[state=checked]:border-[#F97316]"
                     />
                   </TableHead>
-                  <TableHead className="w-14 px-2 text-transparent select-none">
-                    Ảnh
-                  </TableHead>
+                  <TableHead className="w-14 px-2 text-transparent select-none">Ảnh</TableHead>
                   <TableHead className="min-w-[220px] px-3 font-semibold text-white/80">
                     Tên
                   </TableHead>
@@ -468,8 +452,13 @@ function LandingPagesListInner() {
                           {displayName}
                         </Link>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-white/50">
-                          <span className="font-mono truncate max-w-[200px]" title={p.publicUrl || p.publicPath}>
-                            {p.publicUrl ? p.publicUrl.replace(/^https:\/\//, '').replace(/\/$/, '') : `/${p.slug}`}
+                          <span
+                            className="font-mono truncate max-w-[200px]"
+                            title={p.publicUrl || p.publicPath}
+                          >
+                            {p.publicUrl
+                              ? p.publicUrl.replace(/^https:\/\//, '').replace(/\/$/, '')
+                              : `/${p.slug}`}
                           </span>
                           {p.theme ? (
                             <>
@@ -520,9 +509,7 @@ function LandingPagesListInner() {
                             >
                               <span className="translate-x-0 pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white/80 shadow ring-0" />
                             </span>
-                            <span className="text-xs font-medium text-white/70">
-                              Bản nháp
-                            </span>
+                            <span className="text-xs font-medium text-white/70">Bản nháp</span>
                           </div>
                         )}
                       </TableCell>

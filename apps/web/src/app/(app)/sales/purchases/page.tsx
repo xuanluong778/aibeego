@@ -65,11 +65,7 @@ export default function SalesPurchasesPage() {
             <Plus className="mr-1 h-4 w-4" />
             {t('sales.addSupplier')}
           </Button>
-          <Button
-            type="button"
-            className="bg-[#F97316] text-white"
-            onClick={() => setPoOpen(true)}
-          >
+          <Button type="button" className="bg-[#F97316] text-white" onClick={() => setPoOpen(true)}>
             <Plus className="mr-1 h-4 w-4" />
             {t('sales.addPo')}
           </Button>
@@ -206,7 +202,11 @@ export default function SalesPurchasesPage() {
                 </option>
               ))}
             </select>
-            {poErrors.supplier ? <p role="alert" className="text-xs text-destructive">{poErrors.supplier}</p> : null}
+            {poErrors.supplier ? (
+              <p role="alert" className="text-xs text-destructive">
+                {poErrors.supplier}
+              </p>
+            ) : null}
             <SalesProductPicker
               value={picked}
               onChange={(p) => {
@@ -214,14 +214,22 @@ export default function SalesPurchasesPage() {
                 setProductId(p?.id || '');
               }}
             />
-            {poErrors.product ? <p role="alert" className="text-xs text-destructive">{poErrors.product}</p> : null}
+            {poErrors.product ? (
+              <p role="alert" className="text-xs text-destructive">
+                {poErrors.product}
+              </p>
+            ) : null}
             <Label>{t('sales.quantity')}</Label>
             <Input value={qty} onChange={(e) => setQty(e.target.value)} type="number" />
-            {poErrors.qty ? <p role="alert" className="text-xs text-destructive">{poErrors.qty}</p> : null}
+            {poErrors.qty ? (
+              <p role="alert" className="text-xs text-destructive">
+                {poErrors.qty}
+              </p>
+            ) : null}
             {canSeeCost ? (
               <>
-            <Label>{t('sales.costPrice')}</Label>
-            <Input value={cost} onChange={(e) => setCost(e.target.value)} type="number" />
+                <Label>{t('sales.costPrice')}</Label>
+                <Input value={cost} onChange={(e) => setCost(e.target.value)} type="number" />
               </>
             ) : null}
           </div>

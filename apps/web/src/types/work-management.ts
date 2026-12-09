@@ -139,8 +139,8 @@ export interface WorkAttachment {
 }
 
 export interface WorkNotification {
-  organizationId?:string;
-  reportId?:string|null;
+  organizationId?: string;
+  reportId?: string | null;
   id: string;
   type: string;
   title: string;

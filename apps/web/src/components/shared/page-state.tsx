@@ -1,18 +1,13 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { AlertCircle, Inbox, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/utils';
 
-export function LoadingState({
-  message,
-  className,
-}: {
-  message?: string;
-  className?: string;
-}) {
+export function LoadingState({ message, className }: { message?: string; className?: string }) {
   const t = useT();
   const displayMessage = message ?? t('common.loading');
 
@@ -32,10 +27,12 @@ export function LoadingState({
 export function EmptyState({
   title,
   description,
+  action,
   className,
 }: {
   title?: string;
   description?: string;
+  action?: ReactNode;
   className?: string;
 }) {
   const t = useT();
@@ -51,17 +48,12 @@ export function EmptyState({
       <Inbox className="mb-3 h-10 w-10" />
       <p className="font-medium text-current">{displayTitle}</p>
       {description && <p className="mt-1 text-sm opacity-90">{description}</p>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
-export function ErrorState({
-  message,
-  onRetry,
-}: {
-  message?: string;
-  onRetry?: () => void;
-}) {
+export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   const t = useT();
   const displayMessage = message ?? t('common.errorLoad');
 

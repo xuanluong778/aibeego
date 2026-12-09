@@ -24,7 +24,9 @@ export function formatChecklistDate(value: string | null | undefined): string {
 }
 
 /** Nhãn ngắn cho khoảng thời gian của hạng mục: "27/11 – 29/11", "Hạn 29/11", "Từ 27/11". */
-export function checklistDateLabel(item: Pick<WorkChecklistDraftItem, 'startDate' | 'dueDate'>): string {
+export function checklistDateLabel(
+  item: Pick<WorkChecklistDraftItem, 'startDate' | 'dueDate'>,
+): string {
   const s = formatChecklistDate(item.startDate);
   const d = formatChecklistDate(item.dueDate);
   if (s && d) return s === d ? s : `${s} – ${d}`;

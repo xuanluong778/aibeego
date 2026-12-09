@@ -18,10 +18,12 @@ export function AffiliateRefCapture() {
     } catch {
       /* ignore */
     }
-    void track.mutateAsync({
-      code,
-      landingPath: `${window.location.pathname}${window.location.search}`.slice(0, 500),
-    }).catch(() => undefined);
+    void track
+      .mutateAsync({
+        code,
+        landingPath: `${window.location.pathname}${window.location.search}`.slice(0, 500),
+      })
+      .catch(() => undefined);
   }, [track]);
 
   return null;

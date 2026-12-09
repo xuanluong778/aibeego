@@ -7,14 +7,7 @@ export const MERGE_TAGS = [
 export type EmailMergeKey = (typeof MERGE_TAGS)[number]['key'];
 
 export type EmailBlockType =
-  | 'heading'
-  | 'text'
-  | 'image'
-  | 'button'
-  | 'divider'
-  | 'spacer'
-  | 'social'
-  | 'footer';
+  'heading' | 'text' | 'image' | 'button' | 'divider' | 'spacer' | 'social' | 'footer';
 
 export type EmailBlock =
   | { id: string; type: 'heading'; text: string }
@@ -23,7 +16,14 @@ export type EmailBlock =
   | { id: string; type: 'button'; label: string; url: string }
   | { id: string; type: 'divider' }
   | { id: string; type: 'spacer'; height: number }
-  | { id: string; type: 'social'; facebook: string; instagram: string; youtube: string; tiktok: string }
+  | {
+      id: string;
+      type: 'social';
+      facebook: string;
+      instagram: string;
+      youtube: string;
+      tiktok: string;
+    }
   | { id: string; type: 'footer'; text: string };
 
 export type EmailEditorDocument = { v: 1; blocks: EmailBlock[] };
@@ -112,8 +112,7 @@ export function blocksFromGenerated(content: GeneratedEmailContent): EmailBlock[
     id: newBlockId(),
     type: 'footer',
     text:
-      content.footer?.trim() ||
-      'Bạn nhận email này vì đã để lại thông tin liên hệ.\n{{company}}',
+      content.footer?.trim() || 'Bạn nhận email này vì đã để lại thông tin liên hệ.\n{{company}}',
   });
   return blocks;
 }
@@ -168,9 +167,7 @@ function compileBlock(block: EmailBlock): string {
       );
     }
     case 'divider':
-      return cell(
-        `<hr style="border:none;border-top:1px solid #e5e7eb;margin:8px 0" />`,
-      );
+      return cell(`<hr style="border:none;border-top:1px solid #e5e7eb;margin:8px 0" />`);
     case 'spacer':
       return `<tr><td style="height:${Math.min(80, Math.max(8, block.height))}px;line-height:${Math.min(80, Math.max(8, block.height))}px;font-size:1px">&nbsp;</td></tr>`;
     case 'social': {

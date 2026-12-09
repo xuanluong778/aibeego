@@ -10,7 +10,10 @@ import {
 } from '@/components/marketing-autopilot/autopilot-brief-form';
 import type { AutopilotFormOptions, MarketingContextSnapshot } from '@/types/marketing-autopilot';
 import type { UseMutationResult } from '@tanstack/react-query';
-import type { MarketingAutopilotProject, MarketingAutopilotProjectInput } from '@/types/marketing-autopilot';
+import type {
+  MarketingAutopilotProject,
+  MarketingAutopilotProjectInput,
+} from '@/types/marketing-autopilot';
 
 type Props = {
   form: AutopilotBriefFormState;

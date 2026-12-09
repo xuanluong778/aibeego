@@ -1,12 +1,35 @@
 'use client';
 import { LandingPageMotionPanel } from './landing-page-motion-panel';
-import { lpMotionLocalKey, patchLandingPageMotion, readLandingPageMotion, remapLandingPageMotion, type LandingPageMotion } from '@marketingspa/shared';
-import { projectLandingFlow, visibleStoredLayout, prepareFlowEdit, protectFreeRect } from './landing-page-no-overlap';
-import { sectionElementDeletionIds, removeSectionElements, moveIntoSectionRow, type LandingPageSectionRowOp } from '@marketingspa/shared';
-import { LandingPageElementLibraryModal, type ElementLibraryPicker } from './landing-page-element-library-modal';
+import {
+  lpMotionLocalKey,
+  patchLandingPageMotion,
+  readLandingPageMotion,
+  remapLandingPageMotion,
+  type LandingPageMotion,
+} from '@marketingspa/shared';
+import {
+  projectLandingFlow,
+  visibleStoredLayout,
+  prepareFlowEdit,
+  protectFreeRect,
+} from './landing-page-no-overlap';
+import {
+  sectionElementDeletionIds,
+  removeSectionElements,
+  moveIntoSectionRow,
+  type LandingPageSectionRowOp,
+} from '@marketingspa/shared';
+import {
+  LandingPageElementLibraryModal,
+  type ElementLibraryPicker,
+} from './landing-page-element-library-modal';
 import { LandingPageSidebarDropIndicator } from './landing-page-sidebar-drop-indicator';
 import { attachNewSectionElement } from './landing-page-section-elements';
-import { sectionHost, sectionAnchor, sectionPlacementFromInsertPos } from './landing-page-section-insert-target';
+import {
+  sectionHost,
+  sectionAnchor,
+  sectionPlacementFromInsertPos,
+} from './landing-page-section-insert-target';
 
 import { agencyPortfolioInlineStyle } from '@marketingspa/shared';
 
@@ -23,8 +46,6 @@ import {
 import { createPortal } from 'react-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
-  LANDING_PAGE_THEME_PRESETS,
-  LANDING_PAGE_THEMES,
   createEmptyLandingPageSpec,
   duplicateBlock,
   markLandingPageFieldSources,
@@ -50,9 +71,12 @@ import {
   duplicateLandingPageNestedItem,
   type LandingPageBlock,
   type LandingPageBlockType,
+  type LandingPageCanvasStyle,
+  type LandingPageCountdownBlock,
   type LandingPageFreeLayout,
+  type LandingPageListBlock,
   type LandingPageSpec,
-  type LandingPageTheme,
+  type LandingPageTextBlock,
 } from '@marketingspa/shared';
 import { apiClient, ApiError } from '@/lib/api-client';
 import {
@@ -132,21 +156,37 @@ import {
   type LpCanvasClipboardStyle,
 } from './landing-page-canvas-context-menu';
 import { LandingPageGroupSelection, CanvasMultiInspector } from './landing-page-group-selection';
-import { targetKey, canvasMoveLimits, readCanvasElementLayer, targetIsLocked, targetIsHidden, targetField, findCanvasTargetNode, selectionBox, boxIdentity, collectBoxTargets, readCanvasGroups, writeCanvasGroups, groupForSelection, canGroupTargets, applyCanvasMoves, selectionRect, type CanvasMove } from './landing-page-canvas-groups';
+import {
+  targetKey,
+  canvasMoveLimits,
+  readCanvasElementLayer,
+  targetIsLocked,
+  targetField,
+  findCanvasTargetNode,
+  selectionBox,
+  boxIdentity,
+  collectBoxTargets,
+  readCanvasGroups,
+  writeCanvasGroups,
+  groupForSelection,
+  canGroupTargets,
+  applyCanvasMoves,
+  selectionRect,
+  type CanvasMove,
+} from './landing-page-canvas-groups';
 import { LandingPageImageField } from './landing-page-image-field';
-import { LandingPagePublishDialog, type LandingPagePublishSelection } from './landing-page-publish-dialog';
+import {
+  LandingPagePublishDialog,
+  type LandingPagePublishSelection,
+} from './landing-page-publish-dialog';
 import { LandingPageBuilderToolbar } from './landing-page-builder-toolbar';
 import { LandingPageTemplateContentDialog } from './landing-page-template-content-dialog';
 import { applyTemplateContent } from '@marketingspa/shared';
 import { useCurrentUser, hasPermission } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import {
-  LandingPageMediaModal,
-  type LpMediaItem,
-} from './landing-page-media-modal';
+import { LandingPageMediaModal, type LpMediaItem } from './landing-page-media-modal';
 import {
   ensureLandingPageTitleFonts,
-  LP_PARAGRAPH_PRESETS,
   type LandingPageListPreset,
   type LandingPageParagraphPreset,
   type LandingPageTitlePreset,
@@ -172,11 +212,11 @@ import {
   LandingPageDraftPreviewPanel,
   LandingPageVersionHistoryPanel,
 } from './landing-page-version-history';
-import { readElementCustomClass, readElementCustomCssStyle } from './landing-page-block-design-style';
-import type {
-  LpSidebarInsertPos,
-  LpSidebarPresetPayload,
-} from './landing-page-sidebar-dnd';
+import {
+  readElementCustomClass,
+  readElementCustomCssStyle,
+} from './landing-page-block-design-style';
+import type { LpSidebarInsertPos, LpSidebarPresetPayload } from './landing-page-sidebar-dnd';
 import {
   elementKeyForField,
   parseElementKey,
@@ -191,7 +231,6 @@ import {
   isItemImageField,
   isSectionLevelElement,
   isTextToolbarTarget,
-  lpSelectionKey,
   lpSelectionKeyMatches,
   normalizeLpSelectionTarget,
   parseLpSelectionKey,
@@ -204,13 +243,11 @@ import {
   measureVisibleContentRect,
   patchAbsoluteFreeLayoutField,
   readCanvasPointerScale,
-  readRect,
   clientPointToCanvasLocal,
 } from './landing-page-free-drag';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 
 type InspectorTab = 'content' | 'design' | 'advanced' | 'add';
 
@@ -251,6 +288,7 @@ type PagePayload = {
   draftSpec: LandingPageSpec;
   publicPath?: string;
   publicUrl?: string | null;
+  publicCacheRefresh?: { ok?: boolean } | null;
   platformSubdomain?: string | null;
   trackingConfig?: {
     ga4MeasurementId?: string | null;
@@ -273,14 +311,22 @@ function isEditableKeyboardTarget(target: EventTarget | null): boolean {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
     if (tag === 'INPUT') {
       const type = (el as HTMLInputElement).type?.toLowerCase();
-      if (type === 'button' || type === 'submit' || type === 'checkbox' || type === 'radio' || type === 'file') {
+      if (
+        type === 'button' ||
+        type === 'submit' ||
+        type === 'checkbox' ||
+        type === 'radio' ||
+        type === 'file'
+      ) {
         return false;
       }
     }
     return true;
   }
   if (el.isContentEditable) return true;
-  return Boolean(el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
+  return Boolean(
+    el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'),
+  );
 }
 
 function cloneSpec(spec: LandingPageSpec): LandingPageSpec {
@@ -339,7 +385,8 @@ function resolveTextLayerFreeLayout(
 function healTextLayerCoordinates(spec: LandingPageSpec): LandingPageSpec {
   const prevEfl =
     (spec.meta && typeof spec.meta === 'object'
-      ? (spec.meta as { elementFreeLayouts?: Record<string, LandingPageFreeLayout> }).elementFreeLayouts
+      ? (spec.meta as { elementFreeLayouts?: Record<string, LandingPageFreeLayout> })
+          .elementFreeLayouts
       : null) || {};
   const nextEfl: Record<string, LandingPageFreeLayout> = { ...prevEfl };
   let changed = false;
@@ -401,7 +448,12 @@ function defaultBlock(type: LandingPageBlockType): LandingPageBlock {
       return {
         ...base,
         type,
-        headline: type === 'Header' ? 'Brand' : type === 'Guarantee' ? 'Cam kết của chúng tôi' : `${type} headline`,
+        headline:
+          type === 'Header'
+            ? 'Brand'
+            : type === 'Guarantee'
+              ? 'Cam kết của chúng tôi'
+              : `${type} headline`,
         subheadline: '',
         body:
           type === 'Header'
@@ -468,7 +520,12 @@ function defaultBlock(type: LandingPageBlockType): LandingPageBlock {
         items: [{ id: uid('f'), question: 'Câu hỏi?', answer: 'Trả lời.' }],
       };
     case 'Video':
-      return { ...base, type: 'Video', headline: 'Video', videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ' };
+      return {
+        ...base,
+        type: 'Video',
+        headline: 'Video',
+        videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+      };
     case 'LeadForm':
       return {
         ...base,
@@ -477,7 +534,13 @@ function defaultBlock(type: LandingPageBlockType): LandingPageBlock {
         submitLabel: 'Gửi',
         fields: [
           { id: uid('fld'), name: 'name', label: 'Họ tên', fieldType: 'text', required: true },
-          { id: uid('fld'), name: 'phone', label: 'Số điện thoại', fieldType: 'tel', required: true },
+          {
+            id: uid('fld'),
+            name: 'phone',
+            label: 'Số điện thoại',
+            fieldType: 'tel',
+            required: true,
+          },
           { id: uid('fld'), name: 'email', label: 'Email', fieldType: 'email', required: false },
         ],
       };
@@ -520,14 +583,24 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const parsed = parseLpSelectionKey(primarySelectedId);
     return parsed ? normalizeLpSelectionTarget(parsed) : null;
   }, [primarySelectedId]);
-  const selectionTargets = canvasSelection.ids.map(parseLpSelectionKey).filter((t): t is LpSelectionTarget => Boolean(t)).map(normalizeLpSelectionTarget);
+  const selectionTargets = canvasSelection.ids
+    .map(parseLpSelectionKey)
+    .filter((t): t is LpSelectionTarget => Boolean(t))
+    .map(normalizeLpSelectionTarget);
   const multiSelection = selectionTargets.length > 1;
   const activeCanvasGroup = groupForSelection(spec, selectionTargets.map(targetKey));
   const canGroupSelection = multiSelection && canGroupTargets(spec, selectionTargets);
-  const selectionHasLocked = selectionTargets.some(t => targetIsLocked(spec,t));
-  const selectionAllLocked = selectionTargets.length > 0 && selectionTargets.every(t => targetIsLocked(spec,t));
-  const selectionAllText = multiSelection && selectionTargets.every(t => Boolean(t.field) && t.element !== 'cta' && !isItemImageField(t.field));
-  const selectionCanSerialize = selectionTargets.every(t => Boolean(t.field) || t.element === 'image' || String(t.element).startsWith('grid:'));
+  const selectionHasLocked = selectionTargets.some((t) => targetIsLocked(spec, t));
+  const selectionAllLocked =
+    selectionTargets.length > 0 && selectionTargets.every((t) => targetIsLocked(spec, t));
+  const selectionAllText =
+    multiSelection &&
+    selectionTargets.every(
+      (t) => Boolean(t.field) && t.element !== 'cta' && !isItemImageField(t.field),
+    );
+  const selectionCanSerialize = selectionTargets.every(
+    (t) => Boolean(t.field) || t.element === 'image' || String(t.element).startsWith('grid:'),
+  );
 
   const [contextBoxTargets, setContextBoxTargets] = useState<LpSelectionTarget[]>([]);
   const inspectorAutoTabKeyRef = useRef<string | null>(null);
@@ -573,14 +646,22 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   ) {
     const keepAddPanel = opts?.keepAddPanel === true;
     keepAddPanelOnSelectRef.current = keepAddPanel;
-    const element = (parseElementKey(next.element) || next.element || 'section') as LandingPageCanvasElementKey;
+    const element = (parseElementKey(next.element) ||
+      next.element ||
+      'section') as LandingPageCanvasElementKey;
     const target = normalizeLpSelectionTarget({
       blockId: next.blockId,
       element,
       field: next.field,
     });
-    const group = !opts?.shiftKey && readCanvasGroups(specRef.current).find(group => group.members.includes(targetKey(target)));
-    setCanvasSelection((prev) => group ? { ids: group.members, primaryId: targetKey(target) } : applySelectionClick(prev.ids, prev.primaryId, target, opts));
+    const group =
+      !opts?.shiftKey &&
+      readCanvasGroups(specRef.current).find((group) => group.members.includes(targetKey(target)));
+    setCanvasSelection((prev) =>
+      group
+        ? { ids: group.members, primaryId: targetKey(target) }
+        : applySelectionClick(prev.ids, prev.primaryId, target, opts),
+    );
     if (keepAddPanel) {
       requestAnimationFrame(() => scrollCanvasToSection(target.blockId));
       return;
@@ -719,7 +800,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const inspectorDragHandleRef = useRef<HTMLDivElement | null>(null);
   const floatingPosRef = useRef(floatingPosition);
   const detachInspectorDragRef = useRef<(() => void) | null>(null);
-  const [sidebarOpenRequest, setSidebarOpenRequest] = useState<{
+  const [sidebarOpenRequest] = useState<{
     panel: 'add';
     tab: 'elements' | 'presets' | 'layers';
     nonce: number;
@@ -736,9 +817,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const [sectionLibraryOpen, setSectionLibraryOpen] = useState(false);
   /** Insert position from sidebar→canvas drop while user picks a preset in the rail. */
   const pickerInsertPosRef = useRef<LpSidebarInsertPos | null>(null);
-  const sectionInsertCommitRef=useRef<LpSidebarInsertPos|null>(null);
-  const [elementLibraryPicker,setElementLibraryPicker]=useState<ElementLibraryPicker|null>(null);
-  const [elementLibraryError,setElementLibraryError]=useState('');
+  const sectionInsertCommitRef = useRef<LpSidebarInsertPos | null>(null);
+  const [elementLibraryPicker, setElementLibraryPicker] = useState<ElementLibraryPicker | null>(
+    null,
+  );
+  const [elementLibraryError, setElementLibraryError] = useState('');
 
   const openRightAddComponents = useCallback(
     (opts?: {
@@ -862,16 +945,48 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const formLibraryPosRef = useRef<LpSidebarInsertPos | null>(null);
   useEffect(() => {
     // Release the drawer's focus trap before opening a library above it.
-    if (!inspectorDesktop && (mediaOpen || sectionLibraryOpen || buttonLibraryOpen || formLibraryOpen || elementLibraryPicker)) {
+    if (
+      !inspectorDesktop &&
+      (mediaOpen ||
+        sectionLibraryOpen ||
+        buttonLibraryOpen ||
+        formLibraryOpen ||
+        elementLibraryPicker)
+    ) {
       setInspectorPanelOpen(false);
     }
-  }, [inspectorDesktop, mediaOpen, sectionLibraryOpen, buttonLibraryOpen, formLibraryOpen, elementLibraryPicker]);
+  }, [
+    inspectorDesktop,
+    mediaOpen,
+    sectionLibraryOpen,
+    buttonLibraryOpen,
+    formLibraryOpen,
+    elementLibraryPicker,
+  ]);
   /** In-memory clipboards for canvas context menu (reuse dup/update — no new persist model). */
   const blockClipboardRef = useRef<LandingPageBlock | null>(null);
-  const selectionClipboardRef = useRef<{ spec: LandingPageSpec; targets: LpSelectionTarget[]; positions: Array<{ left: number; top: number; width: number; height: number; imageUrl: string; zIndex: number; textStyle?: LandingPageInlineTextStyle; buttonStyle?: LandingPageBlock['style'] }>; grouped: boolean } | null>(null);
-  const pendingCanvasCloneRef = useRef<Array<{ target: LpSelectionTarget; left: number; top: number }> | null>(null);
+  const selectionClipboardRef = useRef<{
+    spec: LandingPageSpec;
+    targets: LpSelectionTarget[];
+    positions: Array<{
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+      imageUrl: string;
+      zIndex: number;
+      textStyle?: LandingPageInlineTextStyle;
+      buttonStyle?: LandingPageBlock['style'];
+    }>;
+    grouped: boolean;
+  } | null>(null);
+  const pendingCanvasCloneRef = useRef<Array<{
+    target: LpSelectionTarget;
+    left: number;
+    top: number;
+  }> | null>(null);
   const styleClipboardRef = useRef<LpCanvasClipboardStyle | null>(null);
-  const [clipboardTick, setClipboardTick] = useState(0);
+  const [, setClipboardTick] = useState(0);
   const doctorIdemRef = useRef<string | null>(null);
   const historyRef = useRef<LandingPageSpec[]>([]);
   const futureRef = useRef<LandingPageSpec[]>([]);
@@ -897,11 +1012,14 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
    * Autosave stays paused (never force-overwrites) until resolveSaveConflict() runs. */
   const saveConflictRef = useRef(false);
   const specRef = useRef(spec);
-  const flowView=useMemo(()=>projectLandingFlow(spec),[spec]);
-  const flowViewRef=useRef(flowView);flowViewRef.current=flowView;
+  const flowView = useMemo(() => projectLandingFlow(spec), [spec]);
+  const flowViewRef = useRef(flowView);
+  flowViewRef.current = flowView;
   // A pending text transition can leave React state behind the live draft.
   // Unrelated renders (device switch, selection) must not overwrite that draft.
-  useLayoutEffect(() => { specRef.current = spec; }, [spec]);
+  useLayoutEffect(() => {
+    specRef.current = spec;
+  }, [spec]);
   const canvasSelectionRef = useRef(canvasSelection);
   canvasSelectionRef.current = canvasSelection;
   const selectedIdRef = useRef(selectedId);
@@ -917,7 +1035,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       ? 'page-theme'
       : inspectorRailSurface === 'add-components'
         ? 'add-components'
-        : inspectorTab;
+        : inspectorTab === 'add'
+          ? 'add-components'
+          : inspectorTab;
 
   const htmlInspectorActive = Boolean(spec.meta?.htmlSource && htmlNode);
   const inspectorPanelWidthPx = INSPECTOR_PANEL_WIDTH;
@@ -930,29 +1050,35 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const ctx = resolveInspectorContext(selected, selectedElement, primaryTarget?.field);
     if (ctx.kind === 'button') return 'NÚT';
     return ctx.label;
-  }, [inspectorRailSurface, selected, selectedElement, primaryTarget?.field, htmlNode, spec.meta?.htmlSource, multiSelection, activeCanvasGroup]);
+  }, [
+    inspectorRailSurface,
+    selected,
+    selectedElement,
+    primaryTarget?.field,
+    htmlNode,
+    spec.meta?.htmlSource,
+    multiSelection,
+    activeCanvasGroup,
+  ]);
 
   const isButtonInspector =
     resolveInspectorContext(selected, selectedElement, primaryTarget?.field).kind === 'button';
   const isIconInspector =
     resolveInspectorContext(selected, selectedElement, primaryTarget?.field).kind === 'icon';
 
-  const handleInspectorRailSelect = useCallback(
-    (id: InspectorRailId) => {
-      setInspectorPanelOpen(true);
-      if (id === 'add-components') {
-        setInspectorRailSurface('add-components');
-        return;
-      }
-      if (id === 'page-theme') {
-        setInspectorRailSurface('page-theme');
-        return;
-      }
-      setInspectorRailSurface('element');
-      setInspectorTab(id);
-    },
-    [],
-  );
+  const handleInspectorRailSelect = useCallback((id: InspectorRailId) => {
+    setInspectorPanelOpen(true);
+    if (id === 'add-components') {
+      setInspectorRailSurface('add-components');
+      return;
+    }
+    if (id === 'page-theme') {
+      setInspectorRailSurface('page-theme');
+      return;
+    }
+    setInspectorRailSurface('element');
+    setInspectorTab(id);
+  }, []);
 
   openInspectorOnSelectRef.current = () => {
     if (!useInspectorRail) return;
@@ -965,7 +1091,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     // Sync specRef immediately so rapid back-to-back edits (slider/color) do not
     // push duplicate pre-edit snapshots before React re-renders.
     const prev = specRef.current;
-    if(sectionInsertCommitRef.current)next=attachNewSectionElement(prev,next,sectionInsertCommitRef.current);
+    if (sectionInsertCommitRef.current)
+      next = attachNewSectionElement(prev, next, sectionInsertCommitRef.current);
     // Skip no-op pushes (e.g. color onChange + onBlur committing the same value).
     // Duplicate snapshots make Undo look broken — first pop restores an identical draft.
     try {
@@ -1014,10 +1141,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       );
       if (nextSections.every((row, index) => row.html === sections[index]?.html)) return;
       const htmlSource = current.meta?.htmlSource
-        ? replaceHtmlBody(
-            current.meta.htmlSource,
-            nextSections.map((row) => row.html).join('\n'),
-          )
+        ? replaceHtmlBody(current.meta.htmlSource, nextSections.map((row) => row.html).join('\n'))
         : '';
       pushHistory({
         ...current,
@@ -1038,80 +1162,91 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setInspectorTab((tab) => (tab === 'add' ? 'content' : tab));
   }, []);
 
-  const load = useCallback(async (opts?: { discardLocal?: boolean }) => {
-    setError(null);
-    const data = await apiClient<PagePayload>(`/landing-pages/${pageId}`, { cache: 'no-store' });
-    setPage(data);
-    // Loaded from DB — persist-normalized (no edge whitespace junk).
-    const persisted = healTextLayerCoordinates(sanitizeLandingPagePersistSpec(data.draftSpec));
-    const upgraded = specWithEditableHtmlSections(persisted);
-    const loaded = upgraded
-      ? healTextLayerCoordinates(sanitizeLandingPagePersistSpec(upgraded))
-      : persisted;
-    specRef.current = loaded;
-    setSpec(loaded);
-    setHtmlNode(null);
-    const firstBlockId = loaded.blocks?.[0]?.id;
-    if (firstBlockId) selectCanvas({ blockId: firstBlockId, element: 'section' });
-    else setCanvasSelection({ ids: [], primaryId: null });
-    historyRef.current = [];
-    futureRef.current = [];
-    inlineHistStarted.current = false;
-    gestureHistStarted.current = false;
-    setHistoryNav({ undo: false, redo: false });
-    dirtyRef.current = Boolean(upgraded);
-    // Seed from stored meta — resetting to 0 makes every save STALE vs DB and hangs "Đang lưu…".
-    const serverRevision = readClientRevision(loaded);
-    revisionRef.current = serverRevision + (upgraded ? 1 : 0);
-    ackedRevisionRef.current = serverRevision;
-    // Discard only after the user chooses the server and it loads successfully.
-    if (opts?.discardLocal) clearLocalLandingDraft(pageId);
-    const localDraft = opts?.discardLocal ? null : readLocalLandingDraft(pageId);
-    const recovery = decideDraftRecovery({ serverRevision, serverSpec: persisted, local: localDraft });
-    setPendingLocalDraft(null);
-    if (recovery === 'restore-local' && localDraft) {
-      try {
-        const restoredBase = healTextLayerCoordinates(sanitizeLandingPagePersistSpec(localDraft.spec));
-        const restoredUpgrade = specWithEditableHtmlSections(restoredBase);
-        const restored = restoredUpgrade
-          ? healTextLayerCoordinates(sanitizeLandingPagePersistSpec(restoredUpgrade))
-          : restoredBase;
-        specRef.current = restored;
-        setSpec(restored);
-        revisionRef.current = localDraft.clientRevision;
-        ackedRevisionRef.current = localDraft.baseRevision;
-        dirtyRef.current = true;
-        setSaveMsg('Đã khôi phục bản nháp chưa kịp lưu (mất mạng hoặc đóng tab)');
-      } catch {
+  const load = useCallback(
+    async (opts?: { discardLocal?: boolean }) => {
+      setError(null);
+      const data = await apiClient<PagePayload>(`/landing-pages/${pageId}`, { cache: 'no-store' });
+      setPage(data);
+      // Loaded from DB — persist-normalized (no edge whitespace junk).
+      const persisted = healTextLayerCoordinates(sanitizeLandingPagePersistSpec(data.draftSpec));
+      const upgraded = specWithEditableHtmlSections(persisted);
+      const loaded = upgraded
+        ? healTextLayerCoordinates(sanitizeLandingPagePersistSpec(upgraded))
+        : persisted;
+      specRef.current = loaded;
+      setSpec(loaded);
+      setHtmlNode(null);
+      const firstBlockId = loaded.blocks?.[0]?.id;
+      if (firstBlockId) selectCanvas({ blockId: firstBlockId, element: 'section' });
+      else setCanvasSelection({ ids: [], primaryId: null });
+      historyRef.current = [];
+      futureRef.current = [];
+      inlineHistStarted.current = false;
+      gestureHistStarted.current = false;
+      setHistoryNav({ undo: false, redo: false });
+      dirtyRef.current = Boolean(upgraded);
+      // Seed from stored meta — resetting to 0 makes every save STALE vs DB and hangs "Đang lưu…".
+      const serverRevision = readClientRevision(loaded);
+      revisionRef.current = serverRevision + (upgraded ? 1 : 0);
+      ackedRevisionRef.current = serverRevision;
+      // Discard only after the user chooses the server and it loads successfully.
+      if (opts?.discardLocal) clearLocalLandingDraft(pageId);
+      const localDraft = opts?.discardLocal ? null : readLocalLandingDraft(pageId);
+      const recovery = decideDraftRecovery({
+        serverRevision,
+        serverSpec: persisted,
+        local: localDraft,
+      });
+      setPendingLocalDraft(null);
+      if (recovery === 'restore-local' && localDraft) {
+        try {
+          const restoredBase = healTextLayerCoordinates(
+            sanitizeLandingPagePersistSpec(localDraft.spec),
+          );
+          const restoredUpgrade = specWithEditableHtmlSections(restoredBase);
+          const restored = restoredUpgrade
+            ? healTextLayerCoordinates(sanitizeLandingPagePersistSpec(restoredUpgrade))
+            : restoredBase;
+          specRef.current = restored;
+          setSpec(restored);
+          revisionRef.current = localDraft.clientRevision;
+          ackedRevisionRef.current = localDraft.baseRevision;
+          dirtyRef.current = true;
+          setSaveMsg('Đã khôi phục bản nháp chưa kịp lưu (mất mạng hoặc đóng tab)');
+        } catch {
+          clearLocalLandingDraft(pageId);
+        }
+      } else if (recovery === 'conflict' && localDraft) {
+        // Keep the server visible, but pause writes while the local copy awaits a
+        // decision. In particular, an HTML upgrade must not replace it in storage.
+        dirtyRef.current = false;
+        setPendingLocalDraft(localDraft);
+        setSaveMsg(
+          'Có bản nháp chưa được xác nhận lưu trên máy này và server đã thay đổi. Bản server đang mở.',
+        );
+      } else if (localDraft) {
         clearLocalLandingDraft(pageId);
       }
-    } else if (recovery === 'conflict' && localDraft) {
-      // Keep the server visible, but pause writes while the local copy awaits a
-      // decision. In particular, an HTML upgrade must not replace it in storage.
-      dirtyRef.current = false;
-      setPendingLocalDraft(localDraft);
-      setSaveMsg('Có bản nháp chưa được xác nhận lưu trên máy này và server đã thay đổi. Bản server đang mở.');
-    } else if (localDraft) {
-      clearLocalLandingDraft(pageId);
-    }
-    autosaveInflightRef.current = false;
-    autosaveQueuedRef.current = false;
-    pendingAutosaveRef.current = null;
-    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
-    saveConflictRef.current = recovery === 'conflict';
-    setSaveConflict(recovery === 'conflict');
-    // After first paint: hug free-section chrome to painted content (fixes legacy
-    // frames that floated over / cut through neighbouring sections).
-    requestAnimationFrame(() => {
+      autosaveInflightRef.current = false;
+      autosaveQueuedRef.current = false;
+      pendingAutosaveRef.current = null;
+      if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+      saveConflictRef.current = recovery === 'conflict';
+      setSaveConflict(recovery === 'conflict');
+      // After first paint: hug free-section chrome to painted content (fixes legacy
+      // frames that floated over / cut through neighbouring sections).
       requestAnimationFrame(() => {
-        try {
-          healFreeSectionFramesToContent();
-        } catch {
-          /* ignore heal errors */
-        }
+        requestAnimationFrame(() => {
+          try {
+            healFreeSectionFramesToContent();
+          } catch {
+            /* ignore heal errors */
+          }
+        });
       });
-    });
-  }, [pageId]);
+    },
+    [pageId],
+  );
 
   useEffect(() => {
     void load().catch((e) => setError(e instanceof Error ? e.message : 'Load failed'));
@@ -1125,7 +1260,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setResolvingConflict(true);
     try {
       await load({ discardLocal: true });
-      setSaveMsg('Đã tải bản mới nhất từ server — chỉnh sửa chưa lưu trước đó (nếu có) đã bị bỏ qua');
+      setSaveMsg(
+        'Đã tải bản mới nhất từ server — chỉnh sửa chưa lưu trước đó (nếu có) đã bị bỏ qua',
+      );
     } catch (e) {
       setSaveMsg(e instanceof Error ? e.message : 'Tải bản mới nhất thất bại — thử lại');
     } finally {
@@ -1154,7 +1291,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       const restored = healTextLayerCoordinates(sanitizeLandingPagePersistSpec(updated.draftSpec));
       specRef.current = restored;
       setSpec(restored);
-      const rev = typeof updated.clientRevision === 'number' ? updated.clientRevision : readClientRevision(restored);
+      const rev =
+        typeof updated.clientRevision === 'number'
+          ? updated.clientRevision
+          : readClientRevision(restored);
       revisionRef.current = rev;
       ackedRevisionRef.current = rev;
       pendingAutosaveRef.current = null;
@@ -1182,10 +1322,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   // publish/save success looked like a no-op. Auto-dismiss non-conflict messages.
   useEffect(() => {
     if (!saveMsg || saveConflict || pendingLocalDraft) return;
-    const t = window.setTimeout(() => {
-      setSaveMsg('');
-      setPublishPublicPath(null);
-    }, publishPublicPath ? 12000 : 5000);
+    const t = window.setTimeout(
+      () => {
+        setSaveMsg('');
+        setPublishPublicPath(null);
+      },
+      publishPublicPath ? 12000 : 5000,
+    );
     return () => window.clearTimeout(t);
   }, [saveMsg, saveConflict, pendingLocalDraft, publishPublicPath]);
 
@@ -1204,19 +1347,29 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   const flushCanvasEdit = useCallback(() => {
     const active = document.activeElement;
-    if (active instanceof HTMLElement && active.closest('[data-lp-inline-editing="1"], [data-lp-inspector]')) active.blur();
+    if (
+      active instanceof HTMLElement &&
+      active.closest('[data-lp-inline-editing="1"], [data-lp-inspector]')
+    )
+      active.blur();
     setSpec(specRef.current);
   }, []);
 
-  const changeViewport = useCallback((next: Viewport) => {
-    flushCanvasEdit();
-    setViewport(next);
-  }, [flushCanvasEdit]);
+  const changeViewport = useCallback(
+    (next: Viewport) => {
+      flushCanvasEdit();
+      setViewport(next);
+    },
+    [flushCanvasEdit],
+  );
 
-  const onPreviewChange = useCallback((on: boolean) => {
-    flushCanvasEdit();
-    setFullscreenPreview(on);
-  }, [flushCanvasEdit]);
+  const onPreviewChange = useCallback(
+    (on: boolean) => {
+      flushCanvasEdit();
+      setFullscreenPreview(on);
+    },
+    [flushCanvasEdit],
+  );
 
   const canvasScrollRef = useRef<HTMLDivElement>(null);
 
@@ -1236,7 +1389,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   useEffect(() => {
     // Initial editor view only; rotation and subsequent device switches keep the user's choice.
-    setViewport(window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1280 ? 'tablet' : 'desktop');
+    setViewport(
+      window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1280 ? 'tablet' : 'desktop',
+    );
   }, []);
 
   const [builderChromeTop, setBuilderChromeTop] = useState(112);
@@ -1248,7 +1403,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const observer = new ResizeObserver(sync);
     observer.observe(canvas);
     window.addEventListener('resize', sync);
-    return () => { observer.disconnect(); window.removeEventListener('resize', sync); };
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', sync);
+    };
   }, [page, fullscreenPreview]);
 
   // Mobile: force docked (no floating/drag).
@@ -1261,7 +1419,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const clampFloatingPosition = useCallback((x: number, y: number, panelW = 320, panelH = 480) => {
     const pad = 8;
     const maxX = Math.max(pad, window.innerWidth - Math.min(panelW, window.innerWidth - pad) - pad);
-    const maxY = Math.max(pad, window.innerHeight - Math.min(panelH, window.innerHeight - pad) - pad);
+    const maxY = Math.max(
+      pad,
+      window.innerHeight - Math.min(panelH, window.innerHeight - pad) - pad,
+    );
     return {
       x: Math.min(Math.max(pad, x), maxX),
       y: Math.min(Math.max(pad, y), maxY),
@@ -1590,8 +1751,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         if (!res) throw lastErr instanceof Error ? lastErr : new Error('Lưu thất bại');
 
         const staleLocal = revisionRef.current > startedAtRevision;
-        const rejected = res.rejected || res.reason === 'STALE_REVISION' ||
-          res.requestId !== requestId || res.clientRevision !== startedAtRevision;
+        const rejected =
+          res.rejected ||
+          res.reason === 'STALE_REVISION' ||
+          res.requestId !== requestId ||
+          res.clientRevision !== startedAtRevision;
         pendingAutosaveRef.current = null;
         if (!rejected) {
           ackedRevisionRef.current = startedAtRevision;
@@ -1638,9 +1802,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           // Another tab can have written a different local draft under this key.
           // This ACK only covers the exact local snapshot sent by this operation.
           const local = readLocalLandingDraft(pageId);
-          if (local && local.baseRevision === request.baseRevision &&
-              local.clientRevision === startedAtRevision &&
-              JSON.stringify(local.spec) === request.localSpecJson) {
+          if (
+            local &&
+            local.baseRevision === request.baseRevision &&
+            local.clientRevision === startedAtRevision &&
+            JSON.stringify(local.spec) === request.localSpecJson
+          ) {
             clearLocalLandingDraft(pageId);
           }
         }
@@ -1743,13 +1910,17 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       const d = (e as CustomEvent<{ id: string; op: LandingPageSectionRowOp }>).detail;
       const current = specRef.current;
       const lockedHost = (b?: LandingPageBlock) =>
-        Boolean(b?.sectionPlacement && current.blocks.find((h) => h.id === b.sectionPlacement!.sectionId)?.locked);
+        Boolean(
+          b?.sectionPlacement &&
+          current.blocks.find((h) => h.id === b.sectionPlacement!.sectionId)?.locked,
+        );
       const el = current.blocks.find((b) => b.id === d?.id);
       const ref = current.blocks.find((b) => b.id === d?.op?.refId);
       if (!el || !ref || el.locked || lockedHost(el) || lockedHost(ref)) return;
       try {
         const blocks = moveIntoSectionRow(current.blocks, d.id, d.op);
-        if (blocks !== current.blocks) pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+        if (blocks !== current.blocks)
+          pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
       } catch (error) {
         setSaveMsg(error instanceof Error ? error.message : 'Chưa di chuyển được element.');
       }
@@ -1760,16 +1931,34 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   useLayoutEffect(() => {
     if (!pendingCanvasCloneRef.current) return;
-    let attempts = 0, raf = 0;
+    let attempts = 0,
+      raf = 0;
     const settle = () => {
-      const pending = pendingCanvasCloneRef.current; if (!pending) return;
-      if (pending.some(item => !findCanvasTargetNode(item.target))) { if (++attempts < 15) raf = requestAnimationFrame(settle); return; }
+      const pending = pendingCanvasCloneRef.current;
+      if (!pending) return;
+      if (pending.some((item) => !findCanvasTargetNode(item.target))) {
+        if (++attempts < 15) raf = requestAnimationFrame(settle);
+        return;
+      }
       pendingCanvasCloneRef.current = null;
-      const moves = pending.map(item => { const node = findCanvasTargetNode(item.target)!, rect = node.getBoundingClientRect(), scale = readCanvasPointerScale(node); return { target: item.target, dx: (item.left - rect.left) / scale, dy: (item.top - rect.top) / scale }; });
+      const moves = pending.map((item) => {
+        const node = findCanvasTargetNode(item.target)!,
+          rect = node.getBoundingClientRect(),
+          scale = readCanvasPointerScale(node);
+        return {
+          target: item.target,
+          dx: (item.left - rect.left) / scale,
+          dy: (item.top - rect.top) / scale,
+        };
+      });
       const next = applyCanvasMoves(specRef.current, moves, true);
-      specRef.current = next; setSpec(next); revisionRef.current += 1; dirtyRef.current = true;
+      specRef.current = next;
+      setSpec(next);
+      revisionRef.current += 1;
+      dirtyRef.current = true;
     };
-    raf = requestAnimationFrame(settle); return () => cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(settle);
+    return () => cancelAnimationFrame(raf);
   }, [spec]);
 
   // Canvas reserve after spec mutations (delete/duplicate/undo/redo/reload) is owned
@@ -1872,7 +2061,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         return;
       }
       // Let modal/menu dismissal run before the canvas handles deselection.
-      if (e.key === 'Escape' && document.querySelector('[data-lp-element-library-modal], [data-lp-form-library-modal], [data-lp-media-modal], [data-lp-section-library-modal], [data-lp-button-library-modal], [role="menu"][data-state="open"]')) return;
+      if (
+        e.key === 'Escape' &&
+        document.querySelector(
+          '[data-lp-element-library-modal], [data-lp-form-library-modal], [data-lp-media-modal], [data-lp-section-library-modal], [data-lp-button-library-modal], [role="menu"][data-state="open"]',
+        )
+      )
+        return;
       if (isEditableKeyboardTarget(e.target)) return;
       if ((e.target as HTMLElement | null)?.closest?.('[data-lp-inline-editing="1"]')) return;
       if (document.querySelector('[data-lp-html-document][data-lp-inline-editing="1"]')) return;
@@ -1896,7 +2091,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
             ? [`${selectedIdRef.current}::section`]
             : [];
         if (!keys.length) return;
-        if (keys.length > 1) { e.preventDefault(); canvasActionRef.current.deleteCanvasSelection(); return; }
+        if (keys.length > 1) {
+          e.preventDefault();
+          canvasActionRef.current.deleteCanvasSelection();
+          return;
+        }
         const sectionIds: string[] = [];
         const nested: LpSelectionTarget[] = [];
         for (const selKey of keys) {
@@ -1947,9 +2146,14 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const current = specRef.current;
     const next = {
       ...current,
-      blocks: current.blocks.map((b) => (b.id === id ? ({ ...b, ...patch } as LandingPageBlock) : b)),
+      blocks: current.blocks.map((b) =>
+        b.id === id ? ({ ...b, ...patch } as LandingPageBlock) : b,
+      ),
     };
-    const marked = markLandingPageUserEdits(next, keys.map((f) => `${id}.${f}`));
+    const marked = markLandingPageUserEdits(
+      next,
+      keys.map((f) => `${id}.${f}`),
+    );
     // Slider/color drag: one history snapshot for the whole gesture (pointerup ends it).
     if (opts?.coalesce) {
       if (!gestureHistStarted.current) {
@@ -1969,18 +2173,31 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }
 
   function updateMotion(target: LpSelectionTarget, value?: LandingPageMotion) {
-    const block = specRef.current.blocks.find(block => block.id === target.blockId);
+    const block = specRef.current.blocks.find((block) => block.id === target.blockId);
     if (!block || targetIsLocked(specRef.current, target)) return;
     const key = lpMotionLocalKey(target);
     if (JSON.stringify(readLandingPageMotion(block.style, key)) === JSON.stringify(value)) return;
-    updateBlock(block.id, { style: patchLandingPageMotion(block.style, key, value) } as Partial<LandingPageBlock>);
+    updateBlock(block.id, {
+      style: patchLandingPageMotion(block.style, key, value),
+    } as Partial<LandingPageBlock>);
   }
 
   function motionPanel() {
-    if (!selected || specRef.current.meta?.htmlSource || specRef.current.meta?.htmlSections?.length) return null;
-    const target = primaryTarget?.blockId === selected.id ? primaryTarget : { blockId: selected.id, element: selectedElement || 'section' };
-    return <LandingPageMotionPanel key={`${target.blockId}::${lpMotionLocalKey(target)}`} block={selected} target={target}
-      disabled={targetIsLocked(specRef.current, target)} onChange={updateMotion} />;
+    if (!selected || specRef.current.meta?.htmlSource || specRef.current.meta?.htmlSections?.length)
+      return null;
+    const target =
+      primaryTarget?.blockId === selected.id
+        ? primaryTarget
+        : { blockId: selected.id, element: selectedElement || 'section' };
+    return (
+      <LandingPageMotionPanel
+        key={`${target.blockId}::${lpMotionLocalKey(target)}`}
+        block={selected}
+        target={target}
+        disabled={targetIsLocked(specRef.current, target)}
+        onChange={updateMotion}
+      />
+    );
   }
 
   /** End a coalesce gesture so the next edit starts a fresh undo step. */
@@ -1995,7 +2212,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const block = current.blocks.find((b) => b.id === blockId);
     if (!block) return;
     const clamped = ensureSectionFreeLayoutHeight(clampAbsoluteFreeLayout(nextLayout));
-    const style = { ...((block.style || {}) as Record<string, unknown>) };
+    const style = { ...((block.style || {}) as LandingPageCanvasStyle) };
     const stripStyleMirror =
       style.lpRotate != null ||
       style.lpTranslateX != null ||
@@ -2022,7 +2239,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           lpTranslateY: undefined,
           transform: undefined,
         },
-      } as Partial<LandingPageBlock>;
+      };
     }
     updateBlock(blockId, patch);
   }
@@ -2051,17 +2268,6 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       seo: { ...current.seo, [field]: value },
     };
     pushHistory(markLandingPageFieldSources(next, [`seo.${field}`], 'ai'));
-  }
-
-  function blockContextSnippet(block: LandingPageBlock): string {
-    const parts: string[] = [`type=${block.type}`];
-    const rec = block as unknown as Record<string, unknown>;
-    for (const k of ['headline', 'subheadline', 'body', 'ctaLabel'] as const) {
-      if (typeof rec[k] === 'string' && (rec[k] as string).trim()) {
-        parts.push(`${k}=${String(rec[k]).slice(0, 120)}`);
-      }
-    }
-    return parts.join(' | ').slice(0, 800);
   }
 
   function addBlocks(
@@ -2177,12 +2383,14 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const styleKey = `${block.id}::headline`;
     const prevMap =
       (current.meta && typeof current.meta === 'object'
-        ? (current.meta as { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> }).inlineTextStyles
+        ? (current.meta as { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> })
+            .inlineTextStyles
         : null) || {};
     // Strip any stale element free-layout for this key — section freeLayout owns position.
     const prevEfl =
       (current.meta && typeof current.meta === 'object'
-        ? (current.meta as { elementFreeLayouts?: Record<string, LandingPageFreeLayout> }).elementFreeLayouts
+        ? (current.meta as { elementFreeLayouts?: Record<string, LandingPageFreeLayout> })
+            .elementFreeLayouts
         : null) || {};
     const nextEfl = { ...prevEfl };
     delete nextEfl[styleKey];
@@ -2228,11 +2436,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const styleKey = `${block.id}::subheadline`;
     const prevMap =
       (current.meta && typeof current.meta === 'object'
-        ? (current.meta as { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> }).inlineTextStyles
+        ? (current.meta as { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> })
+            .inlineTextStyles
         : null) || {};
     const prevEfl =
       (current.meta && typeof current.meta === 'object'
-        ? (current.meta as { elementFreeLayouts?: Record<string, LandingPageFreeLayout> }).elementFreeLayouts
+        ? (current.meta as { elementFreeLayouts?: Record<string, LandingPageFreeLayout> })
+            .elementFreeLayouts
         : null) || {};
     const nextEfl = { ...prevEfl };
     delete nextEfl[styleKey];
@@ -2279,9 +2489,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         description: '',
         icon: preset.bullet,
       })),
-      ...(asFree && freeLayout
-        ? { positionMode: 'free' as const, freeLayout }
-        : null),
+      ...(asFree && freeLayout ? { positionMode: 'free' as const, freeLayout } : null),
     };
     blocks.splice(insertAt, 0, block);
     const stylePatches: Record<string, LandingPageInlineTextStyle> = {};
@@ -2290,7 +2498,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
     const prevMap =
       (current.meta && typeof current.meta === 'object'
-        ? (current.meta as { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> }).inlineTextStyles
+        ? (current.meta as { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> })
+            .inlineTextStyles
         : null) || {};
     pushHistory(
       markLandingPageUserEdits(
@@ -2324,19 +2533,22 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const freeLayout = asFree
       ? resolveFreeLayerLayout(blocks, pos, { width: 220, height: 52 })
       : undefined;
-    const block = {
-      ...defaultBlock('CTA'),
-      type: 'CTA' as const,
+    const baseCta = defaultBlock('CTA') as LandingPageTextBlock;
+    const presetStyle: LandingPageCanvasStyle = {
+      ...(preset.style as LandingPageCanvasStyle),
+      ...(preset.style.lineHeight != null ? { lineHeight: String(preset.style.lineHeight) } : {}),
+    };
+    const block: LandingPageTextBlock = {
+      ...baseCta,
+      type: 'CTA',
       headline: '',
       subheadline: '',
       body: '',
       ctaLabel: preset.label,
       ctaUrl: '#lead-form',
-      spacing: 'none' as const,
-      style: { ...preset.style },
-      ...(asFree && freeLayout
-        ? { positionMode: 'free' as const, freeLayout }
-        : null),
+      spacing: 'none',
+      style: presetStyle,
+      ...(asFree && freeLayout ? { positionMode: 'free' as const, freeLayout } : null),
     };
     blocks.splice(insertAt, 0, block);
     // Typography extras (fontFamily / italic / underline / transform) live in
@@ -2402,16 +2614,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       imageUrl: null as string | null,
       spacing: 'none' as const,
       style,
-      ...(asFree && freeLayout
-        ? { positionMode: 'free' as const, freeLayout }
-        : null),
+      ...(asFree && freeLayout ? { positionMode: 'free' as const, freeLayout } : null),
     };
     blocks.splice(insertAt, 0, block);
     pushHistory(
-      markLandingPageUserEdits(
-        sanitizeLandingPageDraftSpec({ ...current, blocks }),
-        [`${block.id}.style`],
-      ),
+      markLandingPageUserEdits(sanitizeLandingPageDraftSpec({ ...current, blocks }), [
+        `${block.id}.style`,
+      ]),
     );
     selectCanvas({ blockId: block.id, element: 'section' });
     setSaveMsg(`Đã chèn đồ họa «${preset.label}»`);
@@ -2445,10 +2654,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     };
     blocks.splice(insertAt, 0, block);
     pushHistory(
-      markLandingPageUserEdits(
-        sanitizeLandingPageDraftSpec({ ...current, blocks }),
-        [`${block.id}.headline`, `${block.id}.fields`, `${block.id}.submitLabel`],
-      ),
+      markLandingPageUserEdits(sanitizeLandingPageDraftSpec({ ...current, blocks }), [
+        `${block.id}.headline`,
+        `${block.id}.fields`,
+        `${block.id}.submitLabel`,
+      ]),
     );
     selectCanvas({ blockId: block.id, element: 'section' });
     setSaveMsg(`Đã chèn biểu mẫu «${preset.label}»`);
@@ -2476,16 +2686,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         description: '',
         icon,
       })),
-      ...(asFree && freeLayout
-        ? { positionMode: 'free' as const, freeLayout }
-        : null),
+      ...(asFree && freeLayout ? { positionMode: 'free' as const, freeLayout } : null),
     };
     blocks.splice(insertAt, 0, block);
     pushHistory(
-      markLandingPageUserEdits(
-        sanitizeLandingPageDraftSpec({ ...current, blocks }),
-        [`${block.id}.items`],
-      ),
+      markLandingPageUserEdits(sanitizeLandingPageDraftSpec({ ...current, blocks }), [
+        `${block.id}.items`,
+      ]),
     );
     selectCanvas({
       blockId: block.id,
@@ -2494,21 +2701,24 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setSaveMsg('Đã chèn nhóm nút');
   }
 
-  function insertCountdownPreset(presetId: LandingPageCountdownLaunchStyle, pos?: LpSidebarInsertPos) {
+  function insertCountdownPreset(
+    presetId: LandingPageCountdownLaunchStyle,
+    pos?: LpSidebarInsertPos,
+  ) {
     const preset = countdownPresetById(presetId);
     if (!preset) return;
     const current = specRef.current;
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
-    const base = defaultBlock('Countdown') as LandingPageBlock;
+    const base = defaultBlock('Countdown') as LandingPageCountdownBlock;
     const patch = countdownLaunchInsertPatch(preset, (base.style || {}) as Record<string, unknown>);
     // Full-width row, same proportions as the popup artwork.
     // A free 920×420 box squashes the banner and stretches the type.
-    const block = {
+    const block: LandingPageCountdownBlock = {
       ...base,
-      ...patch,
-      positionMode: 'flow' as const,
-      spacing: 'lg' as const,
+      ...(patch as Partial<LandingPageCountdownBlock>),
+      positionMode: 'flow',
+      spacing: 'lg',
       freeLayout: undefined,
     };
     blocks.splice(insertAt, 0, block);
@@ -2617,10 +2827,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     };
     blocks.splice(insertAt, 0, block);
     pushHistory(
-      markLandingPageUserEdits(
-        sanitizeLandingPageDraftSpec({ ...current, blocks }),
-        [`${block.id}.headline`, `${block.id}.fields`, `${block.id}.submitLabel`],
-      ),
+      markLandingPageUserEdits(sanitizeLandingPageDraftSpec({ ...current, blocks }), [
+        `${block.id}.headline`,
+        `${block.id}.fields`,
+        `${block.id}.submitLabel`,
+      ]),
     );
     selectCanvas({ blockId: block.id, element: 'section' });
     formLibraryPosRef.current = null;
@@ -2664,12 +2875,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const current = specRef.current;
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, sectionLibraryPosRef.current ?? undefined);
-    const block = {
-      ...defaultBlock('Benefits'),
+    const block: LandingPageListBlock = {
+      ...(defaultBlock('Benefits') as LandingPageListBlock),
       headline: 'Section mới',
       subheadline: '',
-      items: [] as Array<{ id: string; title: string; description: string }>,
-      spacing: 'md' as const,
+      items: [],
+      spacing: 'md',
       variant: 'minimal-list',
     };
     blocks.splice(insertAt, 0, block);
@@ -2773,7 +2984,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
     updateBlock(blockId, {
       imageUrl: url,
-      imageStyle: { ...((block as { imageStyle?: Record<string, unknown> }).imageStyle || {}), alt },
+      imageStyle: {
+        ...((block as { imageStyle?: Record<string, unknown> }).imageStyle || {}),
+        alt,
+      },
       style: { ...style, lpFrame: true } as LandingPageBlock['style'],
     });
     selectCanvas({ blockId: blockId, element: 'image' });
@@ -2783,9 +2997,24 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   /** Apply media URL to selected block/item, or insert a Gallery with that image. */
   function applyMediaToSelection(item: LpMediaItem) {
     const url = item.url;
-    const pendingDrop=pickerInsertPosRef.current;
-    if(pendingDrop){
-      if(consumeDropChoice(pendingDrop,()=>{if(pendingDrop.mode==='image-target')applyBlockImage(pendingDrop.blockId,url,pendingDrop.gridIndex===undefined?undefined:{gridIndex:pendingDrop.gridIndex});else insertMediaGalleryAt({url,name:item.name},pendingDrop);})){pickerInsertPosRef.current=null;setMediaOpen(false);}
+    const pendingDrop = pickerInsertPosRef.current;
+    if (pendingDrop) {
+      if (
+        consumeDropChoice(pendingDrop, () => {
+          if (pendingDrop.mode === 'image-target')
+            applyBlockImage(
+              pendingDrop.blockId,
+              url,
+              pendingDrop.gridIndex === undefined
+                ? undefined
+                : { gridIndex: pendingDrop.gridIndex },
+            );
+          else insertMediaGalleryAt({ url, name: item.name }, pendingDrop);
+        })
+      ) {
+        pickerInsertPosRef.current = null;
+        setMediaOpen(false);
+      }
       return;
     }
     const textBoxMedia = textBoxMediaRef.current;
@@ -2825,9 +3054,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
 
     const itemMatch =
-      selectedElement && selectedElement.startsWith('item:')
-        ? selectedElement.slice(5)
-        : null;
+      selectedElement && selectedElement.startsWith('item:') ? selectedElement.slice(5) : null;
 
     if (block && 'imageUrl' in block && !itemMatch) {
       // Prefer frame/grid path when shape-only CTA is selected
@@ -2886,9 +3113,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         block.type === 'Speaker')
     ) {
       const targetId =
-        itemMatch && block.items.some((it) => it.id === itemMatch)
-          ? itemMatch
-          : block.items[0]?.id;
+        itemMatch && block.items.some((it) => it.id === itemMatch) ? itemMatch : block.items[0]?.id;
       if (targetId) {
         const items = (block.items as Array<Record<string, unknown> & { id: string }>).map((it) => {
           if (it.id !== targetId) return it;
@@ -2964,10 +3189,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     if (!shell) return;
     const pad = opts?.padding ?? SECTION_CONTENT_FIT_PADDING;
     const scale = readCanvasPointerScale(shell);
-    const needed = Math.min(
-      2400,
-      Math.max(72, measureSectionContentHeightCss(shell, scale) + pad),
-    );
+    const needed = Math.min(2400, Math.max(72, measureSectionContentHeightCss(shell, scale) + pad));
     const current = specRef.current;
     const block = current.blocks.find((b) => b.id === blockId);
     if (!block) return;
@@ -3201,11 +3423,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       setSaveMsg('Section đang khóa — mở khóa trước khi xóa');
       return;
     }
-    const removeSet = sectionElementDeletionIds(current.blocks,toRemove);
+    const removeSet = sectionElementDeletionIds(current.blocks, toRemove);
     pushHistory(
       sanitizeLandingPageDraftSpec({
         ...current,
-        blocks: removeSectionElements(current.blocks,toRemove),
+        blocks: removeSectionElements(current.blocks, toRemove),
       }),
     );
     if (
@@ -3348,14 +3570,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
       // Preserve exact visual dimensions and placement of the original box
       const origFl = (originalItem as { freeLayout?: LandingPageFreeLayout }).freeLayout;
-      const hasFree = (originalItem as { positionMode?: string }).positionMode === 'free' || Boolean(origFl);
+      const hasFree =
+        (originalItem as { positionMode?: string }).positionMode === 'free' || Boolean(origFl);
       if (hasFree || (domWidth && domWidth > 0 && domHeight && domHeight > 0)) {
         const targetWidth = origFl?.width ?? domWidth;
         const targetHeight = origFl?.height ?? domHeight;
         copy.positionMode = 'free';
         copy.freeLayout = {
-          x: Math.round(((origFl?.x ?? 0) + 24)),
-          y: Math.round(((origFl?.y ?? 0) + 24)),
+          x: Math.round((origFl?.x ?? 0) + 24),
+          y: Math.round((origFl?.y ?? 0) + 24),
           ...(targetWidth ? { width: targetWidth } : {}),
           ...(targetHeight ? { height: targetHeight, reserveHeight: targetHeight } : {}),
           ...(origFl?.rotate ? { rotate: origFl.rotate } : {}),
@@ -3380,7 +3603,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         }
       }
 
-      if (block.style?.lpMotion) nextStyle = { ...nextStyle, lpMotion: remapLandingPageMotion(block.style.lpMotion, new Map([[itemId, copy.id]]), true) };
+      if (block.style?.lpMotion)
+        nextStyle = {
+          ...nextStyle,
+          lpMotion: remapLandingPageMotion(
+            block.style.lpMotion,
+            new Map([[itemId, copy.id]]),
+            true,
+          ),
+        };
 
       // Clone meta per-item styles (inlineTextStyles, elementHidden, elementLocked, etc.)
       const meta = { ...(specRef.current.meta || {}) } as Record<string, unknown>;
@@ -3416,11 +3647,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       const next = {
         ...specRef.current,
         blocks: specRef.current.blocks.map((b) =>
-          b.id === blockId ? ({ ...b, items, ...(nextStyle ? { style: nextStyle } : {}) } as LandingPageBlock) : b,
+          b.id === blockId
+            ? ({ ...b, items, ...(nextStyle ? { style: nextStyle } : {}) } as LandingPageBlock)
+            : b,
         ),
         meta,
       };
-      pushHistory(sanitizeLandingPageDraftSpec(markLandingPageUserEdits(next, [`${blockId}.items`])));
+      pushHistory(
+        sanitizeLandingPageDraftSpec(markLandingPageUserEdits(next, [`${blockId}.items`])),
+      );
       selectCanvas({ blockId: blockId, element: `item:${copy.id}` });
       setSaveMsg('Đã nhân bản');
       return;
@@ -3433,14 +3668,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
       // Preserve exact visual dimensions and placement of the original plan box
       const origFl = (originalPlan as { freeLayout?: LandingPageFreeLayout }).freeLayout;
-      const hasFree = (originalPlan as { positionMode?: string }).positionMode === 'free' || Boolean(origFl);
+      const hasFree =
+        (originalPlan as { positionMode?: string }).positionMode === 'free' || Boolean(origFl);
       if (hasFree || (domWidth && domWidth > 0 && domHeight && domHeight > 0)) {
         const targetWidth = origFl?.width ?? domWidth;
         const targetHeight = origFl?.height ?? domHeight;
         copy.positionMode = 'free';
         copy.freeLayout = {
-          x: Math.round(((origFl?.x ?? 0) + 24)),
-          y: Math.round(((origFl?.y ?? 0) + 24)),
+          x: Math.round((origFl?.x ?? 0) + 24),
+          y: Math.round((origFl?.y ?? 0) + 24),
           ...(targetWidth ? { width: targetWidth } : {}),
           ...(targetHeight ? { height: targetHeight, reserveHeight: targetHeight } : {}),
           ...(origFl?.rotate ? { rotate: origFl.rotate } : {}),
@@ -3465,7 +3701,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         }
       }
 
-      if (block.style?.lpMotion) nextStyle = { ...nextStyle, lpMotion: remapLandingPageMotion(block.style.lpMotion, new Map([[itemId, copy.id]]), true) };
+      if (block.style?.lpMotion)
+        nextStyle = {
+          ...nextStyle,
+          lpMotion: remapLandingPageMotion(
+            block.style.lpMotion,
+            new Map([[itemId, copy.id]]),
+            true,
+          ),
+        };
 
       // Clone meta per-item styles
       const meta = { ...(specRef.current.meta || {}) } as Record<string, unknown>;
@@ -3497,11 +3741,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       const next = {
         ...specRef.current,
         blocks: specRef.current.blocks.map((b) =>
-          b.id === blockId ? ({ ...b, plans, ...(nextStyle ? { style: nextStyle } : {}) } as LandingPageBlock) : b,
+          b.id === blockId
+            ? ({ ...b, plans, ...(nextStyle ? { style: nextStyle } : {}) } as LandingPageBlock)
+            : b,
         ),
         meta,
       };
-      pushHistory(sanitizeLandingPageDraftSpec(markLandingPageUserEdits(next, [`${blockId}.plans`])));
+      pushHistory(
+        sanitizeLandingPageDraftSpec(markLandingPageUserEdits(next, [`${blockId}.plans`])),
+      );
       selectCanvas({ blockId: blockId, element: `item:${copy.id}` });
       setSaveMsg('Đã nhân bản');
     }
@@ -3540,17 +3788,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         })
       | undefined;
     if (!block) return;
-    const listKey = Array.isArray(block.items) ? 'items' : Array.isArray(block.plans) ? 'plans' : null;
+    const listKey = Array.isArray(block.items)
+      ? 'items'
+      : Array.isArray(block.plans)
+        ? 'plans'
+        : null;
     if (!listKey) return;
     const items = [...(block[listKey] as Array<{ id: string } & Record<string, unknown>>)];
     const fromIndex = items.findIndex((row) => row.id === fromItemId);
     const toIndex = items.findIndex((row) => row.id === toItemId);
-    if (
-      fromIndex < 0 ||
-      toIndex < 0 ||
-      fromIndex === toIndex ||
-      fromItemId === toItemId
-    ) {
+    if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex || fromItemId === toItemId) {
       return;
     }
     const [row] = items.splice(fromIndex, 1);
@@ -3606,15 +3853,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
             'trustPoints' in b && Array.isArray((b as { trustPoints?: string[] }).trustPoints)
               ? (b as { trustPoints: string[] }).trustPoints
               : null;
-          const prev =
-            existing && existing.length > 0 ? [...existing] : [...fallback];
+          const prev = existing && existing.length > 0 ? [...existing] : [...fallback];
           while (prev.length <= idx) prev.push(fallback[prev.length] || '');
           prev[idx] = value;
           return { ...b, trustPoints: prev } as LandingPageBlock;
         }
-        const itemM = /^(itemTitle|itemDesc|itemQuestion|itemAnswer|itemQuote|itemAuthor):(.+)$/.exec(
-          field,
-        );
+        const itemM =
+          /^(itemTitle|itemDesc|itemQuestion|itemAnswer|itemQuote|itemAuthor):(.+)$/.exec(field);
         if (itemM && 'items' in b && Array.isArray((b as { items?: unknown[] }).items)) {
           const kind = itemM[1];
           const itemId = itemM[2];
@@ -3770,7 +4015,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }
 
   function toggleElementHidden(blockId: string, field: string) {
-    if (!guardSectionUnlocked(blockId, 'Section đang khóa — mở khóa trước khi ẩn/hiện phần tử')) return;
+    if (!guardSectionUnlocked(blockId, 'Section đang khóa — mở khóa trước khi ẩn/hiện phần tử'))
+      return;
     const key = elementStyleKey(blockId, field);
     const current = specRef.current;
     const prev =
@@ -3925,9 +4171,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         body?: string;
       };
       const buttonOnly =
-        !(b.headline || '').trim() &&
-        !(b.subheadline || '').trim() &&
-        !(b.body || '').trim();
+        !(b.headline || '').trim() && !(b.subheadline || '').trim() && !(b.body || '').trim();
       if (buttonOnly) {
         dupBlock(norm.blockId, 'cta');
         return;
@@ -4021,8 +4265,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   function saveTextAsset(blockId: string, field: string) {
     const key = elementStyleKey(blockId, field);
     const map =
-      (specRef.current.meta as { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> } | undefined)
-        ?.inlineTextStyles || {};
+      (
+        specRef.current.meta as
+          { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> } | undefined
+      )?.inlineTextStyles || {};
     const style = map[key];
     const block = specRef.current.blocks.find((b) => b.id === blockId);
     if (!block || !style) {
@@ -4054,17 +4300,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   function syncDesignFromMobile(blockId: string, field: string) {
     const key = elementStyleKey(blockId, field);
-    const mobile =
-      (
-        specRef.current.meta as
-          | {
-              responsiveInlineTextStyles?: Record<
-                string,
-                Partial<Record<Viewport, LandingPageInlineTextStyle>>
-              >;
-            }
-          | undefined
-      )?.responsiveInlineTextStyles?.[key]?.mobile;
+    const mobile = (
+      specRef.current.meta as
+        | {
+            responsiveInlineTextStyles?: Record<
+              string,
+              Partial<Record<Viewport, LandingPageInlineTextStyle>>
+            >;
+          }
+        | undefined
+    )?.responsiveInlineTextStyles?.[key]?.mobile;
     if (!mobile || !Object.keys(mobile).length) {
       setSaveMsg('Không có thiết kế Mobile cho phần tử này');
       return;
@@ -4083,7 +4328,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const rec = block as unknown as Record<string, unknown>;
     const current = typeof rec[useField] === 'string' ? String(rec[useField]) : '';
     setTextAiPopover({
-      x: Math.min(anchorRect.right + 8, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 320),
+      x: Math.min(
+        anchorRect.right + 8,
+        (typeof window !== 'undefined' ? window.innerWidth : 1200) - 320,
+      ),
       y: anchorRect.top,
       blockId,
       field: useField,
@@ -4098,7 +4346,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     selectCanvas({ blockId: blockId, element: 'section' });
     requestAnimationFrame(() => {
       const safeId = blockId.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-      const root = inspectorPanelRef.current?.querySelector(`[data-inspector-block-id="${safeId}"]`);
+      const root = inspectorPanelRef.current?.querySelector(
+        `[data-inspector-block-id="${safeId}"]`,
+      );
       const btn = root?.querySelector('[data-lp-inline-ai-trigger]') as HTMLButtonElement | null;
       btn?.click();
     });
@@ -4168,7 +4418,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }
   function commitCanvasSelectionMove(moves: CanvasMove[]) {
     if (!moves.length || moves.some((move) => targetIsLocked(specRef.current, move.target))) return;
-    let edited=specRef.current;for(const move of moves){const node=findCanvasTargetNode(move.target),field=node?.getAttribute('data-lp-free-id')?.split('::').slice(1).join('::');if(field)edited=prepareFlowEdit(edited,move.target.blockId,field);}
+    let edited = specRef.current;
+    for (const move of moves) {
+      const node = findCanvasTargetNode(move.target),
+        field = node?.getAttribute('data-lp-free-id')?.split('::').slice(1).join('::');
+      if (field) edited = prepareFlowEdit(edited, move.target.blockId, field);
+    }
     pushHistory(
       markLandingPageUserEdits(
         applyCanvasMoves(edited, moves),
@@ -4198,10 +4453,21 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       x = Math.max(limit.minX * scale, Math.min(limit.maxX * scale, x));
       y = Math.max(limit.minY * scale, Math.min(limit.maxY * scale, y));
     }
-    const members=targets.map(t=>findCanvasTargetNode(t)).filter((n):n is HTMLElement=>Boolean(n));
-    const safe=protectFreeRect(first,rect,{...rect,left:rect.left+x,top:rect.top+y},{left:bounds.left,top:bounds.top,width:bounds.width,height:bounds.height},new DOMRect(0,0,0,0),1,members);
-    x=safe.left-rect.left;y=safe.top-rect.top;
-    if(Math.abs(x)<0.01&&Math.abs(y)<0.01)return;
+    const members = targets
+      .map((t) => findCanvasTargetNode(t))
+      .filter((n): n is HTMLElement => Boolean(n));
+    const safe = protectFreeRect(
+      first,
+      rect,
+      { ...rect, left: rect.left + x, top: rect.top + y },
+      { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height },
+      new DOMRect(0, 0, 0, 0),
+      1,
+      members,
+    );
+    x = safe.left - rect.left;
+    y = safe.top - rect.top;
+    if (Math.abs(x) < 0.01 && Math.abs(y) < 0.01) return;
     commitCanvasSelectionMove(
       targets.map((target) => {
         const s = readCanvasPointerScale(findCanvasTargetNode(target));
@@ -4216,7 +4482,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       !targets.length ||
       targets.some(
         (t) =>
-          !t.field || t.element === 'cta' || isItemImageField(t.field) || targetIsLocked(current, t),
+          !t.field ||
+          t.element === 'cta' ||
+          isItemImageField(t.field) ||
+          targetIsLocked(current, t),
       )
     )
       return;
@@ -4234,7 +4503,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       markLandingPageUserEdits(
         {
           ...current,
-          meta: { ...current.meta, inlineTextStyles: inline, responsiveInlineTextStyles: responsive },
+          meta: {
+            ...current.meta,
+            inlineTextStyles: inline,
+            responsiveInlineTextStyles: responsive,
+          },
         },
         targets.map((t) => `${targetKey(t)}.style`),
       ),
@@ -4303,8 +4576,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       const wholeBlock =
         isFloatingTextLayerBlock(block) ||
         (block.type === 'CTA' && !rec.headline && !rec.subheadline && !rec.body) ||
-        (!target.field &&
-          (isSectionLevelElement(target.element) || target.element === 'form'));
+        (!target.field && (isSectionLevelElement(target.element) || target.element === 'form'));
       if (wholeBlock) remove.add(block.id);
       else hidden[`${target.blockId}::${target.field || target.element}`] = true;
     }
@@ -4361,7 +4633,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         return {
           target,
           freeId,
-          z: readCanvasElementLayer(block.style as Record<string, unknown>, block.id, field) ?? index,
+          z:
+            readCanvasElementLayer(block.style as Record<string, unknown>, block.id, field) ??
+            index,
         };
       })
       .sort((a, b) => a.z - b.z);
@@ -4620,7 +4894,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       const motion = readLandingPageMotion(source.style, lpMotionLocalKey(target));
       const cleanStyle = { ...copy.style } as Record<string, unknown>;
       delete cleanStyle.lpMotion;
-      copy = { ...copy, style: patchLandingPageMotion(cleanStyle, lpMotionLocalKey(nextTarget), motion) } as LandingPageBlock;
+      copy = {
+        ...copy,
+        style: patchLandingPageMotion(cleanStyle, lpMotionLocalKey(nextTarget), motion),
+      } as LandingPageBlock;
       if (nextTarget.field)
         inline[`${copy.id}::${nextTarget.field}`] = {
           ...position.textStyle,
@@ -4645,7 +4922,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         style: {
           ...appearance,
           lpCanvasAbsolute: '1',
-          lpCanvasX:String(position.left),lpCanvasY:String(position.top),
+          lpCanvasX: String(position.left),
+          lpCanvasY: String(position.top),
           lpZIndex: String(
             Math.max(0, ...current.blocks.map((block) => Number(block.style?.lpZIndex) || 0)) +
               [...clip.positions].sort((a, b) => a.zIndex - b.zIndex).indexOf(position) +
@@ -4719,17 +4997,33 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     if (!block) return;
     const field = contextField || inspectorTextFieldKey(selectedElement, primaryTarget?.field);
     const map =
-      (specRef.current.meta as { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> } | undefined)
-        ?.inlineTextStyles || {};
+      (
+        specRef.current.meta as
+          { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> } | undefined
+      )?.inlineTextStyles || {};
     const textStyle = field ? map[`${blockId}::${field}`] : undefined;
     // Group membership, layer ranks and clone coordinates are document state, not appearance.
-    const appearance = Object.fromEntries(Object.entries(block.style || {}).filter(([key]) => !['lpElementGroups', 'lpElementLayers', 'lpZIndex', 'lpCanvasAbsolute', 'lpCanvasX', 'lpCanvasY'].includes(key)));
+    const appearance = Object.fromEntries(
+      Object.entries(block.style || {}).filter(
+        ([key]) =>
+          ![
+            'lpElementGroups',
+            'lpElementLayers',
+            'lpZIndex',
+            'lpCanvasAbsolute',
+            'lpCanvasX',
+            'lpCanvasY',
+          ].includes(key),
+      ),
+    );
     styleClipboardRef.current = {
       style: appearance,
       background: block.background ?? null,
       imageStyle: {
-        ...(((block as { imageStyle?: Record<string, unknown> }).imageStyle ||
-          {}) as Record<string, unknown>),
+        ...(((block as { imageStyle?: Record<string, unknown> }).imageStyle || {}) as Record<
+          string,
+          unknown
+        >),
       },
       inlineTextStyle: textStyle ? { ...textStyle } : undefined,
     };
@@ -4745,7 +5039,18 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const key = field ? `${blockId}::${field}` : null;
     const patch: Partial<LandingPageBlock> = {};
     if (clip.style) {
-      const documentStyle = Object.fromEntries(Object.entries(current.blocks.find(b => b.id === blockId)?.style || {}).filter(([key]) => ['lpElementGroups', 'lpElementLayers', 'lpZIndex', 'lpCanvasAbsolute', 'lpCanvasX', 'lpCanvasY'].includes(key)));
+      const documentStyle = Object.fromEntries(
+        Object.entries(current.blocks.find((b) => b.id === blockId)?.style || {}).filter(([key]) =>
+          [
+            'lpElementGroups',
+            'lpElementLayers',
+            'lpZIndex',
+            'lpCanvasAbsolute',
+            'lpCanvasX',
+            'lpCanvasY',
+          ].includes(key),
+        ),
+      );
       patch.style = { ...clip.style, ...documentStyle } as LandingPageBlock['style'];
     }
     if (clip.background !== undefined) patch.background = clip.background;
@@ -4761,24 +5066,35 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         [key]: { ...meta.responsiveInlineTextStyles?.[key], [viewport]: textStyle },
       };
     }
-    pushHistory(markLandingPageUserEdits({
-      ...current,
-      blocks: current.blocks.map(block => block.id === blockId ? { ...block, ...patch } as LandingPageBlock : block),
-      meta,
-    }, [`${blockId}.style`, ...(key ? [`${key}.style`] : [])]));
+    pushHistory(
+      markLandingPageUserEdits(
+        {
+          ...current,
+          blocks: current.blocks.map((block) =>
+            block.id === blockId ? ({ ...block, ...patch } as LandingPageBlock) : block,
+          ),
+          meta,
+        },
+        [`${blockId}.style`, ...(key ? [`${key}.style`] : [])],
+      ),
+    );
     setSaveMsg('Đã dán kiểu');
   }
 
   function moveContextLayer(blockId: string, direction: 'up' | 'down') {
     if (!guardSectionUnlocked(blockId)) return;
     const current = specRef.current;
-    const block = current.blocks.find(block => block.id === blockId);
-    if (!block?.sectionPlacement) { moveBlock(blockId, direction); return; }
+    const block = current.blocks.find((block) => block.id === blockId);
+    if (!block?.sectionPlacement) {
+      moveBlock(blockId, direction);
+      return;
+    }
     // Attached elements share a host; changing page order cannot change their paint order.
-    const siblings = current.blocks.filter(row => row.sectionPlacement?.sectionId === block.sectionPlacement!.sectionId)
+    const siblings = current.blocks
+      .filter((row) => row.sectionPlacement?.sectionId === block.sectionPlacement!.sectionId)
       .map((row, index) => ({ row, rank: Number(row.style?.lpZIndex) || index + 1 }))
       .sort((a, b) => a.rank - b.rank);
-    const from = siblings.findIndex(item => item.row.id === blockId);
+    const from = siblings.findIndex((item) => item.row.id === blockId);
     const to = from + (direction === 'up' ? 1 : -1);
     if (from < 0 || to < 0 || to >= siblings.length) {
       setSaveMsg(direction === 'up' ? 'Đã ở lớp trên cùng' : 'Đã ở lớp dưới cùng');
@@ -4786,35 +5102,23 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
     [siblings[from], siblings[to]] = [siblings[to]!, siblings[from]!];
     const ranks = new Map(siblings.map((item, index) => [item.row.id, index + 1]));
-    pushHistory(markLandingPageUserEdits({
-      ...current,
-      blocks: current.blocks.map(row => ranks.has(row.id)
-        ? { ...row, style: { ...row.style, lpZIndex: String(ranks.get(row.id)) } } as LandingPageBlock : row),
-    }, siblings.map(item => `${item.row.id}.style`)));
+    pushHistory(
+      markLandingPageUserEdits(
+        {
+          ...current,
+          blocks: current.blocks.map((row) =>
+            ranks.has(row.id)
+              ? ({
+                  ...row,
+                  style: { ...row.style, lpZIndex: String(ranks.get(row.id)) },
+                } as LandingPageBlock)
+              : row,
+          ),
+        },
+        siblings.map((item) => `${item.row.id}.style`),
+      ),
+    );
     setSaveMsg(direction === 'up' ? 'Đã đưa lên một lớp' : 'Đã đưa xuống một lớp');
-  }
-
-  function toggleBlockLock(blockId: string) {
-    const block = specRef.current.blocks.find((b) => b.id === blockId);
-    if (!block) return;
-    updateBlock(blockId, { locked: !block.locked } as Partial<LandingPageBlock>);
-    setSaveMsg(block.locked ? 'Đã mở khóa' : 'Đã khóa section');
-  }
-
-
-  function alignSelected(blockId: string, align: 'left' | 'center' | 'right', contextField?: string) {
-    if (!guardSectionUnlocked(blockId)) return;
-    const field = contextField || inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-    if (field) {
-      patchInlineTextStyle(blockId, field, { textAlign: align });
-      setSaveMsg(`Căn ${align}`);
-      return;
-    }
-    const block = specRef.current.blocks.find((b) => b.id === blockId);
-    if (!block) return;
-    const style = { ...((block.style || {}) as Record<string, unknown>), textAlign: align };
-    updateBlock(blockId, { style } as Partial<LandingPageBlock>);
-    setSaveMsg(`Căn ${align}`);
   }
 
   function insertSectionRelative(blockId: string, where: 'above' | 'below') {
@@ -4844,10 +5148,23 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }
 
   function openContextTextAi(mode: 'quick' | 'rewrite') {
-    const target = currentCanvasTargets()[0]; if (!target || !target.field || targetIsLocked(specRef.current, target)) return;
-    const block = specRef.current.blocks.find(b => b.id === target.blockId), node = findCanvasTargetNode(target); if (!block || !node) return;
-    const rect = node.getBoundingClientRect(), resolved = resolveFieldForContext(block, target.element, 'text', target.field);
-    setTextAiPopover({ x: rect.right + 8, y: rect.top, blockId: block.id, field: resolved.field, fieldKind: resolved.fieldKind, blockType: block.type, mode, current: readContextFieldValue(block, resolved.field) });
+    const target = currentCanvasTargets()[0];
+    if (!target || !target.field || targetIsLocked(specRef.current, target)) return;
+    const block = specRef.current.blocks.find((b) => b.id === target.blockId),
+      node = findCanvasTargetNode(target);
+    if (!block || !node) return;
+    const rect = node.getBoundingClientRect(),
+      resolved = resolveFieldForContext(block, target.element, 'text', target.field);
+    setTextAiPopover({
+      x: rect.right + 8,
+      y: rect.top,
+      blockId: block.id,
+      field: resolved.field,
+      fieldKind: resolved.fieldKind,
+      blockType: block.type,
+      mode,
+      current: readContextFieldValue(block, resolved.field),
+    });
   }
 
   function focusInlineEditField(blockId: string, field: string) {
@@ -4908,7 +5225,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     selectCanvas({ blockId: blockId, element: 'image' });
     requestAnimationFrame(() => {
       const safeId = blockId.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-      const root = inspectorPanelRef.current?.querySelector(`[data-inspector-block-id="${safeId}"]`);
+      const root = inspectorPanelRef.current?.querySelector(
+        `[data-inspector-block-id="${safeId}"]`,
+      );
       const input = root?.querySelector(
         '[data-lp-image-field] input[type="file"]',
       ) as HTMLInputElement | null;
@@ -5071,12 +5390,14 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     if (!block) return;
     const el = element || selectedElement || 'image';
     const itemId = typeof el === 'string' && el.startsWith('item:') ? el.slice(5) : null;
-    const gridIdx =
-      typeof el === 'string' && el.startsWith('grid:') ? Number(el.slice(5)) : null;
+    const gridIdx = typeof el === 'string' && el.startsWith('grid:') ? Number(el.slice(5)) : null;
 
     const readItemStyle = (): import('@marketingspa/shared').LandingPageImageStyle => {
       const row = block as LandingPageBlock & {
-        items?: Array<{ id: string; imageStyle?: import('@marketingspa/shared').LandingPageImageStyle }>;
+        items?: Array<{
+          id: string;
+          imageStyle?: import('@marketingspa/shared').LandingPageImageStyle;
+        }>;
       };
       const item = row.items?.find((it) => it.id === itemId);
       return { ...(item?.imageStyle || {}) };
@@ -5106,8 +5427,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     };
 
     const readBlockStyle = (): import('@marketingspa/shared').LandingPageImageStyle => ({
-      ...((block as { imageStyle?: import('@marketingspa/shared').LandingPageImageStyle }).imageStyle ||
-        {}),
+      ...((block as { imageStyle?: import('@marketingspa/shared').LandingPageImageStyle })
+        .imageStyle || {}),
     });
 
     const readGridStyles = (): Array<Record<string, string>> => {
@@ -5345,7 +5666,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     },
   ) {
     if (!guardSectionUnlocked(blockId, 'Section đang khóa — mở khóa trước khi kéo')) return;
-    const current = prepareFlowEdit(specRef.current,blockId,'__section');
+    const current = prepareFlowEdit(specRef.current, blockId, '__section');
     const prevBlock = current.blocks.find((b) => b.id === blockId);
     // Flow section height resize — stay in document flow; only persist minHeight.
     if (payload.positionMode === 'flow') {
@@ -5385,9 +5706,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           payload.viewport,
         )
       : null;
-    const freeLayout = ensureSectionFreeLayoutHeight(
-      clampAbsoluteFreeLayout(payload.freeLayout),
-    );
+    const freeLayout = ensureSectionFreeLayoutHeight(clampAbsoluteFreeLayout(payload.freeLayout));
     const nextBlocks = reflowFreeSectionsAfterChange(
       current.blocks,
       blockId,
@@ -5396,10 +5715,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       payload.viewport,
     );
     pushHistory(
-      markLandingPageUserEdits(
-        { ...current, blocks: nextBlocks },
-        [`${blockId}.freeLayout`],
-      ),
+      markLandingPageUserEdits({ ...current, blocks: nextBlocks }, [`${blockId}.freeLayout`]),
     );
   }
 
@@ -5414,29 +5730,36 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   ) {
     if (!guardSectionUnlocked(blockId)) return;
     const key = `${blockId}::${field}`;
-    let current = prepareFlowEdit(specRef.current,blockId,field);
-    const editedBlock=current.blocks.find(b=>b.id===blockId);
-    if(editedBlock&&!editedBlock.sectionPlacement&&isFloatingTextLayerBlock(editedBlock))current=prepareFlowEdit(current,blockId,'__section');
+    let current = prepareFlowEdit(specRef.current, blockId, field);
+    const editedBlock = current.blocks.find((b) => b.id === blockId);
+    if (editedBlock && !editedBlock.sectionPlacement && isFloatingTextLayerBlock(editedBlock))
+      current = prepareFlowEdit(current, blockId, '__section');
     const block = current.blocks.find((b) => b.id === blockId);
     if (block?.sectionPlacement) {
       const host = current.blocks.find((b) => b.id === block.sectionPlacement!.sectionId);
       if (!host || host.locked) return;
       const map = current.meta?.elementFreeLayouts || {};
       const { x, y, width, rotate } = payload.freeLayout;
-      pushHistory(markLandingPageUserEdits({
-        ...current,
-        meta: {
-          ...current.meta,
-          elementFreeLayouts: {
-            ...map,
-            [key]: {
-              x, y,
-              ...(width != null ? { width } : {}),
-              ...(rotate != null ? { rotate } : {}),
+      pushHistory(
+        markLandingPageUserEdits(
+          {
+            ...current,
+            meta: {
+              ...current.meta,
+              elementFreeLayouts: {
+                ...map,
+                [key]: {
+                  x,
+                  y,
+                  ...(width != null ? { width } : {}),
+                  ...(rotate != null ? { rotate } : {}),
+                },
+              },
             },
           },
-        },
-      }, [`${key}.freeLayout`]));
+          [`${key}.freeLayout`],
+        ),
+      );
       return;
     }
     // Text-layer sections (Heading/Paragraph): element drag moves the SECTION.
@@ -5517,7 +5840,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
     const prevMap =
       (current.meta && typeof current.meta === 'object'
-        ? (current.meta as { elementFreeLayouts?: Record<string, LandingPageFreeLayout> }).elementFreeLayouts
+        ? (current.meta as { elementFreeLayouts?: Record<string, LandingPageFreeLayout> })
+            .elementFreeLayouts
         : null) || {};
     // Text hug: never persist a locked geometric height from free-drag measure.
     const keyLooksText = !field.startsWith('__element:');
@@ -5562,8 +5886,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     ) as HTMLElement | null;
     if (shell) {
       const scale = readCanvasPointerScale(shell);
-      domNeeded =
-        measureSectionContentHeightCss(shell, scale) + SECTION_CONTENT_FIT_PADDING;
+      domNeeded = measureSectionContentHeightCss(shell, scale) + SECTION_CONTENT_FIT_PADDING;
     }
     const parent = nextBlocks.find((b) => b.id === blockId);
     const parentFree = parent
@@ -5644,7 +5967,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   ) {
     if (!guardSectionUnlocked(blockId)) return;
     const key = elementStyleKey(blockId, field);
-    const current = prepareFlowEdit(prepareFlowEdit(specRef.current,blockId,field),blockId,'__size:'+field);
+    const current = prepareFlowEdit(
+      prepareFlowEdit(specRef.current, blockId, field),
+      blockId,
+      '__size:' + field,
+    );
     const meta = (current.meta && typeof current.meta === 'object' ? current.meta : {}) as {
       inlineTextStyles?: Record<string, LandingPageInlineTextStyle>;
       elementFreeLayouts?: Record<string, LandingPageFreeLayout>;
@@ -5659,9 +5986,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       ...prev,
       width: payload.width,
       height: Math.max(28, Math.round(payload.height)),
-      ...(payload.scaleTypography &&
-      typeof payload.fontSize === 'number' &&
-      payload.fontSize > 0
+      ...(payload.scaleTypography && typeof payload.fontSize === 'number' && payload.fontSize > 0
         ? {
             fontSize: payload.fontSize,
             fontSizeUnit: 'px' as const,
@@ -5700,8 +6025,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       ) as HTMLElement | null;
       if (shell) {
         const scale = readCanvasPointerScale(shell);
-        domNeeded =
-          measureSectionContentHeightCss(shell, scale) + SECTION_CONTENT_FIT_PADDING;
+        domNeeded = measureSectionContentHeightCss(shell, scale) + SECTION_CONTENT_FIT_PADDING;
       }
       const needed = Math.max(
         parentFree.height || 0,
@@ -5757,7 +6081,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     // into the shared item freeLayout when viewport is mobile would break phones; store only
     // when desktop/tablet (item schema has single freeLayout).
     if (payload.viewport === 'mobile') return;
-    const edited = prepareFlowEdit(specRef.current,blockId,itemId);
+    const edited = prepareFlowEdit(specRef.current, blockId, itemId);
     const next = {
       ...edited,
       blocks: edited.blocks.map((b) => {
@@ -5856,7 +6180,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   const canvasHandlers: LandingPageCanvasHandlers = useMemo(
     () => ({
-      getElementLayer: (blockId, field) => readCanvasElementLayer(specRef.current.blocks.find(b => b.id === blockId)?.style as Record<string, unknown> | undefined, blockId, field),
+      getElementLayer: (blockId, field) =>
+        readCanvasElementLayer(
+          specRef.current.blocks.find((b) => b.id === blockId)?.style as
+            Record<string, unknown> | undefined,
+          blockId,
+          field,
+        ),
       selection: primaryTarget
         ? {
             blockId: primaryTarget.blockId,
@@ -5871,7 +6201,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         selectCanvasRef.current(next, opts);
       },
       onMarqueeSelect: (targets: LpSelectionTarget[], opts?: LpSelectOptions) => {
-        setCanvasSelection((prev) => applyMarqueeSelection(prev.ids, prev.primaryId, targets, opts));
+        setCanvasSelection((prev) =>
+          applyMarqueeSelection(prev.ids, prev.primaryId, targets, opts),
+        );
       },
       isSelected: (target) => {
         const element = (parseElementKey(target.element) ||
@@ -5899,9 +6231,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       isSectionPrimary: (blockId) => {
         if (!primarySelectedId) return false;
         const p = parseLpSelectionKey(primarySelectedId);
-        return Boolean(
-          p && p.blockId === blockId && isSectionLevelElement(p.element) && !p.field,
-        );
+        return Boolean(p && p.blockId === blockId && isSectionLevelElement(p.element) && !p.field);
       },
       onDeselect: () => canvasActionRef.current.deselectCanvas(),
       onFieldLive: (blockId, field, value) =>
@@ -5937,7 +6267,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         canvasActionRef.current.reorderListItem(blockId, fromItemId, toItemId),
       onInsertSidebarPreset: (payload, pos) =>
         canvasActionRef.current.insertSidebarPreset(payload, pos),
-      onApplyBlockImage: (blockId, url, opts) => { applyBlockImage(blockId, url, opts); pickerInsertPosRef.current=null; setMediaOpen(false); },
+      onApplyBlockImage: (blockId, url, opts) => {
+        applyBlockImage(blockId, url, opts);
+        pickerInsertPosRef.current = null;
+        setMediaOpen(false);
+      },
       onAi: (blockId) => canvasActionRef.current.focusInspectorAi(blockId),
       onReplaceImage: (blockId) => canvasActionRef.current.triggerReplaceImage(blockId),
       onSectionBackgroundAction: (blockId, action) =>
@@ -6034,8 +6368,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           backgroundSize: (st.backgroundSize as string) || 'cover',
           backgroundPosition: (st.backgroundPosition as string) || 'center',
           backgroundRepeat: (st.backgroundRepeat as string) || 'no-repeat',
-          transform:
-            flip.x || flip.y ? `scale(${flip.x ? -1 : 1}, ${flip.y ? -1 : 1})` : undefined,
+          transform: flip.x || flip.y ? `scale(${flip.x ? -1 : 1}, ${flip.y ? -1 : 1})` : undefined,
           zIndex: Number.isFinite(z) ? z : 0,
         };
       },
@@ -6044,7 +6377,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         if (!b) return false;
         if ('imageUrl' in b) return true;
         if (b.type === 'Gallery' || b.type === 'Product' || b.type === 'Hero') return true;
-        if (b.type === 'CTA' && isLandingPageBoxStyle(b.style as Record<string, unknown> | undefined)) {
+        if (
+          b.type === 'CTA' &&
+          isLandingPageBoxStyle(b.style as Record<string, unknown> | undefined)
+        ) {
           return true;
         }
         return false;
@@ -6065,7 +6401,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           viewport,
         );
         // Drop legacy off-canvas free coords (e.g. y=2328) so section stays visible.
-        if (resolved && (resolved.x > 2400 || resolved.y > 2400 || resolved.x < -40 || resolved.y < -40)) {
+        if (
+          resolved &&
+          (resolved.x > 2400 || resolved.y > 2400 || resolved.x < -40 || resolved.y < -40)
+        ) {
           return null;
         }
         return resolved;
@@ -6076,8 +6415,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         if (viewport === 'mobile') return null;
         const b = specRef.current.blocks.find((row) => row.id === blockId) as
           | (LandingPageBlock & {
-              items?: Array<{ id: string; positionMode?: string; freeLayout?: LandingPageFreeLayout }>;
-              plans?: Array<{ id: string; positionMode?: string; freeLayout?: LandingPageFreeLayout }>;
+              items?: Array<{
+                id: string;
+                positionMode?: string;
+                freeLayout?: LandingPageFreeLayout;
+              }>;
+              plans?: Array<{
+                id: string;
+                positionMode?: string;
+                freeLayout?: LandingPageFreeLayout;
+              }>;
             })
           | undefined;
         const item =
@@ -6085,8 +6432,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         if (!item || item.positionMode !== 'free' || !item.freeLayout) return null;
         // Reject legacy canvas-absolute saves that made cards vanish.
         const fl = item.freeLayout;
-        if (Math.abs(fl.x) > ELEMENT_FREE_MAX_X_PX || Math.abs(fl.y) > ELEMENT_FREE_MAX_Y_PX) return null;
-        return visibleStoredLayout(b,itemId,fl);
+        if (Math.abs(fl.x) > ELEMENT_FREE_MAX_X_PX || Math.abs(fl.y) > ELEMENT_FREE_MAX_Y_PX)
+          return null;
+        return visibleStoredLayout(b, itemId, fl);
       },
       onItemFreeLayoutCommit: (blockId, itemId, payload) =>
         canvasActionRef.current.commitItemFreeLayout(blockId, itemId, payload),
@@ -6098,12 +6446,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           return null;
         }
         const map =
-          (specRef.current.meta as { elementFreeLayouts?: Record<string, LandingPageFreeLayout> } | undefined)
-            ?.elementFreeLayouts || {};
+          (
+            specRef.current.meta as
+              { elementFreeLayouts?: Record<string, LandingPageFreeLayout> } | undefined
+          )?.elementFreeLayouts || {};
         const fl = map[`${blockId}::${field}`];
         if (!fl) return null;
-        if (Math.abs(fl.x) > ELEMENT_FREE_MAX_X_PX || Math.abs(fl.y) > ELEMENT_FREE_MAX_Y_PX) return null;
-        return visibleStoredLayout(block,field,fl);
+        if (Math.abs(fl.x) > ELEMENT_FREE_MAX_X_PX || Math.abs(fl.y) > ELEMENT_FREE_MAX_Y_PX)
+          return null;
+        return visibleStoredLayout(block, field, fl);
       },
       onElementFreeLayoutCommit: (blockId, field, payload) =>
         canvasActionRef.current.commitElementFreeLayout(blockId, field, payload),
@@ -6141,16 +6492,6 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     [primaryTarget, selectedElementIds, primarySelectedId, selectedElement, viewport],
   );
 
-  function setTheme(theme: LandingPageTheme) {
-    pushHistory(
-      sanitizeLandingPageDraftSpec({
-        ...specRef.current,
-        theme,
-        themeTokens: { ...LANDING_PAGE_THEME_PRESETS[theme] },
-      }),
-    );
-  }
-
   async function publish(selection?: LandingPagePublishSelection): Promise<string | null> {
     if (publishing) return null;
     if (saveConflictRef.current) {
@@ -6178,18 +6519,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           body: JSON.stringify({ clientRevision: ackedRevisionRef.current, ...selection }),
         });
       } catch (e) {
-        setSaveMsg(
-          e instanceof Error ? e.message : 'Publish thất bại — bản công khai chưa đổi',
-        );
+        setSaveMsg(e instanceof Error ? e.message : 'Publish thất bại — bản công khai chưa đổi');
         throw e;
       }
       setPage(updated);
       clearLocalLandingDraft(pageId);
-      const publicPath = updated.publicUrl || updated.publicPath || (updated.slug ? `/p/${updated.slug}` : null);
+      const publicPath =
+        updated.publicUrl || updated.publicPath || (updated.slug ? `/p/${updated.slug}` : null);
       setPublishPublicPath(publicPath);
       const fresh =
-        (updated.publicCacheRefresh?.ok ?? false) ||
-        (await revalidatePublicLandingPage(pageId));
+        (updated.publicCacheRefresh?.ok ?? false) || (await revalidatePublicLandingPage(pageId));
       setSaveMsg(
         fresh
           ? 'Đã xuất bản thành công'
@@ -6219,10 +6558,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         setSaveMsg('Không lưu kịp bản nháp — thử lại');
         return;
       }
-      await apiClient(`/landing-pages/templates/${encodeURIComponent(templateEditSlug)}/save-from-session`, {
-        method: 'POST',
-        body: JSON.stringify({ publish: publishToUsers }),
-      });
+      await apiClient(
+        `/landing-pages/templates/${encodeURIComponent(templateEditSlug)}/save-from-session`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ publish: publishToUsers }),
+        },
+      );
       setSaveMsg(
         publishToUsers
           ? 'Đã lưu và xuất bản mẫu gốc. Người dùng sẽ thấy bản mới khi tạo trang.'
@@ -6247,38 +6589,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     if (preview) preview.opener = null;
     try {
       const url = await publish(selection);
-      if (!url) throw new Error('Chưa lưu xong bản nháp. Kiểm tra thông báo lưu và thử xuất bản lại.');
+      if (!url)
+        throw new Error('Chưa lưu xong bản nháp. Kiểm tra thông báo lưu và thử xuất bản lại.');
       if (preview) {
         const target = new URL(url, window.location.origin);
         target.searchParams.set('v', String(Date.now()));
         preview.location.replace(target.toString());
       }
-    } catch (error) { if (preview) preview.close(); throw error; }
-  }
-
-  async function applyBusinessProfile(force: boolean) {
-    try {
-      setSaving(true);
-      const updated = await apiClient<PagePayload & { draftSpec: LandingPageSpec }>(
-        `/landing-pages/${pageId}/apply-business-profile`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ force, pageGoal: 'lead' }),
-        },
-      );
-      setSpec(sanitizeLandingPagePersistSpec(updated.draftSpec));
-      setPage({ ...page!, ...updated });
-      setSaveMsg(
-        force
-          ? 'Đã điền lại từ Business Profile'
-          : 'Đã dùng Business Profile (giữ phần bạn đã sửa)',
-      );
-      dirtyRef.current = true;
-      revisionRef.current += 1;
-    } catch (e) {
-      setSaveMsg(e instanceof Error ? e.message : 'Apply profile thất bại');
-    } finally {
-      setSaving(false);
+    } catch (error) {
+      if (preview) preview.close();
+      throw error;
     }
   }
 
@@ -6440,15 +6760,20 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         ['--builder-chrome-offset' as string]: `${builderChromeTop}px`,
         ['--builder-top-offset' as string]: `${builderChromeTop}px`,
         ['--lp-toolbar-h' as string]: '2.75rem',
-        ['--builder-left-offset' as string]:
-          'calc(var(--app-sidebar-width, 16rem) + 1.5rem)',
+        ['--builder-left-offset' as string]: 'calc(var(--app-sidebar-width, 16rem) + 1.5rem)',
       }}
     >
       <style>{`
         body:has([data-lp-inspector-drawer], [data-lp-media-modal], [data-lp-section-library-modal], [data-lp-button-library-modal]) [data-lp-floating-toolbar] { visibility: hidden; }
         body:has([data-lp-builder-root]) [data-lp-free-drag-handle], [data-lp-builder-root] [data-lp-resize-handle], [data-lp-builder-root] [data-lp-rotate-handle] { touch-action: none; }
       `}</style>
-      <LandingPagePublishDialog open={publishDialogOpen} pageId={pageId} publishing={publishing} onOpenChange={setPublishDialogOpen} onPublish={confirmPublish} />
+      <LandingPagePublishDialog
+        open={publishDialogOpen}
+        pageId={pageId}
+        publishing={publishing}
+        onOpenChange={setPublishDialogOpen}
+        onPublish={confirmPublish}
+      />
       {!fullscreenPreview && templateEditSlug ? (
         <div
           className="flex flex-wrap items-center gap-2 border-b border-amber-400/40 bg-amber-500/15 px-3 py-2 text-xs text-amber-100"
@@ -6456,7 +6781,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         >
           <span className="font-semibold">Đang sửa MẪU GỐC: {templateEditSlug}</span>
           <span className="hidden opacity-80 md:inline">
-            Thay đổi chỉ vào mẫu khi bạn bấm lưu. Trang của khách đã tạo trước đó không bị ảnh hưởng.
+            Thay đổi chỉ vào mẫu khi bạn bấm lưu. Trang của khách đã tạo trước đó không bị ảnh
+            hưởng.
           </span>
           <span className="ml-auto flex gap-2">
             <button
@@ -6498,38 +6824,66 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           onBack={() => router.push('/landing-pages/pages')}
           onPreviewChange={onPreviewChange}
           onViewportChange={changeViewport}
-          onOpenPanel={() => setInspectorPanelOpen(open => !open)}
+          onOpenPanel={() => setInspectorPanelOpen((open) => !open)}
           onUndo={undo}
           onRedo={redo}
           canUndo={historyNav.undo}
           canRedo={historyNav.redo}
-          onSave={() => { flushCanvasEdit(); void persist(specRef.current, page.name, { manual: true }); }}
-          onPublish={() => { flushCanvasEdit(); setOpenAfterPublish(false); setPublishDialogOpen(true); }}
+          onSave={() => {
+            flushCanvasEdit();
+            void persist(specRef.current, page.name, { manual: true });
+          }}
+          onPublish={() => {
+            flushCanvasEdit();
+            setOpenAfterPublish(false);
+            setPublishDialogOpen(true);
+          }}
           onViewLive={() => void viewLive()}
-          onTemplateContent={page.templateId && page.status !== 'ARCHIVED' && !spec.meta?.htmlSource && hasPermission(templateContentUser.data, 'lead.write')
-            ? () => { flushCanvasEdit(); setTemplateContentOpen(true); }
-            : undefined}
+          onTemplateContent={
+            page.templateId &&
+            page.status !== 'ARCHIVED' &&
+            !spec.meta?.htmlSource &&
+            hasPermission(templateContentUser.data, 'lead.write')
+              ? () => {
+                  flushCanvasEdit();
+                  setTemplateContentOpen(true);
+                }
+              : undefined
+          }
         />
       ) : null}
 
-      {templateContentOpen ? <LandingPageTemplateContentDialog
-        pageId={pageId}
-        currentSpec={spec}
-        onClose={() => setTemplateContentOpen(false)}
-        onApply={(snapshot, proposals, selectedIds, images, confirmed, urlSource) => {
-          if (saveConflict || pendingLocalDraft) throw new Error('Giải quyết xung đột bản nháp trước khi áp dụng nội dung.');
-          const outcome = applyTemplateContent(specRef.current, snapshot, proposals, selectedIds, images, confirmed);
-          if (outcome.conflicts.length) return { applied: [], conflicts: outcome.conflicts };
-          if (outcome.applied.length) {
-            if (urlSource) outcome.spec.meta = { ...outcome.spec.meta, contentSource: urlSource };
-            pushHistory(outcome.spec);
-            setSaveMsg(`Đã áp dụng ${outcome.applied.length} vị trí. Có thể hoàn tác bằng Ctrl+Z.`);
-          }
-          return outcome;
-        }}
-      /> : null}
+      {templateContentOpen ? (
+        <LandingPageTemplateContentDialog
+          pageId={pageId}
+          currentSpec={spec}
+          onClose={() => setTemplateContentOpen(false)}
+          onApply={(snapshot, proposals, selectedIds, images, confirmed, urlSource) => {
+            if (saveConflict || pendingLocalDraft)
+              throw new Error('Giải quyết xung đột bản nháp trước khi áp dụng nội dung.');
+            const outcome = applyTemplateContent(
+              specRef.current,
+              snapshot,
+              proposals,
+              selectedIds,
+              images,
+              confirmed,
+            );
+            if (outcome.conflicts.length) return { applied: [], conflicts: outcome.conflicts };
+            if (outcome.applied.length) {
+              if (urlSource) outcome.spec.meta = { ...outcome.spec.meta, contentSource: urlSource };
+              pushHistory(outcome.spec);
+              setSaveMsg(
+                `Đã áp dụng ${outcome.applied.length} vị trí. Có thể hoàn tác bằng Ctrl+Z.`,
+              );
+            }
+            return outcome;
+          }}
+        />
+      ) : null}
 
-      {!fullscreenPreview && (spec.meta?.htmlImportNotes?.length || spec.meta?.isolatedScriptCount) ? (
+      {!fullscreenPreview &&
+      (spec.meta?.htmlImportNotes?.length || spec.meta?.isolatedScriptCount) ? (
         <div
           className="border-b border-amber-500/30 bg-amber-950/80 px-4 py-2 text-xs leading-relaxed text-amber-50"
           data-lp-html-import-notes
@@ -6552,7 +6906,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               data-lp-save-conflict-toast
             >
               <span className="min-w-0 flex-1 basis-full break-words text-amber-200 sm:basis-auto">
-                {pendingLocalDraft ? 'Máy này có chỉnh sửa chưa được xác nhận lưu. Bản trên máy chủ đang mở; bạn có thể giữ lại bản máy hoặc dùng bản đã lưu.' : 'Bản nháp đã được lưu từ một tab hoặc phiên khác. Chỉnh sửa trên máy này vẫn được giữ lại; chọn bản muốn tiếp tục.'}
+                {pendingLocalDraft
+                  ? 'Máy này có chỉnh sửa chưa được xác nhận lưu. Bản trên máy chủ đang mở; bạn có thể giữ lại bản máy hoặc dùng bản đã lưu.'
+                  : 'Bản nháp đã được lưu từ một tab hoặc phiên khác. Chỉnh sửa trên máy này vẫn được giữ lại; chọn bản muốn tiếp tục.'}
               </span>
               <Button
                 size="sm"
@@ -6577,11 +6933,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           )
         : null}
 
-      {actionBarMounted &&
-      saveMsg &&
-      !saveConflict &&
-      !pendingLocalDraft &&
-      !fullscreenPreview
+      {actionBarMounted && saveMsg && !saveConflict && !pendingLocalDraft && !fullscreenPreview
         ? createPortal(
             <div
               className="fixed bottom-4 left-1/2 z-[58] flex max-w-[min(92vw,32rem)] -translate-x-1/2 items-center gap-2 rounded-xl border border-emerald-500/35 bg-zinc-950 px-3 py-2 text-xs text-emerald-100 shadow-lg"
@@ -6659,8 +7011,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                 onRedo={redo}
                 canUndo={historyNav.undo}
                 canRedo={historyNav.redo}
-                onSave={() => { flushCanvasEdit(); void persist(specRef.current, page.name, { manual: true }); }}
-                onPublish={() => { flushCanvasEdit(); setOpenAfterPublish(false); setPublishDialogOpen(true); }}
+                onSave={() => {
+                  flushCanvasEdit();
+                  void persist(specRef.current, page.name, { manual: true });
+                }}
+                onPublish={() => {
+                  flushCanvasEdit();
+                  setOpenAfterPublish(false);
+                  setPublishDialogOpen(true);
+                }}
                 onViewLive={() => void viewLive()}
               />
               <div
@@ -6672,20 +7031,25 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               >
                 <LandingPageCanvasZoomLayer>
                   {viewport === 'desktop' ? (
-                  <LandingPagePreviewViewport>
-                  <LandingPageRenderer
-                    spec={spec}
-                    viewport={viewport}
-                    mode="preview"
-                    className="mx-auto w-full"
-                  />
-                  </LandingPagePreviewViewport>
-                  ) : (
-                  <LandingPageDeviceFrame device={viewport} chrome={false}>
                     <LandingPagePreviewViewport>
-                      <LandingPageRenderer spec={spec} viewport={viewport} mode="preview" className="mx-auto w-full" />
+                      <LandingPageRenderer
+                        spec={spec}
+                        viewport={viewport}
+                        mode="preview"
+                        className="mx-auto w-full"
+                      />
                     </LandingPagePreviewViewport>
-                  </LandingPageDeviceFrame>
+                  ) : (
+                    <LandingPageDeviceFrame device={viewport} chrome={false}>
+                      <LandingPagePreviewViewport>
+                        <LandingPageRenderer
+                          spec={spec}
+                          viewport={viewport}
+                          mode="preview"
+                          className="mx-auto w-full"
+                        />
+                      </LandingPagePreviewViewport>
+                    </LandingPageDeviceFrame>
                   )}
                 </LandingPageCanvasZoomLayer>
               </div>
@@ -6710,7 +7074,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               <div className="mb-3 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
                 {doctorError}
                 <div className="mt-2">
-                  <Button size="sm" variant="outline" disabled={doctorBusy} onClick={() => void runPageDoctor()}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={doctorBusy}
+                    onClick={() => void runPageDoctor()}
+                  >
                     Thử lại
                   </Button>
                 </div>
@@ -6732,7 +7101,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                       </span>{' '}
                       <span className="opacity-50">({f.score})</span>
                       <div className="opacity-80">{f.message}</div>
-                      {f.suggestion ? <div className="text-amber-200/80">{f.suggestion}</div> : null}
+                      {f.suggestion ? (
+                        <div className="text-amber-200/80">{f.suggestion}</div>
+                      ) : null}
                     </div>
                   ))}
                 </div>
@@ -6764,7 +7135,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                       </label>
                     ))}
                     {!doctorReport.patches?.length ? (
-                      <p className="opacity-60">Không có patch tự động — chỉnh thủ công theo gợi ý.</p>
+                      <p className="opacity-60">
+                        Không có patch tự động — chỉnh thủ công theo gợi ý.
+                      </p>
                     ) : null}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -6780,7 +7153,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                     </Button>
                   </div>
                   {doctorReport.warnings?.length ? (
-                    <p className="mt-2 text-[10px] opacity-50">{doctorReport.warnings.join(' · ')}</p>
+                    <p className="mt-2 text-[10px] opacity-50">
+                      {doctorReport.warnings.join(' · ')}
+                    </p>
                   ) : null}
                 </div>
               </div>
@@ -6792,1888 +7167,2583 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       {/* Left sidebar removed — Layers / Theme / Add / AI live on right Inspector rail (+ Thành phần / Thiết kế tổng thể). */}
 
       {!fullscreenPreview ? (
-      <div
-        className={
-          // max-lg rows: canvas gets the leftover viewport (scrollport); inspector keeps 70vh.
-          // Without 1fr on the canvas row, both rows size to content → canvas never overflows
-          // and overscroll-none blocks wheel chaining — same dead-wheel symptom as desktop.
-          // Rail mode: reserve a right spacer so fixed Inspector does not cover the LP preview
-          // (editor viewport only — does not mutate freeLayout / zoom store / device viewport).
-          'relative grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] gap-2 overscroll-none ' +
-          (useInspectorRail
-            ? 'grid-cols-[minmax(0,1fr)_auto] gap-x-0'
-            : 'grid-cols-[minmax(0,1fr)]')
-        }
-        data-lp-builder-layout
-        data-lp-fixed-panels="1"
-        data-lp-mobile-overflow-guard="1"
-        data-lp-inspector-mode={inspectorMode}
-        data-lp-inspector-dock={useInspectorRail ? (inspectorPanelOpen ? 'open' : 'rail') : undefined}
-        style={{
-          ['--builder-top-offset' as string]: '6.75rem',
-          ['--builder-left-offset' as string]:
-            'calc(var(--app-sidebar-width, 16rem) + 1.5rem)',
-          ...(useInspectorRail
-            ? {
-                ['--lp-inspector-dock-w' as string]: `${inspectorDockReservePx(
-                  inspectorPanelOpen,
-                  inspectorPanelWidthPx,
-                )}px`,
-              }
-            : null),
-        }}
-      >
-        <LandingPageSidebarDropIndicator />
-        {elementLibraryError && !elementLibraryPicker && (mediaOpen || sectionLibraryOpen || buttonLibraryOpen || formLibraryOpen) ? (
-          <p role="alert" className="fixed left-1/2 top-6 z-[260] max-w-[90vw] -translate-x-1/2 rounded-lg border border-red-200 bg-red-50 px-5 py-3 text-sm text-red-800 shadow-lg">{elementLibraryError}</p>
-        ) : null}
-        <LandingPageElementLibraryModal picker={elementLibraryPicker} error={elementLibraryError} onClose={closeElementLibrary}
-          onTitle={preset=>chooseElementPreset(pos=>insertTitlePreset(preset,pos))}
-          onParagraph={preset=>chooseElementPreset(pos=>insertParagraphPreset(preset,pos))}
-          onList={preset=>chooseElementPreset(pos=>insertListPreset(preset,pos))}
-          onBox={preset=>chooseElementPreset(pos=>insertBoxPreset(preset,pos))}
-          onForm={preset=>chooseElementPreset(pos=>insertFormPreset(preset,pos))}
-          onBlock={type=>chooseElementPreset(pos=>insertBlockTypeAt(type,pos))}
-          onCountdown={(id)=>insertCountdownFromLibrary(id)}
-          onMedia={()=>{setElementLibraryPicker(null);setMediaOpen(true);}}
-        />
-        <LandingPageMediaModal
-          open={mediaOpen}
-          pageId={pageId}
-          onClose={() => {
-            textBoxMediaRef.current = null;
-            sectionMediaRef.current = null;
-            pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-            setMediaOpen(false);
-          }}
-          onUse={(item) => applyMediaToSelection(item)}
-        />
-
-        <LandingPageSectionLibraryModal
-          open={sectionLibraryOpen}
-          onClose={() => {
-            setSectionLibraryOpen(false);
-            sectionLibraryPosRef.current = null;
-            pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-          }}
-          onInsertTemplate={id=>consumeDropChoice(sectionLibraryPosRef.current,()=>insertLibrarySectionTemplate(id))}
-          onInsertBlank={()=>consumeDropChoice(sectionLibraryPosRef.current,insertBlankSection)}
-          pageTheme={spec.theme}
-          pageThemeTokens={spec.themeTokens}
-        />
-
-        <LandingPageButtonLibraryModal
-          open={buttonLibraryOpen}
-          onClose={() => {
-            setButtonLibraryOpen(false);
-            buttonLibraryPosRef.current = null;
-            pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-          }}
-          onInsertTemplate={id=>consumeDropChoice(buttonLibraryPosRef.current,()=>insertLibraryButtonTemplate(id))}
-        />
-
-        <LandingPageFormLibraryModal
-          open={formLibraryOpen}
-          onClose={() => {
-            setFormLibraryOpen(false);
-            formLibraryPosRef.current = null;
-            pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-          }}
-          onInsertTemplate={template=>consumeDropChoice(formLibraryPosRef.current,()=>insertLibraryFormTemplate(template))}
-        />
-
-        {textAiPopover ? (
-          <LpCanvasAiQuickPopover
-            state={textAiPopover}
-            pageId={pageId}
-            onClose={() => setTextAiPopover(null)}
-            onApply={(value, mode) => {
-              applyContextAiField(textAiPopover.blockId, textAiPopover.field, value, mode);
-              setTextAiPopover(null);
-            }}
-          />
-        ) : null}
-
-        <div
-          ref={canvasScrollRef}
-          className={
-            'relative z-0 h-full min-h-0 min-w-0 max-h-full overflow-y-auto overscroll-contain border border-white/10 bg-neutral-950/40 [transform:translateZ(0)] ' +
-            (viewport === 'desktop' ? 'rounded-none p-0 ' : 'rounded-lg p-3 ') +
-            'overflow-x-auto ' +
-            LP_THIN_SCROLL
-          }
-          data-lp-canvas-scroll
-          data-lp-canvas-below-toolbar="1"
-          data-lp-viewport-min="360"
-          data-lp-viewport={viewport}
-          data-lp-mobile-touch-safe={viewport === 'mobile' ? '1' : undefined}
-          data-lp-canvas-scroll-mode="internal"
-          data-lp-toolbar-anchor="1"
-          style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y' }}
-          onWheel={(e) => {
-            handleCanvasZoomWheel(e);
-          }}
-          onClick={(e) => {
-            // Tap empty canvas chrome → deselect (blocks stopPropagation).
-            if (e.target === e.currentTarget) deselectCanvas();
-          }}
-        >
-          <div
-            data-lp-canvas-backdrop
-            className={viewport !== 'desktop' ? 'min-h-[560px]' : undefined}
-            onClick={(e) => {
-              if ((e.target as HTMLElement).closest?.('[data-lp-html-document]')) return;
-              if ((e.target as HTMLElement).closest?.('[data-lp-block-id]')) return;
-              if ((e.target as HTMLElement).closest?.('[data-lp-device-screen]')) return;
-              setHtmlNode(null);
-              deselectCanvas();
-            }}
-          >
-            <LandingPageCanvasZoomLayer>
-            <LandingPageCanvasContextMenu
-              actions={{
-                pageId,
-                selectedBlock: selected,
-                selectedElement,
-                selectionCount: selectionTargets.length,
-                grouped: Boolean(activeCanvasGroup),
-                canGroupSelection,
-                canCopySelection: selectionCanSerialize || (selectionTargets.length === 1 && isSectionLevelElement(selectionTargets[0]!.element)),
-                canDuplicateSelection: selectionTargets.length === 1 || selectionCanSerialize,
-                canLayerSelection: selectionTargets.length === 1 || canGroupSelection,
-                canAlignSelection: canGroupSelection,
-                canEditSelection: !selectionHasLocked,
-                selectionLocked: selectionAllLocked,
-                boxSelectionCount: contextBoxTargets.length,
-                onSelectAllInBox: selectAllInContextBox,
-                onGroupSelection: groupCanvasSelection,
-                onUngroupSelection: ungroupCanvasSelection,
-                canPasteBlock: canvasClipboardCompatible(),
-                canPasteStyle: Boolean(styleClipboardRef.current),
-                onSelectFromTarget: contextSelectTarget,
-                onClearSelection: () => { setContextBoxTargets([]); deselectCanvas(); },
-                onUndo: () => undo(),
-                onRedo: () => redo(),
-                onDuplicate: duplicateCanvasSelection,
-                onDelete: deleteCanvasSelection,
-                onCopyBlock: copyCanvasSelection,
-                onPasteBlock: pasteCanvasSelection,
-                onCopyStyle: copyStyleToClipboard,
-                onPasteStyle: pasteStyleFromClipboard,
-                onMoveLayer: moveCanvasSelectionLayer,
-                onToggleLock: toggleCanvasSelectionLock,
-                onAlign: alignCanvasSelection,
-                onToggleGroup: groupCanvasSelection,
-                onInsertSection: insertSectionRelative,
-                onReplaceImage: (blockId) => {
-                  selectCanvas({ blockId: blockId, element: 'image' });
-                  setMediaOpen(true);
-                },
-                onImageFit: setImageFit,
-                onFocusInlineEdit: focusInlineEditField,
-                onFocusButtonLink: focusButtonLink,
-                onApplyField: applyContextAiField,
-              }}
-            >
-              {viewport === 'desktop' ? (
-                <LandingPagePreviewViewport>
-                <LandingPageRenderer
-                  spec={spec}
-                  viewport={viewport}
-                  interactive
-                  selectedBlockId={selectedBlockId}
-                  onSelectBlock={(id) => {
-                    setSelectedBlockId(id);
-                  }}
-                  canvas={canvasHandlers}
-                  onHtmlSourceChange={applyHtmlSource}
-                  onHtmlSectionChange={applyHtmlSection}
-                  htmlSelectedNodeId={htmlNode?.id ?? null}
-                  onHtmlSelectNode={selectHtmlNode}
-                  onHtmlBindPatch={(patch) => {
-                    htmlPatchRef.current = patch;
-                  }}
-                />
-                </LandingPagePreviewViewport>
-              ) : (
-                <LandingPageDeviceFrame device={viewport}>
-                  <LandingPagePreviewViewport>
-                  <LandingPageRenderer
-                    spec={spec}
-                    viewport={viewport}
-                    interactive
-                    selectedBlockId={selectedBlockId}
-                    onSelectBlock={(id) => {
-                      setSelectedBlockId(id);
-                    }}
-                    canvas={canvasHandlers}
-                    onHtmlSourceChange={applyHtmlSource}
-                  onHtmlSectionChange={applyHtmlSection}
-                    htmlSelectedNodeId={htmlNode?.id ?? null}
-                    onHtmlSelectNode={selectHtmlNode}
-                    onHtmlBindPatch={(patch) => {
-                      htmlPatchRef.current = patch;
-                    }}
-                  />
-                  </LandingPagePreviewViewport>
-                </LandingPageDeviceFrame>
-              )}
-              {multiSelection && <LandingPageGroupSelection targets={selectionTargets} spec={spec} grouped={Boolean(activeCanvasGroup)} canGroup={canGroupSelection} onCommit={commitCanvasSelectionMove} onGroup={groupCanvasSelection} onUngroup={ungroupCanvasSelection} />}
-            </LandingPageCanvasContextMenu>
-            </LandingPageCanvasZoomLayer>
-          </div>
-          {/* Zoom chrome hidden — canvas zoom/scale still active via wheel + internal store. */}
-        </div>
-
-        {!fullscreenPreview ? (
-          <LandingPageElementVerticalToolbar
-            enabled={!multiSelection}
-            canvasRootRef={canvasScrollRef}
-            primaryTarget={primaryTarget}
-            onSelect={(t) =>
-              selectCanvas({
-                blockId: t.blockId,
-                element: t.element,
-                field: t.field,
-              })
-            }
-            onSave={saveTargetToSavedLibrary}
-            onDuplicate={duplicateToolbarTarget}
-            onDelete={deleteToolbarTarget}
-            sectionLocked={id => isSectionLocked(id) || Boolean(primaryTarget && primaryTarget.blockId === id && targetIsLocked(specRef.current, primaryTarget))}
-          />
-        ) : null}
-
         <div
           className={
-            !inspectorDesktop
-              ? // Compact inspector uses a modal drawer, without reserving canvas height.
-                'hidden'
-              : inspectorMode === 'docked'
-                ? // Desktop docked: layout spacer for fixed portal Inspector.
-                  // Width tracks panel open/close so canvas scrollport shrinks —
-                  // zoom layer ResizeObserver reflows preview width only (no spec).
-                  'pointer-events-none relative min-h-0 h-full shrink-0'
-                : 'hidden'
+            // max-lg rows: canvas gets the leftover viewport (scrollport); inspector keeps 70vh.
+            // Without 1fr on the canvas row, both rows size to content → canvas never overflows
+            // and overscroll-none blocks wheel chaining — same dead-wheel symptom as desktop.
+            // Rail mode: reserve a right spacer so fixed Inspector does not cover the LP preview
+            // (editor viewport only — does not mutate freeLayout / zoom store / device viewport).
+            'relative grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] gap-2 overscroll-none ' +
+            (useInspectorRail
+              ? 'grid-cols-[minmax(0,1fr)_auto] gap-x-0'
+              : 'grid-cols-[minmax(0,1fr)]')
           }
-          aria-hidden={!inspectorDesktop ? undefined : true}
-          data-lp-inspector-slot
-          data-lp-inspector-slot-mode={inspectorMode}
-          data-lp-inspector-dock-spacer={useInspectorRail ? '1' : undefined}
-          style={
-            useInspectorRail
-              ? {
-                  width: 'var(--lp-inspector-dock-w)',
-                  transition: 'width 200ms ease',
-                }
-              : undefined
-          }
-        />
-        {(actionBarMounted && inspectorDesktop
-          ? document.body
-          : !inspectorDesktop ? dockedInspectorHost : null)
-          ? createPortal(
-        <div
-          className={useInspectorRail ? 'pointer-events-auto flex flex-row-reverse items-stretch gap-2' : undefined}
-          data-lp-inspector-shell={useInspectorRail ? '1' : undefined}
-          data-lp-inspector-panel-open={useInspectorRail ? (inspectorPanelOpen ? '1' : '0') : undefined}
-          onPointerDown={useInspectorRail ? (e) => e.stopPropagation() : undefined}
-          onMouseDown={useInspectorRail ? (e) => e.stopPropagation() : undefined}
-          style={
-            useInspectorRail
-              ? {
-                  position: 'fixed',
-                  top: builderChromeTop,
-                  right: '0.75rem',
-                  height: `calc(100dvh - ${builderChromeTop}px - 0.5rem)`,
-                  maxHeight: `calc(100dvh - ${builderChromeTop}px - 0.5rem)`,
-                  zIndex: 56,
-                }
-              : { display: 'contents' }
-          }
-        >
-          {useInspectorRail ? (
-            <LandingPageInspectorRail
-              active={inspectorActiveRail}
-              onSelect={handleInspectorRailSelect}
-            />
-          ) : null}
-        <aside
-          ref={inspectorPanelRef}
-          className={
-            inspectorDesktop
-              ? 'flex w-[320px] min-w-[320px] shrink-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0A3D30] shadow-2xl'
-              : 'flex h-full max-h-full min-h-0 w-full min-w-0 flex-col rounded-lg border border-white/10 bg-[#0A3D30]'
-          }
-          data-lp-inspector
-          data-lp-inspector-fixed="1"
+          data-lp-builder-layout
+          data-lp-fixed-panels="1"
+          data-lp-mobile-overflow-guard="1"
           data-lp-inspector-mode={inspectorMode}
-          data-lp-inspector-tab={inspectorTab}
-          data-lp-inspector-canvas-first="1"
-          data-lp-inspector-viewport-fit="1"
-          onPointerDown={(e) => e.stopPropagation()}
-          onMouseDown={(e) => e.stopPropagation()}
-          style={
-            inspectorDesktop
-              ? useInspectorRail
-                ? inspectorPanelOpen
-                  ? {
-                      width: inspectorPanelWidthPx,
-                      height: '100%',
-                      maxHeight: '100%',
-                    }
-                  : { display: 'none' }
-                : inspectorMode === 'floating'
-                  ? {
-                      position: 'fixed',
-                      left: floatingPosition.x,
-                      top: floatingPosition.y,
-                      width: INSPECTOR_PANEL_WIDTH,
-                      zIndex: 60,
-                      maxHeight: `min(calc(100dvh - ${Math.max(0, floatingPosition.y)}px - 0.5rem), calc(100dvh - 0.75rem))`,
-                    }
-                  : {
-                      position: 'fixed',
-                      top: 'var(--builder-top-offset, 6.75rem)',
-                      right: '0.75rem',
-                      width: INSPECTOR_PANEL_WIDTH,
-                      height: 'calc(100dvh - var(--builder-top-offset, 6.75rem) - 0.5rem)',
-                      maxHeight: 'calc(100dvh - var(--builder-top-offset, 6.75rem) - 0.5rem)',
-                      zIndex: 56,
-                    }
-              : {
-                  height: '100%',
-                  maxHeight: '100%',
-                }
+          data-lp-inspector-dock={
+            useInspectorRail ? (inspectorPanelOpen ? 'open' : 'rail') : undefined
           }
+          style={{
+            ['--builder-top-offset' as string]: '6.75rem',
+            ['--builder-left-offset' as string]: 'calc(var(--app-sidebar-width, 16rem) + 1.5rem)',
+            ...(useInspectorRail
+              ? {
+                  ['--lp-inspector-dock-w' as string]: `${inspectorDockReservePx(
+                    inspectorPanelOpen,
+                    inspectorPanelWidthPx,
+                  )}px`,
+                }
+              : null),
+          }}
         >
-          <div
-            className="z-10 shrink-0 space-y-1.5 border-b border-white/10 bg-[#0A3D30]/95 px-3 pb-1.5 pt-2 backdrop-blur-sm"
-            data-lp-inspector-sticky
-          >
-          <div
-            ref={inspectorDragHandleRef}
-            data-lp-inspector-header
-            data-lp-inspector-drag-handle={
-              inspectorMode === 'floating' && inspectorDesktop ? '1' : undefined
-            }
-            className={
-              'flex shrink-0 items-center gap-2 ' +
-              (inspectorMode === 'floating' && inspectorDesktop
-                ? 'cursor-grab active:cursor-grabbing select-none'
-                : '')
-            }
-            onPointerDown={onInspectorDragPointerDown}
-          >
-            {useInspectorRail || !inspectorDesktop ? (
-              <>
-                <div
-                  className="min-w-0 flex-1 truncate text-sm font-semibold text-white"
-                  data-lp-inspector-title
-                  title={inspectorPanelTitle}
-                >
-                  {inspectorPanelTitle}
-                </div>
-                <button
-                  type="button"
-                  data-lp-inspector-close
-                  title="Đóng panel"
-                  aria-label="Đóng panel"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 text-xs text-white/80 hover:bg-white/10"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setInspectorPanelOpen(false);
-                  }}
-                >
-                  ✕
-                </button>
-              </>
-            ) : (
-              <>
-                <div className="text-xs font-semibold uppercase opacity-60">Inspector</div>
-                <button
-                  type="button"
-                  data-lp-inspector-expand
-                  title={
-                    inspectorMode === 'docked'
-                      ? 'Phóng sidebar (floating)'
-                      : 'Gắn lại sidebar (docked)'
-                  }
-                  className="ml-auto hidden rounded border border-white/15 px-1.5 py-0.5 text-[10px] text-white/80 hover:bg-white/10 lg:inline-flex"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleInspectorMode();
-                  }}
-                >
-                  {inspectorMode === 'docked' ? 'Phóng' : 'Gắn'}
-                </button>
-              </>
-            )}
-          </div>
-          {!useInspectorRail ? (
-          <div className="flex gap-1 rounded-lg border border-white/10 p-0.5" data-lp-inspector-tabs>
-            {(
-              [
-                { id: 'add' as const, label: 'Thêm' },
-                { id: 'design' as const, label: 'Thiết kế' },
-                { id: 'content' as const, label: 'Nội dung' },
-                { id: 'advanced' as const, label: 'Nâng cao' },
-                { id: 'page-theme' as const, label: 'Tổng thể' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                data-lp-inspector-tab-btn={tab.id}
-                className={`min-h-11 min-w-0 flex-1 rounded-md px-1 py-1.5 text-[11px] font-medium transition ${
-                  (tab.id === 'page-theme' ? inspectorRailSurface === 'page-theme' : inspectorRailSurface !== 'page-theme' && inspectorTab === tab.id)
-                    ? 'bg-white/15 text-white'
-                    : 'text-white/55 hover:bg-white/5 hover:text-white/80'
-                }`}
-                onClick={() => {
-                  setInspectorRailSurface(tab.id === 'page-theme' ? 'page-theme' : 'element');
-                  if (tab.id !== 'page-theme') setInspectorTab(tab.id);
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-          ) : null}
-          </div>
-
-          <div
-            className={
-              (useInspectorRail && inspectorRailSurface === 'add-components') ||
-              inspectorTab === 'add'
-                ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
-                : 'min-h-0 flex-1 space-y-2.5 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-2 ' +
-                  LP_THIN_SCROLL
-            }
-            data-lp-inspector-scroll
-            data-lp-inspector-add-components={
-              (useInspectorRail && inspectorRailSurface === 'add-components') ||
-              inspectorTab === 'add'
-                ? '1'
-                : undefined
-            }
-            onPointerDown={(e) => e.stopPropagation()}
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-          {multiSelection ? <CanvasMultiInspector count={selectionTargets.length} allText={selectionAllText} grouped={Boolean(activeCanvasGroup)} canGroup={canGroupSelection} locked={selectionHasLocked} onGroup={groupCanvasSelection} onUngroup={ungroupCanvasSelection} onStyle={patchCanvasSelectionStyle} onMove={moveCanvasSelectionBy} /> : <>
-          {primaryTarget?.field && !isItemImageField(primaryTarget.field) && !htmlInspectorActive && inspectorRailSurface === 'element' && <div data-lp-context-text-actions className="flex flex-wrap gap-1.5 rounded-lg border border-white/10 p-2 text-xs">
-            <button type="button" className="rounded border border-white/20 px-2 py-1.5" data-lp-text-action="ai-quick" disabled={selectionHasLocked} onClick={() => openContextTextAi('quick')}>✨ AI nhập nhanh</button>
-            <button type="button" className="rounded border border-white/20 px-2 py-1.5" data-lp-text-action="ai-rewrite" disabled={selectionHasLocked} onClick={() => openContextTextAi('rewrite')}>✨ AI viết lại</button>
-            <button type="button" className="rounded border border-white/20 px-2 py-1.5" data-lp-text-action="edit" disabled={selectionHasLocked} onClick={() => focusInlineEditField(primaryTarget.blockId, primaryTarget.field!)}>Sửa text</button>
-            <button type="button" className="rounded border border-white/20 px-2 py-1.5" data-lp-text-action="copy-style" onClick={() => copyStyleToClipboard(primaryTarget.blockId, primaryTarget.field)}>Sao chép kiểu</button>
-            {styleClipboardRef.current && <button type="button" className="rounded border border-white/20 px-2 py-1.5" data-lp-text-action="paste-style" disabled={selectionHasLocked} onClick={() => pasteStyleFromClipboard(primaryTarget.blockId, primaryTarget.field)}>Dán kiểu</button>}
-          </div>}
-
-
-          {((useInspectorRail && inspectorRailSurface === 'add-components') ||
-            (!useInspectorRail && inspectorTab === 'add')) ? (
-            <LandingPageAddComponentsPanel
-              key={addPanelNonce}
-              initialRootMode={addPanelInitial.rootMode}
-              initialAddTab={addPanelInitial.addTab}
-              initialSubView={addPanelInitial.subView}
-              onAddBlock={addBlock}
-              onAddBlocks={addBlocks}
-              onOpenMediaLibrary={() => setMediaOpen(true)}
-              onOpenSectionLibrary={() => openSectionLibrary(null)}
-              onOpenButtonLibrary={() => openButtonLibrary(null)}
-              onOpenFormLibrary={() => openFormLibrary(null)}
-              onOpenCountdownLibrary={() => openCountdownLibrary(null)}
-              onInsertTitlePreset={(preset) => {
-                const pos = pickerInsertPosRef.current ?? undefined;
-                pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-                insertTitlePreset(preset, pos);
-              }}
-              onInsertParagraphPreset={(preset) => {
-                const pos = pickerInsertPosRef.current ?? undefined;
-                pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-                insertParagraphPreset(preset, pos);
-              }}
-              onInsertListPreset={(preset) => {
-                const pos = pickerInsertPosRef.current ?? undefined;
-                pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-                insertListPreset(preset, pos);
-              }}
-              onInsertButtonPreset={(preset) => {
-                const pos = pickerInsertPosRef.current ?? undefined;
-                pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-                insertButtonPreset(preset, pos);
-              }}
-              onInsertButtonGroupPreset={(preset) => {
-                const pos = pickerInsertPosRef.current ?? undefined;
-                pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-                insertButtonGroupPreset(preset, pos);
-              }}
-              onInsertBoxPreset={(preset) => {
-                const pos = pickerInsertPosRef.current ?? undefined;
-                pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-                insertBoxPreset(preset, pos);
-              }}
-              onInsertFormPreset={(preset) => {
-                const pos = pickerInsertPosRef.current ?? undefined;
-                pickerInsertPosRef.current = null;
-            setElementLibraryError('');
-                insertFormPreset(preset, pos);
-              }}
-              blocks={spec.blocks}
-              selectedBlockId={selectedId}
-              onSelectBlock={(id) => {
-                selectCanvas({ blockId: id, element: 'section' }, { keepAddPanel: true });
-              }}
-              onReorderBlocks={(fromIndex, toIndex) => {
-                // Indices belong to the rendered list; resolve its stable IDs,
-                // then let the shared handler reorder the latest live draft.
-                const moving = spec.blocks[fromIndex];
-                const target = spec.blocks[toIndex];
-                if (!moving || !target) return;
-                canvasActionRef.current.reorderBlockById(moving.id, target.id);
-              }}
-              onDupBlock={dupBlock}
-              onRemoveBlock={removeBlock}
-            />
-          ) : null}
-
-          {inspectorRailSurface === 'page-theme' ? (
-            <LandingPageInspectorGlobalDesign
-              spec={spec}
-              productName={page?.name}
-              onChange={(next) => {
-                const current = specRef.current;
-                pushHistory(
-                  sanitizeLandingPageDraftSpec({
-                    ...current,
-                    theme: next.theme,
-                    themeTokens: next.themeTokens,
-                    meta: {
-                      ...(current.meta || {}),
-                      ...(next.meta || {}),
-                      themePreset: next.meta?.themePreset ?? current.meta?.themePreset,
-                      themeUserLocked: true,
-                    },
-                  }),
-                );
-              }}
-            />
-          ) : null}
-
-          {htmlInspectorActive && htmlNode && inspectorRailSurface !== 'page-theme' && inspectorRailSurface !== 'add-components' ? (
-            <LandingPageHtmlInspector
-              node={htmlNode}
-              tab={inspectorTab}
-              onLive={(patch) => {
-                if (selectedBlockId && specRef.current.blocks.find((block) => block.id === selectedBlockId)?.locked) {
-                  return;
-                }
-                const next = htmlPatchRef.current?.(htmlNode.id, patch, false);
-                if (next) setHtmlNode(next);
-              }}
-              onCommit={(patch) => {
-                if (selectedBlockId && specRef.current.blocks.find((block) => block.id === selectedBlockId)?.locked) {
-                  setSaveMsg('Section đang khóa — mở khóa trước khi chỉnh sửa');
-                  return;
-                }
-                const next = htmlPatchRef.current?.(htmlNode.id, patch, true);
-                if (next) setHtmlNode(next);
-              }}
-            />
-          ) : null}
-
-          {!htmlInspectorActive && selected &&
-          inspectorRailSurface !== 'page-theme' && inspectorRailSurface !== 'add-components' &&
-          (inspectorTab === 'design' || inspectorTab === 'content') ? motionPanel() : null}
-
-          {!htmlInspectorActive && isButtonInspector &&
-          selected &&
-          (!useInspectorRail ||
-            (inspectorRailSurface !== 'page-theme' &&
-              inspectorRailSurface !== 'add-components')) &&
-          (useInspectorRail || inspectorTab !== 'add') ? (
-            <LandingPageButtonInspector
-              block={selected}
-              labelField={
-                inspectorTextFieldKey(selectedElement, primaryTarget?.field) || 'ctaLabel'
-              }
-              textStyle={(() => {
-                const field =
-                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) || 'ctaLabel';
-                const map =
-                  (
-                    spec.meta as
-                      | { inlineTextStyles?: Record<string, LandingPageInlineTextStyle> }
-                      | undefined
-                  )?.inlineTextStyles || {};
-                return map[`${selected.id}::${field}`] || null;
-              })()}
-              isHidden={(() => {
-                const field =
-                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) || 'ctaLabel';
-                const key = elementStyleKey(selected.id, field);
-                return Boolean(
-                  (spec.meta as { elementHidden?: Record<string, boolean> } | undefined)
-                    ?.elementHidden?.[key],
-                );
-              })()}
-              isLocked={(() => {
-                const field =
-                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) || 'ctaLabel';
-                if (isSectionLocked(selected.id)) return true;
-                const key = elementStyleKey(selected.id, field);
-                return Boolean(
-                  (spec.meta as { elementLocked?: Record<string, boolean> } | undefined)
-                    ?.elementLocked?.[key],
-                );
-              })()}
-              onUpdateBlock={updateBlock}
-              onPatchTextStyle={(patch) => {
-                const field =
-                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) || 'ctaLabel';
-                canvasActionRef.current.patchInlineTextStyle(selected.id, field, patch);
-              }}
-              onLiveLabel={(value) => {
-                const field =
-                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) || 'ctaLabel';
-                canvasActionRef.current.updateBlockFieldLive(selected.id, field, value);
-              }}
-              onCommitLabel={(value) => {
-                const field =
-                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) || 'ctaLabel';
-                canvasActionRef.current.updateBlockFieldCommit(selected.id, field, value);
-              }}
-              onToggleHidden={() => {
-                const field =
-                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) || 'ctaLabel';
-                canvasActionRef.current.toggleElementHidden(selected.id, field);
-              }}
-              onToggleLock={() => {
-                const field =
-                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) || 'ctaLabel';
-                canvasActionRef.current.toggleElementLock(selected.id, field);
-              }}
-            />
-          ) : null}
-
-          {!htmlInspectorActive && isIconInspector &&
-          selected &&
-          (!useInspectorRail ||
-            (inspectorRailSurface !== 'page-theme' &&
-              inspectorRailSurface !== 'add-components')) &&
-          (useInspectorRail || inspectorTab !== 'add') ? (
-            <LandingPageIconInspector
-              block={selected}
-              elementKey={
-                typeof selectedElement === 'string' &&
-                selectedElement.startsWith('item:trust-icon-')
-                  ? selectedElement
-                  : typeof primaryTarget?.field === 'string' &&
-                      primaryTarget.field.startsWith('item:trust-icon-')
-                    ? primaryTarget.field
-                    : typeof primaryTarget?.element === 'string' &&
-                        primaryTarget.element.startsWith('item:trust-icon-')
-                      ? primaryTarget.element
-                      : null
-              }
-              onUpdateBlock={updateBlock}
-            />
-          ) : null}
-
-          {!htmlInspectorActive && !isButtonInspector &&
-          !isIconInspector &&
-          (!useInspectorRail ||
-            (inspectorRailSurface !== 'page-theme' &&
-              inspectorRailSurface !== 'add-components')) &&
-          inspectorTab === 'content' ? (
-          <div className="space-y-3" data-lp-inspector-content data-lp-canvas-first="1" data-lp-context-aware="1">
-          {(() => {
-            const ctx = resolveInspectorContext(selected, selectedElement, primaryTarget?.field);
-            const el = selectedElement;
-            const isItemEl = typeof el === 'string' && el.startsWith('item:');
-            return (
-              <>
-          {!selected ? (
-            <InspectorEmptyHint>Chọn một phần tử trên canvas.</InspectorEmptyHint>
-          ) : (
-            <div
-              className="space-y-2"
-              data-inspector-block-id={selected.id}
-              data-selected-block-id={selectedBlockId || ''}
-              data-lp-content-focus={ctx.dataAttr}
-              data-lp-context={ctx.dataAttr}
+          <LandingPageSidebarDropIndicator />
+          {elementLibraryError &&
+          !elementLibraryPicker &&
+          (mediaOpen || sectionLibraryOpen || buttonLibraryOpen || formLibraryOpen) ? (
+            <p
+              role="alert"
+              className="fixed left-1/2 top-6 z-[260] max-w-[90vw] -translate-x-1/2 rounded-lg border border-red-200 bg-red-50 px-5 py-3 text-sm text-red-800 shadow-lg"
             >
-              {!useInspectorRail ? (
-                <div className="flex items-center justify-between gap-2">
-                  <div className="text-sm font-medium">{ctx.label}</div>
-                  {ctx.kind === 'section' ||
-                  ctx.kind === 'form' ||
-                  ctx.kind === 'video' ||
-                  ctx.kind === 'countdown' ? (
-                    <label className="flex items-center gap-1.5 text-[11px] opacity-80">
-                      <input
-                        type="checkbox"
-                        checked={selected.enabled}
-                        onChange={(e) => updateBlock(selected.id, { enabled: e.target.checked })}
-                      />
-                      Hiện
-                    </label>
-                  ) : null}
-                </div>
-              ) : null}
+              {elementLibraryError}
+            </p>
+          ) : null}
+          <LandingPageElementLibraryModal
+            picker={elementLibraryPicker}
+            error={elementLibraryError}
+            onClose={closeElementLibrary}
+            onTitle={(preset) => chooseElementPreset((pos) => insertTitlePreset(preset, pos))}
+            onParagraph={(preset) =>
+              chooseElementPreset((pos) => insertParagraphPreset(preset, pos))
+            }
+            onList={(preset) => chooseElementPreset((pos) => insertListPreset(preset, pos))}
+            onBox={(preset) => chooseElementPreset((pos) => insertBoxPreset(preset, pos))}
+            onForm={(preset) => chooseElementPreset((pos) => insertFormPreset(preset, pos))}
+            onBlock={(type) => chooseElementPreset((pos) => insertBlockTypeAt(type, pos))}
+            onCountdown={(id) => insertCountdownFromLibrary(id)}
+            onMedia={() => {
+              setElementLibraryPicker(null);
+              setMediaOpen(true);
+            }}
+          />
+          <LandingPageMediaModal
+            open={mediaOpen}
+            pageId={pageId}
+            onClose={() => {
+              textBoxMediaRef.current = null;
+              sectionMediaRef.current = null;
+              pickerInsertPosRef.current = null;
+              setElementLibraryError('');
+              setMediaOpen(false);
+            }}
+            onUse={(item) => applyMediaToSelection(item)}
+          />
 
-              <LandingPageInspectorElementActions
-                hideVisibilityControls={useInspectorRail}
-                contextKind={ctx.kind}
-                sectionLocked={isSectionLocked(selected.id)}
-                allowSectionReorder={
-                  ctx.kind === 'section' || ctx.kind === 'form' || ctx.kind === 'video' || ctx.kind === 'countdown'
-                }
-                canReplaceImage={(() => {
-                  const b = selected;
-                  if ('imageUrl' in b) return true;
-                  if (b.type === 'Gallery' || b.type === 'Product' || b.type === 'Hero') return true;
-                  if (b.type === 'CTA' && isLandingPageBoxStyle(b.style as Record<string, unknown> | undefined)) {
-                    return true;
-                  }
-                  return false;
-                })()}
-                isTextHidden={(() => {
-                  const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                if (selected.type === 'Header' && field === 'body') return null;
-                  if (!field) return false;
-                  const key = elementStyleKey(selected.id, field);
-                  return Boolean(
-                    (spec.meta as { elementHidden?: Record<string, boolean> } | undefined)?.elementHidden?.[
-                      key
-                    ],
-                  );
-                })()}
-                isTextLocked={(() => {
-                  const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                  if (!field) return false;
-                  if (isSectionLocked(selected.id)) return true;
-                  const key = elementStyleKey(selected.id, field);
-                  return Boolean(
-                    (spec.meta as { elementLocked?: Record<string, boolean> } | undefined)?.elementLocked?.[
-                      key
-                    ],
-                  );
-                })()}
-                onMoveUp={() => canvasActionRef.current.moveBlock(selected.id, 'up')}
-                onMoveDown={() => canvasActionRef.current.moveBlock(selected.id, 'down')}
-                onDuplicate={() => {
-                  const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                  const itemM =
-                    field &&
-                    /^(?:itemTitle|itemDesc|itemQuestion|itemAnswer|itemQuote|itemAuthor|planName|planPrice|planCta|fieldLabel):(.+)$/.exec(
-                      field,
-                    );
-                  if (itemM?.[1]) {
-                    canvasActionRef.current.dupItem(selected.id, itemM[1]);
-                    return;
-                  }
-                  const el = selectedElement;
-                  const prefer =
-                    el === 'headline' ||
-                    el === 'subheadline' ||
-                    el === 'body' ||
-                    el === 'cta' ||
-                    (typeof el === 'string' && el.startsWith('item:'))
-                      ? el
-                      : undefined;
-                  canvasActionRef.current.dupBlock(selected.id, prefer);
-                }}
-                onDelete={() => canvasActionRef.current.removeBlock(selected.id)}
-                onAi={
-                  ctx.kind === 'section' || ctx.kind === 'form'
-                    ? () => canvasActionRef.current.focusInspectorAi(selected.id)
-                    : undefined
-                }
-                onReplaceImage={() => canvasActionRef.current.triggerReplaceImage(selected.id)}
-                onCopy={() => canvasActionRef.current.copyBlockToClipboard(selected.id)}
-                onCopyStyle={() => canvasActionRef.current.copyStyleToClipboard(selected.id)}
-                onSaveAsset={() => {
-                  const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                  if (field) canvasActionRef.current.saveTextAsset(selected.id, field);
-                }}
-                onSyncFromMobile={() => {
-                  const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                  if (field) canvasActionRef.current.syncDesignFromMobile(selected.id, field);
-                }}
-                onToggleHidden={() => {
-                  const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                  if (field) canvasActionRef.current.toggleElementHidden(selected.id, field);
-                }}
-                onToggleLock={() => {
-                  const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                  if (field) canvasActionRef.current.toggleElementLock(selected.id, field);
-                }}
-                onAiPrompt={() => {
-                  const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                  if (!field) return;
-                  const rect =
-                    inspectorPanelRef.current?.getBoundingClientRect() ?? new DOMRect(0, 0, 320, 48);
-                  canvasActionRef.current.openTextAiPrompt(selected.id, field, rect);
-                }}
-              />
+          <LandingPageSectionLibraryModal
+            open={sectionLibraryOpen}
+            onClose={() => {
+              setSectionLibraryOpen(false);
+              sectionLibraryPosRef.current = null;
+              pickerInsertPosRef.current = null;
+              setElementLibraryError('');
+            }}
+            onInsertTemplate={(id) =>
+              consumeDropChoice(sectionLibraryPosRef.current, () =>
+                insertLibrarySectionTemplate(id),
+              )
+            }
+            onInsertBlank={() =>
+              consumeDropChoice(sectionLibraryPosRef.current, insertBlankSection)
+            }
+            pageTheme={spec.theme}
+            pageThemeTokens={spec.themeTokens}
+          />
 
-              {ctx.kind === 'card' && typeof selectedElement === 'string' && selectedElement.startsWith('item:') ? (
-                <LandingPageItemBoxPanel
-                  block={selected}
-                  itemId={selectedElement.slice('item:'.length)}
-                  resolveBlock={() => specRef.current.blocks.find((b) => b.id === selected.id) ?? selected}
-                  onUpdateBlock={updateBlock}
-                  onPickMedia={() => {
-                    const blockId = selected.id;
-                    const itemId = selectedElement.slice('item:'.length);
-                    textBoxMediaRef.current = (url) => {
-                      const current = specRef.current.blocks.find((b) => b.id === blockId);
-                      if (!current) return;
-                      const prev = readLpItemBoxes((current.style || {}) as Record<string, unknown>)[itemId] || {};
-                      updateBlock(blockId, withLpItemBox(current, itemId, { ...prev, mediaOn: true, mediaUrl: url }));
-                    };
-                    setMediaOpen(true);
-                  }}
-                />
-              ) : null}
+          <LandingPageButtonLibraryModal
+            open={buttonLibraryOpen}
+            onClose={() => {
+              setButtonLibraryOpen(false);
+              buttonLibraryPosRef.current = null;
+              pickerInsertPosRef.current = null;
+              setElementLibraryError('');
+            }}
+            onInsertTemplate={(id) =>
+              consumeDropChoice(buttonLibraryPosRef.current, () => insertLibraryButtonTemplate(id))
+            }
+          />
 
-              {selected.type === 'Header' ? (
-                <LandingPageHeaderMenuInspector
-                  block={selected}
-                  blocks={spec.blocks}
-                  rendererVersion={spec.meta?.rendererVersion}
-                  onChange={(body) => updateBlock(selected.id, { body })}
-                />
-              ) : null}
+          <LandingPageFormLibraryModal
+            open={formLibraryOpen}
+            onClose={() => {
+              setFormLibraryOpen(false);
+              formLibraryPosRef.current = null;
+              pickerInsertPosRef.current = null;
+              setElementLibraryError('');
+            }}
+            onInsertTemplate={(template) =>
+              consumeDropChoice(formLibraryPosRef.current, () =>
+                insertLibraryFormTemplate(template),
+              )
+            }
+          />
 
-              {ctx.kind === 'section' ? (
-                <LandingPageSectionSettingsPanel
-                  embedded
-                  block={selected}
-                  pageId={pageId}
-                  onUpdateBlock={updateBlock}
-                  onEndGesture={endUpdateBlockGesture}
-                  onPickImage={() => {
-                    const blockId = selected.id;
-                    sectionMediaRef.current = (url) => {
-                      const current = specRef.current.blocks.find((b) => b.id === blockId);
-                      if (!current) return;
-                      updateBlock(
-                        blockId,
-                        applySectionSettingsChange(current, { imageUrl: url, mediaOn: true, kind: 'image' }),
-                      );
-                    };
-                    setMediaOpen(true);
-                  }}
-                />
-              ) : null}
-
-              {(() => {
-                const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                if (selected.type === 'Header' && field === 'body') return null;
-                if ((ctx.kind === 'text' || ctx.kind === 'button') && field) {
-                  const textStyle =
-                    (
-                      spec.meta as
-                        | {
-                            inlineTextStyles?: Record<
-                              string,
-                              import('./landing-page-canvas-ux').LandingPageInlineTextStyle
-                            >;
-                          }
-                        | undefined
-                    )?.inlineTextStyles?.[`${selected.id}::${field}`] || null;
-                  return (
-                    <>
-                    <LandingPageInspectorTextContent
-                      block={selected}
-                      field={field}
-                      pageId={pageId}
-                      pageMeta={{
-                        category:
-                          typeof spec.meta?.category === 'string' ? spec.meta.category : null,
-                        conversionGoal:
-                          typeof spec.meta?.conversionGoal === 'string'
-                            ? spec.meta.conversionGoal
-                            : null,
-                        pageGoal:
-                          typeof spec.meta?.aiPageGoal === 'string' ? spec.meta.aiPageGoal : null,
-                        tone: typeof spec.meta?.aiTone === 'string' ? spec.meta.aiTone : null,
-                        aiTopicHint:
-                          typeof spec.meta?.aiTopicHint === 'string' ? spec.meta.aiTopicHint : null,
-                      }}
-                      onSaveTopicHint={(hint) => {
-                        const current = specRef.current;
-                        pushHistory(
-                          markLandingPageUserEdits(
-                            {
-                              ...current,
-                              meta: { ...(current.meta || {}), aiTopicHint: hint },
-                            },
-                            ['meta.aiTopicHint'],
-                          ),
-                        );
-                      }}
-                      onLive={(value) =>
-                        canvasActionRef.current.updateBlockFieldLive(selected.id, field, value)
-                      }
-                      onCommit={(value) =>
-                        canvasActionRef.current.updateBlockFieldCommit(selected.id, field, value)
-                      }
-                    />
-                    {ctx.kind === 'text' ? (
-                      <>
-                      <LandingPageInspectorTypographyPanel
-                        textStyle={textStyle}
-                        textField={field}
-                        canvasBlockId={selected.id}
-                        onPatchTextStyle={(patch) =>
-                          canvasActionRef.current.patchInlineTextStyle(selected.id, field, patch)
-                        }
-                      />
-                      <LandingPageInspectorTextBoxSizePanel
-                        textStyle={textStyle}
-                        onPatchTextStyle={(patch) =>
-                          canvasActionRef.current.patchInlineTextStyle(selected.id, field, patch)
-                        }
-                      />
-                      <LandingPageTextQuickPanel
-                        embedded
-                        open
-                        block={selected}
-                        field={field}
-                        textStyle={textStyle}
-                        onLive={(value) =>
-                          canvasActionRef.current.updateBlockFieldLive(selected.id, field, value)
-                        }
-                        onCommit={(value) =>
-                          canvasActionRef.current.updateBlockFieldCommit(selected.id, field, value)
-                        }
-                        onPatchBox={(box) =>
-                          canvasActionRef.current.patchInlineTextStyle(selected.id, field, { box })
-                        }
-                        onPickMedia={() => {
-                          const blockId = selected.id;
-                          textBoxMediaRef.current = (url) => {
-                            const map =
-                              (
-                                specRef.current.meta as
-                                  | {
-                                      inlineTextStyles?: Record<
-                                        string,
-                                        import('./landing-page-canvas-ux').LandingPageInlineTextStyle
-                                      >;
-                                    }
-                                  | undefined
-                              )?.inlineTextStyles || {};
-                            const prev = map[`${blockId}::${field}`]?.box || {};
-                            canvasActionRef.current.patchInlineTextStyle(blockId, field, {
-                              box: { ...prev, mediaOn: true, mediaUrl: url },
-                            });
-                          };
-                          setMediaOpen(true);
-                        }}
-                        onClose={() => undefined}
-                      />
-                      </>
-                    ) : null}
-                    </>
-                  );
-                }
-                if (ctx.kind === 'card' || ctx.kind === 'image') return null;
-                if (ctx.kind === 'text' || isItemEl) {
-                  return (
-                    <InspectorEmptyHint>
-                      Chọn một vùng chữ trên canvas. Tab <strong>Thiết kế</strong> cho typography.
-                    </InspectorEmptyHint>
-                  );
-                }
-                return null;
-              })()}
-
-              {ctx.kind === 'section' && selected.type === 'Hero' ? (
-                // Single column always: `sm:` is a viewport breakpoint, but this
-                // panel's own rendered width (240px docked, up to 360px mobile) is
-                // independent of viewport — sm:grid-cols-3 squeezed these fields at
-                // any browser width >= 640px regardless of the panel's real width.
-                <div className="grid gap-2 rounded border border-white/10 p-2" data-lp-hero-meta>
-                  <label className="text-xs">
-                    <span className="mb-1 block opacity-60">Ngày</span>
-                    <input
-                      className="w-full rounded border border-white/10 bg-transparent px-2 py-1.5 text-sm"
-                      value={(selected as { eventDate?: string }).eventDate || ''}
-                      onChange={(e) =>
-                        updateBlock(selected.id, { eventDate: e.target.value } as Partial<LandingPageBlock>)
-                      }
-                    />
-                  </label>
-                  <label className="text-xs">
-                    <span className="mb-1 block opacity-60">Giờ</span>
-                    <input
-                      className="w-full rounded border border-white/10 bg-transparent px-2 py-1.5 text-sm"
-                      value={(selected as { eventTime?: string }).eventTime || ''}
-                      onChange={(e) =>
-                        updateBlock(selected.id, { eventTime: e.target.value } as Partial<LandingPageBlock>)
-                      }
-                    />
-                  </label>
-                  <label className="text-xs">
-                    <span className="mb-1 block opacity-60">Hình thức</span>
-                    <input
-                      className="w-full rounded border border-white/10 bg-transparent px-2 py-1.5 text-sm"
-                      value={(selected as { eventFormat?: string }).eventFormat || ''}
-                      onChange={(e) =>
-                        updateBlock(selected.id, {
-                          eventFormat: e.target.value,
-                        } as Partial<LandingPageBlock>)
-                      }
-                    />
-                  </label>
-                </div>
-              ) : null}
-
-              {ctx.kind === 'section' &&
-              !['Hero', 'Video', 'Countdown', 'LeadForm', 'Pricing', 'FAQ', 'Benefits', 'Features', 'Testimonials', 'Process', 'Gallery', 'Product', 'Speaker'].includes(
-                selected.type,
-              ) ? (
-                <InspectorEmptyHint>
-                  Double-click chữ trên canvas. Nền / kích thước / khoảng cách: tab{' '}
-                  <strong>Thiết kế</strong>.
-                </InspectorEmptyHint>
-              ) : null}
-
-              {ctx.kind === 'image' && !isItemEl && 'imageUrl' in selected ? (
-                <LandingPageImageField
-                  pageId={pageId}
-                  label="Đổi ảnh"
-                  imageUrl={(selected as { imageUrl?: string | null }).imageUrl}
-                  imageStyle={(selected as { imageStyle?: import('@marketingspa/shared').LandingPageImageStyle })
-                    .imageStyle}
-                  onChange={({ imageUrl, imageStyle }) =>
-                    updateBlock(selected.id, { imageUrl, imageStyle } as Partial<LandingPageBlock>)
-                  }
-                />
-              ) : null}
-
-              {(ctx.kind === 'image' || ctx.kind === 'card') && isItemEl && 'items' in selected ? (
-                (() => {
-                  const itemId = String(el).slice(5);
-                  const items = (
-                    selected as {
-                      items: Array<{
-                        id: string;
-                        imageUrl?: string | null;
-                        imageStyle?: import('@marketingspa/shared').LandingPageImageStyle;
-                      }>;
-                    }
-                  ).items || [];
-                  const item = items.find((it) => it.id === itemId);
-                  if (!item) return null;
-                  // Image selection: always show replace. Card box: only when card has an image.
-                  if (ctx.kind === 'card' && !item.imageUrl && !isItemImageField(primaryTarget?.field)) {
-                    return null;
-                  }
-                  return (
-                    <LandingPageImageField
-                      pageId={pageId}
-                      label="Đổi ảnh"
-                      imageUrl={item.imageUrl}
-                      imageStyle={item.imageStyle}
-                      onChange={({ imageUrl, imageStyle }) => {
-                        const nextItems = items.map((it) =>
-                          it.id === itemId ? { ...it, imageUrl, imageStyle } : it,
-                        );
-                        updateBlock(selected.id, { items: nextItems } as Partial<LandingPageBlock>);
-                      }}
-                    />
-                  );
-                })()
-              ) : null}
-
-              {ctx.kind === 'form' ? (
-                <div className="space-y-2" data-lp-inspector-form>
-                  <p className="rounded-md border border-white/10 bg-white/5 px-2 py-1.5 text-[10px] leading-snug text-white/55">
-                    Màu nền / chữ / nút: tab <strong className="text-white/80">Thiết kế</strong>. Giữ
-                    kéo form trên canvas để di chuyển.
-                  </p>
-                  <LandingPageLeadFormFieldsInspector
-                    block={selected as import('@marketingspa/shared').LandingPageLeadFormBlock}
-                    onChange={(fields) =>
-                      updateBlock(selected.id, {
-                        fields,
-                      } as Partial<LandingPageBlock>)
-                    }
-                  />
-                  <InspectorAccordion title="CRM (Lead)" data-lp="form-crm" defaultOpen={false}>
-                    <div data-lp-inspector-crm>
-                      <LeadFormCrmInspector
-                        block={selected as import('@marketingspa/shared').LandingPageLeadFormBlock}
-                        onChange={(crm) =>
-                          updateBlock(selected.id, {
-                            crm,
-                          } as Partial<LandingPageBlock>)
-                        }
-                      />
-                    </div>
-                  </InspectorAccordion>
-                </div>
-              ) : null}
-
-              {ctx.kind === 'countdown' && selected.type === 'Countdown' ? (
-                <div className="space-y-2 rounded border border-white/10 p-2" data-lp-countdown-inspector>
-                  <div className="text-[10px] font-semibold uppercase opacity-60">Đồng hồ đếm ngược</div>
-                  <Label className="text-xs">Kết thúc lúc</Label>
-                  <Input
-                    type="datetime-local"
-                    value={(() => {
-                      const iso = (selected as { endsAt?: string }).endsAt || '';
-                      const d = Date.parse(iso);
-                      if (Number.isNaN(d)) return '';
-                      const local = new Date(d);
-                      const pad = (n: number) => String(n).padStart(2, '0');
-                      return `${local.getFullYear()}-${pad(local.getMonth() + 1)}-${pad(local.getDate())}T${pad(local.getHours())}:${pad(local.getMinutes())}`;
-                    })()}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      if (!v) return;
-                      updateBlock(selected.id, {
-                        endsAt: new Date(v).toISOString(),
-                      } as Partial<LandingPageBlock>);
-                    }}
-                  />
-                  <Label className="text-xs">Múi giờ</Label>
-                  <Input
-                    value={(selected as { timezone?: string }).timezone || 'Asia/Ho_Chi_Minh'}
-                    onChange={(e) =>
-                      updateBlock(selected.id, { timezone: e.target.value } as Partial<LandingPageBlock>)
-                    }
-                  />
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    {(
-                      [
-                        ['showDays', 'Ngày'],
-                        ['showHours', 'Giờ'],
-                        ['showMinutes', 'Phút'],
-                        ['showSeconds', 'Giây'],
-                      ] as const
-                    ).map(([key, label]) => (
-                      <label key={key} className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={(selected as Record<string, unknown>)[key] !== false}
-                          onChange={(e) =>
-                            updateBlock(selected.id, {
-                              [key]: e.target.checked,
-                            } as Partial<LandingPageBlock>)
-                          }
-                        />
-                        {label}
-                      </label>
-                    ))}
-                  </div>
-                  <Label className="text-xs">Kiểu hiển thị</Label>
-                  <select
-                    className="lp-dark-select w-full rounded-md border border-white/10 bg-zinc-900 px-2 py-1.5 text-sm text-white"
-                    value={(selected as { styleVariant?: string }).styleVariant || 'boxes'}
-                    onChange={(e) => {
-                      const nextStyle = e.target.value;
-                      const preset = countdownPresetById(nextStyle);
-                      if (preset) {
-                        const patch = countdownLaunchInsertPatch(
-                          preset,
-                          ((selected as { style?: Record<string, unknown> }).style || {}) as Record<
-                            string,
-                            unknown
-                          >,
-                        );
-                        updateBlock(selected.id, {
-                          styleVariant: patch.styleVariant,
-                          variant: patch.variant,
-                          showSignup: true,
-                          background: patch.background,
-                          style: patch.style,
-                          kicker:
-                            (selected as { kicker?: string }).kicker || patch.kicker,
-                          formHeadline:
-                            (selected as { formHeadline?: string }).formHeadline ||
-                            patch.formHeadline,
-                          submitLabel:
-                            (selected as { submitLabel?: string }).submitLabel ||
-                            patch.submitLabel,
-                        } as Partial<LandingPageBlock>);
-                        return;
-                      }
-                      updateBlock(selected.id, {
-                        styleVariant: nextStyle,
-                        showSignup: false,
-                      } as Partial<LandingPageBlock>);
-                    }}
-                  >
-                    <option value="boxes">Ô số</option>
-                    <option value="inline">Nằm ngang</option>
-                    <option value="minimal">Tối giản</option>
-                    {LP_COUNTDOWN_PRESETS.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label}
-                      </option>
-                    ))}
-                  </select>
-                  {isCountdownLaunchStyle(
-                    (selected as { styleVariant?: string }).styleVariant,
-                  ) ? (
-                    <>
-                      <Label className="text-xs">Nhãn thương hiệu</Label>
-                      <Input
-                        value={(selected as { kicker?: string }).kicker || ''}
-                        onChange={(e) =>
-                          updateBlock(selected.id, {
-                            kicker: e.target.value,
-                          } as Partial<LandingPageBlock>)
-                        }
-                      />
-                      <Label className="text-xs">Tiêu đề form</Label>
-                      <Input
-                        value={(selected as { formHeadline?: string }).formHeadline || ''}
-                        onChange={(e) =>
-                          updateBlock(selected.id, {
-                            formHeadline: e.target.value,
-                          } as Partial<LandingPageBlock>)
-                        }
-                      />
-                      <Label className="text-xs">Nút đăng ký</Label>
-                      <Input
-                        value={(selected as { submitLabel?: string }).submitLabel || ''}
-                        onChange={(e) =>
-                          updateBlock(selected.id, {
-                            submitLabel: e.target.value,
-                          } as Partial<LandingPageBlock>)
-                        }
-                      />
-                    </>
-                  ) : null}
-                  <Label className="text-xs">Khi hết giờ</Label>
-                  <select
-                    className="lp-dark-select w-full rounded-md border border-white/10 bg-zinc-900 px-2 py-1.5 text-sm text-white"
-                    value={(selected as { expireBehavior?: string }).expireBehavior || 'zero'}
-                    onChange={(e) =>
-                      updateBlock(selected.id, {
-                        expireBehavior: e.target.value,
-                      } as Partial<LandingPageBlock>)
-                    }
-                  >
-                    <option value="zero">Về 0</option>
-                    <option value="hide">Ẩn</option>
-                    <option value="message">Hiện thông báo</option>
-                    <option value="cta">Hiện nút CTA</option>
-                  </select>
-                  <Label className="text-xs">URL CTA khi hết giờ</Label>
-                  <Input
-                    value={(selected as { expireCtaUrl?: string }).expireCtaUrl || ''}
-                    onChange={(e) =>
-                      updateBlock(selected.id, {
-                        expireCtaUrl: e.target.value,
-                      } as Partial<LandingPageBlock>)
-                    }
-                  />
-                </div>
-              ) : null}
-
-              {(ctx.kind === 'video' || (selected.type === 'Video' && ['restaurant-menu-v2','local-service-v2'].includes(spec.meta?.rendererVersion || ''))) ? (
-                <div className="space-y-1.5 rounded-lg border border-white/10 p-2" data-lp-inspector-video>
-                  <div className="text-[10px] font-semibold uppercase opacity-60">Video</div>
-                  <Label className="text-xs">Nguồn video (URL)</Label>
-                  <Input
-                    value={(selected as { videoUrl?: string }).videoUrl || ''}
-                    onChange={(e) =>
-                      updateBlock(selected.id, { videoUrl: e.target.value } as Partial<LandingPageBlock>)
-                    }
-                    placeholder="https://www.youtube.com/embed/…"
-                  />
-                  {selected.type === 'Video' && ['restaurant-menu-v2','local-service-v2'].includes(spec.meta?.rendererVersion || '') ? (
-                    <LandingPageImageField pageId={pageId} label="Ảnh bìa khi chưa có video"
-                      imageUrl={selected.posterUrl}
-                      imageStyle={selected.style?.posterImageStyle as import('@marketingspa/shared').LandingPageImageStyle | undefined}
-                      onChange={({imageUrl,imageStyle})=>updateBlock(selected.id,{posterUrl:imageUrl,style:{...selected.style,posterImageStyle:imageStyle}} as Partial<LandingPageBlock>)}
-                    />
-                  ) : null}
-                </div>
-              ) : null}
-
-              {ctx.kind === 'section' && selected.type === 'Pricing' && 'plans' in selected ? (
-                <div className="space-y-2 rounded border border-white/10 p-2" data-lp-pricing-inspector>
-                  <div className="text-[10px] font-semibold uppercase opacity-60">Gói giá</div>
-                  <p className="text-[10px] opacity-45">
-                    Double-click tên / giá / nút trên canvas. Dùng tab Thiết kế cho nền &amp; khoảng
-                    cách.
-                  </p>
-                  {((selected as { plans?: Array<{ id: string; name?: string }> }).plans || []).map(
-                    (plan, i) => (
-                      <div
-                        key={plan.id}
-                        className="rounded border border-white/5 px-2 py-1.5 text-[11px] text-white/70"
-                      >
-                        Gói {i + 1}: {plan.name || '(chưa đặt tên)'}
-                      </div>
-                    ),
-                  )}
-                </div>
-              ) : null}
-            </div>
-          )}
-              </>
-            );
-          })()}
-          </div>
+          {textAiPopover ? (
+            <LpCanvasAiQuickPopover
+              state={textAiPopover}
+              pageId={pageId}
+              onClose={() => setTextAiPopover(null)}
+              onApply={(value, mode) => {
+                applyContextAiField(textAiPopover.blockId, textAiPopover.field, value, mode);
+                setTextAiPopover(null);
+              }}
+            />
           ) : null}
 
-          {!htmlInspectorActive && !isButtonInspector &&
-          !isIconInspector &&
-          (!useInspectorRail ||
-            (inspectorRailSurface !== 'page-theme' &&
-              inspectorRailSurface !== 'add-components')) &&
-          inspectorTab === 'design' ? (
-            <LandingPageInspectorDesignTab
-              selected={selected}
-              selectedElement={selectedElement}
-              selectedField={primaryTarget?.field}
-              viewport={viewport}
-              resolvedFreeLayout={resolvedSelectedFreeLayout}
-              onPatchFreeLayout={
-                selected
-                  ? (layout) => patchBlockFreeLayoutForViewport(selected.id, layout)
-                  : undefined
-              }
-              textField={inspectorTextFieldKey(selectedElement, primaryTarget?.field)}
-              textStyle={(() => {
-                const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                if (!selected || !field) return null;
-                const map =
-                  (spec.meta as { inlineTextStyles?: Record<string, import('./landing-page-canvas-ux').LandingPageInlineTextStyle> } | undefined)
-                    ?.inlineTextStyles || {};
-                return map[`${selected.id}::${field}`] || null;
-              })()}
-              themePrimary={spec.themeTokens.primary}
-              onUpdateBlock={updateBlock}
-              onPatchTextStyle={(patch) => {
-                const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                if (!selected || !field) return;
-                canvasActionRef.current.patchInlineTextStyle(selected.id, field, patch);
+          <div
+            ref={canvasScrollRef}
+            className={
+              'relative z-0 h-full min-h-0 min-w-0 max-h-full overflow-y-auto overscroll-contain border border-white/10 bg-neutral-950/40 [transform:translateZ(0)] ' +
+              (viewport === 'desktop' ? 'rounded-none p-0 ' : 'rounded-lg p-3 ') +
+              'overflow-x-auto ' +
+              LP_THIN_SCROLL
+            }
+            data-lp-canvas-scroll
+            data-lp-canvas-below-toolbar="1"
+            data-lp-viewport-min="360"
+            data-lp-viewport={viewport}
+            data-lp-mobile-touch-safe={viewport === 'mobile' ? '1' : undefined}
+            data-lp-canvas-scroll-mode="internal"
+            data-lp-toolbar-anchor="1"
+            style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y' }}
+            onWheel={(e) => {
+              handleCanvasZoomWheel(e);
+            }}
+            onClick={(e) => {
+              // Tap empty canvas chrome → deselect (blocks stopPropagation).
+              if (e.target === e.currentTarget) deselectCanvas();
+            }}
+          >
+            <div
+              data-lp-canvas-backdrop
+              className={viewport !== 'desktop' ? 'min-h-[560px]' : undefined}
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest?.('[data-lp-html-document]')) return;
+                if ((e.target as HTMLElement).closest?.('[data-lp-block-id]')) return;
+                if ((e.target as HTMLElement).closest?.('[data-lp-device-screen]')) return;
+                setHtmlNode(null);
+                deselectCanvas();
               }}
-              onThemePrimary={(color) =>
-                pushHistory(
-                  sanitizeLandingPageDraftSpec({
-                    ...spec,
-                    themeTokens: {
-                      ...spec.themeTokens,
-                      primary: color,
-                      button: color,
+            >
+              <LandingPageCanvasZoomLayer>
+                <LandingPageCanvasContextMenu
+                  actions={{
+                    pageId,
+                    selectedBlock: selected,
+                    selectedElement,
+                    selectionCount: selectionTargets.length,
+                    grouped: Boolean(activeCanvasGroup),
+                    canGroupSelection,
+                    canCopySelection:
+                      selectionCanSerialize ||
+                      (selectionTargets.length === 1 &&
+                        isSectionLevelElement(selectionTargets[0]!.element)),
+                    canDuplicateSelection: selectionTargets.length === 1 || selectionCanSerialize,
+                    canLayerSelection: selectionTargets.length === 1 || canGroupSelection,
+                    canAlignSelection: canGroupSelection,
+                    canEditSelection: !selectionHasLocked,
+                    selectionLocked: selectionAllLocked,
+                    boxSelectionCount: contextBoxTargets.length,
+                    onSelectAllInBox: selectAllInContextBox,
+                    onGroupSelection: groupCanvasSelection,
+                    onUngroupSelection: ungroupCanvasSelection,
+                    canPasteBlock: canvasClipboardCompatible(),
+                    canPasteStyle: Boolean(styleClipboardRef.current),
+                    onSelectFromTarget: contextSelectTarget,
+                    onClearSelection: () => {
+                      setContextBoxTargets([]);
+                      deselectCanvas();
                     },
-                    meta: {
-                      ...spec.meta,
-                      themePreset: 'custom',
-                      themeUserLocked: true,
+                    onUndo: () => undo(),
+                    onRedo: () => redo(),
+                    onDuplicate: duplicateCanvasSelection,
+                    onDelete: deleteCanvasSelection,
+                    onCopyBlock: copyCanvasSelection,
+                    onPasteBlock: pasteCanvasSelection,
+                    onCopyStyle: copyStyleToClipboard,
+                    onPasteStyle: pasteStyleFromClipboard,
+                    onMoveLayer: moveCanvasSelectionLayer,
+                    onToggleLock: toggleCanvasSelectionLock,
+                    onAlign: alignCanvasSelection,
+                    onToggleGroup: groupCanvasSelection,
+                    onInsertSection: insertSectionRelative,
+                    onReplaceImage: (blockId) => {
+                      selectCanvas({ blockId: blockId, element: 'image' });
+                      setMediaOpen(true);
                     },
-                  }),
+                    onImageFit: setImageFit,
+                    onFocusInlineEdit: focusInlineEditField,
+                    onFocusButtonLink: focusButtonLink,
+                    onApplyField: applyContextAiField,
+                  }}
+                >
+                  {viewport === 'desktop' ? (
+                    <LandingPagePreviewViewport>
+                      <LandingPageRenderer
+                        spec={spec}
+                        viewport={viewport}
+                        interactive
+                        selectedBlockId={selectedBlockId}
+                        onSelectBlock={(id) => {
+                          setSelectedBlockId(id);
+                        }}
+                        canvas={canvasHandlers}
+                        onHtmlSourceChange={applyHtmlSource}
+                        onHtmlSectionChange={applyHtmlSection}
+                        htmlSelectedNodeId={htmlNode?.id ?? null}
+                        onHtmlSelectNode={selectHtmlNode}
+                        onHtmlBindPatch={(patch) => {
+                          htmlPatchRef.current = patch;
+                        }}
+                      />
+                    </LandingPagePreviewViewport>
+                  ) : (
+                    <LandingPageDeviceFrame device={viewport}>
+                      <LandingPagePreviewViewport>
+                        <LandingPageRenderer
+                          spec={spec}
+                          viewport={viewport}
+                          interactive
+                          selectedBlockId={selectedBlockId}
+                          onSelectBlock={(id) => {
+                            setSelectedBlockId(id);
+                          }}
+                          canvas={canvasHandlers}
+                          onHtmlSourceChange={applyHtmlSource}
+                          onHtmlSectionChange={applyHtmlSection}
+                          htmlSelectedNodeId={htmlNode?.id ?? null}
+                          onHtmlSelectNode={selectHtmlNode}
+                          onHtmlBindPatch={(patch) => {
+                            htmlPatchRef.current = patch;
+                          }}
+                        />
+                      </LandingPagePreviewViewport>
+                    </LandingPageDeviceFrame>
+                  )}
+                  {multiSelection && (
+                    <LandingPageGroupSelection
+                      targets={selectionTargets}
+                      spec={spec}
+                      grouped={Boolean(activeCanvasGroup)}
+                      canGroup={canGroupSelection}
+                      onCommit={commitCanvasSelectionMove}
+                      onGroup={groupCanvasSelection}
+                      onUngroup={ungroupCanvasSelection}
+                    />
+                  )}
+                </LandingPageCanvasContextMenu>
+              </LandingPageCanvasZoomLayer>
+            </div>
+            {/* Zoom chrome hidden — canvas zoom/scale still active via wheel + internal store. */}
+          </div>
+
+          {!fullscreenPreview ? (
+            <LandingPageElementVerticalToolbar
+              enabled={!multiSelection}
+              canvasRootRef={canvasScrollRef}
+              primaryTarget={primaryTarget}
+              onSelect={(t) =>
+                selectCanvas({
+                  blockId: t.blockId,
+                  element: t.element,
+                  field: t.field,
+                })
+              }
+              onSave={saveTargetToSavedLibrary}
+              onDuplicate={duplicateToolbarTarget}
+              onDelete={deleteToolbarTarget}
+              sectionLocked={(id) =>
+                isSectionLocked(id) ||
+                Boolean(
+                  primaryTarget &&
+                  primaryTarget.blockId === id &&
+                  targetIsLocked(specRef.current, primaryTarget),
                 )
               }
-              onPickBackgroundImage={() => {
-                if (!selected) return;
-                selectCanvas({ blockId: selected.id, element: 'section-background' });
-                setMediaOpen(true);
-              }}
-              onPickTextBoxMedia={() => {
-                if (
-                  selected &&
-                  !primaryTarget?.field &&
-                  typeof selectedElement === 'string' &&
-                  selectedElement.startsWith('item:') &&
-                  !selectedElement.startsWith('item:trust-icon-')
-                ) {
-                  const blockId = selected.id;
-                  const itemId = selectedElement.slice('item:'.length);
-                  textBoxMediaRef.current = (url) => {
-                    const current = specRef.current.blocks.find((b) => b.id === blockId);
-                    if (!current) return;
-                    const prev = readLpItemBoxes((current.style || {}) as Record<string, unknown>)[itemId] || {};
-                    updateBlock(blockId, withLpItemBox(current, itemId, { ...prev, mediaOn: true, mediaUrl: url }));
-                  };
-                  setMediaOpen(true);
-                  return;
-                }
-                const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                if (!selected || !field) return;
-                const blockId = selected.id;
-                textBoxMediaRef.current = (url) => {
-                  const map =
-                    (
-                      specRef.current.meta as
-                        | {
-                            inlineTextStyles?: Record<
-                              string,
-                              import('./landing-page-canvas-ux').LandingPageInlineTextStyle
-                            >;
-                          }
-                        | undefined
-                    )?.inlineTextStyles || {};
-                  const prev = map[`${blockId}::${field}`]?.box || {};
-                  canvasActionRef.current.patchInlineTextStyle(blockId, field, {
-                    box: { ...prev, mediaOn: true, mediaUrl: url },
-                  });
-                };
-                setMediaOpen(true);
-              }}
-              hidePageTheme={useInspectorRail}
-              hideElementCustomCss={useInspectorRail}
             />
           ) : null}
 
-          {!htmlInspectorActive && !isButtonInspector &&
-          !isIconInspector &&
-          (!useInspectorRail ||
-            (inspectorRailSurface !== 'page-theme' &&
-              inspectorRailSurface !== 'add-components')) &&
-          inspectorTab === 'advanced' ? (
-            <div className="space-y-2" data-lp-inspector-advanced data-lp-advanced-accordions="1">
-              {selected && useInspectorRail ? (
-                <InspectorAccordion title="Khóa &amp; hiển thị" data-lp="advanced-visibility" defaultOpen>
-                  <div className="space-y-2" data-lp-inspector-visibility-controls>
-                    {(() => {
-                      const ctx = resolveInspectorContext(
-                        selected,
-                        selectedElement,
-                        primaryTarget?.field,
-                      );
-                      const field = inspectorTextFieldKey(selectedElement, primaryTarget?.field);
-                      const hiddenKey = field ? elementStyleKey(selected.id, field) : null;
-                      const isTextHidden =
-                        hiddenKey &&
-                        Boolean(
-                          (spec.meta as { elementHidden?: Record<string, boolean> } | undefined)
-                            ?.elementHidden?.[hiddenKey],
-                        );
-                      const isTextLocked =
-                        hiddenKey &&
-                        (isSectionLocked(selected.id) ||
-                          Boolean(
-                            (spec.meta as { elementLocked?: Record<string, boolean> } | undefined)
-                              ?.elementLocked?.[hiddenKey],
-                          ));
-                      return (
-                        <>
-                          {ctx.kind === 'section' ||
-                          ctx.kind === 'form' ||
-                          ctx.kind === 'video' ||
-                          ctx.kind === 'countdown' ? (
-                            <label className="flex items-center gap-2 text-xs">
-                              <input
-                                type="checkbox"
-                                checked={selected.enabled}
-                                onChange={(e) =>
-                                  updateBlock(selected.id, { enabled: e.target.checked })
-                                }
-                              />
-                              Hiện section trên canvas
-                            </label>
-                          ) : null}
-                          {field ? (
-                            <div className="flex flex-wrap gap-1.5">
-                              <button
-                                type="button"
-                                disabled={isSectionLocked(selected.id)}
-                                className="rounded border border-white/10 px-2 py-1 text-[11px] hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
-                                onClick={() =>
-                                  canvasActionRef.current.toggleElementHidden(selected.id, field)
-                                }
-                              >
-                                {isTextHidden ? 'Hiện phần tử' : 'Ẩn phần tử'}
-                              </button>
-                              <button
-                                type="button"
-                                className="rounded border border-white/10 px-2 py-1 text-[11px] hover:bg-white/5"
-                                onClick={() =>
-                                  canvasActionRef.current.toggleElementLock(selected.id, field)
-                                }
-                              >
-                                {isTextLocked ? 'Mở khóa' : 'Khóa chỉnh sửa'}
-                              </button>
-                            </div>
-                          ) : (
-                            <p className="text-[10px] opacity-40">
-                              Chọn text / button trên canvas để ẩn hoặc khóa phần tử.
-                            </p>
-                          )}
-                          {selected.locked ? (
-                            <p className="text-[10px] text-amber-200/80">
-                              Section đang khóa — mở khóa trên canvas hoặc context menu.
-                            </p>
-                          ) : null}
-                        </>
-                      );
-                    })()}
-                  </div>
-                </InspectorAccordion>
-              ) : null}
-              <InspectorAccordion title="Responsive" data-lp="advanced-responsive" defaultOpen={false}>
-                {selected ? (
-                  <LandingPageInspectorResponsiveVisibility
-                    block={selected}
-                    activeViewport={viewport}
-                    onUpdateBlock={updateBlock}
-                  />
-                ) : (
-                  <p className="text-[10px] opacity-40">Chọn section để chỉnh responsive riêng.</p>
-                )}
-              </InspectorAccordion>
-
-              <InspectorAccordion title="Vị trí nâng cao" data-lp="advanced-position" defaultOpen={false}>
-                {selected ? (
-                  <div className="space-y-2" data-lp-advanced-free-layout>
-                    <p className="text-[10px] opacity-50">
-                      Viewport: <strong className="text-white/75">{viewport}</strong> — toạ độ/rotate lưu theo
-                      breakpoint đang xem.
-                    </p>
-                    {selected.locked ? (
-                      <p className="text-[10px] text-amber-200/80" data-lp-section-locked-hint>
-                        Section đang khóa — mở khóa để chỉnh vị trí.
-                      </p>
-                    ) : null}
-                    <label className="flex items-center gap-2 text-xs">
-                      <input
-                        type="checkbox"
-                        disabled={selected.locked === true}
-                        checked={selected.positionMode === 'free'}
-                        onChange={(e) => {
-                          if (selected.locked) return;
-                          if (e.target.checked) {
-                            const prev = selected.freeLayout;
-                            const { x, y, width, height } = measureFreeToggleLayout(selected.id, prev);
-                            updateBlock(selected.id, {
-                              positionMode: 'free',
-                              freeLayout: clampAbsoluteFreeLayout({
-                                x,
-                                y,
-                                ...(width ? { width } : {}),
-                                height,
-                                reserveHeight: height,
-                                ...(prev?.rotate != null ? { rotate: prev.rotate } : {}),
-                              }),
-                            } as Partial<LandingPageBlock>);
-                          } else {
-                            updateBlock(selected.id, {
-                              positionMode: 'flow',
-                            } as Partial<LandingPageBlock>);
-                          }
-                        }}
-                      />
-                      Free position (kéo tự do)
-                    </label>
-                    {selected.positionMode === 'free' && resolvedSelectedFreeLayout ? (
-                      <>
-                      <div className="grid grid-cols-2 gap-2">
-                        {(
-                          [
-                            ['x', 'X'],
-                            ['y', 'Y'],
-                            ['width', 'W'],
-                            ['height', 'H'],
-                            ['rotate', 'Rotate°'],
-                          ] as const
-                        ).map(([key, label]) => (
-                          <label key={key} className="text-[11px]">
-                            <span className="mb-0.5 block opacity-50">{label}</span>
-                            <Input
-                              type="number"
-                              className="h-8 text-xs"
-                              disabled={selected.locked === true}
-                              value={
-                                typeof resolvedSelectedFreeLayout[key] === 'number'
-                                  ? resolvedSelectedFreeLayout[key]
-                                  : ''
-                              }
-                              onChange={(e) => {
-                                if (selected.locked) return;
-                                const n =
-                                  e.target.value === '' ? undefined : Number(e.target.value);
-                                const base =
-                                  resolvedSelectedFreeLayout ||
-                                  ({ x: 0, y: 0 } as LandingPageFreeLayout);
-                                const nextLayout = patchAbsoluteFreeLayoutField(
-                                  base,
-                                  key,
-                                  Number.isFinite(n as number) ? (n as number) : undefined,
-                                );
-                                patchBlockFreeLayoutForViewport(selected.id, nextLayout);
-                              }}
-                            />
-                          </label>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        className="w-full rounded border border-white/15 px-2 py-1.5 text-[11px] hover:bg-white/5"
-                        data-lp-reset-rotate
-                        disabled={selected.locked === true}
-                        onClick={() => {
-                          if (selected.locked) return;
-                          const base =
-                            resolvedSelectedFreeLayout || ({ x: 0, y: 0 } as LandingPageFreeLayout);
-                          patchBlockFreeLayoutForViewport(
-                            selected.id,
-                            patchAbsoluteFreeLayoutField(base, 'rotate', undefined),
-                          );
-                        }}
-                      >
-                        Reset góc xoay (0°)
-                      </button>
-                      </>
-                    ) : (
-                      <p className="text-[10px] opacity-40">
-                        Bật Free hoặc kéo trên canvas để ghi toạ độ. Trang cũ giữ flow.
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-[10px] opacity-40">Chọn section để chỉnh vị trí.</p>
-                )}
-              </InspectorAccordion>
-
-              <InspectorAccordion title="SEO" data-lp="advanced-seo" defaultOpen={false}>
-                <div className="space-y-2" data-lp-inspector-seo>
-                  <LandingPageInlineAiField
-                    pageId={pageId}
-                    label="Tiêu đề SEO"
-                    fieldKind="seo.title"
-                    blockType="SEO"
-                    requestKey={`${pageId}.seo.title`}
-                    value={spec.seo.title}
-                    onChange={(v) =>
-                      pushHistory(
-                        markLandingPageUserEdits(
-                          { ...spec, seo: { ...spec.seo, title: v } },
-                          ['seo.title'],
-                        ),
-                      )
-                    }
-                    onApplyAi={(v) => applyAiToSeo('title', v)}
-                  />
-                  <LandingPageInlineAiField
-                    pageId={pageId}
-                    label="Mô tả meta"
-                    fieldKind="seo.metaDescription"
-                    blockType="SEO"
-                    requestKey={`${pageId}.seo.metaDescription`}
-                    value={spec.seo.metaDescription}
-                    multiline
-                    rows={2}
-                    onChange={(v) =>
-                      pushHistory(
-                        markLandingPageUserEdits(
-                          { ...spec, seo: { ...spec.seo, metaDescription: v } },
-                          ['seo.metaDescription'],
-                        ),
-                      )
-                    }
-                    onApplyAi={(v) => applyAiToSeo('metaDescription', v)}
-                  />
-                  <Label className="text-xs">URL chuẩn (canonical)</Label>
-                  <Input
-                    value={spec.seo.canonical || ''}
-                    onChange={(e) =>
-                      pushHistory({
-                        ...spec,
-                        seo: { ...spec.seo, canonical: e.target.value || null },
-                      })
-                    }
-                  />
-                  <label className="flex items-center gap-2 text-xs">
-                    <input
-                      type="checkbox"
-                      checked={spec.seo.robotsIndex}
-                      onChange={(e) =>
-                        pushHistory({
-                          ...spec,
-                          seo: { ...spec.seo, robotsIndex: e.target.checked },
-                        })
-                      }
-                    />
-                    Cho phép index (robots)
-                  </label>
-                </div>
-              </InspectorAccordion>
-
-              <InspectorAccordion title="Tracking" data-lp="advanced-tracking" defaultOpen={false}>
-                <div className="space-y-2" data-lp-inspector-tracking>
-                  <Label className="text-xs">GA4 Measurement ID</Label>
-                  <Input
-                    value={page.trackingConfig?.ga4MeasurementId || ''}
-                    onChange={(e) =>
-                      setPage({
-                        ...page,
-                        trackingConfig: { ...(page.trackingConfig || {}), ga4MeasurementId: e.target.value },
-                      })
-                    }
-                    onBlur={() => {
-                      void apiClient(`/landing-pages/${pageId}`, {
-                        method: 'PATCH',
-                        body: JSON.stringify({
-                          trackingConfig: {
-                            ...(page.trackingConfig || {}),
-                            metaCapiReady: true,
-                            tiktokPixelReady: true,
-                          },
-                        }),
-                      });
-                    }}
-                  />
-                  <Label className="text-xs">Google Ads ID</Label>
-                  <Input
-                    value={page.trackingConfig?.googleAdsId || ''}
-                    onChange={(e) =>
-                      setPage({
-                        ...page,
-                        trackingConfig: { ...(page.trackingConfig || {}), googleAdsId: e.target.value },
-                      })
-                    }
-                    onBlur={() => {
-                      void apiClient(`/landing-pages/${pageId}`, {
-                        method: 'PATCH',
-                        body: JSON.stringify({ trackingConfig: page.trackingConfig || {} }),
-                      });
-                    }}
-                  />
-                  <Label className="text-xs">Meta Pixel ID</Label>
-                  <Input
-                    value={page.trackingConfig?.metaPixelId || ''}
-                    onChange={(e) =>
-                      setPage({
-                        ...page,
-                        trackingConfig: { ...(page.trackingConfig || {}), metaPixelId: e.target.value },
-                      })
-                    }
-                    onBlur={() => {
-                      void apiClient(`/landing-pages/${pageId}`, {
-                        method: 'PATCH',
-                        body: JSON.stringify({
-                          trackingConfig: {
-                            ...(page.trackingConfig || {}),
-                            metaCapiReady: true,
-                            tiktokPixelReady: true,
-                          },
-                        }),
-                      });
-                    }}
-                  />
-                  <p className="text-[10px] opacity-50">Meta CAPI / TikTok Pixel: architecture-ready flags</p>
-                </div>
-              </InspectorAccordion>
-
-              <InspectorAccordion title="Chatbot" data-lp="advanced-chatbot" defaultOpen={false}>
-                <LandingPageChatbotInspector
-                  spec={spec}
-                  pageId={pageId}
-                  slug={page.slug}
-                  onChange={(next) => pushHistory(markLandingPageUserEdits(next, ['chatbot']))}
-                />
-              </InspectorAccordion>
-              <InspectorAccordion title="Phiên bản / Xem trước" data-lp="advanced-versions" defaultOpen={false}>
-                <div className="space-y-2" data-lp-inspector-versions>
-                  <LandingPageVersionHistoryPanel
-                    pageId={pageId}
-                    pageStatus={page.status}
-                    onRestored={(next) => {
-                      const restored = sanitizeLandingPagePersistSpec(next.draftSpec);
-                      // Snapshot pre-restore into undo; do not rely on pushHistory's
-                      // local +=1 — seed from server-bumped clientRevision so this
-                      // tab stays ahead of stale other-tab autosaves.
-                      historyRef.current.push(cloneSpec(specRef.current));
-                      if (historyRef.current.length > 50) historyRef.current.shift();
-                      futureRef.current = [];
-                      inlineHistStarted.current = false;
-                      gestureHistStarted.current = false;
-                      const cleaned = sanitizeLandingPageDraftSpec(restored);
-                      specRef.current = cleaned;
-                      setSpec(cleaned);
-                      setHistoryNav({ undo: historyRef.current.length > 0, redo: futureRef.current.length > 0 });
-                      revisionRef.current = readClientRevision(restored);
-                      ackedRevisionRef.current = readClientRevision(restored);
-                      pendingAutosaveRef.current = null;
-                      dirtyRef.current = false;
-                      clearLocalLandingDraft(pageId);
-                      setPendingLocalDraft(null);
-                      saveConflictRef.current = false;
-                      setSaveConflict(false);
-                      setPage({
-                        ...page,
-                        draftSpec: restored,
-                        name: next.name || page.name,
-                        status: next.status || page.status,
-                      });
-                    }}
-                  />
-                  <LandingPageDraftPreviewPanel pageId={pageId} />
-                </div>
-              </InspectorAccordion>
-
-              <InspectorAccordion title="Class / CSS tùy chỉnh" data-lp="advanced-custom-css" defaultOpen={false}>
-                {selected ? (
-                  <CustomCssPanel
-                    blockId={selected.id}
-                    selectedElement={selectedElement}
-                    style={{ ...((selected.style || {}) as Record<string, unknown>) }}
-                    onPatchStyle={(nextStyle) => {
-                      updateBlock(selected.id, { style: nextStyle } as Partial<LandingPageBlock>);
-                    }}
-                    bare
-                  />
-                ) : (
-                  <p className="text-[10px] opacity-40">Chọn section để gắn class / CSS.</p>
-                )}
-              </InspectorAccordion>
-
-              <p className="text-[10px] opacity-50">
-                AI Generate / Page Doctor nằm trên sidebar trái (nút AI) — không ghi đè khi chưa Apply.
-              </p>
-            </div>
-          ) : null}
-
-          {page.publicUrl || page.publicPath ? (
-            <a className="block text-xs underline opacity-80" href={page.publicUrl || page.publicPath} target="_blank" rel="noreferrer">
-              Public: {page.publicUrl || page.publicPath}
-            </a>
-          ) : null}
-
-          </>}
-</div>
-        </aside>
-        </div>,
+          <div
+            className={
+              !inspectorDesktop
+                ? // Compact inspector uses a modal drawer, without reserving canvas height.
+                  'hidden'
+                : inspectorMode === 'docked'
+                  ? // Desktop docked: layout spacer for fixed portal Inspector.
+                    // Width tracks panel open/close so canvas scrollport shrinks —
+                    // zoom layer ResizeObserver reflows preview width only (no spec).
+                    'pointer-events-none relative min-h-0 h-full shrink-0'
+                  : 'hidden'
+            }
+            aria-hidden={!inspectorDesktop ? undefined : true}
+            data-lp-inspector-slot
+            data-lp-inspector-slot-mode={inspectorMode}
+            data-lp-inspector-dock-spacer={useInspectorRail ? '1' : undefined}
+            style={
+              useInspectorRail
+                ? {
+                    width: 'var(--lp-inspector-dock-w)',
+                    transition: 'width 200ms ease',
+                  }
+                : undefined
+            }
+          />
+          {(
             actionBarMounted && inspectorDesktop
               ? document.body
-              : (dockedInspectorHost as HTMLElement),
+              : !inspectorDesktop
+                ? dockedInspectorHost
+                : null
           )
-          : null}
-      </div>
+            ? createPortal(
+                <div
+                  className={
+                    useInspectorRail
+                      ? 'pointer-events-auto flex flex-row-reverse items-stretch gap-2'
+                      : undefined
+                  }
+                  data-lp-inspector-shell={useInspectorRail ? '1' : undefined}
+                  data-lp-inspector-panel-open={
+                    useInspectorRail ? (inspectorPanelOpen ? '1' : '0') : undefined
+                  }
+                  onPointerDown={useInspectorRail ? (e) => e.stopPropagation() : undefined}
+                  onMouseDown={useInspectorRail ? (e) => e.stopPropagation() : undefined}
+                  style={
+                    useInspectorRail
+                      ? {
+                          position: 'fixed',
+                          top: builderChromeTop,
+                          right: '0.75rem',
+                          height: `calc(100dvh - ${builderChromeTop}px - 0.5rem)`,
+                          maxHeight: `calc(100dvh - ${builderChromeTop}px - 0.5rem)`,
+                          zIndex: 56,
+                        }
+                      : { display: 'contents' }
+                  }
+                >
+                  {useInspectorRail ? (
+                    <LandingPageInspectorRail
+                      active={inspectorActiveRail}
+                      onSelect={handleInspectorRailSelect}
+                    />
+                  ) : null}
+                  <aside
+                    ref={inspectorPanelRef}
+                    className={
+                      inspectorDesktop
+                        ? 'flex w-[320px] min-w-[320px] shrink-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0A3D30] shadow-2xl'
+                        : 'flex h-full max-h-full min-h-0 w-full min-w-0 flex-col rounded-lg border border-white/10 bg-[#0A3D30]'
+                    }
+                    data-lp-inspector
+                    data-lp-inspector-fixed="1"
+                    data-lp-inspector-mode={inspectorMode}
+                    data-lp-inspector-tab={inspectorTab}
+                    data-lp-inspector-canvas-first="1"
+                    data-lp-inspector-viewport-fit="1"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    style={
+                      inspectorDesktop
+                        ? useInspectorRail
+                          ? inspectorPanelOpen
+                            ? {
+                                width: inspectorPanelWidthPx,
+                                height: '100%',
+                                maxHeight: '100%',
+                              }
+                            : { display: 'none' }
+                          : inspectorMode === 'floating'
+                            ? {
+                                position: 'fixed',
+                                left: floatingPosition.x,
+                                top: floatingPosition.y,
+                                width: INSPECTOR_PANEL_WIDTH,
+                                zIndex: 60,
+                                maxHeight: `min(calc(100dvh - ${Math.max(0, floatingPosition.y)}px - 0.5rem), calc(100dvh - 0.75rem))`,
+                              }
+                            : {
+                                position: 'fixed',
+                                top: 'var(--builder-top-offset, 6.75rem)',
+                                right: '0.75rem',
+                                width: INSPECTOR_PANEL_WIDTH,
+                                height:
+                                  'calc(100dvh - var(--builder-top-offset, 6.75rem) - 0.5rem)',
+                                maxHeight:
+                                  'calc(100dvh - var(--builder-top-offset, 6.75rem) - 0.5rem)',
+                                zIndex: 56,
+                              }
+                        : {
+                            height: '100%',
+                            maxHeight: '100%',
+                          }
+                    }
+                  >
+                    <div
+                      className="z-10 shrink-0 space-y-1.5 border-b border-white/10 bg-[#0A3D30]/95 px-3 pb-1.5 pt-2 backdrop-blur-sm"
+                      data-lp-inspector-sticky
+                    >
+                      <div
+                        ref={inspectorDragHandleRef}
+                        data-lp-inspector-header
+                        data-lp-inspector-drag-handle={
+                          inspectorMode === 'floating' && inspectorDesktop ? '1' : undefined
+                        }
+                        className={
+                          'flex shrink-0 items-center gap-2 ' +
+                          (inspectorMode === 'floating' && inspectorDesktop
+                            ? 'cursor-grab active:cursor-grabbing select-none'
+                            : '')
+                        }
+                        onPointerDown={onInspectorDragPointerDown}
+                      >
+                        {useInspectorRail || !inspectorDesktop ? (
+                          <>
+                            <div
+                              className="min-w-0 flex-1 truncate text-sm font-semibold text-white"
+                              data-lp-inspector-title
+                              title={inspectorPanelTitle}
+                            >
+                              {inspectorPanelTitle}
+                            </div>
+                            <button
+                              type="button"
+                              data-lp-inspector-close
+                              title="Đóng panel"
+                              aria-label="Đóng panel"
+                              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 text-xs text-white/80 hover:bg-white/10"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setInspectorPanelOpen(false);
+                              }}
+                            >
+                              ✕
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <div className="text-xs font-semibold uppercase opacity-60">
+                              Inspector
+                            </div>
+                            <button
+                              type="button"
+                              data-lp-inspector-expand
+                              title={
+                                inspectorMode === 'docked'
+                                  ? 'Phóng sidebar (floating)'
+                                  : 'Gắn lại sidebar (docked)'
+                              }
+                              className="ml-auto hidden rounded border border-white/15 px-1.5 py-0.5 text-[10px] text-white/80 hover:bg-white/10 lg:inline-flex"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleInspectorMode();
+                              }}
+                            >
+                              {inspectorMode === 'docked' ? 'Phóng' : 'Gắn'}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                      {!useInspectorRail ? (
+                        <div
+                          className="flex gap-1 rounded-lg border border-white/10 p-0.5"
+                          data-lp-inspector-tabs
+                        >
+                          {(
+                            [
+                              { id: 'add' as const, label: 'Thêm' },
+                              { id: 'design' as const, label: 'Thiết kế' },
+                              { id: 'content' as const, label: 'Nội dung' },
+                              { id: 'advanced' as const, label: 'Nâng cao' },
+                              { id: 'page-theme' as const, label: 'Tổng thể' },
+                            ] as const
+                          ).map((tab) => (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              data-lp-inspector-tab-btn={tab.id}
+                              className={`min-h-11 min-w-0 flex-1 rounded-md px-1 py-1.5 text-[11px] font-medium transition ${
+                                (
+                                  tab.id === 'page-theme'
+                                    ? inspectorRailSurface === 'page-theme'
+                                    : inspectorRailSurface !== 'page-theme' &&
+                                      inspectorTab === tab.id
+                                )
+                                  ? 'bg-white/15 text-white'
+                                  : 'text-white/55 hover:bg-white/5 hover:text-white/80'
+                              }`}
+                              onClick={() => {
+                                setInspectorRailSurface(
+                                  tab.id === 'page-theme' ? 'page-theme' : 'element',
+                                );
+                                if (tab.id !== 'page-theme') setInspectorTab(tab.id);
+                              }}
+                            >
+                              {tab.label}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div
+                      className={
+                        (useInspectorRail && inspectorRailSurface === 'add-components') ||
+                        inspectorTab === 'add'
+                          ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
+                          : 'min-h-0 flex-1 space-y-2.5 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-2 ' +
+                            LP_THIN_SCROLL
+                      }
+                      data-lp-inspector-scroll
+                      data-lp-inspector-add-components={
+                        (useInspectorRail && inspectorRailSurface === 'add-components') ||
+                        inspectorTab === 'add'
+                          ? '1'
+                          : undefined
+                      }
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onMouseDown={(e) => e.stopPropagation()}
+                    >
+                      {multiSelection ? (
+                        <CanvasMultiInspector
+                          count={selectionTargets.length}
+                          allText={selectionAllText}
+                          grouped={Boolean(activeCanvasGroup)}
+                          canGroup={canGroupSelection}
+                          locked={selectionHasLocked}
+                          onGroup={groupCanvasSelection}
+                          onUngroup={ungroupCanvasSelection}
+                          onStyle={patchCanvasSelectionStyle}
+                          onMove={moveCanvasSelectionBy}
+                        />
+                      ) : (
+                        <>
+                          {primaryTarget?.field &&
+                            !isItemImageField(primaryTarget.field) &&
+                            !htmlInspectorActive &&
+                            inspectorRailSurface === 'element' && (
+                              <div
+                                data-lp-context-text-actions
+                                className="flex flex-wrap gap-1.5 rounded-lg border border-white/10 p-2 text-xs"
+                              >
+                                <button
+                                  type="button"
+                                  className="rounded border border-white/20 px-2 py-1.5"
+                                  data-lp-text-action="ai-quick"
+                                  disabled={selectionHasLocked}
+                                  onClick={() => openContextTextAi('quick')}
+                                >
+                                  ✨ AI nhập nhanh
+                                </button>
+                                <button
+                                  type="button"
+                                  className="rounded border border-white/20 px-2 py-1.5"
+                                  data-lp-text-action="ai-rewrite"
+                                  disabled={selectionHasLocked}
+                                  onClick={() => openContextTextAi('rewrite')}
+                                >
+                                  ✨ AI viết lại
+                                </button>
+                                <button
+                                  type="button"
+                                  className="rounded border border-white/20 px-2 py-1.5"
+                                  data-lp-text-action="edit"
+                                  disabled={selectionHasLocked}
+                                  onClick={() =>
+                                    focusInlineEditField(
+                                      primaryTarget.blockId,
+                                      primaryTarget.field!,
+                                    )
+                                  }
+                                >
+                                  Sửa text
+                                </button>
+                                <button
+                                  type="button"
+                                  className="rounded border border-white/20 px-2 py-1.5"
+                                  data-lp-text-action="copy-style"
+                                  onClick={() =>
+                                    copyStyleToClipboard(primaryTarget.blockId, primaryTarget.field)
+                                  }
+                                >
+                                  Sao chép kiểu
+                                </button>
+                                {styleClipboardRef.current && (
+                                  <button
+                                    type="button"
+                                    className="rounded border border-white/20 px-2 py-1.5"
+                                    data-lp-text-action="paste-style"
+                                    disabled={selectionHasLocked}
+                                    onClick={() =>
+                                      pasteStyleFromClipboard(
+                                        primaryTarget.blockId,
+                                        primaryTarget.field,
+                                      )
+                                    }
+                                  >
+                                    Dán kiểu
+                                  </button>
+                                )}
+                              </div>
+                            )}
+
+                          {(useInspectorRail && inspectorRailSurface === 'add-components') ||
+                          (!useInspectorRail && inspectorTab === 'add') ? (
+                            <LandingPageAddComponentsPanel
+                              key={addPanelNonce}
+                              initialRootMode={addPanelInitial.rootMode}
+                              initialAddTab={addPanelInitial.addTab}
+                              initialSubView={addPanelInitial.subView}
+                              onAddBlock={addBlock}
+                              onAddBlocks={addBlocks}
+                              onOpenMediaLibrary={() => setMediaOpen(true)}
+                              onOpenSectionLibrary={() => openSectionLibrary(null)}
+                              onOpenButtonLibrary={() => openButtonLibrary(null)}
+                              onOpenFormLibrary={() => openFormLibrary(null)}
+                              onOpenCountdownLibrary={() => openCountdownLibrary(null)}
+                              onInsertTitlePreset={(preset) => {
+                                const pos = pickerInsertPosRef.current ?? undefined;
+                                pickerInsertPosRef.current = null;
+                                setElementLibraryError('');
+                                insertTitlePreset(preset, pos);
+                              }}
+                              onInsertParagraphPreset={(preset) => {
+                                const pos = pickerInsertPosRef.current ?? undefined;
+                                pickerInsertPosRef.current = null;
+                                setElementLibraryError('');
+                                insertParagraphPreset(preset, pos);
+                              }}
+                              onInsertListPreset={(preset) => {
+                                const pos = pickerInsertPosRef.current ?? undefined;
+                                pickerInsertPosRef.current = null;
+                                setElementLibraryError('');
+                                insertListPreset(preset, pos);
+                              }}
+                              onInsertButtonPreset={(preset) => {
+                                const pos = pickerInsertPosRef.current ?? undefined;
+                                pickerInsertPosRef.current = null;
+                                setElementLibraryError('');
+                                insertButtonPreset(preset, pos);
+                              }}
+                              onInsertButtonGroupPreset={(preset) => {
+                                const pos = pickerInsertPosRef.current ?? undefined;
+                                pickerInsertPosRef.current = null;
+                                setElementLibraryError('');
+                                insertButtonGroupPreset(preset, pos);
+                              }}
+                              onInsertBoxPreset={(preset) => {
+                                const pos = pickerInsertPosRef.current ?? undefined;
+                                pickerInsertPosRef.current = null;
+                                setElementLibraryError('');
+                                insertBoxPreset(preset, pos);
+                              }}
+                              onInsertFormPreset={(preset) => {
+                                const pos = pickerInsertPosRef.current ?? undefined;
+                                pickerInsertPosRef.current = null;
+                                setElementLibraryError('');
+                                insertFormPreset(preset, pos);
+                              }}
+                              blocks={spec.blocks}
+                              selectedBlockId={selectedId}
+                              onSelectBlock={(id) => {
+                                selectCanvas(
+                                  { blockId: id, element: 'section' },
+                                  { keepAddPanel: true },
+                                );
+                              }}
+                              onReorderBlocks={(fromIndex, toIndex) => {
+                                // Indices belong to the rendered list; resolve its stable IDs,
+                                // then let the shared handler reorder the latest live draft.
+                                const moving = spec.blocks[fromIndex];
+                                const target = spec.blocks[toIndex];
+                                if (!moving || !target) return;
+                                canvasActionRef.current.reorderBlockById(moving.id, target.id);
+                              }}
+                              onDupBlock={dupBlock}
+                              onRemoveBlock={removeBlock}
+                            />
+                          ) : null}
+
+                          {inspectorRailSurface === 'page-theme' ? (
+                            <LandingPageInspectorGlobalDesign
+                              spec={spec}
+                              productName={page?.name}
+                              onChange={(next) => {
+                                const current = specRef.current;
+                                pushHistory(
+                                  sanitizeLandingPageDraftSpec({
+                                    ...current,
+                                    theme: next.theme,
+                                    themeTokens: next.themeTokens,
+                                    meta: {
+                                      ...(current.meta || {}),
+                                      ...(next.meta || {}),
+                                      themePreset:
+                                        next.meta?.themePreset ?? current.meta?.themePreset,
+                                      themeUserLocked: true,
+                                    },
+                                  }),
+                                );
+                              }}
+                            />
+                          ) : null}
+
+                          {htmlInspectorActive &&
+                          htmlNode &&
+                          inspectorRailSurface !== 'page-theme' &&
+                          inspectorRailSurface !== 'add-components' ? (
+                            <LandingPageHtmlInspector
+                              node={htmlNode}
+                              tab={inspectorTab}
+                              onLive={(patch) => {
+                                if (
+                                  selectedBlockId &&
+                                  specRef.current.blocks.find(
+                                    (block) => block.id === selectedBlockId,
+                                  )?.locked
+                                ) {
+                                  return;
+                                }
+                                const next = htmlPatchRef.current?.(htmlNode.id, patch, false);
+                                if (next) setHtmlNode(next);
+                              }}
+                              onCommit={(patch) => {
+                                if (
+                                  selectedBlockId &&
+                                  specRef.current.blocks.find(
+                                    (block) => block.id === selectedBlockId,
+                                  )?.locked
+                                ) {
+                                  setSaveMsg('Section đang khóa — mở khóa trước khi chỉnh sửa');
+                                  return;
+                                }
+                                const next = htmlPatchRef.current?.(htmlNode.id, patch, true);
+                                if (next) setHtmlNode(next);
+                              }}
+                            />
+                          ) : null}
+
+                          {!htmlInspectorActive &&
+                          selected &&
+                          inspectorRailSurface !== 'page-theme' &&
+                          inspectorRailSurface !== 'add-components' &&
+                          (inspectorTab === 'design' || inspectorTab === 'content')
+                            ? motionPanel()
+                            : null}
+
+                          {!htmlInspectorActive &&
+                          isButtonInspector &&
+                          selected &&
+                          (!useInspectorRail ||
+                            (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'add-components')) &&
+                          (useInspectorRail || inspectorTab !== 'add') ? (
+                            <LandingPageButtonInspector
+                              block={selected}
+                              labelField={
+                                inspectorTextFieldKey(selectedElement, primaryTarget?.field) ||
+                                'ctaLabel'
+                              }
+                              textStyle={(() => {
+                                const field =
+                                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) ||
+                                  'ctaLabel';
+                                const map =
+                                  (
+                                    spec.meta as
+                                      | {
+                                          inlineTextStyles?: Record<
+                                            string,
+                                            LandingPageInlineTextStyle
+                                          >;
+                                        }
+                                      | undefined
+                                  )?.inlineTextStyles || {};
+                                return map[`${selected.id}::${field}`] || null;
+                              })()}
+                              isHidden={(() => {
+                                const field =
+                                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) ||
+                                  'ctaLabel';
+                                const key = elementStyleKey(selected.id, field);
+                                return Boolean(
+                                  (
+                                    spec.meta as
+                                      { elementHidden?: Record<string, boolean> } | undefined
+                                  )?.elementHidden?.[key],
+                                );
+                              })()}
+                              isLocked={(() => {
+                                const field =
+                                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) ||
+                                  'ctaLabel';
+                                if (isSectionLocked(selected.id)) return true;
+                                const key = elementStyleKey(selected.id, field);
+                                return Boolean(
+                                  (
+                                    spec.meta as
+                                      { elementLocked?: Record<string, boolean> } | undefined
+                                  )?.elementLocked?.[key],
+                                );
+                              })()}
+                              onUpdateBlock={updateBlock}
+                              onPatchTextStyle={(patch) => {
+                                const field =
+                                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) ||
+                                  'ctaLabel';
+                                canvasActionRef.current.patchInlineTextStyle(
+                                  selected.id,
+                                  field,
+                                  patch,
+                                );
+                              }}
+                              onLiveLabel={(value) => {
+                                const field =
+                                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) ||
+                                  'ctaLabel';
+                                canvasActionRef.current.updateBlockFieldLive(
+                                  selected.id,
+                                  field,
+                                  value,
+                                );
+                              }}
+                              onCommitLabel={(value) => {
+                                const field =
+                                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) ||
+                                  'ctaLabel';
+                                canvasActionRef.current.updateBlockFieldCommit(
+                                  selected.id,
+                                  field,
+                                  value,
+                                );
+                              }}
+                              onToggleHidden={() => {
+                                const field =
+                                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) ||
+                                  'ctaLabel';
+                                canvasActionRef.current.toggleElementHidden(selected.id, field);
+                              }}
+                              onToggleLock={() => {
+                                const field =
+                                  inspectorTextFieldKey(selectedElement, primaryTarget?.field) ||
+                                  'ctaLabel';
+                                canvasActionRef.current.toggleElementLock(selected.id, field);
+                              }}
+                            />
+                          ) : null}
+
+                          {!htmlInspectorActive &&
+                          isIconInspector &&
+                          selected &&
+                          (!useInspectorRail ||
+                            (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'add-components')) &&
+                          (useInspectorRail || inspectorTab !== 'add') ? (
+                            <LandingPageIconInspector
+                              block={selected}
+                              elementKey={
+                                typeof selectedElement === 'string' &&
+                                selectedElement.startsWith('item:trust-icon-')
+                                  ? selectedElement
+                                  : typeof primaryTarget?.field === 'string' &&
+                                      primaryTarget.field.startsWith('item:trust-icon-')
+                                    ? primaryTarget.field
+                                    : typeof primaryTarget?.element === 'string' &&
+                                        primaryTarget.element.startsWith('item:trust-icon-')
+                                      ? primaryTarget.element
+                                      : null
+                              }
+                              onUpdateBlock={updateBlock}
+                            />
+                          ) : null}
+
+                          {!htmlInspectorActive &&
+                          !isButtonInspector &&
+                          !isIconInspector &&
+                          (!useInspectorRail ||
+                            (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'add-components')) &&
+                          inspectorTab === 'content' ? (
+                            <div
+                              className="space-y-3"
+                              data-lp-inspector-content
+                              data-lp-canvas-first="1"
+                              data-lp-context-aware="1"
+                            >
+                              {(() => {
+                                const ctx = resolveInspectorContext(
+                                  selected,
+                                  selectedElement,
+                                  primaryTarget?.field,
+                                );
+                                const el = selectedElement;
+                                const isItemEl = typeof el === 'string' && el.startsWith('item:');
+                                return (
+                                  <>
+                                    {!selected ? (
+                                      <InspectorEmptyHint>
+                                        Chọn một phần tử trên canvas.
+                                      </InspectorEmptyHint>
+                                    ) : (
+                                      <div
+                                        className="space-y-2"
+                                        data-inspector-block-id={selected.id}
+                                        data-selected-block-id={selectedBlockId || ''}
+                                        data-lp-content-focus={ctx.dataAttr}
+                                        data-lp-context={ctx.dataAttr}
+                                      >
+                                        {!useInspectorRail ? (
+                                          <div className="flex items-center justify-between gap-2">
+                                            <div className="text-sm font-medium">{ctx.label}</div>
+                                            {ctx.kind === 'section' ||
+                                            ctx.kind === 'form' ||
+                                            ctx.kind === 'video' ||
+                                            ctx.kind === 'countdown' ? (
+                                              <label className="flex items-center gap-1.5 text-[11px] opacity-80">
+                                                <input
+                                                  type="checkbox"
+                                                  checked={selected.enabled}
+                                                  onChange={(e) =>
+                                                    updateBlock(selected.id, {
+                                                      enabled: e.target.checked,
+                                                    })
+                                                  }
+                                                />
+                                                Hiện
+                                              </label>
+                                            ) : null}
+                                          </div>
+                                        ) : null}
+
+                                        <LandingPageInspectorElementActions
+                                          hideVisibilityControls={useInspectorRail}
+                                          contextKind={ctx.kind}
+                                          sectionLocked={isSectionLocked(selected.id)}
+                                          allowSectionReorder={
+                                            ctx.kind === 'section' ||
+                                            ctx.kind === 'form' ||
+                                            ctx.kind === 'video' ||
+                                            ctx.kind === 'countdown'
+                                          }
+                                          canReplaceImage={(() => {
+                                            const b = selected;
+                                            if ('imageUrl' in b) return true;
+                                            if (
+                                              b.type === 'Gallery' ||
+                                              b.type === 'Product' ||
+                                              b.type === 'Hero'
+                                            )
+                                              return true;
+                                            if (
+                                              b.type === 'CTA' &&
+                                              isLandingPageBoxStyle(
+                                                b.style as Record<string, unknown> | undefined,
+                                              )
+                                            ) {
+                                              return true;
+                                            }
+                                            return false;
+                                          })()}
+                                          isTextHidden={(() => {
+                                            const field = inspectorTextFieldKey(
+                                              selectedElement,
+                                              primaryTarget?.field,
+                                            );
+                                            if (selected.type === 'Header' && field === 'body')
+                                              return false;
+                                            if (!field) return false;
+                                            const key = elementStyleKey(selected.id, field);
+                                            return Boolean(
+                                              (
+                                                spec.meta as
+                                                  | { elementHidden?: Record<string, boolean> }
+                                                  | undefined
+                                              )?.elementHidden?.[key],
+                                            );
+                                          })()}
+                                          isTextLocked={(() => {
+                                            const field = inspectorTextFieldKey(
+                                              selectedElement,
+                                              primaryTarget?.field,
+                                            );
+                                            if (!field) return false;
+                                            if (isSectionLocked(selected.id)) return true;
+                                            const key = elementStyleKey(selected.id, field);
+                                            return Boolean(
+                                              (
+                                                spec.meta as
+                                                  | { elementLocked?: Record<string, boolean> }
+                                                  | undefined
+                                              )?.elementLocked?.[key],
+                                            );
+                                          })()}
+                                          onMoveUp={() =>
+                                            canvasActionRef.current.moveBlock(selected.id, 'up')
+                                          }
+                                          onMoveDown={() =>
+                                            canvasActionRef.current.moveBlock(selected.id, 'down')
+                                          }
+                                          onDuplicate={() => {
+                                            const field = inspectorTextFieldKey(
+                                              selectedElement,
+                                              primaryTarget?.field,
+                                            );
+                                            const itemM =
+                                              field &&
+                                              /^(?:itemTitle|itemDesc|itemQuestion|itemAnswer|itemQuote|itemAuthor|planName|planPrice|planCta|fieldLabel):(.+)$/.exec(
+                                                field,
+                                              );
+                                            if (itemM?.[1]) {
+                                              canvasActionRef.current.dupItem(
+                                                selected.id,
+                                                itemM[1],
+                                              );
+                                              return;
+                                            }
+                                            const el = selectedElement;
+                                            const prefer =
+                                              el === 'headline' ||
+                                              el === 'subheadline' ||
+                                              el === 'body' ||
+                                              el === 'cta' ||
+                                              (typeof el === 'string' && el.startsWith('item:'))
+                                                ? el
+                                                : undefined;
+                                            canvasActionRef.current.dupBlock(selected.id, prefer);
+                                          }}
+                                          onDelete={() =>
+                                            canvasActionRef.current.removeBlock(selected.id)
+                                          }
+                                          onAi={
+                                            ctx.kind === 'section' || ctx.kind === 'form'
+                                              ? () =>
+                                                  canvasActionRef.current.focusInspectorAi(
+                                                    selected.id,
+                                                  )
+                                              : undefined
+                                          }
+                                          onReplaceImage={() =>
+                                            canvasActionRef.current.triggerReplaceImage(selected.id)
+                                          }
+                                          onCopy={() =>
+                                            canvasActionRef.current.copyBlockToClipboard(
+                                              selected.id,
+                                            )
+                                          }
+                                          onCopyStyle={() =>
+                                            canvasActionRef.current.copyStyleToClipboard(
+                                              selected.id,
+                                            )
+                                          }
+                                          onSaveAsset={() => {
+                                            const field = inspectorTextFieldKey(
+                                              selectedElement,
+                                              primaryTarget?.field,
+                                            );
+                                            if (field)
+                                              canvasActionRef.current.saveTextAsset(
+                                                selected.id,
+                                                field,
+                                              );
+                                          }}
+                                          onSyncFromMobile={() => {
+                                            const field = inspectorTextFieldKey(
+                                              selectedElement,
+                                              primaryTarget?.field,
+                                            );
+                                            if (field)
+                                              canvasActionRef.current.syncDesignFromMobile(
+                                                selected.id,
+                                                field,
+                                              );
+                                          }}
+                                          onToggleHidden={() => {
+                                            const field = inspectorTextFieldKey(
+                                              selectedElement,
+                                              primaryTarget?.field,
+                                            );
+                                            if (field)
+                                              canvasActionRef.current.toggleElementHidden(
+                                                selected.id,
+                                                field,
+                                              );
+                                          }}
+                                          onToggleLock={() => {
+                                            const field = inspectorTextFieldKey(
+                                              selectedElement,
+                                              primaryTarget?.field,
+                                            );
+                                            if (field)
+                                              canvasActionRef.current.toggleElementLock(
+                                                selected.id,
+                                                field,
+                                              );
+                                          }}
+                                          onAiPrompt={() => {
+                                            const field = inspectorTextFieldKey(
+                                              selectedElement,
+                                              primaryTarget?.field,
+                                            );
+                                            if (!field) return;
+                                            const rect =
+                                              inspectorPanelRef.current?.getBoundingClientRect() ??
+                                              new DOMRect(0, 0, 320, 48);
+                                            canvasActionRef.current.openTextAiPrompt(
+                                              selected.id,
+                                              field,
+                                              rect,
+                                            );
+                                          }}
+                                        />
+
+                                        {ctx.kind === 'card' &&
+                                        typeof selectedElement === 'string' &&
+                                        selectedElement.startsWith('item:') ? (
+                                          <LandingPageItemBoxPanel
+                                            block={selected}
+                                            itemId={selectedElement.slice('item:'.length)}
+                                            resolveBlock={() =>
+                                              specRef.current.blocks.find(
+                                                (b) => b.id === selected.id,
+                                              ) ?? selected
+                                            }
+                                            onUpdateBlock={updateBlock}
+                                            onPickMedia={() => {
+                                              const blockId = selected.id;
+                                              const itemId = selectedElement.slice('item:'.length);
+                                              textBoxMediaRef.current = (url) => {
+                                                const current = specRef.current.blocks.find(
+                                                  (b) => b.id === blockId,
+                                                );
+                                                if (!current) return;
+                                                const prev =
+                                                  readLpItemBoxes(
+                                                    (current.style || {}) as Record<
+                                                      string,
+                                                      unknown
+                                                    >,
+                                                  )[itemId] || {};
+                                                updateBlock(
+                                                  blockId,
+                                                  withLpItemBox(current, itemId, {
+                                                    ...prev,
+                                                    mediaOn: true,
+                                                    mediaUrl: url,
+                                                  }),
+                                                );
+                                              };
+                                              setMediaOpen(true);
+                                            }}
+                                          />
+                                        ) : null}
+
+                                        {selected.type === 'Header' ? (
+                                          <LandingPageHeaderMenuInspector
+                                            block={selected}
+                                            blocks={spec.blocks}
+                                            rendererVersion={spec.meta?.rendererVersion}
+                                            onChange={(body) => updateBlock(selected.id, { body })}
+                                          />
+                                        ) : null}
+
+                                        {ctx.kind === 'section' ? (
+                                          <LandingPageSectionSettingsPanel
+                                            embedded
+                                            block={selected}
+                                            pageId={pageId}
+                                            onUpdateBlock={updateBlock}
+                                            onEndGesture={endUpdateBlockGesture}
+                                            onPickImage={() => {
+                                              const blockId = selected.id;
+                                              sectionMediaRef.current = (url) => {
+                                                const current = specRef.current.blocks.find(
+                                                  (b) => b.id === blockId,
+                                                );
+                                                if (!current) return;
+                                                updateBlock(
+                                                  blockId,
+                                                  applySectionSettingsChange(current, {
+                                                    imageUrl: url,
+                                                    mediaOn: true,
+                                                    kind: 'image',
+                                                  }),
+                                                );
+                                              };
+                                              setMediaOpen(true);
+                                            }}
+                                          />
+                                        ) : null}
+
+                                        {(() => {
+                                          const field = inspectorTextFieldKey(
+                                            selectedElement,
+                                            primaryTarget?.field,
+                                          );
+                                          if (selected.type === 'Header' && field === 'body')
+                                            return null;
+                                          if (
+                                            (ctx.kind === 'text' || ctx.kind === 'button') &&
+                                            field
+                                          ) {
+                                            const textStyle =
+                                              (
+                                                spec.meta as
+                                                  | {
+                                                      inlineTextStyles?: Record<
+                                                        string,
+                                                        import('./landing-page-canvas-ux').LandingPageInlineTextStyle
+                                                      >;
+                                                    }
+                                                  | undefined
+                                              )?.inlineTextStyles?.[`${selected.id}::${field}`] ||
+                                              null;
+                                            return (
+                                              <>
+                                                <LandingPageInspectorTextContent
+                                                  block={selected}
+                                                  field={field}
+                                                  pageId={pageId}
+                                                  pageMeta={{
+                                                    category:
+                                                      typeof spec.meta?.category === 'string'
+                                                        ? spec.meta.category
+                                                        : null,
+                                                    conversionGoal:
+                                                      typeof spec.meta?.conversionGoal === 'string'
+                                                        ? spec.meta.conversionGoal
+                                                        : null,
+                                                    pageGoal:
+                                                      typeof spec.meta?.aiPageGoal === 'string'
+                                                        ? spec.meta.aiPageGoal
+                                                        : null,
+                                                    tone:
+                                                      typeof spec.meta?.aiTone === 'string'
+                                                        ? spec.meta.aiTone
+                                                        : null,
+                                                    aiTopicHint:
+                                                      typeof spec.meta?.aiTopicHint === 'string'
+                                                        ? spec.meta.aiTopicHint
+                                                        : null,
+                                                  }}
+                                                  onSaveTopicHint={(hint) => {
+                                                    const current = specRef.current;
+                                                    pushHistory(
+                                                      markLandingPageUserEdits(
+                                                        {
+                                                          ...current,
+                                                          meta: {
+                                                            ...(current.meta || {}),
+                                                            aiTopicHint: hint,
+                                                          },
+                                                        },
+                                                        ['meta.aiTopicHint'],
+                                                      ),
+                                                    );
+                                                  }}
+                                                  onLive={(value) =>
+                                                    canvasActionRef.current.updateBlockFieldLive(
+                                                      selected.id,
+                                                      field,
+                                                      value,
+                                                    )
+                                                  }
+                                                  onCommit={(value) =>
+                                                    canvasActionRef.current.updateBlockFieldCommit(
+                                                      selected.id,
+                                                      field,
+                                                      value,
+                                                    )
+                                                  }
+                                                />
+                                                {ctx.kind === 'text' ? (
+                                                  <>
+                                                    <LandingPageInspectorTypographyPanel
+                                                      textStyle={textStyle}
+                                                      textField={field}
+                                                      canvasBlockId={selected.id}
+                                                      onPatchTextStyle={(patch) =>
+                                                        canvasActionRef.current.patchInlineTextStyle(
+                                                          selected.id,
+                                                          field,
+                                                          patch,
+                                                        )
+                                                      }
+                                                    />
+                                                    <LandingPageInspectorTextBoxSizePanel
+                                                      textStyle={textStyle}
+                                                      onPatchTextStyle={(patch) =>
+                                                        canvasActionRef.current.patchInlineTextStyle(
+                                                          selected.id,
+                                                          field,
+                                                          patch,
+                                                        )
+                                                      }
+                                                    />
+                                                    <LandingPageTextQuickPanel
+                                                      embedded
+                                                      open
+                                                      block={selected}
+                                                      field={field}
+                                                      textStyle={textStyle}
+                                                      onLive={(value) =>
+                                                        canvasActionRef.current.updateBlockFieldLive(
+                                                          selected.id,
+                                                          field,
+                                                          value,
+                                                        )
+                                                      }
+                                                      onCommit={(value) =>
+                                                        canvasActionRef.current.updateBlockFieldCommit(
+                                                          selected.id,
+                                                          field,
+                                                          value,
+                                                        )
+                                                      }
+                                                      onPatchBox={(box) =>
+                                                        canvasActionRef.current.patchInlineTextStyle(
+                                                          selected.id,
+                                                          field,
+                                                          { box },
+                                                        )
+                                                      }
+                                                      onPickMedia={() => {
+                                                        const blockId = selected.id;
+                                                        textBoxMediaRef.current = (url) => {
+                                                          const map =
+                                                            (
+                                                              specRef.current.meta as
+                                                                | {
+                                                                    inlineTextStyles?: Record<
+                                                                      string,
+                                                                      import('./landing-page-canvas-ux').LandingPageInlineTextStyle
+                                                                    >;
+                                                                  }
+                                                                | undefined
+                                                            )?.inlineTextStyles || {};
+                                                          const prev =
+                                                            map[`${blockId}::${field}`]?.box || {};
+                                                          canvasActionRef.current.patchInlineTextStyle(
+                                                            blockId,
+                                                            field,
+                                                            {
+                                                              box: {
+                                                                ...prev,
+                                                                mediaOn: true,
+                                                                mediaUrl: url,
+                                                              },
+                                                            },
+                                                          );
+                                                        };
+                                                        setMediaOpen(true);
+                                                      }}
+                                                      onClose={() => undefined}
+                                                    />
+                                                  </>
+                                                ) : null}
+                                              </>
+                                            );
+                                          }
+                                          if (ctx.kind === 'card' || ctx.kind === 'image')
+                                            return null;
+                                          if (ctx.kind === 'text' || isItemEl) {
+                                            return (
+                                              <InspectorEmptyHint>
+                                                Chọn một vùng chữ trên canvas. Tab{' '}
+                                                <strong>Thiết kế</strong> cho typography.
+                                              </InspectorEmptyHint>
+                                            );
+                                          }
+                                          return null;
+                                        })()}
+
+                                        {ctx.kind === 'section' && selected.type === 'Hero' ? (
+                                          // Single column always: `sm:` is a viewport breakpoint, but this
+                                          // panel's own rendered width (240px docked, up to 360px mobile) is
+                                          // independent of viewport — sm:grid-cols-3 squeezed these fields at
+                                          // any browser width >= 640px regardless of the panel's real width.
+                                          <div
+                                            className="grid gap-2 rounded border border-white/10 p-2"
+                                            data-lp-hero-meta
+                                          >
+                                            <label className="text-xs">
+                                              <span className="mb-1 block opacity-60">Ngày</span>
+                                              <input
+                                                className="w-full rounded border border-white/10 bg-transparent px-2 py-1.5 text-sm"
+                                                value={
+                                                  (selected as { eventDate?: string }).eventDate ||
+                                                  ''
+                                                }
+                                                onChange={(e) =>
+                                                  updateBlock(selected.id, {
+                                                    eventDate: e.target.value,
+                                                  } as Partial<LandingPageBlock>)
+                                                }
+                                              />
+                                            </label>
+                                            <label className="text-xs">
+                                              <span className="mb-1 block opacity-60">Giờ</span>
+                                              <input
+                                                className="w-full rounded border border-white/10 bg-transparent px-2 py-1.5 text-sm"
+                                                value={
+                                                  (selected as { eventTime?: string }).eventTime ||
+                                                  ''
+                                                }
+                                                onChange={(e) =>
+                                                  updateBlock(selected.id, {
+                                                    eventTime: e.target.value,
+                                                  } as Partial<LandingPageBlock>)
+                                                }
+                                              />
+                                            </label>
+                                            <label className="text-xs">
+                                              <span className="mb-1 block opacity-60">
+                                                Hình thức
+                                              </span>
+                                              <input
+                                                className="w-full rounded border border-white/10 bg-transparent px-2 py-1.5 text-sm"
+                                                value={
+                                                  (selected as { eventFormat?: string })
+                                                    .eventFormat || ''
+                                                }
+                                                onChange={(e) =>
+                                                  updateBlock(selected.id, {
+                                                    eventFormat: e.target.value,
+                                                  } as Partial<LandingPageBlock>)
+                                                }
+                                              />
+                                            </label>
+                                          </div>
+                                        ) : null}
+
+                                        {ctx.kind === 'section' &&
+                                        ![
+                                          'Hero',
+                                          'Video',
+                                          'Countdown',
+                                          'LeadForm',
+                                          'Pricing',
+                                          'FAQ',
+                                          'Benefits',
+                                          'Features',
+                                          'Testimonials',
+                                          'Process',
+                                          'Gallery',
+                                          'Product',
+                                          'Speaker',
+                                        ].includes(selected.type) ? (
+                                          <InspectorEmptyHint>
+                                            Double-click chữ trên canvas. Nền / kích thước / khoảng
+                                            cách: tab <strong>Thiết kế</strong>.
+                                          </InspectorEmptyHint>
+                                        ) : null}
+
+                                        {ctx.kind === 'image' &&
+                                        !isItemEl &&
+                                        'imageUrl' in selected ? (
+                                          <LandingPageImageField
+                                            pageId={pageId}
+                                            label="Đổi ảnh"
+                                            imageUrl={
+                                              (selected as { imageUrl?: string | null }).imageUrl
+                                            }
+                                            imageStyle={
+                                              (
+                                                selected as {
+                                                  imageStyle?: import('@marketingspa/shared').LandingPageImageStyle;
+                                                }
+                                              ).imageStyle
+                                            }
+                                            onChange={({ imageUrl, imageStyle }) =>
+                                              updateBlock(selected.id, {
+                                                imageUrl,
+                                                imageStyle,
+                                              } as Partial<LandingPageBlock>)
+                                            }
+                                          />
+                                        ) : null}
+
+                                        {(ctx.kind === 'image' || ctx.kind === 'card') &&
+                                        isItemEl &&
+                                        'items' in selected
+                                          ? (() => {
+                                              const itemId = String(el).slice(5);
+                                              const items =
+                                                (
+                                                  selected as {
+                                                    items: Array<{
+                                                      id: string;
+                                                      imageUrl?: string | null;
+                                                      imageStyle?: import('@marketingspa/shared').LandingPageImageStyle;
+                                                    }>;
+                                                  }
+                                                ).items || [];
+                                              const item = items.find((it) => it.id === itemId);
+                                              if (!item) return null;
+                                              // Image selection: always show replace. Card box: only when card has an image.
+                                              if (
+                                                ctx.kind === 'card' &&
+                                                !item.imageUrl &&
+                                                !isItemImageField(primaryTarget?.field)
+                                              ) {
+                                                return null;
+                                              }
+                                              return (
+                                                <LandingPageImageField
+                                                  pageId={pageId}
+                                                  label="Đổi ảnh"
+                                                  imageUrl={item.imageUrl}
+                                                  imageStyle={item.imageStyle}
+                                                  onChange={({ imageUrl, imageStyle }) => {
+                                                    const nextItems = items.map((it) =>
+                                                      it.id === itemId
+                                                        ? { ...it, imageUrl, imageStyle }
+                                                        : it,
+                                                    );
+                                                    updateBlock(selected.id, {
+                                                      items: nextItems,
+                                                    } as Partial<LandingPageBlock>);
+                                                  }}
+                                                />
+                                              );
+                                            })()
+                                          : null}
+
+                                        {ctx.kind === 'form' ? (
+                                          <div className="space-y-2" data-lp-inspector-form>
+                                            <p className="rounded-md border border-white/10 bg-white/5 px-2 py-1.5 text-[10px] leading-snug text-white/55">
+                                              Màu nền / chữ / nút: tab{' '}
+                                              <strong className="text-white/80">Thiết kế</strong>.
+                                              Giữ kéo form trên canvas để di chuyển.
+                                            </p>
+                                            <LandingPageLeadFormFieldsInspector
+                                              block={
+                                                selected as import('@marketingspa/shared').LandingPageLeadFormBlock
+                                              }
+                                              onChange={(fields) =>
+                                                updateBlock(selected.id, {
+                                                  fields,
+                                                } as Partial<LandingPageBlock>)
+                                              }
+                                            />
+                                            <InspectorAccordion
+                                              title="CRM (Lead)"
+                                              data-lp="form-crm"
+                                              defaultOpen={false}
+                                            >
+                                              <div data-lp-inspector-crm>
+                                                <LeadFormCrmInspector
+                                                  block={
+                                                    selected as import('@marketingspa/shared').LandingPageLeadFormBlock
+                                                  }
+                                                  onChange={(crm) =>
+                                                    updateBlock(selected.id, {
+                                                      crm,
+                                                    } as Partial<LandingPageBlock>)
+                                                  }
+                                                />
+                                              </div>
+                                            </InspectorAccordion>
+                                          </div>
+                                        ) : null}
+
+                                        {ctx.kind === 'countdown' &&
+                                        selected.type === 'Countdown' ? (
+                                          <div
+                                            className="space-y-2 rounded border border-white/10 p-2"
+                                            data-lp-countdown-inspector
+                                          >
+                                            <div className="text-[10px] font-semibold uppercase opacity-60">
+                                              Đồng hồ đếm ngược
+                                            </div>
+                                            <Label className="text-xs">Kết thúc lúc</Label>
+                                            <Input
+                                              type="datetime-local"
+                                              value={(() => {
+                                                const iso =
+                                                  (selected as { endsAt?: string }).endsAt || '';
+                                                const d = Date.parse(iso);
+                                                if (Number.isNaN(d)) return '';
+                                                const local = new Date(d);
+                                                const pad = (n: number) =>
+                                                  String(n).padStart(2, '0');
+                                                return `${local.getFullYear()}-${pad(local.getMonth() + 1)}-${pad(local.getDate())}T${pad(local.getHours())}:${pad(local.getMinutes())}`;
+                                              })()}
+                                              onChange={(e) => {
+                                                const v = e.target.value;
+                                                if (!v) return;
+                                                updateBlock(selected.id, {
+                                                  endsAt: new Date(v).toISOString(),
+                                                } as Partial<LandingPageBlock>);
+                                              }}
+                                            />
+                                            <Label className="text-xs">Múi giờ</Label>
+                                            <Input
+                                              value={
+                                                (selected as { timezone?: string }).timezone ||
+                                                'Asia/Ho_Chi_Minh'
+                                              }
+                                              onChange={(e) =>
+                                                updateBlock(selected.id, {
+                                                  timezone: e.target.value,
+                                                } as Partial<LandingPageBlock>)
+                                              }
+                                            />
+                                            <div className="grid grid-cols-2 gap-2 text-xs">
+                                              {(
+                                                [
+                                                  ['showDays', 'Ngày'],
+                                                  ['showHours', 'Giờ'],
+                                                  ['showMinutes', 'Phút'],
+                                                  ['showSeconds', 'Giây'],
+                                                ] as const
+                                              ).map(([key, label]) => (
+                                                <label
+                                                  key={key}
+                                                  className="flex items-center gap-2"
+                                                >
+                                                  <input
+                                                    type="checkbox"
+                                                    checked={
+                                                      (selected as Record<string, unknown>)[key] !==
+                                                      false
+                                                    }
+                                                    onChange={(e) =>
+                                                      updateBlock(selected.id, {
+                                                        [key]: e.target.checked,
+                                                      } as Partial<LandingPageBlock>)
+                                                    }
+                                                  />
+                                                  {label}
+                                                </label>
+                                              ))}
+                                            </div>
+                                            <Label className="text-xs">Kiểu hiển thị</Label>
+                                            <select
+                                              className="lp-dark-select w-full rounded-md border border-white/10 bg-zinc-900 px-2 py-1.5 text-sm text-white"
+                                              value={
+                                                (selected as { styleVariant?: string })
+                                                  .styleVariant || 'boxes'
+                                              }
+                                              onChange={(e) => {
+                                                const nextStyle = e.target.value;
+                                                const preset = countdownPresetById(nextStyle);
+                                                if (preset) {
+                                                  const patch = countdownLaunchInsertPatch(
+                                                    preset,
+                                                    ((
+                                                      selected as {
+                                                        style?: Record<string, unknown>;
+                                                      }
+                                                    ).style || {}) as Record<string, unknown>,
+                                                  );
+                                                  updateBlock(selected.id, {
+                                                    styleVariant: patch.styleVariant,
+                                                    variant: patch.variant,
+                                                    showSignup: true,
+                                                    background: patch.background,
+                                                    style: patch.style,
+                                                    kicker:
+                                                      (selected as { kicker?: string }).kicker ||
+                                                      patch.kicker,
+                                                    formHeadline:
+                                                      (selected as { formHeadline?: string })
+                                                        .formHeadline || patch.formHeadline,
+                                                    submitLabel:
+                                                      (selected as { submitLabel?: string })
+                                                        .submitLabel || patch.submitLabel,
+                                                  } as Partial<LandingPageBlock>);
+                                                  return;
+                                                }
+                                                updateBlock(selected.id, {
+                                                  styleVariant: nextStyle,
+                                                  showSignup: false,
+                                                } as Partial<LandingPageBlock>);
+                                              }}
+                                            >
+                                              <option value="boxes">Ô số</option>
+                                              <option value="inline">Nằm ngang</option>
+                                              <option value="minimal">Tối giản</option>
+                                              {LP_COUNTDOWN_PRESETS.map((p) => (
+                                                <option key={p.id} value={p.id}>
+                                                  {p.label}
+                                                </option>
+                                              ))}
+                                            </select>
+                                            {isCountdownLaunchStyle(
+                                              (selected as { styleVariant?: string }).styleVariant,
+                                            ) ? (
+                                              <>
+                                                <Label className="text-xs">Nhãn thương hiệu</Label>
+                                                <Input
+                                                  value={
+                                                    (selected as { kicker?: string }).kicker || ''
+                                                  }
+                                                  onChange={(e) =>
+                                                    updateBlock(selected.id, {
+                                                      kicker: e.target.value,
+                                                    } as Partial<LandingPageBlock>)
+                                                  }
+                                                />
+                                                <Label className="text-xs">Tiêu đề form</Label>
+                                                <Input
+                                                  value={
+                                                    (selected as { formHeadline?: string })
+                                                      .formHeadline || ''
+                                                  }
+                                                  onChange={(e) =>
+                                                    updateBlock(selected.id, {
+                                                      formHeadline: e.target.value,
+                                                    } as Partial<LandingPageBlock>)
+                                                  }
+                                                />
+                                                <Label className="text-xs">Nút đăng ký</Label>
+                                                <Input
+                                                  value={
+                                                    (selected as { submitLabel?: string })
+                                                      .submitLabel || ''
+                                                  }
+                                                  onChange={(e) =>
+                                                    updateBlock(selected.id, {
+                                                      submitLabel: e.target.value,
+                                                    } as Partial<LandingPageBlock>)
+                                                  }
+                                                />
+                                              </>
+                                            ) : null}
+                                            <Label className="text-xs">Khi hết giờ</Label>
+                                            <select
+                                              className="lp-dark-select w-full rounded-md border border-white/10 bg-zinc-900 px-2 py-1.5 text-sm text-white"
+                                              value={
+                                                (selected as { expireBehavior?: string })
+                                                  .expireBehavior || 'zero'
+                                              }
+                                              onChange={(e) =>
+                                                updateBlock(selected.id, {
+                                                  expireBehavior: e.target.value,
+                                                } as Partial<LandingPageBlock>)
+                                              }
+                                            >
+                                              <option value="zero">Về 0</option>
+                                              <option value="hide">Ẩn</option>
+                                              <option value="message">Hiện thông báo</option>
+                                              <option value="cta">Hiện nút CTA</option>
+                                            </select>
+                                            <Label className="text-xs">URL CTA khi hết giờ</Label>
+                                            <Input
+                                              value={
+                                                (selected as { expireCtaUrl?: string })
+                                                  .expireCtaUrl || ''
+                                              }
+                                              onChange={(e) =>
+                                                updateBlock(selected.id, {
+                                                  expireCtaUrl: e.target.value,
+                                                } as Partial<LandingPageBlock>)
+                                              }
+                                            />
+                                          </div>
+                                        ) : null}
+
+                                        {ctx.kind === 'video' ||
+                                        (selected.type === 'Video' &&
+                                          ['restaurant-menu-v2', 'local-service-v2'].includes(
+                                            spec.meta?.rendererVersion || '',
+                                          )) ? (
+                                          <div
+                                            className="space-y-1.5 rounded-lg border border-white/10 p-2"
+                                            data-lp-inspector-video
+                                          >
+                                            <div className="text-[10px] font-semibold uppercase opacity-60">
+                                              Video
+                                            </div>
+                                            <Label className="text-xs">Nguồn video (URL)</Label>
+                                            <Input
+                                              value={
+                                                (selected as { videoUrl?: string }).videoUrl || ''
+                                              }
+                                              onChange={(e) =>
+                                                updateBlock(selected.id, {
+                                                  videoUrl: e.target.value,
+                                                } as Partial<LandingPageBlock>)
+                                              }
+                                              placeholder="https://www.youtube.com/embed/…"
+                                            />
+                                            {selected.type === 'Video' &&
+                                            ['restaurant-menu-v2', 'local-service-v2'].includes(
+                                              spec.meta?.rendererVersion || '',
+                                            ) ? (
+                                              <LandingPageImageField
+                                                pageId={pageId}
+                                                label="Ảnh bìa khi chưa có video"
+                                                imageUrl={selected.posterUrl}
+                                                imageStyle={
+                                                  selected.style?.posterImageStyle as
+                                                    | import('@marketingspa/shared').LandingPageImageStyle
+                                                    | undefined
+                                                }
+                                                onChange={({ imageUrl, imageStyle }) =>
+                                                  updateBlock(selected.id, {
+                                                    posterUrl: imageUrl,
+                                                    style: {
+                                                      ...selected.style,
+                                                      posterImageStyle: imageStyle,
+                                                    },
+                                                  } as Partial<LandingPageBlock>)
+                                                }
+                                              />
+                                            ) : null}
+                                          </div>
+                                        ) : null}
+
+                                        {ctx.kind === 'section' &&
+                                        selected.type === 'Pricing' &&
+                                        'plans' in selected ? (
+                                          <div
+                                            className="space-y-2 rounded border border-white/10 p-2"
+                                            data-lp-pricing-inspector
+                                          >
+                                            <div className="text-[10px] font-semibold uppercase opacity-60">
+                                              Gói giá
+                                            </div>
+                                            <p className="text-[10px] opacity-45">
+                                              Double-click tên / giá / nút trên canvas. Dùng tab
+                                              Thiết kế cho nền &amp; khoảng cách.
+                                            </p>
+                                            {(
+                                              (
+                                                selected as {
+                                                  plans?: Array<{ id: string; name?: string }>;
+                                                }
+                                              ).plans || []
+                                            ).map((plan, i) => (
+                                              <div
+                                                key={plan.id}
+                                                className="rounded border border-white/5 px-2 py-1.5 text-[11px] text-white/70"
+                                              >
+                                                Gói {i + 1}: {plan.name || '(chưa đặt tên)'}
+                                              </div>
+                                            ))}
+                                          </div>
+                                        ) : null}
+                                      </div>
+                                    )}
+                                  </>
+                                );
+                              })()}
+                            </div>
+                          ) : null}
+
+                          {!htmlInspectorActive &&
+                          !isButtonInspector &&
+                          !isIconInspector &&
+                          (!useInspectorRail ||
+                            (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'add-components')) &&
+                          inspectorTab === 'design' ? (
+                            <LandingPageInspectorDesignTab
+                              selected={selected}
+                              selectedElement={selectedElement}
+                              selectedField={primaryTarget?.field}
+                              viewport={viewport}
+                              resolvedFreeLayout={resolvedSelectedFreeLayout}
+                              onPatchFreeLayout={
+                                selected
+                                  ? (layout) => patchBlockFreeLayoutForViewport(selected.id, layout)
+                                  : undefined
+                              }
+                              textField={inspectorTextFieldKey(
+                                selectedElement,
+                                primaryTarget?.field,
+                              )}
+                              textStyle={(() => {
+                                const field = inspectorTextFieldKey(
+                                  selectedElement,
+                                  primaryTarget?.field,
+                                );
+                                if (!selected || !field) return null;
+                                const map =
+                                  (
+                                    spec.meta as
+                                      | {
+                                          inlineTextStyles?: Record<
+                                            string,
+                                            import('./landing-page-canvas-ux').LandingPageInlineTextStyle
+                                          >;
+                                        }
+                                      | undefined
+                                  )?.inlineTextStyles || {};
+                                return map[`${selected.id}::${field}`] || null;
+                              })()}
+                              themePrimary={spec.themeTokens.primary}
+                              onUpdateBlock={updateBlock}
+                              onPatchTextStyle={(patch) => {
+                                const field = inspectorTextFieldKey(
+                                  selectedElement,
+                                  primaryTarget?.field,
+                                );
+                                if (!selected || !field) return;
+                                canvasActionRef.current.patchInlineTextStyle(
+                                  selected.id,
+                                  field,
+                                  patch,
+                                );
+                              }}
+                              onThemePrimary={(color) =>
+                                pushHistory(
+                                  sanitizeLandingPageDraftSpec({
+                                    ...spec,
+                                    themeTokens: {
+                                      ...spec.themeTokens,
+                                      primary: color,
+                                      button: color,
+                                    },
+                                    meta: {
+                                      ...spec.meta,
+                                      themePreset: 'custom',
+                                      themeUserLocked: true,
+                                    },
+                                  }),
+                                )
+                              }
+                              onPickBackgroundImage={() => {
+                                if (!selected) return;
+                                selectCanvas({
+                                  blockId: selected.id,
+                                  element: 'section-background',
+                                });
+                                setMediaOpen(true);
+                              }}
+                              onPickTextBoxMedia={() => {
+                                if (
+                                  selected &&
+                                  !primaryTarget?.field &&
+                                  typeof selectedElement === 'string' &&
+                                  selectedElement.startsWith('item:') &&
+                                  !selectedElement.startsWith('item:trust-icon-')
+                                ) {
+                                  const blockId = selected.id;
+                                  const itemId = selectedElement.slice('item:'.length);
+                                  textBoxMediaRef.current = (url) => {
+                                    const current = specRef.current.blocks.find(
+                                      (b) => b.id === blockId,
+                                    );
+                                    if (!current) return;
+                                    const prev =
+                                      readLpItemBoxes(
+                                        (current.style || {}) as Record<string, unknown>,
+                                      )[itemId] || {};
+                                    updateBlock(
+                                      blockId,
+                                      withLpItemBox(current, itemId, {
+                                        ...prev,
+                                        mediaOn: true,
+                                        mediaUrl: url,
+                                      }),
+                                    );
+                                  };
+                                  setMediaOpen(true);
+                                  return;
+                                }
+                                const field = inspectorTextFieldKey(
+                                  selectedElement,
+                                  primaryTarget?.field,
+                                );
+                                if (!selected || !field) return;
+                                const blockId = selected.id;
+                                textBoxMediaRef.current = (url) => {
+                                  const map =
+                                    (
+                                      specRef.current.meta as
+                                        | {
+                                            inlineTextStyles?: Record<
+                                              string,
+                                              import('./landing-page-canvas-ux').LandingPageInlineTextStyle
+                                            >;
+                                          }
+                                        | undefined
+                                    )?.inlineTextStyles || {};
+                                  const prev = map[`${blockId}::${field}`]?.box || {};
+                                  canvasActionRef.current.patchInlineTextStyle(blockId, field, {
+                                    box: { ...prev, mediaOn: true, mediaUrl: url },
+                                  });
+                                };
+                                setMediaOpen(true);
+                              }}
+                              hidePageTheme={useInspectorRail}
+                              hideElementCustomCss={useInspectorRail}
+                            />
+                          ) : null}
+
+                          {!htmlInspectorActive &&
+                          !isButtonInspector &&
+                          !isIconInspector &&
+                          (!useInspectorRail ||
+                            (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'add-components')) &&
+                          inspectorTab === 'advanced' ? (
+                            <div
+                              className="space-y-2"
+                              data-lp-inspector-advanced
+                              data-lp-advanced-accordions="1"
+                            >
+                              {selected && useInspectorRail ? (
+                                <InspectorAccordion
+                                  title="Khóa &amp; hiển thị"
+                                  data-lp="advanced-visibility"
+                                  defaultOpen
+                                >
+                                  <div className="space-y-2" data-lp-inspector-visibility-controls>
+                                    {(() => {
+                                      const ctx = resolveInspectorContext(
+                                        selected,
+                                        selectedElement,
+                                        primaryTarget?.field,
+                                      );
+                                      const field = inspectorTextFieldKey(
+                                        selectedElement,
+                                        primaryTarget?.field,
+                                      );
+                                      const hiddenKey = field
+                                        ? elementStyleKey(selected.id, field)
+                                        : null;
+                                      const isTextHidden =
+                                        hiddenKey &&
+                                        Boolean(
+                                          (
+                                            spec.meta as
+                                              | { elementHidden?: Record<string, boolean> }
+                                              | undefined
+                                          )?.elementHidden?.[hiddenKey],
+                                        );
+                                      const isTextLocked =
+                                        hiddenKey &&
+                                        (isSectionLocked(selected.id) ||
+                                          Boolean(
+                                            (
+                                              spec.meta as
+                                                | { elementLocked?: Record<string, boolean> }
+                                                | undefined
+                                            )?.elementLocked?.[hiddenKey],
+                                          ));
+                                      return (
+                                        <>
+                                          {ctx.kind === 'section' ||
+                                          ctx.kind === 'form' ||
+                                          ctx.kind === 'video' ||
+                                          ctx.kind === 'countdown' ? (
+                                            <label className="flex items-center gap-2 text-xs">
+                                              <input
+                                                type="checkbox"
+                                                checked={selected.enabled}
+                                                onChange={(e) =>
+                                                  updateBlock(selected.id, {
+                                                    enabled: e.target.checked,
+                                                  })
+                                                }
+                                              />
+                                              Hiện section trên canvas
+                                            </label>
+                                          ) : null}
+                                          {field ? (
+                                            <div className="flex flex-wrap gap-1.5">
+                                              <button
+                                                type="button"
+                                                disabled={isSectionLocked(selected.id)}
+                                                className="rounded border border-white/10 px-2 py-1 text-[11px] hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                                                onClick={() =>
+                                                  canvasActionRef.current.toggleElementHidden(
+                                                    selected.id,
+                                                    field,
+                                                  )
+                                                }
+                                              >
+                                                {isTextHidden ? 'Hiện phần tử' : 'Ẩn phần tử'}
+                                              </button>
+                                              <button
+                                                type="button"
+                                                className="rounded border border-white/10 px-2 py-1 text-[11px] hover:bg-white/5"
+                                                onClick={() =>
+                                                  canvasActionRef.current.toggleElementLock(
+                                                    selected.id,
+                                                    field,
+                                                  )
+                                                }
+                                              >
+                                                {isTextLocked ? 'Mở khóa' : 'Khóa chỉnh sửa'}
+                                              </button>
+                                            </div>
+                                          ) : (
+                                            <p className="text-[10px] opacity-40">
+                                              Chọn text / button trên canvas để ẩn hoặc khóa phần
+                                              tử.
+                                            </p>
+                                          )}
+                                          {selected.locked ? (
+                                            <p className="text-[10px] text-amber-200/80">
+                                              Section đang khóa — mở khóa trên canvas hoặc context
+                                              menu.
+                                            </p>
+                                          ) : null}
+                                        </>
+                                      );
+                                    })()}
+                                  </div>
+                                </InspectorAccordion>
+                              ) : null}
+                              <InspectorAccordion
+                                title="Responsive"
+                                data-lp="advanced-responsive"
+                                defaultOpen={false}
+                              >
+                                {selected ? (
+                                  <LandingPageInspectorResponsiveVisibility
+                                    block={selected}
+                                    activeViewport={viewport}
+                                    onUpdateBlock={updateBlock}
+                                  />
+                                ) : (
+                                  <p className="text-[10px] opacity-40">
+                                    Chọn section để chỉnh responsive riêng.
+                                  </p>
+                                )}
+                              </InspectorAccordion>
+
+                              <InspectorAccordion
+                                title="Vị trí nâng cao"
+                                data-lp="advanced-position"
+                                defaultOpen={false}
+                              >
+                                {selected ? (
+                                  <div className="space-y-2" data-lp-advanced-free-layout>
+                                    <p className="text-[10px] opacity-50">
+                                      Viewport:{' '}
+                                      <strong className="text-white/75">{viewport}</strong> — toạ
+                                      độ/rotate lưu theo breakpoint đang xem.
+                                    </p>
+                                    {selected.locked ? (
+                                      <p
+                                        className="text-[10px] text-amber-200/80"
+                                        data-lp-section-locked-hint
+                                      >
+                                        Section đang khóa — mở khóa để chỉnh vị trí.
+                                      </p>
+                                    ) : null}
+                                    <label className="flex items-center gap-2 text-xs">
+                                      <input
+                                        type="checkbox"
+                                        disabled={selected.locked === true}
+                                        checked={selected.positionMode === 'free'}
+                                        onChange={(e) => {
+                                          if (selected.locked) return;
+                                          if (e.target.checked) {
+                                            const prev = selected.freeLayout;
+                                            const { x, y, width, height } = measureFreeToggleLayout(
+                                              selected.id,
+                                              prev,
+                                            );
+                                            updateBlock(selected.id, {
+                                              positionMode: 'free',
+                                              freeLayout: clampAbsoluteFreeLayout({
+                                                x,
+                                                y,
+                                                ...(width ? { width } : {}),
+                                                height,
+                                                reserveHeight: height,
+                                                ...(prev?.rotate != null
+                                                  ? { rotate: prev.rotate }
+                                                  : {}),
+                                              }),
+                                            } as Partial<LandingPageBlock>);
+                                          } else {
+                                            updateBlock(selected.id, {
+                                              positionMode: 'flow',
+                                            } as Partial<LandingPageBlock>);
+                                          }
+                                        }}
+                                      />
+                                      Free position (kéo tự do)
+                                    </label>
+                                    {selected.positionMode === 'free' &&
+                                    resolvedSelectedFreeLayout ? (
+                                      <>
+                                        <div className="grid grid-cols-2 gap-2">
+                                          {(
+                                            [
+                                              ['x', 'X'],
+                                              ['y', 'Y'],
+                                              ['width', 'W'],
+                                              ['height', 'H'],
+                                              ['rotate', 'Rotate°'],
+                                            ] as const
+                                          ).map(([key, label]) => (
+                                            <label key={key} className="text-[11px]">
+                                              <span className="mb-0.5 block opacity-50">
+                                                {label}
+                                              </span>
+                                              <Input
+                                                type="number"
+                                                className="h-8 text-xs"
+                                                disabled={selected.locked === true}
+                                                value={
+                                                  typeof resolvedSelectedFreeLayout[key] ===
+                                                  'number'
+                                                    ? resolvedSelectedFreeLayout[key]
+                                                    : ''
+                                                }
+                                                onChange={(e) => {
+                                                  if (selected.locked) return;
+                                                  const n =
+                                                    e.target.value === ''
+                                                      ? undefined
+                                                      : Number(e.target.value);
+                                                  const base =
+                                                    resolvedSelectedFreeLayout ||
+                                                    ({ x: 0, y: 0 } as LandingPageFreeLayout);
+                                                  const nextLayout = patchAbsoluteFreeLayoutField(
+                                                    base,
+                                                    key,
+                                                    Number.isFinite(n as number)
+                                                      ? (n as number)
+                                                      : undefined,
+                                                  );
+                                                  patchBlockFreeLayoutForViewport(
+                                                    selected.id,
+                                                    nextLayout,
+                                                  );
+                                                }}
+                                              />
+                                            </label>
+                                          ))}
+                                        </div>
+                                        <button
+                                          type="button"
+                                          className="w-full rounded border border-white/15 px-2 py-1.5 text-[11px] hover:bg-white/5"
+                                          data-lp-reset-rotate
+                                          disabled={selected.locked === true}
+                                          onClick={() => {
+                                            if (selected.locked) return;
+                                            const base =
+                                              resolvedSelectedFreeLayout ||
+                                              ({ x: 0, y: 0 } as LandingPageFreeLayout);
+                                            patchBlockFreeLayoutForViewport(
+                                              selected.id,
+                                              patchAbsoluteFreeLayoutField(
+                                                base,
+                                                'rotate',
+                                                undefined,
+                                              ),
+                                            );
+                                          }}
+                                        >
+                                          Reset góc xoay (0°)
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <p className="text-[10px] opacity-40">
+                                        Bật Free hoặc kéo trên canvas để ghi toạ độ. Trang cũ giữ
+                                        flow.
+                                      </p>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <p className="text-[10px] opacity-40">
+                                    Chọn section để chỉnh vị trí.
+                                  </p>
+                                )}
+                              </InspectorAccordion>
+
+                              <InspectorAccordion
+                                title="SEO"
+                                data-lp="advanced-seo"
+                                defaultOpen={false}
+                              >
+                                <div className="space-y-2" data-lp-inspector-seo>
+                                  <LandingPageInlineAiField
+                                    pageId={pageId}
+                                    label="Tiêu đề SEO"
+                                    fieldKind="seo.title"
+                                    blockType="SEO"
+                                    requestKey={`${pageId}.seo.title`}
+                                    value={spec.seo.title}
+                                    onChange={(v) =>
+                                      pushHistory(
+                                        markLandingPageUserEdits(
+                                          { ...spec, seo: { ...spec.seo, title: v } },
+                                          ['seo.title'],
+                                        ),
+                                      )
+                                    }
+                                    onApplyAi={(v) => applyAiToSeo('title', v)}
+                                  />
+                                  <LandingPageInlineAiField
+                                    pageId={pageId}
+                                    label="Mô tả meta"
+                                    fieldKind="seo.metaDescription"
+                                    blockType="SEO"
+                                    requestKey={`${pageId}.seo.metaDescription`}
+                                    value={spec.seo.metaDescription}
+                                    multiline
+                                    rows={2}
+                                    onChange={(v) =>
+                                      pushHistory(
+                                        markLandingPageUserEdits(
+                                          { ...spec, seo: { ...spec.seo, metaDescription: v } },
+                                          ['seo.metaDescription'],
+                                        ),
+                                      )
+                                    }
+                                    onApplyAi={(v) => applyAiToSeo('metaDescription', v)}
+                                  />
+                                  <Label className="text-xs">URL chuẩn (canonical)</Label>
+                                  <Input
+                                    value={spec.seo.canonical || ''}
+                                    onChange={(e) =>
+                                      pushHistory({
+                                        ...spec,
+                                        seo: { ...spec.seo, canonical: e.target.value || null },
+                                      })
+                                    }
+                                  />
+                                  <label className="flex items-center gap-2 text-xs">
+                                    <input
+                                      type="checkbox"
+                                      checked={spec.seo.robotsIndex}
+                                      onChange={(e) =>
+                                        pushHistory({
+                                          ...spec,
+                                          seo: { ...spec.seo, robotsIndex: e.target.checked },
+                                        })
+                                      }
+                                    />
+                                    Cho phép index (robots)
+                                  </label>
+                                </div>
+                              </InspectorAccordion>
+
+                              <InspectorAccordion
+                                title="Tracking"
+                                data-lp="advanced-tracking"
+                                defaultOpen={false}
+                              >
+                                <div className="space-y-2" data-lp-inspector-tracking>
+                                  <Label className="text-xs">GA4 Measurement ID</Label>
+                                  <Input
+                                    value={page.trackingConfig?.ga4MeasurementId || ''}
+                                    onChange={(e) =>
+                                      setPage({
+                                        ...page,
+                                        trackingConfig: {
+                                          ...(page.trackingConfig || {}),
+                                          ga4MeasurementId: e.target.value,
+                                        },
+                                      })
+                                    }
+                                    onBlur={() => {
+                                      void apiClient(`/landing-pages/${pageId}`, {
+                                        method: 'PATCH',
+                                        body: JSON.stringify({
+                                          trackingConfig: {
+                                            ...(page.trackingConfig || {}),
+                                            metaCapiReady: true,
+                                            tiktokPixelReady: true,
+                                          },
+                                        }),
+                                      });
+                                    }}
+                                  />
+                                  <Label className="text-xs">Google Ads ID</Label>
+                                  <Input
+                                    value={page.trackingConfig?.googleAdsId || ''}
+                                    onChange={(e) =>
+                                      setPage({
+                                        ...page,
+                                        trackingConfig: {
+                                          ...(page.trackingConfig || {}),
+                                          googleAdsId: e.target.value,
+                                        },
+                                      })
+                                    }
+                                    onBlur={() => {
+                                      void apiClient(`/landing-pages/${pageId}`, {
+                                        method: 'PATCH',
+                                        body: JSON.stringify({
+                                          trackingConfig: page.trackingConfig || {},
+                                        }),
+                                      });
+                                    }}
+                                  />
+                                  <Label className="text-xs">Meta Pixel ID</Label>
+                                  <Input
+                                    value={page.trackingConfig?.metaPixelId || ''}
+                                    onChange={(e) =>
+                                      setPage({
+                                        ...page,
+                                        trackingConfig: {
+                                          ...(page.trackingConfig || {}),
+                                          metaPixelId: e.target.value,
+                                        },
+                                      })
+                                    }
+                                    onBlur={() => {
+                                      void apiClient(`/landing-pages/${pageId}`, {
+                                        method: 'PATCH',
+                                        body: JSON.stringify({
+                                          trackingConfig: {
+                                            ...(page.trackingConfig || {}),
+                                            metaCapiReady: true,
+                                            tiktokPixelReady: true,
+                                          },
+                                        }),
+                                      });
+                                    }}
+                                  />
+                                  <p className="text-[10px] opacity-50">
+                                    Meta CAPI / TikTok Pixel: architecture-ready flags
+                                  </p>
+                                </div>
+                              </InspectorAccordion>
+
+                              <InspectorAccordion
+                                title="Chatbot"
+                                data-lp="advanced-chatbot"
+                                defaultOpen={false}
+                              >
+                                <LandingPageChatbotInspector
+                                  spec={spec}
+                                  pageId={pageId}
+                                  slug={page.slug}
+                                  onChange={(next) =>
+                                    pushHistory(markLandingPageUserEdits(next, ['chatbot']))
+                                  }
+                                />
+                              </InspectorAccordion>
+                              <InspectorAccordion
+                                title="Phiên bản / Xem trước"
+                                data-lp="advanced-versions"
+                                defaultOpen={false}
+                              >
+                                <div className="space-y-2" data-lp-inspector-versions>
+                                  <LandingPageVersionHistoryPanel
+                                    pageId={pageId}
+                                    pageStatus={page.status}
+                                    onRestored={(next) => {
+                                      const restored = sanitizeLandingPagePersistSpec(
+                                        next.draftSpec,
+                                      );
+                                      // Snapshot pre-restore into undo; do not rely on pushHistory's
+                                      // local +=1 — seed from server-bumped clientRevision so this
+                                      // tab stays ahead of stale other-tab autosaves.
+                                      historyRef.current.push(cloneSpec(specRef.current));
+                                      if (historyRef.current.length > 50)
+                                        historyRef.current.shift();
+                                      futureRef.current = [];
+                                      inlineHistStarted.current = false;
+                                      gestureHistStarted.current = false;
+                                      const cleaned = sanitizeLandingPageDraftSpec(restored);
+                                      specRef.current = cleaned;
+                                      setSpec(cleaned);
+                                      setHistoryNav({
+                                        undo: historyRef.current.length > 0,
+                                        redo: futureRef.current.length > 0,
+                                      });
+                                      revisionRef.current = readClientRevision(restored);
+                                      ackedRevisionRef.current = readClientRevision(restored);
+                                      pendingAutosaveRef.current = null;
+                                      dirtyRef.current = false;
+                                      clearLocalLandingDraft(pageId);
+                                      setPendingLocalDraft(null);
+                                      saveConflictRef.current = false;
+                                      setSaveConflict(false);
+                                      setPage({
+                                        ...page,
+                                        draftSpec: restored,
+                                        name: next.name || page.name,
+                                        status: next.status || page.status,
+                                      });
+                                    }}
+                                  />
+                                  <LandingPageDraftPreviewPanel pageId={pageId} />
+                                </div>
+                              </InspectorAccordion>
+
+                              <InspectorAccordion
+                                title="Class / CSS tùy chỉnh"
+                                data-lp="advanced-custom-css"
+                                defaultOpen={false}
+                              >
+                                {selected ? (
+                                  <CustomCssPanel
+                                    blockId={selected.id}
+                                    selectedElement={selectedElement}
+                                    style={{
+                                      ...((selected.style || {}) as Record<string, unknown>),
+                                    }}
+                                    onPatchStyle={(nextStyle) => {
+                                      updateBlock(selected.id, {
+                                        style: nextStyle,
+                                      } as Partial<LandingPageBlock>);
+                                    }}
+                                    bare
+                                  />
+                                ) : (
+                                  <p className="text-[10px] opacity-40">
+                                    Chọn section để gắn class / CSS.
+                                  </p>
+                                )}
+                              </InspectorAccordion>
+
+                              <p className="text-[10px] opacity-50">
+                                AI Generate / Page Doctor nằm trên sidebar trái (nút AI) — không ghi
+                                đè khi chưa Apply.
+                              </p>
+                            </div>
+                          ) : null}
+
+                          {page.publicUrl || page.publicPath ? (
+                            <a
+                              className="block text-xs underline opacity-80"
+                              href={page.publicUrl || page.publicPath}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Public: {page.publicUrl || page.publicPath}
+                            </a>
+                          ) : null}
+                        </>
+                      )}
+                    </div>
+                  </aside>
+                </div>,
+                actionBarMounted && inspectorDesktop
+                  ? document.body
+                  : (dockedInspectorHost as HTMLElement),
+              )
+            : null}
+        </div>
       ) : null}
-      <Dialog.Root open={!inspectorDesktop && inspectorPanelOpen && !fullscreenPreview} onOpenChange={setInspectorPanelOpen}>
+      <Dialog.Root
+        open={!inspectorDesktop && inspectorPanelOpen && !fullscreenPreview}
+        onOpenChange={setInspectorPanelOpen}
+      >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[54] bg-black/40" />
           <Dialog.Content
             className="fixed inset-x-2 bottom-2 z-[55] h-[min(75dvh,40rem)] max-h-[calc(100dvh-1rem)] rounded-xl bg-[#0A3D30] text-white shadow-2xl outline-none sm:left-auto sm:top-2 sm:h-auto sm:w-[360px]"
             data-lp-inspector-drawer="1"
-            onCloseAutoFocus={event => {
+            onCloseAutoFocus={(event) => {
               event.preventDefault();
-              document.querySelector<HTMLButtonElement>('[data-lp-toolbar-btn="inspector"]')?.focus({ preventScroll: true });
+              document
+                .querySelector<HTMLButtonElement>('[data-lp-toolbar-btn="inspector"]')
+                ?.focus({ preventScroll: true });
             }}
             aria-describedby={undefined}
           >

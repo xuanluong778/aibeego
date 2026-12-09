@@ -98,9 +98,7 @@ export function FlowFormDialog({
             <Label>Funnel *</Label>
             <Select
               value={form.funnelId || 'none'}
-              onValueChange={(v) =>
-                setForm((f) => ({ ...f, funnelId: v === 'none' ? '' : v }))
-              }
+              onValueChange={(v) => setForm((f) => ({ ...f, funnelId: v === 'none' ? '' : v }))}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Chọn funnel" />

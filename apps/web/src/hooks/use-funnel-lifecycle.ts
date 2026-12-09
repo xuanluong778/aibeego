@@ -31,8 +31,7 @@ export function useFunnelVersions(id: string | null) {
   return useQuery({
     queryKey: ['funnel-builder', 'versions', id],
     enabled: !!id,
-    queryFn: () =>
-      apiClient<FunnelVersionRow[]>(`/funnel-builder/recommendations/${id}/versions`),
+    queryFn: () => apiClient<FunnelVersionRow[]>(`/funnel-builder/recommendations/${id}/versions`),
   });
 }
 
@@ -48,10 +47,10 @@ export function usePrepareFunnelPublish() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      apiClient<{ complete: FunnelCompleteSpec; validation: { score: number; canActivate: boolean } }>(
-        `/funnel-builder/recommendations/${id}/prepare-publish`,
-        { method: 'POST' },
-      ),
+      apiClient<{
+        complete: FunnelCompleteSpec;
+        validation: { score: number; canActivate: boolean };
+      }>(`/funnel-builder/recommendations/${id}/prepare-publish`, { method: 'POST' }),
     onSuccess: (_d, id) => invalidateFunnel(qc, id),
   });
 }

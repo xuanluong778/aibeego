@@ -23,9 +23,9 @@ function adaptCss(css: string): string {
     '.fade-up,.process-step,.reveal,[data-aos]{animation-iteration-count:1 !important;animation-fill-mode:both !important;}';
   return (
     safe.replace(/@media\b([^{]*)\{/gi, (full, condition: string) => {
-    if (!/(?:min|max)-width\s*:/i.test(condition)) return full;
-    return `@container lp ${condition}{`;
-  }) + once
+      if (!/(?:min|max)-width\s*:/i.test(condition)) return full;
+      return `@container lp ${condition}{`;
+    }) + once
   );
 }
 
@@ -34,7 +34,9 @@ function readBackground(css: string, html: string): string {
   if (root) return root;
   const body = css.match(/background(?:-color)?\s*:\s*(#[0-9a-fA-F]{3,8})/i)?.[1];
   if (body) return body;
-  const fromHtml = html.match(/<body[^>]*style=["'][^"']*background(?:-color)?\s*:\s*(#[0-9a-fA-F]{3,8})/i)?.[1];
+  const fromHtml = html.match(
+    /<body[^>]*style=["'][^"']*background(?:-color)?\s*:\s*(#[0-9a-fA-F]{3,8})/i,
+  )?.[1];
   return fromHtml || '#0A0A0A';
 }
 
@@ -43,11 +45,16 @@ export function isolateHtmlDocument(html: string): IsolatedHtmlDocument {
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<script\b[^>]*\/>/gi, '');
   const css = adaptCss(
-    [...withoutScripts.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1] || '').join('\n'),
+    [...withoutScripts.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+      .map((m) => m[1] || '')
+      .join('\n'),
   );
-  const fontHrefs = [...withoutScripts.matchAll(/<link\b[^>]*href\s*=\s*(['"])(https:\/\/fonts\.googleapis\.com\/[^'"]+)\1/gi)]
-    .map((m) => m[2])
-    .filter((href) => href.startsWith(FONT_HOST))
+  const fontHrefs = [
+    ...withoutScripts.matchAll(
+      /<link\b[^>]*href\s*=\s*(['"])(https:\/\/fonts\.googleapis\.com\/[^'"]+)\1/gi,
+    ),
+  ]
+    .flatMap((m) => (m[2] && m[2].startsWith(FONT_HOST) ? [m[2]] : []))
     .slice(0, 4);
   const body = withoutScripts.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] || withoutScripts;
   const bodyHtml = body

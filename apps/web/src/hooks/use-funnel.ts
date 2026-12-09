@@ -6,7 +6,8 @@ function funnelParams(filters: FunnelFilters) {
   const params = new URLSearchParams();
   if (filters.from) params.set('from', filters.from);
   if (filters.to) params.set('to', filters.to);
-  if (filters.funnelRecommendationId) params.set('funnelRecommendationId', filters.funnelRecommendationId);
+  if (filters.funnelRecommendationId)
+    params.set('funnelRecommendationId', filters.funnelRecommendationId);
   if (filters.leadSourceId) params.set('leadSourceId', filters.leadSourceId);
   if (filters.assignedToId) params.set('assignedToId', filters.assignedToId);
   if (filters.branchId) params.set('branchId', filters.branchId);

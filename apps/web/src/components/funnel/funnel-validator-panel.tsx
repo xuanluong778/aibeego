@@ -69,9 +69,7 @@ function ValidatorBody({ data }: { data: FunnelValidatorResult }) {
             <Badge variant={data.canActivate ? 'default' : 'secondary'}>
               {data.canActivate ? 'Sẵn sàng activate' : data.ready ? 'Đạt checks' : 'Chưa ready'}
             </Badge>
-            {!data.canActivate && (
-              <Badge variant="outline">Tối thiểu 60 điểm để activate</Badge>
-            )}
+            {!data.canActivate && <Badge variant="outline">Tối thiểu 60 điểm để activate</Badge>}
           </div>
           <p className="text-sm text-muted-foreground">
             Validator kiểm tra cấu hình funnel — không dùng KPI ads thực tế.

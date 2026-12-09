@@ -79,7 +79,7 @@ export function MessagesHeaderIcon({
       onOpenChange={(next) => {
         setOpen(next);
         if (next) {
-          if(!workOnly)void unreadQ.refetch();
+          if (!workOnly) void unreadQ.refetch();
           void workInbox.refetch();
         }
       }}
@@ -188,13 +188,19 @@ export function MessagesHeaderIcon({
                     void workInbox.refetch();
                     setOpen(false);
                     router.push(
-                      notification.reportId ? '/work-management/dashboard?'+new URLSearchParams({reportId:notification.reportId,workspaceId:notification.organizationId}) : notification.taskId
-                        ? workTaskHref({
-                            id: notification.taskId,
-                            projectId: notification.projectId,
-                            organizationId: notification.organizationId,
-                          })
-                        : '/work-management?' +
+                      notification.reportId
+                        ? '/work-management/dashboard?' +
+                            new URLSearchParams({
+                              reportId: notification.reportId,
+                              workspaceId: notification.organizationId,
+                            })
+                        : notification.taskId
+                          ? workTaskHref({
+                              id: notification.taskId,
+                              projectId: notification.projectId,
+                              organizationId: notification.organizationId,
+                            })
+                          : '/work-management?' +
                             new URLSearchParams({
                               workspaceId: notification.organizationId,
                               ...(notification.projectId
@@ -216,7 +222,17 @@ export function MessagesHeaderIcon({
               </div>
             </DropdownMenuItem>
           ))}
-          {workInbox.hasNextPage&&<DropdownMenuItem disabled={workInbox.isFetchingNextPage} onSelect={e=>{e.preventDefault();void workInbox.fetchNextPage();}}>Tải thêm thông báo công việc</DropdownMenuItem>}
+          {workInbox.hasNextPage && (
+            <DropdownMenuItem
+              disabled={workInbox.isFetchingNextPage}
+              onSelect={(e) => {
+                e.preventDefault();
+                void workInbox.fetchNextPage();
+              }}
+            >
+              Tải thêm thông báo công việc
+            </DropdownMenuItem>
+          )}
           {items.length === 0 && !workItems.length && !invitations.length ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">{emptyHint}</p>
           ) : (

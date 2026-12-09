@@ -95,11 +95,22 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
   const [importedUrls, setImportedUrls] = useState<string[]>([]);
   const [importingUrl, setImportingUrl] = useState('');
   const pendingGeneration = useRef<{ fingerprint: string; key: string } | null>(null);
-  const pricingTargets = useMemo(() => collectTemplateContentSlots(currentSpec, true)
-    .filter(slot => slot.blockType === 'Pricing' && slot.field === 'price'), [currentSpec]);
+  const pricingTargets = useMemo(
+    () =>
+      collectTemplateContentSlots(currentSpec, true).filter(
+        (slot) => slot.blockType === 'Pricing' && slot.field === 'price',
+      ),
+    [currentSpec],
+  );
   const pricePreview = useMemo(() => {
-    try { return { offer: templatePriceOffer(brief), error: '' }; }
-    catch (error) { return { offer: undefined, error: error instanceof Error ? error.message : 'Giá không hợp lệ.' }; }
+    try {
+      return { offer: templatePriceOffer(brief), error: '' };
+    } catch (error) {
+      return {
+        offer: undefined,
+        error: error instanceof Error ? error.message : 'Giá không hợp lệ.',
+      };
+    }
   }, [brief.originalPrice, brief.salePrice]);
   const context = JSON.stringify({
     brief,
@@ -224,7 +235,7 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
     [currentSpec, snapshot, result, selected, library, confirmed],
   );
   const reviewIssues = useMemo(
-    () => result ? reviewTemplateContent(preview, result.slots, result.proposals) : [],
+    () => (result ? reviewTemplateContent(preview, result.slots, result.proposals) : []),
     [preview, result],
   );
 
@@ -243,9 +254,13 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
   }
   function toggle(id: string, checked: boolean) {
     const priceGroupId = proposal(id)?.priceGroupId;
-    const ids = priceGroupId ? result!.proposals.filter(p => p.priceGroupId === priceGroupId).map(p => p.slotId) : [id];
-    if (priceGroupId && checked && ids.some(key => protect(key) || liveSlots.get(key)?.locked)) {
-      setError('Cần xác nhận thay thế hoặc mở khóa cả giá gốc và giá bán. Bạn có thể dùng nút duyệt đề xuất toàn trang.');
+    const ids = priceGroupId
+      ? result!.proposals.filter((p) => p.priceGroupId === priceGroupId).map((p) => p.slotId)
+      : [id];
+    if (priceGroupId && checked && ids.some((key) => protect(key) || liveSlots.get(key)?.locked)) {
+      setError(
+        'Cần xác nhận thay thế hoặc mở khóa cả giá gốc và giá bán. Bạn có thể dùng nút duyệt đề xuất toàn trang.',
+      );
       return;
     }
     setSelected((values) =>
@@ -275,8 +290,7 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
         : value,
     );
   }
-  const pendingMissing = reviewIssues
-    .reduce((count, issue) => count + issue.slotIds.length, 0);
+  const pendingMissing = reviewIssues.reduce((count, issue) => count + issue.slotIds.length, 0);
   function approveCompleteReview() {
     if (!result) return;
     const candidates = result.proposals.filter(
@@ -339,7 +353,12 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
       }
       const clean = normalizeTemplateContentBrief(input, !!source);
       const generationContext = JSON.stringify({ brief: input, sourceId: source?.sourceId });
-      const fingerprint = JSON.stringify({ brief: clean, sourceId: source?.sourceId, snapshot: base, blockId });
+      const fingerprint = JSON.stringify({
+        brief: clean,
+        sourceId: source?.sourceId,
+        snapshot: base,
+        blockId,
+      });
       if (pendingGeneration.current?.fingerprint !== fingerprint)
         pendingGeneration.current = { fingerprint, key: crypto.randomUUID() };
       const data = await apiClient<TemplateContentResult>(
@@ -375,7 +394,11 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
             .filter((id) => !updatedIds.has(id))
             .concat(
               data.proposals
-                .filter((p) => (p.status === 'ready' || (p.status === 'missing' && p.action === 'hide')) && !data.protectedSlotIds.includes(p.slotId))
+                .filter(
+                  (p) =>
+                    (p.status === 'ready' || (p.status === 'missing' && p.action === 'hide')) &&
+                    !data.protectedSlotIds.includes(p.slotId),
+                )
                 .map((p) => p.slotId),
             ),
         );
@@ -385,7 +408,11 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
         setConfirmed({});
         setSelected(
           data.proposals
-            .filter((p) => (p.status === 'ready' || (p.status === 'missing' && p.action === 'hide')) && !data.protectedSlotIds.includes(p.slotId))
+            .filter(
+              (p) =>
+                (p.status === 'ready' || (p.status === 'missing' && p.action === 'hide')) &&
+                !data.protectedSlotIds.includes(p.slotId),
+            )
             .map((p) => p.slotId),
         );
         const first =
@@ -537,9 +564,13 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
   async function apply() {
     if (!result || !selected.length || briefDirty) return;
     const unresolved = reviewIssues;
-    if (unresolved.length && !window.confirm(
-      `Bản xem trước còn ${unresolved.length} phần cần kiểm tra, gồm khối thiếu dữ kiện hoặc nội dung chưa được thay thế. Áp dụng lựa chọn hiện tại và giữ các phần này để chỉnh tiếp? Trang chỉ được lưu bản nháp.`,
-    )) return;
+    if (
+      unresolved.length &&
+      !window.confirm(
+        `Bản xem trước còn ${unresolved.length} phần cần kiểm tra, gồm khối thiếu dữ kiện hoặc nội dung chưa được thay thế. Áp dụng lựa chọn hiện tại và giữ các phần này để chỉnh tiếp? Trang chỉ được lưu bản nháp.`,
+      )
+    )
+      return;
     setError('');
     setBusy(true);
     try {
@@ -882,46 +913,112 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
                     <legend>Giá sản phẩm và khuyến mãi (VNĐ)</legend>
                     <label>
                       Giá gốc
-                      <input inputMode="numeric" maxLength={40} placeholder="Ví dụ: 10.000.000"
+                      <input
+                        inputMode="numeric"
+                        maxLength={40}
+                        placeholder="Ví dụ: 10.000.000"
                         value={brief.originalPrice || ''}
-                        onChange={event => changeBrief('originalPrice', event.target.value)}
-                        onBlur={() => { try { const value = parseTemplateVnd(brief.originalPrice); if (value) changeBrief('originalPrice', value.toLocaleString('vi-VN')); } catch {} }} />
+                        onChange={(event) => changeBrief('originalPrice', event.target.value)}
+                        onBlur={() => {
+                          try {
+                            const value = parseTemplateVnd(brief.originalPrice);
+                            if (value) changeBrief('originalPrice', value.toLocaleString('vi-VN'));
+                          } catch {
+                            /* ignore invalid VND input */
+                          }
+                        }}
+                      />
                     </label>
                     <label>
                       Giá khuyến mãi
-                      <input inputMode="numeric" maxLength={40} placeholder="Ví dụ: 4.000.000"
+                      <input
+                        inputMode="numeric"
+                        maxLength={40}
+                        placeholder="Ví dụ: 4.000.000"
                         value={brief.salePrice || ''}
-                        onChange={event => changeBrief('salePrice', event.target.value)}
-                        onBlur={() => { try { const value = parseTemplateVnd(brief.salePrice); if (value) changeBrief('salePrice', value.toLocaleString('vi-VN')); } catch {} }} />
+                        onChange={(event) => changeBrief('salePrice', event.target.value)}
+                        onBlur={() => {
+                          try {
+                            const value = parseTemplateVnd(brief.salePrice);
+                            if (value) changeBrief('salePrice', value.toLocaleString('vi-VN'));
+                          } catch {
+                            /* ignore invalid VND input */
+                          }
+                        }}
+                      />
                     </label>
-                    {pricePreview.error && <p role="alert" className="lp-template-ai-warning">{pricePreview.error}</p>}
-                    {pricePreview.offer && <div role="status" className="lp-template-ai-warning">
-                      {pricePreview.offer.sale !== undefined && <><del>{pricePreview.offer.originalLabel}</del>{' → '}</>}
-                      <strong>{pricePreview.offer.priceLabel}</strong>
-                      {pricePreview.offer.percentLabel && <strong> · Giảm {pricePreview.offer.percentLabel}</strong>}
-                    </div>}
-                    {!!pricingTargets.length && <label>
-                      Box báo giá nhận giá sản phẩm
-                      <select aria-label="Box báo giá nhận giá sản phẩm" value={brief.pricingTargetId || pricingTargets[0]!.id}
-                        onChange={event => changeBrief('pricingTargetId', event.target.value)}>
-                        {pricingTargets.map((slot, index) => <option key={slot.id} value={slot.id}>
-                          Box {index + 1} · {currentSpec.blocks.find(block => block.id === slot.blockId)?.type === 'Pricing'
-                            ? (currentSpec.blocks.find(block => block.id === slot.blockId) as any).plans.find((plan: any) => plan.id === slot.itemId)?.name || 'Báo giá'
-                            : 'Báo giá'}
-                        </option>)}
-                      </select>
-                    </label>}
-                    <p>Giá được đưa vào box đã chọn và phần ưu đãi cạnh đồng hồ. Phần trăm giảm được tính từ hai giá bạn nhập.</p>
+                    {pricePreview.error && (
+                      <p role="alert" className="lp-template-ai-warning">
+                        {pricePreview.error}
+                      </p>
+                    )}
+                    {pricePreview.offer && (
+                      <div role="status" className="lp-template-ai-warning">
+                        {pricePreview.offer.sale !== undefined && (
+                          <>
+                            <del>{pricePreview.offer.originalLabel}</del>
+                            {' → '}
+                          </>
+                        )}
+                        <strong>{pricePreview.offer.priceLabel}</strong>
+                        {pricePreview.offer.percentLabel && (
+                          <strong> · Giảm {pricePreview.offer.percentLabel}</strong>
+                        )}
+                      </div>
+                    )}
+                    {!!pricingTargets.length && (
+                      <label>
+                        Box báo giá nhận giá sản phẩm
+                        <select
+                          aria-label="Box báo giá nhận giá sản phẩm"
+                          value={brief.pricingTargetId || pricingTargets[0]!.id}
+                          onChange={(event) => changeBrief('pricingTargetId', event.target.value)}
+                        >
+                          {pricingTargets.map((slot, index) => (
+                            <option key={slot.id} value={slot.id}>
+                              Box {index + 1} ·{' '}
+                              {currentSpec.blocks.find((block) => block.id === slot.blockId)
+                                ?.type === 'Pricing'
+                                ? (
+                                    currentSpec.blocks.find(
+                                      (block) => block.id === slot.blockId,
+                                    ) as any
+                                  ).plans.find((plan: any) => plan.id === slot.itemId)?.name ||
+                                  'Báo giá'
+                                : 'Báo giá'}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    <p>
+                      Giá được đưa vào box đã chọn và phần ưu đãi cạnh đồng hồ. Phần trăm giảm được
+                      tính từ hai giá bạn nhập.
+                    </p>
                     <label>
                       Thời gian kết thúc ưu đãi (tùy chọn)
-                      <input type="datetime-local"
-                        value={brief.schedule && Number.isFinite(Date.parse(brief.schedule)) ? (() => {
-                          const date = new Date(brief.schedule!);
-                          return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-                        })() : ''}
-                        onChange={event => changeBrief('schedule', event.target.value ? new Date(event.target.value).toISOString() : '')} />
+                      <input
+                        type="datetime-local"
+                        value={
+                          brief.schedule && Number.isFinite(Date.parse(brief.schedule))
+                            ? (() => {
+                                const date = new Date(brief.schedule!);
+                                return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}T${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+                              })()
+                            : ''
+                        }
+                        onChange={(event) =>
+                          changeBrief(
+                            'schedule',
+                            event.target.value ? new Date(event.target.value).toISOString() : '',
+                          )
+                        }
+                      />
                     </label>
-                      <small>Để trống: giữ nguyên chế độ và mốc đồng hồ đang có. Nhập thời gian mới để cập nhật và bật đếm ngược. Nếu mẫu chưa có mốc thời gian, chỉ hiển thị ưu đãi.</small>
+                    <small>
+                      Để trống: giữ nguyên chế độ và mốc đồng hồ đang có. Nhập thời gian mới để cập
+                      nhật và bật đếm ngược. Nếu mẫu chưa có mốc thời gian, chỉ hiển thị ưu đãi.
+                    </small>
                   </fieldset>
                   <label>
                     Mục tiêu trang
@@ -1090,12 +1187,19 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
                     )}
                     {!!reviewIssues.length && (
                       <details open className="lp-template-ai-warning">
-                        <summary>Kiểm tra bản xem trước: {reviewIssues.length} mục cần rà soát</summary>
+                        <summary>
+                          Kiểm tra bản xem trước: {reviewIssues.length} mục cần rà soát
+                        </summary>
                         <p>Các mục dưới đây phản ánh nội dung sẽ thực sự được áp dụng.</p>
                         {reviewIssues.map((issue, index) => (
                           <p key={`${issue.blockId}-${issue.kind}-${index}`}>
-                            <button type="button" disabled={busy} onClick={() => focusBlock(issue.blockId)}>
-                              {groups.find(group => group.id === issue.blockId)?.label || issue.blockId}
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => focusBlock(issue.blockId)}
+                            >
+                              {groups.find((group) => group.id === issue.blockId)?.label ||
+                                issue.blockId}
                             </button>{' '}
                             {issue.message}
                           </p>
@@ -1188,7 +1292,12 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
                                 {group.slots.map((slot) => {
                                   const p = proposal(slot.id);
                                   if (!p) return null;
-                                  if (slot.kind === 'visibility' && slot.itemId && p.status !== 'missing') return null;
+                                  if (
+                                    slot.kind === 'visibility' &&
+                                    slot.itemId &&
+                                    p.status !== 'missing'
+                                  )
+                                    return null;
                                   if (slot.kind === 'visibility')
                                     return (
                                       <div key={slot.id} className="lp-template-ai-slot">
@@ -1202,7 +1311,12 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
                                               toggle(slot.id, event.target.checked)
                                             }
                                           />
-                                          {p.action === 'show' ? 'Hiển thị khối báo giá / ưu đãi' : slot.itemId ? 'Ẩn thẻ này' : 'Ẩn khối này'} (giữ cấu hình để hoàn tác)
+                                          {p.action === 'show'
+                                            ? 'Hiển thị khối báo giá / ưu đãi'
+                                            : slot.itemId
+                                              ? 'Ẩn thẻ này'
+                                              : 'Ẩn khối này'}{' '}
+                                          (giữ cấu hình để hoàn tác)
                                         </label>
                                         <p className="lp-template-ai-missing">{p.reason}</p>
                                         {protect(slot.id) && !slot.locked && (
@@ -1262,14 +1376,36 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
                                             onClick={() => {
                                               if (
                                                 window.confirm(
-                                                  p.priceGroupId ? 'Thay thế cả giá gốc và giá bán bằng hai mức giá đã nhập?' : 'Thay thế nội dung hiện tại ở vị trí này bằng đề xuất đang duyệt?',
+                                                  p.priceGroupId
+                                                    ? 'Thay thế cả giá gốc và giá bán bằng hai mức giá đã nhập?'
+                                                    : 'Thay thế nội dung hiện tại ở vị trí này bằng đề xuất đang duyệt?',
                                                 )
                                               ) {
                                                 if (p.priceGroupId) {
-                                                  const ids = result.proposals.filter(item => item.priceGroupId === p.priceGroupId).map(item => item.slotId);
-                                                  if (ids.some(id => liveSlots.get(id)?.locked)) { setError('Nhóm giá có trường đang khóa. Mở khóa trước khi thay thế.'); return; }
-                                                  setConfirmed(value => ({ ...value, ...Object.fromEntries(ids.map(id => [id, liveSlots.get(id)?.current || ''])) }));
-                                                  setSelected(value => [...new Set([...value, ...ids])]);
+                                                  const ids = result.proposals
+                                                    .filter(
+                                                      (item) =>
+                                                        item.priceGroupId === p.priceGroupId,
+                                                    )
+                                                    .map((item) => item.slotId);
+                                                  if (ids.some((id) => liveSlots.get(id)?.locked)) {
+                                                    setError(
+                                                      'Nhóm giá có trường đang khóa. Mở khóa trước khi thay thế.',
+                                                    );
+                                                    return;
+                                                  }
+                                                  setConfirmed((value) => ({
+                                                    ...value,
+                                                    ...Object.fromEntries(
+                                                      ids.map((id) => [
+                                                        id,
+                                                        liveSlots.get(id)?.current || '',
+                                                      ]),
+                                                    ),
+                                                  }));
+                                                  setSelected((value) => [
+                                                    ...new Set([...value, ...ids]),
+                                                  ]);
                                                   return;
                                                 }
                                                 setConfirmed((value) => ({
@@ -1327,7 +1463,13 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
                                           <small>Giữ tỷ lệ và vùng cắt hiện có của mẫu.</small>
                                         </>
                                       ) : slot.field === 'clockMode' ? (
-                                        <p>{p.text === 'offer' ? 'Chỉ hiển thị ưu đãi, không chạy đếm ngược.' : p.text === 'timer' ? 'Chạy đếm ngược đến thời gian đã nhập.' : 'Giữ cấu hình đồng hồ hiện tại.'}</p>
+                                        <p>
+                                          {p.text === 'offer'
+                                            ? 'Chỉ hiển thị ưu đãi, không chạy đếm ngược.'
+                                            : p.text === 'timer'
+                                              ? 'Chạy đếm ngược đến thời gian đã nhập.'
+                                              : 'Giữ cấu hình đồng hồ hiện tại.'}
+                                        </p>
                                       ) : p.action === 'clear' ? (
                                         <p>Xóa nội dung mẫu tại vị trí này.</p>
                                       ) : (
@@ -1343,10 +1485,20 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
                                           }
                                         />
                                       )}
-                                      {p.priceControlled && <small>
-                                        {p.action === 'clear' ? 'Xóa nội dung mẫu không phù hợp.' : 'Nội dung được tính từ giá đã nhập.'}{' '}
-                                        <button type="button" disabled={busy} onClick={() => setStep('info')}>Sửa giá sản phẩm</button>
-                                      </small>}
+                                      {p.priceControlled && (
+                                        <small>
+                                          {p.action === 'clear'
+                                            ? 'Xóa nội dung mẫu không phù hợp.'
+                                            : 'Nội dung được tính từ giá đã nhập.'}{' '}
+                                          <button
+                                            type="button"
+                                            disabled={busy}
+                                            onClick={() => setStep('info')}
+                                          >
+                                            Sửa giá sản phẩm
+                                          </button>
+                                        </small>
+                                      )}
                                       {p.status === 'missing' && (
                                         <p className="lp-template-ai-missing">
                                           Cần bổ sung ·{' '}

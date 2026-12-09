@@ -53,19 +53,10 @@ export function LandingPageButtonLibraryModal({
     };
   }, [open, onClose]);
 
-  const filtered = useMemo(
-    () => searchButtonLibraryTemplates('', category),
-    [category],
-  );
+  const filtered = useMemo(() => searchButtonLibraryTemplates('', category), [category]);
 
-  const themed = useMemo(
-    () => filtered.filter((t) => t.category === 'themed'),
-    [filtered],
-  );
-  const text = useMemo(
-    () => filtered.filter((t) => t.category === 'text'),
-    [filtered],
-  );
+  const themed = useMemo(() => filtered.filter((t) => t.category === 'themed'), [filtered]);
+  const text = useMemo(() => filtered.filter((t) => t.category === 'text'), [filtered]);
 
   const insert = useCallback(
     (id: string) => {

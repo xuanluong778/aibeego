@@ -11,7 +11,10 @@ export function isUsableAvatarUrl(src?: string | null): boolean {
   if (s.startsWith('/api/')) return true;
   if (s.startsWith('data:image/')) return true;
   try {
-    const u = new URL(s, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
+    const u = new URL(
+      s,
+      typeof window !== 'undefined' ? window.location.origin : 'http://localhost',
+    );
     return u.protocol === 'http:' || u.protocol === 'https:' || u.protocol === 'data:';
   } catch {
     return false;

@@ -5,9 +5,7 @@ import { Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import {
-  type AiMarketingPostPayload,
-} from '@/lib/auto-post-ai-marketing-bridge';
+import { type AiMarketingPostPayload } from '@/lib/auto-post-ai-marketing-bridge';
 import { buildContentAutoPostHref } from '@/lib/content-auto-post-routes';
 import type { ContentHistoryItem } from '@/types/content-marketing';
 import { useI18n, useT } from '@/i18n/i18n-provider';
@@ -87,13 +85,13 @@ export function AiMarketingPostPicker({
                 </span>
               )}
               {item.createdAt && (
-                <span className="text-xs text-muted-foreground">{formatCreatedAt(item.createdAt, locale)}</span>
+                <span className="text-xs text-muted-foreground">
+                  {formatCreatedAt(item.createdAt, locale)}
+                </span>
               )}
             </div>
             <p className="font-medium text-slate-900 line-clamp-1">{title}</p>
-            {preview && (
-              <p className="mt-1 line-clamp-2 text-xs text-black">{preview}…</p>
-            )}
+            {preview && <p className="mt-1 line-clamp-2 text-xs text-black">{preview}…</p>}
           </button>
         );
       })}

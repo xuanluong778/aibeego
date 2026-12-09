@@ -1,6 +1,11 @@
 import type { CSSProperties } from 'react';
 import type { LandingPageBlock, LandingPageTextBoxChrome } from '@marketingspa/shared';
-import { hexWithAlpha, parseHexAlpha, textBoxChromeCss, textBoxHideAttrs } from '@marketingspa/shared';
+import {
+  hexWithAlpha,
+  parseHexAlpha,
+  textBoxChromeCss,
+  textBoxHideAttrs,
+} from '@marketingspa/shared';
 import { cssColorToHex } from './landing-page-canvas-ux';
 
 export type LpItemBoxMap = Record<string, LandingPageTextBoxChrome>;
@@ -26,13 +31,18 @@ export function withLpItemBox(
   return { style: style as LandingPageBlock['style'] };
 }
 
-function readItemBox(block: LandingPageBlock | null | undefined, itemId: string): LandingPageTextBoxChrome | undefined {
+function readItemBox(
+  block: LandingPageBlock | null | undefined,
+  itemId: string,
+): LandingPageTextBoxChrome | undefined {
   if (!block) return undefined;
   return readLpItemBoxes((block.style || {}) as Record<string, unknown>)[itemId];
 }
 
 /** Normalize stored chrome; keep explicit backgroundOn:false (transparent card). */
-export function normalizeItemBoxChrome(box: LandingPageTextBoxChrome | null | undefined): LandingPageTextBoxChrome | undefined {
+export function normalizeItemBoxChrome(
+  box: LandingPageTextBoxChrome | null | undefined,
+): LandingPageTextBoxChrome | undefined {
   if (!box) return undefined;
   const next: LandingPageTextBoxChrome = { ...box };
   if (next.backgroundOn === false) {
@@ -221,8 +231,7 @@ export function readCanvasItemBoxBackgroundHex(blockId: string, itemId: string):
     (document.querySelector(
       `[data-lp-canvas-root] [data-lp-item-id="${escId}"][data-lp-item-parent="${escBlock}"]`,
     ) as HTMLElement | null);
-  const el =
-    (shell?.querySelector('[data-lp-card-item="1"]') as HTMLElement | null) || shell;
+  const el = (shell?.querySelector('[data-lp-card-item="1"]') as HTMLElement | null) || shell;
   if (!el) return null;
   return readPaintedBackgroundHex(el);
 }

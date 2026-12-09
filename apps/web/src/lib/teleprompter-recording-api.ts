@@ -58,15 +58,11 @@ async function authFetch(path: string, init: RequestInit): Promise<Response> {
 }
 
 export async function listTeleprompterRecordings(): Promise<TeleprompterRecordingDto[]> {
-  try {
-    const res = await apiClient<{ items: TeleprompterRecordingDto[] }>(
-      '/content-marketing/teleprompter-recordings?status=ready&limit=50',
-    );
-    return res.items || [];
-  } catch (err) {
-    // Don't let a list failure wipe the teleprompter session UX; rethrow for UI message
-    throw err;
-  }
+  // Don't let a list failure wipe the teleprompter session UX; rethrow for UI message
+  const res = await apiClient<{ items: TeleprompterRecordingDto[] }>(
+    '/content-marketing/teleprompter-recordings?status=ready&limit=50',
+  );
+  return res.items || [];
 }
 
 export async function renameTeleprompterRecording(

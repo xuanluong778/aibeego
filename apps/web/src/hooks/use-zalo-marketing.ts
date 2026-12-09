@@ -65,9 +65,7 @@ export function useZaloTemplates(connectionId?: string) {
 }
 
 export function useZaloCampaigns(params?: Record<string, string>) {
-  const qs = params
-    ? `?${new URLSearchParams(params).toString()}`
-    : '';
+  const qs = params ? `?${new URLSearchParams(params).toString()}` : '';
   return useQuery({
     queryKey: ['zalo-marketing', 'campaigns', params],
     queryFn: () =>
@@ -204,7 +202,10 @@ export function useImportZaloAudience() {
     mutationFn: ({ connectionId, file }: { connectionId: string; file: File }) => {
       const fd = new FormData();
       fd.append('file', file);
-      return apiUpload(`${BASE}/audience/import?connectionId=${encodeURIComponent(connectionId)}`, fd);
+      return apiUpload<{ segmentConfig: Record<string, unknown> }>(
+        `${BASE}/audience/import?connectionId=${encodeURIComponent(connectionId)}`,
+        fd,
+      );
     },
   });
 }

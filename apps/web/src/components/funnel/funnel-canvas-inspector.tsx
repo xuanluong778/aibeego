@@ -106,7 +106,15 @@ function stageFromCrm(row: FunnelStageRow): NonNullable<FunnelCompleteNode['stag
   };
 }
 
-function Question({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Question({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="space-y-2 rounded-md border p-3">
       <div>
@@ -149,7 +157,10 @@ export function FunnelCanvasInspector({
 
   return (
     <div className="space-y-3">
-      <Question title="Khách làm gì?" hint={`Bước “${canvasStepLabel(nodeType)}” — mô tả hành động của khách.`}>
+      <Question
+        title="Khách làm gì?"
+        hint={`Bước “${canvasStepLabel(nodeType)}” — mô tả hành động của khách.`}
+      >
         <Textarea
           rows={2}
           placeholder="VD: Điền form nhận ưu đãi, đặt lịch tư vấn…"
@@ -171,7 +182,9 @@ export function FunnelCanvasInspector({
               <SelectContent>
                 <SelectItem value="public">{spec.leadForm?.title || 'Form lấy SĐT'}</SelectItem>
                 {spec.chatbotFlow ? (
-                  <SelectItem value="chatbot">{spec.chatbotFlow.name || 'Chatbot hỏi đáp'}</SelectItem>
+                  <SelectItem value="chatbot">
+                    {spec.chatbotFlow.name || 'Chatbot hỏi đáp'}
+                  </SelectItem>
                 ) : null}
               </SelectContent>
             </Select>
@@ -199,7 +212,10 @@ export function FunnelCanvasInspector({
         )}
       </Question>
 
-      <Question title="Sau bước này hệ thống làm gì?" hint="Tự động chạy trong app — không đổi runtime.">
+      <Question
+        title="Sau bước này hệ thống làm gì?"
+        hint="Tự động chạy trong app — không đổi runtime."
+      >
         {nodeType === 'TRAFFIC' && (
           <p className="text-sm text-muted-foreground">Đưa khách vào bước tiếp theo trên phễu.</p>
         )}
@@ -250,7 +266,9 @@ export function FunnelCanvasInspector({
           </>
         )}
         {nodeType === 'GOAL' && (
-          <p className="text-sm text-muted-foreground">Ghi nhận mốc chuyển đổi khi khách hoàn tất bước này.</p>
+          <p className="text-sm text-muted-foreground">
+            Ghi nhận mốc chuyển đổi khi khách hoàn tất bước này.
+          </p>
         )}
         {nodeType === 'RETARGET' && (
           <>
@@ -393,7 +411,10 @@ export function FunnelCanvasInspector({
             onValueChange={(v) => {
               if (v === NONE) {
                 onChange(
-                  mergeMeta({ ...specMeta, stage: specMeta.stage }, { stageId: undefined, stageCode: undefined }),
+                  mergeMeta(
+                    { ...specMeta, stage: specMeta.stage },
+                    { stageId: undefined, stageCode: undefined },
+                  ),
                 );
                 return;
               }
@@ -465,12 +486,18 @@ export function FunnelCanvasInspector({
             CRM ghi nhận lịch hẹn theo việc khách làm ở trên (đặt / xác nhận / đến spa).
           </p>
         )}
-        {nodeType !== 'STAGE' && nodeType !== 'GOAL' && nodeType !== 'FORM' && nodeType !== 'BOOKING' && (
-          <p className="text-sm text-muted-foreground">Bước này không đổi trạng thái CRM.</p>
-        )}
+        {nodeType !== 'STAGE' &&
+          nodeType !== 'GOAL' &&
+          nodeType !== 'FORM' &&
+          nodeType !== 'BOOKING' && (
+            <p className="text-sm text-muted-foreground">Bước này không đổi trạng thái CRM.</p>
+          )}
       </Question>
 
-      <Question title="Cộng bao nhiêu điểm?" hint="Cộng khi bước chạy thành công, rồi kiểm tra MQL/SQL.">
+      <Question
+        title="Cộng bao nhiêu điểm?"
+        hint="Cộng khi bước chạy thành công, rồi kiểm tra MQL/SQL."
+      >
         {showScore ? (
           <Input
             type="number"
@@ -507,7 +534,9 @@ export function FunnelCanvasInspector({
                   <Label>Khi nào?</Label>
                   <Select
                     value={edge.event || NONE}
-                    onValueChange={(v) => onEdgeChange?.(edge.id, { event: v === NONE ? undefined : v })}
+                    onValueChange={(v) =>
+                      onEdgeChange?.(edge.id, { event: v === NONE ? undefined : v })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -596,9 +625,7 @@ export function FunnelCanvasInspector({
                     <div className="space-y-1.5">
                       <Label>Giá trị</Label>
                       <Input
-                        value={
-                          edge.condition.value == null ? '' : String(edge.condition.value)
-                        }
+                        value={edge.condition.value == null ? '' : String(edge.condition.value)}
                         onChange={(e) => {
                           const raw = e.target.value;
                           const asNum = Number(raw);

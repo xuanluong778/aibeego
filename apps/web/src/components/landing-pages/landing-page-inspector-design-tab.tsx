@@ -52,17 +52,6 @@ import { Label } from '@/components/ui/label';
 type BgMode = 'color' | 'image' | 'gradient';
 type SizeMode = 'auto' | 'full' | 'custom';
 
-const FONT_OPTIONS = [
-  { value: '', label: 'Mặc định' },
-  { value: 'system-ui, sans-serif', label: 'System' },
-  { value: '"Plus Jakarta Sans", "Segoe UI", sans-serif', label: 'Plus Jakarta' },
-  { value: '"Manrope", "Segoe UI", sans-serif', label: 'Manrope' },
-  { value: 'Georgia, "Times New Roman", serif', label: 'Georgia' },
-  { value: '"Playfair Display", Georgia, serif', label: 'Playfair' },
-  { value: '"Oswald", "Arial Narrow", sans-serif', label: 'Oswald' },
-  { value: 'monospace', label: 'Mono' },
-];
-
 function detectBgMode(block: LandingPageBlock): BgMode {
   const style = (block.style || {}) as Record<string, unknown>;
   const bgImg = String(style.backgroundImage || '');
@@ -75,9 +64,7 @@ function detectBgMode(block: LandingPageBlock): BgMode {
 function extractColor(block: LandingPageBlock): string {
   const bg = String(block.background || '').trim();
   if (/^#[0-9a-fA-F]{3,8}$/.test(bg)) {
-    return bg.length === 4
-      ? `#${bg[1]}${bg[1]}${bg[2]}${bg[2]}${bg[3]}${bg[3]}`
-      : bg.slice(0, 7);
+    return bg.length === 4 ? `#${bg[1]}${bg[1]}${bg[2]}${bg[2]}${bg[3]}${bg[3]}` : bg.slice(0, 7);
   }
   return '#0A3D30';
 }
@@ -212,7 +199,13 @@ function BackgroundPanel({
             }}
             placeholder="url(https://…)"
           />
-          <Button type="button" size="sm" variant="secondary" className="h-8 w-full text-xs" onClick={onPickBackgroundImage}>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="h-8 w-full text-xs"
+            onClick={onPickBackgroundImage}
+          >
             Chọn ảnh nền
           </Button>
         </div>
@@ -244,7 +237,9 @@ export function LandingPageInspectorTypographyPanel({
       : parsePx(textStyle?.lineHeight, 1.4) || 1.4;
   const deco = String(textStyle?.textDecoration || '');
   const bold =
-    textStyle?.fontWeight === 'bold' || textStyle?.fontWeight === 700 || textStyle?.fontWeight === 800;
+    textStyle?.fontWeight === 'bold' ||
+    textStyle?.fontWeight === 700 ||
+    textStyle?.fontWeight === 800;
   const italic = textStyle?.fontStyle === 'italic';
   const showHeadingLevels = Boolean(textField && !isButtonLikeTextField(textField));
   const headingLevel = textStyle?.headingLevel ?? 0;
@@ -378,9 +373,7 @@ export function LandingPageInspectorTypographyPanel({
             ? textStyle.fontFamily
             : textStyle?.fontFamily || ''
         }
-        onChange={(e) =>
-          onPatchTextStyle?.({ fontFamily: e.target.value || undefined })
-        }
+        onChange={(e) => onPatchTextStyle?.({ fontFamily: e.target.value || undefined })}
         data-lp-design-font-family
       >
         <option value="">Mặc định</option>
@@ -501,11 +494,21 @@ export function LandingPageInspectorTypographyPanel({
             key={label}
             type="button"
             className={`h-8 min-w-8 rounded border px-2 text-xs font-semibold ${
-              on ? 'border-emerald-400/50 bg-emerald-500/20 text-white' : 'border-white/10 text-white/70 hover:bg-white/5'
+              on
+                ? 'border-emerald-400/50 bg-emerald-500/20 text-white'
+                : 'border-white/10 text-white/70 hover:bg-white/5'
             }`}
             onClick={fn}
           >
-            {label === 'I' ? <em>{label}</em> : label === 'U' ? <span className="underline">{label}</span> : label === 'S' ? <span className="line-through">{label}</span> : label}
+            {label === 'I' ? (
+              <em>{label}</em>
+            ) : label === 'U' ? (
+              <span className="underline">{label}</span>
+            ) : label === 'S' ? (
+              <span className="line-through">{label}</span>
+            ) : (
+              label
+            )}
           </button>
         ))}
       </div>
@@ -513,7 +516,9 @@ export function LandingPageInspectorTypographyPanel({
       <InspectorFieldLabel>Kiểu chữ</InspectorFieldLabel>
       <InspectorSegmented
         data-lp="text-transform"
-        value={(textStyle?.textTransform || 'none') as 'none' | 'uppercase' | 'capitalize' | 'lowercase'}
+        value={
+          (textStyle?.textTransform || 'none') as 'none' | 'uppercase' | 'capitalize' | 'lowercase'
+        }
         options={[
           { value: 'none', label: 'Aa' },
           { value: 'uppercase', label: 'AA' },
@@ -521,7 +526,9 @@ export function LandingPageInspectorTypographyPanel({
           { value: 'lowercase', label: 'aa' },
         ]}
         onChange={(textTransform) =>
-          onPatchTextStyle?.({ textTransform: textTransform === 'none' ? undefined : textTransform })
+          onPatchTextStyle?.({
+            textTransform: textTransform === 'none' ? undefined : textTransform,
+          })
         }
       />
 
@@ -584,9 +591,7 @@ export function LandingPageInspectorTypographyPanel({
         min={-2}
         max={12}
         step={0.5}
-        onChange={(n) =>
-          onPatchTextStyle?.({ letterSpacing: n === 0 ? undefined : `${n}px` })
-        }
+        onChange={(n) => onPatchTextStyle?.({ letterSpacing: n === 0 ? undefined : `${n}px` })}
       />
       <InspectorSliderNumber
         label="Line height"
@@ -619,7 +624,8 @@ export function LandingPageInspectorTextBoxSizePanel({
         onChange={(n) => onPatchTextStyle?.({ width: n })}
       />
       <p className="text-[10px] opacity-40">
-        Chỉ đổi inline width — không ghi đè free x/y section. Kéo handle trên canvas để resize trực tiếp.
+        Chỉ đổi inline width — không ghi đè free x/y section. Kéo handle trên canvas để resize trực
+        tiếp.
       </p>
     </InspectorAccordion>
   );
@@ -698,7 +704,12 @@ function SizePanel({
         ]}
         onChange={(next) => {
           if (next === 'auto') {
-            patchStyle({ width: undefined, maxWidth: undefined, height: undefined, minHeight: undefined });
+            patchStyle({
+              width: undefined,
+              maxWidth: undefined,
+              height: undefined,
+              minHeight: undefined,
+            });
           } else if (next === 'full') {
             patchStyle({ width: '100%', maxWidth: '100%' });
           } else {
@@ -943,10 +954,34 @@ function ShadowPanel({
       </label>
       {enabled ? (
         <div className="space-y-2" data-lp-design-shadow-controls>
-          <InspectorSliderNumber label="X" value={shadow.x} min={-40} max={40} onChange={(n) => setShadow({ ...shadow, x: n })} />
-          <InspectorSliderNumber label="Y" value={shadow.y} min={-40} max={40} onChange={(n) => setShadow({ ...shadow, y: n })} />
-          <InspectorSliderNumber label="Blur" value={shadow.blur} min={0} max={80} onChange={(n) => setShadow({ ...shadow, blur: n })} />
-          <InspectorSliderNumber label="Spread" value={shadow.spread} min={-20} max={40} onChange={(n) => setShadow({ ...shadow, spread: n })} />
+          <InspectorSliderNumber
+            label="X"
+            value={shadow.x}
+            min={-40}
+            max={40}
+            onChange={(n) => setShadow({ ...shadow, x: n })}
+          />
+          <InspectorSliderNumber
+            label="Y"
+            value={shadow.y}
+            min={-40}
+            max={40}
+            onChange={(n) => setShadow({ ...shadow, y: n })}
+          />
+          <InspectorSliderNumber
+            label="Blur"
+            value={shadow.blur}
+            min={0}
+            max={80}
+            onChange={(n) => setShadow({ ...shadow, blur: n })}
+          />
+          <InspectorSliderNumber
+            label="Spread"
+            value={shadow.spread}
+            min={-20}
+            max={40}
+            onChange={(n) => setShadow({ ...shadow, spread: n })}
+          />
           <div className="flex items-center justify-between gap-2">
             <InspectorFieldLabel>Màu bóng</InspectorFieldLabel>
             <LandingPageColorPickerPopover
@@ -992,25 +1027,91 @@ function FilterPanel({
       <select
         className="lp-dark-select w-full rounded-md border border-white/10 bg-zinc-900 px-2 py-1.5 text-xs text-white"
         value={blend}
-        onChange={(e) => patchStyle({ mixBlendMode: e.target.value === 'normal' ? undefined : e.target.value })}
+        onChange={(e) =>
+          patchStyle({ mixBlendMode: e.target.value === 'normal' ? undefined : e.target.value })
+        }
         data-lp-design-blend-mode
       >
-        {['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'difference', 'exclusion'].map(
-          (m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ),
-        )}
+        {[
+          'normal',
+          'multiply',
+          'screen',
+          'overlay',
+          'darken',
+          'lighten',
+          'color-dodge',
+          'color-burn',
+          'difference',
+          'exclusion',
+        ].map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
       </select>
-      <InspectorSliderNumber label="Contrast" value={f.contrast} min={0} max={200} unit="%" onChange={(n) => setFilter({ ...f, contrast: n })} />
-      <InspectorSliderNumber label="Brightness" value={f.brightness} min={0} max={200} unit="%" onChange={(n) => setFilter({ ...f, brightness: n })} />
-      <InspectorSliderNumber label="Saturation" value={f.saturate} min={0} max={200} unit="%" onChange={(n) => setFilter({ ...f, saturate: n })} />
-      <InspectorSliderNumber label="Grayscale" value={f.grayscale} min={0} max={100} unit="%" onChange={(n) => setFilter({ ...f, grayscale: n })} />
-      <InspectorSliderNumber label="Blur" value={f.blur} min={0} max={24} onChange={(n) => setFilter({ ...f, blur: n })} />
-      <InspectorSliderNumber label="Invert" value={f.invert} min={0} max={100} unit="%" onChange={(n) => setFilter({ ...f, invert: n })} />
-      <InspectorSliderNumber label="Sepia" value={f.sepia} min={0} max={100} unit="%" onChange={(n) => setFilter({ ...f, sepia: n })} />
-      <InspectorSliderNumber label="Hue Rotate" value={f.hueRotate} min={0} max={360} unit="°" onChange={(n) => setFilter({ ...f, hueRotate: n })} />
+      <InspectorSliderNumber
+        label="Contrast"
+        value={f.contrast}
+        min={0}
+        max={200}
+        unit="%"
+        onChange={(n) => setFilter({ ...f, contrast: n })}
+      />
+      <InspectorSliderNumber
+        label="Brightness"
+        value={f.brightness}
+        min={0}
+        max={200}
+        unit="%"
+        onChange={(n) => setFilter({ ...f, brightness: n })}
+      />
+      <InspectorSliderNumber
+        label="Saturation"
+        value={f.saturate}
+        min={0}
+        max={200}
+        unit="%"
+        onChange={(n) => setFilter({ ...f, saturate: n })}
+      />
+      <InspectorSliderNumber
+        label="Grayscale"
+        value={f.grayscale}
+        min={0}
+        max={100}
+        unit="%"
+        onChange={(n) => setFilter({ ...f, grayscale: n })}
+      />
+      <InspectorSliderNumber
+        label="Blur"
+        value={f.blur}
+        min={0}
+        max={24}
+        onChange={(n) => setFilter({ ...f, blur: n })}
+      />
+      <InspectorSliderNumber
+        label="Invert"
+        value={f.invert}
+        min={0}
+        max={100}
+        unit="%"
+        onChange={(n) => setFilter({ ...f, invert: n })}
+      />
+      <InspectorSliderNumber
+        label="Sepia"
+        value={f.sepia}
+        min={0}
+        max={100}
+        unit="%"
+        onChange={(n) => setFilter({ ...f, sepia: n })}
+      />
+      <InspectorSliderNumber
+        label="Hue Rotate"
+        value={f.hueRotate}
+        min={0}
+        max={360}
+        unit="°"
+        onChange={(n) => setFilter({ ...f, hueRotate: n })}
+      />
     </InspectorAccordion>
   );
 }
@@ -1019,7 +1120,6 @@ function TransformPanel({
   selected,
   style,
   patchStyle,
-  onUpdateBlock,
   resolvedFreeLayout,
   onPatchFreeLayout,
 }: {
@@ -1033,7 +1133,7 @@ function TransformPanel({
   const extras = readDesignTransform(style);
   const free = resolvedFreeLayout ?? selected.freeLayout;
   const isFree = selected.positionMode === 'free' && free && onPatchFreeLayout;
-  const rotate = isFree ? free!.rotate ?? 0 : extras.rotate;
+  const rotate = isFree ? (free!.rotate ?? 0) : extras.rotate;
   const tx = isFree ? free!.x : extras.translateX;
   const ty = isFree ? free!.y : extras.translateY;
   const liveRaf = useRef<number | null>(null);
@@ -1221,7 +1321,8 @@ function TransformPanel({
         onChange={(n) => patchStyle({ lpSkewY: n })}
       />
       <p className="text-[10px] opacity-40">
-        Rotate / Translate đồng bộ free-layout canvas khi đang Free. Scale / Skew lưu trên style (không tạo engine mới).
+        Rotate / Translate đồng bộ free-layout canvas khi đang Free. Scale / Skew lưu trên style
+        (không tạo engine mới).
         {composeDesignTransformCss(style) ? '' : ''}
       </p>
     </InspectorAccordion>
@@ -1390,11 +1491,7 @@ export function LandingPageInspectorDesignTab({
   onPatchFreeLayout?: (layout: NonNullable<LandingPageBlock['freeLayout']>) => void;
 }) {
   const [bgModeOverride, setBgModeOverride] = useState<BgMode | null>(null);
-  const ctx = resolveInspectorContext(
-    selected,
-    selectedElement,
-    selectedField ?? textField,
-  );
+  const ctx = resolveInspectorContext(selected, selectedElement, selectedField ?? textField);
 
   const style = useMemo(
     () => ({ ...((selected?.style || {}) as Record<string, unknown>) }),
@@ -1404,7 +1501,9 @@ export function LandingPageInspectorDesignTab({
   if (!selected || ctx.kind === 'none') {
     return (
       <div className="space-y-3" data-lp-inspector-design data-lp-context="none">
-        <InspectorEmptyHint>Chọn section hoặc phần tử trên canvas để chỉnh thiết kế.</InspectorEmptyHint>
+        <InspectorEmptyHint>
+          Chọn section hoặc phần tử trên canvas để chỉnh thiết kế.
+        </InspectorEmptyHint>
       </div>
     );
   }
@@ -1469,10 +1568,15 @@ export function LandingPageInspectorDesignTab({
 
   if (ctx.kind === 'icon') {
     return (
-      <div className="space-y-2" data-lp-inspector-design data-lp-context="icon" data-lp-icon-via-dedicated="1">
+      <div
+        className="space-y-2"
+        data-lp-inspector-design
+        data-lp-context="icon"
+        data-lp-icon-via-dedicated="1"
+      >
         <InspectorEmptyHint>
-          Chỉnh icon bằng Inspector <strong>ICON</strong> (chọn icon, kích thước, màu, nền, viền,
-          bo góc, padding, căn, đổ bóng).
+          Chỉnh icon bằng Inspector <strong>ICON</strong> (chọn icon, kích thước, màu, nền, viền, bo
+          góc, padding, căn, đổ bóng).
         </InspectorEmptyHint>
       </div>
     );
@@ -1480,7 +1584,12 @@ export function LandingPageInspectorDesignTab({
 
   if (ctx.kind === 'button') {
     return (
-      <div className="space-y-2" data-lp-inspector-design data-lp-context="button" data-lp-old-button-ui="removed">
+      <div
+        className="space-y-2"
+        data-lp-inspector-design
+        data-lp-context="button"
+        data-lp-old-button-ui="removed"
+      >
         <InspectorEmptyHint>
           Chỉnh nút bằng Inspector <strong>NÚT</strong> mới (CTA, thiết kế, nâng cao, hiển thị).
         </InspectorEmptyHint>
@@ -1491,7 +1600,12 @@ export function LandingPageInspectorDesignTab({
   if (ctx.kind === 'form') {
     const formBlock = selected as LandingPageLeadFormBlock;
     return (
-      <div className="space-y-2.5" data-lp-inspector-design data-lp-context="form" data-lp-design-tab="1">
+      <div
+        className="space-y-2.5"
+        data-lp-inspector-design
+        data-lp-context="form"
+        data-lp-design-tab="1"
+      >
         {header}
         <LandingPageFormThemePanel
           block={formBlock}
@@ -1553,7 +1667,10 @@ export function LandingPageInspectorDesignTab({
         />
       ) : null}
       {showTextBoxSize ? (
-        <LandingPageInspectorTextBoxSizePanel textStyle={textStyle} onPatchTextStyle={onPatchTextStyle} />
+        <LandingPageInspectorTextBoxSizePanel
+          textStyle={textStyle}
+          onPatchTextStyle={onPatchTextStyle}
+        />
       ) : null}
       {ctx.kind === 'text' && textField && selected ? (
         <LandingPageTextQuickPanel
@@ -1643,7 +1760,11 @@ export function inspectorTextFieldKey(
     if (/^itemImage:/.test(selectedField)) return null;
     return selectedField;
   }
-  if (!selectedElement || selectedElement === 'section' || selectedElement === 'section-background') {
+  if (
+    !selectedElement ||
+    selectedElement === 'section' ||
+    selectedElement === 'section-background'
+  ) {
     return null;
   }
   if (selectedElement === 'image') return null;

@@ -20,7 +20,9 @@ type Disposition = 'RESTOCK' | 'HOLD' | 'SCRAP';
 
 type Preview = {
   suggestedRefundMax: number;
-  allocation?: { totals?: { merchandise?: number; revenueReversal?: number; suggestedRefundMax?: number } };
+  allocation?: {
+    totals?: { merchandise?: number; revenueReversal?: number; suggestedRefundMax?: number };
+  };
 };
 
 export function SalesReturnDialog({
@@ -121,7 +123,9 @@ export function SalesReturnDialog({
                     Đã trả {it.returnedQty ?? 0}/{it.quantity} · còn {max}
                   </p>
                   {fieldErrors[it.id!] ? (
-                    <p role="alert" className="text-xs text-destructive">{fieldErrors[it.id!]}</p>
+                    <p role="alert" className="text-xs text-destructive">
+                      {fieldErrors[it.id!]}
+                    </p>
                   ) : null}
                 </div>
                 <Input
@@ -135,11 +139,19 @@ export function SalesReturnDialog({
               </div>
             );
           })}
-          {fieldErrors.items ? <p role="alert" className="text-xs text-destructive">{fieldErrors.items}</p> : null}
+          {fieldErrors.items ? (
+            <p role="alert" className="text-xs text-destructive">
+              {fieldErrors.items}
+            </p>
+          ) : null}
           <div>
             <Label>Lý do</Label>
             <Input value={reason} onChange={(e) => setReason(e.target.value)} />
-            {fieldErrors.reason ? <p role="alert" className="text-xs text-destructive">{fieldErrors.reason}</p> : null}
+            {fieldErrors.reason ? (
+              <p role="alert" className="text-xs text-destructive">
+                {fieldErrors.reason}
+              </p>
+            ) : null}
           </div>
           <div>
             <Label>Cách xử lý hàng</Label>
@@ -165,7 +177,9 @@ export function SalesReturnDialog({
           {preview ? (
             <div className="rounded-lg border border-white/15 p-3">
               <p>Hàng trả: {formatCurrency(preview.allocation?.totals?.merchandise ?? 0)}</p>
-              <p>Đảo doanh thu: {formatCurrency(preview.allocation?.totals?.revenueReversal ?? 0)}</p>
+              <p>
+                Đảo doanh thu: {formatCurrency(preview.allocation?.totals?.revenueReversal ?? 0)}
+              </p>
               <p>Nghĩa vụ hoàn tối đa lần này: {formatCurrency(preview.suggestedRefundMax ?? 0)}</p>
               <p className="text-xs text-muted-foreground">
                 Phiếu trả không tự hoàn tiền. Khóa nghiệp vụ giữ nguyên khi thử lại.
@@ -174,7 +188,12 @@ export function SalesReturnDialog({
           ) : null}
         </div>
         <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" onClick={() => void runPreview()} disabled={loadingPreview}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void runPreview()}
+            disabled={loadingPreview}
+          >
             Xem trước
           </Button>
           <Button

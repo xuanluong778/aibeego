@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LoadingState, EmptyState, ErrorState } from '@/components/shared/page-state';
-import { CONNECTION_STATUS_LABEL, type AdConnectionItem } from '@/types/ai-ads-manager';
+import { connectionStatusLabel, type AdConnectionItem } from '@/types/ai-ads-manager';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/i18n-provider';
 
@@ -47,13 +47,11 @@ function ConnectionCard({
           {icon} {title}
         </CardTitle>
         <span className={cn('inline-flex w-fit rounded px-2 py-0.5 text-xs', tone)}>
-          {CONNECTION_STATUS_LABEL[status]}
+          {connectionStatusLabel(status)}
         </span>
       </CardHeader>
       <CardContent className="space-y-2">
-        {conn?.accountName && (
-          <p className="text-sm text-muted-foreground">{conn.accountName}</p>
-        )}
+        {conn?.accountName && <p className="text-sm text-muted-foreground">{conn.accountName}</p>}
         {conn?.lastSyncAt && (
           <p className="text-xs text-muted-foreground">
             Sync lần cuối: {new Date(conn.lastSyncAt).toLocaleString('vi-VN')}
@@ -65,22 +63,21 @@ function ConnectionCard({
         {metaPermissions && title.includes('Meta') && (
           <div className="rounded border border-border/60 bg-muted/30 p-2 text-xs space-y-1">
             <p>
-              ads_read:{' '}
-              <span className="font-medium">{metaPermissions.ads_read}</span>
+              ads_read: <span className="font-medium">{metaPermissions.ads_read}</span>
               {' · '}
-              ads_management:{' '}
-              <span className="font-medium">{metaPermissions.ads_management}</span>
+              ads_management: <span className="font-medium">{metaPermissions.ads_management}</span>
             </p>
             {metaPermissions.missing.length > 0 && (
               <p className="text-amber-700">
                 Thiếu: {metaPermissions.missing.join(', ')} — kết nối lại OAuth
               </p>
             )}
-            {metaPermissions.ads_management !== 'granted' && metaPermissions.ads_read === 'granted' && (
-              <p className="text-amber-800">
-                Báo cáo vẫn xem được; mọi thao tác ghi (tạo/sửa/pause) bị khóa.
-              </p>
-            )}
+            {metaPermissions.ads_management !== 'granted' &&
+              metaPermissions.ads_read === 'granted' && (
+                <p className="text-amber-800">
+                  Báo cáo vẫn xem được; mọi thao tác ghi (tạo/sửa/pause) bị khóa.
+                </p>
+              )}
           </div>
         )}
         {!canConnect ? (
@@ -165,71 +162,71 @@ export function AdsConnectionsTab({
         OAuth server-side — frontend không nhận raw token. Credential lưu mã hóa trong PostgreSQL.
       </p>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <ConnectionCard
-        title="Meta Ads"
-        icon={<Facebook className="h-5 w-5 text-blue-600" />}
-        conn={map.META}
-        canConnect={canConnect}
-        onConnect={onConnectMeta}
-        onDisconnect={() => onDisconnect('META')}
-        metaPermissions={metaPermissions}
-      />
-      <ConnectionCard
-        title="Google Ads"
-        icon={<span className="text-emerald-600 font-bold">G</span>}
-        conn={map.GOOGLE}
-        canConnect={canConnect}
-        onConnect={onConnectGoogle}
-        onDisconnect={() => onDisconnect('GOOGLE')}
-      />
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Mail className="h-5 w-5" /> Gmail báo cáo
-          </CardTitle>
-          <CardDescription>
-            {map.GMAIL ? CONNECTION_STATUS_LABEL[map.GMAIL.status] : 'Tuỳ chọn'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {!canConnect ? (
-            <p className="text-xs text-muted-foreground">Cần quyền ads.connect</p>
-          ) : (
-            <>
-              <Input
-                placeholder="Email nhận báo cáo"
-                value={gmailEmail}
-                onChange={(e) => onGmailEmail(e.target.value)}
-              />
-              <Input
-                placeholder="Gmail refresh token"
-                type="password"
-                value={gmailToken}
-                onChange={(e) => onGmailToken(e.target.value)}
-                autoComplete="off"
-              />
-              <Button
-                size="sm"
-                className="w-full"
-                onClick={onConnectGmail}
-                disabled={!gmailEmail || !gmailToken || gmailPending}
-              >
-                Kết nối Gmail
-              </Button>
-              {map.GMAIL?.connected && (
+        <ConnectionCard
+          title="Meta Ads"
+          icon={<Facebook className="h-5 w-5 text-blue-600" />}
+          conn={map.META}
+          canConnect={canConnect}
+          onConnect={onConnectMeta}
+          onDisconnect={() => onDisconnect('META')}
+          metaPermissions={metaPermissions}
+        />
+        <ConnectionCard
+          title="Google Ads"
+          icon={<span className="text-emerald-600 font-bold">G</span>}
+          conn={map.GOOGLE}
+          canConnect={canConnect}
+          onConnect={onConnectGoogle}
+          onDisconnect={() => onDisconnect('GOOGLE')}
+        />
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Mail className="h-5 w-5" /> Gmail báo cáo
+            </CardTitle>
+            <CardDescription>
+              {map.GMAIL ? connectionStatusLabel(map.GMAIL.status) : 'Tuỳ chọn'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {!canConnect ? (
+              <p className="text-xs text-muted-foreground">Cần quyền ads.connect</p>
+            ) : (
+              <>
+                <Input
+                  placeholder="Email nhận báo cáo"
+                  value={gmailEmail}
+                  onChange={(e) => onGmailEmail(e.target.value)}
+                />
+                <Input
+                  placeholder="Gmail refresh token"
+                  type="password"
+                  value={gmailToken}
+                  onChange={(e) => onGmailToken(e.target.value)}
+                  autoComplete="off"
+                />
                 <Button
                   size="sm"
-                  variant="outline"
                   className="w-full"
-                  onClick={() => onDisconnect('GMAIL')}
+                  onClick={onConnectGmail}
+                  disabled={!gmailEmail || !gmailToken || gmailPending}
                 >
-                  Ngắt Gmail
+                  Kết nối Gmail
                 </Button>
-              )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+                {map.GMAIL?.connected && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => onDisconnect('GMAIL')}
+                  >
+                    Ngắt Gmail
+                  </Button>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

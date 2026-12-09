@@ -399,7 +399,9 @@ export const LP_FORM_LIBRARY_TEMPLATES: LpFormLibraryTemplate[] = [
     fields: [
       makeField('name', 'Họ và tên *', 'text', { required: true, placeholder: 'Nguyễn Văn A' }),
       makeField('phone', 'Số điện thoại *', 'tel', { required: true, placeholder: '0912 345 678' }),
-      makeField('message', 'Nội dung tin nhắn', 'textarea', { placeholder: 'Tôi muốn tìm hiểu về dịch vụ…' }),
+      makeField('message', 'Nội dung tin nhắn', 'textarea', {
+        placeholder: 'Tôi muốn tìm hiểu về dịch vụ…',
+      }),
     ],
     preview: {
       outerBg: '#0a0c10',
@@ -546,9 +548,18 @@ export const LP_FORM_LIBRARY_TEMPLATES: LpFormLibraryTemplate[] = [
       titleFont: 'sans',
     },
     fields: [
-      makeField('name', 'Họ và tên *', 'text', { required: true, placeholder: 'Họ và tên người nhận' }),
-      makeField('phone', 'Số điện thoại *', 'tel', { required: true, placeholder: 'Số điện thoại nhận hàng' }),
-      makeField('address', 'Địa chỉ giao hàng *', 'text', { required: true, placeholder: 'Số nhà, đường, phường, quận…' }),
+      makeField('name', 'Họ và tên *', 'text', {
+        required: true,
+        placeholder: 'Họ và tên người nhận',
+      }),
+      makeField('phone', 'Số điện thoại *', 'tel', {
+        required: true,
+        placeholder: 'Số điện thoại nhận hàng',
+      }),
+      makeField('address', 'Địa chỉ giao hàng *', 'text', {
+        required: true,
+        placeholder: 'Số nhà, đường, phường, quận…',
+      }),
     ],
     preview: {
       outerBg: '#fffbeb',
@@ -568,8 +579,9 @@ export const LP_FORM_LIBRARY_TEMPLATES: LpFormLibraryTemplate[] = [
   },
 ];
 
-export function getFormLibraryTemplatesByCategory(category: LpFormLibraryCategoryId): LpFormLibraryTemplate[] {
+export function getFormLibraryTemplatesByCategory(
+  category: LpFormLibraryCategoryId,
+): LpFormLibraryTemplate[] {
   if (category === 'all') return LP_FORM_LIBRARY_TEMPLATES;
   return LP_FORM_LIBRARY_TEMPLATES.filter((t) => t.category === category);
 }
-

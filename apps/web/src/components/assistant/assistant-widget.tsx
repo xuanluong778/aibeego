@@ -10,15 +10,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
-import {
-  History,
-  Loader2,
-  Minimize2,
-  Plus,
-  SendHorizontal,
-  Square,
-  Trash2,
-} from 'lucide-react';
+import { History, Loader2, Minimize2, Plus, SendHorizontal, Square, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { ASSISTANT_PERMISSIONS } from '@marketingspa/shared';
 import { useCurrentUser, hasPermission } from '@/hooks/use-auth';
@@ -485,7 +477,9 @@ function AssistantWidgetInner() {
               />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold leading-tight">{ASSISTANT_DISPLAY_NAME}</p>
+              <p className="truncate text-sm font-semibold leading-tight">
+                {ASSISTANT_DISPLAY_NAME}
+              </p>
               <p className="truncate text-[11px] text-white/70">AI nội bộ · theo quyền của bạn</p>
             </div>
             <Button
@@ -527,7 +521,9 @@ function AssistantWidgetInner() {
               <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                 Phiên gần đây
               </p>
-              {sessionsQuery.isLoading && <p className="px-1 text-xs text-slate-500">{t('common.loading')}</p>}
+              {sessionsQuery.isLoading && (
+                <p className="px-1 text-xs text-slate-500">{t('common.loading')}</p>
+              )}
               {!sessionsQuery.isLoading && !sessionsQuery.data?.length && (
                 <p className="px-1 text-xs text-slate-500">{t('assistant.noSessions')}</p>
               )}

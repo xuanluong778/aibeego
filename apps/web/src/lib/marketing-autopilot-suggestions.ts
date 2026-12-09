@@ -91,7 +91,10 @@ function namesRelated(a: string, b: string): boolean {
   return na.includes(nb) || nb.includes(na);
 }
 
-function matchCatalog(extracted: string, products: AutopilotFormProduct[]): AutopilotFormProduct | null {
+function matchCatalog(
+  extracted: string,
+  products: AutopilotFormProduct[],
+): AutopilotFormProduct | null {
   const e = normalize(extracted);
   if (!e) return null;
   const hits = products
@@ -141,9 +144,9 @@ function extractAudienceFromText(text: string): string | null {
   const raw = text.trim();
   if (!raw) return null;
   const demo =
-    raw.match(/\b(nữ|nam)\s*\d{2}\s*[–\-]\s*\d{2}(\s*tuổi)?/i) ||
+    raw.match(/\b(nữ|nam)\s*\d{2}\s*[–-]\s*\d{2}(\s*tuổi)?/i) ||
     raw.match(/\b(nữ|nam)\s+\d{2,3}\s*tuổi/i) ||
-    raw.match(/\bkhách\s+(nữ|nam)\s*\d{0,2}\s*[–\-]?\s*\d{0,2}/i);
+    raw.match(/\bkhách\s+(nữ|nam)\s*\d{0,2}\s*[–-]?\s*\d{0,2}/i);
   if (demo?.[0]) return demo[0].replace(/\s+/g, ' ').trim();
   return null;
 }
@@ -155,7 +158,10 @@ function relatedSegment(options: AutopilotFormOptions | undefined, seed: string)
     const n = normalize(s.name);
     if (!n) return false;
     if (!seedN) return /nữ|nam|tuổi|khách/i.test(s.name);
-    return n.split(' ').some((w) => w.length > 2 && seedN.includes(w)) || seedN.split(' ').some((w) => w.length > 2 && n.includes(w));
+    return (
+      n.split(' ').some((w) => w.length > 2 && seedN.includes(w)) ||
+      seedN.split(' ').some((w) => w.length > 2 && n.includes(w))
+    );
   });
 }
 
@@ -166,8 +172,7 @@ export function suggestCustomer(input: {
   options?: AutopilotFormOptions;
   snapshot?: MarketingContextSnapshot | null;
 }): CustomerSuggestion {
-  const product =
-    input.productName.trim() || extractProductFromProjectName(input.projectName);
+  const product = input.productName.trim() || extractProductFromProjectName(input.projectName);
   const place = input.area.trim() || input.options?.defaultProvince?.trim() || '';
   const fromName = extractAudienceFromText(`${input.projectName} ${input.productName}`);
   const seed = `${input.projectName} ${product}`;
@@ -202,7 +207,8 @@ export function suggestCustomer(input: {
     return { text: '', confidence: 'INSUFFICIENT_DATA' };
   }
 
-  const confidence: SuggestionConfidence = fromName || (product && (place || seg)) ? 'HIGH' : product ? 'MEDIUM' : 'LOW';
+  const confidence: SuggestionConfidence =
+    fromName || (product && (place || seg)) ? 'HIGH' : product ? 'MEDIUM' : 'LOW';
   if (confidence === 'LOW') {
     return { text: '', confidence: 'INSUFFICIENT_DATA' };
   }
@@ -260,8 +266,7 @@ export function suggestAudienceOptions(input: {
   options?: AutopilotFormOptions;
   snapshot?: MarketingContextSnapshot | null;
 }): AudienceOptionsResult {
-  const product =
-    input.productName.trim() || extractProductFromProjectName(input.projectName);
+  const product = input.productName.trim() || extractProductFromProjectName(input.projectName);
   const place = input.area.trim() || input.options?.defaultProvince?.trim() || '';
   const fromName = extractAudienceFromText(`${input.projectName} ${input.productName}`);
   const seed = `${input.projectName} ${product}`;
@@ -282,7 +287,8 @@ export function suggestAudienceOptions(input: {
   const metricLabels = metricsHints(input.snapshot);
   const candidates: string[] = [];
 
-  if (fromName && product && place) candidates.push(`${fromName}, quan tâm ${product}, tại ${place}`);
+  if (fromName && product && place)
+    candidates.push(`${fromName}, quan tâm ${product}, tại ${place}`);
   if (fromName && product) candidates.push(`${fromName}, quan tâm ${product}`);
   if (fromName && place) candidates.push(`${fromName} tại ${place}`);
   if (fromName) candidates.push(fromName);
@@ -326,14 +332,23 @@ export function suggestAudienceOptions(input: {
   }
 
   const unique = uniqueAudienceTexts(candidates);
-  const hasCore = Boolean(product || place || fromName || relatedSegs.length || insightAudiences.length || metricLabels.length);
+  const hasCore = Boolean(
+    product ||
+    place ||
+    fromName ||
+    relatedSegs.length ||
+    insightAudiences.length ||
+    metricLabels.length,
+  );
   if (!hasCore || unique.length === 0) {
     return { options: [], confidence: 'INSUFFICIENT_DATA' };
   }
 
   // Pad to 10 only by recombining known atoms — never invent demographics.
   const atoms = uniqueAudienceTexts(
-    [product, place, fromName, ...relatedSegs.slice(0, 2), ...metricLabels.slice(0, 2)].filter(Boolean) as string[],
+    [product, place, fromName, ...relatedSegs.slice(0, 2), ...metricLabels.slice(0, 2)].filter(
+      Boolean,
+    ) as string[],
   );
   const pads: string[] = [];
   if (product && place) {

@@ -64,9 +64,7 @@ export function AutoPostHistoryTable({
   const dateLocale = locale === 'en' ? 'en-US' : 'vi-VN';
   if (items.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground py-6 text-center">
-        {t('autoPost.emptyHistory')}
-      </p>
+      <p className="text-sm text-muted-foreground py-6 text-center">{t('autoPost.emptyHistory')}</p>
     );
   }
 

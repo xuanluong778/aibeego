@@ -42,10 +42,7 @@ export function FunnelBuilderPanel() {
   const generate = useGenerateFunnelBlueprint();
   const apply = useApplyFunnelBlueprint();
   const discard = useDiscardFunnelBlueprint();
-  const validationQuery = useFunnelValidationPayload(
-    draft ? { draft } : null,
-    false,
-  );
+  const validationQuery = useFunnelValidationPayload(draft ? { draft } : null, false);
   const validation = validationQuery.data;
 
   const stagePreview = useMemo(() => draft?.stages ?? [], [draft]);
@@ -194,9 +191,7 @@ export function FunnelBuilderPanel() {
           </CardHeader>
           <CardContent className="space-y-3">
             {(stages ?? []).length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                {t('funnel.noStagesSeed')}
-              </p>
+              <p className="text-sm text-muted-foreground">{t('funnel.noStagesSeed')}</p>
             ) : (
               (stages ?? []).map((s) => (
                 <div key={s.id} className="flex items-center justify-between text-sm">
@@ -222,9 +217,7 @@ export function FunnelBuilderPanel() {
               <CardTitle className="text-base">Preview giai đoạn — {draft.name}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {draft.summary && (
-                <p className="text-sm text-muted-foreground">{draft.summary}</p>
-              )}
+              {draft.summary && <p className="text-sm text-muted-foreground">{draft.summary}</p>}
               {stagePreview.map((s) => (
                 <div
                   key={s.code}
@@ -249,9 +242,7 @@ export function FunnelBuilderPanel() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">
-                Preview automation ({draft.flows.length})
-              </CardTitle>
+              <CardTitle className="text-base">Preview automation ({draft.flows.length})</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {draft.flows.length === 0 ? (
@@ -266,9 +257,7 @@ export function FunnelBuilderPanel() {
                       <span className="font-medium">{f.name}</span>
                       <Badge variant="outline">{f.triggerType}</Badge>
                     </div>
-                    {f.rationale && (
-                      <p className="text-xs text-muted-foreground">{f.rationale}</p>
-                    )}
+                    {f.rationale && <p className="text-xs text-muted-foreground">{f.rationale}</p>}
                     <p className="text-xs text-muted-foreground">
                       delay {f.delayMinutes ?? 0}p · {f.actions.length} action(s)
                     </p>

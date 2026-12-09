@@ -50,13 +50,20 @@ export function StatCard({
   const shellClass = cn(
     mazCardSurfaceClass('p-5 transition-all duration-300'),
     TONE_BORDER[tone],
-    href && 'hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_12px_40px_-12px_hsl(var(--primary)/0.2)]',
+    href &&
+      'hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_12px_40px_-12px_hsl(var(--primary)/0.2)]',
     className,
   );
 
   if (href) {
     return (
-      <Link href={href} className={cn(shellClass, 'block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50')}>
+      <Link
+        href={href}
+        className={cn(
+          shellClass,
+          'block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50',
+        )}
+      >
         {inner}
       </Link>
     );
@@ -71,7 +78,10 @@ export function StatCardSkeleton({ count = 4 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className={cn(mazCardSurfaceClass('h-[96px] animate-pulse'), 'border-white/10 bg-white/[0.04]')}
+          className={cn(
+            mazCardSurfaceClass('h-[96px] animate-pulse'),
+            'border-white/10 bg-white/[0.04]',
+          )}
         />
       ))}
     </div>

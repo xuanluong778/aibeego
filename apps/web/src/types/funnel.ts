@@ -110,14 +110,7 @@ export const CONVERSION_LABELS = [
 ];
 
 export type LeadPipelineStatusCode =
-  | 'NEW'
-  | 'CONTACTED'
-  | 'QUALIFIED'
-  | 'BOOKED'
-  | 'CONFIRMED'
-  | 'VISITED'
-  | 'PURCHASED'
-  | 'LOST';
+  'NEW' | 'CONTACTED' | 'QUALIFIED' | 'BOOKED' | 'CONFIRMED' | 'VISITED' | 'PURCHASED' | 'LOST';
 
 export interface FunnelStageProposal {
   name: string;
@@ -310,4 +303,3 @@ export interface FunnelCompleteGenerateResult {
   deployable: false;
   mode: 'draft';
 }
-

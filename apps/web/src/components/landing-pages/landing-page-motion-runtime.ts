@@ -78,9 +78,15 @@ export function findLpMotionNode(
         parent = parent.parentElement
       ) {
         if (!/^(H[1-6]|P|SPAN|LABEL|DIV)$/.test(parent.tagName)) break;
-        if (parent.querySelector('input,textarea,select,button,a,video,iframe,svg,img,[data-lp-item-id]'))
+        if (
+          parent.querySelector(
+            'input,textarea,select,button,a,video,iframe,svg,img,[data-lp-item-id]',
+          )
+        )
           break;
-        const fields = parent.querySelectorAll('[data-lp-field-anchor],[data-lp-motion-field],[data-lp-inline-field],[data-lp-element-field]');
+        const fields = parent.querySelectorAll(
+          '[data-lp-field-anchor],[data-lp-motion-field],[data-lp-inline-field],[data-lp-element-field]',
+        );
         if (Array.from(fields).some((field) => field !== node)) break;
         if (!['inline', 'contents'].includes(getComputedStyle(parent).display)) return parent;
       }
@@ -132,9 +138,12 @@ export function playLpMotion(
 ): () => void {
   const style = node.style;
   const computed = getComputedStyle(node);
-  const snapshot = [...ANIMATION_PROPERTIES, '--aibeego-lpm-opacity', '--aibeego-lpm-distance', '--aibeego-lpm-diagonal'].map(
-    (name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const,
-  );
+  const snapshot = [
+    ...ANIMATION_PROPERTIES,
+    '--aibeego-lpm-opacity',
+    '--aibeego-lpm-distance',
+    '--aibeego-lpm-diagonal',
+  ].map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
   // Read the full legacy style before writes: avoid forced style recalculation per longhand.
   const legacy = Object.fromEntries(
     ANIMATION_PROPERTIES.map((name) => [name, computed.getPropertyValue(name)]),
@@ -145,7 +154,7 @@ export function playLpMotion(
     canvas?.clientWidth || Infinity,
     lpMotionScrollRoot(node)?.clientWidth || document.documentElement.clientWidth,
   );
-  const distance = Math.round(Math.max(56, Math.min(96, viewportWidth * .085)));
+  const distance = Math.round(Math.max(56, Math.min(96, viewportWidth * 0.085)));
   const names = computed.animationName.split(',').map((name) => name.trim());
   const spatial = motion.preset !== 'fade';
   const additions: Record<string, string[]> = {
@@ -203,7 +212,10 @@ export function installLpMotion(
     scrollRoot: HTMLElement | null;
     inset: number;
     ready: Set<HTMLElement>;
-    running: Map<HTMLElement, { finish: number; top: number; left: number; width: number; height: number; duration: number }>;
+    running: Map<
+      HTMLElement,
+      { finish: number; top: number; left: number; width: number; height: number; duration: number }
+    >;
     nextAt: number;
     frame?: number;
     timer?: number;
@@ -280,9 +292,16 @@ export function installLpMotion(
         continue;
       }
       const rect = node.getBoundingClientRect();
-      if (!(rect.width > 0 && rect.height > 0 && rect.bottom > viewport.top &&
-        rect.top < viewport.bottom && rect.right > viewport.left && rect.left < viewport.right)) continue;
-      if (![...queue.running.keys()].some(parent => parent.contains(node)))
+      if (!(
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > viewport.top &&
+        rect.top < viewport.bottom &&
+        rect.right > viewport.left &&
+        rect.left < viewport.right
+      ))
+        continue;
+      if (![...queue.running.keys()].some((parent) => parent.contains(node)))
         Object.assign(waiting, position(rect, queue));
       visible.push({ node, waiting, rect });
     }
@@ -299,14 +318,21 @@ export function installLpMotion(
     const now = performance.now();
     const total = waiting.motion.delay + waiting.motion.duration + 40;
     const offsetTop = queue.scrollRoot ? queue.scrollRoot.scrollTop - bounds!.top : window.scrollY;
-    const offsetLeft = queue.scrollRoot ? queue.scrollRoot.scrollLeft - bounds!.left : window.scrollX;
+    const offsetLeft = queue.scrollRoot
+      ? queue.scrollRoot.scrollLeft - bounds!.left
+      : window.scrollX;
     const runningInView = [...queue.running].filter(([other, task]) => {
       if (other.contains(node) || node.contains(other)) return true;
       // Use the design slot: an entrance translation may temporarily move the
       // painted box outside the viewport, but must not collapse the stagger gap.
-      const top = task.top - offsetTop, left = task.left - offsetLeft;
-      return top + task.height > viewport.top && top < viewport.bottom &&
-        left + task.width > viewport.left && left < viewport.right;
+      const top = task.top - offsetTop,
+        left = task.left - offsetLeft;
+      return (
+        top + task.height > viewport.top &&
+        top < viewport.bottom &&
+        left + task.width > viewport.left &&
+        left < viewport.right
+      );
     });
     // A previous viewport must not hold up newly visible content after a fast scroll.
     let due = runningInView.length ? queue.nextAt : 0;
@@ -318,15 +344,18 @@ export function installLpMotion(
         due = Math.max(due, task.finish, now + 16);
       } else if (task.top < waiting.top - 12) {
         // A lower row joins only the soft tail of the row above it.
-        due = Math.max(due, task.finish - Math.min(120, task.duration * .18));
+        due = Math.max(due, task.finish - Math.min(120, task.duration * 0.18));
       }
     }
     if (due > now) {
       clearQueueTimer(queue);
-      queue.timer = window.setTimeout(() => {
-        queue.timer = undefined;
-        requestDrain(queue);
-      }, Math.max(1, Math.ceil(due - now)));
+      queue.timer = window.setTimeout(
+        () => {
+          queue.timer = undefined;
+          requestDrain(queue);
+        },
+        Math.max(1, Math.ceil(due - now)),
+      );
       return;
     }
     queue.ready.delete(node);
@@ -335,15 +364,20 @@ export function installLpMotion(
     node.removeAttribute('data-lp-motion-pending');
     played.add(waiting.id);
     queue.running.set(node, {
-      finish: now + total, top: waiting.top, left: waiting.left,
-      width: next.rect.width, height: next.rect.height, duration: waiting.motion.duration,
+      finish: now + total,
+      top: waiting.top,
+      left: waiting.left,
+      width: next.rect.width,
+      height: next.rect.height,
+      duration: waiting.motion.duration,
     });
     const started = play(node, waiting.motion, () => {
       queue.running.delete(node);
       requestDrain(queue);
     });
     if (started) {
-      queue.nextAt = now + waiting.motion.delay + Math.max(140, Math.min(260, waiting.motion.duration * .4));
+      queue.nextAt =
+        now + waiting.motion.delay + Math.max(140, Math.min(260, waiting.motion.duration * 0.4));
     } else queue.running.delete(node);
     requestDrain(queue);
   };
@@ -365,8 +399,12 @@ export function installLpMotion(
     if (!queue) {
       queue = {
         scrollRoot,
-        inset: Math.round(Math.max(16, Math.min(80, (scrollRoot?.clientHeight || window.innerHeight) * .1))),
-        ready: new Set(), running: new Map(), nextAt: 0,
+        inset: Math.round(
+          Math.max(16, Math.min(80, (scrollRoot?.clientHeight || window.innerHeight) * 0.1)),
+        ),
+        ready: new Set(),
+        running: new Map(),
+        nextAt: 0,
       };
       queues.set(scrollRoot, queue);
     }

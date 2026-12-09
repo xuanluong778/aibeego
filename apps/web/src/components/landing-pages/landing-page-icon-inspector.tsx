@@ -43,10 +43,7 @@ export function trustIconGlyphChar(iconId: string | undefined): string {
   return hit?.preview || '✓';
 }
 
-function readElementIconId(
-  style: Record<string, unknown>,
-  elementKey: string,
-): string {
+function readElementIconId(style: Record<string, unknown>, elementKey: string): string {
   const map = (style.elementIconIds || {}) as Record<string, unknown>;
   const raw = String(map[elementKey] || 'check');
   return LP_TRUST_ICON_GLYPHS.some((g) => g.id === raw) ? raw : 'check';
@@ -96,10 +93,7 @@ type Props = {
 };
 
 export function LandingPageIconInspector({ block, elementKey, onUpdateBlock, motionPanel }: Props) {
-  const style = useMemo(
-    () => ({ ...((block.style || {}) as Record<string, unknown>) }),
-    [block],
-  );
+  const style = useMemo(() => ({ ...((block.style || {}) as Record<string, unknown>) }), [block]);
   const isBox = isLandingPageBoxStyle(style);
   const isTrust = Boolean(elementKey && String(elementKey).startsWith('item:trust-icon-'));
 
@@ -198,8 +192,7 @@ export function LandingPageIconInspector({ block, elementKey, onUpdateBlock, mot
   }
 
   function setAlign(next: 'left' | 'center' | 'right') {
-    const jc =
-      next === 'left' ? 'flex-start' : next === 'right' ? 'flex-end' : 'center';
+    const jc = next === 'left' ? 'flex-start' : next === 'right' ? 'flex-end' : 'center';
     if (isTrust) patchTrustDecls({ 'justify-content': jc });
     else patchBox({ justifyContent: jc, display: 'inline-flex', alignItems: 'center' });
   }
@@ -365,13 +358,23 @@ export function LandingPageIconInspector({ block, elementKey, onUpdateBlock, mot
             />
           </div>
         ) : null}
-        <InspectorSliderNumber label="Bo góc" value={radius} min={0} max={999} onChange={setRadius} />
+        <InspectorSliderNumber
+          label="Bo góc"
+          value={radius}
+          min={0}
+          max={999}
+          onChange={setRadius}
+        />
         <InspectorSliderNumber label="Padding" value={pad} min={0} max={48} onChange={setPadding} />
       </InspectorAccordion>
 
       <InspectorAccordion title="Đổ bóng" data-lp="icon-shadow" defaultOpen={false}>
         <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={hasShadow} onChange={(e) => setShadow(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={hasShadow}
+            onChange={(e) => setShadow(e.target.checked)}
+          />
           Bật đổ bóng
         </label>
       </InspectorAccordion>

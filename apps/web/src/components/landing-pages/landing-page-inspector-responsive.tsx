@@ -75,8 +75,7 @@ export function LandingPageInspectorResponsiveVisibility({
     <div className="space-y-2" data-lp-inspector-responsive-visibility>
       <InspectorFieldLabel>Hiện trên thiết bị</InspectorFieldLabel>
       <p className="text-[10px] leading-snug text-white/45">
-        Bỏ tick để ẩn section trên viewport đó. Chỉnh viewport khác không ghi đè
-        viewport còn lại.
+        Bỏ tick để ẩn section trên viewport đó. Chỉnh viewport khác không ghi đè viewport còn lại.
         {activeViewport ? (
           <>
             {' '}
@@ -92,9 +91,7 @@ export function LandingPageInspectorResponsiveVisibility({
               key={id}
               className={cn(
                 'flex items-center gap-2 rounded-md border px-2 py-1.5 text-xs transition',
-                activeViewport === id
-                  ? 'border-orange-400/40 bg-orange-400/10'
-                  : 'border-white/10',
+                activeViewport === id ? 'border-orange-400/40 bg-orange-400/10' : 'border-white/10',
               )}
             >
               <input

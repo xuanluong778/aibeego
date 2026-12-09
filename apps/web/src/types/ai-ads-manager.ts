@@ -178,3 +178,8 @@ export const CONNECTION_STATUS_LABEL: Record<AdConnectionStatus, string> = {
   INSUFFICIENT_PERMISSIONS: 'Không đủ quyền',
   ERROR: 'Lỗi',
 };
+
+export function connectionStatusLabel(status?: string | null): string {
+  if (!status) return CONNECTION_STATUS_LABEL.DISCONNECTED;
+  return (CONNECTION_STATUS_LABEL as Record<string, string>)[status] ?? status;
+}

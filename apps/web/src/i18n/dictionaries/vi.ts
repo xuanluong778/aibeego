@@ -246,7 +246,8 @@ export const vi: Dictionary = {
       title: 'Ngôn ngữ giao diện',
       description:
         'Chọn ngôn ngữ hiển thị cho toàn bộ giao diện. Lựa chọn được lưu theo tài khoản của bạn.',
-      persistHint: 'Giữ nguyên sau khi tải lại trang, đăng xuất và đăng nhập lại. Không đổi dữ liệu nghiệp vụ.',
+      persistHint:
+        'Giữ nguyên sau khi tải lại trang, đăng xuất và đăng nhập lại. Không đổi dữ liệu nghiệp vụ.',
       hintVi: 'Giao diện tiếng Việt',
       hintEn: 'English interface',
     },
@@ -373,7 +374,7 @@ export const vi: Dictionary = {
     errorStatus: 'Không tải được trạng thái Marketing Autopilot.',
     disabledTitle: 'Tính năng đang tắt',
     disabledDescription: 'Marketing Autopilot chưa được bật.',
-  
+
     emptyProjects: 'Chưa có project',
     emptyProjectsHint: 'Project Autopilot đầu tiên sẽ xuất hiện tại đây.',
     loadingHistory: 'Đang tải lịch sử project...',
@@ -416,7 +417,7 @@ export const vi: Dictionary = {
     budgetAllocProposed: 'Phân bổ ngân sách đề xuất',
     analyzeAndSave: 'Phân tích và lưu project',
     actionPlan: 'Kế hoạch hành động',
-},
+  },
   reports: {
     title: 'Báo cáo',
     description: 'Báo cáo vận hành và hiệu suất',
@@ -616,7 +617,8 @@ export const vi: Dictionary = {
     prepareFailed: 'Không chuẩn bị được bản kích hoạt',
     needFix: 'Cần sửa',
     checks: {
-      graph_invalid: 'Các bước chưa nối đúng. Vào Thiết kế phễu, kéo nối từ bước này sang bước kia.',
+      graph_invalid:
+        'Các bước chưa nối đúng. Vào Thiết kế phễu, kéo nối từ bước này sang bước kia.',
       graph_valid: 'Các bước đã nối đúng.',
       no_orphan_nodes: 'Có bước chưa được nối. Nối hết các bước trên thiết kế phễu.',
       traffic_source: 'Thiếu nguồn khách. Thêm bước “Nguồn khách”.',
@@ -681,7 +683,8 @@ export const vi: Dictionary = {
     behaviorCancel: 'Hủy lịch',
     createWithAi: 'Tạo phễu bằng AI',
     createBrief: 'Brief tạo phễu bằng AI',
-    createBriefHint: 'Điền brief marketing — AI đề xuất 3–5 funnel từ template catalog để bạn chọn.',
+    createBriefHint:
+      'Điền brief marketing — AI đề xuất 3–5 funnel từ template catalog để bạn chọn.',
     howToCreate: 'Cách tạo',
     goal: 'Mục tiêu',
     complete: 'Hoàn tất',
@@ -721,7 +724,8 @@ export const vi: Dictionary = {
     packVersions: 'Phiên bản',
     packRestore: 'Khôi phục',
     packWorking: 'Đang xử lý…',
-    packDraftHint: 'Upload bản cập nhật nhận file .zip hoặc .html và áp giao diện mới ngay. Trang đã tạo không đổi.',
+    packDraftHint:
+      'Upload bản cập nhật nhận file .zip hoặc .html và áp giao diện mới ngay. Trang đã tạo không đổi.',
     packPublished: 'Đã xuất bản bản nháp.',
     packUploaded: 'Đã lưu bản nháp. Xem trước rồi xuất bản khi ổn.',
     packUpdatedLive: 'Đã cập nhật source và giao diện mới.',
@@ -767,8 +771,6 @@ export const vi: Dictionary = {
       logs: 'Nhật ký',
       channels: 'Kết nối kênh',
     },
-    createTemplate: 'Tạo mẫu tin',
-    createFlow: 'Tạo flow',
     disabled: 'Tắt',
     simulate: 'Giả lập',
     hideTemplateTitle: 'Ẩn mẫu tin?',
@@ -1162,7 +1164,6 @@ export const vi: Dictionary = {
   },
   finance: {
     title: 'Doanh thu & Lãi lỗ',
-    description: 'Tổng quan tài chính spa',
     emptyExpenses: 'Chưa có chi phí trong kỳ',
     emptyOrders: 'Chưa có đơn hàng',
     revenue: 'Doanh thu',
@@ -1364,8 +1365,7 @@ export const vi: Dictionary = {
     emptySavedSales: 'Chưa có bài quảng cáo bán hàng đã lưu',
     emptySavedBrand: 'Chưa có bài xây dựng thương hiệu đã lưu',
     emptySavedAdvanced: 'Chưa có bài viết nâng cao đã lưu',
-    emptyAiMarketingPosts:
-      'Chưa có bài từ AI Marketing. Hãy tạo bài tại tab AI Marketing trước.',
+    emptyAiMarketingPosts: 'Chưa có bài từ AI Marketing. Hãy tạo bài tại tab AI Marketing trước.',
   },
   autoPost: {
     loadingFanpages: 'Đang tải Fanpage...',
@@ -1768,7 +1768,6 @@ export const vi: Dictionary = {
   },
   work: {
     title: 'Công việc & Dự án',
-    description: 'Quản lý dự án và bảng Kanban công việc theo tổ chức',
     myWork: 'Việc của tôi',
     myWorkDesc: 'Timezone {timezone} · Ngày {today}',
     dashboard: 'Dashboard công việc',
@@ -2070,8 +2069,6 @@ export const vi: Dictionary = {
   },
   facebookFlow: {
     studioTitle: 'Content Studio',
-    studioDescription:
-      'Content Studio — tạo nội dung đa ngành, xây dựng thương hiệu và đăng bài tự động',
     tabs: {
       create: 'Tạo Content',
       library: 'Thư viện bài viết',
@@ -2083,8 +2080,7 @@ export const vi: Dictionary = {
     connectDescription: 'Đăng nhập Facebook để kết nối và quản lý các Fanpage bạn được cấp quyền.',
     oauthNotReady:
       'Kết nối Facebook OAuth chưa sẵn sàng trên tài khoản này. Liên hệ quản trị nếu cần bật quyền kết nối Fanpage.',
-    envTokenReady:
-      'Server đã cấu hình Page Token — có thể đồng bộ Fanpage môi trường (admin).',
+    envTokenReady: 'Server đã cấu hình Page Token — có thể đồng bộ Fanpage môi trường (admin).',
     lastError: 'Lỗi gần nhất: {error}',
     connectFacebook: 'Kết nối Facebook',
     reconnectFacebook: 'Kết nối lại Facebook',
@@ -2115,8 +2111,7 @@ export const vi: Dictionary = {
     accountLabel: 'Tài khoản',
     envFanpageLabel: 'Fanpage (server token)',
     connectedPages: 'Fanpage đã kết nối ({count})',
-    noPagesSelected:
-      'Chưa có Fanpage được chọn — bấm Kết nối Facebook hoặc Chọn thêm Fanpage.',
+    noPagesSelected: 'Chưa có Fanpage được chọn — bấm Kết nối Facebook hoặc Chọn thêm Fanpage.',
     lastUpdated: 'Cập nhật lần cuối: {when} · Dữ liệu được cập nhật trực tiếp từ Facebook',
     neverSynced: 'Chưa đồng bộ từ Facebook',
     latestPost: 'Bài đăng mới nhất: {when}',
@@ -2140,8 +2135,7 @@ export const vi: Dictionary = {
     connectedCount: 'Đã kết nối {count} Fanpage đã chọn.',
     pickMorePages: 'Chọn thêm Fanpage từ tài khoản Facebook đã đăng nhập.',
     loadPagesFailed: 'Không tải được danh sách Fanpage',
-    missingPermission:
-      'Facebook chưa cấp đủ quyền (pages_show_list / pages_manage_posts).',
+    missingPermission: 'Facebook chưa cấp đủ quyền (pages_show_list / pages_manage_posts).',
     oauthExpired: 'Phiên OAuth không còn hiệu lực — bấm Kết nối lại Facebook.',
     noManagedPages: 'Không có Fanpage nào mà tài khoản này được phép quản lý.',
     metaApiError: 'Lỗi khi gọi Facebook API.',
@@ -2153,8 +2147,7 @@ export const vi: Dictionary = {
     scopeReadBody:
       'Nút Đồng bộ thông tin Fanpage và Làm mới từ Facebook gọi Facebook Graph API bằng Page Access Token (quyền pages_read_engagement) để đọc metadata Page và bài viết do chính Fanpage đã đăng. Dữ liệu không lấy từ cache/database cũ. Auto Post vẫn dùng riêng quyền pages_manage_posts để đăng bài.',
     detailsTitle: 'Chi tiết Fanpage',
-    detailsSubtitle:
-      'Dữ liệu và bài viết từ lần đồng bộ Facebook gần nhất (pages_read_engagement)',
+    detailsSubtitle: 'Dữ liệu và bài viết từ lần đồng bộ Facebook gần nhất (pages_read_engagement)',
     noCover: 'Chưa có ảnh bìa từ Facebook',
     noInfo: 'Chưa có thông tin',
     syncingFromFacebook: 'Đang đồng bộ thông tin Fanpage từ Facebook...',
@@ -2177,8 +2170,7 @@ export const vi: Dictionary = {
     description: 'Mô tả',
     postsFromFacebook: 'Bài viết từ Facebook',
     postsFetchError: 'Không lấy được bài viết từ Facebook: {error}',
-    postsHiddenOnError:
-      'Không hiển thị bài viết vì Facebook API lỗi — không dùng dữ liệu cũ.',
+    postsHiddenOnError: 'Không hiển thị bài viết vì Facebook API lỗi — không dùng dữ liệu cũ.',
     noPublishedPosts: 'Fanpage chưa có bài viết do chính Page đăng (published_posts).',
     videoNoThumb: 'Bài video — không có thumbnail',
     noImage: 'Không có ảnh',
@@ -2293,8 +2285,7 @@ export const vi: Dictionary = {
     colFanpage: 'Fanpage',
     landingLink: 'Link landing',
     ctaLabel: 'CTA: {cta}',
-    publishedOkWithId:
-      'Đã đăng thành công. Facebook post: {id}. Đã lưu vào lịch sử Auto Post.',
+    publishedOkWithId: 'Đã đăng thành công. Facebook post: {id}. Đã lưu vào lịch sử Auto Post.',
     tokenOnServer:
       'Token Page chỉ lưu trên server (biến môi trường). Không nhập token trên trình duyệt.',
     checkConnection: 'Kiểm tra kết nối',

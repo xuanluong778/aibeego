@@ -33,12 +33,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { LoadingState, EmptyState } from '@/components/shared/page-state';
 import { FunnelAdvancedSection } from '@/components/funnel/funnel-advanced-section';
 import { FunnelCapturePanel } from '@/components/funnel/funnel-capture-panel';
@@ -348,9 +343,7 @@ function FunnelCanvasPanelInner({
     [edges, nodes, setEdges, spec],
   );
 
-  function markNodesDirty(
-    updater: (prev: Node[]) => Node[],
-  ) {
+  function markNodesDirty(updater: (prev: Node[]) => Node[]) {
     setNodes((prev) => updater(prev));
     setDirty(true);
   }
@@ -432,9 +425,7 @@ function FunnelCanvasPanelInner({
         const current = n.data as CanvasNodeData;
         const nextLabel = (patch.label ?? current.label).slice(0, 160);
         const nextDesc =
-          patch.description !== undefined
-            ? patch.description.slice(0, 400)
-            : current.description;
+          patch.description !== undefined ? patch.description.slice(0, 400) : current.description;
         const specMeta = patch.specMeta ?? current.specMeta;
         return {
           ...n,
@@ -444,7 +435,11 @@ function FunnelCanvasPanelInner({
             label: specMeta?.label ?? nextLabel,
             description: specMeta?.description ?? nextDesc,
             specMeta: specMeta
-              ? { ...specMeta, label: specMeta.label ?? nextLabel, description: specMeta.description ?? nextDesc }
+              ? {
+                  ...specMeta,
+                  label: specMeta.label ?? nextLabel,
+                  description: specMeta.description ?? nextDesc,
+                }
               : specMeta,
           },
         };
@@ -478,11 +473,7 @@ function FunnelCanvasPanelInner({
       setNodes(flow.nodes);
       setEdges(flow.edges);
       setDirty(false);
-      setInfo(
-        res.liveFrozen
-          ? 'Đã lưu nháp. Phễu đang chạy không bị ghi đè.'
-          : 'Đã lưu nháp.',
-      );
+      setInfo(res.liveFrozen ? 'Đã lưu nháp. Phễu đang chạy không bị ghi đè.' : 'Đã lưu nháp.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không lưu được nháp');
     }
@@ -512,9 +503,7 @@ function FunnelCanvasPanelInner({
                   <button
                     type="button"
                     className="flex w-full items-start justify-between gap-3 rounded-md border px-3 py-2 text-left text-sm hover:bg-muted/40"
-                    onClick={() =>
-                      router.replace(funnelHref({ tab: 'mine', design: d.id }))
-                    }
+                    onClick={() => router.replace(funnelHref({ tab: 'mine', design: d.id }))}
                   >
                     <span className="line-clamp-2">{d.prompt.slice(0, 140)}</span>
                     <Badge variant="outline">{d.selectedSlug ?? 'nháp'}</Badge>
@@ -523,7 +512,10 @@ function FunnelCanvasPanelInner({
               ))}
             </ul>
           )}
-          <Button variant="outline" onClick={() => router.replace(funnelHref({ tab: 'create', create: true }))}>
+          <Button
+            variant="outline"
+            onClick={() => router.replace(funnelHref({ tab: 'create', create: true }))}
+          >
             Tạo phễu
           </Button>
         </CardContent>
@@ -547,14 +539,20 @@ function FunnelCanvasPanelInner({
   const selData = selectedNode?.data as CanvasNodeData | undefined;
 
   return (
-    <div className={cn('space-y-3', embedded && 'rounded-lg border bg-muted/20 p-3', !visible && 'hidden')}>
+    <div
+      className={cn(
+        'space-y-3',
+        embedded && 'rounded-lg border bg-muted/20 p-3',
+        !visible && 'hidden',
+      )}
+    >
       {!embedded && (
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight">Thiết kế phễu</h2>
-        <p className="text-sm text-muted-foreground">
-          Thêm bước dễ hiểu, nối hành trình, rồi kích hoạt. Nâng cao dành cho bước kỹ thuật.
-        </p>
-      </div>
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight">Thiết kế phễu</h2>
+          <p className="text-sm text-muted-foreground">
+            Thêm bước dễ hiểu, nối hành trình, rồi kích hoạt. Nâng cao dành cho bước kỹ thuật.
+          </p>
+        </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium">{spec.name}</span>
@@ -573,13 +571,13 @@ function FunnelCanvasPanelInner({
             {save.isPending ? 'Đang lưu…' : 'Lưu nháp'}
           </Button>
           {!embedded && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => router.replace(funnelHref({ tab: 'mine' }))}
-          >
-            Quay lại danh sách
-          </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => router.replace(funnelHref({ tab: 'mine' }))}
+            >
+              Quay lại danh sách
+            </Button>
           )}
         </div>
       </div>
@@ -597,13 +595,11 @@ function FunnelCanvasPanelInner({
               {step.label}
             </Button>
           ))}
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setAdvancedPalette((v) => !v)}
-          >
+          <Button size="sm" variant="ghost" onClick={() => setAdvancedPalette((v) => !v)}>
             Nâng cao
-            <ChevronDown className={cn('ml-1 h-4 w-4 transition-transform', advancedPalette && 'rotate-180')} />
+            <ChevronDown
+              className={cn('ml-1 h-4 w-4 transition-transform', advancedPalette && 'rotate-180')}
+            />
           </Button>
         </div>
         {advancedPalette && (
@@ -634,42 +630,42 @@ function FunnelCanvasPanelInner({
       )}
 
       <div className={cn('grid gap-4', showAiHelp && 'xl:grid-cols-[minmax(0,1fr)_380px]')}>
-      <div className="h-[620px] overflow-hidden rounded-lg border bg-background">
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          onNodesChange={(changes) => {
-            onNodesChange(changes);
-            if (changes.some((c) => c.type === 'position' || c.type === 'remove')) {
-              setDirty(true);
-            }
-          }}
-          onEdgesChange={(changes) => {
-            onEdgesChange(changes);
-            if (changes.some((c) => c.type === 'remove')) setDirty(true);
-          }}
-          onConnect={onConnect}
-          onNodeClick={(_, n) => setSelectedId(n.id)}
-          onPaneClick={() => setSelectedId(null)}
-          nodeTypes={nodeTypes}
-          fitView
-          deleteKeyCode={['Backspace', 'Delete']}
-          onNodesDelete={() => setDirty(true)}
-          onEdgesDelete={() => setDirty(true)}
-          isValidConnection={(c) => {
-            if (!c.source || !c.target || !spec) return false;
-            const graph = flowToSpecGraph(spec, nodes, edges);
-            return canConnectFunnelNodes(graph.nodes, graph.connections, c.source, c.target).ok;
-          }}
-        >
-          <Background gap={18} size={1} />
-          <Controls showInteractive={false} />
-          <MiniMap pannable zoomable />
-          <Panel position="top-left" className="rounded-md bg-card/90 px-2 py-1 text-xs shadow">
-            Thiết kế phễu · thêm bước · nối handle · bấm bước để cấu hình
-          </Panel>
-        </ReactFlow>
-      </div>
+        <div className="h-[620px] overflow-hidden rounded-lg border bg-background">
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={(changes) => {
+              onNodesChange(changes);
+              if (changes.some((c) => c.type === 'position' || c.type === 'remove')) {
+                setDirty(true);
+              }
+            }}
+            onEdgesChange={(changes) => {
+              onEdgesChange(changes);
+              if (changes.some((c) => c.type === 'remove')) setDirty(true);
+            }}
+            onConnect={onConnect}
+            onNodeClick={(_, n) => setSelectedId(n.id)}
+            onPaneClick={() => setSelectedId(null)}
+            nodeTypes={nodeTypes}
+            fitView
+            deleteKeyCode={['Backspace', 'Delete']}
+            onNodesDelete={() => setDirty(true)}
+            onEdgesDelete={() => setDirty(true)}
+            isValidConnection={(c) => {
+              if (!c.source || !c.target || !spec) return false;
+              const graph = flowToSpecGraph(spec, nodes, edges);
+              return canConnectFunnelNodes(graph.nodes, graph.connections, c.source, c.target).ok;
+            }}
+          >
+            <Background gap={18} size={1} />
+            <Controls showInteractive={false} />
+            <MiniMap pannable zoomable />
+            <Panel position="top-left" className="rounded-md bg-card/90 px-2 py-1 text-xs shadow">
+              Thiết kế phễu · thêm bước · nối handle · bấm bước để cấu hình
+            </Panel>
+          </ReactFlow>
+        </div>
         {showAiHelp && draftId && (
           <FunnelConsultantPanel
             recommendationId={draftId}
@@ -742,11 +738,13 @@ function FunnelCanvasPanelInner({
         </SheetContent>
       </Sheet>
 
-      <FunnelCapturePanel
-        recommendationId={draftId}
-        spec={spec}
-        chatbotBotId={detail.data?.chatbotBotId ?? null}
-      />
+      {draftId ? (
+        <FunnelCapturePanel
+          recommendationId={draftId}
+          spec={spec}
+          chatbotBotId={detail.data?.chatbotBotId ?? null}
+        />
+      ) : null}
 
       <FunnelAdvancedSection
         funnelId={draftId}

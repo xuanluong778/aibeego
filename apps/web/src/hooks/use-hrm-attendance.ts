@@ -43,11 +43,13 @@ export function useHrmTodayPunch(enabled = true) {
   });
 }
 
-export function useHrmTimesheetPeriods(filters: {
-  branchId?: string;
-  year?: number;
-  month?: number;
-} = {}) {
+export function useHrmTimesheetPeriods(
+  filters: {
+    branchId?: string;
+    year?: number;
+    month?: number;
+  } = {},
+) {
   return useQuery({
     queryKey: ['hrm', 'timesheet-periods', filters],
     queryFn: () =>
@@ -155,8 +157,7 @@ export function useHrmLeaveMutations() {
 
   return {
     createLeave: useMutation({
-      mutationFn: (body: FormData) =>
-        apiUpload<HrmLeaveRequest>('/hrm/leave-requests', body),
+      mutationFn: (body: FormData) => apiUpload<HrmLeaveRequest>('/hrm/leave-requests', body),
       onSuccess: invalidate,
     }),
     approveLeave: useMutation({

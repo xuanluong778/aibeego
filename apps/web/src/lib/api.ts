@@ -13,9 +13,7 @@ function resolveApiUrl(): string {
     return window.location.origin;
   }
   return (
-    process.env.API_INTERNAL_URL?.trim() ||
-    fromEnv?.replace(/\/$/, '') ||
-    'http://localhost:4000'
+    process.env.API_INTERNAL_URL?.trim() || fromEnv?.replace(/\/$/, '') || 'http://localhost:4000'
   );
 }
 

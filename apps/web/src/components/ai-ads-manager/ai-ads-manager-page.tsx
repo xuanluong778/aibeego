@@ -63,9 +63,11 @@ import {
   ADS_DATE_PRESETS,
 } from '@/hooks/use-ai-ads-manager';
 import {
+  connectionStatusLabel,
   CONNECTION_STATUS_LABEL,
   RULE_TYPE_OPTIONS,
   type AdConnectionItem,
+  type AdConnectionStatus,
   type AdManagerCampaignRow,
 } from '@/types/ai-ads-manager';
 import { cn } from '@/lib/utils';
@@ -315,7 +317,7 @@ export function AiAdsManagerPage() {
                   <Mail className="h-5 w-5" /> Gmail báo cáo
                 </CardTitle>
                 <CardDescription>
-                  {connMap.GMAIL ? CONNECTION_STATUS_LABEL[connMap.GMAIL.status] : 'Chưa kết nối'}
+                  {connMap.GMAIL ? connectionStatusLabel(connMap.GMAIL.status) : 'Chưa kết nối'}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
@@ -974,7 +976,7 @@ function ConnectionCard({
   title: string;
   icon: React.ReactNode;
   conn?: {
-    status: keyof typeof CONNECTION_STATUS_LABEL;
+    status: AdConnectionStatus | string;
     accountName: string | null;
     connected: boolean;
   };
@@ -998,7 +1000,7 @@ function ConnectionCard({
           {icon} {title}
         </CardTitle>
         <span className={cn('inline-flex w-fit rounded px-2 py-0.5 text-xs', tone)}>
-          {CONNECTION_STATUS_LABEL[status]}
+          {connectionStatusLabel(status)}
         </span>
       </CardHeader>
       <CardContent className="space-y-2">

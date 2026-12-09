@@ -1,11 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  LP_HEADING_LEVEL_PRESETS,
-  LP_TEXT_COLOR_PRESETS,
-  LP_TEXT_FONT_OPTIONS,
-} from './landing-page-canvas-ux';
+import { LP_HEADING_LEVEL_PRESETS, LP_TEXT_FONT_OPTIONS } from './landing-page-canvas-ux';
 import {
   InspectorAccordion,
   InspectorFieldLabel,
@@ -20,7 +16,6 @@ import {
 } from './landing-page-html-nodes';
 
 const FONTS = [{ label: 'Inter', value: 'Inter, system-ui, sans-serif' }, ...LP_TEXT_FONT_OPTIONS];
-const SWATCHES = ['#F0EDE6', '#C9A84C', '#0A0A0A', ...LP_TEXT_COLOR_PRESETS];
 
 function hexOr(value: string, fallback: string): string {
   return /^#[0-9a-fA-F]{6}$/.test(value) ? value.slice(0, 7) : fallback;
@@ -35,11 +30,7 @@ function fontValue(computed: string): string {
 }
 
 function toggleDecoration(current: string, token: 'underline' | 'line-through'): string {
-  const set = new Set(
-    current
-      .split(/\s+/)
-      .filter((part) => part && part !== 'none'),
-  );
+  const set = new Set(current.split(/\s+/).filter((part) => part && part !== 'none'));
   if (set.has(token)) set.delete(token);
   else set.add(token);
   return set.size ? [...set].join(' ') : 'none';
@@ -82,7 +73,9 @@ export function LandingPageHtmlInspector({
       data-lp-html-kind={node.kind}
       onPointerDown={(event) => event.stopPropagation()}
     >
-      <div className="text-[11px] uppercase tracking-wide text-white/50">{htmlNodeLabel(node.kind)}</div>
+      <div className="text-[11px] uppercase tracking-wide text-white/50">
+        {htmlNodeLabel(node.kind)}
+      </div>
 
       {node.kind === 'image' ? (
         <InspectorAccordion title="Ảnh" data-lp="html-image" defaultOpen>
@@ -103,8 +96,14 @@ export function LandingPageHtmlInspector({
           />
         </InspectorAccordion>
       ) : (
-        <InspectorAccordion title={node.kind === 'button' ? 'Nhãn nút' : 'Nội dung chữ'} data-lp="html-text" defaultOpen>
-          <InspectorFieldLabel>{node.kind === 'button' ? 'Nhãn nút' : 'Nội dung chữ'}</InspectorFieldLabel>
+        <InspectorAccordion
+          title={node.kind === 'button' ? 'Nhãn nút' : 'Nội dung chữ'}
+          data-lp="html-text"
+          defaultOpen
+        >
+          <InspectorFieldLabel>
+            {node.kind === 'button' ? 'Nhãn nút' : 'Nội dung chữ'}
+          </InspectorFieldLabel>
           <textarea
             className="min-h-[72px] w-full resize-y rounded-md border border-white/10 bg-zinc-900/80 px-2 py-1.5 text-xs text-white"
             value={text}
@@ -200,19 +199,43 @@ export function LandingPageHtmlInspector({
               [
                 ['B', bold, () => onCommit({ fontWeight: bold ? '400' : '700' })],
                 ['I', italic, () => onCommit({ fontStyle: italic ? 'normal' : 'italic' })],
-                ['U', node.textDecoration.includes('underline'), () => onCommit({ textDecoration: toggleDecoration(node.textDecoration, 'underline') })],
-                ['S', node.textDecoration.includes('line-through'), () => onCommit({ textDecoration: toggleDecoration(node.textDecoration, 'line-through') })],
+                [
+                  'U',
+                  node.textDecoration.includes('underline'),
+                  () =>
+                    onCommit({
+                      textDecoration: toggleDecoration(node.textDecoration, 'underline'),
+                    }),
+                ],
+                [
+                  'S',
+                  node.textDecoration.includes('line-through'),
+                  () =>
+                    onCommit({
+                      textDecoration: toggleDecoration(node.textDecoration, 'line-through'),
+                    }),
+                ],
               ] as const
             ).map(([label, on, apply]) => (
               <button
                 key={label}
                 type="button"
                 className={`h-8 min-w-8 rounded border px-2 text-xs font-semibold ${
-                  on ? 'border-emerald-400/50 bg-emerald-500/20 text-white' : 'border-white/10 text-white/70 hover:bg-white/5'
+                  on
+                    ? 'border-emerald-400/50 bg-emerald-500/20 text-white'
+                    : 'border-white/10 text-white/70 hover:bg-white/5'
                 }`}
                 onClick={apply}
               >
-                {label === 'I' ? <em>{label}</em> : label === 'U' ? <span className="underline">{label}</span> : label === 'S' ? <span className="line-through">{label}</span> : label}
+                {label === 'I' ? (
+                  <em>{label}</em>
+                ) : label === 'U' ? (
+                  <span className="underline">{label}</span>
+                ) : label === 'S' ? (
+                  <span className="line-through">{label}</span>
+                ) : (
+                  label
+                )}
               </button>
             ))}
           </div>
@@ -220,7 +243,13 @@ export function LandingPageHtmlInspector({
           <InspectorFieldLabel>Kiểu chữ</InspectorFieldLabel>
           <InspectorSegmented
             data-lp="text-transform"
-            value={(node.textTransform === 'uppercase' || node.textTransform === 'lowercase' || node.textTransform === 'capitalize' ? node.textTransform : 'none') as 'none' | 'uppercase' | 'lowercase' | 'capitalize'}
+            value={
+              (node.textTransform === 'uppercase' ||
+              node.textTransform === 'lowercase' ||
+              node.textTransform === 'capitalize'
+                ? node.textTransform
+                : 'none') as 'none' | 'uppercase' | 'lowercase' | 'capitalize'
+            }
             options={[
               { value: 'none', label: 'Aa' },
               { value: 'uppercase', label: 'AA' },
@@ -234,7 +263,13 @@ export function LandingPageHtmlInspector({
             <InspectorFieldLabel>Căn chữ</InspectorFieldLabel>
             <InspectorSegmented
               data-lp="text-align"
-              value={(node.textAlign === 'center' || node.textAlign === 'right' || node.textAlign === 'justify' ? node.textAlign : 'left') as 'left' | 'center' | 'right' | 'justify'}
+              value={
+                (node.textAlign === 'center' ||
+                node.textAlign === 'right' ||
+                node.textAlign === 'justify'
+                  ? node.textAlign
+                  : 'left') as 'left' | 'center' | 'right' | 'justify'
+              }
               options={[
                 { value: 'left', label: 'Trái' },
                 { value: 'center', label: 'Giữa' },

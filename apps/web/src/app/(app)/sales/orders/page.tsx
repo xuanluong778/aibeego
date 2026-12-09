@@ -3,14 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { createSalesIdempotencyKey } from '@/lib/sales-idempotency';
 import Link from 'next/link';
-import {
-  ExternalLink,
-  PackageCheck,
-  Pencil,
-  Plus,
-  Printer,
-  RefreshCw,
-} from 'lucide-react';
+import { ExternalLink, PackageCheck, Pencil, Plus, Printer, RefreshCw } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,12 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { LoadingState, ErrorState, EmptyState } from '@/components/shared/page-state';
 import { SalesOrderFormDialog } from '@/components/sales/sales-order-form-dialog';
 import { SalesPrintDocument } from '@/components/sales/sales-print-document';
@@ -267,7 +255,9 @@ export default function SalesOrdersPage() {
                     </td>
                     <td className="p-3">{o.phone || '—'}</td>
                     <td className="p-3">
-                      <Badge variant={statusVariant(o.status)}>{t(`sales.status.${o.status}`)}</Badge>
+                      <Badge variant={statusVariant(o.status)}>
+                        {t(`sales.status.${o.status}`)}
+                      </Badge>
                     </td>
                     <td className="p-3 text-right font-medium text-white">
                       {formatCurrency(o.total)}
@@ -277,7 +267,12 @@ export default function SalesOrdersPage() {
                     <td className="p-3">
                       <div className="flex flex-wrap gap-1">
                         {(o.status === 'DRAFT' || o.status === 'CONFIRMED') && (
-                          <Button type="button" size="sm" variant="ghost" onClick={() => openEdit(o)}>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => openEdit(o)}
+                          >
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
                         )}
@@ -412,7 +407,10 @@ export default function SalesOrdersPage() {
                 {t('sales.orderTotal')}: {formatCurrency(detail.data.total)}
               </p>
               <div className="grid gap-1 text-sm">
-                <p>Đã thu: {formatCurrency(detail.data.amountCollected ?? detail.data.amountPaid ?? 0)}</p>
+                <p>
+                  Đã thu:{' '}
+                  {formatCurrency(detail.data.amountCollected ?? detail.data.amountPaid ?? 0)}
+                </p>
                 <p>Đã hoàn: {formatCurrency(detail.data.amountRefunded ?? 0)}</p>
                 <p>
                   {t('sales.amountDue')}:{' '}
@@ -443,61 +441,65 @@ export default function SalesOrdersPage() {
                   placeholder={t('sales.paymentMethod')}
                 />
                 {canCollect ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={recordPayment.isPending || !payAmount}
-                  onClick={() => {
-                    recordPayment.mutate(
-                      {
-                        orderId: detail.data!.id,
-                        amount: Number(payAmount),
-                        method: payMethod,
-                        idempotencyKey: idemFor(payIdemKeys.current, 'payment', detail.data!.id),
-                      },
-                      {
-                        onSuccess: () => {
-                          payIdemKeys.current.delete(detail.data!.id);
-                          setPayAmount('');
-                          setMsg(t('sales.paymentRecorded'));
-                          void detail.refetch();
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={recordPayment.isPending || !payAmount}
+                    onClick={() => {
+                      recordPayment.mutate(
+                        {
+                          orderId: detail.data!.id,
+                          amount: Number(payAmount),
+                          method: payMethod,
+                          idempotencyKey: idemFor(payIdemKeys.current, 'payment', detail.data!.id),
                         },
-                        onError: (e) => setErr(formatMutationError(e)),
-                      },
-                    );
-                  }}
-                >
-                  {t('sales.recordPayment')}
-                </Button>
+                        {
+                          onSuccess: () => {
+                            payIdemKeys.current.delete(detail.data!.id);
+                            setPayAmount('');
+                            setMsg(t('sales.paymentRecorded'));
+                            void detail.refetch();
+                          },
+                          onError: (e) => setErr(formatMutationError(e)),
+                        },
+                      );
+                    }}
+                  >
+                    {t('sales.recordPayment')}
+                  </Button>
                 ) : null}
                 {canRefund ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={recordRefund.isPending || !payAmount}
-                  onClick={() => {
-                    recordRefund.mutate(
-                      {
-                        orderId: detail.data!.id,
-                        amount: Number(payAmount),
-                        method: payMethod,
-                        idempotencyKey: idemFor(refundIdemKeys.current, 'refund', detail.data!.id),
-                      },
-                      {
-                        onSuccess: () => {
-                          refundIdemKeys.current.delete(detail.data!.id);
-                          setPayAmount('');
-                          setMsg(t('sales.refundRecorded'));
-                          void detail.refetch();
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={recordRefund.isPending || !payAmount}
+                    onClick={() => {
+                      recordRefund.mutate(
+                        {
+                          orderId: detail.data!.id,
+                          amount: Number(payAmount),
+                          method: payMethod,
+                          idempotencyKey: idemFor(
+                            refundIdemKeys.current,
+                            'refund',
+                            detail.data!.id,
+                          ),
                         },
-                        onError: (e) => setErr(formatMutationError(e)),
-                      },
-                    );
-                  }}
-                >
-                  {t('sales.recordRefund')}
-                </Button>
+                        {
+                          onSuccess: () => {
+                            refundIdemKeys.current.delete(detail.data!.id);
+                            setPayAmount('');
+                            setMsg(t('sales.refundRecorded'));
+                            void detail.refetch();
+                          },
+                          onError: (e) => setErr(formatMutationError(e)),
+                        },
+                      );
+                    }}
+                  >
+                    {t('sales.recordRefund')}
+                  </Button>
                 ) : null}
               </div>
               <div className="flex flex-wrap gap-2">

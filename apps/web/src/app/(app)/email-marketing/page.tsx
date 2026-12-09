@@ -13,7 +13,15 @@ import { EmailDomainsTab } from '@/components/email-marketing/domains-tab';
 import { EmailReportsTab } from '@/components/email-marketing/reports-tab';
 import { useT } from '@/i18n/i18n-provider';
 
-const TAB_VALUES = ['overview', 'campaigns', 'templates', 'audience', 'automations', 'domains', 'reports'] as const;
+const TAB_VALUES = [
+  'overview',
+  'campaigns',
+  'templates',
+  'audience',
+  'automations',
+  'domains',
+  'reports',
+] as const;
 type TabValue = (typeof TAB_VALUES)[number];
 
 function EmailMarketingInner() {

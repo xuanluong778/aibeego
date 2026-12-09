@@ -66,10 +66,7 @@ function canApprove(role?: string) {
 }
 
 function canWrite(user?: { role?: string; permissions?: string[] }) {
-  return (
-    user?.role === 'OWNER' ||
-    user?.permissions?.includes('hrm.leave.write') === true
-  );
+  return user?.role === 'OWNER' || user?.permissions?.includes('hrm.leave.write') === true;
 }
 
 async function openAttachment(id: string) {
@@ -193,7 +190,10 @@ export default function HrmLeavePage() {
       <div className="mb-4 grid gap-3 md:grid-cols-2">
         <div className="space-y-1">
           <Label className="text-xs">Chi nhánh</Label>
-          <Select value={branchId || '__all'} onValueChange={(v) => setBranchId(v === '__all' ? '' : v)}>
+          <Select
+            value={branchId || '__all'}
+            onValueChange={(v) => setBranchId(v === '__all' ? '' : v)}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Tất cả" />
             </SelectTrigger>
@@ -324,7 +324,10 @@ export default function HrmLeavePage() {
                         const reason = promptReason('Lý do hủy đơn:');
                         if (!reason) return;
                         setActionError('');
-                        mutations.cancelLeave.mutate({ id: row.id, reason }, { onError: showError });
+                        mutations.cancelLeave.mutate(
+                          { id: row.id, reason },
+                          { onError: showError },
+                        );
                       }}
                     >
                       <Ban className="h-4 w-4" />

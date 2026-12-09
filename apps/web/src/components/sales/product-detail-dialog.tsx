@@ -62,7 +62,9 @@ export function ProductDetailDialog({
     >
       <DialogContent className="max-w-6xl gap-0 overflow-y-auto rounded-2xl border-slate-200 bg-white p-0 text-slate-900 sm:p-0">
         <DialogHeader className="border-b border-slate-100 px-6 py-5 pr-14 text-left">
-          <DialogTitle className="text-xl font-semibold !text-slate-900">Chi tiết sản phẩm</DialogTitle>
+          <DialogTitle className="text-xl font-semibold !text-slate-900">
+            Chi tiết sản phẩm
+          </DialogTitle>
           <DialogDescription className="text-slate-500">
             Hình ảnh, thông số và tồn kho của sản phẩm.
           </DialogDescription>

@@ -137,8 +137,7 @@ export const LP_SHAPE_SILHOUETTES: LandingPageShapeSilhouette[] = [
     clipPath: 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)',
   }),
   sil('shape-octagon', 'Bát giác', 'polygons', {
-    clipPath:
-      'polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%)',
+    clipPath: 'polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%)',
   }),
   sil('shape-nonagon', 'Đa giác', 'polygons', {
     clipPath:
@@ -379,8 +378,7 @@ export const LP_SHAPE_SILHOUETTES: LandingPageShapeSilhouette[] = [
 
   // —— Square / geometric stars ——
   sil('shape-sqstar-thin', 'Sao tia', 'square-stars', {
-    clipPath:
-      'polygon(50% 0, 54% 40%, 100% 50%, 54% 60%, 50% 100%, 46% 60%, 0 50%, 46% 40%)',
+    clipPath: 'polygon(50% 0, 54% 40%, 100% 50%, 54% 60%, 50% 100%, 46% 60%, 0 50%, 46% 40%)',
   }),
   sil('shape-sqstar-chunk', 'Sao dày', 'square-stars', {
     clipPath:

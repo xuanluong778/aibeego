@@ -3,7 +3,6 @@
 import { useMemo, useState } from 'react';
 import { Bell, FileText, Image as ImageIcon, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
@@ -50,7 +49,9 @@ export function WorkDocumentsPanel({ projectId }: { projectId: string }) {
     <>
       <div className="space-y-3 rounded-xl border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">Tài liệu, hình ảnh, văn bản đính kèm cho dự án</span>
+          <span className="text-xs text-muted-foreground">
+            Tài liệu, hình ảnh, văn bản đính kèm cho dự án
+          </span>
           <label className="cursor-pointer">
             <input
               type="file"
@@ -148,12 +149,15 @@ export function WorkNotificationsBell({
 }: {
   onOpenTask?: (taskId: string, projectId?: string | null) => void;
 }) {
-  const inbox=useWorkInbox(workWorkspaceId());
-  const notifQ = {data:inbox.data?.items};
+  const inbox = useWorkInbox(workWorkspaceId());
+  const notifQ = { data: inbox.data?.items };
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const [open, setOpen] = useState(false);
-  const unread = useMemo(() => Math.max(0,(inbox.data?.unreadCount||0)-(inbox.data?.invitations?.length||0)), [inbox.data]);
+  const unread = useMemo(
+    () => Math.max(0, (inbox.data?.unreadCount || 0) - (inbox.data?.invitations?.length || 0)),
+    [inbox.data],
+  );
 
   return (
     <>
@@ -190,7 +194,15 @@ export function WorkNotificationsBell({
                 }`}
                 onClick={() => {
                   if (!n.isRead) markRead.mutate(n.id);
-                  if(n.reportId){window.location.href='/work-management/dashboard?'+new URLSearchParams({reportId:n.reportId,...(n.organizationId?{workspaceId:n.organizationId}:{})});return;}
+                  if (n.reportId) {
+                    window.location.href =
+                      '/work-management/dashboard?' +
+                      new URLSearchParams({
+                        reportId: n.reportId,
+                        ...(n.organizationId ? { workspaceId: n.organizationId } : {}),
+                      });
+                    return;
+                  }
                   if (n.taskId && onOpenTask) {
                     onOpenTask(n.taskId, n.projectId);
                     setOpen(false);
@@ -208,7 +220,19 @@ export function WorkNotificationsBell({
             {!notifQ.data?.length && (
               <li className="text-sm text-muted-foreground">Không có thông báo.</li>
             )}
-            {inbox.hasNextPage&&<li><Button type="button" size="sm" variant="outline" disabled={inbox.isFetchingNextPage} onClick={()=>void inbox.fetchNextPage()}>Tải thêm thông báo</Button></li>}
+            {inbox.hasNextPage && (
+              <li>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={inbox.isFetchingNextPage}
+                  onClick={() => void inbox.fetchNextPage()}
+                >
+                  Tải thêm thông báo
+                </Button>
+              </li>
+            )}
           </ul>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>

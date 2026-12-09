@@ -1,6 +1,10 @@
 'use client';
 import { LandingPageFixedHeader } from './landing-page-fixed-header';
-import { readHeaderMenu, resolveHeaderLinks, followHeaderLink } from './landing-page-header-navigation';
+import {
+  readHeaderMenu,
+  resolveHeaderLinks,
+  followHeaderLink,
+} from './landing-page-header-navigation';
 import { useState, type ReactNode } from 'react';
 import type { LandingPageBlock, LandingPageSpec } from '@marketingspa/shared';
 import {
@@ -87,75 +91,90 @@ export function LocalServiceBlock({
   switch (block.type) {
     case 'Header':
       return (
-        <LandingPageFixedHeader blockId={block.id} disabled={Boolean(canvas)} background={block.background}>
-        <header
-          id={block.id}
-          className="local-header"
-          style={landingPageSectionSurfaceStyle(block)}
+        <LandingPageFixedHeader
+          blockId={block.id}
+          disabled={Boolean(canvas)}
+          background={block.background}
         >
-          <div className="local-container local-header-row">
-            <div className="local-brand">
-              <span className="local-brand-mark" aria-hidden>
-                ⌂
-              </span>
-              <span>
-                {text('headline', block.headline, 'span')}
-                <small>{text('subheadline', block.subheadline, 'span')}</small>
-              </span>
-            </div>
-            <button
-              type="button"
-              className="local-menu-toggle"
-              aria-expanded={open}
-              aria-controls={'nav-' + block.id}
-              aria-label={open ? 'Đóng menu' : 'Mở menu'}
-              onClick={() => setOpen((v) => !v)}
-            >
-              ☰
-            </button>
-            <nav
-              id={'nav-' + block.id}
-              className={'local-nav' + (open ? ' open' : '')}
-              aria-label="Điều hướng dịch vụ"
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') {
-                  setOpen(false);
-                  e.currentTarget.parentElement
-                    ?.querySelector<HTMLButtonElement>('button')
-                    ?.focus();
-                }
-              }}
-            >
-              {readHeaderMenu(block.body, spec.blocks, block.id) !== null
-                ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(({ label, href }, i) => (
-                    <span key={i}><a className="local-nav-link" href={href} onClick={(event) => {
-                      event.preventDefault();
-                      if (!canvas) followHeaderLink(event.currentTarget, href);
-                      setOpen(false);
-                    }}>{label}<span aria-hidden>→</span></a></span>
-                  ))
-                : (['Features', 'Benefits', 'Process', 'FAQ'] as const).map((type, i) =>
-                target(type) ? (
-                  <span key={type}>
-                    {link(
-                      (block.body || '').split('|')[i] || type,
-                      '#' + target(type),
-                      undefined,
-                      'local-nav-link',
+          <header
+            id={block.id}
+            className="local-header"
+            style={landingPageSectionSurfaceStyle(block)}
+          >
+            <div className="local-container local-header-row">
+              <div className="local-brand">
+                <span className="local-brand-mark" aria-hidden>
+                  ⌂
+                </span>
+                <span>
+                  {text('headline', block.headline, 'span')}
+                  <small>{text('subheadline', block.subheadline, 'span')}</small>
+                </span>
+              </div>
+              <button
+                type="button"
+                className="local-menu-toggle"
+                aria-expanded={open}
+                aria-controls={'nav-' + block.id}
+                aria-label={open ? 'Đóng menu' : 'Mở menu'}
+                onClick={() => setOpen((v) => !v)}
+              >
+                ☰
+              </button>
+              <nav
+                id={'nav-' + block.id}
+                className={'local-nav' + (open ? ' open' : '')}
+                aria-label="Điều hướng dịch vụ"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setOpen(false);
+                    e.currentTarget.parentElement
+                      ?.querySelector<HTMLButtonElement>('button')
+                      ?.focus();
+                  }
+                }}
+              >
+                {readHeaderMenu(block.body, spec.blocks, block.id) !== null
+                  ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(
+                      ({ label, href }, i) => (
+                        <span key={i}>
+                          <a
+                            className="local-nav-link"
+                            href={href}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              if (!canvas) followHeaderLink(event.currentTarget, href);
+                              setOpen(false);
+                            }}
+                          >
+                            {label}
+                            <span aria-hidden>→</span>
+                          </a>
+                        </span>
+                      ),
+                    )
+                  : (['Features', 'Benefits', 'Process', 'FAQ'] as const).map((type, i) =>
+                      target(type) ? (
+                        <span key={type}>
+                          {link(
+                            (block.body || '').split('|')[i] || type,
+                            '#' + target(type),
+                            undefined,
+                            'local-nav-link',
+                          )}
+                        </span>
+                      ) : null,
                     )}
-                  </span>
-                ) : null,
-              )}
-            </nav>
-            <div className="local-header-action">
-              {link(
-                block.ctaLabel || 'Liên hệ',
-                block.ctaUrl || '#' + target('LeadForm'),
-                'ctaLabel',
-              )}
+              </nav>
+              <div className="local-header-action">
+                {link(
+                  block.ctaLabel || 'Liên hệ',
+                  block.ctaUrl || '#' + target('LeadForm'),
+                  'ctaLabel',
+                )}
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
         </LandingPageFixedHeader>
       );
     case 'Hero':
@@ -172,7 +191,9 @@ export function LocalServiceBlock({
                 block.ctaUrl || '#' + target('LeadForm'),
                 'ctaLabel',
               )}
-              {target('Features') ? link('Xem hạng mục', '#' + target('Features'), undefined, 'local-text-link') : null}
+              {target('Features')
+                ? link('Xem hạng mục', '#' + target('Features'), undefined, 'local-text-link')
+                : null}
             </div>
             <ul className="local-trust">
               {block.trustPoints?.map((point, i) => (
@@ -195,7 +216,9 @@ export function LocalServiceBlock({
                 <LpIndustryImage
                   src={block.imageUrl || ''}
                   alt={block.imageStyle?.alt || 'Minh họa dịch vụ'}
-                  style={lpImgStyle(block.imageStyle)} imageStyle={block.imageStyle} canvas={Boolean(canvas)}
+                  style={lpImgStyle(block.imageStyle)}
+                  imageStyle={block.imageStyle}
+                  canvas={Boolean(canvas)}
                   loading="eager"
                   fallbackLabel="Chưa có ảnh minh họa"
                 />
@@ -231,7 +254,9 @@ export function LocalServiceBlock({
                     <LpIndustryImage
                       src={item.imageUrl || ''}
                       alt={item.imageStyle?.alt || item.title}
-                      style={lpImgStyle(item.imageStyle)} imageStyle={item.imageStyle} canvas={Boolean(canvas)}
+                      style={lpImgStyle(item.imageStyle)}
+                      imageStyle={item.imageStyle}
+                      canvas={Boolean(canvas)}
                       loading="eager"
                     />
                   </ElementChrome>

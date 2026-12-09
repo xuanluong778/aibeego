@@ -37,7 +37,9 @@ export function LandingPageCountdownLibrary({
               />
             </span>
             <span className="block px-4 py-3">
-              <strong className="block text-sm font-semibold tracking-tight text-zinc-50">{preset.label}</strong>
+              <strong className="block text-sm font-semibold tracking-tight text-zinc-50">
+                {preset.label}
+              </strong>
               <span className="mt-0.5 block text-xs text-zinc-400">{preset.description}</span>
             </span>
           </button>

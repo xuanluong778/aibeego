@@ -5,7 +5,8 @@ import { LP_NATIVE_CATALOG_POLISH_CSS } from './landing-page-native-catalog-poli
  * Attribute-based viewport sim (preview/shot) — does NOT rely on browser @media alone.
  */
 
-export const LP_CONVERSION_TYPOGRAPHY_CSS = `
+export const LP_CONVERSION_TYPOGRAPHY_CSS =
+  `
 /* Inline editing wraps headings in spans. Give labels, headings and copy separate rows in both modes. */
 [data-lp-content-typography="conversion"] [data-lp-section-head] {
   display: flex;

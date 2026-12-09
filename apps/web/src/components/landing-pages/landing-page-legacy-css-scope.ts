@@ -144,7 +144,11 @@ export function scopeLegacyLandingPageCss(css: string): string {
   }
   // Library sections have an independent legacy renderer, even inside industry/blank pages.
   // Scope proximity and the upper boundary prevent the surrounding page DNA leaking in.
-  const scoped = sheet(css) + '\n@scope ([data-lp-section-library-scope]) to ([data-lp-library-v2]) {\n' + css.replaceAll('[data-lp-canvas-root]', '[data-lp-library-canvas]') + '\n}';
+  const scoped =
+    sheet(css) +
+    '\n@scope ([data-lp-section-library-scope]) to ([data-lp-library-v2]) {\n' +
+    css.replaceAll('[data-lp-canvas-root]', '[data-lp-library-canvas]') +
+    '\n}';
   cache.set(css, scoped);
   return scoped;
 }

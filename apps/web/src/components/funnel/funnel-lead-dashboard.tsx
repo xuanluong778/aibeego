@@ -292,7 +292,8 @@ export function FunnelLeadDashboard({ leadId, funnelId, compact, onBack, onEdit 
                   <div>
                     <p className="font-medium">{o.orderNumber}</p>
                     <p className="text-xs text-muted-foreground">
-                      {o.status} · {formatDateTime(o.orderedAt)} · {formatCurrency(money(o.total) ?? 0)}
+                      {o.status} · {formatDateTime(o.orderedAt)} ·{' '}
+                      {formatCurrency(money(o.total) ?? 0)}
                     </p>
                   </div>
                 </li>
@@ -301,7 +302,10 @@ export function FunnelLeadDashboard({ leadId, funnelId, compact, onBack, onEdit 
           )}
         </SectionCard>
 
-        <SectionCard title="Revenue" className={compact ? undefined : 'md:col-span-2 xl:col-span-1'}>
+        <SectionCard
+          title="Revenue"
+          className={compact ? undefined : 'md:col-span-2 xl:col-span-1'}
+        >
           <div className="flex items-center gap-3">
             <Wallet className="h-8 w-8 text-muted-foreground" />
             <div>

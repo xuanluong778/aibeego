@@ -14,7 +14,8 @@ import { interpretPublicLeadResponse } from '@/components/landing-pages/landing-
 import { LandingPageMobileConsultCta } from './landing-page-mobile-consult-cta';
 
 const LandingPageRenderer = dynamic(
-  () => import('@/components/landing-pages/landing-page-renderer').then((m) => m.LandingPageRenderer),
+  () =>
+    import('@/components/landing-pages/landing-page-renderer').then((m) => m.LandingPageRenderer),
   { loading: () => <div className="min-h-[40vh] bg-white" data-lp-public-loading="1" /> },
 );
 import {
@@ -28,7 +29,9 @@ import type { LandingPageChatbotPublicConfig } from '@marketingspa/shared';
 
 const LandingPageChatbotWidget = dynamic(
   () =>
-    import('@/components/landing-pages/landing-page-chatbot-widget').then((m) => m.LandingPageChatbotWidget),
+    import('@/components/landing-pages/landing-page-chatbot-widget').then(
+      (m) => m.LandingPageChatbotWidget,
+    ),
   { ssr: false },
 );
 
@@ -70,7 +73,7 @@ export function PublicLandingPageClient({
   eventsSlug?: string;
   previewToken?: string;
 }) {
-  const api = useMemo(() => typeof window === 'undefined' ? getApiBaseUrl() : '/api/v1', []);
+  const api = useMemo(() => (typeof window === 'undefined' ? getApiBaseUrl() : '/api/v1'), []);
   const [data] = useState(initial);
   const [success, setSuccess] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -173,45 +176,51 @@ export function PublicLandingPageClient({
                 setFormError(null);
                 setSuccess(null);
                 const task = (async () => {
-                try {
-                  const res = await fetch(
-                    `${api}/landing-pages/public/${encodeURIComponent(slug)}/lead`,
-                    {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({
-                        fields,
-                        blockId,
-                        website: '',
-                        attribution: utm,
-                        referrer: document.referrer || undefined,
-                        landingPageUrl: window.location.href,
-                        visitorId: getOrCreateVisitorId(),
-                        sessionId: getOrCreateSessionId(),
-                        device: detectDevice(),
-                      }),
-                    },
-                  );
-                  let body: { ok?: boolean; message?: string } | null = null;
                   try {
-                    body = (await res.json()) as { ok?: boolean; message?: string };
-                  } catch {
-                    body = null;
+                    const res = await fetch(
+                      `${api}/landing-pages/public/${encodeURIComponent(slug)}/lead`,
+                      {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          fields,
+                          blockId,
+                          website: '',
+                          attribution: utm,
+                          referrer: document.referrer || undefined,
+                          landingPageUrl: window.location.href,
+                          visitorId: getOrCreateVisitorId(),
+                          sessionId: getOrCreateSessionId(),
+                          device: detectDevice(),
+                        }),
+                      },
+                    );
+                    let body: { ok?: boolean; message?: string } | null = null;
+                    try {
+                      body = (await res.json()) as { ok?: boolean; message?: string };
+                    } catch {
+                      body = null;
+                    }
+                    const result =
+                      isAgencyPortfolioStandard(data.spec) && body?.ok !== true
+                        ? {
+                            ok: false,
+                            message:
+                              body?.message ||
+                              'Chưa nhận được xác nhận gửi thành công. Vui lòng thử lại.',
+                          }
+                        : interpretPublicLeadResponse(res.status, body);
+                    if (!result.ok) {
+                      setSuccess(null);
+                      setFormError(result.message);
+                      throw new Error(result.message);
+                    }
+                    await track('FORM_SUBMIT', { blockId });
+                    setFormError(null);
+                    setSuccess(isAgencyPortfolioStandard(data.spec) ? null : result.message);
+                  } finally {
+                    leadInflight.current = null;
                   }
-                  const result = isAgencyPortfolioStandard(data.spec) && body?.ok !== true
-                    ? {ok:false, message:body?.message || 'Chưa nhận được xác nhận gửi thành công. Vui lòng thử lại.'}
-                    : interpretPublicLeadResponse(res.status, body);
-                  if (!result.ok) {
-                    setSuccess(null);
-                    setFormError(result.message);
-                    throw new Error(result.message);
-                  }
-                  await track('FORM_SUBMIT', { blockId });
-                  setFormError(null);
-                  setSuccess(isAgencyPortfolioStandard(data.spec) ? null : result.message);
-                } finally {
-                  leadInflight.current = null;
-                }
                 })();
                 leadInflight.current = task;
                 return task;
@@ -222,10 +231,15 @@ export function PublicLandingPageClient({
         }}
       />
       {(() => {
-        const form = data.spec.blocks.find(b => b.type === 'LeadForm' && b.enabled !== false && !b.hidden);
-        return form?.type === 'LeadForm' && /tư vấn/i.test(form.submitLabel || '') &&
-          !!data.spec.meta?.contentSource && /khóa học|khoá học|đào tạo/i.test(JSON.stringify(data.spec.seo))
-          ? <LandingPageMobileConsultCta formBlockId={form.id} /> : null;
+        const form = data.spec.blocks.find(
+          (b) => b.type === 'LeadForm' && b.enabled !== false && !b.hidden,
+        );
+        return form?.type === 'LeadForm' &&
+          /tư vấn/i.test(form.submitLabel || '') &&
+          !!data.spec.meta?.contentSource &&
+          /khóa học|khoá học|đào tạo/i.test(JSON.stringify(data.spec.seo)) ? (
+          <LandingPageMobileConsultCta formBlockId={form.id} />
+        ) : null;
       })()}
       {data.chatbotConfig && data.id ? (
         <LandingPageChatbotWidget

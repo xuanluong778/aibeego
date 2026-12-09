@@ -38,8 +38,7 @@ export function SalesPrintDocument({
     return () => window.clearTimeout(timer);
   }, [autoPrint, format]);
 
-  const title =
-    kind === 'export' ? t('sales.printExportTitle') : t('sales.printOrderTitle');
+  const title = kind === 'export' ? t('sales.printExportTitle') : t('sales.printOrderTitle');
 
   return (
     <div className="sales-print-root mx-auto max-w-3xl space-y-4 bg-white p-6 text-black print:max-w-none print:p-0">

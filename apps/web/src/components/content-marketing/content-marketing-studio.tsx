@@ -730,7 +730,6 @@ function ContentForm({
   );
 }
 
-
 export function AdStudioTabPanel({
   historyEditItem,
   onHistoryEditApplied,
@@ -743,8 +742,11 @@ export function AdStudioTabPanel({
   const t = useT();
   const { data: user } = useCurrentUser();
   const userId = user?.id;
-  const { data: aiStatus, isLoading: aiStatusLoading, isError: aiStatusError } =
-    useContentMarketingStatus();
+  const {
+    data: aiStatus,
+    isLoading: aiStatusLoading,
+    isError: aiStatusError,
+  } = useContentMarketingStatus();
   const { generate, analyzeVideo, checkPolicy, score, rewrite, suggestInsights, suggestCta } =
     useContentMarketingMutations();
 
@@ -926,8 +928,7 @@ export function AdStudioTabPanel({
     if (!form.productService.trim()) return;
     setSuggestMsg('');
     const payload = {
-      productService:
-        form.productDetails.name.trim() || form.productService.trim(),
+      productService: form.productDetails.name.trim() || form.productService.trim(),
       targetAudience: form.targetAudience || undefined,
       platform: form.platform,
       adObjective: form.adObjective || undefined,
@@ -941,9 +942,7 @@ export function AdStudioTabPanel({
           ...form.productDetails,
           benefits: result.benefits,
           ...(result.features ? { features: result.features } : {}),
-          ...(result.differentiators
-            ? { differentiators: result.differentiators }
-            : {}),
+          ...(result.differentiators ? { differentiators: result.differentiators } : {}),
         },
       });
       setSuggestMsg(result.source === 'ai' ? 'Đã gợi ý bằng AI' : 'Đã gợi ý (template)');
@@ -974,8 +973,7 @@ export function AdStudioTabPanel({
 
   const handleSuggestProductField = useCallback(
     async (field: 'features' | 'differentiators') => {
-      const name =
-        form.productDetails.name.trim() || form.productService.trim();
+      const name = form.productDetails.name.trim() || form.productService.trim();
       if (!name) return;
       setSuggestingProductField(field);
       setLastProductSuggestField(field);
@@ -1317,10 +1315,7 @@ export function AdStudioTabPanel({
             />
           </div>
           <div className="fixed bottom-0 left-0 right-0 z-40 flex h-[60px] flex-wrap items-center gap-2 border-t border-white/10 bg-[#2E594F] px-4 shadow-[0_-6px_16px_rgba(15,23,42,0.12)] lg:left-64">
-            <Button
-              onClick={() => void handleGenerate()}
-              disabled={isBusy || !subjectName}
-            >
+            <Button onClick={() => void handleGenerate()} disabled={isBusy || !subjectName}>
               {isGeneratingResult ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
@@ -1747,9 +1742,7 @@ export function ContentMarketingStudio() {
           onEdit={handleEditHistory}
           onDelete={handleDeleteHistory}
           emptyMessage={
-            historyTabFilter === 'ad'
-              ? t('content.emptySavedSales')
-              : t('content.emptySavedBrand')
+            historyTabFilter === 'ad' ? t('content.emptySavedSales') : t('content.emptySavedBrand')
           }
         />
       </section>

@@ -1,14 +1,7 @@
 import { cn } from '@/lib/utils';
 
 export type FeatureCardTone =
-  | 'brand'
-  | 'emerald'
-  | 'blue'
-  | 'purple'
-  | 'orange'
-  | 'pink'
-  | 'teal'
-  | 'amber';
+  'brand' | 'emerald' | 'blue' | 'purple' | 'orange' | 'pink' | 'teal' | 'amber';
 
 export const FEATURE_CARD_TONES: FeatureCardTone[] = [
   'emerald',
@@ -109,10 +102,7 @@ export const FEATURE_TONE_STYLES: Record<FeatureCardTone, ToneStyle> = {
   },
 };
 
-export function mazFeatureCardShellClass(
-  tone: FeatureCardTone = 'brand',
-  className?: string,
-) {
+export function mazFeatureCardShellClass(tone: FeatureCardTone = 'brand', className?: string) {
   const t = FEATURE_TONE_STYLES[tone];
   return cn(
     'group relative flex h-full min-h-[168px] flex-col overflow-hidden rounded-[17px] p-5',

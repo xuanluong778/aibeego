@@ -180,10 +180,7 @@ export function useUpdateLeadStatus() {
       qc.setQueriesData({ queryKey: ['leads', 'kanban'] }, (old: unknown) => {
         if (!old || typeof old !== 'object' || !('columns' in (old as object))) return old;
         const data = old as {
-          columns: Record<
-            string,
-            { total: number; items: Lead[]; nextCursor: string | null }
-          >;
+          columns: Record<string, { total: number; items: Lead[]; nextCursor: string | null }>;
         };
         const columns = { ...data.columns };
         let moved: Lead | undefined;
@@ -287,8 +284,7 @@ export function useCreateLeadSavedView() {
       filters?: Record<string, unknown>;
       tableColumns?: string[];
       isDefault?: boolean;
-    }) =>
-      apiClient('/leads/saved-views', { method: 'POST', body: JSON.stringify(body) }),
+    }) => apiClient('/leads/saved-views', { method: 'POST', body: JSON.stringify(body) }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['leads', 'saved-views'] }),
   });
 }
@@ -389,8 +385,7 @@ export function useUpsertAssignmentRule() {
 export function useDeleteAssignmentRule() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) =>
-      apiClient(`/crm/assignment-rules/${id}`, { method: 'DELETE' }),
+    mutationFn: (id: string) => apiClient(`/crm/assignment-rules/${id}`, { method: 'DELETE' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['crm', 'assignment-rules'] }),
   });
 }

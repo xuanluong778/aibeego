@@ -4,12 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   useMarketingAutopilotContentIdeas,
   useRegenerateMarketingContentIdea,
@@ -47,7 +42,9 @@ export function ContentDraftPanel({
   }, [ideasQuery.data?.ideas, fallbackIdeas]);
 
   const masterContentId = ideasQuery.data?.contentId ?? null;
-  const editBase = contentEditUrl ?? (masterContentId ? `/teleprompter?contentId=${masterContentId}` : '/teleprompter');
+  const editBase =
+    contentEditUrl ??
+    (masterContentId ? `/teleprompter?contentId=${masterContentId}` : '/teleprompter');
 
   if (!ideas.length) return null;
 
@@ -55,7 +52,9 @@ export function ContentDraftPanel({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">Ý tưởng nội dung — {ideas.length} sẵn sàng</h3>
-        <p className="text-xs text-muted-foreground">Chỉ bản nháp · không tự đăng / không chạy Ads</p>
+        <p className="text-xs text-muted-foreground">
+          Chỉ bản nháp · không tự đăng / không chạy Ads
+        </p>
       </div>
       <ul className="grid gap-3 lg:grid-cols-2">
         {ideas.map((idea) => (

@@ -748,13 +748,7 @@ export type AdvancedArticleGoal =
 export type AdvancedCtaType = 'comment' | 'inbox' | 'hotline' | 'booking';
 
 export type AdvancedSuggestField =
-  | 'painPoints'
-  | 'desires'
-  | 'differentiator'
-  | 'certification'
-  | 'caseStudy'
-  | 'combo'
-  | 'gift';
+  'painPoints' | 'desires' | 'differentiator' | 'certification' | 'caseStudy' | 'combo' | 'gift';
 
 export interface AdvancedFieldSuggestion {
   options: string[];

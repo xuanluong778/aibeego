@@ -16,7 +16,10 @@ function acceptedFields(block: LandingPageBlock | undefined): Set<string> {
   }
 }
 /** True when the user explicitly moved/resized this field (drag/drop commit). */
-export function isUserPlacedLayoutField(block: LandingPageBlock | undefined, field: string): boolean {
+export function isUserPlacedLayoutField(
+  block: LandingPageBlock | undefined,
+  field: string,
+): boolean {
   return acceptedFields(block).has(field);
 }
 export function acceptsTextSize(style: unknown, field: string): boolean {

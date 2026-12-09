@@ -55,9 +55,12 @@ export function ZaloModeTab({ mode }: Props) {
   const [wizardOpen, setWizardOpen] = useState(false);
   const items = campaigns.data?.items ?? [];
 
-  if (campaigns.isLoading) return <LoadingState label={t('zalo.loadingMode', { title: meta.title })} />;
+  if (campaigns.isLoading)
+    return <LoadingState message={t('zalo.loadingMode', { title: meta.title })} />;
   if (campaigns.isError) {
-    return <ErrorState message={t('zalo.loadCampaignsFailed')} onRetry={() => campaigns.refetch()} />;
+    return (
+      <ErrorState message={t('zalo.loadCampaignsFailed')} onRetry={() => campaigns.refetch()} />
+    );
   }
 
   return (
@@ -65,9 +68,7 @@ export function ZaloModeTab({ mode }: Props) {
       <div className="rounded-lg border border-border/60 bg-muted/20 p-4">
         <p className="font-medium">{meta.title}</p>
         <p className="mt-1 text-sm text-muted-foreground">{meta.description}</p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Điều kiện: {meta.condition}
-        </p>
+        <p className="mt-2 text-xs text-muted-foreground">Điều kiện: {meta.condition}</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

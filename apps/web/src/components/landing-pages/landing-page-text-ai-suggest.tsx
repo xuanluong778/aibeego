@@ -143,7 +143,9 @@ export function LandingPageTextAiSuggest({
           isStale
             ? 'Bạn đã sửa chữ sau khi gọi AI — Áp dụng sẽ cảnh báo'
             : res.warning ||
-                (res.source === 'ai' ? 'Bấm vào câu để chọn' : 'Gợi ý dự phòng — bấm vào câu để chọn'),
+                (res.source === 'ai'
+                  ? 'Bấm vào câu để chọn'
+                  : 'Gợi ý dự phòng — bấm vào câu để chọn'),
         );
       } catch (e) {
         if (!mountedRef.current) return;
@@ -323,7 +325,10 @@ export function LandingPageTextAiSuggest({
 
       {optionsOpen && options.length > 0 ? (
         <div
-          className={cn(panel, stale && (tone === 'light' ? 'border-amber-300' : 'border-amber-400/40'))}
+          className={cn(
+            panel,
+            stale && (tone === 'light' ? 'border-amber-300' : 'border-amber-400/40'),
+          )}
           data-lp-text-ai-options="1"
         >
           <p

@@ -28,9 +28,7 @@ export const metadata: Metadata = {
     siteName: 'Ai Bee Go',
     type: 'website',
     locale: 'vi_VN',
-    images: [
-      { url: `${SITE_URL}/brand/logo.png`, width: 1024, height: 1024, alt: 'Ai Bee Go' },
-    ],
+    images: [{ url: `${SITE_URL}/brand/logo.png`, width: 1024, height: 1024, alt: 'Ai Bee Go' }],
   },
 };
 
@@ -87,8 +85,8 @@ export default function TermsPage() {
             Điều khoản dịch vụ
           </h1>
           <p className="mt-4 text-base text-muted-foreground max-w-2xl">
-            Chào mừng bạn đến với Ai Bee Go. Vui lòng đọc kỹ các điều khoản sử dụng dưới đây
-            trước khi bắt đầu sử dụng các tính năng trên hệ thống của chúng tôi.
+            Chào mừng bạn đến với Ai Bee Go. Vui lòng đọc kỹ các điều khoản sử dụng dưới đây trước
+            khi bắt đầu sử dụng các tính năng trên hệ thống của chúng tôi.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
             <span>
@@ -133,8 +131,8 @@ export default function TermsPage() {
               </h2>
               <p>
                 Bằng việc đăng ký tài khoản, truy cập hoặc sử dụng bất kỳ dịch vụ nào do nền tảng{' '}
-                <strong>Ai Bee Go</strong> cung cấp, bạn xác nhận rằng bạn đã đọc, hiểu và
-                đồng ý chịu sự ràng buộc bởi các Điều khoản dịch vụ này, cùng với{' '}
+                <strong>Ai Bee Go</strong> cung cấp, bạn xác nhận rằng bạn đã đọc, hiểu và đồng ý
+                chịu sự ràng buộc bởi các Điều khoản dịch vụ này, cùng với{' '}
                 <Link href="/privacy" className="text-[#F97316] hover:underline">
                   Chính sách bảo mật
                 </Link>{' '}
@@ -142,9 +140,9 @@ export default function TermsPage() {
               </p>
               <p>
                 Nếu bạn không đồng ý với bất kỳ phần nào trong các điều khoản này, vui lòng không
-                đăng ký hoặc ngừng sử dụng toàn bộ dịch vụ của Ai Bee Go ngay lập tức. Việc
-                bạn tiếp tục sử dụng dịch vụ sau khi các điều khoản có sự thay đổi sẽ được coi là
-                bạn đã chấp nhận các sửa đổi đó.
+                đăng ký hoặc ngừng sử dụng toàn bộ dịch vụ của Ai Bee Go ngay lập tức. Việc bạn tiếp
+                tục sử dụng dịch vụ sau khi các điều khoản có sự thay đổi sẽ được coi là bạn đã chấp
+                nhận các sửa đổi đó.
               </p>
             </section>
 
@@ -183,8 +181,8 @@ export default function TermsPage() {
                 3. Gói dịch vụ, thanh toán, thời hạn, dùng thử và credit
               </h2>
               <p>
-                Ai Bee Go cung cấp các gói dịch vụ trả phí định kỳ (theo tháng hoặc theo năm)
-                và các dịch vụ phụ trợ đi kèm.
+                Ai Bee Go cung cấp các gói dịch vụ trả phí định kỳ (theo tháng hoặc theo năm) và các
+                dịch vụ phụ trợ đi kèm.
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
@@ -217,9 +215,9 @@ export default function TermsPage() {
                 4. Trách nhiệm kiểm tra nội dung do trí tuệ nhân tạo (AI) tạo ra
               </h2>
               <p>
-                Dịch vụ Content AI của Ai Bee Go sử dụng các mô hình ngôn ngữ lớn (LLM) để hỗ
-                trợ người dùng tạo ra nội dung tiếp thị, bài viết mạng xã hội hoặc trả lời tin nhắn
-                tự động.
+                Dịch vụ Content AI của Ai Bee Go sử dụng các mô hình ngôn ngữ lớn (LLM) để hỗ trợ
+                người dùng tạo ra nội dung tiếp thị, bài viết mạng xã hội hoặc trả lời tin nhắn tự
+                động.
               </p>
               <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 text-amber-200">
                 <p className="font-semibold mb-1">Cảnh báo quan trọng:</p>
@@ -329,11 +327,11 @@ export default function TermsPage() {
                 8. Quyền sở hữu trí tuệ
               </h2>
               <p>
-                Toàn bộ nền tảng Ai Bee Go, bao gồm giao diện người dùng, logo thương hiệu, mã
-                nguồn ứng dụng, tài liệu hướng dẫn, hình ảnh đồ họa và cấu trúc cơ sở dữ liệu đều
-                thuộc sở hữu độc quyền của <strong>CÔNG TY TNHH THẾ GIỚI DIGI</strong> hoặc các đối
-                tác được cấp phép. Bạn không được quyền sao chép, sửa đổi, phân phối hoặc sử dụng
-                cho mục đích thương mại riêng mà không có sự đồng ý bằng văn bản của chúng tôi.
+                Toàn bộ nền tảng Ai Bee Go, bao gồm giao diện người dùng, logo thương hiệu, mã nguồn
+                ứng dụng, tài liệu hướng dẫn, hình ảnh đồ họa và cấu trúc cơ sở dữ liệu đều thuộc sở
+                hữu độc quyền của <strong>CÔNG TY TNHH THẾ GIỚI DIGI</strong> hoặc các đối tác được
+                cấp phép. Bạn không được quyền sao chép, sửa đổi, phân phối hoặc sử dụng cho mục
+                đích thương mại riêng mà không có sự đồng ý bằng văn bản của chúng tôi.
               </p>
               <p>
                 Đối với dữ liệu, nội dung do bạn đăng tải lên hoặc tạo ra thông qua các công cụ của
@@ -393,10 +391,10 @@ export default function TermsPage() {
                 11. Giới hạn trách nhiệm pháp lý
               </h2>
               <p>
-                Dịch vụ Ai Bee Go được cung cấp trên cơ sở nguyên trạng &ldquo;như hiện
-                có&rdquo; và &ldquo;sẵn có&rdquo;. Chúng tôi không đưa ra bất kỳ bảo đảm nào rằng
-                dịch vụ sẽ liên tục không bị gián đoạn, hoàn hảo không có lỗi kỹ thuật, hoặc mọi kết
-                quả tiếp thị từ việc sử dụng công cụ đều đạt được doanh thu mong muốn.
+                Dịch vụ Ai Bee Go được cung cấp trên cơ sở nguyên trạng &ldquo;như hiện có&rdquo; và
+                &ldquo;sẵn có&rdquo;. Chúng tôi không đưa ra bất kỳ bảo đảm nào rằng dịch vụ sẽ liên
+                tục không bị gián đoạn, hoàn hảo không có lỗi kỹ thuật, hoặc mọi kết quả tiếp thị từ
+                việc sử dụng công cụ đều đạt được doanh thu mong muốn.
               </p>
               <p>
                 Trong mọi trường hợp được pháp luật cho phép, tổng trách nhiệm bồi thường thiệt hại

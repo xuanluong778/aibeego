@@ -104,8 +104,7 @@ function PartnersTab({ mut }: { mut: ReturnType<typeof useAdminAffiliateMut> }) 
   const list = useAdminAffiliatePartners({ q, page: 1, pageSize: 30 });
   if (list.isLoading) return <LoadingState />;
   if (list.isError) return <ErrorState onRetry={() => void list.refetch()} />;
-  const items = ((list.data as { items?: Array<Record<string, unknown>> })?.items ??
-    []) as Array<{
+  const items = ((list.data as { items?: Array<Record<string, unknown>> })?.items ?? []) as Array<{
     id: string;
     code: string;
     status: string;
@@ -152,7 +151,9 @@ function PartnersTab({ mut }: { mut: ReturnType<typeof useAdminAffiliateMut> }) 
                       size="sm"
                       variant="outline"
                       onClick={() => {
-                        const status = window.prompt('Status: ACTIVE|SUSPENDED|PENDING_REVIEW|REJECTED');
+                        const status = window.prompt(
+                          'Status: ACTIVE|SUSPENDED|PENDING_REVIEW|REJECTED',
+                        );
                         const reason = window.prompt('Lý do');
                         if (!status || !reason || reason.length < 3) return;
                         mut.setStatus.mutate(
@@ -389,7 +390,8 @@ function PayoutsTab({ mut }: { mut: ReturnType<typeof useAdminAffiliateMut> }) {
                       size="sm"
                       onClick={() => {
                         const reason = window.prompt('Lý do đánh dấu đã chuyển');
-                        const paidReference = window.prompt('Mã giao dịch ngân hàng (optional)') || undefined;
+                        const paidReference =
+                          window.prompt('Mã giao dịch ngân hàng (optional)') || undefined;
                         if (!reason || reason.length < 3) return;
                         mut.markPaid.mutate({ id: p.id, reason, paidReference });
                       }}
@@ -418,7 +420,8 @@ function FraudTab() {
     createdAt: string;
     affiliate: { code: string } | null;
   }>;
-  if (!items.length) return <p className="text-sm text-muted-foreground">Không có tín hiệu gian lận mở.</p>;
+  if (!items.length)
+    return <p className="text-sm text-muted-foreground">Không có tín hiệu gian lận mở.</p>;
   return (
     <div className="space-y-2">
       {items.map((f) => (
@@ -451,7 +454,9 @@ function SettingsTab({ mut }: { mut: ReturnType<typeof useAdminAffiliateMut> }) 
       <Button
         size="sm"
         onClick={() => {
-          const rate = Number(window.prompt('defaultCommissionRate (0-1)', String(d.defaultCommissionRate)));
+          const rate = Number(
+            window.prompt('defaultCommissionRate (0-1)', String(d.defaultCommissionRate)),
+          );
           const reason = window.prompt('Lý do');
           if (!reason || reason.length < 3 || !Number.isFinite(rate)) return;
           mut.updateSettings.mutate(

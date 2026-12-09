@@ -56,7 +56,6 @@ export function LeadKanban({
   onAssign,
   onCreateAppointment,
   onEdit,
-  onOpenLead,
 }: LeadKanbanProps) {
   const t = useT();
   const [draggingId, setDraggingId] = useState<string | null>(null);

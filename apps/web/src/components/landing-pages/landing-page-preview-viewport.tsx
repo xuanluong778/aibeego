@@ -8,27 +8,40 @@ const CONTAINER = 'lp-builder-preview';
 /** Split selector lists without splitting commas in :is(), attributes or strings. */
 function selectors(value: string): string[] {
   const parts: string[] = [];
-  let start = 0, depth = 0, quote = '';
+  let start = 0,
+    depth = 0,
+    quote = '';
   for (let i = 0; i < value.length; i += 1) {
     const c = value[i];
     if (value[i - 1] === '\\') continue;
-    if (quote) { if (c === quote) quote = ''; continue; }
-    if (c === '"' || c === "'") { quote = c; continue; }
+    if (quote) {
+      if (c === quote) quote = '';
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      quote = c;
+      continue;
+    }
     if (c === '(' || c === '[') depth += 1;
     if (c === ')' || c === ']') depth -= 1;
-    if (c === ',' && depth === 0) { parts.push(value.slice(start, i)); start = i + 1; }
+    if (c === ',' && depth === 0) {
+      parts.push(value.slice(start, i));
+      start = i + 1;
+    }
   }
   parts.push(value.slice(start));
   return parts;
 }
 
 function excludePreview(selector: string): string {
-  return selectors(selector).map(s => {
-    const pseudo = s.search(/::[a-z-]+(?:\([^)]*\))?\s*$/i);
-    const at = pseudo < 0 ? s.length : pseudo;
-    // :where keeps the original specificity for every page outside Builder.
-    return `${s.slice(0, at)}:where(:not(${PREVIEW} *))${s.slice(at)}`;
-  }).join(',');
+  return selectors(selector)
+    .map((s) => {
+      const pseudo = s.search(/::[a-z-]+(?:\([^)]*\))?\s*$/i);
+      const at = pseudo < 0 ? s.length : pseudo;
+      // :where keeps the original specificity for every page outside Builder.
+      return `${s.slice(0, at)}:where(:not(${PREVIEW} *))${s.slice(at)}`;
+    })
+    .join(',');
 }
 
 function isWidthQuery(rule: CSSRule): rule is CSSMediaRule {
@@ -36,7 +49,9 @@ function isWidthQuery(rule: CSSRule): rule is CSSMediaRule {
 }
 
 function containerCondition(condition: string): string {
-  return condition.replace(/\b(?:only\s+)?screen\s+and\s*/gi, '').replace(/^not all and\s*/i, 'not ');
+  return condition
+    .replace(/\b(?:only\s+)?screen\s+and\s*/gi, '')
+    .replace(/^not all and\s*/i, 'not ');
 }
 
 function containerRule(rule: CSSRule): string {
@@ -77,12 +92,16 @@ function retainPreviewStyles(): () => void {
     const visit = (parent: CSSStyleSheet | CSSGroupingRule) => {
       for (let i = parent.cssRules.length - 1; i >= 0; i -= 1) {
         const rule = parent.cssRules[i];
+        if (!rule) continue;
         if (isWidthQuery(rule)) {
           try {
             const index = parent.insertRule(containerRule(rule), i + 1);
-            inserted.push([parent, parent.cssRules[index]]);
+            const insertedRule = parent.cssRules[index];
+            if (insertedRule) inserted.push([parent, insertedRule]);
             exclude(rule.cssRules);
-          } catch { /* Leave unsupported/external rules unchanged. */ }
+          } catch {
+            /* Leave unsupported/external rules unchanged. */
+          }
         } else if ('cssRules' in rule && !(rule instanceof CSSKeyframesRule)) {
           visit(rule as CSSGroupingRule);
         }
@@ -91,18 +110,35 @@ function retainPreviewStyles(): () => void {
     const sync = () => {
       for (const sheet of Array.from(document.styleSheets)) {
         if (seen.has(sheet)) continue;
-        try { visit(sheet); seen.add(sheet); } catch { /* Cross-origin font stylesheets. */ }
+        try {
+          visit(sheet);
+          seen.add(sheet);
+        } catch {
+          /* Cross-origin font stylesheets. */
+        }
       }
     };
     sync();
-    const observer = new MutationObserver(records => {
-      if (records.some(record =>
-        (record.target instanceof Element && record.target.closest('style')) ||
-        Array.from(record.addedNodes).some(node => node instanceof Element &&
-          (node.matches('style,link[rel="stylesheet"]') || node.querySelector('style,link[rel="stylesheet"]'))),
-      )) sync();
+    const observer = new MutationObserver((records) => {
+      if (
+        records.some(
+          (record) =>
+            (record.target instanceof Element && record.target.closest('style')) ||
+            Array.from(record.addedNodes).some(
+              (node) =>
+                node instanceof Element &&
+                (node.matches('style,link[rel="stylesheet"]') ||
+                  node.querySelector('style,link[rel="stylesheet"]')),
+            ),
+        )
+      )
+        sync();
     });
-    observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
     document.addEventListener('load', sync, true);
     releaseStyles = () => {
       observer.disconnect();
@@ -114,13 +150,22 @@ function retainPreviewStyles(): () => void {
       }
     };
   }
-  return () => { users -= 1; if (!users) { releaseStyles?.(); releaseStyles = null; } };
+  return () => {
+    users -= 1;
+    if (!users) {
+      releaseStyles?.();
+      releaseStyles = null;
+    }
+  };
 }
 
 export function LandingPagePreviewViewport({ children }: { children: ReactNode }) {
   useLayoutEffect(retainPreviewStyles, []);
   return (
-    <div data-lp-preview-viewport="1" style={{ width: '100%', containerType: 'inline-size', containerName: CONTAINER }}>
+    <div
+      data-lp-preview-viewport="1"
+      style={{ width: '100%', containerType: 'inline-size', containerName: CONTAINER }}
+    >
       <style>{`
         ${PREVIEW} [data-lp-container-inner], ${PREVIEW} [data-lp-hero-copy] { min-width: 0; }
         @container ${CONTAINER} (max-width: 1023px) {

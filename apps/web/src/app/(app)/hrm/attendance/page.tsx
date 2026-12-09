@@ -94,7 +94,11 @@ export default function HrmAttendancePage() {
   };
 
   const { data, isLoading, isError, refetch } = useHrmAttendanceDays(filters);
-  const { data: periods } = useHrmTimesheetPeriods({ branchId: branchId || undefined, year, month });
+  const { data: periods } = useHrmTimesheetPeriods({
+    branchId: branchId || undefined,
+    year,
+    month,
+  });
   const { data: branches } = useBranches();
   const { data: departments } = useHrmDepartments();
   const { data: employeesData } = useHrmEmployees({
@@ -112,12 +116,11 @@ export default function HrmAttendancePage() {
   const items = data?.items ?? [];
   const periodLocked = period?.status === 'LOCKED';
   const isEditor = canEditAttendance(user?.role);
-  const canPunch = !!user?.employeeId && (user.permissions?.includes('hrm.attendance.write') || user.role === 'OWNER');
+  const canPunch =
+    !!user?.employeeId &&
+    (user.permissions?.includes('hrm.attendance.write') || user.role === 'OWNER');
 
-  const monthLabel = useMemo(
-    () => `${month.toString().padStart(2, '0')}/${year}`,
-    [month, year],
-  );
+  const monthLabel = useMemo(() => `${month.toString().padStart(2, '0')}/${year}`, [month, year]);
 
   const showError = (err: unknown) => {
     if (err instanceof ApiError) setActionError(err.message);
@@ -185,53 +188,51 @@ export default function HrmAttendancePage() {
             <FileSpreadsheet className="mr-2 h-4 w-4" />
             Excel
           </Button>
-          {period?.status === 'LOCKED' ? (
-            isEditor && (
-              <Button
-                variant="outline"
-                disabled={mutations.unlockPeriod.isPending}
-                onClick={() => {
-                  const reason = window.prompt('Lý do mở khóa bảng công (bắt buộc):');
-                  if (reason && reason.trim().length >= 3) {
-                    mutations.unlockPeriod.mutate(
-                      { id: period.id, reason: reason.trim() },
-                      { onError: showError },
-                    );
-                  } else if (reason != null) {
-                    setActionError('Lý do mở khóa tối thiểu 3 ký tự');
-                  }
-                }}
-              >
-                <Unlock className="mr-2 h-4 w-4" />
-                Mở khóa kỳ
-              </Button>
-            )
-          ) : period ? (
-            isEditor && (
-              <Button
-                disabled={mutations.lockPeriod.isPending}
-                onClick={() => mutations.lockPeriod.mutate(period.id, { onError: showError })}
-              >
-                <Lock className="mr-2 h-4 w-4" />
-                Khóa bảng công
-              </Button>
-            )
-          ) : (
-            isEditor && (
-              <Button
-                variant="outline"
-                disabled={mutations.createPeriod.isPending}
-                onClick={() =>
-                  mutations.createPeriod.mutate(
-                    { branchId: branchId || undefined, year, month },
-                    { onError: showError },
-                  )
-                }
-              >
-                Tạo kỳ {monthLabel}
-              </Button>
-            )
-          )}
+          {period?.status === 'LOCKED'
+            ? isEditor && (
+                <Button
+                  variant="outline"
+                  disabled={mutations.unlockPeriod.isPending}
+                  onClick={() => {
+                    const reason = window.prompt('Lý do mở khóa bảng công (bắt buộc):');
+                    if (reason && reason.trim().length >= 3) {
+                      mutations.unlockPeriod.mutate(
+                        { id: period.id, reason: reason.trim() },
+                        { onError: showError },
+                      );
+                    } else if (reason != null) {
+                      setActionError('Lý do mở khóa tối thiểu 3 ký tự');
+                    }
+                  }}
+                >
+                  <Unlock className="mr-2 h-4 w-4" />
+                  Mở khóa kỳ
+                </Button>
+              )
+            : period
+              ? isEditor && (
+                  <Button
+                    disabled={mutations.lockPeriod.isPending}
+                    onClick={() => mutations.lockPeriod.mutate(period.id, { onError: showError })}
+                  >
+                    <Lock className="mr-2 h-4 w-4" />
+                    Khóa bảng công
+                  </Button>
+                )
+              : isEditor && (
+                  <Button
+                    variant="outline"
+                    disabled={mutations.createPeriod.isPending}
+                    onClick={() =>
+                      mutations.createPeriod.mutate(
+                        { branchId: branchId || undefined, year, month },
+                        { onError: showError },
+                      )
+                    }
+                  >
+                    Tạo kỳ {monthLabel}
+                  </Button>
+                )}
         </div>
       </PageHeader>
 
@@ -261,7 +262,10 @@ export default function HrmAttendancePage() {
       <div className="mb-4 grid gap-3 md:grid-cols-3 lg:grid-cols-6">
         <div className="space-y-1">
           <Label className="text-xs">Chi nhánh</Label>
-          <Select value={branchId || '__all'} onValueChange={(v) => setBranchId(v === '__all' ? '' : v)}>
+          <Select
+            value={branchId || '__all'}
+            onValueChange={(v) => setBranchId(v === '__all' ? '' : v)}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Tất cả" />
             </SelectTrigger>
@@ -390,8 +394,9 @@ export default function HrmAttendancePage() {
               <div>
                 <div className="font-medium">{row.employee?.name ?? '—'}</div>
                 <div className="text-xs text-muted-foreground">
-                  {[row.employee?.code, row.employee?.department?.name].filter(Boolean).join(' · ') ||
-                    '—'}
+                  {[row.employee?.code, row.employee?.department?.name]
+                    .filter(Boolean)
+                    .join(' · ') || '—'}
                 </div>
               </div>
             ),

@@ -40,9 +40,7 @@ async function fetchPublic(slug: string): Promise<PublicLandingPayload | null> {
         : [`lp-public-${slug}`];
     const res = await fetch(
       `${landingPagePublicApiBase()}/api/v1/landing-pages/public/${encodeURIComponent(slug)}`,
-      isDomainKey || !isrTags
-        ? { cache: 'no-store' }
-        : { next: { revalidate: 60, tags: isrTags } },
+      isDomainKey || !isrTags ? { cache: 'no-store' } : { next: { revalidate: 60, tags: isrTags } },
     );
     if (!res.ok) return null;
     return (await res.json()) as PublicLandingPayload;
@@ -65,20 +63,25 @@ export async function generateMetadata({
   const description = data.seo.description || '';
   const indexable = data.seo.robotsIndex !== false;
   const requestHeaders = await headers();
-  const host = (requestHeaders.get('x-forwarded-host') || requestHeaders.get('host') || '').split(',')[0]!.trim();
-  const protocol = requestHeaders.get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https' ? 'https' : 'http';
+  const host = (requestHeaders.get('x-forwarded-host') || requestHeaders.get('host') || '')
+    .split(',')[0]!
+    .trim();
+  const protocol =
+    requestHeaders.get('x-forwarded-proto')?.split(',')[0]?.trim() === 'https' ? 'https' : 'http';
   let metadataBase: URL | undefined;
   if (/^[a-z0-9.[\]:-]+$/i.test(host)) {
-    try { metadataBase = new URL(`${protocol}://${host}`); } catch { /* malformed host */ }
+    try {
+      metadataBase = new URL(`${protocol}://${host}`);
+    } catch {
+      /* malformed host */
+    }
   }
   return {
     metadataBase,
     title,
     description,
     alternates: data.seo.canonical ? { canonical: data.seo.canonical } : undefined,
-    robots: indexable
-      ? { index: true, follow: true }
-      : { index: false, follow: false },
+    robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: {
       title,
       description,

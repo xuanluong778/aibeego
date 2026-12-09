@@ -89,8 +89,7 @@ export function ChannelConnectionsPanel() {
     sync.mutate(undefined, {
       onSuccess: (res) => {
         setActionInfo(
-          `Đồng bộ xong: ${res.synced} kênh thành công` +
-            (res.failed ? `, ${res.failed} lỗi` : ''),
+          `Đồng bộ xong: ${res.synced} kênh thành công` + (res.failed ? `, ${res.failed} lỗi` : ''),
         );
       },
       onError: showErr,
@@ -103,11 +102,17 @@ export function ChannelConnectionsPanel() {
         <div>
           <h3 className="font-semibold">{t('automation.channelTitle')}</h3>
           <p className="text-sm text-muted-foreground">
-            Messenger / Zalo OA dùng cho chiến dịch hàng loạt — tái sử dụng kết nối Chatbot / Nội dung
+            Messenger / Zalo OA dùng cho chiến dịch hàng loạt — tái sử dụng kết nối Chatbot / Nội
+            dung
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={runSync} disabled={sync.isPending || list.isLoading}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={runSync}
+            disabled={sync.isPending || list.isLoading}
+          >
             <RefreshCw className={`mr-1 h-3.5 w-3.5 ${sync.isPending ? 'animate-spin' : ''}`} />
             {sync.isPending ? t('automation.syncing') : t('automation.syncFromChatbot')}
           </Button>
@@ -133,10 +138,7 @@ export function ChannelConnectionsPanel() {
 
       {list.isLoading && <LoadingState message={t('automation.loadingChannels')} />}
       {list.isError && (
-        <ErrorState
-          message={t('automation.loadChannelsFailed')}
-          onRetry={() => list.refetch()}
-        />
+        <ErrorState message={t('automation.loadChannelsFailed')} onRetry={() => list.refetch()} />
       )}
       {showEmpty && (
         <EmptyState
@@ -349,7 +351,9 @@ export function ChannelConnectionsPanel() {
           </div>
           <DialogFooter>
             <Button
-              disabled={reconnect.isPending || reconnectToken.trim().length < 10 || !reconnectTarget}
+              disabled={
+                reconnect.isPending || reconnectToken.trim().length < 10 || !reconnectTarget
+              }
               onClick={() => {
                 if (!reconnectTarget) return;
                 const credentials: Record<string, string> =

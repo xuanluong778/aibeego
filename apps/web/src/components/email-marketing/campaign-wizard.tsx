@@ -5,12 +5,7 @@ import { Check, ChevronLeft, FileText, PenLine, Search, Users } from 'lucide-rea
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { EmailEditor } from '@/components/email-marketing/email-editor';
 import {
@@ -67,7 +62,7 @@ async function fetchAllEligibleMembers(opts: {
     );
     all.push(...(res.items ?? []));
     totalPages = Math.max(1, res.totalPages || 1);
-    if (!(res.items?.length)) break;
+    if (!res.items?.length) break;
     page += 1;
     if (page > 200) break; // hard safety
   }
@@ -150,7 +145,8 @@ function RecipientTable({
           )}
           {!loading &&
             items.map((m) => {
-              const sourceGroup = [m.source, ...(m.groups ?? [])].filter(Boolean).join(' · ') || '—';
+              const sourceGroup =
+                [m.source, ...(m.groups ?? [])].filter(Boolean).join(' · ') || '—';
               return (
                 <tr key={m.id} className="border-b last:border-0">
                   <td className="px-2 py-2">
@@ -481,9 +477,7 @@ export function EmailCampaignWizard({
                   <span
                     className={cn(
                       'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs',
-                      isCurrent || reached
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted',
+                      isCurrent || reached ? 'bg-primary text-primary-foreground' : 'bg-muted',
                     )}
                   >
                     {reached && !isCurrent ? <Check className="h-3.5 w-3.5" /> : s.n}
@@ -542,9 +536,7 @@ export function EmailCampaignWizard({
                 </button>
               ))}
               {!groups.length && (
-                <p className="text-sm text-muted-foreground">
-                  {t('emailMarketing.emptyGroups')}
-                </p>
+                <p className="text-sm text-muted-foreground">{t('emailMarketing.emptyGroups')}</p>
               )}
               {audience !== null && !preview.isLoading && eligible === 0 && (
                 <p className="text-sm text-destructive">
@@ -792,7 +784,11 @@ export function EmailCampaignWizard({
               Tiếp tục
             </Button>
           ) : (
-            <Button type="button" onClick={() => void finish()} disabled={busy || selectedCount < 1}>
+            <Button
+              type="button"
+              onClick={() => void finish()}
+              disabled={busy || selectedCount < 1}
+            >
               {busy
                 ? 'Đang xử lý…'
                 : sendMode === 'now'

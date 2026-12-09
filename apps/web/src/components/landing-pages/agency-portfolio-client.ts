@@ -21,11 +21,15 @@ export function agencyPortfolioRenderMeta(
 ) {
   const responsive = spec.meta?.responsiveInlineTextStyles;
   if (!isAgencyPortfolioStandard(spec) || !responsive) return spec.meta;
-  const inlineTextStyles = { ...spec.meta?.inlineTextStyles };
+  const inlineTextStyles: Record<
+    string,
+    NonNullable<NonNullable<LandingPageSpec['meta']>['inlineTextStyles']>[string]
+  > = { ...(spec.meta?.inlineTextStyles ?? {}) };
   for (const key of Object.keys(responsive)) {
     const base = spec.meta?.inlineTextStyles?.[key];
     const override = responsive[key]?.[viewport];
-    inlineTextStyles[key] = override ? { ...base, ...override } : base;
+    const merged = override ? { ...base, ...override } : base;
+    if (merged) inlineTextStyles[key] = merged;
   }
   return { ...spec.meta, inlineTextStyles };
 }

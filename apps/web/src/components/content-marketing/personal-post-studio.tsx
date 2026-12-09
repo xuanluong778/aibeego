@@ -41,7 +41,10 @@ import {
   savePersonalDraft,
   savePersonalWorkspaceDraft,
 } from '@/lib/content-marketing-form';
-import { suggestPersonalIdeasLocal, suggestPersonalTitlesLocal } from '@/lib/personal-ideas-suggest';
+import {
+  suggestPersonalIdeasLocal,
+  suggestPersonalTitlesLocal,
+} from '@/lib/personal-ideas-suggest';
 import {
   BRAND_AUDIENCE_PRESETS,
   BRAND_TOPIC_GROUPS,
@@ -670,8 +673,11 @@ export function PersonalPostStudio({
   const t = useT();
   const { data: user } = useCurrentUser();
   const userId = user?.id;
-  const { data: aiStatus, isLoading: aiStatusLoading, isError: aiStatusError } =
-    useContentMarketingStatus();
+  const {
+    data: aiStatus,
+    isLoading: aiStatusLoading,
+    isError: aiStatusError,
+  } = useContentMarketingStatus();
   const {
     generatePersonal,
     generateOpinion,
@@ -940,7 +946,8 @@ export function PersonalPostStudio({
       theme?.label ||
       '';
     return {
-      sourceSummary: form.opinionSummary || form.opinionSourceText || form.opinionSubtopic || undefined,
+      sourceSummary:
+        form.opinionSummary || form.opinionSourceText || form.opinionSubtopic || undefined,
       confirmedFacts: form.opinionConfirmedFacts,
       unverifiedClaims: form.opinionUnverifiedClaims,
       selectedAngle,
@@ -973,11 +980,15 @@ export function PersonalPostStudio({
         sourceText: form.opinionSourceText.trim() || undefined,
         transcript: form.transcript.trim() || undefined,
       });
-      const full = (result as { _full?: {
-        confirmedFacts?: string[];
-        unverifiedClaims?: string[];
-        extractedText?: string;
-      } })._full;
+      const full = (
+        result as {
+          _full?: {
+            confirmedFacts?: string[];
+            unverifiedClaims?: string[];
+            extractedText?: string;
+          };
+        }
+      )._full;
       updateForm({
         opinionSummary: result.summary || form.opinionSummary,
         opinionDebateIssue: result.debateIssue || form.opinionDebateIssue,
@@ -1482,10 +1493,7 @@ export function PersonalPostStudio({
           </div>
         </div>
 
-        <div
-          ref={resultSectionRef}
-          className="min-h-[320px] scroll-mt-24 space-y-4"
-        >
+        <div ref={resultSectionRef} className="min-h-[320px] scroll-mt-24 space-y-4">
           {isGeneratingResult && (
             <ContentGeneratingLoader
               title="Đang viết bài"
@@ -1574,9 +1582,7 @@ export function PersonalPostStudio({
                 <div className="flex flex-wrap gap-2 border-t p-3">
                   {!isOpinion ? (
                     <>
-                      {(
-                        rewritePersonal.isPending || scorePersonal.isPending
-                      ) && (
+                      {(rewritePersonal.isPending || scorePersonal.isPending) && (
                         <p className="w-full text-xs font-medium text-amber-800">
                           {rewritePersonal.isPending
                             ? 'Đang viết lại / tạo hook…'
@@ -1826,9 +1832,7 @@ export function PersonalPostStudio({
         </div>
       </div>
 
-      {errorMsg && (
-        <ErrorState message={errorMsg} onRetry={() => generatePersonal.reset()} />
-      )}
+      {errorMsg && <ErrorState message={errorMsg} onRetry={() => generatePersonal.reset()} />}
 
       <ContentPreviewDialog
         open={contentPreviewOpen}

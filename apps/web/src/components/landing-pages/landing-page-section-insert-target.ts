@@ -269,16 +269,27 @@ export function placeToolbarTopRight(input: {
   if (visible.width <= 0 || visible.height <= 0) return null;
   const bRight = bounds.left + bounds.width;
   const bBottom = bounds.top + bounds.height;
-  const clampTop = (y: number) => Math.min(Math.max(y, bounds.top), Math.max(bounds.top, bBottom - h));
-  const clampLeft = (x: number) => Math.min(Math.max(x, bounds.left), Math.max(bounds.left, bRight - w));
+  const clampTop = (y: number) =>
+    Math.min(Math.max(y, bounds.top), Math.max(bounds.top, bBottom - h));
+  const clampLeft = (x: number) =>
+    Math.min(Math.max(x, bounds.left), Math.max(bounds.left, bRight - w));
   const near = (a: DropRect, b: DropRect) =>
-    Math.abs(a.left - b.left) < 1.5 && Math.abs(a.top - b.top) < 1.5 &&
-    Math.abs(a.width - b.width) < 1.5 && Math.abs(a.height - b.height) < 1.5;
+    Math.abs(a.left - b.left) < 1.5 &&
+    Math.abs(a.top - b.top) < 1.5 &&
+    Math.abs(a.width - b.width) < 1.5 &&
+    Math.abs(a.height - b.height) < 1.5;
   const contains = (o: DropRect, a: DropRect) =>
-    o.left <= a.left + 1 && o.top <= a.top + 1 &&
-    o.left + o.width >= a.left + a.width - 1 && o.top + o.height >= a.top + a.height - 1;
+    o.left <= a.left + 1 &&
+    o.top <= a.top + 1 &&
+    o.left + o.width >= a.left + a.width - 1 &&
+    o.top + o.height >= a.top + a.height - 1;
   const inset = (o: DropRect, a: DropRect) =>
-    Math.max(a.left - o.left, a.top - o.top, o.left + o.width - (a.left + a.width), o.top + o.height - (a.top + a.height));
+    Math.max(
+      a.left - o.left,
+      a.top - o.top,
+      o.left + o.width - (a.left + a.width),
+      o.top + o.height - (a.top + a.height),
+    );
   const others0 = (input.obstacles || []).filter((o) => !near(o, anchor));
   const containing = others0
     .filter((o) => contains(o, anchor))
@@ -288,12 +299,16 @@ export function placeToolbarTopRight(input: {
   const others = own ? others0.filter((o) => o !== own) : others0;
   const hosts = containing.filter((o) => o !== own);
   const fits = (x: number, y: number) =>
-    x >= bounds.left - 0.5 && x + w <= bRight + 0.5 && y >= bounds.top - 0.5 && y + h <= bBottom + 0.5 &&
+    x >= bounds.left - 0.5 &&
+    x + w <= bRight + 0.5 &&
+    y >= bounds.top - 0.5 &&
+    y + h <= bBottom + 0.5 &&
     !others.some((o) => rectsOverlap({ left: x, top: y, width: w, height: h }, o, 1)) &&
     !rectsOverlap({ left: x, top: y, width: w, height: h }, dock, 1);
   const ladder = (r: DropRect) => {
     const v = intersectRects(r, bounds);
-    if (v.width <= 0 || v.height <= 0) return [] as Array<{ left: number; top: number; side: 'right' | 'top' | 'left' | 'bottom' }>;
+    if (v.width <= 0 || v.height <= 0)
+      return [] as Array<{ left: number; top: number; side: 'right' | 'top' | 'left' | 'bottom' }>;
     const eR = v.left + v.width;
     return [
       { left: eR + gap, top: clampTop(v.top), side: 'right' as const },
@@ -306,7 +321,11 @@ export function placeToolbarTopRight(input: {
     for (const c of ladder(r)) if (fits(c.left, c.top)) return c;
   }
   // Nothing free: keep it glued to the corner of the visible target (may overlay content).
-  return { left: clampLeft(visible.left + visible.width - w), top: clampTop(visible.top), side: 'inside' };
+  return {
+    left: clampLeft(visible.left + visible.width - w),
+    top: clampTop(visible.top),
+    side: 'inside',
+  };
 }
 
 export function rectsOverlap(a: DropRect, b: DropRect, pad = 0): boolean {
@@ -1056,11 +1075,16 @@ export function resolveSectionRowDrop(
     }) satisfies LpSidebarInsertPos;
   const base = { sectionId, sectionBounds: section, barColor: '#ffffff' as const };
   const hBar = (box: DropRect, edge: 'before' | 'after') => {
-    const yy = edge === 'before' ? box.top - LP_DROP_BAR_HEIGHT / 2 : box.top + box.height - LP_DROP_BAR_HEIGHT / 2;
+    const yy =
+      edge === 'before'
+        ? box.top - LP_DROP_BAR_HEIGHT / 2
+        : box.top + box.height - LP_DROP_BAR_HEIGHT / 2;
     return { left: box.left, width: box.width, top: yy, height: LP_DROP_BAR_HEIGHT };
   };
   const memberOf = (row: HTMLElement) =>
-    Array.from(row.querySelectorAll<HTMLElement>('[data-lp-section-element][data-lp-block-id]')).filter(
+    Array.from(
+      row.querySelectorAll<HTMLElement>('[data-lp-section-element][data-lp-block-id]'),
+    ).filter(
       (n) => n.closest('[data-lp-section-row]') === row && n.dataset.lpBlockId !== excludeId,
     );
   const newRow = (row: HTMLElement, edge: 'before' | 'after'): SidebarDropTarget | null => {
@@ -1075,11 +1099,13 @@ export function resolveSectionRowDrop(
     };
   };
 
-  let el = flowEl(hit);
+  const el = flowEl(hit);
   const rowOfHit = hit.closest<HTMLElement>('[data-lp-section-row]');
   if (!el && rowOfHit && host.contains(rowOfHit)) {
     // Empty space inside a row: the column under the pointer, below/above its elements.
-    const cell = Array.from(rowOfHit.querySelectorAll<HTMLElement>(':scope > [data-lp-row-column]')).find((c) => {
+    const cell = Array.from(
+      rowOfHit.querySelectorAll<HTMLElement>(':scope > [data-lp-row-column]'),
+    ).find((c) => {
       const b = c.getBoundingClientRect();
       return x >= b.left && x <= b.right;
     });
@@ -1094,7 +1120,11 @@ export function resolveSectionRowDrop(
       const edge = below.length ? 'after' : 'before';
       return {
         ...base,
-        position: pos(ref.dataset.lpBlockId!, { kind: 'stack', refId: ref.dataset.lpBlockId!, edge }),
+        position: pos(ref.dataset.lpBlockId!, {
+          kind: 'stack',
+          refId: ref.dataset.lpBlockId!,
+          edge,
+        }),
         region: b,
         line: hBar(b, edge),
       };
@@ -1110,7 +1140,10 @@ export function resolveSectionRowDrop(
     let best: { row: HTMLElement; edge: 'before' | 'after'; d: number } | null = null;
     for (const row of rows) {
       const b = row.getBoundingClientRect();
-      for (const [edge, yy] of [['before', b.top], ['after', b.bottom]] as const) {
+      for (const [edge, yy] of [
+        ['before', b.top],
+        ['after', b.bottom],
+      ] as const) {
         const d = Math.abs(y - yy);
         if (!best || d < best.d) best = { row, edge, d };
       }
@@ -1130,10 +1163,9 @@ export function resolveSectionRowDrop(
     const span = row ? rect(row.getBoundingClientRect()) : b;
     const w = LP_COLUMN_BAR_WIDTH;
     // Centre on the real (zoomed) gap to the neighbour column; outer edge: just outside the cell.
-    const neighbour = (side === 'left' ? cellEl?.previousElementSibling : cellEl?.nextElementSibling) as
-      | HTMLElement
-      | null
-      | undefined;
+    const neighbour = (
+      side === 'left' ? cellEl?.previousElementSibling : cellEl?.nextElementSibling
+    ) as HTMLElement | null | undefined;
     const nb = neighbour?.getBoundingClientRect();
     const cx = nb
       ? side === 'left'

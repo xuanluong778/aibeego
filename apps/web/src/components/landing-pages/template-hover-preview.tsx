@@ -123,7 +123,10 @@ export function TemplateHoverPreview({
       onBlur={reset}
     >
       {!loaded ? (
-        <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-neutral-200 via-neutral-100 to-neutral-300" aria-hidden />
+        <div
+          className="absolute inset-0 animate-pulse bg-gradient-to-br from-neutral-200 via-neutral-100 to-neutral-300"
+          aria-hidden
+        />
       ) : null}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -153,7 +156,10 @@ export function TemplateHoverPreview({
         }}
       />
       {!hideBottomFade ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/35 to-transparent opacity-80" aria-hidden />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/35 to-transparent opacity-80"
+          aria-hidden
+        />
       ) : null}
     </div>
   );

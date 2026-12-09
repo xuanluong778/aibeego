@@ -26,9 +26,7 @@ function UnsubscribeInner() {
           );
           return;
         }
-        setMessage(
-          t('emailUnsubscribe.success', { email: body.email || '' }),
-        );
+        setMessage(t('emailUnsubscribe.success', { email: body.email || '' }));
       })
       .catch(() => setMessage(t('emailUnsubscribe.serverRetry')));
   }, [rid, t]);

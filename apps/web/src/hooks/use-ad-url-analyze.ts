@@ -41,11 +41,7 @@ export type AdUrlAnalyzeSuggestion = {
 
 export function useStartAdUrlAnalyze() {
   return useMutation({
-    mutationFn: (body: {
-      sourceUrl: string;
-      adPostKind: AdPostKind;
-      brandName?: string;
-    }) =>
+    mutationFn: (body: { sourceUrl: string; adPostKind: AdPostKind; brandName?: string }) =>
       apiClient<AdUrlAnalyzeJob>(`${BASE}/ad-url-analyze`, {
         method: 'POST',
         body: JSON.stringify(body),

@@ -46,12 +46,7 @@ export function useMarketingAutopilotProjects(
         const m = p.mission;
         const s = m?.status;
         if (!s) return false;
-        if (
-          s === 'READY_FOR_APPROVAL' ||
-          s === 'APPROVED' ||
-          s === 'FAILED' ||
-          s === 'BLOCKED'
-        ) {
+        if (s === 'READY_FOR_APPROVAL' || s === 'APPROVED' || s === 'FAILED' || s === 'BLOCKED') {
           return false;
         }
         if (s === 'RUNNING' && (m?.approval || m?.approvedAt)) return false;
@@ -84,7 +79,8 @@ export function useMarketingAutopilotProjectFilterOptions(enabled = true) {
 export function useMarketingAutopilotProjectDetail(projectId?: string | null, enabled = true) {
   return useQuery({
     queryKey: ['marketing-autopilot', 'project', projectId],
-    queryFn: () => apiClient<MarketingAutopilotProject>(`/marketing-autopilot/projects/${projectId}`),
+    queryFn: () =>
+      apiClient<MarketingAutopilotProject>(`/marketing-autopilot/projects/${projectId}`),
     enabled: Boolean(enabled && projectId),
     retry: false,
   });
@@ -157,9 +153,7 @@ export function useConfirmMarketingAutopilotProjectDraft() {
             ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
             ...(draftTypes.length ? { draftTypes } : {}),
           }),
-          headers: params.idempotencyKey
-            ? { 'idempotency-key': params.idempotencyKey }
-            : undefined,
+          headers: params.idempotencyKey ? { 'idempotency-key': params.idempotencyKey } : undefined,
         },
       );
     },

@@ -8,14 +8,7 @@
 import type { LandingPageBoxPreset } from './landing-page-box-presets';
 
 export type LandingPageChartGroupId =
-  | 'bars'
-  | 'lines'
-  | 'pie'
-  | 'area'
-  | 'scatter'
-  | 'hierarchy'
-  | 'race'
-  | 'infographic';
+  'bars' | 'lines' | 'pie' | 'area' | 'scatter' | 'hierarchy' | 'race' | 'infographic';
 
 export type LandingPageChartGroup = {
   id: LandingPageChartGroupId;

@@ -38,7 +38,9 @@ function ContentPageBody() {
     };
     const onRejection = (event: PromiseRejectionEvent) => {
       const reason = String(event.reason?.message || event.reason || '');
-      if (/Loading chunk|ChunkLoadError|Failed to fetch dynamically imported module/i.test(reason)) {
+      if (
+        /Loading chunk|ChunkLoadError|Failed to fetch dynamically imported module/i.test(reason)
+      ) {
         setChunkError(true);
       }
     };

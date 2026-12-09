@@ -3,7 +3,6 @@ import { ceilPlanUnits } from '@marketingspa/shared/dist/business-goal-planner';
 import {
   computeTotalFixedCost,
   computeTotalMarketing,
-  computeTotalRevenue,
   deriveApiInput,
   safeNumber,
   type BusinessGoalFormState,
@@ -185,9 +184,7 @@ export function extendBusinessGoalCore(
   const leads = Math.max(0, Math.round(formLeadCount));
 
   const breakEvenRevenue =
-    input.variableCostRate < 100
-      ? fixed / (1 - input.variableCostRate / 100)
-      : null;
+    input.variableCostRate < 100 ? fixed / (1 - input.variableCostRate / 100) : null;
 
   const ordersForRevenueTarget =
     avg > 0 && core.totalRevenue > 0 ? Math.ceil(core.totalRevenue / avg) : null;
@@ -200,9 +197,7 @@ export function extendBusinessGoalCore(
   const costPerOrder = tx > 0 ? roundMoney((core.variableCost + fixed) / tx) : null;
 
   const ordersShortToBreakEven =
-    core.breakEvenTransactions != null
-      ? Math.max(0, core.breakEvenTransactions - tx)
-      : null;
+    core.breakEvenTransactions != null ? Math.max(0, core.breakEvenTransactions - tx) : null;
 
   const ordersShortToProfitTarget =
     core.targetTransactions != null ? Math.max(0, core.targetTransactions - tx) : null;

@@ -95,9 +95,7 @@ function parseRgbaOpacity(color: string): { hex: string; opacity: number } {
     const g = Number(rgba[2]);
     const b = Number(rgba[3]);
     const a = rgba[4] != null ? Number(rgba[4]) : 1;
-    const hex = `#${[r, g, b]
-      .map((n) => clamp(n, 0, 255).toString(16).padStart(2, '0'))
-      .join('')}`;
+    const hex = `#${[r, g, b].map((n) => clamp(n, 0, 255).toString(16).padStart(2, '0')).join('')}`;
     return { hex, opacity: Number.isFinite(a) ? a : 1 };
   }
   if (/^#[0-9a-fA-F]{3,8}$/.test(color)) {
@@ -109,8 +107,7 @@ function parseRgbaOpacity(color: string): { hex: string; opacity: number } {
             .map((c) => c + c)
             .join('')
         : raw.slice(0, 6);
-    const opacity =
-      raw.length === 8 ? clamp(parseInt(raw.slice(6, 8), 16) / 255, 0, 1) : 1;
+    const opacity = raw.length === 8 ? clamp(parseInt(raw.slice(6, 8), 16) / 255, 0, 1) : 1;
     return { hex: `#${full}`, opacity };
   }
   return { hex: '#000000', opacity: 0.25 };
@@ -176,8 +173,18 @@ export function serializeCssFilter(f: ParsedCssFilter): string | undefined {
 }
 
 export function readDesignTransform(style: Record<string, unknown>): DesignTransformExtras {
-  const scaleX = typeof style.lpScaleX === 'number' ? style.lpScaleX : typeof style.lpScale === 'number' ? style.lpScale : 1;
-  const scaleY = typeof style.lpScaleY === 'number' ? style.lpScaleY : typeof style.lpScale === 'number' ? style.lpScale : 1;
+  const scaleX =
+    typeof style.lpScaleX === 'number'
+      ? style.lpScaleX
+      : typeof style.lpScale === 'number'
+        ? style.lpScale
+        : 1;
+  const scaleY =
+    typeof style.lpScaleY === 'number'
+      ? style.lpScaleY
+      : typeof style.lpScale === 'number'
+        ? style.lpScale
+        : 1;
   return {
     opacity: typeof style.opacity === 'number' ? style.opacity : 1,
     rotate: typeof style.lpRotate === 'number' ? style.lpRotate : 0,
@@ -229,7 +236,11 @@ export function parseBorderParts(style: Record<string, unknown>): {
   return { width: Number(m[1]), style: m[2]!, color: col.hex };
 }
 
-export function serializeBorder(width: number, borderStyle: string, color: string): string | undefined {
+export function serializeBorder(
+  width: number,
+  borderStyle: string,
+  color: string,
+): string | undefined {
   if (width <= 0) return 'none';
   return `${width}px ${borderStyle || 'solid'} ${color}`;
 }
@@ -403,7 +414,7 @@ export function scopeLandingPageCustomCss(selector: string, raw: string): string
     .map((chunk) => chunk.trim())
     .filter(Boolean)
     .map((decl) => {
-      if (/\!important\s*$/i.test(decl)) return decl;
+      if (/!important\s*$/i.test(decl)) return decl;
       return `${decl} !important`;
     })
     .join('; ');
@@ -411,7 +422,9 @@ export function scopeLandingPageCustomCss(selector: string, raw: string): string
 }
 
 /** Visual chrome merged onto section surfaces (additive). */
-export function landingPageDesignChromeStyle(style: Record<string, unknown> | undefined): CSSProperties {
+export function landingPageDesignChromeStyle(
+  style: Record<string, unknown> | undefined,
+): CSSProperties {
   if (!style) return {};
   const out: CSSProperties = {};
   if (typeof style.width === 'string') out.width = style.width;
@@ -424,15 +437,18 @@ export function landingPageDesignChromeStyle(style: Record<string, unknown> | un
   if (typeof style.marginBottom === 'string') out.marginBottom = style.marginBottom;
   if (typeof style.border === 'string') out.border = style.border;
   if (typeof style.borderRadius === 'string') out.borderRadius = style.borderRadius;
-  if (typeof style.borderTopLeftRadius === 'string') out.borderTopLeftRadius = style.borderTopLeftRadius;
-  if (typeof style.borderTopRightRadius === 'string') out.borderTopRightRadius = style.borderTopRightRadius;
+  if (typeof style.borderTopLeftRadius === 'string')
+    out.borderTopLeftRadius = style.borderTopLeftRadius;
+  if (typeof style.borderTopRightRadius === 'string')
+    out.borderTopRightRadius = style.borderTopRightRadius;
   if (typeof style.borderBottomRightRadius === 'string') {
     out.borderBottomRightRadius = style.borderBottomRightRadius;
   }
   if (typeof style.borderBottomLeftRadius === 'string') {
     out.borderBottomLeftRadius = style.borderBottomLeftRadius;
   }
-  if (typeof style.boxShadow === 'string' && style.boxShadow !== 'none') out.boxShadow = style.boxShadow;
+  if (typeof style.boxShadow === 'string' && style.boxShadow !== 'none')
+    out.boxShadow = style.boxShadow;
   if (typeof style.opacity === 'number') out.opacity = style.opacity;
   if (typeof style.filter === 'string') out.filter = style.filter;
   if (typeof style.mixBlendMode === 'string') {
@@ -457,10 +473,7 @@ export function buildPageCustomCssBlocks(
     const elMap = (st.elementCustomCss || {}) as Record<string, unknown>;
     for (const [elKey, raw] of Object.entries(elMap)) {
       if (typeof raw !== 'string' || !raw.trim()) continue;
-      const scoped = scopeLandingPageCustomCss(
-        `[data-lp-element-id="${b.id}::${elKey}"]`,
-        raw,
-      );
+      const scoped = scopeLandingPageCustomCss(`[data-lp-element-id="${b.id}::${elKey}"]`, raw);
       if (scoped) chunks.push(scoped);
     }
   }

@@ -25,7 +25,7 @@ import { useWorkContext, useWorkRoster } from '@/hooks/use-work-management';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { hasPermission } from '@/hooks/use-auth';
-import type { HrmDepartment, HrmEmployee } from '@/types/hrm';
+import type { HrmDepartment } from '@/types/hrm';
 import { cn } from '@/lib/utils';
 
 export type EmployeeOption = {
@@ -371,7 +371,7 @@ export function WorkEmployeePicker({
                       setOpenAddDialog(true);
                     }}
                   >
-                    <Plus className="h-3 w-3 mr-1" /> Thêm "{search}" vào hệ thống
+                    <Plus className="h-3 w-3 mr-1" /> Thêm &quot;{search}&quot; vào hệ thống
                   </Button>
                 )}
               </div>

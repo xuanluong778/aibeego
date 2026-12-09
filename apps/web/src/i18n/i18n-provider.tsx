@@ -11,12 +11,7 @@ import {
 } from 'react';
 import { translate } from './index';
 import { getStoredLocale, resolveInitialLocale, setStoredLocale } from './locale-storage';
-import {
-  DEFAULT_UI_LOCALE,
-  isUiLocale,
-  type TranslateParams,
-  type UiLocale,
-} from './types';
+import { DEFAULT_UI_LOCALE, isUiLocale, type TranslateParams, type UiLocale } from './types';
 
 export type SetLocaleOptions = {
   /**
@@ -111,10 +106,7 @@ export function I18nProvider({ children, initialLocale, onPersist }: I18nProvide
     [locale],
   );
 
-  const value = useMemo<I18nContextValue>(
-    () => ({ locale, setLocale, t }),
-    [locale, setLocale, t],
-  );
+  const value = useMemo<I18nContextValue>(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

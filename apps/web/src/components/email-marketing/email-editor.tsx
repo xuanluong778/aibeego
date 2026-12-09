@@ -29,10 +29,7 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { ApiError } from '@/lib/api-client';
-import {
-  useGenerateEmailContent,
-  useSendTestEmail,
-} from '@/hooks/use-email-marketing';
+import { useGenerateEmailContent, useSendTestEmail } from '@/hooks/use-email-marketing';
 import {
   MERGE_TAGS,
   type EmailBlock,
@@ -105,6 +102,7 @@ export function EmailEditor({
     if (next < 0 || next >= blocks.length) return;
     const copy = [...blocks];
     const [item] = copy.splice(index, 1);
+    if (!item) return;
     copy.splice(next, 0, item);
     onBlocksChange(copy);
   }
@@ -160,10 +158,24 @@ export function EmailEditor({
       {extraTop}
 
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="secondary" onClick={() => { setActionError(null); setAiOpen(true); }}>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => {
+            setActionError(null);
+            setAiOpen(true);
+          }}
+        >
           <Sparkles className="h-4 w-4" /> Tạo nội dung bằng AI
         </Button>
-        <Button type="button" variant="outline" onClick={() => { setActionError(null); setTestOpen(true); }}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setActionError(null);
+            setTestOpen(true);
+          }}
+        >
           Gửi Email thử
         </Button>
       </div>
@@ -190,7 +202,13 @@ export function EmailEditor({
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground">Chèn biến:</span>
         {MERGE_TAGS.map((t) => (
-          <Button key={t.key} type="button" size="sm" variant="outline" onClick={() => insertTag(t.key)}>
+          <Button
+            key={t.key}
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => insertTag(t.key)}
+          >
             {`{{${t.key}}}`}
           </Button>
         ))}
@@ -230,10 +248,20 @@ export function EmailEditor({
                   {block.type}
                 </span>
                 <div className="flex gap-1">
-                  <Button type="button" size="icon" variant="ghost" onClick={() => moveBlock(index, -1)}>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => moveBlock(index, -1)}
+                  >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </Button>
-                  <Button type="button" size="icon" variant="ghost" onClick={() => moveBlock(index, 1)}>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => moveBlock(index, 1)}
+                  >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </Button>
                   <Button
@@ -364,7 +392,10 @@ function BlockFields({
   switch (block.type) {
     case 'heading':
       return (
-        <Input value={block.text} onChange={(e) => onChange({ text: e.target.value } as Partial<EmailBlock>)} />
+        <Input
+          value={block.text}
+          onChange={(e) => onChange({ text: e.target.value } as Partial<EmailBlock>)}
+        />
       );
     case 'footer':
       return (
@@ -419,7 +450,9 @@ function BlockFields({
           min={8}
           max={80}
           value={block.height}
-          onChange={(e) => onChange({ height: Number(e.target.value) || 24 } as Partial<EmailBlock>)}
+          onChange={(e) =>
+            onChange({ height: Number(e.target.value) || 24 } as Partial<EmailBlock>)
+          }
         />
       );
     case 'social':

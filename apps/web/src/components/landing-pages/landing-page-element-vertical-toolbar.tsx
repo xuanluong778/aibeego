@@ -6,7 +6,6 @@
  */
 
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -26,7 +25,11 @@ import {
 } from './landing-page-canvas-selection';
 import type { LandingPageCanvasElementKey } from './landing-page-canvas-ux';
 import { LP_BLOCK_MIME } from './landing-page-canvas-ux';
-import { beginFreeDragByFreeId, beginFreeDragFromShell, cancelAllFreeDrags } from './landing-page-free-drag';
+import {
+  beginFreeDragByFreeId,
+  beginFreeDragFromShell,
+  cancelAllFreeDrags,
+} from './landing-page-free-drag';
 import { beginSectionRowMove, sectionRowElementOf } from './landing-page-section-row-move';
 import {
   placeToolbarTopRight,
@@ -63,7 +66,11 @@ function isZoomAnimating(): boolean {
 }
 
 type HoverHit = { target: LpSelectionTarget; anchor: HTMLElement };
-type ToolbarPos = { left: number; top: number; side: 'left' | 'right' | 'top' | 'bottom' | 'inside' };
+type ToolbarPos = {
+  left: number;
+  top: number;
+  side: 'left' | 'right' | 'top' | 'bottom' | 'inside';
+};
 
 /** 4-way move / cross-arrows icon (not up/down only). */
 function CrossMoveIcon() {
@@ -90,7 +97,9 @@ export type LandingPageElementVerticalToolbarProps = {
   sectionLocked?: (blockId: string) => boolean;
 };
 
-function resolveHit(from: HTMLElement | null): { anchor: HTMLElement; target: LpSelectionTarget } | null {
+function resolveHit(
+  from: HTMLElement | null,
+): { anchor: HTMLElement; target: LpSelectionTarget } | null {
   if (!from?.closest) return null;
   if (from.closest(IGNORE_HIT)) return null;
 
@@ -292,9 +301,9 @@ function findAnchorForTarget(target: LpSelectionTarget): HTMLElement | null {
     const itemId = element.slice(5);
     return (
       (blockEl.querySelector(`[data-lp-item-id="${CSS.escape(itemId)}"]`) as HTMLElement | null) ||
-      (blockEl.querySelector(`[data-lp-free-id="${CSS.escape(`${blockId}::${itemId}`)}"]`) as
-        | HTMLElement
-        | null)
+      (blockEl.querySelector(
+        `[data-lp-free-id="${CSS.escape(`${blockId}::${itemId}`)}"]`,
+      ) as HTMLElement | null)
     );
   }
 
@@ -412,8 +421,10 @@ export function LandingPageElementVerticalToolbar({
       const minTop = bTop + GAP;
       const maxTop = Math.max(minTop, bBottom - th - GAP);
       const top = Math.round(Math.min(maxTop, Math.max(minTop, vTop)));
-      if (r.right + GAP + tw <= bRight) return { left: Math.round(r.right + GAP), top, side: 'right' };
-      if (r.left - GAP - tw >= bLeft) return { left: Math.round(r.left - GAP - tw), top, side: 'left' };
+      if (r.right + GAP + tw <= bRight)
+        return { left: Math.round(r.right + GAP), top, side: 'right' };
+      if (r.left - GAP - tw >= bLeft)
+        return { left: Math.round(r.left - GAP - tw), top, side: 'left' };
       return { left: Math.round(bRight - tw - GAP), top, side: 'inside' };
     };
     const run = () => {
@@ -426,7 +437,11 @@ export function LandingPageElementVerticalToolbar({
         el.dataset.lpVerticalToolbarSide = next.side;
       }
       setPos((prev) =>
-        prev && next && Math.abs(prev.left - next.left) < 0.5 && Math.abs(prev.top - next.top) < 0.5 && prev.side === next.side
+        prev &&
+        next &&
+        Math.abs(prev.left - next.left) < 0.5 &&
+        Math.abs(prev.top - next.top) < 0.5 &&
+        prev.side === next.side
           ? prev
           : next,
       );
@@ -557,15 +572,13 @@ export function LandingPageElementVerticalToolbar({
   const isSectionReorder = isSectionLevelElement(displayTarget.element) && !isLeadFormSection;
   const isForm = displayTarget.element === 'form' || isLeadFormSection;
 
-  const run =
-    (fn: () => void) =>
-    (e: React.MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (locked) return;
-      cancelAllFreeDrags();
-      fn();
-    };
+  const run = (fn: () => void) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (locked) return;
+    cancelAllFreeDrags();
+    fn();
+  };
 
   const beginElementDrag = (e: ReactPointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -588,9 +601,7 @@ export function LandingPageElementVerticalToolbar({
     }
 
     // Exit inline edit so drag doesn't fight caret / contentEditable.
-    const editing = document.querySelector(
-      '[data-lp-inline-editing="1"]',
-    ) as HTMLElement | null;
+    const editing = document.querySelector('[data-lp-inline-editing="1"]') as HTMLElement | null;
     if (editing) {
       try {
         editing.blur();
@@ -626,17 +637,17 @@ export function LandingPageElementVerticalToolbar({
     // Fallback: nearest free shell under the anchor (text wrap → item → section).
     const shell =
       (field
-        ? (anchor.closest(`[data-lp-free-id="${CSS.escape(`${blockId}::${field}`)}"]`) as
-            | HTMLElement
-            | null)
+        ? (anchor.closest(
+            `[data-lp-free-id="${CSS.escape(`${blockId}::${field}`)}"]`,
+          ) as HTMLElement | null)
         : null) ||
       (isForm
-        ? ((document.querySelector(
+        ? (document.querySelector(
             `[data-lp-free-id="${CSS.escape(`${blockId}::__element:form`)}"]`,
           ) as HTMLElement | null) ||
-            (document.querySelector(
-              `[data-lp-free-id="${CSS.escape(blockId)}"]`,
-            ) as HTMLElement | null))
+          (document.querySelector(
+            `[data-lp-free-id="${CSS.escape(blockId)}"]`,
+          ) as HTMLElement | null)
         : null) ||
       (anchor.closest('[data-lp-free-id]') as HTMLElement | null) ||
       (anchor.querySelector('[data-lp-free-id]') as HTMLElement | null) ||
@@ -678,7 +689,11 @@ export function LandingPageElementVerticalToolbar({
       data-lp-vertical-toolbar-side={pos.side}
       data-lp-toolbar-for={displayTarget.blockId}
       className="pointer-events-auto fixed z-[50] flex flex-col [@media(max-height:500px)]:flex-row rounded-md border border-orange-400/80 bg-[#F97316] shadow-lg"
-      style={{ left: pos.left, top: pos.top, width: typeof window !== 'undefined' && window.innerHeight < 500 ? BAR_H : TOOLBAR_W }}
+      style={{
+        left: pos.left,
+        top: pos.top,
+        width: typeof window !== 'undefined' && window.innerHeight < 500 ? BAR_H : TOOLBAR_W,
+      }}
       onPointerEnter={() => setToolbarHover(true)}
       onPointerLeave={(e) => {
         setToolbarHover(false);

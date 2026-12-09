@@ -66,7 +66,8 @@ export function useEmailLists(params?: Record<string, string>) {
 export function useEmailSegments() {
   return useQuery({
     queryKey: [...KEY, 'segments'],
-    queryFn: () => apiClient<PaginatedResult<EmailSegment>>('/email-marketing/segments?pageSize=50'),
+    queryFn: () =>
+      apiClient<PaginatedResult<EmailSegment>>('/email-marketing/segments?pageSize=50'),
   });
 }
 
@@ -151,8 +152,9 @@ export function useEmailMutation<TBody, TResult = unknown>(
       const url = typeof path === 'function' ? path(body) : path;
       let payload: unknown = body;
       if (method !== 'DELETE' && body && typeof body === 'object' && 'id' in (body as object)) {
-        const { id: _id, ...rest } = body as { id: string } & Record<string, unknown>;
-        payload = rest;
+        const copy = { ...(body as Record<string, unknown>) };
+        delete copy.id;
+        payload = copy;
       }
       return apiClient<TResult>(url, {
         method,
@@ -164,7 +166,10 @@ export function useEmailMutation<TBody, TResult = unknown>(
 }
 
 export function useCreateEmailTemplate() {
-  return useEmailMutation<Partial<EmailTemplate>, EmailTemplate>('/email-marketing/templates', 'POST');
+  return useEmailMutation<Partial<EmailTemplate>, EmailTemplate>(
+    '/email-marketing/templates',
+    'POST',
+  );
 }
 
 export function useUpdateEmailTemplate() {
@@ -175,7 +180,10 @@ export function useUpdateEmailTemplate() {
 }
 
 export function useDeleteEmailTemplate() {
-  return useEmailMutation<string, { ok: boolean }>((id) => `/email-marketing/templates/${id}`, 'DELETE');
+  return useEmailMutation<string, { ok: boolean }>(
+    (id) => `/email-marketing/templates/${id}`,
+    'DELETE',
+  );
 }
 
 export function useEmailContactFacets() {
@@ -193,10 +201,10 @@ export function useCreateEmailContact() {
 }
 
 export function useUpdateEmailContact() {
-  return useEmailMutation<{ id: string } & Partial<EmailContact> & { listId?: string }, EmailContact>(
-    (b) => `/email-marketing/contacts/${b.id}`,
-    'PATCH',
-  );
+  return useEmailMutation<
+    { id: string } & Partial<EmailContact> & { listId?: string },
+    EmailContact
+  >((b) => `/email-marketing/contacts/${b.id}`, 'PATCH');
 }
 
 export function useDeleteEmailContact() {
@@ -298,9 +306,7 @@ export function useEmailAudienceMembers(
   return useQuery({
     queryKey: [...KEY, 'audience-members', params],
     queryFn: () =>
-      apiClient<PaginatedResult<EmailAudienceMember>>(
-        `/email-marketing/audience-members?${q}`,
-      ),
+      apiClient<PaginatedResult<EmailAudienceMember>>(`/email-marketing/audience-members?${q}`),
     enabled,
   });
 }
@@ -326,7 +332,10 @@ export function useSendTestEmail() {
 }
 
 export function useCreateEmailCampaign() {
-  return useEmailMutation<Partial<EmailCampaign>, EmailCampaign>('/email-marketing/campaigns', 'POST');
+  return useEmailMutation<Partial<EmailCampaign> & { contactIds?: string[] }, EmailCampaign>(
+    '/email-marketing/campaigns',
+    'POST',
+  );
 }
 
 export function useDeleteEmailCampaign() {

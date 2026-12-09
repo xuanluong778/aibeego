@@ -54,7 +54,10 @@ function num(raw: unknown, min: number, max: number, fallback: number): number {
   return Math.round(clamp(n, min, max));
 }
 
-export function parseHexAlpha(raw: unknown, fallback = '#00000000'): {
+export function parseHexAlpha(
+  raw: unknown,
+  fallback = '#00000000',
+): {
   hex: string;
   alpha: number;
   hex8: string;
@@ -94,7 +97,9 @@ export function safeSectionMediaUrl(input: unknown): string | null {
   return null;
 }
 
-export function sectionStyleBag(block: Pick<LandingPageBlock, 'style'> | null | undefined): StyleBag {
+export function sectionStyleBag(
+  block: Pick<LandingPageBlock, 'style'> | null | undefined,
+): StyleBag {
   const style = block?.style;
   if (!style || typeof style !== 'object' || Array.isArray(style)) return {};
   return { ...(style as StyleBag) };
@@ -137,7 +142,8 @@ export function sectionBgPosition(style: StyleBag): string {
 
 export function sectionBgRepeat(style: StyleBag): string {
   const raw = String(style.backgroundRepeat || 'no-repeat');
-  if (raw === 'repeat' || raw === 'repeat-x' || raw === 'repeat-y' || raw === 'no-repeat') return raw;
+  if (raw === 'repeat' || raw === 'repeat-x' || raw === 'repeat-y' || raw === 'no-repeat')
+    return raw;
   return 'no-repeat';
 }
 
@@ -336,8 +342,10 @@ export function applySectionSettingsChange(
     shadow: { ...view.shadow, ...(change.shadow || {}) },
   };
   if (change.gradientOn !== undefined) next.gradient.on = change.gradientOn;
-  if (change.gradientAngle !== undefined) next.gradient.angle = num(change.gradientAngle, 0, 360, next.gradient.angle);
-  if (change.gradientFrom) next.gradient.from = parseHexAlpha(change.gradientFrom, next.gradient.from).hex8;
+  if (change.gradientAngle !== undefined)
+    next.gradient.angle = num(change.gradientAngle, 0, 360, next.gradient.angle);
+  if (change.gradientFrom)
+    next.gradient.from = parseHexAlpha(change.gradientFrom, next.gradient.from).hex8;
   if (change.gradientTo) next.gradient.to = parseHexAlpha(change.gradientTo, next.gradient.to).hex8;
   if (change.background !== undefined) {
     const parsed = parseHexAlpha(change.background || '', '#00000000');
@@ -355,7 +363,8 @@ export function applySectionSettingsChange(
   if (change.padY !== undefined) next.padY = num(change.padY, 0, 100, next.padY);
   if (change.padX !== undefined) next.padX = num(change.padX, 0, 100, next.padX);
   if (change.borderOn !== undefined) next.borderOn = change.borderOn;
-  if (change.borderWidth !== undefined) next.borderWidth = num(change.borderWidth, 0, 40, next.borderWidth);
+  if (change.borderWidth !== undefined)
+    next.borderWidth = num(change.borderWidth, 0, 40, next.borderWidth);
   if (change.borderStyle) next.borderStyle = change.borderStyle;
   if (change.borderColor) next.borderColor = parseHexAlpha(change.borderColor).hex8;
   if (change.radiusOn !== undefined) next.radiusOn = change.radiusOn;
@@ -414,7 +423,9 @@ export function applySectionSettingsChange(
       tablet: change.visibility !== 'all',
       mobile: change.visibility === 'desktop',
     };
-    const prev = { ...((block.responsiveStyle || {}) as Record<string, Record<string, unknown> | undefined>) };
+    const prev = {
+      ...((block.responsiveStyle || {}) as Record<string, Record<string, unknown> | undefined>),
+    };
     for (const vp of ['desktop', 'tablet', 'mobile'] as const) {
       const bucket = { ...(prev[vp] || {}) };
       if (hide[vp]) bucket.display = 'none';
@@ -422,7 +433,9 @@ export function applySectionSettingsChange(
       if (Object.keys(bucket).length) prev[vp] = bucket;
       else delete prev[vp];
     }
-    responsiveStyle = (Object.keys(prev).length ? prev : undefined) as LandingPageBlock['responsiveStyle'];
+    responsiveStyle = (
+      Object.keys(prev).length ? prev : undefined
+    ) as LandingPageBlock['responsiveStyle'];
   }
 
   const background =
@@ -512,9 +525,7 @@ export function sectionLayerBoxStyle(
   }
   if (view.radiusOn) {
     const r = view.radius;
-    box.borderRadius = r.linked
-      ? `${r.tl}px`
-      : `${r.tl}px ${r.tr}px ${r.br}px ${r.bl}px`;
+    box.borderRadius = r.linked ? `${r.tl}px` : `${r.tl}px ${r.tr}px ${r.br}px ${r.bl}px`;
   }
   if (view.shadowOn) {
     const s = view.shadow;

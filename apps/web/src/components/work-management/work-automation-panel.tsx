@@ -89,7 +89,10 @@ function Rules({ projectId }: { projectId: string }) {
                 disabled={save.isPending}
                 onClick={() =>
                   save.mutate({
-                    id:r.id, name:r.name, trigger:r.trigger, definition:r.definition,
+                    id: r.id,
+                    name: r.name,
+                    trigger: r.trigger,
+                    definition: r.definition,
                     expectedVersion: r.version,
                     enabled: !r.enabled,
                   })

@@ -27,8 +27,9 @@ export function ZaloTemplatesTab() {
   const templates = useZaloTemplates(activeConnection || undefined);
   const sync = useSyncZaloTemplates();
 
-  if (oas.isLoading) return <LoadingState label={t('zalo.loadingZbs')} />;
-  if (oas.isError) return <ErrorState message={t('zalo.loadConnectionsFailed')} onRetry={() => oas.refetch()} />;
+  if (oas.isLoading) return <LoadingState message={t('zalo.loadingZbs')} />;
+  if (oas.isError)
+    return <ErrorState message={t('zalo.loadConnectionsFailed')} onRetry={() => oas.refetch()} />;
 
   return (
     <div className="space-y-4">
@@ -59,12 +60,9 @@ export function ZaloTemplatesTab() {
       </div>
 
       {zbsConnections.length === 0 ? (
-        <EmptyState
-          title={t('zalo.emptyZbs')}
-          description={t('zalo.connectZbsFirst')}
-        />
+        <EmptyState title={t('zalo.emptyZbs')} description={t('zalo.connectZbsFirst')} />
       ) : templates.isLoading ? (
-        <LoadingState label={t('zalo.loadingTemplates')} />
+        <LoadingState message={t('zalo.loadingTemplates')} />
       ) : (templates.data ?? []).length === 0 ? (
         <EmptyState title={t('zalo.emptyTemplates')} description={t('zalo.syncHint')} />
       ) : (

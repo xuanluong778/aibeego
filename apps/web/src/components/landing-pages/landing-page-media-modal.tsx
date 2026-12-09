@@ -457,7 +457,10 @@ export function LandingPageMediaModal({ open, pageId, onClose, onUse }: Props) {
             </button>
           </aside>
 
-          <div className="min-h-0 flex-1 overflow-y-auto bg-zinc-50/50 p-3 sm:p-4" data-lp-media-grid>
+          <div
+            className="min-h-0 flex-1 overflow-y-auto bg-zinc-50/50 p-3 sm:p-4"
+            data-lp-media-grid
+          >
             {err ? (
               <p className="mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                 {err}

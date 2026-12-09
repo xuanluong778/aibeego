@@ -234,7 +234,9 @@ export function useSalesCategories() {
   });
 }
 export function useSalesProduct(id?: string | null) {
-  return useQuery({ queryKey: ['sales', 'product', id], enabled: !!id,
+  return useQuery({
+    queryKey: ['sales', 'product', id],
+    enabled: !!id,
     queryFn: () => apiClient<SalesProductDetail>(`/sales/products/${id}`),
   });
 }
@@ -424,7 +426,7 @@ export function useCreateStocktake() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body?: { note?: string; productIds?: string[] }) =>
-      apiClient('/sales/stocktakes', {
+      apiClient<{ id: string } & Record<string, unknown>>('/sales/stocktakes', {
         method: 'POST',
         body: JSON.stringify(body ?? {}),
       }),
@@ -474,6 +476,7 @@ export function useSalesReport(params: { preset?: string; from?: string; to?: st
     queryFn: () =>
       apiClient<{
         range: { preset: string; from: string; to: string };
+        warnings?: string[];
         kpis: Record<string, number>;
         topProducts: Array<{
           productId: string;

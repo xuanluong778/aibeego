@@ -5,12 +5,7 @@ export type ContentAutoPostTab = 'create' | 'library' | 'auto-post' | 'schedule'
 
 /** Section trong tab Tạo Content */
 export type ContentCreateSectionParam =
-  | 'ad'
-  | 'advanced'
-  | 'personal'
-  | 'ads-check'
-  | 'facebook-check'
-  | 'video-transcript';
+  'ad' | 'advanced' | 'personal' | 'ads-check' | 'facebook-check' | 'video-transcript';
 
 export const CONTENT_AUTO_POST_BASE = '/content';
 

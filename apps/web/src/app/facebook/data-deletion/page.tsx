@@ -89,8 +89,8 @@ export default function FacebookDataDeletionPage() {
           </h1>
           <p className="mt-4 text-base text-muted-foreground max-w-2xl">
             Trang này mô tả cách bạn (hoặc người dùng cuối) có thể yêu cầu xóa dữ liệu liên quan đến
-            Facebook Fanpage / Messenger mà Ai Bee Go đã lưu khi bạn kết nối ứng dụng. Nội
-            dung tuân thủ yêu cầu Data Deletion Instructions của Meta.
+            Facebook Fanpage / Messenger mà Ai Bee Go đã lưu khi bạn kết nối ứng dụng. Nội dung tuân
+            thủ yêu cầu Data Deletion Instructions của Meta.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
             <span>
@@ -135,9 +135,9 @@ export default function FacebookDataDeletionPage() {
                 1. Tổng quan
               </h2>
               <p>
-                Khi bạn kết nối Fanpage / Messenger với Ai Bee Go, hệ thống có thể lưu một số
-                thông tin cần thiết để vận hành chatbot CSKH, nhắn tin và tự động hóa marketing. Bạn
-                có quyền yêu cầu xóa các dữ liệu này bất kỳ lúc nào.
+                Khi bạn kết nối Fanpage / Messenger với Ai Bee Go, hệ thống có thể lưu một số thông
+                tin cần thiết để vận hành chatbot CSKH, nhắn tin và tự động hóa marketing. Bạn có
+                quyền yêu cầu xóa các dữ liệu này bất kỳ lúc nào.
               </p>
               <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 flex gap-3 text-emerald-100">
                 <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-400" />
@@ -328,10 +328,7 @@ export default function FacebookDataDeletionPage() {
                       Địa chỉ: <strong>{CONTACT_ADDRESS}</strong>
                       <br />
                       Website:{' '}
-                      <a
-                        href="https://aibeego.com"
-                        className="text-[#F97316] hover:underline"
-                      >
+                      <a href="https://aibeego.com" className="text-[#F97316] hover:underline">
                         aibeego.com
                       </a>
                     </span>

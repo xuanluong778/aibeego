@@ -14,10 +14,13 @@ export default function SalesHubPage() {
     const k = report.data?.kpis;
     if (!k) return undefined;
     return [
-      { labelKey: 'moduleHub.kpi.salesRevenue', value: formatCurrency(k.revenue) },
-      { labelKey: 'moduleHub.kpi.salesOrders', value: k.orderCount },
-      { labelKey: 'moduleHub.kpi.salesAov', value: formatCurrency(k.aov) },
-      { labelKey: 'moduleHub.kpi.salesInventory', value: formatCurrency(k.inventoryValue) },
+      {
+        labelKey: 'moduleHub.kpi.salesRevenue',
+        value: formatCurrency(k.revenue ?? k.recognizedRevenue ?? 0),
+      },
+      { labelKey: 'moduleHub.kpi.salesOrders', value: k.orderCount ?? k.exportedOrderCount ?? 0 },
+      { labelKey: 'moduleHub.kpi.salesAov', value: formatCurrency(k.aov ?? 0) },
+      { labelKey: 'moduleHub.kpi.salesInventory', value: formatCurrency(k.inventoryValue ?? 0) },
       {
         labelKey: 'moduleHub.kpi.salesLowStock',
         value: k.lowStock ?? alerts.data?.counts.lowStock ?? 0,

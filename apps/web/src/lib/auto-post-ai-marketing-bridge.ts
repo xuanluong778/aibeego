@@ -89,10 +89,7 @@ export function resolveAutoPostFromAi(
   return item ? contentHistoryItemToPayload(item) : pending;
 }
 
-export function sendToAutoPost(
-  router: AppRouterInstance,
-  payload: AiMarketingPostPayload,
-): void {
+export function sendToAutoPost(router: AppRouterInstance, payload: AiMarketingPostPayload): void {
   savePendingAutoPost(payload);
   const extra: Record<string, string> = {};
   if (payload.historyId) extra.from = payload.historyId;

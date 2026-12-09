@@ -38,7 +38,9 @@ function fmtCount(n: number | null | undefined, unit: string): string {
  * K = ceil(A / G) theo mẫu (số đơn cho doanh thu kế hoạch A).
  * L = ceil(K / I) khi có tỷ lệ chuyển đổi.
  */
-export function buildBusinessGoalResultTable(metrics: BusinessGoalMetrics): BusinessGoalResultRow[] {
+export function buildBusinessGoalResultTable(
+  metrics: BusinessGoalMetrics,
+): BusinessGoalResultRow[] {
   const A = metrics.totalRevenue;
   const B = metrics.variableCost;
   const C = metrics.grossProfit;
@@ -89,8 +91,7 @@ export function buildBusinessGoalResultTable(metrics: BusinessGoalMetrics): Busi
       label: 'Tỷ lệ lãi gộp',
       formula: 'C ÷ A',
       resultText: fmtPct(D),
-      explanation:
-        'Cứ 100 đồng doanh thu thì giữ lại bao nhiêu đồng lãi gộp sau chi phí biến đổi.',
+      explanation: 'Cứ 100 đồng doanh thu thì giữ lại bao nhiêu đồng lãi gộp sau chi phí biến đổi.',
     },
     {
       id: 'E',
@@ -140,9 +141,7 @@ export function buildBusinessGoalResultTable(metrics: BusinessGoalMetrics): Busi
       code: 'J',
       label: 'Khách tiềm năng hòa vốn',
       formula: 'H ÷ I',
-      resultText: metrics.breakEvenLeadsInsufficientData
-        ? 'Chưa đủ dữ liệu'
-        : fmtCount(J, 'người'),
+      resultText: metrics.breakEvenLeadsInsufficientData ? 'Chưa đủ dữ liệu' : fmtCount(J, 'người'),
       explanation:
         'Cần bao nhiêu khách tiềm năng (lead) để có đủ đơn hòa vốn, dựa trên tỷ lệ chuyển đổi hiện tại.',
     },
@@ -197,7 +196,8 @@ export function buildBusinessGoalExtraRows(metrics: BusinessGoalMetrics): Busine
       label: 'Chi phí bình quân / đơn',
       formula: '(B + E) ÷ số đơn',
       resultText: fmtMoney(metrics.costPerOrder),
-      explanation: 'Trung bình mỗi đơn “ăn” bao nhiêu chi phí (biến đổi + cố định chia cho số đơn).',
+      explanation:
+        'Trung bình mỗi đơn “ăn” bao nhiêu chi phí (biến đổi + cố định chia cho số đơn).',
     });
   }
 
@@ -252,9 +252,9 @@ export function buildBusinessGoalPlainSummary(metrics: BusinessGoalMetrics): str
       : null;
   const targetTx =
     metrics.apiInput.averageRevenuePerTransaction > 0
-      ? Math.ceil(metrics.totalRevenue / metrics.apiInput.averageRevenuePerTransaction).toLocaleString(
-          'vi-VN',
-        )
+      ? Math.ceil(
+          metrics.totalRevenue / metrics.apiInput.averageRevenuePerTransaction,
+        ).toLocaleString('vi-VN')
       : null;
   const conv = metrics.apiInput.leadConversionRate;
   const needLeads =
@@ -273,7 +273,9 @@ export function buildBusinessGoalPlainSummary(metrics: BusinessGoalMetrics): str
         : 'đang quanh điểm hòa vốn';
 
   const parts: string[] = [];
-  parts.push(`Với số liệu hiện tại, mô hình của bạn ${statusWord} (lợi nhuận trước thuế khoảng ${profit}).`);
+  parts.push(
+    `Với số liệu hiện tại, mô hình của bạn ${statusWord} (lợi nhuận trước thuế khoảng ${profit}).`,
+  );
   if (beTx) {
     parts.push(`Bạn cần khoảng ${beTx} đơn để hòa vốn`);
   }

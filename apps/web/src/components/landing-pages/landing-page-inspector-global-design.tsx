@@ -134,7 +134,11 @@ export function LandingPageInspectorGlobalDesign({
         </div>
       </InspectorAccordion>
 
-      <InspectorAccordion title="Cỡ chữ heading (H1–H3)" data-lp="global-heading-scale" defaultOpen={false}>
+      <InspectorAccordion
+        title="Cỡ chữ heading (H1–H3)"
+        data-lp="global-heading-scale"
+        defaultOpen={false}
+      >
         <div className="grid grid-cols-1 gap-2">
           {(
             [
@@ -190,7 +194,11 @@ export function LandingPageInspectorGlobalDesign({
         </div>
       </InspectorAccordion>
 
-      <InspectorAccordion title="Nút &amp; bo góc global" data-lp="global-button" defaultOpen={false}>
+      <InspectorAccordion
+        title="Nút &amp; bo góc global"
+        data-lp="global-button"
+        defaultOpen={false}
+      >
         <div className="space-y-2">
           <label className="text-[10px]">
             <span className="mb-0.5 block opacity-60">Button style</span>
@@ -198,7 +206,11 @@ export function LandingPageInspectorGlobalDesign({
               className="lp-dark-select w-full rounded-md border border-white/10 bg-zinc-900 px-2 py-1.5 text-sm text-white"
               value={tokens.buttonStyle || 'solid'}
               onChange={(e) =>
-                onChange(withCustomTokens(spec, { buttonStyle: e.target.value as 'solid' | 'outline' | 'ghost' }))
+                onChange(
+                  withCustomTokens(spec, {
+                    buttonStyle: e.target.value as 'solid' | 'outline' | 'ghost',
+                  }),
+                )
               }
             >
               <option value="solid">solid</option>

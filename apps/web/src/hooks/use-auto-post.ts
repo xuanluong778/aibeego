@@ -49,13 +49,7 @@ export function useFanpageDetails(
   organizationId?: string | null,
 ) {
   return useQuery({
-    queryKey: [
-      'auto-post',
-      'facebook',
-      'page-details',
-      organizationId ?? 'org',
-      fanpageId,
-    ],
+    queryKey: ['auto-post', 'facebook', 'page-details', organizationId ?? 'org', fanpageId],
     queryFn: () =>
       apiClient<import('@/types/auto-post').FanpageDetailsResponse>(
         `${BASE}/facebook/pages/${fanpageId}/details`,

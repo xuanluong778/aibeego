@@ -14,12 +14,7 @@ import type {
 export type PolicyCheckMode = 'facebook_post' | 'meta_ads';
 
 export type PolicyFindingBucket =
-  | 'Text'
-  | 'Image'
-  | 'Video'
-  | 'Audio'
-  | 'Landing page'
-  | 'Targeting';
+  'Text' | 'Image' | 'Video' | 'Audio' | 'Landing page' | 'Targeting';
 
 export type PolicyBadgeKind =
   | 'UNCHECKED'
@@ -455,14 +450,19 @@ export function sanitizeFacebookPolicyCheckPayload(
 
 /** Form fields only — never mode / historyId / importUrl. */
 export function formFieldsFromInitial(
-  initial?: Partial<FacebookPolicyCheckPayload> & {
-    mode?: unknown;
-    historyId?: unknown;
-    importUrl?: unknown;
-  } | null,
+  initial?:
+    | (Partial<FacebookPolicyCheckPayload> & {
+        mode?: unknown;
+        historyId?: unknown;
+        importUrl?: unknown;
+      })
+    | null,
 ): FacebookPolicyCheckPayload {
   if (!initial) return sanitizeFacebookPolicyCheckPayload({});
-  const { mode: _m, historyId: _h, importUrl: _u, ...rest } = initial;
+  const rest: Record<string, unknown> = { ...initial };
+  delete rest.mode;
+  delete rest.historyId;
+  delete rest.importUrl;
   return sanitizeFacebookPolicyCheckPayload(rest as FacebookPolicyCheckPayload);
 }
 

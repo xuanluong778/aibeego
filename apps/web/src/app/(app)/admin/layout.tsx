@@ -59,9 +59,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
       <nav className="flex shrink-0 flex-wrap gap-1 lg:w-56 lg:flex-col">
-        {NAV.map(item => {
+        {NAV.map((item) => {
           const { href, labelKey, icon: Icon } = item;
-          const active = 'exact' in item && item.exact ? pathname === href : pathname.startsWith(href);
+          const active =
+            'exact' in item && item.exact ? pathname === href : pathname.startsWith(href);
           return (
             <Link
               key={href}

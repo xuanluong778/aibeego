@@ -461,7 +461,13 @@ export function AutoPostFromLibraryPanel({
             disabled={isBusy || !selected}
             icon={
               <AutoPostActionIcon>
-                <Save size={16} color="#FFFFFF" stroke="#FFFFFF" absoluteStrokeWidth strokeWidth={2} />
+                <Save
+                  size={16}
+                  color="#FFFFFF"
+                  stroke="#FFFFFF"
+                  absoluteStrokeWidth
+                  strokeWidth={2}
+                />
               </AutoPostActionIcon>
             }
           >

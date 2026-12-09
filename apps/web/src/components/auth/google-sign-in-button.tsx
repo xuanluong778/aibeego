@@ -82,15 +82,18 @@ export function GoogleSignInButton({
 
   const clientId = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '').trim();
 
-  const handleCredential = useCallback((response: CredentialResponse) => {
-    const idToken = response?.credential?.trim();
-    if (!idToken) {
-      setError(t('auth.googleNoToken'));
-      return;
-    }
-    setError(null);
-    onCredentialRef.current(idToken);
-  }, [t]);
+  const handleCredential = useCallback(
+    (response: CredentialResponse) => {
+      const idToken = response?.credential?.trim();
+      if (!idToken) {
+        setError(t('auth.googleNoToken'));
+        return;
+      }
+      setError(null);
+      onCredentialRef.current(idToken);
+    },
+    [t],
+  );
   const handleCredentialRef = useRef(handleCredential);
   handleCredentialRef.current = handleCredential;
 

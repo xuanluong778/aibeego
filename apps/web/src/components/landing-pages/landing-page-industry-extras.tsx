@@ -9,8 +9,8 @@ import {
 } from './landing-page-canvas-ux';
 import { landingPageSectionSurfaceStyle } from './landing-page-section-surface';
 import { LpIndustryImage } from './landing-page-industry-image';
-import {lpImgStyle} from './landing-page-content-image-style';
-import type {LandingPageImageStyle} from '@marketingspa/shared';
+import { lpImgStyle } from './landing-page-content-image-style';
+import type { LandingPageImageStyle } from '@marketingspa/shared';
 import './landing-page-industry-variants.css';
 
 /** Shared interaction primitives, with separate dining/service visual namespaces. */
@@ -70,7 +70,10 @@ export function IndustryExtraBlock({
                     data-highlighted={plan.highlighted ? '1' : undefined}
                   >
                     {text('planName:' + plan.id, plan.name, 'h3')}
-                    <LandingPagePriceComparison originalPrice={plan.originalPrice} price={plan.price} />
+                    <LandingPagePriceComparison
+                      originalPrice={plan.originalPrice}
+                      price={plan.price}
+                    />
                     {text('planPrice:' + plan.id, plan.price)}
                     <ul>
                       {plan.features.filter(Boolean).map((f, n) => (
@@ -81,7 +84,10 @@ export function IndustryExtraBlock({
                       className={`${prefix}-button`}
                       href={'#' + form?.id}
                       onClick={(e) => {
-                        if (canvas) { e.preventDefault(); return; }
+                        if (canvas) {
+                          e.preventDefault();
+                          return;
+                        }
                         const section = document.getElementById(form?.id || '');
                         section?.querySelector('form')?.dispatchEvent(
                           new CustomEvent('lp-industry-choice', {
@@ -105,7 +111,7 @@ export function IndustryExtraBlock({
       </section>
     );
   if (block.type === 'Video') {
-    const posterStyle=block.style?.posterImageStyle as LandingPageImageStyle|undefined;
+    const posterStyle = block.style?.posterImageStyle as LandingPageImageStyle | undefined;
     const url = block.videoUrl || '',
       embed =
         /^https:\/\/(www\.)?(youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/)/.test(
@@ -144,7 +150,10 @@ export function IndustryExtraBlock({
                 <>
                   <LpIndustryImage
                     src={block.posterUrl || ''}
-                    alt={block.headline || "Ảnh bìa video giới thiệu"} imageStyle={posterStyle} canvas={Boolean(canvas)} style={lpImgStyle(posterStyle)}
+                    alt={block.headline || 'Ảnh bìa video giới thiệu'}
+                    imageStyle={posterStyle}
+                    canvas={Boolean(canvas)}
+                    style={lpImgStyle(posterStyle)}
                     loading="eager"
                   />
                   <p data-industry-video-placeholder>

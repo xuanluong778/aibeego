@@ -28,9 +28,7 @@ export const metadata: Metadata = {
     siteName: 'Ai Bee Go',
     type: 'website',
     locale: 'vi_VN',
-    images: [
-      { url: `${SITE_URL}/brand/logo.png`, width: 1024, height: 1024, alt: 'Ai Bee Go' },
-    ],
+    images: [{ url: `${SITE_URL}/brand/logo.png`, width: 1024, height: 1024, alt: 'Ai Bee Go' }],
   },
 };
 
@@ -129,8 +127,8 @@ export default function PrivacyPage() {
                 1. Dữ liệu chúng tôi thu thập
               </h2>
               <p>
-                Để cung cấp dịch vụ quản lý và tự động hóa marketing tốt nhất, Ai Bee Go thu
-                thập các loại dữ liệu sau đây:
+                Để cung cấp dịch vụ quản lý và tự động hóa marketing tốt nhất, Ai Bee Go thu thập
+                các loại dữ liệu sau đây:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
@@ -233,9 +231,9 @@ export default function PrivacyPage() {
                 4. Tích hợp và truyền nhận dữ liệu với nền tảng bên thứ ba
               </h2>
               <p>
-                Ai Bee Go cung cấp các cổng kết nối đến các nền tảng lớn để tự động hóa quy
-                trình làm việc. Bằng việc chủ động cấu hình kết nối, bạn cho phép chúng tôi truyền
-                nhận dữ liệu với:
+                Ai Bee Go cung cấp các cổng kết nối đến các nền tảng lớn để tự động hóa quy trình
+                làm việc. Bằng việc chủ động cấu hình kết nối, bạn cho phép chúng tôi truyền nhận dữ
+                liệu với:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
@@ -338,8 +336,8 @@ export default function PrivacyPage() {
                 7. Quyền của người dùng đối với dữ liệu cá nhân
               </h2>
               <p>
-                Khách hàng của Ai Bee Go được bảo đảm đầy đủ các quyền lợi đối với thông tin
-                cá nhân của mình:
+                Khách hàng của Ai Bee Go được bảo đảm đầy đủ các quyền lợi đối với thông tin cá nhân
+                của mình:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>

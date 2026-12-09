@@ -133,9 +133,7 @@ export default function AttributionPage() {
           <Input
             className="w-full sm:w-[140px]"
             value={filters.utmSource ?? ''}
-            onChange={(e) =>
-              setFilters((f) => ({ ...f, utmSource: e.target.value || undefined }))
-            }
+            onChange={(e) => setFilters((f) => ({ ...f, utmSource: e.target.value || undefined }))}
             placeholder="facebook"
           />
         </div>
@@ -167,7 +165,9 @@ export default function AttributionPage() {
           </Card>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Lead / Đến</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Lead / Đến
+              </CardTitle>
             </CardHeader>
             <CardContent className="text-2xl font-semibold">
               {totals.leads} / {totals.arrived}

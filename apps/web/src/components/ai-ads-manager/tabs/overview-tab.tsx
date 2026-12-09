@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { LoadingState, EmptyState, ErrorState } from '@/components/shared/page-state';
 import type { AdConnectionItem, AdManagerDashboard } from '@/types/ai-ads-manager';
-import { CONNECTION_STATUS_LABEL } from '@/types/ai-ads-manager';
+import { connectionStatusLabel } from '@/types/ai-ads-manager';
 import { formatMoney, formatNum, platformLabel, syncStatusLabel } from '../ads-format';
 import type { AdsSyncJobPublic } from '@marketingspa/shared';
 import { useT } from '@/i18n/i18n-provider';
@@ -102,7 +102,7 @@ export function AdsOverviewTab({
                     {platformLabel(c.provider)}
                     {c.accountName ? ` · ${c.accountName}` : ''}
                   </span>
-                  <Badge variant="secondary">{CONNECTION_STATUS_LABEL[c.status]}</Badge>
+                  <Badge variant="secondary">{connectionStatusLabel(c.status)}</Badge>
                 </div>
               ))
             )}

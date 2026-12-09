@@ -208,7 +208,9 @@ export function formStateFromApiInput(input: BusinessGoalInput): BusinessGoalFor
     totalRevenueManualEnabled: true,
     targetRevenue: rev,
     variableCostPerTransaction:
-      avg > 0 ? Math.round((varRate / 100) * avg) : defaultBusinessGoalFormState.variableCostPerTransaction,
+      avg > 0
+        ? Math.round((varRate / 100) * avg)
+        : defaultBusinessGoalFormState.variableCostPerTransaction,
     totalVariableCostManual: Math.round((rev * varRate) / 100),
     totalVariableCostManualEnabled: true,
     variableCostLines: [],

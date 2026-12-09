@@ -1,10 +1,7 @@
 'use client';
 
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import {
-  CheckContentAdsPanel,
-  type CheckContentAdsInitial,
-} from './check-content-ads-panel';
+import { CheckContentAdsPanel, type CheckContentAdsInitial } from './check-content-ads-panel';
 import type { ContentPolicySnapshot } from '@/lib/facebook-policy-ui';
 import type { FacebookPolicyCheckPayload } from '@/types/content-marketing';
 

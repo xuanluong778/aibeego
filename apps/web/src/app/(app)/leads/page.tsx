@@ -21,7 +21,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { PageHeader } from '@/components/shared/page-header';
 import {
   LeadFilterBar,
@@ -56,7 +61,6 @@ import {
   useAssignLead,
   useDeleteLead,
   useCreateAppointment,
-  useStaleLeads,
   useLeadKanban,
   useLeadSavedViews,
   useCreateLeadSavedView,
@@ -119,7 +123,6 @@ function LeadsPageContent() {
   const { data: branches } = useBranches();
   const { data: leadSourcesData } = useLeadSources();
   const { data: employeesData } = useEmployees();
-  const { data: staleLeads } = useStaleLeads(10);
   const savedViews = useLeadSavedViews();
   const createSavedView = useCreateLeadSavedView();
   const deleteSavedView = useDeleteLeadSavedView();
@@ -224,33 +227,6 @@ function LeadsPageContent() {
     });
   }
 
-  function exportCsv() {
-    const rows = data?.items ?? [];
-    const header = ['name', 'phone', 'status', 'source', 'assigned', 'createdAt'];
-    const lines = [
-      header.join(','),
-      ...rows.map((r) =>
-        [
-          r.name,
-          r.phone ?? '',
-          r.pipelineStatus,
-          r.leadSource?.name ?? '',
-          r.assignedTo?.name ?? '',
-          r.createdAt,
-        ]
-          .map((c) => `"${String(c).replace(/"/g, '""')}"`)
-          .join(','),
-      ),
-    ];
-    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `leads-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   const highlightId = searchParams.get('id');
   useEffect(() => {
     if (highlightId) setDrawerLeadId(highlightId);
@@ -284,8 +260,7 @@ function LeadsPageContent() {
     }
   }, [searchParams]);
 
-  const allSelected =
-    !!data?.items?.length && data.items.every((r) => selectedIds.includes(r.id));
+  const allSelected = !!data?.items?.length && data.items.every((r) => selectedIds.includes(r.id));
 
   return (
     <div className="min-h-full w-full max-w-full overflow-x-hidden space-y-0">
@@ -415,7 +390,9 @@ function LeadsPageContent() {
         <div className="space-y-3">
           {selectedIds.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2">
-              <span className="text-sm font-medium">{t('crm.selectedCount', { count: selectedIds.length })}</span>
+              <span className="text-sm font-medium">
+                {t('crm.selectedCount', { count: selectedIds.length })}
+              </span>
               <Select value={bulkStatus} onValueChange={setBulkStatus}>
                 <SelectTrigger className="h-8 w-[150px]">
                   <SelectValue placeholder={t('crm.changeStatus')} />
@@ -506,9 +483,11 @@ function LeadsPageContent() {
                         }
                       />
                     </TableHead>
-                    {tableColumns.filter((c) => visibleCols.includes(c.key)).map((c) => (
-                      <TableHead key={c.key}>{c.label}</TableHead>
-                    ))}
+                    {tableColumns
+                      .filter((c) => visibleCols.includes(c.key))
+                      .map((c) => (
+                        <TableHead key={c.key}>{c.label}</TableHead>
+                      ))}
                     <TableHead />
                   </TableRow>
                 </TableHeader>
@@ -536,9 +515,7 @@ function LeadsPageContent() {
                       {visibleCols.includes('name') && (
                         <TableCell className="font-medium">{r.name}</TableCell>
                       )}
-                      {visibleCols.includes('phone') && (
-                        <TableCell>{r.phone ?? '—'}</TableCell>
-                      )}
+                      {visibleCols.includes('phone') && <TableCell>{r.phone ?? '—'}</TableCell>}
                       {visibleCols.includes('status') && (
                         <TableCell>
                           <LeadStatusBadge status={r.pipelineStatus} />
@@ -638,7 +615,9 @@ function LeadsPageContent() {
       <Dialog open={!!assignLead} onOpenChange={(o) => !o && setAssignLead(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>{t('crm.assignEmployeeTitle', { name: assignLead?.name ?? '' })}</DialogTitle>
+            <DialogTitle>
+              {t('crm.assignEmployeeTitle', { name: assignLead?.name ?? '' })}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-2">
             <Label>{t('crm.assignee')}</Label>

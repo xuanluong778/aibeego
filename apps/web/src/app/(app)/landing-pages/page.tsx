@@ -89,10 +89,7 @@ export default function LandingPagesOverviewPage() {
 
   return (
     <div>
-      <PageHeader
-        title={t('landingPages.title')}
-        description={t('landingPages.overviewDesc')}
-      />
+      <PageHeader title={t('landingPages.title')} description={t('landingPages.overviewDesc')} />
       <div className="mb-4 flex flex-wrap gap-2">
         <Button asChild>
           <Link href="/landing-pages/create">{t('landingPages.create')}</Link>
@@ -106,7 +103,10 @@ export default function LandingPagesOverviewPage() {
       </div>
       {error ? <p className="text-sm text-red-300">{error}</p> : null}
       {!data && !error ? (
-        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-lp-overview-stats-loading>
+        <div
+          className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          data-lp-overview-stats-loading
+        >
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
@@ -117,10 +117,7 @@ export default function LandingPagesOverviewPage() {
       ) : null}
       {data ? (
         <>
-          <div
-            className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-            data-lp-overview-stats
-          >
+          <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-lp-overview-stats>
             {stats.map((card) => (
               <Link
                 key={card.key}

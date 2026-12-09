@@ -4,7 +4,12 @@
  * Each inserted section retains the exact visual context shown by its preview.
  */
 
-import type { LandingPageBlock, LandingPageBlockType, LandingPageTheme, LandingPageThemeTokens } from '@marketingspa/shared';
+import type {
+  LandingPageBlock,
+  LandingPageBlockType,
+  LandingPageTheme,
+  LandingPageThemeTokens,
+} from '@marketingspa/shared';
 import { LANDING_PAGE_THEME_PRESETS, verifiedBackdropUrl } from '@marketingspa/shared';
 import { finishSectionLibraryTemplate } from './landing-page-section-library-quality';
 import type { SectionLibraryPresentation } from './landing-page-section-library-context';
@@ -89,7 +94,15 @@ export type LpSectionLibraryTemplate = {
 };
 
 function items(
-  rows: Array<{ title: string; description?: string; role?: string; quote?: string; question?: string; answer?: string; imageUrl?: string }>,
+  rows: Array<{
+    title: string;
+    description?: string;
+    role?: string;
+    quote?: string;
+    question?: string;
+    answer?: string;
+    imageUrl?: string;
+  }>,
 ) {
   return rows.map((r, i) => ({
     id: `tpl-item-${i}`,
@@ -103,7 +116,13 @@ function items(
 }
 
 function plans(
-  rows: Array<{ name: string; price: string; period?: string; features: string[]; featured?: boolean }>,
+  rows: Array<{
+    name: string;
+    price: string;
+    period?: string;
+    features: string[];
+    featured?: boolean;
+  }>,
 ) {
   return rows.map((r, i) => ({
     id: `tpl-plan-${i}`,
@@ -122,9 +141,27 @@ function img(n: number) {
 
 function formFields() {
   return [
-    { id: 'tpl-fld-name', name: 'name', label: 'Họ tên', fieldType: 'text' as const, required: true },
-    { id: 'tpl-fld-phone', name: 'phone', label: 'Số điện thoại', fieldType: 'tel' as const, required: true },
-    { id: 'tpl-fld-email', name: 'email', label: 'Email', fieldType: 'email' as const, required: false },
+    {
+      id: 'tpl-fld-name',
+      name: 'name',
+      label: 'Họ tên',
+      fieldType: 'text' as const,
+      required: true,
+    },
+    {
+      id: 'tpl-fld-phone',
+      name: 'phone',
+      label: 'Số điện thoại',
+      fieldType: 'tel' as const,
+      required: true,
+    },
+    {
+      id: 'tpl-fld-email',
+      name: 'email',
+      label: 'Email',
+      fieldType: 'email' as const,
+      required: false,
+    },
   ];
 }
 
@@ -133,18 +170,167 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
   const t: LpSectionLibraryTemplate[] = [];
 
   // —— Hero ×12 ——
-  const heroes: Array<Partial<LpSectionLibraryTemplate> & { id: string; label: string; thumb: LpSectionThumbLayout; patch: Record<string, unknown> }> = [
-    { id: 'hero-01', label: 'Hero centered + CTA', composition: 'centered conversion', thumb: 'hero-centered', patch: { variant: 'centered', headline: 'Xây dựng trang đích chuyển đổi', subheadline: 'Thiết kế rõ ràng, CTA nổi bật, sẵn sàng thu lead.', ctaLabel: 'Bắt đầu ngay', ctaUrl: '#lead-form', spacing: 'lg' } },
-    { id: 'hero-02', label: 'Hero split trái', composition: 'split-left SaaS', thumb: 'hero-split-left', patch: { variant: 'split-left', headline: 'Phần mềm giúp đội sales chốt nhanh hơn', subheadline: 'Tự động hóa follow-up và báo cáo pipeline.', ctaLabel: 'Xem demo', imageUrl: img(0), spacing: 'lg' } },
-    { id: 'hero-03', label: 'Hero split phải', composition: 'split-right product', thumb: 'hero-split-right', patch: { variant: 'split-right', headline: 'Sản phẩm được thiết kế cho trải nghiệm thật', subheadline: 'Hình ảnh nổi bật bên phải, copy bên trái.', ctaLabel: 'Khám phá', imageUrl: img(1), spacing: 'lg' } },
-    { id: 'hero-04', label: 'Hero editorial overlay', composition: 'editorial overlay', thumb: 'hero-overlay', patch: { variant: 'editorial-overlay', headline: 'Câu chuyện thương hiệu trên nền ảnh', subheadline: 'Contrast cao, typography editorial.', ctaLabel: 'Đọc thêm', imageUrl: img(2), spacing: 'lg' } },
-    { id: 'hero-05', label: 'Hero full-bleed', composition: 'full-bleed visual', thumb: 'hero-fullbleed', patch: { variant: 'fullscreen-image', headline: 'Một khung hình — một lời mời', subheadline: 'Full viewport image với CTA rõ.', ctaLabel: 'Đăng ký', imageUrl: img(3), spacing: 'none' } },
-    { id: 'hero-06', label: 'Hero minimal copy', composition: 'minimal', thumb: 'hero-minimal', patch: { variant: 'minimal-copy', headline: 'Ít chữ. Nhiều khoảng trắng.', subheadline: 'Tối giản, tập trung vào một CTA.', ctaLabel: 'Tiếp tục', spacing: 'lg' } },
-    { id: 'hero-07', label: 'Hero floating card', composition: 'floating-card lead', thumb: 'hero-card', patch: { variant: 'floating-card', headline: 'Ưu đãi dành cho bạn', subheadline: 'Card nổi trên nền ảnh — sẵn sàng thu form.', ctaLabel: 'Nhận ưu đãi', imageUrl: img(4), spacing: 'lg' } },
-    { id: 'hero-08', label: 'Hero local business', composition: 'local centered', thumb: 'hero-centered', patch: { variant: 'centered', headline: 'Dịch vụ gần bạn — đặt lịch trong 60 giây', subheadline: 'Phù hợp spa, clinic, cửa hàng địa phương.', ctaLabel: 'Đặt lịch', ctaUrl: '#lead-form', spacing: 'md' } },
-    { id: 'hero-09', label: 'Hero ecommerce', composition: 'ecommerce split', thumb: 'hero-split-left', patch: { variant: 'split-left', headline: 'Bộ sưu tập mới đã mở bán', subheadline: 'Free ship nội thành · Đổi trả 7 ngày.', ctaLabel: 'Mua ngay', imageUrl: img(5), spacing: 'lg' } },
-    { id: 'hero-10', label: 'Hero premium dark tone', composition: 'premium centered', thumb: 'hero-centered', patch: { variant: 'centered', headline: 'Trải nghiệm cao cấp, quy trình minh bạch', subheadline: 'Dành cho dịch vụ premium và tư vấn 1:1.', ctaLabel: 'Tư vấn riêng', spacing: 'lg', background: null } },
-    { id: 'hero-11', label: 'Hero asymmetric visual', composition: 'asymmetric split-right', thumb: 'hero-split-right', patch: { variant: 'split-right', headline: 'Làm chủ quy trình marketing của bạn', subheadline: 'Visual nặng bên phải, copy ngắn bên trái.', ctaLabel: 'Dùng thử', imageUrl: img(6), spacing: 'lg' } },
+  const heroes: Array<
+    Partial<LpSectionLibraryTemplate> & {
+      id: string;
+      label: string;
+      thumb: LpSectionThumbLayout;
+      patch: Record<string, unknown>;
+    }
+  > = [
+    {
+      id: 'hero-01',
+      label: 'Hero centered + CTA',
+      composition: 'centered conversion',
+      thumb: 'hero-centered',
+      patch: {
+        variant: 'centered',
+        headline: 'Xây dựng trang đích chuyển đổi',
+        subheadline: 'Thiết kế rõ ràng, CTA nổi bật, sẵn sàng thu lead.',
+        ctaLabel: 'Bắt đầu ngay',
+        ctaUrl: '#lead-form',
+        spacing: 'lg',
+      },
+    },
+    {
+      id: 'hero-02',
+      label: 'Hero split trái',
+      composition: 'split-left SaaS',
+      thumb: 'hero-split-left',
+      patch: {
+        variant: 'split-left',
+        headline: 'Phần mềm giúp đội sales chốt nhanh hơn',
+        subheadline: 'Tự động hóa follow-up và báo cáo pipeline.',
+        ctaLabel: 'Xem demo',
+        imageUrl: img(0),
+        spacing: 'lg',
+      },
+    },
+    {
+      id: 'hero-03',
+      label: 'Hero split phải',
+      composition: 'split-right product',
+      thumb: 'hero-split-right',
+      patch: {
+        variant: 'split-right',
+        headline: 'Sản phẩm được thiết kế cho trải nghiệm thật',
+        subheadline: 'Hình ảnh nổi bật bên phải, copy bên trái.',
+        ctaLabel: 'Khám phá',
+        imageUrl: img(1),
+        spacing: 'lg',
+      },
+    },
+    {
+      id: 'hero-04',
+      label: 'Hero editorial overlay',
+      composition: 'editorial overlay',
+      thumb: 'hero-overlay',
+      patch: {
+        variant: 'editorial-overlay',
+        headline: 'Câu chuyện thương hiệu trên nền ảnh',
+        subheadline: 'Contrast cao, typography editorial.',
+        ctaLabel: 'Đọc thêm',
+        imageUrl: img(2),
+        spacing: 'lg',
+      },
+    },
+    {
+      id: 'hero-05',
+      label: 'Hero full-bleed',
+      composition: 'full-bleed visual',
+      thumb: 'hero-fullbleed',
+      patch: {
+        variant: 'fullscreen-image',
+        headline: 'Một khung hình — một lời mời',
+        subheadline: 'Full viewport image với CTA rõ.',
+        ctaLabel: 'Đăng ký',
+        imageUrl: img(3),
+        spacing: 'none',
+      },
+    },
+    {
+      id: 'hero-06',
+      label: 'Hero minimal copy',
+      composition: 'minimal',
+      thumb: 'hero-minimal',
+      patch: {
+        variant: 'minimal-copy',
+        headline: 'Ít chữ. Nhiều khoảng trắng.',
+        subheadline: 'Tối giản, tập trung vào một CTA.',
+        ctaLabel: 'Tiếp tục',
+        spacing: 'lg',
+      },
+    },
+    {
+      id: 'hero-07',
+      label: 'Hero floating card',
+      composition: 'floating-card lead',
+      thumb: 'hero-card',
+      patch: {
+        variant: 'floating-card',
+        headline: 'Ưu đãi dành cho bạn',
+        subheadline: 'Card nổi trên nền ảnh — sẵn sàng thu form.',
+        ctaLabel: 'Nhận ưu đãi',
+        imageUrl: img(4),
+        spacing: 'lg',
+      },
+    },
+    {
+      id: 'hero-08',
+      label: 'Hero local business',
+      composition: 'local centered',
+      thumb: 'hero-centered',
+      patch: {
+        variant: 'centered',
+        headline: 'Dịch vụ gần bạn — đặt lịch trong 60 giây',
+        subheadline: 'Phù hợp spa, clinic, cửa hàng địa phương.',
+        ctaLabel: 'Đặt lịch',
+        ctaUrl: '#lead-form',
+        spacing: 'md',
+      },
+    },
+    {
+      id: 'hero-09',
+      label: 'Hero ecommerce',
+      composition: 'ecommerce split',
+      thumb: 'hero-split-left',
+      patch: {
+        variant: 'split-left',
+        headline: 'Bộ sưu tập mới đã mở bán',
+        subheadline: 'Free ship nội thành · Đổi trả 7 ngày.',
+        ctaLabel: 'Mua ngay',
+        imageUrl: img(5),
+        spacing: 'lg',
+      },
+    },
+    {
+      id: 'hero-10',
+      label: 'Hero premium dark tone',
+      composition: 'premium centered',
+      thumb: 'hero-centered',
+      patch: {
+        variant: 'centered',
+        headline: 'Trải nghiệm cao cấp, quy trình minh bạch',
+        subheadline: 'Dành cho dịch vụ premium và tư vấn 1:1.',
+        ctaLabel: 'Tư vấn riêng',
+        spacing: 'lg',
+        background: null,
+      },
+    },
+    {
+      id: 'hero-11',
+      label: 'Hero asymmetric visual',
+      composition: 'asymmetric split-right',
+      thumb: 'hero-split-right',
+      patch: {
+        variant: 'split-right',
+        headline: 'Làm chủ quy trình marketing của bạn',
+        subheadline: 'Visual nặng bên phải, copy ngắn bên trái.',
+        ctaLabel: 'Dùng thử',
+        imageUrl: img(6),
+        spacing: 'lg',
+      },
+    },
   ];
   // hero-12 trimmed to hit exactly 100 templates (listed category sum was 104).
   for (const h of heroes) {
@@ -163,12 +349,55 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
 
   // —— Intro ×6 (Benefits as title bands) ——
   const intros = [
-    { id: 'intro-01', label: 'Intro centered', thumb: 'intro-center' as const, variant: 'minimal-list', headline: 'Vì sao khách hàng chọn chúng tôi', sub: 'Một đoạn mở đầu rõ ràng trước khi vào chi tiết.' },
-    { id: 'intro-02', label: 'Intro left editorial', thumb: 'intro-left' as const, variant: 'editorial-list', headline: 'Câu chuyện bắt đầu từ đây', sub: 'Tone editorial, căn trái, khoảng thở rộng.' },
-    { id: 'intro-03', label: 'Intro + 3 bullets', thumb: 'list-editorial' as const, variant: 'editorial-list', headline: 'Ba điều bạn sẽ nhận được', sub: 'Intro kèm bullet ngắn.', bullets: true },
-    { id: 'intro-04', label: 'Intro SaaS value', thumb: 'intro-center' as const, variant: 'default', headline: 'Một nền tảng. Mọi kênh bán hàng.', sub: 'Giới thiệu value proposition dạng SaaS.' },
-    { id: 'intro-05', label: 'Intro local trust', thumb: 'intro-left' as const, variant: 'minimal-list', headline: 'Hơn 10 năm phục vụ cộng đồng', sub: 'Intro tin cậy cho local business.' },
-    { id: 'intro-06', label: 'Intro conversion hook', thumb: 'intro-center' as const, variant: 'default', headline: 'Sẵn sàng tăng tỷ lệ chuyển đổi?', sub: 'Hook ngắn trước Benefits/Features.' },
+    {
+      id: 'intro-01',
+      label: 'Intro centered',
+      thumb: 'intro-center' as const,
+      variant: 'minimal-list',
+      headline: 'Vì sao khách hàng chọn chúng tôi',
+      sub: 'Một đoạn mở đầu rõ ràng trước khi vào chi tiết.',
+    },
+    {
+      id: 'intro-02',
+      label: 'Intro left editorial',
+      thumb: 'intro-left' as const,
+      variant: 'editorial-list',
+      headline: 'Câu chuyện bắt đầu từ đây',
+      sub: 'Tone editorial, căn trái, khoảng thở rộng.',
+    },
+    {
+      id: 'intro-03',
+      label: 'Intro + 3 bullets',
+      thumb: 'list-editorial' as const,
+      variant: 'editorial-list',
+      headline: 'Ba điều bạn sẽ nhận được',
+      sub: 'Intro kèm bullet ngắn.',
+      bullets: true,
+    },
+    {
+      id: 'intro-04',
+      label: 'Intro SaaS value',
+      thumb: 'intro-center' as const,
+      variant: 'default',
+      headline: 'Một nền tảng. Mọi kênh bán hàng.',
+      sub: 'Giới thiệu value proposition dạng SaaS.',
+    },
+    {
+      id: 'intro-05',
+      label: 'Intro local trust',
+      thumb: 'intro-left' as const,
+      variant: 'minimal-list',
+      headline: 'Hơn 10 năm phục vụ cộng đồng',
+      sub: 'Intro tin cậy cho local business.',
+    },
+    {
+      id: 'intro-06',
+      label: 'Intro conversion hook',
+      thumb: 'intro-center' as const,
+      variant: 'default',
+      headline: 'Sẵn sàng tăng tỷ lệ chuyển đổi?',
+      sub: 'Hook ngắn trước Benefits/Features.',
+    },
   ];
   for (const x of intros) {
     t.push({
@@ -197,14 +426,70 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
   }
 
   // —— Benefits ×8 ——
-  const benefitSpecs: Array<{ id: string; label: string; thumb: LpSectionThumbLayout; variant: string; n: number; composition: string }> = [
-    { id: 'ben-01', label: 'Benefits 3 cards', thumb: 'cards-3', variant: 'icon-grid', n: 3, composition: 'cards grid' },
-    { id: 'ben-02', label: 'Benefits 4 cards', thumb: 'cards-4', variant: 'icon-grid', n: 4, composition: '4-up grid' },
-    { id: 'ben-03', label: 'Benefits image cards', thumb: 'cards-3', variant: 'image-cards', n: 3, composition: 'image cards' },
-    { id: 'ben-04', label: 'Benefits alternating', thumb: 'alternating', variant: 'alternating', n: 3, composition: 'asymmetric alternating' },
-    { id: 'ben-05', label: 'Benefits editorial list', thumb: 'list-editorial', variant: 'editorial-list', n: 4, composition: 'editorial list' },
-    { id: 'ben-06', label: 'Benefits numbered', thumb: 'list-numbered', variant: 'numbered', n: 4, composition: 'numbered list' },
-    { id: 'ben-07', label: 'Benefits minimal', thumb: 'cards-2', variant: 'minimal-list', n: 2, composition: 'minimal 2-col' },
+  const benefitSpecs: Array<{
+    id: string;
+    label: string;
+    thumb: LpSectionThumbLayout;
+    variant: string;
+    n: number;
+    composition: string;
+  }> = [
+    {
+      id: 'ben-01',
+      label: 'Benefits 3 cards',
+      thumb: 'cards-3',
+      variant: 'icon-grid',
+      n: 3,
+      composition: 'cards grid',
+    },
+    {
+      id: 'ben-02',
+      label: 'Benefits 4 cards',
+      thumb: 'cards-4',
+      variant: 'icon-grid',
+      n: 4,
+      composition: '4-up grid',
+    },
+    {
+      id: 'ben-03',
+      label: 'Benefits image cards',
+      thumb: 'cards-3',
+      variant: 'image-cards',
+      n: 3,
+      composition: 'image cards',
+    },
+    {
+      id: 'ben-04',
+      label: 'Benefits alternating',
+      thumb: 'alternating',
+      variant: 'alternating',
+      n: 3,
+      composition: 'asymmetric alternating',
+    },
+    {
+      id: 'ben-05',
+      label: 'Benefits editorial list',
+      thumb: 'list-editorial',
+      variant: 'editorial-list',
+      n: 4,
+      composition: 'editorial list',
+    },
+    {
+      id: 'ben-06',
+      label: 'Benefits numbered',
+      thumb: 'list-numbered',
+      variant: 'numbered',
+      n: 4,
+      composition: 'numbered list',
+    },
+    {
+      id: 'ben-07',
+      label: 'Benefits minimal',
+      thumb: 'cards-2',
+      variant: 'minimal-list',
+      n: 2,
+      composition: 'minimal 2-col',
+    },
   ];
   // ben-08 trimmed for exact 100.
   const benefitCopy = [
@@ -241,13 +526,55 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
 
   // —— Features ×8 ——
   const featureSpecs = [
-    { id: 'feat-01', label: 'Features icon grid', thumb: 'cards-3' as const, variant: 'icon-grid', n: 6 },
-    { id: 'feat-02', label: 'Features 3 image cards', thumb: 'cards-3' as const, variant: 'image-cards', n: 3 },
-    { id: 'feat-03', label: 'Features alternating', thumb: 'alternating' as const, variant: 'alternating', n: 3 },
-    { id: 'feat-04', label: 'Features editorial', thumb: 'list-editorial' as const, variant: 'editorial-list', n: 5 },
-    { id: 'feat-05', label: 'Features numbered', thumb: 'list-numbered' as const, variant: 'numbered', n: 5 },
-    { id: 'feat-06', label: 'Features minimal list', thumb: 'list-editorial' as const, variant: 'minimal-list', n: 4 },
-    { id: 'feat-07', label: 'Features SaaS grid', thumb: 'cards-4' as const, variant: 'icon-grid', n: 4 },
+    {
+      id: 'feat-01',
+      label: 'Features icon grid',
+      thumb: 'cards-3' as const,
+      variant: 'icon-grid',
+      n: 6,
+    },
+    {
+      id: 'feat-02',
+      label: 'Features 3 image cards',
+      thumb: 'cards-3' as const,
+      variant: 'image-cards',
+      n: 3,
+    },
+    {
+      id: 'feat-03',
+      label: 'Features alternating',
+      thumb: 'alternating' as const,
+      variant: 'alternating',
+      n: 3,
+    },
+    {
+      id: 'feat-04',
+      label: 'Features editorial',
+      thumb: 'list-editorial' as const,
+      variant: 'editorial-list',
+      n: 5,
+    },
+    {
+      id: 'feat-05',
+      label: 'Features numbered',
+      thumb: 'list-numbered' as const,
+      variant: 'numbered',
+      n: 5,
+    },
+    {
+      id: 'feat-06',
+      label: 'Features minimal list',
+      thumb: 'list-editorial' as const,
+      variant: 'minimal-list',
+      n: 4,
+    },
+    {
+      id: 'feat-07',
+      label: 'Features SaaS grid',
+      thumb: 'cards-4' as const,
+      variant: 'icon-grid',
+      n: 4,
+    },
   ];
   // feat-08 trimmed for exact 100.
   for (const f of featureSpecs) {
@@ -269,7 +596,9 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
           Array.from({ length: f.n }, (_, i) => ({
             title: `Tính năng ${i + 1}`,
             description: 'Mô tả ngắn gọn về năng lực sản phẩm hoặc dịch vụ.',
-            ...(f.variant === 'image-cards' || f.variant === 'alternating' ? { imageUrl: img(20 + i) } : null),
+            ...(f.variant === 'image-cards' || f.variant === 'alternating'
+              ? { imageUrl: img(20 + i) }
+              : null),
           })),
         ),
       },
@@ -278,12 +607,46 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
 
   // —— Content/Text ×6 ——
   const contents = [
-    { id: 'txt-01', label: 'Content centered essay', thumb: 'intro-center' as const, variant: 'minimal-list' },
-    { id: 'txt-02', label: 'Content left longform', thumb: 'intro-left' as const, variant: 'editorial-list' },
-    { id: 'txt-03', label: 'Content + checklist', thumb: 'list-editorial' as const, variant: 'editorial-list', list: true },
-    { id: 'txt-04', label: 'Content numbered takeaways', thumb: 'list-numbered' as const, variant: 'numbered', list: true },
-    { id: 'txt-05', label: 'Content two pillars', thumb: 'cards-2' as const, variant: 'minimal-list', n: 2 },
-    { id: 'txt-06', label: 'Content three pillars', thumb: 'cards-3' as const, variant: 'default', n: 3 },
+    {
+      id: 'txt-01',
+      label: 'Content centered essay',
+      thumb: 'intro-center' as const,
+      variant: 'minimal-list',
+    },
+    {
+      id: 'txt-02',
+      label: 'Content left longform',
+      thumb: 'intro-left' as const,
+      variant: 'editorial-list',
+    },
+    {
+      id: 'txt-03',
+      label: 'Content + checklist',
+      thumb: 'list-editorial' as const,
+      variant: 'editorial-list',
+      list: true,
+    },
+    {
+      id: 'txt-04',
+      label: 'Content numbered takeaways',
+      thumb: 'list-numbered' as const,
+      variant: 'numbered',
+      list: true,
+    },
+    {
+      id: 'txt-05',
+      label: 'Content two pillars',
+      thumb: 'cards-2' as const,
+      variant: 'minimal-list',
+      n: 2,
+    },
+    {
+      id: 'txt-06',
+      label: 'Content three pillars',
+      thumb: 'cards-3' as const,
+      variant: 'default',
+      n: 3,
+    },
   ];
   for (const c of contents) {
     const n = c.n ?? (c.list ? 4 : 0);
@@ -317,13 +680,55 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
 
   // —— Image + Content ×8 ——
   const imgContent = [
-    { id: 'imgc-01', label: 'Image left + copy', thumb: 'image-left' as const, type: 'Product' as const, variant: 'alternating' },
-    { id: 'imgc-02', label: 'Image right + copy', thumb: 'image-right' as const, type: 'Features' as const, variant: 'alternating' },
-    { id: 'imgc-03', label: 'Image cards trio', thumb: 'cards-3' as const, type: 'Product' as const, variant: 'image-cards' },
-    { id: 'imgc-04', label: 'Hero-like split product', thumb: 'hero-split-left' as const, type: 'Hero' as const, variant: 'split-left' },
-    { id: 'imgc-05', label: 'Hero-like split right', thumb: 'hero-split-right' as const, type: 'Hero' as const, variant: 'split-right' },
-    { id: 'imgc-06', label: 'Editorial image story', thumb: 'alternating' as const, type: 'Features' as const, variant: 'editorial-list' },
-    { id: 'imgc-07', label: 'Product showcase grid', thumb: 'cards-3' as const, type: 'Product' as const, variant: 'image-cards' },
+    {
+      id: 'imgc-01',
+      label: 'Image left + copy',
+      thumb: 'image-left' as const,
+      type: 'Product' as const,
+      variant: 'alternating',
+    },
+    {
+      id: 'imgc-02',
+      label: 'Image right + copy',
+      thumb: 'image-right' as const,
+      type: 'Features' as const,
+      variant: 'alternating',
+    },
+    {
+      id: 'imgc-03',
+      label: 'Image cards trio',
+      thumb: 'cards-3' as const,
+      type: 'Product' as const,
+      variant: 'image-cards',
+    },
+    {
+      id: 'imgc-04',
+      label: 'Hero-like split product',
+      thumb: 'hero-split-left' as const,
+      type: 'Hero' as const,
+      variant: 'split-left',
+    },
+    {
+      id: 'imgc-05',
+      label: 'Hero-like split right',
+      thumb: 'hero-split-right' as const,
+      type: 'Hero' as const,
+      variant: 'split-right',
+    },
+    {
+      id: 'imgc-06',
+      label: 'Editorial image story',
+      thumb: 'alternating' as const,
+      type: 'Features' as const,
+      variant: 'editorial-list',
+    },
+    {
+      id: 'imgc-07',
+      label: 'Product showcase grid',
+      thumb: 'cards-3' as const,
+      type: 'Product' as const,
+      variant: 'image-cards',
+    },
   ];
   // imgc-08 trimmed for exact 100.
   for (const row of imgContent) {
@@ -352,8 +757,16 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
               subheadline: 'Bố cục cân bằng giữa media và thông điệp.',
               spacing: 'lg',
               items: items([
-                { title: 'Điểm nhấn 1', description: 'Mô tả kèm hình minh hoạ.', imageUrl: img(31) },
-                { title: 'Điểm nhấn 2', description: 'Giữ khoảng cách và hierarchy.', imageUrl: img(32) },
+                {
+                  title: 'Điểm nhấn 1',
+                  description: 'Mô tả kèm hình minh hoạ.',
+                  imageUrl: img(31),
+                },
+                {
+                  title: 'Điểm nhấn 2',
+                  description: 'Giữ khoảng cách và hierarchy.',
+                  imageUrl: img(32),
+                },
                 { title: 'Điểm nhấn 3', description: 'CTA rõ ở cuối section.', imageUrl: img(33) },
               ]),
             },
@@ -363,10 +776,34 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
   // —— Gallery ×5 ——
   const galleries = [
     { id: 'gal-01', label: 'Gallery grid', thumb: 'gallery-grid' as const, variant: 'grid', n: 6 },
-    { id: 'gal-02', label: 'Gallery masonry', thumb: 'gallery-mosaic' as const, variant: 'masonry', n: 6 },
-    { id: 'gal-03', label: 'Gallery editorial mosaic', thumb: 'gallery-mosaic' as const, variant: 'editorial-mosaic', n: 5 },
-    { id: 'gal-04', label: 'Gallery featured + grid', thumb: 'gallery-grid' as const, variant: 'featured-plus-grid', n: 5 },
-    { id: 'gal-05', label: 'Gallery default', thumb: 'gallery-grid' as const, variant: 'default', n: 4 },
+    {
+      id: 'gal-02',
+      label: 'Gallery masonry',
+      thumb: 'gallery-mosaic' as const,
+      variant: 'masonry',
+      n: 6,
+    },
+    {
+      id: 'gal-03',
+      label: 'Gallery editorial mosaic',
+      thumb: 'gallery-mosaic' as const,
+      variant: 'editorial-mosaic',
+      n: 5,
+    },
+    {
+      id: 'gal-04',
+      label: 'Gallery featured + grid',
+      thumb: 'gallery-grid' as const,
+      variant: 'featured-plus-grid',
+      n: 5,
+    },
+    {
+      id: 'gal-05',
+      label: 'Gallery default',
+      thumb: 'gallery-grid' as const,
+      variant: 'default',
+      n: 4,
+    },
   ];
   for (const g of galleries) {
     t.push({
@@ -396,12 +833,54 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
 
   // —— Services ×6 (Features/Process framed as services) ——
   const services = [
-    { id: 'svc-01', label: 'Services 3 cards', type: 'Features' as const, thumb: 'cards-3' as const, variant: 'icon-grid', n: 3 },
-    { id: 'svc-02', label: 'Services 4 cards', type: 'Features' as const, thumb: 'cards-4' as const, variant: 'icon-grid', n: 4 },
-    { id: 'svc-03', label: 'Services image cards', type: 'Features' as const, thumb: 'cards-3' as const, variant: 'image-cards', n: 3 },
-    { id: 'svc-04', label: 'Services steps', type: 'Process' as const, thumb: 'process-steps' as const, variant: 'steps', n: 4 },
-    { id: 'svc-05', label: 'Services timeline', type: 'Process' as const, thumb: 'process-steps' as const, variant: 'timeline', n: 4 },
-    { id: 'svc-06', label: 'Services list', type: 'Features' as const, thumb: 'list-editorial' as const, variant: 'editorial-list', n: 5 },
+    {
+      id: 'svc-01',
+      label: 'Services 3 cards',
+      type: 'Features' as const,
+      thumb: 'cards-3' as const,
+      variant: 'icon-grid',
+      n: 3,
+    },
+    {
+      id: 'svc-02',
+      label: 'Services 4 cards',
+      type: 'Features' as const,
+      thumb: 'cards-4' as const,
+      variant: 'icon-grid',
+      n: 4,
+    },
+    {
+      id: 'svc-03',
+      label: 'Services image cards',
+      type: 'Features' as const,
+      thumb: 'cards-3' as const,
+      variant: 'image-cards',
+      n: 3,
+    },
+    {
+      id: 'svc-04',
+      label: 'Services steps',
+      type: 'Process' as const,
+      thumb: 'process-steps' as const,
+      variant: 'steps',
+      n: 4,
+    },
+    {
+      id: 'svc-05',
+      label: 'Services timeline',
+      type: 'Process' as const,
+      thumb: 'process-steps' as const,
+      variant: 'timeline',
+      n: 4,
+    },
+    {
+      id: 'svc-06',
+      label: 'Services list',
+      type: 'Features' as const,
+      thumb: 'list-editorial' as const,
+      variant: 'editorial-list',
+      n: 5,
+    },
   ];
   for (const s of services) {
     t.push({
@@ -432,10 +911,30 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
   // —— Product ×5 ——
   const products = [
     { id: 'prd-01', label: 'Product icon grid', thumb: 'cards-3' as const, variant: 'icon-grid' },
-    { id: 'prd-02', label: 'Product image cards', thumb: 'cards-3' as const, variant: 'image-cards' },
-    { id: 'prd-03', label: 'Product alternating', thumb: 'alternating' as const, variant: 'alternating' },
-    { id: 'prd-04', label: 'Product editorial', thumb: 'list-editorial' as const, variant: 'editorial-list' },
-    { id: 'prd-05', label: 'Product numbered', thumb: 'list-numbered' as const, variant: 'numbered' },
+    {
+      id: 'prd-02',
+      label: 'Product image cards',
+      thumb: 'cards-3' as const,
+      variant: 'image-cards',
+    },
+    {
+      id: 'prd-03',
+      label: 'Product alternating',
+      thumb: 'alternating' as const,
+      variant: 'alternating',
+    },
+    {
+      id: 'prd-04',
+      label: 'Product editorial',
+      thumb: 'list-editorial' as const,
+      variant: 'editorial-list',
+    },
+    {
+      id: 'prd-05',
+      label: 'Product numbered',
+      thumb: 'list-numbered' as const,
+      variant: 'numbered',
+    },
   ];
   for (const p of products) {
     t.push({
@@ -453,7 +952,11 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
         subheadline: 'Hộp sản phẩm sẵn sàng cho landing ecommerce.',
         spacing: 'lg',
         items: items([
-          { title: 'Sản phẩm A', description: 'Mô tả ngắn · giá và CTA ở Inspector.', imageUrl: img(60) },
+          {
+            title: 'Sản phẩm A',
+            description: 'Mô tả ngắn · giá và CTA ở Inspector.',
+            imageUrl: img(60),
+          },
           { title: 'Sản phẩm B', description: 'Điểm khác biệt rõ ràng.', imageUrl: img(61) },
           { title: 'Sản phẩm C', description: 'Phù hợp upsell / cross-sell.', imageUrl: img(62) },
         ]),
@@ -463,11 +966,42 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
 
   // —— Pricing ×6 ——
   const pricing = [
-    { id: 'price-01', label: 'Pricing 3 cards', thumb: 'pricing-3' as const, variant: 'cards', n: 3 },
-    { id: 'price-02', label: 'Pricing comparison', thumb: 'pricing-compare' as const, variant: 'comparison', n: 3 },
-    { id: 'price-03', label: 'Pricing minimal 2', thumb: 'cards-2' as const, variant: 'minimal', n: 2 },
-    { id: 'price-04', label: 'Pricing default', thumb: 'pricing-3' as const, variant: 'default', n: 3 },
-    { id: 'price-05', label: 'Pricing featured middle', thumb: 'pricing-3' as const, variant: 'cards', n: 3, featureMid: true },
+    {
+      id: 'price-01',
+      label: 'Pricing 3 cards',
+      thumb: 'pricing-3' as const,
+      variant: 'cards',
+      n: 3,
+    },
+    {
+      id: 'price-02',
+      label: 'Pricing comparison',
+      thumb: 'pricing-compare' as const,
+      variant: 'comparison',
+      n: 3,
+    },
+    {
+      id: 'price-03',
+      label: 'Pricing minimal 2',
+      thumb: 'cards-2' as const,
+      variant: 'minimal',
+      n: 2,
+    },
+    {
+      id: 'price-04',
+      label: 'Pricing default',
+      thumb: 'pricing-3' as const,
+      variant: 'default',
+      n: 3,
+    },
+    {
+      id: 'price-05',
+      label: 'Pricing featured middle',
+      thumb: 'pricing-3' as const,
+      variant: 'cards',
+      n: 3,
+      featureMid: true,
+    },
     { id: 'price-06', label: 'Pricing 4 tiers', thumb: 'cards-4' as const, variant: 'cards', n: 4 },
   ];
   for (const p of pricing) {
@@ -501,12 +1035,48 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
 
   // —— Testimonials ×6 ——
   const testi = [
-    { id: 'tes-01', label: 'Testimonials cards', thumb: 'quotes-cards' as const, variant: 'cards', n: 3 },
-    { id: 'tes-02', label: 'Quote centered', thumb: 'quote' as const, variant: 'quote-centered', n: 1 },
-    { id: 'tes-03', label: 'Editorial quotes', thumb: 'quotes-cards' as const, variant: 'editorial', n: 3 },
-    { id: 'tes-04', label: 'Portrait quotes', thumb: 'quotes-cards' as const, variant: 'portrait-quotes', n: 3 },
-    { id: 'tes-05', label: 'Metric + quote', thumb: 'stats-row' as const, variant: 'metric-plus-quote', n: 2 },
-    { id: 'tes-06', label: 'Testimonials default', thumb: 'quotes-cards' as const, variant: 'default', n: 3 },
+    {
+      id: 'tes-01',
+      label: 'Testimonials cards',
+      thumb: 'quotes-cards' as const,
+      variant: 'cards',
+      n: 3,
+    },
+    {
+      id: 'tes-02',
+      label: 'Quote centered',
+      thumb: 'quote' as const,
+      variant: 'quote-centered',
+      n: 1,
+    },
+    {
+      id: 'tes-03',
+      label: 'Editorial quotes',
+      thumb: 'quotes-cards' as const,
+      variant: 'editorial',
+      n: 3,
+    },
+    {
+      id: 'tes-04',
+      label: 'Portrait quotes',
+      thumb: 'quotes-cards' as const,
+      variant: 'portrait-quotes',
+      n: 3,
+    },
+    {
+      id: 'tes-05',
+      label: 'Metric + quote',
+      thumb: 'stats-row' as const,
+      variant: 'metric-plus-quote',
+      n: 2,
+    },
+    {
+      id: 'tes-06',
+      label: 'Testimonials default',
+      thumb: 'quotes-cards' as const,
+      variant: 'default',
+      n: 3,
+    },
   ];
   for (const row of testi) {
     t.push({
@@ -537,10 +1107,34 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
 
   // —— Stats ×4 ——
   const stats = [
-    { id: 'stat-01', label: 'Stats 4 metrics', thumb: 'stats-row' as const, variant: 'numbered', n: 4 },
-    { id: 'stat-02', label: 'Stats 3 metrics', thumb: 'stats-row' as const, variant: 'icon-grid', n: 3 },
-    { id: 'stat-03', label: 'Stats + proof quote', thumb: 'stats-row' as const, type: 'Testimonials' as const, variant: 'metric-plus-quote' },
-    { id: 'stat-04', label: 'Stats minimal row', thumb: 'stats-row' as const, variant: 'minimal-list', n: 4 },
+    {
+      id: 'stat-01',
+      label: 'Stats 4 metrics',
+      thumb: 'stats-row' as const,
+      variant: 'numbered',
+      n: 4,
+    },
+    {
+      id: 'stat-02',
+      label: 'Stats 3 metrics',
+      thumb: 'stats-row' as const,
+      variant: 'icon-grid',
+      n: 3,
+    },
+    {
+      id: 'stat-03',
+      label: 'Stats + proof quote',
+      thumb: 'stats-row' as const,
+      type: 'Testimonials' as const,
+      variant: 'metric-plus-quote',
+    },
+    {
+      id: 'stat-04',
+      label: 'Stats minimal row',
+      thumb: 'stats-row' as const,
+      variant: 'minimal-list',
+      n: 4,
+    },
   ];
   for (const s of stats) {
     if (s.type === 'Testimonials') {
@@ -559,7 +1153,11 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
           subheadline: 'Kết quả trung tính — điền số thật của bạn.',
           spacing: 'md',
           items: items([
-            { title: '2.4×', role: 'Tăng trưởng', quote: 'Quy trình rõ ràng giúp đội ngũ chạy nhanh hơn.' },
+            {
+              title: '2.4×',
+              role: 'Tăng trưởng',
+              quote: 'Quy trình rõ ràng giúp đội ngũ chạy nhanh hơn.',
+            },
             { title: '98%', role: 'Hài lòng', quote: 'Hỗ trợ tận tình trong suốt quá trình.' },
           ]),
         },
@@ -595,9 +1193,25 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
   // —— Process ×4 ——
   const processes = [
     { id: 'proc-01', label: 'Process steps', thumb: 'process-steps' as const, variant: 'steps' },
-    { id: 'proc-02', label: 'Process timeline', thumb: 'process-steps' as const, variant: 'timeline' },
-    { id: 'proc-03', label: 'Process default', thumb: 'process-steps' as const, variant: 'default' },
-    { id: 'proc-04', label: 'Process 5 steps', thumb: 'process-steps' as const, variant: 'steps', n: 5 },
+    {
+      id: 'proc-02',
+      label: 'Process timeline',
+      thumb: 'process-steps' as const,
+      variant: 'timeline',
+    },
+    {
+      id: 'proc-03',
+      label: 'Process default',
+      thumb: 'process-steps' as const,
+      variant: 'default',
+    },
+    {
+      id: 'proc-04',
+      label: 'Process 5 steps',
+      thumb: 'process-steps' as const,
+      variant: 'steps',
+      n: 5,
+    },
   ];
   for (const p of processes) {
     const n = p.n ?? 4;
@@ -627,10 +1241,28 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
 
   // —— FAQ ×4 ——
   const faqs = [
-    { id: 'faq-01', label: 'FAQ accordion', thumb: 'faq-list' as const, variant: 'accordion', n: 5 },
-    { id: 'faq-02', label: 'FAQ two-column', thumb: 'faq-list' as const, variant: 'two-column', n: 6 },
+    {
+      id: 'faq-01',
+      label: 'FAQ accordion',
+      thumb: 'faq-list' as const,
+      variant: 'accordion',
+      n: 5,
+    },
+    {
+      id: 'faq-02',
+      label: 'FAQ two-column',
+      thumb: 'faq-list' as const,
+      variant: 'two-column',
+      n: 6,
+    },
     { id: 'faq-03', label: 'FAQ default', thumb: 'faq-list' as const, variant: 'default', n: 4 },
-    { id: 'faq-04', label: 'FAQ compact 3', thumb: 'faq-list' as const, variant: 'accordion', n: 3 },
+    {
+      id: 'faq-04',
+      label: 'FAQ compact 3',
+      thumb: 'faq-list' as const,
+      variant: 'accordion',
+      n: 3,
+    },
   ];
   for (const f of faqs) {
     t.push({
@@ -665,7 +1297,12 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
     { id: 'lead-02', label: 'Form split', thumb: 'form-split' as const, variant: 'split' },
     { id: 'lead-03', label: 'Form compact', thumb: 'form-card' as const, variant: 'compact' },
     { id: 'lead-04', label: 'Form booking', thumb: 'form-card' as const, variant: 'booking' },
-    { id: 'lead-05', label: 'Form floating card', thumb: 'form-card' as const, variant: 'floating-card' },
+    {
+      id: 'lead-05',
+      label: 'Form floating card',
+      thumb: 'form-card' as const,
+      variant: 'floating-card',
+    },
   ];
   for (const l of leads) {
     t.push({
@@ -693,7 +1330,13 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
     { id: 'cta-01', label: 'CTA centered', thumb: 'cta-banner' as const, variant: 'centered' },
     { id: 'cta-02', label: 'CTA split', thumb: 'cta-split' as const, variant: 'split' },
     { id: 'cta-03', label: 'CTA banner', thumb: 'cta-banner' as const, variant: 'banner' },
-    { id: 'cta-04', label: 'CTA image background', thumb: 'cta-banner' as const, variant: 'image-background', image: true },
+    {
+      id: 'cta-04',
+      label: 'CTA image background',
+      thumb: 'cta-banner' as const,
+      variant: 'image-background',
+      image: true,
+    },
   ];
   for (const c of ctas) {
     t.push({
@@ -835,7 +1478,9 @@ function buildCatalog(): LpSectionLibraryTemplate[] {
   return t;
 }
 
-export const LP_SECTION_LIBRARY_TEMPLATES: LpSectionLibraryTemplate[] = buildCatalog().map(finishSectionLibraryTemplate);
+export const LP_SECTION_LIBRARY_TEMPLATES: LpSectionLibraryTemplate[] = buildCatalog().map(
+  finishSectionLibraryTemplate,
+);
 
 export function assertSectionLibraryCount(): number {
   return LP_SECTION_LIBRARY_TEMPLATES.length;
@@ -853,7 +1498,8 @@ export function searchSectionLibraryTemplates(
   return LP_SECTION_LIBRARY_TEMPLATES.filter((t) => {
     if (category !== 'all' && t.category !== category) return false;
     if (!q) return true;
-    const hay = `${t.label} ${t.description} ${t.composition} ${t.tags.join(' ')} ${t.blockType}`.toLowerCase();
+    const hay =
+      `${t.label} ${t.description} ${t.composition} ${t.tags.join(' ')} ${t.blockType}`.toLowerCase();
     return hay.includes(q);
   });
 }
@@ -889,7 +1535,10 @@ export function materializeSectionLibraryTemplate(
         ...(template.presentation ? { presentation: { ...template.presentation } } : {}),
         templateId: template.id,
         theme: template.previewTheme || 'MODERN',
-        themeTokens: { ...(template.previewTokens || LANDING_PAGE_THEME_PRESETS[template.previewTheme || 'MODERN']) },
+        themeTokens: {
+          ...(template.previewTokens ||
+            LANDING_PAGE_THEME_PRESETS[template.previewTheme || 'MODERN']),
+        },
         designFamily: template.designFamily || 'conversion',
       },
     },

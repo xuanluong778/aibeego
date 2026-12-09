@@ -9,8 +9,9 @@ export function ZaloReportsTab() {
   const t = useT();
   const reports = useZaloReports();
 
-  if (reports.isLoading) return <LoadingState label={t('zalo.loadingReports')} />;
-  if (reports.isError) return <ErrorState message={t('zalo.loadReportsFailed')} onRetry={() => reports.refetch()} />;
+  if (reports.isLoading) return <LoadingState message={t('zalo.loadingReports')} />;
+  if (reports.isError)
+    return <ErrorState message={t('zalo.loadReportsFailed')} onRetry={() => reports.refetch()} />;
 
   const totals = (reports.data?.totals ?? {}) as {
     recipients?: number;
@@ -72,7 +73,9 @@ export function ZaloReportsTab() {
               {campaigns.map((c) => (
                 <tr key={c.id} className="border-t">
                   <td className="px-3 py-2 font-medium">{c.name}</td>
-                  <td className="px-3 py-2">{c.channelConnection?.displayName || c.channelConnection?.accountRef}</td>
+                  <td className="px-3 py-2">
+                    {c.channelConnection?.displayName || c.channelConnection?.accountRef}
+                  </td>
                   <td className="px-3 py-2">
                     {c.campaignType === 'TEMPLATE'
                       ? 'ZBS'

@@ -1,5 +1,10 @@
 'use client';
-import {acceptsTextSize, collisionNodes, elementRect, intersects} from './landing-page-no-overlap';
+import {
+  acceptsTextSize,
+  collisionNodes,
+  elementRect,
+  intersects,
+} from './landing-page-no-overlap';
 import { readCanvasElementLayer } from './landing-page-canvas-groups';
 import { resolveSidebarDropTarget } from './landing-page-section-insert-target';
 
@@ -18,15 +23,21 @@ import {
   useState,
   type CSSProperties,
   type DragEvent,
-  type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
-  type TouchEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
 import type { LandingPageFreeLayout, LandingPageTextBoxChrome } from '@marketingspa/shared';
-import { isFloatingTextLayerBlock, AGENCY_PORTFOLIO_RENDERER_VERSION, applyResizeHandle, resizeHandleCursor, textBoxChromeActive, textBoxChromeCss, textBoxHideAttrs } from '@marketingspa/shared';
+import {
+  isFloatingTextLayerBlock,
+  AGENCY_PORTFOLIO_RENDERER_VERSION,
+  applyResizeHandle,
+  resizeHandleCursor,
+  textBoxChromeActive,
+  textBoxChromeCss,
+  textBoxHideAttrs,
+} from '@marketingspa/shared';
 import {
   FreeDragHandle,
   FreeTransformChrome,
@@ -39,14 +50,10 @@ import {
   type FreeResizeHandle,
 } from './landing-page-free-drag';
 import {
-  LP_SIDEBAR_PRESET_MIME,
   readSidebarDragPayload,
   showSidebarDropTarget,
   getSidebarDropTarget,
-  isSidebarFreeLayerPayload,
   isSidebarPresetDrag,
-  parseSidebarPresetPayload,
-  resolveSectionDropMode,
 } from './landing-page-sidebar-dnd';
 import { SectionBackgroundToolbar } from './landing-page-section-background-toolbar';
 import { LandingPageColorPickerPopover } from './landing-page-color-picker-popover';
@@ -61,7 +68,6 @@ import {
   isSectionToolbarElement,
   isTextToolbarTarget,
   itemImageField,
-  lpSelectionKey,
   normalizeClientRect,
   normalizeLpSelectionTarget,
   parseLpSelectionKey,
@@ -96,10 +102,7 @@ export type LandingPageCanvasHandlers = {
   selectedElementIds: string[];
   /** Primary target for toolbar / inspector focus. */
   primarySelectedId: string | null;
-  onSelect: (
-    next: LandingPageCanvasSelection,
-    opts?: LpSelectOptions,
-  ) => void;
+  onSelect: (next: LandingPageCanvasSelection, opts?: LpSelectOptions) => void;
   /** Marquee rubber-band select within a section (empty-area drag). */
   onMarqueeSelect?: (targets: LpSelectionTarget[], opts?: LpSelectOptions) => void;
   isSelected: (target: {
@@ -147,7 +150,9 @@ export type LandingPageCanvasHandlers = {
   /** Builder viewport for free-layout resolve / commit. */
   viewport?: 'desktop' | 'tablet' | 'mobile';
   /** Resolved free layout for a block (null = flow). */
-  getBlockFreeLayout?: (blockId: string) => import('@marketingspa/shared').LandingPageFreeLayout | null;
+  getBlockFreeLayout?: (
+    blockId: string,
+  ) => import('@marketingspa/shared').LandingPageFreeLayout | null;
   /** Commit free-drag drop (one history entry). */
   onFreeLayoutCommit?: (
     blockId: string,
@@ -224,7 +229,10 @@ export type LandingPageCanvasHandlers = {
     element?: LandingPageCanvasElementKey,
   ) => { hasImage: boolean; hasAnyBg: boolean };
   /** Per-element custom class from Inspector Custom Class/CSS. */
-  getElementCustomClass?: (blockId: string, element: LandingPageCanvasElementKey | string) => string;
+  getElementCustomClass?: (
+    blockId: string,
+    element: LandingPageCanvasElementKey | string,
+  ) => string;
   /** Per-element custom CSS declarations → inline style (overrides theme defaults). */
   getElementCustomCssStyle?: (
     blockId: string,
@@ -321,9 +329,7 @@ export function isButtonLikeTextField(field: string): boolean {
     return true;
   }
   return (
-    field.startsWith('planCta:') ||
-    field.startsWith('itemCta:') ||
-    field.startsWith('ctaLabel:')
+    field.startsWith('planCta:') || field.startsWith('itemCta:') || field.startsWith('ctaLabel:')
   );
 }
 
@@ -335,23 +341,23 @@ const TAP_MOVE_PX = 10;
 function isInteractiveCanvasChild(t: HTMLElement | null): boolean {
   if (!t?.closest) return false;
   return Boolean(
-      t.closest('[data-lp-inline-field]') ||
-      t.closest('[data-lp-element-id]') ||
-      t.closest('[data-lp-content-image]') ||
-      t.closest('[data-lp-box-hit]') ||
-      t.closest('[data-lp-form-hit]') ||
-      t.closest('[data-lp-button-hit]') ||
-      t.closest('[data-lp-cta-body]') ||
-      t.closest('[data-lp-grid-cell]') ||
-      t.closest('[data-lp-item-handle]') ||
-      t.closest('[data-lp-floating-toolbar]') ||
-      t.closest('[data-lp-element-vertical-toolbar]') ||
-      t.closest('[data-lp-free-drag-handle]') ||
-      t.closest('[data-lp-section-handle]') ||
-      t.closest('[data-lp-resize-handle]') ||
-      t.closest('[data-lp-rotate-handle]') ||
-      t.closest('[data-lp-inline-editing="1"]') ||
-      t.closest('a[href], button, input, textarea, select'),
+    t.closest('[data-lp-inline-field]') ||
+    t.closest('[data-lp-element-id]') ||
+    t.closest('[data-lp-content-image]') ||
+    t.closest('[data-lp-box-hit]') ||
+    t.closest('[data-lp-form-hit]') ||
+    t.closest('[data-lp-button-hit]') ||
+    t.closest('[data-lp-cta-body]') ||
+    t.closest('[data-lp-grid-cell]') ||
+    t.closest('[data-lp-item-handle]') ||
+    t.closest('[data-lp-floating-toolbar]') ||
+    t.closest('[data-lp-element-vertical-toolbar]') ||
+    t.closest('[data-lp-free-drag-handle]') ||
+    t.closest('[data-lp-section-handle]') ||
+    t.closest('[data-lp-resize-handle]') ||
+    t.closest('[data-lp-rotate-handle]') ||
+    t.closest('[data-lp-inline-editing="1"]') ||
+    t.closest('a[href], button, input, textarea, select'),
   );
 }
 
@@ -385,7 +391,10 @@ export function styleKeyForInlineField(blockId: string, field: string): string {
 export function readInlineTextStyles(
   meta: Record<string, unknown> | null | undefined,
 ): Record<string, LandingPageInlineTextStyle> {
-  const raw = meta && typeof meta === 'object' ? (meta as { inlineTextStyles?: unknown }).inlineTextStyles : null;
+  const raw =
+    meta && typeof meta === 'object'
+      ? (meta as { inlineTextStyles?: unknown }).inlineTextStyles
+      : null;
   if (!raw || typeof raw !== 'object') return {};
   return raw as Record<string, LandingPageInlineTextStyle>;
 }
@@ -441,7 +450,9 @@ export function LandingPagePublicMetaProvider({
     [meta],
   );
   return (
-    <LpPublicRenderMetaContext.Provider value={value}>{children}</LpPublicRenderMetaContext.Provider>
+    <LpPublicRenderMetaContext.Provider value={value}>
+      {children}
+    </LpPublicRenderMetaContext.Provider>
   );
 }
 
@@ -459,16 +470,19 @@ export function elementKeyForField(field: string): LandingPageCanvasElementKey {
   const img = /^itemImage:(.+)$/.exec(field);
   if (img?.[1]) return `item:${img[1]}`;
   // itemTitle:xyz / planName:xyz / fieldLabel:xyz → item:xyz selection
-  const m = /^(?:itemTitle|itemDesc|itemQuestion|itemAnswer|itemQuote|itemAuthor|planName|planPrice|planCta|fieldLabel):(.+)$/.exec(
-    field,
-  );
+  const m =
+    /^(?:itemTitle|itemDesc|itemQuestion|itemAnswer|itemQuote|itemAuthor|planName|planPrice|planCta|fieldLabel):(.+)$/.exec(
+      field,
+    );
   if (m?.[1]) return `item:${m[1]}`;
   const cd = /^countdownCell:(.+)$/.exec(field);
   if (cd?.[1]) return `countdown:${cd[1].toLowerCase()}`;
   return 'section';
 }
 
-export function parseElementKey(raw: string | null | undefined): LandingPageCanvasElementKey | undefined {
+export function parseElementKey(
+  raw: string | null | undefined,
+): LandingPageCanvasElementKey | undefined {
   if (!raw || raw === 'section') return 'section';
   if (raw === 'section-background') return 'section-background';
   if (
@@ -532,9 +546,18 @@ export function useCanvasElementFreeDrag({
     layout,
     mode: 'offset',
     onCommit: (payload) => {
-      if (!handlers?.onElementFreeLayoutCommit) return;
+      if (
+        !handlers?.onElementFreeLayoutCommit ||
+        payload.positionMode !== 'free' ||
+        !payload.freeLayout
+      )
+        return;
       if (!contentHug) {
-        handlers.onElementFreeLayoutCommit(blockId, field, payload);
+        handlers.onElementFreeLayoutCommit(blockId, field, {
+          positionMode: 'free',
+          freeLayout: payload.freeLayout,
+          viewport: payload.viewport,
+        });
         return;
       }
       // Persist x/y/width(/rotate) only — height always follows text content.
@@ -542,8 +565,9 @@ export function useCanvasElementFreeDrag({
       void _h;
       void _rh;
       handlers.onElementFreeLayoutCommit(blockId, field, {
-        ...payload,
+        positionMode: 'free',
         freeLayout: rest,
+        viewport: payload.viewport,
       });
     },
   });
@@ -565,7 +589,10 @@ export function useCanvasElementFreeDrag({
   };
 
   const layer = handlers?.getElementLayer?.(blockId, field);
-  const shellStyleRaw = layer == null ? freeDrag.shellStyle : { ...freeDrag.shellStyle, position: 'relative' as const, zIndex: layer };
+  const shellStyleRaw =
+    layer == null
+      ? freeDrag.shellStyle
+      : { ...freeDrag.shellStyle, position: 'relative' as const, zIndex: layer };
   const shellStyle =
     contentHug && shellStyleRaw
       ? (() => {
@@ -603,11 +630,6 @@ export function useCanvasElementFreeDrag({
     consumePointerUpForDrag,
     showTransformChrome: freeEnabled && selected,
   };
-}
-
-function isTouchLike(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.matchMedia('(hover: none), (pointer: coarse)').matches;
 }
 
 /** Lift spacing utilities off the text node onto the hug wrap so selection hugs glyphs. */
@@ -686,7 +708,13 @@ export function SelectableShell({
         data-lp-block-id={blockId}
         data-lp-design-shell="1"
         data-lp-section-chrome="1"
-        data-lp-floating-text-section={surfaceBlock?.positionMode === 'free' && !surfaceBlock.sectionPlacement && isFloatingTextLayerBlock(surfaceBlock) ? '1' : undefined}
+        data-lp-floating-text-section={
+          surfaceBlock?.positionMode === 'free' &&
+          !surfaceBlock.sectionPlacement &&
+          isFloatingTextLayerBlock(surfaceBlock)
+            ? '1'
+            : undefined
+        }
         data-lp-free-box={freeStyle ? '1' : undefined}
         data-lp-position-mode={freeStyle ? 'free' : 'flow'}
         data-lp-public-free={freeStyle ? '1' : undefined}
@@ -753,21 +781,18 @@ function SelectableShellInteractive({
     (handlers.selection?.blockId === blockId && handlers.selection?.element === 'form');
   const sectionInSelection = Boolean(
     selected ||
-      handlers.isSelected?.({ blockId, element: 'section' }) ||
-      handlers.isSelected?.({ blockId, element: 'section-background' }),
+    handlers.isSelected?.({ blockId, element: 'section' }) ||
+    handlers.isSelected?.({ blockId, element: 'section-background' }),
   );
   const primaryTarget = handlers.primarySelectedId
     ? parseLpSelectionKey(handlers.primarySelectedId)
     : null;
   const isBgSelected = sectionPrimary && selectedElement === 'section-background';
   const isTextFieldSelected = Boolean(
-    primaryTarget &&
-      primaryTarget.blockId === blockId &&
-      isTextToolbarTarget(primaryTarget),
+    primaryTarget && primaryTarget.blockId === blockId && isTextToolbarTarget(primaryTarget),
   );
   const isSectionSelected = sectionPrimary && isSectionToolbarElement(selectedElement);
-  const isSectionMultiChrome =
-    sectionInSelection && !sectionPrimary && !isTextFieldSelected;
+  const isSectionMultiChrome = sectionInSelection && !sectionPrimary && !isTextFieldSelected;
   // Keep existing section toolbar; swap to BG / Image / text toolbar when those targets selected.
   const showToolbar =
     sectionPrimary &&
@@ -807,8 +832,7 @@ function SelectableShellInteractive({
     enabled: freeEnabled,
     // Form selection still free-drags the section shell (LeadForm is the section).
     selected: Boolean(
-      sectionPrimary &&
-        (isSectionLevelElement(selectedElement) || selectedElement === 'form'),
+      sectionPrimary && (isSectionLevelElement(selectedElement) || selectedElement === 'form'),
     ),
     viewport,
     layout,
@@ -1004,7 +1028,13 @@ function SelectableShellInteractive({
       data-lp-position-mode={layout ? 'free' : 'flow'}
       data-lp-selected={sectionPrimary || sectionInSelection ? '1' : '0'}
       data-lp-section-chrome="1"
-      data-lp-floating-text-section={surfaceBlock?.positionMode === 'free' && !surfaceBlock.sectionPlacement && isFloatingTextLayerBlock(surfaceBlock) ? '1' : undefined}
+      data-lp-floating-text-section={
+        surfaceBlock?.positionMode === 'free' &&
+        !surfaceBlock.sectionPlacement &&
+        isFloatingTextLayerBlock(surfaceBlock)
+          ? '1'
+          : undefined
+      }
       data-lp-block-type={(surfaceBlock as { type?: string } | null)?.type}
       data-lp-insert-locked={sectionLocked ? '1' : undefined}
       data-lp-bounding-box={sectionPrimary ? '1' : '0'}
@@ -1020,9 +1050,7 @@ function SelectableShellInteractive({
         freeDrag.shellStyle ||
         // Empty / short flow sections still need a hit target for click + Delete.
         // Prefer persisted style.minHeight so N/S grow sticks after commit.
-        (!layout
-          ? { minHeight: Math.max(56, flowMinHeightPx || 0) }
-          : undefined)
+        (!layout ? { minHeight: Math.max(56, flowMinHeightPx || 0) } : undefined)
       }
       onPointerDown={(e) => {
         if (e.button !== 0) return;
@@ -1047,7 +1075,6 @@ function SelectableShellInteractive({
         if ((e.target as HTMLElement | null)?.closest?.('[data-lp-rotate-handle]')) return;
         e.preventDefault();
         e.stopPropagation();
-        const t = e.target as HTMLElement | null;
         const shiftKey = p.shiftKey;
         // Empty padding always selects section — Nền only via explicit toolbar button.
         handlers.onSelect({ blockId, element: 'section' }, { shiftKey });
@@ -1069,67 +1096,93 @@ function SelectableShellInteractive({
           handlers.onDeselect();
         }
       }}
-      onDragOver={allowReorder || handlers.onInsertSidebarPreset ? (e) => {
-        const types=Array.from(e.dataTransfer.types);
-        if(types.includes(LP_ITEM_MIME))return;
-        if(isSidebarPresetDrag(types)){
-          e.stopPropagation();
-          const payload=readSidebarDragPayload(e.dataTransfer);
-          const root=e.currentTarget.closest<HTMLElement>('[data-lp-canvas-root]');
-          const target=payload && root ? resolveSidebarDropTarget(root,e.currentTarget,payload,e) : null;
-          showSidebarDropTarget(target);
-          e.dataTransfer.dropEffect=target?'copy':'none';
-          if(target)e.preventDefault();
-          return;
-        }
-        if(allowReorder && types.includes(LP_BLOCK_MIME)){
-          e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='move';
-          e.currentTarget.setAttribute('data-lp-drop-over','1');
-        }
-      } : undefined}
-      onDragLeave={(e)=>{
-        if(e.currentTarget.contains(e.relatedTarget as Node|null))return;
-        const hit=document.elementFromPoint(e.clientX,e.clientY);
-        if(hit && e.currentTarget.contains(hit))return;
+      onDragOver={
+        allowReorder || handlers.onInsertSidebarPreset
+          ? (e) => {
+              const types = Array.from(e.dataTransfer.types);
+              if (types.includes(LP_ITEM_MIME)) return;
+              if (isSidebarPresetDrag(types)) {
+                e.stopPropagation();
+                const payload = readSidebarDragPayload(e.dataTransfer);
+                const root = e.currentTarget.closest<HTMLElement>('[data-lp-canvas-root]');
+                const target =
+                  payload && root
+                    ? resolveSidebarDropTarget(root, e.currentTarget, payload, e)
+                    : null;
+                showSidebarDropTarget(target);
+                e.dataTransfer.dropEffect = target ? 'copy' : 'none';
+                if (target) e.preventDefault();
+                return;
+              }
+              if (allowReorder && types.includes(LP_BLOCK_MIME)) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.dataTransfer.dropEffect = 'move';
+                e.currentTarget.setAttribute('data-lp-drop-over', '1');
+              }
+            }
+          : undefined
+      }
+      onDragLeave={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        if (hit && e.currentTarget.contains(hit)) return;
         e.currentTarget.removeAttribute('data-lp-drop-over');
-        if(getSidebarDropTarget()?.sectionId===blockId)showSidebarDropTarget(null);
+        if (getSidebarDropTarget()?.sectionId === blockId) showSidebarDropTarget(null);
       }}
-      onDrop={allowReorder || handlers.onInsertSidebarPreset ? (e)=>{
-        const types=Array.from(e.dataTransfer.types);
-        if(types.includes(LP_ITEM_MIME))return;
-        e.currentTarget.removeAttribute('data-lp-drop-over');
-        if(isSidebarPresetDrag(types)){
-          e.preventDefault();e.stopPropagation();
-          const payload=readSidebarDragPayload(e.dataTransfer);
-          const root=e.currentTarget.closest<HTMLElement>('[data-lp-canvas-root]');
-          const target=payload && root ? resolveSidebarDropTarget(root,e.currentTarget,payload,e) : null;
-          showSidebarDropTarget(null);
-          if(!payload || !target)return;
-          if(payload.kind==='media' && target.frame && handlers.onApplyBlockImage){
-            handlers.onApplyBlockImage(target.frame.blockId,payload.url,target.frame.gridIndex===undefined?undefined:{gridIndex:target.frame.gridIndex});
-            return;
-          }
-          handlers.onInsertSidebarPreset?.(payload,target.position);
-          return;
-        }
-        if(allowReorder && types.includes(LP_BLOCK_MIME)){
-          e.preventDefault();e.stopPropagation();
-          const from=e.dataTransfer.getData(LP_BLOCK_MIME);
-          if(from && from!==blockId)handlers.onReorderBlock(from,blockId);
-        }
-      } : undefined}
+      onDrop={
+        allowReorder || handlers.onInsertSidebarPreset
+          ? (e) => {
+              const types = Array.from(e.dataTransfer.types);
+              if (types.includes(LP_ITEM_MIME)) return;
+              e.currentTarget.removeAttribute('data-lp-drop-over');
+              if (isSidebarPresetDrag(types)) {
+                e.preventDefault();
+                e.stopPropagation();
+                const payload = readSidebarDragPayload(e.dataTransfer);
+                const root = e.currentTarget.closest<HTMLElement>('[data-lp-canvas-root]');
+                const target =
+                  payload && root
+                    ? resolveSidebarDropTarget(root, e.currentTarget, payload, e)
+                    : null;
+                showSidebarDropTarget(null);
+                if (!payload || !target) return;
+                if (payload.kind === 'media' && target.frame && handlers.onApplyBlockImage) {
+                  handlers.onApplyBlockImage(
+                    target.frame.blockId,
+                    payload.url,
+                    target.frame.gridIndex === undefined
+                      ? undefined
+                      : { gridIndex: target.frame.gridIndex },
+                  );
+                  return;
+                }
+                handlers.onInsertSidebarPreset?.(payload, target.position);
+                return;
+              }
+              if (allowReorder && types.includes(LP_BLOCK_MIME)) {
+                e.preventDefault();
+                e.stopPropagation();
+                const from = e.dataTransfer.getData(LP_BLOCK_MIME);
+                if (from && from !== blockId) handlers.onReorderBlock(from, blockId);
+              }
+            }
+          : undefined
+      }
       className={
         (isSectionSelected
           ? `relative z-[1] outline outline-2 ${buttonLike ? 'outline-offset-0' : 'outline-offset-2'} ${isBgSelected ? 'outline-violet-500/90' : 'outline-[#F97316]/90'} data-[lp-free-dragging=1]:outline-dashed data-[lp-free-dragging=1]:outline-blue-700 data-[lp-preset-drop=1]:outline-dashed data-[lp-preset-drop=1]:outline-violet-500`
           : isSectionMultiChrome
             ? `relative z-[1] outline outline-1 outline-dashed ${buttonLike ? 'outline-offset-0' : 'outline-offset-2'} outline-[#F97316]/55 data-[lp-preset-drop=1]:outline-dashed data-[lp-preset-drop=1]:outline-violet-500`
-          : `relative cursor-pointer ${buttonLike ? 'outline-offset-0' : 'outline-offset-2'} [@media(hover:hover)]:hover:outline [@media(hover:hover)]:hover:outline-1 [@media(hover:hover)]:hover:outline-dashed [@media(hover:hover)]:hover:outline-[#F97316]/45 data-[lp-drop-over=1]:outline data-[lp-drop-over=1]:outline-2 data-[lp-drop-over=1]:outline-dashed data-[lp-drop-over=1]:outline-[#F97316]/70 data-[lp-preset-drop=1]:outline-violet-500 data-[lp-preset-drop=1]:bg-violet-500/5`) +
+            : `relative cursor-pointer ${buttonLike ? 'outline-offset-0' : 'outline-offset-2'} [@media(hover:hover)]:hover:outline [@media(hover:hover)]:hover:outline-1 [@media(hover:hover)]:hover:outline-dashed [@media(hover:hover)]:hover:outline-[#F97316]/45 data-[lp-drop-over=1]:outline data-[lp-drop-over=1]:outline-2 data-[lp-drop-over=1]:outline-dashed data-[lp-drop-over=1]:outline-[#F97316]/70 data-[lp-preset-drop=1]:outline-violet-500 data-[lp-preset-drop=1]:bg-violet-500/5`) +
         ' before:pointer-events-none after:pointer-events-none data-[lp-drop-edge=before]:before:absolute data-[lp-drop-edge=before]:before:inset-x-2 data-[lp-drop-edge=before]:before:top-0 data-[lp-drop-edge=before]:before:z-20 data-[lp-drop-edge=before]:before:h-1 data-[lp-drop-edge=before]:before:rounded-full data-[lp-drop-edge=before]:before:bg-violet-500 data-[lp-drop-edge=before]:before:content-[""] data-[lp-drop-edge=after]:after:absolute data-[lp-drop-edge=after]:after:inset-x-2 data-[lp-drop-edge=after]:after:bottom-0 data-[lp-drop-edge=after]:after:z-20 data-[lp-drop-edge=after]:after:h-1 data-[lp-drop-edge=after]:after:rounded-full data-[lp-drop-edge=after]:after:bg-violet-500 data-[lp-drop-edge=after]:after:content-[""] data-[lp-drop-edge=inside]:bg-violet-500/10 data-[lp-drop-edge=inside]:outline data-[lp-drop-edge=inside]:outline-2 data-[lp-drop-edge=inside]:outline-dashed data-[lp-drop-edge=inside]:outline-violet-500' +
         (buttonLike && !layout ? ' w-fit max-w-full' : '') +
         (buttonLike ? ' leading-none' : '') +
         (designClassName ? ` ${designClassName}` : '')
       }
-      data-lp-selection-target={isBgSelected ? 'section-background' : sectionPrimary ? 'section' : undefined}
+      data-lp-selection-target={
+        isBgSelected ? 'section-background' : sectionPrimary ? 'section' : undefined
+      }
       data-lp-section-drop-slot="1"
     >
       {sectionPrimary ? (
@@ -1232,9 +1285,7 @@ function SelectableShellInteractive({
           onAi={() => handlers.onAi(blockId)}
           onDelete={() => handlers.onDelete(blockId)}
           onReplaceImage={() => handlers.onReplaceImage(blockId)}
-          onBackground={() =>
-            handlers.onSelect({ blockId, element: 'section-background' })
-          }
+          onBackground={() => handlers.onSelect({ blockId, element: 'section-background' })}
           onDeselect={() => handlers.onDeselect()}
           onDragStart={(e) => {
             if (sectionLocked) {
@@ -1317,9 +1368,7 @@ function SelectableShellInteractive({
       <div
         data-lp-section-content="1"
         className={
-          bgMeta.hasImage
-            ? 'relative z-[1] [&>section]:![background-image:none]'
-            : 'relative z-[1]'
+          bgMeta.hasImage ? 'relative z-[1] [&>section]:![background-image:none]' : 'relative z-[1]'
         }
       >
         <SectionSettingsStack block={surfaceBlock} fallback={surfaceFallback}>
@@ -1494,7 +1543,7 @@ function isLeadFormInteractiveTarget(t: HTMLElement | null): boolean {
   // Inputs / editable labels — keep for typing. Empty chrome / padding is free to drag.
   return Boolean(
     t.closest('[data-lp-inline-field],[data-lp-inline-editing="1"]') ||
-      t.closest('input, textarea, select, button, a, label'),
+    t.closest('input, textarea, select, button, a, label'),
   );
 }
 
@@ -1533,14 +1582,14 @@ export function ElementChrome({
   const layoutField = selectField ? `__element:${selectField}` : `__element:${element}`;
   const selected = Boolean(
     handlers &&
-      (handlers.isSelected?.({ blockId, element, field: selectField }) ??
-        (handlers.selection?.blockId === blockId &&
-          handlers.selection.element === element &&
-          (handlers.selection.field || undefined) === (selectField || undefined))),
+    (handlers.isSelected?.({ blockId, element, field: selectField }) ??
+      (handlers.selection?.blockId === blockId &&
+        handlers.selection.element === element &&
+        (handlers.selection.field || undefined) === (selectField || undefined))),
   );
   const isPrimary = Boolean(
     handlers &&
-      (handlers.isPrimarySelected?.({ blockId, element, field: selectField }) ?? selected),
+    (handlers.isPrimarySelected?.({ blockId, element, field: selectField }) ?? selected),
   );
   const {
     freeDrag,
@@ -1561,6 +1610,7 @@ export function ElementChrome({
   const customCssStyle =
     handlers?.getElementCustomCssStyle?.(blockId, element) ??
     readElementCustomCssStyle(blockStyle, element);
+  const pointerRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
   if (!handlers) {
     return (
@@ -1570,14 +1620,23 @@ export function ElementChrome({
         data-lp-element-field={selectField || undefined}
         data-lp-free-child={shellStyle ? '1' : undefined}
         data-lp-free-mode={shellStyle ? 'offset' : undefined}
-        style={{ ...(shellStyle || {}), ...customCssStyle, ...(readCanvasElementLayer(blockStyle, blockId, layoutField) != null ? { position: 'relative', zIndex: readCanvasElementLayer(blockStyle, blockId, layoutField) } : {}) }}
+        style={{
+          ...(shellStyle || {}),
+          ...customCssStyle,
+          ...(readCanvasElementLayer(blockStyle, blockId, layoutField) != null
+            ? {
+                position: 'relative',
+                zIndex: readCanvasElementLayer(blockStyle, blockId, layoutField),
+              }
+            : {}),
+        }}
         className={`${
-        kind === 'button' || kind === 'text'
-          ? 'inline-block max-w-full'
-          : kind === 'box'
-            ? 'relative inline-flex max-w-full'
-            : 'relative'
-      } ${className}`}
+          kind === 'button' || kind === 'text'
+            ? 'inline-block max-w-full'
+            : kind === 'box'
+              ? 'relative inline-flex max-w-full'
+              : 'relative'
+        } ${className}`}
       >
         {children}
       </div>
@@ -1585,12 +1644,7 @@ export function ElementChrome({
   }
 
   const cursor =
-    kind === 'text'
-      ? 'cursor-text'
-      : kind === 'button'
-        ? 'cursor-pointer'
-        : 'cursor-pointer';
-  const pointerRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+    kind === 'text' ? 'cursor-text' : kind === 'button' ? 'cursor-pointer' : 'cursor-pointer';
 
   return (
     <div
@@ -1619,7 +1673,11 @@ export function ElementChrome({
             : '[@media(hover:hover)]:hover:outline [@media(hover:hover)]:hover:outline-1 [@media(hover:hover)]:hover:outline-dashed [@media(hover:hover)]:hover:outline-[#F97316]/40'
       } ${className}${elementClass ? ` ${elementClass}` : ''}`}
       onPointerDown={(e) => {
-        if ((e.target as HTMLElement | null)?.closest?.('[data-lp-resize-handle],[data-lp-rotate-handle]')) {
+        if (
+          (e.target as HTMLElement | null)?.closest?.(
+            '[data-lp-resize-handle],[data-lp-rotate-handle]',
+          )
+        ) {
           e.stopPropagation();
           return;
         }
@@ -1711,7 +1769,9 @@ function scaleLineHeightValue(
     if (base > 0 && base <= 4) return base;
     return Math.round(base * scale * 100) / 100;
   }
-  const m = String(base).trim().match(/^([\d.]+)(px|rem|em)?$/i);
+  const m = String(base)
+    .trim()
+    .match(/^([\d.]+)(px|rem|em)?$/i);
   if (!m) return base;
   const n = parseFloat(m[1]!);
   if (!Number.isFinite(n)) return base;
@@ -1727,7 +1787,6 @@ function scaleLineHeightValue(
 function HeadingBoxResizeChrome({
   width,
   height,
-  freeOffset,
   wrapRef,
   textRef,
   baseFontSize,
@@ -1861,7 +1920,9 @@ function HeadingBoxResizeChrome({
     const scale = s.canvasScale > 0 ? s.canvasScale : 1;
     const dx = (s.pendingX - s.startX) / scale;
     const dy = (s.pendingY - s.startY) / scale;
-    const previousFont=s.lastFont,previousLineHeight=s.lastLineHeight,previousScaleTypography=s.scaleTypography;
+    const previousFont = s.lastFont,
+      previousLineHeight = s.lastLineHeight,
+      previousScaleTypography = s.scaleTypography;
     const corner = isHeadingCornerHandle(s.handle);
     const sideEW = s.handle === 'e' || s.handle === 'w';
     const minH = Math.max(28, s.minContentH);
@@ -1936,16 +1997,24 @@ function HeadingBoxResizeChrome({
     }
 
     if (nextX + nextW > s.right) {
-      if(s.handle.includes('w'))nextX=s.right-nextW;
-      else nextW=Math.max(80,s.right-nextX);
+      if (s.handle.includes('w')) nextX = s.right - nextW;
+      else nextW = Math.max(80, s.right - nextX);
     }
-    if(nextX<s.minX){nextW-=s.minX-nextX;nextX=s.minX;}
-    if(nextY<s.minY)nextY=s.minY;
-    const wrap=wrapRef.current, text=textRef.current;
-    const beforeWrap=wrap.style.cssText,beforeText=text?.style.cssText;
+    if (nextX < s.minX) {
+      nextW -= s.minX - nextX;
+      nextX = s.minX;
+    }
+    if (nextY < s.minY) nextY = s.minY;
+    const wrap = wrapRef.current,
+      text = textRef.current;
+    const beforeWrap = wrap.style.cssText,
+      beforeText = text?.style.cssText;
     applyLiveBox(nextW, nextH, nextX, nextY, typography);
     const contentH = measureTextHeight(s.canvasScale);
-    if(sideEW){nextH=Math.max(28,contentH+4);applyLiveBox(nextW,nextH,nextX,nextY,typography);}
+    if (sideEW) {
+      nextH = Math.max(28, contentH + 4);
+      applyLiveBox(nextW, nextH, nextX, nextY, typography);
+    }
     if (nextH < contentH) {
       if (s.handle.includes('n')) nextY -= contentH - nextH;
       if (nextY < 0) nextY = 0;
@@ -1954,17 +2023,28 @@ function HeadingBoxResizeChrome({
     }
     // Inline boxes in a centred parent acquire a new natural left when their
     // width changes. Compensate that reflow so the grabbed edge stays anchored.
-    let committedX=nextX,committedY=nextY;
-    const surface=s.sectionEl?.getBoundingClientRect();
-    if(surface){
-      const actual=wrap.getBoundingClientRect();
-      committedX+=(surface.left+(s.baseLeft+nextX)*scale-actual.left)/scale;
-      committedY+=(surface.top+(s.baseTop+nextY)*scale-actual.top)/scale;
-      applyLiveBox(nextW,nextH,committedX,committedY,typography);
+    let committedX = nextX,
+      committedY = nextY;
+    const surface = s.sectionEl?.getBoundingClientRect();
+    if (surface) {
+      const actual = wrap.getBoundingClientRect();
+      committedX += (surface.left + (s.baseLeft + nextX) * scale - actual.left) / scale;
+      committedY += (surface.top + (s.baseTop + nextY) * scale - actual.top) / scale;
+      applyLiveBox(nextW, nextH, committedX, committedY, typography);
     }
-    if(wrap.closest('[data-lp-non-overlap="1"]') && (collisionNodes(wrap).some(n=>intersects(elementRect(wrap),elementRect(n),1)) || (nextX<s.minX-1||nextY<s.minY-1||nextX+nextW>s.right+1||nextY+nextH>s.bottom+1))) {
-      wrap.style.cssText=beforeWrap;if(text&&beforeText!==undefined)text.style.cssText=beforeText;
-      s.lastFont=previousFont;s.lastLineHeight=previousLineHeight;s.scaleTypography=previousScaleTypography;
+    if (
+      wrap.closest('[data-lp-non-overlap="1"]') &&
+      (collisionNodes(wrap).some((n) => intersects(elementRect(wrap), elementRect(n), 1)) ||
+        nextX < s.minX - 1 ||
+        nextY < s.minY - 1 ||
+        nextX + nextW > s.right + 1 ||
+        nextY + nextH > s.bottom + 1)
+    ) {
+      wrap.style.cssText = beforeWrap;
+      if (text && beforeText !== undefined) text.style.cssText = beforeText;
+      s.lastFont = previousFont;
+      s.lastLineHeight = previousLineHeight;
+      s.scaleTypography = previousScaleTypography;
       return;
     }
     s.lastW = nextW;
@@ -1999,20 +2079,26 @@ function HeadingBoxResizeChrome({
     const rect = wrap.getBoundingClientRect();
     const textRect = textEl?.getBoundingClientRect();
     const scaleSafe = scale > 0.05 ? scale : 1;
-    const startW = Math.max(80,Math.round(rect.width/scaleSafe));
-    const paintedH = Math.max(28,Math.round((textRect?.height||0)/scaleSafe));
-    const startH = Math.max(28,Math.round(rect.height/scaleSafe));
+    const startW = Math.max(80, Math.round(rect.width / scaleSafe));
+    const paintedH = Math.max(28, Math.round((textRect?.height || 0) / scaleSafe));
+    const startH = Math.max(28, Math.round(rect.height / scaleSafe));
     const matrix = new DOMMatrixReadOnly(getComputedStyle(wrap).transform);
-    const originX = matrix.m41, originY = matrix.m42;
-    const sectionEl = wrap.closest<HTMLElement>('[data-lp-item-id]') || wrap.closest<HTMLElement>('[data-lp-section-chrome="1"]') || wrap.closest<HTMLElement>('[data-lp-block-slot]') || wrap.closest<HTMLElement>('[data-lp-canvas-root]');
+    const originX = matrix.m41,
+      originY = matrix.m42;
+    const sectionEl =
+      wrap.closest<HTMLElement>('[data-lp-item-id]') ||
+      wrap.closest<HTMLElement>('[data-lp-section-chrome="1"]') ||
+      wrap.closest<HTMLElement>('[data-lp-block-slot]') ||
+      wrap.closest<HTMLElement>('[data-lp-canvas-root]');
     const sectionRect = sectionEl?.getBoundingClientRect();
-    const baseLeft=sectionRect?(rect.left-sectionRect.left)/scaleSafe-originX:0;
-    const baseTop=sectionRect?(rect.top-sectionRect.top)/scaleSafe-originY:0;
-    const minX=-baseLeft,minY=-baseTop;
-    const right=sectionRect?sectionRect.width/scaleSafe-baseLeft:1200;
-    const bottom=sectionRect?sectionRect.height/scaleSafe-baseTop:2400;
-    const maxW=Math.max(80,right-minX),maxH=Math.max(28,bottom-minY);
-
+    const baseLeft = sectionRect ? (rect.left - sectionRect.left) / scaleSafe - originX : 0;
+    const baseTop = sectionRect ? (rect.top - sectionRect.top) / scaleSafe - originY : 0;
+    const minX = -baseLeft,
+      minY = -baseTop;
+    const right = sectionRect ? sectionRect.width / scaleSafe - baseLeft : 1200;
+    const bottom = sectionRect ? sectionRect.height / scaleSafe - baseTop : 2400;
+    const maxW = Math.max(80, right - minX),
+      maxH = Math.max(28, bottom - minY);
 
     let startFont = baseFontSize && baseFontSize > 0 ? baseFontSize : 0;
     if (!startFont && textEl) {
@@ -2050,8 +2136,15 @@ function HeadingBoxResizeChrome({
       canvasScale: scale,
       maxW,
       maxH,
-      minX,minY,right,bottom,baseLeft,baseTop,sectionEl,
-      originalWrapCss:wrap.style.cssText,originalTextCss:textEl?.style.cssText||'',
+      minX,
+      minY,
+      right,
+      bottom,
+      baseLeft,
+      baseTop,
+      sectionEl,
+      originalWrapCss: wrap.style.cssText,
+      originalTextCss: textEl?.style.cssText || '',
       startFont,
       startLineHeight,
       scaleTypography: isHeadingCornerHandle(handle),
@@ -2076,9 +2169,7 @@ function HeadingBoxResizeChrome({
       startH,
       originX,
       originY,
-      isHeadingCornerHandle(handle)
-        ? { fontSize: startFont, lineHeight: startLineHeight }
-        : null,
+      isHeadingCornerHandle(handle) ? { fontSize: startFont, lineHeight: startLineHeight } : null,
     );
 
     const pointerId = e.pointerId;
@@ -2125,9 +2216,16 @@ function HeadingBoxResizeChrome({
       if (liveText) {
         liveText.style.removeProperty('width');
         liveText.style.removeProperty('max-width');
-        if(s.scaleTypography){liveText.style.removeProperty('font-size');liveText.style.removeProperty('line-height');}
+        if (s.scaleTypography) {
+          liveText.style.removeProperty('font-size');
+          liveText.style.removeProperty('line-height');
+        }
       }
-      if (!commit) {el.style.cssText=s.originalWrapCss;if(liveText)liveText.style.cssText=s.originalTextCss;return;}
+      if (!commit) {
+        el.style.cssText = s.originalWrapCss;
+        if (liveText) liveText.style.cssText = s.originalTextCss;
+        return;
+      }
       onCommitBox({
         width: s.lastW,
         height: s.lastH,
@@ -2158,9 +2256,15 @@ function HeadingBoxResizeChrome({
       finish(ev, false);
     };
     const onBlur = () => finish(undefined, false);
-    const onKey = (ev: globalThis.KeyboardEvent) => {if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();finish(undefined,false);}};
+    const onKey = (ev: globalThis.KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        ev.stopPropagation();
+        finish(undefined, false);
+      }
+    };
     const onLostCapture = (ev: Event) => {
-      const pe = ev as PointerEvent;
+      const pe = ev as globalThis.PointerEvent;
       if (pe.pointerId != null && pe.pointerId !== pointerId) return;
       if (ended) return;
       finish(pe, true);
@@ -2296,12 +2400,10 @@ export function InlineEditable({
     );
   const selected = Boolean(
     handlers?.isSelected?.({ blockId, element, field }) ??
-      (sel?.blockId === blockId &&
-        (sel?.field === field || (!sel?.field && sel.element === element && !nestedTextField))),
+    (sel?.blockId === blockId &&
+      (sel?.field === field || (!sel?.field && sel.element === element && !nestedTextField))),
   );
-  const isPrimary = Boolean(
-    handlers?.isPrimarySelected?.({ blockId, element, field }) ?? selected,
-  );
+  const isPrimary = Boolean(handlers?.isPrimarySelected?.({ blockId, element, field }) ?? selected);
   const hidden = Boolean(handlers?.isTextElementHidden?.(blockId, field));
   const locked = Boolean(handlers?.isTextElementLocked?.(blockId, field));
   const publicMeta = useLpPublicRenderMeta();
@@ -2321,16 +2423,16 @@ export function InlineEditable({
   });
   const isHeadingField = textRole === 'heading' || field === 'headline';
   /** Text/content boxes (not buttons/labels) get 8-handle resize chrome when selected. */
-  const isTextBoxResizable =
-    !fillParent && textRole !== 'button' && textRole !== 'form-label';
+  const isTextBoxResizable = !fillParent && textRole !== 'button' && textRole !== 'form-label';
   const boxWidthEarly =
     typeof textStyle?.width === 'number' && textStyle.width > 0 ? textStyle.width : undefined;
 
   const mergeFieldStyle = (extra?: CSSProperties): CSSProperties => {
     // Theme/base → custom CSS → toolbar textStyle (toolbar color must win).
-    const fromToolbar = mergeTextStyle(undefined, textStyle, {
-      widthOnWrapOnly: isTextBoxResizable && Boolean(boxWidthEarly),
-    }) || {};
+    const fromToolbar =
+      mergeTextStyle(undefined, textStyle, {
+        widthOnWrapOnly: isTextBoxResizable && Boolean(boxWidthEarly),
+      }) || {};
     const merged: CSSProperties = {
       ...(style || {}),
       ...customCssStyle,
@@ -2464,7 +2566,9 @@ export function InlineEditable({
         data-lp-element-id={`${blockId}::${element}`}
         data-lp-element-kind="text"
         data-lp-field-anchor={field}
-        data-lp-inline-field={publicMeta?.rendererVersion === AGENCY_PORTFOLIO_RENDERER_VERSION ? field : undefined}
+        data-lp-inline-field={
+          publicMeta?.rendererVersion === AGENCY_PORTFOLIO_RENDERER_VERSION ? field : undefined
+        }
       >
         {value}
       </Comp>
@@ -2473,12 +2577,19 @@ export function InlineEditable({
       typeof textStyle?.width === 'number' && textStyle.width > 0 ? textStyle.width : undefined;
     const pubHeight =
       typeof textStyle?.height === 'number' && textStyle.height > 0 ? textStyle.height : undefined;
-    if (!freeStyle && !textBoxChromeActive(textStyle?.box) && !pubWidth && !pubHeight && readCanvasElementLayer(blockStyle, blockId, field) == null) return node;
+    if (
+      !freeStyle &&
+      !textBoxChromeActive(textStyle?.box) &&
+      !pubWidth &&
+      !pubHeight &&
+      readCanvasElementLayer(blockStyle, blockId, field) == null
+    )
+      return node;
     return (
       <span
         data-lp-text-box="1"
         data-lp-text-hug="1"
-        data-lp-size-accepted={acceptsTextSize(blockStyle,field)?'1':undefined}
+        data-lp-size-accepted={acceptsTextSize(blockStyle, field) ? '1' : undefined}
         data-lp-heading-resize={isTextBoxResizable ? '1' : undefined}
         data-lp-heading-width-locked={pubWidth ? '1' : undefined}
         data-lp-heading-height-locked={pubHeight ? '1' : undefined}
@@ -2487,7 +2598,12 @@ export function InlineEditable({
         data-lp-free-id={freeStyle ? `${blockId}::${field}` : undefined}
         style={{
           ...freeStyle,
-          ...(readCanvasElementLayer(blockStyle, blockId, field) != null ? { position: 'relative', zIndex: readCanvasElementLayer(blockStyle, blockId, field) } as CSSProperties : {}),
+          ...(readCanvasElementLayer(blockStyle, blockId, field) != null
+            ? ({
+                position: 'relative',
+                zIndex: readCanvasElementLayer(blockStyle, blockId, field),
+              } as CSSProperties)
+            : {}),
           ...(boxCss as CSSProperties),
           ...(pubWidth
             ? ({ ['--lp-text-box-width' as string]: `${pubWidth}px` } as CSSProperties)
@@ -2566,8 +2682,7 @@ export function InlineEditable({
       : undefined;
 
   const headingLevel = textStyle?.headingLevel;
-  const allowHeadingTag =
-    textRole !== 'button' && textRole !== 'form-label' && textRole !== 'cta';
+  const allowHeadingTag = textRole !== 'button' && textRole !== 'form-label' && textRole !== 'cta';
   const ResolvedTag =
     allowHeadingTag && headingLevel && headingLevel >= 1 && headingLevel <= 6
       ? (`h${headingLevel}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6')
@@ -2577,13 +2692,10 @@ export function InlineEditable({
   // Previously gated to heading/headline only — other text showed selection outline
   // but no handles, so mouse drag resize looked broken.
   const showTextBoxResize =
-    Boolean(handlers) &&
-    isTextBoxResizable &&
-    isPrimary &&
-    !locked &&
-    !editing;
+    Boolean(handlers) && isTextBoxResizable && isPrimary && !locked && !editing;
   const textShellStyle = elementFreeDrag.shellStyle;
-  const boxWidth = typeof textStyle?.width === 'number' && textStyle.width > 0 ? textStyle.width : undefined;
+  const boxWidth =
+    typeof textStyle?.width === 'number' && textStyle.width > 0 ? textStyle.width : undefined;
   const boxHeight =
     typeof textStyle?.height === 'number' && textStyle.height > 0 ? textStyle.height : undefined;
 
@@ -2614,9 +2726,7 @@ export function InlineEditable({
     <span
       ref={bindWrapRef}
       className={
-        (fillParent
-          ? 'relative flex h-full w-full min-w-0'
-          : 'relative inline-block align-top') +
+        (fillParent ? 'relative flex h-full w-full min-w-0' : 'relative inline-block align-top') +
         (wrapSpacingClassName ? ` ${wrapSpacingClassName}` : '') +
         (textBoxChromeOutline ? ` ${textBoxChromeOutline}` : '') +
         (isPrimary && handlers ? ' z-[8] overflow-visible' : '')
@@ -2626,7 +2736,7 @@ export function InlineEditable({
       data-lp-heading-resize={isTextBoxResizable ? '1' : undefined}
       data-lp-heading-auto-height={isTextBoxResizable && !boxHeight ? '1' : undefined}
       data-lp-text-hug="1"
-        data-lp-size-accepted={acceptsTextSize(blockStyle,field)?'1':undefined}
+      data-lp-size-accepted={acceptsTextSize(blockStyle, field) ? '1' : undefined}
       data-lp-heading-width-locked={boxWidth ? '1' : undefined}
       data-lp-heading-height-locked={boxHeight ? '1' : undefined}
       data-lp-fill-parent={fillParent ? '1' : undefined}
@@ -2638,15 +2748,13 @@ export function InlineEditable({
       data-lp-element-selected={selected ? '1' : '0'}
       data-lp-element-primary={isPrimary ? '1' : '0'}
       data-lp-bounding-box={isPrimary && !editing ? '1' : '0'}
-        data-lp-text-hidden={hidden ? '1' : undefined}
-        data-lp-text-locked={locked ? '1' : undefined}
-        {...textBoxHideAttrs(textStyle?.box)}
-        style={{
-          ...textShellStyle,
-          ...(hidden ? { display: 'none' } : undefined),
-        ...(keepEmptyChrome && isTextEmpty
-          ? { minWidth: '2ch', minHeight: '1.25em' }
-          : undefined),
+      data-lp-text-hidden={hidden ? '1' : undefined}
+      data-lp-text-locked={locked ? '1' : undefined}
+      {...textBoxHideAttrs(textStyle?.box)}
+      style={{
+        ...textShellStyle,
+        ...(hidden ? { display: 'none' } : undefined),
+        ...(keepEmptyChrome && isTextEmpty ? { minWidth: '2ch', minHeight: '1.25em' } : undefined),
         // Locked width lives on the WRAP; the text node is width:100% so glyphs
         // wrap inside the orange frame instead of spilling past it.
         // While resizing, skip committed CSS vars — applyLiveBox owns them live.
@@ -2659,11 +2767,7 @@ export function InlineEditable({
               ...(boxHeight
                 ? ({ ['--lp-text-box-height' as string]: `${boxHeight}px` } as CSSProperties)
                 : null),
-              width: isTextBoxResizable
-                ? boxWidth
-                  ? `${boxWidth}px`
-                  : 'max-content'
-                : undefined,
+              width: isTextBoxResizable ? (boxWidth ? `${boxWidth}px` : 'max-content') : undefined,
               maxWidth: isTextBoxResizable ? 'none' : undefined,
               height: boxHeight ? `${boxHeight}px` : 'auto',
               minHeight: boxHeight ? 'max-content' : 0,
@@ -2853,7 +2957,11 @@ export function InlineEditable({
         aria-multiline={multiline || undefined}
         spellCheck={editing}
         onPointerDown={(e) => {
-          if ((e.target as HTMLElement | null)?.closest?.('[data-lp-resize-handle],[data-lp-heading-width-handle],[data-lp-heading-corner-handle]')) {
+          if (
+            (e.target as HTMLElement | null)?.closest?.(
+              '[data-lp-resize-handle],[data-lp-heading-width-handle],[data-lp-heading-corner-handle]',
+            )
+          ) {
             e.stopPropagation();
             return;
           }
@@ -2950,7 +3058,8 @@ function resolveEditBorderColor(element: HTMLElement): string {
     if (!channels || channels.length < 3) continue;
     const alpha = Math.max(0, Math.min(1, channels[3] ?? 1));
     const contribution = (1 - opacity) * alpha;
-    for (let i = 0; i < 3; i += 1) background[i] += channels[i] * contribution;
+    for (let i = 0; i < 3; i += 1)
+      background[i] = (background[i] ?? 0) + (channels[i] ?? 0) * contribution;
     opacity += contribution;
   }
   // The browser canvas is white when every ancestor is transparent.
@@ -2958,7 +3067,8 @@ function resolveEditBorderColor(element: HTMLElement): string {
     const value = (channel + 255 * (1 - opacity)) / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
-  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  const luminance =
+    0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
   if (luminance < 0.179) return '#ffffff';
   return '#000000';
 }
@@ -3111,15 +3221,60 @@ export const LP_TEXT_COLOR_PRESETS = [
 ];
 
 const LP_TEXT_COLOR_PALETTE = [
-  '#ffffff', '#f3f4f6', '#e5e7eb', '#d1d5db', '#9ca3af', '#6b7280', '#374151', '#111827', '#000000',
-  '#fef2f2', '#fecaca', '#f87171', '#ef4444', '#dc2626', '#991b1b', '#7f1d1d',
-  '#fff7ed', '#fed7aa', '#fb923c', '#f97316', '#ea580c', '#c2410c',
-  '#fefce8', '#fef08a', '#facc15', '#eab308', '#ca8a04',
-  '#f0fdf4', '#bbf7d0', '#4ade80', '#22c55e', '#16a34a', '#166534',
-  '#ecfeff', '#a5f3fc', '#22d3ee', '#06b6d4', '#0891b2',
-  '#eff6ff', '#bfdbfe', '#60a5fa', '#3b82f6', '#2563eb', '#1e40af',
-  '#f5f3ff', '#c4b5fd', '#8b5cf6', '#7c3aed', '#5b21b6',
-  '#fdf2f8', '#f9a8d4', '#ec4899', '#db2777', '#9d174d',
+  '#ffffff',
+  '#f3f4f6',
+  '#e5e7eb',
+  '#d1d5db',
+  '#9ca3af',
+  '#6b7280',
+  '#374151',
+  '#111827',
+  '#000000',
+  '#fef2f2',
+  '#fecaca',
+  '#f87171',
+  '#ef4444',
+  '#dc2626',
+  '#991b1b',
+  '#7f1d1d',
+  '#fff7ed',
+  '#fed7aa',
+  '#fb923c',
+  '#f97316',
+  '#ea580c',
+  '#c2410c',
+  '#fefce8',
+  '#fef08a',
+  '#facc15',
+  '#eab308',
+  '#ca8a04',
+  '#f0fdf4',
+  '#bbf7d0',
+  '#4ade80',
+  '#22c55e',
+  '#16a34a',
+  '#166534',
+  '#ecfeff',
+  '#a5f3fc',
+  '#22d3ee',
+  '#06b6d4',
+  '#0891b2',
+  '#eff6ff',
+  '#bfdbfe',
+  '#60a5fa',
+  '#3b82f6',
+  '#2563eb',
+  '#1e40af',
+  '#f5f3ff',
+  '#c4b5fd',
+  '#8b5cf6',
+  '#7c3aed',
+  '#5b21b6',
+  '#fdf2f8',
+  '#f9a8d4',
+  '#ec4899',
+  '#db2777',
+  '#9d174d',
 ];
 
 const LP_TEXT_MY_COLORS_KEY = 'mkspa.lpTextMyColors.v1';
@@ -3138,7 +3293,9 @@ function loadMyTextColors(): string[] {
     if (!raw) return LP_TEXT_COLOR_PRESETS.slice(0, 12);
     const arr = JSON.parse(raw) as unknown;
     if (!Array.isArray(arr)) return LP_TEXT_COLOR_PRESETS.slice(0, 12);
-    const colors = arr.filter((c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c));
+    const colors = arr.filter(
+      (c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c),
+    );
     return colors.length ? colors.slice(0, 16) : LP_TEXT_COLOR_PRESETS.slice(0, 12);
   } catch {
     return LP_TEXT_COLOR_PRESETS.slice(0, 12);
@@ -3148,10 +3305,10 @@ function loadMyTextColors(): string[] {
 function pushMyTextColor(color: string) {
   try {
     if (!/^#[0-9a-fA-F]{6}$/.test(color)) return;
-    const next = [color, ...loadMyTextColors().filter((c) => c.toLowerCase() !== color.toLowerCase())].slice(
-      0,
-      16,
-    );
+    const next = [
+      color,
+      ...loadMyTextColors().filter((c) => c.toLowerCase() !== color.toLowerCase()),
+    ].slice(0, 16);
     localStorage.setItem(LP_TEXT_MY_COLORS_KEY, JSON.stringify(next));
   } catch {
     /* ignore */
@@ -3202,7 +3359,8 @@ export function LandingPageCanvasTextToolbarHost({
     };
   }, [handlers, primaryKey]);
 
-  if (!handlers || !primaryKey || !anchorEl || (handlers.selectedElementIds?.length || 0) > 1) return null;
+  if (!handlers || !primaryKey || !anchorEl || (handlers.selectedElementIds?.length || 0) > 1)
+    return null;
 
   const targetRaw = parseLpSelectionKey(primaryKey);
   if (!targetRaw || !isTextToolbarTarget(targetRaw)) return null;
@@ -3311,9 +3469,11 @@ function TextEditToolbar({
   const colorBtnRef = useRef<HTMLButtonElement | null>(null);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const colorPanelRef = useRef<HTMLDivElement | null>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; placement: 'above' | 'below' } | null>(
-    null,
-  );
+  const [pos, setPos] = useState<{
+    left: number;
+    top: number;
+    placement: 'above' | 'below';
+  } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
   const [morePos, setMorePos] = useState<{ left: number; top: number } | null>(null);
@@ -3330,7 +3490,10 @@ function TextEditToolbar({
   const menuItem =
     'flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-zinc-800 hover:bg-zinc-50';
   const size = liveFontSize ?? textStyle?.fontSize ?? 14;
-  const bold = textStyle?.fontWeight === 'bold' || textStyle?.fontWeight === 700 || textStyle?.fontWeight === 800;
+  const bold =
+    textStyle?.fontWeight === 'bold' ||
+    textStyle?.fontWeight === 700 ||
+    textStyle?.fontWeight === 800;
   const align = textStyle?.textAlign || 'left';
   const color = normalizeHexColor(textStyle?.color || '#111827');
   // Font + Heading for every text box toolbar (headline, itemTitle, body, …).
@@ -3437,7 +3600,7 @@ function TextEditToolbar({
     const menuH = 280;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    let left = Math.min(Math.max(8, r.right - menuW), vw - menuW - 8);
+    const left = Math.min(Math.max(8, r.right - menuW), vw - menuW - 8);
     let top = r.bottom + 6;
     if (top + menuH > vh - 8) top = Math.max(8, r.top - menuH - 6);
     setMorePos({ left, top });
@@ -3453,7 +3616,7 @@ function TextEditToolbar({
     const panelH = 360;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    let left = Math.min(Math.max(8, r.left + r.width / 2 - panelW / 2), vw - panelW - 8);
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - panelW / 2), vw - panelW - 8);
     let top = r.bottom + 8;
     if (top + panelH > vh - 8) top = Math.max(8, r.top - panelH - 8);
     setColorPos({ left, top });
@@ -3488,24 +3651,20 @@ function TextEditToolbar({
     e.stopPropagation();
   };
 
-  const run =
-    (fn?: () => void) =>
-    (e: MouseEvent) => {
-      stopAll(e);
-      fn?.();
-    };
+  const run = (fn?: () => void) => (e: MouseEvent) => {
+    stopAll(e);
+    fn?.();
+  };
 
-  const runAction =
-    (fn?: () => void) =>
-    (e: MouseEvent) => {
-      stopAll(e);
-      cancelAllFreeDrags();
-      try {
-        fn?.();
-      } catch {
-        /* ignore */
-      }
-    };
+  const runAction = (fn?: () => void) => (e: MouseEvent) => {
+    stopAll(e);
+    cancelAllFreeDrags();
+    try {
+      fn?.();
+    } catch {
+      /* ignore */
+    }
+  };
 
   const applyColor = (next: string) => {
     const hex = normalizeHexColor(next, color);
@@ -3664,9 +3823,7 @@ function TextEditToolbar({
         title="Tăng cỡ chữ"
         data-lp-text-fs-inc
         disabled={locked}
-        onClick={run(() =>
-          onStyle?.({ fontSize: Math.min(LP_TEXT_SCALE_FONT_MAX, size + 1) }),
-        )}
+        onClick={run(() => onStyle?.({ fontSize: Math.min(LP_TEXT_SCALE_FONT_MAX, size + 1) }))}
       >
         A+
       </button>
@@ -3726,7 +3883,10 @@ function TextEditToolbar({
           setColorOpen((v) => !v);
         }}
       >
-        <span className="font-semibold underline decoration-2" style={{ textDecorationColor: color }}>
+        <span
+          className="font-semibold underline decoration-2"
+          style={{ textDecorationColor: color }}
+        >
           A
         </span>
       </button>
@@ -3809,7 +3969,11 @@ function TextEditToolbar({
         data-lp-text-more-orient="vertical"
         data-lp-floating-toolbar
         className="fixed z-[9998] flex max-h-[calc(100dvh-1rem)] min-w-[220px] flex-col overflow-y-auto rounded-lg border border-zinc-200 bg-white py-1 shadow-xl"
-        style={{ left: morePos.left, top: morePos.top, maxHeight: `calc(100dvh - ${morePos.top}px - 8px)` }}
+        style={{
+          left: morePos.left,
+          top: morePos.top,
+          maxHeight: `calc(100dvh - ${morePos.top}px - 8px)`,
+        }}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
@@ -3909,7 +4073,11 @@ function TextEditToolbar({
         data-lp-text-color-panel
         data-lp-floating-toolbar
         className="fixed z-[9998] max-h-[calc(100dvh-1rem)] w-[280px] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border border-zinc-200 bg-white shadow-2xl"
-        style={{ left: colorPos.left, top: colorPos.top, maxHeight: `calc(100dvh - ${colorPos.top}px - 8px)` }}
+        style={{
+          left: colorPos.left,
+          top: colorPos.top,
+          maxHeight: `calc(100dvh - ${colorPos.top}px - 8px)`,
+        }}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
@@ -3944,7 +4112,9 @@ function TextEditToolbar({
               onChange={(e) => setHexDraft(e.target.value)}
               onBlur={() => {
                 if (/^#?[0-9a-fA-F]{3,6}$/.test(hexDraft.trim())) {
-                  const raw = hexDraft.trim().startsWith('#') ? hexDraft.trim() : `#${hexDraft.trim()}`;
+                  const raw = hexDraft.trim().startsWith('#')
+                    ? hexDraft.trim()
+                    : `#${hexDraft.trim()}`;
                   applyColor(normalizeHexColor(raw, color));
                 } else {
                   setHexDraft(color);
@@ -4016,15 +4186,48 @@ function TextEditToolbar({
  * Item MIME never accepted by section drop; parent blockId must match.
  * Free-drag (opt-in) via pointer after select — separate from reorder MIME.
  */
-export function ItemReorderChrome({ blockId, index, itemId, handlers, children }: {
-  blockId:string; index:number; itemId:string; handlers?:LandingPageCanvasHandlers|null; children:ReactNode;
+export function ItemReorderChrome({
+  blockId,
+  index,
+  itemId,
+  handlers,
+  children,
+}: {
+  blockId: string;
+  index: number;
+  itemId: string;
+  handlers?: LandingPageCanvasHandlers | null;
+  children: ReactNode;
 }) {
   // React keeps ownership of the native grid children. Flow slots are siblings of
   // the painted card inside this stable cell, never moved React-owned nodes.
-  return <div data-lp-native-item-cell={itemId} data-lp-native-cell-parent={blockId} className="contents min-w-0">
-    {handlers ? <ItemReorderChromeInteractive blockId={blockId} index={index} itemId={itemId} handlers={handlers}>{children}</ItemReorderChromeInteractive> :
-      <div data-lp-item-id={itemId} data-lp-item-parent={blockId} data-lp-item-index={index} className="min-w-0">{children}</div>}
-  </div>;
+  return (
+    <div
+      data-lp-native-item-cell={itemId}
+      data-lp-native-cell-parent={blockId}
+      className="contents min-w-0"
+    >
+      {handlers ? (
+        <ItemReorderChromeInteractive
+          blockId={blockId}
+          index={index}
+          itemId={itemId}
+          handlers={handlers}
+        >
+          {children}
+        </ItemReorderChromeInteractive>
+      ) : (
+        <div
+          data-lp-item-id={itemId}
+          data-lp-item-parent={blockId}
+          data-lp-item-index={index}
+          className="min-w-0"
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function ItemReorderChromeInteractive({
@@ -4051,7 +4254,8 @@ function ItemReorderChromeInteractive({
   const viewport = handlers.viewport || 'desktop';
   const layoutRaw = handlers.getItemFreeLayout?.(blockId, itemId) ?? null;
   const layout = isPlausibleFreeLayout(layoutRaw, 'offset') ? layoutRaw : null;
-  const freeEnabled = Boolean(handlers.onItemFreeLayoutCommit) && !handlers.isTextElementLocked?.(blockId, element);
+  const freeEnabled =
+    Boolean(handlers.onItemFreeLayoutCommit) && !handlers.isTextElementLocked?.(blockId, element);
 
   const freeDrag = useFreeDragBox({
     enabled: freeEnabled,
@@ -4059,7 +4263,14 @@ function ItemReorderChromeInteractive({
     viewport,
     layout,
     mode: 'offset',
-    onCommit: (payload) => handlers.onItemFreeLayoutCommit?.(blockId, itemId, payload),
+    onCommit: (payload) => {
+      if (payload.positionMode !== 'free' || !payload.freeLayout) return;
+      handlers.onItemFreeLayoutCommit?.(blockId, itemId, {
+        positionMode: 'free',
+        freeLayout: payload.freeLayout,
+        viewport: payload.viewport,
+      });
+    },
   });
 
   return (
@@ -4105,7 +4316,11 @@ function ItemReorderChromeInteractive({
         if ((e.target as HTMLElement | null)?.closest?.('[data-lp-item-handle]')) return;
         if ((e.target as HTMLElement | null)?.closest?.('[data-lp-inline-editing="1"]')) return;
         if ((e.target as HTMLElement | null)?.closest?.('[data-lp-free-drag-handle]')) return;
-        if ((e.target as HTMLElement | null)?.closest?.('[data-lp-resize-handle],[data-lp-rotate-handle]')) {
+        if (
+          (e.target as HTMLElement | null)?.closest?.(
+            '[data-lp-resize-handle],[data-lp-rotate-handle]',
+          )
+        ) {
           return;
         }
         if (e.button !== 0) return;
@@ -4205,10 +4420,7 @@ function ItemReorderChromeInteractive({
             e.preventDefault();
             return;
           }
-          e.dataTransfer.setData(
-            LP_ITEM_MIME,
-            JSON.stringify({ blockId, itemId, index }),
-          );
+          e.dataTransfer.setData(LP_ITEM_MIME, JSON.stringify({ blockId, itemId, index }));
           e.dataTransfer.effectAllowed = 'move';
           e.dataTransfer.clearData(LP_BLOCK_MIME);
         }}
@@ -4249,7 +4461,15 @@ function GripIcon() {
 }
 function CopyIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden
+    >
       <rect x="9" y="9" width="11" height="11" rx="2" />
       <path d="M5 15V5a2 2 0 0 1 2-2h10" />
     </svg>
@@ -4257,7 +4477,15 @@ function CopyIcon() {
 }
 function WandIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden
+    >
       <path d="M15 4V2M15 16v-2M8 9H6M22 9h-2M18.4 13.4 20 15M18.4 4.6 20 3M11.6 13.4 10 15M11.6 4.6 10 3" />
       <path d="m4 20 8-8" />
     </svg>
@@ -4265,7 +4493,15 @@ function WandIcon() {
 }
 function ImageIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden
+    >
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <circle cx="8.5" cy="10.5" r="1.5" />
       <path d="m21 15-4.5-4.5L9 18" />
@@ -4274,7 +4510,15 @@ function ImageIcon() {
 }
 function TrashIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden
+    >
       <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
     </svg>
   );

@@ -940,9 +940,7 @@ export function TeleprompterStudio() {
                   </p>
                 ))
               ) : (
-                <p className="text-lg font-normal text-white/50">
-                  {t('content.noScriptContent')}
-                </p>
+                <p className="text-lg font-normal text-white/50">{t('content.noScriptContent')}</p>
               )}
             </div>
           </div>

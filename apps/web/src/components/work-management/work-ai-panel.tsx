@@ -45,7 +45,13 @@ function AiSettingsBody() {
     mutationFn: () =>
       apiClient('/work-management/ai/policy', {
         method: 'PATCH',
-        body: JSON.stringify({enabled:p?.enabled,monthlyCredits:p?.monthlyCredits,memberMonthlyCredits:p?.memberMonthlyCredits,approvedUserIds:p?.approvedUserIds,expectedVersion:p?.version}),
+        body: JSON.stringify({
+          enabled: p?.enabled,
+          monthlyCredits: p?.monthlyCredits,
+          memberMonthlyCredits: p?.memberMonthlyCredits,
+          approvedUserIds: p?.approvedUserIds,
+          expectedVersion: p?.version,
+        }),
       }),
     onSuccess: () => {
       setDraft(null);

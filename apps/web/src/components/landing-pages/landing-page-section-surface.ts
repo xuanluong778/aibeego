@@ -16,9 +16,10 @@ export type SectionBgFlip = { x?: boolean; y?: boolean };
 export function parseSectionBgFlip(
   style?: LandingPageCanvasStyle | { lpBgFlip?: string } | null,
 ): SectionBgFlip {
-  const raw = style && typeof (style as { lpBgFlip?: string }).lpBgFlip === 'string'
-    ? String((style as { lpBgFlip?: string }).lpBgFlip)
-    : '';
+  const raw =
+    style && typeof (style as { lpBgFlip?: string }).lpBgFlip === 'string'
+      ? String((style as { lpBgFlip?: string }).lpBgFlip)
+      : '';
   return {
     x: raw.includes('x'),
     y: raw.includes('y'),
@@ -43,37 +44,33 @@ export function landingPageSectionSurfaceStyle(
   };
   if (sectionSettingsActive(st)) {
     const chrome = landingPageDesignChromeStyle(st as Record<string, unknown>);
-    const {
-      opacity: _opacity,
-      border: _border,
-      borderRadius: _radius,
-      borderTopLeftRadius: _tl,
-      borderTopRightRadius: _tr,
-      borderBottomRightRadius: _br,
-      borderBottomLeftRadius: _bl,
-      boxShadow: _shadow,
-      backgroundImage: _image,
-      ...rest
-    } = chrome;
+    const rest: Record<string, unknown> = { ...chrome };
+    delete rest.opacity;
+    delete rest.border;
+    delete rest.borderRadius;
+    delete rest.borderTopLeftRadius;
+    delete rest.borderTopRightRadius;
+    delete rest.borderBottomRightRadius;
+    delete rest.borderBottomLeftRadius;
+    delete rest.boxShadow;
+    delete rest.backgroundImage;
     return {
-      ...rest,
+      ...(rest as CSSProperties),
       background: 'transparent',
       backgroundImage: 'none',
     };
   }
   const flip = parseSectionBgFlip(st);
   const hasImage = Boolean(st.backgroundImage);
-  const transform =
-    flip.x || flip.y
-      ? `scale(${flip.x ? -1 : 1}, ${flip.y ? -1 : 1})`
-      : undefined;
+  const transform = flip.x || flip.y ? `scale(${flip.x ? -1 : 1}, ${flip.y ? -1 : 1})` : undefined;
   const motion = typeof st.lpBgMotion === 'string' ? st.lpBgMotion : '';
   const useUnderlay = Boolean(hasImage && (transform || motion === 'ken-burns'));
   const bgImage = st.backgroundImage || undefined;
 
   if (useUnderlay && bgImage) {
     const chrome = landingPageDesignChromeStyle(st as Record<string, unknown>);
-    const { transform: _ignored, ...chromeRest } = chrome;
+    const chromeRest: Record<string, unknown> = { ...chrome };
+    delete chromeRest.transform;
     return {
       background: block.background || fallback || undefined,
       backgroundImage: 'none',
@@ -81,7 +78,7 @@ export function landingPageSectionSurfaceStyle(
       ['--lp-bg-size' as string]: st.backgroundSize || 'cover',
       ['--lp-bg-pos' as string]: st.backgroundPosition || 'center',
       ['--lp-bg-flip' as string]: transform || 'none',
-      ...chromeRest,
+      ...(chromeRest as CSSProperties),
     };
   }
 
@@ -104,14 +101,18 @@ export function landingPageSectionSurfaceStyle(
   };
 }
 
-export function sectionHasBackgroundImage(block: Pick<LandingPageBlock, 'style' | 'background'>): boolean {
+export function sectionHasBackgroundImage(
+  block: Pick<LandingPageBlock, 'style' | 'background'>,
+): boolean {
   const st = block.style as LandingPageCanvasStyle | undefined;
   if (st?.backgroundImage) return true;
   const bg = block.background || '';
   return /url\s*\(/i.test(bg);
 }
 
-export function sectionHasAnyBackground(block: Pick<LandingPageBlock, 'style' | 'background'>): boolean {
+export function sectionHasAnyBackground(
+  block: Pick<LandingPageBlock, 'style' | 'background'>,
+): boolean {
   return Boolean(block.background) || sectionHasBackgroundImage(block);
 }
 

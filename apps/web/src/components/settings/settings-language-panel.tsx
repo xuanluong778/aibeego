@@ -52,14 +52,18 @@ export function SettingsLanguagePanel() {
                   <span
                     className={cn(
                       'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border',
-                      active ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/40',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-muted-foreground/40',
                     )}
                   >
                     {active ? <Check className="h-3 w-3" /> : null}
                   </span>
                   <span>
                     <span className="block text-sm font-medium">{t(opt.labelKey)}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">{t(opt.hintKey)}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      {t(opt.hintKey)}
+                    </span>
                   </span>
                 </button>
               );

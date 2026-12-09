@@ -190,9 +190,7 @@ export function TeleprompterRecordingsLibrary({
 
       {loading && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
       {!loading && items.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          {t('teleprompter.emptyRecordings')}
-        </p>
+        <p className="text-sm text-muted-foreground">{t('teleprompter.emptyRecordings')}</p>
       )}
 
       <ul className="divide-y divide-slate-100 dark:divide-slate-800">

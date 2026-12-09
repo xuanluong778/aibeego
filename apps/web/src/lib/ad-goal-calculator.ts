@@ -248,7 +248,10 @@ export function buildAdGoalPlainSummary(input: AdGoalInput, metrics: AdGoalMetri
   const orders = metrics.ordersNeeded?.toLocaleString('vi-VN') ?? '—';
   const spend = metrics.totalAdSpend != null ? formatVnd(metrics.totalAdSpend) : '—';
   const daily = metrics.dailyAdBudget != null ? formatVnd(metrics.dailyAdBudget) : '—';
-  const roas = metrics.roas != null ? `${metrics.roas.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}x` : '—';
+  const roas =
+    metrics.roas != null
+      ? `${metrics.roas.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}x`
+      : '—';
 
   return `Để kiếm khoảng ${profit}/tháng, bạn cần khoảng ${orders} đơn và ngân sách quảng cáo khoảng ${spend} (≈ ${daily}/ngày). ROAS dự kiến khoảng ${roas}.`;
 }

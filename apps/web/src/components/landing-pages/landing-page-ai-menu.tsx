@@ -18,7 +18,6 @@ import { apiClient, ApiError } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 
 type PageGoal = 'lead' | 'sales' | 'signup' | 'consult' | 'event';
 type Tone = 'professional' | 'bold' | 'friendly';
@@ -46,7 +45,9 @@ const TONES: { value: Tone; label: string }[] = [
   { value: 'friendly', label: 'Thân thiện' },
 ];
 
-function rewriteTargets(block: LandingPageBlock): Array<{ field: string; label: string; fieldKind: string }> {
+function rewriteTargets(
+  block: LandingPageBlock,
+): Array<{ field: string; label: string; fieldKind: string }> {
   const t = block.type;
   if (t === 'Hero') {
     return [
@@ -98,11 +99,7 @@ export type LandingPageAiMenuProps = {
   /** sidebar = compact control on left LP rail; meta = legacy row (unused). */
   placement?: 'sidebar' | 'meta';
   onApplySpec: (next: LandingPageSpec, note: string) => void;
-  onApplyBlockFields: (
-    blockId: string,
-    patch: Record<string, string>,
-    note: string,
-  ) => void;
+  onApplyBlockFields: (blockId: string, patch: Record<string, string>, note: string) => void;
   onOpenSectionPresets: () => void;
   onPageDoctor: () => void;
 };
@@ -172,9 +169,7 @@ export function LandingPageAiMenu({
           targetCustomer: targetCustomer.trim(),
           pageGoal,
           tone,
-          extraNotes: ctaHint.trim()
-            ? `CTA mong muốn: ${ctaHint.trim()}`
-            : undefined,
+          extraNotes: ctaHint.trim() ? `CTA mong muốn: ${ctaHint.trim()}` : undefined,
           uspBenefits: ctaHint.trim() || undefined,
           useBusinessProfile: true,
           // Explicitly no landingPageId / no publish
@@ -210,7 +205,9 @@ export function LandingPageAiMenu({
     }
     // Testimonials: never invent fake quotes / metrics via bulk rewrite.
     if (selectedBlock.type === 'Testimonials') {
-      setRewriteError('Testimonials: chỉ placeholder — dùng AI từng field, không bịa review/số liệu.');
+      setRewriteError(
+        'Testimonials: chỉ placeholder — dùng AI từng field, không bịa review/số liệu.',
+      );
       return;
     }
     setRewriteBusy(true);
@@ -303,7 +300,10 @@ export function LandingPageAiMenu({
         aria-label="AI"
         onClick={() => setMenuOpen((v) => !v)}
       >
-        <span aria-hidden className="bg-gradient-to-r from-orange-400 to-amber-300 bg-clip-text text-[12px] text-transparent">
+        <span
+          aria-hidden
+          className="bg-gradient-to-r from-orange-400 to-amber-300 bg-clip-text text-[12px] text-transparent"
+        >
           ✦
         </span>
         AI
@@ -433,9 +433,7 @@ export function LandingPageAiMenu({
                       disabled={genBusy}
                       onClick={() => setTone(g.value)}
                       className={`rounded border px-2 py-1 text-xs ${
-                        tone === g.value
-                          ? 'border-sky-400/50 bg-sky-500/15'
-                          : 'border-white/10'
+                        tone === g.value ? 'border-sky-400/50 bg-sky-500/15' : 'border-white/10'
                       }`}
                     >
                       {g.label}
@@ -467,7 +465,9 @@ export function LandingPageAiMenu({
                   className="max-h-56 space-y-2 overflow-auto rounded border border-white/10 p-3 text-xs"
                   data-lp-ai-generate-preview
                 >
-                  <div className="opacity-50">Nguồn: {previewSource || 'ai'} · chưa ghi đè draft</div>
+                  <div className="opacity-50">
+                    Nguồn: {previewSource || 'ai'} · chưa ghi đè draft
+                  </div>
                   <div>
                     <span className="opacity-50">Headline:</span> {previewCopy.headline}
                   </div>
@@ -523,14 +523,19 @@ export function LandingPageAiMenu({
                   <div className="mb-1 truncate opacity-50">Hiện tại: {row.current}</div>
                   <div className="space-y-1">
                     {row.options.map((opt) => (
-                      <label key={opt} className="flex cursor-pointer gap-2 rounded border border-white/5 p-1.5">
+                      <label
+                        key={opt}
+                        className="flex cursor-pointer gap-2 rounded border border-white/5 p-1.5"
+                      >
                         <input
                           type="radio"
                           name={`rw-${row.field}`}
                           checked={row.selected === opt}
                           onChange={() =>
                             setRewriteFields((list) =>
-                              list.map((r) => (r.field === row.field ? { ...r, selected: opt } : r)),
+                              list.map((r) =>
+                                r.field === row.field ? { ...r, selected: opt } : r,
+                              ),
                             )
                           }
                         />

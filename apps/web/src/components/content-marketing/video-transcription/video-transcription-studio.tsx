@@ -1,6 +1,5 @@
 'use client';
 
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -50,10 +49,7 @@ import {
   videoDownloadUrl,
   type VideoUrlProbeDto,
 } from '@/hooks/use-video-transcription';
-import {
-  createHistoryId,
-  saveContentHistoryItem,
-} from '@/lib/content-marketing-form';
+import { createHistoryId, saveContentHistoryItem } from '@/lib/content-marketing-form';
 import { buildContentAutoPostHref } from '@/lib/content-auto-post-routes';
 import { formatMutationError } from '@/lib/format-mutation-error';
 import { apiClient, apiDownload } from '@/lib/api-client';
@@ -175,10 +171,7 @@ export function VideoTranscriptionStudio() {
   const currentStage = job?.stage ?? 'queued';
   const idx = stageIndex(currentStage);
   const running =
-    !!job &&
-    job.status !== 'completed' &&
-    job.status !== 'failed' &&
-    job.status !== 'cancelled';
+    !!job && job.status !== 'completed' && job.status !== 'failed' && job.status !== 'cancelled';
 
   const progressHint = useMemo(() => {
     if (!job) return null;
@@ -187,11 +180,7 @@ export function VideoTranscriptionStudio() {
     if (job.status === 'completed') return 'Hoàn tất';
     const base =
       VIDEO_TRANSCRIPTION_STAGE_LABELS[currentStage as VideoTranscriptionStage] || 'Đang xử lý…';
-    if (
-      job.stage === 'transcribing' &&
-      job.chunkCount != null &&
-      job.chunkCount > 0
-    ) {
+    if (job.stage === 'transcribing' && job.chunkCount != null && job.chunkCount > 0) {
       const cur =
         job.currentChunkIndex != null && Number.isFinite(job.currentChunkIndex)
           ? job.currentChunkIndex + 1
@@ -356,8 +345,9 @@ export function VideoTranscriptionStudio() {
           <h2 className="text-lg font-semibold text-emerald-950">Lấy văn bản từ video</h2>
           <p className="mt-1 text-sm text-slate-600">
             Dán link YouTube (video/Shorts), Facebook (video/Reel/bài công khai), TikTok công khai,
-            hoặc tải file (tối đa {Math.round((job?.maxDurationSeconds || 30 * 60) / 60)} phút, 500MB).
-            Không hỗ trợ video riêng tư / DRM. Chỉ xử lý nội dung bạn sở hữu hoặc có quyền sử dụng.
+            hoặc tải file (tối đa {Math.round((job?.maxDurationSeconds || 30 * 60) / 60)} phút,
+            500MB). Không hỗ trợ video riêng tư / DRM. Chỉ xử lý nội dung bạn sở hữu hoặc có quyền
+            sử dụng.
           </p>
         </div>
 
@@ -488,8 +478,8 @@ export function VideoTranscriptionStudio() {
               <span>
                 Lưu video tạm để tải xuống
                 <span className="mt-0.5 block text-xs text-slate-500">
-                  Tắt (mặc định): chỉ tải audio để nhận dạng giọng nói — nhanh hơn, không nút
-                  Tải video. Bật: tải cả video và giữ tạm ~30 phút để tải về.
+                  Tắt (mặc định): chỉ tải audio để nhận dạng giọng nói — nhanh hơn, không nút Tải
+                  video. Bật: tải cả video và giữ tạm ~30 phút để tải về.
                 </span>
               </span>
             </label>
@@ -648,9 +638,11 @@ export function VideoTranscriptionStudio() {
                       disabled={busy}
                       onClick={() => {
                         if (!jobId) return;
-                        void retryChunkMut.mutateAsync({ id: jobId, chunkIndex: c.index }).catch(
-                          (err) => setMsg(formatMutationError(err) || 'Retry chunk thất bại'),
-                        );
+                        void retryChunkMut
+                          .mutateAsync({ id: jobId, chunkIndex: c.index })
+                          .catch((err) =>
+                            setMsg(formatMutationError(err) || 'Retry chunk thất bại'),
+                          );
                       }}
                     >
                       Retry chunk
@@ -702,7 +694,11 @@ export function VideoTranscriptionStudio() {
                 className="text-white [&_svg]:text-white"
                 onClick={() => void handleCopy()}
               >
-                {copied ? <Check className="mr-1 h-3.5 w-3.5" /> : <Copy className="mr-1 h-3.5 w-3.5" />}
+                {copied ? (
+                  <Check className="mr-1 h-3.5 w-3.5" />
+                ) : (
+                  <Copy className="mr-1 h-3.5 w-3.5" />
+                )}
                 Sao chép
               </Button>
               {!editing ? (

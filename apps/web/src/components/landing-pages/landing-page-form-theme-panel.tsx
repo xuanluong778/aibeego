@@ -27,8 +27,7 @@ function ColorRow({
   onChange: (hex: string) => void;
 }) {
   const raw = (value || '').trim();
-  const hex =
-    /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(raw) ? raw : fallback;
+  const hex = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(raw) ? raw : fallback;
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="min-w-0 flex-1 text-[11px] text-white/70">{label}</span>

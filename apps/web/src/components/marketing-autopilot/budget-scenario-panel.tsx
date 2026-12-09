@@ -41,7 +41,9 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
 }
 
-export function snapshotMetricsToNba(raw?: Record<string, unknown> | null): NbaV2ContextMetrics | undefined {
+export function snapshotMetricsToNba(
+  raw?: Record<string, unknown> | null,
+): NbaV2ContextMetrics | undefined {
   if (!raw) return undefined;
   const leads = asRecord(raw.leads);
   const bookings = asRecord(raw.bookings);
@@ -51,7 +53,9 @@ export function snapshotMetricsToNba(raw?: Record<string, unknown> | null): NbaV
   return {
     leads: leads ? { total: asNumber(leads.total) } : undefined,
     bookings: bookings ? { total: asNumber(bookings.total) } : undefined,
-    conversion: conversion ? { leadToBookingRate: asNumber(conversion.leadToBookingRate) } : undefined,
+    conversion: conversion
+      ? { leadToBookingRate: asNumber(conversion.leadToBookingRate) }
+      : undefined,
     revenue: revenue ? { total: asNumber(revenue.total) } : undefined,
     ads: ads
       ? {
@@ -75,18 +79,13 @@ function metricFromLoose(raw?: LooseEstimate, timeRange?: { from: string; to: st
   const hasValue = value != null;
   return {
     value,
-    status: (hasValue ? (raw?.status as 'historical' | 'estimate') ?? 'estimate' : 'estimate') as
-      | 'historical'
-      | 'estimate'
-      | 'INSUFFICIENT_DATA',
+    status: (hasValue ? ((raw?.status as 'historical' | 'estimate') ?? 'estimate') : 'estimate') as
+      'historical' | 'estimate' | 'INSUFFICIENT_DATA',
     basedOn: raw?.basedOn ?? [],
     timeRange: raw?.timeRange ?? timeRange ?? null,
     sampleSize: raw?.sampleSize ?? null,
-    confidence: (hasValue ? (raw?.confidence as 'HIGH' | 'MEDIUM' | 'LOW') ?? 'LOW' : 'LOW') as
-      | 'HIGH'
-      | 'MEDIUM'
-      | 'LOW'
-      | 'INSUFFICIENT_DATA',
+    confidence: (hasValue ? ((raw?.confidence as 'HIGH' | 'MEDIUM' | 'LOW') ?? 'LOW') : 'LOW') as
+      'HIGH' | 'MEDIUM' | 'LOW' | 'INSUFFICIENT_DATA',
     note: raw?.note,
   };
 }
@@ -188,7 +187,8 @@ export function BudgetScenarioPanel({
             <p className="text-xs text-muted-foreground">{view.disclaimer}</p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Ước tính từ dữ liệu lịch sử Ads/CRM. Các mức ngân sách dùng cùng công thức, không bịa số.
+              Ước tính từ dữ liệu lịch sử Ads/CRM. Các mức ngân sách dùng cùng công thức, không bịa
+              số.
             </p>
           )}
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -230,7 +230,8 @@ export function BudgetScenarioPanel({
         <div className="space-y-2 rounded-md border px-3 py-3 text-sm">
           <p className="font-medium text-foreground">{view.reason}</p>
           <p className="text-xs text-muted-foreground">
-            Cần số liệu thật về chi phí quảng cáo, lead, booking và doanh thu trong cửa sổ phân tích.
+            Cần số liệu thật về chi phí quảng cáo, lead, booking và doanh thu trong cửa sổ phân
+            tích.
           </p>
           {(view.missing.length ? view.missing : gaps.missing).length ? (
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
@@ -239,7 +240,12 @@ export function BudgetScenarioPanel({
               ))}
             </ul>
           ) : null}
-          <Button type="button" size="sm" variant="secondary" onClick={() => setShowAssumptions(true)}>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => setShowAssumptions(true)}
+          >
             Nhập giả định để mô phỏng
           </Button>
         </div>

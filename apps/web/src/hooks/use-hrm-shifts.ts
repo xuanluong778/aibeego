@@ -1,11 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import type { PaginatedResult } from '@/types/api';
-import type {
-  HrmShiftAssignment,
-  HrmShiftPolicy,
-  HrmShiftPolicyInput,
-} from '@/types/hrm';
+import type { HrmShiftAssignment, HrmShiftPolicy, HrmShiftPolicyInput } from '@/types/hrm';
 
 function toQuery(filters: Record<string, string | number | boolean | undefined> = {}) {
   const params = new URLSearchParams();
@@ -16,10 +12,12 @@ function toQuery(filters: Record<string, string | number | boolean | undefined> 
   return qs ? `?${qs}` : '';
 }
 
-export function useHrmShiftPolicies(filters: {
-  branchId?: string;
-  includeInactive?: boolean;
-} = {}) {
+export function useHrmShiftPolicies(
+  filters: {
+    branchId?: string;
+    includeInactive?: boolean;
+  } = {},
+) {
   return useQuery({
     queryKey: ['hrm', 'shift-policies', filters],
     queryFn: () =>
@@ -29,15 +27,17 @@ export function useHrmShiftPolicies(filters: {
   });
 }
 
-export function useHrmShiftAssignments(filters: {
-  branchId?: string;
-  departmentId?: string;
-  employeeId?: string;
-  policyId?: string;
-  from?: string;
-  to?: string;
-  pageSize?: number;
-} = {}) {
+export function useHrmShiftAssignments(
+  filters: {
+    branchId?: string;
+    departmentId?: string;
+    employeeId?: string;
+    policyId?: string;
+    from?: string;
+    to?: string;
+    pageSize?: number;
+  } = {},
+) {
   return useQuery({
     queryKey: ['hrm', 'shift-assignments', filters],
     queryFn: () =>
@@ -101,8 +101,7 @@ export function useHrmShiftMutations() {
       onSuccess: invalidate,
     }),
     deletePolicy: useMutation({
-      mutationFn: (id: string) =>
-        apiClient(`/hrm/shift-policies/${id}`, { method: 'DELETE' }),
+      mutationFn: (id: string) => apiClient(`/hrm/shift-policies/${id}`, { method: 'DELETE' }),
       onSuccess: invalidate,
     }),
     createAssignment: useMutation({
@@ -139,8 +138,7 @@ export function useHrmShiftMutations() {
       onSuccess: invalidate,
     }),
     deleteAssignment: useMutation({
-      mutationFn: (id: string) =>
-        apiClient(`/hrm/shift-assignments/${id}`, { method: 'DELETE' }),
+      mutationFn: (id: string) => apiClient(`/hrm/shift-assignments/${id}`, { method: 'DELETE' }),
       onSuccess: invalidate,
     }),
   };

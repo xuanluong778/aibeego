@@ -16,7 +16,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { LoadingState, ErrorState, EmptyState } from '@/components/shared/page-state';
 import { PaginationBar } from '@/components/crm/pagination-bar';
@@ -48,7 +55,10 @@ type EditFormState = {
   channelsText: string;
 };
 
-function parseChannels(snapshot: MarketingAutopilotProject['inputSnapshot'], analysisJson: unknown): string {
+function parseChannels(
+  snapshot: MarketingAutopilotProject['inputSnapshot'],
+  analysisJson: unknown,
+): string {
   const snap = snapshot as { channels?: string[] } | undefined;
   if (Array.isArray(snap?.channels) && snap.channels.length) return snap.channels.join(', ');
   const analysis = analysisJson as { suggestedChannels?: string[] } | null;
@@ -136,7 +146,7 @@ export function ProjectHistoryPanel({
     return editProject.status === 'RUNNING' || editProject.mission?.status === 'RUNNING';
   }, [editProject]);
 
-  const toggleGoal = (id: string, label: string) => {
+  const toggleGoal = (id: string) => {
     setEditForm((prev) => {
       if (!prev) return prev;
       const nextGoals = prev.goals.includes(id)
@@ -218,9 +228,7 @@ export function ProjectHistoryPanel({
       <EmptyState
         title={hasActiveFilters ? t('autopilot.noMatchingProjects') : t('autopilot.emptyProjects')}
         description={
-          hasActiveFilters
-            ? t('autopilot.tryChangeFilters')
-            : t('autopilot.emptyProjectsHint')
+          hasActiveFilters ? t('autopilot.tryChangeFilters') : t('autopilot.emptyProjectsHint')
         }
       />
     );
@@ -397,7 +405,7 @@ export function ProjectHistoryPanel({
                       type="button"
                       size="sm"
                       variant={editForm.goals.includes(g.id) ? 'default' : 'outline'}
-                      onClick={() => toggleGoal(g.id, g.label)}
+                      onClick={() => toggleGoal(g.id)}
                     >
                       {g.label}
                     </Button>
@@ -425,7 +433,10 @@ export function ProjectHistoryPanel({
             <Button variant="outline" onClick={() => setEditProject(null)}>
               Hủy
             </Button>
-            <Button disabled={updateProject.isPending || !editForm?.productName.trim()} onClick={handleSaveEdit}>
+            <Button
+              disabled={updateProject.isPending || !editForm?.productName.trim()}
+              onClick={handleSaveEdit}
+            >
               {updateProject.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Lưu brief
             </Button>
@@ -433,7 +444,10 @@ export function ProjectHistoryPanel({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={Boolean(deleteProject)} onOpenChange={(open) => !open && setDeleteProject(null)}>
+      <Dialog
+        open={Boolean(deleteProject)}
+        onOpenChange={(open) => !open && setDeleteProject(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Xác nhận lưu trữ project?</DialogTitle>

@@ -20,10 +20,7 @@ import {
   type PointerEvent,
 } from 'react';
 import type { LandingPageBlock } from '@marketingspa/shared';
-import {
-  LP_TEXT_FONT_OPTIONS,
-  type LandingPageInlineTextStyle,
-} from './landing-page-canvas-ux';
+import { LP_TEXT_FONT_OPTIONS, type LandingPageInlineTextStyle } from './landing-page-canvas-ux';
 import { LandingPageColorPickerPopover } from './landing-page-color-picker-popover';
 import {
   parseBorderParts,
@@ -229,13 +226,7 @@ function useInspectorTextDraft(
 }
 
 export type LpButtonLinkKind =
-  | 'url'
-  | 'landing'
-  | 'email'
-  | 'phone'
-  | 'anchor'
-  | 'document'
-  | 'none';
+  'url' | 'landing' | 'email' | 'phone' | 'anchor' | 'document' | 'none';
 
 export type LandingPageButtonInspectorProps = {
   motionPanel?: ReactNode;
@@ -258,10 +249,7 @@ type ButtonShape = 'sharp' | 'soft' | 'pill';
 type ButtonSize = 's' | 'm' | 'l' | 'custom';
 type ButtonAlign = 'left' | 'center' | 'right';
 
-const SIZE_PRESETS: Record<
-  Exclude<ButtonSize, 'custom'>,
-  { padding: string; fontSize: string }
-> = {
+const SIZE_PRESETS: Record<Exclude<ButtonSize, 'custom'>, { padding: string; fontSize: string }> = {
   s: { padding: '8px 16px', fontSize: '12px' },
   m: { padding: '10px 22px', fontSize: '14px' },
   l: { padding: '14px 28px', fontSize: '16px' },
@@ -282,7 +270,15 @@ function asStyle(block: LandingPageBlock): Record<string, unknown> {
 }
 
 function detectLinkKind(url: string, stored?: string): LpButtonLinkKind {
-  if (stored === 'url' || stored === 'landing' || stored === 'email' || stored === 'phone' || stored === 'anchor' || stored === 'document' || stored === 'none') {
+  if (
+    stored === 'url' ||
+    stored === 'landing' ||
+    stored === 'email' ||
+    stored === 'phone' ||
+    stored === 'anchor' ||
+    stored === 'document' ||
+    stored === 'none'
+  ) {
     return stored;
   }
   const u = (url || '').trim();
@@ -408,7 +404,10 @@ export function LandingPageButtonInspector({
   const border = parseBorderParts(style);
   const shadow = parseBoxShadow(style.boxShadow);
   const hasShadow = Boolean(shadow);
-  const hoverBg = hexOrFallback(style.lpHoverBackground, hexOrFallback(style.background, '#0f172a'));
+  const hoverBg = hexOrFallback(
+    style.lpHoverBackground,
+    hexOrFallback(style.background, '#0f172a'),
+  );
   const hoverColor = hexOrFallback(style.lpHoverColor, hexOrFallback(style.color, '#ffffff'));
   const textColor = hexOrFallback(
     textStyle?.color || style.color,
@@ -466,7 +465,8 @@ export function LandingPageButtonInspector({
       return;
     }
     const bg = hexOrFallback(style.background, '#f5c518');
-    const solidBg = bg === '#000000' && kind === 'outline' ? '#f5c518' : bg === '#000000' ? '#0f172a' : bg;
+    const solidBg =
+      bg === '#000000' && kind === 'outline' ? '#f5c518' : bg === '#000000' ? '#0f172a' : bg;
     patchStyle({
       background: solidBg === 'transparent' ? '#0f172a' : solidBg,
       border: 'none',
@@ -522,10 +522,11 @@ export function LandingPageButtonInspector({
           `${style.paddingTop || '10px'} ${style.paddingRight || '22px'} ${style.paddingBottom || '10px'} ${style.paddingLeft || '22px'}`,
       ),
       fontFamily: textStyle?.fontFamily || (style.fontFamily as string | undefined),
-      fontSize: textStyle?.fontSize
-        ? `${textStyle.fontSize}px`
-        : String(style.fontSize || '14px'),
-      fontWeight: (textStyle?.fontWeight as number | string | undefined) || (style.fontWeight as number | undefined) || 700,
+      fontSize: textStyle?.fontSize ? `${textStyle.fontSize}px` : String(style.fontSize || '14px'),
+      fontWeight:
+        (textStyle?.fontWeight as number | string | undefined) ||
+        (style.fontWeight as number | undefined) ||
+        700,
       fontStyle: textStyle?.fontStyle || (style.fontStyle as 'normal' | 'italic' | undefined),
       textDecoration: textStyle?.textDecoration || (style.textDecoration as string | undefined),
       textTransform: (textStyle?.textTransform ||
@@ -556,10 +557,34 @@ export function LandingPageButtonInspector({
     .split(/\s+/)
     .filter(Boolean);
   const resolvedPad = {
-    t: padParts.length === 1 ? parsePx(padParts[0], padT) : padParts.length >= 3 ? parsePx(padParts[0], padT) : padT,
-    r: padParts.length === 1 ? parsePx(padParts[0], padR) : padParts.length === 2 ? parsePx(padParts[1], padR) : padParts.length >= 4 ? parsePx(padParts[1], padR) : padR,
-    b: padParts.length === 1 ? parsePx(padParts[0], padB) : padParts.length >= 3 ? parsePx(padParts[2] || padParts[0], padB) : padB,
-    l: padParts.length === 1 ? parsePx(padParts[0], padL) : padParts.length === 2 ? parsePx(padParts[1], padL) : padParts.length >= 4 ? parsePx(padParts[3], padL) : padL,
+    t:
+      padParts.length === 1
+        ? parsePx(padParts[0], padT)
+        : padParts.length >= 3
+          ? parsePx(padParts[0], padT)
+          : padT,
+    r:
+      padParts.length === 1
+        ? parsePx(padParts[0], padR)
+        : padParts.length === 2
+          ? parsePx(padParts[1], padR)
+          : padParts.length >= 4
+            ? parsePx(padParts[1], padR)
+            : padR,
+    b:
+      padParts.length === 1
+        ? parsePx(padParts[0], padB)
+        : padParts.length >= 3
+          ? parsePx(padParts[2] || padParts[0], padB)
+          : padB,
+    l:
+      padParts.length === 1
+        ? parsePx(padParts[0], padL)
+        : padParts.length === 2
+          ? parsePx(padParts[1], padL)
+          : padParts.length >= 4
+            ? parsePx(padParts[3], padL)
+            : padL,
   };
 
   function setPad(side: 't' | 'r' | 'b' | 'l', n: number) {
@@ -677,9 +702,7 @@ export function LandingPageButtonInspector({
             { value: 'self', label: 'Cùng tab' },
             { value: 'blank', label: 'Tab mới' },
           ]}
-          onChange={(v) =>
-            patchStyle({ lpCtaTarget: v === 'blank' ? '_blank' : '_self' })
-          }
+          onChange={(v) => patchStyle({ lpCtaTarget: v === 'blank' ? '_blank' : '_self' })}
         />
       </InspectorAccordion>
 
@@ -946,17 +969,43 @@ export function LandingPageButtonInspector({
               value={shadow.blur}
               min={0}
               max={80}
-              onChange={(n) => patchStyle({ boxShadow: serializeBoxShadow({ ...shadow, blur: n }) })}
+              onChange={(n) =>
+                patchStyle({ boxShadow: serializeBoxShadow({ ...shadow, blur: n }) })
+              }
             />
           </div>
         ) : null}
 
         <InspectorFieldLabel>Padding</InspectorFieldLabel>
         <div className="grid grid-cols-2 gap-2">
-          <InspectorSliderNumber label="Trên" value={resolvedPad.t} min={0} max={64} onChange={(n) => setPad('t', n)} />
-          <InspectorSliderNumber label="Phải" value={resolvedPad.r} min={0} max={80} onChange={(n) => setPad('r', n)} />
-          <InspectorSliderNumber label="Dưới" value={resolvedPad.b} min={0} max={64} onChange={(n) => setPad('b', n)} />
-          <InspectorSliderNumber label="Trái" value={resolvedPad.l} min={0} max={80} onChange={(n) => setPad('l', n)} />
+          <InspectorSliderNumber
+            label="Trên"
+            value={resolvedPad.t}
+            min={0}
+            max={64}
+            onChange={(n) => setPad('t', n)}
+          />
+          <InspectorSliderNumber
+            label="Phải"
+            value={resolvedPad.r}
+            min={0}
+            max={80}
+            onChange={(n) => setPad('r', n)}
+          />
+          <InspectorSliderNumber
+            label="Dưới"
+            value={resolvedPad.b}
+            min={0}
+            max={64}
+            onChange={(n) => setPad('b', n)}
+          />
+          <InspectorSliderNumber
+            label="Trái"
+            value={resolvedPad.l}
+            min={0}
+            max={80}
+            onChange={(n) => setPad('l', n)}
+          />
         </div>
       </InspectorAccordion>
 

@@ -1,16 +1,15 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef, useState, type ElementType, type UIEvent } from 'react';
 import {
-  Bot,
-  Globe,
-  MessageSquare,
-  Plus,
-  Trash2,
-  Users,
-  Zap,
-  Facebook,
-} from 'lucide-react';
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ElementType,
+  type UIEvent,
+} from 'react';
+import { Bot, Globe, MessageSquare, Plus, Trash2, Users, Zap, Facebook } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { LoadingState, EmptyState, ErrorState } from '@/components/shared/page-state';
 import { Button } from '@/components/ui/button';
@@ -57,7 +56,6 @@ import {
 } from '@/hooks/use-chatbot-cskh';
 import { CHANNEL_LABELS, type ChatbotBot } from '@/types/chatbot-cskh';
 import { formatDateTime } from '@/lib/format';
-import { copyToClipboard } from '@/lib/copy-to-clipboard';
 import Link from 'next/link';
 import { BotFormPanel } from '@/components/chatbot-cskh/bot-form-panel';
 import { ChatbotEmbedList } from '@/components/chatbot-cskh/chatbot-embed-list';
@@ -130,21 +128,32 @@ function ConversationDetailSkeleton() {
   );
 }
 
-
 function chatbotSaveError(error: unknown): string | undefined {
   if (!error) return undefined;
-  const detail = error instanceof ApiError && error.errors?.length
-    ? error.errors.join('; ')
-    : error instanceof Error ? error.message : 'Vui lòng thử lại.';
+  const detail =
+    error instanceof ApiError && error.errors?.length
+      ? error.errors.join('; ')
+      : error instanceof Error
+        ? error.message
+        : 'Vui lòng thử lại.';
   return `Không thể lưu hoặc kích hoạt chatbot: ${detail}`;
 }
 
 function newChatbotDraft(): Partial<ChatbotBot> {
-  return { botName: 'Chatbot Spa', consultationTone: 'friendly', status: 'DRAFT', industry: 'Spa / Thẩm mỹ' };
+  return {
+    botName: 'Chatbot Spa',
+    consultationTone: 'friendly',
+    status: 'DRAFT',
+    industry: 'Spa / Thẩm mỹ',
+  };
 }
 
 export default function ChatbotCskhPage() {
-  return <Suspense fallback={<LoadingState />}><ChatbotCskhContent /></Suspense>;
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <ChatbotCskhContent />
+    </Suspense>
+  );
 }
 
 function ChatbotCskhContent() {
@@ -247,7 +256,9 @@ function ChatbotCskhContent() {
         setBotForm(null);
         setActiveTab('embed');
         setSetupFocus(null);
-        setSetupError('Không tìm thấy chatbot được liên kết trong tài khoản này. Hãy chọn chatbot hiện có hoặc tạo chatbot mới.');
+        setSetupError(
+          'Không tìm thấy chatbot được liên kết trong tài khoản này. Hãy chọn chatbot hiện có hoặc tạo chatbot mới.',
+        );
       } else {
         setSelectedBotId(bot.id);
         if (action === 'activate' || action === 'edit') {
@@ -271,8 +282,12 @@ function ChatbotCskhContent() {
   useEffect(() => {
     if (!setupFocus) return;
     const frame = window.requestAnimationFrame(() => {
-      const selector = setupFocus === 'activate' ? '[data-chatbot-activate]'
-        : setupFocus === 'knowledge' ? '[data-chatbot-knowledge-title]' : '[data-chatbot-name]';
+      const selector =
+        setupFocus === 'activate'
+          ? '[data-chatbot-activate]'
+          : setupFocus === 'knowledge'
+            ? '[data-chatbot-knowledge-title]'
+            : '[data-chatbot-name]';
       const field = document.querySelector<HTMLElement>(selector);
       field?.scrollIntoView({ block: 'center' });
       field?.focus({ preventScroll: true });
@@ -304,25 +319,37 @@ function ChatbotCskhContent() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t('chatbot.title')}
-        description={t('chatbot.extendedDescription')}
-      />
+      <PageHeader title={t('chatbot.title')} description={t('chatbot.extendedDescription')} />
 
-      {setupError ? <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{setupError}</p> : null}
+      {setupError ? (
+        <p
+          role="alert"
+          className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+        >
+          {setupError}
+        </p>
+      ) : null}
 
       {overview.isLoading && <LoadingState />}
       {overview.isError && <ErrorState onRetry={overview.refetch} />}
 
       {overview.data && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label={t('chatbot.stats.activeBots')} value={overview.data.botsActive} icon={Bot} />
+          <StatCard
+            label={t('chatbot.stats.activeBots')}
+            value={overview.data.botsActive}
+            icon={Bot}
+          />
           <StatCard
             label={t('chatbot.stats.conversations')}
             value={overview.data.conversationsTotal}
             icon={MessageSquare}
           />
-          <StatCard label={t('chatbot.stats.leadsToday')} value={overview.data.leadsToday} icon={Users} />
+          <StatCard
+            label={t('chatbot.stats.leadsToday')}
+            value={overview.data.leadsToday}
+            icon={Users}
+          />
           <StatCard
             label={t('chatbot.stats.aiRepliesRemaining')}
             value={`${overview.data.repliesRemaining}/${overview.data.monthlyReplyLimit}`}
@@ -362,7 +389,12 @@ function ChatbotCskhContent() {
           {bots.isError && <ErrorState onRetry={bots.refetch} />}
 
           {botNotice && !botForm ? (
-            <p role="status" className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm">{botNotice}</p>
+            <p
+              role="status"
+              className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm"
+            >
+              {botNotice}
+            </p>
           ) : null}
 
           {botForm && (
@@ -395,7 +427,12 @@ function ChatbotCskhContent() {
                 if (botForm.id) {
                   updateBot.mutate(
                     { ...botForm, id: botForm.id, status: 'ACTIVE' },
-                    { onSuccess: () => { setBotForm(null); setBotNotice('Đã kích hoạt chatbot.'); } },
+                    {
+                      onSuccess: () => {
+                        setBotForm(null);
+                        setBotNotice('Đã kích hoạt chatbot.');
+                      },
+                    },
                   );
                 }
               }}
@@ -406,15 +443,52 @@ function ChatbotCskhContent() {
         <TabsContent value="knowledge" className="space-y-4">
           <div className="space-y-4 rounded-lg border p-5" data-chatbot-shared-knowledge>
             <h2 className="text-lg font-semibold">Kho tri thức dùng chung</h2>
-            <p className="text-sm text-muted-foreground">Tài liệu và sơ đồ tri thức được quản lý tại Cài đặt. Chọn kho một lần cho chatbot; Fanpage, Landing Page, Zalo OA và website đã gắn với bot dùng cùng nguồn.</p>
+            <p className="text-sm text-muted-foreground">
+              Tài liệu và sơ đồ tri thức được quản lý tại Cài đặt. Chọn kho một lần cho chatbot;
+              Fanpage, Landing Page, Zalo OA và website đã gắn với bot dùng cùng nguồn.
+            </p>
             <Label>Chatbot</Label>
             <Select value={botId || ''} onValueChange={setSelectedBotId}>
-              <SelectTrigger aria-label="Chatbot dùng kho tri thức"><SelectValue placeholder="Chọn chatbot" /></SelectTrigger>
-              <SelectContent>{bots.data?.map(bot => <SelectItem key={bot.id} value={bot.id}>{bot.botName}</SelectItem>)}</SelectContent>
+              <SelectTrigger aria-label="Chatbot dùng kho tri thức">
+                <SelectValue placeholder="Chọn chatbot" />
+              </SelectTrigger>
+              <SelectContent>
+                {bots.data?.map((bot) => (
+                  <SelectItem key={bot.id} value={bot.id}>
+                    {bot.botName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
-            {botId ? <p className="text-sm">Đang dùng: <strong>{sharedKnowledge.data?.find(bot => bot.id === botId)?.knowledgeBaseName || 'Nguồn hiện có của chatbot'}</strong> · {(knowledge.data || []).filter(source => ['active', 'ready'].includes(source.status)).length} nguồn sẵn sàng</p> : null}
-            <Button asChild><Link href={`/settings?tab=knowledge${botId ? `&botId=${encodeURIComponent(botId)}` : ''}`} target="_blank" rel="noopener noreferrer">Mở kho tri thức trong Cài đặt</Link></Button>
-            <p className="text-xs text-muted-foreground">Tại đây bạn có thể tải TXT/MD, nhập nội dung và chọn kho cho chatbot. Nguồn cũ vẫn được giữ khi chuyển.</p>
+            {botId ? (
+              <p className="text-sm">
+                Đang dùng:{' '}
+                <strong>
+                  {sharedKnowledge.data?.find((bot) => bot.id === botId)?.knowledgeBaseName ||
+                    'Nguồn hiện có của chatbot'}
+                </strong>{' '}
+                ·{' '}
+                {
+                  (knowledge.data || []).filter((source) =>
+                    ['active', 'ready'].includes(source.status),
+                  ).length
+                }{' '}
+                nguồn sẵn sàng
+              </p>
+            ) : null}
+            <Button asChild>
+              <Link
+                href={`/settings?tab=knowledge${botId ? `&botId=${encodeURIComponent(botId)}` : ''}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Mở kho tri thức trong Cài đặt
+              </Link>
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Tại đây bạn có thể tải TXT/MD, nhập nội dung và chọn kho cho chatbot. Nguồn cũ vẫn
+              được giữ khi chuyển.
+            </p>
           </div>
         </TabsContent>
 
@@ -433,8 +507,7 @@ function ChatbotCskhContent() {
                 <p className="text-sm text-muted-foreground mb-3">
                   {type === 'WEBSITE_WIDGET' && 'Hiện ô chat trên website spa của bạn.'}
                   {type === 'ZALO' && 'Nhận tin nhắn từ Zalo OA (nhờ hỗ trợ kỹ thuật cấu hình).'}
-                  {type === 'FACEBOOK' &&
-                    'Nhận tin nhắn từ trang Facebook — kết nối bên dưới.'}
+                  {type === 'FACEBOOK' && 'Nhận tin nhắn từ trang Facebook — kết nối bên dưới.'}
                   {type === 'TELEGRAM' && 'Nhận tin nhắn qua Telegram (nhờ hỗ trợ cấu hình).'}
                   {type === 'API' && 'Kết nối phần mềm khác — nhờ hỗ trợ kỹ thuật.'}
                 </p>
@@ -502,15 +575,15 @@ function ChatbotCskhContent() {
                       ? 'Token và webhook OK, nhưng Meta App chưa có Advanced Access pages_messaging — chỉ trả lời được Admin/Developer/Tester. Thêm Tester trong Meta App Roles hoặc xin Advanced Access.'
                       : fbWebhook.data.lastErrorCode === 'MISSING_SCOPE'
                         ? 'Token thiếu scope (pages_messaging / pages_manage_metadata). Kết nối lại Facebook OAuth để cấp token mới — không sửa DB thủ công.'
-                    : fbWebhook.data.serverConfigured
-                      ? (fbWebhook.data.connectedPageCount ?? 0) > 0
-                        ? fbWebhook.data.webhookSubscribed
-                          ? 'Fanpage đã kết nối và webhook sẵn sàng nhận tin Messenger.'
-                          : 'Fanpage đã kết nối nhưng chưa subscribe webhook — bấm Kết nối lại.'
-                        : 'Hệ thống đã cấu hình Page. Chọn chatbot rồi bấm Kết nối.'
-                      : canPastePageToken
-                        ? 'Chưa cấu hình Fanpage. Nhập Page ID + Page Access Token bên dưới.'
-                        : 'Chưa cấu hình Fanpage. Dùng «Kết nối Facebook» tại Nội dung → Kết nối kênh.'}
+                        : fbWebhook.data.serverConfigured
+                          ? (fbWebhook.data.connectedPageCount ?? 0) > 0
+                            ? fbWebhook.data.webhookSubscribed
+                              ? 'Fanpage đã kết nối và webhook sẵn sàng nhận tin Messenger.'
+                              : 'Fanpage đã kết nối nhưng chưa subscribe webhook — bấm Kết nối lại.'
+                            : 'Hệ thống đã cấu hình Page. Chọn chatbot rồi bấm Kết nối.'
+                          : canPastePageToken
+                            ? 'Chưa cấu hình Fanpage. Nhập Page ID + Page Access Token bên dưới.'
+                            : 'Chưa cấu hình Fanpage. Dùng «Kết nối Facebook» tại Nội dung → Kết nối kênh.'}
                 </div>
                 <ul className="text-xs text-muted-foreground space-y-1">
                   <li>
@@ -527,14 +600,11 @@ function ChatbotCskhContent() {
                     {fbWebhook.data.tokenError ? ` (${fbWebhook.data.tokenError})` : ''}
                     {' · '}Webhook verify:{' '}
                     {fbWebhook.data.verifyTokenConfigured ? 'đã cấu hình' : 'thiếu'}
-                    {' · '}Bot:{' '}
-                    {fbWebhook.data.botActive ? 'ACTIVE' : 'chưa ACTIVE'}
-                    {' · '}AI:{' '}
-                    {fbWebhook.data.aiEnabled ? 'bật' : 'tắt'}
+                    {' · '}Bot: {fbWebhook.data.botActive ? 'ACTIVE' : 'chưa ACTIVE'}
+                    {' · '}AI: {fbWebhook.data.aiEnabled ? 'bật' : 'tắt'}
                   </li>
                   <li>
-                    subscribed_apps:{' '}
-                    {(fbWebhook.data.subscribedFields || []).join(', ') || '—'}
+                    subscribed_apps: {(fbWebhook.data.subscribedFields || []).join(', ') || '—'}
                     {' · '}
                     {fbWebhook.data.webhookSubscribed ? 'đã đăng ký' : 'chưa đăng ký'}
                   </li>
@@ -558,9 +628,7 @@ function ChatbotCskhContent() {
                             fbWebhook.data.lastWebhookError ||
                             'không'}
                   </li>
-                  <li className="break-all">
-                    Callback URL: {fbWebhook.data.webhookUrl || '—'}
-                  </li>
+                  <li className="break-all">Callback URL: {fbWebhook.data.webhookUrl || '—'}</li>
                   <li>
                     Avatar khách Messenger:{' '}
                     {fbWebhook.data.visitorAvatarAccess === 'ok'
@@ -578,9 +646,7 @@ function ChatbotCskhContent() {
                   disabled={syncFbFromAutoPost.isPending}
                   onClick={() => syncFbFromAutoPost.mutate()}
                 >
-                  {syncFbFromAutoPost.isPending
-                    ? 'Đang đồng bộ…'
-                    : 'Đồng bộ Fanpage từ Auto Post'}
+                  {syncFbFromAutoPost.isPending ? 'Đang đồng bộ…' : 'Đồng bộ Fanpage từ Auto Post'}
                 </Button>
                 {syncFbFromAutoPost.isError && (
                   <p className="text-sm text-red-700">
@@ -715,324 +781,322 @@ function ChatbotCskhContent() {
               description="Hộp thư được tách theo từng Project — chọn bot để xem hội thoại Messenger, Zalo OA và Website của Project đó."
             />
           ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-          <div
-            ref={inboxScrollRef}
-            onScroll={onInboxScroll}
-            className="space-y-2 max-h-[480px] overflow-y-auto"
-          >
-            {inbox.isLoading && <InboxListSkeleton />}
-            {inbox.isError && <ErrorState onRetry={() => void inbox.refetch()} />}
-            {!inbox.isLoading && !inbox.isError && inboxItems.length === 0 && (
-              <EmptyState
-                title={t('inbox.emptyConversations')}
-                description={t('inbox.emptyConversationsHint')}
-              />
-            )}
-            {inboxItems.map((c) => {
-              const isZalo = c.channel === 'zalo';
-              const isFb = c.channel === 'facebook';
-              const displayName = isZalo
-                ? c.customer?.name &&
-                  !/^Khách Zalo\b/i.test(c.customer.name) &&
-                  !/^Khách Digi\b/i.test(c.customer.name) &&
-                  !/^Zalo\s*[….]/i.test(c.customer.name)
-                  ? c.customer.name
-                  : c.visitorName &&
-                      !/^Khách Zalo\b/i.test(c.visitorName) &&
-                      !/^Khách Digi\b/i.test(c.visitorName) &&
-                      !/^Zalo\s*[….]/i.test(c.visitorName)
-                    ? c.visitorName
-                    : `Khách Zalo • ${(c.customer?.zaloUid || c.externalUserId || '').slice(-6) || '????'}`
-                : c.customer?.name ||
-                  c.visitorName ||
-                  (c.customer?.psid || c.externalUserId
-                    ? `PSID …${(c.customer?.psid || c.externalUserId || '').slice(-4)}`
-                    : null) ||
-                  c.visitorPhone ||
-                  c.sessionId.slice(0, 8);
-              const channelLine = isZalo
-                ? `Zalo · ${c.zaloOa?.oaName || c.channelRef || 'OA'}`
-                : isFb
-                  ? `${c.fanpage?.pageName || 'Messenger'}${c.fanpage?.pageId ? ` · ID ${c.fanpage.pageId}` : ''}`
-                  : c.channel === 'website'
-                    ? `Website · ${c.channelRef || 'widget'}`
-                    : c.channel;
-              return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setInboxId(c.id)}
-                className={`w-full text-left rounded-lg border p-3 ${inboxId === c.id ? 'border-primary' : ''}`}
+            <div className="grid gap-4 md:grid-cols-2">
+              <div
+                ref={inboxScrollRef}
+                onScroll={onInboxScroll}
+                className="space-y-2 max-h-[480px] overflow-y-auto"
               >
-                <div className="flex items-start gap-2">
-                  <ChatbotVisitorAvatar
-                    name={displayName}
-                    src={c.customer?.avatarUrl || c.visitorAvatarUrl}
-                    size={36}
+                {inbox.isLoading && <InboxListSkeleton />}
+                {inbox.isError && <ErrorState onRetry={() => void inbox.refetch()} />}
+                {!inbox.isLoading && !inbox.isError && inboxItems.length === 0 && (
+                  <EmptyState
+                    title={t('inbox.emptyConversations')}
+                    description={t('inbox.emptyConversationsHint')}
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <p className="font-medium truncate">{displayName}</p>
-                      {isZalo ? (
-                        <span className="shrink-0 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-800">
-                          Zalo
-                        </span>
-                      ) : isFb ? (
-                        <span className="shrink-0 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-medium text-blue-800">
-                          Messenger
-                        </span>
-                      ) : c.channel === 'website' ? (
-                        <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">
-                          Website
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {channelLine}
-                      {' · '}
-                      {formatDateTime(c.updatedAt)}
-                    </p>
-                    <p className="text-sm line-clamp-1 mt-1">
-                      {c.messages?.[0]?.senderType === 'BOT' || c.messages?.[0]?.role === 'assistant'
-                        ? 'Bot: '
-                        : ''}
-                      {c.messages?.[0]?.message}
-                    </p>
-                  </div>
-                  <ChatbotVisitorAvatar
-                    name={
-                      isZalo
-                        ? c.zaloOa?.oaName || 'Zalo OA'
-                        : c.fanpage?.pageName || 'Fanpage'
-                    }
-                    src={isZalo ? c.zaloOa?.avatarUrl : c.fanpage?.avatarUrl}
-                    size={28}
-                    title={
-                      isZalo
-                        ? c.zaloOa?.oaName || c.zaloOa?.accountRef || 'Zalo OA'
-                        : c.fanpage?.pageName || c.fanpage?.pageId || 'Fanpage'
-                    }
-                  />
-                </div>
-              </button>
-              );
-            })}
-            {inbox.isFetchingNextPage && <InboxListSkeleton count={2} />}
-          </div>
-          <div className="rounded-lg border p-4 min-h-[320px] flex flex-col">
-            {!inboxId && (
-              <p className="text-muted-foreground text-sm">Chọn hội thoại để xem chi tiết</p>
-            )}
-            {inboxId && conversation.isLoading && <ConversationDetailSkeleton />}
-            {inboxId && conversation.isError && (
-              <ErrorState onRetry={() => void conversation.refetch()} />
-            )}
-            {inboxId && conversation.data && (
-              <div className="mb-3 space-y-2 border-b pb-2">
-                <div className="flex items-center gap-2">
-                  <ChatbotVisitorAvatar
-                    name={
-                      conversation.data.customer?.name ||
-                      conversation.data.visitorName ||
-                      'Khách'
-                    }
-                    src={
-                      conversation.data.customer?.avatarUrl ||
-                      conversation.data.visitorAvatarUrl
-                    }
-                    size={32}
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <p className="text-sm font-medium truncate">
-                        {conversation.data.customer?.name ||
-                          conversation.data.visitorName ||
-                          'Khách'}
-                      </p>
-                      {conversation.data.channel === 'zalo' ? (
-                        <span className="shrink-0 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-800">
-                          Zalo
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground truncate">
-                      {conversation.data.channel === 'zalo'
-                        ? `UID ${(conversation.data.customer?.zaloUid || conversation.data.externalUserId || '').slice(0, 12)}…`
-                        : conversation.data.customer?.psid
-                          ? `PSID …${conversation.data.customer.psid.slice(-6)}`
-                          : null}
-                      {conversation.data.zaloOa?.oaName
-                        ? ` · OA ${conversation.data.zaloOa.oaName}`
-                        : ''}
-                      {conversation.data.zaloOa?.accountRef
-                        ? ` (${conversation.data.zaloOa.accountRef})`
-                        : ''}
-                      {conversation.data.fanpage?.pageName
-                        ? ` · Fanpage ${conversation.data.fanpage.pageName}`
-                        : ''}
-                      {conversation.data.fanpage?.pageId
-                        ? ` (${conversation.data.fanpage.pageId})`
-                        : ''}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-muted-foreground">
-                    {conversation.data.humanTakeover
-                      ? 'AI đang tạm dừng (human takeover)'
-                      : 'AI đang trả lời tự động'}
-                  </span>
-                  {conversation.data.humanTakeover ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={takeover.isPending}
-                      onClick={() => takeover.mutate({ id: inboxId, resumeBot: true })}
+                )}
+                {inboxItems.map((c) => {
+                  const isZalo = c.channel === 'zalo';
+                  const isFb = c.channel === 'facebook';
+                  const displayName = isZalo
+                    ? c.customer?.name &&
+                      !/^Khách Zalo\b/i.test(c.customer.name) &&
+                      !/^Khách Digi\b/i.test(c.customer.name) &&
+                      !/^Zalo\s*[….]/i.test(c.customer.name)
+                      ? c.customer.name
+                      : c.visitorName &&
+                          !/^Khách Zalo\b/i.test(c.visitorName) &&
+                          !/^Khách Digi\b/i.test(c.visitorName) &&
+                          !/^Zalo\s*[….]/i.test(c.visitorName)
+                        ? c.visitorName
+                        : `Khách Zalo • ${(c.customer?.zaloUid || c.externalUserId || '').slice(-6) || '????'}`
+                    : c.customer?.name ||
+                      c.visitorName ||
+                      (c.customer?.psid || c.externalUserId
+                        ? `PSID …${(c.customer?.psid || c.externalUserId || '').slice(-4)}`
+                        : null) ||
+                      c.visitorPhone ||
+                      c.sessionId.slice(0, 8);
+                  const channelLine = isZalo
+                    ? `Zalo · ${c.zaloOa?.oaName || c.channelRef || 'OA'}`
+                    : isFb
+                      ? `${c.fanpage?.pageName || 'Messenger'}${c.fanpage?.pageId ? ` · ID ${c.fanpage.pageId}` : ''}`
+                      : c.channel === 'website'
+                        ? `Website · ${c.channelRef || 'widget'}`
+                        : c.channel;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setInboxId(c.id)}
+                      className={`w-full text-left rounded-lg border p-3 ${inboxId === c.id ? 'border-primary' : ''}`}
                     >
-                      Bật lại AI
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={takeover.isPending}
-                      onClick={() => takeover.mutate({ id: inboxId, resumeBot: false })}
-                    >
-                      Nhân viên tiếp quản
-                    </Button>
-                  )}
-                </div>
+                      <div className="flex items-start gap-2">
+                        <ChatbotVisitorAvatar
+                          name={displayName}
+                          src={c.customer?.avatarUrl || c.visitorAvatarUrl}
+                          size={36}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-medium truncate">{displayName}</p>
+                            {isZalo ? (
+                              <span className="shrink-0 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-800">
+                                Zalo
+                              </span>
+                            ) : isFb ? (
+                              <span className="shrink-0 rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-medium text-blue-800">
+                                Messenger
+                              </span>
+                            ) : c.channel === 'website' ? (
+                              <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">
+                                Website
+                              </span>
+                            ) : null}
+                          </div>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {channelLine}
+                            {' · '}
+                            {formatDateTime(c.updatedAt)}
+                          </p>
+                          <p className="text-sm line-clamp-1 mt-1">
+                            {c.messages?.[0]?.senderType === 'BOT' ||
+                            c.messages?.[0]?.role === 'assistant'
+                              ? 'Bot: '
+                              : ''}
+                            {c.messages?.[0]?.message}
+                          </p>
+                        </div>
+                        <ChatbotVisitorAvatar
+                          name={
+                            isZalo
+                              ? c.zaloOa?.oaName || 'Zalo OA'
+                              : c.fanpage?.pageName || 'Fanpage'
+                          }
+                          src={isZalo ? c.zaloOa?.avatarUrl : c.fanpage?.avatarUrl}
+                          size={28}
+                          title={
+                            isZalo
+                              ? c.zaloOa?.oaName || c.zaloOa?.accountRef || 'Zalo OA'
+                              : c.fanpage?.pageName || c.fanpage?.pageId || 'Fanpage'
+                          }
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+                {inbox.isFetchingNextPage && <InboxListSkeleton count={2} />}
               </div>
-            )}
-            <div className="flex-1 overflow-y-auto max-h-[360px]">
-            {conversation.data?.messages?.map((m) => {
-              const inbound = m.direction === 'INBOUND' || m.role === 'user';
-              const failed = m.status === 'FAILED';
-              const outbound =
-                m.direction === 'OUTBOUND' || m.role === 'assistant' || m.role === 'system';
-              const isZaloThread = conversation.data?.channel === 'zalo';
-              const label =
-                failed || m.senderType === 'SYSTEM'
-                  ? 'Hệ thống'
-                  : m.senderType === 'STAFF'
-                    ? 'Nhân viên'
-                    : m.senderType === 'BOT' || m.role === 'assistant'
+              <div className="rounded-lg border p-4 min-h-[320px] flex flex-col">
+                {!inboxId && (
+                  <p className="text-muted-foreground text-sm">Chọn hội thoại để xem chi tiết</p>
+                )}
+                {inboxId && conversation.isLoading && <ConversationDetailSkeleton />}
+                {inboxId && conversation.isError && (
+                  <ErrorState onRetry={() => void conversation.refetch()} />
+                )}
+                {inboxId && conversation.data && (
+                  <div className="mb-3 space-y-2 border-b pb-2">
+                    <div className="flex items-center gap-2">
+                      <ChatbotVisitorAvatar
+                        name={
+                          conversation.data.customer?.name ||
+                          conversation.data.visitorName ||
+                          'Khách'
+                        }
+                        src={
+                          conversation.data.customer?.avatarUrl ||
+                          conversation.data.visitorAvatarUrl
+                        }
+                        size={32}
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-sm font-medium truncate">
+                            {conversation.data.customer?.name ||
+                              conversation.data.visitorName ||
+                              'Khách'}
+                          </p>
+                          {conversation.data.channel === 'zalo' ? (
+                            <span className="shrink-0 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-800">
+                              Zalo
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="text-[11px] text-muted-foreground truncate">
+                          {conversation.data.channel === 'zalo'
+                            ? `UID ${(conversation.data.customer?.zaloUid || conversation.data.externalUserId || '').slice(0, 12)}…`
+                            : conversation.data.customer?.psid
+                              ? `PSID …${conversation.data.customer.psid.slice(-6)}`
+                              : null}
+                          {conversation.data.zaloOa?.oaName
+                            ? ` · OA ${conversation.data.zaloOa.oaName}`
+                            : ''}
+                          {conversation.data.zaloOa?.accountRef
+                            ? ` (${conversation.data.zaloOa.accountRef})`
+                            : ''}
+                          {conversation.data.fanpage?.pageName
+                            ? ` · Fanpage ${conversation.data.fanpage.pageName}`
+                            : ''}
+                          {conversation.data.fanpage?.pageId
+                            ? ` (${conversation.data.fanpage.pageId})`
+                            : ''}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        {conversation.data.humanTakeover
+                          ? 'AI đang tạm dừng (human takeover)'
+                          : 'AI đang trả lời tự động'}
+                      </span>
+                      {conversation.data.humanTakeover ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={takeover.isPending}
+                          onClick={() => takeover.mutate({ id: inboxId, resumeBot: true })}
+                        >
+                          Bật lại AI
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={takeover.isPending}
+                          onClick={() => takeover.mutate({ id: inboxId, resumeBot: false })}
+                        >
+                          Nhân viên tiếp quản
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+                <div className="flex-1 overflow-y-auto max-h-[360px]">
+                  {conversation.data?.messages?.map((m) => {
+                    const inbound = m.direction === 'INBOUND' || m.role === 'user';
+                    const failed = m.status === 'FAILED';
+                    const outbound =
+                      m.direction === 'OUTBOUND' || m.role === 'assistant' || m.role === 'system';
+                    const isZaloThread = conversation.data?.channel === 'zalo';
+                    const label =
+                      failed || m.senderType === 'SYSTEM'
+                        ? 'Hệ thống'
+                        : m.senderType === 'STAFF'
+                          ? 'Nhân viên'
+                          : m.senderType === 'BOT' || m.role === 'assistant'
+                            ? isZaloThread
+                              ? 'Bot / OA'
+                              : 'Bot / Fanpage'
+                            : m.senderType === 'CUSTOMER' || m.role === 'user'
+                              ? 'Khách'
+                              : m.senderType || m.role;
+                    const statusLabel = failed
                       ? isZaloThread
-                        ? 'Bot / OA'
-                        : 'Bot / Fanpage'
-                      : m.senderType === 'CUSTOMER' || m.role === 'user'
-                        ? 'Khách'
-                        : m.senderType || m.role;
-              const statusLabel = failed
-                ? isZaloThread
-                  ? 'Chưa gửi Zalo'
-                  : 'Chưa gửi Messenger'
-                : m.status === 'SENT'
-                  ? isZaloThread
-                    ? 'Đã gửi Zalo'
-                    : 'Đã gửi Messenger'
-                  : m.status === 'DELIVERED'
-                    ? 'Đã nhận'
-                    : m.status === 'SEEN'
-                      ? 'Đã xem'
-                      : m.status;
-              return (
-                <div
-                  key={m.id}
-                  className={`mb-2 text-sm ${inbound ? 'text-right' : ''}`}
-                >
-                  <p className="mb-0.5 text-[10px] text-muted-foreground">
-                    {label}
-                    {m.direction ? ` · ${m.direction}` : ''}
-                  </p>
-                  <span
-                    className={`inline-block rounded-lg px-3 py-2 ${
-                      failed
-                        ? 'border border-destructive/40 bg-destructive/10 text-destructive'
-                        : inbound
-                          ? 'bg-primary text-primary-foreground'
-                          : outbound
-                            ? 'bg-muted'
-                            : 'bg-muted'
-                    }`}
-                  >
-                    {m.message}
-                  </span>
-                  {m.status ? (
-                    <p
-                      className={`mt-0.5 text-[10px] ${
-                        failed ? 'font-medium text-destructive' : 'text-muted-foreground'
-                      }`}
-                    >
-                      {statusLabel}
-                      {m.errorCode === 'MESSENGER_STANDARD_ACCESS'
-                        ? ' · Chưa Advanced Access (chỉ Admin/Dev/Tester)'
-                        : m.errorCode === 'MISSING_SCOPE'
-                          ? ' · Thiếu scope — reconnect OAuth'
-                          : m.errorCode === 'TOKEN_EXPIRED'
-                            ? ' · Token hết hạn'
-                            : m.errorCode && failed
-                              ? ` · ${m.errorCode}`
-                              : m.errorCode && m.status !== 'SENT'
-                                ? ` · ${m.errorCode}`
-                                : ''}
-                    </p>
-                  ) : null}
+                        ? 'Chưa gửi Zalo'
+                        : 'Chưa gửi Messenger'
+                      : m.status === 'SENT'
+                        ? isZaloThread
+                          ? 'Đã gửi Zalo'
+                          : 'Đã gửi Messenger'
+                        : m.status === 'DELIVERED'
+                          ? 'Đã nhận'
+                          : m.status === 'SEEN'
+                            ? 'Đã xem'
+                            : m.status;
+                    return (
+                      <div key={m.id} className={`mb-2 text-sm ${inbound ? 'text-right' : ''}`}>
+                        <p className="mb-0.5 text-[10px] text-muted-foreground">
+                          {label}
+                          {m.direction ? ` · ${m.direction}` : ''}
+                        </p>
+                        <span
+                          className={`inline-block rounded-lg px-3 py-2 ${
+                            failed
+                              ? 'border border-destructive/40 bg-destructive/10 text-destructive'
+                              : inbound
+                                ? 'bg-primary text-primary-foreground'
+                                : outbound
+                                  ? 'bg-muted'
+                                  : 'bg-muted'
+                          }`}
+                        >
+                          {m.message}
+                        </span>
+                        {m.status ? (
+                          <p
+                            className={`mt-0.5 text-[10px] ${
+                              failed ? 'font-medium text-destructive' : 'text-muted-foreground'
+                            }`}
+                          >
+                            {statusLabel}
+                            {m.errorCode === 'MESSENGER_STANDARD_ACCESS'
+                              ? ' · Chưa Advanced Access (chỉ Admin/Dev/Tester)'
+                              : m.errorCode === 'MISSING_SCOPE'
+                                ? ' · Thiếu scope — reconnect OAuth'
+                                : m.errorCode === 'TOKEN_EXPIRED'
+                                  ? ' · Token hết hạn'
+                                  : m.errorCode && failed
+                                    ? ` · ${m.errorCode}`
+                                    : m.errorCode && m.status !== 'SENT'
+                                      ? ` · ${m.errorCode}`
+                                      : ''}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
-            </div>
-            {inboxId && conversation.data ? (
-              <div className="mt-3 border-t pt-3 space-y-2">
-                <Textarea
-                  rows={3}
-                  placeholder="Nhập tin nhắn..."
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      const text = replyText.trim();
-                      if (!text || !inboxId || inboxReply.isPending) return;
-                      inboxReply.mutate(
-                        { id: inboxId, text },
-                        { onSuccess: () => setReplyText('') },
-                      );
-                    }
-                  }}
-                  disabled={inboxReply.isPending}
-                />
-                <div className="flex justify-between gap-2">
-                  <p className="text-[11px] text-muted-foreground">
-                    Enter gửi · Shift+Enter xuống dòng
-                  </p>
-                  <Button
-                    size="sm"
-                    disabled={!replyText.trim() || inboxReply.isPending}
-                    onClick={() => {
-                      const text = replyText.trim();
-                      if (!text || !inboxId) return;
-                      inboxReply.mutate(
-                        { id: inboxId, text },
-                        {
-                          onSuccess: () => setReplyText(''),
-                        },
-                      );
-                    }}
-                  >
-                    {inboxReply.isPending ? 'Đang gửi…' : 'Gửi'}
-                  </Button>
-                </div>
-                {inboxReply.isError ? (
-                  <p className="text-xs text-destructive">
-                    {(inboxReply.error as Error)?.message || 'Gửi thất bại'}
-                  </p>
+                {inboxId && conversation.data ? (
+                  <div className="mt-3 border-t pt-3 space-y-2">
+                    <Textarea
+                      rows={3}
+                      placeholder="Nhập tin nhắn..."
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          const text = replyText.trim();
+                          if (!text || !inboxId || inboxReply.isPending) return;
+                          inboxReply.mutate(
+                            { id: inboxId, text },
+                            { onSuccess: () => setReplyText('') },
+                          );
+                        }
+                      }}
+                      disabled={inboxReply.isPending}
+                    />
+                    <div className="flex justify-between gap-2">
+                      <p className="text-[11px] text-muted-foreground">
+                        Enter gửi · Shift+Enter xuống dòng
+                      </p>
+                      <Button
+                        size="sm"
+                        disabled={!replyText.trim() || inboxReply.isPending}
+                        onClick={() => {
+                          const text = replyText.trim();
+                          if (!text || !inboxId) return;
+                          inboxReply.mutate(
+                            { id: inboxId, text },
+                            {
+                              onSuccess: () => setReplyText(''),
+                            },
+                          );
+                        }}
+                      >
+                        {inboxReply.isPending ? 'Đang gửi…' : 'Gửi'}
+                      </Button>
+                    </div>
+                    {inboxReply.isError ? (
+                      <p className="text-xs text-destructive">
+                        {(inboxReply.error as Error)?.message || 'Gửi thất bại'}
+                      </p>
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
-            ) : null}
-          </div>
-          </div>
+            </div>
           )}
         </TabsContent>
 
@@ -1056,8 +1120,8 @@ function ChatbotCskhContent() {
           <div className="rounded-lg border p-4 space-y-3">
             <h3 className="font-semibold">Trợ lý AI</h3>
             <p className="text-sm text-muted-foreground">
-              Chatbot dùng AI để trả lời khách dựa trên kiến thức bạn đã nhập. Nếu AI chưa bật,
-              hãy liên hệ hỗ trợ để kích hoạt.
+              Chatbot dùng AI để trả lời khách dựa trên kiến thức bạn đã nhập. Nếu AI chưa bật, hãy
+              liên hệ hỗ trợ để kích hoạt.
             </p>
             {openAiStatus.data && (
               <div className="flex flex-wrap items-center gap-2 text-sm">

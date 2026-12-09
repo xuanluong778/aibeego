@@ -227,7 +227,11 @@ export default function CustomerDetailPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="channels" className="mt-4 space-y-4" data-testid="customer-360-channels">
+        <TabsContent
+          value="channels"
+          className="mt-4 space-y-4"
+          data-testid="customer-360-channels"
+        >
           <section>
             <h2 className="mb-2 text-sm font-medium">Email Marketing</h2>
             {(data.emailContacts ?? []).length === 0 ? (

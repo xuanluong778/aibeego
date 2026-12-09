@@ -198,7 +198,13 @@ export function BotFormPanel({
         </div>
       </div>
       {error ? (
-        <p role="alert" data-chatbot-save-error className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
+        <p
+          role="alert"
+          data-chatbot-save-error
+          className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          {error}
+        </p>
       ) : null}
       <div className="flex gap-2 flex-wrap">
         {form.id && form.status !== 'ACTIVE' && onActivate && (

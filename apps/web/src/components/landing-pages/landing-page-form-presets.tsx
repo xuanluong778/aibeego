@@ -8,12 +8,7 @@
 import type { LandingPageFormTheme, LandingPageLeadFormField } from '@marketingspa/shared';
 
 export type LandingPageFormGroupId =
-  | 'lead'
-  | 'contact'
-  | 'survey'
-  | 'feedback'
-  | 'rsvp'
-  | 'checklist';
+  'lead' | 'contact' | 'survey' | 'feedback' | 'rsvp' | 'checklist';
 
 export type LandingPageFormGroup = {
   id: LandingPageFormGroupId;
@@ -85,7 +80,9 @@ export const LP_FORM_PRESETS: LandingPageFormPreset[] = [
       radius: '16px',
       titleFont: 'serif',
     },
-    fields: [f('email', 'Nhập email của bạn', 'email', { required: true, placeholder: 'you@email.com' })],
+    fields: [
+      f('email', 'Nhập email của bạn', 'email', { required: true, placeholder: 'you@email.com' }),
+    ],
     preview: { bg: '#f8fafc', accent: '#c4b5fd' },
   },
   {

@@ -25,9 +25,7 @@ export function useMessagingCampaigns(params?: Record<string, string>) {
   return useQuery({
     queryKey: ['automation', 'messaging-campaigns', params],
     queryFn: () =>
-      apiClient<PaginatedResult<MessagingCampaignDetail>>(
-        `/automation/messaging-campaigns${qs}`,
-      ),
+      apiClient<PaginatedResult<MessagingCampaignDetail>>(`/automation/messaging-campaigns${qs}`),
   });
 }
 
@@ -99,7 +97,15 @@ export function useTestCampaignSend() {
 export function useScheduleCampaign() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, scheduledAt, timezone }: { id: string; scheduledAt: string; timezone?: string }) =>
+    mutationFn: ({
+      id,
+      scheduledAt,
+      timezone,
+    }: {
+      id: string;
+      scheduledAt: string;
+      timezone?: string;
+    }) =>
       apiClient(`/automation/messaging-campaigns/${id}/schedule`, {
         method: 'POST',
         body: JSON.stringify({ scheduledAt, timezone }),

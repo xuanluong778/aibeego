@@ -8,7 +8,6 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
@@ -42,10 +41,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
-import {
-  resolveInspectorContext,
-  type InspectorContextKind,
-} from './landing-page-inspector-context';
+import { type InspectorContextKind } from './landing-page-inspector-context';
 import type {
   LandingPageCanvasElementKey,
   LandingPageInlineTextStyle,

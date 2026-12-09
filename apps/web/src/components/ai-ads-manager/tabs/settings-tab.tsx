@@ -16,11 +16,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { LoadingState, EmptyState, ErrorState } from '@/components/shared/page-state';
-import type {
-  AdManagerSettings,
-  AutomationLog,
-  EmailReportConfig,
-} from '@/types/ai-ads-manager';
+import type { AdManagerSettings, AutomationLog, EmailReportConfig } from '@/types/ai-ads-manager';
 import { useT } from '@/i18n/i18n-provider';
 
 export function AdsSettingsTab({
@@ -78,8 +74,8 @@ export function AdsSettingsTab({
             <Bot className="h-5 w-5" /> Auto Mode
           </CardTitle>
           <CardDescription>
-            OBSERVE = chỉ đề xuất · SUGGEST = chờ duyệt · AUTO = tự động trong giới hạn.
-            Emergency Stop tắt mọi ghi. Cần ads.manage + ads_management.
+            OBSERVE = chỉ đề xuất · SUGGEST = chờ duyệt · AUTO = tự động trong giới hạn. Emergency
+            Stop tắt mọi ghi. Cần ads.manage + ads_management.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -189,19 +185,14 @@ export function AdsSettingsTab({
             >
               Lưu cấu hình
             </Button>
-            <Button
-              variant="outline"
-              disabled={!canAnalyze}
-              onClick={onSendReport}
-            >
+            <Button variant="outline" disabled={!canAnalyze} onClick={onSendReport}>
               Gửi báo cáo ({dateFrom} → {dateTo})
             </Button>
           </div>
           {emailReports.map((r) => (
             <p key={r.id} className="text-sm text-muted-foreground">
               {r.recipientEmail} · {r.schedule}
-              {r.lastSentAt &&
-                ` · Gửi lần cuối: ${new Date(r.lastSentAt).toLocaleString('vi-VN')}`}
+              {r.lastSentAt && ` · Gửi lần cuối: ${new Date(r.lastSentAt).toLocaleString('vi-VN')}`}
             </p>
           ))}
         </CardContent>

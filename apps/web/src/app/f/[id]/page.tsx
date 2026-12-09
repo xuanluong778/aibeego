@@ -56,7 +56,9 @@ export default function PublicFunnelFormPage() {
   if (loading) {
     return (
       <main className="mx-auto min-h-screen max-w-lg px-4 py-10">
-        <div className="rounded-xl border border-white/10 bg-card p-6 text-center">{t('funnel.loadingForm')}</div>
+        <div className="rounded-xl border border-white/10 bg-card p-6 text-center">
+          {t('funnel.loadingForm')}
+        </div>
       </main>
     );
   }
@@ -64,7 +66,9 @@ export default function PublicFunnelFormPage() {
   if (error && !payload) {
     return (
       <main className="mx-auto min-h-screen max-w-lg px-4 py-10">
-        <div className="rounded-xl border border-white/10 bg-card p-6 text-center text-red-300">{error}</div>
+        <div className="rounded-xl border border-white/10 bg-card p-6 text-center text-red-300">
+          {error}
+        </div>
       </main>
     );
   }

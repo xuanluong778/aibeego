@@ -1,15 +1,15 @@
 'use client';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import {
-  activateBlockedReason,
-  blockingChecks,
-  friendlyCheckFix,
-} from '@/lib/funnel-lifecycle-ui';
+import { activateBlockedReason, blockingChecks, friendlyCheckFix } from '@/lib/funnel-lifecycle-ui';
 import type { FunnelValidatorResult } from '@/types/funnel-validator';
 import { useT } from '@/i18n/i18n-provider';
 
-export function FunnelBlockingAlert({ result }: { result: FunnelValidatorResult | null | undefined }) {
+export function FunnelBlockingAlert({
+  result,
+}: {
+  result: FunnelValidatorResult | null | undefined;
+}) {
   const t = useT();
   if (!result || result.canActivate) return null;
   const blocking = blockingChecks(result);
@@ -23,8 +23,7 @@ export function FunnelBlockingAlert({ result }: { result: FunnelValidatorResult 
 
   const insufficientKey = 'funnel.checks.insufficient';
   const insufficientMsg = t(insufficientKey);
-  const extraLabel =
-    extra && insufficientMsg !== insufficientKey ? insufficientMsg : extra;
+  const extraLabel = extra && insufficientMsg !== insufficientKey ? insufficientMsg : extra;
 
   return (
     <Alert variant="warning">

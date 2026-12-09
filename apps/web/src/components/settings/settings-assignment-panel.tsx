@@ -293,7 +293,12 @@ export function SettingsAssignmentPanel() {
               <Input
                 value={form.employeeIds}
                 onChange={(e) => setForm((f) => ({ ...f, employeeIds: e.target.value }))}
-                placeholder={employees.slice(0, 2).map((e) => e.id).join(',') || 'uuid,...'}
+                placeholder={
+                  employees
+                    .slice(0, 2)
+                    .map((e) => e.id)
+                    .join(',') || 'uuid,...'
+                }
               />
             </div>
             <div className="space-y-1">
@@ -404,13 +409,8 @@ export function SettingsAssignmentPanel() {
                   <Input
                     type="number"
                     min={0}
-                    value={
-                      slaEdits[s.id] ??
-                      (s.slaMinutes != null ? String(s.slaMinutes) : '')
-                    }
-                    onChange={(e) =>
-                      setSlaEdits((prev) => ({ ...prev, [s.id]: e.target.value }))
-                    }
+                    value={slaEdits[s.id] ?? (s.slaMinutes != null ? String(s.slaMinutes) : '')}
+                    onChange={(e) => setSlaEdits((prev) => ({ ...prev, [s.id]: e.target.value }))}
                   />
                 </div>
                 <Button

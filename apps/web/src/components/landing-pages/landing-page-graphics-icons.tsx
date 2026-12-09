@@ -363,8 +363,7 @@ export const LP_GRAPHICS_ICON_ASSETS: LandingPageGraphicsIconAsset[] = [
     lpBox: 'gfx-dot-grid',
     width: '100px',
     height: '64px',
-    background:
-      'radial-gradient(circle, #94a3b8 1.2px, transparent 1.3px) 0 0 / 10px 10px',
+    background: 'radial-gradient(circle, #94a3b8 1.2px, transparent 1.3px) 0 0 / 10px 10px',
     borderRadius: '4px',
   }),
   shape('gfx-zigzag', 'Đường răng cưa', 'scrapbook', {
@@ -373,6 +372,7 @@ export const LP_GRAPHICS_ICON_ASSETS: LandingPageGraphicsIconAsset[] = [
     height: '16px',
     background: '#fff',
     border: '1.5px solid #cbd5e1',
-    clipPath: 'polygon(0 50%, 8% 0, 16% 100%, 24% 0, 32% 100%, 40% 0, 48% 100%, 56% 0, 64% 100%, 72% 0, 80% 100%, 88% 0, 96% 100%, 100% 50%, 96% 0, 88% 100%, 80% 0, 72% 100%, 64% 0, 56% 100%, 48% 0, 40% 100%, 32% 0, 24% 100%, 16% 0, 8% 100%)',
+    clipPath:
+      'polygon(0 50%, 8% 0, 16% 100%, 24% 0, 32% 100%, 40% 0, 48% 100%, 56% 0, 64% 100%, 72% 0, 80% 100%, 88% 0, 96% 100%, 100% 50%, 96% 0, 88% 100%, 80% 0, 72% 100%, 64% 0, 56% 100%, 48% 0, 40% 100%, 32% 0, 24% 100%, 16% 0, 8% 100%)',
   }),
 ];

@@ -68,7 +68,10 @@ export default function LandingPagesAnalyticsPage() {
 
   return (
     <div>
-      <PageHeader title={t('landingPages.analytics')} description={t('landingPages.analyticsDesc')} />
+      <PageHeader
+        title={t('landingPages.analytics')}
+        description={t('landingPages.analyticsDesc')}
+      />
       <div className="mb-4 flex flex-wrap gap-2">
         <select
           className="lp-dark-select rounded-md border border-white/10 bg-zinc-900 px-2 py-2 text-sm text-white"
@@ -100,7 +103,9 @@ export default function LandingPagesAnalyticsPage() {
         </select>
         <Button
           size="sm"
-          onClick={() => void load().catch((e) => setError(e instanceof Error ? e.message : 'Error'))}
+          onClick={() =>
+            void load().catch((e) => setError(e instanceof Error ? e.message : 'Error'))
+          }
         >
           Lọc
         </Button>
@@ -141,8 +146,11 @@ export default function LandingPagesAnalyticsPage() {
                     ['Lead', data.funnel.leads],
                     ['Sale', data.funnel.sales],
                   ] as const
-                ).map(([label, count], i, arr) => (
-                  <div key={label} className="relative rounded border border-white/10 p-3 text-center">
+                ).map(([label, count], i) => (
+                  <div
+                    key={label}
+                    className="relative rounded border border-white/10 p-3 text-center"
+                  >
                     <div className="text-xs opacity-60">{label}</div>
                     <div className="text-xl font-semibold">{count}</div>
                     {i > 0 ? (
@@ -191,7 +199,10 @@ export default function LandingPagesAnalyticsPage() {
                 )}
               </ul>
             </div>
-            <div className="rounded-lg border border-white/10 p-4 md:col-span-2" data-lp-analytics-form-by-block>
+            <div
+              className="rounded-lg border border-white/10 p-4 md:col-span-2"
+              data-lp-analytics-form-by-block
+            >
               <h3 className="mb-2 text-sm font-semibold">Form submit theo block</h3>
               <ul className="max-h-56 space-y-1 overflow-y-auto text-sm">
                 {(data.formByBlock || []).length === 0 ? (

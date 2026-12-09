@@ -1,6 +1,10 @@
 'use client';
 import { LandingPageFixedHeader } from './landing-page-fixed-header';
-import { readHeaderMenu, resolveHeaderLinks, followHeaderLink } from './landing-page-header-navigation';
+import {
+  readHeaderMenu,
+  resolveHeaderLinks,
+  followHeaderLink,
+} from './landing-page-header-navigation';
 import { useState, type ReactNode } from 'react';
 import type { LandingPageBlock, LandingPageSpec } from '@marketingspa/shared';
 import {
@@ -103,7 +107,8 @@ export function RestaurantMenuBlock({
         fallbackLabel="Ảnh minh họa chưa được cung cấp"
         loading="eager"
         style={lpImgStyle(style)}
-        imageStyle={style} canvas={Boolean(canvas)}
+        imageStyle={style}
+        canvas={Boolean(canvas)}
       />
     </ElementChrome>
   );
@@ -112,74 +117,89 @@ export function RestaurantMenuBlock({
   switch (block.type) {
     case 'Header':
       return (
-        <LandingPageFixedHeader blockId={block.id} disabled={Boolean(canvas)} background={block.background}>
-        <header
-          id={block.id}
-          className="dining-header"
-          style={landingPageSectionSurfaceStyle(block)}
+        <LandingPageFixedHeader
+          blockId={block.id}
+          disabled={Boolean(canvas)}
+          background={block.background}
         >
-          <div className="dining-container dining-header-row">
-            <a
-              className="dining-brand"
-              href={'#' + block.id}
-              onClick={(e) => canvas && e.preventDefault()}
-            >
-              {text('headline', block.headline, 'span')}
-              <small>{text('subheadline', block.subheadline, 'span')}</small>
-            </a>
-            <button
-              type="button"
-              className="dining-menu-toggle"
-              aria-expanded={open}
-              aria-controls={'nav-' + block.id}
-              aria-label={open ? 'Đóng menu' : 'Mở menu'}
-              onClick={() => setOpen((v) => !v)}
-            >
-              ☰
-            </button>
-            <nav
-              id={'nav-' + block.id}
-              className={open ? 'dining-nav open' : 'dining-nav'}
-              aria-label="Điều hướng nhà hàng"
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') {
-                  setOpen(false);
-                  e.currentTarget.parentElement
-                    ?.querySelector<HTMLButtonElement>('button')
-                    ?.focus();
-                }
-              }}
-            >
-              {readHeaderMenu(block.body, spec.blocks, block.id) !== null
-                ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(({ label, href }, i) => (
-                    <span key={i}><a className="dining-nav-link" href={href} onClick={(event) => {
-                      event.preventDefault();
-                      if (!canvas) followHeaderLink(event.currentTarget, href);
-                      setOpen(false);
-                    }}>{label}<span aria-hidden>→</span></a></span>
-                  ))
-                : (['Product', 'Gallery', 'LeadForm'] as const).map((type, i) =>
-                target(type) ? (
-                  <span key={type}>
-                    {link(
-                      (block.body || '').split('|')[i] || type,
-                      '#' + target(type),
-                      undefined,
-                      'dining-nav-link',
+          <header
+            id={block.id}
+            className="dining-header"
+            style={landingPageSectionSurfaceStyle(block)}
+          >
+            <div className="dining-container dining-header-row">
+              <a
+                className="dining-brand"
+                href={'#' + block.id}
+                onClick={(e) => canvas && e.preventDefault()}
+              >
+                {text('headline', block.headline, 'span')}
+                <small>{text('subheadline', block.subheadline, 'span')}</small>
+              </a>
+              <button
+                type="button"
+                className="dining-menu-toggle"
+                aria-expanded={open}
+                aria-controls={'nav-' + block.id}
+                aria-label={open ? 'Đóng menu' : 'Mở menu'}
+                onClick={() => setOpen((v) => !v)}
+              >
+                ☰
+              </button>
+              <nav
+                id={'nav-' + block.id}
+                className={open ? 'dining-nav open' : 'dining-nav'}
+                aria-label="Điều hướng nhà hàng"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setOpen(false);
+                    e.currentTarget.parentElement
+                      ?.querySelector<HTMLButtonElement>('button')
+                      ?.focus();
+                  }
+                }}
+              >
+                {readHeaderMenu(block.body, spec.blocks, block.id) !== null
+                  ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(
+                      ({ label, href }, i) => (
+                        <span key={i}>
+                          <a
+                            className="dining-nav-link"
+                            href={href}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              if (!canvas) followHeaderLink(event.currentTarget, href);
+                              setOpen(false);
+                            }}
+                          >
+                            {label}
+                            <span aria-hidden>→</span>
+                          </a>
+                        </span>
+                      ),
+                    )
+                  : (['Product', 'Gallery', 'LeadForm'] as const).map((type, i) =>
+                      target(type) ? (
+                        <span key={type}>
+                          {link(
+                            (block.body || '').split('|')[i] || type,
+                            '#' + target(type),
+                            undefined,
+                            'dining-nav-link',
+                          )}
+                        </span>
+                      ) : null,
                     )}
-                  </span>
-                ) : null,
-              )}
-            </nav>
-            <span className="dining-header-action">
-              {link(
-                block.ctaLabel || 'Đặt bàn',
-                block.ctaUrl || '#' + target('LeadForm'),
-                'ctaLabel',
-              )}
-            </span>
-          </div>
-        </header>
+              </nav>
+              <span className="dining-header-action">
+                {link(
+                  block.ctaLabel || 'Đặt bàn',
+                  block.ctaUrl || '#' + target('LeadForm'),
+                  'ctaLabel',
+                )}
+              </span>
+            </div>
+          </header>
         </LandingPageFixedHeader>
       );
     case 'Hero':
@@ -236,9 +256,9 @@ export function RestaurantMenuBlock({
                 ? 'TỪ KẾ HOẠCH ĐẾN CUỘC HẸN'
                 : block.type === 'Features'
                   ? 'TỪ BẾP ĐẾN BÀN ĂN'
-                : block.type === 'Benefits'
-                  ? 'CHUẨN BỊ CHO CUỘC HẸN'
-                : 'THỰC ĐƠN GỢI Ý',
+                  : block.type === 'Benefits'
+                    ? 'CHUẨN BỊ CHO CUỘC HẸN'
+                    : 'THỰC ĐƠN GỢI Ý',
           )}
           <div
             className={

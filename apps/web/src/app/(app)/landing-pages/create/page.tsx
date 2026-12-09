@@ -509,7 +509,10 @@ export default function LandingPagesCreatePage() {
     const name = slug
       ? templates.find((template) => template.slug === slug)?.name || 'Landing Page mới'
       : blankName.trim() || 'Landing Page mới';
-    const body = { name: name.slice(0, 120), ...(slug ? { templateSlug: slug } : { mode: 'blank' as const }) };
+    const body = {
+      name: name.slice(0, 120),
+      ...(slug ? { templateSlug: slug } : { mode: 'blank' as const }),
+    };
     const fingerprint = JSON.stringify(body);
     const key =
       retryCreate?.fingerprint === fingerprint ? retryCreate.key : requestKey('lp-create');

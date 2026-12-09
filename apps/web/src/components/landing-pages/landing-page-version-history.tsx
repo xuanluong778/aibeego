@@ -51,9 +51,7 @@ export function LandingPageVersionHistoryPanel({
     setLoading(true);
     setError(null);
     try {
-      const res = await apiClient<{ versions: VersionRow[] }>(
-        `/landing-pages/${pageId}/versions`,
-      );
+      const res = await apiClient<{ versions: VersionRow[] }>(`/landing-pages/${pageId}/versions`);
       setVersions(res.versions || []);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không tải được lịch sử');
@@ -156,8 +154,7 @@ export function LandingPageVersionHistoryPanel({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-medium">
-                    v{v.version}{' '}
-                    <span className="font-normal opacity-60">· {kindLabel}</span>
+                    v{v.version} <span className="font-normal opacity-60">· {kindLabel}</span>
                   </div>
                   <div className="truncate opacity-60">{when}</div>
                   <div className="truncate opacity-60">{who}</div>
@@ -208,7 +205,9 @@ export function LandingPageVersionHistoryPanel({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-center justify-between gap-2">
-              <div className="text-sm font-medium">Preview version v{previewVersion} (read-only)</div>
+              <div className="text-sm font-medium">
+                Preview version v{previewVersion} (read-only)
+              </div>
               <Button
                 type="button"
                 size="sm"

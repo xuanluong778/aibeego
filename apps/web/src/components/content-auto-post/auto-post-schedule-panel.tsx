@@ -29,9 +29,7 @@ const STATUS_VALUES = Object.keys(STATUS_I18N) as AutoPostStatus[];
 export function AutoPostSchedulePanel() {
   const t = useT();
   const [statusFilter, setStatusFilter] = useState<'all' | AutoPostStatus>('all');
-  const { data, isLoading } = useAutoPostList(
-    statusFilter === 'all' ? undefined : statusFilter,
-  );
+  const { data, isLoading } = useAutoPostList(statusFilter === 'all' ? undefined : statusFilter);
   const mutations = useAutoPostMutations();
 
   const items = useMemo(() => data?.items ?? [], [data?.items]);
