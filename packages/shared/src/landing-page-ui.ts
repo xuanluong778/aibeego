@@ -3,7 +3,11 @@
  * Additive — does not change doctor/AI/publish API contracts.
  */
 
-import type { LandingPageCategory, LandingPageSpec, LandingPageTestimonial } from './landing-page-types';
+import type {
+  LandingPageCategory,
+  LandingPageSpec,
+  LandingPageTestimonial,
+} from './landing-page-types';
 
 export const LANDING_PAGE_LAYOUTS = [
   'classic',
@@ -23,7 +27,9 @@ export function isLandingPageLayout(v: unknown): v is LandingPageLayout {
 }
 
 /** Map template category → distinct layout (not just color). */
-export function layoutForCategory(category: LandingPageCategory | string | undefined): LandingPageLayout {
+export function layoutForCategory(
+  category: LandingPageCategory | string | undefined,
+): LandingPageLayout {
   switch (category) {
     case 'webinar':
       return 'webinar';
@@ -58,7 +64,10 @@ export function layoutForCategory(category: LandingPageCategory | string | undef
   }
 }
 
-export function resolveLandingPageLayout(spec: LandingPageSpec, categoryHint?: string): LandingPageLayout {
+export function resolveLandingPageLayout(
+  spec: LandingPageSpec,
+  categoryHint?: string,
+): LandingPageLayout {
   const fromMeta = spec.meta?.layout;
   if (isLandingPageLayout(fromMeta)) return fromMeta;
   if (categoryHint) return layoutForCategory(categoryHint);
@@ -66,10 +75,12 @@ export function resolveLandingPageLayout(spec: LandingPageSpec, categoryHint?: s
 }
 
 const PLACEHOLDER_RE =
-  /[\[\{]|tên khách|chức danh|nội dung đánh giá|placeholder|your name|jane doe|john doe|khách hàng mẫu|sample customer|lorem ipsum/i;
+  /[[{]|tên khách|chức danh|nội dung đánh giá|placeholder|your name|jane doe|john doe|khách hàng mẫu|sample customer|lorem ipsum/i;
 
 /** True when testimonial is editor placeholder — hide on public publish view. */
-export function isPlaceholderTestimonial(t: Pick<LandingPageTestimonial, 'author' | 'quote' | 'role'>): boolean {
+export function isPlaceholderTestimonial(
+  t: Pick<LandingPageTestimonial, 'author' | 'quote' | 'role'>,
+): boolean {
   const blob = `${t.author || ''} ${t.quote || ''} ${t.role || ''}`;
   if (!blob.trim()) return true;
   if (PLACEHOLDER_RE.test(blob)) return true;
@@ -98,10 +109,9 @@ export function isPlaceholderSpeaker(item: {
   return false;
 }
 
-export function filterPublishableSpeakers<T extends { title?: string; description?: string; role?: string }>(
-  items: T[],
-  mode: 'preview' | 'public',
-): T[] {
+export function filterPublishableSpeakers<
+  T extends { title?: string; description?: string; role?: string },
+>(items: T[], mode: 'preview' | 'public'): T[] {
   if (mode === 'preview') return items;
   return items.filter((it) => !isPlaceholderSpeaker(it) && (it.title || '').trim());
 }

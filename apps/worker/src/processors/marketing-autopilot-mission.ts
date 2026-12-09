@@ -5,7 +5,12 @@
  */
 import type { Job } from 'bullmq';
 import { PlanPolicy } from '@marketingspa/database';
-import { AutomationTriggerType, MessageChannel, MessagingCampaignKind, prisma } from '@marketingspa/database';
+import {
+  AutomationTriggerType,
+  MessageChannel,
+  MessagingCampaignKind,
+  prisma,
+} from '@marketingspa/database';
 import {
   buildFallbackFunnelComplete,
   buildFallbackFunnelRecommendations,
@@ -39,7 +44,12 @@ async function createDraft(
     targetArea: project.targetArea,
     productPrice: project.productPrice,
   }) as {
-    offer: { productName: string; primaryGoal: string; productPrice?: number; valueProps?: string[] };
+    offer: {
+      productName: string;
+      primaryGoal: string;
+      productPrice?: number;
+      valueProps?: string[];
+    };
     customersTarget: { targetProfile: string; targetArea: string };
     valueProposition?: string;
     chatbot?: { keyFlows?: string[]; purpose?: string };
@@ -103,19 +113,25 @@ async function createDraft(
   }
 
   if (type === 'AUTOMATION_DRAFT') {
-    const flow = await new PlanPolicy(prisma).resource(user.organizationId, 'flows', (tx) => tx.automationFlow.count({ where: { organizationId: user.organizationId } }), (tx) => tx.automationFlow.create({
-      data: {
-        organizationId: user.organizationId,
-        name: `Autopilot Automation — ${project.name}`.slice(0, 200),
-        triggerType: AutomationTriggerType.LEAD_CREATED,
-        isActive: false,
-        isPaused: true,
-        delayMinutes: 0,
-        channel: MessageChannel.EMAIL,
-        actions: [{ type: 'DRAFT_STEP', order: 1, text: 'Autopilot draft' }],
-        triggerConfig: { source: 'marketing_autopilot_worker', draftOnly: true },
-      },
-    }));
+    const flow = await new PlanPolicy(prisma).resource(
+      user.organizationId,
+      'flows',
+      (tx) => tx.automationFlow.count({ where: { organizationId: user.organizationId } }),
+      (tx) =>
+        tx.automationFlow.create({
+          data: {
+            organizationId: user.organizationId,
+            name: `Autopilot Automation — ${project.name}`.slice(0, 200),
+            triggerType: AutomationTriggerType.LEAD_CREATED,
+            isActive: false,
+            isPaused: true,
+            delayMinutes: 0,
+            channel: MessageChannel.EMAIL,
+            actions: [{ type: 'DRAFT_STEP', order: 1, text: 'Autopilot draft' }],
+            triggerConfig: { source: 'marketing_autopilot_worker', draftOnly: true },
+          },
+        }),
+    );
     return {
       adapter: 'AutomationService',
       externalEntityType: 'automation_flow',
@@ -157,7 +173,8 @@ async function executeAssets(input: {
   };
 }) {
   const { missionId, user, project } = input;
-  const assets: Array<{ module: string; entityType: string; entityId: string; status: string }> = [];
+  const assets: Array<{ module: string; entityType: string; entityId: string; status: string }> =
+    [];
   const skipped: Array<{ module: string; reason: string }> = [];
   const draftRegistry: Array<{ type: string; draftId: string; externalEntityId: string }> = [];
 
@@ -166,7 +183,9 @@ async function executeAssets(input: {
   });
   let funnelId = existingFunnel?.entityId ?? null;
   if (!funnelId) {
-    const preview = buildFallbackFunnelRecommendations(`Autopilot Mission ${missionId.slice(0, 8)}`);
+    const preview = buildFallbackFunnelRecommendations(
+      `Autopilot Mission ${missionId.slice(0, 8)}`,
+    );
     const row = await prisma.marketingAutopilotFunnelSpec.create({
       data: {
         organizationId: user.organizationId,
@@ -228,7 +247,12 @@ async function executeAssets(input: {
       status: 'DRAFT',
     },
   });
-  assets.push({ module: 'EMAIL', entityType: 'email_campaign', entityId: email.id, status: 'DRAFT' });
+  assets.push({
+    module: 'EMAIL',
+    entityType: 'email_campaign',
+    entityId: email.id,
+    status: 'DRAFT',
+  });
 
   if (funnelId) {
     await prisma.marketingAutopilotScoringConfig.upsert({
@@ -282,8 +306,7 @@ export async function processMarketingAutopilotMission(job: Job) {
       error: (m, ...a) => console.error(m, ...a),
     },
     getContext: async () => ({ snapshotId: null }),
-    createDraft: (type, user, plan, project) =>
-      createDraft(type as DraftType, user, plan, project),
+    createDraft: (type, user, plan, project) => createDraft(type as DraftType, user, plan, project),
     executeAssets: (input) => executeAssets(input),
   });
 

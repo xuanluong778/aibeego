@@ -16,13 +16,29 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       h: 'Đặt lịch khám dễ dàng, được lắng nghe và giải thích rõ ràng',
       s: 'Đội ngũ bác sĩ thăm khám tận tình, tư vấn hướng điều trị phù hợp và theo dõi sức khỏe của bạn sau khám.',
       cta: 'Đặt lịch khám',
-      trust: ['Bác sĩ có chứng chỉ hành nghề', 'Tư vấn rõ chi phí trước khi thực hiện', 'Bảo mật hồ sơ sức khỏe'],
+      trust: [
+        'Bác sĩ có chứng chỉ hành nghề',
+        'Tư vấn rõ chi phí trước khi thực hiện',
+        'Bảo mật hồ sơ sức khỏe',
+      ],
     },
     angles: {
-      trust: ['Thăm khám cẩn thận, thông tin minh bạch', 'Bác sĩ giải thích tình trạng và các lựa chọn để bạn chủ động quyết định.'],
-      price: ['Gói khám rõ ràng, chi phí báo trước', 'Chọn gói khám phù hợp độ tuổi và nhu cầu, không phát sinh khi chưa được đồng ý.'],
-      process: ['Một lần đi khám diễn ra như thế nào', 'Từ đặt lịch, thăm khám đến nhận kết quả — mỗi bước đều có người hướng dẫn.'],
-      proof: ['Không gian và trang thiết bị của phòng khám', 'Môi trường sạch sẽ, thoải mái giúp bạn yên tâm khi đến khám.'],
+      trust: [
+        'Thăm khám cẩn thận, thông tin minh bạch',
+        'Bác sĩ giải thích tình trạng và các lựa chọn để bạn chủ động quyết định.',
+      ],
+      price: [
+        'Gói khám rõ ràng, chi phí báo trước',
+        'Chọn gói khám phù hợp độ tuổi và nhu cầu, không phát sinh khi chưa được đồng ý.',
+      ],
+      process: [
+        'Một lần đi khám diễn ra như thế nào',
+        'Từ đặt lịch, thăm khám đến nhận kết quả — mỗi bước đều có người hướng dẫn.',
+      ],
+      proof: [
+        'Không gian và trang thiết bị của phòng khám',
+        'Môi trường sạch sẽ, thoải mái giúp bạn yên tâm khi đến khám.',
+      ],
     },
     benefits: {
       h: 'Vì sao bạn có thể yên tâm khi đến khám',
@@ -67,31 +83,78 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       h: 'Gói khám tham khảo',
       s: 'Giá có thể thay đổi theo chỉ định của bác sĩ.',
       plans: [
-        { name: 'Khám cơ bản', price: 'Từ 350.000đ', features: ['Khám lâm sàng', 'Tư vấn kết quả', 'Hồ sơ sức khỏe'] },
-        { name: 'Khám tổng quát', price: 'Từ 1.200.000đ', features: ['Xét nghiệm máu, nước tiểu', 'Chẩn đoán hình ảnh cơ bản', 'Tư vấn chuyên khoa'], highlighted: true },
-        { name: 'Khám chuyên sâu', price: 'Liên hệ', features: ['Theo chuyên khoa', 'Gói xét nghiệm mở rộng', 'Theo dõi sau khám'] },
+        {
+          name: 'Khám cơ bản',
+          price: 'Từ 350.000đ',
+          features: ['Khám lâm sàng', 'Tư vấn kết quả', 'Hồ sơ sức khỏe'],
+        },
+        {
+          name: 'Khám tổng quát',
+          price: 'Từ 1.200.000đ',
+          features: [
+            'Xét nghiệm máu, nước tiểu',
+            'Chẩn đoán hình ảnh cơ bản',
+            'Tư vấn chuyên khoa',
+          ],
+          highlighted: true,
+        },
+        {
+          name: 'Khám chuyên sâu',
+          price: 'Liên hệ',
+          features: ['Theo chuyên khoa', 'Gói xét nghiệm mở rộng', 'Theo dõi sau khám'],
+        },
       ],
     },
     faq: {
       h: 'Câu hỏi thường gặp',
       items: [
-        ['Tôi có cần nhịn ăn trước khi khám không?', 'Tùy loại xét nghiệm. Nhân viên sẽ hướng dẫn cụ thể khi xác nhận lịch của bạn.'],
-        ['Tôi cần mang theo những gì?', 'Giấy tờ tùy thân, thẻ bảo hiểm (nếu có) và các kết quả khám, đơn thuốc cũ.'],
-        ['Có thể đổi hoặc hủy lịch hẹn không?', 'Có. Vui lòng báo trước để chúng tôi sắp xếp lại khung giờ cho bạn.'],
-        ['Thông tin sức khỏe của tôi có được bảo mật không?', 'Có. Hồ sơ chỉ được sử dụng cho mục đích chăm sóc sức khỏe của bạn.'],
+        [
+          'Tôi có cần nhịn ăn trước khi khám không?',
+          'Tùy loại xét nghiệm. Nhân viên sẽ hướng dẫn cụ thể khi xác nhận lịch của bạn.',
+        ],
+        [
+          'Tôi cần mang theo những gì?',
+          'Giấy tờ tùy thân, thẻ bảo hiểm (nếu có) và các kết quả khám, đơn thuốc cũ.',
+        ],
+        [
+          'Có thể đổi hoặc hủy lịch hẹn không?',
+          'Có. Vui lòng báo trước để chúng tôi sắp xếp lại khung giờ cho bạn.',
+        ],
+        [
+          'Thông tin sức khỏe của tôi có được bảo mật không?',
+          'Có. Hồ sơ chỉ được sử dụng cho mục đích chăm sóc sức khỏe của bạn.',
+        ],
       ],
     },
-    guarantee: ['Cam kết với người bệnh', 'Tư vấn trung thực, báo trước chi phí và bảo mật thông tin sức khỏe của bạn.'],
-    cta: { h: 'Đặt lịch khám để được tư vấn phù hợp', b: 'Chọn khung giờ thuận tiện, nhân viên sẽ gọi xác nhận trong giờ làm việc.', label: 'Đặt lịch khám' },
+    guarantee: [
+      'Cam kết với người bệnh',
+      'Tư vấn trung thực, báo trước chi phí và bảo mật thông tin sức khỏe của bạn.',
+    ],
+    cta: {
+      h: 'Đặt lịch khám để được tư vấn phù hợp',
+      b: 'Chọn khung giờ thuận tiện, nhân viên sẽ gọi xác nhận trong giờ làm việc.',
+      label: 'Đặt lịch khám',
+    },
     form: {
       h: 'Đặt lịch khám',
       s: 'Nhân viên sẽ liên hệ xác nhận lịch của bạn.',
       submit: 'Gửi yêu cầu đặt lịch',
       success: 'Cảm ơn bạn! Chúng tôi sẽ gọi xác nhận lịch khám sớm.',
       footer: 'Thông tin chỉ dùng để xác nhận lịch khám.',
-      fields: [F.NAME, F.PHONE, F.text('date', 'Ngày muốn khám', 'VD: Thứ Năm tuần này', true), F.select('slot', 'Khung giờ', BOOKING_SLOT, true), F.note('Triệu chứng hoặc nhu cầu khám (nếu có)', 'Mô tả ngắn để chúng tôi sắp xếp bác sĩ phù hợp', 'symptom')],
+      fields: [
+        F.NAME,
+        F.PHONE,
+        F.text('date', 'Ngày muốn khám', 'VD: Thứ Năm tuần này', true),
+        F.select('slot', 'Khung giờ', BOOKING_SLOT, true),
+        F.note(
+          'Triệu chứng hoặc nhu cầu khám (nếu có)',
+          'Mô tả ngắn để chúng tôi sắp xếp bác sĩ phù hợp',
+          'symptom',
+        ),
+      ],
     },
-    footer: 'Phòng khám Đa khoa An Tâm — thăm khám tận tình, thông tin rõ ràng. Liên hệ để đặt lịch.',
+    footer:
+      'Phòng khám Đa khoa An Tâm — thăm khám tận tình, thông tin rõ ràng. Liên hệ để đặt lịch.',
   },
 
   spa: {
@@ -106,21 +169,43 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       h: 'Dành cho mình một buổi thư giãn thật sự',
       s: 'Liệu trình chăm sóc cơ thể và da mặt trong không gian yên tĩnh, kỹ thuật viên lắng nghe nhu cầu và điều chỉnh theo bạn.',
       cta: 'Đặt lịch thư giãn',
-      trust: ['Kỹ thuật viên được đào tạo bài bản', 'Sản phẩm rõ nguồn gốc', 'Không gian riêng tư, yên tĩnh'],
+      trust: [
+        'Kỹ thuật viên được đào tạo bài bản',
+        'Sản phẩm rõ nguồn gốc',
+        'Không gian riêng tư, yên tĩnh',
+      ],
     },
     angles: {
-      trust: ['Chăm sóc tận tâm, sạch sẽ và riêng tư', 'Dụng cụ được vệ sinh sau mỗi lần dùng, liệu trình được tư vấn phù hợp tình trạng của bạn.'],
-      price: ['Chọn liệu trình phù hợp với thời gian và ngân sách', 'Bảng giá rõ ràng cho từng liệu trình, không phát sinh khi chưa được bạn đồng ý.'],
-      process: ['Một buổi spa diễn ra như thế nào', 'Từ tư vấn, thư giãn đến lời khuyên chăm sóc tại nhà.'],
-      proof: ['Không gian thư giãn của chúng tôi', 'Ánh sáng dịu, hương thơm nhẹ và âm nhạc êm giúp bạn thả lỏng.'],
+      trust: [
+        'Chăm sóc tận tâm, sạch sẽ và riêng tư',
+        'Dụng cụ được vệ sinh sau mỗi lần dùng, liệu trình được tư vấn phù hợp tình trạng của bạn.',
+      ],
+      price: [
+        'Chọn liệu trình phù hợp với thời gian và ngân sách',
+        'Bảng giá rõ ràng cho từng liệu trình, không phát sinh khi chưa được bạn đồng ý.',
+      ],
+      process: [
+        'Một buổi spa diễn ra như thế nào',
+        'Từ tư vấn, thư giãn đến lời khuyên chăm sóc tại nhà.',
+      ],
+      proof: [
+        'Không gian thư giãn của chúng tôi',
+        'Ánh sáng dịu, hương thơm nhẹ và âm nhạc êm giúp bạn thả lỏng.',
+      ],
     },
     benefits: {
       h: 'Điều bạn cảm nhận được khi đến với chúng tôi',
       s: 'Mỗi liệu trình được điều chỉnh theo cảm giác của riêng bạn.',
       items: [
         ['Thư giãn sâu', 'Kỹ thuật xoa bóp nhẹ nhàng giúp cơ thể thả lỏng sau ngày dài.'],
-        ['Tư vấn trước khi làm', 'Kỹ thuật viên hỏi về tình trạng da, sức khỏe và mong muốn của bạn.'],
-        ['Sản phẩm dịu nhẹ', 'Ưu tiên sản phẩm thân thiện với làn da, có thể thay đổi nếu bạn nhạy cảm.'],
+        [
+          'Tư vấn trước khi làm',
+          'Kỹ thuật viên hỏi về tình trạng da, sức khỏe và mong muốn của bạn.',
+        ],
+        [
+          'Sản phẩm dịu nhẹ',
+          'Ưu tiên sản phẩm thân thiện với làn da, có thể thay đổi nếu bạn nhạy cảm.',
+        ],
         ['Không gian riêng tư', 'Phòng riêng, yên tĩnh để bạn hoàn toàn thư giãn.'],
       ],
     },
@@ -157,29 +242,72 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       h: 'Bảng giá tham khảo',
       s: 'Giá có thể thay đổi theo thời lượng và kỹ thuật.',
       plans: [
-        { name: 'Thư giãn 60 phút', price: '450.000đ', features: ['Massage thư giãn', 'Trà thảo mộc', 'Phòng riêng'] },
-        { name: 'Chăm sóc toàn diện 90 phút', price: '690.000đ', features: ['Massage + chăm sóc da mặt', 'Gội đầu dưỡng sinh', 'Phòng riêng'], highlighted: true },
-        { name: 'Liệu trình đôi', price: '1.190.000đ', features: ['Cho 2 người', 'Phòng đôi riêng tư', 'Trà & trái cây'] },
+        {
+          name: 'Thư giãn 60 phút',
+          price: '450.000đ',
+          features: ['Massage thư giãn', 'Trà thảo mộc', 'Phòng riêng'],
+        },
+        {
+          name: 'Chăm sóc toàn diện 90 phút',
+          price: '690.000đ',
+          features: ['Massage + chăm sóc da mặt', 'Gội đầu dưỡng sinh', 'Phòng riêng'],
+          highlighted: true,
+        },
+        {
+          name: 'Liệu trình đôi',
+          price: '1.190.000đ',
+          features: ['Cho 2 người', 'Phòng đôi riêng tư', 'Trà & trái cây'],
+        },
       ],
     },
     faq: {
       h: 'Câu hỏi thường gặp',
       items: [
-        ['Tôi cần chuẩn bị gì trước khi đến?', 'Bạn chỉ cần đến sớm 10 phút. Spa chuẩn bị sẵn khăn, đồ thay và trà.'],
-        ['Tôi có làn da nhạy cảm, có làm được không?', 'Được. Hãy cho kỹ thuật viên biết để chọn sản phẩm và kỹ thuật phù hợp.'],
-        ['Có thể đổi lịch hẹn không?', 'Có, vui lòng báo trước ít nhất 4 giờ để chúng tôi sắp xếp.'],
-        ['Có phục vụ phụ nữ mang thai không?', 'Có liệu trình riêng, bạn nên trao đổi trước và hỏi ý kiến bác sĩ nếu cần.'],
+        [
+          'Tôi cần chuẩn bị gì trước khi đến?',
+          'Bạn chỉ cần đến sớm 10 phút. Spa chuẩn bị sẵn khăn, đồ thay và trà.',
+        ],
+        [
+          'Tôi có làn da nhạy cảm, có làm được không?',
+          'Được. Hãy cho kỹ thuật viên biết để chọn sản phẩm và kỹ thuật phù hợp.',
+        ],
+        [
+          'Có thể đổi lịch hẹn không?',
+          'Có, vui lòng báo trước ít nhất 4 giờ để chúng tôi sắp xếp.',
+        ],
+        [
+          'Có phục vụ phụ nữ mang thai không?',
+          'Có liệu trình riêng, bạn nên trao đổi trước và hỏi ý kiến bác sĩ nếu cần.',
+        ],
       ],
     },
-    guarantee: ['Cam kết trải nghiệm', 'Nếu bạn chưa hài lòng với liệu trình, hãy cho chúng tôi biết ngay để được điều chỉnh trong buổi đó.'],
-    cta: { h: 'Đặt cho mình một khoảng thời gian thư giãn', b: 'Chọn ngày và khung giờ thuận tiện, nhân viên sẽ liên hệ xác nhận.', label: 'Đặt lịch thư giãn' },
+    guarantee: [
+      'Cam kết trải nghiệm',
+      'Nếu bạn chưa hài lòng với liệu trình, hãy cho chúng tôi biết ngay để được điều chỉnh trong buổi đó.',
+    ],
+    cta: {
+      h: 'Đặt cho mình một khoảng thời gian thư giãn',
+      b: 'Chọn ngày và khung giờ thuận tiện, nhân viên sẽ liên hệ xác nhận.',
+      label: 'Đặt lịch thư giãn',
+    },
     form: {
       h: 'Đặt lịch spa',
       s: 'Chúng tôi sẽ gọi xác nhận trong giờ làm việc.',
       submit: 'Đặt lịch ngay',
       success: 'Cảm ơn bạn! Chúng tôi sẽ liên hệ xác nhận lịch sớm.',
       footer: 'Thông tin chỉ dùng để xác nhận lịch hẹn.',
-      fields: [F.NAME, F.PHONE, F.text('date', 'Ngày muốn đến', 'VD: Thứ Bảy này', true), F.select('slot', 'Khung giờ', BOOKING_SLOT, true), F.select('service', 'Liệu trình quan tâm', ['Massage thư giãn', 'Chăm sóc da mặt', 'Liệu trình đôi', 'Nhờ tư vấn'])],
+      fields: [
+        F.NAME,
+        F.PHONE,
+        F.text('date', 'Ngày muốn đến', 'VD: Thứ Bảy này', true),
+        F.select('slot', 'Khung giờ', BOOKING_SLOT, true),
+        F.select('service', 'Liệu trình quan tâm', [
+          'Massage thư giãn',
+          'Chăm sóc da mặt',
+          'Liệu trình đôi',
+          'Nhờ tư vấn',
+        ]),
+      ],
     },
     footer: 'Lá Spa & Wellness — không gian thư giãn và chăm sóc cơ thể. Liên hệ để đặt lịch.',
   },
@@ -196,13 +324,29 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       h: 'Chăm sóc da nhẹ nhàng, rõ thành phần và dễ áp dụng mỗi ngày',
       s: 'Bộ sản phẩm được chọn cho làn da nhạy cảm và hỗn hợp, kèm hướng dẫn từng bước sáng – tối.',
       cta: 'Đặt hàng ngay',
-      trust: ['Công bố thành phần đầy đủ', 'Hướng dẫn sử dụng từng bước', 'Đổi trả theo chính sách cửa hàng'],
+      trust: [
+        'Công bố thành phần đầy đủ',
+        'Hướng dẫn sử dụng từng bước',
+        'Đổi trả theo chính sách cửa hàng',
+      ],
     },
     angles: {
-      trust: ['Thành phần minh bạch, công thức dịu nhẹ', 'Chúng tôi công bố đầy đủ thành phần để bạn tự kiểm tra và chọn đúng loại da.'],
-      price: ['Chọn bộ sản phẩm tiết kiệm hơn mua lẻ', 'Các bộ được kết hợp theo nhu cầu: làm sạch, dưỡng ẩm, chống nắng.'],
-      process: ['Quy trình chăm sóc da gọn trong 4 bước', 'Làm sạch, cân bằng, dưỡng ẩm và bảo vệ — áp dụng sáng và tối.'],
-      proof: ['Từng sản phẩm trong bộ chăm sóc', 'Xem kết cấu, dung tích và cách dùng của từng sản phẩm.'],
+      trust: [
+        'Thành phần minh bạch, công thức dịu nhẹ',
+        'Chúng tôi công bố đầy đủ thành phần để bạn tự kiểm tra và chọn đúng loại da.',
+      ],
+      price: [
+        'Chọn bộ sản phẩm tiết kiệm hơn mua lẻ',
+        'Các bộ được kết hợp theo nhu cầu: làm sạch, dưỡng ẩm, chống nắng.',
+      ],
+      process: [
+        'Quy trình chăm sóc da gọn trong 4 bước',
+        'Làm sạch, cân bằng, dưỡng ẩm và bảo vệ — áp dụng sáng và tối.',
+      ],
+      proof: [
+        'Từng sản phẩm trong bộ chăm sóc',
+        'Xem kết cấu, dung tích và cách dùng của từng sản phẩm.',
+      ],
     },
     benefits: {
       h: 'Vì sao bạn sẽ thích bộ sản phẩm này',
@@ -247,29 +391,76 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       h: 'Chọn bộ sản phẩm',
       s: 'Giá tham khảo, có thể thay đổi theo chương trình của cửa hàng.',
       plans: [
-        { name: 'Bộ khởi đầu', price: '490.000đ', features: ['Sữa rửa mặt', 'Toner', 'Hướng dẫn sử dụng'], cta: 'Đặt bộ khởi đầu' },
-        { name: 'Bộ đầy đủ', price: '890.000đ', features: ['Sữa rửa mặt + Toner', 'Serum cấp ẩm', 'Kem chống nắng'], highlighted: true, cta: 'Đặt bộ đầy đủ' },
-        { name: 'Bộ quà tặng', price: '1.250.000đ', features: ['Bộ đầy đủ', 'Hộp quà & thiệp', 'Túi đựng'], cta: 'Đặt bộ quà tặng' },
+        {
+          name: 'Bộ khởi đầu',
+          price: '490.000đ',
+          features: ['Sữa rửa mặt', 'Toner', 'Hướng dẫn sử dụng'],
+          cta: 'Đặt bộ khởi đầu',
+        },
+        {
+          name: 'Bộ đầy đủ',
+          price: '890.000đ',
+          features: ['Sữa rửa mặt + Toner', 'Serum cấp ẩm', 'Kem chống nắng'],
+          highlighted: true,
+          cta: 'Đặt bộ đầy đủ',
+        },
+        {
+          name: 'Bộ quà tặng',
+          price: '1.250.000đ',
+          features: ['Bộ đầy đủ', 'Hộp quà & thiệp', 'Túi đựng'],
+          cta: 'Đặt bộ quà tặng',
+        },
       ],
     },
     faq: {
       h: 'Câu hỏi thường gặp',
       items: [
-        ['Sản phẩm có phù hợp da nhạy cảm không?', 'Sản phẩm được thiết kế dịu nhẹ, nhưng bạn nên thử trên vùng da nhỏ trước khi dùng toàn mặt.'],
-        ['Bao lâu thì thấy hiệu quả?', 'Mỗi làn da phản ứng khác nhau. Nên dùng đều đặn ít nhất 4 tuần để đánh giá.'],
-        ['Có thể dùng chung với sản phẩm khác không?', 'Có thể, nhưng bạn nên nhắn cho chúng tôi để được tư vấn thứ tự phù hợp.'],
-        ['Chính sách đổi trả thế nào?', 'Đổi trả theo chính sách của cửa hàng; vui lòng liên hệ khi nhận hàng nếu có vấn đề.'],
+        [
+          'Sản phẩm có phù hợp da nhạy cảm không?',
+          'Sản phẩm được thiết kế dịu nhẹ, nhưng bạn nên thử trên vùng da nhỏ trước khi dùng toàn mặt.',
+        ],
+        [
+          'Bao lâu thì thấy hiệu quả?',
+          'Mỗi làn da phản ứng khác nhau. Nên dùng đều đặn ít nhất 4 tuần để đánh giá.',
+        ],
+        [
+          'Có thể dùng chung với sản phẩm khác không?',
+          'Có thể, nhưng bạn nên nhắn cho chúng tôi để được tư vấn thứ tự phù hợp.',
+        ],
+        [
+          'Chính sách đổi trả thế nào?',
+          'Đổi trả theo chính sách của cửa hàng; vui lòng liên hệ khi nhận hàng nếu có vấn đề.',
+        ],
       ],
     },
-    guarantee: ['Mua hàng yên tâm', 'Sản phẩm có nguồn gốc rõ ràng; hỗ trợ đổi trả nếu sản phẩm lỗi hoặc giao sai.'],
-    cta: { h: 'Bắt đầu với bộ chăm sóc da phù hợp', b: 'Đặt hàng và nhận hướng dẫn sử dụng chi tiết kèm theo.', label: 'Đặt hàng ngay' },
+    guarantee: [
+      'Mua hàng yên tâm',
+      'Sản phẩm có nguồn gốc rõ ràng; hỗ trợ đổi trả nếu sản phẩm lỗi hoặc giao sai.',
+    ],
+    cta: {
+      h: 'Bắt đầu với bộ chăm sóc da phù hợp',
+      b: 'Đặt hàng và nhận hướng dẫn sử dụng chi tiết kèm theo.',
+      label: 'Đặt hàng ngay',
+    },
     form: {
       h: 'Đặt hàng',
       s: 'Chúng tôi sẽ liên hệ xác nhận đơn và giao hàng.',
       submit: 'Đặt hàng',
       success: 'Cảm ơn bạn! Chúng tôi sẽ liên hệ xác nhận đơn hàng.',
       footer: 'Thông tin chỉ dùng để xử lý đơn hàng.',
-      fields: [F.NAME, F.PHONE, F.select('set', 'Bộ sản phẩm', ['Bộ khởi đầu', 'Bộ đầy đủ', 'Bộ quà tặng'], true), F.text('address', 'Địa chỉ nhận hàng', 'Số nhà, đường, quận/huyện, tỉnh/thành', true), F.select('skin', 'Loại da của bạn', ['Da dầu', 'Da khô', 'Da hỗn hợp', 'Da nhạy cảm', 'Chưa rõ'])],
+      fields: [
+        F.NAME,
+        F.PHONE,
+        F.select('set', 'Bộ sản phẩm', ['Bộ khởi đầu', 'Bộ đầy đủ', 'Bộ quà tặng'], true),
+        F.text('address', 'Địa chỉ nhận hàng', 'Số nhà, đường, quận/huyện, tỉnh/thành', true),
+        F.select('skin', 'Loại da của bạn', [
+          'Da dầu',
+          'Da khô',
+          'Da hỗn hợp',
+          'Da nhạy cảm',
+          'Chưa rõ',
+        ]),
+      ],
     },
     footer: 'Làn Da Thuần — mỹ phẩm chăm sóc da dịu nhẹ, thành phần rõ ràng.',
   },
@@ -289,10 +480,22 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       trust: ['Chất liệu ghi rõ trên từng mẫu', 'Có bảng size chi tiết', 'Hỗ trợ đổi size'],
     },
     angles: {
-      trust: ['Chất liệu và đường may được kiểm tra kỹ', 'Chúng tôi ghi rõ thành phần vải, cách bảo quản và bảng size để bạn mua tự tin.'],
-      price: ['Mua theo set tiết kiệm hơn mua lẻ', 'Kết hợp áo, quần và phụ kiện theo bộ để mặc đẹp mà vẫn tiết kiệm.'],
-      process: ['Cách chọn size và phối đồ cho bạn', 'Làm theo bốn bước để chọn đúng size và hoàn thiện outfit.'],
-      proof: ['Xem trang phục lên dáng thực tế', 'Hình ảnh phối đồ thực tế giúp bạn hình dung khi mặc.'],
+      trust: [
+        'Chất liệu và đường may được kiểm tra kỹ',
+        'Chúng tôi ghi rõ thành phần vải, cách bảo quản và bảng size để bạn mua tự tin.',
+      ],
+      price: [
+        'Mua theo set tiết kiệm hơn mua lẻ',
+        'Kết hợp áo, quần và phụ kiện theo bộ để mặc đẹp mà vẫn tiết kiệm.',
+      ],
+      process: [
+        'Cách chọn size và phối đồ cho bạn',
+        'Làm theo bốn bước để chọn đúng size và hoàn thiện outfit.',
+      ],
+      proof: [
+        'Xem trang phục lên dáng thực tế',
+        'Hình ảnh phối đồ thực tế giúp bạn hình dung khi mặc.',
+      ],
     },
     benefits: {
       h: 'Điều làm nên bộ sưu tập',
@@ -337,29 +540,70 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       h: 'Chọn theo set',
       s: 'Giá tham khảo, có thể thay đổi theo từng đợt.',
       plans: [
-        { name: 'Một món', price: 'Từ 390.000đ', features: ['Chọn mẫu và size', 'Hỗ trợ đổi size'], cta: 'Đặt một món' },
-        { name: 'Set 3 món', price: 'Từ 990.000đ', features: ['Áo + quần + phụ kiện', 'Tiết kiệm hơn mua lẻ', 'Hỗ trợ phối đồ'], highlighted: true, cta: 'Đặt set 3 món' },
-        { name: 'Set quà tặng', price: 'Từ 1.390.000đ', features: ['Đóng hộp & thiệp', 'Hỗ trợ chọn size', 'Giao nhanh'], cta: 'Đặt set quà' },
+        {
+          name: 'Một món',
+          price: 'Từ 390.000đ',
+          features: ['Chọn mẫu và size', 'Hỗ trợ đổi size'],
+          cta: 'Đặt một món',
+        },
+        {
+          name: 'Set 3 món',
+          price: 'Từ 990.000đ',
+          features: ['Áo + quần + phụ kiện', 'Tiết kiệm hơn mua lẻ', 'Hỗ trợ phối đồ'],
+          highlighted: true,
+          cta: 'Đặt set 3 món',
+        },
+        {
+          name: 'Set quà tặng',
+          price: 'Từ 1.390.000đ',
+          features: ['Đóng hộp & thiệp', 'Hỗ trợ chọn size', 'Giao nhanh'],
+          cta: 'Đặt set quà',
+        },
       ],
     },
     faq: {
       h: 'Câu hỏi thường gặp',
       items: [
-        ['Tôi không chắc về size thì làm thế nào?', 'Bạn gửi chiều cao, cân nặng, chúng tôi sẽ gợi ý size phù hợp.'],
-        ['Có được đổi size không?', 'Có, trong thời gian quy định và sản phẩm còn nguyên tem, chưa giặt.'],
-        ['Chất liệu có bị co khi giặt không?', 'Hướng dẫn giặt được ghi trên nhãn. Làm theo sẽ hạn chế co rút.'],
-        ['Thời gian giao hàng bao lâu?', 'Thông thường 2–5 ngày tùy khu vực; chúng tôi sẽ báo khi xác nhận đơn.'],
+        [
+          'Tôi không chắc về size thì làm thế nào?',
+          'Bạn gửi chiều cao, cân nặng, chúng tôi sẽ gợi ý size phù hợp.',
+        ],
+        [
+          'Có được đổi size không?',
+          'Có, trong thời gian quy định và sản phẩm còn nguyên tem, chưa giặt.',
+        ],
+        [
+          'Chất liệu có bị co khi giặt không?',
+          'Hướng dẫn giặt được ghi trên nhãn. Làm theo sẽ hạn chế co rút.',
+        ],
+        [
+          'Thời gian giao hàng bao lâu?',
+          'Thông thường 2–5 ngày tùy khu vực; chúng tôi sẽ báo khi xác nhận đơn.',
+        ],
       ],
     },
-    guarantee: ['Mua sắm yên tâm', 'Hỗ trợ đổi size và đổi sản phẩm lỗi theo chính sách rõ ràng của cửa hàng.'],
-    cta: { h: 'Chọn trang phục hợp với phong cách của bạn', b: 'Đặt hàng và nhận tư vấn size từ nhân viên.', label: 'Đặt hàng ngay' },
+    guarantee: [
+      'Mua sắm yên tâm',
+      'Hỗ trợ đổi size và đổi sản phẩm lỗi theo chính sách rõ ràng của cửa hàng.',
+    ],
+    cta: {
+      h: 'Chọn trang phục hợp với phong cách của bạn',
+      b: 'Đặt hàng và nhận tư vấn size từ nhân viên.',
+      label: 'Đặt hàng ngay',
+    },
     form: {
       h: 'Đặt hàng',
       s: 'Nhân viên sẽ liên hệ xác nhận size và giao hàng.',
       submit: 'Đặt hàng',
       success: 'Cảm ơn bạn! Chúng tôi sẽ liên hệ xác nhận đơn hàng.',
       footer: 'Thông tin chỉ dùng để xử lý đơn hàng.',
-      fields: [F.NAME, F.PHONE, F.text('item', 'Mẫu quan tâm', 'VD: Áo sơ mi trắng', true), F.select('size', 'Size', ['S', 'M', 'L', 'XL', 'Cần tư vấn'], true), F.text('address', 'Địa chỉ nhận hàng', 'Số nhà, đường, quận/huyện, tỉnh/thành')],
+      fields: [
+        F.NAME,
+        F.PHONE,
+        F.text('item', 'Mẫu quan tâm', 'VD: Áo sơ mi trắng', true),
+        F.select('size', 'Size', ['S', 'M', 'L', 'XL', 'Cần tư vấn'], true),
+        F.text('address', 'Địa chỉ nhận hàng', 'Số nhà, đường, quận/huyện, tỉnh/thành'),
+      ],
     },
     footer: 'Mộc Atelier — thời trang tối giản, chất liệu rõ ràng.',
   },
@@ -376,11 +620,21 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       h: 'Sản phẩm gọn gàng, dễ dùng và đồng hành cùng bạn mỗi ngày',
       s: 'Thiết kế tối giản, thông tin rõ ràng và chính sách mua hàng minh bạch để bạn yên tâm chọn mua.',
       cta: 'Đặt mua ngay',
-      trust: ['Hàng chính hãng, có hóa đơn', 'Đổi trả theo chính sách', 'Hỗ trợ qua Zalo giờ hành chính'],
+      trust: [
+        'Hàng chính hãng, có hóa đơn',
+        'Đổi trả theo chính sách',
+        'Hỗ trợ qua Zalo giờ hành chính',
+      ],
     },
     angles: {
-      trust: ['Mua hàng minh bạch, bảo hành rõ ràng', 'Thông tin sản phẩm, bảo hành và đổi trả được công bố đầy đủ trước khi bạn đặt mua.'],
-      price: ['So sánh các lựa chọn và chọn phiên bản phù hợp', 'Mỗi phiên bản có thông tin và mức giá rõ ràng để bạn dễ quyết định.'],
+      trust: [
+        'Mua hàng minh bạch, bảo hành rõ ràng',
+        'Thông tin sản phẩm, bảo hành và đổi trả được công bố đầy đủ trước khi bạn đặt mua.',
+      ],
+      price: [
+        'So sánh các lựa chọn và chọn phiên bản phù hợp',
+        'Mỗi phiên bản có thông tin và mức giá rõ ràng để bạn dễ quyết định.',
+      ],
       process: ['Sản phẩm hoạt động như thế nào', 'Làm quen nhanh với các bước sử dụng cơ bản.'],
       proof: ['Nhìn kỹ sản phẩm từ nhiều góc', 'Hình ảnh thực tế giúp bạn hình dung khi sử dụng.'],
     },
@@ -427,29 +681,70 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       h: 'Chọn phiên bản',
       s: 'Giá tham khảo, có thể thay đổi theo chương trình.',
       plans: [
-        { name: 'Tiêu chuẩn', price: '1.290.000đ', features: ['Sản phẩm + phụ kiện cơ bản', 'Bảo hành 12 tháng'], cta: 'Đặt bản tiêu chuẩn' },
-        { name: 'Nâng cao', price: '1.890.000đ', features: ['Thêm tính năng nâng cao', 'Phụ kiện đầy đủ', 'Bảo hành 12 tháng'], highlighted: true, cta: 'Đặt bản nâng cao' },
-        { name: 'Bộ quà tặng', price: '2.290.000đ', features: ['Hộp quà & thiệp', 'Phụ kiện đầy đủ'], cta: 'Đặt bộ quà tặng' },
+        {
+          name: 'Tiêu chuẩn',
+          price: '1.290.000đ',
+          features: ['Sản phẩm + phụ kiện cơ bản', 'Bảo hành 12 tháng'],
+          cta: 'Đặt bản tiêu chuẩn',
+        },
+        {
+          name: 'Nâng cao',
+          price: '1.890.000đ',
+          features: ['Thêm tính năng nâng cao', 'Phụ kiện đầy đủ', 'Bảo hành 12 tháng'],
+          highlighted: true,
+          cta: 'Đặt bản nâng cao',
+        },
+        {
+          name: 'Bộ quà tặng',
+          price: '2.290.000đ',
+          features: ['Hộp quà & thiệp', 'Phụ kiện đầy đủ'],
+          cta: 'Đặt bộ quà tặng',
+        },
       ],
     },
     faq: {
       h: 'Câu hỏi thường gặp',
       items: [
-        ['Sản phẩm có bảo hành không?', 'Có. Thời hạn và điều kiện bảo hành được ghi trong phiếu đi kèm.'],
-        ['Bao lâu thì nhận được hàng?', 'Thường 2–5 ngày tùy khu vực, nhân viên sẽ báo thời gian cụ thể khi xác nhận đơn.'],
-        ['Tôi có thể đổi trả không?', 'Có, trong thời gian quy định nếu sản phẩm lỗi hoặc giao sai.'],
-        ['Thanh toán bằng cách nào?', 'Có thể thanh toán khi nhận hàng hoặc chuyển khoản, tùy lựa chọn của bạn.'],
+        [
+          'Sản phẩm có bảo hành không?',
+          'Có. Thời hạn và điều kiện bảo hành được ghi trong phiếu đi kèm.',
+        ],
+        [
+          'Bao lâu thì nhận được hàng?',
+          'Thường 2–5 ngày tùy khu vực, nhân viên sẽ báo thời gian cụ thể khi xác nhận đơn.',
+        ],
+        [
+          'Tôi có thể đổi trả không?',
+          'Có, trong thời gian quy định nếu sản phẩm lỗi hoặc giao sai.',
+        ],
+        [
+          'Thanh toán bằng cách nào?',
+          'Có thể thanh toán khi nhận hàng hoặc chuyển khoản, tùy lựa chọn của bạn.',
+        ],
       ],
     },
-    guarantee: ['Cam kết mua hàng', 'Hàng chính hãng, có hóa đơn; hỗ trợ đổi trả theo chính sách đã công bố.'],
-    cta: { h: 'Sẵn sàng sở hữu sản phẩm?', b: 'Đặt hàng và nhận xác nhận từ nhân viên trong giờ làm việc.', label: 'Đặt mua ngay' },
+    guarantee: [
+      'Cam kết mua hàng',
+      'Hàng chính hãng, có hóa đơn; hỗ trợ đổi trả theo chính sách đã công bố.',
+    ],
+    cta: {
+      h: 'Sẵn sàng sở hữu sản phẩm?',
+      b: 'Đặt hàng và nhận xác nhận từ nhân viên trong giờ làm việc.',
+      label: 'Đặt mua ngay',
+    },
     form: {
       h: 'Đặt mua sản phẩm',
       s: 'Nhân viên sẽ gọi xác nhận đơn hàng của bạn.',
       submit: 'Đặt mua',
       success: 'Cảm ơn bạn! Chúng tôi sẽ liên hệ xác nhận đơn hàng.',
       footer: 'Thông tin chỉ dùng để xử lý đơn hàng.',
-      fields: [F.NAME, F.PHONE, F.select('version', 'Phiên bản', ['Tiêu chuẩn', 'Nâng cao', 'Bộ quà tặng'], true), F.select('qty', 'Số lượng', ['1', '2', '3–5', '6 trở lên']), F.text('address', 'Địa chỉ nhận hàng', 'Số nhà, đường, quận/huyện, tỉnh/thành', true)],
+      fields: [
+        F.NAME,
+        F.PHONE,
+        F.select('version', 'Phiên bản', ['Tiêu chuẩn', 'Nâng cao', 'Bộ quà tặng'], true),
+        F.select('qty', 'Số lượng', ['1', '2', '3–5', '6 trở lên']),
+        F.text('address', 'Địa chỉ nhận hàng', 'Số nhà, đường, quận/huyện, tỉnh/thành', true),
+      ],
     },
     footer: 'Cửa hàng Thiết bị Số — hàng chính hãng, hỗ trợ đổi trả rõ ràng.',
   },

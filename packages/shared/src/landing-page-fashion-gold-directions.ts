@@ -89,7 +89,8 @@ const DIRECTIONS: Record<string, FashionGoldDirectionCopy> = {
       },
     ],
     productHeadline: 'Drop 04 — chọn item',
-    productSub: 'Mỗi SKU có size chart riêng — đối chiếu số đo ngực/ eo/ dài quần trước khi thêm giỏ.',
+    productSub:
+      'Mỗi SKU có size chart riêng — đối chiếu số đo ngực/ eo/ dài quần trước khi thêm giỏ.',
     productItems: [
       {
         title: 'Oversized Tee — Bone White',
@@ -111,11 +112,13 @@ const DIRECTIONS: Record<string, FashionGoldDirectionCopy> = {
     benefits: [
       {
         title: 'Giá drop cố định',
-        description: 'Không flash sale ẩn — giá trên trang là giá checkout, hết drop về giá retail.',
+        description:
+          'Không flash sale ẩn — giá trên trang là giá checkout, hết drop về giá retail.',
       },
       {
         title: 'Đổi size 7 ngày',
-        description: 'Còn tag & stock — đổi 1 lần miễn phí nội thành, 2 lần ngoại thành (phí ship).',
+        description:
+          'Còn tag & stock — đổi 1 lần miễn phí nội thành, 2 lần ngoại thành (phí ship).',
       },
       {
         title: 'Authentic & care card',
@@ -148,15 +151,18 @@ const DIRECTIONS: Record<string, FashionGoldDirectionCopy> = {
     faq: [
       {
         question: 'Drop còn bao lâu?',
-        answer: 'Drop 04 mở 7 ngày hoặc đến khi hết 280 bộ — counter realtime trên trang, không gia hạn.',
+        answer:
+          'Drop 04 mở 7 ngày hoặc đến khi hết 280 bộ — counter realtime trên trang, không gia hạn.',
       },
       {
         question: 'Size chart ở đâu?',
-        answer: 'Mỗi product card link size chart cm/inch — đo ngực/ eo/ dài quần, chọn theo số đo không theo size thường mặc.',
+        answer:
+          'Mỗi product card link size chart cm/inch — đo ngực/ eo/ dài quần, chọn theo số đo không theo size thường mặc.',
       },
       {
         question: 'Pre-order item hết size?',
-        answer: 'Một số size chuyển pre-order 10–14 ngày — ghi rõ trên checkout, hủy trước khi vào sản xuất hoàn 100%.',
+        answer:
+          'Một số size chuyển pre-order 10–14 ngày — ghi rõ trên checkout, hủy trước khi vào sản xuất hoàn 100%.',
       },
     ],
     guarantee:
@@ -200,7 +206,8 @@ const DIRECTIONS: Record<string, FashionGoldDirectionCopy> = {
         role: 'Oversized Tee · M · 168cm/58kg',
       },
       {
-        quote: 'Wide leg size 28 — eo 68cm vừa khít, dài chạm giày sneaker. Ảnh review giống thật 95%.',
+        quote:
+          'Wide leg size 28 — eo 68cm vừa khít, dài chạm giày sneaker. Ảnh review giống thật 95%.',
         author: 'Minh T.',
         role: 'Wide-Leg Trouser · 28 · eo 68cm',
       },
@@ -350,15 +357,18 @@ const DIRECTIONS: Record<string, FashionGoldDirectionCopy> = {
       },
       {
         question: 'Countdown hết thì sao?',
-        answer: 'Early bird về giá drop thường — counter trên hero. Hết drop window về retail, không thông báo riêng.',
+        answer:
+          'Early bird về giá drop thường — counter trên hero. Hết drop window về retail, không thông báo riêng.',
       },
       {
         question: 'Bundle có chọn size riêng từng item?',
-        answer: 'Có — checkout từng SKU chọn size. Một item hết chuyển pre-order, bundle vẫn giữ giá nếu đủ 3 SKU.',
+        answer:
+          'Có — checkout từng SKU chọn size. Một item hết chuyển pre-order, bundle vẫn giữ giá nếu đủ 3 SKU.',
       },
       {
         question: 'Thanh toán trả góp?',
-        answer: 'Card 0% 3 tháng đối tác — áp dụng đơn từ 2.000.000đ, không áp early bird single item.',
+        answer:
+          'Card 0% 3 tháng đối tác — áp dụng đơn từ 2.000.000đ, không áp early bird single item.',
       },
     ],
     guarantee:
@@ -414,14 +424,16 @@ function patchProductItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: FashionGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

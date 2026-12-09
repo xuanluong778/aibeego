@@ -67,7 +67,9 @@ export function resolveFashionDirectionStandard(
 export function resolveFashionPremiumStandard(
   architectureId: string | undefined,
 ): FashionPremiumStandard | undefined {
-  return resolveFashionGoldStandard(architectureId) || resolveFashionDirectionStandard(architectureId);
+  return (
+    resolveFashionGoldStandard(architectureId) || resolveFashionDirectionStandard(architectureId)
+  );
 }
 
 export function isFashionGoldArchitecture(architectureId: string | undefined): boolean {

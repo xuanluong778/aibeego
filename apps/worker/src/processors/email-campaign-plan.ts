@@ -199,5 +199,10 @@ export async function processEmailCampaignPlan(job: Job<PlanJob>) {
     },
   });
 
-  return { queued: toEnqueue.length, skipped, total: seenEmails.size, batches: Math.ceil(toEnqueue.length / emailSendBatchSize()) };
+  return {
+    queued: toEnqueue.length,
+    skipped,
+    total: seenEmails.size,
+    batches: Math.ceil(toEnqueue.length / emailSendBatchSize()),
+  };
 }

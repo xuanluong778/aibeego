@@ -93,7 +93,9 @@ export function isPermanentEmailError(err: unknown): boolean {
   if (PERMANENT_SES_CODES.has(name)) return true;
   const code =
     err && typeof err === 'object'
-      ? String((err as { Code?: string; code?: string }).Code || (err as { code?: string }).code || '')
+      ? String(
+          (err as { Code?: string; code?: string }).Code || (err as { code?: string }).code || '',
+        )
       : '';
   if (PERMANENT_SES_CODES.has(code)) return true;
   const message = err instanceof Error ? err.message : String(err);
@@ -103,8 +105,8 @@ export function isPermanentEmailError(err: unknown): boolean {
 export function smtpIsConfigured(): boolean {
   return Boolean(
     (process.env.SMTP_HOST || '').trim() &&
-      (process.env.SMTP_USER || '').trim() &&
-      (process.env.SMTP_PASS || '').trim(),
+    (process.env.SMTP_USER || '').trim() &&
+    (process.env.SMTP_PASS || '').trim(),
   );
 }
 
@@ -158,7 +160,10 @@ export function describeSesConfigGap(): string[] {
   if (!(process.env.AWS_ACCESS_KEY_ID || '').trim() && !(process.env.AWS_PROFILE || '').trim()) {
     missing.push('AWS_ACCESS_KEY_ID');
   }
-  if (!(process.env.AWS_SECRET_ACCESS_KEY || '').trim() && !(process.env.AWS_PROFILE || '').trim()) {
+  if (
+    !(process.env.AWS_SECRET_ACCESS_KEY || '').trim() &&
+    !(process.env.AWS_PROFILE || '').trim()
+  ) {
     missing.push('AWS_SECRET_ACCESS_KEY');
   }
   if (!sesFromEmail()) missing.push('SES_FROM_EMAIL');
@@ -218,11 +223,7 @@ export function preferredProvidersForPurpose(purpose: EmailSendPurpose): EmailPr
   const purposeEnv =
     purpose === 'transactional'
       ? (process.env.EMAIL_TRANSACTIONAL_PROVIDER || '').trim()
-      : (
-          process.env.EMAIL_MARKETING_PROVIDER ||
-          process.env.MARKETING_EMAIL_PROVIDER ||
-          ''
-        ).trim();
+      : (process.env.EMAIL_MARKETING_PROVIDER || process.env.MARKETING_EMAIL_PROVIDER || '').trim();
   const forcedPurpose = parseProviderName(purposeEnv);
   const legacyRaw = (process.env.EMAIL_PROVIDER || '').trim().toLowerCase();
   const legacy = parseProviderName(legacyRaw);
@@ -293,8 +294,7 @@ export type EmailProviderHealth = {
 
 export function getEmailProviderHealth(): EmailProviderHealth {
   const raw = (process.env.EMAIL_PROVIDER || '').trim().toLowerCase();
-  const requested =
-    raw === 'smtp' || raw === 'ses' || raw === 'brevo' ? raw : 'auto';
+  const requested = raw === 'smtp' || raw === 'ses' || raw === 'brevo' ? raw : 'auto';
   const transactional = resolveEmailProviderName('transactional');
   const marketing = resolveEmailProviderName('marketing');
   const resolved = marketing;
@@ -351,9 +351,7 @@ export function formatEmailSendError(err: unknown, provider: EmailProviderName):
 
 export function sesNotConfiguredMessage(): string {
   const gap = describeSesConfigGap();
-  const eventGap = describeSesEventLoopGap().filter(
-    (k) => !describeSesConfigGap().includes(k),
-  );
+  const eventGap = describeSesEventLoopGap().filter((k) => !describeSesConfigGap().includes(k));
   const base =
     'Amazon SES chưa sẵn sàng. Thêm vào .env: AWS_REGION=ap-southeast-1, SES_FROM_EMAIL, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, SES_CONFIGURATION_SET, SES_SNS_TOPIC_ARN.';
   const parts = [...gap, ...eventGap];

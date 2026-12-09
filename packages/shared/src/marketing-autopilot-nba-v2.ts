@@ -16,7 +16,8 @@ export const AUTOPILOT_BUDGET_SCENARIO_PRESETS = [
   { id: '50tr' as const, label: '50 triệu', amount: 50_000_000 },
 ] as const;
 
-export type AutopilotBudgetScenarioId = (typeof AUTOPILOT_BUDGET_SCENARIO_PRESETS)[number]['id'] | 'custom';
+export type AutopilotBudgetScenarioId =
+  (typeof AUTOPILOT_BUDGET_SCENARIO_PRESETS)[number]['id'] | 'custom';
 
 export type MarketingAutopilotDraftType = (typeof MARKETING_AUTOPILOT_DRAFT_TYPES)[number];
 
@@ -69,11 +70,7 @@ export type MarketingAutopilotNextBestActionV2 = z.infer<
   typeof marketingAutopilotNextBestActionV2Schema
 >;
 
-export const forecastDataStatusSchema = z.enum([
-  'historical',
-  'estimate',
-  'INSUFFICIENT_DATA',
-]);
+export const forecastDataStatusSchema = z.enum(['historical', 'estimate', 'INSUFFICIENT_DATA']);
 
 export type ForecastDataStatus = z.infer<typeof forecastDataStatusSchema>;
 
@@ -171,7 +168,9 @@ export type NbaV2CandidateInput = {
   rationale?: string;
 };
 
-export function mapRecommendedDraft(raw: string | undefined | null): MarketingAutopilotDraftType | null {
+export function mapRecommendedDraft(
+  raw: string | undefined | null,
+): MarketingAutopilotDraftType | null {
   if (!raw) return null;
   const t = String(raw).trim();
   return (MARKETING_AUTOPILOT_DRAFT_TYPES as readonly string[]).includes(t)
@@ -193,9 +192,7 @@ export function resolveConfirmDraftTypes(
   filter?: string[] | null,
 ): { allowed: MarketingAutopilotDraftType[]; blocked: string[] } {
   const cleanedFilter = Array.isArray(filter)
-    ? filter
-        .map((t) => (t == null ? '' : String(t).trim()))
-        .filter(Boolean)
+    ? filter.map((t) => (t == null ? '' : String(t).trim())).filter(Boolean)
     : [];
   const highRisk = new Set<string>(HIGH_RISK_LIVE_ACTION_TYPES);
   const allowed: MarketingAutopilotDraftType[] = [];
@@ -363,13 +360,14 @@ export function rankNextBestActionsV2(input: {
     if (insight.confidence === 'INSUFFICIENT_DATA') continue;
     const draft = insightToDraft(insight.category, insight.title);
     if (!draft) continue;
-    const conf = (['HIGH', 'MEDIUM', 'LOW'].includes(String(insight.confidence))
-      ? insight.confidence
-      : 'MEDIUM') as MarketingAutopilotNextBestActionV2['confidence'];
+    const conf = (
+      ['HIGH', 'MEDIUM', 'LOW'].includes(String(insight.confidence)) ? insight.confidence : 'MEDIUM'
+    ) as MarketingAutopilotNextBestActionV2['confidence'];
     let score = 520;
     if (draft === 'AUTOMATION_DRAFT' && followUpActive) score = 980;
     if (draft === 'FUNNEL_DRAFT' && convBottleneck) score = 880;
-    if (draft === 'CONTENT_DRAFT' && (input.metrics?.content?.teleprompterSources ?? 0) < 3) score = 720;
+    if (draft === 'CONTENT_DRAFT' && (input.metrics?.content?.teleprompterSources ?? 0) < 3)
+      score = 720;
     if (draft === 'CAMPAIGN_DRAFT') {
       score = followUpActive || convBottleneck ? 180 : 640;
       if (draftOnly && isAdsScaleAction({ title: insight.title, recommendedDraft: draft })) {
@@ -380,7 +378,10 @@ export function rankNextBestActionsV2(input: {
       draft,
       title: insight.title.slice(0, 160),
       whyNow: (insight.summary || insight.title).slice(0, 600),
-      evidence: (insight.evidence || `${insight.source || 'context'}:${insight.category}`).slice(0, 600),
+      evidence: (insight.evidence || `${insight.source || 'context'}:${insight.category}`).slice(
+        0,
+        600,
+      ),
       confidence: conf,
       expectedImpact: `Xử lý insight ${insight.category} từ Marketing Context`,
       estimatedCost: Math.round(Math.min(budget * 0.12, 2_000_000)),
@@ -398,16 +399,23 @@ export function rankNextBestActionsV2(input: {
     const evidenceText =
       typeof c.evidence === 'string'
         ? c.evidence
-        : evidenceObj?.evidence ?? evidenceObj?.reason ?? 'strategy-planner';
+        : (evidenceObj?.evidence ?? evidenceObj?.reason ?? 'strategy-planner');
     const title = (c.title ?? c.label ?? draft).trim();
     const whyNow = (c.whyNow ?? c.rationale ?? evidenceObj?.reason ?? title).trim();
     let score = 400 + (typeof c.priority === 'number' ? (6 - c.priority) * 55 : 0);
 
     // Org metric profile adjusts planner scores
-    if (draft === 'CONTENT_DRAFT' && (input.metrics?.content?.autoPostDrafts ?? 0) === 0) score += 80;
-    if (draft === 'AUTOMATION_DRAFT' && (input.metrics?.automation?.activeFlows ?? 0) === 0) score += 70;
+    if (draft === 'CONTENT_DRAFT' && (input.metrics?.content?.autoPostDrafts ?? 0) === 0)
+      score += 80;
+    if (draft === 'AUTOMATION_DRAFT' && (input.metrics?.automation?.activeFlows ?? 0) === 0)
+      score += 70;
     if (draft === 'FUNNEL_DRAFT' && (input.metrics?.funnel?.activeFunnels ?? 0) === 0) score += 60;
-    if (draft === 'CAMPAIGN_DRAFT' && (input.metrics?.ads?.roas ?? 0) >= 2 && !followUpActive && !convBottleneck) {
+    if (
+      draft === 'CAMPAIGN_DRAFT' &&
+      (input.metrics?.ads?.roas ?? 0) >= 2 &&
+      !followUpActive &&
+      !convBottleneck
+    ) {
       score += 120;
     }
 
@@ -455,7 +463,11 @@ export function rankNextBestActionsV2(input: {
     });
   }
 
-  if (!followUpActive && !convBottleneck && (input.metrics?.ads?.cpl != null || seeded.length < 2)) {
+  if (
+    !followUpActive &&
+    !convBottleneck &&
+    (input.metrics?.ads?.cpl != null || seeded.length < 2)
+  ) {
     seeded.push({
       draft: 'CAMPAIGN_DRAFT',
       title: 'Lập draft campaign / remarketing',
@@ -576,7 +588,11 @@ function derivedCplFromMetrics(metrics?: NbaV2ContextMetrics): number | null {
   const adsLeads = metrics?.ads?.leads ?? null;
   const crmLeads = metrics?.leads?.total ?? null;
   const leadCount =
-    adsLeads != null && adsLeads > 0 ? adsLeads : crmLeads != null && crmLeads > 0 ? crmLeads : null;
+    adsLeads != null && adsLeads > 0
+      ? adsLeads
+      : crmLeads != null && crmLeads > 0
+        ? crmLeads
+        : null;
   if (spend != null && spend > 0 && leadCount != null && leadCount > 0) return spend / leadCount;
   return null;
 }
@@ -592,7 +608,10 @@ function derivedConvFromMetrics(metrics?: NbaV2ContextMetrics): number | null {
   return null;
 }
 
-function derivedAovFromMetrics(metrics?: NbaV2ContextMetrics, productPrice?: number): number | null {
+function derivedAovFromMetrics(
+  metrics?: NbaV2ContextMetrics,
+  productPrice?: number,
+): number | null {
   if (productPrice != null && productPrice > 0) return productPrice;
   const histBookings = metrics?.bookings?.total ?? null;
   const histRevenue = metrics?.revenue?.total ?? null;
@@ -618,9 +637,9 @@ export function simulateBudgetScenarios(input: {
   const histSpend = input.metrics?.ads?.spend ?? null;
   const histLeads = input.metrics?.leads?.total ?? null;
   const histBookings = input.metrics?.bookings?.total ?? null;
-  const histRevenue = input.metrics?.revenue?.total ?? null;
   const convRatePct = input.metrics?.conversion?.leadToBookingRate ?? null;
-  const productPrice = input.productPrice != null && input.productPrice > 0 ? input.productPrice : null;
+  const productPrice =
+    input.productPrice != null && input.productPrice > 0 ? input.productPrice : null;
   const timeRange = input.timeRange ?? null;
 
   const derivedCpl = derivedCplFromMetrics(input.metrics);
@@ -628,11 +647,17 @@ export function simulateBudgetScenarios(input: {
   const derivedAov = derivedAovFromMetrics(input.metrics, productPrice ?? undefined);
 
   const scenarios: Array<{ id: AutopilotBudgetScenarioId; label: string; amount: number }> = [
-    ...AUTOPILOT_BUDGET_SCENARIO_PRESETS.map((p) => ({ id: p.id, label: p.label, amount: p.amount })),
+    ...AUTOPILOT_BUDGET_SCENARIO_PRESETS.map((p) => ({
+      id: p.id,
+      label: p.label,
+      amount: p.amount,
+    })),
   ];
 
   if (input.customBudget != null && Number.isFinite(input.customBudget) && input.customBudget > 0) {
-    const matchesPreset = AUTOPILOT_BUDGET_SCENARIO_PRESETS.some((p) => p.amount === input.customBudget);
+    const matchesPreset = AUTOPILOT_BUDGET_SCENARIO_PRESETS.some(
+      (p) => p.amount === input.customBudget,
+    );
     if (!matchesPreset) {
       scenarios.push({
         id: 'custom',
@@ -706,9 +731,10 @@ export function simulateBudgetScenarios(input: {
     if (bookingsValue != null && derivedAov != null && derivedAov > 0) {
       revenueValue = Math.round(bookingsValue * derivedAov);
       revenueStatus = 'estimate';
-      revenueBasedOn = productPrice != null
-        ? ['estimate.bookings', 'productPrice']
-        : ['estimate.bookings', 'revenue.total', 'bookings.total'];
+      revenueBasedOn =
+        productPrice != null
+          ? ['estimate.bookings', 'productPrice']
+          : ['estimate.bookings', 'revenue.total', 'bookings.total'];
       assumptions.push(
         productPrice != null
           ? `Revenue ≈ Booking × productPrice (${productPrice})`
@@ -780,7 +806,10 @@ export function simulateBudgetScenarios(input: {
           basedOn: leadsBasedOn,
           timeRange,
           sampleSize: leadSample,
-          note: leadsStatus === 'INSUFFICIENT_DATA' ? 'insufficient data — thiếu CPL lịch sử' : undefined,
+          note:
+            leadsStatus === 'INSUFFICIENT_DATA'
+              ? 'insufficient data — thiếu CPL lịch sử'
+              : undefined,
         }),
         bookings: metric({
           value: bookingsValue,
@@ -799,7 +828,10 @@ export function simulateBudgetScenarios(input: {
           basedOn: revenueBasedOn,
           timeRange,
           sampleSize: bookingSample,
-          note: revenueStatus === 'INSUFFICIENT_DATA' ? 'insufficient data — thiếu AOV/giá SP' : undefined,
+          note:
+            revenueStatus === 'INSUFFICIENT_DATA'
+              ? 'insufficient data — thiếu AOV/giá SP'
+              : undefined,
         }),
         cpl: metric({
           value: cplValue,
@@ -947,16 +979,26 @@ export type BudgetScenarioCardView = {
 };
 
 export type BudgetScenarioUiView =
-  | { kind: 'ready'; source: 'historical' | 'assumption'; cards: BudgetScenarioCardView[]; disclaimer?: string }
+  | {
+      kind: 'ready';
+      source: 'historical' | 'assumption';
+      cards: BudgetScenarioCardView[];
+      disclaimer?: string;
+    }
   | { kind: 'insufficient'; reason: string; missing: string[] };
 
 /** Presentation layer: never emits INSUFFICIENT_DATA / conf= / basedOn= / sample=. */
 export function toBudgetScenarioUiView(
   scenarios: BudgetScenario[] | undefined,
-  opts?: { metrics?: NbaV2ContextMetrics; productPrice?: number; mode?: 'historical' | 'assumption' },
+  opts?: {
+    metrics?: NbaV2ContextMetrics;
+    productPrice?: number;
+    mode?: 'historical' | 'assumption';
+  },
 ): BudgetScenarioUiView {
   const list = scenarios ?? [];
-  const mode = opts?.mode ?? (list.some((s) => s.mode === 'assumption') ? 'assumption' : 'historical');
+  const mode =
+    opts?.mode ?? (list.some((s) => s.mode === 'assumption') ? 'assumption' : 'historical');
   const usable = list.filter(
     (s) =>
       s.estimates.leads.value != null &&
@@ -974,7 +1016,7 @@ export function toBudgetScenarioUiView(
       mode === 'assumption'
         ? 'Theo giả định'
         : confRaw && confRaw !== 'INSUFFICIENT_DATA'
-          ? CONFIDENCE_VI[confRaw] ?? 'Thấp'
+          ? (CONFIDENCE_VI[confRaw] ?? 'Thấp')
           : 'Thấp';
     return {
       scenarioId: s.scenarioId,
@@ -991,8 +1033,7 @@ export function toBudgetScenarioUiView(
     kind: 'ready',
     source: mode,
     cards,
-    disclaimer:
-      mode === 'assumption' ? 'Ước tính theo giả định, không phải dự báo AI.' : undefined,
+    disclaimer: mode === 'assumption' ? 'Ước tính theo giả định, không phải dự báo AI.' : undefined,
   };
 }
 
@@ -1021,7 +1062,12 @@ export function assertForecastSourceComplete(scenarios: BudgetScenario[]): boole
   for (const s of scenarios) {
     for (const key of ['leads', 'bookings', 'revenue', 'cpl', 'cpa', 'roas'] as const) {
       const m = s.estimates[key];
-      if (!('basedOn' in m) || !('timeRange' in m) || !('sampleSize' in m) || !('confidence' in m)) {
+      if (
+        !('basedOn' in m) ||
+        !('timeRange' in m) ||
+        !('sampleSize' in m) ||
+        !('confidence' in m)
+      ) {
         return false;
       }
       if (m.status === 'INSUFFICIENT_DATA' && m.value != null) return false;

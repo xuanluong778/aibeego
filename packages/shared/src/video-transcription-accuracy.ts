@@ -438,8 +438,16 @@ export function spliceSegmentText(
 }
 
 function polishWordCount(input: string, output: string): number {
-  const a = input.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).length;
-  const b = output.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).length;
+  const a = input
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const b = output
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
+    .split(/\s+/)
+    .filter(Boolean).length;
   if (!a) return b ? 999 : 1;
   return b / a;
 }
@@ -483,10 +491,11 @@ export async function polishVietnameseTranscriptWithAi(
   const apiKey = opts?.apiKey?.trim() || process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) return { text: input, applied: false, reason: 'no_api_key' };
 
-  const baseUrl = (opts?.baseUrl || process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(
-    /\/$/,
-    '',
-  );
+  const baseUrl = (
+    opts?.baseUrl ||
+    process.env.OPENAI_BASE_URL ||
+    'https://api.openai.com/v1'
+  ).replace(/\/$/, '');
   const model =
     opts?.model?.trim() ||
     process.env.OPENAI_TRANSCRIPT_POLISH_MODEL?.trim() ||
@@ -523,7 +532,10 @@ export async function polishVietnameseTranscriptWithAi(
     }
     const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
     let out = (data.choices?.[0]?.message?.content || '').trim();
-    out = out.replace(/^```[\w]*\n?/gm, '').replace(/```$/gm, '').trim();
+    out = out
+      .replace(/^```[\w]*\n?/gm, '')
+      .replace(/```$/gm, '')
+      .trim();
     if (!out || out.length < Math.floor(input.length * 0.5)) {
       return { text: input, applied: false, reason: 'too_short_output' };
     }

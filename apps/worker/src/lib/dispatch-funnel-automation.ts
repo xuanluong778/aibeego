@@ -57,8 +57,7 @@ export async function dispatchFunnelAutomation(
   for (const flow of flows) {
     if (!automationFlowMatchesFunnel(flow.funnelId, funnelId)) continue;
     const idempotencyKey =
-      payload.dedupeKey ??
-      `${flow.id}:${triggerType}:${leadId ?? ''}:${payload.customerId ?? ''}`;
+      payload.dedupeKey ?? `${flow.id}:${triggerType}:${leadId ?? ''}:${payload.customerId ?? ''}`;
     await getQueue().add(
       'run-automation',
       {

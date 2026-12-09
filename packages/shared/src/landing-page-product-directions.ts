@@ -24,21 +24,36 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
     },
     processHeadline: '4 bước bắt đầu với Aura Pro X',
     process: [
-      { title: 'Mở case — tự pairing', description: 'Bluetooth 5.3 — pop-up trên iOS/Android, không vào Settings.' },
+      {
+        title: 'Mở case — tự pairing',
+        description: 'Bluetooth 5.3 — pop-up trên iOS/Android, không vào Settings.',
+      },
       { title: 'Chọn size tips', description: 'Thử S/M/L — seal tốt giúp ANC và bass rõ hơn 30%.' },
-      { title: 'Bật ANC hoặc Transparency', description: 'Chạm 2 giây tai phải — chuyển chế độ không cần app.' },
+      {
+        title: 'Bật ANC hoặc Transparency',
+        description: 'Chạm 2 giây tai phải — chuyển chế độ không cần app.',
+      },
       { title: 'Sạc & cập nhật firmware', description: 'App Aura EQ — OTA qua case, 5 phút/lần.' },
     ],
     benefitsHeadline: 'Vì sao nên hiểu cách dùng trước',
     benefits: [
-      { title: 'ANC hiệu quả hơn', description: 'Tips đúng size — giảm ồn thật, không chỉ marketing spec.' },
+      {
+        title: 'ANC hiệu quả hơn',
+        description: 'Tips đúng size — giảm ồn thật, không chỉ marketing spec.',
+      },
       { title: 'Pin tối ưu', description: 'Tắt ANC khi không cần — thêm 2 giờ mỗi lần sạc.' },
-      { title: 'Bảo hành dễ', description: 'Serial trong app — kích hoạt bảo hành 12 tháng 1 chạm.' },
+      {
+        title: 'Bảo hành dễ',
+        description: 'Serial trong app — kích hoạt bảo hành 12 tháng 1 chạm.',
+      },
     ],
     featuresHeadline: 'Specs liên quan quy trình',
     features: [
       { title: 'Multipoint', description: 'Giữ kết nối laptop + phone — chuyển cuộc gọi tự động.' },
-      { title: 'Gesture tùy chỉnh', description: 'App đổi chạm 1/2/3 lần — mặc định play/pause & ANC.' },
+      {
+        title: 'Gesture tùy chỉnh',
+        description: 'App đổi chạm 1/2/3 lần — mặc định play/pause & ANC.',
+      },
       { title: 'Find my buds', description: 'App phát tiếng beep — tìm tai nghe lẻ trong phòng.' },
     ],
     galleryHeadline: 'Minh họa từng bước',
@@ -81,7 +96,10 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
     galleryHeadline: 'Lookbook SS25 — street & desk',
     gallerySub: 'Photographer @studio Aura — natural light, không filter màu quá mức.',
     galleryItems: [
-      { title: 'Graphite — rooftop golden hour', description: 'Phối áo linen — tai nghe là điểm nhấn matte.' },
+      {
+        title: 'Graphite — rooftop golden hour',
+        description: 'Phối áo linen — tai nghe là điểm nhấn matte.',
+      },
       { title: 'Sand — café sáng', description: 'Cùng tông ly sữa — case da vegan beige.' },
       { title: 'Desk setup WFH', description: 'MacBook + stand sạc Qi — cable management gọn.' },
       { title: 'Commute xe đạp', description: 'Transparency mode — nghe còi xe an toàn.' },
@@ -89,14 +107,26 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
     productHeadline: 'Featured SKU — Sand limited',
     productSub: 'Restock 800 bộ — kèm case da, hết không tái bản màu này.',
     productItems: [
-      { title: 'Aura Pro X Sand', description: 'Be cát matte — case da vegan, tặng túi đựng canvas.' },
+      {
+        title: 'Aura Pro X Sand',
+        description: 'Be cát matte — case da vegan, tặng túi đựng canvas.',
+      },
       { title: 'Aura Pro X Graphite', description: 'Xám than everyday — luôn có hàng, giao 24h.' },
-      { title: 'Lookbook bundle', description: 'Sand + stand sạc + poster A3 lookbook — giảm 250K tháng này.' },
+      {
+        title: 'Lookbook bundle',
+        description: 'Sand + stand sạc + poster A3 lookbook — giảm 250K tháng này.',
+      },
     ],
     benefitsHeadline: 'Chi tiết thẩm mỹ & chất liệu',
     benefits: [
-      { title: 'Vỏ nhám chống vân', description: 'Graphite không bóng dầu — lau khăn micro là sạch.' },
-      { title: 'Case da vegan', description: 'Chỉ Sand — may tay, không PVC, mùi nhẹ tan sau 2 ngày.' },
+      {
+        title: 'Vỏ nhám chống vân',
+        description: 'Graphite không bóng dầu — lau khăn micro là sạch.',
+      },
+      {
+        title: 'Case da vegan',
+        description: 'Chỉ Sand — may tay, không PVC, mùi nhẹ tan sau 2 ngày.',
+      },
       { title: 'Hinge ẩn', description: 'Gập phẳng vào túi — lookbook có shot cận bản lề.' },
     ],
     formHeadline: 'Chọn màu từ lookbook',
@@ -120,7 +150,10 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
     featuresHeadline: 'Điểm nhấn trong video',
     features: [
       { title: 'ANC trước/sau', description: 'Máy đo 38–42dB — quạt server văn phòng.' },
-      { title: 'Mic Zoom 3 người', description: 'Không headset rời — đối phương nghe rõ tiếng Việt có dấu.' },
+      {
+        title: 'Mic Zoom 3 người',
+        description: 'Không headset rời — đối phương nghe rõ tiếng Việt có dấu.',
+      },
       { title: 'Drop test case', description: 'Rơi 80cm x 3 — hinge vẫn gập mượt.' },
       { title: 'So sánh Lite', description: 'Cùng bài nhạc — Pro X bass sâu hơn ~15% đo SPL.' },
     ],
@@ -170,7 +203,10 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
     },
     benefitsHeadline: 'Tóm tắt lợi ích chính',
     benefits: [
-      { title: 'ANC 40dB hybrid', description: 'Đủ cho máy bay và open office — chi tiết trong FAQ specs.' },
+      {
+        title: 'ANC 40dB hybrid',
+        description: 'Đủ cho máy bay và open office — chi tiết trong FAQ specs.',
+      },
       { title: 'Pin 36 giờ', description: '8h tai + 28h case — FAQ có bảng sạc thực tế.' },
       { title: 'Multipoint', description: '2 thiết bị — FAQ hướng dẫn laptop + iPhone.' },
     ],
@@ -185,7 +221,8 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
       },
       {
         question: 'Đổi trả 7 ngày điều kiện gì?',
-        answer: 'Seal nguyên, chưa qua sử dụng cá nhân — đổi màu/size tips OK, trừ case da khắc tên.',
+        answer:
+          'Seal nguyên, chưa qua sử dụng cá nhân — đổi màu/size tips OK, trừ case da khắc tên.',
       },
       {
         question: 'Bảo hành 12 tháng gồm gì?',
@@ -193,7 +230,8 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
       },
       {
         question: 'Có trả góp không?',
-        answer: 'Shopee/Kredivo 0% 3 tháng — chọn trên sàn; website chính hãng chuyển khoản hoặc COD.',
+        answer:
+          'Shopee/Kredivo 0% 3 tháng — chọn trên sàn; website chính hãng chuyển khoản hoặc COD.',
       },
       {
         question: 'Sand limited còn hàng không?',
@@ -288,7 +326,10 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
     },
     benefitsHeadline: 'Sau khi gửi form',
     benefits: [
-      { title: 'SMS/Zalo xác nhận', description: 'Tồn kho màu bạn chọn — nếu hết, gợi Graphite hoặc đợi batch.' },
+      {
+        title: 'SMS/Zalo xác nhận',
+        description: 'Tồn kho màu bạn chọn — nếu hết, gợi Graphite hoặc đợi batch.',
+      },
       { title: 'COD hoặc CK', description: 'Chọn trên form — không thu phí COD nội thành.' },
       { title: 'Ship trong ngày', description: 'Đơn trước 14h nội thành — GHN same-day zone 1.' },
     ],
@@ -361,14 +402,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: ProductGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

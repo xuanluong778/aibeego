@@ -102,13 +102,11 @@ export function resolveContentSafeArea(
   let left = 0;
   let width = w;
 
-  const isMobile =
-    viewport === 'mobile' || (viewport == null && w > 0 && w < 768);
+  const isMobile = viewport === 'mobile' || (viewport == null && w > 0 && w < 768);
   const isTablet =
     viewport === 'tablet' ||
     (viewport == null && w >= 768 && w < CONTENT_SAFE_AREA_DESKTOP_MIN_SURFACE_PX);
-  const isDesktop =
-    viewport === 'desktop' || w >= CONTENT_SAFE_AREA_DESKTOP_MIN_SURFACE_PX;
+  const isDesktop = viewport === 'desktop' || w >= CONTENT_SAFE_AREA_DESKTOP_MIN_SURFACE_PX;
 
   if (isMobile) {
     left = CONTENT_SAFE_AREA_MOBILE_GUTTER_PX;
@@ -213,8 +211,7 @@ export function estimateSectionContentBottomFromElementLayouts(
     const y = Number(layout.y);
     const h = Number(layout.height);
     const bottom =
-      (Number.isFinite(y) ? Math.max(0, y) : 0) +
-      (Number.isFinite(h) && h > 0 ? h : 48);
+      (Number.isFinite(y) ? Math.max(0, y) : 0) + (Number.isFinite(h) && h > 0 ? h : 48);
     if (bottom > maxBottom) maxBottom = bottom;
   }
   if (maxBottom <= 0) return 0;
@@ -325,10 +322,7 @@ export function expandBlocksToFitElementLayouts<
   let changed = false;
   let freeHeightGrew = false;
   const next = blocks.map((b) => {
-    const needed = estimateSectionContentBottomFromElementLayouts(
-      b.id,
-      elementFreeLayouts,
-    );
+    const needed = estimateSectionContentBottomFromElementLayouts(b.id, elementFreeLayouts);
     const free = resolveFreeLayoutForViewport(
       b.positionMode,
       b.freeLayout,
@@ -360,10 +354,7 @@ export function expandBlocksToFitElementLayouts<
     const curMin = Number.parseFloat(String(style.minHeight || '0')) || 0;
     if (curMin > MAX_FLOW_SECTION_MIN_HEIGHT_PX) {
       // Heal mega-sections from page-wide snap: keep EFL-driven need, drop the rest.
-      const healed = Math.min(
-        MAX_FLOW_SECTION_MIN_HEIGHT_PX,
-        Math.max(needed, 0),
-      );
+      const healed = Math.min(MAX_FLOW_SECTION_MIN_HEIGHT_PX, Math.max(needed, 0));
       changed = true;
       if (healed <= 0) {
         const { minHeight: _drop, ...rest } = style;
@@ -386,9 +377,7 @@ export function expandBlocksToFitElementLayouts<
   if (!changed) return blocks as T[];
   // Growing a free section in place without packing leaves the next free sibling
   // at its old y → painted overlap. Always pack after free height grows.
-  return freeHeightGrew
-    ? packFreeSectionsVertical(next as T[], viewport)
-    : next;
+  return freeHeightGrew ? packFreeSectionsVertical(next as T[], viewport) : next;
 }
 
 export type FreeReserveBlockRef = {
@@ -453,7 +442,8 @@ export function ensureSectionFreeLayoutHeight(
   if (layout.height != null && layout.height > 0) {
     return {
       ...layout,
-      reserveHeight: layout.reserveHeight && layout.reserveHeight > 0 ? layout.reserveHeight : layout.height,
+      reserveHeight:
+        layout.reserveHeight && layout.reserveHeight > 0 ? layout.reserveHeight : layout.height,
     };
   }
   if (layout.reserveHeight != null && layout.reserveHeight > 0) {
@@ -537,9 +527,7 @@ export function reflowFreeSectionsAfterChange<T extends FreeSectionReflowBlock>(
   const nextY = Math.max(0, Math.round(nextLayout.y ?? 0));
   const prevH = Math.max(
     CANVAS_FREE_RESERVE_MIN,
-    Math.round(
-      prevLayout?.height ?? prevLayout?.reserveHeight ?? nextH,
-    ),
+    Math.round(prevLayout?.height ?? prevLayout?.reserveHeight ?? nextH),
   );
   const prevY = Math.max(0, Math.round(prevLayout?.y ?? nextY));
   const deltaY = nextY - prevY;
@@ -678,8 +666,7 @@ export function applyResizeHandle(input: {
   // Re-anchor when min/max clamps size so the opposite edge stays put.
   if (handle.includes('w')) x = right - clamped.width;
   if (handle.includes('n')) y = bottom - clamped.height;
-  if (handle.includes('e') && !handle.includes('w')) x = x; // left fixed
-  if (handle.includes('s') && !handle.includes('n')) y = y;
+  // 'e' without 'w' and 's' without 'n' keep left/top edges anchored.
 
   return { x: Math.round(x), y: Math.round(y), width: clamped.width, height: clamped.height };
 }
@@ -791,7 +778,9 @@ function bottom(r: FreeRect) {
 }
 
 function pushUniqueGuide(guides: FreeGuide[], g: FreeGuide) {
-  if (guides.some((x) => x.orientation === g.orientation && Math.abs(x.position - g.position) < 0.5)) {
+  if (
+    guides.some((x) => x.orientation === g.orientation && Math.abs(x.position - g.position) < 0.5)
+  ) {
     return;
   }
   guides.push(g);
@@ -834,10 +823,7 @@ export function computeFreeSnap(input: {
   const canvasMinX = input.canvas.left;
   const canvasMaxX = input.canvas.left + Math.max(0, input.canvas.width - w);
   const minX = Math.min(canvasMinX, input.safeArea ? input.safeArea.left : canvasMinX);
-  const maxX = Math.max(
-    canvasMaxX,
-    input.safeArea ? input.safeArea.right - w : canvasMaxX,
-  );
+  const maxX = Math.max(canvasMaxX, input.safeArea ? input.safeArea.right - w : canvasMaxX);
   const minY = input.canvas.top;
   const maxY = input.canvas.top + Math.max(0, input.canvas.height - h);
 
@@ -845,20 +831,10 @@ export function computeFreeSnap(input: {
   const xCands: Cand[] = [];
   const yCands: Cand[] = [];
 
-  const addX = (
-    targetLeft: number,
-    guidePos: number,
-    kind: FreeGuide['kind'],
-    candThr = thr,
-  ) => {
+  const addX = (targetLeft: number, guidePos: number, kind: FreeGuide['kind'], candThr = thr) => {
     xCands.push({ delta: targetLeft - x, guidePos, kind, thr: candThr });
   };
-  const addY = (
-    targetTop: number,
-    guidePos: number,
-    kind: FreeGuide['kind'],
-    candThr = thr,
-  ) => {
+  const addY = (targetTop: number, guidePos: number, kind: FreeGuide['kind'], candThr = thr) => {
     yCands.push({ delta: targetTop - y, guidePos, kind, thr: candThr });
   };
 

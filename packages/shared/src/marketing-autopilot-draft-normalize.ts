@@ -20,7 +20,9 @@ export function isAutopilotDraftType(raw: unknown): raw is MarketingAutopilotDra
 }
 
 /** Drop null/undefined/non-string; keep only known draft enums. */
-export function normalizeConfirmDraftTypesFilter(raw: unknown): MarketingAutopilotDraftType[] | null {
+export function normalizeConfirmDraftTypesFilter(
+  raw: unknown,
+): MarketingAutopilotDraftType[] | null {
   if (raw == null) return null;
   if (!Array.isArray(raw)) return null;
   const out: MarketingAutopilotDraftType[] = [];
@@ -74,9 +76,7 @@ function asStringArray(value: unknown, fallback: string[]): string[] {
   return items.length ? items : [...fallback];
 }
 
-function asStages(
-  value: unknown,
-): Array<{ name: string; objective: string }> {
+function asStages(value: unknown): Array<{ name: string; objective: string }> {
   if (!Array.isArray(value) || value.length === 0) {
     return [
       { name: 'Awareness', objective: 'Thu hút đúng đối tượng' },

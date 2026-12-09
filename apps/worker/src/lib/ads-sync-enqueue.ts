@@ -134,7 +134,8 @@ export async function enqueueGoogleAdsSyncForAccount(opts: {
       data: {
         status: AdsSyncJobStatus.QUEUED,
         progressPercent: 0,
-        progressMessage: opts.source === 'auto' ? 'Auto-sync Google Ads' : 'Đang xếp hàng Google Ads',
+        progressMessage:
+          opts.source === 'auto' ? 'Auto-sync Google Ads' : 'Đang xếp hàng Google Ads',
         campaignsSynced: 0,
         attemptCount: 0,
         lastError: null,
@@ -161,7 +162,8 @@ export async function enqueueGoogleAdsSyncForAccount(opts: {
         idempotencyKey,
         maxAttempts,
         requestedByUserId: opts.userId,
-        progressMessage: opts.source === 'auto' ? 'Auto-sync Google Ads' : 'Đang xếp hàng Google Ads',
+        progressMessage:
+          opts.source === 'auto' ? 'Auto-sync Google Ads' : 'Đang xếp hàng Google Ads',
         metadata: {
           loginCustomerId,
           incremental: range.incremental,
@@ -181,7 +183,10 @@ export async function enqueueGoogleAdsSyncForAccount(opts: {
     platform: 'GOOGLE',
   };
 
-  const queue = new Queue(QUEUE_NAMES.ADS_SYNC, { connection: bullConnection, prefix: queuePrefix });
+  const queue = new Queue(QUEUE_NAMES.ADS_SYNC, {
+    connection: bullConnection,
+    prefix: queuePrefix,
+  });
   try {
     await queue.add('ads-sync', payload, {
       jobId: `ads-sync-${job.id}`,

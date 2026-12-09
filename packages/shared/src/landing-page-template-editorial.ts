@@ -123,13 +123,15 @@ export function buildEditorialContext(source: {
     return;
   const topic = /\bSEO\b/i.test(source.title)
     ? 'SEO'
-    : cleanSourceText(source.title.replace(/^(?:khóa học|khoá học|đào tạo|course|training)\s*[:–—-]?\s*/i, ''));
+    : cleanSourceText(
+        source.title.replace(/^(?:khóa học|khoá học|đào tạo|course|training)\s*[:–—-]?\s*/i, ''),
+      );
   if (!topic) return;
   const facts: EditorialFact[] = [];
   for (const section of source.sections) {
     const heading = section.heading,
       context = `${section.parent} ${heading}`;
-    let kind: EditorialFact['kind'] = /rào cản|khó khăn|vấn đề|sai lầm khi|pain point/i.test(
+    const kind: EditorialFact['kind'] = /rào cản|khó khăn|vấn đề|sai lầm khi|pain point/i.test(
       context,
     )
       ? 'problem'
@@ -226,10 +228,16 @@ export function editorialPlan(
     identity: brief.brandName,
     hero: `Khóa học ${brief.sourceContext!.topic} thực chiến`,
     problem: `Bạn đang gặp khó khăn khi tự học ${brief.sourceContext!.topic}?`,
-    benefit: brief.sourceContext!.topic === 'SEO' ? 'Biến kiến thức SEO thành từng việc trên website' : 'Kết nối kiến thức với mục tiêu học của bạn',
+    benefit:
+      brief.sourceContext!.topic === 'SEO'
+        ? 'Biến kiến thức SEO thành từng việc trên website'
+        : 'Kết nối kiến thức với mục tiêu học của bạn',
     curriculum: `Lộ trình ${brief.sourceContext!.topic}: học nền tảng, hiểu cách triển khai`,
     audience: `Khóa học ${brief.sourceContext!.topic} có phù hợp với bạn?`,
-    method: brief.sourceContext!.topic === 'SEO' ? 'Thực hành trên website, đọc kết quả từ dữ liệu' : 'Bạn sẽ học và thực hành như thế nào?',
+    method:
+      brief.sourceContext!.topic === 'SEO'
+        ? 'Thực hành trên website, đọc kết quả từ dữ liệu'
+        : 'Bạn sẽ học và thực hành như thế nào?',
     registration: 'Chuẩn bị trước khi tham gia khóa học',
     faq: 'Giải đáp trước khi đăng ký học',
     consult: 'Nhận tư vấn lộ trình học phù hợp',
@@ -321,13 +329,48 @@ function conciseCourseFact(fact: EditorialFact, topic: string): { title: string;
   const source = fact.title;
   if (topic === 'SEO') {
     const patterns: [RegExp, RegExp, string, string][] = [
-      [/problem/, /thiếu lộ trình|không biết bắt đầu/i, 'Học nhiều nhưng chưa biết bắt đầu từ đâu?', 'Kiến thức rời rạc khiến bạn khó xác định việc cần làm trước. Một lộ trình rõ ràng giúp kết nối từng phần với công việc trên website.'],
-      [/problem/, /không đo lường|không biết.*hiệu quả/i, 'Làm SEO nhưng chưa biết điều gì hiệu quả?', 'Khi chưa biết đọc dữ liệu, bạn khó đánh giá công việc đã làm. Đây là khoảng trống cần xử lý trước khi tiếp tục đầu tư thời gian và nội dung.'],
-      [/problem/, /lãng phí ngân sách/i, 'Đầu tư nội dung nhưng thiếu hướng triển khai?', 'Từ khóa, nội dung và kế hoạch SEO cần gắn với nhau. Thiếu chiến lược khiến ngân sách marketing bị phân tán và khó đánh giá hiệu quả.'],
-      [/method|benefit/, /th[ựụ]c hành trên|dự án thực tế|website thật/i, 'Đưa kiến thức vào website của bạn', 'Thực hành trên dự án thực tế để kết nối nội dung học với từng việc cần triển khai trên website.'],
-      [/method|benefit/, /theo dõi sát|đo lường/i, 'Đọc dữ liệu để hiểu kết quả SEO', 'Theo dõi dữ liệu website để đánh giá thay đổi và hiểu ý nghĩa của từng chỉ số trong quá trình triển khai SEO.'],
-      [/benefit/, /chuyên gia|kinh nghiệm thực chiến/i, 'Hiểu cả cách làm và sai lầm cần tránh', 'Học từ kinh nghiệm triển khai dự án thực tế, cùng cách nhận diện và xử lý những sai lầm trong quá trình làm SEO.'],
-      [/benefit/, /tiết kiệm chi phí/i, 'Chủ động hơn khi triển khai SEO', 'Nắm cách thực hiện công việc SEO để chủ động triển khai trên website và cân nhắc phần việc cần thuê ngoài.'],
+      [
+        /problem/,
+        /thiếu lộ trình|không biết bắt đầu/i,
+        'Học nhiều nhưng chưa biết bắt đầu từ đâu?',
+        'Kiến thức rời rạc khiến bạn khó xác định việc cần làm trước. Một lộ trình rõ ràng giúp kết nối từng phần với công việc trên website.',
+      ],
+      [
+        /problem/,
+        /không đo lường|không biết.*hiệu quả/i,
+        'Làm SEO nhưng chưa biết điều gì hiệu quả?',
+        'Khi chưa biết đọc dữ liệu, bạn khó đánh giá công việc đã làm. Đây là khoảng trống cần xử lý trước khi tiếp tục đầu tư thời gian và nội dung.',
+      ],
+      [
+        /problem/,
+        /lãng phí ngân sách/i,
+        'Đầu tư nội dung nhưng thiếu hướng triển khai?',
+        'Từ khóa, nội dung và kế hoạch SEO cần gắn với nhau. Thiếu chiến lược khiến ngân sách marketing bị phân tán và khó đánh giá hiệu quả.',
+      ],
+      [
+        /method|benefit/,
+        /th[ựụ]c hành trên|dự án thực tế|website thật/i,
+        'Đưa kiến thức vào website của bạn',
+        'Thực hành trên dự án thực tế để kết nối nội dung học với từng việc cần triển khai trên website.',
+      ],
+      [
+        /method|benefit/,
+        /theo dõi sát|đo lường/i,
+        'Đọc dữ liệu để hiểu kết quả SEO',
+        'Theo dõi dữ liệu website để đánh giá thay đổi và hiểu ý nghĩa của từng chỉ số trong quá trình triển khai SEO.',
+      ],
+      [
+        /benefit/,
+        /chuyên gia|kinh nghiệm thực chiến/i,
+        'Hiểu cả cách làm và sai lầm cần tránh',
+        'Học từ kinh nghiệm triển khai dự án thực tế, cùng cách nhận diện và xử lý những sai lầm trong quá trình làm SEO.',
+      ],
+      [
+        /benefit/,
+        /tiết kiệm chi phí/i,
+        'Chủ động hơn khi triển khai SEO',
+        'Nắm cách thực hiện công việc SEO để chủ động triển khai trên website và cân nhắc phần việc cần thuê ngoài.',
+      ],
     ];
     for (const [kind, match, title, text] of patterns)
       if (kind.test(fact.kind) && match.test(source)) return { title, text };
@@ -349,7 +392,12 @@ export function editorialFallback(
   const proposals = base.map((p) => {
     const slot = slots.find((s) => s.id === p.slotId)!;
     if (slot.kind === 'visibility' && !slot.locked)
-      return { ...p, status: 'unchanged' as const, action: 'hide' as const, reason: 'Chỉ ẩn khi bạn duyệt thao tác này.' };
+      return {
+        ...p,
+        status: 'unchanged' as const,
+        action: 'hide' as const,
+        reason: 'Chỉ ẩn khi bạn duyệt thao tác này.',
+      };
     if (
       slot.locked ||
       slot.kind !== 'text' ||
@@ -361,7 +409,13 @@ export function editorialFallback(
       plan = outline.find((s) => s.blockId === slot.blockId)!;
     const group = groupsFor(slot, slots, brief);
     if (slot.itemId && !group.length && slot.blockType !== 'FAQ')
-      return { ...p, text: undefined, status: 'missing' as const, reason: 'Nguồn không có thêm dữ kiện riêng cho thẻ này. Bổ sung hoặc duyệt ẩn để tránh lặp nội dung.' };
+      return {
+        ...p,
+        text: undefined,
+        status: 'missing' as const,
+        reason:
+          'Nguồn không có thêm dữ kiện riêng cho thẻ này. Bổ sung hoặc duyệt ẩn để tránh lặp nội dung.',
+      };
     let text = '',
       evidence = group.map((f) => f.title);
     if (slot.field === 'eyebrow') {
@@ -388,18 +442,25 @@ export function editorialFallback(
     else if (slot.blockType === 'SEO')
       text =
         slot.field === 'seo.title'
-          ? seo ? `${topic} chuyên sâu | ${brief.brandName}` : `${topic} | ${brief.brandName}`
+          ? seo
+            ? `${topic} chuyên sâu | ${brief.brandName}`
+            : `${topic} | ${brief.brandName}`
           : seo
             ? `Khóa học ${topic} tại ${brief.brandName}. Kết nối kiến thức với thực hành trên website và đo lường dữ liệu. Nhận tư vấn lộ trình học phù hợp.`
             : `Tìm hiểu khóa học ${topic} tại ${brief.brandName}. Xem nội dung chương trình và nhận tư vấn trước khi đăng ký.`;
     else if (slot.blockType === 'Hero') {
-      if (slot.field === 'headline') text = seo ? `Học ${topic} bài bản, thực hành trên website của bạn` : `Khám phá lộ trình học ${topic}`;
+      if (slot.field === 'headline')
+        text = seo
+          ? `Học ${topic} bài bản, thực hành trên website của bạn`
+          : `Khám phá lộ trình học ${topic}`;
       else if (slot.field.startsWith('trustPoints.')) {
-        const items = seo ? [
-          'Lộ trình từ cơ bản đến nâng cao',
-          'Thực hành trên website',
-          'Theo dõi kết quả bằng dữ liệu',
-        ] : curriculum.slice(0, 3).map(f => f.title);
+        const items = seo
+          ? [
+              'Lộ trình từ cơ bản đến nâng cao',
+              'Thực hành trên website',
+              'Theo dõi kết quả bằng dữ liệu',
+            ]
+          : curriculum.slice(0, 3).map((f) => f.title);
         text = items[Number(slot.field.split('.')[1]) % Math.max(1, items.length)] || '';
       } else
         text =
@@ -410,7 +471,9 @@ export function editorialFallback(
                   .map((f) => f.title.toLocaleLowerCase('vi'))
                   .join(', ')}.`
               : `Tìm hiểu chương trình ${topic} và chia sẻ mục tiêu học của bạn.`
-            : seo ? `${brief.brandName} kết nối kiến thức ${topic} với thực hành trên website. Lộ trình đi từ nền tảng đến triển khai và đánh giá dữ liệu.` : `Tìm hiểu nội dung ${topic}, đối chiếu với mục tiêu và trao đổi những điều bạn cần làm rõ trước khi đăng ký.`;
+            : seo
+              ? `${brief.brandName} kết nối kiến thức ${topic} với thực hành trên website. Lộ trình đi từ nền tảng đến triển khai và đánh giá dữ liệu.`
+              : `Tìm hiểu nội dung ${topic}, đối chiếu với mục tiêu và trao đổi những điều bạn cần làm rõ trước khi đăng ký.`;
     } else if (slot.blockType === 'FAQ') {
       if (!slot.itemId) text = 'Câu hỏi về chương trình và cách đăng ký';
       else {
@@ -429,11 +492,16 @@ export function editorialFallback(
           `Chương trình gồm ${curriculum
             .slice(0, 3)
             .map((f) => f.title)
-            .join('; ')}${curriculum.length > 3 ? ' và các học phần khác trong chương trình.' : '.'}`,
+            .join(
+              '; ',
+            )}${curriculum.length > 3 ? ' và các học phần khác trong chương trình.' : '.'}`,
           completeCopy(
-            (seo ? methods.find((f) =>
-              /thực hành|website thật|dự án thực tế/i.test(`${f.title} ${f.text}`),
-            ) : methods.find(f => f.text))?.text || '',
+            (seo
+              ? methods.find((f) =>
+                  /thực hành|website thật|dự án thực tế/i.test(`${f.title} ${f.text}`),
+                )
+              : methods.find((f) => f.text)
+            )?.text || '',
             slot.maxLength,
             `Nội dung nguồn có hướng dẫn thực hành ${topic}. Hãy trao đổi về website bạn muốn áp dụng.`,
           ),
@@ -456,12 +524,16 @@ export function editorialFallback(
         slot.field === 'headline'
           ? (slot.occurrence || 0) > 0
             ? `Bắt đầu lộ trình học ${topic} của bạn`
-            : seo ? `Bạn muốn áp dụng ${topic} cho website nào?` : `Bạn muốn tìm hiểu khóa học ${topic}?`
+            : seo
+              ? `Bạn muốn áp dụng ${topic} cho website nào?`
+              : `Bạn muốn tìm hiểu khóa học ${topic}?`
           : `Gửi nhu cầu học ${topic}. Xác nhận chương trình, lịch học và học phí trước khi đăng ký.`;
     else if (slot.itemId) {
       text =
         slot.field === 'title'
-          ? group[0] ? conciseCourseFact(group[0], topic).title : ''
+          ? group[0]
+            ? conciseCourseFact(group[0], topic).title
+            : ''
           : role === 'curriculum'
             ? group.map((f) => f.title).join('; ') + '.'
             : completeCopy(
@@ -474,15 +546,21 @@ export function editorialFallback(
         slot.field === 'headline'
           ? plan.question
           : role === 'curriculum'
-            ? seo ? `Tìm hiểu các học phần ${topic}, từ cách Google hoạt động đến triển khai và đánh giá website.` : `Khám phá các học phần ${topic} trong chương trình.`
+            ? seo
+              ? `Tìm hiểu các học phần ${topic}, từ cách Google hoạt động đến triển khai và đánh giá website.`
+              : `Khám phá các học phần ${topic} trong chương trình.`
             : role === 'problem'
-              ? seo ? 'Học có hệ thống để xử lý những vướng mắc khi triển khai trên website.' : `Đối chiếu những vướng mắc khi học ${topic} với nhu cầu của bạn.`
+              ? seo
+                ? 'Học có hệ thống để xử lý những vướng mắc khi triển khai trên website.'
+                : `Đối chiếu những vướng mắc khi học ${topic} với nhu cầu của bạn.`
               : role === 'benefit'
                 ? `Kết nối từng phần kiến thức với công việc ${topic} thực tế.`
                 : role === 'audience'
                   ? 'Đối chiếu chương trình với kinh nghiệm và mục tiêu học của bạn.'
                   : role === 'method'
-                    ? seo ? 'Thực hành trên website và theo dõi dữ liệu trong quá trình học.' : 'Tìm hiểu phương pháp học từ thông tin chương trình.'
+                    ? seo
+                      ? 'Thực hành trên website và theo dõi dữ liệu trong quá trình học.'
+                      : 'Tìm hiểu phương pháp học từ thông tin chương trình.'
                     : 'Kiểm tra những điều cần chuẩn bị trước khi đăng ký.';
     if (role === 'audience' && slot.itemId && slot.field === 'description') {
       const title = group[0]?.title || '';
@@ -521,14 +599,22 @@ export function editorialFallback(
   });
   // Sensitive sample blocks and sections without a valid replacement are explicitly proposed for hiding.
   for (const slot of slots.filter((s) => s.kind === 'visibility' && !s.locked)) {
-    const group = slots.filter((s) => s.blockId === slot.blockId && (!slot.itemId || s.itemId === slot.itemId) && s.kind === 'text');
+    const group = slots.filter(
+      (s) =>
+        s.blockId === slot.blockId &&
+        (!slot.itemId || s.itemId === slot.itemId) &&
+        s.kind === 'text',
+    );
     const incomplete = group.some(
       (s) => proposals.find((p) => p.slotId === s.id)?.status === 'missing',
     );
     if (
-      (incomplete && ['Countdown', 'Pricing', 'Testimonials', 'Guarantee'].includes(slot.blockType)) ||
+      (incomplete &&
+        ['Countdown', 'Pricing', 'Testimonials', 'Guarantee'].includes(slot.blockType)) ||
       (slot.itemId && !groupsFor(slot, slots, brief).length) ||
-      (!slot.itemId && ['Benefits', 'Features', 'Process', 'Gallery', 'Product'].includes(slot.blockType) && !factsFor(slot, brief).length)
+      (!slot.itemId &&
+        ['Benefits', 'Features', 'Process', 'Gallery', 'Product'].includes(slot.blockType) &&
+        !factsFor(slot, brief).length)
     ) {
       const index = proposals.findIndex((p) => p.slotId === slot.id);
       proposals[index] = {
@@ -582,8 +668,11 @@ export function validateEditorialText(
   ).toLocaleLowerCase('vi');
   // Citing a fact containing "80" must not authorize "80%", "80 buổi" or free tuition.
   const compactCorpus = corpus.replace(/\s+/g, '');
-  for (const amount of text.matchAll(/\d+(?:[.,:]\d+)*(?:\s*(?:%|giờ|ngày|tuần|tháng|năm|buổi|phút))/gi))
-    if (!compactCorpus.includes(amount[0].toLocaleLowerCase('vi').replace(/\s+/g, ''))) return false;
+  for (const amount of text.matchAll(
+    /\d+(?:[.,:]\d+)*(?:\s*(?:%|giờ|ngày|tuần|tháng|năm|buổi|phút))/gi,
+  ))
+    if (!compactCorpus.includes(amount[0].toLocaleLowerCase('vi').replace(/\s+/g, '')))
+      return false;
   for (const claim of text.matchAll(/miễn phí|24\s*\/\s*7|trọn đời|hàng đầu|duy nhất|tốt nhất/gi))
     if (!compactCorpus.includes(claim[0].toLocaleLowerCase('vi').replace(/\s+/g, ''))) return false;
   for (const number of text.matchAll(/\d+(?:[.,:]\d+)*/g))

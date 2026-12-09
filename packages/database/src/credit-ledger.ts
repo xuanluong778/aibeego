@@ -113,7 +113,10 @@ export type RunPaidFeatureParams<T> = {
  * Multi-tenant credit ledger (organizationId). Nest-free — dùng được từ API và worker.
  */
 export class CreditLedger {
-  constructor(private readonly prisma: PrismaClient, private readonly now: () => Date = () => new Date()) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
 
   async getBalance(organizationId: string): Promise<CreditBalanceSnapshot> {
     const wallet = await this.prisma.$transaction((tx) => this.lockWallet(tx, organizationId));
@@ -147,11 +150,17 @@ export class CreditLedger {
     return this.getFeatureCost(featureCode);
   }
 
-  async grant(params: CreditGrantParams, tx?: Prisma.TransactionClient): Promise<CreditMutationResult> {
+  async grant(
+    params: CreditGrantParams,
+    tx?: Prisma.TransactionClient,
+  ): Promise<CreditMutationResult> {
     return this.creditIn(params, CreditTransactionType.GRANT, { trackLifetimeEarned: true }, tx);
   }
 
-  async purchase(params: CreditPurchaseParams, tx?: Prisma.TransactionClient): Promise<CreditMutationResult> {
+  async purchase(
+    params: CreditPurchaseParams,
+    tx?: Prisma.TransactionClient,
+  ): Promise<CreditMutationResult> {
     return this.creditIn(params, CreditTransactionType.PURCHASE, { trackLifetimeEarned: true }, tx);
   }
 
@@ -212,11 +221,10 @@ export class CreditLedger {
     if (amount == null) {
       throw new CreditError('INVALID_AMOUNT', 'amount hoặc featureCode là bắt buộc');
     }
-    return this.debitOut(
-      { ...params, amount },
-      CreditTransactionType.USAGE,
-      { trackLifetimeUsed: true, fromBalance: true },
-    );
+    return this.debitOut({ ...params, amount }, CreditTransactionType.USAGE, {
+      trackLifetimeUsed: true,
+      fromBalance: true,
+    });
   }
 
   async hasCommitted(organizationId: string, referenceId: string): Promise<boolean> {
@@ -236,178 +244,218 @@ export class CreditLedger {
     this.requireIdempotencyKey(params.idempotencyKey);
     this.requireReferenceId(params.referenceId);
 
-    return this.prisma.$transaction(async (tx) => {
-      // Lock first, then re-check idempotency under row lock to avoid double-apply.
-      const walletEarly = await this.lockWallet(tx, params.organizationId);
-      const existing = await this.findByIdempotency(tx, params.organizationId, params.idempotencyKey);
-      if (existing) {
-        return { transactionId: existing.id, idempotent: true, balance: this.snapshot(walletEarly) };
-      }
+    return this.prisma
+      .$transaction(async (tx) => {
+        // Lock first, then re-check idempotency under row lock to avoid double-apply.
+        const walletEarly = await this.lockWallet(tx, params.organizationId);
+        const existing = await this.findByIdempotency(
+          tx,
+          params.organizationId,
+          params.idempotencyKey,
+        );
+        if (existing) {
+          return {
+            transactionId: existing.id,
+            idempotent: true,
+            balance: this.snapshot(walletEarly),
+          };
+        }
 
-      const wallet = walletEarly;
-      const balance = Number(wallet.balance);
-      const reserved = Number(wallet.reservedBalance);
-      if (balance < params.amount) {
-        throw new CreditError('INSUFFICIENT_CREDITS', 'Không đủ AI Credit', {
-          required: params.amount,
-          available: balance,
-        });
-      }
+        const wallet = walletEarly;
+        const balance = Number(wallet.balance);
+        const reserved = Number(wallet.reservedBalance);
+        if (balance < params.amount) {
+          throw new CreditError('INSUFFICIENT_CREDITS', 'Không đủ AI Credit', {
+            required: params.amount,
+            available: balance,
+          });
+        }
 
-      const updated = await tx.creditWallet.update({
-        where: { id: wallet.id },
-        data: {
-          balance: this.decimal(balance - params.amount),
-          planBalance: this.decimal(Math.max(0, Number(wallet.planBalance) - params.amount)),
-          reservedBalance: this.decimal(reserved + params.amount),
-        },
-      });
-
-      try {
-        const txn = await tx.creditTransaction.create({
+        const updated = await tx.creditWallet.update({
+          where: { id: wallet.id },
           data: {
-            organizationId: params.organizationId,
-            walletId: wallet.id,
-            type: CreditTransactionType.RESERVE,
-            amount: this.decimal(params.amount),
-            balanceAfter: updated.balance,
-            reservedAfter: updated.reservedBalance,
-            reason: params.reason,
-            referenceId: params.referenceId,
-            idempotencyKey: params.idempotencyKey,
-            featureCode: params.featureCode,
-            metadata: { ...(params.metadata ?? {}), planCreditAmount: Math.min(Number(wallet.planBalance), params.amount), planPeriodKey: wallet.planPeriodKey } as Prisma.InputJsonValue,
+            balance: this.decimal(balance - params.amount),
+            planBalance: this.decimal(Math.max(0, Number(wallet.planBalance) - params.amount)),
+            reservedBalance: this.decimal(reserved + params.amount),
           },
         });
-        return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
-      } catch (err) {
-        // Abort tx so wallet mutation rolls back; outer helper returns idempotent read.
-        this.throwIdempotentConflict(params.idempotencyKey, err);
-      }
-    }).catch((err) => this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err));
+
+        try {
+          const txn = await tx.creditTransaction.create({
+            data: {
+              organizationId: params.organizationId,
+              walletId: wallet.id,
+              type: CreditTransactionType.RESERVE,
+              amount: this.decimal(params.amount),
+              balanceAfter: updated.balance,
+              reservedAfter: updated.reservedBalance,
+              reason: params.reason,
+              referenceId: params.referenceId,
+              idempotencyKey: params.idempotencyKey,
+              featureCode: params.featureCode,
+              metadata: {
+                ...(params.metadata ?? {}),
+                planCreditAmount: Math.min(Number(wallet.planBalance), params.amount),
+                planPeriodKey: wallet.planPeriodKey,
+              } as Prisma.InputJsonValue,
+            },
+          });
+          return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
+        } catch (err) {
+          // Abort tx so wallet mutation rolls back; outer helper returns idempotent read.
+          this.throwIdempotentConflict(params.idempotencyKey, err);
+        }
+      })
+      .catch((err) =>
+        this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err),
+      );
   }
 
   async commit(params: CreditCommitParams): Promise<CreditMutationResult> {
     this.requireIdempotencyKey(params.idempotencyKey);
     this.requireReferenceId(params.referenceId);
 
-    return this.prisma.$transaction(async (tx) => {
-      const walletEarly = await this.lockWallet(tx, params.organizationId);
-      const existing = await this.findByIdempotency(tx, params.organizationId, params.idempotencyKey);
-      if (existing) {
-        return { transactionId: existing.id, idempotent: true, balance: this.snapshot(walletEarly) };
-      }
-
-      const reserveTx = await this.findOpenReserve(tx, params.organizationId, params.referenceId);
-      if (!reserveTx) {
-        throw new CreditError(
-          'CREDIT_RESERVATION_NOT_FOUND',
-          `Không tìm thấy reservation cho referenceId=${params.referenceId}`,
-          { referenceId: params.referenceId },
+    return this.prisma
+      .$transaction(async (tx) => {
+        const walletEarly = await this.lockWallet(tx, params.organizationId);
+        const existing = await this.findByIdempotency(
+          tx,
+          params.organizationId,
+          params.idempotencyKey,
         );
-      }
+        if (existing) {
+          return {
+            transactionId: existing.id,
+            idempotent: true,
+            balance: this.snapshot(walletEarly),
+          };
+        }
 
-      const amount = Number(reserveTx.amount);
-      const wallet = walletEarly;
-      const reserved = Number(wallet.reservedBalance);
-      if (reserved < amount) {
-        throw new CreditError('RESERVE_UNDERFLOW', 'reservedBalance không đủ để commit');
-      }
+        const reserveTx = await this.findOpenReserve(tx, params.organizationId, params.referenceId);
+        if (!reserveTx) {
+          throw new CreditError(
+            'CREDIT_RESERVATION_NOT_FOUND',
+            `Không tìm thấy reservation cho referenceId=${params.referenceId}`,
+            { referenceId: params.referenceId },
+          );
+        }
 
-      const updated = await tx.creditWallet.update({
-        where: { id: wallet.id },
-        data: {
-          reservedBalance: this.decimal(reserved - amount),
-          lifetimeUsed: this.decimal(Number(wallet.lifetimeUsed) + amount),
-        },
-      });
+        const amount = Number(reserveTx.amount);
+        const wallet = walletEarly;
+        const reserved = Number(wallet.reservedBalance);
+        if (reserved < amount) {
+          throw new CreditError('RESERVE_UNDERFLOW', 'reservedBalance không đủ để commit');
+        }
 
-      try {
-        const txn = await tx.creditTransaction.create({
+        const updated = await tx.creditWallet.update({
+          where: { id: wallet.id },
           data: {
-            organizationId: params.organizationId,
-            walletId: wallet.id,
-            type: CreditTransactionType.USAGE,
-            amount: reserveTx.amount,
-            balanceAfter: updated.balance,
-            reservedAfter: updated.reservedBalance,
-            reason: params.reason ?? reserveTx.reason,
-            referenceId: params.referenceId,
-            idempotencyKey: params.idempotencyKey,
-            featureCode: params.featureCode ?? reserveTx.featureCode,
-            metadata: (params.metadata ?? reserveTx.metadata ?? {}) as Prisma.InputJsonValue,
+            reservedBalance: this.decimal(reserved - amount),
+            lifetimeUsed: this.decimal(Number(wallet.lifetimeUsed) + amount),
           },
         });
-        return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
-      } catch (err) {
-        this.throwIdempotentConflict(params.idempotencyKey, err);
-      }
-    }).catch((err) => this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err));
+
+        try {
+          const txn = await tx.creditTransaction.create({
+            data: {
+              organizationId: params.organizationId,
+              walletId: wallet.id,
+              type: CreditTransactionType.USAGE,
+              amount: reserveTx.amount,
+              balanceAfter: updated.balance,
+              reservedAfter: updated.reservedBalance,
+              reason: params.reason ?? reserveTx.reason,
+              referenceId: params.referenceId,
+              idempotencyKey: params.idempotencyKey,
+              featureCode: params.featureCode ?? reserveTx.featureCode,
+              metadata: (params.metadata ?? reserveTx.metadata ?? {}) as Prisma.InputJsonValue,
+            },
+          });
+          return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
+        } catch (err) {
+          this.throwIdempotentConflict(params.idempotencyKey, err);
+        }
+      })
+      .catch((err) =>
+        this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err),
+      );
   }
 
   async release(params: CreditReleaseParams): Promise<CreditMutationResult> {
     this.requireIdempotencyKey(params.idempotencyKey);
     this.requireReferenceId(params.referenceId);
 
-    return this.prisma.$transaction(async (tx) => {
-      const walletEarly = await this.lockWallet(tx, params.organizationId);
-      const existing = await this.findByIdempotency(tx, params.organizationId, params.idempotencyKey);
-      if (existing) {
-        return { transactionId: existing.id, idempotent: true, balance: this.snapshot(walletEarly) };
-      }
-
-      const reserveTx = await this.findOpenReserve(tx, params.organizationId, params.referenceId);
-      if (!reserveTx) {
-        throw new CreditError(
-          'CREDIT_RESERVATION_NOT_FOUND',
-          `Không tìm thấy reservation cho referenceId=${params.referenceId}`,
-          { referenceId: params.referenceId },
+    return this.prisma
+      .$transaction(async (tx) => {
+        const walletEarly = await this.lockWallet(tx, params.organizationId);
+        const existing = await this.findByIdempotency(
+          tx,
+          params.organizationId,
+          params.idempotencyKey,
         );
-      }
+        if (existing) {
+          return {
+            transactionId: existing.id,
+            idempotent: true,
+            balance: this.snapshot(walletEarly),
+          };
+        }
 
-      const amount = Number(reserveTx.amount);
-      const wallet = walletEarly;
-      const balance = Number(wallet.balance);
-      const reservationMeta = (reserveTx.metadata ?? {}) as Record<string, unknown>;
-      const planAmount = Number(reservationMeta.planCreditAmount ?? 0);
-      const samePeriod = reservationMeta.planPeriodKey === wallet.planPeriodKey;
-      const refundablePlan = samePeriod ? planAmount : 0;
-      const refundable = amount - planAmount + refundablePlan;
-      const reserved = Number(wallet.reservedBalance);
-      if (reserved < amount) {
-        throw new CreditError('RESERVE_UNDERFLOW', 'reservedBalance không đủ để release');
-      }
+        const reserveTx = await this.findOpenReserve(tx, params.organizationId, params.referenceId);
+        if (!reserveTx) {
+          throw new CreditError(
+            'CREDIT_RESERVATION_NOT_FOUND',
+            `Không tìm thấy reservation cho referenceId=${params.referenceId}`,
+            { referenceId: params.referenceId },
+          );
+        }
 
-      const updated = await tx.creditWallet.update({
-        where: { id: wallet.id },
-        data: {
-          balance: this.decimal(balance + refundable),
-          planBalance: this.decimal(Number(wallet.planBalance) + refundablePlan),
-          reservedBalance: this.decimal(reserved - amount),
-        },
-      });
+        const amount = Number(reserveTx.amount);
+        const wallet = walletEarly;
+        const balance = Number(wallet.balance);
+        const reservationMeta = (reserveTx.metadata ?? {}) as Record<string, unknown>;
+        const planAmount = Number(reservationMeta.planCreditAmount ?? 0);
+        const samePeriod = reservationMeta.planPeriodKey === wallet.planPeriodKey;
+        const refundablePlan = samePeriod ? planAmount : 0;
+        const refundable = amount - planAmount + refundablePlan;
+        const reserved = Number(wallet.reservedBalance);
+        if (reserved < amount) {
+          throw new CreditError('RESERVE_UNDERFLOW', 'reservedBalance không đủ để release');
+        }
 
-      try {
-        const txn = await tx.creditTransaction.create({
+        const updated = await tx.creditWallet.update({
+          where: { id: wallet.id },
           data: {
-            organizationId: params.organizationId,
-            walletId: wallet.id,
-            type: CreditTransactionType.RELEASE,
-            amount: this.decimal(refundable),
-            balanceAfter: updated.balance,
-            reservedAfter: updated.reservedBalance,
-            reason: params.reason ?? 'Release reservation',
-            referenceId: params.referenceId,
-            idempotencyKey: params.idempotencyKey,
-            featureCode: reserveTx.featureCode,
-            metadata: (params.metadata ?? {}) as Prisma.InputJsonValue,
+            balance: this.decimal(balance + refundable),
+            planBalance: this.decimal(Number(wallet.planBalance) + refundablePlan),
+            reservedBalance: this.decimal(reserved - amount),
           },
         });
-        return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
-      } catch (err) {
-        this.throwIdempotentConflict(params.idempotencyKey, err);
-      }
-    }).catch((err) => this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err));
+
+        try {
+          const txn = await tx.creditTransaction.create({
+            data: {
+              organizationId: params.organizationId,
+              walletId: wallet.id,
+              type: CreditTransactionType.RELEASE,
+              amount: this.decimal(refundable),
+              balanceAfter: updated.balance,
+              reservedAfter: updated.reservedBalance,
+              reason: params.reason ?? 'Release reservation',
+              referenceId: params.referenceId,
+              idempotencyKey: params.idempotencyKey,
+              featureCode: reserveTx.featureCode,
+              metadata: (params.metadata ?? {}) as Prisma.InputJsonValue,
+            },
+          });
+          return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
+        } catch (err) {
+          this.throwIdempotentConflict(params.idempotencyKey, err);
+        }
+      })
+      .catch((err) =>
+        this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err),
+      );
   }
 
   /**
@@ -420,16 +468,28 @@ export class CreditLedger {
     const amount = await this.resolveFeatureAmount(params.featureCode, params.amount);
     const ref = params.referenceId;
     const commitKey = `${ref}:commit`;
-    const resource = params.metadata?.meteringAddon === true ? null
-      : params.featureCode === 'content_ai.image' ? 'images'
-      : params.featureCode === 'chatbot.reply' ? 'chatbotReplies' : null;
+    const resource =
+      params.metadata?.meteringAddon === true
+        ? null
+        : params.featureCode === 'content_ai.image'
+          ? 'images'
+          : params.featureCode === 'chatbot.reply'
+            ? 'chatbotReplies'
+            : null;
     const policy = new PlanPolicy(this.prisma);
-    const feature = params.featureCode.startsWith('work_ai.') ? 'work_management'
-      : params.featureCode === 'email.send' ? 'email_marketing'
-      : params.featureCode === 'video.transcribe' ? 'video_transcription'
-      : params.featureCode.startsWith('landing_page.') ? 'landing_pages'
-      : params.featureCode === 'chatbot.reply' ? 'chatbot_cskh'
-      : params.featureCode === 'ads_ai.creative' ? 'ads_performance' : 'content_ai';
+    const feature = params.featureCode.startsWith('work_ai.')
+      ? 'work_management'
+      : params.featureCode === 'email.send'
+        ? 'email_marketing'
+        : params.featureCode === 'video.transcribe'
+          ? 'video_transcription'
+          : params.featureCode.startsWith('landing_page.')
+            ? 'landing_pages'
+            : params.featureCode === 'chatbot.reply'
+              ? 'chatbot_cskh'
+              : params.featureCode === 'ads_ai.creative'
+                ? 'ads_performance'
+                : 'content_ai';
     await policy.assertFeature(params.organizationId, feature);
 
     if (await this.hasCommitted(params.organizationId, ref)) {
@@ -471,13 +531,23 @@ export class CreditLedger {
     let providerStarted = false;
     try {
       if (resource) await policy.consume(params.organizationId, resource, ref);
-      const result = await creditCallContext.run({ organizationId: params.organizationId,
-        featureCode: params.featureCode, referenceId: ref, prepaid: true,
-        markProviderStarted: () => { providerStarted = true; } }, () => params.fn({
-        markProviderStarted: () => {
-          providerStarted = true;
+      const result = await creditCallContext.run(
+        {
+          organizationId: params.organizationId,
+          featureCode: params.featureCode,
+          referenceId: ref,
+          prepaid: true,
+          markProviderStarted: () => {
+            providerStarted = true;
+          },
         },
-      }));
+        () =>
+          params.fn({
+            markProviderStarted: () => {
+              providerStarted = true;
+            },
+          }),
+      );
       await this.commit({
         organizationId: params.organizationId,
         referenceId: ref,
@@ -523,9 +593,17 @@ export class CreditLedger {
 
     const run = async (tx: Prisma.TransactionClient): Promise<CreditMutationResult> => {
       const walletEarly = await this.lockWallet(tx, params.organizationId);
-      const existing = await this.findByIdempotency(tx, params.organizationId, params.idempotencyKey);
+      const existing = await this.findByIdempotency(
+        tx,
+        params.organizationId,
+        params.idempotencyKey,
+      );
       if (existing) {
-        return { transactionId: existing.id, idempotent: true, balance: this.snapshot(walletEarly) };
+        return {
+          transactionId: existing.id,
+          idempotent: true,
+          balance: this.snapshot(walletEarly),
+        };
       }
 
       const wallet = walletEarly;
@@ -569,7 +647,9 @@ export class CreditLedger {
     if (existingTx) return run(existingTx);
     return this.prisma
       .$transaction(run)
-      .catch((err) => this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err));
+      .catch((err) =>
+        this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err),
+      );
   }
 
   private async debitOut(
@@ -584,9 +664,17 @@ export class CreditLedger {
     const run = async (tx: Prisma.TransactionClient): Promise<CreditMutationResult> => {
       // Lock first, then re-check idempotency under row lock (same pattern as creditIn/reserve).
       const walletEarly = await this.lockWallet(tx, params.organizationId);
-      const existing = await this.findByIdempotency(tx, params.organizationId, params.idempotencyKey);
+      const existing = await this.findByIdempotency(
+        tx,
+        params.organizationId,
+        params.idempotencyKey,
+      );
       if (existing) {
-        return { transactionId: existing.id, idempotent: true, balance: this.snapshot(walletEarly) };
+        return {
+          transactionId: existing.id,
+          idempotent: true,
+          balance: this.snapshot(walletEarly),
+        };
       }
 
       const wallet = walletEarly;
@@ -631,7 +719,9 @@ export class CreditLedger {
     if (existingTx) return run(existingTx);
     return this.prisma
       .$transaction(run)
-      .catch((err) => this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err));
+      .catch((err) =>
+        this.resolveIdempotentAfterRollback(params.organizationId, params.idempotencyKey, err),
+      );
   }
 
   async ensureWallet(organizationId: string, tx?: PrismaLike): Promise<WalletRow> {
@@ -648,7 +738,10 @@ export class CreditLedger {
     });
   }
 
-  private async lockWallet(tx: Prisma.TransactionClient, organizationId: string): Promise<WalletRow> {
+  private async lockWallet(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+  ): Promise<WalletRow> {
     // Also serialize the first request, when no wallet row exists yet.
     const walletId = randomUUID();
     await tx.$executeRaw`INSERT INTO credit_wallets(id, organization_id, updated_at) VALUES (${walletId}, ${organizationId}, NOW()) ON CONFLICT(organization_id) DO NOTHING`;
@@ -663,63 +756,126 @@ export class CreditLedger {
   }
 
   /** Lazy monthly refresh under the wallet lock: no cron and no advance annual grant. */
-  private async syncMonthlyPlanCredits(tx: Prisma.TransactionClient, wallet: WalletRow): Promise<WalletRow> {
+  private async syncMonthlyPlanCredits(
+    tx: Prisma.TransactionClient,
+    wallet: WalletRow,
+  ): Promise<WalletRow> {
     const now = this.now();
     const sub = await tx.subscription.findFirst({
-      where: { organizationId: wallet.organizationId, status: 'ACTIVE', currentPeriodStart: { lte: now }, currentPeriodEnd: { gt: now } },
-      include: { plan: true }, orderBy: { currentPeriodEnd: 'desc' },
+      where: {
+        organizationId: wallet.organizationId,
+        status: 'ACTIVE',
+        currentPeriodStart: { lte: now },
+        currentPeriodEnd: { gt: now },
+      },
+      include: { plan: true },
+      orderBy: { currentPeriodEnd: 'desc' },
     });
     const definition = planDefinition(sub?.plan.code);
     const period = sub && definition ? currentBillingMonth(sub.currentPeriodStart, now) : null;
     const key = sub && period ? `${sub.id}:${period.start.toISOString()}` : null;
     if (wallet.planPeriodKey === key) {
       if (!key || !definition || !sub) return wallet;
-      const original = await tx.creditTransaction.findUnique({ where: {
-        organizationId_idempotencyKey: { organizationId: wallet.organizationId, idempotencyKey: `plan-month:${key}` },
-      } });
+      const original = await tx.creditTransaction.findUnique({
+        where: {
+          organizationId_idempotencyKey: {
+            organizationId: wallet.organizationId,
+            idempotencyKey: `plan-month:${key}`,
+          },
+        },
+      });
       if (!original) return wallet;
       if (Number(original.amount) >= definition.monthlyCredits) return wallet;
-      const previous = await tx.creditTransaction.aggregate({ where: {
-        organizationId: wallet.organizationId, referenceId: key, source: 'PLAN_MONTHLY_UPGRADE',
-      }, _sum: { amount: true } });
-      const delta = definition.monthlyCredits - Number(original.amount) - Number(previous._sum.amount || 0);
+      const previous = await tx.creditTransaction.aggregate({
+        where: {
+          organizationId: wallet.organizationId,
+          referenceId: key,
+          source: 'PLAN_MONTHLY_UPGRADE',
+        },
+        _sum: { amount: true },
+      });
+      const delta =
+        definition.monthlyCredits - Number(original.amount) - Number(previous._sum.amount || 0);
       if (delta <= 0) return wallet;
       // Increase only the current month's allowance; spent/purchased credit stays intact.
-      const upgraded = await tx.creditWallet.update({ where: { id: wallet.id }, data: {
-        balance: { increment: delta }, planBalance: { increment: delta }, lifetimeEarned: { increment: delta },
-      } });
-      await tx.creditTransaction.create({ data: {
-        organizationId: wallet.organizationId, walletId: wallet.id, type: CreditTransactionType.GRANT,
-        amount: this.decimal(delta), balanceAfter: upgraded.balance, reservedAfter: upgraded.reservedBalance,
-        idempotencyKey: `plan-allowance:${key}:${definition.monthlyCredits}`, referenceId: key,
-        subscriptionId: sub.id, source: 'PLAN_MONTHLY_UPGRADE', reason: 'Tăng hạn mức credit tháng',
-        metadata: { planCode: sub.plan.code, monthlyAllowance: definition.monthlyCredits },
-      } });
+      const upgraded = await tx.creditWallet.update({
+        where: { id: wallet.id },
+        data: {
+          balance: { increment: delta },
+          planBalance: { increment: delta },
+          lifetimeEarned: { increment: delta },
+        },
+      });
+      await tx.creditTransaction.create({
+        data: {
+          organizationId: wallet.organizationId,
+          walletId: wallet.id,
+          type: CreditTransactionType.GRANT,
+          amount: this.decimal(delta),
+          balanceAfter: upgraded.balance,
+          reservedAfter: upgraded.reservedBalance,
+          idempotencyKey: `plan-allowance:${key}:${definition.monthlyCredits}`,
+          referenceId: key,
+          subscriptionId: sub.id,
+          source: 'PLAN_MONTHLY_UPGRADE',
+          reason: 'Tăng hạn mức credit tháng',
+          metadata: { planCode: sub.plan.code, monthlyAllowance: definition.monthlyCredits },
+        },
+      });
       return upgraded;
     }
     const expired = Number(wallet.planBalance);
-    const alreadyGranted = key ? await tx.creditTransaction.findUnique({ where: {
-      organizationId_idempotencyKey: { organizationId: wallet.organizationId, idempotencyKey: `plan-month:${key}` },
-    } }) : null;
-    const credits = alreadyGranted ? 0 : definition?.monthlyCredits ?? 0;
+    const alreadyGranted = key
+      ? await tx.creditTransaction.findUnique({
+          where: {
+            organizationId_idempotencyKey: {
+              organizationId: wallet.organizationId,
+              idempotencyKey: `plan-month:${key}`,
+            },
+          },
+        })
+      : null;
+    const credits = alreadyGranted ? 0 : (definition?.monthlyCredits ?? 0);
     const balance = Number(wallet.balance) - expired + credits;
-    const updated = await tx.creditWallet.update({ where: { id: wallet.id }, data: {
-      balance: this.decimal(balance), planBalance: this.decimal(credits), planPeriodKey: key,
-      lifetimeEarned: { increment: credits },
-    } });
-    if (expired > 0) await tx.creditTransaction.create({ data: {
-      organizationId: wallet.organizationId, walletId: wallet.id, type: CreditTransactionType.ADMIN_ADJUST,
-      amount: this.decimal(expired), balanceAfter: this.decimal(Number(wallet.balance) - expired),
-      reservedAfter: wallet.reservedBalance, idempotencyKey: `plan-expire:${wallet.planPeriodKey}`,
-      reason: 'Credit theo gói hết kỳ tháng', metadata: { delta: -expired, source: 'PLAN_EXPIRY' },
-    } });
-    if (credits > 0 && key) await tx.creditTransaction.create({ data: {
-      organizationId: wallet.organizationId, walletId: wallet.id, type: CreditTransactionType.GRANT,
-      amount: this.decimal(credits), balanceAfter: updated.balance, reservedAfter: updated.reservedBalance,
-      idempotencyKey: `plan-month:${key}`, subscriptionId: sub!.id,
-      reason: `Credit tháng gói ${definition!.name}`, source: 'PLAN_MONTHLY',
-      metadata: { planCode: sub!.plan.code, expiresAt: period!.end.toISOString() },
-    } });
+    const updated = await tx.creditWallet.update({
+      where: { id: wallet.id },
+      data: {
+        balance: this.decimal(balance),
+        planBalance: this.decimal(credits),
+        planPeriodKey: key,
+        lifetimeEarned: { increment: credits },
+      },
+    });
+    if (expired > 0)
+      await tx.creditTransaction.create({
+        data: {
+          organizationId: wallet.organizationId,
+          walletId: wallet.id,
+          type: CreditTransactionType.ADMIN_ADJUST,
+          amount: this.decimal(expired),
+          balanceAfter: this.decimal(Number(wallet.balance) - expired),
+          reservedAfter: wallet.reservedBalance,
+          idempotencyKey: `plan-expire:${wallet.planPeriodKey}`,
+          reason: 'Credit theo gói hết kỳ tháng',
+          metadata: { delta: -expired, source: 'PLAN_EXPIRY' },
+        },
+      });
+    if (credits > 0 && key)
+      await tx.creditTransaction.create({
+        data: {
+          organizationId: wallet.organizationId,
+          walletId: wallet.id,
+          type: CreditTransactionType.GRANT,
+          amount: this.decimal(credits),
+          balanceAfter: updated.balance,
+          reservedAfter: updated.reservedBalance,
+          idempotencyKey: `plan-month:${key}`,
+          subscriptionId: sub!.id,
+          reason: `Credit tháng gói ${definition!.name}`,
+          source: 'PLAN_MONTHLY',
+          metadata: { planCode: sub!.plan.code, expiresAt: period!.end.toISOString() },
+        },
+      });
     return updated;
   }
 

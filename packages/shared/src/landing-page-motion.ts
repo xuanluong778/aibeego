@@ -39,6 +39,7 @@ export function lpMotionLocalKey(target: {
 }
 
 const localKeyPattern =
+  // eslint-disable-next-line no-control-regex
   /^(?:image|form|grid:[0-9]+|(?:countdown|item|field):[^\u0000-\u001f\u007f]+)$/;
 export function isLandingPageMotionElementKey(key: string): boolean {
   return key.length <= 200 && localKeyPattern.test(key);

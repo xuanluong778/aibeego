@@ -3,11 +3,7 @@
  * Data-driven; renderer reads meta.goldStandard + stamped block backgrounds.
  */
 
-export const CLINIC_GOLD_STANDARDS = [
-  'trust-clinical',
-  'care-warm',
-  'premium-medical',
-] as const;
+export const CLINIC_GOLD_STANDARDS = ['trust-clinical', 'care-warm', 'premium-medical'] as const;
 
 export type ClinicGoldStandard = (typeof CLINIC_GOLD_STANDARDS)[number];
 

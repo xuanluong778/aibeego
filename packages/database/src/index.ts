@@ -38,10 +38,7 @@ export {
   messagingIdentityLock,
   CUSTOMER_360_LOCK_KIND_ORDER,
 } from './customer-360-lock';
-export type {
-  Customer360LockKind,
-  Customer360IdentityLock,
-} from './customer-360-lock';
+export type { Customer360LockKind, Customer360IdentityLock } from './customer-360-lock';
 export {
   claimCustomerIdentity,
   claimPrimaryEmailPhoneIdentities,
@@ -49,10 +46,7 @@ export {
   CustomerEmailPhoneSplitError,
 } from './customer-360-identities';
 export type { Customer360Db } from './customer-360-identities';
-export {
-  createOrReuseCustomerSsot,
-  applyCustomerSsotUpdate,
-} from './customer-360-write';
+export { createOrReuseCustomerSsot, applyCustomerSsotUpdate } from './customer-360-write';
 export type { CustomerSsotWriteInput, CustomerSsotWriteResult } from './customer-360-write';
 export { reassignCustomerForeignKeys, mergeCustomersSsot } from './customer-360-merge';
 export {
@@ -80,10 +74,7 @@ export type {
   RunPaidFeatureParams,
 } from './credit-ledger';
 export { ACTIVATION_EVENT, recordActivationEvent } from './activation-events';
-export type {
-  ActivationEventType,
-  RecordActivationEventInput,
-} from './activation-events';
+export type { ActivationEventType, RecordActivationEventInput } from './activation-events';
 export * from './plan-policy';
 
 export * from './work-member-policy';

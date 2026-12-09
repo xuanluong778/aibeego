@@ -21,7 +21,11 @@ export class SsrfValidationError extends Error {
 
 export class FetchPublicError extends Error {
   code: string;
-  constructor(message: string, code = 'FETCH_FAILED', public statusCode?: number) {
+  constructor(
+    message: string,
+    code = 'FETCH_FAILED',
+    public statusCode?: number,
+  ) {
     super(message);
     this.name = 'FetchPublicError';
     this.code = code;
@@ -381,30 +385,58 @@ export async function fetchPublicAuthenticatedJson(
   timeoutMs = 12000,
 ): Promise<{ data: unknown; headers: http.IncomingHttpHeaders }> {
   const parsed = new URL(rawUrl);
-  if (parsed.protocol !== 'https:') throw new FetchPublicError('Kết nối yêu cầu HTTPS.', 'BAD_SCHEME');
+  if (parsed.protocol !== 'https:')
+    throw new FetchPublicError('Kết nối yêu cầu HTTPS.', 'BAD_SCHEME');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const asserted = await Promise.race([
       assertPublicHttpUrlDetailed(rawUrl),
-      new Promise<never>((_, reject) => controller.signal.addEventListener('abort', () =>
-        reject(new FetchPublicError('Hết thời gian kết nối.', 'TIMEOUT')), { once: true })),
+      new Promise<never>((_, reject) =>
+        controller.signal.addEventListener(
+          'abort',
+          () => reject(new FetchPublicError('Hết thời gian kết nối.', 'TIMEOUT')),
+          { once: true },
+        ),
+      ),
     ]);
     const response = await fetchPinnedOnce(asserted.url, pickPinnedIp(asserted.resolvedIps), {
-      timeoutMs, maxBytes: 4_000_000, signal: controller.signal,
-      headers: { Authorization: authorization, Accept: 'application/json', 'Accept-Encoding': 'identity' },
+      timeoutMs,
+      maxBytes: 4_000_000,
+      signal: controller.signal,
+      headers: {
+        Authorization: authorization,
+        Accept: 'application/json',
+        'Accept-Encoding': 'identity',
+      },
     });
     if (response.status < 200 || response.status >= 300)
-      throw new FetchPublicError(`WooCommerce trả HTTP ${response.status}. Kiểm tra URL, quyền đọc và khóa API; không hỗ trợ chuyển hướng.`, 'HTTP_ERROR', response.status);
-    if (!String(response.headers['content-type'] || '').toLowerCase().includes('application/json'))
+      throw new FetchPublicError(
+        `WooCommerce trả HTTP ${response.status}. Kiểm tra URL, quyền đọc và khóa API; không hỗ trợ chuyển hướng.`,
+        'HTTP_ERROR',
+        response.status,
+      );
+    if (
+      !String(response.headers['content-type'] || '')
+        .toLowerCase()
+        .includes('application/json')
+    )
       throw new FetchPublicError('Website không trả JSON WooCommerce.', 'UNSUPPORTED_CONTENT');
-    try { return { data: JSON.parse(response.body.toString('utf8')), headers: response.headers }; }
-    catch { throw new FetchPublicError('JSON từ website không hợp lệ.', 'UNSUPPORTED_CONTENT'); }
+    try {
+      return { data: JSON.parse(response.body.toString('utf8')), headers: response.headers };
+    } catch {
+      throw new FetchPublicError('JSON từ website không hợp lệ.', 'UNSUPPORTED_CONTENT');
+    }
   } catch (error) {
     if (error instanceof FetchPublicError || error instanceof SsrfValidationError) throw error;
     if (controller.signal.aborted) throw new FetchPublicError('Hết thời gian kết nối.', 'TIMEOUT');
-    throw new FetchPublicError('Không kết nối được WooCommerce. Kiểm tra HTTPS hoặc thử lại.', 'FETCH_FAILED');
-  } finally { clearTimeout(timer); }
+    throw new FetchPublicError(
+      'Không kết nối được WooCommerce. Kiểm tra HTTPS hoặc thử lại.',
+      'FETCH_FAILED',
+    );
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** WordPress advertises its REST root on ordinary product/category pages.
@@ -413,9 +445,12 @@ export async function fetchPublicAuthenticatedJson(
  */
 export async function discoverPublicWordPressWebsite(rawUrl: string): Promise<string | null> {
   const original = new URL(rawUrl);
-  if (original.protocol !== 'https:') throw new FetchPublicError('Kết nối yêu cầu HTTPS.', 'BAD_SCHEME');
+  if (original.protocol !== 'https:')
+    throw new FetchPublicError('Kết nối yêu cầu HTTPS.', 'BAD_SCHEME');
   const { finalUrl, response } = await fetchPublicBufferSafe(rawUrl, {
-    timeoutMs: 8000, maxBytes: 1_500_000, maxRedirects: 0,
+    timeoutMs: 8000,
+    maxBytes: 1_500_000,
+    maxRedirects: 0,
   });
   const linkHeader = response.headers.link;
   const links = Array.isArray(linkHeader) ? linkHeader.join(',') : linkHeader || '';
@@ -430,8 +465,20 @@ export async function discoverPublicWordPressWebsite(rawUrl: string): Promise<st
   }
   if (!href) return null;
   let api: URL;
-  try { api = new URL(href, finalUrl); } catch { return null; }
-  if (api.origin !== original.origin || api.username || api.password || api.search || api.hash || !api.pathname.endsWith('/wp-json/')) return null;
+  try {
+    api = new URL(href, finalUrl);
+  } catch {
+    return null;
+  }
+  if (
+    api.origin !== original.origin ||
+    api.username ||
+    api.password ||
+    api.search ||
+    api.hash ||
+    !api.pathname.endsWith('/wp-json/')
+  )
+    return null;
   api.pathname = api.pathname.slice(0, -'wp-json/'.length);
   return api.href;
 }
@@ -487,7 +534,10 @@ async function fetchPublicBufferSafe(
   const timeoutMs = opts?.timeoutMs ?? AD_URL_ANALYZE_LIMITS.fetchTimeoutMs;
   const maxBytes = opts?.maxBytes ?? AD_URL_ANALYZE_LIMITS.maxHtmlBytes;
   const maxRedirects = opts?.maxRedirects ?? AD_URL_ANALYZE_LIMITS.maxRedirects;
-  const ssrfOpts = { skipCommerceHostBlock: opts?.skipCommerceHostBlock === true, allowHost: opts?.allowHost };
+  const ssrfOpts = {
+    skipCommerceHostBlock: opts?.skipCommerceHostBlock === true,
+    allowHost: opts?.allowHost,
+  };
 
   const deadline = Date.now() + timeoutMs;
   const bounded = async <T>(operation: Promise<T>): Promise<T> => {
@@ -509,7 +559,7 @@ async function fetchPublicBufferSafe(
   let asserted = await bounded(assertPublicHttpUrlDetailed(rawUrl, ssrfOpts));
   let redirects = 0;
 
-  while (true) {
+  for (;;) {
     // TOCTOU / DNS rebind: revalidate immediately before connect.
     const resolvedIps = await bounded(
       revalidateResolvedIps(asserted.url.hostname, asserted.resolvedIps),
@@ -527,8 +577,7 @@ async function fetchPublicBufferSafe(
         maxBytes,
         signal: controller.signal,
         headers: {
-          'User-Agent':
-            opts?.userAgent ?? 'Mozilla/5.0 (compatible; AIBeego-LandingPageCrawl/1.0)',
+          'User-Agent': opts?.userAgent ?? 'Mozilla/5.0 (compatible; AIBeego-LandingPageCrawl/1.0)',
           Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
           'Accept-Encoding': 'identity',
         },

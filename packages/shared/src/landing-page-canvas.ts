@@ -54,6 +54,19 @@ export type LandingPageCanvasStyle = {
   lpNativeColumnIndices?: number[];
   /** Stable native card IDs corresponding to the saved column indices. */
   lpNativeItemIds?: string;
+  /** Per-item card box chrome (`block.style.lpItemBoxes`). */
+  lpItemBoxes?: Record<string, unknown>;
+  /** Additive design-tab transforms (composed with free-layout engine). */
+  lpRotate?: number;
+  lpTranslateX?: number;
+  lpTranslateY?: number;
+  lpScale?: number;
+  lpScaleX?: number;
+  lpScaleY?: number;
+  lpScaleLinked?: boolean;
+  lpSkewX?: number;
+  lpSkewY?: number;
+  transform?: string;
   opacity?: number;
   fontFamily?: string;
   fontSize?: string;
@@ -167,7 +180,7 @@ export function normalizeLandingPageCanvas(spec: LandingPageSpec): LandingPageCa
     const extras = readBlockExtras(block);
     const sectionId = block.id;
     const containerId = elId(block.id, 'container');
-    if(!block.sectionPlacement)sectionIds.push(sectionId);
+    if (!block.sectionPlacement) sectionIds.push(sectionId);
 
     const elementIds: string[] = [];
 
@@ -175,11 +188,16 @@ export function normalizeLandingPageCanvas(spec: LandingPageSpec): LandingPageCa
       id: sectionId,
       kind: block.sectionPlacement ? 'element' : 'section',
       type: block.type,
-      parentId: block.sectionPlacement ? elId(block.sectionPlacement.sectionId,'container') : PAGE_ID,
+      parentId: block.sectionPlacement
+        ? elId(block.sectionPlacement.sectionId, 'container')
+        : PAGE_ID,
       blockId: block.id,
       name: extras.name || block.type,
       props: { enabled: block.enabled, spacing: block.spacing, background: block.background },
-      style: { ...extras.style, background: extras.style.background || block.background || undefined },
+      style: {
+        ...extras.style,
+        background: extras.style.background || block.background || undefined,
+      },
       responsiveStyle: extras.responsiveStyle,
       locked: extras.locked,
       hidden: extras.hidden,
@@ -227,7 +245,9 @@ export function normalizeLandingPageCanvas(spec: LandingPageSpec): LandingPageCa
     };
 
     if ('headline' in block && (block as { headline?: string }).headline != null) {
-      pushEl('headline', 'heading', 'Headline', { text: (block as { headline?: string }).headline || '' });
+      pushEl('headline', 'heading', 'Headline', {
+        text: (block as { headline?: string }).headline || '',
+      });
     }
     if ('subheadline' in block && (block as { subheadline?: string }).subheadline) {
       pushEl('subheadline', 'text', 'Subheadline', {
@@ -287,9 +307,9 @@ export function normalizeLandingPageCanvas(spec: LandingPageSpec): LandingPageCa
     }
   }
 
-  for(const block of spec.blocks){
-    if(!block.sectionPlacement)continue;
-    nodes[elId(block.sectionPlacement.sectionId,'container')]?.children.push(block.id);
+  for (const block of spec.blocks) {
+    if (!block.sectionPlacement) continue;
+    nodes[elId(block.sectionPlacement.sectionId, 'container')]?.children.push(block.id);
   }
   return { version: 1, rootId: PAGE_ID, nodes };
 }

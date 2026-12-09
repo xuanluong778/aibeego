@@ -60,17 +60,35 @@ const DIRECTIONS: Record<string, ClinicDirectionCopy> = {
     ],
     benefitsHeadline: 'Vì sao chọn phòng khám có chứng chỉ rõ',
     benefits: [
-      { title: 'Giấy phép minh bạch', description: 'Treo tại quầy tiếp đón — scan QR tra cứu khi cần.' },
+      {
+        title: 'Giấy phép minh bạch',
+        description: 'Treo tại quầy tiếp đón — scan QR tra cứu khi cần.',
+      },
       { title: 'Quy trình vô trùng', description: 'Khử khuẩn dụng cụ theo chuẩn Bộ Y tế.' },
-      { title: 'Báo giá trước điều trị', description: 'Không phát sinh ngoài thỏa thuận bằng văn bản.' },
+      {
+        title: 'Báo giá trước điều trị',
+        description: 'Không phát sinh ngoài thỏa thuận bằng văn bản.',
+      },
     ],
     galleryHeadline: 'Cơ sở vật chất & chứng nhận',
     gallerySub: 'Phòng khám · thiết bị · giấy phép — minh bạch trước khi đặt lịch.',
     galleryItems: [
-      { title: 'Phòng khám & giấy phép', description: 'Không gian tiếp đón, giấy phép treo tường, khu vực chờ sạch.' },
-      { title: 'Thiết bị chẩn đoán', description: 'Máy siêu âm, X-quang số — bảo trì định kỳ, có log kiểm tra.' },
-      { title: 'Phòng điều trị vô trùng', description: 'Khử khuẩn sau mỗi ca — protocol ghi nhận hàng ngày.' },
-      { title: 'Chứng chỉ đào tạo', description: 'Chứng chỉ chuyên khoa và CME của đội ngũ bác sĩ.' },
+      {
+        title: 'Phòng khám & giấy phép',
+        description: 'Không gian tiếp đón, giấy phép treo tường, khu vực chờ sạch.',
+      },
+      {
+        title: 'Thiết bị chẩn đoán',
+        description: 'Máy siêu âm, X-quang số — bảo trì định kỳ, có log kiểm tra.',
+      },
+      {
+        title: 'Phòng điều trị vô trùng',
+        description: 'Khử khuẩn sau mỗi ca — protocol ghi nhận hàng ngày.',
+      },
+      {
+        title: 'Chứng chỉ đào tạo',
+        description: 'Chứng chỉ chuyên khoa và CME của đội ngũ bác sĩ.',
+      },
     ],
     testimonialsHeadline: 'Bệnh nhân đánh giá',
     testimonials: [
@@ -86,8 +104,14 @@ const DIRECTIONS: Record<string, ClinicDirectionCopy> = {
       },
     ],
     faq: [
-      { question: 'Phòng khám có giấy phép không?', answer: 'Có — giấy phép hoạt động và chứng chỉ bác sĩ được công khai tại quầy lễ tân.' },
-      { question: 'Tôi có được xem phác đồ trước?', answer: 'Có. Bác sĩ trình bày phác đồ và chi phí trước khi bạn đồng ý điều trị.' },
+      {
+        question: 'Phòng khám có giấy phép không?',
+        answer: 'Có — giấy phép hoạt động và chứng chỉ bác sĩ được công khai tại quầy lễ tân.',
+      },
+      {
+        question: 'Tôi có được xem phác đồ trước?',
+        answer: 'Có. Bác sĩ trình bày phác đồ và chi phí trước khi bạn đồng ý điều trị.',
+      },
     ],
     formHeadline: 'Đặt lịch khám — xác nhận trong giờ hành chính',
     formSub: 'Thông tin chỉ dùng để xếp lịch, không chia sẻ bên thứ ba.',
@@ -103,36 +127,74 @@ const DIRECTIONS: Record<string, ClinicDirectionCopy> = {
       subheadline:
         'Không nhảy cóc sang điều trị. Bạn luôn biết bước tiếp theo là gì và vì sao cần làm.',
       ctaLabel: 'Bắt đầu đặt lịch',
-      trustPoints: ['Timeline rõ trước khi bắt đầu', 'Bác sĩ giải thích từng bước', 'Tái khám theo lịch'],
+      trustPoints: [
+        'Timeline rõ trước khi bắt đầu',
+        'Bác sĩ giải thích từng bước',
+        'Tái khám theo lịch',
+      ],
     },
     processHeadline: 'Hành trình bệnh nhân 4 giai đoạn',
     process: [
-      { title: 'Đặt lịch & intake', description: 'Form ngắn — lễ tân gọi xác nhận slot trong 2 giờ làm việc.' },
-      { title: 'Khám & chẩn đoán', description: 'Bác sĩ trực tiếp khám, giải thích kết quả xét nghiệm/chụp chiếu.' },
-      { title: 'Phác đồ điều trị', description: 'Timeline, chi phí từng hạng mục — ký đồng thuận khi sẵn sàng.' },
-      { title: 'Theo dõi & tái khám', description: 'Nhắc lịch SMS/Zalo · hotline hỗ trợ trong giờ hành chính.' },
+      {
+        title: 'Đặt lịch & intake',
+        description: 'Form ngắn — lễ tân gọi xác nhận slot trong 2 giờ làm việc.',
+      },
+      {
+        title: 'Khám & chẩn đoán',
+        description: 'Bác sĩ trực tiếp khám, giải thích kết quả xét nghiệm/chụp chiếu.',
+      },
+      {
+        title: 'Phác đồ điều trị',
+        description: 'Timeline, chi phí từng hạng mục — ký đồng thuận khi sẵn sàng.',
+      },
+      {
+        title: 'Theo dõi & tái khám',
+        description: 'Nhắc lịch SMS/Zalo · hotline hỗ trợ trong giờ hành chính.',
+      },
     ],
     speakerHeadline: 'Bác sĩ điều trị chính',
     speaker: [
       {
         title: 'BS. Lê Thị Ngọc',
         role: 'Điều trị nội khoa · 11 năm',
-        description: 'Chuyên lộ trình điều trị mạn tính — giải thích rõ từng giai đoạn cho bệnh nhân và người nhà.',
+        description:
+          'Chuyên lộ trình điều trị mạn tính — giải thích rõ từng giai đoạn cho bệnh nhân và người nhà.',
       },
     ],
     galleryHeadline: 'Hành trình điều trị (minh họa)',
     gallerySub: 'Tiếp đón → khám → theo dõi — quy trình chuẩn, thông tin đã che khi cần.',
     galleryItems: [
-      { title: 'Tiếp đón & khai báo', description: 'Quầy lễ tân hướng dẫn khai báo sức khỏe và mục tiêu khám.' },
-      { title: 'Phòng khám & thăm khám', description: 'Bác sĩ trực tiếp khám, không chuyển cho kỹ thuật viên thay thế.' },
-      { title: 'Cận lâm sàng', description: 'Xét nghiệm/chụp chiếu theo chỉ định — kết quả giải thích trước điều trị.' },
-      { title: 'Tái khám định kỳ', description: 'Theo dõi tiến triển, điều chỉnh phác đồ khi cần.' },
+      {
+        title: 'Tiếp đón & khai báo',
+        description: 'Quầy lễ tân hướng dẫn khai báo sức khỏe và mục tiêu khám.',
+      },
+      {
+        title: 'Phòng khám & thăm khám',
+        description: 'Bác sĩ trực tiếp khám, không chuyển cho kỹ thuật viên thay thế.',
+      },
+      {
+        title: 'Cận lâm sàng',
+        description: 'Xét nghiệm/chụp chiếu theo chỉ định — kết quả giải thích trước điều trị.',
+      },
+      {
+        title: 'Tái khám định kỳ',
+        description: 'Theo dõi tiến triển, điều chỉnh phác đồ khi cần.',
+      },
     ],
     benefitsHeadline: 'Lợi ích lộ trình có cấu trúc',
     benefits: [
-      { title: 'Giảm lo lắng', description: 'Biết trước từng bước — không bất ngờ chi phí hay thủ tục.' },
-      { title: 'Theo dõi liên tục', description: 'Hồ sơ điện tử — bác sĩ nắm lịch sử mỗi lần tái khám.' },
-      { title: 'Người nhà đồng hành', description: 'Có thể tham gia buổi giải thích phác đồ khi bạn đồng ý.' },
+      {
+        title: 'Giảm lo lắng',
+        description: 'Biết trước từng bước — không bất ngờ chi phí hay thủ tục.',
+      },
+      {
+        title: 'Theo dõi liên tục',
+        description: 'Hồ sơ điện tử — bác sĩ nắm lịch sử mỗi lần tái khám.',
+      },
+      {
+        title: 'Người nhà đồng hành',
+        description: 'Có thể tham gia buổi giải thích phác đồ khi bạn đồng ý.',
+      },
     ],
     formHeadline: 'Đặt lịch bắt đầu lộ trình',
     formSubmit: 'Gửi yêu cầu đặt lịch',
@@ -151,24 +213,43 @@ const DIRECTIONS: Record<string, ClinicDirectionCopy> = {
     galleryHeadline: 'Before / after — kết quả thực tế',
     gallerySub: 'Case đã che danh tính · góc chụp chuẩn · không filter quá mức.',
     galleryItems: [
-      { title: 'Before — tình trạng ban đầu', description: 'Ghi nhận trước điều trị — ánh sáng và góc chụp chuẩn.' },
-      { title: 'After — sau liệu trình', description: 'Kết quả sau phác đồ đã thỏa thuận — timeline thực tế.' },
-      { title: 'Tái khám & duy trì', description: 'Theo dõi dài hạn — không chỉ chụp ngay sau điều trị.' },
-      { title: 'Không gian điều trị', description: 'Phòng thủ thuật/điều trị sạch, thiết bị hiện đại.' },
+      {
+        title: 'Before — tình trạng ban đầu',
+        description: 'Ghi nhận trước điều trị — ánh sáng và góc chụp chuẩn.',
+      },
+      {
+        title: 'After — sau liệu trình',
+        description: 'Kết quả sau phác đồ đã thỏa thuận — timeline thực tế.',
+      },
+      {
+        title: 'Tái khám & duy trì',
+        description: 'Theo dõi dài hạn — không chỉ chụp ngay sau điều trị.',
+      },
+      {
+        title: 'Không gian điều trị',
+        description: 'Phòng thủ thuật/điều trị sạch, thiết bị hiện đại.',
+      },
     ],
     speakerHeadline: 'Bác sĩ phụ trách case',
     speaker: [
       {
         title: 'BS. Đặng Hoài Phương',
         role: 'Thẩm mỹ y khoa · 9 năm',
-        description: 'Trình bày trung thực giới hạn và thời gian hồi phục — không cam kết kết quả ảo.',
+        description:
+          'Trình bày trung thực giới hạn và thời gian hồi phục — không cam kết kết quả ảo.',
       },
     ],
     processHeadline: 'Quy trình chia sẻ case minh bạch',
     process: [
-      { title: 'Tư vấn & chụp chuẩn', description: 'Chụp before theo protocol — giải thích kỳ vọng thực tế.' },
+      {
+        title: 'Tư vấn & chụp chuẩn',
+        description: 'Chụp before theo protocol — giải thích kỳ vọng thực tế.',
+      },
       { title: 'Điều trị theo phác đồ', description: 'Thực hiện đúng lộ trình đã thỏa thuận.' },
-      { title: 'After & consent', description: 'Chỉ public khi bệnh nhân ký consent — che thông tin nhận dạng.' },
+      {
+        title: 'After & consent',
+        description: 'Chỉ public khi bệnh nhân ký consent — che thông tin nhận dạng.',
+      },
     ],
     guarantee:
       'Cam kết hình ảnh: consent bằng văn bản · che danh tính · không photoshop kết quả · bác sĩ giải thích từng case.',
@@ -188,22 +269,31 @@ const DIRECTIONS: Record<string, ClinicDirectionCopy> = {
     },
     benefitsHeadline: 'Chăm sóc sau điều trị gồm gì',
     benefits: [
-      { title: 'Hướng dẫn tại nhà', description: 'Checklist chăm sóc vết/ vùng điều trị — gửi qua Zalo/email.' },
+      {
+        title: 'Hướng dẫn tại nhà',
+        description: 'Checklist chăm sóc vết/ vùng điều trị — gửi qua Zalo/email.',
+      },
       { title: 'Tái khám định kỳ', description: 'Lịch follow-up rõ — nhắc trước 24h.' },
-      { title: 'Hotline care', description: 'Gọi trong giờ hành chính khi có dấu hiệu bất thường.' },
+      {
+        title: 'Hotline care',
+        description: 'Gọi trong giờ hành chính khi có dấu hiệu bất thường.',
+      },
     ],
     faq: [
       {
         question: 'Sau điều trị cần kiêng gì?',
-        answer: 'Tùy thủ thuật — bạn nhận checklist cụ thể trước khi về. Không dùng chung một list cho mọi case.',
+        answer:
+          'Tùy thủ thuật — bạn nhận checklist cụ thể trước khi về. Không dùng chung một list cho mọi case.',
       },
       {
         question: 'Khi nào cần gọi bác sĩ gấp?',
-        answer: 'Sốt cao, chảy máu bất thường, đau tăng dần — gọi hotline care hoặc đến cấp cứu nếu ngoài giờ.',
+        answer:
+          'Sốt cao, chảy máu bất thường, đau tăng dần — gọi hotline care hoặc đến cấp cứu nếu ngoài giờ.',
       },
       {
         question: 'Tái khám bao lâu một lần?',
-        answer: 'Thường 1–2 tuần sau điều trị, sau đó theo phác đồ — lịch cụ thể ghi trên phiếu hẹn.',
+        answer:
+          'Thường 1–2 tuần sau điều trị, sau đó theo phác đồ — lịch cụ thể ghi trên phiếu hẹn.',
       },
       {
         question: 'Có hỗ trợ online không?',
@@ -245,7 +335,10 @@ const DIRECTIONS: Record<string, ClinicDirectionCopy> = {
       { title: 'Khám tổng quát', description: 'Đánh giá sức khỏe, chỉ định cận lâm sàng khi cần.' },
       { title: 'Nha khoa', description: 'Khám, cạo vôi, implant — báo giá trước điều trị.' },
       { title: 'Da liễu', description: 'Mụn, nám, laser — phác đồ cá nhân hóa.' },
-      { title: 'Chẩn đoán hình ảnh', description: 'Siêu âm, X-quang — kết quả trong ngày (tùy ca).' },
+      {
+        title: 'Chẩn đoán hình ảnh',
+        description: 'Siêu âm, X-quang — kết quả trong ngày (tùy ca).',
+      },
     ],
     speakerHeadline: 'Đội ngũ theo chuyên khoa',
     speaker: [
@@ -258,10 +351,16 @@ const DIRECTIONS: Record<string, ClinicDirectionCopy> = {
     galleryHeadline: 'Cơ sở & phòng chuyên khoa',
     gallerySub: 'Khu tiếp đón · phòng khám · lab — phục vụ đa chuyên khoa.',
     galleryItems: [
-      { title: 'Sảnh tiếp đón', description: 'Quầy đa chuyên khoa — phân luồng rõ, thời gian chờ minh bạch.' },
+      {
+        title: 'Sảnh tiếp đón',
+        description: 'Quầy đa chuyên khoa — phân luồng rõ, thời gian chờ minh bạch.',
+      },
       { title: 'Phòng nha khoa', description: 'Ghế nha hiện đại, vô trùng theo ca.' },
       { title: 'Phòng da liễu', description: 'Thiết bị soi da, laser có kiểm định.' },
-      { title: 'Khu cận lâm sàng', description: 'Xét nghiệm & chụp chiếu liên thông hồ sơ điện tử.' },
+      {
+        title: 'Khu cận lâm sàng',
+        description: 'Xét nghiệm & chụp chiếu liên thông hồ sơ điện tử.',
+      },
     ],
     formHeadline: 'Đặt lịch theo dịch vụ',
     formSub: 'Chọn chuyên khoa — lễ tân gọi xác nhận slot.',
@@ -285,7 +384,8 @@ const DIRECTIONS: Record<string, ClinicDirectionCopy> = {
       {
         title: 'BS. Trương Kiều My',
         role: 'Đa khoa · 8 năm',
-        description: 'Khám và giải thích trước khi đề xuất bất kỳ thủ thuật nào — không ép quyết định trong ngày.',
+        description:
+          'Khám và giải thích trước khi đề xuất bất kỳ thủ thuật nào — không ép quyết định trong ngày.',
       },
     ],
     benefitsHeadline: 'Sau khi đặt lịch',
@@ -302,7 +402,8 @@ const DIRECTIONS: Record<string, ClinicDirectionCopy> = {
       { title: 'Phòng khám', description: 'Riêng tư — bác sĩ trực tiếp thăm khám.' },
       { title: 'Bãi xe & địa chỉ', description: 'Hỗ trợ gửi xe 2h — Q.1, TP.HCM.' },
     ],
-    guarantee: 'Cam kết đặt lịch: xác nhận trong giờ hành chính · không bán data · đổi/hủy trước 24h miễn phí.',
+    guarantee:
+      'Cam kết đặt lịch: xác nhận trong giờ hành chính · không bán data · đổi/hủy trước 24h miễn phí.',
     formHeadline: 'Form đặt lịch — điền 1 phút',
     formSubmit: 'Gửi & giữ slot',
     ctaHeadline: 'Cần hỗ trợ điền form?',

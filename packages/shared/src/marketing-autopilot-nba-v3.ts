@@ -120,7 +120,10 @@ function goalAlignment(draft: MarketingAutopilotDraftType, primaryGoal?: string)
   if (!g) return 0.6;
   if (/booking|chốt|tư vấn/.test(g) && (draft === 'FUNNEL_DRAFT' || draft === 'AUTOMATION_DRAFT'))
     return 1;
-  if (/lead|nhận diện|awareness/.test(g) && (draft === 'CONTENT_DRAFT' || draft === 'CAMPAIGN_DRAFT'))
+  if (
+    /lead|nhận diện|awareness/.test(g) &&
+    (draft === 'CONTENT_DRAFT' || draft === 'CAMPAIGN_DRAFT')
+  )
     return 0.95;
   if (/remarketing|khách cũ|giữ chân/.test(g) && draft === 'CAMPAIGN_DRAFT') return 0.95;
   if (/doanh thu|revenue/.test(g) && draft === 'FUNNEL_DRAFT') return 0.9;
@@ -213,11 +216,11 @@ export function rankNextBestActionsV3(input: {
       riskLevel: 'LOW',
       score: scoreFormula({
         impact: 1,
-        confidence: confWeight("HIGH"),
+        confidence: confWeight('HIGH'),
         urgency: Math.min(1, 0.6 + noFollowUp / 50),
         goalAlign: goalAlignment('AUTOMATION_DRAFT', goal),
         costFactor: costPenalty(cost, budget),
-        riskFactor: riskWeight("LOW"),
+        riskFactor: riskWeight('LOW'),
       }),
       sources: ['metrics.leads', 'nba-v3.followUp'],
     });
@@ -238,11 +241,11 @@ export function rankNextBestActionsV3(input: {
       riskLevel: 'MEDIUM',
       score: scoreFormula({
         impact: 0.95,
-        confidence: confWeight("HIGH"),
+        confidence: confWeight('HIGH'),
         urgency: 0.9,
         goalAlign: goalAlignment('FUNNEL_DRAFT', goal),
         costFactor: costPenalty(cost, budget),
-        riskFactor: riskWeight("MEDIUM"),
+        riskFactor: riskWeight('MEDIUM'),
       }),
       sources: ['metrics.conversion', 'nba-v3.funnel'],
     });
@@ -264,11 +267,11 @@ export function rankNextBestActionsV3(input: {
       riskLevel: 'MEDIUM',
       score: scoreFormula({
         impact: impactScore(draft, input.metrics),
-        confidence: confWeight("HIGH"),
+        confidence: confWeight('HIGH'),
         urgency: 0.85,
         goalAlign: goalAlignment(draft, goal),
         costFactor: costPenalty(cost, budget),
-        riskFactor: riskWeight("MEDIUM"),
+        riskFactor: riskWeight('MEDIUM'),
       }),
       sources: ['context-v2.bottleneck', b.kind ?? 'bottleneck'],
     });
@@ -289,11 +292,11 @@ export function rankNextBestActionsV3(input: {
       riskLevel: 'LOW',
       score: scoreFormula({
         impact: impactScore(draft, input.metrics),
-        confidence: confWeight("MEDIUM"),
+        confidence: confWeight('MEDIUM'),
         urgency: 0.55,
         goalAlign: goalAlignment(draft, goal),
         costFactor: costPenalty(cost, budget),
-        riskFactor: riskWeight("LOW"),
+        riskFactor: riskWeight('LOW'),
       }),
       sources: ['context-v2.opportunity', o.kind ?? 'opportunity'],
     });
@@ -303,18 +306,25 @@ export function rankNextBestActionsV3(input: {
     if (insight.confidence === 'INSUFFICIENT_DATA') continue;
     const draft = insightToDraft(insight.category, insight.title);
     if (!draft) continue;
-    if (draft === 'CAMPAIGN_DRAFT' && adsBlocked && isAdsScaleAction({ title: insight.title, recommendedDraft: draft })) {
+    if (
+      draft === 'CAMPAIGN_DRAFT' &&
+      adsBlocked &&
+      isAdsScaleAction({ title: insight.title, recommendedDraft: draft })
+    ) {
       continue;
     }
-    const conf = (['HIGH', 'MEDIUM', 'LOW'].includes(String(insight.confidence))
-      ? insight.confidence
-      : 'MEDIUM') as MarketingAutopilotNextBestActionV2['confidence'];
+    const conf = (
+      ['HIGH', 'MEDIUM', 'LOW'].includes(String(insight.confidence)) ? insight.confidence : 'MEDIUM'
+    ) as MarketingAutopilotNextBestActionV2['confidence'];
     const cost = Math.round(Math.min(budget * 0.12, 2_000_000));
     seeded.push({
       draft,
       title: insight.title.slice(0, 160),
       whyNow: (insight.summary || insight.title).slice(0, 600),
-      evidence: (insight.evidence || `${insight.source || 'context'}:${insight.category}`).slice(0, 600),
+      evidence: (insight.evidence || `${insight.source || 'context'}:${insight.category}`).slice(
+        0,
+        600,
+      ),
       confidence: conf,
       expectedImpact: `Xử lý insight ${insight.category} từ Marketing Context`,
       estimatedCost: cost,
@@ -325,7 +335,7 @@ export function rankNextBestActionsV3(input: {
         urgency: urgencyScore(draft, input.metrics, insight.summary),
         goalAlign: goalAlignment(draft, goal),
         costFactor: costPenalty(cost, budget),
-        riskFactor: riskWeight(draft === "CAMPAIGN_DRAFT" ? "MEDIUM" : "LOW"),
+        riskFactor: riskWeight(draft === 'CAMPAIGN_DRAFT' ? 'MEDIUM' : 'LOW'),
       }),
       sources: ['marketing-context', insight.category],
     });
@@ -338,17 +348,21 @@ export function rankNextBestActionsV3(input: {
     const evidenceText =
       typeof c.evidence === 'string'
         ? c.evidence
-        : evidenceObj?.evidence ?? evidenceObj?.reason ?? 'strategy-planner';
+        : (evidenceObj?.evidence ?? evidenceObj?.reason ?? 'strategy-planner');
     const title = (c.title ?? c.label ?? draft).trim();
     const whyNow = (c.whyNow ?? c.rationale ?? evidenceObj?.reason ?? title).trim();
-    const conf = (['HIGH', 'MEDIUM', 'LOW', 'INSUFFICIENT_DATA'].includes(
-      String(c.confidence ?? evidenceObj?.confidence),
-    )
-      ? (c.confidence ?? evidenceObj?.confidence)
-      : 'MEDIUM') as MarketingAutopilotNextBestActionV2['confidence'];
-    const risk = (['LOW', 'MEDIUM', 'HIGH'].includes(String(c.riskLevel ?? evidenceObj?.riskLevel))
-      ? (c.riskLevel ?? evidenceObj?.riskLevel)
-      : 'MEDIUM') as MarketingAutopilotNextBestActionV2['riskLevel'];
+    const conf = (
+      ['HIGH', 'MEDIUM', 'LOW', 'INSUFFICIENT_DATA'].includes(
+        String(c.confidence ?? evidenceObj?.confidence),
+      )
+        ? (c.confidence ?? evidenceObj?.confidence)
+        : 'MEDIUM'
+    ) as MarketingAutopilotNextBestActionV2['confidence'];
+    const risk = (
+      ['LOW', 'MEDIUM', 'HIGH'].includes(String(c.riskLevel ?? evidenceObj?.riskLevel))
+        ? (c.riskLevel ?? evidenceObj?.riskLevel)
+        : 'MEDIUM'
+    ) as MarketingAutopilotNextBestActionV2['riskLevel'];
     const cost = c.estimatedCost ?? Math.round(Math.min(budget * 0.15, 3_000_000));
 
     let dependencyBlocked = false;
@@ -360,7 +374,8 @@ export function rankNextBestActionsV3(input: {
       impact: impactScore(draft, input.metrics),
       confidence: confWeight(conf),
       urgency: urgencyScore(draft, input.metrics, whyNow),
-      goalAlign: goalAlignment(draft, goal) * (typeof c.priority === 'number' ? (6 - c.priority) / 5 : 1),
+      goalAlign:
+        goalAlignment(draft, goal) * (typeof c.priority === 'number' ? (6 - c.priority) / 5 : 1),
       costFactor: costPenalty(cost, budget),
       riskFactor: riskWeight(String(risk)),
     });
@@ -388,7 +403,8 @@ export function rankNextBestActionsV3(input: {
     seeded.push({
       draft: 'CONTENT_DRAFT',
       title: 'Chuẩn bị bộ content theo funnel',
-      whyNow: 'Thiếu tín hiệu mạnh — bắt đầu bằng content draft đồng bộ thông điệp (grounded soft-fill).',
+      whyNow:
+        'Thiếu tín hiệu mạnh — bắt đầu bằng content draft đồng bộ thông điệp (grounded soft-fill).',
       evidence: `organizationId=${orgId}; soft-fill; INSUFFICIENT_DATA_PARTIAL`,
       confidence: input.metrics?.leads?.total ? 'MEDIUM' : 'LOW',
       expectedImpact: 'Tăng chất lượng nurture và consistency messaging',
@@ -396,11 +412,11 @@ export function rankNextBestActionsV3(input: {
       riskLevel: 'LOW',
       score: scoreFormula({
         impact: 0.65,
-        confidence: confWeight("MEDIUM"),
+        confidence: confWeight('MEDIUM'),
         urgency: 0.4,
         goalAlign: goalAlignment('CONTENT_DRAFT', goal),
         costFactor: costPenalty(cost, budget),
-        riskFactor: riskWeight("LOW"),
+        riskFactor: riskWeight('LOW'),
       }),
       sources: ['soft-fill'],
     });
@@ -437,11 +453,11 @@ export function rankNextBestActionsV3(input: {
       riskLevel: 'MEDIUM',
       score: scoreFormula({
         impact: 0.75,
-        confidence: confWeight("MEDIUM"),
+        confidence: confWeight('MEDIUM'),
         urgency: 0.5,
         goalAlign: goalAlignment('CAMPAIGN_DRAFT', goal),
         costFactor: costPenalty(cost, budget),
-        riskFactor: riskWeight("MEDIUM"),
+        riskFactor: riskWeight('MEDIUM'),
       }),
       sources: ['metrics.ads', 'nba-v3'],
     });
@@ -449,7 +465,12 @@ export function rankNextBestActionsV3(input: {
 
   const byDraft = new Map<string, Ranked>();
   for (const item of seeded) {
-    if (draftOnly && item.dependencyBlocked && item.draft === 'CAMPAIGN_DRAFT' && isAdsScaleAction(item)) {
+    if (
+      draftOnly &&
+      item.dependencyBlocked &&
+      item.draft === 'CAMPAIGN_DRAFT' &&
+      isAdsScaleAction(item)
+    ) {
       // keep hold action only
     }
     const prev = byDraft.get(item.draft);

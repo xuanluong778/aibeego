@@ -67,7 +67,9 @@ export function resolveProductDirectionStandard(
 export function resolveProductPremiumStandard(
   architectureId: string | undefined,
 ): ProductPremiumStandard | undefined {
-  return resolveProductGoldStandard(architectureId) || resolveProductDirectionStandard(architectureId);
+  return (
+    resolveProductGoldStandard(architectureId) || resolveProductDirectionStandard(architectureId)
+  );
 }
 
 export function isProductGoldArchitecture(architectureId: string | undefined): boolean {

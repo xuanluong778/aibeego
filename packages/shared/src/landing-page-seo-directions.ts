@@ -68,7 +68,8 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
     testimonialsHeadline: 'Team đã chạy roadmap 90 ngày',
     testimonials: [
       {
-        quote: 'Tháng 1 fix xong 180 technical issue — tháng 3 traffic commercial +52% so baseline.',
+        quote:
+          'Tháng 1 fix xong 180 technical issue — tháng 3 traffic commercial +52% so baseline.',
         author: 'Growth Lead',
         role: 'B2B software',
       },
@@ -104,7 +105,8 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
       },
       {
         title: 'E-commerce — category pages',
-        description: 'Traffic transactional +68% · revenue organic +31% — technical + content cluster.',
+        description:
+          'Traffic transactional +68% · revenue organic +31% — technical + content cluster.',
       },
       {
         title: 'Local service — map pack',
@@ -112,7 +114,8 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
       },
       {
         title: 'Publisher — informational hub',
-        description: '12 pillar page · 840K monthly organic visit — internal link architecture rebuild.',
+        description:
+          '12 pillar page · 840K monthly organic visit — internal link architecture rebuild.',
       },
     ],
     testimonialsHeadline: 'Client về ranking proof',
@@ -190,7 +193,8 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
       },
       {
         question: 'Audit miễn phí gồm gì?',
-        answer: 'Snapshot technical + 20 keyword opportunity — full audit 40 điểm trong gói Growth trở lên.',
+        answer:
+          'Snapshot technical + 20 keyword opportunity — full audit 40 điểm trong gói Growth trở lên.',
       },
     ],
     formHeadline: 'Yêu cầu audit SEO miễn phí',
@@ -227,19 +231,23 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
     faq: [
       {
         question: 'SEO gói tháng gồm những gì?',
-        answer: 'Technical monitor, content theo cluster, on-page optimize, link outreach (Growth+), dashboard KPI tuần.',
+        answer:
+          'Technical monitor, content theo cluster, on-page optimize, link outreach (Growth+), dashboard KPI tuần.',
       },
       {
         question: 'Bao lâu thấy kết quả?',
-        answer: 'Quick wins technical 2–4 tuần; ranking commercial thường 3–6 tháng tùy competition và domain authority.',
+        answer:
+          'Quick wins technical 2–4 tuần; ranking commercial thường 3–6 tháng tùy competition và domain authority.',
       },
       {
         question: 'Có cam kết thứ hạng không?',
-        answer: 'Không — cam kết process, deliverable và reporting. Ranking phụ thuộc competition, content và technical baseline.',
+        answer:
+          'Không — cam kết process, deliverable và reporting. Ranking phụ thuộc competition, content và technical baseline.',
       },
       {
         question: 'Ai sở hữu content?',
-        answer: 'Client owns bài viết sau thanh toán tháng phát hành — source file và brief included.',
+        answer:
+          'Client owns bài viết sau thanh toán tháng phát hành — source file và brief included.',
       },
       {
         question: 'Cancel policy?',
@@ -440,14 +448,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: SeoGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

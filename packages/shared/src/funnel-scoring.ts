@@ -205,7 +205,8 @@ export function proposeScoringForFunnel(input: {
   } | null;
 }): ScoringConfigProposal {
   const rules = defaultScoringRules();
-  const blob = `${input.selectedSlug ?? ''} ${input.prompt ?? ''} ${input.mode ?? ''}`.toLowerCase();
+  const blob =
+    `${input.selectedSlug ?? ''} ${input.prompt ?? ''} ${input.mode ?? ''}`.toLowerCase();
 
   const bump = (eventType: FunnelScoringEventType, delta: number) => {
     const rule = rules.find((r) => r.eventType === eventType);

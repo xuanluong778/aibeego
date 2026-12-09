@@ -81,7 +81,8 @@ export async function mergeWebsiteSummary(
   const host = new URL(source.url!).hostname;
   const label = (text: string) => text.replace(/[\r\n]/g, ' ').replace(/([\\`*_[\]<>])/g, '\\$1');
   let content = `# Tổng hợp tri thức website — ${host}\n\n- **Website nguồn:** ${source.url}\n- **Số trang đã thu thập:** ${ordered.length}\n\n## Mục lục nguồn\n\n`;
-  content += ordered.map((p, i) => `${i + 1}. [${label(p.title)}](${p.url})`).join('\n') + '\n\n---\n\n';
+  content +=
+    ordered.map((p, i) => `${i + 1}. [${label(p.title)}](${p.url})`).join('\n') + '\n\n---\n\n';
   for (const [index, p] of ordered.entries()) {
     p.startOffset = Array.from(content).length + 1;
     content += `## ${index + 1}. ${label(p.title)}\n\n- **Nguồn trang:** ${p.url}\n- **Cập nhật trang:** ${p.sourceUpdatedAt || p.syncedAt}\n${p.manualEditedAt ? `- **Chỉnh sửa thủ công:** ${p.manualEditedAt}\n` : ''}\n${p.content}\n\n---\n\n`;

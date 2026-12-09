@@ -11,7 +11,9 @@ export function resolveMessagingDisplayNames(displayName?: string | null): {
   first_name: string;
   customer_name: string;
 } {
-  const raw = String(displayName || '').trim().replace(/\s+/g, ' ');
+  const raw = String(displayName || '')
+    .trim()
+    .replace(/\s+/g, ' ');
   if (!raw || PLACEHOLDER_NAMES.test(raw)) {
     return {
       full_name: MESSAGING_NAME_FALLBACK,

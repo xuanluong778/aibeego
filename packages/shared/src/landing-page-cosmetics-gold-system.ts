@@ -187,13 +187,7 @@ export const COSMETICS_DIRECTION_BLOCK_VARIANTS: Record<
 };
 
 export type CosmeticsSectionTone =
-  | 'beauty'
-  | 'clinical'
-  | 'luxury'
-  | 'glow'
-  | 'surface'
-  | 'accent'
-  | 'canvas';
+  'beauty' | 'clinical' | 'luxury' | 'glow' | 'surface' | 'accent' | 'canvas';
 
 function cosmeticsGoldSectionToneInner(
   gold: CosmeticsGoldStandard,

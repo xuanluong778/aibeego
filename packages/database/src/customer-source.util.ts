@@ -55,9 +55,7 @@ const LEGACY_SOURCE_MAP: Record<string, CustomerSourceCode> = {
   lead_convert: CUSTOMER_SOURCE.CRM_MANUAL,
 };
 
-export function normalizeCustomerSource(
-  raw: string | null | undefined,
-): CustomerSourceCode | null {
+export function normalizeCustomerSource(raw: string | null | undefined): CustomerSourceCode | null {
   if (!raw?.trim()) return null;
   const key = raw.trim().toLowerCase().replace(/\s+/g, '_');
   const codes = Object.values(CUSTOMER_SOURCE) as string[];
@@ -85,11 +83,7 @@ const TEST_NAME_PATTERNS = [/canvas\s*runtime/i, /e2e\s*tester/i];
 export function isCustomerTestEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   const lower = email.trim().toLowerCase();
-  return (
-    lower.endsWith('@example.com') ||
-    lower.endsWith('@e2e.local') ||
-    lower.includes('@test.')
-  );
+  return lower.endsWith('@example.com') || lower.endsWith('@e2e.local') || lower.includes('@test.');
 }
 
 export function isCustomerTestRecord(input: {

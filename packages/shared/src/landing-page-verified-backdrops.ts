@@ -155,11 +155,16 @@ const DEFAULT_BACKDROPS: readonly string[] = [
   'photo-1556761175-5973dc0f32e7',
 ];
 
-export function getVerifiedBackdropPhotoIds(category: LandingPageCategory | string): readonly string[] {
+export function getVerifiedBackdropPhotoIds(
+  category: LandingPageCategory | string,
+): readonly string[] {
   return VERIFIED_CATEGORY_BACKDROPS[category] || DEFAULT_BACKDROPS;
 }
 
-export function verifiedBackdropUrl(category: LandingPageCategory | string, variantIndex = 0): string {
+export function verifiedBackdropUrl(
+  category: LandingPageCategory | string,
+  variantIndex = 0,
+): string {
   const seeds = getVerifiedBackdropPhotoIds(category);
   const id = seeds[Math.abs(variantIndex) % seeds.length]!;
   return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1600&q=70`;

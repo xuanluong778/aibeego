@@ -2,11 +2,23 @@
  * Google Ads API client for worker — refresh token from DB only.
  * Never logs tokens; normalizes errors to internal types.
  */
+import {
+  formatGoogleAdsLogLine,
+  formatGoogleAdsUserMessage,
+  googleAdsLoginHeaders,
+  isGoogleAdsInvalidGrant,
+  isGoogleAdsTwoFactorMessage,
+  parseGoogleAdsErrorResponse,
+  type GoogleAdsMutatePort,
+  type GoogleAdsParsedError,
+  type GoogleAdsStructuredDraft,
+} from '@marketingspa/shared';
 
 export class GoogleAdsRateLimitError extends Error {
   constructor(
     message: string,
     public readonly retryAfterMs: number,
+    public readonly parsed?: GoogleAdsParsedError,
   ) {
     super(message);
     this.name = 'GoogleAdsRateLimitError';
@@ -14,21 +26,37 @@ export class GoogleAdsRateLimitError extends Error {
 }
 
 export class GoogleAdsTokenExpiredError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    public readonly parsed?: GoogleAdsParsedError,
+  ) {
     super(message);
     this.name = 'GoogleAdsTokenExpiredError';
   }
 }
 
+export class GoogleAdsTwoFactorError extends Error {
+  constructor(
+    message: string,
+    public readonly parsed?: GoogleAdsParsedError,
+  ) {
+    super(message);
+    this.name = 'GoogleAdsTwoFactorError';
+  }
+}
+
 export class GoogleAdsPermissionError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    public readonly parsed?: GoogleAdsParsedError,
+  ) {
     super(message);
     this.name = 'GoogleAdsPermissionError';
   }
 }
 
 function apiVersion() {
-  return process.env.GOOGLE_ADS_API_VERSION ?? 'v18';
+  return process.env.GOOGLE_ADS_API_VERSION ?? 'v22';
 }
 
 function developerToken() {
@@ -68,7 +96,7 @@ export async function refreshGoogleAccessToken(refreshToken: string): Promise<st
   };
   if (!res.ok || !json.access_token) {
     const msg = json.error_description ?? json.error ?? 'oauth_refresh_failed';
-    if (msg.includes('invalid_grant') || msg.includes('revoked')) {
+    if (isGoogleAdsInvalidGrant(json.error, json.error_description)) {
       throw new GoogleAdsTokenExpiredError('Google refresh token hết hạn hoặc bị thu hồi');
     }
     throw new Error(msg);
@@ -99,22 +127,34 @@ async function adsSearch(
             'Content-Type': 'application/json',
             Authorization: `Bearer ${accessToken}`,
             'developer-token': developerToken(),
-            ...(loginCustomerId
-              ? { 'login-customer-id': loginCustomerId.replace(/-/g, '') }
-              : { 'login-customer-id': cid }),
+            ...googleAdsLoginHeaders(cid, loginCustomerId),
           },
           body: JSON.stringify({ query, ...(pageToken ? { pageToken } : {}) }),
           signal: controller.signal,
         },
       );
-      const retryAfter = res.headers.get('retry-after');
-      const body = (await res.json()) as {
+      const text = await res.text();
+      let body: {
         results?: Record<string, unknown>[];
         nextPageToken?: string;
-        error?: { message?: string; status?: string };
+        error?: { message?: string; status?: string; details?: unknown[] };
       };
+      try {
+        body = JSON.parse(text) as typeof body;
+      } catch {
+        throwNormalized(
+          res.status,
+          {
+            error: {
+              status: res.status === 404 ? 'NOT_FOUND' : 'UNKNOWN',
+              message: `Google Ads non-JSON response (${res.status})`,
+            },
+          },
+          res.headers,
+        );
+      }
       if (!res.ok || body.error) {
-        throwNormalized(res.status, body, retryAfter);
+        throwNormalized(res.status, body, res.headers);
       }
       if (body.results?.length) rows.push(...body.results);
       pageToken = body.nextPageToken;
@@ -125,26 +165,42 @@ async function adsSearch(
   return rows;
 }
 
-function throwNormalized(
-  status: number,
-  body: { error?: { message?: string; status?: string } },
-  retryAfterHeader: string | null,
-): never {
-  const statusStr = body.error?.status ?? '';
-  const msg = (body.error?.message ?? `Google Ads error (${status})`).slice(0, 400);
-  if (status === 429 || statusStr === 'RESOURCE_EXHAUSTED') {
-    const retryAfterMs = retryAfterHeader
-      ? Math.max(1_000, Number(retryAfterHeader) * 1000 || 30_000)
-      : 30_000;
-    throw new GoogleAdsRateLimitError('Google Ads rate limit', retryAfterMs);
+function throwNormalized(status: number, body: unknown, headers: Headers): never {
+  const parsed = parseGoogleAdsErrorResponse({
+    httpStatus: status,
+    body,
+    requestIdHeader: headers.get('request-id') ?? headers.get('x-request-id'),
+  });
+  // Structured log — never includes tokens
+  console.warn(`[google-ads] ${formatGoogleAdsLogLine(parsed, apiVersion())}`);
+  const userMsg = formatGoogleAdsUserMessage(parsed);
+  if (
+    parsed.classification === 'two_factor' ||
+    isGoogleAdsTwoFactorMessage(parsed.message) ||
+    isGoogleAdsTwoFactorMessage(parsed.errorCode ?? '')
+  ) {
+    throw new GoogleAdsTwoFactorError(
+      'Tài khoản Google Ads yêu cầu xác minh 2 bước — bật 2FA rồi kết nối lại',
+      parsed,
+    );
   }
-  if (status === 401 || statusStr === 'UNAUTHENTICATED') {
-    throw new GoogleAdsTokenExpiredError('Google Ads token hết hạn');
+  if (parsed.classification === 'rate_limit' || status === 429) {
+    const h = headers.get('retry-after');
+    const retryAfterMs = h ? Math.max(1_000, Number(h) * 1000 || 30_000) : 30_000;
+    throw new GoogleAdsRateLimitError('Google Ads rate limit', retryAfterMs, parsed);
   }
-  if (status === 403 || statusStr === 'PERMISSION_DENIED') {
-    throw new GoogleAdsPermissionError('Thiếu quyền Google Ads');
+  if (parsed.classification === 'auth' || status === 401) {
+    throw new GoogleAdsTokenExpiredError('Google Ads token hết hạn', parsed);
   }
-  throw new Error(msg);
+  if (
+    parsed.classification === 'permission' ||
+    parsed.classification === 'developer_token' ||
+    parsed.classification === 'customer' ||
+    status === 403
+  ) {
+    throw new GoogleAdsPermissionError(userMsg, parsed);
+  }
+  throw new Error(userMsg);
 }
 
 export async function fetchGoogleCampaigns(
@@ -209,6 +265,55 @@ export async function fetchGoogleDailyMetrics(
   );
 }
 
+export async function fetchGoogleKeywords(
+  accessToken: string,
+  customerId: string,
+  loginCustomerId: string | null,
+  timeoutMs: number,
+) {
+  return adsSearch(
+    accessToken,
+    customerId,
+    `SELECT ad_group_criterion.criterion_id, ad_group_criterion.keyword.text, ad_group_criterion.keyword.match_type, ad_group_criterion.status, ad_group.id, campaign.id FROM keyword_view WHERE ad_group_criterion.type = 'KEYWORD' AND ad_group_criterion.status != 'REMOVED'`,
+    loginCustomerId,
+    timeoutMs,
+  );
+}
+
+export async function fetchGoogleSearchTerms(
+  accessToken: string,
+  customerId: string,
+  loginCustomerId: string | null,
+  dateFrom: string,
+  dateTo: string,
+  timeoutMs: number,
+) {
+  return adsSearch(
+    accessToken,
+    customerId,
+    `SELECT search_term_view.search_term, campaign.id, ad_group.id, segments.date, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.ctr, metrics.average_cpc FROM search_term_view WHERE segments.date BETWEEN '${dateFrom}' AND '${dateTo}'`,
+    loginCustomerId,
+    timeoutMs,
+  );
+}
+
+export async function fetchGoogleCampaignMetricsAggregate(
+  accessToken: string,
+  customerId: string,
+  loginCustomerId: string | null,
+  dateFrom: string,
+  dateTo: string,
+  timeoutMs: number,
+) {
+  return adsSearch(
+    accessToken,
+    customerId,
+    `SELECT metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '${dateFrom}' AND '${dateTo}'`,
+    loginCustomerId,
+    timeoutMs,
+  );
+}
+
 export async function fetchGoogleCustomerDetail(
   accessToken: string,
   customerId: string,
@@ -230,4 +335,219 @@ export async function fetchGoogleCustomerDetail(
         timeZone?: string;
       }
     | undefined;
+}
+
+async function adsMutate(
+  accessToken: string,
+  customerId: string,
+  loginCustomerId: string | null | undefined,
+  collection: string,
+  operations: Record<string, unknown>[],
+): Promise<string[]> {
+  const cid = customerId.replace(/-/g, '');
+  const res = await fetch(
+    `https://googleads.googleapis.com/${apiVersion()}/customers/${cid}/${collection}:mutate`,
+    {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+        'developer-token': developerToken(),
+        ...googleAdsLoginHeaders(cid, loginCustomerId),
+      },
+      body: JSON.stringify({ operations }),
+    },
+  );
+  const text = await res.text();
+  let body: {
+    results?: Array<{ resourceName?: string }>;
+    error?: { message?: string; status?: string; details?: unknown[] };
+  };
+  try {
+    body = JSON.parse(text) as typeof body;
+  } catch {
+    throwNormalized(
+      res.status,
+      {
+        error: {
+          status: res.status === 404 ? 'NOT_FOUND' : 'UNKNOWN',
+          message: `Google Ads non-JSON mutate (${res.status})`,
+        },
+      },
+      res.headers,
+    );
+  }
+  if (!res.ok || body.error) {
+    throwNormalized(res.status, body, res.headers);
+  }
+  return (body.results ?? []).map((r) => r.resourceName).filter((n): n is string => Boolean(n));
+}
+
+function biddingField(strategy: GoogleAdsStructuredDraft['biddingStrategy']) {
+  if (strategy === 'MAXIMIZE_CONVERSIONS') return { maximizeConversions: {} };
+  if (strategy === 'MANUAL_CPC') return { manualCpc: { enhancedCpcEnabled: true } };
+  if (strategy === 'TARGET_CPA') return { targetCpa: {} };
+  return { maximizeClicks: {} };
+}
+
+export function createLiveGoogleAdsMutatePort(input: {
+  accessToken: string;
+  customerId: string;
+  loginCustomerId?: string | null;
+}): GoogleAdsMutatePort {
+  const { accessToken, customerId, loginCustomerId } = input;
+  return {
+    async createBudget({ name, amountMicros }) {
+      const [nameOut] = await adsMutate(
+        accessToken,
+        customerId,
+        loginCustomerId,
+        'campaignBudgets',
+        [
+          {
+            create: {
+              name,
+              amountMicros,
+              deliveryMethod: 'STANDARD',
+              explicitlyShared: false,
+            },
+          },
+        ],
+      );
+      if (!nameOut) throw new Error('Google Ads không trả campaign budget resource');
+      return nameOut;
+    },
+    async createCampaign({ name, budgetResourceName, channelType, biddingStrategy, status }) {
+      const [nameOut] = await adsMutate(accessToken, customerId, loginCustomerId, 'campaigns', [
+        {
+          create: {
+            name,
+            status,
+            advertisingChannelType: channelType,
+            campaignBudget: budgetResourceName,
+            ...biddingField(biddingStrategy),
+            networkSettings: {
+              targetGoogleSearch: true,
+              targetSearchNetwork: true,
+              targetContentNetwork: false,
+            },
+          },
+        },
+      ]);
+      if (!nameOut) throw new Error('Google Ads không trả campaign resource');
+      return nameOut;
+    },
+    async createCampaignCriteria({ campaignResourceName, geoIds, languageIds }) {
+      const ops = [
+        ...geoIds.map((id) => ({
+          create: {
+            campaign: campaignResourceName,
+            location: { geoTargetConstant: `geoTargetConstants/${id}` },
+          },
+        })),
+        ...languageIds.map((id) => ({
+          create: {
+            campaign: campaignResourceName,
+            language: { languageConstant: `languageConstants/${id}` },
+          },
+        })),
+      ];
+      return adsMutate(accessToken, customerId, loginCustomerId, 'campaignCriteria', ops);
+    },
+    async createAdGroup({ campaignResourceName, name }) {
+      const [nameOut] = await adsMutate(accessToken, customerId, loginCustomerId, 'adGroups', [
+        {
+          create: {
+            name,
+            campaign: campaignResourceName,
+            status: 'ENABLED',
+            type: 'SEARCH_STANDARD',
+          },
+        },
+      ]);
+      if (!nameOut) throw new Error('Google Ads không trả ad group resource');
+      return nameOut;
+    },
+    async createKeywords({ adGroupResourceName, keywords, negative }) {
+      const ops = keywords.map((text) => ({
+        create: {
+          adGroup: adGroupResourceName,
+          status: 'ENABLED',
+          negative: Boolean(negative),
+          keyword: { text, matchType: negative ? 'BROAD' : 'PHRASE' },
+        },
+      }));
+      return adsMutate(accessToken, customerId, loginCustomerId, 'adGroupCriteria', ops);
+    },
+    async createResponsiveSearchAd({ adGroupResourceName, headlines, descriptions, finalUrl }) {
+      const [nameOut] = await adsMutate(accessToken, customerId, loginCustomerId, 'adGroupAds', [
+        {
+          create: {
+            adGroup: adGroupResourceName,
+            status: 'ENABLED',
+            ad: {
+              responsiveSearchAd: {
+                headlines: headlines.map((text) => ({ text })),
+                descriptions: descriptions.map((text) => ({ text })),
+              },
+              finalUrls: [finalUrl],
+            },
+          },
+        },
+      ]);
+      if (!nameOut) throw new Error('Google Ads không trả RSA resource');
+      return nameOut;
+    },
+  };
+}
+
+export function createLiveGoogleAdsAutopilotMutatePort(input: {
+  accessToken: string;
+  customerId: string;
+  loginCustomerId?: string | null;
+}) {
+  const { accessToken, customerId, loginCustomerId } = input;
+  const cid = customerId.replace(/-/g, '');
+  return {
+    async pauseCampaign(campaignResourceName: string) {
+      const [out] = await adsMutate(accessToken, customerId, loginCustomerId, 'campaigns', [
+        { update: { resourceName: campaignResourceName, status: 'PAUSED' }, updateMask: 'status' },
+      ]);
+      return out ?? campaignResourceName;
+    },
+    async enableCampaign(campaignResourceName: string) {
+      const [out] = await adsMutate(accessToken, customerId, loginCustomerId, 'campaigns', [
+        { update: { resourceName: campaignResourceName, status: 'ENABLED' }, updateMask: 'status' },
+      ]);
+      return out ?? campaignResourceName;
+    },
+    async updateCampaignBudget(campaignBudgetResource: string, amountMicros: number) {
+      const [out] = await adsMutate(accessToken, customerId, loginCustomerId, 'campaignBudgets', [
+        {
+          update: { resourceName: campaignBudgetResource, amountMicros: String(amountMicros) },
+          updateMask: 'amount_micros',
+        },
+      ]);
+      return out ?? campaignBudgetResource;
+    },
+    async pauseKeyword(keywordResource: string) {
+      const [out] = await adsMutate(accessToken, customerId, loginCustomerId, 'adGroupCriteria', [
+        { update: { resourceName: keywordResource, status: 'PAUSED' }, updateMask: 'status' },
+      ]);
+      return out ?? keywordResource;
+    },
+    async addNegativeKeyword(campaignResourceName: string, text: string) {
+      const [out] = await adsMutate(accessToken, customerId, loginCustomerId, 'campaignCriteria', [
+        {
+          create: {
+            campaign: campaignResourceName,
+            negative: true,
+            keyword: { text, matchType: 'BROAD' },
+          },
+        },
+      ]);
+      return out ?? `customers/${cid}/campaignCriteria/negative`;
+    },
+  };
 }

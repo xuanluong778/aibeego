@@ -39,14 +39,26 @@ const DIRECTIONS: Record<string, SpaDirectionCopy> = {
     },
     featuresHeadline: 'Liệu trình signature',
     features: [
-      { title: 'Facial Editorial 75′', description: 'Làm sạch sâu, massage nâng, đắp mặt nạ dưỡng ẩm.' },
+      {
+        title: 'Facial Editorial 75′',
+        description: 'Làm sạch sâu, massage nâng, đắp mặt nạ dưỡng ẩm.',
+      },
       { title: 'Body Ritual 90′', description: 'Massage toàn thân kết hợp tinh dầu thư giãn.' },
-      { title: 'Membership Quiet Hours', description: 'Khung giờ ưu tiên và ưu đãi liệu trình định kỳ.' },
+      {
+        title: 'Membership Quiet Hours',
+        description: 'Khung giờ ưu tiên và ưu đãi liệu trình định kỳ.',
+      },
     ],
     benefitsHeadline: 'Trải nghiệm khác biệt',
     benefits: [
-      { title: 'Whitespace & riêng tư', description: 'Không gian yên, ánh sáng dịu, không gian chờ riêng.' },
-      { title: 'Consultation trước liệu trình', description: 'Hiểu da / cơ thể trước khi chọn gói.' },
+      {
+        title: 'Whitespace & riêng tư',
+        description: 'Không gian yên, ánh sáng dịu, không gian chờ riêng.',
+      },
+      {
+        title: 'Consultation trước liệu trình',
+        description: 'Hiểu da / cơ thể trước khi chọn gói.',
+      },
       { title: 'Booking có xác nhận', description: 'Nhắc lịch SMS / Zalo trước buổi hẹn.' },
     ],
     processHeadline: 'Hành trình một buổi spa',
@@ -90,9 +102,7 @@ const DIRECTIONS: Record<string, SpaDirectionCopy> = {
     formSubmit: 'Gửi yêu cầu',
     ctaHeadline: 'Đặt lịch trong một bước',
     ctaLabel: 'Gửi yêu cầu đặt lịch',
-    faq: [
-      { question: 'Thời gian phản hồi?', answer: 'Trong giờ mở cửa, thường dưới 30 phút.' },
-    ],
+    faq: [{ question: 'Thời gian phản hồi?', answer: 'Trong giờ mở cửa, thường dưới 30 phút.' }],
   },
   'spa-clinic-clean': {
     hero: {
@@ -118,7 +128,10 @@ const DIRECTIONS: Record<string, SpaDirectionCopy> = {
     testimonialsHeadline: 'Phản hồi từ khách đã đến',
     guarantee: 'Cam kết vệ sinh dụng cụ, phòng riêng, và giải thích rõ trước khi làm.',
     faq: [
-      { question: 'Có phải bác sĩ da liễu?', answer: 'Spa thẩm mỹ — tư vấn chăm sóc da; trường hợp bệnh lý nên gặp bác sĩ.' },
+      {
+        question: 'Có phải bác sĩ da liễu?',
+        answer: 'Spa thẩm mỹ — tư vấn chăm sóc da; trường hợp bệnh lý nên gặp bác sĩ.',
+      },
       { question: 'Cần chuẩn bị gì?', answer: 'Đến đúng giờ, tránh makeup dày nếu làm facial.' },
       { question: 'Hủy lịch?', answer: 'Miễn phí trước 4 giờ làm việc.' },
     ],
@@ -142,9 +155,24 @@ const DIRECTIONS: Record<string, SpaDirectionCopy> = {
     ],
     pricingHeadline: 'Gói trải nghiệm',
     pricing: [
-      { name: 'Noir 80′', price: '1.190.000đ', features: ['Facial đêm', 'Đồ uống'], highlighted: false },
-      { name: 'VIP Night 120′', price: '2.490.000đ', features: ['Full body', 'Phòng VIP', 'Aftercare kit'], highlighted: true },
-      { name: 'Couple Suite', price: '3.890.000đ', features: ['2 người', 'Suite riêng'], highlighted: false },
+      {
+        name: 'Noir 80′',
+        price: '1.190.000đ',
+        features: ['Facial đêm', 'Đồ uống'],
+        highlighted: false,
+      },
+      {
+        name: 'VIP Night 120′',
+        price: '2.490.000đ',
+        features: ['Full body', 'Phòng VIP', 'Aftercare kit'],
+        highlighted: true,
+      },
+      {
+        name: 'Couple Suite',
+        price: '3.890.000đ',
+        features: ['2 người', 'Suite riêng'],
+        highlighted: false,
+      },
     ],
     galleryHeadline: 'Look & ambiance',
     gallerySub: 'Ánh sáng · texture · phòng VIP',
@@ -206,14 +234,35 @@ const DIRECTIONS: Record<string, SpaDirectionCopy> = {
     ],
     pricingHeadline: 'Gói ưu đãi',
     pricing: [
-      { name: 'New Guest', price: '790.000đ', features: ['Facial 60′', 'Body 45′'], highlighted: false },
-      { name: 'Combo tháng này', price: '1.190.000đ', features: ['Facial 60′', 'Body 60′', 'Mini kit'], highlighted: true },
-      { name: 'Membership 4 buổi', price: '3.960.000đ', features: ['4× combo', 'Ưu tiên lịch'], highlighted: false },
+      {
+        name: 'New Guest',
+        price: '790.000đ',
+        features: ['Facial 60′', 'Body 45′'],
+        highlighted: false,
+      },
+      {
+        name: 'Combo tháng này',
+        price: '1.190.000đ',
+        features: ['Facial 60′', 'Body 60′', 'Mini kit'],
+        highlighted: true,
+      },
+      {
+        name: 'Membership 4 buổi',
+        price: '3.960.000đ',
+        features: ['4× combo', 'Ưu tiên lịch'],
+        highlighted: false,
+      },
     ],
     testimonialsHeadline: 'Khách đã nhận combo',
     faq: [
-      { question: 'Ưu đãi kéo dài bao lâu?', answer: 'Theo countdown trên trang — hết hạn sẽ về giá niêm yết.' },
-      { question: 'Có hoàn tiền?', answer: 'Đổi lịch miễn phí trước 4 giờ; không hoàn tiền sau khi đã sử dụng.' },
+      {
+        question: 'Ưu đãi kéo dài bao lâu?',
+        answer: 'Theo countdown trên trang — hết hạn sẽ về giá niêm yết.',
+      },
+      {
+        question: 'Có hoàn tiền?',
+        answer: 'Đổi lịch miễn phí trước 4 giờ; không hoàn tiền sau khi đã sử dụng.',
+      },
     ],
     countdownHeadline: 'Ưu đãi combo kết thúc sau',
     countdownSub: 'Giữ chỗ trước khi hết suất tuần này',
@@ -238,8 +287,14 @@ const DIRECTIONS: Record<string, SpaDirectionCopy> = {
     ],
     guarantee: 'Xác nhận lịch trong giờ mở cửa · đổi lịch miễn phí trước 4 giờ.',
     faq: [
-      { question: 'Đặt lịch xong bao lâu được gọi?', answer: 'Thường trong 15–60 phút (giờ mở cửa).' },
-      { question: 'Đến muộn?', answer: 'Muộn quá 15 phút có thể rút ngắn liệu trình để không ảnh hưởng khách sau.' },
+      {
+        question: 'Đặt lịch xong bao lâu được gọi?',
+        answer: 'Thường trong 15–60 phút (giờ mở cửa).',
+      },
+      {
+        question: 'Đến muộn?',
+        answer: 'Muộn quá 15 phút có thể rút ngắn liệu trình để không ảnh hưởng khách sau.',
+      },
       { question: 'Thanh toán?', answer: 'Tiền mặt / chuyển khoản / thẻ tại quầy.' },
     ],
     testimonialsHeadline: 'Khách đặt lịch online',
@@ -288,7 +343,10 @@ const DIRECTIONS: Record<string, SpaDirectionCopy> = {
       { title: 'Liên hệ', description: 'Hotline / Zalo trên form và header.' },
     ],
     faq: [
-      { question: 'Có chỗ đậu xe?', answer: 'Có hướng dẫn đậu xe / gửi xe gần spa — hỏi lễ tân khi đặt lịch.' },
+      {
+        question: 'Có chỗ đậu xe?',
+        answer: 'Có hướng dẫn đậu xe / gửi xe gần spa — hỏi lễ tân khi đặt lịch.',
+      },
       { question: 'Thanh toán?', answer: 'Tiền mặt, chuyển khoản, thẻ.' },
     ],
     testimonialsHeadline: 'Đánh giá khách địa phương',
@@ -312,7 +370,10 @@ const DIRECTIONS: Record<string, SpaDirectionCopy> = {
     ],
     benefitsHeadline: 'Số liệu & cam kết',
     benefits: [
-      { title: '4.9★ trung bình', description: 'Từ đánh giá trên kênh của spa (cập nhật định kỳ).' },
+      {
+        title: '4.9★ trung bình',
+        description: 'Từ đánh giá trên kênh của spa (cập nhật định kỳ).',
+      },
       { title: '85% khách quay lại', description: 'Trong vòng 90 ngày (nội bộ spa).' },
       { title: 'Xác nhận < 1 giờ', description: 'Trong giờ mở cửa.' },
     ],
@@ -338,7 +399,15 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{ id: string; name?: string; price?: string; features?: string[]; highlighted?: boolean }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   next: SpaDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !next?.length) return plans;
@@ -411,7 +480,12 @@ export function applySpaDirectionCopy(
         };
       case 'Guarantee':
         return copy.guarantee
-          ? { ...block, headline: 'Cam kết của spa', body: copy.guarantee, subheadline: copy.guarantee }
+          ? {
+              ...block,
+              headline: 'Cam kết của spa',
+              body: copy.guarantee,
+              subheadline: copy.guarantee,
+            }
           : block;
       case 'FAQ':
         if (!copy.faq?.length) return block;
@@ -448,9 +522,7 @@ export function applySpaDirectionCopy(
         return {
           ...block,
           headline:
-            architectureId === 'spa-local-business'
-              ? 'Spa · Đặt lịch · Hotline'
-              : block.headline,
+            architectureId === 'spa-local-business' ? 'Spa · Đặt lịch · Hotline' : block.headline,
         };
       case 'Footer':
         return {

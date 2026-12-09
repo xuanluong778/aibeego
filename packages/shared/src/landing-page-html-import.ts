@@ -15,7 +15,14 @@ export type HtmlSectionRecord = {
 
 export type HtmlImportResult = {
   blocks: Record<string, unknown>[];
-  themeTokens: { primary?: string; accent?: string; background?: string; surface?: string; text?: string; fontFamily?: string };
+  themeTokens: {
+    primary?: string;
+    accent?: string;
+    background?: string;
+    surface?: string;
+    text?: string;
+    fontFamily?: string;
+  };
   seo: { title: string; metaDescription: string };
   meta: {
     htmlConverted: true;
@@ -28,7 +35,21 @@ export type HtmlImportResult = {
   };
 };
 
-const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+const VOID_TAGS = new Set([
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr',
+]);
 
 /** Top-level body elements, including nav. Nested sections stay inside their parent. */
 export function splitTopLevelElements(html: string): string[] {
@@ -81,7 +102,9 @@ export function splitTopLevelElements(html: string): string[] {
     parts.push(body.slice(i, end));
     i = end;
   }
-  return parts.filter((part) => textOf(part).length > 0 || /<(img|video|svg|canvas|form|section|nav)\b/i.test(part));
+  return parts.filter(
+    (part) => textOf(part).length > 0 || /<(img|video|svg|canvas|form|section|nav)\b/i.test(part),
+  );
 }
 
 export function sanitizeHtmlFragment(input: string): string {
@@ -112,9 +135,13 @@ export function describeHtmlImportLimits(html: string): string[] {
   const objects = (html.match(/<(?:object|embed)\b/gi) || []).length;
   if (objects) notes.push(`Đã bỏ ${objects} object/embed.`);
   const canvases = (html.match(/<canvas\b/gi) || []).length;
-  if (canvases) notes.push(`${canvases} canvas giữ nguyên khung nhưng không chạy vì JavaScript đã được cô lập.`);
+  if (canvases)
+    notes.push(
+      `${canvases} canvas giữ nguyên khung nhưng không chạy vì JavaScript đã được cô lập.`,
+    );
   const handlers = (html.match(/\son[a-z]+\s*=/gi) || []).length;
-  if (handlers) notes.push(`Đã gỡ ${handlers} sự kiện inline (onclick, …) để không đụng phiên quản trị.`);
+  if (handlers)
+    notes.push(`Đã gỡ ${handlers} sự kiện inline (onclick, …) để không đụng phiên quản trị.`);
   return notes.slice(0, 12);
 }
 
@@ -190,12 +217,19 @@ function sectionsOf(html: string): Array<{ tag: string; html: string }> {
   if (found.length) {
     return found.map((m) => ({ tag: (m[1] || 'section').toLowerCase(), html: m[0] }));
   }
-  const chunks = body.split(/(?=<h[12]\b)/i).map((part) => part.trim()).filter((part) => textOf(part).length > 0);
-  return (chunks.length ? chunks : [body]).slice(0, 12).map((part) => ({ tag: 'section', html: part }));
+  const chunks = body
+    .split(/(?=<h[12]\b)/i)
+    .map((part) => part.trim())
+    .filter((part) => textOf(part).length > 0);
+  return (chunks.length ? chunks : [body])
+    .slice(0, 12)
+    .map((part) => ({ tag: 'section', html: part }));
 }
 
 function safeCss(html: string): string {
-  const raw = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1] || '').join('\n');
+  const raw = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+    .map((m) => m[1] || '')
+    .join('\n');
   const cleaned = raw
     .replace(/@import[^;]+;/gi, '')
     .replace(/expression\s*\(/gi, '(')
@@ -226,11 +260,20 @@ function colorsOf(css: string): string[] {
 
 function fontOf(css: string): string {
   const raw = css.match(/font-family\s*:\s*([^;}{]+)/i)?.[1] || '';
-  return raw.replace(/!important/gi, '').replace(/["']/g, '').split(',')[0]?.trim().slice(0, 80) || '';
+  return (
+    raw
+      .replace(/!important/gi, '')
+      .replace(/["']/g, '')
+      .split(',')[0]
+      ?.trim()
+      .slice(0, 80) || ''
+  );
 }
 
 function fontHrefOf(html: string): string | undefined {
-  const href = html.match(/<link\b[^>]*href\s*=\s*(['"])(https:\/\/fonts\.googleapis\.com\/[^'"]+)\1/i)?.[2];
+  const href = html.match(
+    /<link\b[^>]*href\s*=\s*(['"])(https:\/\/fonts\.googleapis\.com\/[^'"]+)\1/i,
+  )?.[2];
   return href && href.length <= 500 ? href : undefined;
 }
 
@@ -238,16 +281,41 @@ function leadFields(html: string): Record<string, unknown>[] {
   const inputs = [...html.matchAll(/<(input|textarea|select)\b[^>]*>/gi)].slice(0, 8);
   if (!inputs.length) {
     return [
-      { id: 'f-name', name: 'name', label: 'Họ tên', fieldType: 'text', required: true, placeholder: '' },
-      { id: 'f-phone', name: 'phone', label: 'Số điện thoại', fieldType: 'tel', required: true, placeholder: '' },
-      { id: 'f-email', name: 'email', label: 'Email', fieldType: 'email', required: false, placeholder: '' },
+      {
+        id: 'f-name',
+        name: 'name',
+        label: 'Họ tên',
+        fieldType: 'text',
+        required: true,
+        placeholder: '',
+      },
+      {
+        id: 'f-phone',
+        name: 'phone',
+        label: 'Số điện thoại',
+        fieldType: 'tel',
+        required: true,
+        placeholder: '',
+      },
+      {
+        id: 'f-email',
+        name: 'email',
+        label: 'Email',
+        fieldType: 'email',
+        required: false,
+        placeholder: '',
+      },
     ];
   }
   return inputs.map((m, i) => {
     const tag = m[0];
-    const type = (attr(tag, 'type') || (m[1]?.toLowerCase() === 'textarea' ? 'textarea' : 'text')).toLowerCase();
+    const type = (
+      attr(tag, 'type') || (m[1]?.toLowerCase() === 'textarea' ? 'textarea' : 'text')
+    ).toLowerCase();
     const fieldType = type === 'email' || type === 'tel' || type === 'textarea' ? type : 'text';
-    const name = (attr(tag, 'name') || `field_${i + 1}`).replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 40);
+    const name = (attr(tag, 'name') || `field_${i + 1}`)
+      .replace(/[^a-zA-Z0-9_]/g, '_')
+      .slice(0, 40);
     const label = attr(tag, 'placeholder') || attr(tag, 'aria-label') || name;
     return {
       id: `f-${i + 1}`,
@@ -260,15 +328,24 @@ function leadFields(html: string): Record<string, unknown>[] {
   });
 }
 
-export function landingSpecFromHtml(html: string, fallbackName: string, knownAssets?: Set<string>): HtmlImportResult {
-  const title = textOf(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '') || fallbackName || 'Landing page';
+export function landingSpecFromHtml(
+  html: string,
+  fallbackName: string,
+  knownAssets?: Set<string>,
+): HtmlImportResult {
+  const title =
+    textOf(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '') ||
+    fallbackName ||
+    'Landing page';
   const description = attr(
     html.match(/<meta\b[^>]*name\s*=\s*(['"])description\1[^>]*>/i)?.[0] || '',
     'content',
   );
   const scriptCount = (html.match(/<script\b/gi) || []).length;
   const importNotes = describeHtmlImportLimits(html);
-  const css = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1] || '').join('\n');
+  const css = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+    .map((m) => m[1] || '')
+    .join('\n');
   const palette = colorsOf(css);
   const fontFamily = fontOf(css);
   const fontHref = fontHrefOf(html);
@@ -303,52 +380,65 @@ export function landingSpecFromHtml(html: string, fallbackName: string, knownAss
     const h1 = headings(section.html, 1)[0] || headings(section.html, 2)[0] || '';
     const h3s = headings(section.html, 3);
     const paras = paragraphs(section.html);
-    const imgs = imagesOf(section.html).map((src) => assetPath(src, knownAssets)).filter(Boolean);
+    const imgs = imagesOf(section.html)
+      .map((src) => assetPath(src, knownAssets))
+      .filter(Boolean);
     const cta = buttonLabel(section.html);
     const id = `html-${index}`;
 
     if (section.tag === 'header' || section.tag === 'nav') {
-      remember({
-        id,
-        type: 'Header',
-        enabled: true,
-        headline: h1 || title,
-        subheadline: paras[0] || '',
-        body: '',
-        ctaLabel: cta,
-        ctaUrl: cta ? buttonHref(section.html) : '',
-        imageUrl: imgs[0] || '',
-      }, section.html);
+      remember(
+        {
+          id,
+          type: 'Header',
+          enabled: true,
+          headline: h1 || title,
+          subheadline: paras[0] || '',
+          body: '',
+          ctaLabel: cta,
+          ctaUrl: cta ? buttonHref(section.html) : '',
+          imageUrl: imgs[0] || '',
+        },
+        section.html,
+      );
       continue;
     }
     if (/<form\b/i.test(section.html)) {
       lead = true;
-      remember({
-        id,
-        type: 'LeadForm',
-        enabled: true,
-        headline: h1 || 'Đăng ký',
-        subheadline: paras[0] || '',
-        submitLabel: cta || 'Gửi',
-        fields: leadFields(section.html),
-      }, section.html);
+      remember(
+        {
+          id,
+          type: 'LeadForm',
+          enabled: true,
+          headline: h1 || 'Đăng ký',
+          subheadline: paras[0] || '',
+          submitLabel: cta || 'Gửi',
+          fields: leadFields(section.html),
+        },
+        section.html,
+      );
       continue;
     }
     if (section.tag === 'footer') {
-      remember({
-        id,
-        type: 'Footer',
-        enabled: true,
-        headline: h1 || title,
-        subheadline: '',
-        body: plain.slice(0, 500),
-        ctaLabel: '',
-        ctaUrl: '',
-      }, section.html);
+      remember(
+        {
+          id,
+          type: 'Footer',
+          enabled: true,
+          headline: h1 || title,
+          subheadline: '',
+          body: plain.slice(0, 500),
+          ctaLabel: '',
+          ctaUrl: '',
+        },
+        section.html,
+      );
       continue;
     }
     if (/<blockquote\b/i.test(section.html) || /testimonial|review|quote/i.test(section.html)) {
-      const quotes = [...section.html.matchAll(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi)].map((m) => textOf(m[1] || ''));
+      const quotes = [
+        ...section.html.matchAll(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/gi),
+      ].map((m) => textOf(m[1] || ''));
       const items = (quotes.length ? quotes : paras).slice(0, 6).map((quote, i) => ({
         id: `${id}-q${i + 1}`,
         quote: quote.slice(0, 500),
@@ -356,68 +446,90 @@ export function landingSpecFromHtml(html: string, fallbackName: string, knownAss
         role: '',
       }));
       if (items.length) {
-        remember({ id, type: 'Testimonials', enabled: true, headline: h1 || 'Khách hàng nói gì', items }, section.html);
+        remember(
+          { id, type: 'Testimonials', enabled: true, headline: h1 || 'Khách hàng nói gì', items },
+          section.html,
+        );
         continue;
       }
     }
     if (imgs.length >= 2 && h3s.length === 0) {
-      remember({
-        id,
-        type: 'Gallery',
-        enabled: true,
-        headline: h1 || 'Hình ảnh',
-        subheadline: paras[0] || '',
-        items: imgs.slice(0, 12).map((imageUrl, i) => ({
-          id: `${id}-g${i + 1}`,
-          title: '',
-          description: '',
-          imageUrl,
-        })),
-      }, section.html);
+      remember(
+        {
+          id,
+          type: 'Gallery',
+          enabled: true,
+          headline: h1 || 'Hình ảnh',
+          subheadline: paras[0] || '',
+          items: imgs.slice(0, 12).map((imageUrl, i) => ({
+            id: `${id}-g${i + 1}`,
+            title: '',
+            description: '',
+            imageUrl,
+          })),
+        },
+        section.html,
+      );
       continue;
     }
     if (h3s.length >= 2) {
-      remember({
-        id,
-        type: 'Features',
-        enabled: true,
-        headline: h1 || headings(section.html, 2)[0] || 'Nội dung',
-        subheadline: paras[0] || '',
-        items: h3s.slice(0, 8).map((itemTitle, i) => ({
-          id: `${id}-f${i + 1}`,
-          title: itemTitle,
-          description: paras[i + 1] || paras[i] || '',
-          imageUrl: imgs[i] || '',
-        })),
-      }, section.html);
+      remember(
+        {
+          id,
+          type: 'Features',
+          enabled: true,
+          headline: h1 || headings(section.html, 2)[0] || 'Nội dung',
+          subheadline: paras[0] || '',
+          items: h3s.slice(0, 8).map((itemTitle, i) => ({
+            id: `${id}-f${i + 1}`,
+            title: itemTitle,
+            description: paras[i + 1] || paras[i] || '',
+            imageUrl: imgs[i] || '',
+          })),
+        },
+        section.html,
+      );
       continue;
     }
     if (blocks.length === 0) {
-      remember({
-        id,
-        type: 'Hero',
-        enabled: true,
-        headline: h1 || title,
-        subheadline: paras[0] || '',
-        body: paras.slice(1, 3).join('\n'),
-        ctaLabel: cta,
-        ctaUrl: cta ? buttonHref(section.html) : '#lead-form',
-        imageUrl: imgs[0] || '',
-      }, section.html);
+      remember(
+        {
+          id,
+          type: 'Hero',
+          enabled: true,
+          headline: h1 || title,
+          subheadline: paras[0] || '',
+          body: paras.slice(1, 3).join('\n'),
+          ctaLabel: cta,
+          ctaUrl: cta ? buttonHref(section.html) : '#lead-form',
+          imageUrl: imgs[0] || '',
+        },
+        section.html,
+      );
       continue;
     }
-    remember({
-      id,
-      type: cta && plain.length < 280 ? 'CTA' : 'Benefits',
-      enabled: true,
-      headline: h1 || 'Nội dung',
-      subheadline: paras[0] || '',
-      body: plain.slice(0, 800),
-      ctaLabel: cta,
-      ctaUrl: cta ? buttonHref(section.html) : '',
-      imageUrl: imgs[0] || '',
-      items: [{ id: `${id}-b1`, title: h1 || title, description: paras[0] || plain.slice(0, 240), imageUrl: imgs[0] || '' }],
-    }, section.html);
+    remember(
+      {
+        id,
+        type: cta && plain.length < 280 ? 'CTA' : 'Benefits',
+        enabled: true,
+        headline: h1 || 'Nội dung',
+        subheadline: paras[0] || '',
+        body: plain.slice(0, 800),
+        ctaLabel: cta,
+        ctaUrl: cta ? buttonHref(section.html) : '',
+        imageUrl: imgs[0] || '',
+        items: [
+          {
+            id: `${id}-b1`,
+            title: h1 || title,
+            description: paras[0] || plain.slice(0, 240),
+            imageUrl: imgs[0] || '',
+          },
+        ],
+      },
+      section.html,
+    );
   }
 
   if (!blocks.some((b) => b.type === 'Hero') && htmlSections.length === 0) {
@@ -445,9 +557,12 @@ export function landingSpecFromHtml(html: string, fallbackName: string, knownAss
     });
   }
 
-  const firstImage = blocks
-    .map((b) => (typeof b.imageUrl === 'string' ? b.imageUrl : ''))
-    .find(Boolean) || imagesOf(html).map((src) => assetPath(src, knownAssets)).find(Boolean) || '';
+  const firstImage =
+    blocks.map((b) => (typeof b.imageUrl === 'string' ? b.imageUrl : '')).find(Boolean) ||
+    imagesOf(html)
+      .map((src) => assetPath(src, knownAssets))
+      .find(Boolean) ||
+    '';
 
   return {
     blocks,
@@ -458,7 +573,10 @@ export function landingSpecFromHtml(html: string, fallbackName: string, knownAss
       ...(palette[3] ? { text: palette[3] } : {}),
       ...(fontFamily ? { fontFamily } : {}),
     },
-    seo: { title: title.slice(0, 120), metaDescription: (description || textOf(html).slice(0, 180)).slice(0, 300) },
+    seo: {
+      title: title.slice(0, 120),
+      metaDescription: (description || textOf(html).slice(0, 180)).slice(0, 300),
+    },
     meta: {
       htmlConverted: true,
       ...(htmlSections.length ? { htmlSections } : {}),

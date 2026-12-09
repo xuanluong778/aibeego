@@ -64,14 +64,20 @@ export function funnelEventTypeToJourneyKind(eventType: string): CustomerJourney
   }
 }
 
-export function activityActionToJourneyKind(action: string, metadata?: unknown): CustomerJourneyStepKind | null {
+export function activityActionToJourneyKind(
+  action: string,
+  metadata?: unknown,
+): CustomerJourneyStepKind | null {
   const meta = metadata as { crossed?: string; eventType?: string; qualification?: string } | null;
   if (action === 'FORM_SUBMITTED') return 'FORM_SUBMIT';
   if (action === 'STATUS_CHANGED') return 'STAGE_CHANGE';
   if (action === 'MQL_REACHED' || action === 'SQL_REACHED' || action === 'SCORE_EVENT') {
     return 'SALE';
   }
-  if (action === 'SCORE_CHANGED' && (meta?.crossed === 'MQL' || meta?.crossed === 'SQL' || meta?.qualification)) {
+  if (
+    action === 'SCORE_CHANGED' &&
+    (meta?.crossed === 'MQL' || meta?.crossed === 'SQL' || meta?.qualification)
+  ) {
     return 'SALE';
   }
   if (action === 'CHATBOT_STARTED' || action === 'CHATBOT_REPLY') return 'CHATBOT';

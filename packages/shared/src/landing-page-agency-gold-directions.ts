@@ -11,7 +11,13 @@ import {
 } from './landing-page-agency-gold-system';
 
 export type AgencyGoldDirectionCopy = {
-  hero: { headline: string; subheadline: string; body?: string; ctaLabel: string; trustPoints?: string[] };
+  hero: {
+    headline: string;
+    subheadline: string;
+    body?: string;
+    ctaLabel: string;
+    trustPoints?: string[];
+  };
   benefitsHeadline?: string;
   benefits?: Array<{ title: string; description: string }>;
   featuresHeadline?: string;
@@ -24,7 +30,13 @@ export type AgencyGoldDirectionCopy = {
   testimonialsHeadline?: string;
   testimonials?: Array<{ quote: string; author: string; role: string }>;
   pricingHeadline?: string;
-  pricing?: Array<{ name: string; price: string; period?: string; features: string[]; highlighted?: boolean }>;
+  pricing?: Array<{
+    name: string;
+    price: string;
+    period?: string;
+    features: string[];
+    highlighted?: boolean;
+  }>;
   faq?: Array<{ question: string; answer: string }>;
   guarantee?: string;
   formHeadline: string;
@@ -45,19 +57,41 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
         'Performance + brand trong một team. Sprint rõ scope, báo cáo minh bạch, không cam kết mơ hồ.',
       body: 'Dành cho founder & marketing lead cần đối tác triển khai thật — không chỉ pitch deck.',
       ctaLabel: 'Đặt discovery call',
-      trustPoints: ['Báo cáo KPI hàng tuần', 'Creative + media một team', 'Sprint 2–4 tuần, scope rõ'],
+      trustPoints: [
+        'Báo cáo KPI hàng tuần',
+        'Creative + media một team',
+        'Sprint 2–4 tuần, scope rõ',
+      ],
     },
     benefitsHeadline: 'Vấn đề thường gặp khi thuê agency',
     benefits: [
-      { title: 'Báo cáo mơ hồ', description: 'Spend tăng nhưng không biết điều gì thực sự drive kết quả.' },
-      { title: 'Creative và media tách rời', description: 'Brief lệch, test chậm, learnings không được tái sử dụng.' },
-      { title: 'Scope trôi sprint', description: 'Kickoff dài, deliverable không khớng timeline ban đầu.' },
+      {
+        title: 'Báo cáo mơ hồ',
+        description: 'Spend tăng nhưng không biết điều gì thực sự drive kết quả.',
+      },
+      {
+        title: 'Creative và media tách rời',
+        description: 'Brief lệch, test chậm, learnings không được tái sử dụng.',
+      },
+      {
+        title: 'Scope trôi sprint',
+        description: 'Kickoff dài, deliverable không khớng timeline ban đầu.',
+      },
     ],
     featuresHeadline: 'Giải pháp: growth sprint có cấu trúc',
     features: [
-      { title: 'Audit & KPI map', description: 'Chốt metric, baseline và ưu tiên channel trong tuần 1.' },
-      { title: 'Creative sản xuất nhanh', description: 'Concept → asset test trong cùng sprint, không chờ handoff.' },
-      { title: 'Weekly growth review', description: 'Decision log + next test — biết vì sao scale hoặc dừng.' },
+      {
+        title: 'Audit & KPI map',
+        description: 'Chốt metric, baseline và ưu tiên channel trong tuần 1.',
+      },
+      {
+        title: 'Creative sản xuất nhanh',
+        description: 'Concept → asset test trong cùng sprint, không chờ handoff.',
+      },
+      {
+        title: 'Weekly growth review',
+        description: 'Decision log + next test — biết vì sao scale hoặc dừng.',
+      },
     ],
     galleryHeadline: 'Case study & visual proof',
     gallerySub: 'Before / after · chiến dịch thật · KPI đã public (ẩn danh khi cần)',
@@ -69,25 +103,58 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     ],
     testimonialsHeadline: 'Client feedback',
     testimonials: [
-      { quote: 'Sprint 4 tuần — KPI dashboard rõ, creative test nhanh hơn agency cũ.', author: 'Minh T.', role: 'Marketing Lead · SaaS B2B' },
-      { quote: 'Retainer minh bạch: biết tuần nào làm gì, không surprise invoice.', author: 'Lan P.', role: 'Founder · D2C' },
+      {
+        quote: 'Sprint 4 tuần — KPI dashboard rõ, creative test nhanh hơn agency cũ.',
+        author: 'Minh T.',
+        role: 'Marketing Lead · SaaS B2B',
+      },
+      {
+        quote: 'Retainer minh bạch: biết tuần nào làm gì, không surprise invoice.',
+        author: 'Lan P.',
+        role: 'Founder · D2C',
+      },
     ],
     processHeadline: 'Quy trình 4 bước',
     process: [
       { title: 'Discovery', description: 'Brief, KPI, constraint ngân sách & brand.' },
       { title: 'Strategy sprint', description: 'Channel mix, creative angle, test plan.' },
       { title: 'Execute', description: 'Launch, optimize, báo cáo tuần.' },
-      { title: 'Scale / handoff', description: 'Playbook, asset library, retainer hoặc chuyển giao.' },
+      {
+        title: 'Scale / handoff',
+        description: 'Playbook, asset library, retainer hoặc chuyển giao.',
+      },
     ],
     pricingHeadline: 'Gói đầu tư',
     pricing: [
-      { name: 'Sprint 4 tuần', price: '45.000.000đ', features: ['Audit', '1 campaign', 'Report'], highlighted: false },
-      { name: 'Retainer', price: '28.000.000đ', period: '/tháng', features: ['Always-on', 'Creative pool', 'Weekly sync'], highlighted: true },
-      { name: 'Enterprise', price: 'Liên hệ', features: ['Multi-brand', 'Embedded team'], highlighted: false },
+      {
+        name: 'Sprint 4 tuần',
+        price: '45.000.000đ',
+        features: ['Audit', '1 campaign', 'Report'],
+        highlighted: false,
+      },
+      {
+        name: 'Retainer',
+        price: '28.000.000đ',
+        period: '/tháng',
+        features: ['Always-on', 'Creative pool', 'Weekly sync'],
+        highlighted: true,
+      },
+      {
+        name: 'Enterprise',
+        price: 'Liên hệ',
+        features: ['Multi-brand', 'Embedded team'],
+        highlighted: false,
+      },
     ],
     faq: [
-      { question: 'Timeline dự án?', answer: 'Sprint chuẩn 4 tuần; retainer kickoff trong 5 ngày làm việc.' },
-      { question: 'Cam kết KPI?', answer: 'Cam kết process & reporting; KPI phụ thuộc baseline và ngân sách media.' },
+      {
+        question: 'Timeline dự án?',
+        answer: 'Sprint chuẩn 4 tuần; retainer kickoff trong 5 ngày làm việc.',
+      },
+      {
+        question: 'Cam kết KPI?',
+        answer: 'Cam kết process & reporting; KPI phụ thuộc baseline và ngân sách media.',
+      },
     ],
     formHeadline: 'Đặt lịch discovery call',
     formSub: '15 phút — review fit, không sales ép.',
@@ -108,15 +175,30 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     videoSub: 'Creative direction, tone of voice và kết quả campaign gần nhất.',
     benefitsHeadline: 'Bạn đang mất doanh thu nếu…',
     benefits: [
-      { title: 'Brand đẹp nhưng không convert', description: 'Visual cao cấp nhưng thiếu narrative và CTA rõ.' },
-      { title: 'Ads chạy mà creative cạn', description: 'Fatigue nhanh vì không có pipeline sản xuất nội dung.' },
-      { title: 'Agency trả slide, không trả work', description: 'Kickoff nhiều, deliverable ít, learning không tích lũy.' },
+      {
+        title: 'Brand đẹp nhưng không convert',
+        description: 'Visual cao cấp nhưng thiếu narrative và CTA rõ.',
+      },
+      {
+        title: 'Ads chạy mà creative cạn',
+        description: 'Fatigue nhanh vì không có pipeline sản xuất nội dung.',
+      },
+      {
+        title: 'Agency trả slide, không trả work',
+        description: 'Kickoff nhiều, deliverable ít, learning không tích lũy.',
+      },
     ],
     featuresHeadline: 'Lộ trình retainer 90 ngày',
     features: [
-      { title: 'Tháng 1 — Brand & message', description: 'Positioning, key visual, content pillars.' },
+      {
+        title: 'Tháng 1 — Brand & message',
+        description: 'Positioning, key visual, content pillars.',
+      },
       { title: 'Tháng 2 — Campaign sản xuất', description: 'Concept, shoot/edit, launch test.' },
-      { title: 'Tháng 3 — Scale & playbook', description: 'Winning angle, template, handoff hoặc retainer tiếp.' },
+      {
+        title: 'Tháng 3 — Scale & playbook',
+        description: 'Winning angle, template, handoff hoặc retainer tiếp.',
+      },
     ],
     processHeadline: 'Quy trình editorial',
     process: [
@@ -128,25 +210,62 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     galleryHeadline: 'Before / after & case study',
     gallerySub: 'Không template — work thật, metric thật',
     galleryItems: [
-      { title: 'Brand refresh — FMCG', description: 'Key visual, packaging, social system — launch Q3.' },
-      { title: 'Performance — retail', description: 'ROAS 2.9x · UGC + studio mix — 8 tuần sprint.' },
+      {
+        title: 'Brand refresh — FMCG',
+        description: 'Key visual, packaging, social system — launch Q3.',
+      },
+      {
+        title: 'Performance — retail',
+        description: 'ROAS 2.9x · UGC + studio mix — 8 tuần sprint.',
+      },
       { title: 'Editorial campaign', description: 'TVC 30s + 12 social cuts — brand lift +18%.' },
       { title: 'Web + funnel', description: 'Landing + email flow — conversion +34%.' },
     ],
     testimonialsHeadline: 'Lời khách hàng',
     testimonials: [
-      { quote: 'Brand craft và performance cùng một team — không phải chọn một trong hai.', author: 'Hương N.', role: 'Brand Director · FMCG' },
-      { quote: 'Retainer 90 ngày giúp chúng tôi có playbook creative tái sử dụng được.', author: 'Khoa V.', role: 'CMO · Retail' },
+      {
+        quote: 'Brand craft và performance cùng một team — không phải chọn một trong hai.',
+        author: 'Hương N.',
+        role: 'Brand Director · FMCG',
+      },
+      {
+        quote: 'Retainer 90 ngày giúp chúng tôi có playbook creative tái sử dụng được.',
+        author: 'Khoa V.',
+        role: 'CMO · Retail',
+      },
     ],
     pricingHeadline: 'Gói retainer',
     pricing: [
-      { name: 'Starter', price: '18.000.000đ', period: '/tháng', features: ['1 channel', '4 creative/tháng'], highlighted: false },
-      { name: 'Growth', price: '32.000.000đ', period: '/tháng', features: ['Multi-channel', '8 creative', 'Weekly call'], highlighted: true },
-      { name: 'Partner', price: 'Liên hệ', features: ['Embedded', 'Unlimited sprint'], highlighted: false },
+      {
+        name: 'Starter',
+        price: '18.000.000đ',
+        period: '/tháng',
+        features: ['1 channel', '4 creative/tháng'],
+        highlighted: false,
+      },
+      {
+        name: 'Growth',
+        price: '32.000.000đ',
+        period: '/tháng',
+        features: ['Multi-channel', '8 creative', 'Weekly call'],
+        highlighted: true,
+      },
+      {
+        name: 'Partner',
+        price: 'Liên hệ',
+        features: ['Embedded', 'Unlimited sprint'],
+        highlighted: false,
+      },
     ],
     faq: [
-      { question: 'Khác gì agency performance thuần?', answer: 'Chúng tôi giữ brand craft song song với KPI — không hy sinh visual.' },
-      { question: 'Có làm one-off project?', answer: 'Có sprint 4–6 tuần; retainer được ưu tiên slot sản xuất.' },
+      {
+        question: 'Khác gì agency performance thuần?',
+        answer: 'Chúng tôi giữ brand craft song song với KPI — không hy sinh visual.',
+      },
+      {
+        question: 'Có làm one-off project?',
+        answer: 'Có sprint 4–6 tuần; retainer được ưu tiên slot sản xuất.',
+      },
     ],
     guarantee: 'Không hài lòng sau sprint 1 — làm lại creative direction một lần (trong scope).',
     formHeadline: 'Yêu cầu proposal',
@@ -165,22 +284,42 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     },
     featuresHeadline: 'Capability stack',
     features: [
-      { title: 'Product marketing site', description: 'Landing, pricing, docs-style pages — responsive & fast.' },
+      {
+        title: 'Product marketing site',
+        description: 'Landing, pricing, docs-style pages — responsive & fast.',
+      },
       { title: 'Funnel & CRM hook', description: 'Form, automation, lead routing tích hợp sẵn.' },
-      { title: 'Paid + organic creative', description: 'Asset kit cho Meta, Google, LinkedIn từ cùng design system.' },
+      {
+        title: 'Paid + organic creative',
+        description: 'Asset kit cho Meta, Google, LinkedIn từ cùng design system.',
+      },
     ],
     galleryHeadline: 'Shipped work',
     gallerySub: 'Screenshots & live URLs (ẩn danh khi cần)',
     galleryItems: [
-      { title: 'Marketing site — SaaS', description: 'Next.js, design system, 8 pages — ship 21 ngày.' },
+      {
+        title: 'Marketing site — SaaS',
+        description: 'Next.js, design system, 8 pages — ship 21 ngày.',
+      },
       { title: 'Funnel + CRM', description: 'Landing, form, HubSpot routing — live staging URL.' },
-      { title: 'Ads kit — B2B', description: '15 variants Meta + LinkedIn — design system aligned.' },
+      {
+        title: 'Ads kit — B2B',
+        description: '15 variants Meta + LinkedIn — design system aligned.',
+      },
       { title: 'Dashboard UI', description: 'Product marketing screens — responsive specs.' },
     ],
     testimonialsHeadline: 'Trusted by teams',
     testimonials: [
-      { quote: 'Site + funnel + ads kit trong 3 tuần — ship đúng spec design system.', author: 'Alex R.', role: 'Head of Growth · SaaS' },
-      { quote: 'Handoff sạch: component map, staging, analytics — team dev onboard nhanh.', author: 'Trang L.', role: 'Product · Startup' },
+      {
+        quote: 'Site + funnel + ads kit trong 3 tuần — ship đúng spec design system.',
+        author: 'Alex R.',
+        role: 'Head of Growth · SaaS',
+      },
+      {
+        quote: 'Handoff sạch: component map, staging, analytics — team dev onboard nhanh.',
+        author: 'Trang L.',
+        role: 'Product · Startup',
+      },
     ],
     processHeadline: 'Delivery process',
     process: [
@@ -190,12 +329,30 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     ],
     pricingHeadline: 'Plans',
     pricing: [
-      { name: 'Launch', price: '35.000.000đ', features: ['1 landing', 'Form + CRM'], highlighted: false },
-      { name: 'Growth', price: '65.000.000đ', features: ['Site 5–8 pages', 'Ads kit', '30 ngày support'], highlighted: true },
-      { name: 'Scale', price: 'Liên hệ', features: ['Retainer', 'Dedicated squad'], highlighted: false },
+      {
+        name: 'Launch',
+        price: '35.000.000đ',
+        features: ['1 landing', 'Form + CRM'],
+        highlighted: false,
+      },
+      {
+        name: 'Growth',
+        price: '65.000.000đ',
+        features: ['Site 5–8 pages', 'Ads kit', '30 ngày support'],
+        highlighted: true,
+      },
+      {
+        name: 'Scale',
+        price: 'Liên hệ',
+        features: ['Retainer', 'Dedicated squad'],
+        highlighted: false,
+      },
     ],
     faq: [
-      { question: 'Tech stack?', answer: 'Next.js / headless CMS / analytics theo stack hiện tại của bạn.' },
+      {
+        question: 'Tech stack?',
+        answer: 'Next.js / headless CMS / analytics theo stack hiện tại của bạn.',
+      },
       { question: 'Bảo hành?', answer: '30 ngày bug-fix sau go-live (Growth trở lên).' },
     ],
     formHeadline: 'Book a demo',
@@ -220,14 +377,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: AgencyGoldDirectionCopy['pricing'],
 ) {
   if (!src?.length || !plans?.length) return plans;

@@ -264,10 +264,7 @@ export const LANDING_PAGE_QUICK_THEME_PRESETS: LandingPageQuickThemePreset[] = [
 ];
 
 export function isLandingPageQuickThemeId(v: unknown): v is LandingPageQuickThemeId {
-  return (
-    typeof v === 'string' &&
-    (LANDING_PAGE_QUICK_THEME_IDS as readonly string[]).includes(v)
-  );
+  return typeof v === 'string' && (LANDING_PAGE_QUICK_THEME_IDS as readonly string[]).includes(v);
 }
 
 export function getLandingPageQuickThemePreset(
@@ -337,8 +334,7 @@ export function normalizeLandingPageThemeTokens(
     lineHeightHeading: input?.lineHeightHeading ?? 1.15,
     lineHeightBody: input?.lineHeightBody ?? 1.6,
     imageTreatment: input?.imageTreatment || 'photo-real',
-    iconSurface:
-      input?.iconSurface || `color-mix(in srgb, ${primary} 14%, ${surface})`,
+    iconSurface: input?.iconSurface || `color-mix(in srgb, ${primary} 14%, ${surface})`,
     iconColor: input?.iconColor || primary,
   };
 }
@@ -346,7 +342,11 @@ export function normalizeLandingPageThemeTokens(
 export function applyQuickThemeToSpecTokens(
   presetId: LandingPageQuickThemeId,
   customOverrides?: Partial<LandingPageThemeTokenSet>,
-): { theme: LandingPageTheme; themeTokens: LandingPageThemeTokenSet; themePreset: LandingPageQuickThemeId } {
+): {
+  theme: LandingPageTheme;
+  themeTokens: LandingPageThemeTokenSet;
+  themePreset: LandingPageQuickThemeId;
+} {
   const preset = getLandingPageQuickThemePreset(presetId);
   const tokens =
     presetId === 'custom'

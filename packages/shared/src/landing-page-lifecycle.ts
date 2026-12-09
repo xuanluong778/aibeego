@@ -1,7 +1,10 @@
 import { sanitizeLandingPageChatbotConfig } from './landing-page-chatbot';
 import { sanitizeLandingPageMotionStyle, remapLandingPageMotion } from './landing-page-motion';
 import { sanitizeSectionPlacement } from './landing-page-section-elements';
-import { isVersionedLandingPageCanvasSpec, remapAgencyPortfolioCloneIds } from './landing-page-agency-portfolio-standard';
+import {
+  isVersionedLandingPageCanvasSpec,
+  remapAgencyPortfolioCloneIds,
+} from './landing-page-agency-portfolio-standard';
 /**
  * Landing Page Auto — sanitize + validate + mutate helpers (Phase 1).
  */
@@ -106,7 +109,10 @@ function withNestedFreeLayout<T extends Record<string, unknown>>(
 
 const BLOCK_TYPE_SET = new Set<string>(LANDING_PAGE_BLOCK_TYPES);
 
-function sanitizeImageStyle(input: unknown, mode: LandingPageSanitizeMode): LandingPageImageStyle | undefined {
+function sanitizeImageStyle(
+  input: unknown,
+  mode: LandingPageSanitizeMode,
+): LandingPageImageStyle | undefined {
   if (!input || typeof input !== 'object') return undefined;
   const row = input as Record<string, unknown>;
   const fit = row.fit === 'contain' || row.fit === 'cover' ? row.fit : undefined;
@@ -130,10 +136,30 @@ function sanitizeImageStyle(input: unknown, mode: LandingPageSanitizeMode): Land
       : undefined;
   const zIndex = clampText(row.zIndex ?? '', 8, mode) || undefined;
   const href = safeUrl(row.href) || undefined;
-  if (!fit && !alt && !position && !borderRadius && !bgColor && !flip && !motion && !zIndex && !href) {
+  if (
+    !fit &&
+    !alt &&
+    !position &&
+    !borderRadius &&
+    !bgColor &&
+    !flip &&
+    !motion &&
+    !zIndex &&
+    !href
+  ) {
     return undefined;
   }
-  return { alt, fit, position, borderRadius, bgColor, flip, motion, zIndex, href: href || undefined };
+  return {
+    alt,
+    fit,
+    position,
+    borderRadius,
+    bgColor,
+    flip,
+    motion,
+    zIndex,
+    href: href || undefined,
+  };
 }
 
 /** `draft` = live typing / structural builder ops (preserve edge spaces). `persist` = autosave/publish/load. */
@@ -152,11 +178,16 @@ const TEMPLATE_HTML_MAX = 1_500_000;
 
 /** Keep layout CSS and markup. Drop scripts, frames, and javascript URLs. */
 export function sanitizeTemplateHtml(input: string): string {
-  let html = String(input || '').replace(/\0/g, '').slice(0, TEMPLATE_HTML_MAX);
+  let html = String(input || '')
+    .replace(/\0/g, '')
+    .slice(0, TEMPLATE_HTML_MAX);
   html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   html = html.replace(/<script\b[^>]*\/?>/gi, '');
   html = html.replace(/<\/script>/gi, '');
-  html = html.replace(/<(?:iframe|object|embed|base)\b[^>]*>[\s\S]*?<\/(?:iframe|object|embed|base)>/gi, '');
+  html = html.replace(
+    /<(?:iframe|object|embed|base)\b[^>]*>[\s\S]*?<\/(?:iframe|object|embed|base)>/gi,
+    '',
+  );
   html = html.replace(/<(?:iframe|object|embed|base)\b[^>]*\/?>/gi, '');
   html = html.replace(/\s+on[a-z]+\s*=\s*(['"])[\s\S]*?\1/gi, '');
   html = html.replace(/\s+on[a-z]+\s*=\s*[^\s>]+/gi, '');
@@ -189,7 +220,10 @@ function clampText(input: unknown, max: number, mode: LandingPageSanitizeMode = 
 /** CSS token values — strip tags, keep length bounded. Empty → omit so normalize fills defaults. */
 function clampTokenCss(input: unknown, max: number): string | undefined {
   if (typeof input !== 'string') return undefined;
-  const t = input.replace(/<\/style/gi, '').trim().slice(0, max);
+  const t = input
+    .replace(/<\/style/gi, '')
+    .trim()
+    .slice(0, max);
   return t || undefined;
 }
 
@@ -224,12 +258,15 @@ function sanitizePersistedThemeTokens(
   return normalizeLandingPageThemeTokens(
     {
       primary: clampText(tokensIn.primary ?? preset.primary, 48, 'persist') || preset.primary,
-      secondary: clampText(tokensIn.secondary ?? preset.secondary, 48, 'persist') || preset.secondary,
-      background: clampText(tokensIn.background ?? preset.background, 48, 'persist') || preset.background,
+      secondary:
+        clampText(tokensIn.secondary ?? preset.secondary, 48, 'persist') || preset.secondary,
+      background:
+        clampText(tokensIn.background ?? preset.background, 48, 'persist') || preset.background,
       surface: clampText(tokensIn.surface ?? preset.surface, 48, 'persist') || preset.surface,
       text: clampText(tokensIn.text ?? preset.text, 48, 'persist') || preset.text,
       muted: clampText(tokensIn.muted ?? preset.muted, 48, 'persist') || preset.muted,
-      fontFamily: clampText(tokensIn.fontFamily ?? preset.fontFamily, 120, 'persist') || preset.fontFamily,
+      fontFamily:
+        clampText(tokensIn.fontFamily ?? preset.fontFamily, 120, 'persist') || preset.fontFamily,
       radius: clampText(tokensIn.radius ?? preset.radius, 16, 'persist') || preset.radius,
       accent: clampTokenCss(tokensIn.accent, 48),
       border: clampTokenCss(tokensIn.border, 48),
@@ -431,16 +468,18 @@ export function sanitizeLandingPageSpec(
   const raw = (input && typeof input === 'object' ? input : {}) as Partial<LandingPageSpec>;
   const theme = isLandingPageTheme(raw.theme) ? raw.theme : 'MODERN';
   const preset = LANDING_PAGE_THEME_PRESETS[theme];
-  const tokensIn = (raw.themeTokens && typeof raw.themeTokens === 'object'
-    ? raw.themeTokens
-    : {}) as Record<string, unknown>;
+  const tokensIn = (
+    raw.themeTokens && typeof raw.themeTokens === 'object' ? raw.themeTokens : {}
+  ) as Record<string, unknown>;
 
   const seoIn = (raw.seo && typeof raw.seo === 'object' ? raw.seo : {}) as Record<string, unknown>;
   const blocksIn = Array.isArray(raw.blocks) ? raw.blocks : [];
 
   const blocks: LandingPageBlock[] = [];
   for (const b of blocksIn.slice(0, 80)) {
-    const industryVideoContract = raw.meta?.rendererVersion === 'restaurant-menu-v2' || raw.meta?.rendererVersion === 'local-service-v2';
+    const industryVideoContract =
+      raw.meta?.rendererVersion === 'restaurant-menu-v2' ||
+      raw.meta?.rendererVersion === 'local-service-v2';
     const cleaned = sanitizeBlock(b, mode, industryVideoContract);
     if (cleaned) blocks.push(cleaned);
   }
@@ -449,9 +488,7 @@ export function sanitizeLandingPageSpec(
   }
 
   const metaIn =
-    raw.meta && typeof raw.meta === 'object'
-      ? (raw.meta as Record<string, unknown>)
-      : null;
+    raw.meta && typeof raw.meta === 'object' ? (raw.meta as Record<string, unknown>) : null;
   const fieldSources =
     metaIn?.fieldSources && typeof metaIn.fieldSources === 'object'
       ? (metaIn.fieldSources as Record<string, 'profile' | 'ai' | 'user'>)
@@ -459,13 +496,20 @@ export function sanitizeLandingPageSpec(
   const layoutRaw = metaIn?.layout;
   const layout =
     typeof layoutRaw === 'string' &&
-    ['classic', 'webinar', 'lead_gen', 'service', 'course', 'saas', 'product', 'local', 'agency'].includes(
-      layoutRaw,
-    )
+    [
+      'classic',
+      'webinar',
+      'lead_gen',
+      'service',
+      'course',
+      'saas',
+      'product',
+      'local',
+      'agency',
+    ].includes(layoutRaw)
       ? layoutRaw
       : undefined;
-  const category =
-    typeof metaIn?.category === 'string' ? metaIn.category.slice(0, 40) : undefined;
+  const category = typeof metaIn?.category === 'string' ? metaIn.category.slice(0, 40) : undefined;
   const galleryIn =
     metaIn?.gallery && typeof metaIn.gallery === 'object'
       ? (metaIn.gallery as Record<string, unknown>)
@@ -492,22 +536,20 @@ export function sanitizeLandingPageSpec(
   const gallery = galleryIn
     ? {
         thumbnail:
-          typeof galleryIn.thumbnail === 'string'
-            ? galleryIn.thumbnail.slice(0, 500)
-            : undefined,
+          typeof galleryIn.thumbnail === 'string' ? galleryIn.thumbnail.slice(0, 500) : undefined,
         previewLongImage:
           typeof galleryIn.previewLongImage === 'string'
             ? galleryIn.previewLongImage.slice(0, 500)
             : undefined,
         badges: Array.isArray(galleryIn.badges)
           ? galleryIn.badges
-              .filter((b): b is 'new' | 'popular' | 'high_conversion' =>
-                b === 'new' || b === 'popular' || b === 'high_conversion',
+              .filter(
+                (b): b is 'new' | 'popular' | 'high_conversion' =>
+                  b === 'new' || b === 'popular' || b === 'high_conversion',
               )
               .slice(0, 5)
           : undefined,
-        flowId:
-          typeof galleryIn.flowId === 'string' ? galleryIn.flowId.slice(0, 40) : undefined,
+        flowId: typeof galleryIn.flowId === 'string' ? galleryIn.flowId.slice(0, 40) : undefined,
         ...(architectureRecipe
           ? {
               architecture: {
@@ -589,7 +631,10 @@ export function sanitizeLandingPageSpec(
       : 0;
   const scopedCss =
     typeof metaIn?.scopedCss === 'string'
-      ? metaIn.scopedCss.replace(/<\/style/gi, '').slice(0, 20_000).trim()
+      ? metaIn.scopedCss
+          .replace(/<\/style/gi, '')
+          .slice(0, 20_000)
+          .trim()
       : '';
   const fontHref =
     typeof metaIn?.fontHref === 'string' &&
@@ -609,7 +654,9 @@ export function sanitizeLandingPageSpec(
   );
 
   const normalizedTokens = sanitizePersistedThemeTokens(tokensIn, preset, theme);
-  const chatbot = sanitizeLandingPageChatbotConfig((raw as { chatbot?: unknown }).chatbot, { mode });
+  const chatbot = sanitizeLandingPageChatbotConfig((raw as { chatbot?: unknown }).chatbot, {
+    mode,
+  });
 
   return {
     version: 1,
@@ -628,21 +675,45 @@ export function sanitizeLandingPageSpec(
       ? {
           meta: {
             fieldSources,
-            ...(metaIn.contentSource && typeof metaIn.contentSource === 'object' &&
-              ['sourceUrl', 'finalUrl'].every(key => {
-                const value = (metaIn.contentSource as Record<string, unknown>)[key];
-                try { const u = new URL(String(value)); return typeof value === 'string' && value.length <= 2000 && ['http:', 'https:'].includes(u.protocol) && !u.username && !u.password; } catch { return false; }
-              }) ? { contentSource: {
-                sourceUrl: String((metaIn.contentSource as Record<string, unknown>).sourceUrl),
-                finalUrl: String((metaIn.contentSource as Record<string, unknown>).finalUrl),
-                readAt: String((metaIn.contentSource as Record<string, unknown>).readAt || '').slice(0, 40),
-              } } : {}),
+            ...(metaIn.contentSource &&
+            typeof metaIn.contentSource === 'object' &&
+            ['sourceUrl', 'finalUrl'].every((key) => {
+              const value = (metaIn.contentSource as Record<string, unknown>)[key];
+              try {
+                const u = new URL(String(value));
+                return (
+                  typeof value === 'string' &&
+                  value.length <= 2000 &&
+                  ['http:', 'https:'].includes(u.protocol) &&
+                  !u.username &&
+                  !u.password
+                );
+              } catch {
+                return false;
+              }
+            })
+              ? {
+                  contentSource: {
+                    sourceUrl: String((metaIn.contentSource as Record<string, unknown>).sourceUrl),
+                    finalUrl: String((metaIn.contentSource as Record<string, unknown>).finalUrl),
+                    readAt: String(
+                      (metaIn.contentSource as Record<string, unknown>).readAt || '',
+                    ).slice(0, 40),
+                  },
+                }
+              : {}),
             profileAppliedAt:
               typeof metaIn.profileAppliedAt === 'string' ? metaIn.profileAppliedAt : null,
             lastAiAt: typeof metaIn.lastAiAt === 'string' ? metaIn.lastAiAt : null,
-            ...(typeof metaIn.aiGenerationId === 'string' ? { aiGenerationId: metaIn.aiGenerationId.slice(0, 120) } : {}),
-            ...(typeof metaIn.aiTemplateSlug === 'string' ? { aiTemplateSlug: metaIn.aiTemplateSlug.slice(0, 80) } : {}),
-            ...(metaIn.aiSource === 'ai' || metaIn.aiSource === 'fallback' ? { aiSource: metaIn.aiSource } : {}),
+            ...(typeof metaIn.aiGenerationId === 'string'
+              ? { aiGenerationId: metaIn.aiGenerationId.slice(0, 120) }
+              : {}),
+            ...(typeof metaIn.aiTemplateSlug === 'string'
+              ? { aiTemplateSlug: metaIn.aiTemplateSlug.slice(0, 80) }
+              : {}),
+            ...(metaIn.aiSource === 'ai' || metaIn.aiSource === 'fallback'
+              ? { aiSource: metaIn.aiSource }
+              : {}),
             ...(layout ? { layout: layout as NonNullable<LandingPageSpec['meta']>['layout'] } : {}),
             ...(category ? { category } : {}),
             ...(designFamily ? { designFamily } : {}),
@@ -650,7 +721,9 @@ export function sanitizeLandingPageSpec(
             ...(goldStandard ? { goldStandard } : {}),
             ...(architectureRecipe ? { architectureRecipe } : {}),
             ...(gallery ? { gallery } : {}),
-            ...(metaIn.templateCopyVersion === 'vi-VN-v1' ? { templateCopyVersion: 'vi-VN-v1' as const } : {}),
+            ...(metaIn.templateCopyVersion === 'vi-VN-v1'
+              ? { templateCopyVersion: 'vi-VN-v1' as const }
+              : {}),
             ...(typeof metaIn.rendererVersion === 'string' && metaIn.rendererVersion.trim()
               ? { rendererVersion: metaIn.rendererVersion.trim().slice(0, 80) }
               : {}),
@@ -669,7 +742,8 @@ export function sanitizeLandingPageSpec(
             ...(typeof metaIn.clientRevision === 'number' && Number.isFinite(metaIn.clientRevision)
               ? { clientRevision: Math.max(0, Math.floor(metaIn.clientRevision)) }
               : {}),
-            ...(typeof metaIn.lastAutosaveRequestId === 'string' && metaIn.lastAutosaveRequestId.trim()
+            ...(typeof metaIn.lastAutosaveRequestId === 'string' &&
+            metaIn.lastAutosaveRequestId.trim()
               ? { lastAutosaveRequestId: metaIn.lastAutosaveRequestId.trim().slice(0, 64) }
               : {}),
             ...(inlineTextStyles ? { inlineTextStyles } : {}),
@@ -722,8 +796,14 @@ function sanitizeElementFreeLayoutsMap(
     const safeKey = String(key).slice(0, 160);
     if (!safeKey || !val || typeof val !== 'object') continue;
     const s = val as Record<string, unknown>;
-    const x = typeof s.x === 'number' && Number.isFinite(s.x) ? Math.min(ELEMENT_FREE_MAX_X_PX, Math.max(-ELEMENT_FREE_MAX_X_PX, s.x)) : null;
-    const y = typeof s.y === 'number' && Number.isFinite(s.y) ? Math.min(ELEMENT_FREE_MAX_Y_PX, Math.max(-ELEMENT_FREE_MAX_Y_PX, s.y)) : null;
+    const x =
+      typeof s.x === 'number' && Number.isFinite(s.x)
+        ? Math.min(ELEMENT_FREE_MAX_X_PX, Math.max(-ELEMENT_FREE_MAX_X_PX, s.x))
+        : null;
+    const y =
+      typeof s.y === 'number' && Number.isFinite(s.y)
+        ? Math.min(ELEMENT_FREE_MAX_Y_PX, Math.max(-ELEMENT_FREE_MAX_Y_PX, s.y))
+        : null;
     if (x == null || y == null) continue;
     const cleaned: NonNullable<typeof out>[string] = { x, y };
     if (typeof s.width === 'number' && Number.isFinite(s.width)) {
@@ -891,7 +971,11 @@ export function sanitizeLandingPagePersistSpec(input: unknown): LandingPageSpec 
   return sanitizeLandingPageSpec(input, { mode: 'persist' });
 }
 
-function sanitizeBlock(input: unknown, mode: LandingPageSanitizeMode = 'persist', allowIndustryVideoPlaceholder = false): LandingPageBlock | null {
+function sanitizeBlock(
+  input: unknown,
+  mode: LandingPageSanitizeMode = 'persist',
+  allowIndustryVideoPlaceholder = false,
+): LandingPageBlock | null {
   if (!input || typeof input !== 'object') return null;
   const b = input as Record<string, unknown>;
   const type = b.type;
@@ -932,7 +1016,9 @@ function sanitizeBlock(input: unknown, mode: LandingPageSanitizeMode = 'persist'
   );
   const sectionPlacement = sanitizeSectionPlacement(b.sectionPlacement);
   const base = {
-    ...(typeof b.eyebrow === 'string' && b.eyebrow.trim() ? { eyebrow: clampText(b.eyebrow, 80, mode) } : {}),
+    ...(typeof b.eyebrow === 'string' && b.eyebrow.trim()
+      ? { eyebrow: clampText(b.eyebrow, 80, mode) }
+      : {}),
     ...(sectionPlacement ? { sectionPlacement } : {}),
     id,
     enabled,
@@ -949,7 +1035,13 @@ function sanitizeBlock(input: unknown, mode: LandingPageSanitizeMode = 'persist'
     ...(responsiveFreeLayout ? { responsiveFreeLayout } : {}),
   };
 
-  if (type === 'Hero' || type === 'CTA' || type === 'Guarantee' || type === 'Footer' || type === 'Header') {
+  if (
+    type === 'Hero' ||
+    type === 'CTA' ||
+    type === 'Guarantee' ||
+    type === 'Footer' ||
+    type === 'Header'
+  ) {
     const trustRaw = Array.isArray(b.trustPoints) ? b.trustPoints : [];
     const imageStyle = sanitizeImageStyle(b.imageStyle, mode);
     return {
@@ -1001,7 +1093,9 @@ function sanitizeBlock(input: unknown, mode: LandingPageSanitizeMode = 'persist'
       headline: clampText(b.headline ?? '', 200, mode),
       subheadline: clampText(b.subheadline ?? '', 400, mode),
       kicker: clampText(b.kicker ?? '', 80, mode) || undefined,
-      ...(typeof b.originalPrice === 'string' ? { originalPrice: clampText(b.originalPrice, 80, mode) } : {}),
+      ...(typeof b.originalPrice === 'string'
+        ? { originalPrice: clampText(b.originalPrice, 80, mode) }
+        : {}),
       ...(typeof b.price === 'string' ? { price: clampText(b.price, 80, mode) } : {}),
       ...(b.clockMode === 'offer' || b.clockMode === 'timer' ? { clockMode: b.clockMode } : {}),
       ...(typeof b.ctaLabel === 'string' ? { ctaLabel: clampText(b.ctaLabel, 60, mode) } : {}),
@@ -1048,13 +1142,18 @@ function sanitizeBlock(input: unknown, mode: LandingPageSanitizeMode = 'persist'
       plans: plansIn.slice(0, 6).map((p) => {
         const plan = (p && typeof p === 'object' ? p : {}) as Record<string, unknown>;
         const features = Array.isArray(plan.features)
-          ? plan.features.map((f) => clampText(f, 120, mode)).filter(Boolean).slice(0, 12)
+          ? plan.features
+              .map((f) => clampText(f, 120, mode))
+              .filter(Boolean)
+              .slice(0, 12)
           : [];
         return withNestedFreeLayout(plan, {
           id: clampText(plan.id ?? uid('plan'), 64, 'persist'),
           name: clampText(plan.name ?? 'Gói', 80, mode),
           price: clampText(plan.price ?? '', 80, mode),
-          ...(typeof plan.originalPrice === 'string' ? { originalPrice: clampText(plan.originalPrice, 80, mode) } : {}),
+          ...(typeof plan.originalPrice === 'string'
+            ? { originalPrice: clampText(plan.originalPrice, 80, mode) }
+            : {}),
           period: clampText(plan.period ?? '', 40, mode),
           features,
           ctaLabel: clampText(plan.ctaLabel ?? 'Chọn gói', 60, mode),
@@ -1196,13 +1295,17 @@ function sanitizeBlock(input: unknown, mode: LandingPageSanitizeMode = 'persist'
             : undefined;
         return {
           id: clampText(row.id ?? uid('f'), 64, 'persist'),
-          name: clampText(row.name ?? 'field', 40, 'persist').replace(/[^a-zA-Z0-9_]/g, '_') || 'field',
+          name:
+            clampText(row.name ?? 'field', 40, 'persist').replace(/[^a-zA-Z0-9_]/g, '_') || 'field',
           label: clampText(row.label ?? 'Field', 80, mode),
           fieldType,
           required: row.required === true,
           placeholder: clampText(row.placeholder ?? '', 120, mode),
           options: Array.isArray(row.options)
-            ? row.options.map((o) => clampText(o, 80, mode)).filter(Boolean).slice(0, 30)
+            ? row.options
+                .map((o) => clampText(o, 80, mode))
+                .filter(Boolean)
+                .slice(0, 30)
             : undefined,
           ...(optionsLayout ? { optionsLayout } : {}),
         };
@@ -1267,9 +1370,10 @@ export function duplicateBlock(block: LandingPageBlock): LandingPageBlock {
     for (const name of ['items', 'plans', 'fields'] as const) {
       const before = (block as unknown as Record<string, unknown>)[name];
       const after = copy[name];
-      if (Array.isArray(before) && Array.isArray(after)) before.forEach((row, index) => {
-        if (row.id && after[index]?.id) ids.set(row.id, after[index].id);
-      });
+      if (Array.isArray(before) && Array.isArray(after))
+        before.forEach((row, index) => {
+          if (row.id && after[index]?.id) ids.set(row.id, after[index].id);
+        });
     }
     copy.style = { ...copy.style, lpMotion: remapLandingPageMotion(copy.style.lpMotion, ids) };
   }
@@ -1300,7 +1404,7 @@ export function duplicateLandingPageNestedItem<T extends { id: string }>(item: T
 export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingPageSpec {
   const raw = JSON.parse(JSON.stringify(input)) as LandingPageSpec;
   const idMap = new Map<string, string>();
-  const hasSectionElements = raw.blocks.some(b => Boolean(b.sectionPlacement));
+  const hasSectionElements = raw.blocks.some((b) => Boolean(b.sectionPlacement));
   const blocks = (raw.blocks || []).map((block) => {
     const id = uid(block.type.toLowerCase());
     idMap.set(block.id, id);
@@ -1308,21 +1412,24 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
     if (Array.isArray(next.items)) {
       next.items = next.items.map((row: { id?: string } & Record<string, unknown>) => {
         const nestedId = uid('item');
-        if ((isVersionedLandingPageCanvasSpec(raw) || hasSectionElements) && row.id) idMap.set(row.id, nestedId);
+        if ((isVersionedLandingPageCanvasSpec(raw) || hasSectionElements) && row.id)
+          idMap.set(row.id, nestedId);
         return { ...row, id: nestedId };
       });
     }
     if (Array.isArray(next.plans)) {
       next.plans = next.plans.map((row: { id?: string } & Record<string, unknown>) => {
         const nestedId = uid('plan');
-        if ((isVersionedLandingPageCanvasSpec(raw) || hasSectionElements) && row.id) idMap.set(row.id, nestedId);
+        if ((isVersionedLandingPageCanvasSpec(raw) || hasSectionElements) && row.id)
+          idMap.set(row.id, nestedId);
         return { ...row, id: nestedId };
       });
     }
     if (Array.isArray(next.fields)) {
       next.fields = next.fields.map((row: { id?: string } & Record<string, unknown>) => {
         const nestedId = uid('fld');
-        if ((isVersionedLandingPageCanvasSpec(raw) || hasSectionElements) && row.id) idMap.set(row.id, nestedId);
+        if ((isVersionedLandingPageCanvasSpec(raw) || hasSectionElements) && row.id)
+          idMap.set(row.id, nestedId);
         return { ...row, id: nestedId };
       });
     }
@@ -1331,11 +1438,15 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
       for (const name of ['items', 'plans', 'fields'] as const) {
         const before = (block as unknown as Record<string, unknown>)[name];
         const after = next[name];
-        if (Array.isArray(before) && Array.isArray(after)) before.forEach((row, index) => {
-          if (row.id && after[index]?.id) localIds.set(row.id, after[index].id);
-        });
+        if (Array.isArray(before) && Array.isArray(after))
+          before.forEach((row, index) => {
+            if (row.id && after[index]?.id) localIds.set(row.id, after[index].id);
+          });
       }
-      next.style = { ...next.style, lpMotion: remapLandingPageMotion(next.style.lpMotion, localIds) };
+      next.style = {
+        ...next.style,
+        lpMotion: remapLandingPageMotion(next.style.lpMotion, localIds),
+      };
     }
     return next as LandingPageBlock;
   });
@@ -1345,11 +1456,21 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
     block.sectionPlacement = {
       ...p,
       sectionId: idMap.get(p.sectionId) || p.sectionId,
-      anchor: p.anchor.kind === 'end' ? p.anchor : {
-        ...p.anchor,
-        blockId: idMap.get(p.anchor.blockId) || p.anchor.blockId,
-        ...(p.anchor.kind === 'field' ? { field: p.anchor.field.replace(/:([^:]+)$/, (full, id) => ':' + (idMap.get(id) || id)) } : {}),
-      },
+      anchor:
+        p.anchor.kind === 'end'
+          ? p.anchor
+          : {
+              ...p.anchor,
+              blockId: idMap.get(p.anchor.blockId) || p.anchor.blockId,
+              ...(p.anchor.kind === 'field'
+                ? {
+                    field: p.anchor.field.replace(
+                      /:([^:]+)$/,
+                      (full, id) => ':' + (idMap.get(id) || id),
+                    ),
+                  }
+                : {}),
+            },
     };
   }
   const meta = raw.meta ? { ...raw.meta } : undefined;
@@ -1359,11 +1480,27 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
   if (meta && 'lastAutosaveRequestId' in meta) {
     delete (meta as { lastAutosaveRequestId?: string }).lastAutosaveRequestId;
   }
-  if(hasSectionElements && meta){
-    const bag=meta as Record<string,unknown>;
-    for(const name of ['inlineTextStyles','elementFreeLayouts','elementHidden','elementLocked','responsiveInlineTextStyles','fieldSources']){
-      const map=bag[name];
-      if(map && typeof map==='object' && !Array.isArray(map))bag[name]=Object.fromEntries(Object.entries(map).map(([key,value])=>[key.split(/(::|:|\.)/).map(part=>idMap.get(part)||part).join(''),value]));
+  if (hasSectionElements && meta) {
+    const bag = meta as Record<string, unknown>;
+    for (const name of [
+      'inlineTextStyles',
+      'elementFreeLayouts',
+      'elementHidden',
+      'elementLocked',
+      'responsiveInlineTextStyles',
+      'fieldSources',
+    ]) {
+      const map = bag[name];
+      if (map && typeof map === 'object' && !Array.isArray(map))
+        bag[name] = Object.fromEntries(
+          Object.entries(map).map(([key, value]) => [
+            key
+              .split(/(::|:|\.)/)
+              .map((part) => idMap.get(part) || part)
+              .join(''),
+            value,
+          ]),
+        );
     }
   }
   if (meta && Array.isArray(meta.htmlSections)) {
@@ -1372,14 +1509,23 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
       blockId: idMap.get(row.blockId) || row.blockId,
     }));
   }
-  return sanitizeLandingPagePersistSpec(remapAgencyPortfolioCloneIds({
-    ...raw,
-    blocks,
-    ...(meta ? { meta } : {}),
-  }, idMap));
+  return sanitizeLandingPagePersistSpec(
+    remapAgencyPortfolioCloneIds(
+      {
+        ...raw,
+        blocks,
+        ...(meta ? { meta } : {}),
+      },
+      idMap,
+    ),
+  );
 }
 
-export function reorderBlocks(blocks: LandingPageBlock[], from: number, to: number): LandingPageBlock[] {
+export function reorderBlocks(
+  blocks: LandingPageBlock[],
+  from: number,
+  to: number,
+): LandingPageBlock[] {
   if (from < 0 || to < 0 || from >= blocks.length || to >= blocks.length || from === to) {
     return blocks;
   }

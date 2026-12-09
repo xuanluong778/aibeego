@@ -72,7 +72,8 @@ export function resolveConsultingPremiumStandard(
   architectureId: string | undefined,
 ): ConsultingPremiumStandard | undefined {
   return (
-    resolveConsultingGoldStandard(architectureId) || resolveConsultingDirectionStandard(architectureId)
+    resolveConsultingGoldStandard(architectureId) ||
+    resolveConsultingDirectionStandard(architectureId)
   );
 }
 
@@ -189,12 +190,7 @@ export const CONSULTING_DIRECTION_BLOCK_VARIANTS: Record<
 };
 
 export type ConsultingSectionTone =
-  | 'executive'
-  | 'corporate'
-  | 'warm'
-  | 'surface'
-  | 'accent'
-  | 'canvas';
+  'executive' | 'corporate' | 'warm' | 'surface' | 'accent' | 'canvas';
 
 function consultingGoldSectionToneInner(
   gold: ConsultingGoldStandard,

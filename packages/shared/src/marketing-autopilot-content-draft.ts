@@ -303,11 +303,7 @@ function buildLandingIdea(
         '2. Phác đồ cá nhân — giải thích kỳ vọng thực tế',
         '3. Theo dõi tiến triển — điều chỉnh khi cần',
       ]
-    : [
-        '1. Tư vấn & làm rõ nhu cầu',
-        '2. Phác đồ / báo giá minh bạch',
-        '3. Theo dõi sau dịch vụ',
-      ];
+    : ['1. Tư vấn & làm rõ nhu cầu', '2. Phác đồ / báo giá minh bạch', '3. Theo dõi sau dịch vụ'];
   const faq = melasma
     ? '• Một liệu trình bao lâu? — Tùy mức độ nám, thường vài tuần đến vài tháng.\n• Có cam kết hết hẳn không? — Không. Chúng tôi tập trung cải thiện có kiểm soát và theo dõi.'
     : '• Thời gian thực hiện? — Tùy gói và tình trạng cá nhân.\n• Cam kết kết quả? — Không cam kết tuyệt đối; hiệu quả phụ thuộc cơ địa và phối hợp của khách.';
@@ -466,7 +462,9 @@ function buildChatbotIdea(
 
   return {
     index: idx,
-    title: melasma ? 'Chatbot: Tư vấn nám & đặt lịch tự động' : `Chatbot: Tư vấn ${product} & đặt lịch`,
+    title: melasma
+      ? 'Chatbot: Tư vấn nám & đặt lịch tự động'
+      : `Chatbot: Tư vấn ${product} & đặt lịch`,
     hook: `Tư vấn ${product} — 3 câu hỏi, 2 phút`,
     customerInsight: pain,
     angle: 'Qualify lead nhanh → đặt lịch, không hứa kết quả tuyệt đối',
@@ -618,7 +616,9 @@ export function formatAutopilotContentBundleScript(bundle: AutopilotContentDraft
     '---',
     '',
   ];
-  const body = bundle.ideas.map((idea) => formatAutopilotContentIdeaMarkdown(idea)).join('\n\n---\n\n');
+  const body = bundle.ideas
+    .map((idea) => formatAutopilotContentIdeaMarkdown(idea))
+    .join('\n\n---\n\n');
   const footer = [
     '',
     '---',
@@ -630,7 +630,9 @@ export function formatAutopilotContentBundleScript(bundle: AutopilotContentDraft
   return header.join('\n') + body + footer.join('\n');
 }
 
-export function parseAutopilotContentBundleFromScript(script: string): AutopilotContentDraftBundle | null {
+export function parseAutopilotContentBundleFromScript(
+  script: string,
+): AutopilotContentDraftBundle | null {
   const match = script.match(/<!-- AUTOPILOT_CONTENT_BUNDLE_JSON\s*([\s\S]*?)\s*-->/);
   if (!match?.[1]) return null;
   try {

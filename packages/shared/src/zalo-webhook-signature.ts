@@ -34,7 +34,10 @@ export function extractZaloMacHex(signature: string): string {
   const macMatch = /^mac\s*=\s*(.+)$/i.exec(provided);
   if (macMatch?.[1]) return macMatch[1].trim().toLowerCase();
   if (/^sha256=/i.test(provided)) {
-    return provided.slice(provided.indexOf('=') + 1).trim().toLowerCase();
+    return provided
+      .slice(provided.indexOf('=') + 1)
+      .trim()
+      .toLowerCase();
   }
   return provided.toLowerCase();
 }
@@ -59,7 +62,12 @@ export function verifyZaloWebhookSignature(params: VerifyZaloWebhookSignaturePar
   const providedHex = extractZaloMacHex(signature);
   if (!/^[0-9a-f]{64}$/.test(providedHex)) return false;
 
-  if (appId && params.timestamp !== undefined && params.timestamp !== null && `${params.timestamp}` !== '') {
+  if (
+    appId &&
+    params.timestamp !== undefined &&
+    params.timestamp !== null &&
+    `${params.timestamp}` !== ''
+  ) {
     const expectedOfficial = buildZaloWebhookMacHex({
       appId,
       rawBody: params.rawBody,

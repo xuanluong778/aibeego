@@ -115,7 +115,7 @@ export function mergeLandingPageAiBrief(
 /** Media is rendered only, never fetched by this module. Server also DNS-checks external sources. */
 export function safeLandingPageAiMedia(raw: string | null | undefined): string | null {
   const value = (raw || '').trim();
-  if (/^\/(?:uploads|landing-pages|brand)\/[\w/%.?=&+\-]+$/i.test(value)) return value;
+  if (/^\/(?:uploads|landing-pages|brand)\/[\w/%.?=&+-]+$/i.test(value)) return value;
   try {
     const url = new URL(value);
     if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
@@ -175,13 +175,25 @@ export function prepareLandingPageAiPlan(
   if (!blocks.some((block) => block.type === 'Hero')) {
     const header = blocks.findIndex((block) => block.type === 'Header');
     blocks.splice(header < 0 ? 0 : header + 1, 0, {
-      id: 'ai-hero', type: 'Hero', enabled: true,
-      variant: image ? 'split-left' : 'minimal-copy', spacing: 'lg',
-      headline: '', subheadline: '', ctaLabel: '', ctaUrl: '',
+      id: 'ai-hero',
+      type: 'Hero',
+      enabled: true,
+      variant: image ? 'split-left' : 'minimal-copy',
+      spacing: 'lg',
+      headline: '',
+      subheadline: '',
+      ctaLabel: '',
+      ctaUrl: '',
     });
   }
-  if (safeLandingPageAiMedia(brief.logoUrl) && !blocks.some(block => block.type === 'Header')) {
-    blocks.unshift({ id: 'ai-brand-header', type: 'Header', enabled: true, variant: 'minimal', spacing: 'sm' });
+  if (safeLandingPageAiMedia(brief.logoUrl) && !blocks.some((block) => block.type === 'Header')) {
+    blocks.unshift({
+      id: 'ai-brand-header',
+      type: 'Header',
+      enabled: true,
+      variant: 'minimal',
+      spacing: 'sm',
+    });
   }
   if (!blocks.some((b) => b.type === 'LeadForm')) {
     const position = blocks.findIndex((b) => b.type === 'Footer');
@@ -371,8 +383,13 @@ function reconcileLandingPageAiSections(raw: unknown, plan: LandingPageAiPlan) {
   const sections: unknown[] = [];
   for (const block of plan.blocks) {
     const matches = page.sections.filter((entry): entry is Record<string, unknown> =>
-      Boolean(entry && typeof entry === 'object' &&
-        (entry as any).id === block.id && (entry as any).type === block.type));
+      Boolean(
+        entry &&
+        typeof entry === 'object' &&
+        (entry as any).id === block.id &&
+        (entry as any).type === block.type,
+      ),
+    );
     if (!matches.length) continue;
     if (matches.length > 1) {
       const signatures = matches.map((entry) => {
@@ -395,13 +412,19 @@ export function validateLandingPageAiContent(
   const reconciled = reconcileLandingPageAiSections(raw, plan);
   const parsed = landingPageAiPageContentSchema.safeParse(reconciled.raw);
   if (!parsed.success) {
-    throw new LandingPageAiContentValidationError([...reconciled.issues, ...parsed.error.issues.map((issue) => ({
-      code: `AI_SCHEMA_${issue.code.toUpperCase()}`, path: issue.path.join('.') || 'page',
-    }))]);
+    throw new LandingPageAiContentValidationError([
+      ...reconciled.issues,
+      ...parsed.error.issues.map((issue) => ({
+        code: `AI_SCHEMA_${issue.code.toUpperCase()}`,
+        path: issue.path.join('.') || 'page',
+      })),
+    ]);
   }
   const content = parsed.data;
   const issues: LandingPageAiContentIssue[] = [...reconciled.issues];
-  const invalid = (code: string, path: string) => { issues.push({ code, path }); };
+  const invalid = (code: string, path: string) => {
+    issues.push({ code, path });
+  };
   const ids = new Set(content.sections.map((s) => s.id));
   if (ids.size !== plan.blocks.length || content.sections.length !== plan.blocks.length)
     invalid('AI_SECTION_COUNT_MISMATCH', 'sections');
@@ -423,7 +446,10 @@ export function validateLandingPageAiContent(
   const phrases = new Set<string>();
   for (const block of plan.blocks) {
     const section = content.sections.find((s) => s.id === block.id && s.type === block.type);
-    if (!section) { invalid('AI_SECTION_MISSING', block.id); continue; }
+    if (!section) {
+      invalid('AI_SECTION_MISSING', block.id);
+      continue;
+    }
     if (
       ['Benefits', 'Features', 'Product', 'Process', 'Gallery'].includes(block.type) &&
       !section.items.length
@@ -481,11 +507,17 @@ export function validateLandingPageAiContent(
     const value = content[field];
     if (LP_INTERNAL_COPY_PATTERN.test(value) || LP_PLACEHOLDER_PATTERN.test(value))
       invalid('AI_INVALID_SEO', field);
-    for (const match of value.matchAll(/\d[\d.,]*\s*(?:%|₫|đồng|vnđ|vnd|usd|triệu|tỷ|sao|ngày|giờ|năm|khách hàng|học viên)/gi)) {
-      if (!facts.includes(match[0].toLowerCase())) invalid(`AI_UNSUPPORTED_SEO_NUMBER:${match[0]}`, field);
+    for (const match of value.matchAll(
+      /\d[\d.,]*\s*(?:%|₫|đồng|vnđ|vnd|usd|triệu|tỷ|sao|ngày|giờ|năm|khách hàng|học viên)/gi,
+    )) {
+      if (!facts.includes(match[0].toLowerCase()))
+        invalid(`AI_UNSUPPORTED_SEO_NUMBER:${match[0]}`, field);
     }
-    for (const match of value.matchAll(/miễn phí|hoàn tiền|bảo hành|chứng nhận|chứng chỉ|đảm bảo|cam kết|đã phục vụ|ISO\s*\d*|FDA/gi)) {
-      if (!facts.includes(match[0].toLowerCase())) invalid(`AI_UNSUPPORTED_SEO_CLAIM:${match[0]}`, field);
+    for (const match of value.matchAll(
+      /miễn phí|hoàn tiền|bảo hành|chứng nhận|chứng chỉ|đảm bảo|cam kết|đã phục vụ|ISO\s*\d*|FDA/gi,
+    )) {
+      if (!facts.includes(match[0].toLowerCase()))
+        invalid(`AI_UNSUPPORTED_SEO_CLAIM:${match[0]}`, field);
     }
   }
   if (issues.length) throw new LandingPageAiContentValidationError(issues);
@@ -494,7 +526,13 @@ export function validateLandingPageAiContent(
 
 function formFields(goal: string, category: string, id: string) {
   const fields = [
-    { id: `${id.slice(0, 48)}-name`, name: 'name', label: 'Họ tên', fieldType: 'text' as const, required: true },
+    {
+      id: `${id.slice(0, 48)}-name`,
+      name: 'name',
+      label: 'Họ tên',
+      fieldType: 'text' as const,
+      required: true,
+    },
   ];
   const contact = goal === 'signup' || goal === 'event' || category === 'saas' ? 'email' : 'phone';
   return [
@@ -527,10 +565,11 @@ export function assembleLandingPageAiDraft(
     const tone =
       original.type === 'CTA' || original.type === 'Footer'
         ? 'dark'
-        : original.type === 'LeadForm' ? 'editorial'
-        : index % 2
-          ? 'canvas'
-          : 'surface';
+        : original.type === 'LeadForm'
+          ? 'editorial'
+          : index % 2
+            ? 'canvas'
+            : 'surface';
     const base = {
       id: original.id,
       type: original.type,
@@ -540,10 +579,11 @@ export function assembleLandingPageAiDraft(
       background:
         tone === 'dark'
           ? '#0F172A'
-          : tone === 'editorial' ? '#F8FAFC'
-          : tone === 'canvas'
-            ? 'var(--lp-canvas, var(--lp-bg))'
-            : 'var(--lp-surface)',
+          : tone === 'editorial'
+            ? '#F8FAFC'
+            : tone === 'canvas'
+              ? 'var(--lp-canvas, var(--lp-bg))'
+              : 'var(--lp-surface)',
       style: {
         color: tone === 'dark' ? '#F8FAFC' : undefined,
         lpSectionTone: tone,

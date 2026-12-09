@@ -95,7 +95,11 @@ export type LandingPageInlineAiRequest = z.infer<typeof landingPageInlineAiReque
 
 export const landingPageInlineAiResultSchema = z.object({
   schemaVersion: z.literal('landing-page-inline-ai.v1'),
-  options: z.tuple([z.string().min(1).max(2000), z.string().min(1).max(2000), z.string().min(1).max(2000)]),
+  options: z.tuple([
+    z.string().min(1).max(2000),
+    z.string().min(1).max(2000),
+    z.string().min(1).max(2000),
+  ]),
   mode: z.enum(['ai', 'fallback']),
   fieldKind: z.enum(LANDING_PAGE_INLINE_AI_FIELD_KINDS),
   action: z.enum(LANDING_PAGE_INLINE_AI_ACTIONS),
@@ -159,10 +163,7 @@ export function buildInlineAiPrompt(input: {
 }): string {
   const goal = LANDING_PAGE_AI_GOAL_LABELS[input.pageGoal] || input.pageGoal;
   const actionLabel = LANDING_PAGE_INLINE_AI_ACTION_LABELS[input.action];
-  const brand =
-    input.profile?.brandName?.trim() ||
-    input.profile?.companyName?.trim() ||
-    '';
+  const brand = input.profile?.brandName?.trim() || input.profile?.companyName?.trim() || '';
   const industry = input.profile?.industry?.trim() || '';
   const lines = [
     'Bạn là copywriter landing page tiếng Việt.',
@@ -198,7 +199,12 @@ export function buildInlineAiPrompt(input: {
 }
 
 function clampOpt(s: string, max = 400): string {
-  return s.replace(/<[^>]+>/g, '').trim().slice(0, max) || 'Gợi ý mẫu';
+  return (
+    s
+      .replace(/<[^>]+>/g, '')
+      .trim()
+      .slice(0, max) || 'Gợi ý mẫu'
+  );
 }
 
 /** Deterministic fallback — never invent fake testimonials. */
@@ -217,8 +223,13 @@ export function buildFallbackInlineAiOptions(input: {
     try {
       const parsed = JSON.parse(input.blockContext || '{}');
       if (parsed && typeof parsed === 'object') setup = parsed;
-    } catch { /* Generic greeting when context is unavailable. */ }
-    const name = clampOpt(setup.displayName || setup.businessName || input.brandName || 'trợ lý tư vấn', 80);
+    } catch {
+      /* Generic greeting when context is unavailable. */
+    }
+    const name = clampOpt(
+      setup.displayName || setup.businessName || input.brandName || 'trợ lý tư vấn',
+      80,
+    );
     const services = setup.mainServices ? ` về ${clampOpt(setup.mainServices, 140)}` : '';
     return [
       `Xin chào! ${name} có thể hỗ trợ bạn${services}. Bạn đang cần tư vấn điều gì?`,
@@ -242,7 +253,9 @@ export function buildFallbackInlineAiOptions(input: {
   const base = raw || `${brand} — giải pháp phù hợp nhu cầu của bạn`;
   const short = clampOpt(base.split(/[.!?。]/).filter(Boolean)[0] || base, 120);
   const engaging = clampOpt(
-    raw ? `${base} — trải nghiệm khác biệt ngay hôm nay` : `Khám phá ${brand}: lợi ích rõ ràng, dễ bắt đầu`,
+    raw
+      ? `${base} — trải nghiệm khác biệt ngay hôm nay`
+      : `Khám phá ${brand}: lợi ích rõ ràng, dễ bắt đầu`,
   );
   const conversion = clampOpt(
     input.fieldKind === 'ctaLabel'
@@ -260,7 +273,11 @@ export function buildFallbackInlineAiOptions(input: {
 
   switch (input.action) {
     case 'shorter':
-      return [short, clampOpt(short.slice(0, Math.max(24, Math.floor(short.length * 0.7))), 100), clampOpt(`${brand}: ${short}`, 100)];
+      return [
+        short,
+        clampOpt(short.slice(0, Math.max(24, Math.floor(short.length * 0.7))), 100),
+        clampOpt(`${brand}: ${short}`, 100),
+      ];
     case 'clearer':
       return [
         clampOpt(raw ? `${short}.` : `Giải pháp rõ ràng từ ${brand}`),
@@ -268,7 +285,11 @@ export function buildFallbackInlineAiOptions(input: {
         clampOpt(pro),
       ];
     case 'more_engaging':
-      return [engaging, clampOpt(`${short} — bắt đầu hôm nay`), clampOpt(`Vì sao chọn ${brand}? ${short}`)];
+      return [
+        engaging,
+        clampOpt(`${short} — bắt đầu hôm nay`),
+        clampOpt(`Vì sao chọn ${brand}? ${short}`),
+      ];
     case 'more_conversion':
       return [
         conversion,
@@ -276,9 +297,17 @@ export function buildFallbackInlineAiOptions(input: {
         clampOpt(`Chỉ còn vài bước để trải nghiệm ${brand}`),
       ];
     case 'more_professional':
-      return [pro, clampOpt(`${brand} cung cấp giải pháp rõ ràng, đo lường được.`), clampOpt(`Chất lượng ổn định — ${short}`)];
+      return [
+        pro,
+        clampOpt(`${brand} cung cấp giải pháp rõ ràng, đo lường được.`),
+        clampOpt(`Chất lượng ổn định — ${short}`),
+      ];
     case 'more_friendly':
-      return [friendly, clampOpt(`Xin chào! ${short}`), clampOpt(`Hãy để ${brand} hỗ trợ bạn một cách nhẹ nhàng.`)];
+      return [
+        friendly,
+        clampOpt(`Xin chào! ${short}`),
+        clampOpt(`Hãy để ${brand} hỗ trợ bạn một cách nhẹ nhàng.`),
+      ];
     case 'fix_spelling':
       return [clampOpt(base), clampOpt(base.replace(/\s{2,}/g, ' ')), short];
     case 'rewrite':
@@ -338,9 +367,7 @@ export function sanitizeInlineAiTrustOptions(
 
   const scrub = (text: string): string => {
     let out = text;
-    out = out.replace(phoneRe, (m) =>
-      allowedPhones.has(m.replace(/\s+/g, '')) ? m : '[hotline]',
-    );
+    out = out.replace(phoneRe, (m) => (allowedPhones.has(m.replace(/\s+/g, '')) ? m : '[hotline]'));
     if (!priceRe.test(allowed)) out = out.replace(priceRe, '[giá]');
     priceRe.lastIndex = 0;
     if (!pctRe.test(allowed)) out = out.replace(pctRe, '');
@@ -360,10 +387,7 @@ export function sanitizeInlineAiTrustOptions(
       if (!/\[/.test(t) && !/Tên khách/i.test(t)) {
         t = `[Tên khách] — “${t.replace(/^["“]|["”]$/g, '').slice(0, 120)}”`;
       }
-      t = t.replace(
-        /\b(Anh|Chị|Mr\.|Mrs\.|Ms\.)\s+[A-ZÀ-Ỵ][\wÀ-ỹ]{1,20}\b/g,
-        '[Tên khách]',
-      );
+      t = t.replace(/\b(Anh|Chị|Mr\.|Mrs\.|Ms\.)\s+[A-ZÀ-Ỵ][\wÀ-ỹ]{1,20}\b/g, '[Tên khách]');
     }
     return clampOpt(t || `Gợi ý ${i + 1}`, 2000);
   }) as [string, string, string];
@@ -429,14 +453,22 @@ export function validateInlineAiOptions(
   if (list.length < 3) return null;
 
   const maxLen =
-    ctx.fieldKind === 'chatbot.greeting' ? 500
-    : ctx.fieldKind === 'ctaLabel' || ctx.fieldKind === 'item.author' || ctx.fieldKind === 'item.role'
-      ? 80
-      : ctx.fieldKind === 'headline' || ctx.fieldKind === 'item.title'
-        ? 160
-        : 600;
+    ctx.fieldKind === 'chatbot.greeting'
+      ? 500
+      : ctx.fieldKind === 'ctaLabel' ||
+          ctx.fieldKind === 'item.author' ||
+          ctx.fieldKind === 'item.role'
+        ? 80
+        : ctx.fieldKind === 'headline' || ctx.fieldKind === 'item.title'
+          ? 160
+          : 600;
   const minLen = ctx.action === 'shorter' ? 2 : 2;
-  list = list.map((t) => t.replace(/<[^>]+>/g, '').trim().slice(0, maxLen));
+  list = list.map((t) =>
+    t
+      .replace(/<[^>]+>/g, '')
+      .trim()
+      .slice(0, maxLen),
+  );
   if (list.some((t) => t.length < minLen)) return null;
 
   // Deduplicate near-identical options
@@ -453,7 +485,9 @@ export function validateInlineAiOptions(
     unique.push(clampOpt(`${seed}`.slice(0, Math.max(8, Math.floor(seed.length * 0.85)))));
   }
 
-  const allowed = [ctx.currentContent || '', ctx.blockContext || '', ctx.cardTitle || ''].join('\n');
+  const allowed = [ctx.currentContent || '', ctx.blockContext || '', ctx.cardTitle || ''].join(
+    '\n',
+  );
   const scrubbed = unique.slice(0, 3).map((t) => {
     const novel = extractNovelFacts(t, allowed);
     if (novel.length) {

@@ -8,10 +8,7 @@ import { createOrReuseCustomerSsot } from './customer-360-write';
 import { enqueueCustomerOutboxEvent } from './customer-360-outbox';
 import { claimCustomerIdentity } from './customer-360-identities';
 import { normalizeCustomerEmail, normalizeCustomerPhone } from './customer-normalize.util';
-import {
-  CUSTOMER_SOURCE,
-  normalizeCustomerSource,
-} from './customer-source.util';
+import { CUSTOMER_SOURCE, normalizeCustomerSource } from './customer-source.util';
 
 /** Tag used by E2E scripts — excluded from live CRM lists / campaign audiences. */
 export const CUSTOMER_360_TEST_TAG = '__c360_e2e__';
@@ -75,8 +72,7 @@ export async function resolveCustomerForIngress(
     return { customer: null, outcome: 'skipped', outboxIds: [] };
   }
 
-  const canonicalSource =
-    normalizeCustomerSource(input.source) ?? input.source?.trim() ?? null;
+  const canonicalSource = normalizeCustomerSource(input.source) ?? input.source?.trim() ?? null;
 
   const result = await createOrReuseCustomerSsot(tx, {
     organizationId: input.organizationId,
@@ -162,9 +158,7 @@ export async function resolveCustomerForIngress(
 
   if (input.messaging?.externalUserId) {
     const kind =
-      input.messaging.kind === 'ZALO'
-        ? CustomerIdentityKind.ZALO
-        : CustomerIdentityKind.FACEBOOK;
+      input.messaging.kind === 'ZALO' ? CustomerIdentityKind.ZALO : CustomerIdentityKind.FACEBOOK;
     await claimCustomerIdentity(tx, {
       organizationId: input.organizationId,
       customerId: row.id,
@@ -232,7 +226,9 @@ export async function linkMessagingIdentityToCustomerByPhone(
     // With a verified phone (Zalo or Messenger), resolve via SSOT ingress.
     const resolved = await resolveCustomerForIngress(tx, {
       organizationId,
-      name: identity.displayName?.trim() || (messagingKind === 'ZALO' ? 'Khách Zalo' : 'Khách Messenger'),
+      name:
+        identity.displayName?.trim() ||
+        (messagingKind === 'ZALO' ? 'Khách Zalo' : 'Khách Messenger'),
       phone: identity.phoneRaw || phone,
       source: messagingKind === 'ZALO' ? CUSTOMER_SOURCE.ZALO : CUSTOMER_SOURCE.MESSENGER,
       messaging: {
@@ -248,8 +244,7 @@ export async function linkMessagingIdentityToCustomerByPhone(
     await claimCustomerIdentity(prisma, {
       organizationId,
       customerId: customer.id,
-      kind:
-        identity.channel === 'ZALO' ? CustomerIdentityKind.ZALO : CustomerIdentityKind.FACEBOOK,
+      kind: identity.channel === 'ZALO' ? CustomerIdentityKind.ZALO : CustomerIdentityKind.FACEBOOK,
       valueNormalized: identity.externalUserId,
       valueRaw: identity.externalUserId,
       channelAccountRef: channelRef,

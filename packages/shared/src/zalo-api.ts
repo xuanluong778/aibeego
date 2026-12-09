@@ -186,7 +186,9 @@ export async function listZaloZbsTemplates(params: {
   return data.data ?? [];
 }
 
-export function mapZaloTemplateApprovalStatus(status: string): 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' {
+export function mapZaloTemplateApprovalStatus(
+  status: string,
+): 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' {
   const s = status.trim().toUpperCase();
   if (s.includes('APPROV') || s === 'ENABLE' || s === 'ACTIVE') return 'APPROVED';
   if (s.includes('REJECT') || s === 'DISABLE') return 'REJECTED';
@@ -285,9 +287,10 @@ export async function fetchZaloUserProfile(params: {
         d.avatars && typeof d.avatars === 'object'
           ? String(d.avatars['240'] || d.avatars['120'] || Object.values(d.avatars)[0] || '').trim()
           : '';
-      const avatarUrl = String(d.avatar || avatarFromMap || '')
-        .trim()
-        .slice(0, 2000) || null;
+      const avatarUrl =
+        String(d.avatar || avatarFromMap || '')
+          .trim()
+          .slice(0, 2000) || null;
       const isFollowerRaw = d.is_follower;
       const isFollower =
         isFollowerRaw === true ||
@@ -337,7 +340,7 @@ export function isWeakZaloDisplayName(name: string | null | undefined): boolean 
   if (/^khách\s*zalo\b/i.test(n)) return true;
   if (/^khách\s*digi\b/i.test(n)) return true;
   if (/^khách\s*messenger\b/i.test(n)) return true;
-  if (/^zalo\s*[….\-]/i.test(n)) return true;
+  if (/^zalo\s*[….-]/i.test(n)) return true;
   if (/^psid\b/i.test(n)) return true;
   if (/^e2e[_-]/i.test(n)) return true;
   if (/^user[_-]?\d+$/i.test(n)) return true;

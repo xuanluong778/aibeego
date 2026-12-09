@@ -110,7 +110,9 @@ export async function enrichZaloIdentityProfile(params: {
 
   const meta = (identity.metadata as IdentityMeta) || {};
   const webhookName = String(params.webhookDisplayName || '').trim();
-  const webhookAvatar = String(params.webhookAvatarUrl || '').trim().slice(0, 2000);
+  const webhookAvatar = String(params.webhookAvatarUrl || '')
+    .trim()
+    .slice(0, 2000);
 
   let displayName = pickBetterZaloDisplayName(
     identity.displayName,
@@ -125,10 +127,10 @@ export async function enrichZaloIdentityProfile(params: {
   const fetchedAt = meta.profileFetchedAt ? Date.parse(meta.profileFetchedAt) : 0;
   const now = Date.now();
   // -224 (thiếu gói) có thể hết sau khi OA nâng tier — chỉ cache fail ngắn để tự retry
-  const failTtlMs =
-    Number(meta.profileErrorCode) === -224 ? 15 * 60_000 : 6 * 3600_000;
+  const failTtlMs = Number(meta.profileErrorCode) === -224 ? 15 * 60_000 : 6 * 3600_000;
   const recentlyFailed = failedAt > 0 && now - failedAt < failTtlMs;
-  const recentlyFetched = fetchedAt > 0 && now - fetchedAt < 24 * 3600_000 && !needsName && !needsAvatar;
+  const recentlyFetched =
+    fetchedAt > 0 && now - fetchedAt < 24 * 3600_000 && !needsName && !needsAvatar;
 
   if ((!needsName && !needsAvatar) || recentlyFetched) {
     // Persist webhook upgrades without API
@@ -210,9 +212,7 @@ export async function enrichZaloIdentityProfile(params: {
             },
           });
           return {
-            displayName: needsName
-              ? formatZaloVisitorFallback(params.externalUserId)
-              : displayName,
+            displayName: needsName ? formatZaloVisitorFallback(params.externalUserId) : displayName,
             avatarUrl: avatarUrl || undefined,
           };
         }
@@ -277,16 +277,11 @@ export async function persistZaloInboxEvent(params: {
         webhookAvatarUrl: params.avatarUrl,
       })
     : {
-        displayName: pickBetterZaloDisplayName(
-          null,
-          params.displayName,
-          params.externalUserId,
-        ),
+        displayName: pickBetterZaloDisplayName(null, params.displayName, params.externalUserId),
         avatarUrl: params.avatarUrl,
       };
 
-  const visitorName =
-    enriched.displayName || formatZaloVisitorFallback(params.externalUserId);
+  const visitorName = enriched.displayName || formatZaloVisitorFallback(params.externalUserId);
   const visitorAvatarUrl = (enriched.avatarUrl || params.avatarUrl || '').slice(0, 2000) || null;
 
   const bot = await resolveZaloInboxBot(params.organizationId, params.accountRef);
@@ -397,11 +392,7 @@ async function maybeUpgradeConversationProfile(
     select: { visitorName: true, visitorAvatarUrl: true, externalUserId: true },
   });
   if (!conv) return;
-  const nextName = pickBetterZaloDisplayName(
-    conv.visitorName,
-    visitorName,
-    conv.externalUserId,
-  );
+  const nextName = pickBetterZaloDisplayName(conv.visitorName, visitorName, conv.externalUserId);
   const nextAvatar = conv.visitorAvatarUrl || visitorAvatarUrl || null;
   if (nextName === conv.visitorName && nextAvatar === conv.visitorAvatarUrl) return;
   await prisma.chatbotConversation.update({
@@ -422,7 +413,9 @@ async function updateZaloMessageDeliveryStatus(params: {
   timestamp: Date;
   redis?: Redis;
 }): Promise<{ conversationId?: string }> {
-  const ids = (params.providerMessageIds || []).map((id) => String(id).slice(0, 128)).filter(Boolean);
+  const ids = (params.providerMessageIds || [])
+    .map((id) => String(id).slice(0, 128))
+    .filter(Boolean);
   if (!ids.length) return {};
 
   const status = params.eventType === 'read' ? 'SEEN' : 'DELIVERED';
@@ -488,8 +481,7 @@ async function upsertZaloConversationShell(params: {
   let conversation = await prisma.chatbotConversation.findFirst({
     where: { organizationId: params.organizationId, sessionId },
   });
-  const visitorName =
-    enriched.displayName || formatZaloVisitorFallback(params.externalUserId);
+  const visitorName = enriched.displayName || formatZaloVisitorFallback(params.externalUserId);
   if (!conversation) {
     conversation = await prisma.chatbotConversation.create({
       data: {
@@ -505,11 +497,7 @@ async function upsertZaloConversationShell(params: {
       },
     });
   } else {
-    await maybeUpgradeConversationProfile(
-      conversation.id,
-      visitorName,
-      enriched.avatarUrl || null,
-    );
+    await maybeUpgradeConversationProfile(conversation.id, visitorName, enriched.avatarUrl || null);
   }
 
   await prisma.messagingContactIdentity.update({

@@ -44,7 +44,8 @@ export function sanitizeSectionRowOp(input: unknown): LandingPageSectionRowOp | 
 /** Slot identity: everything but the row (legacy key == JSON of the whole placement). */
 export function sectionSlotKey(p: LandingPageSectionPlacement): string {
   if (!p.row) return JSON.stringify(p);
-  const { row: _row, ...rest } = p;
+  const rest: LandingPageSectionPlacement = { ...p };
+  delete rest.row;
   return JSON.stringify(rest);
 }
 
@@ -61,7 +62,8 @@ export function sectionRowColumns(
   if (!placement.row) return [0];
   const slot = sectionSlotKey(placement);
   const cols = new Set<number>();
-  for (const b of blocks) if (sameRow(b, slot, placement.row.id)) cols.add(b.sectionPlacement!.row!.c);
+  for (const b of blocks)
+    if (sameRow(b, slot, placement.row.id)) cols.add(b.sectionPlacement!.row!.c);
   return [...cols].sort((a, b) => a - b);
 }
 
@@ -74,8 +76,11 @@ function newRowId(blocks: LandingPageBlock[]): string {
 }
 
 function stripFree(block: LandingPageBlock): LandingPageBlock {
-  const { freeLayout: _f, responsiveFreeLayout: _r, positionMode: _m, ...rest } = block;
-  const style = { ...(rest.style || {}) } as Record<string, unknown>;
+  const rest: Record<string, unknown> = { ...(block as Record<string, unknown>) };
+  delete rest.freeLayout;
+  delete rest.responsiveFreeLayout;
+  delete rest.positionMode;
+  const style = { ...((rest.style as Record<string, unknown> | undefined) || {}) };
   for (const k of ['lpCanvasAbsolute', 'lpCanvasX', 'lpCanvasY']) delete style[k];
   return { ...rest, style } as LandingPageBlock;
 }
@@ -103,18 +108,16 @@ export function placeInSectionRow(
   }
   const slot = sectionSlotKey(refPlacement);
   const rowId = refPlacement.row!.id;
-  const { row: _row, ...base } = refPlacement;
-  const memberIdx = list
-    .map((b, i) => (sameRow(b, slot, rowId) ? i : -1))
-    .filter((i) => i >= 0);
+  const base: LandingPageSectionPlacement = { ...refPlacement };
+  delete base.row;
+  const memberIdx = list.map((b, i) => (sameRow(b, slot, rowId) ? i : -1)).filter((i) => i >= 0);
   const first = memberIdx[0]!;
   const last = memberIdx[memberIdx.length - 1]!;
   let row: LandingPageSectionRowRef;
   let at: number;
   if (op.kind === 'column') {
     const cols = sectionRowColumns(list, refPlacement);
-    if (cols.length >= LP_ROW_MAX_COLUMNS)
-      throw Error(`Hàng này đã đủ ${LP_ROW_MAX_COLUMNS} cột.`);
+    if (cols.length >= LP_ROW_MAX_COLUMNS) throw Error(`Hàng này đã đủ ${LP_ROW_MAX_COLUMNS} cột.`);
     const rank = cols.indexOf(refPlacement.row!.c);
     const insertAt = op.side === 'left' ? rank : rank + 1;
     // Compact to 0..n-1 and open a gap at insertAt — only this row's members change.

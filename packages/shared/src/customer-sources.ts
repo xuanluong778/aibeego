@@ -69,9 +69,7 @@ const LEGACY_SOURCE_MAP: Record<string, CustomerSourceCode> = {
   lead_convert: CUSTOMER_SOURCE.CRM_MANUAL,
 };
 
-export function normalizeCustomerSource(
-  raw: string | null | undefined,
-): CustomerSourceCode | null {
+export function normalizeCustomerSource(raw: string | null | undefined): CustomerSourceCode | null {
   if (!raw?.trim()) return null;
   const key = raw.trim().toLowerCase().replace(/\s+/g, '_');
   if (key in CUSTOMER_SOURCE_LABELS) return key as CustomerSourceCode;

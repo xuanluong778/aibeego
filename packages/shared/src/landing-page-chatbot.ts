@@ -33,8 +33,7 @@ export type LandingPageChatbotPublicConfig = {
   slug: string;
 };
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function clampColor(raw: unknown, fallback: string): string {
   if (typeof raw !== 'string' || !raw.trim()) return fallback;
@@ -71,9 +70,10 @@ export function sanitizeLandingPageChatbotConfig(
     ? o.knowledgeSourceIds.filter((id): id is string => isUuid(id)).slice(0, 64)
     : undefined;
   // Live controlled fields must keep spaces and IME text until persistence.
-  const text = (value: unknown, max: number) => typeof value === 'string'
-    ? (options?.mode === 'draft' ? value : value.trim()).slice(0, max)
-    : undefined;
+  const text = (value: unknown, max: number) =>
+    typeof value === 'string'
+      ? (options?.mode === 'draft' ? value : value.trim()).slice(0, max)
+      : undefined;
   const displayName = text(o.displayName, 80);
   const greeting = text(o.greeting, 500);
   const position: LandingPageChatbotPosition =
@@ -146,10 +146,11 @@ export function buildLandingPageChatbotPublicConfig(input: {
     pageId: input.pageId,
     slug: input.slug,
     displayName: (input.config.displayName || input.fallbackBotName || 'Trợ lý').slice(0, 80),
-    greeting: (input.config.greeting || input.fallbackGreeting || 'Xin chào! Tôi có thể hỗ trợ gì cho bạn?').slice(
-      0,
-      500,
-    ),
+    greeting: (
+      input.config.greeting ||
+      input.fallbackGreeting ||
+      'Xin chào! Tôi có thể hỗ trợ gì cho bạn?'
+    ).slice(0, 500),
     primaryColor: input.config.primaryColor || base.primaryColor!,
     accentColor: input.config.accentColor || base.accentColor!,
     position: input.config.position || 'bottom-right',

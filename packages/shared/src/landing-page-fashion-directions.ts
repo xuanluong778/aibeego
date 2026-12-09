@@ -4,7 +4,10 @@
  */
 
 import type { LandingPageBlock } from './landing-page-types';
-import type { FashionGoldDirectionCopy, FashionProductItem } from './landing-page-fashion-gold-directions';
+import type {
+  FashionGoldDirectionCopy,
+  FashionProductItem,
+} from './landing-page-fashion-gold-directions';
 import {
   FASHION_DIRECTION_ARCHITECTURE_IDS,
   resolveFashionDirectionStandard,
@@ -30,7 +33,8 @@ const DIRECTIONS: Record<string, FashionGoldDirectionCopy> = {
       },
       {
         title: 'Bước 2 — Proportion',
-        description: 'Tee oversized tuck nhẹ trước · wide leg high waist — balance shoulder drop và hem break.',
+        description:
+          'Tee oversized tuck nhẹ trước · wide leg high waist — balance shoulder drop và hem break.',
       },
       {
         title: 'Bước 3 — Layer & phụ kiện',
@@ -68,7 +72,8 @@ const DIRECTIONS: Record<string, FashionGoldDirectionCopy> = {
       },
       {
         title: 'Mix đồ sẵn có',
-        description: 'Gợi cách phối với sneaker/ boot trong tủ — không bắt mua thêm phụ kiện brand.',
+        description:
+          'Gợi cách phối với sneaker/ boot trong tủ — không bắt mua thêm phụ kiện brand.',
       },
       {
         title: 'Care theo fabric',
@@ -160,7 +165,8 @@ const DIRECTIONS: Record<string, FashionGoldDirectionCopy> = {
     testimonialsHeadline: 'Stylist & editor pick',
     testimonials: [
       {
-        quote: 'Drop này proportion chuẩn editorial — wide leg không cần tailor thêm với size chart đúng.',
+        quote:
+          'Drop này proportion chuẩn editorial — wide leg không cần tailor thêm với size chart đúng.',
         author: 'Quỳnh Anh',
         role: 'Stylist · Campaign Drop 04',
       },
@@ -290,15 +296,18 @@ const DIRECTIONS: Record<string, FashionGoldDirectionCopy> = {
       },
       {
         question: 'Wide leg đo thế nào?',
-        answer: 'Đo eo tự nhiên, mông rộng nhất, inseam từ háng — chart ghi cm/inch. High waist — không order theo size jean low rise.',
+        answer:
+          'Đo eo tự nhiên, mông rộng nhất, inseam từ háng — chart ghi cm/inch. High waist — không order theo size jean low rise.',
       },
       {
         question: 'Giữa 2 size chọn sao?',
-        answer: 'Tee: size lớn hơn nếu vai rộng. Trouser: size theo eo — eo lệch >2cm giữa 2 size thì chat gợi size.',
+        answer:
+          'Tee: size lớn hơn nếu vai rộng. Trouser: size theo eo — eo lệch >2cm giữa 2 size thì chat gợi size.',
       },
       {
         question: 'Đổi size mất phí không?',
-        answer: '1 lần miễn phí 7 ngày nội thành (còn tag, chưa giặt). Ngoại thành khách trả ship 2 chiều lần 2.',
+        answer:
+          '1 lần miễn phí 7 ngày nội thành (còn tag, chưa giặt). Ngoại thành khách trả ship 2 chiều lần 2.',
       },
       {
         question: 'Pre-order bao lâu?',
@@ -566,14 +575,16 @@ function patchProductItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: FashionGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

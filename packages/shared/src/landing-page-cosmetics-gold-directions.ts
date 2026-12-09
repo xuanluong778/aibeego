@@ -60,7 +60,11 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
         'Result-driven: gallery before/after từ khách thật → lợi ích từng bước → demo texture → kit giá rõ. Serum, cleanser và SPF trong một luồng mua nhanh.',
       body: 'Không stock photo — ảnh da thật sau 2 tuần dùng đúng routine AM/PM.',
       ctaLabel: 'Chọn kit & đặt hàng',
-      trustPoints: ['Before/after có timestamp', 'Ship trong 24h nội thành', 'Đổi trả 7 ngày seal nguyên'],
+      trustPoints: [
+        'Before/after có timestamp',
+        'Ship trong 24h nội thành',
+        'Đổi trả 7 ngày seal nguyên',
+      ],
     },
     galleryHeadline: 'Before / after — da thật sau 14 ngày',
     gallerySub: 'Cùng góc chụp, ánh sáng tự nhiên — khách đồng ý chia sẻ kết quả.',
@@ -102,7 +106,10 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
       { title: 'Cleanse', description: 'Sữa rửa pH 5.5 — làm sạch dầu makeup, không stripping.' },
       { title: 'Treat', description: 'Serum theo mục tiêu: sáng da, giảm mụn hoặc cấp ẩm sâu.' },
       { title: 'Moisturize', description: 'Kem dưỡng ceramide — khóa ẩm, phục hồi hàng rào da.' },
-      { title: 'Protect (AM)', description: 'SPF 50 PA++++ finish nhẹ — reapply mỗi 2–3 giờ ngoài trời.' },
+      {
+        title: 'Protect (AM)',
+        description: 'SPF 50 PA++++ finish nhẹ — reapply mỗi 2–3 giờ ngoài trời.',
+      },
     ],
     productHeadline: 'Bestseller trong bộ result-driven',
     productSub: 'Chọn lẻ hoặc combo — giá hiển thị đã gồm VAT.',
@@ -150,7 +157,8 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     testimonialsHeadline: 'Khách sau 14 ngày dùng đúng routine',
     testimonials: [
       {
-        quote: 'Ảnh before/after trên web đúng với da mình — thâm mụn mờ sau 2 tuần, không breakout.',
+        quote:
+          'Ảnh before/after trên web đúng với da mình — thâm mụn mờ sau 2 tuần, không breakout.',
         author: 'Chị Linh T.',
         role: 'Da dầu nhạy cảm · Q. 3',
       },
@@ -173,7 +181,8 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
       },
       {
         question: 'Da mụn viêm có dùng được không?',
-        answer: 'Có — chọn kit giảm mụn. Tránh active mạnh nếu đang dùng thuốc bác sĩ; nhắn tư vấn trước.',
+        answer:
+          'Có — chọn kit giảm mụn. Tránh active mạnh nếu đang dùng thuốc bác sĩ; nhắn tư vấn trước.',
       },
     ],
     guarantee:
@@ -226,10 +235,19 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     ],
     processHeadline: 'Quy trình an toàn trước khi lên da bạn',
     process: [
-      { title: 'Chọn formula theo da', description: 'Quiz 5 câu — gợi routine không active conflict.' },
-      { title: 'Patch-test 24h', description: 'Sample 3ml cổ tay — đỏ/rát thì dừng, đổi sp miễn phí.' },
+      {
+        title: 'Chọn formula theo da',
+        description: 'Quiz 5 câu — gợi routine không active conflict.',
+      },
+      {
+        title: 'Patch-test 24h',
+        description: 'Sample 3ml cổ tay — đỏ/rát thì dừng, đổi sp miễn phí.',
+      },
       { title: 'Introduce từ từ', description: 'Tuần 1: 3 đêm/tuần — tăng dần nếu da ổn.' },
-      { title: 'Theo dõi & điều chỉnh', description: 'Hotline da liễu — đổi bước treat nếu kích ứng nhẹ.' },
+      {
+        title: 'Theo dõi & điều chỉnh',
+        description: 'Hotline da liễu — đổi bước treat nếu kích ứng nhẹ.',
+      },
     ],
     galleryHeadline: 'Kết quả lâm sàng — texture & độ ẩm',
     gallerySub: 'Đo corneometer trước/sau 7 ngày — không chỉ cảm quan.',
@@ -315,15 +333,18 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     faq: [
       {
         question: 'Có paraben, cồn, hương liệu không?',
-        answer: 'Không paraben, không cồn denat, không hương tổng hợp — mùi nhẹ từ nguyên liệu gốc nếu có.',
+        answer:
+          'Không paraben, không cồn denat, không hương tổng hợp — mùi nhẹ từ nguyên liệu gốc nếu có.',
       },
       {
         question: 'Mang thai / cho con bú dùng được không?',
-        answer: 'Routine Sensitive/Barrier an toàn thông thường — vẫn consult bác sĩ nếu đang thuốc hoặc treatment.',
+        answer:
+          'Routine Sensitive/Barrier an toàn thông thường — vẫn consult bác sĩ nếu đang thuốc hoặc treatment.',
       },
       {
         question: 'Dùng chung retinol / BHA được không?',
-        answer: 'Cách buổi: retinol/BHA tối, Vitamin C sáng — hoặc nhắn hotline da liễu để map conflict.',
+        answer:
+          'Cách buổi: retinol/BHA tối, Vitamin C sáng — hoặc nhắn hotline da liễu để map conflict.',
       },
     ],
     guarantee:
@@ -346,10 +367,22 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     },
     processHeadline: 'Chọn kit → nhận hàng → routine 14 ngày',
     process: [
-      { title: 'Chọn kit online', description: 'Starter / Full Routine / Pro — xem breakdown từng chai trong bảng.' },
-      { title: 'Thanh toán & ship', description: 'COD hoặc chuyển khoản — giao 24–48h, hộp chống vỡ.' },
-      { title: 'Mở hộp & scan QR', description: 'Video hướng dẫn AM/PM theo kit — sticker trên nắp từng bước.' },
-      { title: 'Theo dõi & refill', description: 'Nhắc refill trước 7 ngày hết — giá kit tái mua giảm 10%.' },
+      {
+        title: 'Chọn kit online',
+        description: 'Starter / Full Routine / Pro — xem breakdown từng chai trong bảng.',
+      },
+      {
+        title: 'Thanh toán & ship',
+        description: 'COD hoặc chuyển khoản — giao 24–48h, hộp chống vỡ.',
+      },
+      {
+        title: 'Mở hộp & scan QR',
+        description: 'Video hướng dẫn AM/PM theo kit — sticker trên nắp từng bước.',
+      },
+      {
+        title: 'Theo dõi & refill',
+        description: 'Nhắc refill trước 7 ngày hết — giá kit tái mua giảm 10%.',
+      },
     ],
     productHeadline: 'Sản phẩm trong từng kit',
     productSub: 'Full Routine gồm 5 chai — đủ 45–60 ngày dùng AM/PM.',
@@ -500,14 +533,16 @@ function patchGalleryItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: CosmeticsGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

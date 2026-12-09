@@ -67,22 +67,26 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
       },
       {
         title: 'Agency báo cáo mơ hồ',
-        description: 'Chỉ show impression và position trung bình — không map về pipeline hay revenue.',
+        description:
+          'Chỉ show impression và position trung bình — không map về pipeline hay revenue.',
       },
       {
         title: 'Technical debt tích lũy',
-        description: 'Index lỗi, CWV kém, schema thiếu — content mới không được Google ưu tiên crawl.',
+        description:
+          'Index lỗi, CWV kém, schema thiếu — content mới không được Google ưu tiên crawl.',
       },
     ],
     testimonialsHeadline: 'Kết quả organic đã đo',
     testimonials: [
       {
-        quote: 'Dashboard tuần cho thấy keyword commercial tăng 2.3x — team sales thấy lead organic rõ.',
+        quote:
+          'Dashboard tuần cho thấy keyword commercial tăng 2.3x — team sales thấy lead organic rõ.',
         author: 'Hà My',
         role: 'Marketing Lead · B2B SaaS',
       },
       {
-        quote: 'Audit tuần 1 phát hiện 340 URL orphan — fix xong traffic qualified +41% trong 90 ngày.',
+        quote:
+          'Audit tuần 1 phát hiện 340 URL orphan — fix xong traffic qualified +41% trong 90 ngày.',
         author: 'Tuấn K.',
         role: 'Founder · E-commerce',
       },
@@ -104,10 +108,19 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
     ],
     processHeadline: 'Lộ trình 4 giai đoạn',
     process: [
-      { title: 'Audit & baseline', description: 'Technical scan, competitor tear-down, KPI map tháng 1.' },
+      {
+        title: 'Audit & baseline',
+        description: 'Technical scan, competitor tear-down, KPI map tháng 1.',
+      },
       { title: 'Quick wins', description: 'Fix index, on-page priority pages, internal link hub.' },
-      { title: 'Content & authority', description: 'Cluster content, link building có chọn lọc, CWV optimize.' },
-      { title: 'Scale & report', description: 'Dashboard tuần, quarterly review, roadmap 90 ngày tiếp.' },
+      {
+        title: 'Content & authority',
+        description: 'Cluster content, link building có chọn lọc, CWV optimize.',
+      },
+      {
+        title: 'Scale & report',
+        description: 'Dashboard tuần, quarterly review, roadmap 90 ngày tiếp.',
+      },
     ],
     formHeadline: 'Yêu cầu audit SEO miễn phí',
     formSub: 'Gửi domain — báo cáo sơ bộ trong 48 giờ làm việc.',
@@ -130,7 +143,8 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
     features: [
       {
         title: 'Content không match intent',
-        description: 'Bài viết dài nhưng không trả lời query commercial — Google không rank top 10.',
+        description:
+          'Bài viết dài nhưng không trả lời query commercial — Google không rank top 10.',
       },
       {
         title: 'Site architecture yếu',
@@ -159,7 +173,8 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
     testimonialsHeadline: 'Client đã vượt bottleneck',
     testimonials: [
       {
-        quote: 'Strategy call 30 phút chỉ ra cannibalization 12 URL — fix xong 6 tuần lên top 3 nhóm keyword chính.',
+        quote:
+          'Strategy call 30 phút chỉ ra cannibalization 12 URL — fix xong 6 tuần lên top 3 nhóm keyword chính.',
         author: 'Phương L.',
         role: 'CMO · EdTech',
       },
@@ -243,11 +258,13 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
     faq: [
       {
         question: 'Gói Growth khác Starter thế nào?',
-        answer: 'Growth thêm content cluster 4–8 bài/tháng, technical sprint liên tục và dashboard KPI tuần thay vì report tháng.',
+        answer:
+          'Growth thêm content cluster 4–8 bài/tháng, technical sprint liên tục và dashboard KPI tuần thay vì report tháng.',
       },
       {
         question: 'Có cam kết thứ hạng không?',
-        answer: 'Không cam kết vị trí cụ thể — cam kết process, deliverable và reporting minh bạch theo scope gói.',
+        answer:
+          'Không cam kết vị trí cụ thể — cam kết process, deliverable và reporting minh bạch theo scope gói.',
       },
       {
         question: 'Hợp đồng tối thiểu bao lâu?',
@@ -255,7 +272,8 @@ const DIRECTIONS: Record<string, SeoGoldDirectionCopy> = {
       },
       {
         question: 'Ai sở hữu content?',
-        answer: 'Client sở hữu toàn bộ bài viết và asset on-page sau khi thanh toán tháng phát hành.',
+        answer:
+          'Client sở hữu toàn bộ bài viết và asset on-page sau khi thanh toán tháng phát hành.',
       },
     ],
     formHeadline: 'Nhận báo giá chi tiết theo site',
@@ -280,14 +298,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: SeoGoldDirectionCopy['pricing'],
 ) {
   if (!src?.length || !plans?.length) return plans;

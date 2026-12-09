@@ -71,20 +71,23 @@ function fromAddress(fromName?: string | null, fromEmail?: string | null): strin
   if (fromEmail) return fromEmail;
   if (resolveEmailProviderName('marketing') === 'ses') return sesFromEmail();
   if (resolveEmailProviderName('marketing') === 'brevo') {
-    return (process.env.BREVO_FROM_EMAIL || process.env.SES_FROM_EMAIL || process.env.SMTP_FROM || '').trim();
+    return (
+      process.env.BREVO_FROM_EMAIL ||
+      process.env.SES_FROM_EMAIL ||
+      process.env.SMTP_FROM ||
+      ''
+    ).trim();
   }
   return (process.env.SMTP_FROM || '').trim();
 }
 
-function mergeVars(contact: {
-  name?: string | null;
-  email: string;
-  customFields?: unknown;
-}) {
+function mergeVars(contact: { name?: string | null; email: string; customFields?: unknown }) {
   const name = contact.name?.trim() || contact.email;
   const firstName = name.split(/\s+/)[0] || name;
   const fields =
-    contact.customFields && typeof contact.customFields === 'object' && !Array.isArray(contact.customFields)
+    contact.customFields &&
+    typeof contact.customFields === 'object' &&
+    !Array.isArray(contact.customFields)
       ? (contact.customFields as Record<string, unknown>)
       : {};
   const companyRaw = fields.company ?? fields.companyName ?? '';
@@ -126,7 +129,11 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
   if (!template) {
     await prisma.emailCampaignRecipient.updateMany({
       where: { id: { in: recipientIds }, organizationId, campaignId },
-      data: { status: EmailRecipientStatus.FAILED, lastError: 'missing_template', failedAt: new Date() },
+      data: {
+        status: EmailRecipientStatus.FAILED,
+        lastError: 'missing_template',
+        failedAt: new Date(),
+      },
     });
     return { skipped: true, reason: 'missing_template' };
   }
@@ -173,10 +180,7 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
       select: { id: true },
     });
     if (suppressed || recipient.contact.status !== EmailContactStatus.SUBSCRIBED) {
-      await skipRecipient(
-        recipient.id,
-        suppressed ? 'suppressed' : 'not_subscribed',
-      );
+      await skipRecipient(recipient.id, suppressed ? 'suppressed' : 'not_subscribed');
       skipped += 1;
       continue;
     }
@@ -184,7 +188,13 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
     const claimed = await prisma.emailCampaignRecipient.updateMany({
       where: {
         id: recipient.id,
-        status: { in: [EmailRecipientStatus.QUEUED, EmailRecipientStatus.FAILED, EmailRecipientStatus.PENDING] },
+        status: {
+          in: [
+            EmailRecipientStatus.QUEUED,
+            EmailRecipientStatus.FAILED,
+            EmailRecipientStatus.PENDING,
+          ],
+        },
       },
       data: {
         attemptCount: { increment: 1 },
@@ -241,7 +251,13 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
       },
     };
     if (!payload.from) {
-      await failRecipient(recipient.id, campaignId, organizationId, recipient.contactId, 'missing_from_address');
+      await failRecipient(
+        recipient.id,
+        campaignId,
+        organizationId,
+        recipient.contactId,
+        'missing_from_address',
+      );
       failed += 1;
       continue;
     }
@@ -252,20 +268,38 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
         await new PlanPolicy(prisma).consume(organizationId, 'emails', `email:${recipient.id}`);
       } catch (error) {
         if (!(error instanceof PlanPolicyError)) throw error;
-        await prisma.emailCampaign.updateMany({ where: { id: campaignId, organizationId }, data: { status: EmailCampaignStatus.PAUSED } });
-        await prisma.emailCampaignRecipient.updateMany({ where: { id: recipient.id, organizationId }, data: { status: EmailRecipientStatus.PENDING, lastError: error.code } });
+        await prisma.emailCampaign.updateMany({
+          where: { id: campaignId, organizationId },
+          data: { status: EmailCampaignStatus.PAUSED },
+        });
+        await prisma.emailCampaignRecipient.updateMany({
+          where: { id: recipient.id, organizationId },
+          data: { status: EmailRecipientStatus.PENDING, lastError: error.code },
+        });
         return { paused: true, reason: error.code, sent, skipped, failed };
       }
       let result;
       try {
-        result = await new CreditLedger(prisma).runPaidFeature({ organizationId,
-          featureCode: 'email.send', referenceId: `email.campaign:${recipient.id}`,
-          fn: async context => { const sent = await provider.send(payload); context.markProviderStarted(); return sent; },
+        result = await new CreditLedger(prisma).runPaidFeature({
+          organizationId,
+          featureCode: 'email.send',
+          referenceId: `email.campaign:${recipient.id}`,
+          fn: async (context) => {
+            const sent = await provider.send(payload);
+            context.markProviderStarted();
+            return sent;
+          },
         });
       } catch (error) {
         if (error instanceof CreditError && error.code === 'INSUFFICIENT_CREDITS') {
-          await prisma.emailCampaign.updateMany({ where: { id: campaignId, organizationId }, data: { status: EmailCampaignStatus.PAUSED } });
-          await prisma.emailCampaignRecipient.updateMany({ where: { id: recipient.id, organizationId }, data: { status: EmailRecipientStatus.PENDING, lastError: error.code } });
+          await prisma.emailCampaign.updateMany({
+            where: { id: campaignId, organizationId },
+            data: { status: EmailCampaignStatus.PAUSED },
+          });
+          await prisma.emailCampaignRecipient.updateMany({
+            where: { id: recipient.id, organizationId },
+            data: { status: EmailRecipientStatus.PENDING, lastError: error.code },
+          });
           return { paused: true, reason: error.code, sent, skipped, failed };
         }
         throw error;
@@ -484,7 +518,11 @@ async function failRecipient(
   await prisma.$transaction([
     prisma.emailCampaignRecipient.update({
       where: { id: recipientId },
-      data: { status: EmailRecipientStatus.FAILED, lastError: lastError.slice(0, 500), failedAt: new Date() },
+      data: {
+        status: EmailRecipientStatus.FAILED,
+        lastError: lastError.slice(0, 500),
+        failedAt: new Date(),
+      },
     }),
     prisma.emailEvent.create({
       data: {

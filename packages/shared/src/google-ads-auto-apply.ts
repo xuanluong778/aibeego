@@ -44,7 +44,9 @@ export type AutoApplyPreWriteResult = z.infer<typeof autoApplyPreWriteResultSche
 export type AutoApplyMode = z.infer<typeof autoApplyModeSchema>;
 
 /** Map legacy modes → canonical Auto-Apply modes. */
-export function normalizeAutoApplyMode(raw: string | null | undefined): 'RECOMMEND_ONLY' | 'AUTO_APPLY' {
+export function normalizeAutoApplyMode(
+  raw: string | null | undefined,
+): 'RECOMMEND_ONLY' | 'AUTO_APPLY' {
   const v = String(raw ?? 'RECOMMEND_ONLY').toUpperCase();
   if (v === 'AUTO_APPLY' || v === 'GUARDED_AUTO') return 'AUTO_APPLY';
   return 'RECOMMEND_ONLY';
@@ -96,7 +98,11 @@ export function runAutoApplyPreWriteChecks(input: AutoApplyPreWriteInput): AutoA
   const steps: AutoApplyPreWriteResult['steps'] = {};
   const reasons: string[] = [];
 
-  const mark = (step: z.infer<typeof autoApplyPreWriteStepSchema>, ok: boolean, detail?: string) => {
+  const mark = (
+    step: z.infer<typeof autoApplyPreWriteStepSchema>,
+    ok: boolean,
+    detail?: string,
+  ) => {
     steps[step] = { ok, detail };
     if (!ok && detail) reasons.push(`${step}:${detail}`);
   };
@@ -110,9 +116,7 @@ export function runAutoApplyPreWriteChecks(input: AutoApplyPreWriteInput): AutoA
 
   // 2. Kill switch (global + config)
   const killOff =
-    !isAutopilotGlobalKillSwitch(env) &&
-    input.config.enabled &&
-    !input.config.emergencyStop;
+    !isAutopilotGlobalKillSwitch(env) && input.config.enabled && !input.config.emergencyStop;
   mark('KILL_SWITCH', killOff, killOff ? undefined : 'kill_switch_active');
 
   // 3. Auto-apply mode (immediate effect when user disables)
@@ -125,7 +129,11 @@ export function runAutoApplyPreWriteChecks(input: AutoApplyPreWriteInput): AutoA
   );
 
   // 4. Permission / connection
-  mark('PERMISSION_CONNECTION', input.hasConnection, input.hasConnection ? undefined : 'no_connection');
+  mark(
+    'PERMISSION_CONNECTION',
+    input.hasConnection,
+    input.hasConnection ? undefined : 'no_connection',
+  );
 
   // 5. Guardrail policy
   const policyCtx: AutopilotPolicyContext = {
@@ -197,19 +205,25 @@ export function runAutoApplyPreWriteChecks(input: AutoApplyPreWriteInput): AutoA
   // 10. AUTO_ENABLE only if autopilot paused
   if (input.proposal.actionType === 'ENABLE_CAMPAIGN') {
     const cid = input.proposal.campaignId ?? '';
-    const ok =
-      cid.length > 0 &&
-      (input.pausedByAutopilotCampaignIds ?? []).includes(cid);
+    const ok = cid.length > 0 && (input.pausedByAutopilotCampaignIds ?? []).includes(cid);
     mark('AUTO_ENABLE_GUARD', ok, ok ? undefined : 'not_paused_by_autopilot');
   } else {
     mark('AUTO_ENABLE_GUARD', true);
   }
 
   // 11. Idempotency
-  mark('IDEMPOTENCY', !input.idempotencyDuplicate, input.idempotencyDuplicate ? 'duplicate' : undefined);
+  mark(
+    'IDEMPOTENCY',
+    !input.idempotencyDuplicate,
+    input.idempotencyDuplicate ? 'duplicate' : undefined,
+  );
 
   // 12. Lock
-  mark('DISTRIBUTED_LOCK', input.lockAcquired, input.lockAcquired ? undefined : 'lock_not_acquired');
+  mark(
+    'DISTRIBUTED_LOCK',
+    input.lockAcquired,
+    input.lockAcquired ? undefined : 'lock_not_acquired',
+  );
 
   const allowed =
     metricsOk &&
@@ -227,8 +241,7 @@ export function runAutoApplyPreWriteChecks(input: AutoApplyPreWriteInput): AutoA
     !(autoMode === 'RECOMMEND_ONLY' && input.proposal.source !== 'POLICY');
 
   const failedStep = (Object.entries(steps).find(([, v]) => !v.ok)?.[0] ?? undefined) as
-    | z.infer<typeof autoApplyPreWriteStepSchema>
-    | undefined;
+    z.infer<typeof autoApplyPreWriteStepSchema> | undefined;
 
   return autoApplyPreWriteResultSchema.parse({
     allowed,

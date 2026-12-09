@@ -19,10 +19,22 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       trust: ['Thông tin dự án minh bạch', 'Tư vấn không ràng buộc', 'Hỗ trợ đặt lịch xem nhà mẫu'],
     },
     angles: {
-      trust: ['Thông tin dự án rõ ràng để bạn yên tâm quyết định', 'Tài liệu pháp lý, tiến độ và chính sách thanh toán được cung cấp đầy đủ khi tư vấn.'],
-      price: ['Chính sách giá và phương án thanh toán rõ ràng', 'Tham khảo các phương án thanh toán và liên hệ để nhận bảng giá cập nhật.'],
-      process: ['Từ tìm hiểu đến sở hữu căn nhà', 'Các bước tư vấn, tham quan, đặt chỗ và ký hợp đồng được hướng dẫn rõ ràng.'],
-      proof: ['Không gian sống và tiện ích nội khu', 'Hình ảnh giúp bạn hình dung cuộc sống tại dự án.'],
+      trust: [
+        'Thông tin dự án rõ ràng để bạn yên tâm quyết định',
+        'Tài liệu pháp lý, tiến độ và chính sách thanh toán được cung cấp đầy đủ khi tư vấn.',
+      ],
+      price: [
+        'Chính sách giá và phương án thanh toán rõ ràng',
+        'Tham khảo các phương án thanh toán và liên hệ để nhận bảng giá cập nhật.',
+      ],
+      process: [
+        'Từ tìm hiểu đến sở hữu căn nhà',
+        'Các bước tư vấn, tham quan, đặt chỗ và ký hợp đồng được hướng dẫn rõ ràng.',
+      ],
+      proof: [
+        'Không gian sống và tiện ích nội khu',
+        'Hình ảnh giúp bạn hình dung cuộc sống tại dự án.',
+      ],
     },
     benefits: {
       h: 'Điểm nổi bật của dự án',
@@ -70,29 +82,67 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       h: 'Phương án thanh toán',
       s: 'Thông tin tham khảo; vui lòng liên hệ để nhận bảng giá chính thức.',
       plans: [
-        { name: 'Thanh toán theo tiến độ', price: 'Liên hệ', features: ['Chia thành nhiều đợt', 'Phù hợp dòng tiền hàng tháng'] },
-        { name: 'Vay hỗ trợ ngân hàng', price: 'Liên hệ', features: ['Tư vấn hồ sơ vay', 'Ngân hàng đối tác'], highlighted: true },
-        { name: 'Thanh toán sớm', price: 'Liên hệ', features: ['Ưu đãi theo chính sách từng đợt', 'Tư vấn chi tiết'] },
+        {
+          name: 'Thanh toán theo tiến độ',
+          price: 'Liên hệ',
+          features: ['Chia thành nhiều đợt', 'Phù hợp dòng tiền hàng tháng'],
+        },
+        {
+          name: 'Vay hỗ trợ ngân hàng',
+          price: 'Liên hệ',
+          features: ['Tư vấn hồ sơ vay', 'Ngân hàng đối tác'],
+          highlighted: true,
+        },
+        {
+          name: 'Thanh toán sớm',
+          price: 'Liên hệ',
+          features: ['Ưu đãi theo chính sách từng đợt', 'Tư vấn chi tiết'],
+        },
       ],
     },
     faq: {
       h: 'Câu hỏi thường gặp',
       items: [
-        ['Pháp lý của dự án như thế nào?', 'Tài liệu pháp lý sẽ được cung cấp đầy đủ khi bạn đăng ký tư vấn để bạn có thể tự kiểm tra.'],
-        ['Tôi có thể xem nhà mẫu khi nào?', 'Bạn đặt lịch qua biểu mẫu, nhân viên sẽ xác nhận khung giờ phù hợp.'],
-        ['Có hỗ trợ vay ngân hàng không?', 'Có, chúng tôi tư vấn các phương án vay và hồ sơ cần chuẩn bị.'],
-        ['Tiến độ bàn giao dự kiến?', 'Tiến độ được thông báo cụ thể trong hợp đồng và tài liệu dự án.'],
+        [
+          'Pháp lý của dự án như thế nào?',
+          'Tài liệu pháp lý sẽ được cung cấp đầy đủ khi bạn đăng ký tư vấn để bạn có thể tự kiểm tra.',
+        ],
+        [
+          'Tôi có thể xem nhà mẫu khi nào?',
+          'Bạn đặt lịch qua biểu mẫu, nhân viên sẽ xác nhận khung giờ phù hợp.',
+        ],
+        [
+          'Có hỗ trợ vay ngân hàng không?',
+          'Có, chúng tôi tư vấn các phương án vay và hồ sơ cần chuẩn bị.',
+        ],
+        [
+          'Tiến độ bàn giao dự kiến?',
+          'Tiến độ được thông báo cụ thể trong hợp đồng và tài liệu dự án.',
+        ],
       ],
     },
-    guarantee: ['Thông tin minh bạch', 'Mọi thông tin về dự án, giá và chính sách được cung cấp bằng văn bản khi bạn yêu cầu.'],
-    cta: { h: 'Xem tận nơi để cảm nhận không gian sống', b: 'Đăng ký tham quan, nhân viên sẽ sắp xếp lịch phù hợp với bạn.', label: 'Đăng ký tham quan' },
+    guarantee: [
+      'Thông tin minh bạch',
+      'Mọi thông tin về dự án, giá và chính sách được cung cấp bằng văn bản khi bạn yêu cầu.',
+    ],
+    cta: {
+      h: 'Xem tận nơi để cảm nhận không gian sống',
+      b: 'Đăng ký tham quan, nhân viên sẽ sắp xếp lịch phù hợp với bạn.',
+      label: 'Đăng ký tham quan',
+    },
     form: {
       h: 'Đăng ký tư vấn & tham quan',
       s: 'Nhân viên sẽ liên hệ gửi tài liệu và sắp xếp lịch.',
       submit: 'Gửi đăng ký',
       success: 'Cảm ơn bạn! Nhân viên tư vấn sẽ liên hệ sớm.',
       footer: 'Thông tin chỉ dùng để tư vấn dự án.',
-      fields: [F.NAME, F.PHONE, F.EMAIL, F.select('type', 'Loại hình quan tâm', ['Căn hộ', 'Nhà phố', 'Biệt thự', 'Chưa xác định']), F.select('budget', 'Ngân sách dự kiến', ['Dưới 2 tỷ', '2–4 tỷ', '4–8 tỷ', 'Trên 8 tỷ'])],
+      fields: [
+        F.NAME,
+        F.PHONE,
+        F.EMAIL,
+        F.select('type', 'Loại hình quan tâm', ['Căn hộ', 'Nhà phố', 'Biệt thự', 'Chưa xác định']),
+        F.select('budget', 'Ngân sách dự kiến', ['Dưới 2 tỷ', '2–4 tỷ', '4–8 tỷ', 'Trên 8 tỷ']),
+      ],
     },
     footer: 'Dự án Nhà ở Xanh — thông tin tham khảo; vui lòng liên hệ để nhận tài liệu chính thức.',
   },
@@ -112,10 +162,22 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       trust: ['Nguyên liệu tươi mỗi ngày', 'Phục vụ nhóm và gia đình', 'Giữ bàn theo giờ bạn chọn'],
     },
     angles: {
-      trust: ['Bếp mở, nguyên liệu rõ nguồn', 'Món ăn được chế biến theo ngày, thực đơn thay đổi theo mùa để giữ độ tươi.'],
-      price: ['Set menu cho nhóm, dễ chọn và tiết kiệm', 'Mỗi set được ghi rõ món và số người để bạn dễ cân đối chi phí.'],
-      process: ['Đặt bàn chỉ trong ba bước', 'Chọn thời gian, số người và chúng tôi giữ bàn cho bạn.'],
-      proof: ['Món ăn và không gian của nhà hàng', 'Hình ảnh thật giúp bạn hình dung buổi ăn của mình.'],
+      trust: [
+        'Bếp mở, nguyên liệu rõ nguồn',
+        'Món ăn được chế biến theo ngày, thực đơn thay đổi theo mùa để giữ độ tươi.',
+      ],
+      price: [
+        'Set menu cho nhóm, dễ chọn và tiết kiệm',
+        'Mỗi set được ghi rõ món và số người để bạn dễ cân đối chi phí.',
+      ],
+      process: [
+        'Đặt bàn chỉ trong ba bước',
+        'Chọn thời gian, số người và chúng tôi giữ bàn cho bạn.',
+      ],
+      proof: [
+        'Món ăn và không gian của nhà hàng',
+        'Hình ảnh thật giúp bạn hình dung buổi ăn của mình.',
+      ],
     },
     benefits: {
       h: 'Vì sao bạn sẽ muốn quay lại',
@@ -159,29 +221,68 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       h: 'Set menu gợi ý',
       s: 'Giá tham khảo, có thể thay đổi theo mùa.',
       plans: [
-        { name: 'Set 2 người', price: '399.000đ', features: ['3 món chính', '1 món khai vị', '2 đồ uống'], cta: 'Đặt set 2 người' },
-        { name: 'Set gia đình 4 người', price: '799.000đ', features: ['5 món chính', '2 món khai vị', 'Tráng miệng'], highlighted: true, cta: 'Đặt set gia đình' },
-        { name: 'Set nhóm 8 người', price: '1.499.000đ', features: ['8 món', 'Lẩu hoặc nướng', 'Đồ uống'], cta: 'Đặt set nhóm' },
+        {
+          name: 'Set 2 người',
+          price: '399.000đ',
+          features: ['3 món chính', '1 món khai vị', '2 đồ uống'],
+          cta: 'Đặt set 2 người',
+        },
+        {
+          name: 'Set gia đình 4 người',
+          price: '799.000đ',
+          features: ['5 món chính', '2 món khai vị', 'Tráng miệng'],
+          highlighted: true,
+          cta: 'Đặt set gia đình',
+        },
+        {
+          name: 'Set nhóm 8 người',
+          price: '1.499.000đ',
+          features: ['8 món', 'Lẩu hoặc nướng', 'Đồ uống'],
+          cta: 'Đặt set nhóm',
+        },
       ],
     },
     faq: {
       h: 'Câu hỏi thường gặp',
       items: [
-        ['Tôi cần đặt bàn trước bao lâu?', 'Nên đặt trước ít nhất vài giờ, cuối tuần và ngày lễ nên đặt sớm hơn.'],
-        ['Nhà hàng có phòng riêng không?', 'Có khu vực dành cho nhóm, vui lòng ghi chú khi đặt bàn để được sắp xếp.'],
-        ['Có thể hủy hoặc đổi giờ không?', 'Có, bạn vui lòng báo trước để nhà hàng giữ bàn cho khách khác.'],
+        [
+          'Tôi cần đặt bàn trước bao lâu?',
+          'Nên đặt trước ít nhất vài giờ, cuối tuần và ngày lễ nên đặt sớm hơn.',
+        ],
+        [
+          'Nhà hàng có phòng riêng không?',
+          'Có khu vực dành cho nhóm, vui lòng ghi chú khi đặt bàn để được sắp xếp.',
+        ],
+        [
+          'Có thể hủy hoặc đổi giờ không?',
+          'Có, bạn vui lòng báo trước để nhà hàng giữ bàn cho khách khác.',
+        ],
         ['Có món cho người ăn chay không?', 'Có một số món chay, bạn có thể ghi chú khi đặt bàn.'],
       ],
     },
-    guarantee: ['Cam kết bữa ăn', 'Nếu có vấn đề với món ăn hoặc cách phục vụ, hãy báo ngay để nhà hàng điều chỉnh.'],
-    cta: { h: 'Giữ bàn cho bữa ăn sắp tới', b: 'Cho chúng tôi biết thời gian và số người, chúng tôi sẽ lo phần còn lại.', label: 'Đặt bàn ngay' },
+    guarantee: [
+      'Cam kết bữa ăn',
+      'Nếu có vấn đề với món ăn hoặc cách phục vụ, hãy báo ngay để nhà hàng điều chỉnh.',
+    ],
+    cta: {
+      h: 'Giữ bàn cho bữa ăn sắp tới',
+      b: 'Cho chúng tôi biết thời gian và số người, chúng tôi sẽ lo phần còn lại.',
+      label: 'Đặt bàn ngay',
+    },
     form: {
       h: 'Đặt bàn',
       s: 'Nhân viên sẽ gọi xác nhận trong giờ mở cửa.',
       submit: 'Giữ bàn cho tôi',
       success: 'Cảm ơn bạn! Nhà hàng sẽ liên hệ xác nhận bàn.',
       footer: 'Thông tin chỉ dùng để xác nhận đặt bàn.',
-      fields: [F.NAME, F.PHONE, F.text('date', 'Ngày đến', 'VD: Tối thứ Bảy', true), F.select('time', 'Giờ đến', ['11:00–13:00', '17:00–19:00', '19:00–21:00'], true), F.select('guests', 'Số người', ['1–2', '3–4', '5–8', 'Trên 8'], true), F.note('Ghi chú (sinh nhật, ăn chay…)', 'Yêu cầu đặc biệt nếu có', 'note')],
+      fields: [
+        F.NAME,
+        F.PHONE,
+        F.text('date', 'Ngày đến', 'VD: Tối thứ Bảy', true),
+        F.select('time', 'Giờ đến', ['11:00–13:00', '17:00–19:00', '19:00–21:00'], true),
+        F.select('guests', 'Số người', ['1–2', '3–4', '5–8', 'Trên 8'], true),
+        F.note('Ghi chú (sinh nhật, ăn chay…)', 'Yêu cầu đặc biệt nếu có', 'note'),
+      ],
     },
     footer: 'Nhà hàng Hương Quê — món ngon từ nguyên liệu tươi. Liên hệ để đặt bàn.',
   },
@@ -201,10 +302,22 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       trust: ['Báo giá trước khi làm', 'Kỹ thuật viên có tay nghề', 'Bảo hành công việc'],
     },
     angles: {
-      trust: ['Làm đúng hẹn, báo giá rõ và có bảo hành', 'Mọi hạng mục được thống nhất trước; chúng tôi không phát sinh khi chưa được bạn đồng ý.'],
-      price: ['Chọn gói dịch vụ phù hợp nhu cầu', 'Giá từng hạng mục được công bố để bạn dễ so sánh.'],
-      process: ['Từ lúc gọi đến khi hoàn thành', 'Mỗi bước đều có thông báo để bạn chủ động theo dõi.'],
-      proof: ['Hình ảnh công việc thực tế', 'Cách chúng tôi kiểm tra, xử lý và hoàn thiện công việc.'],
+      trust: [
+        'Làm đúng hẹn, báo giá rõ và có bảo hành',
+        'Mọi hạng mục được thống nhất trước; chúng tôi không phát sinh khi chưa được bạn đồng ý.',
+      ],
+      price: [
+        'Chọn gói dịch vụ phù hợp nhu cầu',
+        'Giá từng hạng mục được công bố để bạn dễ so sánh.',
+      ],
+      process: [
+        'Từ lúc gọi đến khi hoàn thành',
+        'Mỗi bước đều có thông báo để bạn chủ động theo dõi.',
+      ],
+      proof: [
+        'Hình ảnh công việc thực tế',
+        'Cách chúng tôi kiểm tra, xử lý và hoàn thiện công việc.',
+      ],
     },
     benefits: {
       h: 'Vì sao khách hàng chọn chúng tôi',
@@ -252,29 +365,61 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       h: 'Giá tham khảo',
       s: 'Giá cuối cùng được báo sau khi khảo sát.',
       plans: [
-        { name: 'Khảo sát & kiểm tra', price: 'Từ 150.000đ', features: ['Kiểm tra vấn đề', 'Báo giá chi tiết'] },
-        { name: 'Sửa chữa nhỏ', price: 'Từ 300.000đ', features: ['Công thợ', 'Bảo hành công việc'], highlighted: true },
-        { name: 'Hạng mục lớn', price: 'Liên hệ', features: ['Khảo sát tại chỗ', 'Báo giá theo phạm vi'] },
+        {
+          name: 'Khảo sát & kiểm tra',
+          price: 'Từ 150.000đ',
+          features: ['Kiểm tra vấn đề', 'Báo giá chi tiết'],
+        },
+        {
+          name: 'Sửa chữa nhỏ',
+          price: 'Từ 300.000đ',
+          features: ['Công thợ', 'Bảo hành công việc'],
+          highlighted: true,
+        },
+        {
+          name: 'Hạng mục lớn',
+          price: 'Liên hệ',
+          features: ['Khảo sát tại chỗ', 'Báo giá theo phạm vi'],
+        },
       ],
     },
     faq: {
       h: 'Câu hỏi thường gặp',
       items: [
-        ['Phí khảo sát có tính vào chi phí không?', 'Nếu bạn đồng ý thực hiện, phí khảo sát được trừ vào chi phí công việc.'],
-        ['Bao lâu thì có người đến?', 'Chúng tôi xác nhận khung giờ khi nhận yêu cầu, thường trong ngày hoặc hôm sau.'],
+        [
+          'Phí khảo sát có tính vào chi phí không?',
+          'Nếu bạn đồng ý thực hiện, phí khảo sát được trừ vào chi phí công việc.',
+        ],
+        [
+          'Bao lâu thì có người đến?',
+          'Chúng tôi xác nhận khung giờ khi nhận yêu cầu, thường trong ngày hoặc hôm sau.',
+        ],
         ['Có bảo hành không?', 'Có, thời gian bảo hành tùy hạng mục và được ghi rõ khi báo giá.'],
         ['Chi phí có phát sinh không?', 'Chỉ phát sinh khi bạn đồng ý sau khi được thông báo.'],
       ],
     },
-    guarantee: ['Cam kết dịch vụ', 'Báo giá trước, làm đúng phạm vi và bảo hành công việc theo thỏa thuận.'],
-    cta: { h: 'Cần xử lý vấn đề trong nhà?', b: 'Đặt lịch, kỹ thuật viên sẽ liên hệ xác nhận giờ đến.', label: 'Đặt lịch ngay' },
+    guarantee: [
+      'Cam kết dịch vụ',
+      'Báo giá trước, làm đúng phạm vi và bảo hành công việc theo thỏa thuận.',
+    ],
+    cta: {
+      h: 'Cần xử lý vấn đề trong nhà?',
+      b: 'Đặt lịch, kỹ thuật viên sẽ liên hệ xác nhận giờ đến.',
+      label: 'Đặt lịch ngay',
+    },
     form: {
       h: 'Đặt lịch dịch vụ',
       s: 'Mô tả vấn đề, chúng tôi gọi lại để xác nhận.',
       submit: 'Gửi yêu cầu',
       success: 'Cảm ơn bạn! Chúng tôi sẽ gọi xác nhận lịch sớm.',
       footer: 'Thông tin chỉ dùng để liên hệ dịch vụ.',
-      fields: [F.NAME, F.PHONE, F.text('address', 'Địa chỉ', 'Số nhà, đường, quận/huyện', true), F.select('slot', 'Khung giờ mong muốn', SLOT), F.note('Mô tả vấn đề', 'VD: Vòi nước bị rò rỉ ở bếp', 'issue')],
+      fields: [
+        F.NAME,
+        F.PHONE,
+        F.text('address', 'Địa chỉ', 'Số nhà, đường, quận/huyện', true),
+        F.select('slot', 'Khung giờ mong muốn', SLOT),
+        F.note('Mô tả vấn đề', 'VD: Vòi nước bị rò rỉ ở bếp', 'issue'),
+      ],
     },
     footer: 'Dịch vụ Sửa chữa Tại Nhà — báo giá rõ ràng, làm việc gọn gàng.',
   },
@@ -291,13 +436,29 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       h: 'Gửi yêu cầu, nhận báo giá chi tiết cho công trình của bạn',
       s: 'Mô tả hạng mục và khu vực thi công, chúng tôi khảo sát, đề xuất phương án và báo giá rõ từng khoản.',
       cta: 'Gửi yêu cầu báo giá',
-      trust: ['Khảo sát trước khi báo giá', 'Báo giá chi tiết từng hạng mục', 'Không phát sinh khi chưa đồng ý'],
+      trust: [
+        'Khảo sát trước khi báo giá',
+        'Báo giá chi tiết từng hạng mục',
+        'Không phát sinh khi chưa đồng ý',
+      ],
     },
     angles: {
-      trust: ['Báo giá chi tiết, dễ so sánh', 'Từng khoản được ghi rõ vật tư, nhân công và thời gian để bạn dễ cân nhắc.'],
-      price: ['Các mức đầu tư theo quy mô công trình', 'Tham khảo mức giá theo từng loại hạng mục trước khi gửi yêu cầu.'],
-      process: ['Quy trình từ yêu cầu đến báo giá', 'Bốn bước rõ ràng để bạn biết khi nào nhận báo giá.'],
-      proof: ['Hạng mục chúng tôi thường thực hiện', 'Một số loại công việc phổ biến mà chúng tôi nhận báo giá.'],
+      trust: [
+        'Báo giá chi tiết, dễ so sánh',
+        'Từng khoản được ghi rõ vật tư, nhân công và thời gian để bạn dễ cân nhắc.',
+      ],
+      price: [
+        'Các mức đầu tư theo quy mô công trình',
+        'Tham khảo mức giá theo từng loại hạng mục trước khi gửi yêu cầu.',
+      ],
+      process: [
+        'Quy trình từ yêu cầu đến báo giá',
+        'Bốn bước rõ ràng để bạn biết khi nào nhận báo giá.',
+      ],
+      proof: [
+        'Hạng mục chúng tôi thường thực hiện',
+        'Một số loại công việc phổ biến mà chúng tôi nhận báo giá.',
+      ],
     },
     benefits: {
       h: 'Điều bạn nhận được khi gửi yêu cầu',
@@ -344,21 +505,51 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
     faq: {
       h: 'Câu hỏi thường gặp',
       items: [
-        ['Gửi yêu cầu báo giá có mất phí không?', 'Không. Báo giá sơ bộ miễn phí; khảo sát chi tiết có thể được thông báo phí trước nếu cần.'],
-        ['Bao lâu thì tôi nhận được báo giá?', 'Sau khi khảo sát, thường trong vài ngày làm việc tùy quy mô công trình.'],
-        ['Báo giá có thay đổi sau đó không?', 'Chỉ thay đổi khi bạn yêu cầu điều chỉnh phạm vi, và chúng tôi sẽ báo trước.'],
-        ['Tôi có thể yêu cầu nhiều phương án không?', 'Có, chúng tôi đề xuất các mức vật tư khác nhau để bạn lựa chọn.'],
+        [
+          'Gửi yêu cầu báo giá có mất phí không?',
+          'Không. Báo giá sơ bộ miễn phí; khảo sát chi tiết có thể được thông báo phí trước nếu cần.',
+        ],
+        [
+          'Bao lâu thì tôi nhận được báo giá?',
+          'Sau khi khảo sát, thường trong vài ngày làm việc tùy quy mô công trình.',
+        ],
+        [
+          'Báo giá có thay đổi sau đó không?',
+          'Chỉ thay đổi khi bạn yêu cầu điều chỉnh phạm vi, và chúng tôi sẽ báo trước.',
+        ],
+        [
+          'Tôi có thể yêu cầu nhiều phương án không?',
+          'Có, chúng tôi đề xuất các mức vật tư khác nhau để bạn lựa chọn.',
+        ],
       ],
     },
-    guarantee: ['Báo giá không ràng buộc', 'Bạn nhận báo giá chi tiết để cân nhắc, không bắt buộc phải ký hợp đồng.'],
-    cta: { h: 'Nhận báo giá cho công trình của bạn', b: 'Điền thông tin, nhân viên sẽ liên hệ trao đổi và khảo sát.', label: 'Gửi yêu cầu báo giá' },
+    guarantee: [
+      'Báo giá không ràng buộc',
+      'Bạn nhận báo giá chi tiết để cân nhắc, không bắt buộc phải ký hợp đồng.',
+    ],
+    cta: {
+      h: 'Nhận báo giá cho công trình của bạn',
+      b: 'Điền thông tin, nhân viên sẽ liên hệ trao đổi và khảo sát.',
+      label: 'Gửi yêu cầu báo giá',
+    },
     form: {
       h: 'Gửi yêu cầu báo giá',
       s: 'Mô tả ngắn công việc, chúng tôi sẽ liên hệ lại.',
       submit: 'Gửi yêu cầu',
       success: 'Cảm ơn bạn! Chúng tôi sẽ liên hệ để trao đổi và báo giá.',
       footer: 'Thông tin chỉ dùng để liên hệ báo giá.',
-      fields: [F.NAME, F.PHONE, F.select('type', 'Hạng mục cần báo giá', ['Thi công xây dựng', 'Hoàn thiện nội thất', 'Điện nước', 'Gia công cơ khí', 'Khác'], true), F.text('area', 'Địa điểm', 'Quận/huyện, tỉnh/thành', true), F.note('Mô tả công việc', 'Diện tích, yêu cầu, thời gian mong muốn…', 'brief')],
+      fields: [
+        F.NAME,
+        F.PHONE,
+        F.select(
+          'type',
+          'Hạng mục cần báo giá',
+          ['Thi công xây dựng', 'Hoàn thiện nội thất', 'Điện nước', 'Gia công cơ khí', 'Khác'],
+          true,
+        ),
+        F.text('area', 'Địa điểm', 'Quận/huyện, tỉnh/thành', true),
+        F.note('Mô tả công việc', 'Diện tích, yêu cầu, thời gian mong muốn…', 'brief'),
+      ],
     },
     footer: 'Báo giá Công trình — khảo sát thực tế, báo giá minh bạch.',
   },
@@ -378,9 +569,18 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       trust: ['Demo theo ngành của bạn', 'Không ràng buộc mua', 'Có phần hỏi đáp trực tiếp'],
     },
     angles: {
-      trust: ['Demo theo đúng quy trình của doanh nghiệp bạn', 'Bạn cho biết cách đang làm, chúng tôi trình bày phần mềm giải quyết điều đó thế nào.'],
-      price: ['Gói sử dụng minh bạch, nâng cấp khi cần', 'Trao đổi trong buổi demo để chọn gói phù hợp số lượng người dùng.'],
-      process: ['Buổi demo diễn ra như thế nào', 'Từ tìm hiểu nhu cầu, trình diễn đến đề xuất bước tiếp theo.'],
+      trust: [
+        'Demo theo đúng quy trình của doanh nghiệp bạn',
+        'Bạn cho biết cách đang làm, chúng tôi trình bày phần mềm giải quyết điều đó thế nào.',
+      ],
+      price: [
+        'Gói sử dụng minh bạch, nâng cấp khi cần',
+        'Trao đổi trong buổi demo để chọn gói phù hợp số lượng người dùng.',
+      ],
+      process: [
+        'Buổi demo diễn ra như thế nào',
+        'Từ tìm hiểu nhu cầu, trình diễn đến đề xuất bước tiếp theo.',
+      ],
       proof: ['Những màn hình bạn sẽ được xem', 'Giao diện chính phục vụ công việc hằng ngày.'],
     },
     benefits: {
@@ -426,20 +626,39 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       h: 'Câu hỏi thường gặp',
       items: [
         ['Buổi demo có mất phí không?', 'Không. Buổi demo miễn phí và không bắt buộc mua.'],
-        ['Tôi cần chuẩn bị gì?', 'Chỉ cần mô tả ngắn quy trình hiện tại, chúng tôi sẽ chuẩn bị phần còn lại.'],
+        [
+          'Tôi cần chuẩn bị gì?',
+          'Chỉ cần mô tả ngắn quy trình hiện tại, chúng tôi sẽ chuẩn bị phần còn lại.',
+        ],
         ['Có thể demo cho cả nhóm không?', 'Có, bạn có thể mời đồng nghiệp cùng tham gia.'],
-        ['Sau demo tôi có thể dùng thử không?', 'Có, chúng tôi hướng dẫn tạo tài khoản dùng thử nếu bạn muốn.'],
+        [
+          'Sau demo tôi có thể dùng thử không?',
+          'Có, chúng tôi hướng dẫn tạo tài khoản dùng thử nếu bạn muốn.',
+        ],
       ],
     },
-    guarantee: ['Không ràng buộc', 'Bạn xem demo và quyết định sau; chúng tôi không gây áp lực mua hàng.'],
-    cta: { h: 'Đặt lịch xem demo theo nhu cầu của bạn', b: 'Chọn thời gian thuận tiện, chuyên viên sẽ liên hệ xác nhận.', label: 'Đặt lịch xem demo' },
+    guarantee: [
+      'Không ràng buộc',
+      'Bạn xem demo và quyết định sau; chúng tôi không gây áp lực mua hàng.',
+    ],
+    cta: {
+      h: 'Đặt lịch xem demo theo nhu cầu của bạn',
+      b: 'Chọn thời gian thuận tiện, chuyên viên sẽ liên hệ xác nhận.',
+      label: 'Đặt lịch xem demo',
+    },
     form: {
       h: 'Đặt lịch demo',
       s: 'Chuyên viên sẽ liên hệ xác nhận thời gian.',
       submit: 'Đặt lịch demo',
       success: 'Cảm ơn bạn! Chuyên viên sẽ liên hệ xác nhận lịch demo.',
       footer: 'Thông tin chỉ dùng để sắp xếp buổi demo.',
-      fields: [F.NAME, F.ZALO, { ...F.EMAIL_REQ, label: 'Email công việc' }, F.text('company', 'Doanh nghiệp (không bắt buộc)', 'Tên doanh nghiệp'), F.select('slot', 'Khung giờ mong muốn', SLOT)],
+      fields: [
+        F.NAME,
+        F.ZALO,
+        { ...F.EMAIL_REQ, label: 'Email công việc' },
+        F.text('company', 'Doanh nghiệp (không bắt buộc)', 'Tên doanh nghiệp'),
+        F.select('slot', 'Khung giờ mong muốn', SLOT),
+      ],
     },
     footer: 'Phần mềm Quản lý Bán hàng — xem demo theo đúng nhu cầu của doanh nghiệp bạn.',
   },

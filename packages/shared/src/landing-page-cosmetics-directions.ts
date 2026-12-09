@@ -65,7 +65,10 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     benefits: [
       { title: 'Tránh over-exfoliate', description: 'BHA tối 3x/tuần — không dùng mỗi ngày.' },
       { title: 'SPF không bị bỏ', description: 'Bước 4 AM bắt buộc — 80% lão hóa từ UV.' },
-      { title: 'Introduce active an toàn', description: 'Tuần 1: 3 đêm/tuần — tăng dần nếu da ổn.' },
+      {
+        title: 'Introduce active an toàn',
+        description: 'Tuần 1: 3 đêm/tuần — tăng dần nếu da ổn.',
+      },
     ],
     featuresHeadline: 'Sản phẩm map vào từng bước',
     features: [
@@ -186,13 +189,19 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     ],
     benefitsHeadline: 'Cách dùng lookbook',
     benefits: [
-      { title: 'Chọn theo dịp', description: 'Office / weekend / event — filter nhanh trên gallery.' },
+      {
+        title: 'Chọn theo dịp',
+        description: 'Office / weekend / event — filter nhanh trên gallery.',
+      },
       { title: 'List sản phẩm cố định', description: 'Không thiếu sp — add all to cart một lần.' },
       { title: 'Before/after thật', description: 'Cùng model, cùng ánh sáng — không composite.' },
     ],
     processHeadline: 'Từ lookbook → giỏ hàng',
     process: [
-      { title: 'Chọn look yêu thích', description: 'Gallery — tap ảnh after xem product breakdown.' },
+      {
+        title: 'Chọn look yêu thích',
+        description: 'Gallery — tap ảnh after xem product breakdown.',
+      },
       { title: 'Thêm kit look', description: 'Bundle giảm 10% — hoặc chọn lẻ từng món.' },
       { title: 'Nhận tutorial QR', description: 'Video 60 giây recreate look — kèm trong hộp.' },
       { title: 'Share #yourlook', description: 'Tag brand — featured trên lookbook tháng sau.' },
@@ -254,9 +263,15 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     videoSub: 'BS da liễu host — demo trên da thật, không filter.',
     processHeadline: 'Sau khi xem video',
     process: [
-      { title: 'Chọn tutorial theo mục tiêu', description: 'Sáng da / giảm mụn / anti-age — playlist rõ.' },
+      {
+        title: 'Chọn tutorial theo mục tiêu',
+        description: 'Sáng da / giảm mụn / anti-age — playlist rõ.',
+      },
       { title: 'Mua kit trong video', description: 'SKU hiện góc phải — add cart không sai sp.' },
-      { title: 'Apply theo clip', description: 'Pause từng bước — liều 2mg/cm² SPF, 3–4 drop serum.' },
+      {
+        title: 'Apply theo clip',
+        description: 'Pause từng bước — liều 2mg/cm² SPF, 3–4 drop serum.',
+      },
       { title: 'Check-in tuần 2', description: 'Form ngắn — gợi điều chỉnh nếu kích ứng nhẹ.' },
     ],
     benefitsHeadline: 'Lỗi thường gặp video sửa giúp bạn',
@@ -363,19 +378,23 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     faq: [
       {
         question: 'Da dị ứng mùi hương có dùng được không?',
-        answer: 'Chọn line Fragrance-Free — không hương tổng hợp; vẫn patch-test vì tinh dầu gốc có thể có.',
+        answer:
+          'Chọn line Fragrance-Free — không hương tổng hợp; vẫn patch-test vì tinh dầu gốc có thể có.',
       },
       {
         question: 'Mang thai / cho con bú?',
-        answer: 'Tránh retinol, salicylic >2%, essential oil mạnh. Barrier + SPF + Vitamin C thấp OK — consult bác sĩ.',
+        answer:
+          'Tránh retinol, salicylic >2%, essential oil mạnh. Barrier + SPF + Vitamin C thấp OK — consult bác sĩ.',
       },
       {
         question: 'Đang dùng thuốc bác sĩ (tretinoin, isotretinoin)?',
-        answer: 'Chỉ dùng cleanser dịu + barrier + SPF — không BHA/AHA/retinol OTC trừ khi BS đồng ý.',
+        answer:
+          'Chỉ dùng cleanser dịu + barrier + SPF — không BHA/AHA/retinol OTC trừ khi BS đồng ý.',
       },
       {
         question: 'Da eczema / rosacea?',
-        answer: 'Line Calm — panthenol + madecassoside. Tránh exfoliant mạnh; hotline da liễu trước khi mua treat.',
+        answer:
+          'Line Calm — panthenol + madecassoside. Tránh exfoliant mạnh; hotline da liễu trước khi mua treat.',
       },
       {
         question: 'Có comedogenic không?',
@@ -412,7 +431,10 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     process: [
       { title: 'Đọc FAQ & INCI', description: 'Scan QR hoặc FAQ web — check allergen của bạn.' },
       { title: 'Patch-test 24h', description: 'Sample 3ml — đỏ/rát thì dừng, liên hệ hotline.' },
-      { title: 'Introduce chậm', description: '1 sp mới / tuần — biết chính xác sp gây kích nếu có.' },
+      {
+        title: 'Introduce chậm',
+        description: '1 sp mới / tuần — biết chính xác sp gây kích nếu có.',
+      },
       { title: 'Theo dõi & hỗ trợ', description: 'Hotline da liễu — điều chỉnh hoặc đổi sp.' },
     ],
     productHeadline: 'Line an toàn — Fragrance-Free',
@@ -473,14 +495,20 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     processHeadline: 'Luồng shop nav',
     process: [
       { title: 'Chọn concern hoặc bước', description: 'Header nav — filter sp theo mục tiêu da.' },
-      { title: 'Xem giá & dung tích', description: 'Giá/ml công khai — so sánh trước khi thêm giỏ.' },
+      {
+        title: 'Xem giá & dung tích',
+        description: 'Giá/ml công khai — so sánh trước khi thêm giỏ.',
+      },
       { title: 'Thêm kit hoặc lẻ', description: 'Kit concern giảm 15% — hoặc mix tự chọn.' },
       { title: 'Checkout & ship', description: 'COD/chuyển khoản — 24–48h nội thành.' },
     ],
     galleryHeadline: 'Swatch & texture theo dòng',
     gallerySub: 'Serum, cream, SPF — finish trên da Fitzpatrick III–IV.',
     galleryItems: [
-      { title: 'Vitamin C — vàng nhạt, thấm 30s', description: 'Không sticky — makeup sau 1 phút.' },
+      {
+        title: 'Vitamin C — vàng nhạt, thấm 30s',
+        description: 'Không sticky — makeup sau 1 phút.',
+      },
       { title: 'Niacinamide — gel trong', description: 'Matte nhẹ — da dầu ưa chuộng.' },
       { title: 'SPF fluid — không white cast', description: 'Before gray cast sp khác vs ours.' },
       { title: 'Retinol cream — ivory mịn', description: 'Spread dễ — 1 pea-size cho cả mặt.' },
@@ -560,12 +588,18 @@ const DIRECTIONS: Record<string, CosmeticsGoldDirectionCopy> = {
     benefitsHeadline: 'Sau khi gửi form',
     benefits: [
       { title: 'Xác nhận nhanh', description: 'Zalo/SMS — chốt sp, phí ship, thời gian giao.' },
-      { title: 'COD hoặc chuyển khoản', description: 'Không bắt ví — thanh toán khi nhận nếu COD.' },
+      {
+        title: 'COD hoặc chuyển khoản',
+        description: 'Không bắt ví — thanh toán khi nhận nếu COD.',
+      },
       { title: 'Patch-test kèm đơn đầu', description: 'Sample 3ml — test trước khi mở full size.' },
     ],
     processHeadline: 'Form → giao hàng',
     process: [
-      { title: 'Gửi form 1 phút', description: 'Kit/sp, SĐT, địa chỉ — ưu tiên xử lý form trên cùng.' },
+      {
+        title: 'Gửi form 1 phút',
+        description: 'Kit/sp, SĐT, địa chỉ — ưu tiên xử lý form trên cùng.',
+      },
       { title: 'Xác nhận 30 phút', description: 'CS gọi hoặc Zalo — tồn kho và phí ship.' },
       { title: 'Pack & ship', description: 'Hộp chống vỡ — tracking gửi SMS.' },
       { title: 'Nhận & patch-test', description: 'Test 24h — mở full nếu da ổn.' },
@@ -717,14 +751,16 @@ function patchProductItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: CosmeticsGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

@@ -60,30 +60,73 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     },
     processHeadline: 'Quy trình đặt lịch 4 bước',
     process: [
-      { title: 'Chọn dịch vụ & giờ', description: 'Điện, nước, vệ sinh hoặc sửa chữa — chọn slot phù hợp lịch bạn.' },
-      { title: 'Xác nhận qua Zalo/SMS', description: 'Đội điều phối gọi trong 30 phút — báo giá sơ bộ và thời gian đến.' },
-      { title: 'Thợ đến & khảo sát', description: 'Kiểm tra hiện trạng, chốt phí trước khi bắt đầu — không làm thêm khi chưa đồng ý.' },
-      { title: 'Hoàn thành & bảo hành', description: 'Biên bản nghiệm thu, bảo hành 7–30 ngày tùy hạng mục.' },
+      {
+        title: 'Chọn dịch vụ & giờ',
+        description: 'Điện, nước, vệ sinh hoặc sửa chữa — chọn slot phù hợp lịch bạn.',
+      },
+      {
+        title: 'Xác nhận qua Zalo/SMS',
+        description: 'Đội điều phối gọi trong 30 phút — báo giá sơ bộ và thời gian đến.',
+      },
+      {
+        title: 'Thợ đến & khảo sát',
+        description:
+          'Kiểm tra hiện trạng, chốt phí trước khi bắt đầu — không làm thêm khi chưa đồng ý.',
+      },
+      {
+        title: 'Hoàn thành & bảo hành',
+        description: 'Biên bản nghiệm thu, bảo hành 7–30 ngày tùy hạng mục.',
+      },
     ],
     benefitsHeadline: 'Dịch vụ tại nhà phổ biến',
     benefits: [
-      { title: 'Sửa điện & ống nước', description: 'Rò rỉ, chập điện, tắc cống — thợ có dụng cụ, vật tư phổ thông sẵn trên xe.' },
-      { title: 'Vệ sinh nhà & văn phòng', description: 'Vệ sinh theo giờ hoặc trọn gói — checklist rõ từng khu vực.' },
-      { title: 'Sửa chữa nhỏ lẻ', description: 'Treo kệ, lắp rèm, sơn vá — báo giá theo công + vật tư minh bạch.' },
+      {
+        title: 'Sửa điện & ống nước',
+        description: 'Rò rỉ, chập điện, tắc cống — thợ có dụng cụ, vật tư phổ thông sẵn trên xe.',
+      },
+      {
+        title: 'Vệ sinh nhà & văn phòng',
+        description: 'Vệ sinh theo giờ hoặc trọn gói — checklist rõ từng khu vực.',
+      },
+      {
+        title: 'Sửa chữa nhỏ lẻ',
+        description: 'Treo kệ, lắp rèm, sơn vá — báo giá theo công + vật tư minh bạch.',
+      },
     ],
     featuresHeadline: 'Vì sao đặt lịch online tiện hơn gọi điện',
     features: [
-      { title: 'Slot thật, không chờ', description: 'Lịch thợ cập nhật theo ca — bạn thấy khung giờ còn trống trước khi gửi.' },
-      { title: 'Nhắc lịch tự động', description: 'SMS/Zalo trước 1 giờ — đổi lịch miễn phí trước 2 giờ.' },
-      { title: 'Thanh toán linh hoạt', description: 'Tiền mặt, chuyển khoản hoặc ví điện tử — hóa đơn VAT khi cần.' },
+      {
+        title: 'Slot thật, không chờ',
+        description: 'Lịch thợ cập nhật theo ca — bạn thấy khung giờ còn trống trước khi gửi.',
+      },
+      {
+        title: 'Nhắc lịch tự động',
+        description: 'SMS/Zalo trước 1 giờ — đổi lịch miễn phí trước 2 giờ.',
+      },
+      {
+        title: 'Thanh toán linh hoạt',
+        description: 'Tiền mặt, chuyển khoản hoặc ví điện tử — hóa đơn VAT khi cần.',
+      },
     ],
     galleryHeadline: 'Công việc thực tế tại nhà khách',
     gallerySub: 'Trước / sau sửa chữa — ảnh chụp tại hiện trường, đã được khách đồng ý chia sẻ.',
     galleryItems: [
-      { title: 'Sửa rò rỉ ống nước bếp', description: 'Thay khớp nối, kiểm tra áp lực — hoàn thành 45 phút, Q.7.' },
-      { title: 'Vệ sinh căn hộ 2PN', description: '3 giờ, 2 nhân sự — bếp, WC, sàn và ban công theo checklist.' },
-      { title: 'Thay aptomat & ổ cắm', description: 'An toàn điện, test dò rò — biên bản nghiệm thu ký tay.' },
-      { title: 'Thông cống WC', description: 'Máy lò xo + hóa chất an toàn — bảo hành tắc lại 7 ngày.' },
+      {
+        title: 'Sửa rò rỉ ống nước bếp',
+        description: 'Thay khớp nối, kiểm tra áp lực — hoàn thành 45 phút, Q.7.',
+      },
+      {
+        title: 'Vệ sinh căn hộ 2PN',
+        description: '3 giờ, 2 nhân sự — bếp, WC, sàn và ban công theo checklist.',
+      },
+      {
+        title: 'Thay aptomat & ổ cắm',
+        description: 'An toàn điện, test dò rò — biên bản nghiệm thu ký tay.',
+      },
+      {
+        title: 'Thông cống WC',
+        description: 'Máy lò xo + hóa chất an toàn — bảo hành tắc lại 7 ngày.',
+      },
     ],
     testimonialsHeadline: 'Khách hàng khu vực nội thành',
     testimonials: [
@@ -124,11 +167,13 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     faq: [
       {
         question: 'Thợ có mặt trong bao lâu sau khi đặt lịch?',
-        answer: 'Nội thành: thường 2–4 giờ trong giờ hành chính. Ca tối và cuối tuần — xác nhận khi gọi lại.',
+        answer:
+          'Nội thành: thường 2–4 giờ trong giờ hành chính. Ca tối và cuối tuần — xác nhận khi gọi lại.',
       },
       {
         question: 'Phí có phát sinh khi thợ đến không?',
-        answer: 'Không. Thợ khảo sát, báo giá — bạn đồng ý mới làm. Từ chối không mất phí đi lại trong nội thành.',
+        answer:
+          'Không. Thợ khảo sát, báo giá — bạn đồng ý mới làm. Từ chối không mất phí đi lại trong nội thành.',
       },
       {
         question: 'Có bảo hành công việc không?',
@@ -155,30 +200,73 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     },
     processHeadline: 'Cách chúng tôi làm việc với cư dân địa phương',
     process: [
-      { title: 'Giới thiệu qua hàng xóm', description: 'Nhiều khách đến từ referral — chúng tôi ghi nhận khu vực ưu tiên phục vụ.' },
-      { title: 'Khảo sát tại nhà', description: 'Thợ quen mặt, biết loại nhà phổ biến trong phường — ước lượng nhanh, chính xác.' },
-      { title: 'Làm việc & dọn dẹp', description: 'Che bảo vệ nội thất, thu gom rác thải — để nhà sạch như lúc đến.' },
-      { title: 'Theo dõi sau việc', description: 'Gọi hỏi thăm 24h — hỗ trợ bảo hành không cần gọi tổng đài.' },
+      {
+        title: 'Giới thiệu qua hàng xóm',
+        description: 'Nhiều khách đến từ referral — chúng tôi ghi nhận khu vực ưu tiên phục vụ.',
+      },
+      {
+        title: 'Khảo sát tại nhà',
+        description:
+          'Thợ quen mặt, biết loại nhà phổ biến trong phường — ước lượng nhanh, chính xác.',
+      },
+      {
+        title: 'Làm việc & dọn dẹp',
+        description: 'Che bảo vệ nội thất, thu gom rác thải — để nhà sạch như lúc đến.',
+      },
+      {
+        title: 'Theo dõi sau việc',
+        description: 'Gọi hỏi thăm 24h — hỗ trợ bảo hành không cần gọi tổng đài.',
+      },
     ],
     benefitsHeadline: 'Điểm khác biệt khi chọn thợ khu phố',
     benefits: [
-      { title: 'Quen đường, đến nhanh', description: 'Thợ trú cùng quận — không chờ cả buổi vì kẹt xa.' },
-      { title: 'Giá ổn định theo khu', description: 'Bảng giá tham khảo công khai — khách quen được ưu đãi nhỏ.' },
-      { title: 'Một thợ phụ trách', description: 'Cùng người từ lần đầu — nhớ lịch sử nhà bạn, không phải giải thích lại.' },
+      {
+        title: 'Quen đường, đến nhanh',
+        description: 'Thợ trú cùng quận — không chờ cả buổi vì kẹt xa.',
+      },
+      {
+        title: 'Giá ổn định theo khu',
+        description: 'Bảng giá tham khảo công khai — khách quen được ưu đãi nhỏ.',
+      },
+      {
+        title: 'Một thợ phụ trách',
+        description: 'Cùng người từ lần đầu — nhớ lịch sử nhà bạn, không phải giải thích lại.',
+      },
     ],
     featuresHeadline: 'Dịch vụ thường gọi tại khu dân cư',
     features: [
-      { title: 'Điện dân dụng', description: 'Sửa quạt, đèn, ổ cắm, aptomat — an toàn theo tiêu chuẩn.' },
-      { title: 'Nước & vệ sinh', description: 'Rò rỉ, thay sen, vệ sinh bồn nước, thông cống nhà phố.' },
-      { title: 'Bảo trì định kỳ', description: 'Gói kiểm tra điện nước 6 tháng/lần — nhắc lịch qua Zalo.' },
+      {
+        title: 'Điện dân dụng',
+        description: 'Sửa quạt, đèn, ổ cắm, aptomat — an toàn theo tiêu chuẩn.',
+      },
+      {
+        title: 'Nước & vệ sinh',
+        description: 'Rò rỉ, thay sen, vệ sinh bồn nước, thông cống nhà phố.',
+      },
+      {
+        title: 'Bảo trì định kỳ',
+        description: 'Gói kiểm tra điện nước 6 tháng/lần — nhắc lịch qua Zalo.',
+      },
     ],
     galleryHeadline: 'Việc đã làm gần khu bạn',
     gallerySub: 'Ảnh thực tế tại nhà khách — nhiều job cách bạn vài đường.',
     galleryItems: [
-      { title: 'Sửa bình nóng lạnh — Phường 4', description: 'Thay thanh magie, kiểm tra rò — khách hàng 3 năm liền.' },
-      { title: 'Vệ sinh máy lạnh dãy trọ', description: '12 máy, 1 ngày — chủ nhà trọ Q. Tân Bình giới thiệu sang hàng xóm.' },
-      { title: 'Thay đường ống bếp nhà phố', description: 'Inox 304, bảo hành 12 tháng — before/after cùng góc chụp.' },
-      { title: 'Sửa khóa cửa khẩn cấp', description: 'Ca tối — thợ quen tòa nhà, không đụng phá cửa.' },
+      {
+        title: 'Sửa bình nóng lạnh — Phường 4',
+        description: 'Thay thanh magie, kiểm tra rò — khách hàng 3 năm liền.',
+      },
+      {
+        title: 'Vệ sinh máy lạnh dãy trọ',
+        description: '12 máy, 1 ngày — chủ nhà trọ Q. Tân Bình giới thiệu sang hàng xóm.',
+      },
+      {
+        title: 'Thay đường ống bếp nhà phố',
+        description: 'Inox 304, bảo hành 12 tháng — before/after cùng góc chụp.',
+      },
+      {
+        title: 'Sửa khóa cửa khẩn cấp',
+        description: 'Ca tối — thợ quen tòa nhà, không đụng phá cửa.',
+      },
     ],
     testimonialsHeadline: 'Hàng xóm & khách quen khu',
     testimonials: [
@@ -224,11 +312,13 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     faq: [
       {
         question: 'Làm sao biết đánh giá là thật?',
-        answer: 'Link Google Maps công khai — bạn xem review có ảnh, có phản hồi của shop. Không mua review.',
+        answer:
+          'Link Google Maps công khai — bạn xem review có ảnh, có phản hồi của shop. Không mua review.',
       },
       {
         question: 'Thợ có cố định không hay mỗi lần một người?',
-        answer: 'Cùng khu vực: ưu tiên một thợ phụ trách. Nếu bận, báo trước và giới thiệu thợ cùng team quen tay nghề.',
+        answer:
+          'Cùng khu vực: ưu tiên một thợ phụ trách. Nếu bận, báo trước và giới thiệu thợ cùng team quen tay nghề.',
       },
       {
         question: 'Có phục vụ ngoài quận quen không?',
@@ -255,35 +345,79 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     },
     processHeadline: 'Chọn gói — làm xong — nghiệm thu',
     process: [
-      { title: 'Chọn gói online', description: 'Basic / Standard / Pro — mỗi gói liệt kê công việc và thời lượng cụ thể.' },
-      { title: 'Xác nhận & cọc nhỏ', description: 'Cọc 20% giữ slot — hoàn hoặc chuyển sang lịch khác nếu hủy trước 24h.' },
-      { title: 'Triển khai theo checklist', description: 'Supervisor ký checklist từng hạng mục — ảnh before/after gửi qua Zalo.' },
-      { title: 'Thanh toán & tái đặt', description: 'Thanh toán phần còn lại sau nghiệm thu — gói định kỳ giảm 15%.' },
+      {
+        title: 'Chọn gói online',
+        description: 'Basic / Standard / Pro — mỗi gói liệt kê công việc và thời lượng cụ thể.',
+      },
+      {
+        title: 'Xác nhận & cọc nhỏ',
+        description: 'Cọc 20% giữ slot — hoàn hoặc chuyển sang lịch khác nếu hủy trước 24h.',
+      },
+      {
+        title: 'Triển khai theo checklist',
+        description: 'Supervisor ký checklist từng hạng mục — ảnh before/after gửi qua Zalo.',
+      },
+      {
+        title: 'Thanh toán & tái đặt',
+        description: 'Thanh toán phần còn lại sau nghiệm thu — gói định kỳ giảm 15%.',
+      },
     ],
     benefitsHeadline: 'Lợi ích gói trọn so với báo giá từng việc',
     benefits: [
-      { title: 'Biết trước tổng chi phí', description: 'Không lo thêm giờ công hay phụ phí — ngoại lệ chỉ khi phát sinh ngoài phạm vi gói.' },
-      { title: 'Đội làm theo checklist', description: 'Không bỏ sót góc — supervisor đối chiếu trước khi rời đi.' },
-      { title: 'Gói định kỳ tiết kiệm', description: 'Vệ sinh tuần / tháng — cùng đội quen, giá ưu đãi lâu dài.' },
+      {
+        title: 'Biết trước tổng chi phí',
+        description:
+          'Không lo thêm giờ công hay phụ phí — ngoại lệ chỉ khi phát sinh ngoài phạm vi gói.',
+      },
+      {
+        title: 'Đội làm theo checklist',
+        description: 'Không bỏ sót góc — supervisor đối chiếu trước khi rời đi.',
+      },
+      {
+        title: 'Gói định kỳ tiết kiệm',
+        description: 'Vệ sinh tuần / tháng — cùng đội quen, giá ưu đãi lâu dài.',
+      },
     ],
     featuresHeadline: 'Nội dung từng gói (tóm tắt)',
     features: [
-      { title: 'Basic — căn studio', description: 'Vệ sinh 2 giờ hoặc 1 hạng mục sửa nhỏ — phù hợp ≤ 45 m².' },
-      { title: 'Standard — căn 2PN', description: 'Vệ sinh sâu + kiểm tra điện nước cơ bản — ≤ 80 m².' },
-      { title: 'Pro — nhà phố / VP', description: 'Full vệ sinh, máy lạnh, thông cống nhẹ — ≤ 120 m² hoặc theo thỏa thuận.' },
+      {
+        title: 'Basic — căn studio',
+        description: 'Vệ sinh 2 giờ hoặc 1 hạng mục sửa nhỏ — phù hợp ≤ 45 m².',
+      },
+      {
+        title: 'Standard — căn 2PN',
+        description: 'Vệ sinh sâu + kiểm tra điện nước cơ bản — ≤ 80 m².',
+      },
+      {
+        title: 'Pro — nhà phố / VP',
+        description: 'Full vệ sinh, máy lạnh, thông cống nhẹ — ≤ 120 m² hoặc theo thỏa thuận.',
+      },
     ],
     galleryHeadline: 'Kết quả gói trọn gói',
     gallerySub: 'Before / after theo checklist — cùng gói, cùng tiêu chuẩn nghiệm thu.',
     galleryItems: [
-      { title: 'Gói Standard — căn hộ 2PN', description: '4 giờ, 3 nhân sự — bếp, WC, sàn, ban công theo list.' },
-      { title: 'Gói Pro — vệ sinh máy lạnh', description: '4 máy treo tường, gas bổ sung báo riêng nếu thiếu.' },
-      { title: 'Combo điện nước Basic+', description: 'Kiểm tra 12 điểm + thay 2 ổ cắm hỏng — trong phạm vi gói.' },
-      { title: 'Gói định kỳ văn phòng', description: 'Mỗi tuần 3 giờ — cùng team, log ảnh gửi quản lý building.' },
+      {
+        title: 'Gói Standard — căn hộ 2PN',
+        description: '4 giờ, 3 nhân sự — bếp, WC, sàn, ban công theo list.',
+      },
+      {
+        title: 'Gói Pro — vệ sinh máy lạnh',
+        description: '4 máy treo tường, gas bổ sung báo riêng nếu thiếu.',
+      },
+      {
+        title: 'Combo điện nước Basic+',
+        description: 'Kiểm tra 12 điểm + thay 2 ổ cắm hỏng — trong phạm vi gói.',
+      },
+      {
+        title: 'Gói định kỳ văn phòng',
+        description: 'Mỗi tuần 3 giờ — cùng team, log ảnh gửi quản lý building.',
+      },
     ],
     testimonialsHeadline: 'Khách chọn gói cố định',
     testimonials: [
       {
-        quote: 'Biết trước 1,2 triệu cho cả buổi vệ sinh — không lo thêm giờ như lần trước thuê theo giờ.',
+        quote:
+          'Biết trước 1,2 triệu cho cả buổi vệ sinh — không lo thêm giờ như lần trước thuê theo giờ.',
         author: 'Chị Hạnh N.',
         role: 'Gói Standard · Căn hộ Q. 2',
       },
@@ -320,7 +454,8 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     faq: [
       {
         question: 'Gói có bao gồm vật tư không?',
-        answer: 'Hóa chất vệ sinh và dụng cụ cơ bản có sẵn. Linh kiện điện nước thay mới — liệt kê trong bảng giá kèm gói Pro.',
+        answer:
+          'Hóa chất vệ sinh và dụng cụ cơ bản có sẵn. Linh kiện điện nước thay mới — liệt kê trong bảng giá kèm gói Pro.',
       },
       {
         question: 'Nhà lớn hơn diện tích gói thì sao?',
@@ -367,14 +502,16 @@ function patchGalleryItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: ServiceGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

@@ -10,10 +10,7 @@ import {
   claimPrimaryEmailPhoneIdentities,
 } from './customer-360-identities';
 import { normalizeCustomerEmail, normalizeCustomerPhone } from './customer-normalize.util';
-import {
-  applyCustomerSourceFields,
-  normalizeCustomerSource,
-} from './customer-source.util';
+import { applyCustomerSourceFields, normalizeCustomerSource } from './customer-source.util';
 
 export type CustomerSsotWriteInput = {
   organizationId: string;
@@ -162,7 +159,8 @@ export async function createOrReuseCustomerSsot(
   const sourceFields = applyCustomerSourceFields(input.source, true);
 
   await assertPlanResource(tx, input.organizationId, 'customers', () =>
-    tx.customer.count({ where: { organizationId: input.organizationId, isActive: true } }));
+    tx.customer.count({ where: { organizationId: input.organizationId, isActive: true } }),
+  );
   const created = await tx.customer.create({
     data: {
       organizationId: input.organizationId,
@@ -192,7 +190,12 @@ export async function createOrReuseCustomerSsot(
     throwOnConflict: true,
   });
 
-  return { customer: created, outcome: 'created', emailAdded: Boolean(emailNormalized), phoneAdded: Boolean(phoneNormalized) };
+  return {
+    customer: created,
+    outcome: 'created',
+    emailAdded: Boolean(emailNormalized),
+    phoneAdded: Boolean(phoneNormalized),
+  };
 }
 
 export async function applyCustomerSsotUpdate(

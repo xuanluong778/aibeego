@@ -52,9 +52,18 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
     ],
     featuresHeadline: 'Built for teams cần proof trước purchase',
     features: [
-      { title: 'Trust center public', description: 'SOC report summary, subprocessors, status page link.' },
-      { title: 'Review-backed onboarding', description: 'Playbook từ top G2 reviewers — time-to-value nhanh.' },
-      { title: 'Data portability', description: 'Export CSV/API mọi lúc — không lock-in sau trial.' },
+      {
+        title: 'Trust center public',
+        description: 'SOC report summary, subprocessors, status page link.',
+      },
+      {
+        title: 'Review-backed onboarding',
+        description: 'Playbook từ top G2 reviewers — time-to-value nhanh.',
+      },
+      {
+        title: 'Data portability',
+        description: 'Export CSV/API mọi lúc — không lock-in sau trial.',
+      },
     ],
     guarantee:
       'Cam kết trial: không auto-charge · export data khi hết hạn · security questionnaire support trong trial Business.',
@@ -117,13 +126,17 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
     galleryItems: [
       { title: 'Flow canvas', description: 'Zoom, snap grid, template từ marketplace.' },
       { title: 'Run inspector', description: 'Step-by-step log, payload JSON, retry button.' },
-      { title: 'Template gallery', description: 'Onboarding, lead routing, invoice sync — 1-click clone.' },
+      {
+        title: 'Template gallery',
+        description: 'Onboarding, lead routing, invoice sync — 1-click clone.',
+      },
       { title: 'Integration nodes', description: 'Pre-built actions cho 40+ apps phổ biến.' },
     ],
     testimonialsHeadline: 'Ops teams đã automate',
     testimonials: [
       {
-        quote: 'Giảm 12h/tuần copy-paste giữa CRM và Slack — build flow chiều thứ Sáu, live thứ Hai.',
+        quote:
+          'Giảm 12h/tuần copy-paste giữa CRM và Slack — build flow chiều thứ Sáu, live thứ Hai.',
         author: 'Ops Lead',
         role: 'Agency 40 người',
       },
@@ -153,15 +166,27 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
     galleryHeadline: 'Product UI gallery',
     gallerySub: 'Dashboard · pipeline · analytics · mobile — click để zoom.',
     galleryItems: [
-      { title: 'Command dashboard', description: 'KPI cards, team load, tasks due — customizable widgets.' },
+      {
+        title: 'Command dashboard',
+        description: 'KPI cards, team load, tasks due — customizable widgets.',
+      },
       { title: 'Pipeline board', description: 'Kanban + list view, drag stage, bulk edit.' },
       { title: 'Analytics hub', description: 'Funnel, cohort, export — filter theo workspace.' },
-      { title: 'Mobile companion', description: 'Approve, comment, notify — iOS & Android parity.' },
+      {
+        title: 'Mobile companion',
+        description: 'Approve, comment, notify — iOS & Android parity.',
+      },
     ],
     featuresHeadline: 'UI highlights buyers care about',
     features: [
-      { title: 'Design system nhất quán', description: 'Component library, accessible contrast, keyboard nav.' },
-      { title: 'Customizable workspace', description: 'Layout presets, saved views, role-based UI.' },
+      {
+        title: 'Design system nhất quán',
+        description: 'Component library, accessible contrast, keyboard nav.',
+      },
+      {
+        title: 'Customizable workspace',
+        description: 'Layout presets, saved views, role-based UI.',
+      },
       { title: 'Performance', description: 'Sub-200ms interaction, lazy load heavy charts.' },
     ],
     pricingHeadline: 'Pricing khi UI đã convince',
@@ -202,9 +227,18 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
       },
     ],
     faq: [
-      { question: 'Screens có phải mockup?', answer: 'Không — capture từ staging, cập nhật mỗi release minor.' },
-      { question: 'Có demo live không?', answer: 'Có — trial 14 ngày hoặc book walkthrough 20 phút.' },
-      { question: 'White-label UI?', answer: 'Enterprise — custom domain + logo, discuss trong sales call.' },
+      {
+        question: 'Screens có phải mockup?',
+        answer: 'Không — capture từ staging, cập nhật mỗi release minor.',
+      },
+      {
+        question: 'Có demo live không?',
+        answer: 'Có — trial 14 ngày hoặc book walkthrough 20 phút.',
+      },
+      {
+        question: 'White-label UI?',
+        answer: 'Enterprise — custom domain + logo, discuss trong sales call.',
+      },
     ],
     formHeadline: 'Trial sau khi đã xem gallery',
     formSub: 'Invite team design/product — không cần thẻ.',
@@ -224,15 +258,30 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
     },
     featuresHeadline: 'Platform capabilities (tóm tắt)',
     features: [
-      { title: 'Workspace & permissions', description: 'Role-based access, guest invite, audit log (Pro+).' },
+      {
+        title: 'Workspace & permissions',
+        description: 'Role-based access, guest invite, audit log (Pro+).',
+      },
       { title: 'Integrations', description: 'OAuth apps, webhook, REST API — docs đầy đủ.' },
-      { title: 'Security baseline', description: 'Encrypt at rest, TLS 1.3, SOC 2 Type II in progress.' },
+      {
+        title: 'Security baseline',
+        description: 'Encrypt at rest, TLS 1.3, SOC 2 Type II in progress.',
+      },
     ],
     benefitsHeadline: 'Lợi ích trial FAQ-first',
     benefits: [
-      { title: 'Giảm ticket support', description: 'Buyer tự trả lời objection phổ biến trước signup.' },
-      { title: 'Rút ngắn sales cycle', description: 'Champion mang FAQ link vào internal approval.' },
-      { title: 'Trust qua transparency', description: 'Pricing, limits, data policy — không ẩn trong footnote.' },
+      {
+        title: 'Giảm ticket support',
+        description: 'Buyer tự trả lời objection phổ biến trước signup.',
+      },
+      {
+        title: 'Rút ngắn sales cycle',
+        description: 'Champion mang FAQ link vào internal approval.',
+      },
+      {
+        title: 'Trust qua transparency',
+        description: 'Pricing, limits, data policy — không ẩn trong footnote.',
+      },
     ],
     faq: [
       {
@@ -245,7 +294,8 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
       },
       {
         question: 'Export khi cancel?',
-        answer: 'CSV + API export trên mọi gói trả phí; trial export contacts/deals limited nhưng đủ pilot.',
+        answer:
+          'CSV + API export trên mọi gói trả phí; trial export contacts/deals limited nhưng đủ pilot.',
       },
       {
         question: 'Giới hạn trial?',
@@ -304,7 +354,10 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
     featuresHeadline: 'Product modules',
     features: [
       { title: 'Workspace core', description: 'Projects, tasks, docs — single source of truth.' },
-      { title: 'Automation engine', description: 'Rules, triggers, templates — scale ops không thêm headcount.' },
+      {
+        title: 'Automation engine',
+        description: 'Rules, triggers, templates — scale ops không thêm headcount.',
+      },
       { title: 'Insights', description: 'Dashboards, scheduled reports, Slack digest.' },
       { title: 'Admin & security', description: 'SSO, 2FA enforce, session policy, IP allowlist.' },
     ],
@@ -313,12 +366,18 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
       { title: 'Explore product nav', description: 'Docs, changelog, integration directory.' },
       { title: 'Compare plans', description: 'Feature matrix — biết chính xác cần tier nào.' },
       { title: 'Start trial', description: 'Growth features 14 ngày — import sample data.' },
-      { title: 'Invite & expand', description: 'Add seats, connect integrations, measure adoption.' },
+      {
+        title: 'Invite & expand',
+        description: 'Add seats, connect integrations, measure adoption.',
+      },
     ],
     galleryHeadline: 'Integrations directory preview',
     gallerySub: '40+ native apps · Zapier · REST API.',
     galleryItems: [
-      { title: 'CRM & sales', description: 'HubSpot, Pipedrive, Salesforce — sync deals & activities.' },
+      {
+        title: 'CRM & sales',
+        description: 'HubSpot, Pipedrive, Salesforce — sync deals & activities.',
+      },
       { title: 'Comms', description: 'Slack, Teams, email — notify & approve in-channel.' },
       { title: 'Dev tools', description: 'GitHub, Jira, Linear — link issues to work items.' },
       { title: 'Data & BI', description: 'Sheets, BigQuery export, webhook to warehouse.' },
@@ -382,7 +441,10 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
     videoSub: 'Dashboard, invite team, connect Slack — quick start.',
     featuresHeadline: 'Có ngay trong trial',
     features: [
-      { title: 'Sample workspace', description: 'Pre-loaded pipeline & tasks — xóa khi import data thật.' },
+      {
+        title: 'Sample workspace',
+        description: 'Pre-loaded pipeline & tasks — xóa khi import data thật.',
+      },
       { title: 'Quick connect', description: 'Google sign-in, Slack notify, CSV import wizard.' },
       { title: 'Onboarding checklist', description: '5 bước — team active trong ngày 1.' },
     ],
@@ -448,14 +510,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   next: SaasGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !next?.length) return plans;

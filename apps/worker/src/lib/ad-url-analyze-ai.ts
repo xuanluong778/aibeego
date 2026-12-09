@@ -105,13 +105,7 @@ function templateMap(input: {
       brandName: nonempty(input.brandName),
       product: picked.fields,
       presentFields: picked.present,
-      omittedFields: [
-        ...picked.omitted,
-        'targetAudience',
-        'painPoints',
-        'benefits',
-        'offer',
-      ],
+      omittedFields: [...picked.omitted, 'targetAudience', 'painPoints', 'benefits', 'offer'],
       warnings,
       pageTitle: input.title,
       finalUrl: input.finalUrl,
@@ -305,8 +299,7 @@ Trả JSON thuần:
         ],
         pageTitle: input.title,
         finalUrl: input.finalUrl,
-        confidence:
-          typeof parsed.confidence === 'number' ? parsed.confidence : 0.6,
+        confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 0.6,
       };
     }
 
@@ -350,8 +343,7 @@ Trả JSON thuần:
       finalUrl: input.finalUrl,
       confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 0.6,
     };
-  } catch (error) {
-
+  } catch {
     return templateMap(input);
   }
 }

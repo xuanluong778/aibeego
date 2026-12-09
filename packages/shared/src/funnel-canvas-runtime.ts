@@ -119,7 +119,11 @@ export type FunnelCanvasNodeMeta = {
 export function readCanvasNodeMeta(node: FunnelCompleteNode): FunnelCanvasNodeMeta {
   const m = node.meta ?? {};
   const num = (v: unknown) =>
-    typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() && Number.isFinite(Number(v)) ? Number(v) : undefined;
+    typeof v === 'number' && Number.isFinite(v)
+      ? v
+      : typeof v === 'string' && v.trim() && Number.isFinite(Number(v))
+        ? Number(v)
+        : undefined;
   const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
   return {
     formKey: str(m.formKey) ?? 'public',
@@ -142,7 +146,9 @@ export function readCanvasNodeMeta(node: FunnelCompleteNode): FunnelCanvasNodeMe
   };
 }
 
-export function canvasNodeMetaToRecord(meta: FunnelCanvasNodeMeta): Record<string, string | number | boolean | null> {
+export function canvasNodeMetaToRecord(
+  meta: FunnelCanvasNodeMeta,
+): Record<string, string | number | boolean | null> {
   const out: Record<string, string | number | boolean | null> = {};
   for (const [k, v] of Object.entries(meta)) {
     if (v === undefined) continue;
@@ -173,9 +179,7 @@ export function canvasRuntimeIdempotencyKey(input: {
 }
 
 export function defaultCanvasTimeoutMinutes(spec: FunnelCompleteSpec): number {
-  const hit = spec.followUp?.find(
-    (f) => f.trigger === 'LEAD_UNTOUCHED' || f.trigger === 'NO_SHOW',
-  );
+  const hit = spec.followUp?.find((f) => f.trigger === 'LEAD_UNTOUCHED' || f.trigger === 'NO_SHOW');
   if (hit?.delayMinutes && hit.delayMinutes > 0) return hit.delayMinutes;
   return 24 * 60;
 }
@@ -212,7 +216,9 @@ export function expectedStageForCanvasEvent(ctx: FunnelCanvasRuntimeContext): st
   }
 }
 
-export function conversionForCanvasEvent(ctx: FunnelCanvasRuntimeContext): FunnelConversionCode | null {
+export function conversionForCanvasEvent(
+  ctx: FunnelCanvasRuntimeContext,
+): FunnelConversionCode | null {
   if (ctx.conversion && FUNNEL_CONVERSION_CODES.includes(ctx.conversion as FunnelConversionCode)) {
     return ctx.conversion as FunnelConversionCode;
   }
@@ -233,7 +239,11 @@ export function resolveGoalConversion(
 ): FunnelConversionCode | null {
   const meta = node.meta ?? {};
   const pinnedRaw =
-    typeof meta.conversion === 'string' ? meta.conversion : typeof meta.goal === 'string' ? meta.goal : '';
+    typeof meta.conversion === 'string'
+      ? meta.conversion
+      : typeof meta.goal === 'string'
+        ? meta.goal
+        : '';
   const pinned = normalizeCanvasEvent(pinnedRaw);
   if (FUNNEL_CONVERSION_CODES.includes(pinned as FunnelConversionCode)) {
     return pinned as FunnelConversionCode;
@@ -246,7 +256,12 @@ export function goalConversionOfNode(
   spec: FunnelCompleteSpec,
 ): FunnelConversionCode | null {
   const meta = node.meta ?? {};
-  const raw = typeof meta.conversion === 'string' ? meta.conversion : typeof meta.goal === 'string' ? meta.goal : '';
+  const raw =
+    typeof meta.conversion === 'string'
+      ? meta.conversion
+      : typeof meta.goal === 'string'
+        ? meta.goal
+        : '';
   const fromMeta = normalizeCanvasEvent(raw);
   if (FUNNEL_CONVERSION_CODES.includes(fromMeta as FunnelConversionCode)) {
     return fromMeta as FunnelConversionCode;
@@ -276,7 +291,10 @@ export function evaluateFunnelEdgeCondition(
   return compareCondition(actual, condition.op, condition.value);
 }
 
-function resolveConditionField(field: string, ctx: FunnelCanvasRuntimeContext): string | number | boolean | null {
+function resolveConditionField(
+  field: string,
+  ctx: FunnelCanvasRuntimeContext,
+): string | number | boolean | null {
   const key = field.trim();
   const aliases: Record<string, unknown> = {
     event: ctx.event,
@@ -307,7 +325,11 @@ function compareCondition(
       .split(',')
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean);
-    return set.includes(String(actual ?? '').trim().toLowerCase());
+    return set.includes(
+      String(actual ?? '')
+        .trim()
+        .toLowerCase(),
+    );
   }
   if (op === 'contains') {
     return String(actual ?? '')
@@ -345,7 +367,7 @@ export function inferCanvasConnectionRuntime(
   const label = (conn.label ?? '').toLowerCase();
   let event = conn.event ? normalizeCanvasEvent(conn.event) : undefined;
   let branch = (conn.branch as FunnelEdgeBranch | undefined) ?? 'default';
-  let delayMinutes = conn.delayMinutes ?? 0;
+  const delayMinutes = conn.delayMinutes ?? 0;
   let timeoutMinutes = conn.timeoutMinutes ?? 0;
 
   if (/timeout|no.?reply|untouched|quá hạn|không phản hồi/.test(label)) {
@@ -390,7 +412,11 @@ export function canvasNodeListensToEvent(
     if (!got) return false;
     const meta = node.meta ?? {};
     const pinnedRaw =
-      typeof meta.conversion === 'string' ? meta.conversion : typeof meta.goal === 'string' ? meta.goal : '';
+      typeof meta.conversion === 'string'
+        ? meta.conversion
+        : typeof meta.goal === 'string'
+          ? meta.goal
+          : '';
     const pinned = normalizeCanvasEvent(pinnedRaw);
     if (FUNNEL_CONVERSION_CODES.includes(pinned as FunnelConversionCode)) {
       return pinned === got;
@@ -403,7 +429,9 @@ export function canvasNodeListensToEvent(
     return Boolean(trigger && trigger === ev);
   }
   if (node.type === 'AUTOMATION') {
-    const trigger = normalizeCanvasEvent(String(node.meta?.triggerType ?? node.meta?.trigger ?? ''));
+    const trigger = normalizeCanvasEvent(
+      String(node.meta?.triggerType ?? node.meta?.trigger ?? ''),
+    );
     if (trigger && trigger === ev) return true;
     if (ev === 'LEAD_UNTOUCHED' || ev === 'TIMEOUT') return !trigger || trigger === ev;
     return false;
@@ -411,7 +439,10 @@ export function canvasNodeListensToEvent(
   return false;
 }
 
-export function entryCanvasNodeIds(spec: FunnelCompleteSpec, ctx: FunnelCanvasRuntimeContext): string[] {
+export function entryCanvasNodeIds(
+  spec: FunnelCompleteSpec,
+  ctx: FunnelCanvasRuntimeContext,
+): string[] {
   return spec.nodes.filter((n) => canvasNodeListensToEvent(n, spec, ctx)).map((n) => n.id);
 }
 
@@ -446,7 +477,8 @@ function unlabeledEdgeAllowed(
   if (to.type === 'RETARGET') return false;
   if (to.type === 'AUTOMATION') return true;
   if (to.type === 'BOOKING') return canvasNodeListensToEvent(to, spec, ctx);
-  if (to.type === 'FORM') return ev === 'FORM_SUBMITTED' || ev === 'LEAD_CREATED' || ev === 'CTA_CLICK';
+  if (to.type === 'FORM')
+    return ev === 'FORM_SUBMITTED' || ev === 'LEAD_CREATED' || ev === 'CTA_CLICK';
   if (isFunnelPassthroughNode(to.type)) return ev !== 'TIMEOUT';
   return false;
 }
@@ -470,8 +502,15 @@ export function selectCanvasTransitions(
     if (!evaluateFunnelEdgeCondition(conn.condition, ctx)) continue;
 
     const edgeBranch = inferred.branch;
-    const isTimeoutEdge = edgeBranch === 'timeout' || inferred.event === 'TIMEOUT' || (inferred.timeoutMinutes > 0 && edgeBranch !== 'success');
-    if (isTimeoutEdge && branchNow !== 'timeout' && normalizeCanvasEvent(String(ctx.event)) !== 'TIMEOUT') {
+    const isTimeoutEdge =
+      edgeBranch === 'timeout' ||
+      inferred.event === 'TIMEOUT' ||
+      (inferred.timeoutMinutes > 0 && edgeBranch !== 'success');
+    if (
+      isTimeoutEdge &&
+      branchNow !== 'timeout' &&
+      normalizeCanvasEvent(String(ctx.event)) !== 'TIMEOUT'
+    ) {
       if (inferred.timeoutMinutes > 0 || inferred.event === 'TIMEOUT' || edgeBranch === 'timeout') {
         out.push({
           edgeId: conn.id,

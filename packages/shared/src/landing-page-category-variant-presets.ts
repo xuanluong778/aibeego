@@ -5,10 +5,7 @@
  */
 
 import type { LandingPageBlock, LandingPageCategory } from './landing-page-types';
-import {
-  mapLegacyHeroVariant,
-  resolveBlockVariant,
-} from './landing-page-template-foundation';
+import { mapLegacyHeroVariant, resolveBlockVariant } from './landing-page-template-foundation';
 import type { CtaStrategy } from './landing-page-cta-copy';
 import { getCategoryIndexOverrides } from './landing-page-category-visual-dna';
 
@@ -103,8 +100,18 @@ const CATEGORY_BLOCK_NUDGES: Partial<
   Record<LandingPageCategory, Partial<Record<LandingPageBlock['type'], string>>>
 > = {
   seo: { Process: 'steps', Testimonials: 'editorial', CTA: 'banner' },
-  agency: { Gallery: 'featured-plus-grid', Testimonials: 'portrait-quotes', CTA: 'split', Features: 'editorial-list' },
-  clinic: { Process: 'timeline', Testimonials: 'metric-plus-quote', LeadForm: 'booking', Features: 'icon-grid' },
+  agency: {
+    Gallery: 'featured-plus-grid',
+    Testimonials: 'portrait-quotes',
+    CTA: 'split',
+    Features: 'editorial-list',
+  },
+  clinic: {
+    Process: 'timeline',
+    Testimonials: 'metric-plus-quote',
+    LeadForm: 'booking',
+    Features: 'icon-grid',
+  },
   course: { Process: 'steps', Testimonials: 'editorial', Pricing: 'cards' },
   saas: { Features: 'alternating', Pricing: 'comparison', CTA: 'split', LeadForm: 'split' },
   product: { Gallery: 'featured-plus-grid', Features: 'image-cards', Pricing: 'minimal' },
@@ -269,7 +276,12 @@ function resolveLeadFormVariant(
     }
     return 'compact';
   }
-  if (strategy === 'trial' || strategy === 'demo' || strategy === 'register' || strategy === 'enroll') {
+  if (
+    strategy === 'trial' ||
+    strategy === 'demo' ||
+    strategy === 'register' ||
+    strategy === 'enroll'
+  ) {
     if (profileHint === 'floating-card') return 'floating-card';
     if (profileHint === 'minimal') return 'minimal';
     if (profileHint === 'compact' || profileHint === 'inline') return profileHint;
@@ -347,15 +359,18 @@ export function resolveCategoryBlockVariants(
     profile.Features = rotatedVariant(FEATURES_CYCLE, arch.variantIndex, Math.max(0, catIdx));
   }
   if (seq.has('Testimonials') && !profile.Testimonials && !nudge.Testimonials) {
-    profile.Testimonials = rotatedVariant(TESTIMONIALS_CYCLE, arch.variantIndex, Math.max(0, catIdx));
+    profile.Testimonials = rotatedVariant(
+      TESTIMONIALS_CYCLE,
+      arch.variantIndex,
+      Math.max(0, catIdx),
+    );
   }
   if (seq.has('Gallery') && !profile.Gallery && !nudge.Gallery) {
     profile.Gallery = rotatedVariant(GALLERY_CYCLE, arch.variantIndex, Math.max(0, catIdx));
   }
 
   if (arch.visualComposition === 'gallery_heavy' && seq.has('Gallery')) {
-    profile.Gallery =
-      arch.variantIndex === 7 ? 'featured-plus-grid' : profile.Gallery || 'masonry';
+    profile.Gallery = arch.variantIndex === 7 ? 'featured-plus-grid' : profile.Gallery || 'masonry';
   }
   if (arch.visualComposition === 'pricing_forward' && seq.has('Pricing')) {
     profile.Pricing = arch.variantIndex === 2 ? 'comparison' : profile.Pricing || 'cards';
@@ -378,11 +393,7 @@ export function resolveCategoryBlockVariants(
     resolveBlockVariant('Hero', mapLegacyHeroVariant(arch.heroVariant as never));
 
   if (seq.has('LeadForm')) {
-    merged.LeadForm = resolveLeadFormVariant(
-      arch.ctaStrategy,
-      merged.LeadForm,
-      arch.variantIndex,
-    );
+    merged.LeadForm = resolveLeadFormVariant(arch.ctaStrategy, merged.LeadForm, arch.variantIndex);
   }
 
   const result: Partial<Record<LandingPageBlock['type'], string>> = {};

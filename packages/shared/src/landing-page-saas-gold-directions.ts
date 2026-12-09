@@ -62,22 +62,49 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
     galleryHeadline: 'Product UI — dashboard & workflow',
     gallerySub: 'Screens thật từ staging — không mockup stock.',
     galleryItems: [
-      { title: 'Dashboard overview', description: 'KPI pipeline, tasks due, team load — một màn hình.' },
+      {
+        title: 'Dashboard overview',
+        description: 'KPI pipeline, tasks due, team load — một màn hình.',
+      },
       { title: 'Workflow builder', description: 'Kéo thả stages, assign owner, SLA tự động.' },
-      { title: 'Analytics & reports', description: 'Funnel, cohort, export CSV/PDF — filter theo team.' },
-      { title: 'Integrations hub', description: 'Slack, Google Workspace, Zapier — connect trong 2 phút.' },
+      {
+        title: 'Analytics & reports',
+        description: 'Funnel, cohort, export CSV/PDF — filter theo team.',
+      },
+      {
+        title: 'Integrations hub',
+        description: 'Slack, Google Workspace, Zapier — connect trong 2 phút.',
+      },
     ],
     featuresHeadline: 'Built for product-led growth',
     features: [
-      { title: 'Onboarding checklist', description: 'Template theo use case — team active trong ngày 1.' },
-      { title: 'Collaboration realtime', description: 'Comments, @mention, activity feed — không email thread.' },
-      { title: 'Admin & permissions', description: 'Role-based access, audit log, SSO (Business plan).' },
+      {
+        title: 'Onboarding checklist',
+        description: 'Template theo use case — team active trong ngày 1.',
+      },
+      {
+        title: 'Collaboration realtime',
+        description: 'Comments, @mention, activity feed — không email thread.',
+      },
+      {
+        title: 'Admin & permissions',
+        description: 'Role-based access, audit log, SSO (Business plan).',
+      },
     ],
     processHeadline: 'Trial → value trong 3 bước',
     process: [
-      { title: 'Sign up & import', description: 'Email công ty hoặc Google — import CSV contacts/deals.' },
-      { title: 'Activate workflow', description: 'Chọn template pipeline — invite team ≤ 5 người free.' },
-      { title: 'Measure & scale', description: 'Dashboard adoption — upgrade khi cần SSO/advanced.' },
+      {
+        title: 'Sign up & import',
+        description: 'Email công ty hoặc Google — import CSV contacts/deals.',
+      },
+      {
+        title: 'Activate workflow',
+        description: 'Chọn template pipeline — invite team ≤ 5 người free.',
+      },
+      {
+        title: 'Measure & scale',
+        description: 'Dashboard adoption — upgrade khi cần SSO/advanced.',
+      },
     ],
     testimonialsHeadline: 'Teams đã chuyển sang',
     testimonials: [
@@ -118,8 +145,14 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
       },
     ],
     faq: [
-      { question: 'Trial có cần thẻ không?', answer: 'Không. Sau 14 ngày bạn chọn upgrade hoặc export data.' },
-      { question: 'Import từ tool cũ?', answer: 'CSV, HubSpot/Pipedrive migration guide — support trong trial.' },
+      {
+        question: 'Trial có cần thẻ không?',
+        answer: 'Không. Sau 14 ngày bạn chọn upgrade hoặc export data.',
+      },
+      {
+        question: 'Import từ tool cũ?',
+        answer: 'CSV, HubSpot/Pipedrive migration guide — support trong trial.',
+      },
       { question: 'Data ở đâu?', answer: 'AWS ap-southeast-1 · encrypt at rest · daily backup.' },
     ],
     formHeadline: 'Bắt đầu trial 14 ngày',
@@ -155,15 +188,24 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
     ],
     featuresHeadline: 'Enterprise-grade capabilities',
     features: [
-      { title: 'Security & compliance', description: 'SSO/SAML, SCIM, audit log, data residency options.' },
+      {
+        title: 'Security & compliance',
+        description: 'SSO/SAML, SCIM, audit log, data residency options.',
+      },
       { title: 'Governance', description: 'Custom roles, approval flows, retention policies.' },
-      { title: 'Scale & SLA', description: 'Dedicated infra option, 99.9% uptime SLA, priority support.' },
+      {
+        title: 'Scale & SLA',
+        description: 'Dedicated infra option, 99.9% uptime SLA, priority support.',
+      },
     ],
     guarantee:
       'Cam kết enterprise: security questionnaire support · DPA/BAA template · penetration test summary hàng năm · không lock-in export API.',
     processHeadline: 'Enterprise rollout 4 phase',
     process: [
-      { title: 'Discovery call', description: 'Use case, compliance requirements, integration map.' },
+      {
+        title: 'Discovery call',
+        description: 'Use case, compliance requirements, integration map.',
+      },
       { title: 'POC / pilot', description: '1 business unit, 4–6 tuần, success criteria rõ.' },
       { title: 'Security & legal', description: 'Review SOC report, DPA, custom terms nếu cần.' },
       { title: 'Scale & enablement', description: 'CSM, training admin, playbooks adoption.' },
@@ -191,8 +233,14 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
       },
     ],
     faq: [
-      { question: 'Có hỗ trợ security questionnaire?', answer: 'Có — gửi SIG/CAIQ, team trả lời trong 5 ngày làm việc.' },
-      { question: 'Data residency?', answer: 'US/EU/APAC options trên Enterprise — discuss trong demo.' },
+      {
+        question: 'Có hỗ trợ security questionnaire?',
+        answer: 'Có — gửi SIG/CAIQ, team trả lời trong 5 ngày làm việc.',
+      },
+      {
+        question: 'Data residency?',
+        answer: 'US/EU/APAC options trên Enterprise — discuss trong demo.',
+      },
       { question: 'Minimum seats?', answer: 'Enterprise thường từ 50 seats — POC có thể nhỏ hơn.' },
     ],
     formHeadline: 'Book demo enterprise',
@@ -215,16 +263,31 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
     videoSub: 'Agent suggestions, approval gate, log trace.',
     featuresHeadline: 'AI-native building blocks',
     features: [
-      { title: 'Prompt → workflow', description: 'Mô tả process — AI draft nodes, bạn edit trước publish.' },
-      { title: 'RAG & knowledge', description: 'Connect docs, tickets, CRM — context có citation.' },
-      { title: 'Guardrails', description: 'PII redaction, approval steps, rate limits, fallback human.' },
+      {
+        title: 'Prompt → workflow',
+        description: 'Mô tả process — AI draft nodes, bạn edit trước publish.',
+      },
+      {
+        title: 'RAG & knowledge',
+        description: 'Connect docs, tickets, CRM — context có citation.',
+      },
+      {
+        title: 'Guardrails',
+        description: 'PII redaction, approval steps, rate limits, fallback human.',
+      },
     ],
     galleryHeadline: 'Workflow & AI canvas',
     gallerySub: 'UI thật — dark mode, node graph, trace panel.',
     galleryItems: [
       { title: 'AI canvas', description: 'Node graph — trigger, LLM, action, human review.' },
-      { title: 'Trace & observability', description: 'Token usage, latency, step log — debug nhanh.' },
-      { title: 'Knowledge connectors', description: 'Notion, Drive, Slack — sync có permission scope.' },
+      {
+        title: 'Trace & observability',
+        description: 'Token usage, latency, step log — debug nhanh.',
+      },
+      {
+        title: 'Knowledge connectors',
+        description: 'Notion, Drive, Slack — sync có permission scope.',
+      },
       { title: 'Deploy & versions', description: 'Staging → prod, rollback 1-click, changelog.' },
     ],
     processHeadline: 'Ship AI workflow an toàn',
@@ -271,8 +334,14 @@ const DIRECTIONS: Record<string, SaasGoldDirectionCopy> = {
       },
     ],
     faq: [
-      { question: 'Dùng model nào?', answer: 'OpenAI, Anthropic, Azure OpenAI, local — bạn chọn endpoint.' },
-      { question: 'Data train model?', answer: 'Không — tenant isolation, không dùng customer data train public model.' },
+      {
+        question: 'Dùng model nào?',
+        answer: 'OpenAI, Anthropic, Azure OpenAI, local — bạn chọn endpoint.',
+      },
+      {
+        question: 'Data train model?',
+        answer: 'Không — tenant isolation, không dùng customer data train public model.',
+      },
       { question: 'On-prem?', answer: 'Enterprise — Kubernetes deploy, air-gapped option.' },
     ],
     formHeadline: 'Book demo AI workflow',
@@ -297,14 +366,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   next: SaasGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !next?.length) return plans;

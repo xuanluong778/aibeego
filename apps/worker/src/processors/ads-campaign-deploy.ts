@@ -106,7 +106,9 @@ export async function processAdsCampaignDeploy(job: Job, redis?: Redis) {
     data: {
       status: nextStatus,
       createdResources: result.resources as Prisma.InputJsonValue,
-      lastCompletedStep: result.completed ? 'ads' : result.failedStep ?? deployment.lastCompletedStep,
+      lastCompletedStep: result.completed
+        ? 'ads'
+        : (result.failedStep ?? deployment.lastCompletedStep),
       lastError: result.error ?? null,
       completedAt: result.completed ? new Date() : null,
     },

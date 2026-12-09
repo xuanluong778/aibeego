@@ -56,7 +56,9 @@ export async function processCanvasRuntime(job: Job) {
   }
   const ctx: FunnelCanvasRuntimeContext = {
     event: data.event,
-    branch: (data.branch as FunnelCanvasRuntimeContext['branch']) ?? (data.event === 'TIMEOUT' ? 'timeout' : 'default'),
+    branch:
+      (data.branch as FunnelCanvasRuntimeContext['branch']) ??
+      (data.event === 'TIMEOUT' ? 'timeout' : 'default'),
     stageCode: live.lead.stage?.code ?? live.lead.pipelineStatus,
     pipelineStatus: live.lead.pipelineStatus,
     qualification: live.lead.qualification,
@@ -151,10 +153,19 @@ async function enterNode(
         status: FunnelRuntimeLogStatus.FAILED,
         executedAt: new Date(),
         branch: 'failure',
-        result: { error: err instanceof Error ? err.message : String(err) } as Prisma.InputJsonValue,
+        result: {
+          error: err instanceof Error ? err.message : String(err),
+        } as Prisma.InputJsonValue,
       },
     });
-    await follow(live, nodeId, { ...ctx, branch: 'failure', event: 'FAILURE' }, extra, seen, depth + 1);
+    await follow(
+      live,
+      nodeId,
+      { ...ctx, branch: 'failure', event: 'FAILURE' },
+      extra,
+      seen,
+      depth + 1,
+    );
     return;
   }
 
@@ -257,7 +268,13 @@ async function schedule(
 async function claim(
   live: Live,
   extra: FunnelCanvasRuntimeJobData,
-  row: { nodeId: string; edgeId: string | null; event: string; branch: string | null; idempotencyKey: string },
+  row: {
+    nodeId: string;
+    edgeId: string | null;
+    event: string;
+    branch: string | null;
+    idempotencyKey: string;
+  },
 ) {
   const existing = await prisma.funnelRuntimeLog.findUnique({
     where: {
@@ -340,7 +357,12 @@ async function executeNode(
       nextStatus !== live.lead.pipelineStatus &&
       !shouldAdvancePipeline(live.lead.pipelineStatus, nextStatus)
     ) {
-      return { skipped: true, reason: 'no_regress', from: live.lead.pipelineStatus, to: nextStatus };
+      return {
+        skipped: true,
+        reason: 'no_regress',
+        from: live.lead.pipelineStatus,
+        to: nextStatus,
+      };
     }
     await prisma.lead.update({
       where: { id: extra.leadId },
@@ -354,18 +376,20 @@ async function executeNode(
       },
     });
     live.lead.pipelineStatus = nextStatus;
-    await prisma.marketingFunnelEvent.create({
-      data: {
-        organizationId: extra.organizationId,
-        funnelId: live.funnel.id,
-        leadId: extra.leadId,
-        eventType: MarketingFunnelEventType.STAGE_CHANGED,
-        idempotencyKey: `CANVAS_STAGE:${live.funnel.id}:${extra.leadId}:${stage.code}`,
-        metadata: { nodeId, from: current, to: stage.code, source: 'funnel-canvas' },
-      },
-    }).catch((err) => {
-      if ((err as { code?: string }).code !== 'P2002') throw err;
-    });
+    await prisma.marketingFunnelEvent
+      .create({
+        data: {
+          organizationId: extra.organizationId,
+          funnelId: live.funnel.id,
+          leadId: extra.leadId,
+          eventType: MarketingFunnelEventType.STAGE_CHANGED,
+          idempotencyKey: `CANVAS_STAGE:${live.funnel.id}:${extra.leadId}:${stage.code}`,
+          metadata: { nodeId, from: current, to: stage.code, source: 'funnel-canvas' },
+        },
+      })
+      .catch((err) => {
+        if ((err as { code?: string }).code !== 'P2002') throw err;
+      });
     void dispatchFunnelAutomation(extra.organizationId, AutomationTriggerType.STAGE_CHANGED, {
       leadId: extra.leadId,
       customerId: live.lead.customerId,
@@ -385,19 +409,21 @@ async function executeNode(
           : bookingEvent === 'VISIT' || bookingEvent === 'BOOKING_COMPLETED'
             ? MarketingFunnelEventType.CUSTOMER_ARRIVED
             : MarketingFunnelEventType.APPOINTMENT_BOOKED;
-    await prisma.marketingFunnelEvent.create({
-      data: {
-        organizationId: extra.organizationId,
-        funnelId: live.funnel.id,
-        leadId: extra.leadId,
-        eventType,
-        appointmentId: extra.appointmentId ?? undefined,
-        idempotencyKey: `CANVAS_BOOKING:${live.funnel.id}:${extra.leadId}:${nodeId}:${bookingEvent}`,
-        metadata: { nodeId, bookingEvent, source: 'funnel-canvas' },
-      },
-    }).catch((err) => {
-      if ((err as { code?: string }).code !== 'P2002') throw err;
-    });
+    await prisma.marketingFunnelEvent
+      .create({
+        data: {
+          organizationId: extra.organizationId,
+          funnelId: live.funnel.id,
+          leadId: extra.leadId,
+          eventType,
+          appointmentId: extra.appointmentId ?? undefined,
+          idempotencyKey: `CANVAS_BOOKING:${live.funnel.id}:${extra.leadId}:${nodeId}:${bookingEvent}`,
+          metadata: { nodeId, bookingEvent, source: 'funnel-canvas' },
+        },
+      })
+      .catch((err) => {
+        if ((err as { code?: string }).code !== 'P2002') throw err;
+      });
     return { bookingEvent };
   }
 
@@ -454,22 +480,24 @@ async function executeNode(
         paymentId = payment.id;
       }
     }
-    await prisma.marketingFunnelEvent.create({
-      data: {
-        organizationId: extra.organizationId,
-        funnelId: live.funnel.id,
-        leadId: extra.leadId,
-        eventType,
-        amount: revenue != null ? new Prisma.Decimal(revenue) : undefined,
-        orderId: orderId ?? undefined,
-        paymentId: paymentId ?? undefined,
-        appointmentId: extra.appointmentId ?? undefined,
-        idempotencyKey: `CANVAS_GOAL:${live.funnel.id}:${extra.leadId}:${conversion}:${nodeId}`,
-        metadata: { conversion, nodeId, source: 'funnel-canvas', revenue },
-      },
-    }).catch((err) => {
-      if ((err as { code?: string }).code !== 'P2002') throw err;
-    });
+    await prisma.marketingFunnelEvent
+      .create({
+        data: {
+          organizationId: extra.organizationId,
+          funnelId: live.funnel.id,
+          leadId: extra.leadId,
+          eventType,
+          amount: revenue != null ? new Prisma.Decimal(revenue) : undefined,
+          orderId: orderId ?? undefined,
+          paymentId: paymentId ?? undefined,
+          appointmentId: extra.appointmentId ?? undefined,
+          idempotencyKey: `CANVAS_GOAL:${live.funnel.id}:${extra.leadId}:${conversion}:${nodeId}`,
+          metadata: { conversion, nodeId, source: 'funnel-canvas', revenue },
+        },
+      })
+      .catch((err) => {
+        if ((err as { code?: string }).code !== 'P2002') throw err;
+      });
     return { conversion, revenue };
   }
 
@@ -512,20 +540,30 @@ async function executeNode(
         organizationId: extra.organizationId,
         leadId: extra.leadId,
         customerId: live.lead.customerId,
-        title: `Remarketing: ${audience?.label || live.spec.remarketing?.offer || live.spec.offer}`.slice(0, 160),
+        title:
+          `Remarketing: ${audience?.label || live.spec.remarketing?.offer || live.spec.offer}`.slice(
+            0,
+            160,
+          ),
         dueAt: new Date(Date.now() + 60 * 60_000),
         source,
       },
     });
-    const trigger = (nodeMeta.triggerType &&
-    Object.values(AutomationTriggerType).includes(nodeMeta.triggerType as AutomationTriggerType)
-      ? nodeMeta.triggerType
-      : 'LEAD_UNTOUCHED') as AutomationTriggerType;
+    const trigger = (
+      nodeMeta.triggerType &&
+      Object.values(AutomationTriggerType).includes(nodeMeta.triggerType as AutomationTriggerType)
+        ? nodeMeta.triggerType
+        : 'LEAD_UNTOUCHED'
+    ) as AutomationTriggerType;
     void dispatchFunnelAutomation(extra.organizationId, trigger, {
       leadId: extra.leadId,
       customerId: live.lead.customerId,
       flowId: nodeMeta.flowId,
-      context: { canvasNodeId: nodeId, event: String(ctx.event), audienceKey: nodeMeta.audienceKey ?? '' },
+      context: {
+        canvasNodeId: nodeId,
+        event: String(ctx.event),
+        audienceKey: nodeMeta.audienceKey ?? '',
+      },
       dedupeKey: `CANVAS_RETARGET:${live.funnel.id}:${nodeId}:${extra.leadId}`,
     });
     return { taskId: task.id, ads: false, audienceKey: nodeMeta.audienceKey ?? null };

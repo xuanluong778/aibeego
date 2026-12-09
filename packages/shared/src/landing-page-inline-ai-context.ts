@@ -11,6 +11,7 @@ export type LandingPageInlineAiPageMeta = {
   category?: string | null;
   conversionGoal?: string | null;
   pageGoal?: string | null;
+  aiPageGoal?: string | null;
   tone?: string | null;
   /** User answer to a prior clarify question — stored on the page. */
   aiTopicHint?: string | null;
@@ -58,9 +59,13 @@ const FIELD_KIND_BY_PREFIX: FieldMapRow[] = [
   { re: /^trustPoint:(\d+)$/, kind: 'body', role: 'Điểm tin cậy', entity: 'trust' },
 ];
 
-export function mapInspectorFieldToInlineAiKind(
-  field: string,
-): { fieldKind: LandingPageInlineAiFieldKind; role: string; itemId?: string; planId?: string; trustIndex?: number } | null {
+export function mapInspectorFieldToInlineAiKind(field: string): {
+  fieldKind: LandingPageInlineAiFieldKind;
+  role: string;
+  itemId?: string;
+  planId?: string;
+  trustIndex?: number;
+} | null {
   const f = String(field || '').trim();
   if (!f) return null;
   for (const row of FIELD_KIND_BY_PREFIX) {
@@ -85,24 +90,20 @@ export function mapInspectorFieldToInlineAiKind(
 }
 
 function clip(s: string, n: number): string {
-  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  const t = String(s || '')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!t) return '';
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 }
 
-function readItem(
-  block: LandingPageBlock,
-  itemId: string,
-): Record<string, unknown> | null {
+function readItem(block: LandingPageBlock, itemId: string): Record<string, unknown> | null {
   const items = (block as { items?: Array<Record<string, unknown>> }).items;
   if (!Array.isArray(items)) return null;
   return items.find((it) => String(it.id) === itemId) || null;
 }
 
-function readPlan(
-  block: LandingPageBlock,
-  planId: string,
-): Record<string, unknown> | null {
+function readPlan(block: LandingPageBlock, planId: string): Record<string, unknown> | null {
   const plans = (block as { plans?: Array<Record<string, unknown>> }).plans;
   if (!Array.isArray(plans)) return null;
   return plans.find((it) => String(it.id) === planId) || null;
@@ -123,10 +124,7 @@ export function buildLandingPageInlineAiContext(input: {
   const block = input.block;
   const rec = block as unknown as Record<string, unknown>;
   const sectionHeadline = clip(typeof rec.headline === 'string' ? rec.headline : '', 160);
-  const sectionSubheadline = clip(
-    typeof rec.subheadline === 'string' ? rec.subheadline : '',
-    200,
-  );
+  const sectionSubheadline = clip(typeof rec.subheadline === 'string' ? rec.subheadline : '', 200);
 
   let currentContent = '';
   let cardTitle: string | undefined;
@@ -204,9 +202,7 @@ export function buildLandingPageInlineAiContext(input: {
 }
 
 /** Serialize for API blockContext — still scoped; no sibling sections. */
-export function serializeInlineAiContextForApi(
-  ctx: LandingPageInlineAiStructuredContext,
-): string {
+export function serializeInlineAiContextForApi(ctx: LandingPageInlineAiStructuredContext): string {
   const lines: string[] = [
     `FIELD_ROLE=${ctx.fieldRole}`,
     `FIELD_KIND=${ctx.fieldKind}`,

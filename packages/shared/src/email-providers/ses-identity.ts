@@ -5,13 +5,18 @@ import {
 } from '@aws-sdk/client-sesv2';
 
 function sesRegion() {
-  return (process.env.AWS_REGION || process.env.SES_REGION || process.env.AWS_DEFAULT_REGION || 'ap-southeast-1').trim();
+  return (
+    process.env.AWS_REGION ||
+    process.env.SES_REGION ||
+    process.env.AWS_DEFAULT_REGION ||
+    'ap-southeast-1'
+  ).trim();
 }
 
 export function isSesIdentityConfigured(): boolean {
   return Boolean(
     sesRegion() &&
-      ((process.env.AWS_ACCESS_KEY_ID || '').trim() || (process.env.AWS_PROFILE || '').trim()),
+    ((process.env.AWS_ACCESS_KEY_ID || '').trim() || (process.env.AWS_PROFILE || '').trim()),
   );
 }
 
@@ -42,7 +47,9 @@ function identityFrom(got: {
   };
 }
 
-export async function provisionSesDomainIdentity(domain: string): Promise<SesDomainIdentity | null> {
+export async function provisionSesDomainIdentity(
+  domain: string,
+): Promise<SesDomainIdentity | null> {
   const client = sesClient();
   if (!client) return null;
   try {

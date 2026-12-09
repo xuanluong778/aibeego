@@ -8,7 +8,6 @@ import {
 import {
   describeSesConfigGap,
   sesConfigurationSetName,
-  sesEventLoopConfigured,
   sesFromEmail,
   sesIsConfigured,
   sesRegion,
@@ -122,7 +121,9 @@ export async function provisionSesEventLoop(): Promise<ProvisionSesEventLoopResu
   try {
     await client.send(new GetConfigurationSetCommand({ ConfigurationSetName: configurationSet }));
   } catch {
-    await client.send(new CreateConfigurationSetCommand({ ConfigurationSetName: configurationSet }));
+    await client.send(
+      new CreateConfigurationSetCommand({ ConfigurationSetName: configurationSet }),
+    );
     createdConfigurationSet = true;
   }
 

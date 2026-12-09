@@ -28,19 +28,57 @@ export type CommercialPack = {
   pricing?: {
     h: string;
     s?: string;
-    plans: { name: string; price: string; period?: string; features: string[]; highlighted?: boolean; cta?: string }[];
+    plans: {
+      name: string;
+      price: string;
+      period?: string;
+      features: string[];
+      highlighted?: boolean;
+      cta?: string;
+    }[];
   };
   faq: { h: string; items: Pair[] };
   guarantee: Pair;
   cta: { h: string; b: string; label: string };
-  form: { h: string; s: string; submit: string; success: string; footer: string; fields: FieldSpec[] };
+  form: {
+    h: string;
+    s: string;
+    submit: string;
+    success: string;
+    footer: string;
+    fields: FieldSpec[];
+  };
   footer: string;
 };
 
-const NAME: FieldSpec = { name: 'name', label: 'Họ và tên', type: 'text', required: true, placeholder: 'Nguyễn Văn A' };
-const PHONE: FieldSpec = { name: 'phone', label: 'Số điện thoại', type: 'tel', required: true, placeholder: '09xx xxx xxx' };
-const ZALO: FieldSpec = { name: 'phone', label: 'Số điện thoại / Zalo', type: 'tel', required: true, placeholder: '09xx xxx xxx' };
-const EMAIL: FieldSpec = { name: 'email', label: 'Email', type: 'email', required: false, placeholder: 'ban@email.com' };
+const NAME: FieldSpec = {
+  name: 'name',
+  label: 'Họ và tên',
+  type: 'text',
+  required: true,
+  placeholder: 'Nguyễn Văn A',
+};
+const PHONE: FieldSpec = {
+  name: 'phone',
+  label: 'Số điện thoại',
+  type: 'tel',
+  required: true,
+  placeholder: '09xx xxx xxx',
+};
+const ZALO: FieldSpec = {
+  name: 'phone',
+  label: 'Số điện thoại / Zalo',
+  type: 'tel',
+  required: true,
+  placeholder: '09xx xxx xxx',
+};
+const EMAIL: FieldSpec = {
+  name: 'email',
+  label: 'Email',
+  type: 'email',
+  required: false,
+  placeholder: 'ban@email.com',
+};
 const EMAIL_REQ: FieldSpec = { ...EMAIL, required: true };
 
 export const F = {

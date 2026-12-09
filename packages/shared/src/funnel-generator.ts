@@ -42,9 +42,10 @@ export const funnelGeneratorResultSchema = z.object({
   recommendations: z.array(funnelRecommendationOptionSchema).min(3).max(5),
   /** Preview only — never auto-applied */
   mode: z.literal('preview'),
-  disclaimers: z.array(z.string()).max(5).default([
-    'Chỉ đề xuất preview — chưa apply/deploy pipeline hoặc automation.',
-  ]),
+  disclaimers: z
+    .array(z.string())
+    .max(5)
+    .default(['Chỉ đề xuất preview — chưa apply/deploy pipeline hoặc automation.']),
 });
 
 export type FunnelBriefAnalysis = z.infer<typeof funnelBriefAnalysisSchema>;
@@ -66,7 +67,14 @@ function fallbackSlugsForPrompt(prompt: string): Array<(typeof FUNNEL_TEMPLATE_S
     lower.includes('win-back') ||
     lower.includes('winback')
   ) {
-    return uniqSlugs([...hit, 'reactivation', 'retargeting', 'referral', 'voucher', 'consultation']);
+    return uniqSlugs([
+      ...hit,
+      'reactivation',
+      'retargeting',
+      'referral',
+      'voucher',
+      'consultation',
+    ]);
   }
   if (
     lower.includes('flash-sale') ||
@@ -87,18 +95,15 @@ function uniqSlugs(slugs: Array<(typeof FUNNEL_TEMPLATE_SLUGS)[number]>) {
 }
 
 /** Heuristic fallback when OpenAI unavailable — still constrained to template slugs */
-export function buildFallbackFunnelRecommendations(
-  prompt: string,
-): FunnelGeneratorResult {
+export function buildFallbackFunnelRecommendations(prompt: string): FunnelGeneratorResult {
   const lower = prompt.toLowerCase();
-  const service =
-    lower.includes('phun môi')
-      ? 'Phun môi thẩm mỹ'
-      : lower.includes('nail')
-        ? 'Nail / làm móng'
-        : lower.includes('massage')
-          ? 'Massage / spa'
-          : 'Dịch vụ spa/beauty';
+  const service = lower.includes('phun môi')
+    ? 'Phun môi thẩm mỹ'
+    : lower.includes('nail')
+      ? 'Nail / làm móng'
+      : lower.includes('massage')
+        ? 'Massage / spa'
+        : 'Dịch vụ spa/beauty';
 
   const analysis: FunnelBriefAnalysis = {
     industry: 'spa / thẩm mỹ',
@@ -125,14 +130,23 @@ export function buildFallbackFunnelRecommendations(
       description: undefined as string | undefined,
     }));
 
-  const bySlug: Partial<Record<(typeof FUNNEL_TEMPLATE_SLUGS)[number], Omit<FunnelRecommendationOption, 'fitScore'>>> = {
+  const bySlug: Partial<
+    Record<(typeof FUNNEL_TEMPLATE_SLUGS)[number], Omit<FunnelRecommendationOption, 'fitScore'>>
+  > = {
     voucher: {
       templateSlug: 'voucher',
       funnelName: `Voucher trải nghiệm — ${service}`,
-      strategy: 'Dùng voucher giảm giá lần đầu để giảm rào cản thử dịch vụ, sau đó nurture tới đặt lịch.',
+      strategy:
+        'Dùng voucher giảm giá lần đầu để giảm rào cản thử dịch vụ, sau đó nurture tới đặt lịch.',
       fitReason: 'Phù hợp khi cần thu lead mới bằng ưu đãi.',
       offer: analysis.offer,
-      customerJourney: baseJourney(['Thấy ads ưu đãi', 'Nhận voucher', 'Tư vấn ngắn', 'Đặt lịch', 'Đến spa / mua']),
+      customerJourney: baseJourney([
+        'Thấy ads ưu đãi',
+        'Nhận voucher',
+        'Tư vấn ngắn',
+        'Đặt lịch',
+        'Đến spa / mua',
+      ]),
       channels: ['Facebook Ads', 'Zalo'],
       cta: 'Nhận voucher trải nghiệm ngay',
     },
@@ -152,7 +166,12 @@ export function buildFallbackFunnelRecommendations(
       strategy: 'Thu lead form nhu cầu → gọi tư vấn nhanh → đề xuất liệu trình.',
       fitReason: 'Dịch vụ thẩm mỹ cần tư vấn trước khi book.',
       offer: 'Tư vấn miễn phí + đánh giá tình trạng',
-      customerJourney: baseJourney(['Điền form', 'Được gọi tư vấn', 'Đặt lịch đến spa', 'Chốt liệu trình']),
+      customerJourney: baseJourney([
+        'Điền form',
+        'Được gọi tư vấn',
+        'Đặt lịch đến spa',
+        'Chốt liệu trình',
+      ]),
       channels: ['Zalo', 'Phone', 'Fanpage'],
       cta: 'Đăng ký tư vấn miễn phí',
     },
@@ -162,7 +181,12 @@ export function buildFallbackFunnelRecommendations(
       strategy: 'Viral mini game để tăng reach, thu lead hàng loạt rồi nurture sang book.',
       fitReason: 'Phù hợp khi cần volume lead nhanh từ social.',
       offer: 'Quay số / scratch nhận liệu trình trải nghiệm',
-      customerJourney: baseJourney(['Chơi mini game', 'Để lại SĐT', 'Nhận quà / ưu đãi', 'Book lịch']),
+      customerJourney: baseJourney([
+        'Chơi mini game',
+        'Để lại SĐT',
+        'Nhận quà / ưu đãi',
+        'Book lịch',
+      ]),
       channels: ['TikTok', 'Facebook', 'Instagram'],
       cta: 'Chơi ngay — nhận ưu đãi',
     },

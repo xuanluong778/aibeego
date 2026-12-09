@@ -17,11 +17,8 @@ export function withPrismaPoolParams(
   const limit =
     opts?.connectionLimit ??
     (Number(process.env.DATABASE_CONNECTION_LIMIT || 0) ||
-      (process.env.PM2_APP_NAME === 'worker' || process.env.PROCESS_ROLE === 'worker'
-        ? 8
-        : 12));
-  const poolTimeout =
-    opts?.poolTimeout ?? (Number(process.env.DATABASE_POOL_TIMEOUT || 0) || 20);
+      (process.env.PM2_APP_NAME === 'worker' || process.env.PROCESS_ROLE === 'worker' ? 8 : 12));
+  const poolTimeout = opts?.poolTimeout ?? (Number(process.env.DATABASE_POOL_TIMEOUT || 0) || 20);
   const viaPgBouncer =
     opts?.viaPgBouncer ??
     (process.env.DATABASE_VIA_PGBOUNCER === '1' ||

@@ -78,12 +78,20 @@ function canWrite(meta: LandingPageContentMeta, key: string, force: boolean): bo
   return meta.fieldSources?.[key] !== 'user';
 }
 
-export function leadFormFieldsForGoal(goal: LandingPageAiGoal = 'lead'): LandingPageLeadFormField[] {
+export function leadFormFieldsForGoal(
+  goal: LandingPageAiGoal = 'lead',
+): LandingPageLeadFormField[] {
   const base: LandingPageLeadFormField[] = [
     { id: uid('f'), name: 'name', label: 'Họ tên', fieldType: 'text', required: true },
     { id: uid('f'), name: 'phone', label: 'Số điện thoại', fieldType: 'tel', required: true },
   ];
-  if (goal === 'signup' || goal === 'lead' || goal === 'sales' || goal === 'consult' || goal === 'event') {
+  if (
+    goal === 'signup' ||
+    goal === 'lead' ||
+    goal === 'sales' ||
+    goal === 'consult' ||
+    goal === 'event'
+  ) {
     base.push({
       id: uid('f'),
       name: 'email',
@@ -93,10 +101,22 @@ export function leadFormFieldsForGoal(goal: LandingPageAiGoal = 'lead'): Landing
     });
   }
   if (goal === 'sales' || goal === 'consult') {
-    base.push({ id: uid('f'), name: 'need', label: 'Nhu cầu', fieldType: 'textarea', required: false });
+    base.push({
+      id: uid('f'),
+      name: 'need',
+      label: 'Nhu cầu',
+      fieldType: 'textarea',
+      required: false,
+    });
   }
   if (goal === 'consult') {
-    base.push({ id: uid('f'), name: 'note', label: 'Ghi chú', fieldType: 'textarea', required: false });
+    base.push({
+      id: uid('f'),
+      name: 'note',
+      label: 'Ghi chú',
+      fieldType: 'textarea',
+      required: false,
+    });
   }
   if (goal === 'event') {
     base.push({
@@ -197,10 +217,8 @@ export function applyBusinessProfileToSpec(
   }
 
   if (brand && canWrite(meta, 'seo.title', force)) {
-    base.seo.title = `${brand}${profile.productService ? ` | ${profile.productService}` : ''}`.slice(
-      0,
-      120,
-    );
+    base.seo.title =
+      `${brand}${profile.productService ? ` | ${profile.productService}` : ''}`.slice(0, 120);
     setSource(meta, 'seo.title', 'profile', force);
   }
   if ((usp || brand) && canWrite(meta, 'seo.metaDescription', force)) {
@@ -219,7 +237,10 @@ export function applyBusinessProfileToSpec(
       if (brand && canWrite(meta, key('headline'), force)) {
         next.headline =
           block.type === 'Hero'
-            ? `${brand}${profile.productService ? ` — ${profile.productService}` : ''}`.slice(0, 200)
+            ? `${brand}${profile.productService ? ` — ${profile.productService}` : ''}`.slice(
+                0,
+                200,
+              )
             : (usp || brand).slice(0, 200);
         setSource(meta, key('headline'), 'profile', force);
       }
@@ -242,7 +263,9 @@ export function applyBusinessProfileToSpec(
     }
 
     if (block.type === 'Footer') {
-      const parts = [brand || profile.companyName, hotline, email, address, website].filter(Boolean);
+      const parts = [brand || profile.companyName, hotline, email, address, website].filter(
+        Boolean,
+      );
       if (parts.length && canWrite(meta, key('body'), force)) {
         next.body = parts.join(' · ').slice(0, 2000);
         setSource(meta, key('body'), 'profile', force);
@@ -274,7 +297,7 @@ export function applyBusinessProfileToSpec(
     return next as LandingPageBlock;
   });
 
-  let ensured = [...blocks];
+  const ensured = [...blocks];
   if (!ensured.some((b) => b.type === 'Footer')) {
     ensured.push({
       id: uid('footer'),
@@ -453,9 +476,8 @@ export function preserveUserEditedFields(
       out.themeTokens.primary = previous.themeTokens.primary;
       continue;
     }
-    const m = /^(.+)\.(headline|subheadline|body|ctaLabel|ctaUrl|imageUrl|fields|submitLabel)$/.exec(
-      key,
-    );
+    const m =
+      /^(.+)\.(headline|subheadline|body|ctaLabel|ctaUrl|imageUrl|fields|submitLabel)$/.exec(key);
     if (!m) continue;
     const [, blockId, field] = m;
     const prevBlock = prevBlocks.get(blockId!);

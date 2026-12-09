@@ -55,7 +55,11 @@ function isConsentLocked(
   );
 }
 
-async function projectEmailContact(prisma: Customer360Client, organizationId: string, customerId: string) {
+async function projectEmailContact(
+  prisma: Customer360Client,
+  organizationId: string,
+  customerId: string,
+) {
   const customer = await prisma.customer.findFirst({
     where: { id: customerId, organizationId },
   });
@@ -76,7 +80,10 @@ async function projectEmailContact(prisma: Customer360Client, organizationId: st
   });
 
   if (byEmail && byEmail.customerId && byEmail.customerId !== customerId) {
-    return { skipped: 'email_owned_by_other_customer' as const, otherCustomerId: byEmail.customerId };
+    return {
+      skipped: 'email_owned_by_other_customer' as const,
+      otherCustomerId: byEmail.customerId,
+    };
   }
 
   const projectionFields = {
@@ -127,14 +134,17 @@ async function projectEmailContact(prisma: Customer360Client, organizationId: st
       customerId,
       source: 'CRM',
       status: suppressedStatus ?? EmailContactStatus.SUBSCRIBED,
-      unsubscribedAt:
-        suppressedStatus === EmailContactStatus.UNSUBSCRIBED ? new Date() : undefined,
+      unsubscribedAt: suppressedStatus === EmailContactStatus.UNSUBSCRIBED ? new Date() : undefined,
     },
   });
   return { created: created.id, consentFromSuppression: Boolean(suppressedStatus) };
 }
 
-async function projectMessagingLinks(prisma: Customer360Client, organizationId: string, customerId: string) {
+async function projectMessagingLinks(
+  prisma: Customer360Client,
+  organizationId: string,
+  customerId: string,
+) {
   const customer = await prisma.customer.findFirst({
     where: { id: customerId, organizationId },
   });
@@ -210,7 +220,11 @@ async function projectMessagingLinks(prisma: Customer360Client, organizationId: 
   return { linked };
 }
 
-async function projectConvertedLeads(prisma: Customer360Client, organizationId: string, customerId: string) {
+async function projectConvertedLeads(
+  prisma: Customer360Client,
+  organizationId: string,
+  customerId: string,
+) {
   const customer = await prisma.customer.findFirst({
     where: { id: customerId, organizationId },
   });

@@ -184,9 +184,7 @@ export function validateFunnelCompleteSpec(spec: FunnelCompleteSpec): FunnelVali
       'no_orphan_nodes',
       'Không orphan node',
       orphans.length === 0,
-      orphans.length
-        ? `Node không kết nối: ${orphans.join(', ')}`
-        : 'Mọi node đều có connection',
+      orphans.length ? `Node không kết nối: ${orphans.join(', ')}` : 'Mọi node đều có connection',
       { hint: 'Nối node lẻ vào luồng chính' },
     ),
   );
@@ -251,9 +249,7 @@ export function validateFunnelCompleteSpec(spec: FunnelCompleteSpec): FunnelVali
       'follow_up',
       'Follow-up',
       followUpOk,
-      followUpOk
-        ? `${spec.followUp.length} follow-up rule`
-        : 'Cần ít nhất 1 follow-up với message',
+      followUpOk ? `${spec.followUp.length} follow-up rule` : 'Cần ít nhất 1 follow-up với message',
     ),
   );
 
@@ -266,9 +262,7 @@ export function validateFunnelCompleteSpec(spec: FunnelCompleteSpec): FunnelVali
       'conversion_goal',
       'Conversion goal',
       conversionOk,
-      conversionOk
-        ? `Goal: ${spec.conversionGoal.label}`
-        : 'Thiếu conversionGoal hoặc node GOAL',
+      conversionOk ? `Goal: ${spec.conversionGoal.label}` : 'Thiếu conversionGoal hoặc node GOAL',
     ),
   );
 
@@ -281,7 +275,10 @@ export function validateFunnelCompleteSpec(spec: FunnelCompleteSpec): FunnelVali
       trackingOk
         ? 'Có KPI / meta tracking / GOAL node'
         : 'Thiếu tracking — thêm KPI, meta UTM trên node, hoặc GOAL',
-      { severity: 'blocking', hint: 'Cấu hình ít nhất 2 KPI hoặc meta tracking trên LANDING/TRAFFIC' },
+      {
+        severity: 'blocking',
+        hint: 'Cấu hình ít nhất 2 KPI hoặc meta tracking trên LANDING/TRAFFIC',
+      },
     ),
   );
 
@@ -363,15 +360,31 @@ export function validateFunnelCompleteSpec(spec: FunnelCompleteSpec): FunnelVali
     audience: { score: audienceScore, max: DIMENSION_MAX.audience, issues: dimIssues.audience },
     capture: { score: captureScore, max: DIMENSION_MAX.capture, issues: dimIssues.capture },
     followUp: { score: followUpScore, max: DIMENSION_MAX.followUp, issues: dimIssues.followUp },
-    automation: { score: automationScore, max: DIMENSION_MAX.automation, issues: dimIssues.automation },
-    conversion: { score: conversionScore, max: DIMENSION_MAX.conversion, issues: dimIssues.conversion },
-    remarketing: { score: remarketingScore, max: DIMENSION_MAX.remarketing, issues: dimIssues.remarketing },
+    automation: {
+      score: automationScore,
+      max: DIMENSION_MAX.automation,
+      issues: dimIssues.automation,
+    },
+    conversion: {
+      score: conversionScore,
+      max: DIMENSION_MAX.conversion,
+      issues: dimIssues.conversion,
+    },
+    remarketing: {
+      score: remarketingScore,
+      max: DIMENSION_MAX.remarketing,
+      issues: dimIssues.remarketing,
+    },
     tracking: { score: trackingScore, max: DIMENSION_MAX.tracking, issues: dimIssues.tracking },
   };
 
   const score = Object.values(dimensions).reduce((s, d) => s + d.score, 0);
-  const blocking = checks.filter((c) => !c.passed && c.severity === 'blocking').map((c) => c.message);
-  const warnings = checks.filter((c) => !c.passed && c.severity === 'warning').map((c) => c.message);
+  const blocking = checks
+    .filter((c) => !c.passed && c.severity === 'blocking')
+    .map((c) => c.message);
+  const warnings = checks
+    .filter((c) => !c.passed && c.severity === 'warning')
+    .map((c) => c.message);
   const ready = blocking.length === 0;
   const canActivate = ready && score >= FUNNEL_ACTIVATE_MIN_SCORE;
 
@@ -436,10 +449,7 @@ export function validateFunnelBlueprintDraft(draft: FunnelBlueprintDraft): Funne
       (draft.flows.length >= 2 ? 4 : 0),
   );
   dimensions.offer.score = Math.min(DIMENSION_MAX.offer, draft.summary?.trim() ? 8 : 4);
-  dimensions.audience.score = Math.min(
-    DIMENSION_MAX.audience,
-    draft.industryHint?.trim() ? 8 : 4,
-  );
+  dimensions.audience.score = Math.min(DIMENSION_MAX.audience, draft.industryHint?.trim() ? 8 : 4);
   dimensions.remarketing.score = Math.min(
     DIMENSION_MAX.remarketing,
     draft.flows.some((f) => f.triggerType === 'CUSTOMER_INACTIVE' || f.triggerType === 'NO_SHOW')
@@ -452,8 +462,12 @@ export function validateFunnelBlueprintDraft(draft: FunnelBlueprintDraft): Funne
   );
 
   const score = Object.values(dimensions).reduce((s, d) => s + d.score, 0);
-  const blocking = checks.filter((c) => !c.passed && c.severity === 'blocking').map((c) => c.message);
-  const warnings = checks.filter((c) => !c.passed && c.severity === 'warning').map((c) => c.message);
+  const blocking = checks
+    .filter((c) => !c.passed && c.severity === 'blocking')
+    .map((c) => c.message);
+  const warnings = checks
+    .filter((c) => !c.passed && c.severity === 'warning')
+    .map((c) => c.message);
 
   return {
     ready: blocking.length === 0,
@@ -472,7 +486,9 @@ export function buildFunnelValidatorExplanation(result: FunnelValidatorResult): 
   if (result.canActivate) {
     lines.push(`Funnel đạt ${result.score}/100 — sẵn sàng activate.`);
   } else {
-    lines.push(`Funnel Score ${result.score}/100 — chưa đủ điều kiện activate (tối thiểu ${FUNNEL_ACTIVATE_MIN_SCORE}).`);
+    lines.push(
+      `Funnel Score ${result.score}/100 — chưa đủ điều kiện activate (tối thiểu ${FUNNEL_ACTIVATE_MIN_SCORE}).`,
+    );
   }
   if (result.blocking.length) {
     lines.push('Cần sửa (blocking):');

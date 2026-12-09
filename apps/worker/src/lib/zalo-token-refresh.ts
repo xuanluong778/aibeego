@@ -6,10 +6,7 @@ import {
   type Prisma,
 } from '@marketingspa/database';
 import { refreshZaloOaAccessToken } from '@marketingspa/shared';
-import {
-  encryptConnectionCredentials,
-  parseConnectionCredentials,
-} from './encryption';
+import { encryptConnectionCredentials, parseConnectionCredentials } from './encryption';
 
 /** Refresh trước khi hết hạn ~45 phút (trong khoảng 30–60 phút theo yêu cầu). */
 export const ZALO_OA_REFRESH_SKEW_MS = 45 * 60_000;
@@ -72,7 +69,8 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
       ...base,
       refreshed: false,
       skipped: true,
-      reason: row.status === MessagingChannelAccountStatus.DISCONNECTED ? 'disconnected' : 'not_active',
+      reason:
+        row.status === MessagingChannelAccountStatus.DISCONNECTED ? 'disconnected' : 'not_active',
     };
   }
 
@@ -91,13 +89,14 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
     return { ...base, refreshed: false, reason: 'decrypt_failed', status: 'REFRESH_FAILED' };
   }
 
-  const accessToken = (credentials.accessToken || credentials.oaAccessToken || '').trim();
   const refreshToken = (credentials.refreshToken || '').trim();
   const expiresAt =
     row.tokenExpiresAt ||
     (credentials.accessTokenExpiresAt ? new Date(credentials.accessTokenExpiresAt) : null);
   const now = Date.now();
-  const expired = Boolean(expiresAt && !Number.isNaN(expiresAt.getTime()) && expiresAt.getTime() <= now);
+  const expired = Boolean(
+    expiresAt && !Number.isNaN(expiresAt.getTime()) && expiresAt.getTime() <= now,
+  );
 
   if (!refreshToken) {
     const status = expired
@@ -119,7 +118,12 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
       where: { id: row.id },
       data: { status: MessagingChannelAccountStatus.REFRESH_FAILED },
     });
-    return { ...base, refreshed: false, reason: 'missing_app_credentials', status: 'REFRESH_FAILED' };
+    return {
+      ...base,
+      refreshed: false,
+      reason: 'missing_app_credentials',
+      status: 'REFRESH_FAILED',
+    };
   }
 
   try {
@@ -281,10 +285,7 @@ export async function listZaloOaConnectionsDueForRefresh(limit = 50) {
       isPaused: false,
       encryptedCredentials: { not: null },
       status: MessagingChannelAccountStatus.ACTIVE,
-      OR: [
-        { tokenExpiresAt: null },
-        { tokenExpiresAt: { lte: skewDeadline } },
-      ],
+      OR: [{ tokenExpiresAt: null }, { tokenExpiresAt: { lte: skewDeadline } }],
     },
     select: {
       id: true,

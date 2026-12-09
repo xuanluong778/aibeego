@@ -52,8 +52,7 @@ export function expandLandingPageTemplateCatalog(
 
   for (const seed of seeds) {
     const category = seed.category as LandingPageCategory;
-    const architectures =
-      CATEGORY_ARCHITECTURES[category] || CATEGORY_ARCHITECTURES.product;
+    const architectures = CATEGORY_ARCHITECTURES[category] || CATEGORY_ARCHITECTURES.product;
 
     for (const arch of architectures) {
       const slug = slugFor(seed.slug, arch.flowSlugSuffix, arch.variantIndex);
@@ -79,7 +78,9 @@ export function expandLandingPageTemplateCatalog(
           ...b,
           variant: resolveBlockVariant(
             b.type,
-            b.variant || recipe.blockVariants[b.type] || (b.type === 'Hero' ? arch.heroVariant : undefined),
+            b.variant ||
+              recipe.blockVariants[b.type] ||
+              (b.type === 'Hero' ? arch.heroVariant : undefined),
           ),
         }));
       }

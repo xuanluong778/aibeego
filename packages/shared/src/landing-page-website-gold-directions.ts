@@ -11,7 +11,13 @@ import {
 } from './landing-page-website-gold-system';
 
 export type WebsiteGoldDirectionCopy = {
-  hero: { headline: string; subheadline: string; body?: string; ctaLabel: string; trustPoints?: string[] };
+  hero: {
+    headline: string;
+    subheadline: string;
+    body?: string;
+    ctaLabel: string;
+    trustPoints?: string[];
+  };
   benefitsHeadline?: string;
   benefits?: Array<{ title: string; description: string }>;
   featuresHeadline?: string;
@@ -24,7 +30,13 @@ export type WebsiteGoldDirectionCopy = {
   testimonialsHeadline?: string;
   testimonials?: Array<{ quote: string; author: string; role: string }>;
   pricingHeadline?: string;
-  pricing?: Array<{ name: string; price: string; period?: string; features: string[]; highlighted?: boolean }>;
+  pricing?: Array<{
+    name: string;
+    price: string;
+    period?: string;
+    features: string[];
+    highlighted?: boolean;
+  }>;
   faq?: Array<{ question: string; answer: string }>;
   guarantee?: string;
   formHeadline: string;
@@ -49,16 +61,37 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     },
     processHeadline: 'Lộ trình build 4 giai đoạn',
     process: [
-      { title: 'Brief & page map', description: 'Mục tiêu, sitemap, brand asset, form/CRM hook — chốt scope tuần 1.' },
-      { title: 'Design system', description: 'Figma tokens, component map, 2 vòng revision trước khi code.' },
-      { title: 'Next.js build', description: 'Responsive, CMS hook, Core Web Vitals pass — review trên staging.' },
-      { title: 'Launch & handoff', description: 'Go-live, analytics, source repo, 30 ngày bug-fix sau production.' },
+      {
+        title: 'Brief & page map',
+        description: 'Mục tiêu, sitemap, brand asset, form/CRM hook — chốt scope tuần 1.',
+      },
+      {
+        title: 'Design system',
+        description: 'Figma tokens, component map, 2 vòng revision trước khi code.',
+      },
+      {
+        title: 'Next.js build',
+        description: 'Responsive, CMS hook, Core Web Vitals pass — review trên staging.',
+      },
+      {
+        title: 'Launch & handoff',
+        description: 'Go-live, analytics, source repo, 30 ngày bug-fix sau production.',
+      },
     ],
     featuresHeadline: 'Stack & deliverable',
     features: [
-      { title: 'UI/UX custom', description: 'Không theme mua sẵn — layout theo conversion goal và brand guideline.' },
-      { title: 'Design system export', description: 'Tokens, spacing, typography spec — dev nội bộ extend sau handoff.' },
-      { title: 'Performance-first build', description: 'Lighthouse 90+, lazy load, schema SEO — sẵn sàng index ngày launch.' },
+      {
+        title: 'UI/UX custom',
+        description: 'Không theme mua sẵn — layout theo conversion goal và brand guideline.',
+      },
+      {
+        title: 'Design system export',
+        description: 'Tokens, spacing, typography spec — dev nội bộ extend sau handoff.',
+      },
+      {
+        title: 'Performance-first build',
+        description: 'Lighthouse 90+, lazy load, schema SEO — sẵn sàng index ngày launch.',
+      },
     ],
     pricingHeadline: 'Gói website — giá cố định scope',
     pricing: [
@@ -84,15 +117,18 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     faq: [
       {
         question: 'Timeline trung bình?',
-        answer: 'Landing 2–3 tuần · Corporate 4–6 tuần · E-commerce theo catalog — milestone tuần-by-tuần trên staging.',
+        answer:
+          'Landing 2–3 tuần · Corporate 4–6 tuần · E-commerce theo catalog — milestone tuần-by-tuần trên staging.',
       },
       {
         question: 'Tech stack mặc định?',
-        answer: 'Next.js + headless CMS hoặc WordPress tùy team vận hành — match stack hiện tại nếu đã có.',
+        answer:
+          'Next.js + headless CMS hoặc WordPress tùy team vận hành — match stack hiện tại nếu đã có.',
       },
       {
         question: 'Hosting ai setup?',
-        answer: 'Tư vấn Vercel/Cloudflare/AWS — agency deploy staging; production theo quyền client hoặc managed add-on.',
+        answer:
+          'Tư vấn Vercel/Cloudflare/AWS — agency deploy staging; production theo quyền client hoặc managed add-on.',
       },
       {
         question: 'Sửa nội dung sau bàn giao?',
@@ -119,10 +155,22 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     galleryHeadline: 'Shipped sites & UI proof',
     gallerySub: 'Corporate · SaaS marketing · e-commerce — client ẩn danh khi NDA.',
     galleryItems: [
-      { title: 'SaaS marketing site', description: 'Next.js · 8 pages · design system — live staging 21 ngày · demo signup +34%.' },
-      { title: 'Corporate rebrand', description: 'Figma system, 12 pages shipped · CMS self-serve · Core Web Vitals green.' },
-      { title: 'D2C storefront', description: 'Headless Shopify · mobile-first · launch peak season on-time.' },
-      { title: 'Agency partner white-label', description: 'Component library · 6 client sites/year · handoff spec đồng nhất.' },
+      {
+        title: 'SaaS marketing site',
+        description: 'Next.js · 8 pages · design system — live staging 21 ngày · demo signup +34%.',
+      },
+      {
+        title: 'Corporate rebrand',
+        description: 'Figma system, 12 pages shipped · CMS self-serve · Core Web Vitals green.',
+      },
+      {
+        title: 'D2C storefront',
+        description: 'Headless Shopify · mobile-first · launch peak season on-time.',
+      },
+      {
+        title: 'Agency partner white-label',
+        description: 'Component library · 6 client sites/year · handoff spec đồng nhất.',
+      },
     ],
     testimonialsHeadline: 'Client sau go-live',
     testimonials: [
@@ -144,15 +192,30 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     ],
     featuresHeadline: 'Sau khi bạn thấy proof',
     features: [
-      { title: 'Discovery sprint', description: 'Workshop brand, competitor tear-down, page map — 3 ngày.' },
-      { title: 'Design + dev một squad', description: 'Không handoff Figma lệch code — cùng design system từ đầu.' },
-      { title: 'Launch support', description: 'Analytics, redirect, SEO checklist — 30 ngày bug-fix production.' },
+      {
+        title: 'Discovery sprint',
+        description: 'Workshop brand, competitor tear-down, page map — 3 ngày.',
+      },
+      {
+        title: 'Design + dev một squad',
+        description: 'Không handoff Figma lệch code — cùng design system từ đầu.',
+      },
+      {
+        title: 'Launch support',
+        description: 'Analytics, redirect, SEO checklist — 30 ngày bug-fix production.',
+      },
     ],
     benefitsHeadline: 'Vì sao trust-first convert cao',
     benefits: [
       { title: 'Champion có proof', description: 'Live URL và case gửi nội bộ trước khi ký SOW.' },
-      { title: 'Fit rõ sớm', description: 'Thấy aesthetic và stack match — không waste discovery dài.' },
-      { title: 'Scope minh bạch', description: 'Page count, revision round, hosting — tách dòng trên quote.' },
+      {
+        title: 'Fit rõ sớm',
+        description: 'Thấy aesthetic và stack match — không waste discovery dài.',
+      },
+      {
+        title: 'Scope minh bạch',
+        description: 'Page count, revision round, hosting — tách dòng trên quote.',
+      },
     ],
     guarantee:
       'Cam kết: staging review trước go-live · source repo + asset theo hợp đồng · 30 ngày bug-fix · không lock-in hosting bắt buộc.',
@@ -218,9 +281,19 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     ],
     benefitsHeadline: 'Mỗi gói đều gồm',
     benefits: [
-      { title: 'Timeline milestone', description: 'Brief tuần 1 · design sign-off tuần 2–3 · staging tuần 4–5 · launch theo scope.' },
-      { title: 'SEO-ready launch', description: 'Meta, schema, sitemap, redirect map — index-ready ngày go-live.' },
-      { title: 'Handoff đầy đủ', description: 'Repo, Figma, CMS account, video training — team tự vận hành sau bàn giao.' },
+      {
+        title: 'Timeline milestone',
+        description:
+          'Brief tuần 1 · design sign-off tuần 2–3 · staging tuần 4–5 · launch theo scope.',
+      },
+      {
+        title: 'SEO-ready launch',
+        description: 'Meta, schema, sitemap, redirect map — index-ready ngày go-live.',
+      },
+      {
+        title: 'Handoff đầy đủ',
+        description: 'Repo, Figma, CMS account, video training — team tự vận hành sau bàn giao.',
+      },
     ],
     faq: [
       {
@@ -229,7 +302,8 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
       },
       {
         question: 'Revision design giới hạn?',
-        answer: 'Landing 2 round · Corporate 3 round trên key pages — thêm round = add-on theo ngày design.',
+        answer:
+          'Landing 2 round · Corporate 3 round trên key pages — thêm round = add-on theo ngày design.',
       },
       {
         question: 'Ai sở hữu source?',
@@ -237,7 +311,8 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
       },
       {
         question: 'Thanh toán thế nào?',
-        answer: '50% kickoff · 30% staging approve · 20% go-live — milestone gắn deliverable cụ thể.',
+        answer:
+          '50% kickoff · 30% staging approve · 20% go-live — milestone gắn deliverable cụ thể.',
       },
     ],
     formHeadline: 'Chọn gói — gửi brief quote',
@@ -262,14 +337,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: WebsiteGoldDirectionCopy['pricing'],
 ) {
   if (!src?.length || !plans?.length) return plans;

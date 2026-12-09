@@ -3,12 +3,12 @@
  * Engine: shared block JSON + catalog expand — no per-page source.
  */
 
-import { LANDING_PAGE_THEME_PRESETS, type LandingPageTemplateDefinition } from './landing-page-types';
-import { defaultLeadFormFields } from './landing-page-lifecycle';
 import {
-  LANDING_PAGE_PLACEHOLDER_TESTIMONIALS,
-  layoutForCategory,
-} from './landing-page-ui';
+  LANDING_PAGE_THEME_PRESETS,
+  type LandingPageTemplateDefinition,
+} from './landing-page-types';
+import { defaultLeadFormFields } from './landing-page-lifecycle';
+import { LANDING_PAGE_PLACEHOLDER_TESTIMONIALS, layoutForCategory } from './landing-page-ui';
 import { expandLandingPageTemplateCatalog } from './landing-page-template-expand';
 
 function id(prefix: string, n: number) {
@@ -25,7 +25,13 @@ function buildTemplate(input: {
   hero: { headline: string; subheadline: string; cta: string; body?: string };
   benefits: Array<{ title: string; description: string }>;
   features?: Array<{ title: string; description: string }>;
-  pricing?: Array<{ name: string; price: string; period?: string; features: string[]; highlighted?: boolean }>;
+  pricing?: Array<{
+    name: string;
+    price: string;
+    period?: string;
+    features: string[];
+    highlighted?: boolean;
+  }>;
   /** Ignored for fake names — templates always seed placeholders (NO_FAKE_DATA). */
   testimonials?: boolean;
   process?: Array<{ title: string; description: string }>;
@@ -144,8 +150,7 @@ function buildTemplate(input: {
     enabled: true,
     spacing: embedForm ? 'sm' : 'md',
     headline:
-      input.formHeadline ??
-      (layout === 'webinar' ? 'Giữ chỗ miễn phí' : 'Để lại thông tin tư vấn'),
+      input.formHeadline ?? (layout === 'webinar' ? 'Giữ chỗ miễn phí' : 'Để lại thông tin tư vấn'),
     subheadline:
       input.formSubheadline ??
       (layout === 'webinar'
@@ -390,8 +395,16 @@ function buildWebinarTemplate(): LandingPageTemplateDefinition {
           items: [
             { id: id('st', 1), title: '1. Đăng ký', description: 'Điền form giữ chỗ miễn phí.' },
             { id: id('st', 2), title: '2. Nhận link', description: 'Email/Zalo gửi link Zoom.' },
-            { id: id('st', 3), title: '3. Tham dự', description: 'Đúng giờ — máy tính hoặc điện thoại.' },
-            { id: id('st', 4), title: '4. Nhận quà', description: 'Slide + checklist trong 24 giờ.' },
+            {
+              id: id('st', 3),
+              title: '3. Tham dự',
+              description: 'Đúng giờ — máy tính hoặc điện thoại.',
+            },
+            {
+              id: id('st', 4),
+              title: '4. Nhận quà',
+              description: 'Slide + checklist trong 24 giờ.',
+            },
           ],
         },
         {
@@ -485,8 +498,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'product',
     theme: 'MODERN',
     description: 'Landing giới thiệu sản phẩm mới + form đăng ký quan tâm',
-    tags: ["product", "modern", "landing", "conversion"],
-    hero: { headline: 'Ra mắt sản phẩm đột phá', subheadline: 'Trải nghiệm thế hệ mới — đăng ký nhận ưu đãi early bird.', cta: 'Nhận ưu đãi' },
+    tags: ['product', 'modern', 'landing', 'conversion'],
+    hero: {
+      headline: 'Ra mắt sản phẩm đột phá',
+      subheadline: 'Trải nghiệm thế hệ mới — đăng ký nhận ưu đãi early bird.',
+      cta: 'Nhận ưu đãi',
+    },
     benefits: [
       { title: 'Ưu đãi mở bán', description: 'Giảm giá dành riêng khách đăng ký sớm.' },
       { title: 'Giao hàng nhanh', description: 'Đóng gói chuẩn, theo dõi đơn realtime.' },
@@ -498,8 +515,20 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Bảo hành rõ ràng', description: 'Cam kết đổi trả minh bạch.' },
     ],
     pricing: [
-      { name: 'Standard', price: '990.000đ', period: '/sp', features: ["1 sản phẩm", "Bảo hành 12 tháng"], highlighted: false },
-      { name: 'Premium', price: '1.490.000đ', period: '/sp', features: ["Bundle phụ kiện", "Bảo hành 24 tháng", "Ưu tiên hỗ trợ"], highlighted: true },
+      {
+        name: 'Standard',
+        price: '990.000đ',
+        period: '/sp',
+        features: ['1 sản phẩm', 'Bảo hành 12 tháng'],
+        highlighted: false,
+      },
+      {
+        name: 'Premium',
+        price: '1.490.000đ',
+        period: '/sp',
+        features: ['Bundle phụ kiện', 'Bảo hành 24 tháng', 'Ưu tiên hỗ trợ'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -519,8 +548,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'cosmetics',
     theme: 'PREMIUM',
     description: 'Landing mỹ phẩm: lợi ích, quy trình, chứng thực, form mua/đăng ký',
-    tags: ["cosmetics", "premium", "landing", "conversion"],
-    hero: { headline: 'Làn da sáng khỏe sau 14 ngày', subheadline: 'Công thức dịu nhẹ — phù hợp da nhạy cảm Việt Nam.', cta: 'Đặt liệu trình' },
+    tags: ['cosmetics', 'premium', 'landing', 'conversion'],
+    hero: {
+      headline: 'Làn da sáng khỏe sau 14 ngày',
+      subheadline: 'Công thức dịu nhẹ — phù hợp da nhạy cảm Việt Nam.',
+      cta: 'Đặt liệu trình',
+    },
     benefits: [
       { title: 'Dịu nhẹ', description: 'Không cồn, ít kích ứng.' },
       { title: 'Thẩm thấu nhanh', description: 'Không bết dính.' },
@@ -532,8 +565,18 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Trước/sau', description: 'Hình ảnh khách thật.' },
     ],
     pricing: [
-      { name: 'Starter', price: '450.000đ', features: ["Serum 30ml", "Sample cleanser"], highlighted: false },
-      { name: 'Glow Set', price: '890.000đ', features: ["Full routine", "Tư vấn da 1:1"], highlighted: true },
+      {
+        name: 'Starter',
+        price: '450.000đ',
+        features: ['Serum 30ml', 'Sample cleanser'],
+        highlighted: false,
+      },
+      {
+        name: 'Glow Set',
+        price: '890.000đ',
+        features: ['Full routine', 'Tư vấn da 1:1'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -541,9 +584,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Gợi ý', description: 'Liệu trình phù hợp.' },
       { title: 'Theo dõi', description: 'Check-in tuần 2.' },
     ],
-    faq: [
-      { question: 'Dùng được cho da dầu?', answer: 'Có dòng riêng cho da dầu/mụn.' },
-    ],
+    faq: [{ question: 'Dùng được cho da dầu?', answer: 'Có dòng riêng cho da dầu/mụn.' }],
     guarantee: 'Đổi sản phẩm nếu dị ứng trong 7 ngày (còn seal).',
   }),
   buildTemplate({
@@ -552,8 +593,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'fashion',
     theme: 'BOLD',
     description: 'Landing BST thời trang: gallery, lookbook, CTA mua',
-    tags: ["fashion", "bold", "landing", "conversion"],
-    hero: { headline: 'New Drop — Limited Edition', subheadline: 'Số lượng có hạn. Pre-order hôm nay.', cta: 'Pre-order ngay' },
+    tags: ['fashion', 'bold', 'landing', 'conversion'],
+    hero: {
+      headline: 'New Drop — Limited Edition',
+      subheadline: 'Số lượng có hạn. Pre-order hôm nay.',
+      cta: 'Pre-order ngay',
+    },
     benefits: [
       { title: 'Limited', description: 'Chỉ 200 chiếc.' },
       { title: 'Fit chuẩn', description: 'Size guide chi tiết.' },
@@ -565,7 +610,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Gallery', description: 'Ảnh studio + street.' },
     ],
     pricing: [
-      { name: 'Tee Drop', price: '399.000đ', features: ["1 áo", "Free ship nội thành"], highlighted: true },
+      {
+        name: 'Tee Drop',
+        price: '399.000đ',
+        features: ['1 áo', 'Free ship nội thành'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -573,9 +623,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Pre-order', description: 'Giữ chỗ 24h.' },
       { title: 'Nhận hàng', description: 'Ship theo đợt.' },
     ],
-    faq: [
-      { question: 'Đổi size?', answer: 'Đổi 1 lần trong 7 ngày.' },
-    ],
+    faq: [{ question: 'Đổi size?', answer: 'Đổi 1 lần trong 7 ngày.' }],
     guarantee: 'Cam kết đúng mẫu lookbook.',
   }),
   buildTemplate({
@@ -599,9 +647,15 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Aftercare tại nhà', description: 'Gợi ý skincare và lịch tái khám hợp lý.' },
     ],
     features: [
-      { title: 'Facial Editorial 75′', description: 'Làm sạch sâu, massage nâng, đắp mặt nạ dưỡng ẩm.' },
+      {
+        title: 'Facial Editorial 75′',
+        description: 'Làm sạch sâu, massage nâng, đắp mặt nạ dưỡng ẩm.',
+      },
       { title: 'Body Ritual 90′', description: 'Massage toàn thân kết hợp tinh dầu thư giãn.' },
-      { title: 'Skincare consultation', description: 'Tư vấn da 20 phút trước hoặc kèm liệu trình.' },
+      {
+        title: 'Skincare consultation',
+        description: 'Tư vấn da 20 phút trước hoặc kèm liệu trình.',
+      },
       { title: 'Membership Quiet Hours', description: 'Khung giờ ưu tiên và ưu đãi định kỳ.' },
     ],
     pricing: [
@@ -631,14 +685,18 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Aftercare', description: 'Gợi ý chăm sóc tại nhà và lịch tái khám.' },
     ],
     faq: [
-      { question: 'Hủy / đổi lịch?', answer: 'Miễn phí trước 4–6 giờ tùy gói; sát giờ vui lòng gọi lễ tân.' },
+      {
+        question: 'Hủy / đổi lịch?',
+        answer: 'Miễn phí trước 4–6 giờ tùy gói; sát giờ vui lòng gọi lễ tân.',
+      },
       { question: 'Cần đến sớm?', answer: 'Nên đến trước 10–15 phút để check-in và thư giãn.' },
       {
         question: 'Spa có thay thế phòng khám da liễu?',
         answer: 'Không — spa chăm sóc và thư giãn; bệnh lý da nên gặp bác sĩ.',
       },
     ],
-    guarantee: 'Hài lòng về không gian và dịch vụ — ưu đãi buổi tiếp theo nếu trải nghiệm chưa đạt.',
+    guarantee:
+      'Hài lòng về không gian và dịch vụ — ưu đãi buổi tiếp theo nếu trải nghiệm chưa đạt.',
     formHeadline: 'Đặt lịch spa',
     formSubheadline: 'Để lại SĐT — lễ tân xác nhận khung giờ trống.',
   }),
@@ -648,8 +706,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'real_estate',
     theme: 'CORPORATE',
     description: 'Landing dự án bất động sản: tiện ích, giá, form tư vấn',
-    tags: ["real_estate", "corporate", "landing", "conversion"],
-    hero: { headline: 'Dự án căn hộ trung tâm', subheadline: 'Vị trí vàng — sổ hồng riêng — hỗ trợ vay.', cta: 'Nhận bảng giá' },
+    tags: ['real_estate', 'corporate', 'landing', 'conversion'],
+    hero: {
+      headline: 'Dự án căn hộ trung tâm',
+      subheadline: 'Vị trí vàng — sổ hồng riêng — hỗ trợ vay.',
+      cta: 'Nhận bảng giá',
+    },
     benefits: [
       { title: 'Vị trí', description: 'Gần metro & tiện ích.' },
       { title: 'Pháp lý', description: 'Minh bạch.' },
@@ -661,7 +723,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Ưu đãi', description: 'Chiết khấu đợt 1.' },
     ],
     pricing: [
-      { name: 'Căn 2PN', price: 'từ 2.9 tỷ', features: ["56–68m²", "View nội khu"], highlighted: true },
+      {
+        name: 'Căn 2PN',
+        price: 'từ 2.9 tỷ',
+        features: ['56–68m²', 'View nội khu'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -669,9 +736,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Tham quan', description: 'Nhà mẫu.' },
       { title: 'Giữ chỗ', description: 'Ký thỏa thuận.' },
     ],
-    faq: [
-      { question: 'Có hỗ trợ vay?', answer: 'Hỗ trợ hồ sơ với ngân hàng đối tác.' },
-    ],
+    faq: [{ question: 'Có hỗ trợ vay?', answer: 'Hỗ trợ hồ sơ với ngân hàng đối tác.' }],
     guarantee: 'Cam kết thông tin pháp lý công khai.',
   }),
   buildTemplate({
@@ -680,8 +745,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'seo',
     theme: 'CORPORATE',
     description: 'Landing dịch vụ SEO: quy trình, case, báo giá',
-    tags: ["seo", "corporate", "landing", "conversion"],
-    hero: { headline: 'SEO tăng trưởng organic bền vững', subheadline: 'Audit → triển khai → đo lường hàng tuần.', cta: 'Nhận audit miễn phí' },
+    tags: ['seo', 'corporate', 'landing', 'conversion'],
+    hero: {
+      headline: 'SEO tăng trưởng organic bền vững',
+      subheadline: 'Audit → triển khai → đo lường hàng tuần.',
+      cta: 'Nhận audit miễn phí',
+    },
     benefits: [
       { title: 'Technical SEO', description: 'Core Web Vitals.' },
       { title: 'Content', description: 'Topic cluster.' },
@@ -693,8 +762,20 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Off-page', description: 'Backlink chất lượng.' },
     ],
     pricing: [
-      { name: 'Growth', price: '8tr', period: '/tháng', features: ["10 từ khóa", "Báo cáo tuần"], highlighted: false },
-      { name: 'Scale', price: '15tr', period: '/tháng', features: ["30 từ khóa", "Content 8 bài"], highlighted: true },
+      {
+        name: 'Growth',
+        price: '8tr',
+        period: '/tháng',
+        features: ['10 từ khóa', 'Báo cáo tuần'],
+        highlighted: false,
+      },
+      {
+        name: 'Scale',
+        price: '15tr',
+        period: '/tháng',
+        features: ['30 từ khóa', 'Content 8 bài'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -702,9 +783,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Roadmap', description: 'Ưu tiên 90 ngày.' },
       { title: 'Optimize', description: 'Triển khai + đo.' },
     ],
-    faq: [
-      { question: 'Cam kết top 1?', answer: 'Không cam kết ảo — tối ưu theo KPI thực.' },
-    ],
+    faq: [{ question: 'Cam kết top 1?', answer: 'Không cam kết ảo — tối ưu theo KPI thực.' }],
     guarantee: 'Báo cáo minh bạch hoặc hoàn tháng đầu nếu không bàn giao đúng scope.',
   }),
   buildTemplate({
@@ -713,8 +792,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'website',
     theme: 'MODERN',
     description: 'Landing dịch vụ làm web: gói, demo, form báo giá',
-    tags: ["website", "modern", "landing", "conversion"],
-    hero: { headline: 'Website chuyên nghiệp trong 14 ngày', subheadline: 'Landing + CMS — tối ưu chuyển đổi.', cta: 'Nhận báo giá web' },
+    tags: ['website', 'modern', 'landing', 'conversion'],
+    hero: {
+      headline: 'Website chuyên nghiệp trong 14 ngày',
+      subheadline: 'Landing + CMS — tối ưu chuyển đổi.',
+      cta: 'Nhận báo giá web',
+    },
     benefits: [
       { title: 'Nhanh', description: 'Timeline rõ.' },
       { title: 'SEO-ready', description: 'Schema & tốc độ.' },
@@ -726,8 +809,13 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Tích hợp', description: 'Form → CRM.' },
     ],
     pricing: [
-      { name: 'Landing', price: '6tr', features: ["1 trang", "Form lead"], highlighted: false },
-      { name: 'Business', price: '18tr', features: ["5–8 trang", "Blog", "SEO cơ bản"], highlighted: true },
+      { name: 'Landing', price: '6tr', features: ['1 trang', 'Form lead'], highlighted: false },
+      {
+        name: 'Business',
+        price: '18tr',
+        features: ['5–8 trang', 'Blog', 'SEO cơ bản'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -735,9 +823,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Design', description: 'Mockup.' },
       { title: 'Launch', description: 'Go-live + training.' },
     ],
-    faq: [
-      { question: 'Có hosting?', answer: 'Hỗ trợ setup hosting/domain.' },
-    ],
+    faq: [{ question: 'Có hosting?', answer: 'Hỗ trợ setup hosting/domain.' }],
     guarantee: 'Sửa UI 2 vòng trong scope.',
   }),
   buildTemplate({
@@ -746,8 +832,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'service',
     theme: 'MINIMAL',
     description: 'Landing dịch vụ tại chỗ: lợi ích, quy trình, hotline form',
-    tags: ["service", "minimal", "landing", "conversion"],
-    hero: { headline: 'Dịch vụ tận nơi — đặt lịch nhanh', subheadline: 'Có mặt đúng giờ, minh bạch giá.', cta: 'Đặt lịch ngay' },
+    tags: ['service', 'minimal', 'landing', 'conversion'],
+    hero: {
+      headline: 'Dịch vụ tận nơi — đặt lịch nhanh',
+      subheadline: 'Có mặt đúng giờ, minh bạch giá.',
+      cta: 'Đặt lịch ngay',
+    },
     benefits: [
       { title: 'Đúng giờ', description: 'Check-in realtime.' },
       { title: 'Giá cố định', description: 'Không phát sinh ẩn.' },
@@ -759,7 +849,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Đánh giá', description: 'Sau mỗi job.' },
     ],
     pricing: [
-      { name: '2 giờ', price: '350.000đ', features: ["1 kỹ thuật viên"], highlighted: true },
+      { name: '2 giờ', price: '350.000đ', features: ['1 kỹ thuật viên'], highlighted: true },
     ],
     testimonials: true,
     process: [
@@ -767,9 +857,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Đặt lịch', description: 'Chọn khung giờ.' },
       { title: 'Thanh toán', description: 'Sau hoàn thành.' },
     ],
-    faq: [
-      { question: 'Huỷ lịch?', answer: 'Miễn phí trước 2 giờ.' },
-    ],
+    faq: [{ question: 'Huỷ lịch?', answer: 'Miễn phí trước 2 giờ.' }],
     guarantee: 'Không hài lòng — làm lại miễn phí.',
   }),
   buildTemplate({
@@ -778,8 +866,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'course',
     theme: 'MODERN',
     description: 'Landing khóa học: chương trình, testimonials, đăng ký',
-    tags: ["course", "modern", "landing", "conversion"],
-    hero: { headline: 'Khoá học thực chiến — học là làm được', subheadline: 'Video + worksheet + community.', cta: 'Đăng ký khoá học' },
+    tags: ['course', 'modern', 'landing', 'conversion'],
+    hero: {
+      headline: 'Khoá học thực chiến — học là làm được',
+      subheadline: 'Video + worksheet + community.',
+      cta: 'Đăng ký khoá học',
+    },
     benefits: [
       { title: 'Thực hành', description: 'Bài tập tuần.' },
       { title: 'Mentor', description: 'Q&A live.' },
@@ -791,8 +883,13 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Cộng đồng', description: 'Nhóm học viên.' },
     ],
     pricing: [
-      { name: 'Self-pace', price: '1.990.000đ', features: ["Trọn đời video"], highlighted: false },
-      { name: 'Mentored', price: '3.990.000đ', features: ["Live Q&A", "Review bài"], highlighted: true },
+      { name: 'Self-pace', price: '1.990.000đ', features: ['Trọn đời video'], highlighted: false },
+      {
+        name: 'Mentored',
+        price: '3.990.000đ',
+        features: ['Live Q&A', 'Review bài'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -800,9 +897,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Vào lớp', description: 'Nhận tài liệu.' },
       { title: 'Hoàn thành', description: 'Nhận chứng chỉ.' },
     ],
-    faq: [
-      { question: 'Có hoàn tiền?', answer: '7 ngày nếu chưa học quá 20%.' },
-    ],
+    faq: [{ question: 'Có hoàn tiền?', answer: '7 ngày nếu chưa học quá 20%.' }],
     guarantee: 'Cam kết lộ trình rõ ràng.',
   }),
   buildWebinarTemplate(),
@@ -812,20 +907,29 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'coaching',
     theme: 'MINIMAL',
     description: 'Landing coaching: hành trình, bảo chứng, book call',
-    tags: ["coaching", "minimal", "landing", "conversion"],
-    hero: { headline: 'Coaching 1:1 — rõ mục tiêu, có deadline', subheadline: 'Buổi discovery miễn phí 20 phút.', cta: 'Book discovery call' },
+    tags: ['coaching', 'minimal', 'landing', 'conversion'],
+    hero: {
+      headline: 'Coaching 1:1 — rõ mục tiêu, có deadline',
+      subheadline: 'Buổi discovery miễn phí 20 phút.',
+      cta: 'Book discovery call',
+    },
     benefits: [
       { title: 'Cá nhân hoá', description: 'Lộ trình riêng.' },
       { title: 'Accountability', description: 'Check-in tuần.' },
       { title: 'Công cụ', description: 'Worksheet thực chiến.' },
     ],
     features: [
-      { title: 'Session 60\'', description: 'Deep work.' },
+      { title: "Session 60'", description: 'Deep work.' },
       { title: 'Async support', description: 'Chat giữa buổi.' },
       { title: 'Goal tracking', description: 'KPI cá nhân.' },
     ],
     pricing: [
-      { name: '4 buổi', price: '6.000.000đ', features: ["1 tháng", "Chat support"], highlighted: true },
+      {
+        name: '4 buổi',
+        price: '6.000.000đ',
+        features: ['1 tháng', 'Chat support'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -833,9 +937,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Plan', description: 'Chốt KPI.' },
       { title: 'Coach', description: 'Triển khai tuần.' },
     ],
-    faq: [
-      { question: 'Online hay offline?', answer: 'Online Zoom / Google Meet.' },
-    ],
+    faq: [{ question: 'Online hay offline?', answer: 'Online Zoom / Google Meet.' }],
     guarantee: 'Không fit sau buổi 1 — hoàn 50% gói.',
   }),
   buildTemplate({
@@ -844,8 +946,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'consulting',
     theme: 'CORPORATE',
     description: 'Landing tư vấn doanh nghiệp: USP, process, form',
-    tags: ["consulting", "corporate", "landing", "conversion"],
-    hero: { headline: 'Tư vấn tăng trưởng B2B', subheadline: 'Chẩn đoán funnel → ưu tiên 90 ngày.', cta: 'Nhận tư vấn' },
+    tags: ['consulting', 'corporate', 'landing', 'conversion'],
+    hero: {
+      headline: 'Tư vấn tăng trưởng B2B',
+      subheadline: 'Chẩn đoán funnel → ưu tiên 90 ngày.',
+      cta: 'Nhận tư vấn',
+    },
     benefits: [
       { title: 'Data-driven', description: 'Dựa trên số liệu.' },
       { title: 'Workshop', description: 'Team alignment.' },
@@ -857,8 +963,14 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Ops', description: 'Quy trình CRM.' },
     ],
     pricing: [
-      { name: 'Diagnostic', price: '15tr', features: ["2 tuần", "Báo cáo"], highlighted: false },
-      { name: 'Retainer', price: '35tr', period: '/tháng', features: ["Weekly sync", "Execution support"], highlighted: true },
+      { name: 'Diagnostic', price: '15tr', features: ['2 tuần', 'Báo cáo'], highlighted: false },
+      {
+        name: 'Retainer',
+        price: '35tr',
+        period: '/tháng',
+        features: ['Weekly sync', 'Execution support'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -866,9 +978,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Workshop', description: 'Ưu tiên.' },
       { title: 'Delivery', description: 'Playbook.' },
     ],
-    faq: [
-      { question: 'Làm remote?', answer: 'Có, toàn quốc.' },
-    ],
+    faq: [{ question: 'Làm remote?', answer: 'Có, toàn quốc.' }],
     guarantee: 'Bàn giao đúng deliverable trong SOW.',
   }),
   buildTemplate({
@@ -877,8 +987,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'quote',
     theme: 'MINIMAL',
     description: 'Landing thu lead báo giá nhanh',
-    tags: ["quote", "minimal", "landing", "conversion"],
-    hero: { headline: 'Nhận báo giá trong 24 giờ', subheadline: 'Mô tả nhu cầu — nhận đề xuất phù hợp ngân sách.', cta: 'Yêu cầu báo giá' },
+    tags: ['quote', 'minimal', 'landing', 'conversion'],
+    hero: {
+      headline: 'Nhận báo giá trong 24 giờ',
+      subheadline: 'Mô tả nhu cầu — nhận đề xuất phù hợp ngân sách.',
+      cta: 'Yêu cầu báo giá',
+    },
     benefits: [
       { title: 'Nhanh', description: 'Phản hồi 24h.' },
       { title: 'Minh bạch', description: 'Hạng mục rõ.' },
@@ -895,9 +1009,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Tư vấn', description: 'Làm rõ scope.' },
       { title: 'Báo giá', description: 'File PDF.' },
     ],
-    faq: [
-      { question: 'Có phí tư vấn?', answer: 'Miễn phí lần đầu.' },
-    ],
+    faq: [{ question: 'Có phí tư vấn?', answer: 'Miễn phí lần đầu.' }],
     guarantee: 'Báo giá giữ giá 14 ngày.',
     formHeadline: 'Gửi yêu cầu báo giá',
   }),
@@ -907,8 +1019,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'ebook',
     theme: 'MODERN',
     description: 'Lead magnet ebook: lợi ích + form tải',
-    tags: ["ebook", "modern", "landing", "conversion"],
-    hero: { headline: 'Tải ebook miễn phí', subheadline: 'Checklist 25 trang — áp dụng ngay hôm nay.', cta: 'Tải ebook' },
+    tags: ['ebook', 'modern', 'landing', 'conversion'],
+    hero: {
+      headline: 'Tải ebook miễn phí',
+      subheadline: 'Checklist 25 trang — áp dụng ngay hôm nay.',
+      cta: 'Tải ebook',
+    },
     benefits: [
       { title: 'Miễn phí', description: 'Đổi email/SĐT.' },
       { title: 'Thực dụng', description: 'Template sẵn.' },
@@ -925,9 +1041,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Nhận link', description: 'Email tức thì.' },
       { title: 'Áp dụng', description: 'Theo checklist.' },
     ],
-    faq: [
-      { question: 'Spam?', answer: 'Không — chỉ gửi tài liệu liên quan.' },
-    ],
+    faq: [{ question: 'Spam?', answer: 'Không — chỉ gửi tài liệu liên quan.' }],
     guarantee: 'Huỷ đăng ký 1 click.',
     formHeadline: 'Nhận link tải ebook',
   }),
@@ -937,8 +1051,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'demo',
     theme: 'CORPORATE',
     description: 'Landing demo SaaS/product: features + form',
-    tags: ["demo", "corporate", "landing", "conversion"],
-    hero: { headline: 'Đặt lịch demo sản phẩm 20 phút', subheadline: 'Xem live — hỏi đáp trực tiếp với chuyên viên.', cta: 'Đặt demo' },
+    tags: ['demo', 'corporate', 'landing', 'conversion'],
+    hero: {
+      headline: 'Đặt lịch demo sản phẩm 20 phút',
+      subheadline: 'Xem live — hỏi đáp trực tiếp với chuyên viên.',
+      cta: 'Đặt demo',
+    },
     benefits: [
       { title: 'Cá nhân hoá', description: 'Theo use-case.' },
       { title: 'Q&A', description: 'Hỏi thoải mái.' },
@@ -952,11 +1070,14 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     testimonials: true,
     process: [
       { title: 'Book', description: 'Chọn slot.' },
-      { title: 'Demo', description: 'Meet 20\'.' },
+      { title: 'Demo', description: "Meet 20'." },
       { title: 'Trial', description: 'Nhận account.' },
     ],
     faq: [
-      { question: 'Cần chuẩn bị gì?', answer: 'Brief use-case và mục tiêu buổi demo — team sẽ gửi checklist trước call.' },
+      {
+        question: 'Cần chuẩn bị gì?',
+        answer: 'Brief use-case và mục tiêu buổi demo — team sẽ gửi checklist trước call.',
+      },
     ],
     guarantee: 'Không bán hàng ép — đúng 20 phút.',
     formHeadline: 'Đặt lịch demo',
@@ -967,8 +1088,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'lead_magnet',
     theme: 'BOLD',
     description: 'Checklist miễn phí đổi lead',
-    tags: ["lead_magnet", "bold", "landing", "conversion"],
-    hero: { headline: 'Checklist miễn phí — chốt deal nhanh hơn', subheadline: 'In ra dùng ngay cho team sales.', cta: 'Nhận checklist' },
+    tags: ['lead_magnet', 'bold', 'landing', 'conversion'],
+    hero: {
+      headline: 'Checklist miễn phí — chốt deal nhanh hơn',
+      subheadline: 'In ra dùng ngay cho team sales.',
+      cta: 'Nhận checklist',
+    },
     benefits: [
       { title: '1 trang', description: 'Dễ dùng.' },
       { title: 'KPI', description: 'Theo dõi bước.' },
@@ -985,9 +1110,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Nhận file', description: 'Zalo/Email.' },
       { title: 'Dùng ngay', description: 'Trong pipeline.' },
     ],
-    faq: [
-      { question: 'Có bản Word?', answer: 'Có kèm file chỉnh sửa.' },
-    ],
+    faq: [{ question: 'Có bản Word?', answer: 'Có kèm file chỉnh sửa.' }],
     guarantee: 'Không chia sẻ SĐT cho bên thứ ba.',
     formHeadline: 'Nhận checklist ngay',
   }),
@@ -997,8 +1120,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'saas',
     theme: 'MODERN',
     description: 'Landing dùng thử SaaS: pricing + CTA',
-    tags: ["saas", "modern", "landing", "conversion"],
-    hero: { headline: 'Dùng thử 14 ngày — không cần thẻ', subheadline: 'Setup trong 5 phút, onboard có hướng dẫn.', cta: 'Bắt đầu trial' },
+    tags: ['saas', 'modern', 'landing', 'conversion'],
+    hero: {
+      headline: 'Dùng thử 14 ngày — không cần thẻ',
+      subheadline: 'Setup trong 5 phút, onboard có hướng dẫn.',
+      cta: 'Bắt đầu trial',
+    },
     benefits: [
       { title: 'No card', description: 'Huỷ mọi lúc.' },
       { title: 'Templates', description: 'Sẵn use-case.' },
@@ -1010,8 +1137,20 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Analytics', description: 'Dashboard realtime.' },
     ],
     pricing: [
-      { name: 'Starter', price: '499k', period: '/tháng', features: ["3 seats", "Basic reports"], highlighted: false },
-      { name: 'Pro', price: '1.299k', period: '/tháng', features: ["Unlimited seats", "Automation"], highlighted: true },
+      {
+        name: 'Starter',
+        price: '499k',
+        period: '/tháng',
+        features: ['3 seats', 'Basic reports'],
+        highlighted: false,
+      },
+      {
+        name: 'Pro',
+        price: '1.299k',
+        period: '/tháng',
+        features: ['Unlimited seats', 'Automation'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -1019,9 +1158,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Import', description: 'Dữ liệu mẫu.' },
       { title: 'Invite', description: 'Mời team.' },
     ],
-    faq: [
-      { question: 'Trial bao lâu?', answer: '14 ngày đầy đủ tính năng Pro.' },
-    ],
+    faq: [{ question: 'Trial bao lâu?', answer: '14 ngày đầy đủ tính năng Pro.' }],
     guarantee: 'Huỷ trước khi hết trial — không bị tính phí.',
   }),
   buildTemplate({
@@ -1030,8 +1167,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'clinic',
     theme: 'PREMIUM',
     description: 'Landing phòng khám: dịch vụ, bác sĩ, đặt lịch',
-    tags: ["clinic", "premium", "landing", "conversion"],
-    hero: { headline: 'Đặt lịch khám nhanh — bác sĩ chuyên khoa', subheadline: 'Lịch trống realtime, nhắc lịch tự động.', cta: 'Đặt lịch khám' },
+    tags: ['clinic', 'premium', 'landing', 'conversion'],
+    hero: {
+      headline: 'Đặt lịch khám nhanh — bác sĩ chuyên khoa',
+      subheadline: 'Lịch trống realtime, nhắc lịch tự động.',
+      cta: 'Đặt lịch khám',
+    },
     benefits: [
       { title: 'Đúng giờ', description: 'Giảm chờ.' },
       { title: 'Hồ sơ', description: 'Lưu lịch sử.' },
@@ -1043,8 +1184,13 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Sau khám', description: 'Theo dõi.' },
     ],
     pricing: [
-      { name: 'Khám thường', price: '300.000đ', features: ["30 phút"], highlighted: false },
-      { name: 'Chuyên sâu', price: '650.000đ', features: ["60 phút", "Kèm xét nghiệm cơ bản"], highlighted: true },
+      { name: 'Khám thường', price: '300.000đ', features: ['30 phút'], highlighted: false },
+      {
+        name: 'Chuyên sâu',
+        price: '650.000đ',
+        features: ['60 phút', 'Kèm xét nghiệm cơ bản'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -1052,9 +1198,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Đặt lịch', description: 'Form.' },
       { title: 'Check-in', description: 'Đến đúng giờ.' },
     ],
-    faq: [
-      { question: 'Có bảo hiểm?', answer: 'Hỗ trợ xuất hoá đơn.' },
-    ],
+    faq: [{ question: 'Có bảo hiểm?', answer: 'Hỗ trợ xuất hoá đơn.' }],
     guarantee: 'Dời lịch miễn phí trước 6 giờ.',
   }),
   buildTemplate({
@@ -1063,8 +1207,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'restaurant',
     theme: 'BOLD',
     description: 'Landing khuyến mãi F&B: menu highlight + đặt bàn',
-    tags: ["restaurant", "bold", "landing", "conversion"],
-    hero: { headline: 'Ưu đãi set menu cuối tuần', subheadline: 'Giữ bàn online — nhận quà khai vị.', cta: 'Giữ bàn ngay' },
+    tags: ['restaurant', 'bold', 'landing', 'conversion'],
+    hero: {
+      headline: 'Ưu đãi set menu cuối tuần',
+      subheadline: 'Giữ bàn online — nhận quà khai vị.',
+      cta: 'Giữ bàn ngay',
+    },
     benefits: [
       { title: 'Giữ chỗ', description: 'Không xếp hàng.' },
       { title: 'Set tiết kiệm', description: 'Combo rõ.' },
@@ -1076,7 +1224,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Event', description: 'Sinh nhật.' },
     ],
     pricing: [
-      { name: 'Set 2 người', price: '499.000đ', features: ["4 món", "2 đồ uống"], highlighted: true },
+      {
+        name: 'Set 2 người',
+        price: '499.000đ',
+        features: ['4 món', '2 đồ uống'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -1084,9 +1237,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Giữ bàn', description: 'Form + giờ.' },
       { title: 'Thưởng thức', description: 'Check-in.' },
     ],
-    faq: [
-      { question: 'Huỷ bàn?', answer: 'Trước 2 giờ — không phí.' },
-    ],
+    faq: [{ question: 'Huỷ bàn?', answer: 'Trước 2 giờ — không phí.' }],
     guarantee: 'Đúng set đã đặt hoặc đổi món tương đương.',
   }),
   buildTemplate({
@@ -1095,8 +1246,12 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
     category: 'agency',
     theme: 'CORPORATE',
     description: 'Landing agency: dịch vụ, case, liên hệ',
-    tags: ["agency", "corporate", "landing", "conversion"],
-    hero: { headline: 'Agency tăng trưởng hiệu suất marketing', subheadline: 'Case study thật — KPI rõ — triển khai nhanh.', cta: 'Liên hệ agency' },
+    tags: ['agency', 'corporate', 'landing', 'conversion'],
+    hero: {
+      headline: 'Agency tăng trưởng hiệu suất marketing',
+      subheadline: 'Case study thật — KPI rõ — triển khai nhanh.',
+      cta: 'Liên hệ agency',
+    },
     benefits: [
       { title: 'Full-funnel', description: 'Ads → CRM → Automation.' },
       { title: 'Squad', description: 'Chuyên gia đa kênh.' },
@@ -1108,8 +1263,19 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Martech', description: 'Stack tự động.' },
     ],
     pricing: [
-      { name: 'Sprint 30 ngày', price: '25tr', features: ["Audit + Quick wins"], highlighted: false },
-      { name: 'Retainer', price: '45tr', period: '/tháng', features: ["Ads + Content + CRM"], highlighted: true },
+      {
+        name: 'Sprint 30 ngày',
+        price: '25tr',
+        features: ['Audit + Quick wins'],
+        highlighted: false,
+      },
+      {
+        name: 'Retainer',
+        price: '45tr',
+        period: '/tháng',
+        features: ['Ads + Content + CRM'],
+        highlighted: true,
+      },
     ],
     testimonials: true,
     process: [
@@ -1117,9 +1283,7 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
       { title: 'Proposal', description: 'Scope & KPI.' },
       { title: 'Launch', description: 'War-room tuần 1.' },
     ],
-    faq: [
-      { question: 'Ngành nào?', answer: 'Ecom, dịch vụ, giáo dục, B2B.' },
-    ],
+    faq: [{ question: 'Ngành nào?', answer: 'Ecom, dịch vụ, giáo dục, B2B.' }],
     guarantee: 'Kickoff trong 5 ngày làm việc sau ký HĐ.',
   }),
 ];
@@ -1146,4 +1310,3 @@ export function listLandingPageSystemTemplates(filter?: {
     return hay.includes(q);
   });
 }
-

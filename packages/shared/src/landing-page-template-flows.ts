@@ -5,10 +5,7 @@
 
 import type { LandingPageBlock, LandingPageTheme } from './landing-page-types';
 import { LANDING_PAGE_THEME_PRESETS } from './landing-page-types';
-import {
-  LANDING_PAGE_PLACEHOLDER_TESTIMONIALS,
-  type LandingPageLayout,
-} from './landing-page-ui';
+import { LANDING_PAGE_PLACEHOLDER_TESTIMONIALS, type LandingPageLayout } from './landing-page-ui';
 import { defaultLeadFormFields } from './landing-page-lifecycle';
 import { verifiedBackdropUrl } from './landing-page-verified-backdrops';
 
@@ -49,7 +46,8 @@ export const LANDING_PAGE_TEMPLATE_FLOWS: TemplateFlowMeta[] = [
     label: 'Full conversion',
     slugSuffix: '',
     nameSuffix: '',
-    descriptionHint: 'Đầy đủ sections: hero → lợi ích → tính năng → quy trình → social → FAQ → form',
+    descriptionHint:
+      'Đầy đủ sections: hero → lợi ích → tính năng → quy trình → social → FAQ → form',
     theme: 'MODERN',
     badges: ['popular', 'high_conversion'],
   },
@@ -149,7 +147,10 @@ export function uid(prefix: string, n: number) {
   return `${prefix}_${n}`;
 }
 
-export function pickBlock(blocks: LandingPageBlock[], type: LandingPageBlock['type']): LandingPageBlock | undefined {
+export function pickBlock(
+  blocks: LandingPageBlock[],
+  type: LandingPageBlock['type'],
+): LandingPageBlock | undefined {
   return blocks.find((b) => b.type === type);
 }
 
@@ -176,7 +177,7 @@ export function ensureGallery(from: LandingPageBlock[], flowId: string): Landing
   };
 }
 
-export function ensureVideo(flowId: string): LandingPageBlock {
+export function ensureVideo(_flowId: string): LandingPageBlock {
   return {
     id: uid('video', 1),
     type: 'Video',
@@ -222,8 +223,7 @@ export function ensureFeatures(from: LandingPageBlock[], flowId: string): Landin
   const existing = pickBlock(from, 'Features');
   if (existing) return cloneBlock(existing, flowId);
   const benefits = pickBlock(from, 'Benefits') as
-    | { items?: Array<{ title: string; description?: string }> }
-    | undefined;
+    { items?: Array<{ title: string; description?: string }> } | undefined;
   const benefitItems = Array.isArray(benefits?.items) ? benefits!.items! : [];
   const mapped = benefitItems.slice(0, 3).map((it, i) => ({
     id: uid('feat', i + 1),
@@ -234,10 +234,22 @@ export function ensureFeatures(from: LandingPageBlock[], flowId: string): Landin
     mapped.length > 0
       ? mapped
       : [
-        { id: uid('feat', 1), title: 'Cam kết chất lượng', description: 'Quy trình chuẩn, minh bạch từng bước triển khai.' },
-        { id: uid('feat', 2), title: 'Phản hồi nhanh', description: 'Team hỗ trợ trong giờ làm việc — không để lead nguội.' },
-        { id: uid('feat', 3), title: 'Kết quả đo được', description: 'KPI và milestone rõ trước khi bắt đầu hợp tác.' },
-      ];
+          {
+            id: uid('feat', 1),
+            title: 'Cam kết chất lượng',
+            description: 'Quy trình chuẩn, minh bạch từng bước triển khai.',
+          },
+          {
+            id: uid('feat', 2),
+            title: 'Phản hồi nhanh',
+            description: 'Team hỗ trợ trong giờ làm việc — không để lead nguội.',
+          },
+          {
+            id: uid('feat', 3),
+            title: 'Kết quả đo được',
+            description: 'KPI và milestone rõ trước khi bắt đầu hợp tác.',
+          },
+        ];
   return {
     id: uid('features', 1),
     type: 'Features',
@@ -292,9 +304,21 @@ export function ensureFaq(from: LandingPageBlock[], flowId: string): LandingPage
     spacing: 'md',
     headline: 'Câu hỏi thường gặp',
     items: [
-      { id: uid('q', 1), question: 'Bắt đầu như thế nào?', answer: 'Điền form — đội ngũ liên hệ trong 24h.' },
-      { id: uid('q', 2), question: 'Có hỗ trợ sau bán?', answer: 'Có — kênh hỗ trợ rõ ràng trên trang.' },
-      { id: uid('q', 3), question: 'Chi phí ra sao?', answer: 'Xem bảng giá hoặc nhận báo giá qua form.' },
+      {
+        id: uid('q', 1),
+        question: 'Bắt đầu như thế nào?',
+        answer: 'Điền form — đội ngũ liên hệ trong 24h.',
+      },
+      {
+        id: uid('q', 2),
+        question: 'Có hỗ trợ sau bán?',
+        answer: 'Có — kênh hỗ trợ rõ ràng trên trang.',
+      },
+      {
+        id: uid('q', 3),
+        question: 'Chi phí ra sao?',
+        answer: 'Xem bảng giá hoặc nhận báo giá qua form.',
+      },
     ],
   };
 }
@@ -312,7 +336,7 @@ export function ensureGuarantee(from: LandingPageBlock[], flowId: string): Landi
   };
 }
 
-export function ensureHeader(brand: string, flowId: string): LandingPageBlock {
+export function ensureHeader(brand: string, _flowId: string): LandingPageBlock {
   return {
     id: uid('header', 1),
     type: 'Header',
@@ -325,7 +349,11 @@ export function ensureHeader(brand: string, flowId: string): LandingPageBlock {
   };
 }
 
-export function ensureLeadForm(from: LandingPageBlock[], flowId: string, early: boolean): LandingPageBlock {
+export function ensureLeadForm(
+  from: LandingPageBlock[],
+  flowId: string,
+  early: boolean,
+): LandingPageBlock {
   const existing = pickBlock(from, 'LeadForm');
   if (existing) {
     const c = cloneBlock(existing, flowId);
@@ -361,7 +389,11 @@ export function ensureCta(from: LandingPageBlock[], flowId: string): LandingPage
   };
 }
 
-export function ensureFooter(from: LandingPageBlock[], flowId: string, name: string): LandingPageBlock {
+export function ensureFooter(
+  from: LandingPageBlock[],
+  flowId: string,
+  name: string,
+): LandingPageBlock {
   const existing = pickBlock(from, 'Footer');
   if (existing) return cloneBlock(existing, flowId);
   return {
@@ -401,9 +433,11 @@ export function tuneHero(
       eventDate: (base as { eventDate?: string }).eventDate || 'Thứ 5 · tuần này',
       eventTime: (base as { eventTime?: string }).eventTime || '19:30 – 21:00',
       eventFormat: (base as { eventFormat?: string }).eventFormat || 'Online · Zoom',
-      trustPoints:
-        (base as { trustPoints?: string[] }).trustPoints ||
-        ['Framework áp dụng ngay', 'Case study thực tế', 'Tài liệu kèm theo'],
+      trustPoints: (base as { trustPoints?: string[] }).trustPoints || [
+        'Framework áp dụng ngay',
+        'Case study thực tế',
+        'Tài liệu kèm theo',
+      ],
     };
   }
   if (flow.id === 'trust_usp_first') {
@@ -445,9 +479,21 @@ export function buildBlocksForFlow(input: {
         spacing: 'md' as const,
         headline: 'Lợi ích nổi bật',
         items: [
-          { id: uid('b', 1), title: 'Tiết kiệm thời gian', description: 'Quy trình gọn — giảm back-and-forth không cần thiết.' },
-          { id: uid('b', 2), title: 'Rõ ràng chi phí', description: 'Phạm vi và báo giá minh bạch trước khi bắt đầu.' },
-          { id: uid('b', 3), title: 'Hỗ trợ tận tâm', description: 'Team phản hồi nhanh trong giờ làm việc.' },
+          {
+            id: uid('b', 1),
+            title: 'Tiết kiệm thời gian',
+            description: 'Quy trình gọn — giảm back-and-forth không cần thiết.',
+          },
+          {
+            id: uid('b', 2),
+            title: 'Rõ ràng chi phí',
+            description: 'Phạm vi và báo giá minh bạch trước khi bắt đầu.',
+          },
+          {
+            id: uid('b', 3),
+            title: 'Hỗ trợ tận tâm',
+            description: 'Team phản hồi nhanh trong giờ làm việc.',
+          },
         ],
       };
 

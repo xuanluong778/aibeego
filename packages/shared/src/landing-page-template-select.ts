@@ -167,7 +167,9 @@ function inferConversionType(
   return (DEFAULT_CTA_BY_CATEGORY[category] || 'lead') as LandingPageConversionType;
 }
 
-function inferPreferredDesignFamily(input: LandingPageTemplateSelectInput): LandingPageDesignFamily | null {
+function inferPreferredDesignFamily(
+  input: LandingPageTemplateSelectInput,
+): LandingPageDesignFamily | null {
   if (isLandingPageDesignFamily(input.designFamily)) return input.designFamily;
   const text = blob(input);
   if (/luxury|premium|editorial|sang trọng/.test(text)) return 'luxury';
@@ -244,14 +246,17 @@ function scoreVariant(
     if (variant.formPlacement === 'early_after_hero') score += 22;
   }
   if (/tối giản|minimal|soft minimal/.test(text)) {
-    if (variant.designFamily === 'minimal' || variant.flowSlugSuffix.includes('minimal')) score += 18;
+    if (variant.designFamily === 'minimal' || variant.flowSlugSuffix.includes('minimal'))
+      score += 18;
   }
   if (/trust|uy tín|chứng chỉ|clinic/.test(text)) {
-    if (variant.proofType === 'certificate' || variant.architectureId.includes('clinic')) score += 16;
+    if (variant.proofType === 'certificate' || variant.architectureId.includes('clinic'))
+      score += 16;
   }
   if (/local|địa chỉ|gần bạn|hours/.test(text) && variant.designFamily === 'local') score += 16;
   if (/review|testimonial|social proof|đánh giá/.test(text)) {
-    if (variant.architectureId.includes('social-proof') || variant.proofType === 'reviews') score += 16;
+    if (variant.architectureId.includes('social-proof') || variant.proofType === 'reviews')
+      score += 16;
   }
   if (/luxury|premium|editorial/.test(text) && variant.designFamily === 'luxury') score += 14;
   if (/organic|wellness/.test(text) && variant.designFamily === 'organic') score += 14;
@@ -260,7 +265,8 @@ function scoreVariant(
   if (variant.variantIndex === 0) score += 2;
 
   // Audience / tags soft match against architecture id + purpose
-  const tagBlob = `${variant.architectureId} ${variant.purpose || ''} ${variant.descriptionHint || ''}`.toLowerCase();
+  const tagBlob =
+    `${variant.architectureId} ${variant.purpose || ''} ${variant.descriptionHint || ''}`.toLowerCase();
   for (const tag of input.tags || []) {
     const t = tag.toLowerCase();
     if (t && tagBlob.includes(t)) score += 6;
@@ -278,8 +284,7 @@ export function selectArchitectureVariant(
   input: LandingPageTemplateSelectInput,
 ): CategoryArchitectureVariant {
   const variants =
-    CATEGORY_ARCHITECTURES[category as LandingPageCategory] ||
-    CATEGORY_ARCHITECTURES.product;
+    CATEGORY_ARCHITECTURES[category as LandingPageCategory] || CATEGORY_ARCHITECTURES.product;
 
   let best = variants[0]!;
   let bestScore = -1;
@@ -352,8 +357,7 @@ export function selectLandingPageTemplate(
     }
     const category = categoryFromSlug(slug);
     const variants =
-      CATEGORY_ARCHITECTURES[category as LandingPageCategory] ||
-      CATEGORY_ARCHITECTURES.product;
+      CATEGORY_ARCHITECTURES[category as LandingPageCategory] || CATEGORY_ARCHITECTURES.product;
     const baseSlug = SLUG_BY_CATEGORY[category] || '';
     const suffix =
       baseSlug && slug.startsWith(`${baseSlug}-`) ? slug.slice(baseSlug.length + 1) : '';
@@ -391,17 +395,19 @@ export function selectLandingPageTemplate(
 
   const rules: Array<{ test: () => boolean; category: string; reason: string }> = [
     {
-      test: () => goal !== 'event' && /thiết kế (?:web|website)|website development|web design/.test(text),
-      category: 'website', reason: 'website design signals',
+      test: () =>
+        goal !== 'event' && /thiết kế (?:web|website)|website development|web design/.test(text),
+      category: 'website',
+      reason: 'website design signals',
     },
     {
       test: () => goal !== 'event' && /coaching|huấn luyện cá nhân|mentor/.test(text),
-      category: 'coaching', reason: 'coaching signals',
+      category: 'coaching',
+      reason: 'coaching signals',
     },
     {
       test: () =>
-        goal === 'event' ||
-        /webinar|hội thảo|seminar|workshop|live session|zoom meetup/.test(text),
+        goal === 'event' || /webinar|hội thảo|seminar|workshop|live session|zoom meetup/.test(text),
       category: 'webinar',
       reason: 'goal/event or webinar keywords',
     },

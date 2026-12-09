@@ -269,10 +269,8 @@ export function analyzeEntityPerformance(
   }
 
   const results = metrics.conversions + metrics.leads;
-  dimensions.cpa =
-    results > 0 ? rateMetric(metrics.cpa, thresholds.targetCpa, false) : 'UNKNOWN';
-  dimensions.cpl =
-    results > 0 ? rateMetric(metrics.cpl, thresholds.targetCpl, false) : 'UNKNOWN';
+  dimensions.cpa = results > 0 ? rateMetric(metrics.cpa, thresholds.targetCpa, false) : 'UNKNOWN';
+  dimensions.cpl = results > 0 ? rateMetric(metrics.cpl, thresholds.targetCpl, false) : 'UNKNOWN';
   dimensions.roas =
     metrics.roas != null ? rateMetric(metrics.roas, thresholds.targetRoas, true) : 'UNKNOWN';
   dimensions.ctr =
@@ -291,7 +289,8 @@ export function analyzeEntityPerformance(
       : 'UNKNOWN';
 
   if (metrics.spend <= 0) dimensions.spend = 'LOW';
-  else if (metrics.budget != null && metrics.spend > metrics.budget * 1.05) dimensions.spend = 'HIGH';
+  else if (metrics.budget != null && metrics.spend > metrics.budget * 1.05)
+    dimensions.spend = 'HIGH';
   else dimensions.spend = 'NORMAL';
 
   if (metrics.budgetUtilization != null) {
@@ -329,9 +328,7 @@ export function buildOptimizationProposals(
   opts?: { searchTerms?: SearchTermSnapshot[] },
 ): OptimizationProposal[] {
   const out: OptimizationProposal[] = [];
-  const okCampaigns = analyses.filter(
-    (a) => a.entityType === 'CAMPAIGN' && a.dataStatus === 'OK',
-  );
+  const okCampaigns = analyses.filter((a) => a.entityType === 'CAMPAIGN' && a.dataStatus === 'OK');
   const okKeywords = analyses.filter((a) => a.entityType === 'KEYWORD' && a.dataStatus === 'OK');
 
   for (const a of okCampaigns) {
@@ -345,7 +342,8 @@ export function buildOptimizationProposals(
       m.status === 'ACTIVE'
     ) {
       const pct = -15;
-      const proposed = m.budget != null ? Math.max(1, Math.round(m.budget * 0.85 * 100) / 100) : null;
+      const proposed =
+        m.budget != null ? Math.max(1, Math.round(m.budget * 0.85 * 100) / 100) : null;
       out.push(
         proposal({
           action: 'DECREASE_BUDGET',
@@ -356,11 +354,17 @@ export function buildOptimizationProposals(
             externalId: m.externalId,
           },
           reason: `CPA ${Math.round(m.cpa)} vượt target ${thresholds.targetCpa} >25%`,
-          evidence: { cpa: m.cpa, targetCpa: thresholds.targetCpa, spend: m.spend, conversions: results },
+          evidence: {
+            cpa: m.cpa,
+            targetCpa: thresholds.targetCpa,
+            spend: m.spend,
+            conversions: results,
+          },
           confidence: Math.min(0.95, 0.6 + (m.cpa / thresholds.targetCpa - 1) * 0.2),
           currentValue: { budget: m.budget, cpa: m.cpa },
           proposedValue: { budget: proposed, budgetChangePercent: pct },
-          expectedImpact: 'Giảm lãng phí chi tiêu khi CPA cao — dựa trên CPA quan sát, không dự báo ROAS',
+          expectedImpact:
+            'Giảm lãng phí chi tiêu khi CPA cao — dựa trên CPA quan sát, không dự báo ROAS',
           riskLevel: 'MEDIUM',
         }),
       );
@@ -386,7 +390,11 @@ export function buildOptimizationProposals(
             externalId: m.externalId,
           },
           reason: `ROAS ${m.roas.toFixed(2)} ≥ target và budget utilization cao`,
-          evidence: { roas: m.roas, targetRoas: thresholds.targetRoas, budgetUtilization: m.budgetUtilization },
+          evidence: {
+            roas: m.roas,
+            targetRoas: thresholds.targetRoas,
+            budgetUtilization: m.budgetUtilization,
+          },
           confidence: 0.72,
           currentValue: { budget: m.budget, roas: m.roas },
           proposedValue: { budget: proposed, budgetChangePercent: pct },
@@ -446,7 +454,12 @@ export function buildOptimizationProposals(
       out.push(
         proposal({
           action: 'SUGGEST_RSA_COPY',
-          entity: { type: 'CAMPAIGN', id: m.entityId, name: m.entityName, externalId: m.externalId },
+          entity: {
+            type: 'CAMPAIGN',
+            id: m.entityId,
+            name: m.entityName,
+            externalId: m.externalId,
+          },
           reason: `CTR ${m.ctr.toFixed(2)}% thấp — thử headline/description mới`,
           evidence: { ctr: m.ctr, impressions: m.impressions, clicks: m.clicks },
           confidence: 0.65,
@@ -487,7 +500,11 @@ export function buildOptimizationProposals(
   }
 
   for (const st of opts?.searchTerms ?? []) {
-    if (st.spend >= (thresholds.searchTermWasteSpend ?? 100_000) && st.conversions === 0 && st.clicks >= 10) {
+    if (
+      st.spend >= (thresholds.searchTermWasteSpend ?? 100_000) &&
+      st.conversions === 0 &&
+      st.clicks >= 10
+    ) {
       out.push(
         proposal({
           action: 'ADD_NEGATIVE_KEYWORD',
@@ -561,7 +578,9 @@ export function buildOptimizationProposals(
   return out;
 }
 
-export function runGoogleAdsOptimizationEngine(input: OptimizationEngineInput): OptimizationEngineResult {
+export function runGoogleAdsOptimizationEngine(
+  input: OptimizationEngineInput,
+): OptimizationEngineResult {
   const guard = optimizationMinimumDataGuardSchema.parse(input.guard);
   const thresholds = optimizationThresholdsSchema.parse(input.thresholds);
   const now = input.now ?? new Date();
@@ -583,9 +602,11 @@ export function runGoogleAdsOptimizationEngine(input: OptimizationEngineInput): 
   });
 
   const anyOk = analyses.some((a) => a.dataStatus === 'OK');
-  const dataStatus = anyOk ? 'OK' : insufficientDataEntities.some((e) => e.reasons.some((r) => r.startsWith('grace_period')))
-    ? 'GRACE_PERIOD'
-    : 'INSUFFICIENT_DATA';
+  const dataStatus = anyOk
+    ? 'OK'
+    : insufficientDataEntities.some((e) => e.reasons.some((r) => r.startsWith('grace_period')))
+      ? 'GRACE_PERIOD'
+      : 'INSUFFICIENT_DATA';
 
   return optimizationEngineResultSchema.parse({
     customerId: input.customerId,
@@ -612,9 +633,10 @@ export const optimizationLlmExplanationSchema = z.object({
 
 export type OptimizationLlmExplanation = z.infer<typeof optimizationLlmExplanationSchema>;
 
-export function buildOptimizationExplanationPrompt(
-  result: OptimizationEngineResult,
-): { system: string; user: string } {
+export function buildOptimizationExplanationPrompt(result: OptimizationEngineResult): {
+  system: string;
+  user: string;
+} {
   const system = `Bạn là chuyên gia Google Ads. CHỈ giải thích các đề xuất đã được rule engine tạo sẵn.
 KHÔNG thêm action mới, KHÔNG dự báo ROAS/CPA tương lai, KHÔNG đưa con số forecast.
 Trả JSON: { "summary": "...", "proposalExplanations": [{ "proposalIndex": 0, "explanation": "...", "disclaimer": "..." }] }`;
@@ -714,8 +736,7 @@ export function aggregateDailyStatsToSnapshot(input: {
   const cpl = results > 0 ? spend / results : 0;
   const roas = spend > 0 && conversionValue > 0 ? conversionValue / spend : null;
   const conversionRate = clicks > 0 ? (results / clicks) * 100 : 0;
-  const budgetUtilization =
-    input.budget != null && input.budget > 0 ? spend / input.budget : null;
+  const budgetUtilization = input.budget != null && input.budget > 0 ? spend / input.budget : null;
 
   return optimizationMetricsSnapshotSchema.parse({
     entityType: input.entityType,
@@ -746,10 +767,13 @@ export function aggregateDailyStatsToSnapshot(input: {
 }
 
 /** Map optimization proposal → autopilot executable action (null = human-only). */
-export function mapOptimizationProposalToAutopilot(
-  p: OptimizationProposal,
-): {
-  actionType: 'PAUSE_CAMPAIGN' | 'ENABLE_CAMPAIGN' | 'UPDATE_BUDGET' | 'PAUSE_KEYWORD' | 'ADD_NEGATIVE_KEYWORD';
+export function mapOptimizationProposalToAutopilot(p: OptimizationProposal): {
+  actionType:
+    | 'PAUSE_CAMPAIGN'
+    | 'ENABLE_CAMPAIGN'
+    | 'UPDATE_BUDGET'
+    | 'PAUSE_KEYWORD'
+    | 'ADD_NEGATIVE_KEYWORD';
   campaignId?: string;
   externalCampaignId?: string;
   keywordText?: string;
@@ -759,7 +783,11 @@ export function mapOptimizationProposalToAutopilot(
   reason: string;
   evidence: Record<string, unknown>;
 } | null {
-  const baseEvidence = { ...p.evidence, optimizationConfidence: p.confidence, optimizationAction: p.action };
+  const baseEvidence = {
+    ...p.evidence,
+    optimizationConfidence: p.confidence,
+    optimizationAction: p.action,
+  };
   switch (p.action) {
     case 'PAUSE_CAMPAIGN':
       return {

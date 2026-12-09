@@ -168,8 +168,7 @@ export const LP_COUNTDOWN_PRESETS: LandingPageCountdownPreset[] = [
     ...COPY,
     tokens: {
       bg: '#160d0b',
-      bgImage:
-        'radial-gradient(ellipse 55% 48% at 12% 92%, rgba(251,146,60,.38), transparent 62%)',
+      bgImage: 'radial-gradient(ellipse 55% 48% at 12% 92%, rgba(251,146,60,.38), transparent 62%)',
       text: '#fff7f2',
       muted: 'rgba(255,237,213,.74)',
       accent: '#fb9e67',
@@ -316,9 +315,7 @@ export const LP_COUNTDOWN_PRESETS: LandingPageCountdownPreset[] = [
 
 const PRESET_BY_ID = new Map(LP_COUNTDOWN_PRESETS.map((p) => [p.id, p]));
 
-export function isCountdownLaunchStyle(
-  value: unknown,
-): value is LandingPageCountdownLaunchStyle {
+export function isCountdownLaunchStyle(value: unknown): value is LandingPageCountdownLaunchStyle {
   return (
     typeof value === 'string' &&
     (LANDING_PAGE_COUNTDOWN_LAUNCH_STYLE_IDS as readonly string[]).includes(value)
@@ -331,7 +328,9 @@ export function isLegacyCountdownStyle(
   return value === 'boxes' || value === 'inline' || value === 'minimal';
 }
 
-export function countdownPresetById(id: string | undefined | null): LandingPageCountdownPreset | undefined {
+export function countdownPresetById(
+  id: string | undefined | null,
+): LandingPageCountdownPreset | undefined {
   if (!id) return undefined;
   return PRESET_BY_ID.get(id as LandingPageCountdownLaunchStyle);
 }

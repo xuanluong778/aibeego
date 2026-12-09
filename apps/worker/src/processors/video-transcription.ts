@@ -65,9 +65,7 @@ function findSourceFile(workDir: string): string | null {
   return files[0] ? join(workDir, files[0]) : null;
 }
 
-function toRemotePlatform(
-  sourceType: VideoTranscriptionSourceType,
-): RemoteVideoPlatform | null {
+function toRemotePlatform(sourceType: VideoTranscriptionSourceType): RemoteVideoPlatform | null {
   if (sourceType === VideoTranscriptionSourceType.YOUTUBE) return 'youtube';
   if (sourceType === VideoTranscriptionSourceType.FACEBOOK) return 'facebook';
   if (sourceType === VideoTranscriptionSourceType.TIKTOK) return 'tiktok';
@@ -283,7 +281,12 @@ export async function processVideoTranscription(job: Job): Promise<{ id: string;
     }
 
     const videoDuration = await probeDurationSeconds(sourcePath);
-    await new PlanPolicy(prisma).consume(row.organizationId, 'transcriptionMinutes', `transcription:${row.id}`, Math.max(1, Math.ceil(videoDuration / 60)));
+    await new PlanPolicy(prisma).consume(
+      row.organizationId,
+      'transcriptionMinutes',
+      `transcription:${row.id}`,
+      Math.max(1, Math.ceil(videoDuration / 60)),
+    );
     if (videoDuration > maxDurationSeconds()) {
       throw Object.assign(
         new Error(`Video dài hơn ${Math.round(maxDurationSeconds() / 60)} phút`),
@@ -401,27 +404,34 @@ export async function processVideoTranscription(job: Job): Promise<{ id: string;
           durationSec: plan.durationSec,
         });
 
-        const runChunk = () => twoPassTranscribeChunk({
-          chunkWavPath: chunkPath,
-          fullAudioPath: audioPath,
-          chunksDir,
-          chunkIndex: idx,
-          chunkStartSec: plan.startSec,
-          chunkEndSec: plan.endSec,
-          language,
-          glossary,
-          previousTail,
-          videoTitle: row.sourceTitle || row.originalFilename || row.sourceUrl,
-          chunkCount: progress.chunkCount,
-        });
-        const billableSeconds = plan.endSec - Math.max(plan.startSec, plans.find(p => p.index === idx - 1)?.endSec || 0);
+        const runChunk = () =>
+          twoPassTranscribeChunk({
+            chunkWavPath: chunkPath,
+            fullAudioPath: audioPath,
+            chunksDir,
+            chunkIndex: idx,
+            chunkStartSec: plan.startSec,
+            chunkEndSec: plan.endSec,
+            language,
+            glossary,
+            previousTail,
+            videoTitle: row.sourceTitle || row.originalFilename || row.sourceUrl,
+            chunkCount: progress.chunkCount,
+          });
+        const billableSeconds =
+          plan.endSec -
+          Math.max(plan.startSec, plans.find((p) => p.index === idx - 1)?.endSec || 0);
         const { result: asr, retries } = await new CreditLedger(prisma).runPaidFeature({
-              organizationId: row.organizationId, featureCode: 'video.transcribe',
-              referenceId: `transcription:${row.id}:${idx}:${row.attemptCount + 1}`,
-              amount: transcriptionCreditAmount(await new CreditLedger(prisma).getFeatureCost('video.transcribe'), billableSeconds),
-              metadata: { billableSeconds, chunkIndex: idx },
-              fn: async () => runChunk(),
-            });
+          organizationId: row.organizationId,
+          featureCode: 'video.transcribe',
+          referenceId: `transcription:${row.id}:${idx}:${row.attemptCount + 1}`,
+          amount: transcriptionCreditAmount(
+            await new CreditLedger(prisma).getFeatureCost('video.transcribe'),
+            billableSeconds,
+          ),
+          metadata: { billableSeconds, chunkIndex: idx },
+          fn: async () => runChunk(),
+        });
         allRetries.push(...retries);
 
         if (!asr.text) throw new Error('EMPTY_TRANSCRIPT');

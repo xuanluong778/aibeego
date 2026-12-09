@@ -64,37 +64,73 @@ const DIRECTIONS: Record<string, ClinicGoldDirectionCopy> = {
     ],
     benefitsHeadline: 'Dịch vụ nha khoa tổng quát & thẩm mỹ',
     benefits: [
-      { title: 'Khám & chẩn đoán số', description: 'Panorama, scan 3D — giải thích kết quả trước khi đề xuất phác đồ.' },
-      { title: 'Implant & phục hình', description: 'Vật liệu có nguồn gốc, bảo hành theo tiêu chuẩn phòng khám.' },
-      { title: 'Chỉnh nha trong suốt', description: 'Lộ trình rõ từng giai đoạn, theo dõi định kỳ, điều chỉnh khi cần.' },
+      {
+        title: 'Khám & chẩn đoán số',
+        description: 'Panorama, scan 3D — giải thích kết quả trước khi đề xuất phác đồ.',
+      },
+      {
+        title: 'Implant & phục hình',
+        description: 'Vật liệu có nguồn gốc, bảo hành theo tiêu chuẩn phòng khám.',
+      },
+      {
+        title: 'Chỉnh nha trong suốt',
+        description: 'Lộ trình rõ từng giai đoạn, theo dõi định kỳ, điều chỉnh khi cần.',
+      },
     ],
     galleryHeadline: 'Before / after — case thật (đã che thông tin)',
     gallerySub: 'Hình ảnh minh họa quy trình và kết quả sau điều trị — không chỉnh sửa quá mức.',
     galleryItems: [
-      { title: 'Phòng tiếp đón & vô trùng', description: 'Khu vực sạch, quy trình khử khuẩn ghi nhận hàng ngày.' },
-      { title: 'Thiết bị chẩn đoán 3D', description: 'Scan và panorama — giải thích kết quả trước phác đồ.' },
-      { title: 'Before / after — implant', description: 'Case thật, che thông tin — timeline điều trị rõ.' },
-      { title: 'Tái khám & theo dõi', description: 'Follow-up theo lịch — không bỏ qua bước chăm sóc.' },
+      {
+        title: 'Phòng tiếp đón & vô trùng',
+        description: 'Khu vực sạch, quy trình khử khuẩn ghi nhận hàng ngày.',
+      },
+      {
+        title: 'Thiết bị chẩn đoán 3D',
+        description: 'Scan và panorama — giải thích kết quả trước phác đồ.',
+      },
+      {
+        title: 'Before / after — implant',
+        description: 'Case thật, che thông tin — timeline điều trị rõ.',
+      },
+      {
+        title: 'Tái khám & theo dõi',
+        description: 'Follow-up theo lịch — không bỏ qua bước chăm sóc.',
+      },
     ],
     processHeadline: 'Quy trình khám 4 bước',
     process: [
-      { title: 'Đặt lịch & hồ sơ', description: 'Điền form ngắn — chúng tôi xác nhận slot trong 2 giờ làm việc.' },
-      { title: 'Khám & chẩn đoán', description: 'Bác sĩ trực tiếp khám, giải thích và trả lời mọi thắc mắc.' },
-      { title: 'Phác đồ & báo giá', description: 'Chi phí từng hạng mục, không phát sinh ngoài thỏa thuận.' },
-      { title: 'Điều trị & tái khám', description: 'Theo dõi sau điều trị theo lịch hẹn — hotline hỗ trợ trong giờ hành chính.' },
+      {
+        title: 'Đặt lịch & hồ sơ',
+        description: 'Điền form ngắn — chúng tôi xác nhận slot trong 2 giờ làm việc.',
+      },
+      {
+        title: 'Khám & chẩn đoán',
+        description: 'Bác sĩ trực tiếp khám, giải thích và trả lời mọi thắc mắc.',
+      },
+      {
+        title: 'Phác đồ & báo giá',
+        description: 'Chi phí từng hạng mục, không phát sinh ngoài thỏa thuận.',
+      },
+      {
+        title: 'Điều trị & tái khám',
+        description: 'Theo dõi sau điều trị theo lịch hẹn — hotline hỗ trợ trong giờ hành chính.',
+      },
     ],
     faq: [
       {
         question: 'Thông tin của tôi có được bảo mật không?',
-        answer: 'Có. Hồ sơ bệnh án và form đặt lịch chỉ dùng cho mục đích khám chữa, không chia sẻ cho bên thứ ba.',
+        answer:
+          'Có. Hồ sơ bệnh án và form đặt lịch chỉ dùng cho mục đích khám chữa, không chia sẻ cho bên thứ ba.',
       },
       {
         question: 'Tôi có bắt buộc mua gói điều trị khi tư vấn không?',
-        answer: 'Không. Buổi tư vấn giúp bạn hiểu tình trạng và lựa chọn — quyết định hoàn toàn thuộc về bạn.',
+        answer:
+          'Không. Buổi tư vấn giúp bạn hiểu tình trạng và lựa chọn — quyết định hoàn toàn thuộc về bạn.',
       },
       {
         question: 'Phòng khám ở đâu và giờ làm việc?',
-        answer: '123 Nguyễn Huệ, Q.1, TP.HCM. T2–T7: 8:00–20:00 · CN: 9:00–17:00. Hotline: 1900 xxxx.',
+        answer:
+          '123 Nguyễn Huệ, Q.1, TP.HCM. T2–T7: 8:00–20:00 · CN: 9:00–17:00. Hotline: 1900 xxxx.',
       },
     ],
     guarantee:
@@ -126,29 +162,58 @@ const DIRECTIONS: Record<string, ClinicGoldDirectionCopy> = {
     ],
     processHeadline: 'Hành trình chăm sóc — từng bước rõ ràng',
     process: [
-      { title: 'Lắng nghe & soi da', description: 'Phân tích tình trạng, thói quen skincare và mục tiêu của bạn.' },
-      { title: 'Phác đồ nhẹ nhàng', description: 'Ưu tiên phục hồi trước — điều trị mạnh chỉ khi da sẵn sàng.' },
-      { title: 'Theo dõi định kỳ', description: 'Tái khám 2–4 tuần, điều chỉnh theo phản ứng thực tế của da.' },
-      { title: 'Chăm sóc tại nhà', description: 'Hướng dẫn routine đơn giản — không bắt buộc mua sản phẩm tại phòng khám.' },
+      {
+        title: 'Lắng nghe & soi da',
+        description: 'Phân tích tình trạng, thói quen skincare và mục tiêu của bạn.',
+      },
+      {
+        title: 'Phác đồ nhẹ nhàng',
+        description: 'Ưu tiên phục hồi trước — điều trị mạnh chỉ khi da sẵn sàng.',
+      },
+      {
+        title: 'Theo dõi định kỳ',
+        description: 'Tái khám 2–4 tuần, điều chỉnh theo phản ứng thực tế của da.',
+      },
+      {
+        title: 'Chăm sóc tại nhà',
+        description: 'Hướng dẫn routine đơn giản — không bắt buộc mua sản phẩm tại phòng khám.',
+      },
     ],
     benefitsHeadline: 'Điều trị phổ biến',
     benefits: [
       { title: 'Mụn & thâm', description: 'Điều trị theo mức độ — tránh làm da barrier yếu đi.' },
-      { title: 'Nám & tàn nhang', description: 'Kết hợp nội khoa và ngoại khoa khi cần, có timeline thực tế.' },
-      { title: 'Trẻ hóa nhẹ', description: 'Laser, peel có kiểm soát — luôn test patch trước với da nhạy cảm.' },
+      {
+        title: 'Nám & tàn nhang',
+        description: 'Kết hợp nội khoa và ngoại khoa khi cần, có timeline thực tế.',
+      },
+      {
+        title: 'Trẻ hóa nhẹ',
+        description: 'Laser, peel có kiểm soát — luôn test patch trước với da nhạy cảm.',
+      },
     ],
     galleryHeadline: 'Kết quả thực tế — case đã được phép chia sẻ',
-    gallerySub: 'Mỗi làn da khác nhau; chúng tôi không hứa kết quả giống hệt — chỉ cam kết quy trình chuẩn.',
+    gallerySub:
+      'Mỗi làn da khác nhau; chúng tôi không hứa kết quả giống hệt — chỉ cam kết quy trình chuẩn.',
     galleryItems: [
-      { title: 'Phòng tư vấn da', description: 'Không gian riêng tư — trao đổi thoải mái trước liệu trình.' },
+      {
+        title: 'Phòng tư vấn da',
+        description: 'Không gian riêng tư — trao đổi thoải mái trước liệu trình.',
+      },
       { title: 'Soi da & phân tích', description: 'Đánh giá barrier và mục tiêu — không đoán mò.' },
-      { title: 'Before / after — mụn/nám', description: 'Case consent — che danh tính, timeline thực tế.' },
-      { title: 'Chăm sóc sau liệu trình', description: 'Hướng dẫn routine tại nhà — tái khám định kỳ.' },
+      {
+        title: 'Before / after — mụn/nám',
+        description: 'Case consent — che danh tính, timeline thực tế.',
+      },
+      {
+        title: 'Chăm sóc sau liệu trình',
+        description: 'Hướng dẫn routine tại nhà — tái khám định kỳ.',
+      },
     ],
     testimonialsHeadline: 'Bệnh nhân chia sẻ',
     testimonials: [
       {
-        quote: 'Bác sĩ giải thích kỹ, không ép mua thêm liệu trình. Da mình cải thiện từ từ nhưng bền.',
+        quote:
+          'Bác sĩ giải thích kỹ, không ép mua thêm liệu trình. Da mình cải thiện từ từ nhưng bền.',
         author: 'Chị Lan V.',
         role: 'Điều trị mụn · 4 tháng',
       },
@@ -161,21 +226,25 @@ const DIRECTIONS: Record<string, ClinicGoldDirectionCopy> = {
     faq: [
       {
         question: 'Liệu trình có đau không?',
-        answer: 'Tùy phương pháp. Chúng tôi luôn giải thích cảm giác trước khi bắt đầu và có thể điều chỉnh cường độ.',
+        answer:
+          'Tùy phương pháp. Chúng tôi luôn giải thích cảm giác trước khi bắt đầu và có thể điều chỉnh cường độ.',
       },
       {
         question: 'Tôi có cần mua sản phẩm tại phòng khám không?',
-        answer: 'Không bắt buộc. Bạn có thể dùng sản phẩm đang có nếu phù hợp — bác sĩ sẽ tư vấn cụ thể.',
+        answer:
+          'Không bắt buộc. Bạn có thể dùng sản phẩm đang có nếu phù hợp — bác sĩ sẽ tư vấn cụ thể.',
       },
       {
         question: 'Bao lâu thì thấy cải thiện?',
-        answer: 'Da cần 4–8 tuần cho nhiều liệu trình. Chúng tôi đặt kỳ vọng thực tế ngay buổi đầu.',
+        answer:
+          'Da cần 4–8 tuần cho nhiều liệu trình. Chúng tôi đặt kỳ vọng thực tế ngay buổi đầu.',
       },
     ],
     guarantee:
       'Cam kết chăm sóc: bác sĩ trực tiếp theo dõi · không upsell · thông tin bệnh án bảo mật · hủy/đổi lịch trước 24h.',
     formHeadline: 'Đặt lịch tư vấn da',
-    formSub: 'Chọn khung giờ phù hợp — chúng tôi xác nhận qua điện thoại hoặc Zalo (nếu bạn đồng ý).',
+    formSub:
+      'Chọn khung giờ phù hợp — chúng tôi xác nhận qua điện thoại hoặc Zalo (nếu bạn đồng ý).',
     formSubmit: 'Gửi yêu cầu tư vấn',
     ctaHeadline: 'Bắt đầu với một buổi tư vấn nhẹ nhàng',
     ctaSub: '30 phút — hiểu làn da của bạn trước khi quyết định liệu trình.',
@@ -206,18 +275,42 @@ const DIRECTIONS: Record<string, ClinicGoldDirectionCopy> = {
     galleryHeadline: 'Case study — kết quả sau phẫu thuật (đã che danh tính)',
     gallerySub: 'Hình ảnh chỉ hiển thị khi bệnh nhân đồng ý bằng văn bản.',
     galleryItems: [
-      { title: 'Phòng mổ vô trùng', description: 'Tiêu chuẩn bệnh viện — monitor đầy đủ trong gây mê.' },
-      { title: 'Phòng hồi sức riêng', description: 'Theo dõi 24h sau thủ thuật lớn — bác sĩ on-call.' },
-      { title: 'Before / after — phẫu thuật', description: 'Consent bằng văn bản — che thông tin nhận dạng.' },
+      {
+        title: 'Phòng mổ vô trùng',
+        description: 'Tiêu chuẩn bệnh viện — monitor đầy đủ trong gây mê.',
+      },
+      {
+        title: 'Phòng hồi sức riêng',
+        description: 'Theo dõi 24h sau thủ thuật lớn — bác sĩ on-call.',
+      },
+      {
+        title: 'Before / after — phẫu thuật',
+        description: 'Consent bằng văn bản — che thông tin nhận dạng.',
+      },
       { title: 'Follow-up 12 tháng', description: 'Tái khám 1–3–6–12 tháng theo protocol.' },
     ],
     processHeadline: 'Quy trình an toàn 5 bước',
     process: [
-      { title: 'Tư vấn riêng tư', description: 'Buổi 1:1 — nghe mong muốn, đánh giá sức khỏe và contraindication.' },
-      { title: 'Khám tiền phẫu', description: 'Xét nghiệm, chụp chiếu theo chỉ định — không bỏ qua bước an toàn.' },
-      { title: 'Phẫu thuật', description: 'Phòng mổ vô trùng, gây mê có monitor — bác sĩ chính trực tiếp thực hiện.' },
-      { title: 'Hồi sức & xuất viện', description: 'Theo dõi 24h, hướng dẫn chăm sóc vết mổ chi tiết.' },
-      { title: 'Tái khám định kỳ', description: 'Lịch follow-up 1–3–6–12 tháng — hotline on-call ngoài giờ khẩn cấp.' },
+      {
+        title: 'Tư vấn riêng tư',
+        description: 'Buổi 1:1 — nghe mong muốn, đánh giá sức khỏe và contraindication.',
+      },
+      {
+        title: 'Khám tiền phẫu',
+        description: 'Xét nghiệm, chụp chiếu theo chỉ định — không bỏ qua bước an toàn.',
+      },
+      {
+        title: 'Phẫu thuật',
+        description: 'Phòng mổ vô trùng, gây mê có monitor — bác sĩ chính trực tiếp thực hiện.',
+      },
+      {
+        title: 'Hồi sức & xuất viện',
+        description: 'Theo dõi 24h, hướng dẫn chăm sóc vết mổ chi tiết.',
+      },
+      {
+        title: 'Tái khám định kỳ',
+        description: 'Lịch follow-up 1–3–6–12 tháng — hotline on-call ngoài giờ khẩn cấp.',
+      },
     ],
     testimonialsHeadline: 'Phản hồi từ bệnh nhân',
     testimonials: [
@@ -235,15 +328,18 @@ const DIRECTIONS: Record<string, ClinicGoldDirectionCopy> = {
     faq: [
       {
         question: 'Thông tin và hình ảnh của tôi có được giữ kín không?',
-        answer: 'Có. Chúng tôi không sử dụng hình ảnh cho marketing nếu không có consent bằng văn bản.',
+        answer:
+          'Có. Chúng tôi không sử dụng hình ảnh cho marketing nếu không có consent bằng văn bản.',
       },
       {
         question: 'Thời gian nghỉ dưỡng bao lâu?',
-        answer: 'Tùy thủ thuật — bác sĩ sẽ đưa timeline cụ thể sau khám tiền phẫu, không hứa chung chung.',
+        answer:
+          'Tùy thủ thuật — bác sĩ sẽ đưa timeline cụ thể sau khám tiền phẫu, không hứa chung chung.',
       },
       {
         question: 'Chi phí có phát sinh không?',
-        answer: 'Báo giá chi tiết sau khám — bao gồm phẫu thuật, gây mê, nội trú và tái khám theo gói đã thỏa thuận.',
+        answer:
+          'Báo giá chi tiết sau khám — bao gồm phẫu thuật, gây mê, nội trú và tái khám theo gói đã thỏa thuận.',
       },
     ],
     guarantee:

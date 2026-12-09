@@ -34,7 +34,11 @@ type LeadFormField = FunnelCompleteSpec['leadForm']['fields'][number];
 export function stringifyFunnelAnswer(value: FunnelFormAnswerValue): string {
   if (value == null) return '';
   if (typeof value === 'boolean') return value ? 'có' : 'không';
-  if (Array.isArray(value)) return value.map((v) => String(v).trim()).filter(Boolean).join(', ');
+  if (Array.isArray(value))
+    return value
+      .map((v) => String(v).trim())
+      .filter(Boolean)
+      .join(', ');
   return String(value).trim();
 }
 
@@ -63,7 +67,10 @@ function isNameField(field: LeadFormField): boolean {
   const key = field.key.toLowerCase();
   const id = field.id?.toLowerCase() ?? '';
   if (NAME_KEYS.has(key) || NAME_KEYS.has(id)) return true;
-  return field.type === 'text' && /(họ\s*(và)?\s*tên|ho_?va_?ten|full_?name|(^|_)name($|_))/i.test(fieldTokens(field));
+  return (
+    field.type === 'text' &&
+    /(họ\s*(và)?\s*tên|ho_?va_?ten|full_?name|(^|_)name($|_))/i.test(fieldTokens(field))
+  );
 }
 
 function isPhoneField(field: LeadFormField): boolean {
@@ -89,10 +96,7 @@ export function formatFunnelFieldDisplayValue(
   raw: string,
 ): string {
   if (!raw) return '';
-  if (
-    field.type === 'datetime' ||
-    (field.key === 'preferred_time' && isFunnelDatetimeValue(raw))
-  ) {
+  if (field.type === 'datetime' || (field.key === 'preferred_time' && isFunnelDatetimeValue(raw))) {
     return formatFunnelDatetimeDisplay(raw);
   }
   return raw;
@@ -144,7 +148,10 @@ export function validateFunnelFormAnswers(
       if (
         text &&
         !isFunnelDatetimeValue(text) &&
-        !(field.key === 'preferred_time' && (FUNNEL_LEGACY_TIME_SLOTS as readonly string[]).includes(text))
+        !(
+          field.key === 'preferred_time' &&
+          (FUNNEL_LEGACY_TIME_SLOTS as readonly string[]).includes(text)
+        )
       ) {
         issues.push(`${field.label}: chọn ngày và giờ hợp lệ`);
       }
@@ -240,9 +247,10 @@ export function mapFunnelFormAnswersToLead(
 }
 
 export function funnelChatbotGreetingFromFlow(spec: FunnelCompleteSpec): string {
-  const first = spec.chatbotFlow.steps.find((s) => s.id === spec.chatbotFlow.entryStepId)
-    ?? spec.chatbotFlow.steps.find((s) => s.type === 'message')
-    ?? spec.chatbotFlow.steps[0];
+  const first =
+    spec.chatbotFlow.steps.find((s) => s.id === spec.chatbotFlow.entryStepId) ??
+    spec.chatbotFlow.steps.find((s) => s.type === 'message') ??
+    spec.chatbotFlow.steps[0];
   const text = first?.content?.trim() || `Chào bạn! ${spec.offer}`;
   return text.slice(0, 500);
 }
@@ -264,9 +272,7 @@ export function serializeFunnelChatbotFlowToKnowledge(spec: FunnelCompleteSpec):
   while (step && !seen.has(step.id) && i <= 30) {
     seen.add(step.id);
     const opts = step.options?.map((o) => `"${o.label}" → ${o.nextId}`).join('; ');
-    lines.push(
-      `${i}. [${step.type}] ${step.content}${opts ? ` | Lựa chọn: ${opts}` : ''}`,
-    );
+    lines.push(`${i}. [${step.type}] ${step.content}${opts ? ` | Lựa chọn: ${opts}` : ''}`);
     const nextId = step.nextId ?? step.options?.[0]?.nextId ?? null;
     step = nextId ? byId.get(nextId) : undefined;
     i += 1;

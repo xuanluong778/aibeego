@@ -12,7 +12,10 @@ import {
   isAgencyGoldArchitecture,
 } from './landing-page-agency-gold-system';
 import { applyClinicGoldDirectionCopy } from './landing-page-clinic-gold-directions';
-import { applyClinicDirectionCopy, isClinicDirectionArchitecture } from './landing-page-clinic-directions';
+import {
+  applyClinicDirectionCopy,
+  isClinicDirectionArchitecture,
+} from './landing-page-clinic-directions';
 import { isClinicGoldArchitecture } from './landing-page-clinic-gold-system';
 import { applySaasGoldDirectionCopy } from './landing-page-saas-gold-directions';
 import { applySaasDirectionCopy } from './landing-page-saas-directions';
@@ -34,10 +37,7 @@ import {
 } from './landing-page-consulting-gold-system';
 import { applySeoGoldDirectionCopy } from './landing-page-seo-gold-directions';
 import { applySeoDirectionCopy } from './landing-page-seo-directions';
-import {
-  isSeoDirectionArchitecture,
-  isSeoGoldArchitecture,
-} from './landing-page-seo-gold-system';
+import { isSeoDirectionArchitecture, isSeoGoldArchitecture } from './landing-page-seo-gold-system';
 import { applyWebsiteGoldDirectionCopy } from './landing-page-website-gold-directions';
 import { applyWebsiteDirectionCopy } from './landing-page-website-directions';
 import {
@@ -97,7 +97,9 @@ type CategoryLexicon = {
   featureSets: Array<Array<{ title: string; description: string }>>;
   benefitSets: Array<Array<{ title: string; description: string }>>;
   processSets: Array<Array<{ title: string; description: string }>>;
-  pricingSets: Array<Array<{ name: string; price: string; features: string[]; highlighted?: boolean }>>;
+  pricingSets: Array<
+    Array<{ name: string; price: string; features: string[]; highlighted?: boolean }>
+  >;
   galleryHeadlines: string[];
   testimonialHeadlines: string[];
   testimonialSets?: Array<Array<{ quote: string; author: string; role: string }>>;
@@ -164,9 +166,24 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     ],
     pricingSets: [
       [
-        { name: 'Starter SEO', price: '8.900.000đ/th', features: ['Audit', '10 từ khóa', 'Báo cáo'], highlighted: false },
-        { name: 'Growth', price: '18.900.000đ/th', features: ['30 từ khóa', 'Content', 'Link'], highlighted: true },
-        { name: 'Enterprise', price: 'Liên hệ', features: ['Multi-site', 'Dedicated'], highlighted: false },
+        {
+          name: 'Starter SEO',
+          price: '8.900.000đ/th',
+          features: ['Audit', '10 từ khóa', 'Báo cáo'],
+          highlighted: false,
+        },
+        {
+          name: 'Growth',
+          price: '18.900.000đ/th',
+          features: ['30 từ khóa', 'Content', 'Link'],
+          highlighted: true,
+        },
+        {
+          name: 'Enterprise',
+          price: 'Liên hệ',
+          features: ['Multi-site', 'Dedicated'],
+          highlighted: false,
+        },
       ],
     ],
     galleryHeadlines: ['Portfolio SEO', 'Case trước / sau', 'Dashboard báo cáo'],
@@ -174,8 +191,14 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     guaranteeLines: ['Cam kết minh bạch phương pháp và báo cáo định kỳ.'],
     faqSets: [
       [
-        { question: 'Bao lâu thấy kết quả?', answer: 'Thường 8–12 tuần cho tín hiệu ranking; lead phụ thuộc ngành.' },
-        { question: 'Có cam kết top 1?', answer: 'Không — cam kết quy trình, KPI và effort minh bạch.' },
+        {
+          question: 'Bao lâu thấy kết quả?',
+          answer: 'Thường 8–12 tuần cho tín hiệu ranking; lead phụ thuộc ngành.',
+        },
+        {
+          question: 'Có cam kết top 1?',
+          answer: 'Không — cam kết quy trình, KPI và effort minh bạch.',
+        },
       ],
     ],
     ctaHeadlines: ['Sẵn sàng audit website?', 'Nhận roadmap SEO miễn phí', 'Bắt đầu sprint SEO'],
@@ -230,8 +253,18 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     ],
     pricingSets: [
       [
-        { name: 'Sprint', price: '45.000.000đ', features: ['2 tuần', '1 campaign', 'Report'], highlighted: false },
-        { name: 'Retainer', price: '28.000.000đ/th', features: ['Always-on', 'Creative pool'], highlighted: true },
+        {
+          name: 'Sprint',
+          price: '45.000.000đ',
+          features: ['2 tuần', '1 campaign', 'Report'],
+          highlighted: false,
+        },
+        {
+          name: 'Retainer',
+          price: '28.000.000đ/th',
+          features: ['Always-on', 'Creative pool'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Work gallery', 'Campaign highlights', 'Before / after'],
@@ -239,7 +272,8 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     testimonialSets: [
       [
         {
-          quote: 'Team bám sprint KPI rất sát — dashboard tuần giúp leadership ra quyết định nhanh hơn.',
+          quote:
+            'Team bám sprint KPI rất sát — dashboard tuần giúp leadership ra quyết định nhanh hơn.',
           author: 'Head of Marketing',
           role: 'B2B SaaS',
         },
@@ -268,7 +302,9 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
       ],
     ],
     guaranteeLines: ['Revision theo scope đã ký — timeline rõ trong SOW.'],
-    faqSets: [[{ question: 'Timeline dự án?', answer: 'Sprint 2–4 tuần; retainer theo SLA tháng.' }]],
+    faqSets: [
+      [{ question: 'Timeline dự án?', answer: 'Sprint 2–4 tuần; retainer theo SLA tháng.' }],
+    ],
     ctaHeadlines: ['Book discovery call', 'Gửi brief dự án', 'Xem case tương tự'],
   },
   clinic: {
@@ -309,14 +345,26 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     ],
     pricingSets: [
       [
-        { name: 'Gói cơ bản', price: '1.200.000đ', features: ['Khám', 'Tư vấn'], highlighted: false },
-        { name: 'Liệu trình', price: 'Liên hệ', features: ['Multi-session', 'Theo dõi'], highlighted: true },
+        {
+          name: 'Gói cơ bản',
+          price: '1.200.000đ',
+          features: ['Khám', 'Tư vấn'],
+          highlighted: false,
+        },
+        {
+          name: 'Liệu trình',
+          price: 'Liên hệ',
+          features: ['Multi-session', 'Theo dõi'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Không gian phòng khám', 'Thiết bị', 'Kết quả (minh họa)'],
     testimonialHeadlines: ['Bệnh nhân chia sẻ', 'Review Google', 'Cảm nhận sau điều trị'],
     guaranteeLines: ['Tuân thủ quy trình y khoa và bảo mật hồ sơ bệnh nhân.'],
-    faqSets: [[{ question: 'Có bảo hiểm?', answer: 'Tùy gói — vui lòng hỏi lễ tân khi đặt lịch.' }]],
+    faqSets: [
+      [{ question: 'Có bảo hiểm?', answer: 'Tùy gói — vui lòng hỏi lễ tân khi đặt lịch.' }],
+    ],
     ctaHeadlines: ['Đặt lịch khám', 'Giữ suất tuần này', 'Tư vấn miễn phí 15 phút'],
   },
   course: {
@@ -357,14 +405,26 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     ],
     pricingSets: [
       [
-        { name: 'Standard', price: '2.990.000đ', features: ['Video', 'Workbook'], highlighted: false },
-        { name: 'Pro + Coach', price: '5.990.000đ', features: ['Review bài', 'Q&A live'], highlighted: true },
+        {
+          name: 'Standard',
+          price: '2.990.000đ',
+          features: ['Video', 'Workbook'],
+          highlighted: false,
+        },
+        {
+          name: 'Pro + Coach',
+          price: '5.990.000đ',
+          features: ['Review bài', 'Q&A live'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Project học viên', 'Behind the scenes', 'Lớp live'],
     testimonialHeadlines: ['Học viên nói gì', 'Kết quả sau khóa', 'Review 5 sao'],
     guaranteeLines: ['Hoàn tiền 7 ngày nếu chưa vào module 2 (theo chính sách khóa).'],
-    faqSets: [[{ question: 'Học online hay offline?', answer: 'Tùy khóa — ghi rõ trên trang đăng ký.' }]],
+    faqSets: [
+      [{ question: 'Học online hay offline?', answer: 'Tùy khóa — ghi rõ trên trang đăng ký.' }],
+    ],
     ctaHeadlines: ['Enroll khóa học', 'Giữ chỗ lớp sắp mở', 'Xem curriculum đầy đủ'],
   },
   saas: {
@@ -405,8 +465,18 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     ],
     pricingSets: [
       [
-        { name: 'Starter', price: '$29/user', features: ['Core features', 'Email support'], highlighted: false },
-        { name: 'Business', price: '$79/user', features: ['Integrations', 'Priority support'], highlighted: true },
+        {
+          name: 'Starter',
+          price: '$29/user',
+          features: ['Core features', 'Email support'],
+          highlighted: false,
+        },
+        {
+          name: 'Business',
+          price: '$79/user',
+          features: ['Integrations', 'Priority support'],
+          highlighted: true,
+        },
         { name: 'Enterprise', price: 'Custom', features: ['SSO', 'SLA'], highlighted: false },
       ],
     ],
@@ -455,7 +525,12 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     pricingSets: [
       [
         { name: 'Standard', price: '890.000đ', features: ['1 unit', 'Ship'], highlighted: false },
-        { name: 'Combo tiết kiệm', price: '1.590.000đ', features: ['2 units', 'Free ship'], highlighted: true },
+        {
+          name: 'Combo tiết kiệm',
+          price: '1.590.000đ',
+          features: ['2 units', 'Free ship'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Ảnh sản phẩm', 'Lifestyle', 'Chi tiết'],
@@ -503,7 +578,12 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     pricingSets: [
       [
         { name: 'Lunch set', price: '450.000đ', features: ['3 món', 'Nước'], highlighted: false },
-        { name: 'Tasting menu', price: '1.290.000đ', features: ['7 món', 'Pairing'], highlighted: true },
+        {
+          name: 'Tasting menu',
+          price: '1.290.000đ',
+          features: ['7 món', 'Pairing'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Món signature', 'Không gian', 'Chef table'],
@@ -550,7 +630,12 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     ],
     pricingSets: [
       [
-        { name: 'Studio', price: '1.85 tỷ', features: ['45m²', 'Full nội thất cơ bản'], highlighted: false },
+        {
+          name: 'Studio',
+          price: '1.85 tỷ',
+          features: ['45m²', 'Full nội thất cơ bản'],
+          highlighted: false,
+        },
         { name: '2PN', price: '2.95 tỷ', features: ['72m²', 'View sông'], highlighted: true },
       ],
     ],
@@ -599,7 +684,12 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     pricingSets: [
       [
         { name: 'Free seat', price: '0đ', features: ['Live only'], highlighted: false },
-        { name: 'VIP + replay', price: '299.000đ', features: ['Replay', 'Slides'], highlighted: true },
+        {
+          name: 'VIP + replay',
+          price: '299.000đ',
+          features: ['Replay', 'Slides'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Highlight past events', 'Speaker on stage', 'Audience'],
@@ -647,7 +737,12 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     pricingSets: [
       [
         { name: 'Starter kit', price: '690.000đ', features: ['3 sản phẩm'], highlighted: false },
-        { name: 'Full routine', price: '1.290.000đ', features: ['5 sản phẩm', 'Túi travel'], highlighted: true },
+        {
+          name: 'Full routine',
+          price: '1.290.000đ',
+          features: ['5 sản phẩm', 'Túi travel'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Texture swatch', 'Before glow', 'Packaging'],
@@ -695,13 +790,20 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     pricingSets: [
       [
         { name: 'Tee', price: '590.000đ', features: ['Unisex'], highlighted: false },
-        { name: 'Drop bundle', price: '1.490.000đ', features: ['3 items', '-15%'], highlighted: true },
+        {
+          name: 'Drop bundle',
+          price: '1.490.000đ',
+          features: ['3 items', '-15%'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Campaign shoot', 'On body', 'Detail stitch'],
     testimonialHeadlines: ['Stylist pick', 'Customer fit pics', 'Repeat drop buyers'],
     guaranteeLines: ['Đổi size miễn phí 1 lần — item còn tag.'],
-    faqSets: [[{ question: 'True to size?', answer: 'Xem size chart — relaxed fit +1 nếu prefer loose.' }]],
+    faqSets: [
+      [{ question: 'True to size?', answer: 'Xem size chart — relaxed fit +1 nếu prefer loose.' }],
+    ],
     ctaHeadlines: ['Shop drop', 'Pre-order now', 'Get early bird price'],
   },
   website: {
@@ -743,7 +845,12 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     pricingSets: [
       [
         { name: 'Landing', price: '12.000.000đ', features: ['1 page', 'Form'], highlighted: false },
-        { name: 'Corporate', price: '35.000.000đ', features: ['5–8 pages', 'CMS'], highlighted: true },
+        {
+          name: 'Corporate',
+          price: '35.000.000đ',
+          features: ['5–8 pages', 'CMS'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Portfolio web', 'UI detail', 'Mobile view'],
@@ -797,7 +904,14 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     galleryHeadlines: ['Job gallery', 'Before / after', 'Team on site'],
     testimonialHeadlines: ['Khách hàng local', 'Google review', 'Repeat booking'],
     guaranteeLines: ['Làm lại miễn phí trong 48h nếu chưa đạt tiêu chí.'],
-    faqSets: [[{ question: 'Khu vực phục vụ?', answer: 'Nội thành + lân cận 15km — hỏi thêm ngoại thành.' }]],
+    faqSets: [
+      [
+        {
+          question: 'Khu vực phục vụ?',
+          answer: 'Nội thành + lân cận 15km — hỏi thêm ngoại thành.',
+        },
+      ],
+    ],
     ctaHeadlines: ['Đặt dịch vụ', 'Book slot hôm nay', 'Gọi hotline'],
   },
   coaching: {
@@ -839,13 +953,20 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     pricingSets: [
       [
         { name: 'Starter', price: '8.000.000đ', features: ['4 sessions'], highlighted: false },
-        { name: 'Intensive', price: '22.000.000đ', features: ['12 sessions', 'Slack'], highlighted: true },
+        {
+          name: 'Intensive',
+          price: '22.000.000đ',
+          features: ['12 sessions', 'Slack'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['Client wins', 'Workshop', 'Behind sessions'],
     testimonialHeadlines: ['Coachee stories', 'Before / after mindset', 'LinkedIn rec'],
     guaranteeLines: ['Hoàn tiền sau session 1 nếu không phù hợp (theo policy).'],
-    faqSets: [[{ question: 'Online hay offline?', answer: 'Mặc định online — offline theo yêu cầu.' }]],
+    faqSets: [
+      [{ question: 'Online hay offline?', answer: 'Mặc định online — offline theo yêu cầu.' }],
+    ],
     ctaHeadlines: ['Apply coaching', 'Book discovery', 'Xem methodology'],
   },
   consulting: {
@@ -934,7 +1055,12 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     ],
     pricingSets: [
       [
-        { name: 'Basic quote', price: 'Từ 5.000.000đ', features: ['Scope nhỏ'], highlighted: false },
+        {
+          name: 'Basic quote',
+          price: 'Từ 5.000.000đ',
+          features: ['Scope nhỏ'],
+          highlighted: false,
+        },
         { name: 'Custom', price: 'Theo brief', features: ['Full scope'], highlighted: true },
       ],
     ],
@@ -1031,13 +1157,20 @@ const LEXICONS: Record<LandingPageCategory, CategoryLexicon> = {
     pricingSets: [
       [
         { name: 'Team', price: 'Liên hệ', features: ['≤20 seats'], highlighted: false },
-        { name: 'Enterprise demo', price: 'Custom', features: ['POC', 'Security review'], highlighted: true },
+        {
+          name: 'Enterprise demo',
+          price: 'Custom',
+          features: ['POC', 'Security review'],
+          highlighted: true,
+        },
       ],
     ],
     galleryHeadlines: ['UI screens', 'Integration map', 'Mobile'],
     testimonialHeadlines: ['After demo feedback', 'POC wins', 'Customer logos'],
     guaranteeLines: ['Không bắt buộc mua sau demo.'],
-    faqSets: [[{ question: 'Cần chuẩn bị gì?', answer: 'Brief use case + người quyết định nên tham dự.' }]],
+    faqSets: [
+      [{ question: 'Cần chuẩn bị gì?', answer: 'Brief use case + người quyết định nên tham dự.' }],
+    ],
     ctaHeadlines: ['Book demo', 'Schedule 30 min', 'See product live'],
   },
   lead_magnet: {
@@ -1155,7 +1288,11 @@ export function buildCategoryDirectionCopy(input: {
         ? `Hình ảnh minh họa ${lex.offer} — quy trình, cơ sở và kết quả (đã che thông tin khi cần).`
         : `Campaign & portfolio ${lex.offer} — visual proof theo ngành.`,
     testimonialsHeadline: pick(lex.testimonialHeadlines, idx, 'Khách hàng nói gì'),
-    testimonials: pick(lex.testimonialSets || [], idx % Math.max(1, (lex.testimonialSets || []).length), (lex.testimonialSets || [])[0]),
+    testimonials: pick(
+      lex.testimonialSets || [],
+      idx % Math.max(1, (lex.testimonialSets || []).length),
+      (lex.testimonialSets || [])[0],
+    ),
     guarantee: pick(lex.guaranteeLines, idx, lex.guaranteeLines[0]!),
     faq,
     formHeadline: cta.formHeadline,
@@ -1179,7 +1316,15 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{ id: string; name?: string; price?: string; features?: string[]; highlighted?: boolean }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   next: CategoryDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !next?.length) return plans;
@@ -1210,14 +1355,9 @@ function applyDirectionCopyToBlocks(
           headline: copy.hero.headline,
           subheadline: copy.hero.subheadline,
           body: copy.hero.body?.trim() ? copy.hero.body : undefined,
-          trustPoints:
-            (block as { trustPoints?: string[] }).trustPoints?.length
-              ? (block as { trustPoints?: string[] }).trustPoints
-              : [
-                  'Uy tín rõ ràng',
-                  'Quy trình minh bạch',
-                  'Hỗ trợ nhanh',
-                ],
+          trustPoints: (block as { trustPoints?: string[] }).trustPoints?.length
+            ? (block as { trustPoints?: string[] }).trustPoints
+            : ['Uy tín rõ ràng', 'Quy trình minh bạch', 'Hỗ trợ nhanh'],
           ctaLabel: copy.hero.ctaLabel,
         };
       case 'Features':

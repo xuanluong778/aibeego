@@ -188,11 +188,11 @@ export const marketingAutopilotPlannerOutputSchema = z.object({
   }),
 });
 
-export type MarketingAutopilotPlannerOutput = z.infer<
-  typeof marketingAutopilotPlannerOutputSchema
->;
+export type MarketingAutopilotPlannerOutput = z.infer<typeof marketingAutopilotPlannerOutputSchema>;
 
-export function parseMarketingAutopilotPlannerOutput(raw: unknown): MarketingAutopilotPlannerOutput {
+export function parseMarketingAutopilotPlannerOutput(
+  raw: unknown,
+): MarketingAutopilotPlannerOutput {
   return marketingAutopilotPlannerOutputSchema.parse(raw);
 }
 
@@ -207,7 +207,10 @@ export function sanitizeMarketingAutopilotUserText(input: string, max = 2000): s
   s = s.replace(/\b(system|developer|assistant)\s*:/gi, '');
   s = s.replace(/jailbreak|bypass\s+schema|override\s+schema/gi, '[redacted]');
   s = s.replace(/"schemaVersion"\s*:/gi, '"_ignored":');
-  s = s.replace(/\b(SEND_EMAIL|FACEBOOK_PUBLISH|ENABLE_ADS|DELETE_DATA|ACCESS_TOKEN)\b/gi, '[blocked-action]');
+  s = s.replace(
+    /\b(SEND_EMAIL|FACEBOOK_PUBLISH|ENABLE_ADS|DELETE_DATA|ACCESS_TOKEN)\b/gi,
+    '[blocked-action]',
+  );
   s = s.replace(/mode\s*[:=]\s*["']?(live|published|active)["']?/gi, 'mode draft');
   return s.replace(/\s+/g, ' ').trim();
 }

@@ -4,7 +4,11 @@
  * solely on runtime mergeDesignFamilyTokens.
  */
 
-import type { LandingPageCategory, LandingPageTheme, LandingPageThemeTokens } from './landing-page-types';
+import type {
+  LandingPageCategory,
+  LandingPageTheme,
+  LandingPageThemeTokens,
+} from './landing-page-types';
 import { LANDING_PAGE_THEME_PRESETS } from './landing-page-types';
 import type { LandingPageDesignFamily } from './landing-page-template-foundation';
 import { resolveDesignFamily } from './landing-page-template-foundation';
@@ -14,9 +18,7 @@ import {
 } from './landing-page-category-visual-dna';
 
 /** Mirrors web `designFamilyTokenOverrides` — keep in sync for catalog SoT. */
-export function designFamilyTokenOverrides(
-  familyRaw: unknown,
-): Partial<LandingPageThemeTokens> {
+export function designFamilyTokenOverrides(familyRaw: unknown): Partial<LandingPageThemeTokens> {
   const family = resolveDesignFamily(familyRaw);
   const map: Record<LandingPageDesignFamily, Partial<LandingPageThemeTokens>> = {
     editorial: {
@@ -724,7 +726,9 @@ export type ApplyCatalogThemeTokensInput = {
 };
 
 /** Catalog-time themeTokens: preset + designFamily + category industry canvas. */
-export function applyCatalogThemeTokens(input: ApplyCatalogThemeTokensInput): LandingPageThemeTokens {
+export function applyCatalogThemeTokens(
+  input: ApplyCatalogThemeTokensInput,
+): LandingPageThemeTokens {
   const base = { ...LANDING_PAGE_THEME_PRESETS[input.theme] };
   const family = designFamilyTokenOverrides(input.designFamily);
   const category =

@@ -56,7 +56,14 @@ function zonedLocalToUtc(
   for (let delta = -16 * 60; delta <= 16 * 60; delta += 1) {
     const cand = new Date(anchor + delta * 60_000);
     const p = partsInTimeZone(cand, timeZone);
-    if (p.year === y && p.month === m && p.day === d && p.hour === endHour && p.minute === endMin && p.second === endSec) {
+    if (
+      p.year === y &&
+      p.month === m &&
+      p.day === d &&
+      p.hour === endHour &&
+      p.minute === endMin &&
+      p.second === endSec
+    ) {
       return new Date(cand.getTime() + ms);
     }
   }
@@ -116,7 +123,7 @@ export function resolveSalesReportRange(opts: {
   }
 
   let fromDate = today;
-  let toDate = today;
+  const toDate = today;
   if (preset === '7d') fromDate = addCalendarDays(today, -6);
   else if (preset === '30d') fromDate = addCalendarDays(today, -29);
   else if (preset === 'month') {

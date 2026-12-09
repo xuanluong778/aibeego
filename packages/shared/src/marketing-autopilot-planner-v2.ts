@@ -1,9 +1,7 @@
 import { z } from 'zod';
 import {
   MARKETING_AUTOPILOT_DRAFT_TYPES,
-  marketingAutopilotConfidenceSchema,
   marketingAutopilotPlannerEvidenceSchema,
-  marketingAutopilotRiskLevelSchema,
 } from './marketing-autopilot-planner';
 
 export const MARKETING_AUTOPILOT_PLANNER_V2_LIMITS = {
@@ -30,7 +28,9 @@ export const marketingAutopilotDiagnoseOutputSchema = z.object({
   recommendation: marketingAutopilotPlannerEvidenceSchema,
 });
 
-export type MarketingAutopilotDiagnoseOutput = z.infer<typeof marketingAutopilotDiagnoseOutputSchema>;
+export type MarketingAutopilotDiagnoseOutput = z.infer<
+  typeof marketingAutopilotDiagnoseOutputSchema
+>;
 
 export const marketingAutopilotPlannerV2OutputSchema = z.object({
   schemaVersion: z.literal('marketing-autopilot-planner.v2'),
@@ -150,7 +150,9 @@ export const marketingAutopilotPlannerV2OutputSchema = z.object({
     z.object({
       monthlyBudget: z.number().finite().min(0),
       split: z
-        .array(z.object({ channel: z.string().min(1).max(64), percent: z.number().min(0).max(100) }))
+        .array(
+          z.object({ channel: z.string().min(1).max(64), percent: z.number().min(0).max(100) }),
+        )
         .min(1)
         .max(8),
     }),
@@ -196,7 +198,9 @@ export const marketingAutopilotPlannerV2OutputSchema = z.object({
   criticNotes: z.array(z.string().max(400)).max(8).optional(),
 });
 
-export type MarketingAutopilotPlannerV2Output = z.infer<typeof marketingAutopilotPlannerV2OutputSchema>;
+export type MarketingAutopilotPlannerV2Output = z.infer<
+  typeof marketingAutopilotPlannerV2OutputSchema
+>;
 
 export type PlannerV2ContextMetrics = {
   leads?: { total?: number | null; noFollowUp?: number | null; hot?: number | null };
@@ -210,11 +214,15 @@ export type PlannerV2CriticResult = {
   adjusted?: MarketingAutopilotPlannerV2Output;
 };
 
-export function parseMarketingAutopilotDiagnoseOutput(raw: unknown): MarketingAutopilotDiagnoseOutput {
+export function parseMarketingAutopilotDiagnoseOutput(
+  raw: unknown,
+): MarketingAutopilotDiagnoseOutput {
   return marketingAutopilotDiagnoseOutputSchema.parse(raw);
 }
 
-export function parseMarketingAutopilotPlannerV2Output(raw: unknown): MarketingAutopilotPlannerV2Output {
+export function parseMarketingAutopilotPlannerV2Output(
+  raw: unknown,
+): MarketingAutopilotPlannerV2Output {
   return marketingAutopilotPlannerV2OutputSchema.parse(raw);
 }
 
@@ -241,7 +249,10 @@ export function runPlannerV2Critic(
   if (Math.abs(channelSum - 100) > 2) {
     issues.push(`channelStrategy tổng ${channelSum}% ≠ 100%`);
   }
-  if (userMonthlyBudget > 0 && Math.abs(plan.budget.content.monthlyBudget - userMonthlyBudget) > userMonthlyBudget * 0.05) {
+  if (
+    userMonthlyBudget > 0 &&
+    Math.abs(plan.budget.content.monthlyBudget - userMonthlyBudget) > userMonthlyBudget * 0.05
+  ) {
     issues.push(
       `monthlyBudget ${plan.budget.content.monthlyBudget} không khớp user input ${userMonthlyBudget}`,
     );

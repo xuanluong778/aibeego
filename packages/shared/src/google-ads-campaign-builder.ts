@@ -97,13 +97,7 @@ export type CreatedGoogleAdsResources = {
 };
 
 export type GoogleAdsDeployStep =
-  | 'budget'
-  | 'campaign'
-  | 'criteria'
-  | 'adGroups'
-  | 'keywords'
-  | 'negativeKeywords'
-  | 'ads';
+  'budget' | 'campaign' | 'criteria' | 'adGroups' | 'keywords' | 'negativeKeywords' | 'ads';
 
 export const GOOGLE_ADS_DEPLOY_STEPS: GoogleAdsDeployStep[] = [
   'budget',
@@ -266,10 +260,7 @@ export function buildTemplateStructuredDraft(
   while (headlines.length < 3) headlines.push(clipAdText(product || 'Dịch vụ', 30));
 
   const descriptions = [
-    clipAdText(
-      `${product} cho ${brief.audience}. Xem chi tiết và đặt lịch trên website.`,
-      90,
-    ),
+    clipAdText(`${product} cho ${brief.audience}. Xem chi tiết và đặt lịch trên website.`, 90),
     clipAdText(`Phục vụ khu vực ${loc}. Mục tiêu: ${brief.objective}.`, 90),
   ];
 
@@ -370,7 +361,11 @@ export function validateStructuredDraftForPublish(
   checks.push({
     id: 'budget',
     ok: budget.ok && !limitError,
-    message: limitError ?? (budget.ok ? `Ngày ${budget.dailyAmount} ${budget.currency} · tháng ~${budget.monthlyEstimate}` : budget.errors.join('; ')),
+    message:
+      limitError ??
+      (budget.ok
+        ? `Ngày ${budget.dailyAmount} ${budget.currency} · tháng ~${budget.monthlyEstimate}`
+        : budget.errors.join('; ')),
   });
   checks.push({
     id: 'rsa',
@@ -389,10 +384,7 @@ export function validateStructuredDraftForPublish(
 }
 
 export type GoogleAdsMutatePort = {
-  createBudget(input: {
-    name: string;
-    amountMicros: string;
-  }): Promise<string>;
+  createBudget(input: { name: string; amountMicros: string }): Promise<string>;
   createCampaign(input: {
     name: string;
     budgetResourceName: string;
@@ -445,7 +437,9 @@ export function createDryRunMutatePort(customerId: string): GoogleAdsMutatePort 
   };
 }
 
-export function nextMissingDeployStep(resources: CreatedGoogleAdsResources): GoogleAdsDeployStep | null {
+export function nextMissingDeployStep(
+  resources: CreatedGoogleAdsResources,
+): GoogleAdsDeployStep | null {
   if (!resources.budgetResourceName) return 'budget';
   if (!resources.campaignResourceName) return 'campaign';
   if (!resources.criterionResourceNames?.length) return 'criteria';
@@ -460,7 +454,10 @@ export async function executeGoogleAdsCampaignPlan(input: {
   draft: GoogleAdsStructuredDraft;
   resources: CreatedGoogleAdsResources;
   mutate: GoogleAdsMutatePort;
-  onProgress?: (resources: CreatedGoogleAdsResources, step: GoogleAdsDeployStep) => Promise<void> | void;
+  onProgress?: (
+    resources: CreatedGoogleAdsResources,
+    step: GoogleAdsDeployStep,
+  ) => Promise<void> | void;
 }): Promise<{
   resources: CreatedGoogleAdsResources;
   completed: boolean;

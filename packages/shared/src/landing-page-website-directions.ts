@@ -22,27 +22,58 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     },
     processHeadline: 'Build timeline — 4 tuần',
     process: [
-      { title: 'Tuần 1 — Brief & IA', description: 'Page map, wireframe key pages, brand asset audit, CRM/form hook spec.' },
-      { title: 'Tuần 2 — Design system', description: 'Figma components, 2 revision rounds, mobile/desktop sign-off.' },
-      { title: 'Tuần 3 — Dev trên staging', description: 'Next.js build, CMS setup, internal link + form test — URL share nội bộ.' },
-      { title: 'Tuần 4 — QA & launch', description: 'Core Web Vitals, SEO checklist, redirect, analytics — go-live + handoff doc.' },
+      {
+        title: 'Tuần 1 — Brief & IA',
+        description: 'Page map, wireframe key pages, brand asset audit, CRM/form hook spec.',
+      },
+      {
+        title: 'Tuần 2 — Design system',
+        description: 'Figma components, 2 revision rounds, mobile/desktop sign-off.',
+      },
+      {
+        title: 'Tuần 3 — Dev trên staging',
+        description: 'Next.js build, CMS setup, internal link + form test — URL share nội bộ.',
+      },
+      {
+        title: 'Tuần 4 — QA & launch',
+        description: 'Core Web Vitals, SEO checklist, redirect, analytics — go-live + handoff doc.',
+      },
     ],
     featuresHeadline: 'Deliverable mỗi milestone',
     features: [
-      { title: 'IA & wire doc', description: 'Sitemap + low-fi wire — approved trước khi vào visual design.' },
-      { title: 'Component library', description: 'Figma + code parity — button, card, form, nav reusable.' },
-      { title: 'Launch checklist', description: 'Meta, schema, 404, SSL, sitemap — tick list trước production.' },
+      {
+        title: 'IA & wire doc',
+        description: 'Sitemap + low-fi wire — approved trước khi vào visual design.',
+      },
+      {
+        title: 'Component library',
+        description: 'Figma + code parity — button, card, form, nav reusable.',
+      },
+      {
+        title: 'Launch checklist',
+        description: 'Meta, schema, 404, SSL, sitemap — tick list trước production.',
+      },
     ],
     benefitsHeadline: 'Lợi ích process có cấu trúc',
     benefits: [
-      { title: 'Không scope trôi', description: 'Change request = add-on quote — không surprise invoice giữa sprint.' },
-      { title: 'Review sớm trên staging', description: 'Stakeholder feedback tuần 3 — không chờ ngày launch mới thấy site.' },
-      { title: 'Handoff predictable', description: 'Repo, CMS, training slot — locked trong SOW tuần 1.' },
+      {
+        title: 'Không scope trôi',
+        description: 'Change request = add-on quote — không surprise invoice giữa sprint.',
+      },
+      {
+        title: 'Review sớm trên staging',
+        description: 'Stakeholder feedback tuần 3 — không chờ ngày launch mới thấy site.',
+      },
+      {
+        title: 'Handoff predictable',
+        description: 'Repo, CMS, training slot — locked trong SOW tuần 1.',
+      },
     ],
     testimonialsHeadline: 'Teams đã chạy sprint build',
     testimonials: [
       {
-        quote: 'Timeline tuần-by-tuần giúp board approve budget — biết chính xác khi nào có staging.',
+        quote:
+          'Timeline tuần-by-tuần giúp board approve budget — biết chính xác khi nào có staging.',
         author: 'Growth Lead',
         role: 'B2B SaaS · 40 nhân sự',
       },
@@ -72,16 +103,37 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     galleryHeadline: 'Selected shipped sites',
     gallerySub: 'Marketing · corporate · product landing — NDA client khi cần.',
     galleryItems: [
-      { title: 'SaaS product marketing', description: 'Next.js · pricing + docs-style pages · Lighthouse 94 mobile.' },
-      { title: 'Luxury brand corporate', description: 'Editorial layout · video hero · CMS self-serve content.' },
-      { title: 'Startup launch landing', description: 'Waitlist + CRM · A/B hero · live 18 ngày từ brief.' },
-      { title: 'Agency white-label kit', description: 'Reusable section library · 4 vertical templates · token export.' },
+      {
+        title: 'SaaS product marketing',
+        description: 'Next.js · pricing + docs-style pages · Lighthouse 94 mobile.',
+      },
+      {
+        title: 'Luxury brand corporate',
+        description: 'Editorial layout · video hero · CMS self-serve content.',
+      },
+      {
+        title: 'Startup launch landing',
+        description: 'Waitlist + CRM · A/B hero · live 18 ngày từ brief.',
+      },
+      {
+        title: 'Agency white-label kit',
+        description: 'Reusable section library · 4 vertical templates · token export.',
+      },
     ],
     featuresHeadline: 'Capability sau showcase',
     features: [
-      { title: 'Custom UI, không template', description: 'Layout theo brand và conversion — không wrap theme generic.' },
-      { title: 'Next.js production build', description: 'SSR/SSG mix, image opt, edge deploy — staging mirror production.' },
-      { title: 'Post-launch iteration', description: 'Retainer section update · landing A/B · priority bug slot.' },
+      {
+        title: 'Custom UI, không template',
+        description: 'Layout theo brand và conversion — không wrap theme generic.',
+      },
+      {
+        title: 'Next.js production build',
+        description: 'SSR/SSG mix, image opt, edge deploy — staging mirror production.',
+      },
+      {
+        title: 'Post-launch iteration',
+        description: 'Retainer section update · landing A/B · priority bug slot.',
+      },
     ],
     pricingHeadline: 'Project & retainer',
     pricing: [
@@ -127,16 +179,34 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     videoSub: 'Brief, design tokens, staging review, go-live — quy trình thật trên dự án redacted.',
     processHeadline: 'Quy trình trong video',
     process: [
-      { title: 'Brief workshop', description: 'Page map và brand constraint — clip 15s trong demo.' },
+      {
+        title: 'Brief workshop',
+        description: 'Page map và brand constraint — clip 15s trong demo.',
+      },
       { title: 'Design system', description: 'Token, component, responsive spec — Figma inspect.' },
-      { title: 'Staging build', description: 'Next.js deploy, form test, mobile pass — live URL share.' },
-      { title: 'Launch handoff', description: 'Repo access, CMS training, analytics — closing clip.' },
+      {
+        title: 'Staging build',
+        description: 'Next.js deploy, form test, mobile pass — live URL share.',
+      },
+      {
+        title: 'Launch handoff',
+        description: 'Repo access, CMS training, analytics — closing clip.',
+      },
     ],
     benefitsHeadline: 'Sau khi xem demo',
     benefits: [
-      { title: 'Hiểu squad workflow', description: 'Design và dev cùng sprint — không waterfall 8 tuần im lặng.' },
-      { title: 'Thấy quality bar', description: 'Typography, spacing, motion — standard trước khi ký.' },
-      { title: 'Quote nhanh hơn', description: 'Demo trả lời 80% câu hỏi process — call focus scope.' },
+      {
+        title: 'Hiểu squad workflow',
+        description: 'Design và dev cùng sprint — không waterfall 8 tuần im lặng.',
+      },
+      {
+        title: 'Thấy quality bar',
+        description: 'Typography, spacing, motion — standard trước khi ký.',
+      },
+      {
+        title: 'Quote nhanh hơn',
+        description: 'Demo trả lời 80% câu hỏi process — call focus scope.',
+      },
     ],
     faq: [
       {
@@ -166,14 +236,24 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     },
     featuresHeadline: 'Dịch vụ web studio',
     features: [
-      { title: 'UI/UX & design system', description: 'Figma custom · 2–3 revision round · token export.' },
-      { title: 'Next.js development', description: 'Production build · CMS integration · form/CRM hook.' },
-      { title: 'Launch & SEO', description: 'Staging review · Core Web Vitals · schema + sitemap.' },
+      {
+        title: 'UI/UX & design system',
+        description: 'Figma custom · 2–3 revision round · token export.',
+      },
+      {
+        title: 'Next.js development',
+        description: 'Production build · CMS integration · form/CRM hook.',
+      },
+      {
+        title: 'Launch & SEO',
+        description: 'Staging review · Core Web Vitals · schema + sitemap.',
+      },
     ],
     faq: [
       {
         question: 'Giá landing vs corporate khác nhau thế nào?',
-        answer: 'Landing 1 page cố định · Corporate 5–8 pages + CMS · Custom quote theo catalog và integration.',
+        answer:
+          'Landing 1 page cố định · Corporate 5–8 pages + CMS · Custom quote theo catalog và integration.',
       },
       {
         question: 'Timeline trung bình?',
@@ -237,23 +317,47 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     },
     featuresHeadline: 'Service lines',
     features: [
-      { title: 'Marketing landing', description: 'Single page convert · form/CRM · A/B-ready sections.' },
+      {
+        title: 'Marketing landing',
+        description: 'Single page convert · form/CRM · A/B-ready sections.',
+      },
       { title: 'Corporate site', description: 'Multi-page · CMS · design system · blog optional.' },
-      { title: 'E-commerce & catalog', description: 'Headless storefront · payment hook · inventory sync spec.' },
-      { title: 'Retainer & iteration', description: 'Landing refresh · section library · monthly analytics.' },
+      {
+        title: 'E-commerce & catalog',
+        description: 'Headless storefront · payment hook · inventory sync spec.',
+      },
+      {
+        title: 'Retainer & iteration',
+        description: 'Landing refresh · section library · monthly analytics.',
+      },
     ],
     benefitsHeadline: 'Một studio, một design system',
     benefits: [
-      { title: 'Visual nhất quán', description: 'Landing và corporate pages cùng token — không lệch brand.' },
-      { title: 'Dev velocity', description: 'Component reuse — page mới ship nhanh hơn build từ zero.' },
-      { title: 'Single point quote', description: 'Một SOW · một timeline · không 3 vendor 3 invoice.' },
+      {
+        title: 'Visual nhất quán',
+        description: 'Landing và corporate pages cùng token — không lệch brand.',
+      },
+      {
+        title: 'Dev velocity',
+        description: 'Component reuse — page mới ship nhanh hơn build từ zero.',
+      },
+      {
+        title: 'Single point quote',
+        description: 'Một SOW · một timeline · không 3 vendor 3 invoice.',
+      },
     ],
     processHeadline: 'Engagement flow',
     process: [
       { title: 'Chọn service mix', description: 'Self-serve hoặc call — match gói với page map.' },
       { title: 'Quote & SOW', description: 'Scope 1 trang · milestone · payment schedule.' },
-      { title: 'Build sprint', description: 'Design system, staging review, QA, rồi go-live theo milestone.' },
-      { title: 'Retainer optional', description: 'Iteration slot · priority support · analytics cadence.' },
+      {
+        title: 'Build sprint',
+        description: 'Design system, staging review, QA, rồi go-live theo milestone.',
+      },
+      {
+        title: 'Retainer optional',
+        description: 'Iteration slot · priority support · analytics cadence.',
+      },
     ],
     formHeadline: 'Nhận báo giá theo service',
     formSub: 'Tick dịch vụ · page count · deadline — quote 48h.',
@@ -276,22 +380,37 @@ const DIRECTIONS: Record<string, WebsiteGoldDirectionCopy> = {
     gallerySub: 'UI detail · mobile · staging shots — teaser trước full deck.',
     galleryItems: [
       { title: 'Q3 SaaS launch', description: '8 pages · Next.js · signup +28% post-launch.' },
-      { title: 'Corporate refresh', description: 'CMS migration · 12 pages · go-live đúng board deadline.' },
+      {
+        title: 'Corporate refresh',
+        description: 'CMS migration · 12 pages · go-live đúng board deadline.',
+      },
       { title: 'Product waitlist', description: 'Landing + email flow · live 16 ngày.' },
       { title: 'Partner white-label', description: 'Section kit · 3 verticals · token shared.' },
     ],
     benefitsHeadline: 'Sau khi gửi brief',
     benefits: [
-      { title: 'Fit check 24h', description: 'Review ngành, timeline, budget — pass hoặc redirect rõ.' },
-      { title: 'Teaser case 48h', description: '2 URL tương tự + ballpark quote — call không bắt buộc.' },
-      { title: 'Discovery optional', description: '15 phút scope nếu muốn — không sales marathon.' },
+      {
+        title: 'Fit check 24h',
+        description: 'Review ngành, timeline, budget — pass hoặc redirect rõ.',
+      },
+      {
+        title: 'Teaser case 48h',
+        description: '2 URL tương tự + ballpark quote — call không bắt buộc.',
+      },
+      {
+        title: 'Discovery optional',
+        description: '15 phút scope nếu muốn — không sales marathon.',
+      },
     ],
     processHeadline: 'Brief đến quote',
     process: [
       { title: 'Submit brief', description: 'Form 2 phút — page count, brand link, deadline.' },
       { title: 'Internal review', description: 'Capacity + stack fit — 24h.' },
       { title: 'Teaser response', description: 'Case URL + range giá + next step — 48h.' },
-      { title: 'SOW & kickoff', description: 'Call optional, milestone doc, kickoff brief workshop tuần 1.' },
+      {
+        title: 'SOW & kickoff',
+        description: 'Call optional, milestone doc, kickoff brief workshop tuần 1.',
+      },
     ],
     pricingHeadline: 'Ballpark gói phổ biến',
     pricing: [
@@ -357,14 +476,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: WebsiteGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

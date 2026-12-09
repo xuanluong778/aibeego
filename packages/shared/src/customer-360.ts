@@ -7,8 +7,7 @@ export const CUSTOMER_360_EVENTS = {
   MERGED: 'CUSTOMER_MERGED',
 } as const;
 
-export type Customer360EventType =
-  (typeof CUSTOMER_360_EVENTS)[keyof typeof CUSTOMER_360_EVENTS];
+export type Customer360EventType = (typeof CUSTOMER_360_EVENTS)[keyof typeof CUSTOMER_360_EVENTS];
 
 export const CUSTOMER_IDENTITY_KIND = {
   EMAIL: 'EMAIL',

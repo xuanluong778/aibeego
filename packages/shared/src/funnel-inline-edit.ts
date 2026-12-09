@@ -3,6 +3,7 @@ import type { FunnelCompleteSpec, FunnelAppearance } from './funnel-complete';
 import { funnelAppearanceSchema, parseFunnelCompleteSpec } from './funnel-complete';
 
 const HTML_TAG = /<[^>]*>/g;
+// eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 /** Strip HTML / script patterns from user-editable funnel copy. */
@@ -72,9 +73,7 @@ export function sanitizeFunnelInlineContentPatch(raw: unknown): FunnelInlineCont
     if (parsed.leadForm.fields?.length) {
       out.leadForm.fields = parsed.leadForm.fields.map((f) => ({
         key: f.key,
-        ...(f.label !== undefined
-          ? { label: sanitizeFunnelInlineText(f.label, 120) }
-          : {}),
+        ...(f.label !== undefined ? { label: sanitizeFunnelInlineText(f.label, 120) } : {}),
         ...(f.placeholder !== undefined
           ? { placeholder: sanitizeFunnelInlineText(f.placeholder, 160) }
           : {}),
@@ -97,7 +96,10 @@ export function applyFunnelInlineContentPatch(
   spec: FunnelCompleteSpec,
   patch: FunnelInlineContentPatch,
 ): FunnelCompleteSpec {
-  const next: FunnelCompleteSpec = { ...spec, leadForm: { ...spec.leadForm, fields: [...spec.leadForm.fields] } };
+  const next: FunnelCompleteSpec = {
+    ...spec,
+    leadForm: { ...spec.leadForm, fields: [...spec.leadForm.fields] },
+  };
 
   if (patch.name !== undefined) next.name = patch.name || spec.name;
   if (patch.offer !== undefined) next.offer = patch.offer || spec.offer;
@@ -105,11 +107,13 @@ export function applyFunnelInlineContentPatch(
   if (patch.cta !== undefined) next.cta = patch.cta || spec.cta;
 
   if (patch.leadForm) {
-    if (patch.leadForm.title !== undefined) next.leadForm.title = patch.leadForm.title || spec.leadForm.title;
+    if (patch.leadForm.title !== undefined)
+      next.leadForm.title = patch.leadForm.title || spec.leadForm.title;
     if (patch.leadForm.submitLabel !== undefined) {
       next.leadForm.submitLabel = patch.leadForm.submitLabel || spec.leadForm.submitLabel;
     }
-    if (patch.leadForm.privacyNote !== undefined) next.leadForm.privacyNote = patch.leadForm.privacyNote;
+    if (patch.leadForm.privacyNote !== undefined)
+      next.leadForm.privacyNote = patch.leadForm.privacyNote;
     if (patch.leadForm.fields?.length) {
       const byKey = new Map(next.leadForm.fields.map((f) => [f.key, f]));
       for (const fp of patch.leadForm.fields) {

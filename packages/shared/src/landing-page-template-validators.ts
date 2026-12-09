@@ -72,7 +72,9 @@ function fingerprintForTemplate(t: LandingPageTemplateDefinition): string {
   }
   return architectureFingerprint({
     designFamily: (recipe?.designFamily || t.designFamily || t.spec.meta?.designFamily) as string,
-    conversionGoal: (recipe?.conversionGoal || t.conversionGoal || t.spec.meta?.conversionGoal) as string,
+    conversionGoal: (recipe?.conversionGoal ||
+      t.conversionGoal ||
+      t.spec.meta?.conversionGoal) as string,
     heroVariant: recipe?.heroVariant || blockVariants.Hero,
     sectionSequence: recipe?.sectionSequence || types,
     blockVariants,
@@ -94,8 +96,12 @@ export function templateStructureSignature(t: LandingPageTemplateDefinition): st
 export function templateRichStructuralSignature(t: LandingPageTemplateDefinition): string[] {
   const recipe = t.spec.meta?.architectureRecipe;
   const tokens: string[] = [];
-  tokens.push(`family:${t.designFamily || t.spec.meta?.designFamily || recipe?.designFamily || ''}`);
-  tokens.push(`goal:${t.conversionGoal || t.spec.meta?.conversionGoal || recipe?.conversionGoal || ''}`);
+  tokens.push(
+    `family:${t.designFamily || t.spec.meta?.designFamily || recipe?.designFamily || ''}`,
+  );
+  tokens.push(
+    `goal:${t.conversionGoal || t.spec.meta?.conversionGoal || recipe?.conversionGoal || ''}`,
+  );
   tokens.push(`theme:${t.theme || t.spec.theme || ''}`);
   tokens.push(`layout:${recipe?.layout || t.spec.meta?.layout || ''}`);
   for (const b of t.spec.blocks.filter((x) => x.enabled !== false)) {
@@ -135,9 +141,12 @@ export type TemplateSimilarityPair = {
  * - 0.75–0.85 → WARN
  * - same category and score > 0.75 → FAIL
  */
-export function evaluateTemplatePairSimilarity(
-  templates: LandingPageTemplateDefinition[],
-): { pairs: TemplateSimilarityPair[]; failCount: number; warnCount: number; ok: boolean } {
+export function evaluateTemplatePairSimilarity(templates: LandingPageTemplateDefinition[]): {
+  pairs: TemplateSimilarityPair[];
+  failCount: number;
+  warnCount: number;
+  ok: boolean;
+} {
   const pairs: TemplateSimilarityPair[] = [];
   let failCount = 0;
   let warnCount = 0;
@@ -214,13 +223,9 @@ export function validateLandingPageTemplateCatalog(
     }
 
     const family = (t.designFamily || t.spec.meta?.designFamily || recipe?.designFamily) as
-      | LandingPageDesignFamily
-      | string
-      | undefined;
+      LandingPageDesignFamily | string | undefined;
     const goal = (t.conversionGoal || t.spec.meta?.conversionGoal || recipe?.conversionGoal) as
-      | LandingPageConversionGoal
-      | string
-      | undefined;
+      LandingPageConversionGoal | string | undefined;
 
     if (!isLandingPageDesignFamily(family)) {
       errors.push({
@@ -241,8 +246,9 @@ export function validateLandingPageTemplateCatalog(
 
     const blocks = t.spec.blocks || [];
     const hasHero = blocks.some((b) => b.type === 'Hero');
-    const hasAltOpener = blocks.some((b) =>
-      b.type === 'Gallery' || b.type === 'Speaker' || b.type === 'Video' || b.type === 'Header',
+    const hasAltOpener = blocks.some(
+      (b) =>
+        b.type === 'Gallery' || b.type === 'Speaker' || b.type === 'Video' || b.type === 'Header',
     );
     if (!hasHero && !hasAltOpener) {
       errors.push({
@@ -313,7 +319,7 @@ export function validateLandingPageTemplateCatalog(
   }
 
   for (const [cat, fpMap] of fingerprintsByCat) {
-    for (const [fp, slugs] of fpMap) {
+    for (const slugs of fpMap.values()) {
       if (slugs.length > 1) {
         errors.push({
           level: 'error',
@@ -358,9 +364,6 @@ export function validateLandingPageTemplateCatalog(
 }
 
 /** True when slug exists in the provided catalog (canonical). */
-export function isCanonicalTemplateSlug(
-  slug: string,
-  templates: Array<{ slug: string }>,
-): boolean {
+export function isCanonicalTemplateSlug(slug: string, templates: Array<{ slug: string }>): boolean {
   return templates.some((t) => t.slug === slug);
 }

@@ -1,13 +1,5 @@
-import {
-  LeadAssignmentMode,
-  LeadPipelineStatus,
-  prisma,
-} from '@marketingspa/database';
-import {
-  openLeadStatuses,
-  pickBestAssignmentRule,
-  WS_EVENTS,
-} from '@marketingspa/shared';
+import { LeadAssignmentMode, LeadPipelineStatus, prisma } from '@marketingspa/database';
+import { openLeadStatuses, pickBestAssignmentRule, WS_EVENTS } from '@marketingspa/shared';
 import type Redis from 'ioredis';
 import { publishRealtime } from './realtime';
 

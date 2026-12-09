@@ -62,7 +62,12 @@ export async function processAutomationMessage(job: Job) {
     return { skipped: true, reason: 'flow_inactive' };
   }
   await new PlanPolicy(prisma).assertFeature(organizationId, 'marketing_automation');
-  await new PlanPolicy(prisma).consume(organizationId, 'automationSteps', `flow:${idempotencyKey}`, Math.max(1, Array.isArray(flow.actions) ? flow.actions.length : 1));
+  await new PlanPolicy(prisma).consume(
+    organizationId,
+    'automationSteps',
+    `flow:${idempotencyKey}`,
+    Math.max(1, Array.isArray(flow.actions) ? flow.actions.length : 1),
+  );
 
   if (inQuietHours(flow.quietHoursStart, flow.quietHoursEnd)) {
     return { skipped: true, reason: 'quiet_hours' };

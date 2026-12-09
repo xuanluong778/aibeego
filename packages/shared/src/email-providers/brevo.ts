@@ -50,7 +50,9 @@ export class BrevoEmailProvider implements EmailProvider {
       subject: message.subject,
       htmlContent: message.html,
       ...(message.text ? { textContent: message.text } : {}),
-      ...(reply ? { replyTo: { email: reply.email, ...(reply.name ? { name: reply.name } : {}) } } : {}),
+      ...(reply
+        ? { replyTo: { email: reply.email, ...(reply.name ? { name: reply.name } : {}) } }
+        : {}),
       ...(message.headers ? { headers: message.headers } : {}),
       ...(message.tags
         ? { tags: Object.entries(message.tags).map(([k, v]) => `${k}:${String(v)}`.slice(0, 50)) }

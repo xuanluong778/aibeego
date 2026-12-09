@@ -35,9 +35,7 @@ async function collectCustomerIdentityLocks(
     else if (ident.kind === 'ZALO') {
       locks.push(messagingIdentityLock('ZALO', ident.valueNormalized, ident.channelAccountRef));
     } else if (ident.kind === 'FACEBOOK') {
-      locks.push(
-        messagingIdentityLock('FACEBOOK', ident.valueNormalized, ident.channelAccountRef),
-      );
+      locks.push(messagingIdentityLock('FACEBOOK', ident.valueNormalized, ident.channelAccountRef));
     }
   }
   return locks.filter((l): l is Customer360IdentityLock => Boolean(l));
@@ -132,11 +130,7 @@ async function reassignCustomerIdentities(
   }
 }
 
-async function reassignCampaignCustomers(
-  tx: MergeClient,
-  fromId: string,
-  toId: string,
-) {
+async function reassignCampaignCustomers(tx: MergeClient, fromId: string, toId: string) {
   const links = await tx.campaignCustomer.findMany({ where: { customerId: fromId } });
   for (const link of links) {
     const exists = await tx.campaignCustomer.findUnique({

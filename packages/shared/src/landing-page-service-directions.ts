@@ -24,29 +24,69 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     },
     processHeadline: 'Timeline công việc tại nhà bạn',
     process: [
-      { title: 'Bước 1 — Tiếp nhận & lên lịch', description: 'Form hoặc hotline — điều phối xác nhận slot trong 30 phút, ghi nhận loại việc (điện/nước/vệ sinh).' },
-      { title: 'Bước 2 — Khảo sát tại chỗ', description: 'Thợ chụp hiện trạng, báo giá cụ thể — bạn đồng ý mới bắt đầu, từ chối không mất phí khảo sát nội thành.' },
-      { title: 'Bước 3 — Thi công & giám sát', description: 'Che bảo vệ nội thất, làm theo checklist — supervisor gọi nếu phát sinh ngoài phạm vi đã chốt.' },
-      { title: 'Bước 4 — Nghiệm thu & bảo hành', description: 'Ký biên bản, ảnh after gửi Zalo — bảo hành 7–30 ngày, hotline hỗ trợ ca bảo hành ưu tiên.' },
+      {
+        title: 'Bước 1 — Tiếp nhận & lên lịch',
+        description:
+          'Form hoặc hotline — điều phối xác nhận slot trong 30 phút, ghi nhận loại việc (điện/nước/vệ sinh).',
+      },
+      {
+        title: 'Bước 2 — Khảo sát tại chỗ',
+        description:
+          'Thợ chụp hiện trạng, báo giá cụ thể — bạn đồng ý mới bắt đầu, từ chối không mất phí khảo sát nội thành.',
+      },
+      {
+        title: 'Bước 3 — Thi công & giám sát',
+        description:
+          'Che bảo vệ nội thất, làm theo checklist — supervisor gọi nếu phát sinh ngoài phạm vi đã chốt.',
+      },
+      {
+        title: 'Bước 4 — Nghiệm thu & bảo hành',
+        description:
+          'Ký biên bản, ảnh after gửi Zalo — bảo hành 7–30 ngày, hotline hỗ trợ ca bảo hành ưu tiên.',
+      },
     ],
     featuresHeadline: 'Công cụ hỗ trợ quy trình',
     features: [
-      { title: 'Checklist PDF', description: 'Gửi trước khi thợ đến — bạn biết họ sẽ làm gì từng phút.' },
-      { title: 'Ảnh tiến độ', description: 'Before/after qua Zalo — minh bạch cho chủ nhà đi vắng.' },
-      { title: 'Biên bản điện tử', description: 'Ký trên điện thoại — lưu lịch sử job cho lần gọi sau.' },
+      {
+        title: 'Checklist PDF',
+        description: 'Gửi trước khi thợ đến — bạn biết họ sẽ làm gì từng phút.',
+      },
+      {
+        title: 'Ảnh tiến độ',
+        description: 'Before/after qua Zalo — minh bạch cho chủ nhà đi vắng.',
+      },
+      {
+        title: 'Biên bản điện tử',
+        description: 'Ký trên điện thoại — lưu lịch sử job cho lần gọi sau.',
+      },
     ],
     benefitsHeadline: 'Vì sao xem quy trình trước quan trọng',
     benefits: [
-      { title: 'Yên tâm cho người lần đầu', description: 'Biết thợ vào nhà làm gì, bao lâu, dọn ra sao.' },
-      { title: 'Giảm tranh chấp giá', description: 'Mọi bước có mốc — phát sinh phải qua bước khảo sát và đồng ý.' },
-      { title: 'Tái đặt nhanh', description: 'Lịch sử job lưu sẵn — lần sau không giải thích lại từ đầu.' },
+      {
+        title: 'Yên tâm cho người lần đầu',
+        description: 'Biết thợ vào nhà làm gì, bao lâu, dọn ra sao.',
+      },
+      {
+        title: 'Giảm tranh chấp giá',
+        description: 'Mọi bước có mốc — phát sinh phải qua bước khảo sát và đồng ý.',
+      },
+      {
+        title: 'Tái đặt nhanh',
+        description: 'Lịch sử job lưu sẵn — lần sau không giải thích lại từ đầu.',
+      },
     ],
     galleryHeadline: 'Minh họa từng bước trên công trình thật',
     gallerySub: 'Ảnh hiện trường — che thông tin khách, giữ đúng thứ tự quy trình.',
     galleryItems: [
-      { title: 'Khảo sát — chụp hiện trạng', description: 'Rò ống dưới bồn rửa — ghi nhận trước tháo.' },
+      {
+        title: 'Khảo sát — chụp hiện trạng',
+        description: 'Rò ống dưới bồn rửa — ghi nhận trước tháo.',
+      },
       { title: 'Che chắn & thi công', description: 'Bạt bảo vệ tủ bếp — hút bụi sau khi khoan.' },
-      { title: 'Nghiệm thu — checklist', description: 'Supervisor đối chiếu 12 mục — khách ký trên tablet.' },
+      {
+        title: 'Nghiệm thu — checklist',
+        description: 'Supervisor đối chiếu 12 mục — khách ký trên tablet.',
+      },
       { title: 'After — khu vực sạch', description: 'Cùng góc chụp before — sàn khô, không vụn.' },
     ],
     testimonialsHeadline: 'Khách đánh giá quy trình',
@@ -82,23 +122,50 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     galleryHeadline: 'Job gần đây — điện, nước, vệ sinh',
     gallerySub: 'Mỗi ảnh ghi loại việc, quận và thời gian — không stock photo.',
     galleryItems: [
-      { title: 'Thay đường ống bếp — before/after', description: 'Inox 304, Q. 3 — rò 3 năm, sửa 1 buổi.' },
-      { title: 'Vệ sinh sofa & thảm', description: 'Căn 3PN — máy hút + hơi nước, khô trong 4 giờ.' },
-      { title: 'Sửa chập aptomat', description: 'Nhà phố 3 tầng — tìm điểm chập, thay aptomat riêng từng tầng.' },
-      { title: 'Thông cống WC tắc', description: 'Camera nội soi — before tắc nghiêm trọng, after thông hoàn toàn.' },
+      {
+        title: 'Thay đường ống bếp — before/after',
+        description: 'Inox 304, Q. 3 — rò 3 năm, sửa 1 buổi.',
+      },
+      {
+        title: 'Vệ sinh sofa & thảm',
+        description: 'Căn 3PN — máy hút + hơi nước, khô trong 4 giờ.',
+      },
+      {
+        title: 'Sửa chập aptomat',
+        description: 'Nhà phố 3 tầng — tìm điểm chập, thay aptomat riêng từng tầng.',
+      },
+      {
+        title: 'Thông cống WC tắc',
+        description: 'Camera nội soi — before tắc nghiêm trọng, after thông hoàn toàn.',
+      },
     ],
     benefitsHeadline: 'Những gì ảnh thể hiện',
     benefits: [
-      { title: 'Chất lượng finish', description: 'Keo, mối hàn, góc sạch — nhìn ảnh after là thấy tay nghề.' },
-      { title: 'Đúng loại việc bạn cần', description: 'Lọc gallery theo điện / nước / vệ sinh — không xem chung chung.' },
-      { title: 'Minh bạch khu vực', description: 'Ghi quận — ước lượng thời gian thợ đến realistic.' },
+      {
+        title: 'Chất lượng finish',
+        description: 'Keo, mối hàn, góc sạch — nhìn ảnh after là thấy tay nghề.',
+      },
+      {
+        title: 'Đúng loại việc bạn cần',
+        description: 'Lọc gallery theo điện / nước / vệ sinh — không xem chung chung.',
+      },
+      {
+        title: 'Minh bạch khu vực',
+        description: 'Ghi quận — ước lượng thời gian thợ đến realistic.',
+      },
     ],
     processHeadline: 'Từ ảnh job → đặt lịch',
     process: [
       { title: 'Chọn job tương tự', description: 'Xem before/after gần với tình trạng nhà bạn.' },
-      { title: 'Gửi ảnh hiện trạng', description: 'Chụp gửi Zalo — báo giá sơ bộ trong 1 giờ làm việc.' },
+      {
+        title: 'Gửi ảnh hiện trạng',
+        description: 'Chụp gửi Zalo — báo giá sơ bộ trong 1 giờ làm việc.',
+      },
       { title: 'Chốt lịch & thợ', description: 'Ưu tiên thợ đã làm job cùng loại — giảm thử-sai.' },
-      { title: 'Làm & chụp after', description: 'Cùng góc chụp — thêm vào gallery nếu bạn đồng ý.' },
+      {
+        title: 'Làm & chụp after',
+        description: 'Cùng góc chụp — thêm vào gallery nếu bạn đồng ý.',
+      },
     ],
     testimonialsHeadline: 'Khách book sau khi xem gallery',
     testimonials: [
@@ -133,35 +200,72 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     videoSub: 'Thợ trưởng 8 năm — sửa điện, nước và vệ sinh tại nhà TP.HCM.',
     processHeadline: 'Sau khi xem video — bước tiếp theo',
     process: [
-      { title: 'Xem giới thiệu đội', description: 'Biết ai sẽ đến, giấy tờ và cách làm việc trong nhà.' },
-      { title: 'Đặt lịch online', description: 'Chọn dịch vụ — điều phối xác nhận thợ trong video hoặc cùng team.' },
-      { title: 'Thợ đến đúng hẹn', description: 'Đồng phục, thẻ tên, giày bọc — checklist an toàn khi vào nhà.' },
-      { title: 'Hoàn thành & đánh giá', description: 'Mời đánh giá video-style — feedback cải thiện dịch vụ.' },
+      {
+        title: 'Xem giới thiệu đội',
+        description: 'Biết ai sẽ đến, giấy tờ và cách làm việc trong nhà.',
+      },
+      {
+        title: 'Đặt lịch online',
+        description: 'Chọn dịch vụ — điều phối xác nhận thợ trong video hoặc cùng team.',
+      },
+      {
+        title: 'Thợ đến đúng hẹn',
+        description: 'Đồng phục, thẻ tên, giày bọc — checklist an toàn khi vào nhà.',
+      },
+      {
+        title: 'Hoàn thành & đánh giá',
+        description: 'Mời đánh giá video-style — feedback cải thiện dịch vụ.',
+      },
     ],
     benefitsHeadline: 'Lợi ích xem video trước',
     benefits: [
-      { title: 'Giảm lo lắng an ninh', description: 'Nhận diện thợ trước — không bất ngờ người lạ.' },
-      { title: 'Hiểu quy trình an toàn', description: 'Ngắt điện, chống tràn nước, dọn vụn — thấy trước trên video.' },
+      {
+        title: 'Giảm lo lắng an ninh',
+        description: 'Nhận diện thợ trước — không bất ngờ người lạ.',
+      },
+      {
+        title: 'Hiểu quy trình an toàn',
+        description: 'Ngắt điện, chống tràn nước, dọn vụn — thấy trước trên video.',
+      },
       { title: 'Tin vào tay nghề', description: 'Thợ demo kỹ thuật cơ bản — không chỉ nói suông.' },
     ],
     featuresHeadline: 'Dịch vụ trong video',
     features: [
       { title: 'Sửa điện dân dụng', description: 'Aptomat, ổ cắm, đèn — an toàn tiêu chuẩn.' },
-      { title: 'Điện nước kết hợp', description: 'Một lần hẹn — hai hạng mục nhỏ, tiết kiệm công đi lại.' },
-      { title: 'Vệ sinh sau sửa chữa', description: 'Gói dọn dẹp hiện trường — nhà sạch khi thợ rời đi.' },
+      {
+        title: 'Điện nước kết hợp',
+        description: 'Một lần hẹn — hai hạng mục nhỏ, tiết kiệm công đi lại.',
+      },
+      {
+        title: 'Vệ sinh sau sửa chữa',
+        description: 'Gói dọn dẹp hiện trường — nhà sạch khi thợ rời đi.',
+      },
     ],
     galleryHeadline: 'Khung hình từ job thực tế',
     gallerySub: 'Still frame từ quay công trình — cùng đội trong video.',
     galleryItems: [
-      { title: 'Thợ kiểm tra tủ điện', description: 'Frame từ video training nội bộ — đồng phục, dụng cụ cách ly.' },
-      { title: 'Vệ sinh bếp sau sửa ống', description: 'Before/after trong cùng ca — dọn bụi khoan.' },
-      { title: 'Thay sen nước nóng', description: 'Close-up mối siết chuẩn — không rò sau 30 ngày.' },
-      { title: 'Nghiệm thu với khách', description: 'Ký checklist — mặt thợ trùng video giới thiệu.' },
+      {
+        title: 'Thợ kiểm tra tủ điện',
+        description: 'Frame từ video training nội bộ — đồng phục, dụng cụ cách ly.',
+      },
+      {
+        title: 'Vệ sinh bếp sau sửa ống',
+        description: 'Before/after trong cùng ca — dọn bụi khoan.',
+      },
+      {
+        title: 'Thay sen nước nóng',
+        description: 'Close-up mối siết chuẩn — không rò sau 30 ngày.',
+      },
+      {
+        title: 'Nghiệm thu với khách',
+        description: 'Ký checklist — mặt thợ trùng video giới thiệu.',
+      },
     ],
     faq: [
       {
         question: 'Thợ trong video có phải người đến nhà mình không?',
-        answer: 'Cùng team — thợ trưởng hoặc thợ đã xuất hiện trong video phụ trách khu bạn, trừ khi báo đổi trước.',
+        answer:
+          'Cùng team — thợ trưởng hoặc thợ đã xuất hiện trong video phụ trách khu bạn, trừ khi báo đổi trước.',
       },
       {
         question: 'Video có quay nhà tôi không?',
@@ -186,18 +290,26 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     },
     benefitsHeadline: 'Dịch vụ chính',
     benefits: [
-      { title: 'Sửa chữa điện nước', description: 'Rò, chập, tắc — báo giá theo công + vật tư sau khảo sát.' },
+      {
+        title: 'Sửa chữa điện nước',
+        description: 'Rò, chập, tắc — báo giá theo công + vật tư sau khảo sát.',
+      },
       { title: 'Vệ sinh nhà cửa', description: 'Theo giờ hoặc trọn gói — dụng cụ mang theo.' },
-      { title: 'Bảo trì định kỳ', description: 'Gói 6 tháng — kiểm tra điện nước, nhắc lịch tự động.' },
+      {
+        title: 'Bảo trì định kỳ',
+        description: 'Gói 6 tháng — kiểm tra điện nước, nhắc lịch tự động.',
+      },
     ],
     faq: [
       {
         question: 'Giá sửa điện nước tính thế nào?',
-        answer: 'Công giờ đầu + vật tư thực tế. Bảng giá tham khảo trên web — chốt sau khảo sát, không làm khi chưa đồng ý.',
+        answer:
+          'Công giờ đầu + vật tư thực tế. Bảng giá tham khảo trên web — chốt sau khảo sát, không làm khi chưa đồng ý.',
       },
       {
         question: 'Thợ đến trong bao lâu?',
-        answer: 'Nội thành 2–4 giờ (giờ hành chính). Ca gấp tối và CN — phụ phí 20%, xác nhận khi đặt.',
+        answer:
+          'Nội thành 2–4 giờ (giờ hành chính). Ca gấp tối và CN — phụ phí 20%, xác nhận khi đặt.',
       },
       {
         question: 'Có bảo hành không?',
@@ -205,11 +317,13 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
       },
       {
         question: 'Thợ có giấy tờ không?',
-        answer: 'CMND/CCCD, thẻ nhân viên, bảo hiểm trách nhiệm — xuất trình khi vào nhà nếu bạn yêu cầu.',
+        answer:
+          'CMND/CCCD, thẻ nhân viên, bảo hiểm trách nhiệm — xuất trình khi vào nhà nếu bạn yêu cầu.',
       },
       {
         question: 'Thanh toán ra sao?',
-        answer: 'Tiền mặt, chuyển khoản, ví điện tử — sau nghiệm thu. Cọc nhỏ chỉ với gói trọn hoặc ca cuối tuần.',
+        answer:
+          'Tiền mặt, chuyển khoản, ví điện tử — sau nghiệm thu. Cọc nhỏ chỉ với gói trọn hoặc ca cuối tuần.',
       },
       {
         question: 'Hủy hoặc đổi lịch?',
@@ -249,31 +363,64 @@ const DIRECTIONS: Record<string, ServiceGoldDirectionCopy> = {
     },
     featuresHeadline: 'Khu vực phục vụ chính',
     features: [
-      { title: 'Quận 1 · 3 · 4 · 5', description: 'Trung tâm — có mặt 1–3 giờ, miễn phí di chuyển ≤ 5 km.' },
-      { title: 'Quận Bình Thạnh · Phú Nhuận · Gò Vấp', description: 'Thợ trú khu — ưu tiên ca tối cuối tuần.' },
-      { title: 'Quận 7 · 2 · Thủ Đức', description: 'Đội riêng khu Đông — gói vệ sinh căn hộ cao tầng.' },
-      { title: 'Ngoại thành', description: 'Bình Chánh, Hóc Môn — phí km báo trước, lịch hẹn sáng sớm.' },
+      {
+        title: 'Quận 1 · 3 · 4 · 5',
+        description: 'Trung tâm — có mặt 1–3 giờ, miễn phí di chuyển ≤ 5 km.',
+      },
+      {
+        title: 'Quận Bình Thạnh · Phú Nhuận · Gò Vấp',
+        description: 'Thợ trú khu — ưu tiên ca tối cuối tuần.',
+      },
+      {
+        title: 'Quận 7 · 2 · Thủ Đức',
+        description: 'Đội riêng khu Đông — gói vệ sinh căn hộ cao tầng.',
+      },
+      {
+        title: 'Ngoại thành',
+        description: 'Bình Chánh, Hóc Môn — phí km báo trước, lịch hẹn sáng sớm.',
+      },
     ],
     processHeadline: 'Luồng chọn khu vực',
     process: [
       { title: 'Chọn quận/phường', description: 'Dropdown trên form — hệ thống gợi thợ gần nhất.' },
-      { title: 'Xem bảng giá khu', description: 'Giá tham khảo + phí di chuyển — không surprise khi thợ đến.' },
-      { title: 'Chọn gói hoặc theo giờ', description: 'Basic / theo giờ / trọn gói — so sánh trước khi gửi.' },
-      { title: 'Xác nhận & dispatch', description: 'Thợ quen khu gọi trong 30 phút — chốt giờ đến.' },
+      {
+        title: 'Xem bảng giá khu',
+        description: 'Giá tham khảo + phí di chuyển — không surprise khi thợ đến.',
+      },
+      {
+        title: 'Chọn gói hoặc theo giờ',
+        description: 'Basic / theo giờ / trọn gói — so sánh trước khi gửi.',
+      },
+      {
+        title: 'Xác nhận & dispatch',
+        description: 'Thợ quen khu gọi trong 30 phút — chốt giờ đến.',
+      },
     ],
     benefitsHeadline: 'Lợi ích chọn theo khu',
     benefits: [
       { title: 'Đến nhanh hơn', description: 'Dispatch thợ trú cùng quận — không chờ từ xa.' },
       { title: 'Giá theo vùng rõ', description: 'Một số khu có gói combo — tiết kiệm phí đi lại.' },
-      { title: 'Thợ biết loại nhà', description: 'Chung cư vs nhà phố — ước lượng vật tư chính xác hơn.' },
+      {
+        title: 'Thợ biết loại nhà',
+        description: 'Chung cư vs nhà phố — ước lượng vật tư chính xác hơn.',
+      },
     ],
     galleryHeadline: 'Job theo từng quận',
     gallerySub: 'Lọc ảnh theo khu bạn chọn — tham chiếu giá và thời gian.',
     galleryItems: [
-      { title: 'Q. 1 — sửa chập văn phòng', description: 'Ca tối sau giờ — không làm gián đoạn làm việc.' },
+      {
+        title: 'Q. 1 — sửa chập văn phòng',
+        description: 'Ca tối sau giờ — không làm gián đoạn làm việc.',
+      },
       { title: 'Q. 7 — vệ sinh căn hộ', description: 'The Marina — gói 3 giờ, 2 nhân sự.' },
-      { title: 'Q. Tân Bình — thông cống', description: 'Nhà phố hẻm — xe mang máy lò xo công nghiệp.' },
-      { title: 'Q. 2 — bảo trì điện định kỳ', description: 'Chung cư cao tầng — checklist 18 điểm.' },
+      {
+        title: 'Q. Tân Bình — thông cống',
+        description: 'Nhà phố hẻm — xe mang máy lò xo công nghiệp.',
+      },
+      {
+        title: 'Q. 2 — bảo trì điện định kỳ',
+        description: 'Chung cư cao tầng — checklist 18 điểm.',
+      },
     ],
     pricingHeadline: 'Giá theo khu (tham khảo)',
     pricing: [
@@ -413,14 +560,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: ServiceGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

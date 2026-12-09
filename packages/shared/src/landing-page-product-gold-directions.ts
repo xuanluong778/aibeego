@@ -64,30 +64,60 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
     galleryHeadline: 'Unboxing & lifestyle — Aura Pro X trên thực tế',
     gallerySub: 'Ảnh chụp studio và khách hàng — tai nghe, case sạc, cáp USB-C và tips size S/M/L.',
     galleryItems: [
-      { title: 'Graphite — góc 45°', description: 'Vỏ nhám chống vân tay, logo khắc chìm, hinge gập 180°.' },
+      {
+        title: 'Graphite — góc 45°',
+        description: 'Vỏ nhám chống vân tay, logo khắc chìm, hinge gập 180°.',
+      },
       { title: 'Case sạc wireless', description: 'Qi 15W — 3 lần sạc đầy, LED báo pin 4 mức.' },
-      { title: 'Lifestyle café', description: 'ANC bật — vẫn nghe order barista, pin cả buổi làm việc.' },
+      {
+        title: 'Lifestyle café',
+        description: 'ANC bật — vẫn nghe order barista, pin cả buổi làm việc.',
+      },
       { title: 'Commute xe bus', description: 'Chế độ Transparency — nghe loa thông báo an toàn.' },
     ],
     benefitsHeadline: 'Vì sao chọn Aura Pro X',
     benefits: [
-      { title: 'ANC hybrid 40dB', description: 'Mic ngoài + trong — giảm ồn máy bay, quạt, điều hòa văn phòng.' },
-      { title: 'Pin 36 giờ tổng', description: '8h tai nghe + 28h case — sạc nhanh 10 phút nghe thêm 2 giờ.' },
-      { title: 'Multipoint Bluetooth 5.3', description: 'Laptop + điện thoại cùng lúc — chuyển cuộc gọi tự động.' },
+      {
+        title: 'ANC hybrid 40dB',
+        description: 'Mic ngoài + trong — giảm ồn máy bay, quạt, điều hòa văn phòng.',
+      },
+      {
+        title: 'Pin 36 giờ tổng',
+        description: '8h tai nghe + 28h case — sạc nhanh 10 phút nghe thêm 2 giờ.',
+      },
+      {
+        title: 'Multipoint Bluetooth 5.3',
+        description: 'Laptop + điện thoại cùng lúc — chuyển cuộc gọi tự động.',
+      },
     ],
     featuresHeadline: 'Thông số kỹ thuật',
     features: [
-      { title: 'Driver 11mm titanium', description: 'Dải tần 20Hz–40kHz — bass sâu, treble không chói.' },
+      {
+        title: 'Driver 11mm titanium',
+        description: 'Dải tần 20Hz–40kHz — bass sâu, treble không chói.',
+      },
       { title: 'IPX4 chống mồ hôi', description: 'Tập gym, đi mưa nhẹ — không ngâm nước.' },
       { title: 'App Aura EQ', description: '5 preset + tùy chỉnh — lưu profile theo thiết bị.' },
-      { title: 'Trọng lượng 5,2g/bên', description: 'Eartip memory foam — đeo 4 giờ không đau tai.' },
+      {
+        title: 'Trọng lượng 5,2g/bên',
+        description: 'Eartip memory foam — đeo 4 giờ không đau tai.',
+      },
     ],
     productHeadline: 'Biến thể đang có hàng',
     productSub: 'Chọn màu và size tips — giao từ kho TP.HCM.',
     productItems: [
-      { title: 'Aura Pro X Graphite', description: 'Màu xám than — phổ biến nhất, giao trong 24h nội thành.' },
-      { title: 'Aura Pro X Sand', description: 'Be cát — limited restock, kèm case da vegan tặng tháng này.' },
-      { title: 'Combo phụ kiện', description: 'Thêm stand sạc để bàn + tips silicone size L — giảm 15% khi mua kèm.' },
+      {
+        title: 'Aura Pro X Graphite',
+        description: 'Màu xám than — phổ biến nhất, giao trong 24h nội thành.',
+      },
+      {
+        title: 'Aura Pro X Sand',
+        description: 'Be cát — limited restock, kèm case da vegan tặng tháng này.',
+      },
+      {
+        title: 'Combo phụ kiện',
+        description: 'Thêm stand sạc để bàn + tips silicone size L — giảm 15% khi mua kèm.',
+      },
     ],
     testimonialsHeadline: 'Khách đã mua & đánh giá',
     testimonials: [
@@ -97,7 +127,8 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
         role: 'Mua Graphite · Shopee Verified',
       },
       {
-        quote: 'Case sạc wireless tiện bàn làm việc — multipoint laptop + iPhone không phải re-pair.',
+        quote:
+          'Case sạc wireless tiện bàn làm việc — multipoint laptop + iPhone không phải re-pair.',
         author: 'Chị Lan P.',
         role: 'Mua Sand · Website chính hãng',
       },
@@ -138,7 +169,8 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
       },
       {
         question: 'Thời gian giao hàng?',
-        answer: 'Nội thành TP.HCM/Hà Nội: 24–48h. Tỉnh khác: 2–4 ngày qua GHN/J&T — COD hoặc chuyển khoản.',
+        answer:
+          'Nội thành TP.HCM/Hà Nội: 24–48h. Tỉnh khác: 2–4 ngày qua GHN/J&T — COD hoặc chuyển khoản.',
       },
       {
         question: 'Chính sách đổi trả?',
@@ -188,20 +220,32 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
     ],
     benefitsHeadline: 'Điểm được khen nhiều nhất',
     benefits: [
-      { title: 'Pin trâu thực tế', description: 'Trung bình 7–8h/tai + 3 lần sạc case — khách WFH phản hồi 2 ngày/lần sạc.' },
-      { title: 'Mic gọi rõ', description: 'ENC 3 mic — review ghi nhận ít bị “tiếng quạt” khi họp ngoài trời.' },
+      {
+        title: 'Pin trâu thực tế',
+        description: 'Trung bình 7–8h/tai + 3 lần sạc case — khách WFH phản hồi 2 ngày/lần sạc.',
+      },
+      {
+        title: 'Mic gọi rõ',
+        description: 'ENC 3 mic — review ghi nhận ít bị “tiếng quạt” khi họp ngoài trời.',
+      },
       { title: 'Đeo êm lâu', description: '5,2g/bên — nhiều review nữ giới đeo 3–4h không rơi.' },
     ],
     featuresHeadline: 'Specs tóm tắt sau review',
     features: [
       { title: 'ANC 40dB', description: 'Đủ cho open office và xe máy có kính chắn gió.' },
       { title: 'Sạc nhanh', description: '10 phút = 2 giờ — review du lịch hay nhắc điểm này.' },
-      { title: 'App EQ', description: 'Khách audiophile tùy bass — preset Balanced được vote cao nhất.' },
+      {
+        title: 'App EQ',
+        description: 'Khách audiophile tùy bass — preset Balanced được vote cao nhất.',
+      },
     ],
     galleryHeadline: 'Ảnh review từ khách',
     gallerySub: 'Khách đồng ý chia sẻ — che thông tin cá nhân trên vận đơn.',
     galleryItems: [
-      { title: 'Unboxing trên bàn WFH', description: 'Review video 2 phút — đủ phụ kiện như quảng cáo.' },
+      {
+        title: 'Unboxing trên bàn WFH',
+        description: 'Review video 2 phút — đủ phụ kiện như quảng cáo.',
+      },
       { title: 'So sánh size case', description: 'Case nhỏ hơn AirPods Pro ~15% — review ví nữ.' },
       { title: 'After 100 giờ sử dụng', description: 'Không xước vỏ — ảnh chụp dưới đèn bàn.' },
       { title: 'Đi gym IPX4', description: 'Mồ hôi nhẹ OK — review khuyên không bơi.' },
@@ -276,15 +320,27 @@ const DIRECTIONS: Record<string, ProductGoldDirectionCopy> = {
     productHeadline: 'SKU nào hợp bạn?',
     productSub: 'So sánh nhanh — form đặt hàng chọn đúng biến thể.',
     productItems: [
-      { title: 'Chọn Lite nếu…', description: 'Nghe podcast, gọi Zoom — không cần ANC, budget dưới 1,5 triệu.' },
-      { title: 'Chọn Pro X nếu…', description: 'WFH + commute — cân bằng ANC, pin và giá; SKU bán chạy nhất.' },
-      { title: 'Chọn Max nếu…', description: 'Bay thường xuyên, cần adaptive ANC và pin dài nhất dòng Aura.' },
+      {
+        title: 'Chọn Lite nếu…',
+        description: 'Nghe podcast, gọi Zoom — không cần ANC, budget dưới 1,5 triệu.',
+      },
+      {
+        title: 'Chọn Pro X nếu…',
+        description: 'WFH + commute — cân bằng ANC, pin và giá; SKU bán chạy nhất.',
+      },
+      {
+        title: 'Chọn Max nếu…',
+        description: 'Bay thường xuyên, cần adaptive ANC và pin dài nhất dòng Aura.',
+      },
     ],
     featuresHeadline: 'Chi tiết so sánh specs',
     features: [
       { title: 'ANC', description: 'Lite: không · Pro X: 40dB hybrid · Max: adaptive + wind cut.' },
       { title: 'Pin (tai + case)', description: 'Lite: 6+18h · Pro X: 8+28h · Max: 10+38h.' },
-      { title: 'Trọng lượng', description: 'Lite: 4,8g · Pro X: 5,2g · Max: 5,8g (driver lớn hơn).' },
+      {
+        title: 'Trọng lượng',
+        description: 'Lite: 4,8g · Pro X: 5,2g · Max: 5,8g (driver lớn hơn).',
+      },
       { title: 'Phụ kiện kèm', description: 'Cả 3: tips S/M/L, cáp C — Max thêm stand sạc nhanh.' },
     ],
     faq: [
@@ -337,14 +393,16 @@ function patchGalleryItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: ProductGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

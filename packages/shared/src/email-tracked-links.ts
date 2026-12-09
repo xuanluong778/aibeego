@@ -18,7 +18,8 @@ export function rewriteEmailTrackedLinks(
     if (!/^https?:\/\//i.test(href)) return full;
     const dest = normalizeEmailClickUrl(href);
     const campaignId = opts?.campaignId?.trim() || '';
-    const recipientId = opts?.recipientId?.trim() || clickBase.replace(/\/$/, '').split('/').pop() || '';
+    const recipientId =
+      opts?.recipientId?.trim() || clickBase.replace(/\/$/, '').split('/').pop() || '';
     const secret = opts?.clickSignSecret?.trim() || '';
     const signed =
       campaignId && recipientId && secret

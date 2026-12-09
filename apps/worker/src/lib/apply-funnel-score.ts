@@ -1,8 +1,4 @@
-import {
-  AutomationTriggerType,
-  LeadPipelineStatus,
-  prisma,
-} from '@marketingspa/database';
+import { AutomationTriggerType, LeadPipelineStatus, prisma } from '@marketingspa/database';
 import {
   applyScoreDelta,
   detectAskPrice,
@@ -161,7 +157,8 @@ async function syncQualificationStage(
   redis?: Redis,
 ) {
   const targetId = qualification === 'SQL' ? config.sqlStageId : config.mqlStageId;
-  const fallback = qualification === 'SQL' ? LeadPipelineStatus.BOOKED : LeadPipelineStatus.QUALIFIED;
+  const fallback =
+    qualification === 'SQL' ? LeadPipelineStatus.BOOKED : LeadPipelineStatus.QUALIFIED;
   const live = await prisma.lead.findFirst({
     where: { id: leadId, organizationId },
     select: {
@@ -206,7 +203,10 @@ async function syncQualificationStage(
   }
 
   const nextStatus = (stage.legacyStatus ?? fallback) as LeadPipelineStatus;
-  if (nextStatus !== live.pipelineStatus && !shouldAdvancePipeline(live.pipelineStatus, nextStatus)) {
+  if (
+    nextStatus !== live.pipelineStatus &&
+    !shouldAdvancePipeline(live.pipelineStatus, nextStatus)
+  ) {
     return;
   }
 
@@ -380,7 +380,11 @@ export async function applyCanvasScoreDelta(input: {
         },
       })
     : null;
-  const { previous, next, delta } = applyScoreDelta(lead.score, input.points, config?.maxScore ?? 100);
+  const { previous, next, delta } = applyScoreDelta(
+    lead.score,
+    input.points,
+    config?.maxScore ?? 100,
+  );
   if (delta === 0) return { skipped: true, reason: 'noop', previous, next };
   const q = qualificationAfterScore(
     previous,

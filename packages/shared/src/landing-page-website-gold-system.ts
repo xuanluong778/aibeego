@@ -67,7 +67,9 @@ export function resolveWebsiteDirectionStandard(
 export function resolveWebsitePremiumStandard(
   architectureId: string | undefined,
 ): WebsitePremiumStandard | undefined {
-  return resolveWebsiteGoldStandard(architectureId) || resolveWebsiteDirectionStandard(architectureId);
+  return (
+    resolveWebsiteGoldStandard(architectureId) || resolveWebsiteDirectionStandard(architectureId)
+  );
 }
 
 export function isWebsiteGoldArchitecture(architectureId: string | undefined): boolean {
@@ -205,7 +207,8 @@ function websiteGoldSectionToneInner(
       if (blockType === 'Hero') return 'craft';
       if (blockType === 'Gallery' && index <= 2) return 'studio';
       if (blockType === 'Testimonials') return 'surface';
-      if (blockType === 'Guarantee' || blockType === 'LeadForm' || blockType === 'CTA') return 'accent';
+      if (blockType === 'Guarantee' || blockType === 'LeadForm' || blockType === 'CTA')
+        return 'accent';
       return even ? 'craft' : 'canvas';
     case 'package-first':
       if (blockType === 'Hero') return 'dev';

@@ -40,7 +40,10 @@ import { processOfflineConversion } from './processors/offline-conversion';
 import { processMarketingAutopilotOutcomeScan } from './processors/marketing-autopilot-outcome-scan';
 import { processMarketingAutopilotMission } from './processors/marketing-autopilot-mission';
 import { processEmailCampaignPlan } from './processors/email-campaign-plan';
-import { processEmailCampaignSend, processEmailNotOpenFollowup } from './processors/email-campaign-send';
+import {
+  processEmailCampaignSend,
+  processEmailNotOpenFollowup,
+} from './processors/email-campaign-send';
 import { processEmailCampaignScheduledScan } from './processors/email-campaign-scheduled-scan';
 import { processZaloOaTokenRefresh } from './processors/zalo-oa-token-refresh';
 
@@ -110,13 +113,7 @@ async function acquireWorkerSingleton(): Promise<void> {
   // Retry briefly so PM2 restart can take over after old process releases lock.
   const attempts = 8;
   for (let i = 0; i < attempts; i++) {
-    const ok = await redis.set(
-      WORKER_SINGLETON_KEY,
-      singletonToken,
-      'EX',
-      SINGLETON_TTL_SEC,
-      'NX',
-    );
+    const ok = await redis.set(WORKER_SINGLETON_KEY, singletonToken, 'EX', SINGLETON_TTL_SEC, 'NX');
     if (ok === 'OK') {
       singletonHeld = true;
       console.log(`[worker] singleton lock acquired → ${WORKER_SINGLETON_KEY}`);
@@ -174,7 +171,11 @@ async function start() {
   };
 
   workers.push(
-    new Worker(RAG_SOURCE_QUEUE, processRagSourceSync, { ...opts, concurrency: 1, lockDuration: 60_000 }),
+    new Worker(RAG_SOURCE_QUEUE, processRagSourceSync, {
+      ...opts,
+      concurrency: 1,
+      lockDuration: 60_000,
+    }),
     new Worker(QUEUE_NAMES.CAMPAIGN_SEND, (job) => processCampaignSend(job), opts),
     new Worker(QUEUE_NAMES.LEAD_ALERT, () => processLeadAlertScan(redis), {
       ...opts,
@@ -241,11 +242,10 @@ async function start() {
       concurrency: 2,
     }),
     // Messaging — webhook ingest + campaign plan/dispatch/send
-    new Worker(
-      QUEUE_NAMES.MESSAGING_WEBHOOK,
-      (job) => processMessagingWebhook(job, redis),
-      { ...opts, concurrency: 2 },
-    ),
+    new Worker(QUEUE_NAMES.MESSAGING_WEBHOOK, (job) => processMessagingWebhook(job, redis), {
+      ...opts,
+      concurrency: 2,
+    }),
     new Worker(
       QUEUE_NAMES.MESSAGING_CAMPAIGN_PLAN,
       (job) => processMessagingCampaignPlan(job, redis),
@@ -302,11 +302,10 @@ async function start() {
       },
     ),
     // Zalo OA auto-refresh access token (scan + per-connection refresh)
-    new Worker(
-      QUEUE_NAMES.ZALO_OA_TOKEN_REFRESH,
-      (job) => processZaloOaTokenRefresh(job),
-      { ...opts, concurrency: 2 },
-    ),
+    new Worker(QUEUE_NAMES.ZALO_OA_TOKEN_REFRESH, (job) => processZaloOaTokenRefresh(job), {
+      ...opts,
+      concurrency: 2,
+    }),
   );
 
   for (const w of workers) {
@@ -322,7 +321,9 @@ async function start() {
   console.log('🔄 Worker started — queues:');
   Object.values(QUEUE_NAMES).forEach((q) => console.log(`   • ${q}`));
   console.log(`   • heartbeat → ${WORKER_HEARTBEAT_KEY}`);
-  console.log(`   • singleton → ${WORKER_SINGLETON_KEY} (guard=${singletonEnabled() ? 'on' : 'off'})`);
+  console.log(
+    `   • singleton → ${WORKER_SINGLETON_KEY} (guard=${singletonEnabled() ? 'on' : 'off'})`,
+  );
 }
 
 start().catch((err) => {

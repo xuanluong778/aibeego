@@ -3,11 +3,7 @@
  * Data-driven; renderer reads meta.goldStandard + stamped block backgrounds.
  */
 
-export const AGENCY_GOLD_STANDARDS = [
-  'dark-direct',
-  'cream-editorial',
-  'modern-saas',
-] as const;
+export const AGENCY_GOLD_STANDARDS = ['dark-direct', 'cream-editorial', 'modern-saas'] as const;
 
 export type AgencyGoldStandard = (typeof AGENCY_GOLD_STANDARDS)[number];
 
@@ -71,7 +67,9 @@ export function resolveAgencyDirectionStandard(
 export function resolveAgencyPremiumStandard(
   architectureId: string | undefined,
 ): AgencyPremiumStandard | undefined {
-  return resolveAgencyGoldStandard(architectureId) || resolveAgencyDirectionStandard(architectureId);
+  return (
+    resolveAgencyGoldStandard(architectureId) || resolveAgencyDirectionStandard(architectureId)
+  );
 }
 
 export function isAgencyGoldArchitecture(architectureId: string | undefined): boolean {
@@ -262,7 +260,8 @@ function agencyDirectionSectionToneInner(
       if (blockType === 'Hero') return 'cream';
       if (blockType === 'Testimonials') return 'surface';
       if (blockType === 'Gallery') return 'canvas';
-      if (blockType === 'Guarantee' || blockType === 'LeadForm' || blockType === 'CTA') return 'accent';
+      if (blockType === 'Guarantee' || blockType === 'LeadForm' || blockType === 'CTA')
+        return 'accent';
       return even ? 'cream' : 'surface';
     case 'process-sprint':
       if (blockType === 'Process') return 'surface';

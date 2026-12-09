@@ -16,7 +16,10 @@ import type {
   LandingPageListItem,
   LandingPageTemplateDefinition,
 } from './landing-page-types';
-import { verifiedBackdropUrl, getVerifiedBackdropPhotoIds } from './landing-page-verified-backdrops';
+import {
+  verifiedBackdropUrl,
+  getVerifiedBackdropPhotoIds,
+} from './landing-page-verified-backdrops';
 import { COMMERCIAL_PACKS_A } from './landing-page-commercial-packs-a';
 import { COMMERCIAL_PACKS_B } from './landing-page-commercial-packs-b';
 import { COMMERCIAL_PACKS_C } from './landing-page-commercial-packs-c';
@@ -44,9 +47,15 @@ function angleOf(flowId: string): Angle {
   if (f === 'primary' || !f) return 'primary';
   if (/faq/.test(f)) return 'faq';
   if (/pric|kit|package|retainer|compare|fee|offer|plan|cost|ticket/.test(f)) return 'price';
-  if (/process|step|how|routine|roadmap|journey|timeline|build|story|work-process|engagement/.test(f))
+  if (
+    /process|step|how|routine|roadmap|journey|timeline|build|story|work-process|engagement/.test(f)
+  )
     return 'process';
-  if (/gallery|lookbook|showcase|portfolio|case|job-proof|proof|reel|video|demo|tutorial|runway|trailer|thought|visual|social/.test(f))
+  if (
+    /gallery|lookbook|showcase|portfolio|case|job-proof|proof|reel|video|demo|tutorial|runway|trailer|thought|visual|social/.test(
+      f,
+    )
+  )
     return 'proof';
   if (/form|early|booking-first|book|reserve|preorder|quick|audit/.test(f)) return 'direct';
   if (/minimal|clean|soft/.test(f)) return 'minimal';
@@ -187,7 +196,12 @@ function rewriteBlock(
       } as LandingPageBlock);
     }
     case 'Header':
-      return { ...b, headline: pack.brand, body: pack.nav.join(' | '), ctaLabel: pack.hero.cta } as LandingPageBlock;
+      return {
+        ...b,
+        headline: pack.brand,
+        body: pack.nav.join(' | '),
+        ctaLabel: pack.hero.cta,
+      } as LandingPageBlock;
     case 'Hero': {
       const c = heroCopy(pack, angle);
       return {
@@ -199,7 +213,11 @@ function rewriteBlock(
         body: undefined,
         trustPoints: pack.hero.trust,
         imageUrl: heroImage(category, variantIndex),
-        imageStyle: { ...(b as { imageStyle?: object }).imageStyle, alt: pack.heroAlt, fit: 'cover' },
+        imageStyle: {
+          ...(b as { imageStyle?: object }).imageStyle,
+          alt: pack.heroAlt,
+          fit: 'cover',
+        },
         eventDate: pack.eventMeta?.[0],
         eventTime: pack.eventMeta?.[1],
         eventFormat: pack.eventMeta?.[2],
@@ -210,7 +228,13 @@ function rewriteBlock(
         ...b,
         headline: n === 1 ? pack.benefits.h : pack.features.h,
         subheadline: n === 1 ? pack.benefits.s : pack.features.s,
-        items: itemsWithImages('ben', n === 1 ? pack.benefits.items : pack.features.items, category, variantIndex, 4),
+        items: itemsWithImages(
+          'ben',
+          n === 1 ? pack.benefits.items : pack.features.items,
+          category,
+          variantIndex,
+          4,
+        ),
       } as LandingPageBlock;
     case 'Features':
       return {
@@ -261,15 +285,25 @@ function rewriteBlock(
       return {
         ...b,
         headline: pack.faq.h,
-        items: pack.faq.items.map(([question, answer], i) => ({ id: slug('faq', i), question, answer })),
+        items: pack.faq.items.map(([question, answer], i) => ({
+          id: slug('faq', i),
+          question,
+          answer,
+        })),
       } as LandingPageBlock;
     case 'Guarantee':
-      return { ...b, headline: pack.guarantee[0], body: pack.guarantee[1], subheadline: undefined } as LandingPageBlock;
+      return {
+        ...b,
+        headline: pack.guarantee[0],
+        body: pack.guarantee[1],
+        subheadline: undefined,
+      } as LandingPageBlock;
     case 'CTA':
       return {
         ...b,
         headline: n === 1 ? pack.cta.h : 'Sẵn sàng bắt đầu?',
-        body: n === 1 ? pack.cta.b : 'Để lại thông tin, chúng tôi sẽ liên hệ lại trong giờ làm việc.',
+        body:
+          n === 1 ? pack.cta.b : 'Để lại thông tin, chúng tôi sẽ liên hệ lại trong giờ làm việc.',
         subheadline: undefined,
         ctaLabel: pack.cta.label,
         ctaUrl: '#lead-form',
@@ -285,13 +319,23 @@ function rewriteBlock(
         fields: fieldsFrom(pack.form.fields),
       } as LandingPageBlock;
     case 'Footer':
-      return { ...b, headline: pack.brand, body: pack.footer, subheadline: undefined } as LandingPageBlock;
+      return {
+        ...b,
+        headline: pack.brand,
+        body: pack.footer,
+        subheadline: undefined,
+      } as LandingPageBlock;
     default:
       return block;
   }
 }
 
-function heroBlock(pack: CommercialPack, category: string, variantIndex: number, angle: Angle): LandingPageBlock {
+function heroBlock(
+  pack: CommercialPack,
+  category: string,
+  variantIndex: number,
+  angle: Angle,
+): LandingPageBlock {
   const c = heroCopy(pack, angle);
   return {
     id: 'hero_commercial',
@@ -326,7 +370,7 @@ export function applyCommercialContent(
     hasGallery: def.spec.blocks.some((b) => b.type === 'Gallery'),
     hasHeroImageDefault: true,
   };
-  let blocks = def.spec.blocks
+  const blocks = def.spec.blocks
     .map((b) => rewriteBlock(structuredClone(b), ctx))
     .filter((b): b is LandingPageBlock => Boolean(b));
   if (!blocks.some((b) => b.type === 'Hero')) {

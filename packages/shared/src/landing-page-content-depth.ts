@@ -33,12 +33,10 @@ export function deepenBenefitPairs(
   _audience: string,
   usp: string,
 ): DetailPair[] {
-  return titles
-    .slice(0, 8)
-    .map((title, i) => ({
-      title: title.slice(0, 120),
-      description: (details?.[i] || (i === 0 ? usp : '')).slice(0, 280),
-    }));
+  return titles.slice(0, 8).map((title, i) => ({
+    title: title.slice(0, 120),
+    description: (details?.[i] || (i === 0 ? usp : '')).slice(0, 280),
+  }));
 }
 export function deepenFeaturePairs(
   titles: string[],
@@ -46,12 +44,10 @@ export function deepenFeaturePairs(
   _usp: string,
   _offer: string,
 ): DetailPair[] {
-  return titles
-    .slice(0, 8)
-    .map((title, i) => ({
-      title: title.slice(0, 120),
-      description: (details?.[i] || '').slice(0, 280),
-    }));
+  return titles.slice(0, 8).map((title, i) => ({
+    title: title.slice(0, 120),
+    description: (details?.[i] || '').slice(0, 280),
+  }));
 }
 export function deepenProcessPairs(
   _titles: string[],

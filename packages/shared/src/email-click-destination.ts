@@ -91,12 +91,7 @@ export function resolveEmailClickDestination(input: {
   const secret = (input.signSecret || '').trim();
 
   if (sig && secret) {
-    const expected = signEmailClickDestination(
-      input.recipientId,
-      input.campaignId,
-      dest,
-      secret,
-    );
+    const expected = signEmailClickDestination(input.recipientId, input.campaignId, dest, secret);
     if (signaturesEqual(sig, expected)) {
       return { ok: true, destination: dest, mode: 'signed' };
     }

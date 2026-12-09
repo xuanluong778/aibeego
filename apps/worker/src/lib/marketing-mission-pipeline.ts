@@ -14,7 +14,13 @@ import {
   type MarketingMissionStep,
   type MarketingMissionStepsMap,
 } from '@marketingspa/shared';
-type AuthUser = { id: string; organizationId: string; email?: string; name?: string; role?: string };
+type AuthUser = {
+  id: string;
+  organizationId: string;
+  email?: string;
+  name?: string;
+  role?: string;
+};
 type AdapterDraftResult = {
   externalEntityType: string;
   externalEntityId: string;
@@ -22,7 +28,8 @@ type AdapterDraftResult = {
   editUrl?: string;
   metadata?: unknown;
 };
-type MarketingAutopilotDraftType = 'CONTENT_DRAFT' | 'FUNNEL_DRAFT' | 'AUTOMATION_DRAFT' | 'CAMPAIGN_DRAFT';
+type MarketingAutopilotDraftType =
+  'CONTENT_DRAFT' | 'FUNNEL_DRAFT' | 'AUTOMATION_DRAFT' | 'CAMPAIGN_DRAFT';
 type MarketingAutopilotPlan = any;
 
 export type MissionPipelinePrisma = {
@@ -165,7 +172,7 @@ export async function runMarketingMissionPipeline(
   };
 
   let steps = asSteps(mission.stepsJson);
-  let analysis =
+  const analysis =
     (await prisma.marketingAutopilotAnalysis.findFirst({
       where: { projectId: project.id, organizationId: mission.organizationId },
       orderBy: { createdAt: 'desc' },

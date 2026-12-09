@@ -264,7 +264,12 @@ export function fallbackTemplateContent(
         ? { slotId: slot.id, status: 'ready', imageId }
         : { ...missing('Chọn ảnh từ thư viện hoặc duyệt ẩn ảnh minh họa.'), action: 'hide' };
     }
-    if (slot.blockType === 'Countdown' && slot.role === 'price' && !brief.originalPrice && brief.schedule)
+    if (
+      slot.blockType === 'Countdown' &&
+      slot.role === 'price' &&
+      !brief.originalPrice &&
+      brief.schedule
+    )
       return { slotId: slot.id, status: 'unchanged', text: slot.current };
     const plan = outline.get(slot.blockId),
       index = slot.itemIndex || 0;
@@ -471,7 +476,12 @@ export function fallbackTemplateContent(
   });
   // Missing confirmed data is offered as a separate, explicit hide operation, never applied by default.
   for (const slot of slots.filter((s) => s.kind === 'visibility' && !s.locked)) {
-    const group = slots.filter((s) => s.blockId === slot.blockId && (!slot.itemId || s.itemId === slot.itemId) && s.kind !== 'visibility');
+    const group = slots.filter(
+      (s) =>
+        s.blockId === slot.blockId &&
+        (!slot.itemId || s.itemId === slot.itemId) &&
+        s.kind !== 'visibility',
+    );
     const requiresHide = group.some(
       (s) =>
         ['curriculum', 'price', 'review', 'policy', 'schedule'].includes(s.role) &&
@@ -489,7 +499,11 @@ export function fallbackTemplateContent(
     }
   }
   const result = proposals.map((proposal) => ({ ...proposal, source: 'fallback' as const }));
-  return enforceTemplatePricingOffer(slots, brief, brief.sourceContext ? editorialFallback(slots, brief, result) : result);
+  return enforceTemplatePricingOffer(
+    slots,
+    brief,
+    brief.sourceContext ? editorialFallback(slots, brief, result) : result,
+  );
 }
 
 /** Unknown/duplicate IDs reject the response. Individual unsupported assertions get a visible diagnostic. */

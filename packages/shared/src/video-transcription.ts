@@ -135,7 +135,11 @@ export function isAllowedVideoTranscriptionHost(hostname: string): boolean {
     return true;
   }
   // Subdomains: *.facebook.com, *.tiktok.com, *.youtube.com
-  if (host.endsWith('.youtube.com') || host.endsWith('.facebook.com') || host.endsWith('.tiktok.com')) {
+  if (
+    host.endsWith('.youtube.com') ||
+    host.endsWith('.facebook.com') ||
+    host.endsWith('.tiktok.com')
+  ) {
     return true;
   }
   return false;
@@ -206,7 +210,11 @@ export function mapVideoDownloadError(
       message: `Video ${platLabel} riêng tư / bị hạn chế — chỉ xử lý nội dung công khai hoặc nội dung bạn có quyền sử dụng. Hãy tải file về máy rồi upload.`,
     };
   }
-  if (/drm|widevine|encrypted|premium.?content|copyright|geo.?restrict|not available in your country/i.test(msg)) {
+  if (
+    /drm|widevine|encrypted|premium.?content|copyright|geo.?restrict|not available in your country/i.test(
+      msg,
+    )
+  ) {
     return {
       code: 'DRM_OR_PROTECTED',
       message: `Video ${platLabel} bị bảo vệ (DRM / giới hạn khu vực) — hệ thống không hỗ trợ vượt cơ chế bảo vệ.`,
@@ -244,10 +252,7 @@ function vttCueBlockToPlainText(block: string): string {
     .map((l) => l.trim())
     .filter(
       (l) =>
-        l &&
-        !/^\d+$/.test(l) &&
-        !/-->/.test(l) &&
-        !/^(NOTE|STYLE|REGION|KIND|LANGUAGE)\b/i.test(l),
+        l && !/^\d+$/.test(l) && !/-->/.test(l) && !/^(NOTE|STYLE|REGION|KIND|LANGUAGE)\b/i.test(l),
     )
     .join(' ');
   return payload
@@ -436,7 +441,8 @@ export function assessYoutubeCaptionQuality(opts: {
   }
 
   const repetitionRatio = captionPhraseRepetitionRatio(mergedText);
-  const duration = opts.durationSeconds != null && opts.durationSeconds > 0 ? opts.durationSeconds : null;
+  const duration =
+    opts.durationSeconds != null && opts.durationSeconds > 0 ? opts.durationSeconds : null;
   const charsPerSecond = duration ? mergedChars / duration : null;
   const mergeEffective =
     naiveLineChars > 200 && mergedChars > 0 && mergedChars / naiveLineChars < 0.68;
@@ -453,7 +459,12 @@ export function assessYoutubeCaptionQuality(opts: {
     score -= 35;
     reasons.push('ROLLING_OVERLAP_ARTIFACT');
   }
-  if (naiveLineChars > 0 && mergedChars > 0 && mergedChars / naiveLineChars > 0.82 && naiveLines.length > 20) {
+  if (
+    naiveLineChars > 0 &&
+    mergedChars > 0 &&
+    mergedChars / naiveLineChars > 0.82 &&
+    naiveLines.length > 20
+  ) {
     score -= 25;
     reasons.push('MERGE_INEFFECTIVE');
   }
@@ -494,7 +505,11 @@ export function assessYoutubeCaptionQuality(opts: {
 
 /** Last cue end time in seconds, if present. */
 export function youtubeVttDurationSeconds(vtt: string): number | null {
-  const matches = [...String(vtt || '').matchAll(/(\d{2}):(\d{2}):(\d{2})\.(\d{3})\s+-->\s+(\d{2}):(\d{2}):(\d{2})\.(\d{3})/g)];
+  const matches = [
+    ...String(vtt || '').matchAll(
+      /(\d{2}):(\d{2}):(\d{2})\.(\d{3})\s+-->\s+(\d{2}):(\d{2}):(\d{2})\.(\d{3})/g,
+    ),
+  ];
   const last = matches[matches.length - 1];
   if (!last) return null;
   const h = Number(last[5]);
@@ -657,12 +672,7 @@ export function findOverlapWordCount(prev: string, next: string, maxLook = 40): 
   if (!a.length || !b.length) return 0;
   // Cap by maxLook and 50% of next length — enough for ~8s speech overlap (~15–25 words)
   // without wiping the bulk of a multi-minute chunk.
-  const hardCap = Math.min(
-    maxLook,
-    a.length,
-    b.length,
-    Math.max(2, Math.floor(b.length * 0.5)),
-  );
+  const hardCap = Math.min(maxLook, a.length, b.length, Math.max(2, Math.floor(b.length * 0.5)));
   if (hardCap < 2) return 0;
   for (let k = hardCap; k >= 4; k--) {
     let ok = true;
@@ -1126,7 +1136,12 @@ export function classifyVideoSourceUrl(url: string): {
     return { ok: true, sourceType: 'facebook', platform: 'facebook' };
   }
 
-  if (host === 'tiktok.com' || host === 'm.tiktok.com' || host === 'vm.tiktok.com' || host.endsWith('.tiktok.com')) {
+  if (
+    host === 'tiktok.com' ||
+    host === 'm.tiktok.com' ||
+    host === 'vm.tiktok.com' ||
+    host.endsWith('.tiktok.com')
+  ) {
     return { ok: true, sourceType: 'tiktok', platform: 'tiktok' };
   }
 

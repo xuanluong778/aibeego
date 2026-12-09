@@ -77,7 +77,12 @@ type LooseMetrics = {
     cpl?: number | null;
     roas?: number | null;
   };
-  email?: { openRate?: number | null; clickRate?: number | null; sent?: number | null; campaigns?: number | null };
+  email?: {
+    openRate?: number | null;
+    clickRate?: number | null;
+    sent?: number | null;
+    campaigns?: number | null;
+  };
   chatbot?: { leadsCaptured?: number | null };
   funnel?: { leadsInFunnel?: number | null; activeFunnels?: number | null };
   campaigns?: { messagingSent?: number | null };
@@ -120,7 +125,8 @@ export function extractOutcomeMetrics(
     chatbotLeadsCaptured: metrics?.chatbot?.leadsCaptured ?? null,
     funnelLeadsInFunnel: funnelLeads,
     funnelConversionRate: funnelConv,
-    crmConversionRate: metrics?.crm?.conversionRate ?? metrics?.conversion?.leadToBookingRate ?? null,
+    crmConversionRate:
+      metrics?.crm?.conversionRate ?? metrics?.conversion?.leadToBookingRate ?? null,
     emailSent: metrics?.email?.sent ?? null,
     messagingSent: metrics?.campaigns?.messagingSent ?? null,
     adsSpend: spend,
@@ -197,10 +203,7 @@ export function computeOutcome(
   return {
     verdict,
     deltas,
-    notes: [
-      `So sánh ${comparable.length} metric có dữ liệu: +${improved} / -${declined}`,
-      CAVEAT,
-    ],
+    notes: [`So sánh ${comparable.length} metric có dữ liệu: +${improved} / -${declined}`, CAVEAT],
     correlationOnly: true,
     caveat: CAVEAT,
   };
@@ -216,9 +219,7 @@ export function normalizeLearningKey(raw: string): string {
     .slice(0, 120);
 }
 
-export function buildPlannerBusinessLearningsPayload(
-  items: BusinessLearningPlannerItem[],
-): {
+export function buildPlannerBusinessLearningsPayload(items: BusinessLearningPlannerItem[]): {
   disclaimer: string;
   learnings: BusinessLearningPlannerItem[];
 } {

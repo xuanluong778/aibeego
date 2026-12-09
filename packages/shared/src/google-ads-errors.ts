@@ -56,7 +56,10 @@ function extractAdsErrorCode(details: GoogleAdsFailureDetail[] | undefined): str
   return null;
 }
 
-function extractAdsMessage(details: GoogleAdsFailureDetail[] | undefined, fallback: string): string {
+function extractAdsMessage(
+  details: GoogleAdsFailureDetail[] | undefined,
+  fallback: string,
+): string {
   for (const d of details ?? []) {
     for (const err of d.errors ?? []) {
       if (err.message?.trim()) return err.message.trim();
@@ -109,7 +112,8 @@ export function guidanceForGoogleAdsErrorCode(
   ) {
     return {
       classification: 'two_factor',
-      guidance: 'Bật xác minh 2 bước (2FA) trên tài khoản Google dùng để kết nối, rồi Kết nối lại Google.',
+      guidance:
+        'Bật xác minh 2 bước (2FA) trên tài khoản Google dùng để kết nối, rồi Kết nối lại Google.',
     };
   }
 
@@ -129,12 +133,14 @@ export function guidanceForGoogleAdsErrorCode(
     case 'CUSTOMER_NOT_ENABLED':
       return {
         classification: 'customer',
-        guidance: 'Tài khoản Google Ads chưa được kích hoạt (Customer not enabled). Mở Google Ads và hoàn tất kích hoạt tài khoản.',
+        guidance:
+          'Tài khoản Google Ads chưa được kích hoạt (Customer not enabled). Mở Google Ads và hoàn tất kích hoạt tài khoản.',
       };
     case 'CUSTOMER_NOT_FOUND':
       return {
         classification: 'customer',
-        guidance: 'Không tìm thấy customer ID. Kiểm tra lại ID (chỉ số, bỏ dấu -) và quyền truy cập.',
+        guidance:
+          'Không tìm thấy customer ID. Kiểm tra lại ID (chỉ số, bỏ dấu -) và quyền truy cập.',
       };
     case 'DEVELOPER_TOKEN_NOT_APPROVED':
       return {
@@ -151,7 +157,8 @@ export function guidanceForGoogleAdsErrorCode(
     case 'DEVELOPER_TOKEN_INVALID':
       return {
         classification: 'developer_token',
-        guidance: 'Developer token không hợp lệ. Kiểm tra GOOGLE_ADS_DEVELOPER_TOKEN trong API Center của MCC.',
+        guidance:
+          'Developer token không hợp lệ. Kiểm tra GOOGLE_ADS_DEVELOPER_TOKEN trong API Center của MCC.',
       };
     case 'OAUTH_TOKEN_INVALID':
     case 'OAUTH_TOKEN_EXPIRED':
@@ -163,7 +170,8 @@ export function guidanceForGoogleAdsErrorCode(
     case 'AUTHORIZATION_ERROR':
       return {
         classification: 'permission',
-        guidance: 'Lỗi ủy quyền Google Ads. Kết nối lại Google với scope adwords và kiểm tra quyền trên MCC/customer.',
+        guidance:
+          'Lỗi ủy quyền Google Ads. Kết nối lại Google với scope adwords và kiểm tra quyền trên MCC/customer.',
       };
     default:
       break;
@@ -172,7 +180,8 @@ export function guidanceForGoogleAdsErrorCode(
   if (httpStatus === 401 || rpc === 'UNAUTHENTICATED') {
     return {
       classification: 'auth',
-      guidance: 'Chưa xác thực Google Ads. Kết nối lại Google với scope https://www.googleapis.com/auth/adwords.',
+      guidance:
+        'Chưa xác thực Google Ads. Kết nối lại Google với scope https://www.googleapis.com/auth/adwords.',
     };
   }
   if (httpStatus === 429 || rpc === 'RESOURCE_EXHAUSTED') {
@@ -198,7 +207,8 @@ export function guidanceForGoogleAdsErrorCode(
 
   return {
     classification: 'other',
-    guidance: 'Xem mã lỗi Google Ads bên dưới; nếu cần, Kết nối lại Google hoặc kiểm tra developer token / quyền tài khoản.',
+    guidance:
+      'Xem mã lỗi Google Ads bên dưới; nếu cần, Kết nối lại Google hoặc kiểm tra developer token / quyền tài khoản.',
   };
 }
 

@@ -89,7 +89,10 @@ export function detectConsultantIntents(prompt: string): FunnelConsultantIntent[
   if (/đổi\s*offer|doi\s*offer|thay\s*offer|đổi\s*ưu\s*đãi|offer\s*mới/.test(p)) {
     found.push('CHANGE_OFFER');
   }
-  if (/không\s*giảm\s*giá|khong\s*giam\s*gia|no\s*discount|bỏ\s*giảm\s*giá|không\s*% /.test(p) || /không giảm giá/.test(p)) {
+  if (
+    /không\s*giảm\s*giá|khong\s*giam\s*gia|no\s*discount|bỏ\s*giảm\s*giá|không\s*% /.test(p) ||
+    /không giảm giá/.test(p)
+  ) {
     found.push('NO_DISCOUNT');
   }
   if (/messenger|facebook\s*msg|inbox\s*fb/.test(p)) found.push('ADD_MESSENGER');
@@ -207,7 +210,10 @@ function stripDiscount(text: string, fallback: string): string {
 function extractQuotedOrRest(prompt: string, intentPhrase: RegExp): string | null {
   const quoted = prompt.match(/[«"“']([^"'”»]{8,280})[»"”']/);
   if (quoted?.[1]) return quoted[1].trim().slice(0, 300);
-  const rest = prompt.replace(intentPhrase, '').replace(/^[:\-–]\s*/, '').trim();
+  const rest = prompt
+    .replace(intentPhrase, '')
+    .replace(/^[:\-–]\s*/, '')
+    .trim();
   return rest.length >= 8 ? rest.slice(0, 300) : null;
 }
 
@@ -231,7 +237,8 @@ export function applyConsultantIntent(
 ): { spec: FunnelCompleteSpec; changes: string[] } {
   const spec = cloneFunnelSpec(input);
   const changes: string[] = [];
-  const landing = spec.nodes.find((n) => n.type === 'LANDING') ?? spec.nodes.find((n) => n.type === 'TRAFFIC');
+  const landing =
+    spec.nodes.find((n) => n.type === 'LANDING') ?? spec.nodes.find((n) => n.type === 'TRAFFIC');
   const form = spec.nodes.find((n) => n.type === 'FORM');
 
   switch (intent) {
@@ -308,7 +315,12 @@ export function applyConsultantIntent(
         changes.push('Thêm automation Messenger');
       }
       const traffic = spec.nodes.find((n) => n.type === 'TRAFFIC');
-      if (traffic && !String(traffic.meta?.channel ?? '').toLowerCase().includes('messenger')) {
+      if (
+        traffic &&
+        !String(traffic.meta?.channel ?? '')
+          .toLowerCase()
+          .includes('messenger')
+      ) {
         traffic.meta = { ...(traffic.meta ?? {}), channel: 'messenger' };
         changes.push('Gắn kênh Messenger trên node TRAFFIC');
       }
@@ -336,13 +348,7 @@ export function applyConsultantIntent(
       spec.remarketing = rm;
       const goal = spec.nodes.find((n) => n.type === 'GOAL') ?? form;
       changes.push(
-        ...addNodeIfMissing(
-          spec,
-          'RETARGET',
-          'consult_retarget',
-          'Remarketing ads',
-          goal?.id,
-        ),
+        ...addNodeIfMissing(spec, 'RETARGET', 'consult_retarget', 'Remarketing ads', goal?.id),
       );
       if (!changes.length) changes.push('Remarketing đã cấu hình');
       break;

@@ -46,9 +46,13 @@ export const marketingAutopilotPlannerV3OutputSchema = marketingAutopilotPlanner
     schemaVersion: z.enum(['marketing-autopilot-planner.v2', 'marketing-autopilot-planner.v3']),
   });
 
-export type MarketingAutopilotPlannerV3Output = z.infer<typeof marketingAutopilotPlannerV3OutputSchema>;
+export type MarketingAutopilotPlannerV3Output = z.infer<
+  typeof marketingAutopilotPlannerV3OutputSchema
+>;
 
-export function parseMarketingAutopilotPlannerV3Output(raw: unknown): MarketingAutopilotPlannerV3Output {
+export function parseMarketingAutopilotPlannerV3Output(
+  raw: unknown,
+): MarketingAutopilotPlannerV3Output {
   const parsed = marketingAutopilotPlannerV3OutputSchema.safeParse(raw);
   if (parsed.success) return parsed.data;
   // Fallback: parse as V2 then retag
@@ -117,7 +121,8 @@ export function runPlannerV3GroundedCritic(
 
   if (followUpBroken || convLow) {
     for (const action of plan.nextBestActions ?? []) {
-      const text = `${action.title ?? ''} ${action.whyNow ?? ''} ${action.recommendation?.reason ?? ''}`.toLowerCase();
+      const text =
+        `${action.title ?? ''} ${action.whyNow ?? ''} ${action.recommendation?.reason ?? ''}`.toLowerCase();
       if (/(scale|tăng)\s*ads|tăng ngân sách ads|boost ads/.test(text)) {
         issues.push('Không đề xuất scale Ads khi follow-up/funnel đang lỗi');
       }

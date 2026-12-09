@@ -51,14 +51,16 @@ const DIRECTIONS: Record<string, ConsultingGoldDirectionCopy> = {
       },
       {
         title: 'Knowledge transfer',
-        description: 'Playbook, template, train-the-trainer — không phụ thuộc consultant vĩnh viễn.',
+        description:
+          'Playbook, template, train-the-trainer — không phụ thuộc consultant vĩnh viễn.',
       },
     ],
     featuresHeadline: 'Deliverable mỗi phase',
     features: [
       {
         title: 'Diagnostic report',
-        description: 'Findings, root cause, prioritized initiative — 15–25 trang executive summary.',
+        description:
+          'Findings, root cause, prioritized initiative — 15–25 trang executive summary.',
       },
       {
         title: 'Roadmap & business case',
@@ -115,8 +117,7 @@ const DIRECTIONS: Record<string, ConsultingGoldDirectionCopy> = {
         role: 'CEO · Logistics · 600 nhân sự',
       },
       {
-        quote:
-          'Before/after metric trong gallery — board không hỏi lại “firm này làm gì được”.',
+        quote: 'Before/after metric trong gallery — board không hỏi lại “firm này làm gì được”.',
         author: 'Sarah L.',
         role: 'CFO · Regional FMCG',
       },
@@ -223,15 +224,18 @@ const DIRECTIONS: Record<string, ConsultingGoldDirectionCopy> = {
       },
       {
         question: 'Conflict of interest?',
-        answer: 'Không advise 2 direct competitor cùng workstream — disclose relationship trước ký.',
+        answer:
+          'Không advise 2 direct competitor cùng workstream — disclose relationship trước ký.',
       },
       {
         question: 'Ai sở hữu IP deliverable?',
-        answer: 'Client owns final work product — firm giữ generic methodology, không client-specific data.',
+        answer:
+          'Client owns final work product — firm giữ generic methodology, không client-specific data.',
       },
       {
         question: 'Cancel policy?',
-        answer: '30 ngày notice retainer — project theo milestone đã ký, không refund phase hoàn thành.',
+        answer:
+          '30 ngày notice retainer — project theo milestone đã ký, không refund phase hoàn thành.',
       },
       {
         question: 'Có bán software không?',
@@ -354,7 +358,10 @@ const DIRECTIONS: Record<string, ConsultingGoldDirectionCopy> = {
     ],
     processHeadline: 'Brief đến proposal',
     process: [
-      { title: 'Submit brief', description: 'Form 3 phút — problem, industry, timeline, budget range.' },
+      {
+        title: 'Submit brief',
+        description: 'Form 3 phút — problem, industry, timeline, budget range.',
+      },
       { title: 'Fit review', description: 'Partner desk 24h — pass hoặc redirect rõ.' },
       { title: 'Teaser proposal', description: 'Approach, ballpark, 2 case — 48h.' },
       { title: 'Discovery & SOW', description: 'Call optional — SOW 1 trang nếu proceed.' },
@@ -362,14 +369,12 @@ const DIRECTIONS: Record<string, ConsultingGoldDirectionCopy> = {
     testimonialsHeadline: 'Brief sớm — proposal nhanh',
     testimonials: [
       {
-        quote:
-          'Gửi brief thứ Sáu — thứ Hai có approach note và range. Board approve tuần sau.',
+        quote: 'Gửi brief thứ Sáu — thứ Hai có approach note và range. Board approve tuần sau.',
         author: 'COO',
         role: 'Industrial group · 400 nhân sự',
       },
       {
-        quote:
-          'Form ngắn, không bắt call 60 phút trước — đúng intent khi search advisory firm.',
+        quote: 'Form ngắn, không bắt call 60 phút trước — đúng intent khi search advisory firm.',
         author: 'Strategy Director',
         role: 'Fintech · Series C',
       },
@@ -426,14 +431,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: ConsultingGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

@@ -55,11 +55,7 @@ export type ArchitectureSection = LandingPageBlock['type'];
 export type HeroVariant = LegacyArchitectureHeroVariant;
 
 export type FormPlacement =
-  | 'hero_adjacent'
-  | 'mid'
-  | 'late'
-  | 'early_after_hero'
-  | 'final_before_footer';
+  'hero_adjacent' | 'mid' | 'late' | 'early_after_hero' | 'final_before_footer';
 
 export type { CtaStrategy } from './landing-page-cta-copy';
 
@@ -231,10 +227,7 @@ export function architectureVariantToRecipe(
 }
 
 /** Industry conversion DNA — primary architecture (variant 0) + 9 structural siblings. */
-const RAW_CATEGORY_ARCHITECTURES: Record<
-  LandingPageCategory,
-  CategoryArchitectureVariant[]
-> = {
+const RAW_CATEGORY_ARCHITECTURES: Record<LandingPageCategory, CategoryArchitectureVariant[]> = {
   seo: [
     v(0, {
       architectureId: 'seo_audit_kpi',
@@ -1096,7 +1089,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'clinic_trust_cert',
       descriptionHint: 'Chứng chỉ & cam kết trước đặt lịch',
       heroVariant: 'centered',
-      sectionSequence: ['Hero', 'Guarantee', 'Speaker', 'Benefits', 'Testimonials', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'Guarantee',
+        'Speaker',
+        'Benefits',
+        'Testimonials',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'booking',
       formPlacement: 'late',
       proofType: 'certificate',
@@ -1255,7 +1257,15 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'clinic_faq_care',
       descriptionHint: 'FAQ chăm sóc + cam kết',
       heroVariant: 'centered',
-      sectionSequence: ['Hero', 'Benefits', 'FAQ', 'Guarantee', 'Testimonials', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'Benefits',
+        'FAQ',
+        'Guarantee',
+        'Testimonials',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'consult',
       formPlacement: 'final_before_footer',
       proofType: 'reviews',
@@ -1279,7 +1289,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'clinic_nav_services',
       descriptionHint: 'Header dịch vụ phòng khám',
       heroVariant: 'split',
-      sectionSequence: ['Header', 'Hero', 'Features', 'Speaker', 'Gallery', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Header',
+        'Hero',
+        'Features',
+        'Speaker',
+        'Gallery',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'booking',
       formPlacement: 'late',
       proofType: 'speaker',
@@ -1304,7 +1323,15 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'clinic_early_booking',
       descriptionHint: 'Form đặt lịch ngay sau hero',
       heroVariant: 'form_embed',
-      sectionSequence: ['Hero', 'LeadForm', 'Speaker', 'Benefits', 'Gallery', 'Guarantee', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'LeadForm',
+        'Speaker',
+        'Benefits',
+        'Gallery',
+        'Guarantee',
+        'Footer',
+      ],
       ctaStrategy: 'booking',
       formPlacement: 'early_after_hero',
       proofType: 'before_after',
@@ -1359,7 +1386,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       designFamily: 'luxury',
       conversionGoal: 'booking',
       heroVariant: 'minimal',
-      sectionSequence: ['Hero', 'Features', 'Process', 'Gallery', 'Testimonials', 'CTA', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'Features',
+        'Process',
+        'Gallery',
+        'Testimonials',
+        'CTA',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'booking',
       formPlacement: 'late',
       proofType: 'reviews',
@@ -1480,7 +1516,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       designFamily: 'organic',
       conversionGoal: 'lead',
       heroVariant: 'portrait',
-      sectionSequence: ['Hero', 'Process', 'Benefits', 'Gallery', 'Testimonials', 'CTA', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'Process',
+        'Benefits',
+        'Gallery',
+        'Testimonials',
+        'CTA',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'consult',
       formPlacement: 'late',
       proofType: 'before_after',
@@ -1548,7 +1593,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       designFamily: 'conversion',
       conversionGoal: 'booking',
       heroVariant: 'form_embed',
-      sectionSequence: ['Hero', 'LeadForm', 'Features', 'Guarantee', 'FAQ', 'Testimonials', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'LeadForm',
+        'Features',
+        'Guarantee',
+        'FAQ',
+        'Testimonials',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'booking',
       formPlacement: 'early_after_hero',
       proofType: 'certificate',
@@ -1679,7 +1733,15 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'course_enroll_path',
       descriptionHint: 'Instructor → outcome → curriculum → bonus → pricing → enroll',
       heroVariant: 'portrait',
-      sectionSequence: ['Speaker', 'Benefits', 'Process', 'Features', 'Pricing', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Speaker',
+        'Benefits',
+        'Process',
+        'Features',
+        'Pricing',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'enroll',
       formPlacement: 'final_before_footer',
       proofType: 'speaker',
@@ -1692,7 +1754,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'course_outcome_trust',
       descriptionHint: 'Outcome + social proof trước enroll',
       heroVariant: 'centered',
-      sectionSequence: ['Hero', 'Benefits', 'Testimonials', 'Speaker', 'Guarantee', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'Benefits',
+        'Testimonials',
+        'Speaker',
+        'Guarantee',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'enroll',
       formPlacement: 'late',
       proofType: 'reviews',
@@ -1731,7 +1802,15 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'course_gallery_students',
       descriptionHint: 'Gallery học viên / kết quả',
       heroVariant: 'visual_first',
-      sectionSequence: ['Gallery', 'Hero', 'Benefits', 'Pricing', 'Testimonials', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Gallery',
+        'Hero',
+        'Benefits',
+        'Pricing',
+        'Testimonials',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'enroll',
       formPlacement: 'final_before_footer',
       proofType: 'reviews',
@@ -1770,7 +1849,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'course_nav_modules',
       descriptionHint: 'Header modules + split',
       heroVariant: 'split',
-      sectionSequence: ['Header', 'Hero', 'Process', 'Benefits', 'Pricing', 'CTA', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Header',
+        'Hero',
+        'Process',
+        'Benefits',
+        'Pricing',
+        'CTA',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'enroll',
       formPlacement: 'late',
       proofType: 'none',
@@ -2660,7 +2748,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'restaurant_chef_trust',
       descriptionHint: 'Chef / reviews trước đặt bàn',
       heroVariant: 'portrait',
-      sectionSequence: ['Speaker', 'Hero', 'Testimonials', 'Gallery', 'Guarantee', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Speaker',
+        'Hero',
+        'Testimonials',
+        'Gallery',
+        'Guarantee',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'reserve',
       formPlacement: 'late',
       proofType: 'reviews',
@@ -2738,7 +2835,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'restaurant_nav_menu',
       descriptionHint: 'Header menu + split',
       heroVariant: 'split',
-      sectionSequence: ['Header', 'Hero', 'Gallery', 'Product', 'Process', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Header',
+        'Hero',
+        'Gallery',
+        'Product',
+        'Process',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'reserve',
       formPlacement: 'late',
       proofType: 'menu',
@@ -2780,7 +2886,15 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'realestate_viewing',
       descriptionHint: 'Gallery → specs → amenities → map → legal → viewing form',
       heroVariant: 'visual_first',
-      sectionSequence: ['Gallery', 'Features', 'Benefits', 'Process', 'Guarantee', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Gallery',
+        'Features',
+        'Benefits',
+        'Process',
+        'Guarantee',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'viewing',
       formPlacement: 'final_before_footer',
       proofType: 'amenities',
@@ -2793,7 +2907,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'realestate_trust_legal',
       descriptionHint: 'Legal & trust trước xem nhà',
       heroVariant: 'centered',
-      sectionSequence: ['Hero', 'Guarantee', 'Features', 'Testimonials', 'Benefits', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'Guarantee',
+        'Features',
+        'Testimonials',
+        'Benefits',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'viewing',
       formPlacement: 'late',
       proofType: 'certificate',
@@ -2859,7 +2982,15 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'realestate_faq_legal',
       descriptionHint: 'FAQ pháp lý dày',
       heroVariant: 'centered',
-      sectionSequence: ['Hero', 'Features', 'FAQ', 'Guarantee', 'Testimonials', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'Features',
+        'FAQ',
+        'Guarantee',
+        'Testimonials',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'viewing',
       conversionGoal: 'lead',
       formPlacement: 'final_before_footer',
@@ -2873,7 +3004,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'realestate_nav_project',
       descriptionHint: 'Nav dự án + split',
       heroVariant: 'split',
-      sectionSequence: ['Header', 'Hero', 'Gallery', 'Benefits', 'Pricing', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Header',
+        'Hero',
+        'Gallery',
+        'Benefits',
+        'Pricing',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'viewing',
       formPlacement: 'late',
       proofType: 'amenities',
@@ -2915,7 +3055,17 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'webinar_register_path',
       descriptionHint: 'Speaker → agenda → benefits → countdown → registration',
       heroVariant: 'countdown',
-      sectionSequence: ['Header', 'Hero', 'Speaker', 'Process', 'Benefits', 'CTA', 'LeadForm', 'FAQ', 'Footer'],
+      sectionSequence: [
+        'Header',
+        'Hero',
+        'Speaker',
+        'Process',
+        'Benefits',
+        'CTA',
+        'LeadForm',
+        'FAQ',
+        'Footer',
+      ],
       ctaStrategy: 'register',
       formPlacement: 'late',
       proofType: 'speaker',
@@ -2928,7 +3078,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'webinar_trust_speaker',
       descriptionHint: 'Speaker trust trước đăng ký',
       heroVariant: 'portrait',
-      sectionSequence: ['Speaker', 'Hero', 'Testimonials', 'Benefits', 'Guarantee', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Speaker',
+        'Hero',
+        'Testimonials',
+        'Benefits',
+        'Guarantee',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'register',
       formPlacement: 'late',
       proofType: 'speaker',
@@ -3006,7 +3165,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'webinar_nav_event',
       descriptionHint: 'Event nav + split',
       heroVariant: 'split',
-      sectionSequence: ['Header', 'Hero', 'Benefits', 'Speaker', 'Process', 'CTA', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Header',
+        'Hero',
+        'Benefits',
+        'Speaker',
+        'Process',
+        'CTA',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'register',
       formPlacement: 'late',
       proofType: 'speaker',
@@ -4696,7 +4864,15 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'coaching_enroll',
       descriptionHint: 'Coach → outcome → method → proof → pricing → enroll',
       heroVariant: 'portrait',
-      sectionSequence: ['Speaker', 'Benefits', 'Process', 'Testimonials', 'Pricing', 'LeadForm', 'Footer'],
+      sectionSequence: [
+        'Speaker',
+        'Benefits',
+        'Process',
+        'Testimonials',
+        'Pricing',
+        'LeadForm',
+        'Footer',
+      ],
       ctaStrategy: 'enroll',
       formPlacement: 'final_before_footer',
       proofType: 'speaker',
@@ -4709,7 +4885,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'coaching_trust_results',
       descriptionHint: 'Results trust',
       heroVariant: 'centered',
-      sectionSequence: ['Hero', 'Testimonials', 'Speaker', 'Guarantee', 'Benefits', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'Testimonials',
+        'Speaker',
+        'Guarantee',
+        'Benefits',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'enroll',
       conversionGoal: 'signup',
       formPlacement: 'late',
@@ -4790,7 +4975,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'coaching_nav',
       descriptionHint: 'Program nav',
       heroVariant: 'split',
-      sectionSequence: ['Header', 'Hero', 'Speaker', 'Features', 'Pricing', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Header',
+        'Hero',
+        'Speaker',
+        'Features',
+        'Pricing',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'enroll',
       formPlacement: 'late',
       proofType: 'speaker',
@@ -5517,7 +5711,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'demo_trust',
       descriptionHint: 'Trust before demo',
       heroVariant: 'split',
-      sectionSequence: ['Header', 'Hero', 'Testimonials', 'Features', 'Guarantee', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Header',
+        'Hero',
+        'Testimonials',
+        'Features',
+        'Guarantee',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'demo',
       formPlacement: 'late',
       proofType: 'reviews',
@@ -5595,7 +5798,16 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'demo_nav',
       descriptionHint: 'Product nav demo',
       heroVariant: 'split',
-      sectionSequence: ['Header', 'Hero', 'Features', 'Benefits', 'Pricing', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Header',
+        'Hero',
+        'Features',
+        'Benefits',
+        'Pricing',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'demo',
       formPlacement: 'late',
       proofType: 'none',
@@ -5650,7 +5862,15 @@ const RAW_CATEGORY_ARCHITECTURES: Record<
       architectureId: 'leadmagnet_trust',
       descriptionHint: 'Trust then capture',
       heroVariant: 'centered',
-      sectionSequence: ['Hero', 'Testimonials', 'Benefits', 'Guarantee', 'LeadForm', 'CTA', 'Footer'],
+      sectionSequence: [
+        'Hero',
+        'Testimonials',
+        'Benefits',
+        'Guarantee',
+        'LeadForm',
+        'CTA',
+        'Footer',
+      ],
       ctaStrategy: 'download',
       formPlacement: 'late',
       proofType: 'reviews',
@@ -5889,9 +6109,11 @@ function tuneHeroForArchitecture(
       eventDate: (base as { eventDate?: string }).eventDate || 'Thứ 5 · tuần này',
       eventTime: (base as { eventTime?: string }).eventTime || '19:30 – 21:00',
       eventFormat: (base as { eventFormat?: string }).eventFormat || 'Online · Zoom',
-      trustPoints:
-        (base as { trustPoints?: string[] }).trustPoints ||
-        ['Framework áp dụng ngay', 'Case study thực tế', 'Tài liệu kèm theo'],
+      trustPoints: (base as { trustPoints?: string[] }).trustPoints || [
+        'Framework áp dụng ngay',
+        'Case study thực tế',
+        'Tài liệu kèm theo',
+      ],
     };
   }
 
@@ -6015,7 +6237,8 @@ const BATCH1_TESTIMONIAL_FALLBACKS: Record<
   ],
   website: [
     {
-      quote: 'Site Next.js ship đúng timeline — staging review mỗi tuần, không surprise cuối dự án.',
+      quote:
+        'Site Next.js ship đúng timeline — staging review mỗi tuần, không surprise cuối dự án.',
       author: 'Product Lead',
       role: 'Startup fintech',
     },
@@ -6231,22 +6454,31 @@ const BATCH2_TESTIMONIAL_FALLBACKS: Record<
   ],
 };
 
-const BATCH2_PRODUCT_FALLBACKS: Record<
-  string,
-  Array<{ title: string; description: string }>
-> = {
+const BATCH2_PRODUCT_FALLBACKS: Record<string, Array<{ title: string; description: string }>> = {
   product: [
-    { title: 'Hero shot — góc chính diện', description: 'Ảnh sản phẩm studio, nền sạch — thay bằng SKU thật.' },
-    { title: 'Chi tiết chất liệu / finish', description: 'Macro texture — giúp khách hình dung trước khi mua.' },
+    {
+      title: 'Hero shot — góc chính diện',
+      description: 'Ảnh sản phẩm studio, nền sạch — thay bằng SKU thật.',
+    },
+    {
+      title: 'Chi tiết chất liệu / finish',
+      description: 'Macro texture — giúp khách hình dung trước khi mua.',
+    },
     { title: 'Lifestyle in-use', description: 'Bối cảnh sử dụng thực tế — không stock generic.' },
   ],
   fashion: [
-    { title: 'Full look — front', description: 'Lookbook editorial — fit và silhouette rõ trên model.' },
+    {
+      title: 'Full look — front',
+      description: 'Lookbook editorial — fit và silhouette rõ trên model.',
+    },
     { title: 'Fabric & detail', description: 'Cận cảnh vải, đường may, care label.' },
     { title: 'Street style / campaign', description: 'Ảnh campaign drop — limited run visual.' },
   ],
   cosmetics: [
-    { title: 'Before / after glow', description: 'Kết quả thực tế — đã che thông tin khi cần, không filter quá.' },
+    {
+      title: 'Before / after glow',
+      description: 'Kết quả thực tế — đã che thông tin khi cần, không filter quá.',
+    },
     { title: 'Texture swatch', description: 'Swatch trên da — finish và màu chân thực.' },
     { title: 'Routine flat lay', description: 'Bố cục kit / routine — packaging và thứ tự AM/PM.' },
   ],
@@ -6280,7 +6512,9 @@ function isPlaceholderProductItem(item: {
   return false;
 }
 
-function resolveTestimonialFallbacks(category: string): Array<{ quote: string; author: string; role: string }> {
+function resolveTestimonialFallbacks(
+  category: string,
+): Array<{ quote: string; author: string; role: string }> {
   return (
     BATCH1_TESTIMONIAL_FALLBACKS[category] ||
     BATCH2_TESTIMONIAL_FALLBACKS[category] ||
@@ -6321,14 +6555,18 @@ function patchGlobalTestimonialPlaceholders(
 function isPlaceholderListItem(item: { title?: string; description?: string }): boolean {
   const blob = `${item.title || ''} ${item.description || ''}`;
   if (!blob.trim()) return true;
-  if (/^USP \d+$|^Lợi ích \d+$|^Benefit \d+$|^Mục \d+$/i.test((item.title || '').trim())) return true;
+  if (/^USP \d+$|^Lợi ích \d+$|^Benefit \d+$|^Mục \d+$/i.test((item.title || '').trim()))
+    return true;
   if (/Mô tả ngắn|thay bằng nội dung thật|Builder/i.test(blob)) return true;
   return false;
 }
 
 const GLOBAL_LIST_FALLBACKS: Array<{ title: string; description: string }> = [
   { title: 'Cam kết chất lượng', description: 'Quy trình chuẩn, minh bạch từng bước triển khai.' },
-  { title: 'Phản hồi nhanh', description: 'Team hỗ trợ trong giờ làm việc — lead không bị bỏ quên.' },
+  {
+    title: 'Phản hồi nhanh',
+    description: 'Team hỗ trợ trong giờ làm việc — lead không bị bỏ quên.',
+  },
   { title: 'Kết quả đo được', description: 'KPI và milestone rõ trước khi bắt đầu hợp tác.' },
   { title: 'Minh bạch chi phí', description: 'Báo giá và phạm vi công việc rõ — không phí ẩn.' },
 ];
@@ -6442,9 +6680,21 @@ export function buildBlocksFromArchitecture(input: {
               spacing: 'md',
               headline: 'Lợi ích nổi bật',
               items: [
-                { id: uid('b', 1), title: 'Tiết kiệm thời gian', description: 'Quy trình gọn — giảm back-and-forth không cần thiết.' },
-                { id: uid('b', 2), title: 'Rõ ràng chi phí', description: 'Phạm vi và báo giá minh bạch trước khi bắt đầu.' },
-                { id: uid('b', 3), title: 'Hỗ trợ tận tâm', description: 'Team phản hồi nhanh trong giờ làm việc.' },
+                {
+                  id: uid('b', 1),
+                  title: 'Tiết kiệm thời gian',
+                  description: 'Quy trình gọn — giảm back-and-forth không cần thiết.',
+                },
+                {
+                  id: uid('b', 2),
+                  title: 'Rõ ràng chi phí',
+                  description: 'Phạm vi và báo giá minh bạch trước khi bắt đầu.',
+                },
+                {
+                  id: uid('b', 3),
+                  title: 'Hỗ trợ tận tâm',
+                  description: 'Team phản hồi nhanh trong giờ làm việc.',
+                },
               ],
             };
         break;
@@ -6565,8 +6815,20 @@ export function buildBlocksFromArchitecture(input: {
         imageUrl: defaultCtaBackdropUrl(category, arch.variantIndex + 3),
       } as LandingPageBlock;
     }
-    if (b.type === 'Gallery' && (b as { items?: Array<{ imageUrl?: string | null }> }).items?.length) {
-      const items = (b as { items: Array<{ id: string; imageUrl?: string | null; title?: string; description?: string }> }).items;
+    if (
+      b.type === 'Gallery' &&
+      (b as { items?: Array<{ imageUrl?: string | null }> }).items?.length
+    ) {
+      const items = (
+        b as {
+          items: Array<{
+            id: string;
+            imageUrl?: string | null;
+            title?: string;
+            description?: string;
+          }>;
+        }
+      ).items;
       blocks[i] = {
         ...b,
         subheadline:
@@ -6664,8 +6926,7 @@ export function buildBlocksFromArchitecture(input: {
             seo: 'SEO case sample — ranking và traffic thật, client ẩn danh khi cần.',
             website: 'Website build sample — live URL proof, không stock mockup.',
             service: 'Job photo — công trình thật, khách hàng ẩn danh khi cần.',
-            consulting:
-              'Consulting case sample — KPI và deliverable thật, client ẩn danh khi cần.',
+            consulting: 'Consulting case sample — KPI và deliverable thật, client ẩn danh khi cần.',
             product: 'Product hero shot — SKU thật, studio hoặc lifestyle, không stock mockup.',
             fashion: 'Lookbook sample — fit và fabric thật, editorial campaign visual.',
             cosmetics:
@@ -6697,8 +6958,7 @@ export function buildBlocksFromArchitecture(input: {
       (b.variant === 'image-background' || recipe.blockVariants.CTA === 'image-background')
     ) {
       const gallery = blocks.find((x) => x.type === 'Gallery') as
-        | { items?: Array<{ imageUrl?: string }> }
-        | undefined;
+        { items?: Array<{ imageUrl?: string }> } | undefined;
       const fromGallery = gallery?.items?.find((it) => it.imageUrl)?.imageUrl;
       blocks[i] = {
         ...b,

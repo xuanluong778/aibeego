@@ -19,10 +19,7 @@ export const SEO_DIRECTION_STANDARDS = [
 
 export type SeoDirectionStandard = (typeof SEO_DIRECTION_STANDARDS)[number];
 
-export const SEO_PREMIUM_STANDARDS = [
-  ...SEO_GOLD_STANDARDS,
-  ...SEO_DIRECTION_STANDARDS,
-] as const;
+export const SEO_PREMIUM_STANDARDS = [...SEO_GOLD_STANDARDS, ...SEO_DIRECTION_STANDARDS] as const;
 
 export type SeoPremiumStandard = (typeof SEO_PREMIUM_STANDARDS)[number];
 
@@ -82,10 +79,7 @@ export function isSeoPremiumArchitecture(architectureId: string | undefined): bo
   return Boolean(resolveSeoPremiumStandard(architectureId));
 }
 
-export const SEO_GOLD_BLOCK_VARIANTS: Record<
-  SeoGoldStandard,
-  Partial<Record<string, string>>
-> = {
+export const SEO_GOLD_BLOCK_VARIANTS: Record<SeoGoldStandard, Partial<Record<string, string>>> = {
   'audit-kpi': {
     Hero: 'centered',
     Features: 'numbered',
@@ -205,7 +199,8 @@ function seoGoldSectionToneInner(
     case 'problem-first':
       if (blockType === 'Header' || blockType === 'Hero') return 'authority';
       if (blockType === 'Features' || blockType === 'Benefits') return even ? 'organic' : 'surface';
-      if (blockType === 'Guarantee' || blockType === 'LeadForm' || blockType === 'CTA') return 'accent';
+      if (blockType === 'Guarantee' || blockType === 'LeadForm' || blockType === 'CTA')
+        return 'accent';
       if (blockType === 'Testimonials') return 'data';
       return even ? 'canvas' : 'surface';
     case 'pricing-packages':

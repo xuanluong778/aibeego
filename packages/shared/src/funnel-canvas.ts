@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import {
-  FUNNEL_NODE_TYPES,
-  type FunnelNodeType,
-} from './funnel-templates';
+import { FUNNEL_NODE_TYPES, type FunnelNodeType } from './funnel-templates';
 import {
   funnelCompleteConnectionSchema,
   funnelCompleteNodeSchema,
@@ -196,7 +193,11 @@ export function createFunnelCanvasNode(input: {
   if (input.type === 'STAGE') {
     node.stage = {
       name: label.slice(0, 120),
-      code: id.replace(/[^a-zA-Z0-9_]/g, '_').toUpperCase().slice(0, 64) || 'STAGE',
+      code:
+        id
+          .replace(/[^a-zA-Z0-9_]/g, '_')
+          .toUpperCase()
+          .slice(0, 64) || 'STAGE',
       category: 'OPEN',
       position: 0,
       probability: 20,

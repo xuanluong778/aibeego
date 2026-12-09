@@ -145,8 +145,7 @@ export async function processAdUrlAnalyze(job: Job): Promise<{ id: string; ok: b
         : err instanceof FetchPublicError
           ? err.code
           : 'ANALYZE_FAILED';
-    const message =
-      err instanceof Error ? err.message : 'Phân tích link thất bại.';
+    const message = err instanceof Error ? err.message : 'Phân tích link thất bại.';
     await patchJob(redis, payload.jobId, {
       status: 'failed',
       stage: 'failed',

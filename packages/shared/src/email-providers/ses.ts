@@ -35,9 +35,7 @@ export class SesEmailProvider implements EmailProvider {
     const secretAccessKey = (process.env.AWS_SECRET_ACCESS_KEY || '').trim();
     this.client = new SESv2Client({
       region: region(),
-      ...(accessKeyId && secretAccessKey
-        ? { credentials: { accessKeyId, secretAccessKey } }
-        : {}),
+      ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {}),
     });
     return this.client;
   }
@@ -46,7 +44,7 @@ export class SesEmailProvider implements EmailProvider {
     if (!this.isConfigured()) throw new EmailProviderNotConfiguredError('ses');
     const from = message.from || defaultFrom();
     if (!from) throw new EmailProviderNotConfiguredError('ses');
-      const configurationSet = sesConfigurationSetName();
+    const configurationSet = sesConfigurationSetName();
     try {
       const result = await this.getClient().send(
         new SendEmailCommand({
@@ -55,16 +53,17 @@ export class SesEmailProvider implements EmailProvider {
           ReplyToAddresses: message.replyTo ? [message.replyTo] : undefined,
           ...(configurationSet ? { ConfigurationSetName: configurationSet } : {}),
           EmailTags: message.tags
-            ? Object.entries(message.tags).map(([Name, Value]) => ({ Name, Value: String(Value).slice(0, 256) }))
+            ? Object.entries(message.tags).map(([Name, Value]) => ({
+                Name,
+                Value: String(Value).slice(0, 256),
+              }))
             : undefined,
           Content: {
             Simple: {
               Subject: { Data: message.subject, Charset: 'UTF-8' },
               Body: {
                 Html: { Data: message.html, Charset: 'UTF-8' },
-                ...(message.text
-                  ? { Text: { Data: message.text, Charset: 'UTF-8' } }
-                  : {}),
+                ...(message.text ? { Text: { Data: message.text, Charset: 'UTF-8' } } : {}),
               },
               Headers: message.headers
                 ? Object.entries(message.headers).map(([Name, Value]) => ({ Name, Value }))

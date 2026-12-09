@@ -4,7 +4,7 @@ import type {
   LandingPageTemplateDefinition,
 } from './landing-page-types';
 import { isRestaurantMenuRepresentative } from './landing-page-restaurant-representative';
-import {isWebsiteRepresentative} from './landing-page-website-representative';
+import { isWebsiteRepresentative } from './landing-page-website-representative';
 import { isLocalServiceRepresentative } from './landing-page-local-service-representative';
 
 /** Persisted render contract, independent of catalog refreshes. Never inferred from slug/category. */
@@ -15,7 +15,12 @@ export function isAgencyPortfolioStandard(spec: LandingPageSpec): boolean {
 
 /** Explicit persisted contracts that share version-safe canvas metadata and clone references. */
 export function isVersionedLandingPageCanvasSpec(spec: LandingPageSpec): boolean {
-  return isAgencyPortfolioStandard(spec) || isRestaurantMenuRepresentative(spec) || isLocalServiceRepresentative(spec) || isWebsiteRepresentative(spec);
+  return (
+    isAgencyPortfolioStandard(spec) ||
+    isRestaurantMenuRepresentative(spec) ||
+    isLocalServiceRepresentative(spec) ||
+    isWebsiteRepresentative(spec)
+  );
 }
 
 /** Creation seed only. Never run against an existing user's draft or published spec. */
@@ -332,7 +337,7 @@ export function applyAgencyPortfolioStandard(
     previewLongImage: asset + 'agency-portfolio-long.webp',
     spec: {
       ...template.spec,
-      seo: {...template.spec.seo, ogImage: asset + 'agency-portfolio-thumb.webp'},
+      seo: { ...template.spec.seo, ogImage: asset + 'agency-portfolio-thumb.webp' },
       blocks,
       themeTokens: {
         ...template.spec.themeTokens,
@@ -350,7 +355,11 @@ export function applyAgencyPortfolioStandard(
       meta: {
         ...template.spec.meta,
         rendererVersion: AGENCY_PORTFOLIO_RENDERER_VERSION,
-        gallery: {...template.spec.meta?.gallery, thumbnail: asset + 'agency-portfolio-thumb.webp', previewLongImage: asset + 'agency-portfolio-long.webp'},
+        gallery: {
+          ...template.spec.meta?.gallery,
+          thumbnail: asset + 'agency-portfolio-thumb.webp',
+          previewLongImage: asset + 'agency-portfolio-long.webp',
+        },
         ...(template.spec.meta?.architectureRecipe
           ? {
               architectureRecipe: {
@@ -390,11 +399,13 @@ export function agencyPortfolioCreationSeed(
     'agency-portfolio-modern-saas': 'agency_modern_saas',
     'agency-portfolio-split': 'agency_nav_services',
   };
-  const recognized = identity.slug === 'agency-portfolio'
-    ? canonical.meta?.architectureRecipe?.architectureId === 'agency_dark_direct'
-    : architectureBySlug[identity.slug] !== undefined &&
-      architectureBySlug[identity.slug] === canonical.meta?.architectureRecipe?.architectureId;
-  return recognized && isAgencyPortfolioStandard(canonical) &&
+  const recognized =
+    identity.slug === 'agency-portfolio'
+      ? canonical.meta?.architectureRecipe?.architectureId === 'agency_dark_direct'
+      : architectureBySlug[identity.slug] !== undefined &&
+        architectureBySlug[identity.slug] === canonical.meta?.architectureRecipe?.architectureId;
+  return recognized &&
+    isAgencyPortfolioStandard(canonical) &&
     identity.isSystem &&
     identity.organizationId === null &&
     !identity.managed &&
@@ -448,7 +459,8 @@ export function agencyPortfolioRenderMeta(
   spec: LandingPageSpec,
   viewport: 'desktop' | 'tablet' | 'mobile',
 ) {
-  if (!isVersionedLandingPageCanvasSpec(spec) || !spec.meta?.responsiveInlineTextStyles) return spec.meta;
+  if (!isVersionedLandingPageCanvasSpec(spec) || !spec.meta?.responsiveInlineTextStyles)
+    return spec.meta;
   const styles = { ...spec.meta.inlineTextStyles };
   for (const key of Object.keys(spec.meta.responsiveInlineTextStyles))
     styles[key] = agencyPortfolioInlineStyle(spec, key, viewport)!;

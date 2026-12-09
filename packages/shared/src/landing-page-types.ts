@@ -6,13 +6,7 @@ import type { LandingPageChatbotConfig } from './landing-page-chatbot';
 
 import type { LandingPageTextBoxChrome } from './landing-page-text-box';
 
-export const LANDING_PAGE_THEMES = [
-  'MODERN',
-  'PREMIUM',
-  'MINIMAL',
-  'BOLD',
-  'CORPORATE',
-] as const;
+export const LANDING_PAGE_THEMES = ['MODERN', 'PREMIUM', 'MINIMAL', 'BOLD', 'CORPORATE'] as const;
 export type LandingPageTheme = (typeof LANDING_PAGE_THEMES)[number];
 
 export const LANDING_PAGE_BLOCK_TYPES = [
@@ -55,12 +49,7 @@ export type LandingPageImageStyle = {
   href?: string;
 };
 
-export const LANDING_PAGE_COUNTDOWN_EXPIRE = [
-  'zero',
-  'hide',
-  'message',
-  'cta',
-] as const;
+export const LANDING_PAGE_COUNTDOWN_EXPIRE = ['zero', 'hide', 'message', 'cta'] as const;
 export type LandingPageCountdownExpire = (typeof LANDING_PAGE_COUNTDOWN_EXPIRE)[number];
 
 export const LANDING_PAGE_COUNTDOWN_LAUNCH_STYLE_IDS = [
@@ -87,12 +76,7 @@ export type LandingPageCountdownStyle = (typeof LANDING_PAGE_COUNTDOWN_STYLES)[n
 export const LANDING_PAGE_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const;
 export type LandingPageStatus = (typeof LANDING_PAGE_STATUSES)[number];
 
-export const LANDING_PAGE_DOMAIN_STATUSES = [
-  'PENDING',
-  'VERIFYING',
-  'ACTIVE',
-  'FAILED',
-] as const;
+export const LANDING_PAGE_DOMAIN_STATUSES = ['PENDING', 'VERIFYING', 'ACTIVE', 'FAILED'] as const;
 export type LandingPageDomainStatus = (typeof LANDING_PAGE_DOMAIN_STATUSES)[number];
 
 export const LANDING_PAGE_CATEGORIES = [
@@ -312,21 +296,10 @@ export type LandingPageVideoBlock = LandingPageBlockBase & {
 };
 
 export type LandingPageLeadFormFieldType =
-  | 'text'
-  | 'email'
-  | 'tel'
-  | 'textarea'
-  | 'select'
-  | 'checkbox'
-  | 'radio';
+  'text' | 'email' | 'tel' | 'textarea' | 'select' | 'checkbox' | 'radio';
 
 export type LandingPageLeadFormOptionsLayout =
-  | 'select'
-  | 'buttons'
-  | 'checkboxes'
-  | 'emoji'
-  | 'scale'
-  | 'stars';
+  'select' | 'buttons' | 'checkboxes' | 'emoji' | 'scale' | 'stars';
 
 /** Optional Canva-style card chrome for LeadForm presets. */
 export type LandingPageFormTheme = {
@@ -478,7 +451,8 @@ export type LandingPageSpec = {
     /** Design family (editorial | minimal | luxury | …). Optional on old specs. */
     designFamily?: import('./landing-page-template-foundation').LandingPageDesignFamily | string;
     /** Primary conversion goal (lead | booking | purchase | …). Optional on old specs. */
-    conversionGoal?: import('./landing-page-template-foundation').LandingPageConversionGoal | string;
+    conversionGoal?:
+      import('./landing-page-template-foundation').LandingPageConversionGoal | string;
     /** Gold-standard preset id (agency or clinic benchmark directions). */
     goldStandard?:
       | import('./landing-page-agency-gold-system').AgencyPremiumStandard
@@ -571,7 +545,10 @@ export type LandingPageSpec = {
     /**
      * Per-element free offsets keyed by `${blockId}::${field}` (offset mode within section).
      */
-    elementFreeLayouts?: Record<string, import('./landing-page-free-position').LandingPageFreeLayout>;
+    elementFreeLayouts?: Record<
+      string,
+      import('./landing-page-free-position').LandingPageFreeLayout
+    >;
     /** Builder: hide inline field on canvas + publish (`${blockId}::${field}`). */
     elementHidden?: Record<string, boolean>;
     /** Builder: lock inline field from edit/drag (`${blockId}::${field}`). */

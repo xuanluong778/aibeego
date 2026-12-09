@@ -54,9 +54,7 @@ export function marketingMissionProgressPercent(step: MarketingMissionStep | str
   return Math.round(((idx + 1) / MARKETING_MISSION_STEPS.length) * 100);
 }
 
-export function nextMarketingMissionStep(
-  step: MarketingMissionStep,
-): MarketingMissionStep | null {
+export function nextMarketingMissionStep(step: MarketingMissionStep): MarketingMissionStep | null {
   const idx = MARKETING_MISSION_STEPS.indexOf(step);
   if (idx < 0 || idx >= MARKETING_MISSION_STEPS.length - 1) return null;
   return MARKETING_MISSION_STEPS[idx + 1]!;
@@ -120,7 +118,10 @@ export const marketingMissionQueuePayloadSchema = z.object({
 
 export type MarketingMissionQueuePayload = z.infer<typeof marketingMissionQueuePayloadSchema>;
 
-export function buildCampaignBlueprintFromPlan(plan: unknown, analysis?: unknown): {
+export function buildCampaignBlueprintFromPlan(
+  plan: unknown,
+  analysis?: unknown,
+): {
   version: string;
   draftOnly: true;
   liveActionsEnabled: false;
@@ -160,9 +161,7 @@ export function buildCampaignBlueprintFromPlan(plan: unknown, analysis?: unknown
     liveActionsEnabled: false,
     productName: typeof offer.productName === 'string' ? offer.productName : 'Sản phẩm',
     primaryGoal: typeof offer.primaryGoal === 'string' ? offer.primaryGoal : 'Tăng Booking',
-    channels: asArr(content.channels).length
-      ? asArr(content.channels)
-      : asArr(a.suggestedChannels),
+    channels: asArr(content.channels).length ? asArr(content.channels) : asArr(a.suggestedChannels),
     funnelStages: Array.isArray(funnel.stages)
       ? (funnel.stages as Array<Record<string, unknown>>).map((s) => ({
           name: typeof s.name === 'string' ? s.name : 'Stage',

@@ -6,13 +6,7 @@ import type { AssistantLink } from './assistant-tools';
 
 export const CONTENT_MARKETING_INTENT = 'CONTENT_MARKETING' as const;
 
-export type ContentMarketingVariant =
-  | 'generic'
-  | 'ad'
-  | 'personal'
-  | 'advanced'
-  | 'video'
-  | 'hub';
+export type ContentMarketingVariant = 'generic' | 'ad' | 'personal' | 'advanced' | 'video' | 'hub';
 
 export type ContentMarketingIntentResult = {
   intent: typeof CONTENT_MARKETING_INTENT;
@@ -32,11 +26,7 @@ const HREF = {
   contentHub: '/content?tab=create',
 } as const;
 
-function link(
-  label: string,
-  href: string,
-  entityId: string,
-): AssistantLink {
+function link(label: string, href: string, entityId: string): AssistantLink {
   return {
     rel: 'content',
     label,
@@ -93,12 +83,18 @@ export function hasContentMarketingIntent(message: string): boolean {
   }
 
   // "viết … (quảng cáo|bán hàng|thương hiệu|post|story)"
-  if (/\bviet\b/.test(n) && /\b(quang cao|ban hang|thuong hieu|post|story|facebook|fanpage|ig|instagram|tiktok)\b/.test(n)) {
+  if (
+    /\bviet\b/.test(n) &&
+    /\b(quang cao|ban hang|thuong hieu|post|story|facebook|fanpage|ig|instagram|tiktok)\b/.test(n)
+  ) {
     return true;
   }
 
   // Generic: want content but stuck
-  if (/\b(content|noi dung|bai viet)\b/.test(n) && /\b(khong biet|khong biet viet|bi tac|khong biet bat dau|bo tay)\b/.test(n)) {
+  if (
+    /\b(content|noi dung|bai viet)\b/.test(n) &&
+    /\b(khong biet|khong biet viet|bi tac|khong biet bat dau|bo tay)\b/.test(n)
+  ) {
     return true;
   }
 
@@ -120,7 +116,9 @@ function detectVariants(n: string): ContentMarketingVariant[] {
     variants.add('personal');
   }
   if (
-    /\b(viet bai nang cao|content nang cao|bai nang cao|section advanced|seo|long form|blog)\b/.test(n) ||
+    /\b(viet bai nang cao|content nang cao|bai nang cao|section advanced|seo|long form|blog)\b/.test(
+      n,
+    ) ||
     (/\bnang cao\b/.test(n) && /\b(viet|content|bai)\b/.test(n))
   ) {
     variants.add('advanced');

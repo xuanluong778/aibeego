@@ -24,7 +24,8 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     testimonialsHeadline: 'Trusted by growth teams',
     testimonials: [
       {
-        quote: 'Case study ngành SaaS giúp internal buy-in nhanh — không phải đoán agency có kinh nghiệm không.',
+        quote:
+          'Case study ngành SaaS giúp internal buy-in nhanh — không phải đoán agency có kinh nghiệm không.',
         author: 'Head of Marketing',
         role: 'B2B SaaS · Series A',
       },
@@ -42,22 +43,52 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     galleryHeadline: 'Case study & KPI proof',
     gallerySub: 'Before/after · funnel · creative — metric thật, client ẩn danh khi cần.',
     galleryItems: [
-      { title: 'SaaS lead gen', description: 'CPL −38% · MQL +2.1x trong 8 tuần — landing + paid sync.' },
-      { title: 'D2C scale', description: 'ROAS 3.4x · creative refresh 2 tuần/lần — UGC + studio mix.' },
-      { title: 'B2B ABM', description: 'Pipeline +45% · 6 account target — LinkedIn + email nurture.' },
-      { title: 'Brand relaunch', description: 'Awareness +60% · brand lift study Q3 — TVC + social cutdown.' },
+      {
+        title: 'SaaS lead gen',
+        description: 'CPL −38% · MQL +2.1x trong 8 tuần — landing + paid sync.',
+      },
+      {
+        title: 'D2C scale',
+        description: 'ROAS 3.4x · creative refresh 2 tuần/lần — UGC + studio mix.',
+      },
+      {
+        title: 'B2B ABM',
+        description: 'Pipeline +45% · 6 account target — LinkedIn + email nurture.',
+      },
+      {
+        title: 'Brand relaunch',
+        description: 'Awareness +60% · brand lift study Q3 — TVC + social cutdown.',
+      },
     ],
     featuresHeadline: 'Services sau khi bạn thấy proof',
     features: [
-      { title: 'Growth sprint', description: '4 tuần — audit, test plan, creative pool, weekly KPI review.' },
-      { title: 'Retainer always-on', description: 'Creative + media một team — không handoff lệch brief.' },
-      { title: 'Brand + performance', description: 'Editorial craft song song KPI — không hy sinh visual.' },
+      {
+        title: 'Growth sprint',
+        description: '4 tuần — audit, test plan, creative pool, weekly KPI review.',
+      },
+      {
+        title: 'Retainer always-on',
+        description: 'Creative + media một team — không handoff lệch brief.',
+      },
+      {
+        title: 'Brand + performance',
+        description: 'Editorial craft song song KPI — không hy sinh visual.',
+      },
     ],
     benefitsHeadline: 'Vì sao trust-first convert cao hơn',
     benefits: [
-      { title: 'Champion có ammo', description: 'Case + metric để trình nội bộ trước khi ký retainer.' },
-      { title: 'Fit rõ sớm', description: 'Biết agency có kinh nghiệm ngành bạn — không waste discovery.' },
-      { title: 'Scope minh bạch', description: 'Deliverable, timeline, ngân sách media tách bạch từ đầu.' },
+      {
+        title: 'Champion có ammo',
+        description: 'Case + metric để trình nội bộ trước khi ký retainer.',
+      },
+      {
+        title: 'Fit rõ sớm',
+        description: 'Biết agency có kinh nghiệm ngành bạn — không waste discovery.',
+      },
+      {
+        title: 'Scope minh bạch',
+        description: 'Deliverable, timeline, ngân sách media tách bạch từ đầu.',
+      },
     ],
     guarantee:
       'Cam kết: case study metric từ campaign thật · scope retainer fixed monthly · cancel 30 ngày notice · không lock-in asset source.',
@@ -102,30 +133,57 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     },
     processHeadline: 'Sprint timeline — 4 tuần',
     process: [
-      { title: 'Tuần 1 — Audit & map', description: 'Baseline KPI, channel audit, competitor tear-down, test backlog.' },
-      { title: 'Tuần 2 — Strategy & creative', description: 'Angle chốt, 3–5 creative concepts, landing wireframe.' },
-      { title: 'Tuần 3 — Launch & optimize', description: 'Go-live paid/organic, daily monitor, mid-week pivot nếu cần.' },
-      { title: 'Tuần 4 — Scale & handoff', description: 'Winning test scale, playbook doc, retainer proposal hoặc handoff.' },
+      {
+        title: 'Tuần 1 — Audit & map',
+        description: 'Baseline KPI, channel audit, competitor tear-down, test backlog.',
+      },
+      {
+        title: 'Tuần 2 — Strategy & creative',
+        description: 'Angle chốt, 3–5 creative concepts, landing wireframe.',
+      },
+      {
+        title: 'Tuần 3 — Launch & optimize',
+        description: 'Go-live paid/organic, daily monitor, mid-week pivot nếu cần.',
+      },
+      {
+        title: 'Tuần 4 — Scale & handoff',
+        description: 'Winning test scale, playbook doc, retainer proposal hoặc handoff.',
+      },
     ],
     featuresHeadline: 'Deliverable mỗi sprint',
     features: [
       { title: 'Audit deck', description: 'Channel, creative, landing — prioritized action list.' },
-      { title: 'Creative kit', description: 'Static + video cuts theo platform spec — source file included.' },
-      { title: 'Weekly growth review', description: 'KPI dashboard + decision log — biết test nào kill/scale.' },
+      {
+        title: 'Creative kit',
+        description: 'Static + video cuts theo platform spec — source file included.',
+      },
+      {
+        title: 'Weekly growth review',
+        description: 'KPI dashboard + decision log — biết test nào kill/scale.',
+      },
     ],
     benefitsHeadline: 'Lợi ích process có cấu trúc',
     benefits: [
-      { title: 'Không scope creep', description: 'Deliverable locked tuần 1 — change request = change order rõ.' },
-      { title: 'Learnings tích lũy', description: 'Decision log reuse sprint sau — không bắt đầu từ zero.' },
+      {
+        title: 'Không scope creep',
+        description: 'Deliverable locked tuần 1 — change request = change order rõ.',
+      },
+      {
+        title: 'Learnings tích lũy',
+        description: 'Decision log reuse sprint sau — không bắt đầu từ zero.',
+      },
       { title: 'Founder-friendly', description: 'Biết tuần này agency làm gì — không black box.' },
     ],
     galleryHeadline: 'Sprint output samples',
     gallerySub: 'Audit snapshot · creative board · KPI dashboard — redacted client work.',
     galleryItems: [
-      { title: 'Audit snapshot', description: 'Channel scorecard + quick wins — tuần 1 deliverable.' },
+      {
+        title: 'Audit snapshot',
+        description: 'Channel scorecard + quick wins — tuần 1 deliverable.',
+      },
       { title: 'Creative board', description: 'Concept → variant → winner — Figma + export spec.' },
       { title: 'KPI dashboard', description: 'Looker/Sheets template — weekly auto-update.' },
-      { title: 'Handoff playbook', description: 'Winning angles, copy blocks, do/don\'t — tuần 4.' },
+      { title: 'Handoff playbook', description: "Winning angles, copy blocks, do/don't — tuần 4." },
     ],
     testimonialsHeadline: 'Teams đã chạy sprint',
     testimonials: [
@@ -135,7 +193,8 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
         role: 'Fintech app',
       },
       {
-        quote: 'Decision log giúp board hiểu vì sao scale channel X — không còn tranh cãi gut feel.',
+        quote:
+          'Decision log giúp board hiểu vì sao scale channel X — không còn tranh cãi gut feel.',
         author: 'CMO',
         role: 'Retail D2C',
       },
@@ -160,16 +219,37 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     galleryHeadline: 'Selected work',
     gallerySub: 'Chiến dịch · brand · web · motion — ẩn danh client khi NDA.',
     galleryItems: [
-      { title: 'Brand identity — FMCG', description: 'Key visual, packaging system, social templates — launch 2024.' },
-      { title: 'Performance — SaaS', description: '15 ad variants, 3 landing iterations, +2.8x demo signups.' },
-      { title: 'E-commerce relaunch', description: 'Shopify theme, email flows, UGC ads — Q4 peak season.' },
-      { title: 'Corporate site — B2B', description: 'Next.js, design system, 12 pages — ship 21 ngày.' },
+      {
+        title: 'Brand identity — FMCG',
+        description: 'Key visual, packaging system, social templates — launch 2024.',
+      },
+      {
+        title: 'Performance — SaaS',
+        description: '15 ad variants, 3 landing iterations, +2.8x demo signups.',
+      },
+      {
+        title: 'E-commerce relaunch',
+        description: 'Shopify theme, email flows, UGC ads — Q4 peak season.',
+      },
+      {
+        title: 'Corporate site — B2B',
+        description: 'Next.js, design system, 12 pages — ship 21 ngày.',
+      },
     ],
     benefitsHeadline: 'Craft highlights',
     benefits: [
-      { title: 'Editorial-grade visual', description: 'Typography, color, layout — không template stock.' },
-      { title: 'Performance-aware design', description: 'Creative built for test velocity — không chỉ đẹp trên Behance.' },
-      { title: 'Handoff sạch', description: 'Source files, component map, staging URL — dev onboard nhanh.' },
+      {
+        title: 'Editorial-grade visual',
+        description: 'Typography, color, layout — không template stock.',
+      },
+      {
+        title: 'Performance-aware design',
+        description: 'Creative built for test velocity — không chỉ đẹp trên Behance.',
+      },
+      {
+        title: 'Handoff sạch',
+        description: 'Source files, component map, staging URL — dev onboard nhanh.',
+      },
     ],
     processHeadline: 'From brief → shipped work',
     process: [
@@ -232,14 +312,24 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     },
     featuresHeadline: 'Capability overview',
     features: [
-      { title: 'Creative production', description: 'Static, video, UGC brief — 8–12 asset/tháng (Growth plan).' },
-      { title: 'Media management', description: 'Meta, Google, TikTok — ngân sách client, fee management riêng.' },
-      { title: 'Strategy & reporting', description: 'Weekly KPI, monthly strategy, quarterly business review.' },
+      {
+        title: 'Creative production',
+        description: 'Static, video, UGC brief — 8–12 asset/tháng (Growth plan).',
+      },
+      {
+        title: 'Media management',
+        description: 'Meta, Google, TikTok — ngân sách client, fee management riêng.',
+      },
+      {
+        title: 'Strategy & reporting',
+        description: 'Weekly KPI, monthly strategy, quarterly business review.',
+      },
     ],
     faq: [
       {
         question: 'Retainer gồm những gì?',
-        answer: 'Creative pool, weekly sync, KPI report, Slack channel — media spend tách riêng, không markup ẩn.',
+        answer:
+          'Creative pool, weekly sync, KPI report, Slack channel — media spend tách riêng, không markup ẩn.',
       },
       {
         question: 'Timeline kickoff?',
@@ -255,7 +345,8 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
       },
       {
         question: 'Cam kết KPI?',
-        answer: 'Cam kết process & reporting — KPI phụ thuộc baseline, ngân sách media, product-market fit.',
+        answer:
+          'Cam kết process & reporting — KPI phụ thuộc baseline, ngân sách media, product-market fit.',
       },
       {
         question: 'Làm one-off project?',
@@ -318,16 +409,37 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     },
     featuresHeadline: 'Service lines',
     features: [
-      { title: 'Brand & creative', description: 'Identity, campaign concept, production — studio + remote.' },
-      { title: 'Performance marketing', description: 'Paid social, search, CRO — media fee transparent.' },
-      { title: 'Web & funnel', description: 'Landing, site, automation — design system + dev handoff.' },
-      { title: 'Content & social', description: 'Organic calendar, UGC, community — monthly deliverable.' },
+      {
+        title: 'Brand & creative',
+        description: 'Identity, campaign concept, production — studio + remote.',
+      },
+      {
+        title: 'Performance marketing',
+        description: 'Paid social, search, CRO — media fee transparent.',
+      },
+      {
+        title: 'Web & funnel',
+        description: 'Landing, site, automation — design system + dev handoff.',
+      },
+      {
+        title: 'Content & social',
+        description: 'Organic calendar, UGC, community — monthly deliverable.',
+      },
     ],
     benefitsHeadline: 'Vì sao full-service một partner',
     benefits: [
-      { title: 'Brief một lần', description: 'Brand và performance cùng DNA — không lệch message.' },
-      { title: 'Timeline gọn', description: 'Creative → landing → ads trong một squad — không chờ handoff.' },
-      { title: 'Reporting hợp nhất', description: 'Một dashboard brand + performance — không 3 agency 3 report.' },
+      {
+        title: 'Brief một lần',
+        description: 'Brand và performance cùng DNA — không lệch message.',
+      },
+      {
+        title: 'Timeline gọn',
+        description: 'Creative → landing → ads trong một squad — không chờ handoff.',
+      },
+      {
+        title: 'Reporting hợp nhất',
+        description: 'Một dashboard brand + performance — không 3 agency 3 report.',
+      },
     ],
     processHeadline: 'Engagement flow',
     process: [
@@ -339,10 +451,19 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     galleryHeadline: 'Cross-service work',
     gallerySub: 'Brand + web + ads — một timeline, một team.',
     galleryItems: [
-      { title: 'Brand launch kit', description: 'Logo, KV, social templates, pitch deck — 3 tuần.' },
+      {
+        title: 'Brand launch kit',
+        description: 'Logo, KV, social templates, pitch deck — 3 tuần.',
+      },
       { title: 'Web + ads bundle', description: 'Landing + 12 ad variants — ship cùng sprint.' },
-      { title: 'Always-on content', description: '30 posts/tháng + 4 video — calendar approval flow.' },
-      { title: 'ABM campaign', description: 'LinkedIn + landing + sales deck — B2B pipeline focus.' },
+      {
+        title: 'Always-on content',
+        description: '30 posts/tháng + 4 video — calendar approval flow.',
+      },
+      {
+        title: 'ABM campaign',
+        description: 'LinkedIn + landing + sales deck — B2B pipeline focus.',
+      },
     ],
     pricingHeadline: 'Compare plans',
     pricing: [
@@ -407,9 +528,18 @@ const DIRECTIONS: Record<string, AgencyGoldDirectionCopy> = {
     ],
     benefitsHeadline: 'Sau khi gửi brief',
     benefits: [
-      { title: 'Fit check 24h', description: 'Team review ngành, budget, timeline — pass/redirect rõ.' },
-      { title: 'Teaser case 48h', description: '2 case tương tự + ballpark quote — không meeting bắt buộc.' },
-      { title: 'Discovery optional', description: 'Call 15 phút nếu muốn deep dive — không sales marathon.' },
+      {
+        title: 'Fit check 24h',
+        description: 'Team review ngành, budget, timeline — pass/redirect rõ.',
+      },
+      {
+        title: 'Teaser case 48h',
+        description: '2 case tương tự + ballpark quote — không meeting bắt buộc.',
+      },
+      {
+        title: 'Discovery optional',
+        description: 'Call 15 phút nếu muốn deep dive — không sales marathon.',
+      },
     ],
     processHeadline: 'Brief → proposal flow',
     process: [
@@ -474,14 +604,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: AgencyGoldDirectionCopy['pricing'] | undefined,
 ) {
   if (!plans?.length || !src?.length) return plans;

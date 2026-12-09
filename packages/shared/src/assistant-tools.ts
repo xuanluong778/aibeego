@@ -486,8 +486,7 @@ export function sanitizeAssistantAuditMeta(
   meta: Record<string, unknown> | null | undefined,
 ): Record<string, unknown> | null {
   if (!meta || typeof meta !== 'object') return null;
-  const ban =
-    /phone|email|password|token|secret|authorization|cookie|body|message|transcript/i;
+  const ban = /phone|email|password|token|secret|authorization|cookie|body|message|transcript/i;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(meta)) {
     // App-relative content CTAs for assistant bubbles (no secrets)
@@ -505,8 +504,7 @@ export function sanitizeAssistantAuditMeta(
             rel,
             label,
             href: href.slice(0, 200),
-            entityType:
-              typeof o.entityType === 'string' ? o.entityType.slice(0, 64) : 'module',
+            entityType: typeof o.entityType === 'string' ? o.entityType.slice(0, 64) : 'module',
             ...(typeof o.entityId === 'string' ? { entityId: o.entityId.slice(0, 80) } : {}),
           };
         })

@@ -77,9 +77,10 @@ export function parseFunnelDatetimeLocal(value: string): FunnelDatetimeParts {
     String(d.getMonth() + 1).padStart(2, '0'),
     String(d.getDate()).padStart(2, '0'),
   ].join('-');
-  const time = [String(d.getHours()).padStart(2, '0'), String(d.getMinutes()).padStart(2, '0')].join(
-    ':',
-  );
+  const time = [
+    String(d.getHours()).padStart(2, '0'),
+    String(d.getMinutes()).padStart(2, '0'),
+  ].join(':');
   return { date, time };
 }
 
@@ -128,10 +129,7 @@ export function isFunnelContactChannelPreset(value: string, options?: string[]):
   return presets.includes(value);
 }
 
-export function normalizeFunnelContactChannelAnswer(
-  selected: string,
-  customText?: string,
-): string {
+export function normalizeFunnelContactChannelAnswer(selected: string, customText?: string): string {
   const sel = selected.trim();
   if (sel === FUNNEL_CONTACT_CHANNEL_OTHER) {
     return (customText ?? '').trim();

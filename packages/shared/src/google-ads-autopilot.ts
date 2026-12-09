@@ -211,8 +211,8 @@ export function clampBudgetChangePercent(
 ): number {
   const max =
     direction === 'increase'
-      ? guardrails.maxBudgetIncreasePct ?? 20
-      : guardrails.maxBudgetDecreasePct ?? 20;
+      ? (guardrails.maxBudgetIncreasePct ?? 20)
+      : (guardrails.maxBudgetDecreasePct ?? 20);
   const cap = Math.max(0, Math.min(100, max));
   if (requestedPercent > cap) return cap;
   if (requestedPercent < -cap) return -cap;
@@ -226,7 +226,6 @@ export function evaluateAutopilotPolicy(
 ): AutopilotPolicyDecision {
   const reasons: string[] = [];
   const riskLevel = classifyAutopilotRisk(proposal.actionType, proposal.payload);
-  const now = ctx.now ?? new Date();
 
   if (ctx.emergencyStop) {
     return {
@@ -253,9 +252,7 @@ export function evaluateAutopilotPolicy(
   }
 
   const effectiveMode =
-    ctx.mode === 'AUTO_APPLY' || ctx.mode === 'GUARDED_AUTO'
-      ? 'AUTO_APPLY'
-      : 'RECOMMEND_ONLY';
+    ctx.mode === 'AUTO_APPLY' || ctx.mode === 'GUARDED_AUTO' ? 'AUTO_APPLY' : 'RECOMMEND_ONLY';
 
   if (proposal.actionType === 'ENABLE_CAMPAIGN' && effectiveMode === 'AUTO_APPLY') {
     reasons.push('enable_campaign_requires_manual_approval');
@@ -359,7 +356,10 @@ export function evaluateAutopilotPolicy(
     const rawPct = ((proposed - current) / current) * 100;
     const direction = rawPct >= 0 ? 'increase' : 'decrease';
     clampedBudgetChangePercent = clampBudgetChangePercent(rawPct, ctx.guardrails, direction);
-    clampedBudget = Math.max(1, Math.round(current * (1 + clampedBudgetChangePercent / 100) * 100) / 100);
+    clampedBudget = Math.max(
+      1,
+      Math.round(current * (1 + clampedBudgetChangePercent / 100) * 100) / 100,
+    );
 
     if (ctx.guardrails.maxDailyBudget != null && clampedBudget > ctx.guardrails.maxDailyBudget) {
       return {
@@ -561,7 +561,11 @@ export function buildRuleBasedProposals(input: {
       externalCampaignId: input.externalCampaignId,
       beforeState: { budget: input.currentBudget, status: 'ACTIVE' },
       afterState: { budget: proposed },
-      payload: { budgetChangePercent: pct, proposedDailyBudget: proposed, currentBudget: input.currentBudget },
+      payload: {
+        budgetChangePercent: pct,
+        proposedDailyBudget: proposed,
+        currentBudget: input.currentBudget,
+      },
       evidence: { metrics: input.metrics, targetRoas: input.guardrails.targetRoas },
       reason: `ROAS ${input.metrics.roas} dưới target — đề xuất giảm ngân sách 10%`,
       source: 'RULE',
@@ -594,7 +598,10 @@ export function createDryRunAutopilotMutatePort(): {
         return `customers/0/campaigns/${id}`;
       },
       async updateCampaignBudget(id, micros) {
-        calls.push({ actionType: 'UPDATE_BUDGET', payload: { campaignId: id, budgetMicros: micros } });
+        calls.push({
+          actionType: 'UPDATE_BUDGET',
+          payload: { campaignId: id, budgetMicros: micros },
+        });
         return `customers/0/campaignBudgets/${id}`;
       },
       async pauseKeyword(resource) {

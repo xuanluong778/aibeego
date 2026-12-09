@@ -84,10 +84,7 @@ export function isSaasPremiumArchitecture(architectureId: string | undefined): b
 
 export type SaasGoldSectionTone = 'dark' | 'cream' | 'surface' | 'accent' | 'canvas' | 'glow';
 
-export const SAAS_GOLD_BLOCK_VARIANTS: Record<
-  SaasGoldStandard,
-  Partial<Record<string, string>>
-> = {
+export const SAAS_GOLD_BLOCK_VARIANTS: Record<SaasGoldStandard, Partial<Record<string, string>>> = {
   'product-led': {
     Header: 'minimal',
     Hero: 'split-left',
@@ -255,7 +252,8 @@ function saasDirectionSectionToneInner(
       if (blockType === 'Hero' || blockType === 'Header') return 'cream';
       if (blockType === 'Testimonials') return 'surface';
       if (blockType === 'Gallery') return 'canvas';
-      if (blockType === 'Guarantee' || blockType === 'LeadForm' || blockType === 'CTA') return 'accent';
+      if (blockType === 'Guarantee' || blockType === 'LeadForm' || blockType === 'CTA')
+        return 'accent';
       return even ? 'cream' : 'surface';
     case 'workflow-story':
       if (blockType === 'Video') return 'dark';

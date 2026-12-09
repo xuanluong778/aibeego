@@ -1,7 +1,9 @@
 import { normalizeMessagingPhone } from './messaging-phone.util';
 
 export function normalizeCustomerEmail(email?: string | null): string | null {
-  const v = String(email || '').trim().toLowerCase();
+  const v = String(email || '')
+    .trim()
+    .toLowerCase();
   if (!v || !v.includes('@') || v.length > 320) return null;
   return v;
 }

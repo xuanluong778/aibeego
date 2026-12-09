@@ -21,9 +21,7 @@ export const landingPageUrlSummarySchema = z.object({
       address: z.string().max(300).nullable(),
     })
     .optional(),
-  faq: z
-    .array(z.object({ question: z.string().max(200), answer: z.string().max(600) }))
-    .max(8),
+  faq: z.array(z.object({ question: z.string().max(200), answer: z.string().max(600) })).max(8),
   cta: z.string().max(80).nullable(),
   imageUrl: z.string().max(2000).nullable(),
   logoUrl: z.string().max(2000).nullable(),
@@ -101,7 +99,8 @@ function extractCta(html: string): string | null {
   const btn =
     html.match(
       /<(?:a|button)[^>]*(?:class|id)=["'][^"']*(?:cta|btn|button)[^"']*["'][^>]*>([\s\S]*?)<\/(?:a|button)>/i,
-    ) || html.match(/<(?:a|button)[^>]*>\s*(Đăng ký|Mua ngay|Nhận tư vấn|Liên hệ|Tìm hiểu)[^<]{0,40}/i);
+    ) ||
+    html.match(/<(?:a|button)[^>]*>\s*(Đăng ký|Mua ngay|Nhận tư vấn|Liên hệ|Tìm hiểu)[^<]{0,40}/i);
   if (!btn?.[1] && !btn?.[0]) return null;
   const t = decodeEntities((btn[1] || btn[0] || '').replace(/<[^>]+>/g, ' '));
   return t.slice(0, 80) || null;
@@ -137,13 +136,10 @@ export function extractLandingPageUrlSummary(input: {
     null;
   const siteName = metaContent(html, ['og:site_name', 'application-name']);
   const brand = (siteName || input.title.split(/[|\-–—]/)[0] || '').trim().slice(0, 120) || null;
-  const imageUrl = absUrl(
-    input.finalUrl,
-    metaContent(html, ['og:image', 'twitter:image']),
-  );
-  const logoMatch = html.match(
-    /<img[^>]+(?:class|id|alt)=["'][^"']*logo[^"']*["'][^>]+src=["']([^"']+)["']/i,
-  ) || html.match(/<img[^>]+src=["']([^"']+)["'][^>]*(?:class|id|alt)=["'][^"']*logo[^"']*["']/i);
+  const imageUrl = absUrl(input.finalUrl, metaContent(html, ['og:image', 'twitter:image']));
+  const logoMatch =
+    html.match(/<img[^>]+(?:class|id|alt)=["'][^"']*logo[^"']*["'][^>]+src=["']([^"']+)["']/i) ||
+    html.match(/<img[^>]+src=["']([^"']+)["'][^>]*(?:class|id|alt)=["'][^"']*logo[^"']*["']/i);
   const logoUrl = absUrl(input.finalUrl, logoMatch?.[1] || null);
   const benefits = extractListItems(html, 8);
   const faq = extractFaq(html);
@@ -183,7 +179,10 @@ export function landingPageUrlSummaryToBriefNotes(summary: LandingPageUrlSummary
     summary.contact?.phone ? `Hotline: ${summary.contact.phone}` : '',
     summary.contact?.email ? `Email: ${summary.contact.email}` : '',
     summary.faq.length
-      ? `FAQ: ${summary.faq.map((f) => `${f.question} → ${f.answer}`).join(' | ').slice(0, 400)}`
+      ? `FAQ: ${summary.faq
+          .map((f) => `${f.question} → ${f.answer}`)
+          .join(' | ')
+          .slice(0, 400)}`
       : '',
   ]
     .filter(Boolean)

@@ -56,8 +56,6 @@ export async function processZaloOaTokenRefresh(job: Job<ZaloOaTokenRefreshJobDa
     await queue.close();
   }
 
-  console.log(
-    `[zalo-refresh] scan due=${due.length} enqueued=${enqueued} (no tokens logged)`,
-  );
+  console.log(`[zalo-refresh] scan due=${due.length} enqueued=${enqueued} (no tokens logged)`);
   return { scanned: due.length, enqueued };
 }

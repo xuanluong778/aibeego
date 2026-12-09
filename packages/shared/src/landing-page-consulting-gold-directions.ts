@@ -108,8 +108,7 @@ const DIRECTIONS: Record<string, ConsultingGoldDirectionCopy> = {
         role: 'CEO · Manufacturing · 800 nhân sự',
       },
       {
-        quote:
-          'Roadmap có KPI baseline và owner rõ — PMO nội bộ onboard nhanh hơn dự kiến.',
+        quote: 'Roadmap có KPI baseline và owner rõ — PMO nội bộ onboard nhanh hơn dự kiến.',
         author: 'Lan M.',
         role: 'COO · B2B SaaS · Series B',
       },
@@ -175,14 +174,12 @@ const DIRECTIONS: Record<string, ConsultingGoldDirectionCopy> = {
         role: 'CEO · FMCG · 1.200 nhân sự',
       },
       {
-        quote:
-          'Reference call với client cũ — transparency hiếm gặp ở firm tư vấn lớn.',
+        quote: 'Reference call với client cũ — transparency hiếm gặp ở firm tư vấn lớn.',
         author: 'David W.',
         role: 'CFO · Logistics · Regional HQ',
       },
       {
-        quote:
-          'Guarantee scope fixed — không change order giữa phase diagnostic.',
+        quote: 'Guarantee scope fixed — không change order giữa phase diagnostic.',
         author: 'Hương T.',
         role: 'CHRO · Retail group',
       },
@@ -283,14 +280,16 @@ function patchItems(
 }
 
 function patchPlans(
-  plans: Array<{
-    id: string;
-    name?: string;
-    price?: string;
-    period?: string;
-    features?: string[];
-    highlighted?: boolean;
-  }> | undefined,
+  plans:
+    | Array<{
+        id: string;
+        name?: string;
+        price?: string;
+        period?: string;
+        features?: string[];
+        highlighted?: boolean;
+      }>
+    | undefined,
   src: ConsultingGoldDirectionCopy['pricing'],
 ) {
   if (!src?.length || !plans?.length) return plans;

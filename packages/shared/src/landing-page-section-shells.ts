@@ -118,7 +118,8 @@ function shellForBlock(
   const family = String(ctx.designFamily || '');
   const composition = String(ctx.visualComposition || '');
   const darkFamily = family === 'bold' || family === 'portfolio';
-  const isDarkCanvas = darkFamily && (ctx.variantIndex % 10 === 0 || ctx.variantIndex === 5 || ctx.variantIndex === 7);
+  const isDarkCanvas =
+    darkFamily && (ctx.variantIndex % 10 === 0 || ctx.variantIndex === 5 || ctx.variantIndex === 7);
   const isAgency = ctx.category === 'agency';
   const sectionSpace = (preferred: LandingPageBlock['spacing']) =>
     isAgency && preferred === 'lg' ? 'md' : preferred;
@@ -253,7 +254,9 @@ export function applySectionShells(
         : saasPremium
           ? saasGoldSectionBackground(saasGoldSectionTone(saasPremium, block.type, index))
           : servicePremium
-            ? serviceGoldSectionBackground(serviceGoldSectionTone(servicePremium, block.type, index))
+            ? serviceGoldSectionBackground(
+                serviceGoldSectionTone(servicePremium, block.type, index),
+              )
             : consultingPremium
               ? consultingGoldSectionBackground(
                   consultingGoldSectionTone(consultingPremium, block.type, index),
@@ -278,7 +281,10 @@ export function applySectionShells(
                           )
                         : null;
     const shell = goldBg
-      ? { background: goldBg, spacing: shellForBlock(block.type, index, ctx, block.variant).spacing }
+      ? {
+          background: goldBg,
+          spacing: shellForBlock(block.type, index, ctx, block.variant).spacing,
+        }
       : shellForBlock(block.type, index, ctx, block.variant);
     const next: LandingPageBlock = { ...block };
     if (shell.background) next.background = shell.background;

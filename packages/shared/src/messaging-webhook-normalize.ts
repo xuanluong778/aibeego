@@ -233,8 +233,7 @@ export function normalizeZaloWebhook(
             ? body.message.url
             : zaloAttachmentPlaceholder(eventName);
     const sender = body.sender as
-      | { id?: string; name?: string; display_name?: string; avatar?: string }
-      | undefined;
+      { id?: string; name?: string; display_name?: string; avatar?: string } | undefined;
     const displayName =
       String(sender?.name || sender?.display_name || '')
         .trim()

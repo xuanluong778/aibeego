@@ -14,7 +14,9 @@ export type BlockVariantDefinition = {
   hasRendererImplementation: boolean;
 };
 
-export const BLOCK_VARIANT_REGISTRY: Partial<Record<LandingPageBlockType, BlockVariantDefinition[]>> = {
+export const BLOCK_VARIANT_REGISTRY: Partial<
+  Record<LandingPageBlockType, BlockVariantDefinition[]>
+> = {
   Hero: [
     {
       id: 'centered',

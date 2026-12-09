@@ -18,8 +18,7 @@ export const MARKETING_MISSION_LIFECYCLE_STATUSES = [
   'PENDING',
 ] as const;
 
-export type MarketingMissionLifecycleStatus =
-  (typeof MARKETING_MISSION_LIFECYCLE_STATUSES)[number];
+export type MarketingMissionLifecycleStatus = (typeof MARKETING_MISSION_LIFECYCLE_STATUSES)[number];
 
 /** Statuses while AI is still building drafts (poll UI). */
 export const MARKETING_MISSION_GENERATING_STATUSES = [
@@ -122,10 +121,7 @@ function asStr(v: unknown, fallback = '—'): string {
   return fallback;
 }
 
-function countByModule(
-  assets: Array<{ module?: string }>,
-  module: string,
-): number {
+function countByModule(assets: Array<{ module?: string }>, module: string): number {
   return assets.filter((a) => String(a.module ?? '').toUpperCase() === module).length;
 }
 
@@ -172,9 +168,7 @@ export function buildMissionApprovalSummary(input: {
   const channels = Array.isArray(blueprint.channels)
     ? (blueprint.channels as unknown[]).filter((c): c is string => typeof c === 'string')
     : Array.isArray(analysis.suggestedChannels)
-      ? (analysis.suggestedChannels as unknown[]).filter(
-          (c): c is string => typeof c === 'string',
-        )
+      ? (analysis.suggestedChannels as unknown[]).filter((c): c is string => typeof c === 'string')
       : [];
 
   const risks = Array.isArray(analysis.risks)
@@ -185,7 +179,9 @@ export function buildMissionApprovalSummary(input: {
 
   const contentCount =
     countByModule(assets, 'CONTENT') ||
-    (Array.isArray(asObj(plan.content).themes) ? (plan.content as { themes: unknown[] }).themes.length : 0);
+    (Array.isArray(asObj(plan.content).themes)
+      ? (plan.content as { themes: unknown[] }).themes.length
+      : 0);
 
   const monthly =
     typeof budget.monthlyBudget === 'number'
@@ -208,10 +204,7 @@ export function buildMissionApprovalSummary(input: {
       offer.primaryGoal || analysis.summary || blueprint.primaryGoal,
       'Chiến lược đang tạo…',
     ),
-    audience: asStr(
-      customers.targetProfile || customers.targetArea,
-      'Đang xác định audience…',
-    ),
+    audience: asStr(customers.targetProfile || customers.targetArea, 'Đang xác định audience…'),
     funnel:
       funnelStages.length > 0
         ? funnelStages.slice(0, 5).join(' → ')
@@ -230,19 +223,14 @@ export function buildMissionApprovalSummary(input: {
         ? `${countByModule(assets, 'CAMPAIGN')} campaign draft`
         : 'Chưa có campaign',
     email:
-      countByModule(assets, 'EMAIL') > 0
-        ? `${countByModule(assets, 'EMAIL')} email draft`
-        : '—',
+      countByModule(assets, 'EMAIL') > 0 ? `${countByModule(assets, 'EMAIL')} email draft` : '—',
     zalo:
       countByModule(assets, 'ZALO') > 0
         ? `${countByModule(assets, 'ZALO')} Zalo draft`
         : channels.some((c) => /zalo/i.test(c))
           ? 'Kê hoạch Zalo (chưa OA)'
           : '—',
-    ads:
-      countByModule(assets, 'ADS') > 0
-        ? `${countByModule(assets, 'ADS')} ads draft`
-        : '—',
+    ads: countByModule(assets, 'ADS') > 0 ? `${countByModule(assets, 'ADS')} ads draft` : '—',
     budget:
       monthly != null
         ? `${Math.round(monthly).toLocaleString('vi-VN')}đ/tháng`
@@ -305,9 +293,7 @@ export function buildImmutableApprovalSnapshot(input: {
   const channels = Array.isArray(blueprint.channels)
     ? (blueprint.channels as unknown[]).filter((c): c is string => typeof c === 'string')
     : Array.isArray(analysis.suggestedChannels)
-      ? (analysis.suggestedChannels as unknown[]).filter(
-          (c): c is string => typeof c === 'string',
-        )
+      ? (analysis.suggestedChannels as unknown[]).filter((c): c is string => typeof c === 'string')
       : [];
 
   const risks = Array.isArray(analysis.risks)

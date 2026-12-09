@@ -230,16 +230,16 @@ export function assessOutcomeDataReadiness(
 
   if (opts?.loopStartedAt) {
     const started =
-      typeof opts.loopStartedAt === 'string'
-        ? new Date(opts.loopStartedAt)
-        : opts.loopStartedAt;
+      typeof opts.loopStartedAt === 'string' ? new Date(opts.loopStartedAt) : opts.loopStartedAt;
     const elapsed = now.getTime() - started.getTime();
     if (elapsed < OUTCOME_LOOP_GRACE_PERIOD_MS) {
       const graceUntil = new Date(started.getTime() + OUTCOME_LOOP_GRACE_PERIOD_MS).toISOString();
       return {
         verdict: 'GRACE_PERIOD',
         ready: false,
-        reasons: [`Grace period: cần ${OUTCOME_LOOP_GRACE_PERIOD_MS / 3600000}h runtime trước khi kết luận`],
+        reasons: [
+          `Grace period: cần ${OUTCOME_LOOP_GRACE_PERIOD_MS / 3600000}h runtime trước khi kết luận`,
+        ],
         graceUntil,
       };
     }
@@ -253,7 +253,9 @@ export function assessOutcomeDataReadiness(
   const spend = metrics.adsSpend ?? 0;
   const leads = metrics.leads ?? 0;
 
-  const hasAdsSignal = impressions >= OUTCOME_MIN_IMPRESSIONS_FOR_DIAGNOSIS || clicks >= OUTCOME_MIN_CLICKS_FOR_DIAGNOSIS;
+  const hasAdsSignal =
+    impressions >= OUTCOME_MIN_IMPRESSIONS_FOR_DIAGNOSIS ||
+    clicks >= OUTCOME_MIN_CLICKS_FOR_DIAGNOSIS;
   const hasSpendSignal = spend >= OUTCOME_MIN_SPEND_FOR_STOPLOSS;
   const hasLeadSignal = leads >= OUTCOME_MIN_LEADS_FOR_CRM_DIAGNOSIS;
 
@@ -311,7 +313,11 @@ export function recheckProposalBeforeApply(input: {
     return { allowed: false, blockStatus: 'BLOCKED_GUARDRAIL', blockReason: 'PERMISSION_DENIED' };
   }
   if (!input.integrationOk) {
-    return { allowed: false, blockStatus: 'BLOCKED_GUARDRAIL', blockReason: 'INTEGRATION_UNHEALTHY' };
+    return {
+      allowed: false,
+      blockStatus: 'BLOCKED_GUARDRAIL',
+      blockReason: 'INTEGRATION_UNHEALTHY',
+    };
   }
   if (!input.readiness.ready) {
     return {
@@ -339,11 +345,12 @@ export function recheckProposalBeforeApply(input: {
     return { allowed: false, blockStatus: 'STALE', blockReason: 'METRICS_CPL_CHANGED' };
   }
 
-  if (
-    input.guardrail.maxDailyAdSpend != null &&
-    cSpend > Number(input.guardrail.maxDailyAdSpend)
-  ) {
-    return { allowed: false, blockStatus: 'BLOCKED_GUARDRAIL', blockReason: 'SPEND_OVER_GUARDRAIL' };
+  if (input.guardrail.maxDailyAdSpend != null && cSpend > Number(input.guardrail.maxDailyAdSpend)) {
+    return {
+      allowed: false,
+      blockStatus: 'BLOCKED_GUARDRAIL',
+      blockReason: 'SPEND_OVER_GUARDRAIL',
+    };
   }
 
   return { allowed: true };
@@ -528,7 +535,11 @@ export function checkMissionStopLoss(
     };
   }
 
-  if (guardrail.maxDailyAdSpend != null && spend > Number(guardrail.maxDailyAdSpend) && spend >= OUTCOME_MIN_SPEND_FOR_STOPLOSS) {
+  if (
+    guardrail.maxDailyAdSpend != null &&
+    spend > Number(guardrail.maxDailyAdSpend) &&
+    spend >= OUTCOME_MIN_SPEND_FOR_STOPLOSS
+  ) {
     return {
       triggered: true,
       reason: 'SPEND_OVER_LIMIT',

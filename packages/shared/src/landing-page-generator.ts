@@ -22,13 +22,7 @@ import {
   suggestLandingPageQuickTheme,
 } from './landing-page-theme-presets';
 
-export const LANDING_PAGE_AI_GOALS = [
-  'lead',
-  'sales',
-  'signup',
-  'consult',
-  'event',
-] as const;
+export const LANDING_PAGE_AI_GOALS = ['lead', 'sales', 'signup', 'consult', 'event'] as const;
 export type LandingPageAiGoal = (typeof LANDING_PAGE_AI_GOALS)[number];
 
 export const LANDING_PAGE_AI_GOAL_LABELS: Record<LandingPageAiGoal, string> = {
@@ -144,22 +138,6 @@ export function normalizeLandingPageAiBrief(input: unknown): LandingPageAiBrief 
   return brief;
 }
 
-function ctaForGoal(goal: LandingPageAiGoal): string {
-  switch (goal) {
-    case 'sales':
-      return 'Mua ngay';
-    case 'signup':
-      return 'Đăng ký ngay';
-    case 'consult':
-      return 'Nhận tư vấn miễn phí';
-    case 'event':
-      return 'Đăng ký tham dự';
-    case 'lead':
-    default:
-      return 'Để lại thông tin';
-  }
-}
-
 function pickThemeForBrief(brief: LandingPageAiBrief): LandingPageTheme {
   const g = brief.pageGoal || 'lead';
   if (g === 'sales') return 'BOLD';
@@ -270,10 +248,7 @@ export function applyLandingPageAiCopyToSpec(
             subheadline: copy.subheadline,
             ctaLabel: copy.cta,
             ctaUrl: block.ctaUrl || '#lead-form',
-            trustPoints:
-              block.trustPoints?.length
-                ? block.trustPoints
-                : copy.benefits.slice(0, 3),
+            trustPoints: block.trustPoints?.length ? block.trustPoints : copy.benefits.slice(0, 3),
             body: block.body || copy.usp,
           };
         case 'Benefits':
@@ -302,16 +277,16 @@ export function applyLandingPageAiCopyToSpec(
           return {
             ...block,
             // Keep speaker identity placeholders — never invent real names/reviews.
-            items: (block.items.length ? block.items : [{ id: uid('sp'), title: '[Tên diễn giả]' }]).map(
-              (it) => ({
-                ...it,
-                description:
-                  it.description && !/usp|giải pháp chung/i.test(it.description)
-                    ? it.description
-                    : it.description ||
-                      '[Bio ngắn — thay bằng thông tin thật trước khi publish]',
-              }),
-            ),
+            items: (block.items.length
+              ? block.items
+              : [{ id: uid('sp'), title: '[Tên diễn giả]' }]
+            ).map((it) => ({
+              ...it,
+              description:
+                it.description && !/usp|giải pháp chung/i.test(it.description)
+                  ? it.description
+                  : it.description || '[Bio ngắn — thay bằng thông tin thật trước khi publish]',
+            })),
           };
         case 'Process': {
           const processPairs = deepenProcessPairs(
@@ -332,7 +307,12 @@ export function applyLandingPageAiCopyToSpec(
           };
         }
         case 'Guarantee':
-          return { ...block, enabled: Boolean(guaranteeText), body: guaranteeText, ctaLabel: copy.cta || block.ctaLabel };
+          return {
+            ...block,
+            enabled: Boolean(guaranteeText),
+            body: guaranteeText,
+            ctaLabel: copy.cta || block.ctaLabel,
+          };
         case 'FAQ':
           return {
             ...block,

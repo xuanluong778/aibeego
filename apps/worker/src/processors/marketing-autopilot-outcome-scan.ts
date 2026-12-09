@@ -33,7 +33,12 @@ export async function processMarketingAutopilotOutcomeScan(_job?: Job) {
       );
     }
   }
-  return { processed, due: due.length, horizons: [...OUTCOME_LEARNING_HORIZONS], loopTicks: await tickOutcomeLoopsWorker(now) };
+  return {
+    processed,
+    due: due.length,
+    horizons: [...OUTCOME_LEARNING_HORIZONS],
+    loopTicks: await tickOutcomeLoopsWorker(now),
+  };
 }
 
 /** Periodic MONITOR refresh for active outcome loops (tenant-scoped, idempotent). */
@@ -100,9 +105,7 @@ async function tickOutcomeLoopsWorker(now: Date) {
         orderBy: { createdAt: 'desc' },
       });
       const raw =
-        (snap?.snapshotJson as { metrics?: unknown } | null)?.metrics ??
-        snap?.metricsJson ??
-        {};
+        (snap?.snapshotJson as { metrics?: unknown } | null)?.metrics ?? snap?.metricsJson ?? {};
       const windows: Record<number, ReturnType<typeof extractMissionOutcomeMetrics>> = {};
       for (const days of OUTCOME_LEARNING_HORIZONS) {
         windows[days] = extractMissionOutcomeMetrics(
@@ -220,7 +223,9 @@ async function evaluateOneWorker(evaluationId: string, now: Date) {
     latestSnap?.metricsJson ??
     {};
   const after = extractOutcomeMetrics(metrics as Parameters<typeof extractOutcomeMetrics>[0]);
-  const before = evaluation.track.beforeMetricsJson as unknown as Parameters<typeof computeOutcome>[0];
+  const before = evaluation.track.beforeMetricsJson as unknown as Parameters<
+    typeof computeOutcome
+  >[0];
   const outcome = computeOutcome(before, after);
 
   const updated = await prisma.marketingAutopilotOutcomeEvaluation.update({
@@ -283,7 +288,9 @@ async function upsertLearning(
     },
     select: { sourceTrackIds: true, sampleSize: true },
   });
-  const prev = Array.isArray(existing?.sourceTrackIds) ? (existing!.sourceTrackIds as string[]) : [];
+  const prev = Array.isArray(existing?.sourceTrackIds)
+    ? (existing!.sourceTrackIds as string[])
+    : [];
   const sourceTrackIds = [...new Set([...prev, track.id])].slice(-20);
 
   await prisma.marketingAutopilotBusinessLearning.upsert({

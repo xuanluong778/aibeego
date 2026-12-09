@@ -105,8 +105,18 @@ export const funnelAutomationActionSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('WAIT'),
-    minutes: z.number().int().min(0).max(60 * 24 * 30).optional(),
-    delayMinutes: z.number().int().min(0).max(60 * 24 * 30).optional(),
+    minutes: z
+      .number()
+      .int()
+      .min(0)
+      .max(60 * 24 * 30)
+      .optional(),
+    delayMinutes: z
+      .number()
+      .int()
+      .min(0)
+      .max(60 * 24 * 30)
+      .optional(),
   }),
   z.object({
     type: z.literal('WEBHOOK'),
@@ -128,7 +138,12 @@ export const funnelAutomationActionSchema = z.discriminatedUnion('type', [
 export const funnelFlowProposalSchema = z.object({
   name: z.string().min(1).max(160),
   triggerType: z.enum(AUTOMATION_TRIGGER_CODES),
-  delayMinutes: z.number().int().min(0).max(60 * 24 * 30).optional(),
+  delayMinutes: z
+    .number()
+    .int()
+    .min(0)
+    .max(60 * 24 * 30)
+    .optional(),
   channel: z.enum(['SMS', 'ZALO', 'EMAIL', 'MESSENGER', 'PUSH']).optional(),
   actions: z.array(funnelAutomationActionSchema).max(12).default([]),
   rationale: z.string().max(400).optional(),
@@ -306,7 +321,7 @@ export function normalizeFunnelBlueprintDraft(draft: FunnelBlueprintDraft): Funn
       ...s,
       position: i,
       color: s.color ?? DEFAULT_FUNNEL_STAGE_COLORS[s.code] ?? '#94a3b8',
-      isLost: s.code === 'LOST' ? true : s.isLost ?? s.isLostStage,
+      isLost: s.code === 'LOST' ? true : (s.isLost ?? s.isLostStage),
       isWon: s.code === 'PURCHASED' ? true : s.isWon,
       category:
         s.category ??

@@ -10,8 +10,12 @@ export const SUBSCRIPTION_PLAN_CODES = {
 export type SubscriptionPeriodSource = 'NONE' | 'TRIAL' | 'PAYMENT' | 'ADMIN_GIFT';
 
 export type SubscriptionTier =
-  | 'BASIC_1M' | 'BASIC_6M' | 'BASIC_12M'
-  | 'VIP_1M' | 'VIP_6M' | 'VIP_12M'
+  | 'BASIC_1M'
+  | 'BASIC_6M'
+  | 'BASIC_12M'
+  | 'VIP_1M'
+  | 'VIP_6M'
+  | 'VIP_12M'
   | 'FREE'
   | 'TRIAL'
   | 'ADMIN_GIFT'
@@ -19,7 +23,8 @@ export type SubscriptionTier =
   | 'PRO_6M'
   | 'PRO_12M';
 
-export type SubscriptionUpgradeVariant = 'upgrade_pro' | 'upgrade_12m' | 'current_plan' | 'compare_plans';
+export type SubscriptionUpgradeVariant =
+  'upgrade_pro' | 'upgrade_12m' | 'current_plan' | 'compare_plans';
 
 export interface SubscriptionUpgradeButton {
   show: boolean;
@@ -153,8 +158,7 @@ export function resolveEffectiveExpiresAt(input: {
   if (!rawExpiresAt) return null;
   if (periodSource !== 'PAYMENT' || !paidPeriodEnd) return rawExpiresAt;
 
-  const maxAllowedMs =
-    paidPeriodEnd.getTime() + MAX_ADMIN_EXTENSION_DAYS_ON_PAID * MS_PER_DAY;
+  const maxAllowedMs = paidPeriodEnd.getTime() + MAX_ADMIN_EXTENSION_DAYS_ON_PAID * MS_PER_DAY;
   if (rawExpiresAt.getTime() > maxAllowedMs) {
     return paidPeriodEnd;
   }
@@ -218,9 +222,7 @@ export function buildUpgradeButton(tier: SubscriptionTier): SubscriptionUpgradeB
 }
 
 /** Source of truth — API + web UI dùng chung. */
-export function buildSubscriptionDisplay(
-  input: SubscriptionDisplayInput,
-): SubscriptionDisplay {
+export function buildSubscriptionDisplay(input: SubscriptionDisplayInput): SubscriptionDisplay {
   const now = input.now ?? Date.now();
   const rawMs = parseExpiresMs(input.rawExpiresAt);
   const rawExpiresAt = rawMs != null ? new Date(rawMs) : null;
@@ -248,9 +250,10 @@ export function buildSubscriptionDisplay(
 
   const expiresAtIso = effectiveExpiresAt?.toISOString() ?? null;
   const remainingDays = computeRemainingDays(expiresAtIso, now);
-  const upgradeButton = input.planCode?.startsWith('abg-') && tier !== 'FREE'
-    ? { show: true, label: 'Xem các gói', href: '/pricing', variant: 'compare_plans' as const }
-    : buildUpgradeButton(tier);
+  const upgradeButton =
+    input.planCode?.startsWith('abg-') && tier !== 'FREE'
+      ? { show: true, label: 'Xem các gói', href: '/pricing', variant: 'compare_plans' as const }
+      : buildUpgradeButton(tier);
 
   return {
     tier,

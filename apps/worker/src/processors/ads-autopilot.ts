@@ -105,7 +105,11 @@ function guardrailsFromConfig(config: {
   });
 }
 
-async function resetActionsTodayIfNeeded(configId: string, resetDate: Date | null, actionsToday: number) {
+async function resetActionsTodayIfNeeded(
+  configId: string,
+  resetDate: Date | null,
+  actionsToday: number,
+) {
   const today = new Date().toISOString().slice(0, 10);
   const stored = resetDate?.toISOString().slice(0, 10);
   if (stored === today) return actionsToday;
@@ -298,7 +302,11 @@ async function processAutopilotScan(
           source: 'RULE' as const,
         };
 
-        const targetId = proposal.campaignId ?? proposal.keywordText ?? proposal.externalCampaignId ?? optProp.entity.id;
+        const targetId =
+          proposal.campaignId ??
+          proposal.keywordText ??
+          proposal.externalCampaignId ??
+          optProp.entity.id;
         const idempotencyKey = buildAutopilotIdempotencyKey({
           organizationId: config.organizationId,
           customerId: config.customerId,
@@ -306,7 +314,9 @@ async function processAutopilotScan(
           targetId: `opt:${targetId}:${optProp.action}`,
         });
 
-        const exists = await prisma.googleAdsAutopilotProposal.findUnique({ where: { idempotencyKey } });
+        const exists = await prisma.googleAdsAutopilotProposal.findUnique({
+          where: { idempotencyKey },
+        });
         if (exists) continue;
 
         const snap = campaignSnapshots.find((s) => s.entityId === proposal.campaignId);
@@ -338,7 +348,8 @@ async function processAutopilotScan(
         if (!policy.allowed) continue;
 
         let afterState = { ...proposal.afterState };
-        if (policy.clampedBudget != null) afterState = { ...afterState, budget: policy.clampedBudget };
+        if (policy.clampedBudget != null)
+          afterState = { ...afterState, budget: policy.clampedBudget };
 
         const created = await prisma.googleAdsAutopilotProposal.create({
           data: {
@@ -356,10 +367,16 @@ async function processAutopilotScan(
             keywordText: proposal.keywordText,
             beforeState: proposal.beforeState as Prisma.InputJsonValue,
             afterState: afterState as Prisma.InputJsonValue,
-            payload: { ...proposal.payload, optimizationConfidence: optProp.confidence } as Prisma.InputJsonValue,
+            payload: {
+              ...proposal.payload,
+              optimizationConfidence: optProp.confidence,
+            } as Prisma.InputJsonValue,
             evidence: { ...proposal.evidence, optimizationEngine: true } as Prisma.InputJsonValue,
             policyDecision: policy as unknown as Prisma.InputJsonValue,
-            llmAnalysis: { expectedImpact: optProp.expectedImpact, action: optProp.action } as Prisma.InputJsonValue,
+            llmAnalysis: {
+              expectedImpact: optProp.expectedImpact,
+              action: optProp.action,
+            } as Prisma.InputJsonValue,
             reason: proposal.reason,
             idempotencyKey,
           },
@@ -480,8 +497,19 @@ async function processAutopilotScan(
 }
 
 async function createActionFromProposal(
-  config: { id: string; organizationId: string; customerId: string; writeWhitelistEnabled: boolean },
-  proposal: { id: string; actionType: GoogleAdsAutopilotActionType; beforeState: unknown; afterState: unknown; payload: unknown },
+  config: {
+    id: string;
+    organizationId: string;
+    customerId: string;
+    writeWhitelistEnabled: boolean;
+  },
+  proposal: {
+    id: string;
+    actionType: GoogleAdsAutopilotActionType;
+    beforeState: unknown;
+    afterState: unknown;
+    payload: unknown;
+  },
   metrics: GoogleAdsAutopilotMetrics,
 ) {
   const providerWrite = canAutopilotProviderWrite({
@@ -585,7 +613,9 @@ async function processAutopilotExecute(
 
   try {
     // Re-fetch config — kill switch / mode change có hiệu lực ngay
-    const config = await prisma.googleAdsAutopilotConfig.findUnique({ where: { id: action.configId } });
+    const config = await prisma.googleAdsAutopilotConfig.findUnique({
+      where: { id: action.configId },
+    });
     if (!config) throw new Error('Autopilot config không tồn tại');
 
     if (isAutopilotGlobalKillSwitch() || !config.enabled || config.emergencyStop) {
@@ -594,7 +624,9 @@ async function processAutopilotExecute(
         data: {
           status: GoogleAdsAutopilotActionStatus.SKIPPED_DISABLED,
           lastError: 'kill_switch_active',
-          preWriteChecks: { KILL_SWITCH: { ok: false, detail: 'kill_switch_active' } } as Prisma.InputJsonValue,
+          preWriteChecks: {
+            KILL_SWITCH: { ok: false, detail: 'kill_switch_active' },
+          } as Prisma.InputJsonValue,
           completedAt: new Date(),
         },
       });
@@ -819,7 +851,9 @@ async function processAutopilotExecute(
             action: AUTO_APPLY_AUDIT_ACTIONS.ROLLBACK,
             entityType: 'GoogleAdsAutopilotAction',
             entityId: actionId,
-            metadata: JSON.parse(JSON.stringify({ error: message, rollbackSnapshot })) as Prisma.InputJsonValue,
+            metadata: JSON.parse(
+              JSON.stringify({ error: message, rollbackSnapshot }),
+            ) as Prisma.InputJsonValue,
           },
         });
       } catch (rollbackErr) {
@@ -864,12 +898,8 @@ async function rollbackAutopilotAction(
     status?: string;
     budget?: number;
   };
-  if (
-    action.actionType === 'PAUSE_CAMPAIGN' ||
-    action.actionType === 'ENABLE_CAMPAIGN'
-  ) {
-    const status =
-      before.status === 'PAUSED' ? AdCampaignStatus.PAUSED : AdCampaignStatus.ACTIVE;
+  if (action.actionType === 'PAUSE_CAMPAIGN' || action.actionType === 'ENABLE_CAMPAIGN') {
+    const status = before.status === 'PAUSED' ? AdCampaignStatus.PAUSED : AdCampaignStatus.ACTIVE;
     await prisma.adManagerCampaign.update({
       where: { id: action.proposal.campaignId },
       data: { status },
@@ -886,7 +916,11 @@ async function rollbackAutopilotAction(
 async function applyAutopilotMutate(
   action: {
     actionType: GoogleAdsAutopilotActionType;
-    proposal: { externalCampaignId: string | null; keywordResource: string | null; keywordText: string | null };
+    proposal: {
+      externalCampaignId: string | null;
+      keywordResource: string | null;
+      keywordText: string | null;
+    };
     afterState: unknown;
     payload: unknown;
   },
@@ -901,9 +935,17 @@ async function applyAutopilotMutate(
 
   switch (action.actionType) {
     case 'PAUSE_CAMPAIGN':
-      return { resource: await mutate.pauseCampaign(campaignResource), field: 'status', value: 'PAUSED' };
+      return {
+        resource: await mutate.pauseCampaign(campaignResource),
+        field: 'status',
+        value: 'PAUSED',
+      };
     case 'ENABLE_CAMPAIGN':
-      return { resource: await mutate.enableCampaign(campaignResource), field: 'status', value: 'ENABLED' };
+      return {
+        resource: await mutate.enableCampaign(campaignResource),
+        field: 'status',
+        value: 'ENABLED',
+      };
     case 'UPDATE_BUDGET': {
       const budget = after.budget ?? payload.proposedDailyBudget ?? 0;
       const micros = Math.round(budget * 1_000_000);
@@ -940,12 +982,8 @@ async function applyLocalAutopilotMirror(action: {
 }) {
   if (!action.proposal.campaignId) return;
   const after = (action.afterState ?? {}) as { status?: string; budget?: number };
-  if (
-    action.actionType === 'PAUSE_CAMPAIGN' ||
-    action.actionType === 'ENABLE_CAMPAIGN'
-  ) {
-    const status =
-      after.status === 'PAUSED' ? AdCampaignStatus.PAUSED : AdCampaignStatus.ACTIVE;
+  if (action.actionType === 'PAUSE_CAMPAIGN' || action.actionType === 'ENABLE_CAMPAIGN') {
+    const status = after.status === 'PAUSED' ? AdCampaignStatus.PAUSED : AdCampaignStatus.ACTIVE;
     await prisma.adManagerCampaign.update({
       where: { id: action.proposal.campaignId },
       data: { status },

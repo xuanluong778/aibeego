@@ -97,12 +97,7 @@ export const LANDING_PAGE_LEAD_FORM_VARIANTS = [
 ] as const;
 export type LandingPageLeadFormVariant = (typeof LANDING_PAGE_LEAD_FORM_VARIANTS)[number];
 
-export const LANDING_PAGE_PRICING_VARIANTS = [
-  'default',
-  'cards',
-  'comparison',
-  'minimal',
-] as const;
+export const LANDING_PAGE_PRICING_VARIANTS = ['default', 'cards', 'comparison', 'minimal'] as const;
 export type LandingPagePricingVariant = (typeof LANDING_PAGE_PRICING_VARIANTS)[number];
 
 /** Features / Benefits / Product / Speaker list compositions. */
@@ -145,39 +140,19 @@ export const LANDING_PAGE_GALLERY_VARIANTS = [
 ] as const;
 export type LandingPageGalleryVariant = (typeof LANDING_PAGE_GALLERY_VARIANTS)[number];
 
-export const LANDING_PAGE_FAQ_VARIANTS = [
-  'default',
-  'accordion',
-  'two-column',
-] as const;
+export const LANDING_PAGE_FAQ_VARIANTS = ['default', 'accordion', 'two-column'] as const;
 export type LandingPageFaqVariant = (typeof LANDING_PAGE_FAQ_VARIANTS)[number];
 
-export const LANDING_PAGE_HEADER_VARIANTS = [
-  'default',
-  'minimal',
-  'centered',
-] as const;
+export const LANDING_PAGE_HEADER_VARIANTS = ['default', 'minimal', 'centered'] as const;
 export type LandingPageHeaderVariant = (typeof LANDING_PAGE_HEADER_VARIANTS)[number];
 
-export const LANDING_PAGE_FOOTER_VARIANTS = [
-  'default',
-  'minimal',
-  'columns',
-] as const;
+export const LANDING_PAGE_FOOTER_VARIANTS = ['default', 'minimal', 'columns'] as const;
 export type LandingPageFooterVariant = (typeof LANDING_PAGE_FOOTER_VARIANTS)[number];
 
-export const LANDING_PAGE_PROCESS_VARIANTS = [
-  'default',
-  'timeline',
-  'steps',
-] as const;
+export const LANDING_PAGE_PROCESS_VARIANTS = ['default', 'timeline', 'steps'] as const;
 export type LandingPageProcessVariant = (typeof LANDING_PAGE_PROCESS_VARIANTS)[number];
 
-export const LANDING_PAGE_VIDEO_VARIANTS = [
-  'default',
-  'widescreen',
-  'sidebar',
-] as const;
+export const LANDING_PAGE_VIDEO_VARIANTS = ['default', 'widescreen', 'sidebar'] as const;
 export type LandingPageVideoVariant = (typeof LANDING_PAGE_VIDEO_VARIANTS)[number];
 
 /** Per-block-type allowed variant ids. Missing type → only `default`. */
@@ -260,10 +235,7 @@ export function aliasBlockVariant(type: LandingPageBlockType, raw: string): stri
 }
 
 /** Canonical visual id after aliasing (for renderer data-attrs / CSS). */
-export function canonicalBlockVariant(
-  type: LandingPageBlockType,
-  raw: unknown,
-): string {
+export function canonicalBlockVariant(type: LandingPageBlockType, raw: unknown): string {
   const resolved = resolveBlockVariant(type, raw);
   return aliasBlockVariant(type, resolved);
 }
@@ -447,9 +419,9 @@ export function inferDesignFamily(input: {
   return 'conversion';
 }
 
-function defaultBlockVariantsForRecipe(input: ArchitectureRecipeInput): Partial<
-  Record<LandingPageBlockType, string>
-> {
+function defaultBlockVariantsForRecipe(
+  input: ArchitectureRecipeInput,
+): Partial<Record<LandingPageBlockType, string>> {
   const out: Partial<Record<LandingPageBlockType, string>> = {
     ...(input.blockVariants || {}),
   };
@@ -490,7 +462,9 @@ function defaultBlockVariantsForRecipe(input: ArchitectureRecipeInput): Partial<
 }
 
 /** Build canonical recipe from architecture authoring fields (single SoT stamp). */
-export function buildArchitectureRecipe(input: ArchitectureRecipeInput): LandingPageArchitectureRecipe {
+export function buildArchitectureRecipe(
+  input: ArchitectureRecipeInput,
+): LandingPageArchitectureRecipe {
   const designFamily = resolveDesignFamily(
     input.designFamily ||
       inferDesignFamily({
@@ -529,7 +503,9 @@ export function buildArchitectureRecipe(input: ArchitectureRecipeInput): Landing
 }
 
 /** Sanitize unknown recipe (old DB specs / partial meta) → full recipe or undefined. */
-export function sanitizeArchitectureRecipe(raw: unknown): LandingPageArchitectureRecipe | undefined {
+export function sanitizeArchitectureRecipe(
+  raw: unknown,
+): LandingPageArchitectureRecipe | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const r = raw as Record<string, unknown>;
   const architectureId =
@@ -542,8 +518,7 @@ export function sanitizeArchitectureRecipe(raw: unknown): LandingPageArchitectur
 
   const sectionSequence = Array.isArray(r.sectionSequence)
     ? (r.sectionSequence.filter(
-        (s): s is LandingPageBlockType =>
-          typeof s === 'string' && s in LANDING_PAGE_BLOCK_VARIANTS,
+        (s): s is LandingPageBlockType => typeof s === 'string' && s in LANDING_PAGE_BLOCK_VARIANTS,
       ) as LandingPageBlockType[])
     : [];
 

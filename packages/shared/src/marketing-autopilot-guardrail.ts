@@ -29,8 +29,7 @@ export const MARKETING_AUTOPILOT_CHECK_STAGES = [
   'EXECUTE',
 ] as const;
 
-export type MarketingAutopilotCheckStage =
-  (typeof MARKETING_AUTOPILOT_CHECK_STAGES)[number];
+export type MarketingAutopilotCheckStage = (typeof MARKETING_AUTOPILOT_CHECK_STAGES)[number];
 
 export const MARKETING_AUTOPILOT_EXECUTION_RESULTS = [
   'PASSED',
@@ -66,29 +65,26 @@ export const marketingAutopilotGuardrailSchema = z.object({
   cooldownMinutes: z.number().int().min(0).max(10_080).default(60),
 });
 
-export type MarketingAutopilotGuardrailConfig = z.infer<
-  typeof marketingAutopilotGuardrailSchema
->;
+export type MarketingAutopilotGuardrailConfig = z.infer<typeof marketingAutopilotGuardrailSchema>;
 
 /** Conservative defaults — outbound send/publish OFF until org enables. */
-export const DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL: MarketingAutopilotGuardrailConfig =
-  {
-    maxDailyAdSpend: 5_000_000,
-    maxCampaignBudget: 20_000_000,
-    maxBudgetIncreasePercent: 20,
-    allowedChannels: ['FACEBOOK', 'GOOGLE', 'EMAIL', 'ZALO', 'MESSENGER'],
-    allowFacebookPublish: false,
-    allowGoogleAdsPublish: false,
-    allowEmailSend: false,
-    allowZaloSend: false,
-    allowAutomationActivation: true,
-    stopLossCpl: null,
-    stopLossCpa: null,
-    autopilotMode: 'APPROVAL_AUTOPILOT',
-    fullAutopilotEnabled: false,
-    emergencyStop: false,
-    cooldownMinutes: 60,
-  };
+export const DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL: MarketingAutopilotGuardrailConfig = {
+  maxDailyAdSpend: 5_000_000,
+  maxCampaignBudget: 20_000_000,
+  maxBudgetIncreasePercent: 20,
+  allowedChannels: ['FACEBOOK', 'GOOGLE', 'EMAIL', 'ZALO', 'MESSENGER'],
+  allowFacebookPublish: false,
+  allowGoogleAdsPublish: false,
+  allowEmailSend: false,
+  allowZaloSend: false,
+  allowAutomationActivation: true,
+  stopLossCpl: null,
+  stopLossCpa: null,
+  autopilotMode: 'APPROVAL_AUTOPILOT',
+  fullAutopilotEnabled: false,
+  emergencyStop: false,
+  cooldownMinutes: 60,
+};
 
 export type ExecutionGateInput = {
   /** Actor belongs to mission org */
@@ -159,8 +155,7 @@ export function evaluateExecutionGate(input: ExecutionGateInput): ExecutionGateO
       stage: 'APPROVAL',
       result: 'BLOCKED_APPROVAL',
       message:
-        input.approvalReason ??
-        'Chưa có Approval Snapshot — tuyệt đối không send/publish/tiêu Ads',
+        input.approvalReason ?? 'Chưa có Approval Snapshot — tuyệt đối không send/publish/tiêu Ads',
     };
   }
 
@@ -239,11 +234,7 @@ export function evaluateExecutionGate(input: ExecutionGateInput): ExecutionGateO
   }
 
   const proposed = input.proposedBudget ?? null;
-  if (
-    proposed != null &&
-    g.maxCampaignBudget != null &&
-    proposed > Number(g.maxCampaignBudget)
-  ) {
+  if (proposed != null && g.maxCampaignBudget != null && proposed > Number(g.maxCampaignBudget)) {
     return {
       ok: false,
       stage: 'GUARDRAIL',
@@ -280,7 +271,11 @@ export function evaluateExecutionGate(input: ExecutionGateInput): ExecutionGateO
       };
     }
   }
-  if (g.stopLossCpl != null && input.observedCpl != null && input.observedCpl > Number(g.stopLossCpl)) {
+  if (
+    g.stopLossCpl != null &&
+    input.observedCpl != null &&
+    input.observedCpl > Number(g.stopLossCpl)
+  ) {
     return {
       ok: false,
       stage: 'GUARDRAIL',
@@ -288,7 +283,11 @@ export function evaluateExecutionGate(input: ExecutionGateInput): ExecutionGateO
       message: `CPL ${input.observedCpl} > stopLossCpl ${g.stopLossCpl}`,
     };
   }
-  if (g.stopLossCpa != null && input.observedCpa != null && input.observedCpa > Number(g.stopLossCpa)) {
+  if (
+    g.stopLossCpa != null &&
+    input.observedCpa != null &&
+    input.observedCpa > Number(g.stopLossCpa)
+  ) {
     return {
       ok: false,
       stage: 'GUARDRAIL',
@@ -337,23 +336,25 @@ export function resolveExecutionActionForAsset(input: {
   return null;
 }
 
-export function normalizeGuardrailFromDb(row: {
-  maxDailyAdSpend?: unknown;
-  maxCampaignBudget?: unknown;
-  maxBudgetIncreasePercent?: number;
-  allowedChannels?: unknown;
-  allowFacebookPublish?: boolean;
-  allowGoogleAdsPublish?: boolean;
-  allowEmailSend?: boolean;
-  allowZaloSend?: boolean;
-  allowAutomationActivation?: boolean;
-  stopLossCpl?: unknown;
-  stopLossCpa?: unknown;
-  autopilotMode?: string;
-  fullAutopilotEnabled?: boolean;
-  emergencyStop?: boolean;
-  cooldownMinutes?: number;
-} | null): MarketingAutopilotGuardrailConfig {
+export function normalizeGuardrailFromDb(
+  row: {
+    maxDailyAdSpend?: unknown;
+    maxCampaignBudget?: unknown;
+    maxBudgetIncreasePercent?: number;
+    allowedChannels?: unknown;
+    allowFacebookPublish?: boolean;
+    allowGoogleAdsPublish?: boolean;
+    allowEmailSend?: boolean;
+    allowZaloSend?: boolean;
+    allowAutomationActivation?: boolean;
+    stopLossCpl?: unknown;
+    stopLossCpa?: unknown;
+    autopilotMode?: string;
+    fullAutopilotEnabled?: boolean;
+    emergencyStop?: boolean;
+    cooldownMinutes?: number;
+  } | null,
+): MarketingAutopilotGuardrailConfig {
   if (!row) return { ...DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL };
   const num = (v: unknown): number | null => {
     if (v == null) return null;
@@ -364,11 +365,13 @@ export function normalizeGuardrailFromDb(row: {
     ? row.allowedChannels.filter((c): c is string => typeof c === 'string')
     : DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL.allowedChannels;
   return {
-    maxDailyAdSpend: num(row.maxDailyAdSpend) ?? DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL.maxDailyAdSpend,
+    maxDailyAdSpend:
+      num(row.maxDailyAdSpend) ?? DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL.maxDailyAdSpend,
     maxCampaignBudget:
       num(row.maxCampaignBudget) ?? DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL.maxCampaignBudget,
     maxBudgetIncreasePercent:
-      row.maxBudgetIncreasePercent ?? DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL.maxBudgetIncreasePercent,
+      row.maxBudgetIncreasePercent ??
+      DEFAULT_MARKETING_AUTOPILOT_GUARDRAIL.maxBudgetIncreasePercent,
     allowedChannels: channels,
     allowFacebookPublish: row.allowFacebookPublish ?? false,
     allowGoogleAdsPublish: row.allowGoogleAdsPublish ?? false,

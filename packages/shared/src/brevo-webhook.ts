@@ -141,10 +141,7 @@ export function mapBrevoEventKind(rawEvent: string): BrevoWebhookKind {
 /** Events that must suppress marketing re-sends. */
 export function brevoKindRequiresSuppression(kind: BrevoWebhookKind): boolean {
   return (
-    kind === 'bounce_hard' ||
-    kind === 'invalid' ||
-    kind === 'complaint' ||
-    kind === 'unsubscribed'
+    kind === 'bounce_hard' || kind === 'invalid' || kind === 'complaint' || kind === 'unsubscribed'
   );
 }
 

@@ -1,9 +1,11 @@
 import { CustomerIdentityKind, Prisma } from '@prisma/client';
 import { normalizeCustomerEmail, normalizeCustomerPhone } from './customer-normalize.util';
 
-export type Customer360Db = Prisma.TransactionClient | {
-  customerIdentity: Prisma.TransactionClient['customerIdentity'];
-};
+export type Customer360Db =
+  | Prisma.TransactionClient
+  | {
+      customerIdentity: Prisma.TransactionClient['customerIdentity'];
+    };
 
 export class CustomerIdentityConflictError extends Error {
   constructor(
@@ -50,7 +52,7 @@ export async function claimCustomerIdentity(
   const ref =
     input.kind === CustomerIdentityKind.EMAIL || input.kind === CustomerIdentityKind.PHONE
       ? ''
-      : input.channelAccountRef ?? '';
+      : (input.channelAccountRef ?? '');
   const existing = await prisma.customerIdentity.findUnique({
     where: {
       organizationId_kind_valueNormalized_channelAccountRef: {
@@ -117,7 +119,10 @@ export async function claimPrimaryEmailPhoneIdentities(
     source: string;
     throwOnConflict?: boolean;
   },
-): Promise<{ email: 'created' | 'owned' | 'conflict' | 'skipped'; phone: 'created' | 'owned' | 'conflict' | 'skipped' }> {
+): Promise<{
+  email: 'created' | 'owned' | 'conflict' | 'skipped';
+  phone: 'created' | 'owned' | 'conflict' | 'skipped';
+}> {
   const emailNorm = normalizeCustomerEmail(input.emailRaw);
   const phoneNorm = normalizeCustomerPhone(input.phoneRaw);
   let email: 'created' | 'owned' | 'conflict' | 'skipped' = 'skipped';

@@ -64,7 +64,9 @@ export function toCommandCenterNba(action: MarketingAutopilotNextBestActionV2): 
     estimatedCost: action.estimatedCost,
     risk: action.riskLevel,
     recommendedAction,
-    editUrl: COMMAND_CENTER_EDIT_URL[recommendedAction as keyof typeof COMMAND_CENTER_EDIT_URL] ?? '/marketing-autopilot',
+    editUrl:
+      COMMAND_CENTER_EDIT_URL[recommendedAction as keyof typeof COMMAND_CENTER_EDIT_URL] ??
+      '/marketing-autopilot',
   });
 }
 
@@ -110,9 +112,7 @@ export type CommandCenterBoardInput = {
   }>;
 };
 
-function kpi(
-  partial: CommandCenterKpi,
-): CommandCenterKpi {
+function kpi(partial: CommandCenterKpi): CommandCenterKpi {
   return commandCenterKpiSchema.parse(partial);
 }
 
@@ -308,7 +308,8 @@ export function buildCommandCenterActions(input: CommandCenterBoardInput): Comma
     seeds.push(
       seedAction({
         title: `Rà soát ${anomalous} campaign ads bất thường`,
-        whyNow: 'Chiến dịch đang tốn spend nhưng không ra lead / CPL lệch median — không scale Ads.',
+        whyNow:
+          'Chiến dịch đang tốn spend nhưng không ra lead / CPL lệch median — không scale Ads.',
         evidence: `ads.anomalousCampaigns=${anomalous}; ads.spend=${m.ads?.spend ?? 'n/a'}; ads.roas=${m.ads?.roas ?? 'n/a'}; organizationId=${orgId}`,
         confidence: 'HIGH',
         expectedImpact: 'Cắt lãng phí Ads trên campaign lỗi trước khi tăng budget',
@@ -371,7 +372,9 @@ export function buildCommandCenterActions(input: CommandCenterBoardInput): Comma
       automation: { activeFlows: m.automation?.activeFlows ?? null },
       funnel: { activeFunnels: m.funnel?.activeFunnels ?? null },
     };
-    const existingKeys = new Set(seeds.map((s) => `${s.recommendedAction}:${s.title.slice(0, 40)}`));
+    const existingKeys = new Set(
+      seeds.map((s) => `${s.recommendedAction}:${s.title.slice(0, 40)}`),
+    );
     const extras = rankNextBestActionsV3({
       organizationId: orgId,
       metrics,
@@ -404,9 +407,9 @@ export function buildCommandCenterActions(input: CommandCenterBoardInput): Comma
     }
   }
 
-  return seeds.slice(0, MARKETING_AUTOPILOT_NBA_V2_LIMITS.maxActions).map((s, idx) =>
-    commandCenterNbaSchema.parse({ ...s, priority: idx + 1 }),
-  );
+  return seeds
+    .slice(0, MARKETING_AUTOPILOT_NBA_V2_LIMITS.maxActions)
+    .map((s, idx) => commandCenterNbaSchema.parse({ ...s, priority: idx + 1 }));
 }
 
 export type AutopilotExecuteRecheckInput = {
@@ -463,14 +466,19 @@ export function assertCommandCenterNoFakeMetrics(input: {
     if (a.confidence === 'INSUFFICIENT_DATA' && a.estimatedCost != null && a.estimatedCost > 0) {
       return false;
     }
-    if (/\b(tăng|giảm)\s+\d{2,}%/.test(`${a.whyNow} ${a.expectedImpact}`) && !/\d/.test(a.evidence)) {
+    if (
+      /\b(tăng|giảm)\s+\d{2,}%/.test(`${a.whyNow} ${a.expectedImpact}`) &&
+      !/\d/.test(a.evidence)
+    ) {
       return false;
     }
   }
   return input.actions.length <= 5;
 }
 
-export function commandCenterHasMinimumContext(sources: Array<{ domain: string; status: string }>): boolean {
+export function commandCenterHasMinimumContext(
+  sources: Array<{ domain: string; status: string }>,
+): boolean {
   const ok = sources.filter((s) => s.status === 'OK').length;
   return ok >= 3;
 }

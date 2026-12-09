@@ -44,8 +44,18 @@ export const funnelCompleteConnectionSchema = z
     label: optStr(120),
     event: optStr(64),
     condition: funnelEdgeConditionSchema.optional(),
-    delayMinutes: z.number().int().min(0).max(60 * 24 * 30).optional(),
-    timeoutMinutes: z.number().int().min(0).max(60 * 24 * 30).optional(),
+    delayMinutes: z
+      .number()
+      .int()
+      .min(0)
+      .max(60 * 24 * 30)
+      .optional(),
+    timeoutMinutes: z
+      .number()
+      .int()
+      .min(0)
+      .max(60 * 24 * 30)
+      .optional(),
     branch: z.enum(FUNNEL_EDGE_BRANCHES).optional(),
   })
   .strict();
@@ -121,7 +131,11 @@ export const funnelFollowUpSchema = z
       'AFTER_VISIT',
       'CUSTOM',
     ]),
-    delayMinutes: z.number().int().min(0).max(60 * 24 * 30),
+    delayMinutes: z
+      .number()
+      .int()
+      .min(0)
+      .max(60 * 24 * 30),
     channel: z.enum(['ZALO', 'SMS', 'EMAIL', 'MESSENGER', 'PHONE', 'TASK']),
     message: strictStr(500),
   })
@@ -180,7 +194,10 @@ export const funnelRemarketingSchema = z
       )
       .min(1)
       .max(10),
-    channels: z.array(z.enum(['FACEBOOK', 'TIKTOK', 'GOOGLE', 'ZALO'])).min(1).max(6),
+    channels: z
+      .array(z.enum(['FACEBOOK', 'TIKTOK', 'GOOGLE', 'ZALO']))
+      .min(1)
+      .max(6),
     offer: strictStr(240),
     frequencyCapDays: z.number().int().min(1).max(30).default(7),
   })
@@ -214,11 +231,26 @@ export const funnelKpiSchema = z
 
 export const funnelAppearanceSchema = z
   .object({
-    primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
-    backgroundColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
-    headingColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
-    ctaBackgroundColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
-    ctaTextColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+    primaryColor: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/)
+      .optional(),
+    backgroundColor: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/)
+      .optional(),
+    headingColor: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/)
+      .optional(),
+    ctaBackgroundColor: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/)
+      .optional(),
+    ctaTextColor: z
+      .string()
+      .regex(/^#[0-9A-Fa-f]{6}$/)
+      .optional(),
   })
   .strict();
 
@@ -251,9 +283,10 @@ export const funnelCompleteSpecSchema = z
     mode: z.literal('draft'),
     /** Optional public page theme — inline editor only */
     appearance: funnelAppearanceSchema.optional(),
-    disclaimers: z.array(z.string().max(240)).max(5).default([
-      'Funnel hoàn chỉnh ở chế độ draft — chưa apply/deploy vào pipeline live.',
-    ]),
+    disclaimers: z
+      .array(z.string().max(240))
+      .max(5)
+      .default(['Funnel hoàn chỉnh ở chế độ draft — chưa apply/deploy vào pipeline live.']),
   })
   .strict();
 
@@ -348,9 +381,7 @@ export function sanitizeFunnelCompleteSpec(
     opts.analysis?.offer ||
     opts.template.goal.label;
   const cta =
-    (typeof base.cta === 'string' && base.cta.trim()) ||
-    opts.option?.cta ||
-    'Đăng ký ngay';
+    (typeof base.cta === 'string' && base.cta.trim()) || opts.option?.cta || 'Đăng ký ngay';
 
   const merged = {
     schemaVersion: 'funnel-complete.v1' as const,
@@ -415,10 +446,34 @@ function defaultLeadForm(service: string) {
     title: `Đăng ký tư vấn ${service}`,
     submitLabel: 'Gửi thông tin',
     fields: [
-      { key: 'full_name', label: 'Họ và tên', type: 'text' as const, required: true, placeholder: 'Nguyễn Thị A' },
-      { key: 'phone', label: 'Số điện thoại', type: 'tel' as const, required: true, placeholder: '09…' },
-      { key: 'email', label: 'Email', type: 'email' as const, required: false, placeholder: 'email@domain.com' },
-      { key: 'preferred_time', label: 'Khung giờ thuận tiện', type: 'datetime' as const, required: false, placeholder: 'Chọn ngày và giờ' },
+      {
+        key: 'full_name',
+        label: 'Họ và tên',
+        type: 'text' as const,
+        required: true,
+        placeholder: 'Nguyễn Thị A',
+      },
+      {
+        key: 'phone',
+        label: 'Số điện thoại',
+        type: 'tel' as const,
+        required: true,
+        placeholder: '09…',
+      },
+      {
+        key: 'email',
+        label: 'Email',
+        type: 'email' as const,
+        required: false,
+        placeholder: 'email@domain.com',
+      },
+      {
+        key: 'preferred_time',
+        label: 'Khung giờ thuận tiện',
+        type: 'datetime' as const,
+        required: false,
+        placeholder: 'Chọn ngày và giờ',
+      },
       {
         key: 'contact_via',
         label: 'Kênh liên hệ',
@@ -426,7 +481,12 @@ function defaultLeadForm(service: string) {
         required: false,
         options: ['Zalo', 'Điện thoại', 'Email', 'Messenger', 'WhatsApp', 'SMS', 'Khác'],
       },
-      { key: 'agree_offer', label: 'Đồng ý nhận ưu đãi', type: 'checkbox' as const, required: false },
+      {
+        key: 'agree_offer',
+        label: 'Đồng ý nhận ưu đãi',
+        type: 'checkbox' as const,
+        required: false,
+      },
       { key: 'note', label: 'Nhu cầu / ghi chú', type: 'textarea' as const, required: false },
     ],
     privacyNote: 'Thông tin chỉ dùng để tư vấn, không chia sẻ bên thứ ba.',
@@ -536,7 +596,11 @@ function defaultBooking(service: string) {
 function defaultRemarketing(offer: string) {
   return {
     audiences: [
-      { key: 'form_view_no_submit', label: 'Xem form chưa submit', description: 'Remarketing 7 ngày' },
+      {
+        key: 'form_view_no_submit',
+        label: 'Xem form chưa submit',
+        description: 'Remarketing 7 ngày',
+      },
       { key: 'lead_no_book', label: 'Lead chưa book', description: 'Nhắc ưu đãi' },
     ],
     channels: ['FACEBOOK' as const, 'ZALO' as const],

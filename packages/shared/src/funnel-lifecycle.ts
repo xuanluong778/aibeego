@@ -79,8 +79,14 @@ export function diffFunnelCompleteSpecs(
       after: String(after.nodes.length),
     });
   }
-  const bt = before.nodes.map((n) => n.type).sort().join(',');
-  const at = after.nodes.map((n) => n.type).sort().join(',');
+  const bt = before.nodes
+    .map((n) => n.type)
+    .sort()
+    .join(',');
+  const at = after.nodes
+    .map((n) => n.type)
+    .sort()
+    .join(',');
   if (bt !== at) items.push({ path: 'nodes.types', before: bt, after: at });
   if (before.followUp.length !== after.followUp.length) {
     items.push({
@@ -132,9 +138,7 @@ function ensureLeadFormPhone(spec: FunnelCompleteSpec): void {
       placeholder: '09…',
     });
   }
-  const hasName = fields.some(
-    (f) => f.type === 'text' || /name|full_name|ho_ten|họ/i.test(f.key),
-  );
+  const hasName = fields.some((f) => f.type === 'text' || /name|full_name|ho_ten|họ/i.test(f.key));
   if (!hasName && fields.length < 20) {
     fields.unshift({
       key: 'full_name',
@@ -170,8 +174,7 @@ function spliceFormIntoGraph(spec: FunnelCompleteSpec, formId: string): void {
     return;
   }
   const dest =
-    spec.nodes.find((n) => n.type === 'GOAL')?.id ??
-    spec.nodes.find((n) => n.type === 'STAGE')?.id;
+    spec.nodes.find((n) => n.type === 'GOAL')?.id ?? spec.nodes.find((n) => n.type === 'STAGE')?.id;
   if (fromNode && spec.connections.length < 60) {
     spec.connections.push({ id: 'pub_form_in', from: fromNode.id, to: formId });
   }
@@ -224,7 +227,13 @@ export function ensureFunnelActivateRequirements(input: FunnelCompleteSpec): Fun
   addTypedNode(spec, 'LANDING', 'pub_landing', 'Landing page', 'pub_traffic', form?.id);
   addTypedNode(spec, 'OFFER', 'pub_offer', spec.offer.slice(0, 160) || 'Offer', form?.id, goal?.id);
   addTypedNode(spec, 'CTA', 'pub_cta', spec.cta.slice(0, 160) || 'CTA', form?.id, goal?.id);
-  addTypedNode(spec, 'GOAL', 'pub_goal', spec.conversionGoal?.label?.slice(0, 160) || 'Goal', form?.id);
+  addTypedNode(
+    spec,
+    'GOAL',
+    'pub_goal',
+    spec.conversionGoal?.label?.slice(0, 160) || 'Goal',
+    form?.id,
+  );
 
   if (!spec.cta?.trim()) spec.cta = 'Đặt lịch tư vấn';
   if (!spec.offer?.trim()) spec.offer = 'Tặng buổi tư vấn lộ trình cá nhân hóa';

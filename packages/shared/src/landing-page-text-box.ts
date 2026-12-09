@@ -81,7 +81,10 @@ function round(n: number): number {
   return Math.round(n * 10) / 10;
 }
 
-export function parseHexAlpha(raw: unknown, fallback = '#000000FF'): { hex: string; alpha: number; hex8: string; css: string } {
+export function parseHexAlpha(
+  raw: unknown,
+  fallback = '#000000FF',
+): { hex: string; alpha: number; hex8: string; css: string } {
   const text = typeof raw === 'string' ? raw.trim() : '';
   let hex = fallback.slice(0, 7);
   let alpha = 1;
@@ -126,11 +129,16 @@ export function contrastStopHex8(raw: string): string {
 }
 
 /** CSS linear-gradient from two stored stops. Rejects anything that is not a hex color. */
-export function fillGradientCss(input: {
-  angle?: number;
-  from?: string;
-  to?: string;
-} | null | undefined): string | null {
+export function fillGradientCss(
+  input:
+    | {
+        angle?: number;
+        from?: string;
+        to?: string;
+      }
+    | null
+    | undefined,
+): string | null {
   if (!input?.from || !input?.to) return null;
   const from = parseHexAlpha(input.from);
   const to = parseHexAlpha(input.to);
@@ -184,10 +192,16 @@ export function sanitizeTextBoxChrome(raw: unknown): LandingPageTextBoxChrome | 
   if (s.backgroundOn === true || s.backgroundOn === false) out.backgroundOn = s.backgroundOn;
   if (s.gradientOn === true || s.gradientOn === false) out.gradientOn = s.gradientOn;
   if (s.gradientAngle !== undefined) out.gradientAngle = num(s.gradientAngle, 0, 360, 135);
-  if (typeof s.gradientFrom === 'string' && (HEX6.test(s.gradientFrom.trim()) || HEX8.test(s.gradientFrom.trim()))) {
+  if (
+    typeof s.gradientFrom === 'string' &&
+    (HEX6.test(s.gradientFrom.trim()) || HEX8.test(s.gradientFrom.trim()))
+  ) {
     out.gradientFrom = parseHexAlpha(s.gradientFrom).hex8;
   }
-  if (typeof s.gradientTo === 'string' && (HEX6.test(s.gradientTo.trim()) || HEX8.test(s.gradientTo.trim()))) {
+  if (
+    typeof s.gradientTo === 'string' &&
+    (HEX6.test(s.gradientTo.trim()) || HEX8.test(s.gradientTo.trim()))
+  ) {
     out.gradientTo = parseHexAlpha(s.gradientTo).hex8;
   }
   if (s.paddingOn === true || s.paddingOn === false) out.paddingOn = s.paddingOn;
@@ -208,7 +222,8 @@ export function sanitizeTextBoxChrome(raw: unknown): LandingPageTextBoxChrome | 
   if (s.borderOn === true || s.borderOn === false) out.borderOn = s.borderOn;
   if (s.border && typeof s.border === 'object') {
     const b = s.border as Record<string, unknown>;
-    const color = typeof b.color === 'string' ? parseHexAlpha(b.color, '#000000FF').hex8 : '#000000FF';
+    const color =
+      typeof b.color === 'string' ? parseHexAlpha(b.color, '#000000FF').hex8 : '#000000FF';
     out.border = {
       width: num(b.width, 0, 32, 1),
       style: b.style === 'dashed' ? 'dashed' : 'solid',
@@ -262,7 +277,9 @@ export function sanitizeTextBoxChrome(raw: unknown): LandingPageTextBoxChrome | 
 }
 
 /** CSS for the wrapper around the glyphs. Does not set color, font, or text-shadow. */
-export function textBoxChromeCss(box: LandingPageTextBoxChrome | null | undefined): Record<string, string> {
+export function textBoxChromeCss(
+  box: LandingPageTextBoxChrome | null | undefined,
+): Record<string, string> {
   if (!box) return {};
   const css: Record<string, string> = {};
   const gradientCss = box.gradientOn
@@ -296,7 +313,9 @@ export function textBoxChromeCss(box: LandingPageTextBoxChrome | null | undefine
     css.boxShadow = `${sh.x}px ${sh.y}px ${sh.blur}px ${sh.spread}px rgba(${parseInt(rgb.hex.slice(1, 3), 16)},${parseInt(rgb.hex.slice(3, 5), 16)},${parseInt(rgb.hex.slice(5, 7), 16)},${clamp(sh.opacity, 0, 1)})`;
   }
   if (box.mediaOn && box.mediaUrl) {
-    css.backgroundImage = gradientCss ? `url("${box.mediaUrl}"), ${gradientCss}` : `url("${box.mediaUrl}")`;
+    css.backgroundImage = gradientCss
+      ? `url("${box.mediaUrl}"), ${gradientCss}`
+      : `url("${box.mediaUrl}")`;
     const fit = box.mediaFit === 'contain' ? 'contain' : 'cover';
     const position = box.mediaPosition || 'center';
     css.backgroundSize = gradientCss ? `${fit}, auto` : fit;
@@ -337,7 +356,11 @@ export function textBoxHideAttrs(
 export function textBoxChromeActive(box: LandingPageTextBoxChrome | null | undefined): boolean {
   if (!box) return false;
   if (box.backgroundOn === false) return true;
-  if (box.gradientOn && fillGradientCss({ angle: box.gradientAngle, from: box.gradientFrom, to: box.gradientTo })) return true;
+  if (
+    box.gradientOn &&
+    fillGradientCss({ angle: box.gradientAngle, from: box.gradientFrom, to: box.gradientTo })
+  )
+    return true;
   if (box.background && parseHexAlpha(box.background).alpha > 0) return true;
   if (box.paddingOn) return true;
   if (box.borderOn) return true;

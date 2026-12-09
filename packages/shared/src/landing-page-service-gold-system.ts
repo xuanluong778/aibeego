@@ -67,7 +67,9 @@ export function resolveServiceDirectionStandard(
 export function resolveServicePremiumStandard(
   architectureId: string | undefined,
 ): ServicePremiumStandard | undefined {
-  return resolveServiceGoldStandard(architectureId) || resolveServiceDirectionStandard(architectureId);
+  return (
+    resolveServiceGoldStandard(architectureId) || resolveServiceDirectionStandard(architectureId)
+  );
 }
 
 export function isServiceGoldArchitecture(architectureId: string | undefined): boolean {

@@ -3,7 +3,12 @@ import type { LandingPageSpec } from './landing-page-types';
 import type { TemplateEditorialContext } from './landing-page-template-editorial';
 import { templatePriceOffer } from './landing-page-template-pricing';
 import { isGenericTemplateHeading } from './landing-page-template-copy-quality';
-export { parseTemplateVnd, formatTemplateVnd, templatePriceOffer, enforceTemplatePricingOffer } from './landing-page-template-pricing';
+export {
+  parseTemplateVnd,
+  formatTemplateVnd,
+  templatePriceOffer,
+  enforceTemplatePricingOffer,
+} from './landing-page-template-pricing';
 export { reviewTemplateContent } from './landing-page-template-content-review';
 export type { TemplateContentReviewIssue } from './landing-page-template-content-review';
 export {
@@ -157,7 +162,12 @@ export function normalizeTemplateContentBrief(
   const imageIds = [...new Set(raw.imageIds)];
   const offer = templatePriceOffer(clean as TemplateContentBrief);
   if (offer) {
-    if (clean.schedule && (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:\d{2})$/.test(String(clean.schedule)) || !Number.isFinite(Date.parse(String(clean.schedule))) || Date.parse(String(clean.schedule)) <= Date.now()))
+    if (
+      clean.schedule &&
+      (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:\d{2})$/.test(String(clean.schedule)) ||
+        !Number.isFinite(Date.parse(String(clean.schedule))) ||
+        Date.parse(String(clean.schedule)) <= Date.now())
+    )
       throw new Error('Thời gian kết thúc ưu đãi phải là một thời điểm hợp lệ trong tương lai.');
     clean.originalPrice = String(offer.original);
     clean.salePrice = offer.sale === undefined ? '' : String(offer.sale);
@@ -202,7 +212,10 @@ const cloneValue = (value: unknown): string =>
   value == null ? '' : typeof value === 'string' ? value : JSON.stringify(value);
 
 /** Only schema fields that are displayed by the renderer, including existing empty slots. */
-export function collectTemplateContentSlots(spec: LandingPageSpec, includeHiddenOffers = false): TemplateContentSlot[] {
+export function collectTemplateContentSlots(
+  spec: LandingPageSpec,
+  includeHiddenOffers = false,
+): TemplateContentSlot[] {
   if (spec.meta?.htmlSource) return [];
   const slots: TemplateContentSlot[] = [],
     occurrences = new Map<string, number>();
@@ -236,7 +249,11 @@ export function collectTemplateContentSlots(spec: LandingPageSpec, includeHidden
   for (const block of spec.blocks) {
     const occurrence = occurrences.get(block.type) || 0;
     occurrences.set(block.type, occurrence + 1);
-    if (block.enabled === false || (block.hidden && !(includeHiddenOffers && ['Pricing', 'Countdown'].includes(block.type)))) continue;
+    if (
+      block.enabled === false ||
+      (block.hidden && !(includeHiddenOffers && ['Pricing', 'Countdown'].includes(block.type)))
+    )
+      continue;
     const b = block as unknown as Record<string, any>;
     const add = (
       field: string,
@@ -260,9 +277,7 @@ export function collectTemplateContentSlots(spec: LandingPageSpec, includeHidden
           ? `trustPoint:${path[1]}`
           : ({ imageUrl: 'image', ctaLabel: 'ctaLabel' } as Record<string, string>)[field] || field;
       const elementId = `${block.id}::${alias}`;
-      const parentId = item
-        ? `${block.id}::item:${item.id}`
-        : '';
+      const parentId = item ? `${block.id}::item:${item.id}` : '';
       const target =
         role === 'cta'
           ? field === 'submitLabel'
@@ -418,7 +433,18 @@ export function collectTemplateContentSlots(spec: LandingPageSpec, includeHidden
       add('headline', 'headline', 'H2');
     }
     if (
-      ['Countdown', 'Pricing', 'Guarantee', 'Testimonials', 'Speaker', 'Benefits', 'Features', 'Process', 'Gallery', 'Product'].includes(block.type)
+      [
+        'Countdown',
+        'Pricing',
+        'Guarantee',
+        'Testimonials',
+        'Speaker',
+        'Benefits',
+        'Features',
+        'Process',
+        'Gallery',
+        'Product',
+      ].includes(block.type)
     ) {
       slots.push({
         id: `${block.id}::hidden`,
@@ -432,7 +458,9 @@ export function collectTemplateContentSlots(spec: LandingPageSpec, includeHidden
         maxLength: 0,
         occurrence,
         current: JSON.stringify(block),
-        locked: !!block.locked || (!block.hidden && slots.some((s) => s.blockId === block.id && s.locked)),
+        locked:
+          !!block.locked ||
+          (!block.hidden && slots.some((s) => s.blockId === block.id && s.locked)),
       });
     }
     // Extra template cards can be hidden explicitly when the source has fewer distinct facts.
@@ -441,12 +469,26 @@ export function collectTemplateContentSlots(spec: LandingPageSpec, includeHidden
       for (const [index, item] of (b[collection] || []).entries()) {
         if (typeof item?.id !== 'string') continue;
         const elementId = `${block.id}::item:${item.id}`;
-        slots.push({ id: `${block.id}::${collection}.${item.id}.hidden`, blockId: block.id, blockType: block.type,
-          itemId: item.id, collection, itemIndex: index, occurrence, field: 'hidden',
-          kind: 'visibility', role: 'visibility', label: 'Duyệt ẩn thẻ thiếu dữ liệu', maxLength: 0,
-          current: JSON.stringify(item), elementId,
-          locked: !!block.locked || !!spec.meta?.elementHidden?.[elementId] ||
-            !!spec.meta?.elementLocked?.[elementId] || slots.some(s => s.blockId === block.id && s.itemId === item.id && s.locked),
+        slots.push({
+          id: `${block.id}::${collection}.${item.id}.hidden`,
+          blockId: block.id,
+          blockType: block.type,
+          itemId: item.id,
+          collection,
+          itemIndex: index,
+          occurrence,
+          field: 'hidden',
+          kind: 'visibility',
+          role: 'visibility',
+          label: 'Duyệt ẩn thẻ thiếu dữ liệu',
+          maxLength: 0,
+          current: JSON.stringify(item),
+          elementId,
+          locked:
+            !!block.locked ||
+            !!spec.meta?.elementHidden?.[elementId] ||
+            !!spec.meta?.elementLocked?.[elementId] ||
+            slots.some((s) => s.blockId === block.id && s.itemId === item.id && s.locked),
         });
       }
     }
@@ -517,13 +559,22 @@ export function protectedTemplateSlotIds(
       slot.locked ||
       source === 'user' ||
       groupedSource === 'user' ||
-      (source !== 'ai' && !(slot.field === 'headline' && isGenericTemplateHeading(slot.current)) &&
+      (source !== 'ai' &&
+        !(slot.field === 'headline' && isGenericTemplateHeading(slot.current)) &&
         (!values.has(key(slot)) || values.get(key(slot)) !== slot.current))
     )
       protectedIds.add(slot.id);
   }
   for (const slot of slots.filter((s) => s.kind === 'visibility'))
-    if (slot.locked || slots.some((s) => s.blockId === slot.blockId && (!slot.itemId || s.itemId === slot.itemId) && protectedIds.has(s.id)))
+    if (
+      slot.locked ||
+      slots.some(
+        (s) =>
+          s.blockId === slot.blockId &&
+          (!slot.itemId || s.itemId === slot.itemId) &&
+          protectedIds.has(s.id),
+      )
+    )
       protectedIds.add(slot.id);
   return [...protectedIds];
 }
@@ -538,17 +589,27 @@ export function applyTemplateContent(
   confirmedValues: Record<string, string> = {},
 ): { spec: LandingPageSpec; applied: string[]; conflicts: string[] } {
   const next = structuredClone(current),
-    includeHiddenOffers = proposals.some(p => p.action === 'show'),
-    slots = new Map(collectTemplateContentSlots(snapshot, includeHiddenOffers).map((s) => [s.id, s]));
-  const live = new Map(collectTemplateContentSlots(current, includeHiddenOffers).map((s) => [s.id, s]));
+    includeHiddenOffers = proposals.some((p) => p.action === 'show'),
+    slots = new Map(
+      collectTemplateContentSlots(snapshot, includeHiddenOffers).map((s) => [s.id, s]),
+    );
+  const live = new Map(
+    collectTemplateContentSlots(current, includeHiddenOffers).map((s) => [s.id, s]),
+  );
   const selected = new Set(selectedIds),
     applied: string[] = [],
     conflicts: string[] = [],
     seen = new Set<string>();
   const priceGroups = new Map<string, string[]>();
-  for (const proposal of proposals) if (proposal.priceGroupId)
-    priceGroups.set(proposal.priceGroupId, [...(priceGroups.get(proposal.priceGroupId) || []), proposal.slotId]);
-  for (const ids of priceGroups.values()) if (ids.some(id => selected.has(id)) && !ids.every(id => selected.has(id))) conflicts.push(...ids);
+  for (const proposal of proposals)
+    if (proposal.priceGroupId)
+      priceGroups.set(proposal.priceGroupId, [
+        ...(priceGroups.get(proposal.priceGroupId) || []),
+        proposal.slotId,
+      ]);
+  for (const ids of priceGroups.values())
+    if (ids.some((id) => selected.has(id)) && !ids.every((id) => selected.has(id)))
+      conflicts.push(...ids);
   for (const proposal of proposals) {
     if (
       !selected.has(proposal.slotId) ||
@@ -574,7 +635,10 @@ export function applyTemplateContent(
     if (slot.kind === 'visibility') {
       if (proposal.action !== 'hide' && proposal.action !== 'show') continue;
       if (slot.itemId && slot.elementId) {
-        next.meta = { ...next.meta, elementHidden: { ...next.meta?.elementHidden, [slot.elementId]: true } };
+        next.meta = {
+          ...next.meta,
+          elementHidden: { ...next.meta?.elementHidden, [slot.elementId]: true },
+        };
         applied.push(slot.id);
         continue;
       }
@@ -605,8 +669,12 @@ export function applyTemplateContent(
       slot.kind === 'image'
         ? images.find((image) => image.id === proposal.imageId)?.url
         : proposal.text;
-    const clearable = proposal.action === 'clear' && slot.kind === 'text' &&
-      (slot.field === 'originalPrice' || slot.field === 'period' || /^features\.\d+$/.test(slot.field));
+    const clearable =
+      proposal.action === 'clear' &&
+      slot.kind === 'text' &&
+      (slot.field === 'originalPrice' ||
+        slot.field === 'period' ||
+        /^features\.\d+$/.test(slot.field));
     if (
       typeof text !== 'string' ||
       (!text.trim() && !clearable) ||

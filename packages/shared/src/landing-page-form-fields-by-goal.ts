@@ -22,8 +22,22 @@ export function leadFormFieldsForConversionGoal(
 
   if (goal === 'booking' || strategy === 'booking' || strategy === 'reserve') {
     return [
-      { id: uid('f'), name: 'name', label: 'Họ tên', fieldType: 'text', required: true, placeholder: 'Nguyễn Văn A' },
-      { id: uid('f'), name: 'phone', label: 'Số điện thoại', fieldType: 'tel', required: true, placeholder: '09xx xxx xxx' },
+      {
+        id: uid('f'),
+        name: 'name',
+        label: 'Họ tên',
+        fieldType: 'text',
+        required: true,
+        placeholder: 'Nguyễn Văn A',
+      },
+      {
+        id: uid('f'),
+        name: 'phone',
+        label: 'Số điện thoại',
+        fieldType: 'tel',
+        required: true,
+        placeholder: '09xx xxx xxx',
+      },
       {
         id: uid('f'),
         name: 'preferred_date',
@@ -51,9 +65,22 @@ export function leadFormFieldsForConversionGoal(
     ];
   }
 
-  if (goal === 'signup' || strategy === 'trial' || strategy === 'demo' || strategy === 'register' || strategy === 'enroll') {
+  if (
+    goal === 'signup' ||
+    strategy === 'trial' ||
+    strategy === 'demo' ||
+    strategy === 'register' ||
+    strategy === 'enroll'
+  ) {
     return [
-      { id: uid('f'), name: 'name', label: 'Họ tên', fieldType: 'text', required: true, placeholder: 'Nguyễn Văn A' },
+      {
+        id: uid('f'),
+        name: 'name',
+        label: 'Họ tên',
+        fieldType: 'text',
+        required: true,
+        placeholder: 'Nguyễn Văn A',
+      },
       {
         id: uid('f'),
         name: 'email',
@@ -100,7 +127,13 @@ export function leadFormFieldsForConversionGoal(
   if (goal === 'download' || strategy === 'download') {
     return [
       { id: uid('f'), name: 'name', label: 'Họ tên', fieldType: 'text', required: true },
-      { id: uid('f'), name: 'email', label: 'Email nhận tài liệu', fieldType: 'email', required: true },
+      {
+        id: uid('f'),
+        name: 'email',
+        label: 'Email nhận tài liệu',
+        fieldType: 'email',
+        required: true,
+      },
       {
         id: uid('f'),
         name: 'role',
@@ -112,7 +145,12 @@ export function leadFormFieldsForConversionGoal(
     ];
   }
 
-  if (goal === 'contact' || strategy === 'consult' || strategy === 'quote' || strategy === 'audit') {
+  if (
+    goal === 'contact' ||
+    strategy === 'consult' ||
+    strategy === 'quote' ||
+    strategy === 'audit'
+  ) {
     return [
       { id: uid('f'), name: 'name', label: 'Họ tên', fieldType: 'text', required: true },
       { id: uid('f'), name: 'phone', label: 'Số điện thoại', fieldType: 'tel', required: true },
@@ -138,7 +176,10 @@ export function conversionGoalFromCta(strategy: CtaStrategy | string): LandingPa
       ? 'booking'
       : strategy === 'buy'
         ? 'purchase'
-        : strategy === 'trial' || strategy === 'demo' || strategy === 'register' || strategy === 'enroll'
+        : strategy === 'trial' ||
+            strategy === 'demo' ||
+            strategy === 'register' ||
+            strategy === 'enroll'
           ? 'signup'
           : strategy === 'download'
             ? 'download'
