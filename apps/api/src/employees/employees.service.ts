@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  Optional,
 } from '@nestjs/common';
 import { LeadPipelineStatus, OrderStatus, AppointmentStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
@@ -11,6 +12,9 @@ import { CreateEmployeeDto, UpdateEmployeeDto, EmployeeQueryDto } from './dto/em
 import { buildPaginatedResult, getPaginationParams } from '../common/utils/pagination.util';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { assertCanAssignRole, roleCodesEqual } from '../hrm/hrm-role.rbac';
+import { EMPLOYEE_USER_SELECT } from '../common/selects/employee-user.select';
+import { AuthService } from '../auth/auth.service';
+import { revokeEmployeeCredentials } from '../auth/employee-credentials';
 
 type EmployeeActor = { userId?: string; ipAddress?: string; auth?: AuthUser };
 
@@ -19,6 +23,7 @@ export class EmployeesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Optional() private readonly auth?: AuthService,
   ) {}
 
   async findAll(organizationId: string, query: EmployeeQueryDto) {
@@ -42,7 +47,7 @@ export class EmployeesService {
         skip,
         take,
         orderBy: { createdAt: 'desc' },
-        include: { branch: true, user: { include: { role: true } } },
+        include: { branch: true, user: { select: EMPLOYEE_USER_SELECT } },
       }),
       this.prisma.employee.count({ where }),
     ]);
@@ -53,7 +58,7 @@ export class EmployeesService {
   async findOne(organizationId: string, id: string) {
     const employee = await this.prisma.employee.findFirst({
       where: { id, organizationId },
-      include: { branch: true, user: { include: { role: true } } },
+      include: { branch: true, user: { select: EMPLOYEE_USER_SELECT } },
     });
     if (!employee) throw new NotFoundException('Nhân viên không tồn tại');
     return employee;
@@ -115,11 +120,23 @@ export class EmployeesService {
 
     const { roleCode: _roleCode, ...data } = dto;
     void _roleCode;
-    const employee = await this.prisma.employee.update({
-      where: { id },
-      data,
-      include: { branch: true, user: { include: { role: true } } },
+    let revokedUserId: string | null = null;
+    const employee = await this.prisma.$transaction(async (tx) => {
+      if (dto.isActive === false)
+        revokedUserId = await revokeEmployeeCredentials(
+          tx,
+          organizationId,
+          id,
+          { isActive: false },
+          actor?.auth,
+        );
+      return tx.employee.update({
+        where: { id, organizationId },
+        data,
+        include: { branch: true, user: { select: EMPLOYEE_USER_SELECT } },
+      });
     });
+    if (revokedUserId) await this.auth?.notifyCredentialsRevoked(revokedUserId, organizationId);
 
     await this.audit.log({
       organizationId,
@@ -151,10 +168,21 @@ export class EmployeesService {
 
   async remove(organizationId: string, id: string, actor?: EmployeeActor) {
     await this.findOne(organizationId, id);
-    const employee = await this.prisma.employee.update({
-      where: { id },
-      data: { isActive: false },
+    let revokedUserId: string | null = null;
+    const employee = await this.prisma.$transaction(async (tx) => {
+      revokedUserId = await revokeEmployeeCredentials(
+        tx,
+        organizationId,
+        id,
+        { isActive: false },
+        actor?.auth,
+      );
+      return tx.employee.update({
+        where: { id, organizationId },
+        data: { isActive: false },
+      });
     });
+    if (revokedUserId) await this.auth?.notifyCredentialsRevoked(revokedUserId, organizationId);
 
     await this.audit.log({
       organizationId,

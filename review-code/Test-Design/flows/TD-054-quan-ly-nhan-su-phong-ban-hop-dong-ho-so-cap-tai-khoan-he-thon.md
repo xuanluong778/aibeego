@@ -1,8 +1,8 @@
 # Test design FLOW-054: Quản lý Nhân sự, Phòng ban, Hợp đồng, Hồ sơ & Cấp tài khoản Hệ thống
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-054-quan-ly-nhan-su-phong-ban-hop-dong-ho-so-cap-tai-khoan-he-thon.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-054-quan-ly-nhan-su-phong-ban-hop-dong-ho-so-cap-tai-khoan-he-thon.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -191,29 +191,32 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-08e027dbb879` | `GET /api/v1/employees` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 28) |
-| `OP-e7198dbe9516` | `GET /api/v1/employees/:id/performance` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 34) |
-| `OP-5bdb5a7c480a` | `GET /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 44) |
-| `OP-98dde93e825e` | `POST /api/v1/employees` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 50) |
-| `OP-99c58658b398` | `PATCH /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 63) |
-| `OP-c7d43f12ddbf` | `DELETE /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 78) |
+| `OP-08e027dbb879` | `GET /api/v1/employees` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 31) |
+| `OP-e7198dbe9516` | `GET /api/v1/employees/:id/performance` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 37) |
+| `OP-5bdb5a7c480a` | `GET /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 47) |
+| `OP-98dde93e825e` | `POST /api/v1/employees` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 53) |
+| `OP-99c58658b398` | `PATCH /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 66) |
+| `OP-c7d43f12ddbf` | `DELETE /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../../apps/api/src/employees/employees.controller.ts) (dòng 81) |
 | `OP-081e480a9dbe` | `PATCH /api/v1/hrm/contracts/:id` | [apps/api/src/hrm/hrm-contracts.controller.ts](../../../apps/api/src/hrm/hrm-contracts.controller.ts) (dòng 17) |
 | `OP-abffa56eba9c` | `GET /api/v1/hrm/departments` | [apps/api/src/hrm/hrm-departments.controller.ts](../../../apps/api/src/hrm/hrm-departments.controller.ts) (dòng 17) |
 | `OP-f0acf5349d69` | `POST /api/v1/hrm/departments` | [apps/api/src/hrm/hrm-departments.controller.ts](../../../apps/api/src/hrm/hrm-departments.controller.ts) (dòng 23) |
-| `OP-41d856b4ee88` | `DELETE /api/v1/hrm/documents/:id` | [apps/api/src/hrm/hrm-documents.controller.ts](../../../apps/api/src/hrm/hrm-documents.controller.ts) (dòng 16) |
+| `OP-747e864fde0f` | `GET /api/v1/hrm/documents/:id/download` | [apps/api/src/hrm/hrm-documents.controller.ts](../../../apps/api/src/hrm/hrm-documents.controller.ts) (dòng 17) |
+| `OP-41d856b4ee88` | `DELETE /api/v1/hrm/documents/:id` | [apps/api/src/hrm/hrm-documents.controller.ts](../../../apps/api/src/hrm/hrm-documents.controller.ts) (dòng 34) |
 | `OP-43bece4e85a0` | `GET /api/v1/hrm/employees` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 46) |
 | `OP-8820ffd671ac` | `POST /api/v1/hrm/employees` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 52) |
 | `OP-1227c7545a6e` | `POST /api/v1/hrm/employees/:id/deactivate` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 65) |
-| `OP-52fb33803465` | `POST /api/v1/hrm/employees/:id/account` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 78) |
-| `OP-63fc31c57e1d` | `POST /api/v1/hrm/employees/:id/account/reset-password` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 93) |
-| `OP-2abb98bdb3ea` | `GET /api/v1/hrm/employees/:id/contracts` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 108) |
-| `OP-7a53d995d806` | `POST /api/v1/hrm/employees/:id/contracts` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 114) |
-| `OP-9f535853b007` | `GET /api/v1/hrm/employees/:id/documents` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 128) |
-| `OP-043fefab2e3d` | `POST /api/v1/hrm/employees/:id/documents/upload` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 134) |
+| `OP-52fb33803465` | `POST /api/v1/hrm/employees/:id/account` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 79) |
+| `OP-63fc31c57e1d` | `POST /api/v1/hrm/employees/:id/account/reset-password` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 94) |
+| `OP-2abb98bdb3ea` | `GET /api/v1/hrm/employees/:id/contracts` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 109) |
+| `OP-7a53d995d806` | `POST /api/v1/hrm/employees/:id/contracts` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 115) |
+| `OP-9f535853b007` | `GET /api/v1/hrm/employees/:id/documents` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 129) |
+| `OP-043fefab2e3d` | `POST /api/v1/hrm/employees/:id/documents/upload` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 135) |
 | `OP-cf3391c86d80` | `POST /api/v1/hrm/employees/:id/documents` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 159) |
-| `OP-ad0d014f8fe8` | `PATCH /api/v1/hrm/employees/:id` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 173) |
-| `OP-36ed21c4e10b` | `GET /api/v1/hrm/employees/:id` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 187) |
+| `OP-ad0d014f8fe8` | `PATCH /api/v1/hrm/employees/:id` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 174) |
+| `OP-36ed21c4e10b` | `GET /api/v1/hrm/employees/:id` | [apps/api/src/hrm/hrm-employees.controller.ts](../../../apps/api/src/hrm/hrm-employees.controller.ts) (dòng 189) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E11-001](../SCENARIOS.md#tc-e11-001) | Không ([]) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

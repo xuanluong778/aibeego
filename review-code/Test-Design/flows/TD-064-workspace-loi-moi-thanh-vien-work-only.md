@@ -1,8 +1,8 @@
 # Test design FLOW-064: Workspace công việc, lời mời, thành viên và tài khoản WORK_ONLY
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-064-workspace-loi-moi-thanh-vien-work-only.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-064-workspace-loi-moi-thanh-vien-work-only.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -22,6 +22,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-064-004](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-004) | P0 | Người mời mất quyền hoặc bỏ giao | [TC-064-001](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-001) | Không ([]) |
 | [TC-064-005](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-005) | P0 | Thu hồi/khôi phục thành viên | [TC-064-001](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-001) | Không ([]) |
 | [TC-064-006](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-006) | P1 | Header và workspace lạ | [TC-064-001](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-001) | Không ([]) |
+| [TC-064-101](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-101) | P1 | Lời mời hết hạn trả sức chứa | [TC-064-001](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-001) | Không ([]) |
 | [TC-064-900](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-064-001](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-001) | Không ([]) |
 
 <a id="tc-064-001"></a>
@@ -186,6 +187,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-064-101"></a>
+
+## TC-064-101 — Lời mời hết hạn trả sức chứa
+
+- **Phụ thuộc nghiệp vụ**: [TC-064-001](../flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md#tc-064-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Workspace còn một chỗ; pending invitation giữ reservation có hạn E
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-WORKSPACE, FX-WORK.
+- **Isolation**: `runId/workerId/TC-064-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), ST (Chuyển trạng thái).
+- **Nguồn đối chiếu**: [apps/api/src/work-management/work-workspace.service.ts](../../../apps/api/src/work-management/work-workspace.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Đọc capacity trước/sau E; thực hiện nhánh thu hồi hết hạn rồi mời người khác
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Reservation hết hiệu lực được giải phóng theo service; không giữ chỗ vĩnh viễn; invitation cũ vẫn không accept được; không cộng đôi chỗ trống
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-064-900"></a>
 
 ## TC-064-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -219,20 +250,20 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-655f069a7f58` | `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 97) |
-| `OP-645410d89124` | `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 103) |
-| `OP-5f25cbb13e59` | `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 113) |
+| `OP-655f069a7f58` | `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 104) |
+| `OP-645410d89124` | `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 110) |
+| `OP-5f25cbb13e59` | `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 120) |
 | `OP-d5d775fc90be` | `GET /api/v1/work-workspaces/roster` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 38) |
-| `OP-a986a41c70f3` | `GET /api/v1/work-workspaces` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 115) |
-| `OP-2f060634f64f` | `GET /api/v1/work-workspaces/invitations` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 118) |
-| `OP-206af26232bb` | `POST /api/v1/work-workspaces/invitations/:id/accept` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 121) |
-| `OP-cbd8a596300d` | `POST /api/v1/work-workspaces/invitations` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 127) |
-| `OP-58a69bf56597` | `DELETE /api/v1/work-workspaces/invitations/:id` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 132) |
-| `OP-c9869ccd83a4` | `PATCH /api/v1/work-workspaces/members/:userId/restore` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 138) |
-| `OP-abd79f66b708` | `DELETE /api/v1/work-workspaces/members/:userId` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 144) |
-| `OP-d6887c42ea1d` | `GET /api/v1/work-workspaces/capacity` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 150) |
-| `OP-226289abcb2b` | `POST /api/v1/work-workspaces/invitations/:id/decline` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 156) |
-| `OP-50ec8a410357` | `GET /api/v1/work-workspaces/context` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 161) |
+| `OP-a986a41c70f3` | `GET /api/v1/work-workspaces` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 124) |
+| `OP-2f060634f64f` | `GET /api/v1/work-workspaces/invitations` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 127) |
+| `OP-206af26232bb` | `POST /api/v1/work-workspaces/invitations/:id/accept` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 130) |
+| `OP-cbd8a596300d` | `POST /api/v1/work-workspaces/invitations` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 136) |
+| `OP-58a69bf56597` | `DELETE /api/v1/work-workspaces/invitations/:id` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 141) |
+| `OP-c9869ccd83a4` | `PATCH /api/v1/work-workspaces/members/:userId/restore` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 147) |
+| `OP-abd79f66b708` | `DELETE /api/v1/work-workspaces/members/:userId` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 153) |
+| `OP-d6887c42ea1d` | `GET /api/v1/work-workspaces/capacity` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 159) |
+| `OP-226289abcb2b` | `POST /api/v1/work-workspaces/invitations/:id/decline` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 165) |
+| `OP-50ec8a410357` | `GET /api/v1/work-workspaces/context` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 170) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

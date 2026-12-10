@@ -52,30 +52,30 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/hrm/attendance/days/export` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L34) |
-| `GET /api/v1/hrm/attendance/days` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L47) |
-| `GET /api/v1/hrm/attendance/today` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L53) |
-| `POST /api/v1/hrm/attendance/punch` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L59) |
-| `POST /api/v1/hrm/attendance/days/:id/correct` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L74) |
-| `POST /api/v1/hrm/attendance/adjustments` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L90) |
-| `GET /api/v1/hrm/attendance/qr-tokens` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L105) |
-| `POST /api/v1/hrm/attendance/qr-tokens` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L111) |
+| `GET /api/v1/hrm/attendance/days/export` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L25) |
+| `GET /api/v1/hrm/attendance/days` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L38) |
+| `GET /api/v1/hrm/attendance/today` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L44) |
+| `POST /api/v1/hrm/attendance/punch` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L50) |
+| `POST /api/v1/hrm/attendance/days/:id/correct` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L65) |
+| `POST /api/v1/hrm/attendance/adjustments` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L81) |
+| `GET /api/v1/hrm/attendance/qr-tokens` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L96) |
+| `POST /api/v1/hrm/attendance/qr-tokens` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../apps/api/src/hrm/hrm-attendance.controller.ts#L102) |
 | `GET /api/v1/hrm/leave-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L40) |
 | `GET /api/v1/hrm/leave-requests/balance` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L46) |
 | `POST /api/v1/hrm/leave-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L52) |
 | `GET /api/v1/hrm/leave-requests/:id/attachment` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L77) |
-| `POST /api/v1/hrm/leave-requests/:id/approve` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L97) |
-| `POST /api/v1/hrm/leave-requests/:id/reject` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L113) |
-| `POST /api/v1/hrm/leave-requests/:id/cancel` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L129) |
-| `GET /api/v1/hrm/overtime-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L151) |
-| `POST /api/v1/hrm/overtime-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L157) |
-| `POST /api/v1/hrm/overtime-requests/:id/approve` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L172) |
-| `POST /api/v1/hrm/overtime-requests/:id/reject` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L188) |
-| `POST /api/v1/hrm/overtime-requests/:id/cancel` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L204) |
-| `GET /api/v1/hrm/timesheet-periods` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../apps/api/src/hrm/hrm-timesheet.controller.ts#L29) |
-| `POST /api/v1/hrm/timesheet-periods` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../apps/api/src/hrm/hrm-timesheet.controller.ts#L35) |
-| `POST /api/v1/hrm/timesheet-periods/:id/lock` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../apps/api/src/hrm/hrm-timesheet.controller.ts#L48) |
-| `POST /api/v1/hrm/timesheet-periods/:id/unlock` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../apps/api/src/hrm/hrm-timesheet.controller.ts#L61) |
+| `POST /api/v1/hrm/leave-requests/:id/approve` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L94) |
+| `POST /api/v1/hrm/leave-requests/:id/reject` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L110) |
+| `POST /api/v1/hrm/leave-requests/:id/cancel` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L126) |
+| `GET /api/v1/hrm/overtime-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L148) |
+| `POST /api/v1/hrm/overtime-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L154) |
+| `POST /api/v1/hrm/overtime-requests/:id/approve` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L169) |
+| `POST /api/v1/hrm/overtime-requests/:id/reject` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L185) |
+| `POST /api/v1/hrm/overtime-requests/:id/cancel` | [apps/api/src/hrm/hrm-leave.controller.ts](../../apps/api/src/hrm/hrm-leave.controller.ts#L201) |
+| `GET /api/v1/hrm/timesheet-periods` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../apps/api/src/hrm/hrm-timesheet.controller.ts#L21) |
+| `POST /api/v1/hrm/timesheet-periods` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../apps/api/src/hrm/hrm-timesheet.controller.ts#L27) |
+| `POST /api/v1/hrm/timesheet-periods/:id/lock` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../apps/api/src/hrm/hrm-timesheet.controller.ts#L40) |
+| `POST /api/v1/hrm/timesheet-periods/:id/unlock` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../apps/api/src/hrm/hrm-timesheet.controller.ts#L49) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -86,6 +86,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-056](../Test-Design/flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

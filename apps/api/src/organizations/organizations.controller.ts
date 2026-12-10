@@ -3,7 +3,10 @@ import { OrganizationsService } from './organizations.service';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
-import { RequirePermissions } from '../common/decorators/require-permissions.decorator';
+import {
+  RequirePermissions,
+  RequirePermissionsEnforced,
+} from '../common/decorators/require-permissions.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { UpdateOrganizationDto } from './dto/update-organization.dto';
@@ -32,11 +35,15 @@ export class OrganizationsController {
   }
 
   @Post('branches')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissionsEnforced('settings.manage')
   createBranch(@CurrentUser() user: AuthUser, @Body() dto: CreateBranchDto) {
     return this.service.createBranch(user.organizationId, dto);
   }
 
   @Patch('branches/:id')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissionsEnforced('settings.manage')
   updateBranch(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -46,6 +53,8 @@ export class OrganizationsController {
   }
 
   @Delete('branches/:id')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissionsEnforced('settings.manage')
   deleteBranch(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.service.deleteBranch(user.organizationId, id);
   }

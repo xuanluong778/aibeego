@@ -51,8 +51,8 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | Method / URL | Khai báo trong source |
 | --- | --- |
 | `GET /api/v1/work-management/tasks/:id/template` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L68) |
-| `PATCH /api/v1/work-management/tasks/:id/template` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L71) |
-| `POST /api/v1/work-management/tasks/:id/template/instantiate` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L74) |
+| `PATCH /api/v1/work-management/tasks/:id/template` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L77) |
+| `POST /api/v1/work-management/tasks/:id/template/instantiate` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L86) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -62,6 +62,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-068](../Test-Design/flows/TD-068-mau-cong-viec-lich-lap-sinh-task-chong-trung.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

@@ -53,29 +53,29 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/automation/variables` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L42) |
-| `GET /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L48) |
-| `POST /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L54) |
-| `PATCH /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L60) |
-| `POST /api/v1/automation/templates/:id/preview` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L70) |
-| `DELETE /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L80) |
-| `GET /api/v1/automation/funnels` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L86) |
-| `GET /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L92) |
-| `POST /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L98) |
-| `PATCH /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L109) |
-| `POST /api/v1/automation/flows/:id/approve` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L125) |
-| `DELETE /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L131) |
-| `PATCH /api/v1/automation/flows/:id/pause` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L137) |
-| `POST /api/v1/automation/flows/:id/simulate` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L152) |
-| `GET /api/v1/automation/logs` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L162) |
-| `GET /api/v1/email-marketing/automations/recipes` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L392) |
-| `GET /api/v1/email-marketing/automations/crm-stages` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L398) |
-| `GET /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L404) |
-| `POST /api/v1/email-marketing/automations/from-recipe` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L410) |
-| `POST /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L419) |
-| `PATCH /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L425) |
-| `DELETE /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L435) |
-| `POST /api/v1/email-marketing/automations/:id/run` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L441) |
+| `GET /api/v1/automation/variables` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L41) |
+| `GET /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L47) |
+| `POST /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L53) |
+| `PATCH /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L59) |
+| `POST /api/v1/automation/templates/:id/preview` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L69) |
+| `DELETE /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L79) |
+| `GET /api/v1/automation/funnels` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L85) |
+| `GET /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L91) |
+| `POST /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L97) |
+| `PATCH /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L103) |
+| `POST /api/v1/automation/flows/:id/approve` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L113) |
+| `DELETE /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L119) |
+| `PATCH /api/v1/automation/flows/:id/pause` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L125) |
+| `POST /api/v1/automation/flows/:id/simulate` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L135) |
+| `GET /api/v1/automation/logs` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L145) |
+| `GET /api/v1/email-marketing/automations/recipes` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L388) |
+| `GET /api/v1/email-marketing/automations/crm-stages` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L394) |
+| `GET /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L400) |
+| `POST /api/v1/email-marketing/automations/from-recipe` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L406) |
+| `POST /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L415) |
+| `PATCH /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L421) |
+| `DELETE /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L431) |
+| `POST /api/v1/email-marketing/automations/:id/run` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L437) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -88,6 +88,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-045](../Test-Design/flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

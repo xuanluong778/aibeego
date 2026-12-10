@@ -1,8 +1,8 @@
 # Test design FLOW-034: Tạo Đơn hàng Bán lẻ POS/Online với Chiết khấu Dòng & Chiết khấu Đơn
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-034-003](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-003) | P1 | Sửa đơn và tính lại server | [TC-034-001](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-001) | Không ([]) |
 | [TC-034-004](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-004) | P1 | Trạng thái không cho sửa | [TC-034-001](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-001) | Không ([]) |
 | [TC-034-005](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-005) | P0 | Mã đơn đồng thời và quyền | [TC-034-001](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-001) | Không ([]) |
+| [TC-034-101](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-101) | P0 | Clamp tổng dòng và tổng đơn về không | [TC-034-001](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-001) | Không ([]) |
 | [TC-034-900](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-034-001](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-001) | Không ([]) |
 
 <a id="tc-034-001"></a>
@@ -153,6 +154,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 - Mã không trùng; actor thiếu quyền không tạo đơn
 - Không thay đổi records, ví, queue, file, cache hoặc session của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-034-101"></a>
+
+## TC-034-101 — Clamp tổng dòng và tổng đơn về không
+
+- **Phụ thuộc nghiệp vụ**: [TC-034-001](../flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md#tc-034-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Hai fixture: qty2 x100000, lineDiscount250000; dòng 100000, discount120000, shippingFee10000
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-CATALOG, FX-CRM, FX-STOCK, FX-SALES.
+- **Isolation**: `runId/workerId/TC-034-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/sales/sales.service.ts](../../../apps/api/src/sales/sales.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Create đơn; gửi thêm subtotal/total giả từ client
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Dòng thứ nhất totalPrice=0; đơn thứ hai subtotal=100000,total=0 theo max(0,subtotal-discount+ship); server không nhận totals giả
+- Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
 

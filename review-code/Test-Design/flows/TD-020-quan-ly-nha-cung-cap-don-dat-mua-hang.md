@@ -1,8 +1,8 @@
 # Test design FLOW-020: Quản lý Nhà cung cấp & Đơn Đặt Mua Hàng (Suppliers & Purchase Orders)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-020-003](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-003) | P1 | Số lượng nhận vượt/âm | [TC-020-001](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-001) | Không ([]) |
 | [TC-020-004](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-004) | P0 | Nhận trùng cùng operation | [TC-020-001](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-001) | Không ([]) |
 | [TC-020-005](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-005) | P1 | PO chưa hợp lệ hoặc terminal | [TC-020-001](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-001) | Không ([]) |
+| [TC-020-101](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-101) | P0 | Receive nhiều SKU lỗi ở dòng sau | [TC-020-001](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-001) | Không ([]) |
 | [TC-020-900](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-020-001](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-001) | Không ([]) |
 
 <a id="tc-020-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-020-101"></a>
+
+## TC-020-101 — Receive nhiều SKU lỗi ở dòng sau
+
+- **Phụ thuộc nghiệp vụ**: [TC-020-001](../flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: PO hai dòng; snapshot stock/batch/movement; inject lỗi persist ở dòng thứ hai trong DB test
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-CATALOG, FX-STOCK.
+- **Isolation**: `runId/workerId/TC-020-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: FI (Tiêm lỗi và phục hồi), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/sales/inventory.service.ts](../../../apps/api/src/sales/inventory.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Receive cả hai dòng rồi đọc lại PO và kho
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Không chứng từ nhận thành công dở dang; lượng received và stock nhất quán theo transaction; retry sau phục hồi không tăng hai lần dòng đã rollback
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-020-900"></a>
 
 ## TC-020-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -200,4 +231,6 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E07-002](../SCENARIOS.md#tc-e07-002) | [TC-E07-001](../SCENARIOS.md#tc-e07-001) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

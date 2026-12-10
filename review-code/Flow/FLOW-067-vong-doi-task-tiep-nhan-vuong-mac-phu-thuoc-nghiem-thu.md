@@ -62,19 +62,25 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/work-management/tasks/:id/workflow` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L84) |
-| `PATCH /api/v1/work-management/tasks/:id/workflow` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L89) |
-| `POST /api/v1/work-management/tasks/:id/move` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L180) |
-| `POST /api/v1/work-management/tasks/:id/submit-review` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L233) |
-| `POST /api/v1/work-management/tasks/:id/approve` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L243) |
-| `POST /api/v1/work-management/tasks/:id/request-fix` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L249) |
-| `GET /api/v1/work-management/tasks/:id/status-history` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L259) |
-| `GET /api/v1/work-management/tasks/:id/review-events` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L265) |
+| `GET /api/v1/work-management/tasks/:id/workflow` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L106) |
+| `PATCH /api/v1/work-management/tasks/:id/workflow` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L111) |
+| `POST /api/v1/work-management/tasks/:id/move` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L206) |
+| `POST /api/v1/work-management/tasks/:id/submit-review` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L259) |
+| `POST /api/v1/work-management/tasks/:id/approve` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L269) |
+| `POST /api/v1/work-management/tasks/:id/request-fix` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L275) |
+| `GET /api/v1/work-management/tasks/:id/status-history` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L285) |
+| `GET /api/v1/work-management/tasks/:id/review-events` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L291) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-067](../Test-Design/flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

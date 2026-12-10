@@ -52,11 +52,11 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/finance/dashboard` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L34) |
-| `GET /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L83) |
-| `POST /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L90) |
-| `PATCH /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L97) |
-| `DELETE /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L108) |
+| `GET /api/v1/finance/dashboard` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L41) |
+| `GET /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L90) |
+| `POST /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L97) |
+| `PATCH /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L104) |
+| `DELETE /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L115) |
 | `GET /api/v1/sales/reports/summary` | [apps/api/src/sales/sales.controller.ts](../../apps/api/src/sales/sales.controller.ts#L85) |
 | `GET /api/v1/sales/reports/export.csv` | [apps/api/src/sales/sales.controller.ts](../../apps/api/src/sales/sales.controller.ts#L92) |
 
@@ -64,6 +64,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-059](../Test-Design/flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

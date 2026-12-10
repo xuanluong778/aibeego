@@ -1,8 +1,8 @@
 # Test design FLOW-023: Khởi tạo Landing Page: Template Packs, AI Generator, Crawl URL & Page Doctor
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,14 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-023-003](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-003) | P0 | Quota tạo trang và trùng request | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
 | [TC-023-004](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-004) | P0 | Template pack/version | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
 | [TC-023-005](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-005) | P1 | Doctor/apply/history | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-101](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-101) | P0 | Bulk import có một pack hỏng | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-102](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-102) | P0 | Folder và ZIP cùng mẫu chỉ tính một | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-103](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-103) | P0 | Trùng slug khác nội dung cần chọn nguồn | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-104](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-104) | P0 | Chọn preferred source tường minh | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-105](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-105) | P0 | Giới hạn theo số mẫu sau dedupe | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-106](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-106) | P0 | ZIP traversal và giới hạn giải nén | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-107](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-107) | P0 | Import update giữ màu cũ khi thiếu themeTokens | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-108](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-108) | P1 | UI hiển thị bulk fail/partial/success | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
 | [TC-023-900](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
 
 <a id="tc-023-001"></a>
@@ -158,6 +166,246 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-023-101"></a>
+
+## TC-023-101 — Bulk import có một pack hỏng
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: ZIP collection gồm hai manifest-based templates hợp lệ và một pack manifest JSON sai
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: EP (Phân vùng tương đương), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/template-pack-bulk.ts](../../../apps/api/src/landing-pages/template-pack-bulk.ts), [apps/api/src/landing-pages/landing-page-template-pack.service.ts](../../../apps/api/src/landing-pages/landing-page-template-pack.service.ts), [apps/api/src/landing-pages/template-pack.ts](../../../apps/api/src/landing-pages/template-pack.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Import bulk bằng SUPER_ADMIN; đọc results và catalog
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- total=3, created+updated=2, failed=1; từng lỗi có file/message; hai pack tốt được xử lý, không báo toàn lô thành công
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-102"></a>
+
+## TC-023-102 — Folder và ZIP cùng mẫu chỉ tính một
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Một collection có folder mẫu slug S và ZIP đóng gói cùng S; có gallery index và __MACOSX
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-102/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: EP (Phân vùng tương đương), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/template-pack-bulk.ts](../../../apps/api/src/landing-pages/template-pack-bulk.ts), [apps/api/src/landing-pages/landing-page-template-pack.service.ts](../../../apps/api/src/landing-pages/landing-page-template-pack.service.ts), [apps/api/src/landing-pages/template-pack.ts](../../../apps/api/src/landing-pages/template-pack.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Expand/dedupe rồi import; đếm template/version/asset
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Một logical template S, ưu tiên folder nguồn; gallery và metadata hệ điều hành không thành mẫu; không ghi version hai lần chỉ vì hai bản đóng gói
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-103"></a>
+
+## TC-023-103 — Trùng slug khác nội dung cần chọn nguồn
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Hai pack cùng slug, cùng loại nguồn, fingerprint khác, không cấu hình preferred source
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-103/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/template-pack-bulk.ts](../../../apps/api/src/landing-pages/template-pack-bulk.ts), [apps/api/src/landing-pages/landing-page-template-pack.service.ts](../../../apps/api/src/landing-pages/landing-page-template-pack.service.ts), [apps/api/src/landing-pages/template-pack.ts](../../../apps/api/src/landing-pages/template-pack.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Import một batch riêng
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Báo xung đột chỉ rõ hai file; không âm thầm chọn file cuối; không bắt đầu ghi template từ queue chưa giải quyết xung đột
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-104"></a>
+
+## TC-023-104 — Chọn preferred source tường minh
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Hai pack S khác nội dung; preferred mapping hợp lệ chọn alias B; biến thể mapping JSON lỗi
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-104/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/template-pack-bulk.ts](../../../apps/api/src/landing-pages/template-pack-bulk.ts), [apps/api/src/landing-pages/landing-page-template-pack.service.ts](../../../apps/api/src/landing-pages/landing-page-template-pack.service.ts), [apps/api/src/landing-pages/template-pack.ts](../../../apps/api/src/landing-pages/template-pack.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Import từng cấu hình trong process/env riêng
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Cấu hình hợp lệ chọn nội dung B; mapping lỗi bị báo; không để env lựa chọn của case này rò sang case khác
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-105"></a>
+
+## TC-023-105 — Giới hạn theo số mẫu sau dedupe
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Batch có 299,300,301 slug khác nhau; biến thể hơn 300 file vật lý nhưng chỉ 300 logical templates
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-105/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/template-pack-bulk.ts](../../../apps/api/src/landing-pages/template-pack-bulk.ts), [apps/api/src/landing-pages/landing-page-template-pack.service.ts](../../../apps/api/src/landing-pages/landing-page-template-pack.service.ts), [apps/api/src/landing-pages/template-pack.ts](../../../apps/api/src/landing-pages/template-pack.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Expand/import từng batch; giữ cả kết quả lỗi collection và lỗi queue cấp ngoài
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- 299/300 mẫu hợp lệ được nhận; 301 bị chặn ở tầng giới hạn; bản trùng không làm tăng logical count; phân biệt lỗi collection trong results với BadRequest của queue ngoài
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-106"></a>
+
+## TC-023-106 — ZIP traversal và giới hạn giải nén
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: ZIP độc lập có ../, absolute path, 41 entries single pack; payload vượt 20MiB ZIP/40MiB unpack/8MiB asset
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-106/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/template-pack-bulk.ts](../../../apps/api/src/landing-pages/template-pack-bulk.ts), [apps/api/src/landing-pages/landing-page-template-pack.service.ts](../../../apps/api/src/landing-pages/landing-page-template-pack.service.ts), [apps/api/src/landing-pages/template-pack.ts](../../../apps/api/src/landing-pages/template-pack.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Parse single pack từng biến thể; spy filesystem ngoài namespace
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Reject traversal và vượt từng hạn mức; không ghi file ngoài root; bài biên bằng hạn mức dùng cấu trúc hợp lệ để không nhầm lỗi dung lượng với lỗi format
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-107"></a>
+
+## TC-023-107 — Import update giữ màu cũ khi thiếu themeTokens
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Template có primary #12ab34/background #123456; pack update một bản bỏ themeTokens, một bản ghi primary #aa00bb
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-107/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/template-pack-bulk.ts](../../../apps/api/src/landing-pages/template-pack-bulk.ts), [apps/api/src/landing-pages/landing-page-template-pack.service.ts](../../../apps/api/src/landing-pages/landing-page-template-pack.service.ts), [apps/api/src/landing-pages/template-pack.ts](../../../apps/api/src/landing-pages/template-pack.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Import-update trên hai bản clone; export và xem definition
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Bản bỏ tokens giữ màu cũ; bản chỉ định áp màu mới; password/accessToken/secret bị loại khỏi export theo sanitizer, không xóa nhầm themeTokens
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-108"></a>
+
+## TC-023-108 — UI hiển thị bulk fail/partial/success
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / E2E; DOMAIN.
+- **Given / dữ liệu đầu vào**: Ba response stub riêng: total1/failed1; total2/updated1/failed1; total200/updated200/failed0
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-108/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: UI (Tương tác và trạng thái giao diện), DT (Bảng quyết định).
+- **Nguồn đối chiếu**: [apps/web/src/app/(app)/landing-pages/manage-templates/page.tsx](../../../apps/web/src/app/%28app%29/landing-pages/manage-templates/page.tsx), [apps/web/src/components/landing-pages/landing-page-template-bulk-upload-client.ts](../../../apps/web/src/components/landing-pages/landing-page-template-bulk-upload-client.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Upload qua manage-templates ở desktop và mobile; mở chi tiết lỗi
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Lần lượt báo thất bại, nhập một phần, hoàn tất 200; trường hợp toàn lỗi không hiện thông báo Xong; chi tiết file/lỗi đọc được và không bị che trên mobile
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-023-900"></a>
 
 ## TC-023-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,41 +439,43 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-7f534d9f2c16` | `GET /api/v1/landing-pages/public/template-html/:templateId` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 46) |
-| `OP-998688f522ca` | `GET /api/v1/landing-pages/public/template-assets/:templateId/:file` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 56) |
-| `OP-7d2dd5549752` | `POST /api/v1/landing-pages/generate` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 113) |
-| `OP-3dfa8c71fe8d` | `POST /api/v1/landing-pages/ai-suggest-brief` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 120) |
-| `OP-5a084bba6764` | `POST /api/v1/landing-pages/:id/ai-template-content` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 127) |
-| `OP-74d12897b224` | `POST /api/v1/landing-pages/:id/ai-template-content/validate-images` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 133) |
-| `OP-8474ee05d773` | `POST /api/v1/landing-pages/:id/ai-template-content/read-url` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 139) |
-| `OP-544ed6f62012` | `POST /api/v1/landing-pages/:id/ai-template-content/import-url-image` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 145) |
-| `OP-45251c81a719` | `POST /api/v1/landing-pages/crawl-url` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 151) |
-| `OP-1f34e6bc9109` | `GET /api/v1/landing-pages/templates` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 157) |
-| `OP-f99fb2fe0533` | `POST /api/v1/landing-pages/templates/packs` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 166) |
-| `OP-f066ebfffbe7` | `POST /api/v1/landing-pages/templates/packs/bulk` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 174) |
-| `OP-12192d47a840` | `GET /api/v1/landing-pages/templates/packs/export-all` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 185) |
-| `OP-2986adae082b` | `GET /api/v1/landing-pages/templates/:idOrSlug/pack` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 197) |
-| `OP-7206d222c428` | `POST /api/v1/landing-pages/templates/:idOrSlug/pack` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 212) |
-| `OP-50a993bad565` | `GET /api/v1/landing-pages/templates/:idOrSlug/versions` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 231) |
-| `OP-873091be30ce` | `POST /api/v1/landing-pages/templates/:idOrSlug/versions/:version/restore` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 238) |
-| `OP-af70c6de169c` | `GET /api/v1/landing-pages/templates/:idOrSlug` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 251) |
-| `OP-9bfe43290b1c` | `GET /api/v1/landing-pages` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 257) |
-| `OP-51bb13f712d6` | `POST /api/v1/landing-pages` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 263) |
-| `OP-a8d7fe5513fb` | `GET /api/v1/landing-pages/:id` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 269) |
-| `OP-91d7ff15a7be` | `POST /api/v1/landing-pages/:id/apply-business-profile` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 285) |
-| `OP-56a06ce04024` | `POST /api/v1/landing-pages/:id/page-doctor` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 307) |
-| `OP-3d2db6cab8cc` | `POST /api/v1/landing-pages/:id/page-doctor/apply` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 313) |
-| `OP-2f5e81848fb0` | `GET /api/v1/landing-pages/:id/versions` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 323) |
-| `OP-6fdb1c1e1e09` | `GET /api/v1/landing-pages/:id/versions/:version` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 329) |
-| `OP-49d493f89656` | `POST /api/v1/landing-pages/:id/versions/:version/restore` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 343) |
-| `OP-d084e18319d4` | `POST /api/v1/landing-pages/:id/duplicate` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 475) |
-| `OP-bd21947cd562` | `POST /api/v1/landing-pages/:id/archive` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 481) |
-| `OP-d419f49afa5c` | `POST /api/v1/landing-pages/bulk-delete` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 487) |
-| `OP-966c36431ff4` | `DELETE /api/v1/landing-pages/:id` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 493) |
-| `OP-edc43e952db1` | `POST /api/v1/landing-pages/:id/delete` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 499) |
+| `OP-7f534d9f2c16` | `GET /api/v1/landing-pages/public/template-html/:templateId` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 57) |
+| `OP-998688f522ca` | `GET /api/v1/landing-pages/public/template-assets/:templateId/:file` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 70) |
+| `OP-7d2dd5549752` | `POST /api/v1/landing-pages/generate` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 107) |
+| `OP-3dfa8c71fe8d` | `POST /api/v1/landing-pages/ai-suggest-brief` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 114) |
+| `OP-5a084bba6764` | `POST /api/v1/landing-pages/:id/ai-template-content` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 121) |
+| `OP-74d12897b224` | `POST /api/v1/landing-pages/:id/ai-template-content/validate-images` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 131) |
+| `OP-8474ee05d773` | `POST /api/v1/landing-pages/:id/ai-template-content/read-url` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 141) |
+| `OP-544ed6f62012` | `POST /api/v1/landing-pages/:id/ai-template-content/import-url-image` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 151) |
+| `OP-45251c81a719` | `POST /api/v1/landing-pages/crawl-url` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 161) |
+| `OP-1f34e6bc9109` | `GET /api/v1/landing-pages/templates` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 167) |
+| `OP-f99fb2fe0533` | `POST /api/v1/landing-pages/templates/packs` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 173) |
+| `OP-f066ebfffbe7` | `POST /api/v1/landing-pages/templates/packs/bulk` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 184) |
+| `OP-12192d47a840` | `GET /api/v1/landing-pages/templates/packs/export-all` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 195) |
+| `OP-2986adae082b` | `GET /api/v1/landing-pages/templates/:idOrSlug/pack` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 207) |
+| `OP-7206d222c428` | `POST /api/v1/landing-pages/templates/:idOrSlug/pack` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 222) |
+| `OP-50a993bad565` | `GET /api/v1/landing-pages/templates/:idOrSlug/versions` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 241) |
+| `OP-873091be30ce` | `POST /api/v1/landing-pages/templates/:idOrSlug/versions/:version/restore` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 248) |
+| `OP-af70c6de169c` | `GET /api/v1/landing-pages/templates/:idOrSlug` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 261) |
+| `OP-9bfe43290b1c` | `GET /api/v1/landing-pages` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 267) |
+| `OP-51bb13f712d6` | `POST /api/v1/landing-pages` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 273) |
+| `OP-a8d7fe5513fb` | `GET /api/v1/landing-pages/:id` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 279) |
+| `OP-91d7ff15a7be` | `POST /api/v1/landing-pages/:id/apply-business-profile` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 295) |
+| `OP-56a06ce04024` | `POST /api/v1/landing-pages/:id/page-doctor` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 317) |
+| `OP-3d2db6cab8cc` | `POST /api/v1/landing-pages/:id/page-doctor/apply` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 323) |
+| `OP-2f5e81848fb0` | `GET /api/v1/landing-pages/:id/versions` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 333) |
+| `OP-6fdb1c1e1e09` | `GET /api/v1/landing-pages/:id/versions/:version` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 339) |
+| `OP-49d493f89656` | `POST /api/v1/landing-pages/:id/versions/:version/restore` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 353) |
+| `OP-d084e18319d4` | `POST /api/v1/landing-pages/:id/duplicate` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 489) |
+| `OP-bd21947cd562` | `POST /api/v1/landing-pages/:id/archive` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 495) |
+| `OP-d419f49afa5c` | `POST /api/v1/landing-pages/bulk-delete` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 501) |
+| `OP-966c36431ff4` | `DELETE /api/v1/landing-pages/:id` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 507) |
+| `OP-edc43e952db1` | `POST /api/v1/landing-pages/:id/delete` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 513) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
 | Case | requiresPass (AND) | Nếu prerequisite thất bại |
 | --- | --- | --- |
 | [TC-E02-001](../SCENARIOS.md#tc-e02-001) | Không ([]) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E14-001](../SCENARIOS.md#tc-e14-001) | Không ([]) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E14-002](../SCENARIOS.md#tc-e14-002) | [TC-E14-001](../SCENARIOS.md#tc-e14-001) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

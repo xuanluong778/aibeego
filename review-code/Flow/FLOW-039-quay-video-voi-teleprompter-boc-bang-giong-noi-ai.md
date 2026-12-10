@@ -53,9 +53,9 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | Method / URL | Khai báo trong source |
 | --- | --- |
 | `POST /api/v1/content-marketing/analyze-video` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L167) |
-| `POST /api/v1/content-marketing/teleprompter/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L280) |
-| `POST /api/v1/content-marketing/teleprompter-source` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L285) |
-| `GET /api/v1/content-marketing/teleprompter-source/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L293) |
+| `POST /api/v1/content-marketing/teleprompter/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L277) |
+| `POST /api/v1/content-marketing/teleprompter-source` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L282) |
+| `GET /api/v1/content-marketing/teleprompter-source/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L290) |
 | `GET /api/v1/content-marketing/teleprompter-signed/:id` | [apps/api/src/content-marketing/teleprompter-signed-download.controller.ts](../../apps/api/src/content-marketing/teleprompter-signed-download.controller.ts#L11) |
 | `POST /api/v1/video-transcriptions` | [apps/api/src/video-transcription/video-transcription.controller.ts](../../apps/api/src/video-transcription/video-transcription.controller.ts#L45) |
 | `POST /api/v1/video-transcriptions/probe-url` | [apps/api/src/video-transcription/video-transcription.controller.ts](../../apps/api/src/video-transcription/video-transcription.controller.ts#L76) |
@@ -76,6 +76,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-039](../Test-Design/flows/TD-039-quay-video-voi-teleprompter-boc-bang-giong-noi-ai.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

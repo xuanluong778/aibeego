@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
 
 import { HrmEmployeesController } from './hrm-employees.controller';
 
@@ -41,6 +42,7 @@ import { HrmLeaveController, HrmOvertimeController } from './hrm-leave.controlle
 import { HrmLeaveService } from './hrm-leave.service';
 
 @Module({
+  imports: [AuthModule],
   controllers: [
     HrmEmployeesController,
 

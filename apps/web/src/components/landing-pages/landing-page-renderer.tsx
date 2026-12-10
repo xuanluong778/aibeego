@@ -4910,20 +4910,14 @@ export function LandingPageRenderer({
           })),
         );
         if (!css) return null;
-        return (
-          <style
-            data-lp-custom-css="1"
-            // CSS-only (sanitized) — never eval JS
-            dangerouslySetInnerHTML={{ __html: css }}
-          />
-        );
+        return <style data-lp-custom-css="1">{css}</style>;
       })()}
       {(() => {
         const hiddenCss = buildElementHiddenCss(spec);
         const inlineCss = buildInlineTextStyleCss(spec);
         const css = [hiddenCss, inlineCss].filter(Boolean).join('\n');
         if (!css) return null;
-        return <style data-lp-element-hidden-css="1" dangerouslySetInnerHTML={{ __html: css }} />;
+        return <style data-lp-element-hidden-css="1">{css}</style>;
       })()}
       <FreeGuidesProvider
         contentSafeArea={Boolean(interactive || canvasHandlers)}

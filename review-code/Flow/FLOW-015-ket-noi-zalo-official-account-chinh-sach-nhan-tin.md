@@ -54,14 +54,14 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/automation/channel-connections` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L31) |
-| `POST /api/v1/automation/channel-connections/messenger` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L37) |
-| `POST /api/v1/automation/channel-connections/zalo` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L43) |
-| `POST /api/v1/automation/channel-connections/zbs` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L49) |
-| `POST /api/v1/automation/channel-connections/:id/test` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L55) |
-| `POST /api/v1/automation/channel-connections/:id/reconnect` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L61) |
-| `PATCH /api/v1/automation/channel-connections/:id/pause` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L71) |
-| `DELETE /api/v1/automation/channel-connections/:id` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L81) |
+| `GET /api/v1/automation/channel-connections` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L22) |
+| `POST /api/v1/automation/channel-connections/messenger` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L28) |
+| `POST /api/v1/automation/channel-connections/zalo` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L34) |
+| `POST /api/v1/automation/channel-connections/zbs` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L40) |
+| `POST /api/v1/automation/channel-connections/:id/test` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L46) |
+| `POST /api/v1/automation/channel-connections/:id/reconnect` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L52) |
+| `PATCH /api/v1/automation/channel-connections/:id/pause` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L62) |
+| `DELETE /api/v1/automation/channel-connections/:id` | [apps/api/src/messaging/channel-connections.controller.ts](../../apps/api/src/messaging/channel-connections.controller.ts#L68) |
 | `POST /api/v1/automation/eligibility/check` | [apps/api/src/messaging/messaging-eligibility.controller.ts](../../apps/api/src/messaging/messaging-eligibility.controller.ts#L16) |
 | `GET /api/v1/automation/messaging-policy` | [apps/api/src/messaging/messaging-org-policy.controller.ts](../../apps/api/src/messaging/messaging-org-policy.controller.ts#L16) |
 | `PATCH /api/v1/automation/messaging-policy` | [apps/api/src/messaging/messaging-org-policy.controller.ts](../../apps/api/src/messaging/messaging-org-policy.controller.ts#L22) |
@@ -69,16 +69,16 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../apps/api/src/messaging/messaging-webhook.controller.ts#L35) |
 | `POST /api/v1/messaging/webhooks/zalo` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../apps/api/src/messaging/messaging-webhook.controller.ts#L51) |
 | `POST /api/v1/webhooks/zalo` | [apps/api/src/webhooks/zalo-webhook.controller.ts](../../apps/api/src/webhooks/zalo-webhook.controller.ts#L20) |
-| `GET /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L24) |
-| `POST /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L30) |
-| `POST /api/v1/zalo/connections/:id/test` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L36) |
-| `POST /api/v1/zalo/connections/:id/refresh-token` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L42) |
-| `POST /api/v1/zalo/connections/:id/messages` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L48) |
-| `DELETE /api/v1/zalo/connections/:id` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L58) |
+| `GET /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L16) |
+| `POST /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L22) |
+| `POST /api/v1/zalo/connections/:id/test` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L28) |
+| `POST /api/v1/zalo/connections/:id/refresh-token` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L34) |
+| `POST /api/v1/zalo/connections/:id/messages` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L40) |
+| `DELETE /api/v1/zalo/connections/:id` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L50) |
 | `GET /api/v1/zalo/health` | [apps/api/src/zalo/zalo-health.controller.ts](../../apps/api/src/zalo/zalo-health.controller.ts#L13) |
 | `GET /api/v1/zalo/health/org` | [apps/api/src/zalo/zalo-health.controller.ts](../../apps/api/src/zalo/zalo-health.controller.ts#L19) |
 | `GET /api/v1/zalo-marketing/public/oauth/callback` | [apps/api/src/zalo-marketing/zalo-marketing-public.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing-public.controller.ts#L15) |
-| `GET /api/v1/zalo-marketing/public/oauth/config` | [apps/api/src/zalo-marketing/zalo-marketing-public.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing-public.controller.ts#L64) |
+| `GET /api/v1/zalo-marketing/public/oauth/config` | [apps/api/src/zalo-marketing/zalo-marketing-public.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing-public.controller.ts#L62) |
 | `GET /api/v1/zalo-marketing/oa` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L56) |
 | `GET /api/v1/zalo-marketing/oa/:id` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L62) |
 | `POST /api/v1/zalo-marketing/oa/:id/disconnect` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L68) |
@@ -87,8 +87,8 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `POST /api/v1/zalo-marketing/oa/zbs` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L103) |
 | `POST /api/v1/zalo-marketing/templates/sync` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L109) |
 | `GET /api/v1/zalo-marketing/templates` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L115) |
-| `POST /api/v1/zalo-marketing/audience/preview` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L184) |
-| `POST /api/v1/zalo-marketing/audience/import` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L190) |
+| `POST /api/v1/zalo-marketing/audience/preview` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L181) |
+| `POST /api/v1/zalo-marketing/audience/import` | [apps/api/src/zalo-marketing/zalo-marketing.controller.ts](../../apps/api/src/zalo-marketing/zalo-marketing.controller.ts#L187) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -99,6 +99,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-015](../Test-Design/flows/TD-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

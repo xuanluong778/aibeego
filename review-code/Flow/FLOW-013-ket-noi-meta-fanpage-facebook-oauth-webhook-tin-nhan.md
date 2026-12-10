@@ -61,27 +61,33 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/auto-post/facebook/oauth/callback` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L173) |
 | `POST /api/v1/auto-post/facebook/disconnect` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L184) |
 | `GET /api/v1/auto-post/facebook/pages/:fanpageId/details` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L195) |
-| `POST /api/v1/auto-post/facebook/pages/:fanpageId/sync` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L214) |
-| `DELETE /api/v1/auto-post/facebook/pages/:fanpageId` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L222) |
-| `POST /api/v1/auto-post/facebook/pages/refresh` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L232) |
-| `GET /api/v1/auto-post/facebook/oauth/pages` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L240) |
-| `POST /api/v1/auto-post/facebook/oauth/select` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L247) |
-| `POST /api/v1/auto-post/facebook/deauthorize` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L269) |
-| `POST /api/v1/auto-post/facebook/data-deletion` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L288) |
-| `GET /api/v1/auto-post/facebook/data-deletion/status/:code` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L304) |
-| `GET /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L266) |
-| `GET /api/v1/chatbot-cskh/facebook/webhook-status` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L273) |
-| `POST /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L284) |
-| `POST /api/v1/chatbot-cskh/facebook/pages/sync-messaging` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L291) |
-| `DELETE /api/v1/chatbot-cskh/facebook/pages/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L298) |
+| `POST /api/v1/auto-post/facebook/pages/:fanpageId/sync` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L213) |
+| `DELETE /api/v1/auto-post/facebook/pages/:fanpageId` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L221) |
+| `POST /api/v1/auto-post/facebook/pages/refresh` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L228) |
+| `GET /api/v1/auto-post/facebook/oauth/pages` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L236) |
+| `POST /api/v1/auto-post/facebook/oauth/select` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L243) |
+| `POST /api/v1/auto-post/facebook/deauthorize` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L268) |
+| `POST /api/v1/auto-post/facebook/data-deletion` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L284) |
+| `GET /api/v1/auto-post/facebook/data-deletion/status/:code` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L297) |
+| `GET /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L259) |
+| `GET /api/v1/chatbot-cskh/facebook/webhook-status` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L266) |
+| `POST /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L277) |
+| `POST /api/v1/chatbot-cskh/facebook/pages/sync-messaging` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L284) |
+| `DELETE /api/v1/chatbot-cskh/facebook/pages/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L291) |
 | `GET /api/v1/chatbot-cskh/facebook/webhook/info` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts#L37) |
-| `GET /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts#L56) |
-| `POST /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts#L66) |
+| `GET /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts#L51) |
+| `POST /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts#L61) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-013](../Test-Design/flows/TD-013-ket-noi-meta-fanpage-facebook-oauth-webhook-tin-nhan.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

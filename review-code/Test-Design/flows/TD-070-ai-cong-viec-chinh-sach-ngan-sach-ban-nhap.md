@@ -1,8 +1,8 @@
 # Test design FLOW-070: AI hỗ trợ task, chính sách người dùng và ngân sách credit
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -22,6 +22,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-070-004](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-004) | P1 | 429 và concurrency | [TC-070-001](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-001) | Không ([]) |
 | [TC-070-005](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-005) | P0 | Provider lỗi/JSON sai/prompt injection | [TC-070-001](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-001) | Không ([]) |
 | [TC-070-006](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-006) | P0 | Thu hồi quyền giữa cuộc gọi | [TC-070-001](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-001) | Không ([]) |
+| [TC-070-101](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-101) | P0 | Hai người tranh phần ngân sách còn lại | [TC-070-001](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-001) | Không ([]) |
 | [TC-070-900](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-070-001](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-001) | Không ([]) |
 
 <a id="tc-070-001"></a>
@@ -186,6 +187,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-070-101"></a>
+
+## TC-070-101 — Hai người tranh phần ngân sách còn lại
+
+- **Phụ thuộc nghiệp vụ**: [TC-070-001](../flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Budget org còn20, hai member mỗi người còn20; hai request ước tính20; ví đủ cho cả hai
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-CREDIT, FX-WORKSPACE, FX-WORK, FX-WORK-AI.
+- **Isolation**: `runId/workerId/TC-070-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: CONC (Tranh chấp đồng thời), BVA (Giá trị biên).
+- **Nguồn đối chiếu**: [apps/api/src/work-management/work-ai.service.ts](../../../apps/api/src/work-management/work-ai.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Giữ barrier trước provider rồi gửi đồng thời
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Org không cho hai request cùng tiêu ngân sách20; tính cả RUNNING/reserved; request bị từ chối không gọi provider hoặc charge; usage cuối khớp ledger
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-070-900"></a>
 
 ## TC-070-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -225,4 +256,6 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E13-001](../SCENARIOS.md#tc-e13-001) | Không ([]) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

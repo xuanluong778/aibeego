@@ -233,7 +233,7 @@ export class VideoTranscriptionService {
   }
 
   async probeUrl(user: AuthUser, url: string): Promise<VideoUrlProbeResult> {
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `video-transcription-probe:${user.organizationId}:${user.id}`,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitMax * 2,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitWindowMs,
@@ -315,7 +315,7 @@ export class VideoTranscriptionService {
       });
     }
 
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `video-transcription:${user.organizationId}:${user.id}`,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitMax,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitWindowMs,
@@ -501,7 +501,7 @@ export class VideoTranscriptionService {
       });
     }
 
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `video-transcription-cancel:${user.organizationId}:${user.id}`,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitMax,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitWindowMs,
@@ -618,7 +618,7 @@ export class VideoTranscriptionService {
       });
     }
 
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `video-transcription-retry:${user.organizationId}:${user.id}`,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitMax,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitWindowMs,
@@ -681,7 +681,7 @@ export class VideoTranscriptionService {
       });
     }
 
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `video-transcription-chunk-retry:${user.organizationId}:${user.id}`,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitMax,
       VIDEO_TRANSCRIPTION_LIMITS.rateLimitWindowMs,

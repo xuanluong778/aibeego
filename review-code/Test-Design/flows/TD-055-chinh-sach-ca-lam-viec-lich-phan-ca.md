@@ -1,8 +1,8 @@
 # Test design FLOW-055: Chính sách Ca làm việc (`WorkShiftPolicy`) & Lịch Phân ca (`ShiftAssignment`)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-055-chinh-sach-ca-lam-viec-lich-phan-ca.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-055-chinh-sach-ca-lam-viec-lich-phan-ca.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -197,14 +197,16 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-c7445eac1a29` | `POST /api/v1/hrm/shift-assignments/bulk` | [apps/api/src/hrm/hrm-shift-assignments.controller.ts](../../../apps/api/src/hrm/hrm-shift-assignments.controller.ts) (dòng 60) |
 | `OP-91e5b572000d` | `PATCH /api/v1/hrm/shift-assignments/:id` | [apps/api/src/hrm/hrm-shift-assignments.controller.ts](../../../apps/api/src/hrm/hrm-shift-assignments.controller.ts) (dòng 75) |
 | `OP-a6e67aacbafc` | `DELETE /api/v1/hrm/shift-assignments/:id` | [apps/api/src/hrm/hrm-shift-assignments.controller.ts](../../../apps/api/src/hrm/hrm-shift-assignments.controller.ts) (dòng 91) |
-| `OP-ee8662b8dac0` | `GET /api/v1/hrm/shift-policies` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 30) |
-| `OP-6ff83c564e1f` | `POST /api/v1/hrm/shift-policies` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 43) |
-| `OP-94baef946b5b` | `GET /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 58) |
-| `OP-8f67a3bb885f` | `PATCH /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 64) |
-| `OP-cc65c2b9d882` | `POST /api/v1/hrm/shift-policies/:id/deactivate` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 80) |
-| `OP-3848edc29acb` | `POST /api/v1/hrm/shift-policies/:id/activate` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 95) |
-| `OP-fb3434246f71` | `DELETE /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 110) |
+| `OP-ee8662b8dac0` | `GET /api/v1/hrm/shift-policies` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 27) |
+| `OP-6ff83c564e1f` | `POST /api/v1/hrm/shift-policies` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 40) |
+| `OP-94baef946b5b` | `GET /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 55) |
+| `OP-8f67a3bb885f` | `PATCH /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 61) |
+| `OP-cc65c2b9d882` | `POST /api/v1/hrm/shift-policies/:id/deactivate` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 77) |
+| `OP-3848edc29acb` | `POST /api/v1/hrm/shift-policies/:id/activate` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 92) |
+| `OP-fb3434246f71` | `DELETE /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../../apps/api/src/hrm/hrm-shift-policies.controller.ts) (dòng 103) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E11-002](../SCENARIOS.md#tc-e11-002) | [TC-E11-001](../SCENARIOS.md#tc-e11-001) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

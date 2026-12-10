@@ -1,8 +1,8 @@
 # Test design FLOW-025: Xây dựng Phễu Chuyển đổi Đa bước & Luật Chấm điểm (Funnel Builder)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -191,49 +191,49 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-fde59f98a4e3` | `POST /api/v1/funnel-builder/generate-recommendations` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 84) |
-| `OP-e70b501ff41a` | `GET /api/v1/funnel-builder/recommendations` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 93) |
-| `OP-7517cc3c616c` | `GET /api/v1/funnel-builder/quota` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 99) |
-| `OP-cacc805b54a7` | `GET /api/v1/funnel-builder/recommendations/:id` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 105) |
-| `OP-75cced308cca` | `POST /api/v1/funnel-builder/recommendations/:id/select` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 111) |
-| `OP-5295c5ef6e6d` | `POST /api/v1/funnel-builder/recommendations/:id/generate-complete` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 121) |
-| `OP-fe726770f423` | `PATCH /api/v1/funnel-builder/recommendations/:id/complete-draft` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 127) |
-| `OP-8507f1cefa1a` | `GET /api/v1/funnel-builder/recommendations/:id/preview-form` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 137) |
-| `OP-08adb9058f0d` | `PATCH /api/v1/funnel-builder/recommendations/:id/inline-content` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 143) |
-| `OP-02a2e42f3bb2` | `POST /api/v1/funnel-builder/recommendations/:id/publish-live-update` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 153) |
-| `OP-2122aeb63279` | `GET /api/v1/funnel-builder/recommendations/:id/form` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 163) |
-| `OP-92ddc533b072` | `POST /api/v1/funnel-builder/recommendations/:id/bind-chatbot` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 169) |
-| `OP-136fb92f2a3c` | `GET /api/v1/funnel-builder/recommendations/:id/validate` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 179) |
-| `OP-e69d39a12273` | `POST /api/v1/funnel-builder/validate` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 202) |
-| `OP-bb7e651fbd1f` | `POST /api/v1/funnel-builder/recommendations/:id/consultant/propose` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 219) |
-| `OP-3cfedb0331b8` | `POST /api/v1/funnel-builder/recommendations/:id/consultant/apply` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 229) |
-| `OP-b57b75740e2e` | `POST /api/v1/funnel-builder/recommendations/:id/prepare-publish` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 239) |
-| `OP-57041a72b409` | `POST /api/v1/funnel-builder/recommendations/:id/publish` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 245) |
-| `OP-d6c3638aefa5` | `POST /api/v1/funnel-builder/recommendations/:id/pause` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 255) |
-| `OP-b9070242d611` | `POST /api/v1/funnel-builder/recommendations/:id/archive` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 261) |
-| `OP-91e6fae24f09` | `DELETE /api/v1/funnel-builder/recommendations/:id` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 267) |
-| `OP-6b09ca0d5605` | `POST /api/v1/funnel-builder/recommendations/:id/clone` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 273) |
-| `OP-14760fb7c5ca` | `GET /api/v1/funnel-builder/recommendations/:id/versions` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 279) |
-| `OP-6d6b129b8175` | `GET /api/v1/funnel-builder/recommendations/:id/versions/:versionId/diff` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 285) |
-| `OP-84ed4964ea87` | `POST /api/v1/funnel-builder/recommendations/:id/versions/:versionId/restore` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 295) |
-| `OP-2a6861d294d9` | `GET /api/v1/funnel-builder/recommendations/:id/runtime` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 305) |
-| `OP-f844adedf94d` | `GET /api/v1/funnel-builder/recommendations/:id/scoring` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 315) |
-| `OP-12eeccf49d97` | `POST /api/v1/funnel-builder/recommendations/:id/scoring/propose` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 321) |
-| `OP-9949c7575ca2` | `POST /api/v1/funnel-builder/recommendations/:id/scoring/apply-proposal` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 327) |
-| `OP-8f31936d7e48` | `PATCH /api/v1/funnel-builder/recommendations/:id/scoring` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 333) |
-| `OP-4d6c83b2e7ad` | `GET /api/v1/funnel-builder/templates` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 345) |
-| `OP-9c2c8bab8056` | `POST /api/v1/funnel-builder/templates/sync` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 354) |
-| `OP-d095b9a27bc8` | `GET /api/v1/funnel-builder/templates/:idOrSlug` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 360) |
-| `OP-e3fc3f41a8f9` | `POST /api/v1/funnel-builder/templates/:idOrSlug/clone` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 366) |
-| `OP-10be5bdc3654` | `PATCH /api/v1/funnel-builder/templates/:id` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 376) |
-| `OP-457a6635e556` | `POST /api/v1/funnel-builder/templates/:idOrSlug/apply` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 386) |
-| `OP-d22bb05af38e` | `PATCH /api/v1/funnel-builder/templates/:id/discard` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 396) |
-| `OP-e9d7ac51252b` | `GET /api/v1/funnel-builder/blueprints` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 404) |
-| `OP-9cbba85162a4` | `GET /api/v1/funnel-builder/blueprints/:id` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 410) |
-| `OP-df5ac2cbd48d` | `POST /api/v1/funnel-builder/generate` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 416) |
-| `OP-522404df50b6` | `POST /api/v1/funnel-builder/apply` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 422) |
-| `OP-4ecff77dc72b` | `GET /api/v1/funnel-builder/recommendations/:id/journey` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 428) |
-| `OP-f50639def8f2` | `PATCH /api/v1/funnel-builder/blueprints/:id/discard` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 438) |
+| `OP-fde59f98a4e3` | `POST /api/v1/funnel-builder/generate-recommendations` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 80) |
+| `OP-e70b501ff41a` | `GET /api/v1/funnel-builder/recommendations` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 89) |
+| `OP-7517cc3c616c` | `GET /api/v1/funnel-builder/quota` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 95) |
+| `OP-cacc805b54a7` | `GET /api/v1/funnel-builder/recommendations/:id` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 101) |
+| `OP-75cced308cca` | `POST /api/v1/funnel-builder/recommendations/:id/select` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 107) |
+| `OP-5295c5ef6e6d` | `POST /api/v1/funnel-builder/recommendations/:id/generate-complete` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 117) |
+| `OP-fe726770f423` | `PATCH /api/v1/funnel-builder/recommendations/:id/complete-draft` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 123) |
+| `OP-8507f1cefa1a` | `GET /api/v1/funnel-builder/recommendations/:id/preview-form` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 133) |
+| `OP-08adb9058f0d` | `PATCH /api/v1/funnel-builder/recommendations/:id/inline-content` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 139) |
+| `OP-02a2e42f3bb2` | `POST /api/v1/funnel-builder/recommendations/:id/publish-live-update` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 149) |
+| `OP-2122aeb63279` | `GET /api/v1/funnel-builder/recommendations/:id/form` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 159) |
+| `OP-92ddc533b072` | `POST /api/v1/funnel-builder/recommendations/:id/bind-chatbot` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 165) |
+| `OP-136fb92f2a3c` | `GET /api/v1/funnel-builder/recommendations/:id/validate` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 175) |
+| `OP-e69d39a12273` | `POST /api/v1/funnel-builder/validate` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 198) |
+| `OP-bb7e651fbd1f` | `POST /api/v1/funnel-builder/recommendations/:id/consultant/propose` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 215) |
+| `OP-3cfedb0331b8` | `POST /api/v1/funnel-builder/recommendations/:id/consultant/apply` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 225) |
+| `OP-b57b75740e2e` | `POST /api/v1/funnel-builder/recommendations/:id/prepare-publish` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 235) |
+| `OP-57041a72b409` | `POST /api/v1/funnel-builder/recommendations/:id/publish` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 241) |
+| `OP-d6c3638aefa5` | `POST /api/v1/funnel-builder/recommendations/:id/pause` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 251) |
+| `OP-b9070242d611` | `POST /api/v1/funnel-builder/recommendations/:id/archive` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 257) |
+| `OP-91e6fae24f09` | `DELETE /api/v1/funnel-builder/recommendations/:id` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 263) |
+| `OP-6b09ca0d5605` | `POST /api/v1/funnel-builder/recommendations/:id/clone` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 269) |
+| `OP-14760fb7c5ca` | `GET /api/v1/funnel-builder/recommendations/:id/versions` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 275) |
+| `OP-6d6b129b8175` | `GET /api/v1/funnel-builder/recommendations/:id/versions/:versionId/diff` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 281) |
+| `OP-84ed4964ea87` | `POST /api/v1/funnel-builder/recommendations/:id/versions/:versionId/restore` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 291) |
+| `OP-2a6861d294d9` | `GET /api/v1/funnel-builder/recommendations/:id/runtime` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 301) |
+| `OP-f844adedf94d` | `GET /api/v1/funnel-builder/recommendations/:id/scoring` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 311) |
+| `OP-12eeccf49d97` | `POST /api/v1/funnel-builder/recommendations/:id/scoring/propose` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 317) |
+| `OP-9949c7575ca2` | `POST /api/v1/funnel-builder/recommendations/:id/scoring/apply-proposal` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 323) |
+| `OP-8f31936d7e48` | `PATCH /api/v1/funnel-builder/recommendations/:id/scoring` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 329) |
+| `OP-4d6c83b2e7ad` | `GET /api/v1/funnel-builder/templates` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 341) |
+| `OP-9c2c8bab8056` | `POST /api/v1/funnel-builder/templates/sync` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 347) |
+| `OP-d095b9a27bc8` | `GET /api/v1/funnel-builder/templates/:idOrSlug` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 353) |
+| `OP-e3fc3f41a8f9` | `POST /api/v1/funnel-builder/templates/:idOrSlug/clone` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 359) |
+| `OP-10be5bdc3654` | `PATCH /api/v1/funnel-builder/templates/:id` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 369) |
+| `OP-457a6635e556` | `POST /api/v1/funnel-builder/templates/:idOrSlug/apply` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 379) |
+| `OP-d22bb05af38e` | `PATCH /api/v1/funnel-builder/templates/:id/discard` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 389) |
+| `OP-e9d7ac51252b` | `GET /api/v1/funnel-builder/blueprints` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 397) |
+| `OP-9cbba85162a4` | `GET /api/v1/funnel-builder/blueprints/:id` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 403) |
+| `OP-df5ac2cbd48d` | `POST /api/v1/funnel-builder/generate` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 409) |
+| `OP-522404df50b6` | `POST /api/v1/funnel-builder/apply` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 415) |
+| `OP-4ecff77dc72b` | `GET /api/v1/funnel-builder/recommendations/:id/journey` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 421) |
+| `OP-f50639def8f2` | `PATCH /api/v1/funnel-builder/blueprints/:id/discard` | [apps/api/src/funnel-builder/funnel-builder.controller.ts](../../../apps/api/src/funnel-builder/funnel-builder.controller.ts) (dòng 431) |
 | `OP-6b2846e23c97` | `GET /api/v1/funnel-builder/public/:id/form` | [apps/api/src/funnel-builder/funnel-public.controller.ts](../../../apps/api/src/funnel-builder/funnel-public.controller.ts) (dòng 19) |
 | `OP-befefde38e20` | `POST /api/v1/funnel-builder/public/:id/lead` | [apps/api/src/funnel-builder/funnel-public.controller.ts](../../../apps/api/src/funnel-builder/funnel-public.controller.ts) (dòng 24) |
 | `OP-553595b59ac0` | `POST /api/v1/funnel-builder/public/:id/cta` | [apps/api/src/funnel-builder/funnel-public.controller.ts](../../../apps/api/src/funnel-builder/funnel-public.controller.ts) (dòng 29) |

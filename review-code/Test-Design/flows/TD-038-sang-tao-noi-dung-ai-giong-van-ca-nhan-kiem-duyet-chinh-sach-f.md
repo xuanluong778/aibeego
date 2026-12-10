@@ -1,8 +1,8 @@
 # Test design FLOW-038: Sáng tạo Nội dung AI, Giọng văn Cá nhân & Kiểm duyệt Chính sách Facebook
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -22,6 +22,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-038-004](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-004) | P1 | Policy check/rewrite/media | [TC-038-001](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-001) | Không ([]) |
 | [TC-038-005](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-005) | P0 | URL job/SSRF/tenant | [TC-038-001](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-001) | Không ([]) |
 | [TC-038-006](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-006) | P0 | CRUD ngành và preference | [TC-038-001](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-001) | Không ([]) |
+| [TC-038-101](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-101) | P1 | Đổi ngữ cảnh khi gợi ý cũ còn đang tải | [TC-038-001](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-001) | Không ([]) |
 | [TC-038-900](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-038-001](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-001) | Không ([]) |
 
 <a id="tc-038-001"></a>
@@ -186,6 +187,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-038-101"></a>
+
+## TC-038-101 — Đổi ngữ cảnh khi gợi ý cũ còn đang tải
+
+- **Phụ thuộc nghiệp vụ**: [TC-038-001](../flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md#tc-038-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / E2E; DOMAIN.
+- **Given / dữ liệu đầu vào**: Form chủ đề A có request đang chờ; người dùng đổi sang B và title/selection mới
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-CONTENT.
+- **Isolation**: `runId/workerId/TC-038-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: UI (Tương tác và trạng thái giao diện), CONC (Tranh chấp đồng thời).
+- **Nguồn đối chiếu**: [apps/web/src/app/(app)/content-marketing/page.tsx](../../../apps/web/src/app/%28app%29/content-marketing/page.tsx).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Trả response A sau response B; kiểm tra trước khi generate
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- UI không ghép tiêu đề/chủ đề cũ vào yêu cầu B; kết quả stale không tự chọn lại dữ liệu đã reset; không gọi generate/trừ credit chỉ vì response gợi ý tới muộn
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-038-900"></a>
 
 ## TC-038-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -246,16 +277,16 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-10554d71dc9e` | `POST /api/v1/content-marketing/suggest-personal-titles` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 225) |
 | `OP-e3677b3262c4` | `POST /api/v1/content-marketing/analyze-opinion-story` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 231) |
 | `OP-5ac3495ce9a5` | `POST /api/v1/content-marketing/opinion/analyze` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 237) |
-| `OP-62be3e828f5e` | `POST /api/v1/content-marketing/opinion/generate` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 246) |
-| `OP-1b9e970f5e09` | `POST /api/v1/content-marketing/opinion/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 252) |
-| `OP-10dfe7df1a21` | `POST /api/v1/content-marketing/opinion/score-naturalness` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 257) |
-| `OP-0166a04a0d70` | `POST /api/v1/content-marketing/opinion/suggest-field` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 262) |
-| `OP-3647e2cc54dd` | `GET /api/v1/content-marketing/opinion/voice-profile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 267) |
-| `OP-e51f531964e3` | `PUT /api/v1/content-marketing/opinion/voice-profile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 272) |
-| `OP-82020b0d2b69` | `POST /api/v1/content-marketing/facebook-policy/check` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 299) |
-| `OP-d1d822a2b15b` | `POST /api/v1/content-marketing/facebook-policy/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 308) |
-| `OP-b732d44006a1` | `POST /api/v1/content-marketing/facebook-policy/import-url` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 316) |
-| `OP-8c77a612e176` | `POST /api/v1/content-marketing/facebook-policy/analyze-media` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 325) |
+| `OP-62be3e828f5e` | `POST /api/v1/content-marketing/opinion/generate` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 243) |
+| `OP-1b9e970f5e09` | `POST /api/v1/content-marketing/opinion/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 249) |
+| `OP-10dfe7df1a21` | `POST /api/v1/content-marketing/opinion/score-naturalness` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 254) |
+| `OP-0166a04a0d70` | `POST /api/v1/content-marketing/opinion/suggest-field` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 259) |
+| `OP-3647e2cc54dd` | `GET /api/v1/content-marketing/opinion/voice-profile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 264) |
+| `OP-e51f531964e3` | `PUT /api/v1/content-marketing/opinion/voice-profile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 269) |
+| `OP-82020b0d2b69` | `POST /api/v1/content-marketing/facebook-policy/check` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 296) |
+| `OP-d1d822a2b15b` | `POST /api/v1/content-marketing/facebook-policy/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 302) |
+| `OP-b732d44006a1` | `POST /api/v1/content-marketing/facebook-policy/import-url` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 307) |
+| `OP-8c77a612e176` | `POST /api/v1/content-marketing/facebook-policy/analyze-media` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 313) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

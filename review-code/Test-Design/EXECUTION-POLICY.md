@@ -1,6 +1,6 @@
 # Quy tắc phụ thuộc và cô lập kiểm thử
 
-Mốc thiết kế: 03/12/2026. Áp dụng cho bộ FLOW-001–077. Đây là hợp đồng để viết/chạy test sau này, chưa phải runner thực thi ứng dụng.
+Khởi tạo thiết kế: 03/12/2026; bổ sung ngày 10/12/2026. Áp dụng cho bộ FLOW-001–077. Đây là hợp đồng để viết/chạy test sau này, chưa phải runner thực thi ứng dụng. Dữ liệu biên/bảng quyết định ở [DESIGN-MATRICES](./DESIGN-MATRICES.md), flow thực hiện và tra cứu ở [TEST-CASE-FLOWS](../Flow/TEST-CASE-FLOWS.md).
 
 ## 1. Hai loại phụ thuộc
 
@@ -12,7 +12,7 @@ Mốc thiết kế: 03/12/2026. Áp dụng cho bộ FLOW-001–077. Đây là h�
 
 Ví dụ: `TC-067-001 (phụ thuộc nghiệp vụ TC-065-001, TC-058-001; requiresPass = [])`. Case nghiệm thu tự seed task/checklist/ACL đúng trạng thái. Không gọi case giao việc/checklist khác để lấy dữ liệu.
 
-Ví dụ chuỗi thật: `TC-E02-003 (phụ thuộc thực thi TC-E02-002)`. Nếu gửi lời mời thất bại ở bước 002, bước chấp nhận 003 bị BLOCKED. Chỉ suite E02 dùng chung các artifact của chuỗi này; những case độc lập của FLOW-064 vẫn chạy trên fixture riêng.
+Ví dụ chuỗi thật: `TC-E04-003 (phụ thuộc thực thi TC-E04-002)`. Nếu gửi lời mời thất bại ở bước 002, bước chấp nhận 003 bị BLOCKED. Chỉ suite E04 dùng chung các artifact của chuỗi này; những case độc lập của FLOW-064 vẫn chạy trên fixture riêng.
 
 Không thể bảo đảm một lỗi sản phẩm không ảnh hưởng đến các chức năng thực sự dùng chung logic đó. Mục tiêu là loại bỏ lỗi dây chuyền do test dùng chung dữ liệu/thứ tự. Nếu case độc lập chạy được nhưng assertion thực tế sai, case đó vẫn phải FAILED; không đổi thành BLOCKED để che hồi quy.
 

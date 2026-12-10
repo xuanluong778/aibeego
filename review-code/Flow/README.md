@@ -1,8 +1,10 @@
 # Hệ thống 77 Flow nghiệp vụ AiBeego
 
-> Rà soát source tại workspace ngày **01/12/2026**, gồm cả code đang sửa/chưa commit. Giữ nguyên mã và tên file FLOW-001–062; thêm FLOW-063–077.
+> Cập nhật ngày **10/12/2026** trên working tree hiện tại. Giữ nguyên 77 mã/tên Flow; đồng bộ bảng nguồn và bổ sung liên kết flow test case/test design. Lần rà soát nền trước: 01/12/2026.
 
 Tài liệu mô tả tính năng và nhánh đã tìm thấy trong source. Mã Flow dùng để tham chiếu, không phải thứ tự bắt buộc chạy. “Có A mới có B” áp dụng cho dữ liệu/quyền/điều kiện thực tế; các module có thể chạy độc lập nếu đủ điều kiện của mình.
+
+[Flow test case cho 77 Flow](./TEST-CASE-FLOWS.md) · [Bảng quyết định và dữ liệu biên](../Test-Design/DESIGN-MATRICES.md) · [Rà soát ngày 10/12](../Test-Design/REVIEW-2026-12-10.md)
 
 ## Cách đọc và giới hạn kiểm chứng
 

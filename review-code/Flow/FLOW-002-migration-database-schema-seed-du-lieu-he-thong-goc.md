@@ -59,6 +59,12 @@ Không có API độc lập được ánh xạ; xem các file nền tảng đư�
 
 ---
 
+## 9. Flow test case và test design
+
+- [Test design TD-002](../Test-Design/flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
+
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
 [← FLOW-001](./FLOW-001-khoi-dong-ha-tang-docker-cau-hinh-moi-truong-microservices.md) | [Mục lục Flow](./README.md) | [FLOW-003 →](./FLOW-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md)

@@ -1,8 +1,8 @@
 # Test design FLOW-065: Quyền task/dự án, người phụ trách chính, người duyệt và chuyển chủ
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -22,6 +22,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-065-004](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-004) | P0 | Chuyển chủ và phiên bản | [TC-065-001](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-001) | Không ([]) |
 | [TC-065-005](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-005) | P0 | Trách nhiệm sai workspace/tài khoản nghỉ | [TC-065-001](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-001) | Không ([]) |
 | [TC-065-006](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-006) | P0 | Đổi primary reset tiếp nhận | [TC-065-001](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-001) | Không ([]) |
+| [TC-065-101](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-101) | P0 | MANUAL VIEW hạ assignee EDIT và reviewer cần read | [TC-065-001](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-001) | Không ([]) |
 | [TC-065-900](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-065-001](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-001) | Không ([]) |
 
 <a id="tc-065-001"></a>
@@ -186,6 +187,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-065-101"></a>
+
+## TC-065-101 — MANUAL VIEW hạ assignee EDIT và reviewer cần read
+
+- **Phụ thuộc nghiệp vụ**: [TC-065-001](../flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md#tc-065-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: User không chủ là assignee/project EDIT; lần lượt MANUAL VIEW, NONE; một reviewer có MANUAL NONE
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-WORKSPACE, FX-WORK.
+- **Isolation**: `runId/workerId/TC-065-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/work-management/work-access.ts](../../../apps/api/src/work-management/work-access.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Đọc capabilities; thử edit/tick/review/download theo từng snapshot
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- MANUAL VIEW chỉ read, không edit/tick; NONE chặn cả read và review dù reviewer/assignee; owner exception kiểm riêng; canDeleteFiles chỉ hiệu lực cùng manual EDIT
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-065-900"></a>
 
 ## TC-065-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -219,8 +250,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-7c261620822d` | `PATCH /api/v1/work-management/tasks/:id/responsibility` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 78) |
-| `OP-bd22884b78e0` | `PATCH /api/v1/work-management/tasks/:id/access` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 212) |
+| `OP-7c261620822d` | `PATCH /api/v1/work-management/tasks/:id/responsibility` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 96) |
+| `OP-bd22884b78e0` | `PATCH /api/v1/work-management/tasks/:id/access` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 238) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

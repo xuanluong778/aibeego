@@ -3,6 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import { Prisma, type PrismaClient } from '@marketingspa/database';
 import { WORK_COLLABORATION_POLICY, isProPlanCode } from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
+export const AUTH_ACTIVE_IDENTITY_WHERE = {
+  isActive: true,
+  deletedAt: null,
+  organization: { isActive: true },
+  OR: [{ employeeId: null }, { employee: { isActive: true, status: { not: 'TERMINATED' } } }],
+} satisfies Prisma.UserWhereInput;
 export interface AccessSessionClaims {
   sub: string;
   organizationId?: string;
@@ -29,8 +35,7 @@ export async function accessSessionValid(
     where: {
       id: claims.sub,
       organizationId: claims.organizationId,
-      isActive: true,
-      deletedAt: null,
+      ...AUTH_ACTIVE_IDENTITY_WHERE,
     },
     select: { sessionEnforcedAt: true, legacyTokensRevokedAt: true, createdAt: true },
   });

@@ -1,8 +1,8 @@
 # Test design FLOW-005: Quên Mật khẩu, Xác minh Email & Đặt lại Mật khẩu
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-005-003](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-003) | P1 | Email không tồn tại | [TC-005-001](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-001) | Không ([]) |
 | [TC-005-004](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-004) | P0 | Hai request reset đồng thời | [TC-005-001](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-001) | Không ([]) |
 | [TC-005-005](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-005) | P0 | Xác minh email lại | [TC-005-001](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-001) | Không ([]) |
+| [TC-005-101](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-101) | P0 | Token xác minh không dùng để reset | [TC-005-001](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-001) | Không ([]) |
 | [TC-005-900](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-005-001](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-001) | Không ([]) |
 
 <a id="tc-005-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-005-101"></a>
+
+## TC-005-101 — Token xác minh không dùng để reset
+
+- **Phụ thuộc nghiệp vụ**: [TC-005-001](../flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md#tc-005-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: User chưa xác minh có verification token và reset token riêng; snapshot password/session
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH.
+- **Isolation**: `runId/workerId/TC-005-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: EP (Phân vùng tương đương), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/auth/auth.service.ts](../../../apps/api/src/auth/auth.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Đưa verification token vào reset-password và reset token vào verify-email
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Token sai mục đích bị từ chối; không đổi password, verifiedAt hoặc consume token đúng mục đích ngoài hợp đồng bảo mật
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-005-900"></a>
 
 ## TC-005-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,10 +222,10 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-94d5efc324e8` | `POST /api/v1/auth/forgot-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 232) |
-| `OP-87fc681a7e82` | `POST /api/v1/auth/reset-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 237) |
-| `OP-2fcc35253456` | `POST /api/v1/auth/verify-email` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 242) |
-| `OP-314d60fcb742` | `POST /api/v1/auth/resend-verification` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 247) |
+| `OP-94d5efc324e8` | `POST /api/v1/auth/forgot-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 229) |
+| `OP-87fc681a7e82` | `POST /api/v1/auth/reset-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 234) |
+| `OP-2fcc35253456` | `POST /api/v1/auth/verify-email` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 239) |
+| `OP-314d60fcb742` | `POST /api/v1/auth/resend-verification` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 244) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

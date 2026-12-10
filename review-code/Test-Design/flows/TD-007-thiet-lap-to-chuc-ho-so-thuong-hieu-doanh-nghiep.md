@@ -1,8 +1,8 @@
 # Test design FLOW-007: Thiết lập Tổ chức & Hồ sơ Thương hiệu Doanh nghiệp
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-007-thiet-lap-to-chuc-ho-so-thuong-hieu-doanh-nghiep.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-007-thiet-lap-to-chuc-ho-so-thuong-hieu-doanh-nghiep.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -193,8 +193,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | --- | --- | --- |
 | `OP-e15511a9669f` | `GET /api/v1/landing-pages/business-profile` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 82) |
 | `OP-f914ed2688de` | `PATCH /api/v1/landing-pages/business-profile` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 88) |
-| `OP-17ccee86575e` | `GET /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 17) |
-| `OP-c54b32a1505c` | `PATCH /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 22) |
+| `OP-17ccee86575e` | `GET /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 20) |
+| `OP-c54b32a1505c` | `PATCH /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 25) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

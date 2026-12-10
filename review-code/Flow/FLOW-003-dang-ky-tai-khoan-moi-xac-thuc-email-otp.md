@@ -27,7 +27,7 @@
 3. `POST /auth/register/resend-otp` xử lý gửi lại với cooldown/giới hạn. OTP sai/hết hạn/quá số lần thử có nhánh vô hiệu hóa phiên.
 4. `POST /auth/register/verify-otp` nhận registrationId và OTP, đánh dấu dùng một lần, **tạo tài khoản và cấp token ngay ở bước xác minh thành công**. Không cần gọi thêm `/auth/register` sau verify.
 5. Với tài khoản kinh doanh tạo tổ chức/User role OWNER và dữ liệu khởi tạo theo service; ghi audit, referral và hồ sơ affiliate khi áp dụng. Với invitation tạo WORK_ONLY theo helper cộng tác, không khởi tạo quyền chủ doanh nghiệp đầy đủ.
-6. `POST /auth/register` là nhánh đăng ký trực tiếp riêng do controller/service kiểm soát; không được dùng để bỏ qua OTP của đăng ký cộng tác.
+6. `POST /auth/register` là endpoint cũ đã bị đóng: trả 403 với mã `REGISTRATION_OTP_REQUIRED`, không tạo User/Organization hoặc cấp phiên. Cả đăng ký kinh doanh và cộng tác phải đi qua OTP; đăng nhập Google xác minh danh tính qua nhánh riêng.
 
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
 
@@ -55,15 +55,21 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/auth/register` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L83) |
-| `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L97) |
-| `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L103) |
-| `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L113) |
+| `POST /api/v1/auth/register` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L94) |
+| `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L104) |
+| `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L110) |
+| `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L120) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-003](../Test-Design/flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

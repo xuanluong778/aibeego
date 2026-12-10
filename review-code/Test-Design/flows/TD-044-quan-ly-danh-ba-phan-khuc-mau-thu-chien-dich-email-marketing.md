@@ -1,8 +1,8 @@
 # Test design FLOW-044: Quản lý Danh bạ, Phân khúc, Mẫu thư & Chiến dịch Email Marketing
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -22,6 +22,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-044-004](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-004) | P1 | Tracking/unsubscribe hợp lệ | [TC-044-001](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | Không ([]) |
 | [TC-044-005](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-005) | P0 | Tenant/template và retry | [TC-044-001](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | Không ([]) |
 | [TC-044-006](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-006) | P1 | XSS và biến template thiếu | [TC-044-001](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | Không ([]) |
+| [TC-044-101](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-101) | P0 | Suppression thay đổi sau preview | [TC-044-001](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | Không ([]) |
+| [TC-044-102](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-102) | P0 | Audience rỗng sau lọc | [TC-044-001](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | Không ([]) |
 | [TC-044-900](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-044-001](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | Không ([]) |
 
 <a id="tc-044-001"></a>
@@ -186,6 +188,66 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-044-101"></a>
+
+## TC-044-101 — Suppression thay đổi sau preview
+
+- **Phụ thuộc nghiệp vụ**: [TC-044-001](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Preview audience có A/B; trước dispatch B unsubscribe hoặc hard-bounce; mail sink trống
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-EMAIL.
+- **Isolation**: `runId/workerId/TC-044-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: CONC (Tranh chấp đồng thời), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/email-marketing/email-marketing.service.ts](../../../apps/api/src/email-marketing/email-marketing.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Dispatch phần chưa gửi; so recipients/suppression/provider calls
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- B không nhận email sau khi suppression có hiệu lực ở bước kiểm tra gửi; không tin snapshot preview để bỏ kiểm tra; chỉ A được gửi nếu vẫn đủ điều kiện
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-044-102"></a>
+
+## TC-044-102 — Audience rỗng sau lọc
+
+- **Phụ thuộc nghiệp vụ**: [TC-044-001](../flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Tất cả contact đã suppressed hoặc không khớp segment; campaign draft hợp lệ
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-EMAIL.
+- **Isolation**: `runId/workerId/TC-044-102/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: EP (Phân vùng tương đương), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/email-marketing/email-marketing.service.ts](../../../apps/api/src/email-marketing/email-marketing.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Preview rồi send/schedule theo contract
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Audience count0, không provider call/charge gửi; trạng thái và thông báo rỗng rõ; không vòng chia0 hoặc tự lấy toàn danh bạ làm fallback
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-044-900"></a>
 
 ## TC-044-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -219,9 +281,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-da49780fb877` | `GET /api/v1/email-marketing/public/unsubscribe` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 35) |
-| `OP-25faed9bbcac` | `GET /api/v1/email-marketing/public/open/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 40) |
-| `OP-e671e7c7b528` | `GET /api/v1/email-marketing/public/click/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 49) |
+| `OP-da49780fb877` | `GET /api/v1/email-marketing/public/unsubscribe` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 32) |
+| `OP-25faed9bbcac` | `GET /api/v1/email-marketing/public/open/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 37) |
+| `OP-e671e7c7b528` | `GET /api/v1/email-marketing/public/click/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 46) |
 | `OP-898b65670c78` | `GET /api/v1/email-marketing/overview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 55) |
 | `OP-aa503638e6fd` | `GET /api/v1/email-marketing/audience-preview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 61) |
 | `OP-e6bf0b29b365` | `GET /api/v1/email-marketing/audience-members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 67) |
@@ -246,25 +308,30 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-37d0a3b7375a` | `DELETE /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 198) |
 | `OP-0c9102c09a72` | `GET /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 204) |
 | `OP-08c78c90f004` | `POST /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 214) |
-| `OP-23724fef1225` | `DELETE /api/v1/email-marketing/lists/:id/members/:contactId` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 224) |
-| `OP-69bacd84f81f` | `GET /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 234) |
-| `OP-efcb0840e058` | `POST /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 240) |
-| `OP-19397a66caea` | `PATCH /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 246) |
-| `OP-4b79d9210ab4` | `DELETE /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 256) |
-| `OP-167a3b0fc4f6` | `GET /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 262) |
-| `OP-e5bb7ee908b0` | `POST /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 268) |
-| `OP-01be7d6969eb` | `GET /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 274) |
-| `OP-47fa017222ac` | `PATCH /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 280) |
-| `OP-fb6ac7ae10b7` | `DELETE /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 290) |
-| `OP-3edc588c0ed4` | `POST /api/v1/email-marketing/campaigns/:id/send` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 296) |
-| `OP-32b0ce3d0352` | `POST /api/v1/email-marketing/campaigns/:id/schedule` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 302) |
-| `OP-f35ad8464a2b` | `POST /api/v1/email-marketing/campaigns/:id/pause` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 312) |
-| `OP-13c71f6d2abd` | `POST /api/v1/email-marketing/campaigns/:id/cancel` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 318) |
-| `OP-f4678f88609e` | `GET /api/v1/email-marketing/campaigns/:id/recipients` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 324) |
-| `OP-fb6b08547a40` | `GET /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 334) |
-| `OP-e7388da5ff81` | `POST /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 340) |
-| `OP-03bafdd1789d` | `DELETE /api/v1/email-marketing/suppressions/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 346) |
+| `OP-23724fef1225` | `DELETE /api/v1/email-marketing/lists/:id/members/:contactId` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 220) |
+| `OP-69bacd84f81f` | `GET /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 230) |
+| `OP-efcb0840e058` | `POST /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 236) |
+| `OP-19397a66caea` | `PATCH /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 242) |
+| `OP-4b79d9210ab4` | `DELETE /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 252) |
+| `OP-167a3b0fc4f6` | `GET /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 258) |
+| `OP-e5bb7ee908b0` | `POST /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 264) |
+| `OP-01be7d6969eb` | `GET /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 270) |
+| `OP-47fa017222ac` | `PATCH /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 276) |
+| `OP-fb6ac7ae10b7` | `DELETE /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 286) |
+| `OP-3edc588c0ed4` | `POST /api/v1/email-marketing/campaigns/:id/send` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 292) |
+| `OP-32b0ce3d0352` | `POST /api/v1/email-marketing/campaigns/:id/schedule` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 298) |
+| `OP-f35ad8464a2b` | `POST /api/v1/email-marketing/campaigns/:id/pause` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 308) |
+| `OP-13c71f6d2abd` | `POST /api/v1/email-marketing/campaigns/:id/cancel` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 314) |
+| `OP-f4678f88609e` | `GET /api/v1/email-marketing/campaigns/:id/recipients` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 320) |
+| `OP-fb6b08547a40` | `GET /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 330) |
+| `OP-e7388da5ff81` | `POST /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 336) |
+| `OP-03bafdd1789d` | `DELETE /api/v1/email-marketing/suppressions/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 342) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E08-003](../SCENARIOS.md#tc-e08-003) | [TC-E08-002](../SCENARIOS.md#tc-e08-002) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E08-004](../SCENARIOS.md#tc-e08-004) | [TC-E08-003](../SCENARIOS.md#tc-e08-003) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E08-005](../SCENARIOS.md#tc-e08-005) | [TC-E08-004](../SCENARIOS.md#tc-e08-004) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E08-006](../SCENARIOS.md#tc-e08-006) | [TC-E08-005](../SCENARIOS.md#tc-e08-005) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

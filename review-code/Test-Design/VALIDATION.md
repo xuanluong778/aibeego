@@ -1,54 +1,59 @@
-# Kết quả kiểm tra bộ test design
+# Kết quả kiểm tra bộ Flow và test design
 
-Mốc kiểm tra: **03/12/2026**. Kết quả dưới đây thuộc tài liệu và công cụ dependency planner, không phải kết quả thực thi web app.
+Mốc cập nhật: **10/12/2026**. Kết quả thuộc tài liệu và công cụ thiết kế/planner; không phải kết quả thực thi ứng dụng.
 
-## Phạm vi
+Các đợt sửa bảo mật có kết quả unit/regression riêng: [mục 1–4](../SECURITY-FIXES-1-4-2026-12-10.md) và [mục 5–9](../SECURITY-FIXES-5-9-2026-12-10.md). Đợt cuối đạt 17 nhóm mới + 4 kiểm thử Lua + 11 nhóm trước; không chuyển 618 ID thiết kế sang PASS.
+
+## Phạm vi và tính tương thích
 
 | Hạng mục | Kết quả |
 | --- | --- |
-| Flow có test design riêng | 77/77 |
-| Case nghiệp vụ độc lập | 404 |
+| Flow và file test design tương ứng | 77/77; mỗi Flow có mục 9 dẫn tới test design |
+| ID cũ giữ nguyên | 514/514, không xóa hoặc đổi mã |
+| Case nghiệp vụ | 459; thêm 55 case cho 42 Flow |
 | Case contract API tham số hóa | 75 |
-| Bước E2E | 35 trong 6 scenario |
-| Tổng mã test case | 514, không trùng |
-| Operation API được truy vết | 934 khai báo HTTP; 994 liên kết operation–Flow vì có operation dùng chung |
-| Fixture catalog | DAG hợp lệ, kiểm tra reference và thứ tự dựng |
-| Phụ thuộc nghiệp vụ/thực thi/kết hợp | Không cycle, không thiếu case đích |
-| Case độc lập dùng hard dependency/outputs của case khác | Không có theo validator |
-| Hard dependency đi xuyên scenario | Không có theo validator |
-| Liên kết file/anchor, code fence và bảng generated | Hợp lệ, đồng bộ nguồn thiết kế |
+| Bước E2E | 84 trong 14 scenario; thêm E07–E14 gồm 49 bước |
+| Tổng mã case | 618, không trùng |
+| API trace | 935 khai báo HTTP, 995 liên kết operation–Flow; gồm API tải tài liệu HR mới |
+| Danh mục source | 86 pages, 1 Next API route, 76 controller files, 33 background/shared files |
+| Case bổ sung | Có technique/layer/priority/sourceRefs; 47 đường dẫn source tham chiếu tồn tại |
+| Fixture/logical/requiresPass/kết hợp | DAG hợp lệ; không cycle hoặc reference thiếu |
+| Case độc lập | Không consumes outputs hoặc requiresPass từ case khác |
+| Case E2E | requiresPass chỉ trong chính scenario, AND prerequisites |
+| Tuyên bố automation/execution | Tất cả DESIGNED / NOT_IMPLEMENTED |
 
-## Các lệnh đã thực hiện
+## Kiểm tra tài liệu và công cụ
 
 ```powershell
+python -B review-code/Flow/tools/sync-coverage.py --write
 python -B review-code/Test-Design/tools/design.py build
+python -B review-code/Flow/tools/sync-coverage.py --check
 python -B review-code/Test-Design/tools/design.py check
 python -B review-code/Test-Design/tools/test_design.py
-git -c core.safecrlf=false diff --check -- review-code
+git -c core.autocrlf=false -c core.safecrlf=false diff --check -- review-code review-code.md
 ```
 
-`design.py check` đạt. **15 unit checks của dependency planner đạt**, gồm tách logical/hard dependency, AND prerequisites, root-cause propagation, fixture error, graph cycle/missing reference, isolation và chọn lại regression theo source thay đổi. Kiểm tra whitespace Git không báo lỗi trên phần diff được Git theo dõi; các tài liệu mới còn có kiểm tra liên kết/cấu trúc riêng bằng generator.
+Flow coverage và design check kiểm đối chiếu nội dung generated, liên kết local, code fence, anchor case/fixture và reference source. Bảng case, API trace, dependency, fixture, scenario, manifest và flow test case đã được sinh lại từ cùng nguồn thiết kế.
 
-## Mô phỏng lỗi đã đối chiếu
+**18 unit checks của planner đạt**, gồm 15 kiểm tra cũ và 3 kiểm tra mới: từ chối source/kỹ thuật thiết kế không hợp lệ; failure trong E09 chỉ block hậu duệ của E09; đổi quiet-hours source chọn đúng case mới và toàn scenario liên quan. Đây là test công cụ thiết kế, không test chức năng web/API.
 
-Với đầu vào `FAILED: TC-003-001, TC-E04-002` và `PASSED: TC-E04-001`:
+Đối chiếu manifest trước/sau xác nhận giữ đủ 514 ID cũ và thêm đúng 104 ID: 55 DOMAIN +49 E2E_STEP. Whitespace Git được kiểm tra trên diff; tài liệu mới còn được validator kiểm cấu trúc/liên kết.
+
+## Mô phỏng failure isolation
+
+Với PASSED giả định `TC-E09-001` và FAILED giả định `TC-E09-002`:
 
 | Case | Trạng thái mô phỏng | Root cause |
 | --- | --- | --- |
-| TC-003-001 | FAILED | TC-003-001 |
-| TC-004-001 | READY | Không |
-| TC-067-001 | READY | Không |
-| TC-E04-002 | FAILED | TC-E04-002 |
-| TC-E04-003 đến TC-E04-009 | BLOCKED | TC-E04-002 |
-| TC-E05-001 | READY | Không |
+| TC-E09-002 | FAILED | TC-E09-002 |
+| TC-E09-003–006 | BLOCKED | TC-E09-002 |
+| TC-E10-001 | READY | Không |
+| TC-046-102 | READY | Không |
 
-READY không có nghĩa PASSED. PASSED duy nhất trong ví dụ là kết quả giả định do tham số mô phỏng cung cấp; không phải một bài test sản phẩm mới được chạy.
+Ví dụ E04 cũ vẫn được kiểm tra. READY chỉ là đủ prerequisite trong mô phỏng, không phải kết quả PASS sản phẩm. Các mốc PASSED/FAILED ở trên do đầu vào mô phỏng cung cấp.
 
-Thử impact selection với `apps/api/src/work-management/work-access.ts` chọn 114 case thuộc 15 Flow liên quan, gồm toàn bộ scenario E04 thay vì chỉ một bước giữa chuỗi. Đường dẫn chưa nhận diện chọn toàn bộ regression theo mặc định bảo thủ.
+## Giới hạn
 
-## Giới hạn của kết quả
+**Bộ 618 ID thiết kế chưa được thực thi API/E2E.** Sau đợt tài liệu, bản sửa bảo mật 1–4 có 11 nhóm unit/regression cục bộ đạt bằng stub và file tạm, ghi riêng trong [báo cáo sửa bảo mật](../SECURITY-FIXES-1-4-2026-12-10.md). Kết quả đó không tự đổi trạng thái các ID thiết kế. Không gọi app/provider, chạy migration/seed/restore hoặc ghi dữ liệu hệ thống; chưa xác nhận functional/branch coverage toàn ứng dụng.
 
-- Không chạy 514 case sản phẩm, không có tỷ lệ functional/branch coverage được xác nhận.
-- Các case contract cần adapter/payload/oracle cụ thể theo handler khi hiện thực; fixture catalog hiện là hợp đồng thiết kế.
-- Không sửa runner/script test cũ; cần nối isolation, BLOCKED/root cause và mapping mã case khi triển khai automation.
-- Lỗi thật trong code dùng chung có thể làm nhiều chức năng thực sự sai. Thiết kế ngăn lỗi do thứ tự/dữ liệu test lan truyền, không biến các lỗi assertion thật thành BLOCKED hoặc PASS.
+Contract datasets vẫn cần adapter payload/status/oracle riêng cho từng handler; source refs tồn tại không chứng minh case đã tự động hóa. Các yêu cầu security/concurrency trong case mới có thể phát hiện bug khi được triển khai. SLO, browser/device thật và provider sandbox smoke cần lượt kiểm chứng riêng; xem [DESIGN-MATRICES](./DESIGN-MATRICES.md) và [mẫu ghi kết quả](./TEST-RUN-TEMPLATE.md).

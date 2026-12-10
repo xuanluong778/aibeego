@@ -519,7 +519,7 @@ export const domainMethods = {
     return new LandingPageDomainManager(this.prisma).list(org);
   },
   async upsertDomain(this: any, user: any, id: string, dto: any) {
-    this.rateLimit?.assertWithinLimit(
+    await this.rateLimit?.assertWithinLimit(
       'lp:domain-save:' + user.organizationId,
       20,
       60000,
@@ -532,7 +532,7 @@ export const domainMethods = {
     );
   },
   async verifyDomain(this: any, user: any, id: string) {
-    this.rateLimit?.assertWithinLimit(
+    await this.rateLimit?.assertWithinLimit(
       'lp:domain-check:' + user.organizationId,
       30,
       60000,

@@ -1,8 +1,8 @@
 # Test design FLOW-059: Quản lý Thu - Chi & Tổng hợp Sổ quỹ Dòng tiền (`Finance`)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -191,11 +191,11 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-9c820d0d03ed` | `GET /api/v1/finance/dashboard` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 34) |
-| `OP-4915a0eb9f6b` | `GET /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 83) |
-| `OP-4ac8cfa7de9e` | `POST /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 90) |
-| `OP-11434bf8ecc0` | `PATCH /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 97) |
-| `OP-aa0a8b902585` | `DELETE /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 108) |
+| `OP-9c820d0d03ed` | `GET /api/v1/finance/dashboard` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 41) |
+| `OP-4915a0eb9f6b` | `GET /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 90) |
+| `OP-4ac8cfa7de9e` | `POST /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 97) |
+| `OP-11434bf8ecc0` | `PATCH /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 104) |
+| `OP-aa0a8b902585` | `DELETE /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 115) |
 | `OP-9b34e2fba098` | `GET /api/v1/sales/reports/summary` | [apps/api/src/sales/sales.controller.ts](../../../apps/api/src/sales/sales.controller.ts) (dòng 85) |
 | `OP-6a2669e8e46f` | `GET /api/v1/sales/reports/export.csv` | [apps/api/src/sales/sales.controller.ts](../../../apps/api/src/sales/sales.controller.ts) (dòng 92) |
 

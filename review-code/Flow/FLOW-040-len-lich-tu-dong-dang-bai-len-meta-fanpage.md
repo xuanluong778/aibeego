@@ -78,6 +78,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 ---
 
+## 9. Flow test case và test design
+
+- [Test design TD-040](../Test-Design/flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
+
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
 [← FLOW-039](./FLOW-039-quay-video-voi-teleprompter-boc-bang-giong-noi-ai.md) | [Mục lục Flow](./README.md) | [FLOW-041 →](./FLOW-041-quan-ly-quang-cao-ai.md)

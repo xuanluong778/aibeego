@@ -1,8 +1,8 @@
 # Test design FLOW-049: Vận hành Hộp thư Hợp nhất, Tự động Trả lời RAG & Bàn giao Tư vấn viên (Human Handoff)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-049-003](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-003) | P0 | Quyền hội thoại và PII | [TC-049-001](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001) | Không ([]) |
 | [TC-049-004](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-004) | P0 | Unread/header và mode WORK_ONLY | [TC-049-001](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001) | Không ([]) |
 | [TC-049-005](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-005) | P0 | Bot lỗi và thu lead | [TC-049-001](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001) | Không ([]) |
+| [TC-049-101](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-101) | P0 | Takeover khi câu trả lời AI đang chờ | [TC-049-001](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001) | Không ([]) |
 | [TC-049-900](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-049-001](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001) | Không ([]) |
 
 <a id="tc-049-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-049-101"></a>
+
+## TC-049-101 — Takeover khi câu trả lời AI đang chờ
+
+- **Phụ thuộc nghiệp vụ**: [TC-049-001](../flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Conversation AI; provider reply bị giữ bằng barrier; nhân viên có quyền takeover
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-KB, FX-MESSAGING, FX-CHAT.
+- **Isolation**: `runId/workerId/TC-049-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: CONC (Tranh chấp đồng thời), ST (Chuyển trạng thái).
+- **Nguồn đối chiếu**: [apps/api/src/chatbot-cskh/chatbot-cskh.service.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Takeover sang HUMAN; thả response AI; nhân viên gửi một reply
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Không để reply AI cũ ghi đè chế độ HUMAN hoặc gửi chồng lên tư vấn viên; tin người giữ đúng actor; ledger thể hiện chi phí thực đã phát sinh, không giả định tự hoàn
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-049-900"></a>
 
 ## TC-049-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -198,17 +229,20 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-f246bc91e978` | `POST /api/v1/chatbot-cskh/public/message` | [apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts) (dòng 47) |
 | `OP-d34ceb1a6906` | `POST /api/v1/chatbot-cskh/public/lead` | [apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts) (dòng 60) |
 | `OP-b79f3a6d23b7` | `GET /api/v1/chatbot-cskh/inbox/channel-options` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 162) |
-| `OP-75d2390cf4c4` | `GET /api/v1/chatbot-cskh/inbox` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 176) |
-| `OP-0aebc5ad5004` | `GET /api/v1/chatbot-cskh/inbox/unread-summary` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 199) |
-| `OP-89b9ebc958e7` | `GET /api/v1/chatbot-cskh/inbox/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 218) |
-| `OP-b24e6ebf5eec` | `POST /api/v1/chatbot-cskh/inbox/:id/read` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 223) |
-| `OP-2b7ce28a470b` | `POST /api/v1/chatbot-cskh/inbox/:id/takeover` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 228) |
-| `OP-03e17d5381c9` | `POST /api/v1/chatbot-cskh/inbox/:id/reply` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 237) |
-| `OP-29d94c21e774` | `GET /api/v1/chatbot-cskh/leads` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 246) |
+| `OP-75d2390cf4c4` | `GET /api/v1/chatbot-cskh/inbox` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 173) |
+| `OP-0aebc5ad5004` | `GET /api/v1/chatbot-cskh/inbox/unread-summary` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 196) |
+| `OP-89b9ebc958e7` | `GET /api/v1/chatbot-cskh/inbox/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 211) |
+| `OP-b24e6ebf5eec` | `POST /api/v1/chatbot-cskh/inbox/:id/read` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 216) |
+| `OP-2b7ce28a470b` | `POST /api/v1/chatbot-cskh/inbox/:id/takeover` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 221) |
+| `OP-03e17d5381c9` | `POST /api/v1/chatbot-cskh/inbox/:id/reply` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 230) |
+| `OP-29d94c21e774` | `GET /api/v1/chatbot-cskh/leads` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 239) |
 | `OP-0470d65e5142` | `GET /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 25) |
 | `OP-c2a14b9ea8ae` | `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 35) |
 | `OP-763aee5caf78` | `POST /api/v1/messaging/webhooks/zalo` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 51) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E10-004](../SCENARIOS.md#tc-e10-004) | [TC-E10-003](../SCENARIOS.md#tc-e10-003) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E10-005](../SCENARIOS.md#tc-e10-005) | [TC-E10-004](../SCENARIOS.md#tc-e10-004) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

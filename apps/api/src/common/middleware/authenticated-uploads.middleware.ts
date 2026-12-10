@@ -24,7 +24,8 @@ type JwtPayloadLite = {
 /**
  * /uploads/* handler:
  * - public/{...} + image ext → public (safe media for <img>)
- * - private → Bearer (ưu tiên), HMAC ?exp=&sig=, legacy ?access_token= (deprecated)
+ * - work/hrm → resource APIs only (no generic signatures or Bearer downloads)
+ * - other private → Bearer, HMAC ?exp=&sig=, legacy ?access_token= (deprecated)
  * Never serves executables / traversal.
  */
 export function createAuthenticatedUploadsHandler(opts: {
@@ -61,11 +62,12 @@ export function createAuthenticatedUploadsHandler(opts: {
         return;
       }
 
-      // Work attachments require current task/project permission, not a transferable raw signed URL.
-      if (normalized.replace(/\\/g, '/').startsWith('work/')) {
-        res
-          .status(403)
-          .json({ success: false, message: 'Tải file qua công việc hoặc dự án được cấp quyền' });
+      // Work and HR files must use their resource APIs, including old signed URLs.
+      const firstDirectory = (normalized.replace(/\\/g, '/').split('/')[0] ?? '')
+        .replace(/[. ]+$/, '')
+        .toLowerCase();
+      if (firstDirectory === 'work' || firstDirectory === 'hrm') {
+        res.status(403).json({ success: false, message: 'Tải file qua tài nguyên được cấp quyền' });
         return;
       }
       const ext = extname(abs).toLowerCase();
@@ -122,22 +124,6 @@ export function createAuthenticatedUploadsHandler(opts: {
           return;
         }
         authOk = true;
-      }
-
-      const parts = normalized.split(/[/\\]/).filter(Boolean);
-      if (parts[0] === 'hrm' && parts[1] && payload) {
-        const fileOrg = parts[1];
-        if (payload.role !== 'SUPER_ADMIN' && fileOrg !== payload.organizationId) {
-          res.status(403).json({ success: false, message: 'Forbidden' });
-          return;
-        }
-      }
-      if (parts[0] === 'work' && parts[1] && payload) {
-        const fileOrg = parts[1];
-        if (payload.role !== 'SUPER_ADMIN' && fileOrg !== payload.organizationId) {
-          res.status(403).json({ success: false, message: 'Forbidden' });
-          return;
-        }
       }
 
       if (!existsSync(abs) || !statSync(abs).isFile()) {

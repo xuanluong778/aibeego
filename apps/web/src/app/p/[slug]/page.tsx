@@ -7,11 +7,7 @@ import {
 } from '@/components/landing-pages/public-landing-page-client';
 import { JsonLdScript } from '@/components/landing-pages/json-ld-script';
 import { landingPagePublicApiBase } from '@/lib/landing-page-public-api';
-import {
-  landingPagePublicCacheTags,
-  landingPageScopeCacheTag,
-  type LandingPageCacheScope,
-} from '@marketingspa/shared';
+import { landingPagePublicCacheTags, type LandingPageCacheScope } from '@marketingspa/shared';
 
 export const revalidate = 60;
 
@@ -20,7 +16,7 @@ async function resolveCacheScope(slug: string): Promise<LandingPageCacheScope | 
   try {
     const res = await fetch(
       `${landingPagePublicApiBase()}/api/v1/landing-pages/public/${encodeURIComponent(slug)}/cache-scope`,
-      { next: { revalidate: 60, tags: [landingPageScopeCacheTag(slug)] } },
+      { cache: 'no-store' },
     );
     if (!res.ok) return null;
     return (await res.json()) as LandingPageCacheScope;
@@ -33,17 +29,25 @@ async function fetchPublic(slug: string): Promise<PublicLandingPayload | null> {
   try {
     const isDomainKey = slug.startsWith('lp-domain-') || slug.startsWith('lp-platform-');
     const scope = isDomainKey ? null : await resolveCacheScope(slug);
+    if (!isDomainKey && !scope) return null;
     const isrTags = scope
       ? landingPagePublicCacheTags(scope)
       : isDomainKey
         ? undefined
         : [`lp-public-${slug}`];
     const res = await fetch(
-      `${landingPagePublicApiBase()}/api/v1/landing-pages/public/${encodeURIComponent(slug)}`,
+      `${landingPagePublicApiBase()}/api/v1/landing-pages/public/${encodeURIComponent(slug)}${scope ? `?organizationId=${encodeURIComponent(scope.organizationId)}` : ''}`,
       isDomainKey || !isrTags ? { cache: 'no-store' } : { next: { revalidate: 60, tags: isrTags } },
     );
     if (!res.ok) return null;
-    return (await res.json()) as PublicLandingPayload;
+    const page = (await res.json()) as PublicLandingPayload;
+    if (
+      scope &&
+      (page.cacheScope?.organizationId !== scope.organizationId ||
+        page.cacheScope?.pageId !== scope.pageId)
+    )
+      return null;
+    return page;
   } catch {
     return null;
   }
@@ -99,7 +103,7 @@ export async function generateMetadata({
 
 /**
  * Public landing page — Server Component (ISR).
- * Apex /p/:slug — cache gắn tag theo org/page từ cache-scope API (xem LANDING_PAGE_APEX_SLUG_AMBIGUITY_NOTE).
+ * Apex /p/:slug — recheck unique tenant scope before using cached page data.
  */
 export default async function PublicLandingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

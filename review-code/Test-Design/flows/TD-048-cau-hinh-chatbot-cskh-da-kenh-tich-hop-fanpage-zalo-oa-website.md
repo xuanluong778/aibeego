@@ -1,8 +1,8 @@
 # Test design FLOW-048: Cấu hình Chatbot CSKH Đa kênh & Tích hợp Fanpage / Zalo OA / Website
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-048-cau-hinh-chatbot-cskh-da-kenh-tich-hop-fanpage-zalo-oa-website.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-048-cau-hinh-chatbot-cskh-da-kenh-tich-hop-fanpage-zalo-oa-website.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -208,19 +208,21 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-83a81e8933d9` | `GET /api/v1/chatbot-cskh/channels` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 147) |
 | `OP-edaef03f30db` | `POST /api/v1/chatbot-cskh/channels` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 152) |
 | `OP-9a053c00f584` | `DELETE /api/v1/chatbot-cskh/channels/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 157) |
-| `OP-22eaa15ff119` | `POST /api/v1/chatbot-cskh/zalo-oa/attach` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 171) |
-| `OP-dea274e4fb4f` | `GET /api/v1/chatbot-cskh/settings` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 251) |
-| `OP-55e7a60908e9` | `GET /api/v1/chatbot-cskh/openai/status` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 256) |
-| `OP-55076e998521` | `PATCH /api/v1/chatbot-cskh/settings` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 261) |
-| `OP-bb26241076c8` | `GET /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 266) |
-| `OP-209f1cb5100d` | `GET /api/v1/chatbot-cskh/facebook/webhook-status` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 273) |
-| `OP-c2effb550e5d` | `POST /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 284) |
-| `OP-a1425d96e316` | `POST /api/v1/chatbot-cskh/facebook/pages/sync-messaging` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 291) |
-| `OP-ae33c5f3d6b1` | `DELETE /api/v1/chatbot-cskh/facebook/pages/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 298) |
+| `OP-22eaa15ff119` | `POST /api/v1/chatbot-cskh/zalo-oa/attach` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 168) |
+| `OP-dea274e4fb4f` | `GET /api/v1/chatbot-cskh/settings` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 244) |
+| `OP-55e7a60908e9` | `GET /api/v1/chatbot-cskh/openai/status` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 249) |
+| `OP-55076e998521` | `PATCH /api/v1/chatbot-cskh/settings` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 254) |
+| `OP-bb26241076c8` | `GET /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 259) |
+| `OP-209f1cb5100d` | `GET /api/v1/chatbot-cskh/facebook/webhook-status` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 266) |
+| `OP-c2effb550e5d` | `POST /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 277) |
+| `OP-a1425d96e316` | `POST /api/v1/chatbot-cskh/facebook/pages/sync-messaging` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 284) |
+| `OP-ae33c5f3d6b1` | `DELETE /api/v1/chatbot-cskh/facebook/pages/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 291) |
 | `OP-45ec8762b0d4` | `GET /api/v1/chatbot-cskh/facebook/webhook/info` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 37) |
-| `OP-d96ee6f1c115` | `GET /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 56) |
-| `OP-2765c8aaa2da` | `POST /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 66) |
+| `OP-d96ee6f1c115` | `GET /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 51) |
+| `OP-2765c8aaa2da` | `POST /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 61) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E10-003](../SCENARIOS.md#tc-e10-003) | [TC-E10-002](../SCENARIOS.md#tc-e10-002) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

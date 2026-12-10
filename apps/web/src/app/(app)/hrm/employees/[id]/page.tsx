@@ -31,7 +31,7 @@ import {
   EMPLOYMENT_TYPE_OPTIONS,
 } from '@/types/hrm';
 import { ROLE_OPTIONS } from '@/types/appointments';
-import { apiClient } from '@/lib/api-client';
+import { apiClient, apiDownload } from '@/lib/api-client';
 import { useT } from '@/i18n/i18n-provider';
 
 export default function HrmEmployeeDetailPage() {
@@ -77,6 +77,30 @@ export default function HrmEmployeeDetailPage() {
     fileUrl: '',
   });
   const [resetPassword, setResetPassword] = useState('');
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState('');
+
+  async function downloadDocument(documentId: string) {
+    setDownloadingId(documentId);
+    setDownloadError('');
+    try {
+      const { blob, filename } = await apiDownload(
+        `/hrm/documents/${encodeURIComponent(documentId)}/download`,
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename || 'tai-lieu';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : 'Không tải được tài liệu');
+    } finally {
+      setDownloadingId(null);
+    }
+  }
 
   if (isLoading) return <LoadingState />;
   if (isError || !data) {
@@ -340,6 +364,11 @@ export default function HrmEmployeeDetailPage() {
               <CardTitle className="text-base">Tài liệu</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              {downloadError && (
+                <p role="alert" className="text-sm text-destructive">
+                  {downloadError}
+                </p>
+              )}
               {(documents?.length ?? 0) === 0 ? (
                 <EmptyState
                   title={t('hrm.noDocuments')}
@@ -354,14 +383,30 @@ export default function HrmEmployeeDetailPage() {
                     >
                       <div>
                         <div className="font-medium">{d.title}</div>
-                        <a
-                          href={d.fileUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-xs text-primary underline"
-                        >
-                          Mở file
-                        </a>
+                        {d.fileUrl ===
+                        `/api/v1/hrm/documents/${encodeURIComponent(d.id)}/download` ? (
+                          <button
+                            type="button"
+                            disabled={downloadingId !== null}
+                            onClick={() => void downloadDocument(d.id)}
+                            className="text-xs text-primary underline disabled:opacity-50"
+                          >
+                            {downloadingId === d.id ? 'Đang tải…' : 'Tải file'}
+                          </button>
+                        ) : d.fileUrl.startsWith('https://') ? (
+                          <a
+                            href={d.fileUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs text-primary underline"
+                          >
+                            Mở file
+                          </a>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            Liên kết không hợp lệ
+                          </span>
+                        )}
                       </div>
                       <Button
                         variant="outline"

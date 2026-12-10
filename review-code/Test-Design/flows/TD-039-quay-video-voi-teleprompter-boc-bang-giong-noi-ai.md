@@ -1,8 +1,8 @@
 # Test design FLOW-039: Quay Video với Teleprompter & Bóc băng Giọng nói AI (Video Transcription)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-039-quay-video-voi-teleprompter-boc-bang-giong-noi-ai.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-039-quay-video-voi-teleprompter-boc-bang-giong-noi-ai.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -192,9 +192,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
 | `OP-98ddf17f409a` | `POST /api/v1/content-marketing/analyze-video` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 167) |
-| `OP-51bdfaeb97cc` | `POST /api/v1/content-marketing/teleprompter/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 280) |
-| `OP-fc28127c0559` | `POST /api/v1/content-marketing/teleprompter-source` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 285) |
-| `OP-91dc31d58b43` | `GET /api/v1/content-marketing/teleprompter-source/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 293) |
+| `OP-51bdfaeb97cc` | `POST /api/v1/content-marketing/teleprompter/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 277) |
+| `OP-fc28127c0559` | `POST /api/v1/content-marketing/teleprompter-source` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 282) |
+| `OP-91dc31d58b43` | `GET /api/v1/content-marketing/teleprompter-source/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../../apps/api/src/content-marketing/content-marketing.controller.ts) (dòng 290) |
 | `OP-41ef37ff5a60` | `GET /api/v1/content-marketing/teleprompter-signed/:id` | [apps/api/src/content-marketing/teleprompter-signed-download.controller.ts](../../../apps/api/src/content-marketing/teleprompter-signed-download.controller.ts) (dòng 11) |
 | `OP-12a4d2d38eeb` | `POST /api/v1/video-transcriptions` | [apps/api/src/video-transcription/video-transcription.controller.ts](../../../apps/api/src/video-transcription/video-transcription.controller.ts) (dòng 45) |
 | `OP-f8e78771c1cb` | `POST /api/v1/video-transcriptions/probe-url` | [apps/api/src/video-transcription/video-transcription.controller.ts](../../../apps/api/src/video-transcription/video-transcription.controller.ts) (dòng 76) |

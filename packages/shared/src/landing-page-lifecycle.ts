@@ -757,12 +757,29 @@ export function sanitizeLandingPageSpec(
   };
 }
 
+function safeElementMapKey(key: string): boolean {
+  return (
+    key.length > 0 && key.length <= 160 &&
+    !/[<>;{}\u0000-\u001f\u007f]/.test(key) &&
+    !['__proto__', 'constructor', 'prototype'].includes(key)
+  );
+}
+
+/** One CSS value, never HTML or additional CSS declarations. */
+function safeInlineCssValue(value: unknown, max: number): value is string {
+  return (
+    typeof value === 'string' && value.length > 0 && value.length <= max &&
+    !/[<>;{}\\\u0000-\u001f\u007f]/.test(value) &&
+    !/(?:expression\s*\(|(?:java|vb)script\s*:|@import)/i.test(value)
+  );
+}
+
 function sanitizeElementFlagMap(input: unknown): Record<string, boolean> | undefined {
   if (!input || typeof input !== 'object') return undefined;
   const out: Record<string, boolean> = {};
   for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
-    if (typeof k !== 'string' || k.length > 160 || v !== true) continue;
-    out[k.slice(0, 160)] = true;
+    if (!safeElementMapKey(k) || v !== true) continue;
+    out[k] = true;
   }
   return Object.keys(out).length ? out : undefined;
 }
@@ -773,7 +790,7 @@ function sanitizeResponsiveInlineTextStylesMap(
   if (!input || typeof input !== 'object') return undefined;
   const out: NonNullable<LandingPageSpec['meta']>['responsiveInlineTextStyles'] = {};
   for (const [key, row] of Object.entries(input as Record<string, unknown>)) {
-    if (typeof key !== 'string' || key.length > 160 || !row || typeof row !== 'object') continue;
+    if (!safeElementMapKey(key) || !row || typeof row !== 'object') continue;
     const entry: Partial<Record<'desktop' | 'tablet' | 'mobile', Record<string, unknown>>> = {};
     for (const vp of ['desktop', 'tablet', 'mobile'] as const) {
       const style = (row as Record<string, unknown>)[vp];
@@ -793,8 +810,8 @@ function sanitizeElementFreeLayoutsMap(
   if (!raw || typeof raw !== 'object') return undefined;
   const out: NonNullable<LandingPageSpec['meta']>['elementFreeLayouts'] = {};
   for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
-    const safeKey = String(key).slice(0, 160);
-    if (!safeKey || !val || typeof val !== 'object') continue;
+    const safeKey = key;
+    if (!safeElementMapKey(safeKey) || !val || typeof val !== 'object') continue;
     const s = val as Record<string, unknown>;
     const x =
       typeof s.x === 'number' && Number.isFinite(s.x)
@@ -827,8 +844,8 @@ function sanitizeInlineTextStylesMap(
   if (!raw || typeof raw !== 'object') return undefined;
   const out: NonNullable<LandingPageSpec['meta']>['inlineTextStyles'] = {};
   for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
-    const safeKey = String(key).slice(0, 160);
-    if (!safeKey || !val || typeof val !== 'object') continue;
+    const safeKey = key;
+    if (!safeElementMapKey(safeKey) || !val || typeof val !== 'object') continue;
     const s = val as Record<string, unknown>;
     const cleaned: NonNullable<typeof out>[string] = {};
     if (typeof s.fontSize === 'number' && Number.isFinite(s.fontSize)) {
@@ -847,14 +864,14 @@ function sanitizeInlineTextStylesMap(
     ) {
       cleaned.textAlign = s.textAlign;
     }
-    if (typeof s.color === 'string' && s.color.length <= 64) cleaned.color = s.color;
-    if (typeof s.fontFamily === 'string' && s.fontFamily.length <= 200) {
-      cleaned.fontFamily = s.fontFamily.slice(0, 200);
+    if (safeInlineCssValue(s.color, 64)) cleaned.color = s.color;
+    if (safeInlineCssValue(s.fontFamily, 200)) {
+      cleaned.fontFamily = s.fontFamily;
     }
     if (s.fontStyle === 'normal' || s.fontStyle === 'italic') cleaned.fontStyle = s.fontStyle;
     if (s.fontSizeUnit === 'px' || s.fontSizeUnit === 'rem') cleaned.fontSizeUnit = s.fontSizeUnit;
-    if (typeof s.textDecoration === 'string' && s.textDecoration.length <= 64) {
-      cleaned.textDecoration = s.textDecoration.slice(0, 64);
+    if (safeInlineCssValue(s.textDecoration, 64)) {
+      cleaned.textDecoration = s.textDecoration;
     }
     if (
       s.textTransform === 'none' ||
@@ -864,19 +881,19 @@ function sanitizeInlineTextStylesMap(
     ) {
       cleaned.textTransform = s.textTransform;
     }
-    if (typeof s.letterSpacing === 'string' && s.letterSpacing.length <= 24) {
+    if (safeInlineCssValue(s.letterSpacing, 24)) {
       cleaned.letterSpacing = s.letterSpacing;
     }
     if (typeof s.lineHeight === 'number' && Number.isFinite(s.lineHeight)) {
       cleaned.lineHeight = Math.min(3, Math.max(0.8, s.lineHeight));
-    } else if (typeof s.lineHeight === 'string' && s.lineHeight.length <= 24) {
+    } else if (safeInlineCssValue(s.lineHeight, 24)) {
       cleaned.lineHeight = s.lineHeight;
     }
-    if (typeof s.backgroundImage === 'string' && s.backgroundImage.length <= 400) {
-      cleaned.backgroundImage = s.backgroundImage.slice(0, 400);
+    if (safeInlineCssValue(s.backgroundImage, 400)) {
+      cleaned.backgroundImage = s.backgroundImage;
     }
     if (s.backgroundClip === 'text') cleaned.backgroundClip = 'text';
-    if (typeof s.webkitTextFillColor === 'string' && s.webkitTextFillColor.length <= 64) {
+    if (safeInlineCssValue(s.webkitTextFillColor, 64)) {
       cleaned.webkitTextFillColor = s.webkitTextFillColor;
     }
     if (

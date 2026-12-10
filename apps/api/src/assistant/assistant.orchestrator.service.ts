@@ -112,7 +112,7 @@ export class AssistantOrchestratorService {
       throw new BadRequestException('Tin nhắn không được để trống');
     }
 
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `assistant:chat:${user.organizationId}:${user.id}`,
       ASSISTANT_TOOL_LIMITS.chatRateLimitMax,
       ASSISTANT_TOOL_LIMITS.chatRateLimitWindowMs,

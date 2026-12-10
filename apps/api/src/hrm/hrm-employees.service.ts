@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { EmployeeStatus, Prisma } from '@marketingspa/database';
@@ -19,6 +20,9 @@ import {
 import { CreateEmployeeAccountDto, ResetEmployeePasswordDto } from './dto/account.dto';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { assertCanAssignRole, assertCanResetEmployeePassword } from './hrm-role.rbac';
+import { EMPLOYEE_USER_SELECT } from '../common/selects/employee-user.select';
+import { AuthService } from '../auth/auth.service';
+import { revokeEmployeeCredentials } from '../auth/employee-credentials';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -28,7 +32,7 @@ const employeeListInclude = {
   branch: true,
   department: true,
   manager: { select: { id: true, name: true, code: true, position: true } },
-  user: { include: { role: true } },
+  user: { select: EMPLOYEE_USER_SELECT },
 } satisfies Prisma.EmployeeInclude;
 
 @Injectable()
@@ -36,6 +40,7 @@ export class HrmEmployeesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Optional() private readonly auth?: AuthService,
   ) {}
 
   async findAll(organizationId: string, query: HrmEmployeeQueryDto) {
@@ -82,10 +87,7 @@ export class HrmEmployeesService {
       where: { id, organizationId },
       include: {
         ...employeeListInclude,
-        contracts: {
-          orderBy: { createdAt: 'desc' },
-          take: 5,
-        },
+        // Contracts are only returned by the dedicated hrm.contract.read route.
         _count: {
           select: { documents: { where: { isArchived: false } } },
         },
@@ -200,32 +202,46 @@ export class HrmEmployeesService {
       if (codeTaken) throw new ConflictException('Mã nhân viên đã tồn tại');
     }
 
-    const employee = await this.prisma.employee.update({
-      where: { id },
-      data: {
-        ...(dto.name !== undefined && { name: dto.name }),
-        ...(dto.code !== undefined && { code: dto.code }),
-        ...(dto.phone !== undefined && { phone: dto.phone }),
-        ...(dto.email !== undefined && { email: dto.email }),
-        ...(dto.position !== undefined && { position: dto.position }),
-        ...(dto.branchId !== undefined && { branchId: dto.branchId }),
-        ...(dto.departmentId !== undefined && { departmentId: dto.departmentId }),
-        ...(dto.managerId !== undefined && { managerId: dto.managerId }),
-        ...(dto.employmentType !== undefined && { employmentType: dto.employmentType }),
-        ...(dto.status !== undefined && { status: dto.status }),
-        ...(dto.avatarUrl !== undefined && { avatarUrl: dto.avatarUrl }),
-        ...(dto.dateOfBirth !== undefined && {
-          dateOfBirth: this.parseDate(dto.dateOfBirth),
-        }),
-        ...(dto.legalIdNumber !== undefined && { legalIdNumber: dto.legalIdNumber }),
-        ...(dto.address !== undefined && { address: dto.address }),
-        ...(dto.startDate !== undefined && { startDate: this.parseDate(dto.startDate) }),
-        ...(dto.endDate !== undefined && { endDate: this.parseDate(dto.endDate) }),
-        ...(dto.hiredAt !== undefined && { hiredAt: this.parseDate(dto.hiredAt) }),
-        ...(dto.isActive !== undefined && { isActive: dto.isActive }),
-      },
-      include: employeeListInclude,
+    const disabling = dto.isActive === false || dto.status === EmployeeStatus.TERMINATED;
+    let revokedUserId: string | null = null;
+    const employee = await this.prisma.$transaction(async (tx) => {
+      if (disabling)
+        revokedUserId = await revokeEmployeeCredentials(
+          tx,
+          organizationId,
+          id,
+          { isActive: false },
+          actor?.auth,
+        );
+      return tx.employee.update({
+        where: { id, organizationId },
+        data: {
+          ...(dto.name !== undefined && { name: dto.name }),
+          ...(dto.code !== undefined && { code: dto.code }),
+          ...(dto.phone !== undefined && { phone: dto.phone }),
+          ...(dto.email !== undefined && { email: dto.email }),
+          ...(dto.position !== undefined && { position: dto.position }),
+          ...(dto.branchId !== undefined && { branchId: dto.branchId }),
+          ...(dto.departmentId !== undefined && { departmentId: dto.departmentId }),
+          ...(dto.managerId !== undefined && { managerId: dto.managerId }),
+          ...(dto.employmentType !== undefined && { employmentType: dto.employmentType }),
+          ...(dto.status !== undefined && { status: dto.status }),
+          ...(dto.avatarUrl !== undefined && { avatarUrl: dto.avatarUrl }),
+          ...(dto.dateOfBirth !== undefined && {
+            dateOfBirth: this.parseDate(dto.dateOfBirth),
+          }),
+          ...(dto.legalIdNumber !== undefined && { legalIdNumber: dto.legalIdNumber }),
+          ...(dto.address !== undefined && { address: dto.address }),
+          ...(dto.startDate !== undefined && { startDate: this.parseDate(dto.startDate) }),
+          ...(dto.endDate !== undefined && { endDate: this.parseDate(dto.endDate) }),
+          ...(dto.hiredAt !== undefined && { hiredAt: this.parseDate(dto.hiredAt) }),
+          ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+          ...(disabling && { isActive: false }),
+        },
+        include: employeeListInclude,
+      });
     });
+    if (revokedUserId) await this.auth?.notifyCredentialsRevoked(revokedUserId, organizationId);
 
     await this.audit.log({
       organizationId,
@@ -266,15 +282,26 @@ export class HrmEmployeesService {
   async deactivate(organizationId: string, id: string, actor?: HrmActor) {
     const before = await this.ensureEmployee(organizationId, id);
 
-    const employee = await this.prisma.employee.update({
-      where: { id },
-      data: {
-        status: EmployeeStatus.TERMINATED,
-        isActive: false,
-        endDate: before.endDate ?? new Date(),
-      },
-      include: employeeListInclude,
+    let revokedUserId: string | null = null;
+    const employee = await this.prisma.$transaction(async (tx) => {
+      revokedUserId = await revokeEmployeeCredentials(
+        tx,
+        organizationId,
+        id,
+        { isActive: false },
+        actor?.auth,
+      );
+      return tx.employee.update({
+        where: { id, organizationId },
+        data: {
+          status: EmployeeStatus.TERMINATED,
+          isActive: false,
+          endDate: before.endDate ?? new Date(),
+        },
+        include: employeeListInclude,
+      });
     });
+    if (revokedUserId) await this.auth?.notifyCredentialsRevoked(revokedUserId, organizationId);
 
     await this.audit.log({
       organizationId,
@@ -399,10 +426,17 @@ export class HrmEmployeesService {
     });
 
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
-    await this.prisma.user.update({
-      where: { id: employee.user.id },
-      data: { passwordHash },
+    await this.prisma.$transaction(async (tx) => {
+      await revokeEmployeeCredentials(
+        tx,
+        organizationId,
+        employeeId,
+        { passwordHash },
+        actor.auth,
+        employee.user!.id,
+      );
     });
+    await this.auth?.notifyCredentialsRevoked(employee.user.id, organizationId);
 
     await this.audit.log({
       organizationId,

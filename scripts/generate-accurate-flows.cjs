@@ -77,7 +77,7 @@ const FLOWS = [
       'Người dùng nhập email trên `/register`, gọi `POST /auth/register/send-otp` để nhận mã OTP 6 chữ số (lưu hash/hạn dùng trong `RegistrationOtp`).',
       'Hệ thống kiểm tra chống spam gửi lại OTP (`resend-otp` cooldown) và gửi email qua `auth-mail.service.ts` (ẩn dữ liệu nhạy cảm qua `auth-mail.redact.ts`).',
       'Người dùng nhập mã OTP -> gọi `POST /auth/register/verify-otp` xác nhận email hợp lệ.',
-      'Người dùng hoàn tất biểu mẫu (`POST /auth/register` với `email`, `password`, `name`, `phone`, tên tổ chức).',
+      'Thông tin đăng ký được lưu từ bước send-otp; verify-otp thành công tạo tài khoản và cấp phiên. Endpoint cũ `POST /auth/register` trả 403 REGISTRATION_OTP_REQUIRED và không tạo dữ liệu.',
       'Backend hash mật khẩu bằng `bcryptjs`, khởi tạo `Organization` mặc định, `User` gắn role chủ tổ chức, ví `CreditWallet` ban đầu và cấp phiên đăng nhập đầu tiên.',
     ],
     input: 'Email, mã OTP, mật khẩu, họ tên, thông tin doanh nghiệp ban đầu.',

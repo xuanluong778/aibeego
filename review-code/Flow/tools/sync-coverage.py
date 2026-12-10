@@ -252,7 +252,7 @@ def main():
     for row in apis + ui + background:
         assert row['flows'] and all(n in files for n in row['flows']), 'Flow đích không tồn tại'
     out = ['# Đối chiếu mã nguồn với Flow', '',
-           '> Mốc rà soát: 01/12/2026. Tạo bằng `python review-code/Flow/tools/sync-coverage.py --write`.', '',
+           '> Mốc rà soát: 10/12/2026. Tạo bằng `python review-code/Flow/tools/sync-coverage.py --write`.', '',
            f'Kiểm kê tĩnh: **{len(files)} Flow**, **{len(ui)-1} màn hình**, **1 Next API route**, '
            f'**{len(set(a["source"] for a in apis))} file controller**, **{len(apis)} khai báo HTTP**.', '',
            'Mỗi đường dẫn được gắn Flow phụ trách và vị trí code. Đây là độ phủ danh mục source; '
@@ -304,7 +304,8 @@ def main():
         if args.write: file.write_text(content, encoding='utf-8', newline='\n')
         elif not file.exists() or file.read_text(encoding='utf-8-sig') != content: stale.append(file.name)
     errors = []
-    for file in [*files.values(), FLOW / 'README.md', FLOW / 'MATRIX-CODE.md', FLOW / 'CHANGELOG.md', ROOT / 'review-code/README.md']:
+    for file in [*files.values(), FLOW / 'README.md', FLOW / 'MATRIX-CODE.md', FLOW / 'CHANGELOG.md',
+                 FLOW / 'TEST-CASE-FLOWS.md', ROOT / 'review-code/README.md']:
         if not file.exists(): errors.append('Thiếu file: ' + file.name); continue
         body = file.read_text(encoding='utf-8-sig')
         if body.count('```') % 2: errors.append('Code fence chưa đóng: ' + file.name)

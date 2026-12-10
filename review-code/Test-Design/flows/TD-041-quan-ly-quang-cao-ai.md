@@ -1,8 +1,8 @@
 # Test design FLOW-041: Quản lý Quảng cáo AI (AI Ads Manager, Google Campaign Builder & Ads Actions)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-041-quan-ly-quang-cao-ai.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-041-quan-ly-quang-cao-ai.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -203,41 +203,41 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-d99859179f51` | `GET /api/v1/ai-ads-manager/google/oauth/start` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 79) |
 | `OP-d7c5af8aa612` | `GET /api/v1/ai-ads-manager/google/customers` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 85) |
 | `OP-f4c06cff3e12` | `POST /api/v1/ai-ads-manager/google/customer` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 91) |
-| `OP-010a909aaad6` | `GET /api/v1/ai-ads-manager/google/accounts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 104) |
-| `OP-de2ea3835cef` | `POST /api/v1/ai-ads-manager/google/accounts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 110) |
-| `OP-eb2afd7b49b4` | `POST /api/v1/ai-ads-manager/google/sync` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 119) |
-| `OP-b83de8f5a622` | `POST /api/v1/ai-ads-manager/connections/google` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 126) |
-| `OP-7d96dbad3f19` | `POST /api/v1/ai-ads-manager/connections/gmail` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 132) |
-| `OP-a581e5dab932` | `DELETE /api/v1/ai-ads-manager/connections/:provider` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 138) |
-| `OP-e9b252f9cc15` | `POST /api/v1/ai-ads-manager/sync` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 144) |
-| `OP-477c13fae733` | `GET /api/v1/ai-ads-manager/sync-jobs` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 150) |
-| `OP-66e7405f633d` | `GET /api/v1/ai-ads-manager/sync-jobs/:jobId` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 156) |
-| `OP-d3393a6a0b2f` | `GET /api/v1/ai-ads-manager/campaigns` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 162) |
-| `OP-4a5dd3bc5cef` | `GET /api/v1/ai-ads-manager/settings` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 172) |
-| `OP-44919548fcbf` | `PATCH /api/v1/ai-ads-manager/settings/auto-mode` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 178) |
-| `OP-4cb90da48f02` | `PATCH /api/v1/ai-ads-manager/settings/emergency-stop` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 184) |
-| `OP-2699da62dca3` | `GET /api/v1/ai-ads-manager/rules` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 190) |
-| `OP-7d0a9c70d8ad` | `POST /api/v1/ai-ads-manager/rules` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 196) |
-| `OP-e9fc38d52bd7` | `PATCH /api/v1/ai-ads-manager/rules/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 202) |
-| `OP-f6d12906acff` | `DELETE /api/v1/ai-ads-manager/rules/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 212) |
-| `OP-d53f26100a8b` | `POST /api/v1/ai-ads-manager/campaigns/pause` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 218) |
-| `OP-350ec9233e3d` | `POST /api/v1/ai-ads-manager/campaigns/enable` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 224) |
-| `OP-e1f8de95db77` | `POST /api/v1/ai-ads-manager/campaigns/optimize` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 230) |
-| `OP-c59ba55db568` | `GET /api/v1/ai-ads-manager/logs` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 236) |
-| `OP-2bc25685a585` | `GET /api/v1/ai-ads-manager/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 242) |
-| `OP-51baf44eb04a` | `POST /api/v1/ai-ads-manager/drafts/generate` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 249) |
-| `OP-4faa4761e5e7` | `POST /api/v1/ai-ads-manager/drafts/publish` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 255) |
-| `OP-a1f2f5b705cf` | `GET /api/v1/ai-ads-manager/google/campaign-builder/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 261) |
-| `OP-9ab06ea7c75a` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 267) |
-| `OP-25346d7260ed` | `GET /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 276) |
-| `OP-77273bedbd0d` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/preview` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 282) |
-| `OP-c08b50d4c1e0` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/preflight` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 288) |
-| `OP-940aab074d58` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/approve` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 294) |
-| `OP-9b02fedebf6f` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/deploy` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 304) |
-| `OP-c3b377cad8ec` | `GET /api/v1/ai-ads-manager/google/campaign-builder/deployments/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 310) |
-| `OP-bf33c934be1e` | `POST /api/v1/ai-ads-manager/google/campaign-builder/deployments/:id/retry` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 316) |
-| `OP-e5e2f09d8cef` | `GET /api/v1/ai-ads-manager/google/autopilot/config` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 322) |
-| `OP-54090bd2ee72` | `POST /api/v1/ai-ads-manager/google/autopilot/config` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 328) |
+| `OP-010a909aaad6` | `GET /api/v1/ai-ads-manager/google/accounts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 101) |
+| `OP-de2ea3835cef` | `POST /api/v1/ai-ads-manager/google/accounts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 107) |
+| `OP-eb2afd7b49b4` | `POST /api/v1/ai-ads-manager/google/sync` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 113) |
+| `OP-b83de8f5a622` | `POST /api/v1/ai-ads-manager/connections/google` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 120) |
+| `OP-7d96dbad3f19` | `POST /api/v1/ai-ads-manager/connections/gmail` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 126) |
+| `OP-a581e5dab932` | `DELETE /api/v1/ai-ads-manager/connections/:provider` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 132) |
+| `OP-e9b252f9cc15` | `POST /api/v1/ai-ads-manager/sync` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 138) |
+| `OP-477c13fae733` | `GET /api/v1/ai-ads-manager/sync-jobs` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 144) |
+| `OP-66e7405f633d` | `GET /api/v1/ai-ads-manager/sync-jobs/:jobId` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 150) |
+| `OP-d3393a6a0b2f` | `GET /api/v1/ai-ads-manager/campaigns` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 156) |
+| `OP-4a5dd3bc5cef` | `GET /api/v1/ai-ads-manager/settings` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 166) |
+| `OP-44919548fcbf` | `PATCH /api/v1/ai-ads-manager/settings/auto-mode` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 172) |
+| `OP-4cb90da48f02` | `PATCH /api/v1/ai-ads-manager/settings/emergency-stop` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 178) |
+| `OP-2699da62dca3` | `GET /api/v1/ai-ads-manager/rules` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 184) |
+| `OP-7d0a9c70d8ad` | `POST /api/v1/ai-ads-manager/rules` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 190) |
+| `OP-e9fc38d52bd7` | `PATCH /api/v1/ai-ads-manager/rules/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 196) |
+| `OP-f6d12906acff` | `DELETE /api/v1/ai-ads-manager/rules/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 206) |
+| `OP-d53f26100a8b` | `POST /api/v1/ai-ads-manager/campaigns/pause` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 212) |
+| `OP-350ec9233e3d` | `POST /api/v1/ai-ads-manager/campaigns/enable` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 218) |
+| `OP-e1f8de95db77` | `POST /api/v1/ai-ads-manager/campaigns/optimize` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 224) |
+| `OP-c59ba55db568` | `GET /api/v1/ai-ads-manager/logs` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 230) |
+| `OP-2bc25685a585` | `GET /api/v1/ai-ads-manager/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 236) |
+| `OP-51baf44eb04a` | `POST /api/v1/ai-ads-manager/drafts/generate` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 243) |
+| `OP-4faa4761e5e7` | `POST /api/v1/ai-ads-manager/drafts/publish` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 249) |
+| `OP-a1f2f5b705cf` | `GET /api/v1/ai-ads-manager/google/campaign-builder/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 255) |
+| `OP-9ab06ea7c75a` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 261) |
+| `OP-25346d7260ed` | `GET /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 270) |
+| `OP-77273bedbd0d` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/preview` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 276) |
+| `OP-c08b50d4c1e0` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/preflight` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 282) |
+| `OP-940aab074d58` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/approve` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 288) |
+| `OP-9b02fedebf6f` | `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/deploy` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 298) |
+| `OP-c3b377cad8ec` | `GET /api/v1/ai-ads-manager/google/campaign-builder/deployments/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 304) |
+| `OP-bf33c934be1e` | `POST /api/v1/ai-ads-manager/google/campaign-builder/deployments/:id/retry` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 310) |
+| `OP-e5e2f09d8cef` | `GET /api/v1/ai-ads-manager/google/autopilot/config` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 316) |
+| `OP-54090bd2ee72` | `POST /api/v1/ai-ads-manager/google/autopilot/config` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 325) |
 | `OP-9b580674e93a` | `GET /api/v1/ai-ads-manager/google/autopilot/proposals` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 334) |
 | `OP-d9f32110501d` | `GET /api/v1/ai-ads-manager/google/autopilot/actions` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 344) |
 | `OP-bb8097a57ec0` | `POST /api/v1/ai-ads-manager/google/autopilot/proposals/:id/approve` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts) (dòng 350) |

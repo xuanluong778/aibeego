@@ -1,7 +1,7 @@
 # [FLOW-001] Khởi động Hạ tầng Docker, Cấu hình Môi trường & Microservices
 
 > **Tầng nghiệp vụ**: TẦNG 0: HẠ TẦNG & KHỞI TẠO NỀN TẢNG (INFRASTRUCTURE & SYSTEM SEED)  
-> **Mã định danh**: FLOW-001; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
+> **Mã định danh**: FLOW-001; cập nhật theo source ngày 10/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
@@ -17,7 +17,7 @@
 ## 3. THÀNH PHẦN HỆ THỐNG LIÊN QUAN (CODEBASE ARCHITECTURE)
 
 * **Docker Services**: `marketingspa-postgres` (PostgreSQL 16), `marketingspa-redis` (Redis 7), `marketingspa-api` (NestJS cổng 4000), `marketingspa-worker` (BullMQ Worker), `marketingspa-web` (Next.js 15 Standalone cổng 3000), `marketingspa-nginx` (Reverse Proxy cổng 8080 / 80-443).
-* **Health API**: `GET /api/v1/health` (`health.controller.ts`).
+* **Health API**: `GET /api/v1/health` kiểm process liveness; `GET /api/v1/ready` kiểm PostgreSQL/Redis ([controller](../../apps/api/src/health/health.controller.ts), [service](../../apps/api/src/health/health.service.ts)).
 
 ## 4. QUY TRÌNH THỰC HIỆN CHI TIẾT (STEP-BY-STEP)
 
@@ -29,7 +29,7 @@
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
 
 * **Đầu vào (Input)**: Biến môi trường `.env` (`DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `NEXT_PUBLIC_APP_URL`, `SEPAY_*`, `OPENAI_API_KEY`...).
-* **Đầu ra (Output)**: Hệ sinh thái 6 containers chạy ổn định, `/api/v1/health` trả `200 OK`.
+* **Đầu ra (Output)**: Stack đúng profile hoạt động; health trả `200 OK` khi process còn sống. Readiness chỉ trả 200 khi PostgreSQL và Redis sẵn sàng; lỗi một trong hai trả 503. Heartbeat worker nằm trong checks nhưng không quyết định readiness 200.
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
 
@@ -63,6 +63,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-001](../Test-Design/flows/TD-001-khoi-dong-ha-tang-docker-cau-hinh-moi-truong-microservices.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

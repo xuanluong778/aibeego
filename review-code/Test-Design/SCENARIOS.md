@@ -4,6 +4,8 @@
 
 Khi một bước FAILED, các hậu duệ requiresPass BLOCKED, giữ root cause. Các scenario khác và case độc lập vẫn chạy. Retry từ đầu scenario với namespace/attempt mới; không dùng lại dữ liệu chuỗi lỗi.
 
+<a id="scenario-e01"></a>
+
 ## E01: Đăng ký → đăng nhập → phiên thiết bị
 
 ```mermaid
@@ -135,6 +137,8 @@ flowchart LR
 **Artifact xuất trong scenario**: Không.
 
 **Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e02"></a>
+
 ## E02: LP → lead → đơn POS → thu/xuất/trả
 
 ```mermaid
@@ -421,6 +425,8 @@ flowchart LR
 **Artifact xuất trong scenario**: Không.
 
 **Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e03"></a>
+
 ## E03: Mua gói → SePAY → credit theo kỳ
 
 ```mermaid
@@ -552,6 +558,8 @@ flowchart LR
 **Artifact xuất trong scenario**: Không.
 
 **Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e04"></a>
+
 ## E04: Giao việc → lời mời → nhận → checklist → duyệt → báo cáo
 
 ```mermaid
@@ -839,6 +847,8 @@ flowchart LR
 **Artifact xuất trong scenario**: Không.
 
 **Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e05"></a>
+
 ## E05: Assistant xác nhận → outbox phục hồi → task → inbox
 
 ```mermaid
@@ -970,6 +980,8 @@ flowchart LR
 **Artifact xuất trong scenario**: Không.
 
 **Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e06"></a>
+
 ## E06: CRM event → mẫu task → outbox → task/inbox
 
 ```mermaid
@@ -1127,6 +1139,1597 @@ flowchart LR
 **Expected**:
 
 - Thấy task/thông báo theo ACL và link đúng context
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e07"></a>
+
+## E07: PO → nhận lô → xuất FEFO → kiểm kê → đối soát
+
+```mermaid
+flowchart LR
+  TC_E07_001["TC-E07-001"]
+  TC_E07_002["TC-E07-002"]
+  TC_E07_001 --> TC_E07_002
+  TC_E07_003["TC-E07-003"]
+  TC_E07_002 --> TC_E07_003
+  TC_E07_004["TC-E07-004"]
+  TC_E07_003 --> TC_E07_004
+  TC_E07_005["TC-E07-005"]
+  TC_E07_004 --> TC_E07_005
+  TC_E07_006["TC-E07-006"]
+  TC_E07_005 --> TC_E07_006
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E07-001](SCENARIOS.md#tc-e07-001) | FLOW-017 | [TC-017-001](flows/TD-017-quan-ly-danh-muc-san-pham-ban-le.md#tc-017-001) | Không ([]) |
+| [TC-E07-002](SCENARIOS.md#tc-e07-002) | FLOW-020 | [TC-020-001](flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-001) | [TC-E07-001](SCENARIOS.md#tc-e07-001) |
+| [TC-E07-003](SCENARIOS.md#tc-e07-003) | FLOW-021 | [TC-021-001](flows/TD-021-nhap-kho-theo-lo-hsd-xuat-dieu-chinh-canh-bao-ton-kho.md#tc-021-001) | [TC-E07-002](SCENARIOS.md#tc-e07-002) |
+| [TC-E07-004](SCENARIOS.md#tc-e07-004) | FLOW-021 | [TC-021-001](flows/TD-021-nhap-kho-theo-lo-hsd-xuat-dieu-chinh-canh-bao-ton-kho.md#tc-021-001) | [TC-E07-003](SCENARIOS.md#tc-e07-003) |
+| [TC-E07-005](SCENARIOS.md#tc-e07-005) | FLOW-022 | [TC-022-001](flows/TD-022-kiem-ke-kho-doi-soat-sai-lech-ton-kho.md#tc-022-001) | [TC-E07-004](SCENARIOS.md#tc-e07-004) |
+| [TC-E07-006](SCENARIOS.md#tc-e07-006) | FLOW-022 | [TC-022-001](flows/TD-022-kiem-ke-kho-doi-soat-sai-lech-ton-kho.md#tc-022-001) | [TC-E07-005](SCENARIOS.md#tc-e07-005) |
+
+<a id="tc-e07-001"></a>
+
+### TC-E07-001: Khai báo SKU riêng
+
+**Phụ thuộc nghiệp vụ**: [TC-017-001](flows/TD-017-quan-ly-danh-muc-san-pham-ban-le.md#tc-017-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-STOCK.
+
+**Isolation**: `runId/workerId/E07/attempt`.
+
+**Bước**:
+
+1. Tạo SKU và branch của scenario, tồn đầu0
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Sản phẩm đúng org/branch, chưa có movement
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: productId, branchId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e07-002"></a>
+
+### TC-E07-002: Lập PO
+
+**Phụ thuộc nghiệp vụ**: [TC-020-001](flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md#tc-020-001).
+
+**Phụ thuộc thực thi**: [TC-E07-001](SCENARIOS.md#tc-e07-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-STOCK.
+
+**Isolation**: `runId/workerId/E07/attempt`.
+
+**Bước**:
+
+1. Tạo PO10 đơn vị SKU với supplier của scenario
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Đúng supplier/items/quantity, chưa tăng tồn
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: purchaseOrderId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e07-003"></a>
+
+### TC-E07-003: Nhận hai lô
+
+**Phụ thuộc nghiệp vụ**: [TC-021-001](flows/TD-021-nhap-kho-theo-lo-hsd-xuat-dieu-chinh-canh-bao-ton-kho.md#tc-021-001).
+
+**Phụ thuộc thực thi**: [TC-E07-002](SCENARIOS.md#tc-e07-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-STOCK.
+
+**Isolation**: `runId/workerId/E07/attempt`.
+
+**Bước**:
+
+1. Receive4 đơn vị lô A hạn sớm và6 lô B hạn muộn; mỗi operation key riêng
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Tồn10, lô4+6 và hai chứng từ nhập; PO đã nhận10
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: batchAId, batchBId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e07-004"></a>
+
+### TC-E07-004: Xuất theo hạn dùng
+
+**Phụ thuộc nghiệp vụ**: [TC-021-001](flows/TD-021-nhap-kho-theo-lo-hsd-xuat-dieu-chinh-canh-bao-ton-kho.md#tc-021-001).
+
+**Phụ thuộc thực thi**: [TC-E07-003](SCENARIOS.md#tc-e07-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-STOCK.
+
+**Isolation**: `runId/workerId/E07/attempt`.
+
+**Bước**:
+
+1. Outbound5 đơn vị, rồi replay cùng key/payload
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- A còn0, B còn5; một hiệu ứng xuất5
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: outboundMovementId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e07-005"></a>
+
+### TC-E07-005: Chốt kiểm kê thiếu
+
+**Phụ thuộc nghiệp vụ**: [TC-022-001](flows/TD-022-kiem-ke-kho-doi-soat-sai-lech-ton-kho.md#tc-022-001).
+
+**Phụ thuộc thực thi**: [TC-E07-004](SCENARIOS.md#tc-e07-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-STOCK.
+
+**Isolation**: `runId/workerId/E07/attempt`.
+
+**Bước**:
+
+1. Tạo phiếu snapshot5; đếm4 rồi confirm với key đúng
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Một điều chỉnh -1, tồn4; phiếu CONFIRMED
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: stocktakeId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e07-006"></a>
+
+### TC-E07-006: Đối soát sau toàn chuỗi
+
+**Phụ thuộc nghiệp vụ**: [TC-022-001](flows/TD-022-kiem-ke-kho-doi-soat-sai-lech-ton-kho.md#tc-022-001).
+
+**Phụ thuộc thực thi**: [TC-E07-005](SCENARIOS.md#tc-e07-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-STOCK.
+
+**Isolation**: `runId/workerId/E07/attempt`.
+
+**Bước**:
+
+1. Reconcile; so tổng batch với movement và summary của SKU
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Tổng cuối4, không sai lệch; replay confirm không thêm adjustment
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e08"></a>
+
+## E08: DNS email → audience → gửi → unsubscribe → gửi lần sau
+
+```mermaid
+flowchart LR
+  TC_E08_001["TC-E08-001"]
+  TC_E08_002["TC-E08-002"]
+  TC_E08_001 --> TC_E08_002
+  TC_E08_003["TC-E08-003"]
+  TC_E08_002 --> TC_E08_003
+  TC_E08_004["TC-E08-004"]
+  TC_E08_003 --> TC_E08_004
+  TC_E08_005["TC-E08-005"]
+  TC_E08_004 --> TC_E08_005
+  TC_E08_006["TC-E08-006"]
+  TC_E08_005 --> TC_E08_006
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E08-001](SCENARIOS.md#tc-e08-001) | FLOW-016 | [TC-016-001](flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001) | Không ([]) |
+| [TC-E08-002](SCENARIOS.md#tc-e08-002) | FLOW-016 | [TC-016-001](flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001) | [TC-E08-001](SCENARIOS.md#tc-e08-001) |
+| [TC-E08-003](SCENARIOS.md#tc-e08-003) | FLOW-044 | [TC-044-001](flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | [TC-E08-002](SCENARIOS.md#tc-e08-002) |
+| [TC-E08-004](SCENARIOS.md#tc-e08-004) | FLOW-044 | [TC-044-001](flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | [TC-E08-003](SCENARIOS.md#tc-e08-003) |
+| [TC-E08-005](SCENARIOS.md#tc-e08-005) | FLOW-044 | [TC-044-001](flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | [TC-E08-004](SCENARIOS.md#tc-e08-004) |
+| [TC-E08-006](SCENARIOS.md#tc-e08-006) | FLOW-044 | [TC-044-001](flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001) | [TC-E08-005](SCENARIOS.md#tc-e08-005) |
+
+<a id="tc-e08-001"></a>
+
+### TC-E08-001: Tạo sender domain
+
+**Phụ thuộc nghiệp vụ**: [TC-016-001](flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-EMAIL, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E08/attempt`.
+
+**Bước**:
+
+1. Thêm domain test vào DNS/provider stub của scenario
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Domain chưa verified; có DNS records riêng
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: domainId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e08-002"></a>
+
+### TC-E08-002: Xác minh domain
+
+**Phụ thuộc nghiệp vụ**: [TC-016-001](flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001).
+
+**Phụ thuộc thực thi**: [TC-E08-001](SCENARIOS.md#tc-e08-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-EMAIL, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E08/attempt`.
+
+**Bước**:
+
+1. Cho DNS stub trả đủ records rồi check/verify
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Domain verified theo source; không tự verify bằng field client
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: verifiedDomainId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e08-003"></a>
+
+### TC-E08-003: Tạo danh bạ và chiến dịch
+
+**Phụ thuộc nghiệp vụ**: [TC-044-001](flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001).
+
+**Phụ thuộc thực thi**: [TC-E08-002](SCENARIOS.md#tc-e08-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-EMAIL, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E08/attempt`.
+
+**Bước**:
+
+1. Tạo contact A/B hợp lệ, C suppressed; lưu template/campaign
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Audience preview có A/B, loại C; count2
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: campaignId, contactAId, contactBId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e08-004"></a>
+
+### TC-E08-004: Gửi qua mail sink
+
+**Phụ thuộc nghiệp vụ**: [TC-044-001](flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001).
+
+**Phụ thuộc thực thi**: [TC-E08-003](SCENARIOS.md#tc-e08-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-EMAIL, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E08/attempt`.
+
+**Bước**:
+
+1. Send campaign và đợi recipient jobs terminal
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Hai thư cho A/B, không C; recipient trạng thái khớp sink
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: recipientAId, recipientBId, unsubscribeLinkB.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e08-005"></a>
+
+### TC-E08-005: Người B hủy đăng ký
+
+**Phụ thuộc nghiệp vụ**: [TC-044-001](flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001).
+
+**Phụ thuộc thực thi**: [TC-E08-004](SCENARIOS.md#tc-e08-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-EMAIL, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E08/attempt`.
+
+**Bước**:
+
+1. Mở unsubscribeLinkB của thư vừa nhận trong public browser
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Suppression B được lưu; không lộ dữ liệu ngoài recipient
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: suppressionBId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e08-006"></a>
+
+### TC-E08-006: Tạo và gửi campaign thứ hai
+
+**Phụ thuộc nghiệp vụ**: [TC-044-001](flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md#tc-044-001).
+
+**Phụ thuộc thực thi**: [TC-E08-005](SCENARIOS.md#tc-e08-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-EMAIL, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E08/attempt`.
+
+**Bước**:
+
+1. Dùng cùng list, tạo draft mới và gửi bằng domain vừa verified
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Chỉ A nhận thêm một thư; B/C không nhận; counts phân biệt từng campaign
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e09"></a>
+
+## E09: Eligibility messaging → quiet hours → opt-out → dispatch
+
+```mermaid
+flowchart LR
+  TC_E09_001["TC-E09-001"]
+  TC_E09_002["TC-E09-002"]
+  TC_E09_001 --> TC_E09_002
+  TC_E09_003["TC-E09-003"]
+  TC_E09_002 --> TC_E09_003
+  TC_E09_004["TC-E09-004"]
+  TC_E09_003 --> TC_E09_004
+  TC_E09_005["TC-E09-005"]
+  TC_E09_004 --> TC_E09_005
+  TC_E09_006["TC-E09-006"]
+  TC_E09_005 --> TC_E09_006
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E09-001](SCENARIOS.md#tc-e09-001) | FLOW-015 | [TC-015-001](flows/TD-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md#tc-015-001) | Không ([]) |
+| [TC-E09-002](SCENARIOS.md#tc-e09-002) | FLOW-046 | [TC-046-001](flows/TD-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md#tc-046-001) | [TC-E09-001](SCENARIOS.md#tc-e09-001) |
+| [TC-E09-003](SCENARIOS.md#tc-e09-003) | FLOW-046 | [TC-046-001](flows/TD-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md#tc-046-001) | [TC-E09-002](SCENARIOS.md#tc-e09-002) |
+| [TC-E09-004](SCENARIOS.md#tc-e09-004) | FLOW-046 | [TC-046-001](flows/TD-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md#tc-046-001) | [TC-E09-003](SCENARIOS.md#tc-e09-003) |
+| [TC-E09-005](SCENARIOS.md#tc-e09-005) | FLOW-015 | [TC-015-001](flows/TD-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md#tc-015-001) | [TC-E09-004](SCENARIOS.md#tc-e09-004) |
+| [TC-E09-006](SCENARIOS.md#tc-e09-006) | FLOW-046 | [TC-046-001](flows/TD-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md#tc-046-001) | [TC-E09-005](SCENARIOS.md#tc-e09-005) |
+
+<a id="tc-e09-001"></a>
+
+### TC-E09-001: Thiết lập policy và kênh
+
+**Phụ thuộc nghiệp vụ**: [TC-015-001](flows/TD-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md#tc-015-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-MESSAGING.
+
+**Isolation**: `runId/workerId/E09/attempt`.
+
+**Bước**:
+
+1. Dùng connection test, đặt quiet22:00–08:00 Việt Nam và giới hạn còn đủ
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Policy/kênh đúng tenant; provider stub chưa có send
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: connectionId, policyVersion.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e09-002"></a>
+
+### TC-E09-002: Preview hai người nhận
+
+**Phụ thuộc nghiệp vụ**: [TC-046-001](flows/TD-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md#tc-046-001).
+
+**Phụ thuộc thực thi**: [TC-E09-001](SCENARIOS.md#tc-e09-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-MESSAGING.
+
+**Isolation**: `runId/workerId/E09/attempt`.
+
+**Bước**:
+
+1. Tạo hai identity A/B đang FOLLOWING, đủ window/template theo mode; preview eligibility
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Cả hai đủ điều kiện ở21:59; lưu reason/mode
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: campaignId, identityAId, identityBId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e09-003"></a>
+
+### TC-E09-003: Hẹn gửi trong giờ yên
+
+**Phụ thuộc nghiệp vụ**: [TC-046-001](flows/TD-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md#tc-046-001).
+
+**Phụ thuộc thực thi**: [TC-E09-002](SCENARIOS.md#tc-e09-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-MESSAGING.
+
+**Isolation**: `runId/workerId/E09/attempt`.
+
+**Bước**:
+
+1. Schedule campaign tại22:00 local, tick worker đến giờ
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Job được ghi; không gửi provider trong quiet window
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: dispatchJobId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e09-004"></a>
+
+### TC-E09-004: Kiểm tra defer qua nửa đêm
+
+**Phụ thuộc nghiệp vụ**: [TC-046-001](flows/TD-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md#tc-046-001).
+
+**Phụ thuộc thực thi**: [TC-E09-003](SCENARIOS.md#tc-e09-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-MESSAGING.
+
+**Isolation**: `runId/workerId/E09/attempt`.
+
+**Bước**:
+
+1. Tick23:59 rồi07:59 ngày kế; đọc trạng thái recipient
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Không send trước08:00; defer/nextEligibleAt theo policy, không báo SENT
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: deferredRunId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e09-005"></a>
+
+### TC-E09-005: B từ chối trước giờ gửi
+
+**Phụ thuộc nghiệp vụ**: [TC-015-001](flows/TD-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md#tc-015-001).
+
+**Phụ thuộc thực thi**: [TC-E09-004](SCENARIOS.md#tc-e09-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-MESSAGING.
+
+**Isolation**: `runId/workerId/E09/attempt`.
+
+**Bước**:
+
+1. Nhận inbound STOP có chữ ký hợp lệ cho B trước08:00
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Opt-out B có hiệu lực trong dữ liệu nguồn
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: optOutIdentityBId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e09-006"></a>
+
+### TC-E09-006: Dispatch sau quiet hours
+
+**Phụ thuộc nghiệp vụ**: [TC-046-001](flows/TD-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md#tc-046-001).
+
+**Phụ thuộc thực thi**: [TC-E09-005](SCENARIOS.md#tc-e09-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-MESSAGING.
+
+**Isolation**: `runId/workerId/E09/attempt`.
+
+**Bước**:
+
+1. Tick08:00; process job, replay cùng job một lần
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Chỉ A được gửi một hiệu ứng; B bị loại do opt-out mới; counts không nhân đôi
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e10"></a>
+
+## E10: KB → bot → tin nhắn → takeover → hồ sơ CRM
+
+```mermaid
+flowchart LR
+  TC_E10_001["TC-E10-001"]
+  TC_E10_002["TC-E10-002"]
+  TC_E10_001 --> TC_E10_002
+  TC_E10_003["TC-E10-003"]
+  TC_E10_002 --> TC_E10_003
+  TC_E10_004["TC-E10-004"]
+  TC_E10_003 --> TC_E10_004
+  TC_E10_005["TC-E10-005"]
+  TC_E10_004 --> TC_E10_005
+  TC_E10_006["TC-E10-006"]
+  TC_E10_005 --> TC_E10_006
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E10-001](SCENARIOS.md#tc-e10-001) | FLOW-047 | [TC-047-001](flows/TD-047-xay-dung-co-so-tri-thuc-doanh-nghiep-rag.md#tc-047-001) | Không ([]) |
+| [TC-E10-002](SCENARIOS.md#tc-e10-002) | FLOW-047 | [TC-047-001](flows/TD-047-xay-dung-co-so-tri-thuc-doanh-nghiep-rag.md#tc-047-001) | [TC-E10-001](SCENARIOS.md#tc-e10-001) |
+| [TC-E10-003](SCENARIOS.md#tc-e10-003) | FLOW-048 | [TC-048-001](flows/TD-048-cau-hinh-chatbot-cskh-da-kenh-tich-hop-fanpage-zalo-oa-website.md#tc-048-001) | [TC-E10-002](SCENARIOS.md#tc-e10-002) |
+| [TC-E10-004](SCENARIOS.md#tc-e10-004) | FLOW-049 | [TC-049-001](flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001) | [TC-E10-003](SCENARIOS.md#tc-e10-003) |
+| [TC-E10-005](SCENARIOS.md#tc-e10-005) | FLOW-049 | [TC-049-001](flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001) | [TC-E10-004](SCENARIOS.md#tc-e10-004) |
+| [TC-E10-006](SCENARIOS.md#tc-e10-006) | FLOW-028 | [TC-028-001](flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-001) | [TC-E10-005](SCENARIOS.md#tc-e10-005) |
+
+<a id="tc-e10-001"></a>
+
+### TC-E10-001: Nạp tài liệu chuẩn
+
+**Phụ thuộc nghiệp vụ**: [TC-047-001](flows/TD-047-xay-dung-co-so-tri-thuc-doanh-nghiep-rag.md#tc-047-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-CHAT, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E10/attempt`.
+
+**Bước**:
+
+1. Tạo KB và import text có giá dịch vụ123000 cùng mã tài liệu duy nhất
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Document/source/chunk gắn đúng KB, job ingest terminal
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: kbId, documentId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e10-002"></a>
+
+### TC-E10-002: Kiểm tra truy xuất
+
+**Phụ thuộc nghiệp vụ**: [TC-047-001](flows/TD-047-xay-dung-co-so-tri-thuc-doanh-nghiep-rag.md#tc-047-001).
+
+**Phụ thuộc thực thi**: [TC-E10-001](SCENARIOS.md#tc-e10-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-CHAT, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E10/attempt`.
+
+**Bước**:
+
+1. Search câu hỏi có ground truth của tài liệu vừa nạp
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Kết quả có chunk đúng source, không dữ liệu KB khác
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: groundingChunkId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e10-003"></a>
+
+### TC-E10-003: Gắn bot và kênh website
+
+**Phụ thuộc nghiệp vụ**: [TC-048-001](flows/TD-048-cau-hinh-chatbot-cskh-da-kenh-tich-hop-fanpage-zalo-oa-website.md#tc-048-001).
+
+**Phụ thuộc thực thi**: [TC-E10-002](SCENARIOS.md#tc-e10-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-CHAT, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E10/attempt`.
+
+**Bước**:
+
+1. Tạo bot dùng KB vừa tạo, embed origin test trong allowlist
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Config đúng bot/KB/origin, không lộ secret
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: botId, widgetConfig.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e10-004"></a>
+
+### TC-E10-004: Khách hỏi và để số điện thoại
+
+**Phụ thuộc nghiệp vụ**: [TC-049-001](flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001).
+
+**Phụ thuộc thực thi**: [TC-E10-003](SCENARIOS.md#tc-e10-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-CHAT, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E10/attempt`.
+
+**Bước**:
+
+1. Gửi tin qua public widget; provider stub trả đáp án grounded và thông tin lead
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Conversation/messages được lưu, lead đúng nguồn/tenant
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: conversationId, chatbotLeadId, customerId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e10-005"></a>
+
+### TC-E10-005: Bàn giao cho nhân viên
+
+**Phụ thuộc nghiệp vụ**: [TC-049-001](flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md#tc-049-001).
+
+**Phụ thuộc thực thi**: [TC-E10-004](SCENARIOS.md#tc-e10-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-CHAT, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E10/attempt`.
+
+**Bước**:
+
+1. Giữ một AI response bằng barrier; takeover HUMAN; nhân viên reply; thả response AI cũ
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Không gửi chồng AI sau takeover; lịch sử có reply đúng nhân viên
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: humanMessageId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e10-006"></a>
+
+### TC-E10-006: Mở hồ sơ liên quan
+
+**Phụ thuộc nghiệp vụ**: [TC-028-001](flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-001).
+
+**Phụ thuộc thực thi**: [TC-E10-005](SCENARIOS.md#tc-e10-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-CHAT, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E10/attempt`.
+
+**Bước**:
+
+1. Tra khách/lead từ linkage thực của chatbot, mở360 nếu customerId đã được tạo
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Tin/lead/customer nối theo cơ chế source hiện có; không tạo customer thứ hai để làm chuỗi xanh; thiếu linkage là finding
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e11"></a>
+
+## E11: Nhân sự → phân ca → QR → công → khóa kỳ
+
+```mermaid
+flowchart LR
+  TC_E11_001["TC-E11-001"]
+  TC_E11_002["TC-E11-002"]
+  TC_E11_001 --> TC_E11_002
+  TC_E11_003["TC-E11-003"]
+  TC_E11_002 --> TC_E11_003
+  TC_E11_004["TC-E11-004"]
+  TC_E11_003 --> TC_E11_004
+  TC_E11_005["TC-E11-005"]
+  TC_E11_004 --> TC_E11_005
+  TC_E11_006["TC-E11-006"]
+  TC_E11_005 --> TC_E11_006
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E11-001](SCENARIOS.md#tc-e11-001) | FLOW-054 | [TC-054-001](flows/TD-054-quan-ly-nhan-su-phong-ban-hop-dong-ho-so-cap-tai-khoan-he-thon.md#tc-054-001) | Không ([]) |
+| [TC-E11-002](SCENARIOS.md#tc-e11-002) | FLOW-055 | [TC-055-001](flows/TD-055-chinh-sach-ca-lam-viec-lich-phan-ca.md#tc-055-001) | [TC-E11-001](SCENARIOS.md#tc-e11-001) |
+| [TC-E11-003](SCENARIOS.md#tc-e11-003) | FLOW-056 | [TC-056-001](flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001) | [TC-E11-002](SCENARIOS.md#tc-e11-002) |
+| [TC-E11-004](SCENARIOS.md#tc-e11-004) | FLOW-056 | [TC-056-001](flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001) | [TC-E11-003](SCENARIOS.md#tc-e11-003) |
+| [TC-E11-005](SCENARIOS.md#tc-e11-005) | FLOW-056 | [TC-056-001](flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001) | [TC-E11-004](SCENARIOS.md#tc-e11-004) |
+| [TC-E11-006](SCENARIOS.md#tc-e11-006) | FLOW-056 | [TC-056-001](flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001) | [TC-E11-005](SCENARIOS.md#tc-e11-005) |
+
+<a id="tc-e11-001"></a>
+
+### TC-E11-001: Tạo nhân sự và tài khoản
+
+**Phụ thuộc nghiệp vụ**: [TC-054-001](flows/TD-054-quan-ly-nhan-su-phong-ban-hop-dong-ho-so-cap-tai-khoan-he-thon.md#tc-054-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-HRM, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E11/attempt`.
+
+**Bước**:
+
+1. HR tạo employee/email test tại branch của scenario, cấp account theo contract
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Employee/User liên kết đúng, không lộ mật khẩu
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: employeeId, employeeUserId, branchId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e11-002"></a>
+
+### TC-E11-002: Tạo và gán ca
+
+**Phụ thuộc nghiệp vụ**: [TC-055-001](flows/TD-055-chinh-sach-ca-lam-viec-lich-phan-ca.md#tc-055-001).
+
+**Phụ thuộc thực thi**: [TC-E11-001](SCENARIOS.md#tc-e11-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-HRM, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E11/attempt`.
+
+**Bước**:
+
+1. Tạo policy08:00–17:00 nghỉ60 phút; assign ngày D cho employee
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Assignment và policyVersion đúng ngày/branch
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: policyId, shiftAssignmentId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e11-003"></a>
+
+### TC-E11-003: Sinh QR tại quầy
+
+**Phụ thuộc nghiệp vụ**: [TC-056-001](flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001).
+
+**Phụ thuộc thực thi**: [TC-E11-002](SCENARIOS.md#tc-e11-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-HRM, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E11/attempt`.
+
+**Bước**:
+
+1. Actor được phép tạo QR còn hạn tại branch, GPS test trong bán kính
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- QR token gắn đúng branch, hạn hợp lệ
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: qrToken.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e11-004"></a>
+
+### TC-E11-004: Chấm vào và ra
+
+**Phụ thuộc nghiệp vụ**: [TC-056-001](flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001).
+
+**Phụ thuộc thực thi**: [TC-E11-003](SCENARIOS.md#tc-e11-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-HRM, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E11/attempt`.
+
+**Bước**:
+
+1. Punch08:00 và17:00; dùng QR mới nếu token trước hết hạn
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Ngày công có raw span540 phút, nghỉ60 theo policy; phút làm480 khi đủ điều kiện chính sách
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: attendanceDayId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e11-005"></a>
+
+### TC-E11-005: HR kiểm tra và điều chỉnh
+
+**Phụ thuộc nghiệp vụ**: [TC-056-001](flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001).
+
+**Phụ thuộc thực thi**: [TC-E11-004](SCENARIOS.md#tc-e11-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-HRM, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E11/attempt`.
+
+**Bước**:
+
+1. Đọc ngày công, tạo correction hợp lệ có reason khi cần; đối chiếu export
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Dữ liệu/export đúng actor và policyVersion; có audit correction
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: timesheetPeriodId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e11-006"></a>
+
+### TC-E11-006: Khóa kỳ và thử sửa từ form cũ
+
+**Phụ thuộc nghiệp vụ**: [TC-056-001](flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001).
+
+**Phụ thuộc thực thi**: [TC-E11-005](SCENARIOS.md#tc-e11-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-HRM, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E11/attempt`.
+
+**Bước**:
+
+1. Lock period rồi gửi correction của snapshot trước lock
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Correction bị chặn, dữ liệu công không đổi; không tự unlock hoặc tạo Expense lương
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e12"></a>
+
+## E12: Referral → mua gói → commission → hold → payout
+
+```mermaid
+flowchart LR
+  TC_E12_001["TC-E12-001"]
+  TC_E12_002["TC-E12-002"]
+  TC_E12_001 --> TC_E12_002
+  TC_E12_003["TC-E12-003"]
+  TC_E12_002 --> TC_E12_003
+  TC_E12_004["TC-E12-004"]
+  TC_E12_003 --> TC_E12_004
+  TC_E12_005["TC-E12-005"]
+  TC_E12_004 --> TC_E12_005
+  TC_E12_006["TC-E12-006"]
+  TC_E12_005 --> TC_E12_006
+  TC_E12_007["TC-E12-007"]
+  TC_E12_006 --> TC_E12_007
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E12-001](SCENARIOS.md#tc-e12-001) | FLOW-051 | [TC-051-001](flows/TD-051-dang-ky-doi-tac-affiliate-cau-hinh-hoa-hong-cap-link-gioi-thie.md#tc-051-001) | Không ([]) |
+| [TC-E12-002](SCENARIOS.md#tc-e12-002) | FLOW-003 | [TC-003-001](flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001) | [TC-E12-001](SCENARIOS.md#tc-e12-001) |
+| [TC-E12-003](SCENARIOS.md#tc-e12-003) | FLOW-010 | [TC-010-001](flows/TD-010-kich-hoat-dung-thu-dang-ky-goi-cuoc-kiem-soat-han-ngach.md#tc-010-001) | [TC-E12-002](SCENARIOS.md#tc-e12-002) |
+| [TC-E12-004](SCENARIOS.md#tc-e12-004) | FLOW-012 | [TC-012-001](flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-001) | [TC-E12-003](SCENARIOS.md#tc-e12-003) |
+| [TC-E12-005](SCENARIOS.md#tc-e12-005) | FLOW-052 | [TC-052-001](flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-001) | [TC-E12-004](SCENARIOS.md#tc-e12-004) |
+| [TC-E12-006](SCENARIOS.md#tc-e12-006) | FLOW-053 | [TC-053-001](flows/TD-053-cau-hinh-tai-khoan-nhan-tien-yeu-cau-rut-chi-tra-hoa-hong.md#tc-053-001) | [TC-E12-005](SCENARIOS.md#tc-e12-005) |
+| [TC-E12-007](SCENARIOS.md#tc-e12-007) | FLOW-053 | [TC-053-001](flows/TD-053-cau-hinh-tai-khoan-nhan-tien-yeu-cau-rut-chi-tra-hoa-hong.md#tc-053-001) | [TC-E12-006](SCENARIOS.md#tc-e12-006) |
+
+<a id="tc-e12-001"></a>
+
+### TC-E12-001: Lấy ref của đối tác
+
+**Phụ thuộc nghiệp vụ**: [TC-051-001](flows/TD-051-dang-ky-doi-tac-affiliate-cau-hinh-hoa-hong-cap-link-gioi-thie.md#tc-051-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-AFFILIATE, FX-AUTH, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E12/attempt`.
+
+**Bước**:
+
+1. FULL partner lấy link/ref riêng, settings rate10%, hold và minimum xác định trong DB riêng
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Ref ổn định; chỉ đọc settings của scenario
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: refCode, partnerId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e12-002"></a>
+
+### TC-E12-002: Đăng ký từ referral
+
+**Phụ thuộc nghiệp vụ**: [TC-003-001](flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001).
+
+**Phụ thuộc thực thi**: [TC-E12-001](SCENARIOS.md#tc-e12-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-AFFILIATE, FX-AUTH, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E12/attempt`.
+
+**Bước**:
+
+1. User mới, IP/fingerprint không trùng partner; đăng ký OTP kèm ref
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- User verified và referral khóa đúng partner
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: referredUserId, referredOrgId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e12-003"></a>
+
+### TC-E12-003: Mua gói đủ điều kiện
+
+**Phụ thuộc nghiệp vụ**: [TC-010-001](flows/TD-010-kich-hoat-dung-thu-dang-ky-goi-cuoc-kiem-soat-han-ngach.md#tc-010-001).
+
+**Phụ thuộc thực thi**: [TC-E12-002](SCENARIOS.md#tc-e12-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-AFFILIATE, FX-AUTH, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E12/attempt`.
+
+**Bước**:
+
+1. User mới tạo PaymentOrder plan được tính commission, amount1000000 theo catalog test
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- PENDING, chưa có commission khả dụng
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: paymentOrderId, orderCode.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e12-004"></a>
+
+### TC-E12-004: Webhook xác nhận tiền
+
+**Phụ thuộc nghiệp vụ**: [TC-012-001](flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-001).
+
+**Phụ thuộc thực thi**: [TC-E12-003](SCENARIOS.md#tc-e12-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-AFFILIATE, FX-AUTH, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E12/attempt`.
+
+**Bước**:
+
+1. Signed SePAY event đúng order/amount/account; replay cùng transaction
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- PAID một lần, subscription kích hoạt; không hai commission
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: transactionId, subscriptionId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e12-005"></a>
+
+### TC-E12-005: Đối chiếu commission và hết hold
+
+**Phụ thuộc nghiệp vụ**: [TC-052-001](flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-001).
+
+**Phụ thuộc thực thi**: [TC-E12-004](SCENARIOS.md#tc-e12-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-AFFILIATE, FX-AUTH, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E12/attempt`.
+
+**Bước**:
+
+1. Đọc commission100000 với rate10%; advance clock qua hold rồi chạy release job
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Một commission eligible100000 khả dụng theo policy; không nhầm doanh thu POS
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: commissionId, availableAmount.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e12-006"></a>
+
+### TC-E12-006: Yêu cầu rút và duyệt
+
+**Phụ thuộc nghiệp vụ**: [TC-053-001](flows/TD-053-cau-hinh-tai-khoan-nhan-tien-yeu-cau-rut-chi-tra-hoa-hong.md#tc-053-001).
+
+**Phụ thuộc thực thi**: [TC-E12-005](SCENARIOS.md#tc-e12-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-AFFILIATE, FX-AUTH, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E12/attempt`.
+
+**Bước**:
+
+1. Cấu hình bank test; request amount100000 với minimum<=100000; admin approve
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Payout đúng số tiền và trạng thái, không tiêu số dư hai lần
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: payoutId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e12-007"></a>
+
+### TC-E12-007: Đánh dấu đã chi
+
+**Phụ thuộc nghiệp vụ**: [TC-053-001](flows/TD-053-cau-hinh-tai-khoan-nhan-tien-yeu-cau-rut-chi-tra-hoa-hong.md#tc-053-001).
+
+**Phụ thuộc thực thi**: [TC-E12-006](SCENARIOS.md#tc-e12-006).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-AFFILIATE, FX-AUTH, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E12/attempt`.
+
+**Bước**:
+
+1. Mark-paid bằng reference giả trong sandbox; replay theo state guard
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Một payout PAID, balance/pending/paid cân bằng; không chuyển tiền thật hoặc tự có Expense
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e13"></a>
+
+## E13: AI plan → sửa → duyệt → lỗi giữa chừng → retry → phụ thuộc
+
+```mermaid
+flowchart LR
+  TC_E13_001["TC-E13-001"]
+  TC_E13_002["TC-E13-002"]
+  TC_E13_001 --> TC_E13_002
+  TC_E13_003["TC-E13-003"]
+  TC_E13_002 --> TC_E13_003
+  TC_E13_004["TC-E13-004"]
+  TC_E13_003 --> TC_E13_004
+  TC_E13_005["TC-E13-005"]
+  TC_E13_004 --> TC_E13_005
+  TC_E13_006["TC-E13-006"]
+  TC_E13_005 --> TC_E13_006
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E13-001](SCENARIOS.md#tc-e13-001) | FLOW-070 | [TC-070-001](flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-001) | Không ([]) |
+| [TC-E13-002](SCENARIOS.md#tc-e13-002) | FLOW-071 | [TC-071-001](flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001) | [TC-E13-001](SCENARIOS.md#tc-e13-001) |
+| [TC-E13-003](SCENARIOS.md#tc-e13-003) | FLOW-071 | [TC-071-001](flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001) | [TC-E13-002](SCENARIOS.md#tc-e13-002) |
+| [TC-E13-004](SCENARIOS.md#tc-e13-004) | FLOW-071 | [TC-071-001](flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001) | [TC-E13-003](SCENARIOS.md#tc-e13-003) |
+| [TC-E13-005](SCENARIOS.md#tc-e13-005) | FLOW-075 | [TC-075-001](flows/TD-075-van-hanh-workspace-outbox-cong-tac-phuc-hoi-chu.md#tc-075-001) | [TC-E13-004](SCENARIOS.md#tc-e13-004) |
+| [TC-E13-006](SCENARIOS.md#tc-e13-006) | FLOW-067 | [TC-067-001](flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-001) | [TC-E13-005](SCENARIOS.md#tc-e13-005) |
+
+<a id="tc-e13-001"></a>
+
+### TC-E13-001: Chuẩn bị chính sách AI
+
+**Phụ thuộc nghiệp vụ**: [TC-070-001](flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md#tc-070-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-WORK-AI, FX-OUTBOX.
+
+**Isolation**: `runId/workerId/E13/attempt`.
+
+**Bước**:
+
+1. Owner bật policy, approve actor và ngân sách; project có cột lifecycle cần thiết
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- AI policy và feature flag đủ; chưa tạo task plan
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: projectId, aiPolicyVersion.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e13-002"></a>
+
+### TC-E13-002: Sinh plan ba bước
+
+**Phụ thuộc nghiệp vụ**: [TC-071-001](flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001).
+
+**Phụ thuộc thực thi**: [TC-E13-001](SCENARIOS.md#tc-e13-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORK-AI, FX-OUTBOX.
+
+**Isolation**: `runId/workerId/E13/attempt`.
+
+**Bước**:
+
+1. Generate với stub trả S1,S2,S3 và dependencies S2→S1,S3→S2
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- DRAFT hợp lệ1–20 bước, chưa có task mới
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: planId, planVersion.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e13-003"></a>
+
+### TC-E13-003: Sửa rồi xác nhận
+
+**Phụ thuộc nghiệp vụ**: [TC-071-001](flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001).
+
+**Phụ thuộc thực thi**: [TC-E13-002](SCENARIOS.md#tc-e13-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORK-AI, FX-OUTBOX.
+
+**Isolation**: `runId/workerId/E13/attempt`.
+
+**Bước**:
+
+1. Sửa title S2; confirm bằng version mới nhất
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- APPROVED/hash đúng bản sửa; WORK_PLAN job bền vững
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: approvedHash, planJobId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e13-004"></a>
+
+### TC-E13-004: Tiêm lỗi sau task đầu
+
+**Phụ thuộc nghiệp vụ**: [TC-071-001](flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001).
+
+**Phụ thuộc thực thi**: [TC-E13-003](SCENARIOS.md#tc-e13-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORK-AI, FX-OUTBOX.
+
+**Isolation**: `runId/workerId/E13/attempt`.
+
+**Bước**:
+
+1. Process đến sau persist S1 rồi inject lỗi trước S2; giữ evidence
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Plan FAILED hoặc retry state theo handler, S1 có ID; không tuyên bố rollback cả plan
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: taskS1Id.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e13-005"></a>
+
+### TC-E13-005: Retry job kế hoạch
+
+**Phụ thuộc nghiệp vụ**: [TC-075-001](flows/TD-075-van-hanh-workspace-outbox-cong-tac-phuc-hoi-chu.md#tc-075-001).
+
+**Phụ thuộc thực thi**: [TC-E13-004](SCENARIOS.md#tc-e13-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORK-AI, FX-OUTBOX.
+
+**Isolation**: `runId/workerId/E13/attempt`.
+
+**Bước**:
+
+1. Owner retry trạng thái cho phép có reason; handler chạy lại operation keys cũ
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Đủ đúng3 task, S1 được dùng lại; dependencies đúng, plan APPLIED
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: taskS2Id, taskS3Id.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e13-006"></a>
+
+### TC-E13-006: Đối chiếu gate phụ thuộc
+
+**Phụ thuộc nghiệp vụ**: [TC-067-001](flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-001).
+
+**Phụ thuộc thực thi**: [TC-E13-005](SCENARIOS.md#tc-e13-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORK-AI, FX-OUTBOX.
+
+**Isolation**: `runId/workerId/E13/attempt`.
+
+**Bước**:
+
+1. S1 chưa DONE, thử đưa S2 IN_PROGRESS bằng actor có quyền; sau đó hoàn tất S1 qua lifecycle hợp lệ và thử lại
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Lần đầu bị gate; khi S1 DONE thì S2 có thể tiến nếu mọi điều kiện khác đủ; version/history đúng
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e14"></a>
+
+## E14: Template bulk → builder → preview → live → unpublish
+
+```mermaid
+flowchart LR
+  TC_E14_001["TC-E14-001"]
+  TC_E14_002["TC-E14-002"]
+  TC_E14_001 --> TC_E14_002
+  TC_E14_003["TC-E14-003"]
+  TC_E14_002 --> TC_E14_003
+  TC_E14_004["TC-E14-004"]
+  TC_E14_003 --> TC_E14_004
+  TC_E14_005["TC-E14-005"]
+  TC_E14_004 --> TC_E14_005
+  TC_E14_006["TC-E14-006"]
+  TC_E14_005 --> TC_E14_006
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E14-001](SCENARIOS.md#tc-e14-001) | FLOW-023 | [TC-023-001](flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-E14-002](SCENARIOS.md#tc-e14-002) | FLOW-023 | [TC-023-001](flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | [TC-E14-001](SCENARIOS.md#tc-e14-001) |
+| [TC-E14-003](SCENARIOS.md#tc-e14-003) | FLOW-024 | [TC-024-001](flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | [TC-E14-002](SCENARIOS.md#tc-e14-002) |
+| [TC-E14-004](SCENARIOS.md#tc-e14-004) | FLOW-026 | [TC-026-001](flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | [TC-E14-003](SCENARIOS.md#tc-e14-003) |
+| [TC-E14-005](SCENARIOS.md#tc-e14-005) | FLOW-026 | [TC-026-001](flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | [TC-E14-004](SCENARIOS.md#tc-e14-004) |
+| [TC-E14-006](SCENARIOS.md#tc-e14-006) | FLOW-026 | [TC-026-001](flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | [TC-E14-005](SCENARIOS.md#tc-e14-005) |
+
+<a id="tc-e14-001"></a>
+
+### TC-E14-001: Import bộ mẫu có folder và ZIP trùng
+
+**Phụ thuộc nghiệp vụ**: [TC-023-001](flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-LP, FX-BROWSER, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E14/attempt`.
+
+**Bước**:
+
+1. SUPER_ADMIN import collection của scenario, publish template hợp lệ sau import
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Một logical template/slug, version/asset chuẩn
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: templateSlug.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e14-002"></a>
+
+### TC-E14-002: Tạo LP từ mẫu vừa nhập
+
+**Phụ thuộc nghiệp vụ**: [TC-023-001](flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+
+**Phụ thuộc thực thi**: [TC-E14-001](SCENARIOS.md#tc-e14-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-LP, FX-BROWSER, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E14/attempt`.
+
+**Bước**:
+
+1. Owner có quota tạo LP bằng templateSlug vừa publish
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Draft giữ spec/màu/asset theo mẫu, không sửa mẫu hệ thống
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: pageId, slug.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e14-003"></a>
+
+### TC-E14-003: Chỉnh và autosave
+
+**Phụ thuộc nghiệp vụ**: [TC-024-001](flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001).
+
+**Phụ thuộc thực thi**: [TC-E14-002](SCENARIOS.md#tc-e14-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-LP, FX-BROWSER, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E14/attempt`.
+
+**Bước**:
+
+1. Sửa headline/form; đợi ack revision; reload builder
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Draft revision giữ đúng thay đổi, không mất themeTokens
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: draftRevision.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e14-004"></a>
+
+### TC-E14-004: Preview có token riêng
+
+**Phụ thuộc nghiệp vụ**: [TC-026-001](flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001).
+
+**Phụ thuộc thực thi**: [TC-E14-003](SCENARIOS.md#tc-e14-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-LP, FX-BROWSER, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E14/attempt`.
+
+**Bước**:
+
+1. Tạo preview token; mở ở public context; so headline/form
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Chỉ preview hợp lệ thấy draft; chưa có live page
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: previewToken.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e14-005"></a>
+
+### TC-E14-005: Publish revision đã ack
+
+**Phụ thuộc nghiệp vụ**: [TC-026-001](flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001).
+
+**Phụ thuộc thực thi**: [TC-E14-004](SCENARIOS.md#tc-e14-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-LP, FX-BROWSER, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E14/attempt`.
+
+**Bước**:
+
+1. Publish rồi đọc public host/path qua cache; đổi draft tiếp mà chưa publish
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Live đúng revision đã publish; draft mới không tự ra live
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: publishedVersion.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e14-006"></a>
+
+### TC-E14-006: Thu hồi preview và gỡ xuất bản
+
+**Phụ thuộc nghiệp vụ**: [TC-026-001](flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001).
+
+**Phụ thuộc thực thi**: [TC-E14-005](SCENARIOS.md#tc-e14-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-LP, FX-BROWSER, FX-PROVIDERS.
+
+**Isolation**: `runId/workerId/E14/attempt`.
+
+**Bước**:
+
+1. Revoke token, unpublish rồi kiểm tra cả preview/live/cache
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Token cũ không đọc draft, public không còn nội dung live theo contract; template nguồn vẫn nguyên
 - Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
 
 **Artifact xuất trong scenario**: Không.

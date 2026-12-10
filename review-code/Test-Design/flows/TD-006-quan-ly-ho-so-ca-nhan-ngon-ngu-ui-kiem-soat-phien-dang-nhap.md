@@ -1,8 +1,8 @@
 # Test design FLOW-006: Quản lý Hồ sơ Cá nhân, Ngôn ngữ UI & Kiểm soát Phiên Đăng nhập
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-006-003](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-003) | P1 | Đổi password | [TC-006-001](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-001) | Không ([]) |
 | [TC-006-004](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-004) | P0 | Logout một phiên | [TC-006-001](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-001) | Không ([]) |
 | [TC-006-005](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-005) | P0 | Logout tất cả và đọc chéo | [TC-006-001](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-001) | Không ([]) |
+| [TC-006-101](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-101) | P0 | Đăng xuất rồi đăng nhập người khác trong cùng trình duyệt | [TC-006-001](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-001) | Không ([]) |
 | [TC-006-900](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-006-001](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-001) | Không ([]) |
 
 <a id="tc-006-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-006-101"></a>
+
+## TC-006-101 — Đăng xuất rồi đăng nhập người khác trong cùng trình duyệt
+
+- **Phụ thuộc nghiệp vụ**: [TC-006-001](../flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md#tc-006-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / E2E; DOMAIN.
+- **Given / dữ liệu đầu vào**: A đã mở dữ liệu riêng; B có tập quyền khác; cùng browser profile, session test riêng
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-BROWSER, FX-SCHEMA, FX-AUTH.
+- **Isolation**: `runId/workerId/TC-006-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: UI (Tương tác và trạng thái giao diện), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/web/src/lib/auth-session-policy.ts](../../../apps/web/src/lib/auth-session-policy.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Logout A; login B; dùng back/forward và mở lại trang trước đó
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Không hiển thị dữ liệu cache riêng của A dưới danh tính B; request mới dùng token B; cookie/storage và query cache được đối chiếu
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-006-900"></a>
 
 ## TC-006-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,11 +222,11 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-f33955ffb058` | `POST /api/v1/auth/logout` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 206) |
-| `OP-b73cbacee369` | `POST /api/v1/auth/logout-all` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 220) |
-| `OP-10bd734b68a9` | `POST /api/v1/auth/change-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 253) |
-| `OP-3a07c723fb9a` | `GET /api/v1/auth/me` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 269) |
-| `OP-3b24a4391917` | `PATCH /api/v1/auth/locale` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 275) |
+| `OP-f33955ffb058` | `POST /api/v1/auth/logout` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 203) |
+| `OP-b73cbacee369` | `POST /api/v1/auth/logout-all` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 217) |
+| `OP-10bd734b68a9` | `POST /api/v1/auth/change-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 250) |
+| `OP-3a07c723fb9a` | `GET /api/v1/auth/me` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 266) |
+| `OP-3b24a4391917` | `PATCH /api/v1/auth/locale` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 272) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

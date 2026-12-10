@@ -1,11 +1,16 @@
 import { SessionLimitException } from '../common/exceptions/session-limit.exception';
-import { AuthSessionsService, type AccessSessionClaims } from './auth-sessions.service';
+import {
+  AuthSessionsService,
+  AUTH_ACTIVE_IDENTITY_WHERE,
+  type AccessSessionClaims,
+} from './auth-sessions.service';
 import { EventsGateway } from '../events/events.gateway';
 import { REALTIME_CHANNEL, WORK_COLLABORATION_POLICY } from '@marketingspa/shared';
 import { createWorkRegistration, requireWorkRegistration } from './work-registration';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Inject,
   Injectable,
   Logger,
@@ -199,14 +204,15 @@ export class AuthService {
       const user = await tx.user.findFirst({
         where: {
           id: claims.sub,
-          isActive: true,
-          deletedAt: null,
-          organization: { isActive: true },
+          ...AUTH_ACTIVE_IDENTITY_WHERE,
         },
         include: { role: true },
       });
       if (!challenge || !user)
         throw new UnauthorizedException('Yêu cầu đăng nhập không còn hợp lệ');
+      await tx.$executeRaw(
+        Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${`auth-org:${user.organizationId}`}))`,
+      );
       const sessions = await this.sessionManager.list(tx, user.id);
       const chosen = [...new Set(revokeSessionIds)];
       if (!chosen.length || chosen.some((id) => !sessions.some((item) => item.id === id)))
@@ -253,6 +259,31 @@ export class AuthService {
     }
   }
 
+  async notifyCredentialsRevoked(userId: string, organizationId: string) {
+    await this.invalidateAuthCache(userId);
+    await this.publishSessionRevocation(userId, organizationId);
+  }
+
+  async notifyOrganizationRevoked(organizationId: string) {
+    try {
+      await this.events?.revokeOrganization(organizationId);
+    } catch {
+      /* The periodic socket identity check is still authoritative. */
+    }
+    try {
+      await this.redis?.publish(
+        REALTIME_CHANNEL,
+        JSON.stringify({
+          organizationId,
+          event: 'auth:organization-revoked',
+          payload: {},
+        }),
+      );
+    } catch {
+      /* Every request still checks the current organization in DB. */
+    }
+  }
+
   /** Chặn Gmail dot-trick / +alias: mỗi email chuẩn hóa chỉ 1 tài khoản */
   private async assertEmailAvailable(rawEmail: string) {
     const email = rawEmail.toLowerCase().trim();
@@ -271,38 +302,13 @@ export class AuthService {
     return { email, emailNormalized };
   }
 
-  async register(dto: RegisterDto, meta?: { ip?: string; userAgent?: string }) {
-    if (dto.invitationId) throw new BadRequestException('Đăng ký cộng tác phải xác minh OTP');
-    // Giữ endpoint cũ cho tương thích nội bộ/test — tạo user trực tiếp.
-    // UI đăng ký dùng sendRegistrationOtp + verifyRegistrationOtp.
-    const { email, emailNormalized } = await this.assertEmailAvailable(dto.email);
-
-    const slug = dto.organizationSlug ?? slugify(dto.organizationName);
-    if (await this.prisma.organization.findUnique({ where: { slug } })) {
-      throw new ConflictException('Slug organization đã tồn tại');
-    }
-
-    const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
-    const result = await this.createRegisteredUser({
-      email,
-      emailNormalized,
-      passwordHash,
-      name: dto.name.trim(),
-      organizationName: dto.organizationName.trim(),
-      organizationSlug: slug,
+  async register(_dto: RegisterDto, _meta?: { ip?: string; userAgent?: string }): Promise<never> {
+    // Keep the legacy route fail-closed in every environment. Only OTP verification
+    // or a verified Google identity may create an authenticated registration.
+    throw new ForbiddenException({
+      code: 'REGISTRATION_OTP_REQUIRED',
+      message: 'Vui lòng gửi và xác minh OTP để hoàn tất đăng ký.',
     });
-
-    const tokens = await this.issueTokens(result, meta);
-    await this.audit.log({
-      organizationId: result.organizationId,
-      userId: result.id,
-      action: 'AUTH_REGISTER',
-      entityType: 'USER',
-      entityId: result.id,
-      ipAddress: meta?.ip,
-    });
-
-    return { ...tokens, user: await this.getCurrentUser(result.id) };
   }
 
   /** Bước 1: gửi OTP 6 số — chưa tạo User/Organization */
@@ -311,14 +317,14 @@ export class AuthService {
     meta?: { ip?: string; userAgent?: string; referralCode?: string },
   ) {
     const { email } = await this.assertEmailAvailable(dto.email);
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `reg-otp:email:${email}`,
       OTP_SEND_EMAIL_LIMIT,
       LOGIN_WINDOW_MS,
       'Quá nhiều lần gửi OTP cho email này. Thử lại sau 15 phút.',
     );
     if (meta?.ip) {
-      this.rateLimit.assertWithinLimit(
+      await this.rateLimit.assertWithinLimit(
         `reg-otp:ip:${meta.ip}`,
         OTP_SEND_IP_LIMIT,
         LOGIN_WINDOW_MS,
@@ -389,7 +395,7 @@ export class AuthService {
   /** Gửi lại OTP (cùng payload đăng ký, mã cũ bị vô hiệu) */
   async resendRegistrationOtp(registrationId: string, meta?: { ip?: string }) {
     if (meta?.ip) {
-      this.rateLimit.assertWithinLimit(
+      await this.rateLimit.assertWithinLimit(
         `reg-otp:ip:${meta.ip}`,
         OTP_SEND_IP_LIMIT,
         LOGIN_WINDOW_MS,
@@ -405,7 +411,7 @@ export class AuthService {
       throw new BadRequestException('Mã OTP đã hết hạn. Vui lòng đăng ký lại.');
     }
 
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `reg-otp:email:${prev.email}`,
       OTP_SEND_EMAIL_LIMIT,
       LOGIN_WINDOW_MS,
@@ -464,7 +470,7 @@ export class AuthService {
     meta?: { ip?: string; userAgent?: string },
   ) {
     if (meta?.ip) {
-      this.rateLimit.assertWithinLimit(
+      await this.rateLimit.assertWithinLimit(
         `reg-otp-verify:ip:${meta.ip}`,
         OTP_VERIFY_IP_LIMIT,
         LOGIN_WINDOW_MS,
@@ -667,14 +673,14 @@ export class AuthService {
 
   async login(dto: LoginDto, meta?: { ip?: string; userAgent?: string }) {
     const emailKey = dto.email.toLowerCase().trim();
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `login:email:${emailKey}`,
       MAX_LOGIN_FAILURES,
       LOGIN_WINDOW_MS,
       'Quá nhiều lần đăng nhập sai. Thử lại sau 15 phút.',
     );
     if (meta?.ip) {
-      this.rateLimit.assertWithinLimit(
+      await this.rateLimit.assertWithinLimit(
         `login:ip:${meta.ip}`,
         MAX_LOGIN_FAILURES * 3,
         LOGIN_WINDOW_MS,
@@ -743,14 +749,14 @@ export class AuthService {
     meta?: { ip?: string; userAgent?: string; referralCode?: string; invitationId?: string },
   ) {
     if (meta?.ip) {
-      this.rateLimit.assertWithinLimit(
+      await this.rateLimit.assertWithinLimit(
         `google:ip:${meta.ip}`,
         MAX_GOOGLE_ATTEMPTS,
         GOOGLE_WINDOW_MS,
         'Quá nhiều lần đăng nhập Google. Thử lại sau 15 phút.',
       );
     }
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `google:token:${hashToken(idToken).slice(0, 24)}`,
       5,
       GOOGLE_WINDOW_MS,
@@ -770,6 +776,13 @@ export class AuthService {
     if (user) {
       if (!user.isActive) {
         throw new UnauthorizedException('Tài khoản đã bị khóa');
+      }
+
+      if (user.passwordHash && !user.googleSub && !user.emailVerifiedAt) {
+        throw new ForbiddenException({
+          code: 'EMAIL_VERIFICATION_REQUIRED',
+          message: 'Xác minh email của tài khoản hiện có trước khi liên kết Google.',
+        });
       }
 
       // googleSub thuộc user khác cùng email? (race / conflict)
@@ -1021,21 +1034,24 @@ export class AuthService {
     }
 
     const user = await this.prisma.user.findUnique({
-      where: { id: payload.sub },
+      where: { id: payload.sub, ...AUTH_ACTIVE_IDENTITY_WHERE },
       include: { organization: true, role: true },
     });
-    if (!user || !user.isActive || user.deletedAt) {
+    if (!user || !user.isActive || user.deletedAt || !user.organization.isActive) {
       throw new UnauthorizedException('Tài khoản không hợp lệ');
     }
 
     if (meta?.ip) {
-      this.rateLimit.assertWithinLimit(`auth:refresh:ip:${meta.ip}`, 120, 60_000);
+      await this.rateLimit.assertWithinLimit(`auth:refresh:ip:${meta.ip}`, 120, 60_000);
     }
 
     const tokenHash = hashToken(refreshToken);
     const { tokens, previousSessionId } = await this.prisma
       .$transaction(async (tx) => {
         await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${user.id}))`);
+        await tx.$executeRaw(
+          Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${`auth-org:${user.organizationId}`}))`,
+        );
         const rotated = await tx.authSession.updateMany({
           where: {
             id: payload.sid,
@@ -1170,7 +1186,7 @@ export class AuthService {
 
   async forgotPassword(email: string, ip?: string) {
     const normalized = email.toLowerCase().trim();
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `forgot:${normalized}`,
       3,
       60 * 60 * 1000,
@@ -1292,7 +1308,7 @@ export class AuthService {
       return { message: 'Email đã được xác minh' };
     }
 
-    this.rateLimit.assertWithinLimit(`verify-resend:${userId}`, 3, 3600_000);
+    await this.rateLimit.assertWithinLimit(`verify-resend:${userId}`, 3, 3600_000);
 
     const raw = randomBytes(32).toString('hex');
     await this.prisma.authToken.create({
@@ -1500,13 +1516,15 @@ export class AuthService {
       rotationRootId?: string;
       passwordVerifiedHash?: string;
     },
-    db: Pick<PrismaService, 'authSession' | '$executeRaw'> | Prisma.TransactionClient = this.prisma,
+    db:
+      Pick<PrismaService, 'authSession' | '$executeRaw' | 'user'> | Prisma.TransactionClient = this
+      .prisma,
   ): Promise<{ accessToken: string; refreshToken: string }> {
     if (db === this.prisma) {
       const result = await this.prisma.$transaction(async (tx) => {
         await this.sessionManager.lock(tx, user.id);
         const fresh = await tx.user.findFirst({
-          where: { id: user.id, isActive: true, deletedAt: null, organization: { isActive: true } },
+          where: { id: user.id, ...AUTH_ACTIVE_IDENTITY_WHERE },
           select: { id: true, passwordHash: true },
         });
         if (!fresh) throw new UnauthorizedException('Tài khoản không còn hoạt động');
@@ -1524,6 +1542,19 @@ export class AuthService {
         void this.mail.sendLoginAlert(user.email, meta?.userAgent).catch(() => undefined);
       return result.tokens;
     }
+    // Serialize issuance with organization locks, including refresh transactions.
+    await db.$executeRaw(
+      Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${`auth-org:${user.organizationId}`}))`,
+    );
+    const active = await db.user.findFirst({
+      where: {
+        id: user.id,
+        organizationId: user.organizationId,
+        ...AUTH_ACTIVE_IDENTITY_WHERE,
+      },
+      select: { id: true },
+    });
+    if (!active) throw new UnauthorizedException('Tài khoản hoặc tổ chức không còn hoạt động');
     if (meta?.rotationRootId) {
       const items = await this.sessionManager.list(db as Prisma.TransactionClient, user.id);
       const limit = await this.sessionManager.limit(

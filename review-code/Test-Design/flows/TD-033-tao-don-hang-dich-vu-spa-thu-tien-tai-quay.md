@@ -1,8 +1,8 @@
 # Test design FLOW-033: Tạo Đơn hàng Dịch vụ Spa & Thu tiền tại Quầy (Service Orders)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -191,12 +191,12 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-075adb577191` | `GET /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 41) |
-| `OP-749eb6092557` | `POST /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 48) |
-| `OP-6fe00b38636a` | `POST /api/v1/finance/orders/:id/cancel` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 55) |
-| `OP-f2f803dee66d` | `GET /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 62) |
-| `OP-522625d220a9` | `POST /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 69) |
-| `OP-60320b6aa361` | `POST /api/v1/finance/payments/:id/refund` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 76) |
+| `OP-075adb577191` | `GET /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 48) |
+| `OP-749eb6092557` | `POST /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 55) |
+| `OP-6fe00b38636a` | `POST /api/v1/finance/orders/:id/cancel` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 62) |
+| `OP-f2f803dee66d` | `GET /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 69) |
+| `OP-522625d220a9` | `POST /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 76) |
+| `OP-60320b6aa361` | `POST /api/v1/finance/payments/:id/refund` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 83) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

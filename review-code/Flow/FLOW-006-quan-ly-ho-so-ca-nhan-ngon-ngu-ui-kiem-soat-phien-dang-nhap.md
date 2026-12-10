@@ -52,16 +52,22 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/auth/logout` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L206) |
-| `POST /api/v1/auth/logout-all` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L220) |
-| `POST /api/v1/auth/change-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L253) |
-| `GET /api/v1/auth/me` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L269) |
-| `PATCH /api/v1/auth/locale` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L275) |
+| `POST /api/v1/auth/logout` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L203) |
+| `POST /api/v1/auth/logout-all` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L217) |
+| `POST /api/v1/auth/change-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L250) |
+| `GET /api/v1/auth/me` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L266) |
+| `PATCH /api/v1/auth/locale` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L272) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-006](../Test-Design/flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

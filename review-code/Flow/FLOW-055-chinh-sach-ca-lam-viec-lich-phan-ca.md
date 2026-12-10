@@ -58,18 +58,24 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `POST /api/v1/hrm/shift-assignments/bulk` | [apps/api/src/hrm/hrm-shift-assignments.controller.ts](../../apps/api/src/hrm/hrm-shift-assignments.controller.ts#L60) |
 | `PATCH /api/v1/hrm/shift-assignments/:id` | [apps/api/src/hrm/hrm-shift-assignments.controller.ts](../../apps/api/src/hrm/hrm-shift-assignments.controller.ts#L75) |
 | `DELETE /api/v1/hrm/shift-assignments/:id` | [apps/api/src/hrm/hrm-shift-assignments.controller.ts](../../apps/api/src/hrm/hrm-shift-assignments.controller.ts#L91) |
-| `GET /api/v1/hrm/shift-policies` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L30) |
-| `POST /api/v1/hrm/shift-policies` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L43) |
-| `GET /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L58) |
-| `PATCH /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L64) |
-| `POST /api/v1/hrm/shift-policies/:id/deactivate` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L80) |
-| `POST /api/v1/hrm/shift-policies/:id/activate` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L95) |
-| `DELETE /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L110) |
+| `GET /api/v1/hrm/shift-policies` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L27) |
+| `POST /api/v1/hrm/shift-policies` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L40) |
+| `GET /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L55) |
+| `PATCH /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L61) |
+| `POST /api/v1/hrm/shift-policies/:id/deactivate` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L77) |
+| `POST /api/v1/hrm/shift-policies/:id/activate` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L92) |
+| `DELETE /api/v1/hrm/shift-policies/:id` | [apps/api/src/hrm/hrm-shift-policies.controller.ts](../../apps/api/src/hrm/hrm-shift-policies.controller.ts#L103) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-055](../Test-Design/flows/TD-055-chinh-sach-ca-lam-viec-lich-phan-ca.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

@@ -1,8 +1,8 @@
 # Test design FLOW-057: Khởi tạo Dự án, Bảng Kanban, Giao việc & Hiển thị Thành viên (`WorkProject` / `WorkTask`)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-057-khoi-tao-du-an-bang-kanban-giao-viec-hien-thi-thanh-vien.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-057-khoi-tao-du-an-bang-kanban-giao-viec-hien-thi-thanh-vien.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -219,22 +219,22 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-3cde0b1e5419` | `GET /api/v1/work-management/projects` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 97) |
-| `OP-cf6597a546eb` | `GET /api/v1/work-management/projects/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 107) |
-| `OP-6323741cb9e8` | `POST /api/v1/work-management/projects` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 113) |
-| `OP-b7fd5b1b7490` | `PATCH /api/v1/work-management/projects/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 119) |
-| `OP-cf68d36e45be` | `GET /api/v1/work-management/projects/:id/documents` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 129) |
-| `OP-21bea0a2df07` | `POST /api/v1/work-management/projects/:id/documents` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 135) |
-| `OP-f2e153ed4dc1` | `GET /api/v1/work-management/tasks` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 146) |
-| `OP-df169ff01f68` | `GET /api/v1/work-management/tasks/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 152) |
-| `OP-f85433a934e8` | `GET /api/v1/work-management/task-pages` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 158) |
-| `OP-5890f9888627` | `POST /api/v1/work-management/tasks` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 164) |
-| `OP-ba060716e77f` | `PATCH /api/v1/work-management/tasks/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 170) |
-| `OP-950996f31c97` | `POST /api/v1/work-management/tasks/:id/copy` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 186) |
-| `OP-7ce84bba7fc5` | `POST /api/v1/work-management/tasks/:id/archive` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 192) |
-| `OP-bc33fe1d002e` | `POST /api/v1/work-management/tasks/:id/unarchive` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 198) |
-| `OP-c5dee394b060` | `DELETE /api/v1/work-management/tasks/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 204) |
-| `OP-7e65c68cf784` | `PATCH /api/v1/work-management/columns/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 375) |
+| `OP-3cde0b1e5419` | `GET /api/v1/work-management/projects` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 123) |
+| `OP-cf6597a546eb` | `GET /api/v1/work-management/projects/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 133) |
+| `OP-6323741cb9e8` | `POST /api/v1/work-management/projects` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 139) |
+| `OP-b7fd5b1b7490` | `PATCH /api/v1/work-management/projects/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 145) |
+| `OP-cf68d36e45be` | `GET /api/v1/work-management/projects/:id/documents` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 155) |
+| `OP-21bea0a2df07` | `POST /api/v1/work-management/projects/:id/documents` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 161) |
+| `OP-f2e153ed4dc1` | `GET /api/v1/work-management/tasks` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 172) |
+| `OP-df169ff01f68` | `GET /api/v1/work-management/tasks/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 178) |
+| `OP-f85433a934e8` | `GET /api/v1/work-management/task-pages` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 184) |
+| `OP-5890f9888627` | `POST /api/v1/work-management/tasks` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 190) |
+| `OP-ba060716e77f` | `PATCH /api/v1/work-management/tasks/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 196) |
+| `OP-950996f31c97` | `POST /api/v1/work-management/tasks/:id/copy` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 212) |
+| `OP-7ce84bba7fc5` | `POST /api/v1/work-management/tasks/:id/archive` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 218) |
+| `OP-bc33fe1d002e` | `POST /api/v1/work-management/tasks/:id/unarchive` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 224) |
+| `OP-c5dee394b060` | `DELETE /api/v1/work-management/tasks/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 230) |
+| `OP-7e65c68cf784` | `PATCH /api/v1/work-management/columns/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 401) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

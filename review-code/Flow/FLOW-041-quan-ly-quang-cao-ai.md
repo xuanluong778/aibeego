@@ -65,41 +65,41 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/ai-ads-manager/google/oauth/start` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L79) |
 | `GET /api/v1/ai-ads-manager/google/customers` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L85) |
 | `POST /api/v1/ai-ads-manager/google/customer` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L91) |
-| `GET /api/v1/ai-ads-manager/google/accounts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L104) |
-| `POST /api/v1/ai-ads-manager/google/accounts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L110) |
-| `POST /api/v1/ai-ads-manager/google/sync` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L119) |
-| `POST /api/v1/ai-ads-manager/connections/google` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L126) |
-| `POST /api/v1/ai-ads-manager/connections/gmail` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L132) |
-| `DELETE /api/v1/ai-ads-manager/connections/:provider` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L138) |
-| `POST /api/v1/ai-ads-manager/sync` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L144) |
-| `GET /api/v1/ai-ads-manager/sync-jobs` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L150) |
-| `GET /api/v1/ai-ads-manager/sync-jobs/:jobId` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L156) |
-| `GET /api/v1/ai-ads-manager/campaigns` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L162) |
-| `GET /api/v1/ai-ads-manager/settings` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L172) |
-| `PATCH /api/v1/ai-ads-manager/settings/auto-mode` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L178) |
-| `PATCH /api/v1/ai-ads-manager/settings/emergency-stop` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L184) |
-| `GET /api/v1/ai-ads-manager/rules` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L190) |
-| `POST /api/v1/ai-ads-manager/rules` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L196) |
-| `PATCH /api/v1/ai-ads-manager/rules/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L202) |
-| `DELETE /api/v1/ai-ads-manager/rules/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L212) |
-| `POST /api/v1/ai-ads-manager/campaigns/pause` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L218) |
-| `POST /api/v1/ai-ads-manager/campaigns/enable` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L224) |
-| `POST /api/v1/ai-ads-manager/campaigns/optimize` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L230) |
-| `GET /api/v1/ai-ads-manager/logs` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L236) |
-| `GET /api/v1/ai-ads-manager/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L242) |
-| `POST /api/v1/ai-ads-manager/drafts/generate` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L249) |
-| `POST /api/v1/ai-ads-manager/drafts/publish` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L255) |
-| `GET /api/v1/ai-ads-manager/google/campaign-builder/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L261) |
-| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L267) |
-| `GET /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L276) |
-| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/preview` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L282) |
-| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/preflight` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L288) |
-| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/approve` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L294) |
-| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/deploy` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L304) |
-| `GET /api/v1/ai-ads-manager/google/campaign-builder/deployments/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L310) |
-| `POST /api/v1/ai-ads-manager/google/campaign-builder/deployments/:id/retry` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L316) |
-| `GET /api/v1/ai-ads-manager/google/autopilot/config` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L322) |
-| `POST /api/v1/ai-ads-manager/google/autopilot/config` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L328) |
+| `GET /api/v1/ai-ads-manager/google/accounts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L101) |
+| `POST /api/v1/ai-ads-manager/google/accounts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L107) |
+| `POST /api/v1/ai-ads-manager/google/sync` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L113) |
+| `POST /api/v1/ai-ads-manager/connections/google` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L120) |
+| `POST /api/v1/ai-ads-manager/connections/gmail` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L126) |
+| `DELETE /api/v1/ai-ads-manager/connections/:provider` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L132) |
+| `POST /api/v1/ai-ads-manager/sync` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L138) |
+| `GET /api/v1/ai-ads-manager/sync-jobs` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L144) |
+| `GET /api/v1/ai-ads-manager/sync-jobs/:jobId` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L150) |
+| `GET /api/v1/ai-ads-manager/campaigns` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L156) |
+| `GET /api/v1/ai-ads-manager/settings` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L166) |
+| `PATCH /api/v1/ai-ads-manager/settings/auto-mode` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L172) |
+| `PATCH /api/v1/ai-ads-manager/settings/emergency-stop` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L178) |
+| `GET /api/v1/ai-ads-manager/rules` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L184) |
+| `POST /api/v1/ai-ads-manager/rules` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L190) |
+| `PATCH /api/v1/ai-ads-manager/rules/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L196) |
+| `DELETE /api/v1/ai-ads-manager/rules/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L206) |
+| `POST /api/v1/ai-ads-manager/campaigns/pause` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L212) |
+| `POST /api/v1/ai-ads-manager/campaigns/enable` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L218) |
+| `POST /api/v1/ai-ads-manager/campaigns/optimize` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L224) |
+| `GET /api/v1/ai-ads-manager/logs` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L230) |
+| `GET /api/v1/ai-ads-manager/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L236) |
+| `POST /api/v1/ai-ads-manager/drafts/generate` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L243) |
+| `POST /api/v1/ai-ads-manager/drafts/publish` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L249) |
+| `GET /api/v1/ai-ads-manager/google/campaign-builder/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L255) |
+| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L261) |
+| `GET /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L270) |
+| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/preview` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L276) |
+| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/preflight` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L282) |
+| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/approve` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L288) |
+| `POST /api/v1/ai-ads-manager/google/campaign-builder/drafts/:id/deploy` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L298) |
+| `GET /api/v1/ai-ads-manager/google/campaign-builder/deployments/:id` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L304) |
+| `POST /api/v1/ai-ads-manager/google/campaign-builder/deployments/:id/retry` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L310) |
+| `GET /api/v1/ai-ads-manager/google/autopilot/config` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L316) |
+| `POST /api/v1/ai-ads-manager/google/autopilot/config` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L325) |
 | `GET /api/v1/ai-ads-manager/google/autopilot/proposals` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L334) |
 | `GET /api/v1/ai-ads-manager/google/autopilot/actions` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L344) |
 | `POST /api/v1/ai-ads-manager/google/autopilot/proposals/:id/approve` | [apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts](../../apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts#L350) |
@@ -122,6 +122,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-041](../Test-Design/flows/TD-041-quan-ly-quang-cao-ai.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

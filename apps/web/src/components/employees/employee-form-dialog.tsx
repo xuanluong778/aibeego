@@ -22,6 +22,7 @@ import {
 import { EMPLOYEE_POSITION_OPTIONS, ROLE_OPTIONS, type EmployeeDetail } from '@/types/appointments';
 import type { EmployeeInput } from '@/hooks/use-employees';
 import { useCreateBranch } from '@/hooks/use-crm';
+import { useCurrentUser, hasPermission } from '@/hooks/use-auth';
 
 interface EmployeeFormDialogProps {
   open: boolean;
@@ -41,6 +42,8 @@ export function EmployeeFormDialog({
   isPending,
 }: EmployeeFormDialogProps) {
   const createBranch = useCreateBranch();
+  const { data: currentUser } = useCurrentUser();
+  const canManageBranches = hasPermission(currentUser, 'settings.manage');
   const [addBranchOpen, setAddBranchOpen] = useState(false);
   const [newBranchName, setNewBranchName] = useState('');
   const [form, setForm] = useState<EmployeeInput>(() => ({
@@ -182,6 +185,7 @@ export function EmployeeFormDialog({
                     size="icon"
                     className="shrink-0"
                     title="Thêm chi nhánh"
+                    disabled={!canManageBranches}
                     onClick={() => setAddBranchOpen(true)}
                   >
                     <Plus className="h-4 w-4" />
@@ -223,7 +227,7 @@ export function EmployeeFormDialog({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={addBranchOpen} onOpenChange={setAddBranchOpen}>
+      <Dialog open={canManageBranches && addBranchOpen} onOpenChange={setAddBranchOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Thêm chi nhánh</DialogTitle>

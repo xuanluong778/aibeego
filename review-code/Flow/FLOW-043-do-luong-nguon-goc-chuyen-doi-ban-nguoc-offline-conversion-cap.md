@@ -53,11 +53,11 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/attribution/dashboard` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L26) |
-| `GET /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L31) |
-| `POST /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L46) |
-| `GET /api/v1/attribution/offline-jobs` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L55) |
-| `POST /api/v1/attribution/offline-jobs/:id/retry` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L64) |
+| `GET /api/v1/attribution/dashboard` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L23) |
+| `GET /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L28) |
+| `POST /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L43) |
+| `GET /api/v1/attribution/offline-jobs` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L52) |
+| `POST /api/v1/attribution/offline-jobs/:id/retry` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L61) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -67,6 +67,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-043](../Test-Design/flows/TD-043-do-luong-nguon-goc-chuyen-doi-ban-nguoc-offline-conversion-cap.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

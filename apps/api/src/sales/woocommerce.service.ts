@@ -68,8 +68,8 @@ export class WooCommerceService {
     private readonly imports: ProductImportService,
     private readonly limits: RateLimitService,
   ) {}
-  private throttle(organizationId: string, operation: string, limit = 30) {
-    this.limits.assertWithinLimit(
+  private async throttle(organizationId: string, operation: string, limit = 30) {
+    await this.limits.assertWithinLimit(
       `woo:${organizationId}:${operation}`,
       limit,
       60000,
@@ -149,7 +149,7 @@ export class WooCommerceService {
     }
   }
   async connect(organizationId: string, dto: WooConnectionDto) {
-    this.throttle(organizationId, 'connect', 5);
+    await this.throttle(organizationId, 'connect', 5);
     const submittedUrl = normalizeWooWebsite(dto.websiteUrl);
     let websiteUrl = submittedUrl;
     try {
@@ -203,11 +203,11 @@ export class WooCommerceService {
     return fail('Website có quá nhiều danh mục (giới hạn 2.000). Chưa đọc đầy đủ danh mục.');
   }
   async categories(organizationId: string, id: string) {
-    this.throttle(organizationId, 'categories');
+    await this.throttle(organizationId, 'categories');
     return this.categoriesFor(await this.connection(organizationId, id));
   }
   async resolveCategory(organizationId: string, id: string, raw: string) {
-    this.throttle(organizationId, 'categories');
+    await this.throttle(organizationId, 'categories');
     const connection = await this.connection(organizationId, id);
     let url: URL;
     try {
@@ -238,7 +238,7 @@ export class WooCommerceService {
     return matches[0]!;
   }
   async browse(organizationId: string, id: string, page: number, categoryId?: number) {
-    this.throttle(organizationId, 'browse', 60);
+    await this.throttle(organizationId, 'browse', 60);
     const connection = await this.connection(organizationId, id);
     const response = await this.request(connection, 'products', {
       page,
@@ -270,7 +270,7 @@ export class WooCommerceService {
     };
   }
   async draft(organizationId: string, id: string, userId: string, dto: WooDraftDto) {
-    this.throttle(organizationId, 'draft', 10);
+    await this.throttle(organizationId, 'draft', 10);
     const connection = await this.connection(organizationId, id);
     const requestHash = createHash('sha256')
       .update(JSON.stringify([id, [...dto.productIds].sort((a, b) => a - b)]))

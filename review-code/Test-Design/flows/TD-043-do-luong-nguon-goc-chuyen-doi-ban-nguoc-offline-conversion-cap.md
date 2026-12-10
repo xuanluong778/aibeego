@@ -1,8 +1,8 @@
 # Test design FLOW-043: Đo lường Nguồn gốc Chuyển đổi (`Attribution`) & Bắn ngược `Offline Conversion CAPI`
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-043-do-luong-nguon-goc-chuyen-doi-ban-nguoc-offline-conversion-cap.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-043-do-luong-nguon-goc-chuyen-doi-ban-nguoc-offline-conversion-cap.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -191,11 +191,11 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-07600ee2579e` | `GET /api/v1/attribution/dashboard` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 26) |
-| `OP-7ac905e1d046` | `GET /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 31) |
-| `OP-0cf7e6976dac` | `POST /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 46) |
-| `OP-531b72db12a2` | `GET /api/v1/attribution/offline-jobs` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 55) |
-| `OP-0d8cc108619d` | `POST /api/v1/attribution/offline-jobs/:id/retry` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 64) |
+| `OP-07600ee2579e` | `GET /api/v1/attribution/dashboard` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 23) |
+| `OP-7ac905e1d046` | `GET /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 28) |
+| `OP-0cf7e6976dac` | `POST /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 43) |
+| `OP-531b72db12a2` | `GET /api/v1/attribution/offline-jobs` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 52) |
+| `OP-0d8cc108619d` | `POST /api/v1/attribution/offline-jobs/:id/retry` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 61) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

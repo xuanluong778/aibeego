@@ -36,6 +36,8 @@ Người đăng nhập, chủ tài khoản đang quản lý thiết bị.
 - Cần đọc giới hạn từ chính sách hiện hành, kể cả tài khoản cộng tác nhận chính sách từ workspace tài trợ; Super Admin `FULL` có nhánh miễn giới hạn.
 - Kịch bản cần kiểm thử: còn chỗ; đầy và chọn đủ phiên; challenge hết hạn/dùng lại; ID phiên của người khác; hai thiết bị hoàn tất cùng lúc; refresh từ phiên đã thu hồi. Đây là checklist, chưa chạy trong lần cập nhật tài liệu này.
 
+Sau bản sửa bảo mật 5–9 ngày 10/12/2026, phiên không còn hợp lệ khi tổ chức hoặc Employee liên kết bị ngừng/TERMINATED. Luồng chọn thiết bị và refresh lấy khóa tổ chức trước khi thay session/cấp token; reset/offboard cũng vô hiệu login challenge cũ. Xem [báo cáo và flow kiểm thử 5–9](../SECURITY-FIXES-5-9-2026-12-10.md).
+
 ## 7. Luồng liên quan
 
 FLOW-004 cấp token; FLOW-006 quản lý đăng xuất; FLOW-064 cộng tác nhiều workspace. Xem [mục lục](./README.md).
@@ -51,14 +53,20 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/auth/sessions` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L159) |
-| `DELETE /api/v1/auth/sessions/:id` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L164) |
-| `POST /api/v1/auth/sessions/complete-login` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L169) |
+| `GET /api/v1/auth/sessions` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L160) |
+| `DELETE /api/v1/auth/sessions/:id` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L165) |
+| `POST /api/v1/auth/sessions/complete-login` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L170) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-063](../Test-Design/flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

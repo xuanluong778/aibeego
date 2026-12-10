@@ -1,8 +1,8 @@
 # Test design FLOW-062: Quản trị Siêu cấp Toàn sàn (`Platform Admin`): Tenant, Billing, Credit Costs & Jobs
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -199,7 +199,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-532fb25cbf61` | `GET /api/v1/admin/billing/trial-settings` | [apps/api/src/billing/billing.controller.ts](../../../apps/api/src/billing/billing.controller.ts) (dòng 195) |
 | `OP-6e5e3859862e` | `POST /api/v1/admin/billing/trial-settings` | [apps/api/src/billing/billing.controller.ts](../../../apps/api/src/billing/billing.controller.ts) (dòng 201) |
 | `OP-8eb8c95e4bc2` | `GET /api/v1/admin/credit-costs` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../../apps/api/src/platform-admin/credit-costs-admin.controller.ts) (dòng 15) |
-| `OP-940bb334effe` | `PATCH /api/v1/admin/credit-costs/:featureCode` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../../apps/api/src/platform-admin/credit-costs-admin.controller.ts) (dòng 18) |
+| `OP-940bb334effe` | `PATCH /api/v1/admin/credit-costs/:featureCode` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../../apps/api/src/platform-admin/credit-costs-admin.controller.ts) (dòng 20) |
 | `OP-7da3a8b4dcf8` | `GET /api/v1/admin/overview` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../../apps/api/src/platform-admin/platform-admin.controller.ts) (dòng 39) |
 | `OP-af1a21fc9938` | `GET /api/v1/admin/organizations` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../../apps/api/src/platform-admin/platform-admin.controller.ts) (dòng 44) |
 | `OP-0e69822bbac9` | `GET /api/v1/admin/organizations/:id` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../../apps/api/src/platform-admin/platform-admin.controller.ts) (dòng 49) |

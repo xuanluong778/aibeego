@@ -1,8 +1,8 @@
 # Test design FLOW-063: Giới hạn phiên đăng nhập và chọn thiết bị cần đăng xuất
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-063-003](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-003) | P0 | ID phiên người khác | [TC-063-001](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-001) | Không ([]) |
 | [TC-063-004](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-004) | P0 | Hai thiết bị complete đồng thời | [TC-063-001](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-001) | Không ([]) |
 | [TC-063-005](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-005) | P1 | Gói tài trợ và miễn giới hạn | [TC-063-001](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-001) | Không ([]) |
+| [TC-063-101](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-101) | P0 | Refresh rotation không tăng số thiết bị | [TC-063-001](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-001) | Không ([]) |
 | [TC-063-900](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-063-001](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-001) | Không ([]) |
 
 <a id="tc-063-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-063-101"></a>
+
+## TC-063-101 — Refresh rotation không tăng số thiết bị
+
+- **Phụ thuộc nghiệp vụ**: [TC-063-001](../flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md#tc-063-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Một user có một rotation root và limit cho ít nhất một thiết bị
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING.
+- **Isolation**: `runId/workerId/TC-063-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/auth/auth-sessions.service.ts](../../../apps/api/src/auth/auth-sessions.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Refresh ba lần; lấy sessions và thử login thiết bị mới tại quota
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Chuỗi rotation được tính theo chính sách session thực tế, không coi mỗi refresh là thiết bị mới; không dùng số dòng session lịch sử làm active device count
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-063-900"></a>
 
 ## TC-063-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,9 +222,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-8d576d7c0e6d` | `GET /api/v1/auth/sessions` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 159) |
-| `OP-3b53420871da` | `DELETE /api/v1/auth/sessions/:id` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 164) |
-| `OP-1874fcac3695` | `POST /api/v1/auth/sessions/complete-login` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 169) |
+| `OP-8d576d7c0e6d` | `GET /api/v1/auth/sessions` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 160) |
+| `OP-3b53420871da` | `DELETE /api/v1/auth/sessions/:id` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 165) |
+| `OP-1874fcac3695` | `POST /api/v1/auth/sessions/complete-login` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 170) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

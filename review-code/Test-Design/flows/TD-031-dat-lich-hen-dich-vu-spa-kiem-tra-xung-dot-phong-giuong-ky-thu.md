@@ -1,8 +1,8 @@
 # Test design FLOW-031: Đặt Lịch Hẹn Dịch vụ Spa & Kiểm tra Xung đột Phòng/Giường/Kỹ thuật viên
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-031-003](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-003) | P1 | Biên thời gian kề nhau | [TC-031-001](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-001) | Không ([]) |
 | [TC-031-004](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-004) | P0 | ID và duration sai | [TC-031-001](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-001) | Không ([]) |
 | [TC-031-005](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-005) | P1 | Hai lịch cùng lúc | [TC-031-001](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-001) | Không ([]) |
+| [TC-031-101](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-101) | P1 | Các liên kết optional không bị test ép bắt buộc | [TC-031-001](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-001) | Không ([]) |
 | [TC-031-900](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-031-001](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-001) | Không ([]) |
 
 <a id="tc-031-001"></a>
@@ -153,6 +154,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 - Không double-book trái contract; calendar/counts đúng kết quả lưu
 - Không thay đổi records, ví, queue, file, cache hoặc session của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-031-101"></a>
+
+## TC-031-101 — Các liên kết optional không bị test ép bắt buộc
+
+- **Phụ thuộc nghiệp vụ**: [TC-031-001](../flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md#tc-031-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Body tối thiểu hợp lệ theo DTO; biến thể thêm/bỏ từng customerId/leadId/service/resource optional
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-CATALOG, FX-CRM, FX-APPOINTMENT.
+- **Isolation**: `runId/workerId/TC-031-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: EP (Phân vùng tương đương), DT (Bảng quyết định).
+- **Nguồn đối chiếu**: [apps/api/src/appointments/dto/appointment.dto.ts](../../../apps/api/src/appointments/dto/appointment.dto.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Create lịch trong slot riêng của từng invocation
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Body hợp lệ được xử lý đúng DTO; không tự đòi phòng/giường/lead nếu source không bắt buộc; ID được cung cấp vẫn phải đúng tenant
+- Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
 

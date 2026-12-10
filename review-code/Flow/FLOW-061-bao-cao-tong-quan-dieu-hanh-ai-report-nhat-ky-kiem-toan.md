@@ -54,7 +54,7 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | --- | --- |
 | `GET /api/v1/hrm/audit` | [apps/api/src/hrm/hrm-audit.controller.ts](../../apps/api/src/hrm/hrm-audit.controller.ts#L15) |
 | `GET /api/v1/landing-pages/overview` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L76) |
-| `GET /api/v1/landing-pages/analytics` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L97) |
+| `GET /api/v1/landing-pages/analytics` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L94) |
 | `GET /api/v1/sales/reports/summary` | [apps/api/src/sales/sales.controller.ts](../../apps/api/src/sales/sales.controller.ts#L85) |
 | `GET /api/v1/sales/reports/export.csv` | [apps/api/src/sales/sales.controller.ts](../../apps/api/src/sales/sales.controller.ts#L92) |
 
@@ -66,6 +66,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-061](../Test-Design/flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

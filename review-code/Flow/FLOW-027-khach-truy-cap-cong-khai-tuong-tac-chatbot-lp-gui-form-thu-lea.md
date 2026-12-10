@@ -38,6 +38,8 @@ Phân biệt trang live, preview token và template assets. Gửi form/chatbot c
 
 * Public CORS policy cho domain/subdomain hợp lệ, rate limit chống spam form/chat, chống XSS dữ liệu nhập.
 
+Sau bản sửa bảo mật 5–9 ngày 10/12/2026, lead/tracking dùng cùng bộ phân giải trang không mơ hồ với HTML/cache scope. Client gắn organizationId từ payload vào lead/event/chatbot để giữ đúng tổ chức khi có trang khác publish cùng slug. Xem [báo cáo và flow kiểm thử 5–9](../SECURITY-FIXES-5-9-2026-12-10.md).
+
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
 * **Kích hoạt / Mở khóa**: FLOW-028 (Tiếp nhận Lead CRM), FLOW-043 (Attribution)
@@ -53,17 +55,23 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/landing-pages/public/:slug` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L84) |
-| `POST /api/v1/landing-pages/public/:slug/lead` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L94) |
-| `GET /api/v1/landing-pages/public/:slug/chatbot/config` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L105) |
-| `POST /api/v1/landing-pages/public/:slug/chatbot/message` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L117) |
-| `POST /api/v1/landing-pages/public/:slug/chatbot/lead` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L138) |
-| `POST /api/v1/landing-pages/public/:slug/events` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L166) |
+| `GET /api/v1/landing-pages/public/:slug` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L102) |
+| `POST /api/v1/landing-pages/public/:slug/lead` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L116) |
+| `GET /api/v1/landing-pages/public/:slug/chatbot/config` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L127) |
+| `POST /api/v1/landing-pages/public/:slug/chatbot/message` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L139) |
+| `POST /api/v1/landing-pages/public/:slug/chatbot/lead` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L160) |
+| `POST /api/v1/landing-pages/public/:slug/events` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L188) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-027](../Test-Design/flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

@@ -1,8 +1,8 @@
 # Test design FLOW-013: Kết nối Meta Fanpage, Facebook OAuth & Webhook Tin nhắn
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-013-ket-noi-meta-fanpage-facebook-oauth-webhook-tin-nhan.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-013-ket-noi-meta-fanpage-facebook-oauth-webhook-tin-nhan.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -198,22 +198,22 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-36a1a90dc36b` | `GET /api/v1/auto-post/facebook/oauth/callback` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 173) |
 | `OP-43aba3dccefd` | `POST /api/v1/auto-post/facebook/disconnect` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 184) |
 | `OP-ae034bdc9dfe` | `GET /api/v1/auto-post/facebook/pages/:fanpageId/details` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 195) |
-| `OP-6cbed04616d7` | `POST /api/v1/auto-post/facebook/pages/:fanpageId/sync` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 214) |
-| `OP-3bfd135ae4ac` | `DELETE /api/v1/auto-post/facebook/pages/:fanpageId` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 222) |
-| `OP-897a70a24fe6` | `POST /api/v1/auto-post/facebook/pages/refresh` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 232) |
-| `OP-d203f0b9da85` | `GET /api/v1/auto-post/facebook/oauth/pages` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 240) |
-| `OP-1f9adb38ffcf` | `POST /api/v1/auto-post/facebook/oauth/select` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 247) |
-| `OP-bcbbc290f516` | `POST /api/v1/auto-post/facebook/deauthorize` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 269) |
-| `OP-8788a0a71cd8` | `POST /api/v1/auto-post/facebook/data-deletion` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 288) |
-| `OP-95ba4f55e6db` | `GET /api/v1/auto-post/facebook/data-deletion/status/:code` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 304) |
-| `OP-bb26241076c8` | `GET /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 266) |
-| `OP-209f1cb5100d` | `GET /api/v1/chatbot-cskh/facebook/webhook-status` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 273) |
-| `OP-c2effb550e5d` | `POST /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 284) |
-| `OP-a1425d96e316` | `POST /api/v1/chatbot-cskh/facebook/pages/sync-messaging` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 291) |
-| `OP-ae33c5f3d6b1` | `DELETE /api/v1/chatbot-cskh/facebook/pages/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 298) |
+| `OP-6cbed04616d7` | `POST /api/v1/auto-post/facebook/pages/:fanpageId/sync` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 213) |
+| `OP-3bfd135ae4ac` | `DELETE /api/v1/auto-post/facebook/pages/:fanpageId` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 221) |
+| `OP-897a70a24fe6` | `POST /api/v1/auto-post/facebook/pages/refresh` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 228) |
+| `OP-d203f0b9da85` | `GET /api/v1/auto-post/facebook/oauth/pages` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 236) |
+| `OP-1f9adb38ffcf` | `POST /api/v1/auto-post/facebook/oauth/select` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 243) |
+| `OP-bcbbc290f516` | `POST /api/v1/auto-post/facebook/deauthorize` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 268) |
+| `OP-8788a0a71cd8` | `POST /api/v1/auto-post/facebook/data-deletion` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 284) |
+| `OP-95ba4f55e6db` | `GET /api/v1/auto-post/facebook/data-deletion/status/:code` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 297) |
+| `OP-bb26241076c8` | `GET /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 259) |
+| `OP-209f1cb5100d` | `GET /api/v1/chatbot-cskh/facebook/webhook-status` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 266) |
+| `OP-c2effb550e5d` | `POST /api/v1/chatbot-cskh/facebook/pages` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 277) |
+| `OP-a1425d96e316` | `POST /api/v1/chatbot-cskh/facebook/pages/sync-messaging` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 284) |
+| `OP-ae33c5f3d6b1` | `DELETE /api/v1/chatbot-cskh/facebook/pages/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 291) |
 | `OP-45ec8762b0d4` | `GET /api/v1/chatbot-cskh/facebook/webhook/info` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 37) |
-| `OP-d96ee6f1c115` | `GET /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 56) |
-| `OP-2765c8aaa2da` | `POST /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 66) |
+| `OP-d96ee6f1c115` | `GET /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 51) |
+| `OP-2765c8aaa2da` | `POST /api/v1/chatbot-cskh/facebook/webhook` | [apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts) (dòng 61) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

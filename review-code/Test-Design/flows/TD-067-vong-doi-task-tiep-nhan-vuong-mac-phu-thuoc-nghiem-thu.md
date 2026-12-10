@@ -1,8 +1,8 @@
 # Test design FLOW-067: Tiếp nhận, vướng mắc, phụ thuộc và nghiệm thu công việc
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -23,6 +23,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-067-005](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-005) | P0 | Checklist gate và kéo thả | [TC-067-001](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-001) | Không ([]) |
 | [TC-067-006](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-006) | P0 | Hai reviewer và trạng thái sai | [TC-067-001](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-001) | Không ([]) |
 | [TC-067-007](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-007) | P0 | Mở lại task và lưu trữ | [TC-067-001](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-001) | Không ([]) |
+| [TC-067-101](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-101) | P0 | Vòng yêu cầu sửa rồi duyệt lại | [TC-067-001](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-001) | Không ([]) |
 | [TC-067-900](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-067-001](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-001) | Không ([]) |
 
 <a id="tc-067-001"></a>
@@ -214,6 +215,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-067-101"></a>
+
+## TC-067-101 — Vòng yêu cầu sửa rồi duyệt lại
+
+- **Phụ thuộc nghiệp vụ**: [TC-067-001](../flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md#tc-067-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Task PENDING_REVIEW revisionCount r; checklist hoàn tất và quyền hợp lệ
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-WORKSPACE, FX-WORK.
+- **Isolation**: `runId/workerId/TC-067-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/work-management/work-lifecycle.service.ts](../../../apps/api/src/work-management/work-lifecycle.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. REQUEST_FIX có note; sửa; SUBMIT_REVIEW; APPROVE với version mới từng bước
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- NEEDS_FIX rồi PENDING_REVIEW rồi DONE; revisionCount chỉ tăng theo lần yêu cầu sửa; review events giữ đủ note/actor/version, không tăng vì retry bị conflict
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-067-900"></a>
 
 ## TC-067-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -247,14 +278,14 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-9092a779abd2` | `GET /api/v1/work-management/tasks/:id/workflow` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 84) |
-| `OP-b6300801314c` | `PATCH /api/v1/work-management/tasks/:id/workflow` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 89) |
-| `OP-e4aa592b4a94` | `POST /api/v1/work-management/tasks/:id/move` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 180) |
-| `OP-995538e4953c` | `POST /api/v1/work-management/tasks/:id/submit-review` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 233) |
-| `OP-b1d484ca25ab` | `POST /api/v1/work-management/tasks/:id/approve` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 243) |
-| `OP-464e649e8957` | `POST /api/v1/work-management/tasks/:id/request-fix` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 249) |
-| `OP-6182112011b2` | `GET /api/v1/work-management/tasks/:id/status-history` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 259) |
-| `OP-2bd73e906fe7` | `GET /api/v1/work-management/tasks/:id/review-events` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 265) |
+| `OP-9092a779abd2` | `GET /api/v1/work-management/tasks/:id/workflow` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 106) |
+| `OP-b6300801314c` | `PATCH /api/v1/work-management/tasks/:id/workflow` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 111) |
+| `OP-e4aa592b4a94` | `POST /api/v1/work-management/tasks/:id/move` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 206) |
+| `OP-995538e4953c` | `POST /api/v1/work-management/tasks/:id/submit-review` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 259) |
+| `OP-b1d484ca25ab` | `POST /api/v1/work-management/tasks/:id/approve` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 269) |
+| `OP-464e649e8957` | `POST /api/v1/work-management/tasks/:id/request-fix` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 275) |
+| `OP-6182112011b2` | `GET /api/v1/work-management/tasks/:id/status-history` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 285) |
+| `OP-2bd73e906fe7` | `GET /api/v1/work-management/tasks/:id/review-events` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 291) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
@@ -263,3 +294,4 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-E04-005](../SCENARIOS.md#tc-e04-005) | [TC-E04-004](../SCENARIOS.md#tc-e04-004) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
 | [TC-E04-007](../SCENARIOS.md#tc-e04-007) | [TC-E04-006](../SCENARIOS.md#tc-e04-006) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
 | [TC-E04-008](../SCENARIOS.md#tc-e04-008) | [TC-E04-007](../SCENARIOS.md#tc-e04-007) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E13-006](../SCENARIOS.md#tc-e13-006) | [TC-E13-005](../SCENARIOS.md#tc-e13-005) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

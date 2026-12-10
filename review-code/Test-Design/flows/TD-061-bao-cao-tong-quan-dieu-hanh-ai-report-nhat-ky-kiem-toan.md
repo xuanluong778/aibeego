@@ -1,8 +1,8 @@
 # Test design FLOW-061: Báo cáo Tổng quan Điều hành (BI Dashboard), AI Report & Nhật ký Kiểm toán
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -193,7 +193,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | --- | --- | --- |
 | `OP-7363bd3b83f3` | `GET /api/v1/hrm/audit` | [apps/api/src/hrm/hrm-audit.controller.ts](../../../apps/api/src/hrm/hrm-audit.controller.ts) (dòng 15) |
 | `OP-aaa03f505811` | `GET /api/v1/landing-pages/overview` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 76) |
-| `OP-5bf0c7d93446` | `GET /api/v1/landing-pages/analytics` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 97) |
+| `OP-5bf0c7d93446` | `GET /api/v1/landing-pages/analytics` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 94) |
 | `OP-9b34e2fba098` | `GET /api/v1/sales/reports/summary` | [apps/api/src/sales/sales.controller.ts](../../../apps/api/src/sales/sales.controller.ts) (dòng 85) |
 | `OP-6a2669e8e46f` | `GET /api/v1/sales/reports/export.csv` | [apps/api/src/sales/sales.controller.ts](../../../apps/api/src/sales/sales.controller.ts) (dòng 92) |
 

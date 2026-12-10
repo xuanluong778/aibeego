@@ -36,6 +36,8 @@
 
 * Chống leo thang đặc quyền (privilege escalation) và chống truy cập chéo tenant (`organizationId` mismatch).
 
+Sau bản sửa bảo mật 5–9 ngày 10/12/2026, rate limiter dùng Redis Lua có TTL, quota dùng chung và trần số bucket/lượt. Redis lỗi trả 503, không hạ sang local; chế độ local ngoài production cũng có cleanup/trần bộ nhớ. Các caller chờ quyết định quota trước bước ghi/gửi tiếp. Xem [báo cáo và flow kiểm thử 5–9](../SECURITY-FIXES-5-9-2026-12-10.md).
+
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
 * **Kích hoạt / Mở khóa**: FLOW-029 (Phân bổ Lead), FLOW-054 (Tạo tài khoản nhân viên)
@@ -60,6 +62,12 @@ Không có API độc lập được ánh xạ; xem các file nền tảng đư�
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-009](../Test-Design/flows/TD-009-phan-quyen-rbac-bao-ve-tai-nguyen-he-thong.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

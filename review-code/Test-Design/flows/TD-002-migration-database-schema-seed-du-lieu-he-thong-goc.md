@@ -1,8 +1,8 @@
 # Test design FLOW-002: Migration Database Schema & Seed Dữ liệu Hệ thống Gốc
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-002-migration-database-schema-seed-du-lieu-he-thong-goc.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-002-migration-database-schema-seed-du-lieu-he-thong-goc.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-002-003](../flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md#tc-002-003) | P0 | Nâng cấp schema có dữ liệu | [TC-002-001](../flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md#tc-002-001) | Không ([]) |
 | [TC-002-004](../flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md#tc-002-004) | P0 | Migration thất bại | [TC-002-001](../flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md#tc-002-001) | Không ([]) |
 | [TC-002-005](../flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md#tc-002-005) | P0 | Vai trò chuẩn và alias | [TC-002-001](../flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md#tc-002-001) | Không ([]) |
+| [TC-002-101](../flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md#tc-002-101) | P1 | Khôi phục bản sao dữ liệu trước nâng cấp | [TC-002-001](../flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md#tc-002-001) | Không ([]) |
 
 <a id="tc-002-001"></a>
 
@@ -152,6 +153,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 - Alias theo code chuẩn; WORK_MEMBER không có quyền admin toàn tổ chức
 - Không thay đổi records, ví, queue, file, cache hoặc session của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-002-101"></a>
+
+## TC-002-101 — Khôi phục bản sao dữ liệu trước nâng cấp
+
+- **Phụ thuộc nghiệp vụ**: [TC-002-001](../flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md#tc-002-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: DB disposable có task, membership, ledger và checksum manifest; backup của chính DB đó
+- **Fixture đã resolve theo thứ tự dựng**: FX-INFRA, FX-SCHEMA.
+- **Isolation**: `runId/workerId/TC-002-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: FI (Tiêm lỗi và phục hồi), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [packages/database/prisma/schema.prisma](../../../packages/database/prisma/schema.prisma).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Restore backup vào DB disposable thứ hai; đối chiếu rồi áp migration trên bản sao
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Số lượng, khóa nghiệp vụ, FK và số dư khớp manifest trước nâng cấp; lỗi restore/migration được báo; không dùng DB đang vận hành
+- Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
 

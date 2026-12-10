@@ -56,25 +56,31 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `PATCH /api/v1/work-management/tasks/:id/checklist/:itemId` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L222) |
-| `GET /api/v1/work-management/tasks/:id/comments` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L273) |
-| `POST /api/v1/work-management/tasks/:id/comments` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L279) |
-| `PATCH /api/v1/work-management/comments/:id` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L289) |
-| `DELETE /api/v1/work-management/comments/:id` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L299) |
-| `GET /api/v1/work-management/tasks/:id/files` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L307) |
-| `POST /api/v1/work-management/tasks/:id/files` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L313) |
-| `GET /api/v1/work-management/files/:id/download` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L328) |
-| `DELETE /api/v1/work-management/files/:id` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L343) |
-| `GET /api/v1/work-management/tasks/:id/time-logs` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L437) |
-| `POST /api/v1/work-management/tasks/:id/time/start` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L443) |
-| `POST /api/v1/work-management/tasks/:id/time/pause` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L449) |
-| `POST /api/v1/work-management/tasks/:id/time/stop` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L455) |
-| `POST /api/v1/work-management/tasks/:id/time/manual` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L461) |
+| `PATCH /api/v1/work-management/tasks/:id/checklist/:itemId` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L248) |
+| `GET /api/v1/work-management/tasks/:id/comments` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L299) |
+| `POST /api/v1/work-management/tasks/:id/comments` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L305) |
+| `PATCH /api/v1/work-management/comments/:id` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L315) |
+| `DELETE /api/v1/work-management/comments/:id` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L325) |
+| `GET /api/v1/work-management/tasks/:id/files` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L333) |
+| `POST /api/v1/work-management/tasks/:id/files` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L339) |
+| `GET /api/v1/work-management/files/:id/download` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L354) |
+| `DELETE /api/v1/work-management/files/:id` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L369) |
+| `GET /api/v1/work-management/tasks/:id/time-logs` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L463) |
+| `POST /api/v1/work-management/tasks/:id/time/start` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L469) |
+| `POST /api/v1/work-management/tasks/:id/time/pause` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L475) |
+| `POST /api/v1/work-management/tasks/:id/time/stop` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L481) |
+| `POST /api/v1/work-management/tasks/:id/time/manual` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L487) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-058](../Test-Design/flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

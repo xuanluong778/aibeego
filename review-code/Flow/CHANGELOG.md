@@ -1,4 +1,22 @@
-# Cập nhật Flow ngày 01/12/2026
+# Cập nhật Flow/test design ngày 10/12/2026
+
+## Sau khi sửa bảo mật mục 5–9
+
+Bổ sung chặn phiên khi tổ chức/nhân viên bị ngừng, thu hồi credential cùng transaction với đổi mật khẩu/offboard, từ chối slug LP mơ hồ, bắt buộc quyền sửa chi nhánh và quota Redis dùng chung có TTL/trần lưu trữ. 17 nhóm hồi quy mới, 4 kiểm thử Lua và 11 nhóm cũ đạt cục bộ; không coi đây là PASS của 618 ID thiết kế. Xem [báo cáo 5–9](../SECURITY-FIXES-5-9-2026-12-10.md). Không triển khai hoặc tác động DB thật.
+
+## Sau khi sửa bảo mật mục 1–4
+
+Đóng đăng ký trực tiếp bỏ qua OTP, bảo vệ CSS Landing Page, thu hẹp dữ liệu User/hợp đồng trong hồ sơ nhân sự và chuyển file HR sang API tải có xác thực. Cập nhật mô tả FLOW-003/054; đồng bộ bảng nguồn và contract datasets thành **935 khai báo HTTP / 995 liên kết operation–Flow**. 11 nhóm regression cục bộ đạt; đây là kết quả riêng, không chuyển 618 ID thiết kế sang PASS. Xem [báo cáo sửa 1–4](../SECURITY-FIXES-1-4-2026-12-10.md).
+
+## Đợt rà soát tài liệu ban đầu trong cùng ngày
+
+Giữ nguyên 77 Flow và 514 ID test cũ. Bổ sung 55 case nghiệp vụ cho 42 Flow và 8 scenario E07–E14 gồm 49 bước: tổng 618 mã case, 14 scenario. Thêm mục 9 liên kết test design vào từng Flow, [flow test case](./TEST-CASE-FLOWS.md), [bảng thiết kế](../Test-Design/DESIGN-MATRICES.md), [mẫu kết quả](../Test-Design/TEST-RUN-TEMPLATE.md) và [báo cáo rà soát](../Test-Design/REVIEW-2026-12-10.md).
+
+Hiệu chỉnh mô tả health/ready, template bulk/dedupe/partial result, phạm vi merge customer, giới hạn thu/hoàn POS và quy tắc cent allocation từ source liên quan. Đồng bộ lại line reference/API trace; kiểm kê vẫn 934 khai báo HTTP, không phát sinh Flow nghiệp vụ mới.
+
+Nguồn case bổ sung nằm ở `Test-Design/tools/supplements.py`; từng case có kỹ thuật thiết kế và sourceRefs. Generator và validator kiểm cả tham chiếu source mới, flow test case và các tài liệu bổ sung. Kết quả kiểm tra chi tiết ở [VALIDATION](../Test-Design/VALIDATION.md); chưa chạy API/E2E hay tác động DB/provider.
+
+## Lịch sử: cập nhật Flow ngày 01/12/2026
 
 ## Phạm vi rà soát
 

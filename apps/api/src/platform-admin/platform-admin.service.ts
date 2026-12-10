@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { AuthService } from '../auth/auth.service';
 import { Prisma, SubscriptionStatus, assertPlanResource } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -49,6 +50,7 @@ export class PlatformAdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Optional() private readonly auth?: AuthService,
   ) {}
 
   async overview() {
@@ -205,11 +207,27 @@ export class PlatformAdminService {
     const before = await this.prisma.organization.findUnique({ where: { id } });
     if (!before) throw new NotFoundException('Không tìm thấy tổ chức');
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${`auth-org:${id}`}))`);
       const after = await tx.organization.update({
         where: { id },
         data: { isActive: dto.isActive },
       });
+      if (!dto.isActive || !before.isActive) {
+        const now = new Date();
+        await tx.authSession.updateMany({
+          where: { organizationId: id, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        await tx.user.updateMany({
+          where: { organizationId: id },
+          data: { legacyTokensRevokedAt: now },
+        });
+        await tx.authLoginChallenge.updateMany({
+          where: { user: { organizationId: id }, usedAt: null },
+          data: { usedAt: now },
+        });
+      }
       await this.audit.log(
         {
           organizationId: id,
@@ -234,6 +252,8 @@ export class PlatformAdminService {
         after: { isActive: after.isActive },
       };
     });
+    if (!dto.isActive || !before.isActive) await this.auth?.notifyOrganizationRevoked(id);
+    return result;
   }
 
   async listUsers(query: AdminListQueryDto) {

@@ -62,16 +62,16 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/ad-performance/facebook/campaigns` | [apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts](../../apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts#L59) |
 | `GET /api/v1/ad-performance/facebook/sync-logs` | [apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts](../../apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts#L65) |
 | `DELETE /api/v1/ad-performance/facebook/disconnect` | [apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts](../../apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts#L71) |
-| `GET /api/v1/ad-performance/google/oauth/start` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L16) |
-| `GET /api/v1/ad-performance/google/oauth/callback` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L23) |
-| `GET /api/v1/ad-performance/google/status` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L34) |
-| `GET /api/v1/ad-performance/google/customers` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L41) |
-| `GET /api/v1/ad-performance/google/accounts` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L48) |
-| `POST /api/v1/ad-performance/google/customer` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L55) |
-| `POST /api/v1/ad-performance/google/accounts` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L62) |
-| `POST /api/v1/ad-performance/google/sync` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L69) |
-| `GET /api/v1/ad-performance/google/sync-jobs/:jobId` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L76) |
-| `DELETE /api/v1/ad-performance/google/disconnect` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L83) |
+| `GET /api/v1/ad-performance/google/oauth/start` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L20) |
+| `GET /api/v1/ad-performance/google/oauth/callback` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L27) |
+| `GET /api/v1/ad-performance/google/status` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L38) |
+| `GET /api/v1/ad-performance/google/customers` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L45) |
+| `GET /api/v1/ad-performance/google/accounts` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L52) |
+| `POST /api/v1/ad-performance/google/customer` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L59) |
+| `POST /api/v1/ad-performance/google/accounts` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L66) |
+| `POST /api/v1/ad-performance/google/sync` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L73) |
+| `GET /api/v1/ad-performance/google/sync-jobs/:jobId` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L80) |
+| `DELETE /api/v1/ad-performance/google/disconnect` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts#L87) |
 | `GET /api/v1/integrations` | [apps/api/src/integrations/integrations.controller.ts](../../apps/api/src/integrations/integrations.controller.ts#L17) |
 | `POST /api/v1/integrations/:provider/connect` | [apps/api/src/integrations/integrations.controller.ts](../../apps/api/src/integrations/integrations.controller.ts#L23) |
 | `POST /api/v1/integrations/:provider/test` | [apps/api/src/integrations/integrations.controller.ts](../../apps/api/src/integrations/integrations.controller.ts#L33) |
@@ -87,6 +87,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-014](../Test-Design/flows/TD-014-ket-noi-tai-khoan-quang-cao-meta-ads-google-ads.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

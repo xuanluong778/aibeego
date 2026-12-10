@@ -37,6 +37,8 @@ API xóa/ngừng dùng chi nhánh phải theo hành vi service và ràng buộc 
 
 * Không cho xóa chi nhánh đang ràng buộc dữ liệu lịch sử quan trọng mà chuyển sang trạng thái ngưng hoạt động.
 
+Sau bản sửa bảo mật 5–9 ngày 10/12/2026, tạo/sửa/ngừng chi nhánh bắt buộc settings.manage bằng RequirePermissionsEnforced, cả khi HRM chạy shadow mode. ID chi nhánh vẫn bị ràng buộc tổ chức ở service. Xem [báo cáo và flow kiểm thử 5–9](../SECURITY-FIXES-5-9-2026-12-10.md).
+
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
 * **Kích hoạt / Mở khóa**: FLOW-019 (Phòng/Giường Spa), FLOW-021 (Kho chi nhánh), FLOW-054 (Nhân sự chi nhánh)
@@ -52,15 +54,21 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L29) |
-| `POST /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L34) |
-| `PATCH /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L39) |
-| `DELETE /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L48) |
+| `GET /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L32) |
+| `POST /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L37) |
+| `PATCH /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L44) |
+| `DELETE /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L55) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-008](../Test-Design/flows/TD-008-quan-ly-chi-nhanh-co-so-kinh-doanh.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

@@ -1,8 +1,8 @@
 # Test design FLOW-040: Lên lịch & Tự động Đăng bài lên Meta Fanpage (`Auto-Post`)
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-040-003](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-003) | P0 | Một page lỗi token | [TC-040-001](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-001) | Không ([]) |
 | [TC-040-004](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-004) | P0 | Sửa/xóa/quyền nội dung | [TC-040-001](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-001) | Không ([]) |
 | [TC-040-005](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-005) | P1 | Queue replay và metrics | [TC-040-001](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-001) | Không ([]) |
+| [TC-040-101](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-101) | P1 | Hẹn lịch qua ngày địa phương | [TC-040-001](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-001) | Không ([]) |
 | [TC-040-900](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-040-001](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-001) | Không ([]) |
 
 <a id="tc-040-001"></a>
@@ -153,6 +154,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 - Không duplicate external call hiệu lực; metrics đúng page/time
 - Không thay đổi records, ví, queue, file, cache hoặc session của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-040-101"></a>
+
+## TC-040-101 — Hẹn lịch qua ngày địa phương
+
+- **Phụ thuộc nghiệp vụ**: [TC-040-001](../flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md#tc-040-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: scheduledAt là UTC instant tương ứng 00:05 ngày kế tại Việt Nam; worker clock T-1ms và T
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-CONTENT, FX-MESSAGING.
+- **Isolation**: `runId/workerId/TC-040-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), ST (Chuyển trạng thái).
+- **Nguồn đối chiếu**: [apps/api/src/auto-post/auto-post.service.ts](../../../apps/api/src/auto-post/auto-post.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Tick scheduler riêng rồi process; đối chiếu provider stub call timestamp
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Không đăng trước instant đã lưu; đến hạn xử lý đúng bài/page một lần; UI hiển thị 00:05 đúng ngày, không lệch thành lịch ngày trước
+- Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
 

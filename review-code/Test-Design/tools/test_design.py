@@ -124,6 +124,30 @@ class DependencyPolicyTests(unittest.TestCase):
             self.assertEqual(self.cases[row['caseId']]['type'],'API_CONTRACT_PARAMETERIZED')
             self.assertTrue(row['requiresEndpointSpecificAdapter'])
 
+    def test_supplement_missing_source_or_unknown_technique_is_rejected(self):
+        for field, value, message in [('sourceRefs', ['missing-file.ts'], 'source ref'),
+                                      ('designTechniques', ['MADE_UP'], 'design techniques')]:
+            bad = copy.deepcopy(self.manifest)
+            row = next(c for c in bad['cases'] if c['id'] == 'TC-023-101')
+            row[field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, message):
+                validate(bad)
+
+    def test_new_scenario_failure_blocks_only_its_own_remaining_steps(self):
+        result = simulate(self.manifest, passed=['TC-E09-001'], failed=['TC-E09-002'])['cases']
+        for key in ['TC-E09-003', 'TC-E09-004', 'TC-E09-005', 'TC-E09-006']:
+            self.assertEqual(result[key]['status'], 'BLOCKED')
+            self.assertEqual(result[key]['rootCauses'], ['TC-E09-002'])
+        self.assertEqual(result['TC-E10-001']['status'], 'READY')
+        self.assertEqual(result['TC-046-102']['status'], 'READY')
+
+    def test_supplement_source_selects_case_and_entire_related_scenario(self):
+        plan = impact_plan(self.manifest, changed=['packages/shared/src/messaging-quiet-hours.ts'])
+        self.assertIn('TC-015-101', plan['caseIds'])
+        self.assertIn('TC-E09-001', plan['caseIds'])
+        self.assertIn('TC-E09-006', plan['caseIds'])
+        self.assertFalse(any('Unknown source' in reason['reason'] for reason in plan['reasons']))
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

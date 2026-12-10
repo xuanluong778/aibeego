@@ -1,8 +1,8 @@
 # Test design FLOW-071: Kế hoạch AI: sửa bản nháp, xác nhận và tạo chuỗi task
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -22,6 +22,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-071-004](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-004) | P1 | Confirm lặp và hai worker | [TC-071-001](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001) | Không ([]) |
 | [TC-071-005](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-005) | P1 | Lỗi sau một bước và retry | [TC-071-001](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001) | Không ([]) |
 | [TC-071-006](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-006) | P0 | Cancel đua worker và mất quyền | [TC-071-001](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001) | Không ([]) |
+| [TC-071-101](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-101) | P0 | Hash nội dung đã duyệt bị lệch trước handler | [TC-071-001](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001) | Không ([]) |
 | [TC-071-900](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-071-001](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001) | Không ([]) |
 
 <a id="tc-071-001"></a>
@@ -186,6 +187,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-071-101"></a>
+
+## TC-071-101 — Hash nội dung đã duyệt bị lệch trước handler
+
+- **Phụ thuộc nghiệp vụ**: [TC-071-001](../flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md#tc-071-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Plan APPROVED có approvedHash; trong DB test cố ý thay nội dung một bước mà không đổi hash
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-CREDIT, FX-WORKSPACE, FX-WORK, FX-OUTBOX, FX-WORK-AI.
+- **Isolation**: `runId/workerId/TC-071-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: FI (Tiêm lỗi và phục hồi), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/work-management/work-plan.service.ts](../../../apps/api/src/work-management/work-plan.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Process WORK_PLAN trong test process riêng
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Phát hiện nội dung không còn khớp bản duyệt; không tạo task từ nội dung bị thay; lưu trạng thái/lý do truy vết; không tự tái duyệt bản mới
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-071-900"></a>
 
 ## TC-071-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -228,4 +259,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E13-002](../SCENARIOS.md#tc-e13-002) | [TC-E13-001](../SCENARIOS.md#tc-e13-001) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E13-003](../SCENARIOS.md#tc-e13-003) | [TC-E13-002](../SCENARIOS.md#tc-e13-002) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E13-004](../SCENARIOS.md#tc-e13-004) | [TC-E13-003](../SCENARIOS.md#tc-e13-003) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

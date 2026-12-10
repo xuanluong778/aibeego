@@ -39,6 +39,8 @@
 
 * Phát hiện tái sử dụng refresh token cũ (token reuse detection) -> thu hồi toàn bộ chuỗi phiên có cùng `rotation_root_id`.
 
+Sau bản sửa bảo mật 5–9 ngày 10/12/2026, access/refresh/cấp phiên kiểm danh tính User, tổ chức và Employee liên kết còn hoạt động từ DB. Khóa/mở lại tổ chức thu hồi phiên cũ; dữ liệu cache User không bỏ qua kiểm tra này. Xem [báo cáo và flow kiểm thử 5–9](../SECURITY-FIXES-5-9-2026-12-10.md).
+
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
 * **Kích hoạt / Mở khóa**: Toàn bộ phân hệ nghiệp vụ từ Tầng 2 đến Tầng 15
@@ -54,14 +56,20 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/auth/login` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L130) |
-| `POST /api/v1/auth/google` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L143) |
-| `POST /api/v1/auth/refresh` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L182) |
+| `POST /api/v1/auth/login` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L135) |
+| `POST /api/v1/auth/google` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L146) |
+| `POST /api/v1/auth/refresh` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L181) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-004](../Test-Design/flows/TD-004-dang-nhap-he-thong-google-oauth-co-che-refresh-token-rotation.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

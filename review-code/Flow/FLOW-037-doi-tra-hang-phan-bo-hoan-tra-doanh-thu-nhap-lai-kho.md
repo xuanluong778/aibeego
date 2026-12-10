@@ -1,7 +1,7 @@
 # [FLOW-037] Đổi Trả Hàng, Phân bổ Hoàn trả Doanh thu (`AllocationSnapshot`) & Nhập lại Kho
 
 > **Tầng nghiệp vụ**: TẦNG 8: BÁN HÀNG, ĐƠN HÀNG, THANH TOÁN & ĐỔI TRẢ  
-> **Mã định danh**: FLOW-037; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
+> **Mã định danh**: FLOW-037; cập nhật theo source ngày 10/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
@@ -28,6 +28,8 @@
 4. Cập nhật trạng thái đơn gốc (`RETURNED` nếu trả toàn bộ) và chốt số liệu hoàn tiền.
 
 Preview trả phân bổ chứ chưa đổi kho/tiền; confirm cần kiểm tra lại số lượng đã trả và khóa/idempotency. Trả một phần có PARTIALLY_RETURNED; không tự coi mọi phiếu trả là hủy toàn bộ đơn.
+
+[Utility allocation](../../apps/api/src/sales/sales-return-allocation.util.ts) làm tròn hai chữ số, phân phối cent theo phần lẻ lớn nhất; tie giữ thứ tự dòng. Không lấy comment lịch sử “remainder về dòng cuối” làm expected. Tổng merchandise/discount/shipping/revenue reversal phải đối chiếu bằng bảng dữ kiện độc lập.
 
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
 
@@ -62,6 +64,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-037](../Test-Design/flows/TD-037-doi-tra-hang-phan-bo-hoan-tra-doanh-thu-nhap-lai-kho.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

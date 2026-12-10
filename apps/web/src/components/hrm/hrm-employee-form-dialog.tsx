@@ -28,6 +28,7 @@ import {
   type HrmDepartment,
 } from '@/types/hrm';
 import { useCreateBranch } from '@/hooks/use-crm';
+import { useCurrentUser, hasPermission } from '@/hooks/use-auth';
 import { useHrmEmployeeMutations } from '@/hooks/use-hrm';
 import { useT } from '@/i18n/i18n-provider';
 
@@ -52,6 +53,8 @@ export function HrmEmployeeFormDialog({
 }: Props) {
   const t = useT();
   const createBranch = useCreateBranch();
+  const { data: currentUser } = useCurrentUser();
+  const canManageBranches = hasPermission(currentUser, 'settings.manage');
   const { createDepartment } = useHrmEmployeeMutations();
   const [addBranchOpen, setAddBranchOpen] = useState(false);
   const [addDeptOpen, setAddDeptOpen] = useState(false);
@@ -246,6 +249,7 @@ export function HrmEmployeeFormDialog({
                     size="icon"
                     variant="outline"
                     onClick={() => setAddBranchOpen(true)}
+                    disabled={!canManageBranches}
                   >
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -309,7 +313,7 @@ export function HrmEmployeeFormDialog({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={addBranchOpen} onOpenChange={setAddBranchOpen}>
+      <Dialog open={canManageBranches && addBranchOpen} onOpenChange={setAddBranchOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>{t('hrm.addBranch')}</DialogTitle>

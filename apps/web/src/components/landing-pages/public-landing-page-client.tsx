@@ -25,7 +25,7 @@ import {
   injectTrackingPixels,
   readUtmFromLocation,
 } from '@/components/landing-pages/lp-tracking';
-import type { LandingPageChatbotPublicConfig } from '@marketingspa/shared';
+import type { LandingPageChatbotPublicConfig, LandingPageCacheScope } from '@marketingspa/shared';
 
 const LandingPageChatbotWidget = dynamic(
   () =>
@@ -59,6 +59,7 @@ export type PublicLandingPayload = {
   };
   trackingConfig?: Record<string, unknown> | null;
   chatbotConfig?: LandingPageChatbotPublicConfig | null;
+  cacheScope?: LandingPageCacheScope;
   /** Draft preview — no analytics write / noindex. */
   isPreview?: boolean;
 };
@@ -83,6 +84,9 @@ export function PublicLandingPageClient({
   const utm = useMemo(() => readUtmFromLocation(), []);
   const slug = eventsSlug || data.slug;
   const isPreview = Boolean(data.isPreview);
+  const organizationQuery = data.cacheScope
+    ? `?organizationId=${encodeURIComponent(data.cacheScope.organizationId)}`
+    : '';
 
   useEffect(() => {
     const sync = () => setViewport(readPublicViewport());
@@ -98,37 +102,43 @@ export function PublicLandingPageClient({
   useEffect(() => {
     if (isPreview || trackedView.current) return;
     trackedView.current = true;
-    void fetch(`${api}/landing-pages/public/${encodeURIComponent(slug)}/events`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        eventType: 'PAGE_VIEW',
-        visitorId: getOrCreateVisitorId(),
-        sessionId: getOrCreateSessionId(),
-        device: detectDevice(),
-        referrer: document.referrer || undefined,
-        ...utm,
-      }),
-      keepalive: true,
-    }).catch(() => undefined);
-  }, [api, isPreview, slug, utm]);
+    void fetch(
+      `${api}/landing-pages/public/${encodeURIComponent(slug)}/events${organizationQuery}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventType: 'PAGE_VIEW',
+          visitorId: getOrCreateVisitorId(),
+          sessionId: getOrCreateSessionId(),
+          device: detectDevice(),
+          referrer: document.referrer || undefined,
+          ...utm,
+        }),
+        keepalive: true,
+      },
+    ).catch(() => undefined);
+  }, [api, isPreview, slug, organizationQuery, utm]);
 
   async function track(eventType: string, meta?: Record<string, unknown>) {
     if (isPreview) return;
-    await fetch(`${api}/landing-pages/public/${encodeURIComponent(slug)}/events`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        eventType,
-        visitorId: getOrCreateVisitorId(),
-        sessionId: getOrCreateSessionId(),
-        device: detectDevice(),
-        referrer: document.referrer || undefined,
-        meta,
-        ...utm,
-      }),
-      keepalive: true,
-    }).catch(() => undefined);
+    await fetch(
+      `${api}/landing-pages/public/${encodeURIComponent(slug)}/events${organizationQuery}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventType,
+          visitorId: getOrCreateVisitorId(),
+          sessionId: getOrCreateSessionId(),
+          device: detectDevice(),
+          referrer: document.referrer || undefined,
+          meta,
+          ...utm,
+        }),
+        keepalive: true,
+      },
+    ).catch(() => undefined);
   }
 
   return (
@@ -178,7 +188,7 @@ export function PublicLandingPageClient({
                 const task = (async () => {
                   try {
                     const res = await fetch(
-                      `${api}/landing-pages/public/${encodeURIComponent(slug)}/lead`,
+                      `${api}/landing-pages/public/${encodeURIComponent(slug)}/lead${organizationQuery}`,
                       {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -244,6 +254,7 @@ export function PublicLandingPageClient({
       {data.chatbotConfig && data.id ? (
         <LandingPageChatbotWidget
           slug={data.slug}
+          organizationId={data.cacheScope?.organizationId}
           pageId={data.id}
           staticConfig={data.chatbotConfig}
           previewMode={isPreview}

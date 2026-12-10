@@ -58,6 +58,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 ---
 
+## 9. Flow test case và test design
+
+- [Test design TD-036](../Test-Design/flows/TD-036-xac-nhan-trang-thai-xuat-kho-giao-hang-tru-ton-fifo.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
+
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
 [← FLOW-035](./FLOW-035-xu-ly-thanh-toan-don-ban-le-hoan-tien-truc-tiep.md) | [Mục lục Flow](./README.md) | [FLOW-037 →](./FLOW-037-doi-tra-hang-phan-bo-hoan-tra-doanh-thu-nhap-lai-kho.md)

@@ -53,32 +53,32 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/rag-kb/facebook-pages` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L40) |
-| `GET /api/v1/rag-kb/:id/export.md` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L43) |
-| `GET /api/v1/rag-kb/:id/sources` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L52) |
-| `POST /api/v1/rag-kb/:id/sources` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L55) |
-| `POST /api/v1/rag-kb/:id/sources/:sourceId/sync` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L58) |
-| `PATCH /api/v1/rag-kb/:id/sources/:sourceId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L61) |
-| `DELETE /api/v1/rag-kb/:id/sources/:sourceId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L64) |
-| `GET /api/v1/rag-kb` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L67) |
-| `POST /api/v1/rag-kb` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L72) |
-| `POST /api/v1/rag-kb/search` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L77) |
-| `GET /api/v1/rag-kb/chatbots` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L82) |
-| `GET /api/v1/rag-kb/zalo-oas` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L87) |
-| `PATCH /api/v1/rag-kb/chatbots/:botId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L92) |
-| `POST /api/v1/rag-kb/chatbots/:botId/consolidate` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L101) |
-| `PATCH /api/v1/rag-kb/zalo-oas/:connectionId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L106) |
-| `GET /api/v1/rag-kb/:id` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L119) |
-| `PATCH /api/v1/rag-kb/:id` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L124) |
-| `DELETE /api/v1/rag-kb/:id` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L133) |
-| `POST /api/v1/rag-kb/:id/reindex` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L138) |
-| `POST /api/v1/rag-kb/:id/import/text` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L143) |
-| `POST /api/v1/rag-kb/:id/import/url` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L152) |
-| `POST /api/v1/rag-kb/:id/import/file` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L161) |
-| `GET /api/v1/rag-kb/:id/documents/:docId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L172) |
-| `PATCH /api/v1/rag-kb/:id/documents/:docId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L181) |
-| `GET /api/v1/rag-kb/:id/documents/:docId/download` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L191) |
-| `DELETE /api/v1/rag-kb/:id/documents/:docId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L204) |
+| `GET /api/v1/rag-kb/facebook-pages` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L43) |
+| `GET /api/v1/rag-kb/:id/export.md` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L48) |
+| `GET /api/v1/rag-kb/:id/sources` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L61) |
+| `POST /api/v1/rag-kb/:id/sources` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L66) |
+| `POST /api/v1/rag-kb/:id/sources/:sourceId/sync` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L75) |
+| `PATCH /api/v1/rag-kb/:id/sources/:sourceId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L84) |
+| `DELETE /api/v1/rag-kb/:id/sources/:sourceId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L94) |
+| `GET /api/v1/rag-kb` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L103) |
+| `POST /api/v1/rag-kb` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L108) |
+| `POST /api/v1/rag-kb/search` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L113) |
+| `GET /api/v1/rag-kb/chatbots` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L118) |
+| `GET /api/v1/rag-kb/zalo-oas` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L123) |
+| `PATCH /api/v1/rag-kb/chatbots/:botId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L128) |
+| `POST /api/v1/rag-kb/chatbots/:botId/consolidate` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L137) |
+| `PATCH /api/v1/rag-kb/zalo-oas/:connectionId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L142) |
+| `GET /api/v1/rag-kb/:id` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L151) |
+| `PATCH /api/v1/rag-kb/:id` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L156) |
+| `DELETE /api/v1/rag-kb/:id` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L161) |
+| `POST /api/v1/rag-kb/:id/reindex` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L166) |
+| `POST /api/v1/rag-kb/:id/import/text` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L171) |
+| `POST /api/v1/rag-kb/:id/import/url` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L180) |
+| `POST /api/v1/rag-kb/:id/import/file` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L189) |
+| `GET /api/v1/rag-kb/:id/documents/:docId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L200) |
+| `PATCH /api/v1/rag-kb/:id/documents/:docId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L209) |
+| `GET /api/v1/rag-kb/:id/documents/:docId/download` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L219) |
+| `DELETE /api/v1/rag-kb/:id/documents/:docId` | [apps/api/src/rag-kb/rag-kb.controller.ts](../../apps/api/src/rag-kb/rag-kb.controller.ts#L232) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -90,6 +90,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-047](../Test-Design/flows/TD-047-xay-dung-co-so-tri-thuc-doanh-nghiep-rag.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

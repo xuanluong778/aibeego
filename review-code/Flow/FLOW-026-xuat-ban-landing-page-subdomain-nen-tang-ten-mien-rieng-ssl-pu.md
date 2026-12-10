@@ -38,6 +38,8 @@ Có lấy/tạo/thu hồi preview token, bỏ domain, unpublish và retry refres
 
 * Chống trùng slug/subdomain, verify quyền sở hữu DNS trước khi cấp SSL, tách cache scope theo domain.
 
+Sau bản sửa bảo mật 5–9 ngày 10/12/2026, slug không có scope tổ chức chỉ được phân giải khi có đúng một trang PUBLISHED. Nhiều tổ chức trùng slug trả 404, không chọn trang mới publish nhất. Next kiểm tra scope bằng no-store trước khi dùng payload cache theo org/page. Xem [báo cáo và flow kiểm thử 5–9](../SECURITY-FIXES-5-9-2026-12-10.md).
+
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
 * **Kích hoạt / Mở khóa**: FLOW-027, FLOW-041 (Lấy URL chạy quảng cáo)
@@ -53,29 +55,35 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/landing-pages/public/domains/resolve` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L27) |
-| `GET /api/v1/landing-pages/public/domains/allow-certificate` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L37) |
-| `GET /api/v1/landing-pages/public/preview/:token` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L68) |
-| `GET /api/v1/landing-pages/public/:slug/cache-scope` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L73) |
-| `GET /api/v1/landing-pages/domains` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L106) |
-| `POST /api/v1/landing-pages/templates/:idOrSlug/publish` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L224) |
-| `GET /api/v1/landing-pages/:id/preview-token` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L358) |
-| `POST /api/v1/landing-pages/:id/preview-token` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L364) |
-| `POST /api/v1/landing-pages/:id/preview-token/revoke` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L376) |
-| `GET /api/v1/landing-pages/:id/publication-options` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L435) |
-| `GET /api/v1/landing-pages/:id/subdomain-availability` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L441) |
-| `POST /api/v1/landing-pages/:id/publish` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L447) |
-| `POST /api/v1/landing-pages/:id/unpublish` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L457) |
-| `POST /api/v1/landing-pages/:id/refresh-public-cache` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L463) |
-| `POST /api/v1/landing-pages/actions/retry-public-cache` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L469) |
-| `POST /api/v1/landing-pages/:id/domain` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L505) |
-| `POST /api/v1/landing-pages/:id/domain/verify` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L515) |
-| `DELETE /api/v1/landing-pages/:id/domain` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L520) |
+| `GET /api/v1/landing-pages/public/domains/resolve` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L38) |
+| `GET /api/v1/landing-pages/public/domains/allow-certificate` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L48) |
+| `GET /api/v1/landing-pages/public/preview/:token` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L82) |
+| `GET /api/v1/landing-pages/public/:slug/cache-scope` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../apps/api/src/landing-pages/landing-pages-public.controller.ts#L87) |
+| `GET /api/v1/landing-pages/domains` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L100) |
+| `POST /api/v1/landing-pages/templates/:idOrSlug/publish` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L234) |
+| `GET /api/v1/landing-pages/:id/preview-token` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L368) |
+| `POST /api/v1/landing-pages/:id/preview-token` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L374) |
+| `POST /api/v1/landing-pages/:id/preview-token/revoke` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L386) |
+| `GET /api/v1/landing-pages/:id/publication-options` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L445) |
+| `GET /api/v1/landing-pages/:id/subdomain-availability` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L451) |
+| `POST /api/v1/landing-pages/:id/publish` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L461) |
+| `POST /api/v1/landing-pages/:id/unpublish` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L471) |
+| `POST /api/v1/landing-pages/:id/refresh-public-cache` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L477) |
+| `POST /api/v1/landing-pages/actions/retry-public-cache` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L483) |
+| `POST /api/v1/landing-pages/:id/domain` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L519) |
+| `POST /api/v1/landing-pages/:id/domain/verify` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L529) |
+| `DELETE /api/v1/landing-pages/:id/domain` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L534) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-026](../Test-Design/flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

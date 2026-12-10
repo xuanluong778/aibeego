@@ -24,7 +24,7 @@
 
 1. Khởi tạo cơ cấu phòng ban (`POST /hrm/departments`).
 2. Tạo hồ sơ nhân viên (`POST /hrm/employees`): thông tin cá nhân, mã nhân viên, chi nhánh, phòng ban, chức danh.
-3. Khai báo Hợp đồng lao động (`contracts`) và tải lên hồ sơ tài liệu đính kèm (`documents/upload` bảo vệ qua `AuthenticatedUploadsMiddleware`).
+3. Khai báo hợp đồng lao động qua API có quyền riêng `hrm.contract.read/write`. Tải tài liệu lên qua `documents/upload`; tải file nội bộ qua `GET /hrm/documents/:id/download` có JWT, kiểm tra tổ chức, quyền hiện tại và trạng thái tài liệu. Các URL trực tiếp `/uploads/hrm/*`, kể cả chữ ký cũ, bị chặn.
 4. Cấp tài khoản đăng nhập hệ thống cho nhân viên (`POST /hrm/employees/:id/account`), đặt lại mật khẩu (`account/reset-password`) hoặc ngừng kích hoạt khi nghỉ việc (`deactivate`).
 
 Nhân sự có list/detail/update/deactivate, hợp đồng, document upload/download theo API, account/reset password và department. Thu hồi tài khoản/nhân viên cần xem ảnh hưởng membership/task trong FLOW-064/075; không tự chuyển chủ mọi task.
@@ -36,7 +36,11 @@ Nhân sự có list/detail/update/deactivate, hợp đồng, document upload/dow
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
 
-* Kiểm tra quyền qua `hrm-role.rbac.ts`; tài liệu nhân sự chỉ người có quyền hoặc chính chủ xem được.
+* API nhân viên dùng danh sách trường User được phép trả về; không trả passwordHash hoặc hợp đồng/lương kèm hồ sơ cơ bản. Hợp đồng dùng API đọc riêng.
+* Tài liệu nội bộ yêu cầu `hrm.document.read` (hoặc OWNER/SUPER_ADMIN trong cùng tổ chức); chính chủ không tự có quyền đọc nếu thiếu quyền này. Tải xuống đọc lại quyền từ DB, từ chối tài liệu đã lưu trữ và đường dẫn ngoài thư mục tổ chức. Route hợp đồng đọc và tài liệu vẫn kiểm tra quyền khi HRM chạy chế độ shadow.
+* Liên kết ngoài chỉ nhận HTTPS hợp lệ và không được ký như upload nội bộ. Đường dẫn upload đã có phải thuộc tài liệu của đúng tổ chức/nhân viên. Xem [báo cáo sửa mục 1–4](../SECURITY-FIXES-1-4-2026-12-10.md).
+
+Sau bản sửa bảo mật 5–9 ngày 10/12/2026, reset mật khẩu/ngừng nhân sự thu hồi session, legacy token, login challenge và link PASSWORD_RESET trong cùng transaction. Áp dụng cả PATCH inactive/TERMINATED và API employees cũ. Tác động tài khoản liên kết cần hrm.account.manage và không vượt cấp bậc; không tự vô hiệu hóa tài khoản đang dùng. Xem [báo cáo và flow kiểm thử 5–9](../SECURITY-FIXES-5-9-2026-12-10.md).
 
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
@@ -53,33 +57,40 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/employees` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L28) |
-| `GET /api/v1/employees/:id/performance` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L34) |
-| `GET /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L44) |
-| `POST /api/v1/employees` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L50) |
-| `PATCH /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L63) |
-| `DELETE /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L78) |
+| `GET /api/v1/employees` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L31) |
+| `GET /api/v1/employees/:id/performance` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L37) |
+| `GET /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L47) |
+| `POST /api/v1/employees` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L53) |
+| `PATCH /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L66) |
+| `DELETE /api/v1/employees/:id` | [apps/api/src/employees/employees.controller.ts](../../apps/api/src/employees/employees.controller.ts#L81) |
 | `PATCH /api/v1/hrm/contracts/:id` | [apps/api/src/hrm/hrm-contracts.controller.ts](../../apps/api/src/hrm/hrm-contracts.controller.ts#L17) |
 | `GET /api/v1/hrm/departments` | [apps/api/src/hrm/hrm-departments.controller.ts](../../apps/api/src/hrm/hrm-departments.controller.ts#L17) |
 | `POST /api/v1/hrm/departments` | [apps/api/src/hrm/hrm-departments.controller.ts](../../apps/api/src/hrm/hrm-departments.controller.ts#L23) |
-| `DELETE /api/v1/hrm/documents/:id` | [apps/api/src/hrm/hrm-documents.controller.ts](../../apps/api/src/hrm/hrm-documents.controller.ts#L16) |
+| `GET /api/v1/hrm/documents/:id/download` | [apps/api/src/hrm/hrm-documents.controller.ts](../../apps/api/src/hrm/hrm-documents.controller.ts#L17) |
+| `DELETE /api/v1/hrm/documents/:id` | [apps/api/src/hrm/hrm-documents.controller.ts](../../apps/api/src/hrm/hrm-documents.controller.ts#L34) |
 | `GET /api/v1/hrm/employees` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L46) |
 | `POST /api/v1/hrm/employees` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L52) |
 | `POST /api/v1/hrm/employees/:id/deactivate` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L65) |
-| `POST /api/v1/hrm/employees/:id/account` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L78) |
-| `POST /api/v1/hrm/employees/:id/account/reset-password` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L93) |
-| `GET /api/v1/hrm/employees/:id/contracts` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L108) |
-| `POST /api/v1/hrm/employees/:id/contracts` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L114) |
-| `GET /api/v1/hrm/employees/:id/documents` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L128) |
-| `POST /api/v1/hrm/employees/:id/documents/upload` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L134) |
+| `POST /api/v1/hrm/employees/:id/account` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L79) |
+| `POST /api/v1/hrm/employees/:id/account/reset-password` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L94) |
+| `GET /api/v1/hrm/employees/:id/contracts` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L109) |
+| `POST /api/v1/hrm/employees/:id/contracts` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L115) |
+| `GET /api/v1/hrm/employees/:id/documents` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L129) |
+| `POST /api/v1/hrm/employees/:id/documents/upload` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L135) |
 | `POST /api/v1/hrm/employees/:id/documents` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L159) |
-| `PATCH /api/v1/hrm/employees/:id` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L173) |
-| `GET /api/v1/hrm/employees/:id` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L187) |
+| `PATCH /api/v1/hrm/employees/:id` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L174) |
+| `GET /api/v1/hrm/employees/:id` | [apps/api/src/hrm/hrm-employees.controller.ts](../../apps/api/src/hrm/hrm-employees.controller.ts#L189) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-054](../Test-Design/flows/TD-054-quan-ly-nhan-su-phong-ban-hop-dong-ho-so-cap-tai-khoan-he-thon.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

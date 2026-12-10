@@ -1,8 +1,8 @@
 # Test design FLOW-056: Chấm công QR Động, Quản lý Nghỉ phép/Tăng ca & Chốt Bảng công Tháng
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -22,6 +22,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-056-004](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-004) | P1 | Leave/OT và duyệt | [TC-056-001](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001) | Không ([]) |
 | [TC-056-005](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-005) | P0 | Khóa kỳ/adjustment/export | [TC-056-001](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001) | Không ([]) |
 | [TC-056-006](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-006) | P0 | Punch/approve đồng thời | [TC-056-001](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001) | Không ([]) |
+| [TC-056-101](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-101) | P0 | Khóa kỳ trước khi thao tác điều chỉnh ghi | [TC-056-001](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001) | Không ([]) |
 | [TC-056-900](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-056-001](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001) | Không ([]) |
 
 <a id="tc-056-001"></a>
@@ -186,6 +187,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-056-101"></a>
+
+## TC-056-101 — Khóa kỳ trước khi thao tác điều chỉnh ghi
+
+- **Phụ thuộc nghiệp vụ**: [TC-056-001](../flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md#tc-056-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Period chưa lock khi mở form; HR khác đã lock trước request correction
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-HRM.
+- **Isolation**: `runId/workerId/TC-056-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: CONC (Tranh chấp đồng thời), ST (Chuyển trạng thái).
+- **Nguồn đối chiếu**: [apps/api/src/hrm/hrm-attendance.service.ts](../../../apps/api/src/hrm/hrm-attendance.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Gửi correction/adjustment bằng snapshot form cũ; đọc attendance/audit
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Server kiểm tra lại kỳ khóa; không sửa công chỉ vì UI mở trước lock; hành động unlock có quyền/audit riêng, không tự unlock trong correction
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-056-900"></a>
 
 ## TC-056-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -219,31 +250,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-ed59ce79f055` | `GET /api/v1/hrm/attendance/days/export` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 34) |
-| `OP-f185a87500f0` | `GET /api/v1/hrm/attendance/days` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 47) |
-| `OP-0287b694254e` | `GET /api/v1/hrm/attendance/today` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 53) |
-| `OP-eb774b0a5777` | `POST /api/v1/hrm/attendance/punch` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 59) |
-| `OP-4720b2b54bf2` | `POST /api/v1/hrm/attendance/days/:id/correct` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 74) |
-| `OP-7beab36fb127` | `POST /api/v1/hrm/attendance/adjustments` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 90) |
-| `OP-2b687708674c` | `GET /api/v1/hrm/attendance/qr-tokens` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 105) |
-| `OP-d673d571e95f` | `POST /api/v1/hrm/attendance/qr-tokens` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 111) |
+| `OP-ed59ce79f055` | `GET /api/v1/hrm/attendance/days/export` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 25) |
+| `OP-f185a87500f0` | `GET /api/v1/hrm/attendance/days` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 38) |
+| `OP-0287b694254e` | `GET /api/v1/hrm/attendance/today` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 44) |
+| `OP-eb774b0a5777` | `POST /api/v1/hrm/attendance/punch` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 50) |
+| `OP-4720b2b54bf2` | `POST /api/v1/hrm/attendance/days/:id/correct` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 65) |
+| `OP-7beab36fb127` | `POST /api/v1/hrm/attendance/adjustments` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 81) |
+| `OP-2b687708674c` | `GET /api/v1/hrm/attendance/qr-tokens` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 96) |
+| `OP-d673d571e95f` | `POST /api/v1/hrm/attendance/qr-tokens` | [apps/api/src/hrm/hrm-attendance.controller.ts](../../../apps/api/src/hrm/hrm-attendance.controller.ts) (dòng 102) |
 | `OP-06dfe65a6ed5` | `GET /api/v1/hrm/leave-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 40) |
 | `OP-0830c9d7f1a6` | `GET /api/v1/hrm/leave-requests/balance` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 46) |
 | `OP-1a7f05deca56` | `POST /api/v1/hrm/leave-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 52) |
 | `OP-bc8f8819764c` | `GET /api/v1/hrm/leave-requests/:id/attachment` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 77) |
-| `OP-2bafb7114104` | `POST /api/v1/hrm/leave-requests/:id/approve` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 97) |
-| `OP-2012832364cc` | `POST /api/v1/hrm/leave-requests/:id/reject` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 113) |
-| `OP-cb15b67e3868` | `POST /api/v1/hrm/leave-requests/:id/cancel` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 129) |
-| `OP-a54d80723d82` | `GET /api/v1/hrm/overtime-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 151) |
-| `OP-2600cf25d47c` | `POST /api/v1/hrm/overtime-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 157) |
-| `OP-762a5ceeeccb` | `POST /api/v1/hrm/overtime-requests/:id/approve` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 172) |
-| `OP-de358455d993` | `POST /api/v1/hrm/overtime-requests/:id/reject` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 188) |
-| `OP-2deae9c628fa` | `POST /api/v1/hrm/overtime-requests/:id/cancel` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 204) |
-| `OP-cf5f07478fd8` | `GET /api/v1/hrm/timesheet-periods` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../../apps/api/src/hrm/hrm-timesheet.controller.ts) (dòng 29) |
-| `OP-d291c80a8a0c` | `POST /api/v1/hrm/timesheet-periods` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../../apps/api/src/hrm/hrm-timesheet.controller.ts) (dòng 35) |
-| `OP-10653db41364` | `POST /api/v1/hrm/timesheet-periods/:id/lock` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../../apps/api/src/hrm/hrm-timesheet.controller.ts) (dòng 48) |
-| `OP-8c2f84049736` | `POST /api/v1/hrm/timesheet-periods/:id/unlock` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../../apps/api/src/hrm/hrm-timesheet.controller.ts) (dòng 61) |
+| `OP-2bafb7114104` | `POST /api/v1/hrm/leave-requests/:id/approve` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 94) |
+| `OP-2012832364cc` | `POST /api/v1/hrm/leave-requests/:id/reject` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 110) |
+| `OP-cb15b67e3868` | `POST /api/v1/hrm/leave-requests/:id/cancel` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 126) |
+| `OP-a54d80723d82` | `GET /api/v1/hrm/overtime-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 148) |
+| `OP-2600cf25d47c` | `POST /api/v1/hrm/overtime-requests` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 154) |
+| `OP-762a5ceeeccb` | `POST /api/v1/hrm/overtime-requests/:id/approve` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 169) |
+| `OP-de358455d993` | `POST /api/v1/hrm/overtime-requests/:id/reject` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 185) |
+| `OP-2deae9c628fa` | `POST /api/v1/hrm/overtime-requests/:id/cancel` | [apps/api/src/hrm/hrm-leave.controller.ts](../../../apps/api/src/hrm/hrm-leave.controller.ts) (dòng 201) |
+| `OP-cf5f07478fd8` | `GET /api/v1/hrm/timesheet-periods` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../../apps/api/src/hrm/hrm-timesheet.controller.ts) (dòng 21) |
+| `OP-d291c80a8a0c` | `POST /api/v1/hrm/timesheet-periods` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../../apps/api/src/hrm/hrm-timesheet.controller.ts) (dòng 27) |
+| `OP-10653db41364` | `POST /api/v1/hrm/timesheet-periods/:id/lock` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../../apps/api/src/hrm/hrm-timesheet.controller.ts) (dòng 40) |
+| `OP-8c2f84049736` | `POST /api/v1/hrm/timesheet-periods/:id/unlock` | [apps/api/src/hrm/hrm-timesheet.controller.ts](../../../apps/api/src/hrm/hrm-timesheet.controller.ts) (dòng 49) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E11-003](../SCENARIOS.md#tc-e11-003) | [TC-E11-002](../SCENARIOS.md#tc-e11-002) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E11-004](../SCENARIOS.md#tc-e11-004) | [TC-E11-003](../SCENARIOS.md#tc-e11-003) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E11-005](../SCENARIOS.md#tc-e11-005) | [TC-E11-004](../SCENARIOS.md#tc-e11-004) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E11-006](../SCENARIOS.md#tc-e11-006) | [TC-E11-005](../SCENARIOS.md#tc-e11-005) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

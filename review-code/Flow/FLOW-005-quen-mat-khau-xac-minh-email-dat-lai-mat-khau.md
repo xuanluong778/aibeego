@@ -51,15 +51,21 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/auth/forgot-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L232) |
-| `POST /api/v1/auth/reset-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L237) |
-| `POST /api/v1/auth/verify-email` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L242) |
-| `POST /api/v1/auth/resend-verification` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L247) |
+| `POST /api/v1/auth/forgot-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L229) |
+| `POST /api/v1/auth/reset-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L234) |
+| `POST /api/v1/auth/verify-email` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L239) |
+| `POST /api/v1/auth/resend-verification` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L244) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-005](../Test-Design/flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

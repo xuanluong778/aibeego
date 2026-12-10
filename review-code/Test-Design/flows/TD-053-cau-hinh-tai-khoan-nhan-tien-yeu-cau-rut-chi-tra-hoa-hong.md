@@ -1,8 +1,8 @@
 # Test design FLOW-053: Cấu hình Tài khoản Nhận tiền, Yêu cầu Rút & Chi trả Hoa hồng
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-053-cau-hinh-tai-khoan-nhan-tien-yeu-cau-rut-chi-tra-hoa-hong.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-053-cau-hinh-tai-khoan-nhan-tien-yeu-cau-rut-chi-tra-hoa-hong.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -191,14 +191,17 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-c2da1135904f` | `GET /api/v1/admin/affiliate/payouts` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 92) |
-| `OP-bd177c599891` | `POST /api/v1/admin/affiliate/payouts/:id/approve` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 97) |
-| `OP-f3aab06a3f04` | `POST /api/v1/admin/affiliate/payouts/:id/reject` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 107) |
-| `OP-aa5af9e16ec3` | `POST /api/v1/admin/affiliate/payouts/:id/mark-paid` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 117) |
-| `OP-f16bbf66802b` | `POST /api/v1/affiliate/payout-method` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 64) |
-| `OP-93260fe8d26c` | `POST /api/v1/affiliate/payouts` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 70) |
-| `OP-999011df4be3` | `GET /api/v1/affiliate/payouts` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 76) |
+| `OP-c2da1135904f` | `GET /api/v1/admin/affiliate/payouts` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 83) |
+| `OP-bd177c599891` | `POST /api/v1/admin/affiliate/payouts/:id/approve` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 88) |
+| `OP-f3aab06a3f04` | `POST /api/v1/admin/affiliate/payouts/:id/reject` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 98) |
+| `OP-aa5af9e16ec3` | `POST /api/v1/admin/affiliate/payouts/:id/mark-paid` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 108) |
+| `OP-f16bbf66802b` | `POST /api/v1/affiliate/payout-method` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 60) |
+| `OP-93260fe8d26c` | `POST /api/v1/affiliate/payouts` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 66) |
+| `OP-999011df4be3` | `GET /api/v1/affiliate/payouts` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 72) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E12-006](../SCENARIOS.md#tc-e12-006) | [TC-E12-005](../SCENARIOS.md#tc-e12-005) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E12-007](../SCENARIOS.md#tc-e12-007) | [TC-E12-006](../SCENARIOS.md#tc-e12-006) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

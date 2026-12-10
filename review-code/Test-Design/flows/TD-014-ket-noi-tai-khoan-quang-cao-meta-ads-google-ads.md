@@ -1,8 +1,8 @@
 # Test design FLOW-014: Kết nối Tài khoản Quảng cáo Meta Ads & Google Ads
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-014-ket-noi-tai-khoan-quang-cao-meta-ads-google-ads.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-014-ket-noi-tai-khoan-quang-cao-meta-ads-google-ads.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -200,16 +200,16 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-8f22fe5bcb36` | `GET /api/v1/ad-performance/facebook/campaigns` | [apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts](../../../apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts) (dòng 59) |
 | `OP-16d97ab44a6d` | `GET /api/v1/ad-performance/facebook/sync-logs` | [apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts](../../../apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts) (dòng 65) |
 | `OP-c52c81a1c16a` | `DELETE /api/v1/ad-performance/facebook/disconnect` | [apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts](../../../apps/api/src/ad-performance/facebook-ads/facebook-ads.controller.ts) (dòng 71) |
-| `OP-727014c6e0bf` | `GET /api/v1/ad-performance/google/oauth/start` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 16) |
-| `OP-f66b0e796322` | `GET /api/v1/ad-performance/google/oauth/callback` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 23) |
-| `OP-a181506e97de` | `GET /api/v1/ad-performance/google/status` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 34) |
-| `OP-352397036671` | `GET /api/v1/ad-performance/google/customers` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 41) |
-| `OP-ee895e355523` | `GET /api/v1/ad-performance/google/accounts` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 48) |
-| `OP-1ee9372ea45a` | `POST /api/v1/ad-performance/google/customer` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 55) |
-| `OP-9683de956894` | `POST /api/v1/ad-performance/google/accounts` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 62) |
-| `OP-219d90eb1b2c` | `POST /api/v1/ad-performance/google/sync` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 69) |
-| `OP-035a2900f445` | `GET /api/v1/ad-performance/google/sync-jobs/:jobId` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 76) |
-| `OP-5d7a98945175` | `DELETE /api/v1/ad-performance/google/disconnect` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 83) |
+| `OP-727014c6e0bf` | `GET /api/v1/ad-performance/google/oauth/start` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 20) |
+| `OP-f66b0e796322` | `GET /api/v1/ad-performance/google/oauth/callback` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 27) |
+| `OP-a181506e97de` | `GET /api/v1/ad-performance/google/status` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 38) |
+| `OP-352397036671` | `GET /api/v1/ad-performance/google/customers` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 45) |
+| `OP-ee895e355523` | `GET /api/v1/ad-performance/google/accounts` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 52) |
+| `OP-1ee9372ea45a` | `POST /api/v1/ad-performance/google/customer` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 59) |
+| `OP-9683de956894` | `POST /api/v1/ad-performance/google/accounts` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 66) |
+| `OP-219d90eb1b2c` | `POST /api/v1/ad-performance/google/sync` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 73) |
+| `OP-035a2900f445` | `GET /api/v1/ad-performance/google/sync-jobs/:jobId` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 80) |
+| `OP-5d7a98945175` | `DELETE /api/v1/ad-performance/google/disconnect` | [apps/api/src/ad-performance/google-ads/google-ads.controller.ts](../../../apps/api/src/ad-performance/google-ads/google-ads.controller.ts) (dòng 87) |
 | `OP-955b77dd36cd` | `GET /api/v1/integrations` | [apps/api/src/integrations/integrations.controller.ts](../../../apps/api/src/integrations/integrations.controller.ts) (dòng 17) |
 | `OP-bcec868a5401` | `POST /api/v1/integrations/:provider/connect` | [apps/api/src/integrations/integrations.controller.ts](../../../apps/api/src/integrations/integrations.controller.ts) (dòng 23) |
 | `OP-5840317cbe74` | `POST /api/v1/integrations/:provider/test` | [apps/api/src/integrations/integrations.controller.ts](../../../apps/api/src/integrations/integrations.controller.ts) (dòng 33) |

@@ -1,8 +1,8 @@
 # Test design FLOW-058: Thực thi Checklist Giao riêng Theo Hạng mục, Log Thời gian & Duyệt Hoàn thành Task
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -22,6 +22,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-058-004](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-004) | P0 | Comment và file riêng tư | [TC-058-001](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-001) | Không ([]) |
 | [TC-058-005](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-005) | P1 | Đồng hồ đúp và file lỗi | [TC-058-001](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-001) | Không ([]) |
 | [TC-058-006](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-006) | P1 | Chuyển checklist thành task | [TC-058-001](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-001) | Không ([]) |
+| [TC-058-101](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-101) | P1 | Timer và manual log qua nửa đêm | [TC-058-001](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-001) | Không ([]) |
 | [TC-058-900](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-058-001](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-001) | Không ([]) |
 
 <a id="tc-058-001"></a>
@@ -186,6 +187,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-058-101"></a>
+
+## TC-058-101 — Timer và manual log qua nửa đêm
+
+- **Phụ thuộc nghiệp vụ**: [TC-058-001](../flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md#tc-058-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Clock từ 23:50 đến 00:10 Việt Nam; một timer riêng; manual log duration hợp lệ
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-WORKSPACE, FX-WORK.
+- **Isolation**: `runId/workerId/TC-058-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/work-management/work-management.service.ts](../../../apps/api/src/work-management/work-management.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Start/stop timer, đọc time-logs và export; thử stop lặp
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Tổng20 phút được lưu đúng task/actor; không âm thời lượng hoặc đếm40 phút khi stop lặp; ngày hiển thị và tổng raw duration đối chiếu được
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-058-900"></a>
 
 ## TC-058-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -219,20 +250,20 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-71334b63a77c` | `PATCH /api/v1/work-management/tasks/:id/checklist/:itemId` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 222) |
-| `OP-9baa9ba51084` | `GET /api/v1/work-management/tasks/:id/comments` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 273) |
-| `OP-b22ea4635b5b` | `POST /api/v1/work-management/tasks/:id/comments` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 279) |
-| `OP-982fe26bdebf` | `PATCH /api/v1/work-management/comments/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 289) |
-| `OP-230b54f2076d` | `DELETE /api/v1/work-management/comments/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 299) |
-| `OP-1779c9974160` | `GET /api/v1/work-management/tasks/:id/files` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 307) |
-| `OP-ef1fe406ecaa` | `POST /api/v1/work-management/tasks/:id/files` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 313) |
-| `OP-118b8ad6a172` | `GET /api/v1/work-management/files/:id/download` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 328) |
-| `OP-ef06aa04d9e7` | `DELETE /api/v1/work-management/files/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 343) |
-| `OP-1fb497bd89c5` | `GET /api/v1/work-management/tasks/:id/time-logs` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 437) |
-| `OP-0e2ba78ceec4` | `POST /api/v1/work-management/tasks/:id/time/start` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 443) |
-| `OP-f1e02dd944ea` | `POST /api/v1/work-management/tasks/:id/time/pause` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 449) |
-| `OP-b6ea82bff16e` | `POST /api/v1/work-management/tasks/:id/time/stop` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 455) |
-| `OP-50f872a7a1e0` | `POST /api/v1/work-management/tasks/:id/time/manual` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 461) |
+| `OP-71334b63a77c` | `PATCH /api/v1/work-management/tasks/:id/checklist/:itemId` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 248) |
+| `OP-9baa9ba51084` | `GET /api/v1/work-management/tasks/:id/comments` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 299) |
+| `OP-b22ea4635b5b` | `POST /api/v1/work-management/tasks/:id/comments` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 305) |
+| `OP-982fe26bdebf` | `PATCH /api/v1/work-management/comments/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 315) |
+| `OP-230b54f2076d` | `DELETE /api/v1/work-management/comments/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 325) |
+| `OP-1779c9974160` | `GET /api/v1/work-management/tasks/:id/files` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 333) |
+| `OP-ef1fe406ecaa` | `POST /api/v1/work-management/tasks/:id/files` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 339) |
+| `OP-118b8ad6a172` | `GET /api/v1/work-management/files/:id/download` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 354) |
+| `OP-ef06aa04d9e7` | `DELETE /api/v1/work-management/files/:id` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 369) |
+| `OP-1fb497bd89c5` | `GET /api/v1/work-management/tasks/:id/time-logs` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 463) |
+| `OP-0e2ba78ceec4` | `POST /api/v1/work-management/tasks/:id/time/start` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 469) |
+| `OP-f1e02dd944ea` | `POST /api/v1/work-management/tasks/:id/time/pause` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 475) |
+| `OP-b6ea82bff16e` | `POST /api/v1/work-management/tasks/:id/time/stop` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 481) |
+| `OP-50f872a7a1e0` | `POST /api/v1/work-management/tasks/:id/time/manual` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 487) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

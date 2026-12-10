@@ -50,20 +50,20 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/work-management/notifications` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L351) |
-| `POST /api/v1/work-management/notifications/:id/read` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L361) |
-| `POST /api/v1/work-management/notifications/read-all` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L367) |
-| `GET /api/v1/work-management/my-work` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L387) |
-| `GET /api/v1/work-management/calendar` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L395) |
-| `GET /api/v1/work-management/dashboard` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L403) |
-| `GET /api/v1/work-management/employees/:employeeId/stats` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L410) |
-| `GET /api/v1/work-management/export-report` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L418) |
-| `GET /api/v1/work-management/reports/export` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L419) |
-| `GET /api/v1/work-management/audit-logs` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L472) |
+| `GET /api/v1/work-management/notifications` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L377) |
+| `POST /api/v1/work-management/notifications/:id/read` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L387) |
+| `POST /api/v1/work-management/notifications/read-all` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L393) |
+| `GET /api/v1/work-management/my-work` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L413) |
+| `GET /api/v1/work-management/calendar` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L421) |
+| `GET /api/v1/work-management/dashboard` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L429) |
+| `GET /api/v1/work-management/employees/:employeeId/stats` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L436) |
+| `GET /api/v1/work-management/export-report` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L444) |
+| `GET /api/v1/work-management/reports/export` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L445) |
+| `GET /api/v1/work-management/audit-logs` | [apps/api/src/work-management/work-management.controller.ts](../../apps/api/src/work-management/work-management.controller.ts#L498) |
 | `GET /api/v1/work-workspaces/projects` | [apps/api/src/work-management/work-workspace.controller.ts](../../apps/api/src/work-management/work-workspace.controller.ts#L44) |
 | `GET /api/v1/work-workspaces/my-work` | [apps/api/src/work-management/work-workspace.controller.ts](../../apps/api/src/work-management/work-workspace.controller.ts#L67) |
 | `GET /api/v1/work-workspaces/inbox` | [apps/api/src/work-management/work-workspace.controller.ts](../../apps/api/src/work-management/work-workspace.controller.ts#L106) |
-| `PATCH /api/v1/work-workspaces/inbox/:id/read` | [apps/api/src/work-management/work-workspace.controller.ts](../../apps/api/src/work-management/work-workspace.controller.ts#L109) |
+| `PATCH /api/v1/work-workspaces/inbox/:id/read` | [apps/api/src/work-management/work-workspace.controller.ts](../../apps/api/src/work-management/work-workspace.controller.ts#L118) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -73,6 +73,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-066](../Test-Design/flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

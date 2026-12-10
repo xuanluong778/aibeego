@@ -92,14 +92,12 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  async register(
+  register(
     @Body() dto: RegisterDto,
     @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
     @ClientIp() ip?: string,
   ) {
-    const result = await this.authService.register(dto, authMeta(req, ip));
-    return stripRefreshCookie(res, result, this.config);
+    return this.authService.register(dto, authMeta(req, ip));
   }
 
   /** Gửi OTP đăng ký (chưa tạo tài khoản) */

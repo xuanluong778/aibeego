@@ -1,8 +1,8 @@
 # Test design FLOW-024: Chỉnh sửa Visual Builder: Free-Drag Frame, Row Move, Color Picker & LP Chatbot
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -22,6 +22,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-024-004](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-004) | P1 | Autosave out-of-order/conflict | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
 | [TC-024-005](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-005) | P1 | Undo và isolation browser | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
 | [TC-024-006](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-006) | P0 | QA routes và access | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
+| [TC-024-101](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-101) | P1 | Bộ chọn màu dùng được bằng bàn phím | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
 | [TC-024-900](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
 
 <a id="tc-024-001"></a>
@@ -186,6 +187,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-024-101"></a>
+
+## TC-024-101 — Bộ chọn màu dùng được bằng bàn phím
+
+- **Phụ thuộc nghiệp vụ**: [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / E2E; DOMAIN.
+- **Given / dữ liệu đầu vào**: Draft có text/box/button; browser desktop và viewport 390px riêng
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-LP.
+- **Isolation**: `runId/workerId/TC-024-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: UI (Tương tác và trạng thái giao diện), EP (Phân vùng tương đương).
+- **Nguồn đối chiếu**: [apps/web/src/components/landing-pages/landing-page-color-picker-popover.tsx](../../../apps/web/src/components/landing-pages/landing-page-color-picker-popover.tsx).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Tab đến trigger; mở popover; nhập hex có alpha; Escape; lưu và reload
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Focus/trường nhập sử dụng được; màu alpha được giữ sau reload; popover không chặn thao tác lưu hoặc che hoàn toàn trường đang nhập; lỗi nhập không phá spec
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-024-900"></a>
 
 ## TC-024-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -219,16 +250,17 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-8b010fa94746` | `PATCH /api/v1/landing-pages/:id` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 275) |
-| `OP-d53b93b8e92c` | `POST /api/v1/landing-pages/:id/ai-suggest-field` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 296) |
-| `OP-d38f6efa4bf2` | `POST /api/v1/landing-pages/:id/recover-draft` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 382) |
-| `OP-ce9fd739e911` | `POST /api/v1/landing-pages/:id/autosave` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 392) |
-| `OP-05e2ba64720a` | `POST /api/v1/landing-pages/:id/upload-image` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 402) |
-| `OP-41f347d0377c` | `POST /api/v1/landing-pages/:id/upload-background` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 413) |
-| `OP-0c3104ffb017` | `GET /api/v1/landing-pages/:id/media` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 424) |
+| `OP-8b010fa94746` | `PATCH /api/v1/landing-pages/:id` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 285) |
+| `OP-d53b93b8e92c` | `POST /api/v1/landing-pages/:id/ai-suggest-field` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 306) |
+| `OP-d38f6efa4bf2` | `POST /api/v1/landing-pages/:id/recover-draft` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 392) |
+| `OP-ce9fd739e911` | `POST /api/v1/landing-pages/:id/autosave` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 402) |
+| `OP-05e2ba64720a` | `POST /api/v1/landing-pages/:id/upload-image` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 412) |
+| `OP-41f347d0377c` | `POST /api/v1/landing-pages/:id/upload-background` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 423) |
+| `OP-0c3104ffb017` | `GET /api/v1/landing-pages/:id/media` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 434) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
 | Case | requiresPass (AND) | Nếu prerequisite thất bại |
 | --- | --- | --- |
 | [TC-E02-002](../SCENARIOS.md#tc-e02-002) | [TC-E02-001](../SCENARIOS.md#tc-e02-001) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E14-003](../SCENARIOS.md#tc-e14-003) | [TC-E14-002](../SCENARIOS.md#tc-e14-002) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

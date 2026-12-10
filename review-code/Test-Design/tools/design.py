@@ -20,6 +20,7 @@ from urllib.parse import quote, unquote
 sys.dont_write_bytecode = True
 from catalog import FLOW_CASES, FLOW_DEPENDENCIES
 from fixtures import FIXTURES, FLOW_FIXTURES, SCENARIOS
+from supplements import CASES as SUPPLEMENT_CASES, REVIEW_DATE, TECHNIQUES
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -27,7 +28,7 @@ sys.dont_write_bytecode = True
 BASE = Path(__file__).resolve().parents[1]
 ROOT = BASE.parents[1]
 FLOW = ROOT / 'review-code/Flow'
-DATE = '03/12/2026'
+DATE = REVIEW_DATE
 
 
 def dag_order(graph):
@@ -172,6 +173,16 @@ def compile_design():
                 case['datasets'].append(dataset)
                 api_rows.append({**dataset, 'caseId': key, 'flowId': f'FLOW-{n:03}'})
             cases.append(case)
+    for spec in SUPPLEMENT_CASES:
+        n = spec['flow']
+        case = make_case(f'TC-{n:03}-{spec["localId"]}', n, spec['title'], spec['given'],
+                         ['Dựng fixture riêng và snapshot response/state/side effect trước hành động.',
+                          spec['action'], 'Đối chiếu oracle độc lập và giữ evidence trước cleanup.'],
+                         [spec['expected'], 'Không thay đổi dữ liệu hoặc side effect của context khác.'],
+                         FLOW_FIXTURES[n], logical=[f'TC-{n:03}-001'])
+        for key in ['layer', 'priority', 'designTechniques', 'sourceRefs', 'reviewDate']:
+            case[key] = spec[key]
+        cases.append(case)
     for scenario_id, (title, fixtures, steps) in sorted(SCENARIOS.items()):
         previous = None
         for index, (flow, step_title, action, expected, exports) in enumerate(steps, 1):
@@ -196,6 +207,9 @@ def compile_design():
         if rel.startswith('apps/api/src/'):
             prefix = '/'.join(rel.split('/')[:4]) + '/'
             source_map.setdefault(prefix, set()).update(f'FLOW-{n:03}' for n in row['flows'])
+    for case in cases:
+        for rel in case.get('sourceRefs', []):
+            source_map.setdefault(rel, set()).add(case['flowId'])
     source_map.update({
         'packages/database/': {f'FLOW-{n:03}' for n in flows},
         'apps/api/src/common/': {f'FLOW-{n:03}' for n in flows},
@@ -207,10 +221,11 @@ def compile_design():
     fixture_records = {key: {'id': key, 'requiresFixtures': value[0], 'scope': value[1],
                              'contents': value[2], 'readiness': value[3], 'cleanup': value[4]}
                        for key, value in sorted(FIXTURES.items())}
-    manifest = {'version': 1, 'designDate': DATE,
+    manifest = {'version': 1, 'designDate': DATE, 'initialDesignDate': '03/12/2026',
                 'scope': '77 source Flows; design and planning only, no product test execution',
                 'coverageClaim': 'DESIGN_TRACE_NOT_PROOF_OF_EXECUTED_BRANCH_COVERAGE',
                 'flows': list(flows.values()), 'fixtures': fixture_records,
+                'designTechniques': TECHNIQUES,
                 'cases': cases, 'apiTrace': api_rows,
                 'sourceImpactMap': {key: sorted(value) for key, value in sorted(source_map.items())},
                 'scenarioTitles': {key: value[0] for key, value in SCENARIOS.items()},
@@ -241,6 +256,18 @@ def validate(manifest):
         if case['automationStatus'] != 'NOT_IMPLEMENTED' or case['executionStatus'] != 'DESIGNED':
             raise ValueError('Do not claim product test results in a design manifest')
         fixture_closure(case['fixtures'])
+        if 'reviewDate' in case:
+            if not re.fullmatch(r'TC-\d{3}-[1-8]\d{2}', case['id']):
+                raise ValueError('Invalid supplemental case ID: ' + case['id'])
+            techniques = case.get('designTechniques', [])
+            if not techniques or len(techniques) != len(set(techniques)) or set(techniques) - set(TECHNIQUES):
+                raise ValueError('Invalid design techniques: ' + case['id'])
+            if not case.get('sourceRefs'):
+                raise ValueError('Supplement missing source refs: ' + case['id'])
+            for source in case['sourceRefs']:
+                path = (ROOT / source).resolve()
+                if not path.is_relative_to(ROOT) or not path.is_file():
+                    raise ValueError('Missing/invalid source ref: ' + source)
     dag_order({c['id']: c['logicalDependsOn'] for c in cases})
     dag_order({c['id']: c['requiresPass'] for c in cases})
     dag_order({c['id']: sorted(set(c['logicalDependsOn'] + c['requiresPass'])) for c in cases})
@@ -352,12 +379,12 @@ def render(manifest):
     contracts = sum(c['type']=='API_CONTRACT_PARAMETERIZED' for c in cases)
     scenario_steps = sum(c['type']=='E2E_STEP' for c in cases)
     for flow_id, flow in sorted(flows.items()):
-        own = [c for c in cases if c['flowId']==flow_id and not c['scenarioId']]
+        own = sorted((c for c in cases if c['flowId']==flow_id and not c['scenarioId']), key=lambda c: c['id'])
         scenario_own = [c for c in cases if c['flowId']==flow_id and c['scenarioId']]
         lines = [f'# Test design {flow_id}: {flow["title"]}', '',
                  f'> Thiết kế {DATE}. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.', '',
                  md_link('Flow nguồn', '../../Flow/' + Path(flow['sourceFlow']).name) + ' · '
-                 + '[Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)', '',
+                 + '[Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)', '',
                  '## Phạm vi và điều kiện chung', '',
                  'Mỗi case độc lập bên dưới tự dựng fixture theo `given`; không lấy dữ liệu hoặc kết quả PASSED của case nghiệp vụ khác. '
                  'Phụ thuộc nghiệp vụ chỉ phục vụ trace/impact; `requiresPass = []` nên lỗi upstream không tự làm case này FAILED/BLOCKED.', '',
@@ -377,7 +404,12 @@ def render(manifest):
                       f'- **Mức/lớp**: {case["priority"]} / {case["layer"]}; {case["type"]}.',
                       f'- **Given / dữ liệu đầu vào**: {case["given"]}',
                       f'- **Fixture đã resolve theo thứ tự dựng**: {", ".join(case["fixtureClosure"])}.',
-                      f'- **Isolation**: `{case["isolation"]["key"]}`; không truyền artifact sang case khác.', '', '**Các bước**:', '']
+                      f'- **Isolation**: `{case["isolation"]["key"]}`; không truyền artifact sang case khác.']
+            if case.get('designTechniques'):
+                lines += ['- **Kỹ thuật thiết kế**: ' + ', '.join(f'{key} ({TECHNIQUES[key]})' for key in case['designTechniques']) + '.',
+                          '- **Nguồn đối chiếu**: ' + ', '.join(md_link(source, '../../../' + source) for source in case['sourceRefs']) + '.',
+                          '- **Mốc bổ sung**: ' + case['reviewDate'] + '; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.']
+            lines += ['', '**Các bước**:', '']
             lines += [f'{i}. {step}' for i, step in enumerate(case['steps'],1)]
             lines += ['', '**Expected / oracle**:', ''] + ['- ' + x for x in case['expected']]
             lines += ['', '**Cleanup**: ' + case['cleanup'], '',
@@ -421,7 +453,7 @@ def render(manifest):
              'Retry từ đầu scenario với namespace/attempt mới; không dùng lại dữ liệu chuỗi lỗi.', '']
     for sid, title in manifest['scenarioTitles'].items():
         own = [c for c in cases if c['scenarioId']==sid]
-        lines += [f'## {sid}: {title}', '', '```mermaid', 'flowchart LR']
+        lines += [f'<a id="scenario-{sid.lower()}"></a>', '', f'## {sid}: {title}', '', '```mermaid', 'flowchart LR']
         for case in own:
             node = case['id'].replace('-','_')
             lines.append(f'  {node}["{case["id"]}"]')
@@ -442,6 +474,37 @@ def render(manifest):
                       '**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. '
                       'Không ghi một failure nghiệp vụ mới cho bước chưa chạy.']
     generated[BASE / 'SCENARIOS.md'] = '\n'.join(lines) + '\n'
+    lines = ['# Flow test case cho 77 Flow nghiệp vụ', '', f'> Rà soát {DATE}. DESIGNED / NOT_IMPLEMENTED; chưa chạy các case sản phẩm.', '',
+             'Đọc điều kiện Flow → chọn case độc lập hoặc scenario → dựng fixture → thực hiện → đối chiếu oracle → lưu evidence → cleanup. '
+             'Số Flow không phải thứ tự bắt buộc; chỉ requiresPass trong scenario tạo quan hệ thực thi.', '',
+             '```mermaid', 'flowchart TD',
+             '  S[Chọn case và phạm vi] --> F[Dựng fixture riêng]',
+             '  F --> R{assertReady đạt?}', '  R -->|Không| B[BLOCKED và lỗi setup]',
+             '  R -->|Có| A[Thực hiện hành động]', '  A --> O{Response và side effect đúng?}',
+             '  O -->|Có| P[PASSED với evidence]', '  O -->|Không| E[FAILED với evidence]',
+             '  P --> C[Cleanup đúng namespace]', '  E --> C', '  B --> C', '```', '',
+             '## Chuỗi E2E được thiết kế', '', '| Scenario | Flow nghiệp vụ theo chuỗi | Số bước |', '| --- | --- | --- |']
+    for sid, title in manifest['scenarioTitles'].items():
+        own = [c for c in cases if c['scenarioId'] == sid]
+        sequence = ' → '.join(c['flowId'].removeprefix('FLOW-') for c in own)
+        lines.append(f'| [{sid}: {title}](../Test-Design/SCENARIOS.md#scenario-{sid.lower()}) | {sequence} | {len(own)} |')
+    lines += ['', '## Tra cứu từng Flow', '',
+              'Cột bổ sung chỉ đếm case mới đợt 10/12; cột case độc lập gồm cả nghiệp vụ và contract tham số hóa. '
+              'Một case contract có nhiều dataset, không được cộng dataset thành số case sản phẩm đã chạy.', '',
+              '| Flow nguồn | Test design | Case độc lập | Case mới đợt này | Scenario liên quan |', '| --- | --- | --- | --- | --- |']
+    for fid, flow in sorted(flows.items()):
+        own = [c for c in cases if c['flowId'] == fid]
+        independent = sum(not c['scenarioId'] for c in own)
+        added = sum(bool(c.get('reviewDate')) for c in own)
+        scenarios = ', '.join(f'[{sid}](../Test-Design/SCENARIOS.md#scenario-{sid.lower()})'
+                              for sid in sorted({c['scenarioId'] for c in own if c['scenarioId']})) or 'Case độc lập'
+        lines.append(f'| [{fid}](./{Path(flow["sourceFlow"]).name}) | [TD-{flow["number"]:03}](../Test-Design/{flow["designFile"]}) | {independent} | {added} | {scenarios} |')
+    lines += ['', '[Bảng quyết định và dữ liệu biên](../Test-Design/DESIGN-MATRICES.md) · '
+              '[Rà soát và phần bổ sung](../Test-Design/REVIEW-2026-12-10.md) · '
+              '[Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md)', '',
+              'Không có scenario riêng không đồng nghĩa đã phủ E2E hoặc không cần E2E; các case độc lập vẫn là regression chính. '
+              'Lỗi assertion thật giữ FAILED; chỉ hậu duệ requiresPass mất điều kiện mới BLOCKED.']
+    generated[FLOW / 'TEST-CASE-FLOWS.md'] = '\n'.join(lines) + '\n'
     lines = ['# Ma trận phụ thuộc test case', '',
              '`logicalDependsOn` dùng để chọn regression, không truyền kết quả/dữ liệu. `requiresPass` là phụ thuộc thực thi cứng; consumer BLOCKED khi prerequisite FAILED/BLOCKED. '
              'Fixture/prestate chi tiết ở file case. Tất cả graph đã được kiểm tra không cycle/missing reference.', '',
@@ -472,6 +535,10 @@ def render(manifest):
              '- [Fixture và dữ liệu tiền điều kiện](./FIXTURES.md).',
              '- [Ma trận từng case phụ thuộc case nào](./DEPENDENCIES.md).',
              '- [Scenario E2E, sơ đồ và hard dependencies](./SCENARIOS.md).',
+             '- [Flow thực hiện test và tra cứu 77 Flow](../Flow/TEST-CASE-FLOWS.md).',
+             '- [Kỹ thuật thiết kế, bảng quyết định và dữ liệu biên](./DESIGN-MATRICES.md).',
+             '- [Rà soát các khoảng thiếu ngày 10/12/2026](./REVIEW-2026-12-10.md).',
+             '- [Mẫu ghi kết quả một lượt chạy](./TEST-RUN-TEMPLATE.md).',
              '- [Traceability API → case/dataset](./API-TRACEABILITY.md).',
              '- [Manifest cho automation adapter](./manifest.json).',
              '- [Ví dụ lỗi và cô lập](./FAILURE-ISOLATION.md).',
@@ -491,7 +558,7 @@ def render(manifest):
               'python review-code/Test-Design/tools/test_design.py', '```', '',
               'Các lệnh trên chỉ kiểm tra thiết kế/chọn case/mô phỏng trạng thái, **không gọi web app, database hoặc provider**. '
               'READY là có thể chạy, không phải PASSED. Mô phỏng fixture-error là outage fixture giả định toàn loại; lỗi fixture local cần gắn đúng instance/context.', '',
-              'Sửa nguồn thiết kế trong `tools/catalog.py`, `tools/fixtures.py` hoặc quy tắc generator, đọc lại tác động rồi chạy `design.py build` và `design.py check`. '
+              'Sửa nguồn thiết kế trong `tools/catalog.py`, `tools/supplements.py`, `tools/fixtures.py` hoặc quy tắc generator, đọc lại tác động rồi chạy `design.py build` và `design.py check`. '
               'Không đánh lại ID case cũ. Thêm case bằng ID mới; nếu xóa/đổi ID phải cập nhật mọi dependency/adapter.', '',
               '## Điều kiện hoàn tất automation sau thiết kế', '',
               'Hiện toàn bộ case giữ DESIGNED/NOT_IMPLEMENTED; không nhận trạng thái các script cũ làm kết quả mới. '
@@ -521,7 +588,7 @@ def check_links(paths):
             dest = (path.parent / unquote(parts[0])).resolve() if parts[0] else path
             if not dest.exists():
                 errors.append(f'Broken link {path.name}: {target}')
-            elif len(parts)>1 and re.fullmatch(r'(tc|fx)-[\w-]+',parts[1]):
+            elif len(parts)>1 and re.fullmatch(r'(tc|fx|scenario)-[\w-]+',parts[1]):
                 if f'id="{parts[1]}"' not in dest.read_text(encoding='utf-8-sig'):
                     errors.append(f'Broken anchor {path.name}: {target}')
     return errors
@@ -554,8 +621,9 @@ def main():
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(content,encoding='utf-8',newline='\n')
         elif not path.exists() or path.read_text(encoding='utf-8-sig') != content:
-            errors.append('Stale generated file: ' + path.relative_to(BASE).as_posix())
-    errors += check_links([*rendered.keys(), BASE/'EXECUTION-POLICY.md', BASE/'FAILURE-ISOLATION.md', BASE/'VALIDATION.md'])
+            errors.append('Stale generated file: ' + path.relative_to(ROOT).as_posix())
+    errors += check_links([*rendered.keys(), BASE/'EXECUTION-POLICY.md', BASE/'FAILURE-ISOLATION.md', BASE/'VALIDATION.md',
+                           BASE/'DESIGN-MATRICES.md', BASE/'REVIEW-2026-12-10.md', BASE/'TEST-RUN-TEMPLATE.md'])
     if errors:
         print('\n'.join(errors))
         return 1

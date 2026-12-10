@@ -391,13 +391,13 @@ export class LandingPageChatbotService {
 
     if (page.preview) {
       try {
-        this.rateLimit.assertWithinLimit(
+        await this.rateLimit.assertWithinLimit(
           `lp:cb:preview:ip:${ip || 'na'}`,
           45,
           60_000,
           'Quá nhiều tin nhắn preview',
         );
-        this.rateLimit.assertWithinLimit(
+        await this.rateLimit.assertWithinLimit(
           `lp:cb:preview:page:${page.id}`,
           150,
           60_000,
@@ -423,8 +423,8 @@ export class LandingPageChatbotService {
 
     const rateKey = `lp:cb:${page.id}:${ip || 'na'}:${dto.sessionId || 'anon'}`;
     try {
-      this.rateLimit.assertWithinLimit(rateKey, 30, 60_000, 'Quá nhiều tin nhắn chatbot');
-      this.rateLimit.assertWithinLimit(
+      await this.rateLimit.assertWithinLimit(rateKey, 30, 60_000, 'Quá nhiều tin nhắn chatbot');
+      await this.rateLimit.assertWithinLimit(
         `lp:cb:page:${page.id}`,
         400,
         60_000,
@@ -663,7 +663,7 @@ export class LandingPageChatbotService {
       });
     }
     try {
-      this.rateLimit.assertWithinLimit(
+      await this.rateLimit.assertWithinLimit(
         `lp:cb:lead:${page.id}:${ip || 'na'}`,
         8,
         60_000,

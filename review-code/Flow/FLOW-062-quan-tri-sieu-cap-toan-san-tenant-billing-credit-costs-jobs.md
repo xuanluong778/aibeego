@@ -38,6 +38,8 @@
 
 * Yêu cầu quyền `SUPER_ADMIN` nghiêm ngặt; mọi hành động can thiệp tenant đều lưu dấu vết trong `AuditLog`.
 
+Sau bản sửa bảo mật 5–9 ngày 10/12/2026, khóa tổ chức thu hồi mọi thế hệ phiên, chặn legacy và login challenge trong cùng transaction; mở lại không hồi sinh phiên cũ. Sau commit phát tín hiệu ngắt socket trong tổ chức qua realtime bridge. Xem [báo cáo và flow kiểm thử 5–9](../SECURITY-FIXES-5-9-2026-12-10.md).
+
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
 * **Kích hoạt / Mở khóa**: Vận hành & mở rộng toàn nền tảng AiBeego SaaS
@@ -61,7 +63,7 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/admin/billing/trial-settings` | [apps/api/src/billing/billing.controller.ts](../../apps/api/src/billing/billing.controller.ts#L195) |
 | `POST /api/v1/admin/billing/trial-settings` | [apps/api/src/billing/billing.controller.ts](../../apps/api/src/billing/billing.controller.ts#L201) |
 | `GET /api/v1/admin/credit-costs` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../apps/api/src/platform-admin/credit-costs-admin.controller.ts#L15) |
-| `PATCH /api/v1/admin/credit-costs/:featureCode` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../apps/api/src/platform-admin/credit-costs-admin.controller.ts#L18) |
+| `PATCH /api/v1/admin/credit-costs/:featureCode` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../apps/api/src/platform-admin/credit-costs-admin.controller.ts#L20) |
 | `GET /api/v1/admin/overview` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../apps/api/src/platform-admin/platform-admin.controller.ts#L39) |
 | `GET /api/v1/admin/organizations` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../apps/api/src/platform-admin/platform-admin.controller.ts#L44) |
 | `GET /api/v1/admin/organizations/:id` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../apps/api/src/platform-admin/platform-admin.controller.ts#L49) |
@@ -86,6 +88,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-062](../Test-Design/flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

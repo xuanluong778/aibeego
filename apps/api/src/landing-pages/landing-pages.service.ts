@@ -1137,7 +1137,7 @@ export class LandingPagesService implements OnModuleInit {
   }
 
   async subdomainAvailability(user: AuthUser, id: string, label: string) {
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       'lp:subdomain-check:' + user.organizationId,
       90,
       60000,
@@ -1621,20 +1621,20 @@ export class LandingPagesService implements OnModuleInit {
     const contentHash = hashInlineAiFieldContent(`${content}\n${blockContext}`);
 
     // Cost / abuse guards
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:inline-ai:u:${user.organizationId}:${user.id}`,
       20,
       60_000,
       'Quá nhiều yêu cầu AI field — thử lại sau 1 phút',
     );
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:inline-ai:o:${user.organizationId}`,
       80,
       60_000,
       'Tổ chức đang gửi quá nhiều AI field — thử lại sau',
     );
     // Replay / double-submit same field+action+content within 3s
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:inline-ai:d:${user.organizationId}:${user.id}:${dto.fieldKind}:${dto.action}:${contentHash}`,
       1,
       3_000,
@@ -1877,7 +1877,7 @@ export class LandingPagesService implements OnModuleInit {
     windowMs: number,
     message?: string,
   ) {
-    if (!this.redis) return this.rateLimit.assertWithinLimit(key, limit, windowMs, message);
+    if (!this.redis) return await this.rateLimit.assertWithinLimit(key, limit, windowMs, message);
     this.assertTemplateRedisReady();
     const count = Number(
       await this.redis.eval(
@@ -1945,7 +1945,7 @@ export class LandingPagesService implements OnModuleInit {
 
   async runPageDoctor(user: AuthUser, pageId: string) {
     const row = await this.assertPage(user.organizationId, pageId);
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:doctor:u:${user.organizationId}:${user.id}`,
       15,
       60_000,
@@ -2205,13 +2205,13 @@ export class LandingPagesService implements OnModuleInit {
       throw new NotFoundException('Preview không hợp lệ hoặc đã hết hạn');
     }
 
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:preview:ip:${ip || 'na'}`,
       60,
       60_000,
       'Quá nhiều yêu cầu preview',
     );
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:preview:tok:${clean.slice(0, 16)}`,
       40,
       60_000,
@@ -2353,13 +2353,13 @@ export class LandingPagesService implements OnModuleInit {
       this.generateIdem,
       `lp:brief-suggest:${user.organizationId}:${user.id}:${input.field}:${key}`,
       async () => {
-        this.rateLimit.assertWithinLimit(
+        await this.rateLimit.assertWithinLimit(
           `lp:brief-suggest:u:${user.organizationId}:${user.id}`,
           12,
           60_000,
           'Bạn đang lấy gợi ý quá nhanh. Vui lòng thử lại sau một phút.',
         );
-        this.rateLimit.assertWithinLimit(
+        await this.rateLimit.assertWithinLimit(
           `lp:brief-suggest:o:${user.organizationId}`,
           60,
           60_000,
@@ -2796,14 +2796,7 @@ export class LandingPagesService implements OnModuleInit {
   async getPublicBySlug(slug: string, organizationId?: string) {
     if (slug.startsWith('lp-domain-') || isPlatformDomainKey(slug))
       return domainMethods.getPublicByDomainKey.call(this, slug);
-    const row = await this.prisma.landingPage.findFirst({
-      where: {
-        slug,
-        status: LandingPageStatus.PUBLISHED,
-        ...(organizationId ? { organizationId } : {}),
-      },
-      orderBy: { publishedAt: 'desc' },
-    });
+    const row = await this.resolvePublishedPage(slug, organizationId);
     if (!row || !row.publishedSpec) {
       throw new NotFoundException('Landing page không tồn tại hoặc chưa publish');
     }
@@ -2887,21 +2880,17 @@ export class LandingPagesService implements OnModuleInit {
 
   private async resolvePublishedPage(slug: string, organizationId?: string) {
     const org = organizationId?.trim();
-    return this.prisma.landingPage.findFirst({
+    const matches = await this.prisma.landingPage.findMany({
       where: {
         slug,
         status: LandingPageStatus.PUBLISHED,
         ...(org ? { organizationId: org } : {}),
       },
-      orderBy: { publishedAt: 'desc' },
-      select: {
-        id: true,
-        organizationId: true,
-        name: true,
-        slug: true,
-        publishedSpec: true,
-      },
+      take: 2,
     });
+    // A slug is unique within an organization, never globally. Do not pick a
+    // different tenant based on publication time when the caller omitted scope.
+    return matches.length === 1 && matches[0]?.publishedSpec ? matches[0] : null;
   }
 
   async trackPublicEvent(
@@ -2917,13 +2906,13 @@ export class LandingPagesService implements OnModuleInit {
     const page = await this.resolvePublishedPage(slug, organizationId);
     if (!page) throw new NotFoundException('Landing page không tồn tại');
 
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:evt:global:${ip || 'na'}`,
       240,
       60_000,
       'Quá nhiều sự kiện tracking',
     );
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:evt:${page.id}:${ip || 'na'}`,
       120,
       60_000,
@@ -2988,19 +2977,19 @@ export class LandingPagesService implements OnModuleInit {
       return { ok: true, skipped: true, reason: 'spam' };
     }
 
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:lead:global:${ip || 'na'}`,
       40,
       60 * 60_000,
       'Quá nhiều yêu cầu từ IP này',
     );
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:lead:${page.id}:${ip || 'na'}`,
       8,
       10 * 60_000,
       'Gửi form quá nhanh — thử lại sau',
     );
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:lead:ip:${ip || 'na'}`,
       30,
       60 * 60_000,
@@ -3037,7 +3026,7 @@ export class LandingPagesService implements OnModuleInit {
     }
 
     const dedupeId = `${(phone || '').replace(/\D/g, '')}|${(email || '').toLowerCase()}`;
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `lp:lead:once:${page.id}:${dedupeId}`,
       1,
       12_000,

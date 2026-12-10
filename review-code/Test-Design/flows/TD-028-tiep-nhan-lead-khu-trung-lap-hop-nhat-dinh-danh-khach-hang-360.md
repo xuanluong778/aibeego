@@ -1,8 +1,8 @@
 # Test design FLOW-028: Tiếp nhận Lead, Khử trùng lặp & Hợp nhất Định danh Khách hàng 360
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-028-003](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-003) | P0 | Merge và undo identity | [TC-028-001](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-001) | Không ([]) |
 | [TC-028-004](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-004) | P0 | Cross tenant và ghi chú | [TC-028-001](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-001) | Không ([]) |
 | [TC-028-005](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-005) | P0 | Hai lead cùng danh tính đồng thời | [TC-028-001](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-001) | Không ([]) |
+| [TC-028-101](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-101) | P0 | Merge giữ tham chiếu đúng phạm vi hiện có | [TC-028-001](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-001) | Không ([]) |
 | [TC-028-900](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-028-001](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-001) | Không ([]) |
 
 <a id="tc-028-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-028-101"></a>
+
+## TC-028-101 — Merge giữ tham chiếu đúng phạm vi hiện có
+
+- **Phụ thuộc nghiệp vụ**: [TC-028-001](../flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md#tc-028-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Hai customer cùng tenant; có Lead, Appointment, Order dịch vụ, CrmTask, AutomationLog và SalesOrder riêng
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-CRM.
+- **Isolation**: `runId/workerId/TC-028-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: RECON (Đối soát số liệu bằng oracle độc lập), ST (Chuyển trạng thái).
+- **Nguồn đối chiếu**: [apps/api/src/crm/customer-360.service.ts](../../../apps/api/src/crm/customer-360.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Merge vào customer đích; so từng FK và 360 với snapshot đầu
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Lead/Appointment/Order/CrmTask/AutomationLog chuyển sang primary; secondary inactive/mergedIntoId và có log snapshot; SalesOrder chưa được update trong hàm này phải ghi nhận là giới hạn, không tuyên bố đã gộp mọi đơn POS
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-028-900"></a>
 
 ## TC-028-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,10 +222,10 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-c279a7dcc459` | `GET /api/v1/crm/customers/:id/360` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 220) |
-| `OP-7d2d99db0e54` | `GET /api/v1/crm/customers/:id/duplicates` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 226) |
-| `OP-b3c1e6833db0` | `POST /api/v1/crm/customers/merge` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 232) |
-| `OP-23f13fd774ea` | `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 243) |
+| `OP-c279a7dcc459` | `GET /api/v1/crm/customers/:id/360` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 216) |
+| `OP-7d2d99db0e54` | `GET /api/v1/crm/customers/:id/duplicates` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 222) |
+| `OP-b3c1e6833db0` | `POST /api/v1/crm/customers/merge` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 228) |
+| `OP-23f13fd774ea` | `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 239) |
 | `OP-b859bc3c8f12` | `GET /api/v1/customers/sources` | [apps/api/src/customers/customers.controller.ts](../../../apps/api/src/customers/customers.controller.ts) (dòng 27) |
 | `OP-4ea525252a22` | `GET /api/v1/customers` | [apps/api/src/customers/customers.controller.ts](../../../apps/api/src/customers/customers.controller.ts) (dòng 33) |
 | `OP-f21c034a1d07` | `GET /api/v1/customers/:id/history` | [apps/api/src/customers/customers.controller.ts](../../../apps/api/src/customers/customers.controller.ts) (dòng 39) |
@@ -226,16 +257,18 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-996f9af32b01` | `GET /api/v1/leads/:id/activity` | [apps/api/src/leads/leads.controller.ts](../../../apps/api/src/leads/leads.controller.ts) (dòng 172) |
 | `OP-0d5a08bb6834` | `POST /api/v1/leads/:id/notes` | [apps/api/src/leads/leads.controller.ts](../../../apps/api/src/leads/leads.controller.ts) (dòng 178) |
 | `OP-3ff756f5b65f` | `DELETE /api/v1/leads/:id` | [apps/api/src/leads/leads.controller.ts](../../../apps/api/src/leads/leads.controller.ts) (dòng 188) |
-| `OP-504aeb9e1fca` | `GET /api/v1/messaging-identities` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 30) |
-| `OP-8f6b9ce00dbd` | `GET /api/v1/messaging-identities/merge-logs` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 36) |
-| `OP-9d6edecf1cdd` | `GET /api/v1/messaging-identities/:id` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 45) |
-| `OP-c912fbf3004d` | `GET /api/v1/messaging-identities/:id/suggest-links` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 51) |
-| `OP-2c1a1d936b6d` | `POST /api/v1/messaging-identities/upsert` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 57) |
-| `OP-0e2b5f48cc54` | `PATCH /api/v1/messaging-identities/:id/link` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 63) |
-| `OP-47909effe655` | `POST /api/v1/messaging-identities/:id/link-verified-phone` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 73) |
-| `OP-6a6d7d1f332d` | `POST /api/v1/messaging-identities/merge` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 79) |
-| `OP-f7d603033bcf` | `POST /api/v1/messaging-identities/merge-logs/:logId/undo` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 85) |
+| `OP-504aeb9e1fca` | `GET /api/v1/messaging-identities` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 21) |
+| `OP-8f6b9ce00dbd` | `GET /api/v1/messaging-identities/merge-logs` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 27) |
+| `OP-9d6edecf1cdd` | `GET /api/v1/messaging-identities/:id` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 36) |
+| `OP-c912fbf3004d` | `GET /api/v1/messaging-identities/:id/suggest-links` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 42) |
+| `OP-2c1a1d936b6d` | `POST /api/v1/messaging-identities/upsert` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 48) |
+| `OP-0e2b5f48cc54` | `PATCH /api/v1/messaging-identities/:id/link` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 54) |
+| `OP-47909effe655` | `POST /api/v1/messaging-identities/:id/link-verified-phone` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 60) |
+| `OP-6a6d7d1f332d` | `POST /api/v1/messaging-identities/merge` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 66) |
+| `OP-f7d603033bcf` | `POST /api/v1/messaging-identities/merge-logs/:logId/undo` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../../apps/api/src/messaging-identity/messaging-identity.controller.ts) (dòng 72) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E10-006](../SCENARIOS.md#tc-e10-006) | [TC-E10-005](../SCENARIOS.md#tc-e10-005) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

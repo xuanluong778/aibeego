@@ -1,8 +1,8 @@
 # Test design FLOW-073: Sự kiện CRM/bán hàng tạo công việc từ mẫu
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-073-003](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-003) | P1 | Ba trigger được hỗ trợ | [TC-073-001](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-001) | Không ([]) |
 | [TC-073-004](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-004) | P1 | Nguồn thay đổi trước handler | [TC-073-001](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-001) | Không ([]) |
 | [TC-073-005](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-005) | P0 | Replay và mất quyền nguồn | [TC-073-001](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-001) | Không ([]) |
+| [TC-073-101](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-101) | P0 | Scanner cursor qua nhiều trang audit cùng timestamp | [TC-073-001](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-001) | Không ([]) |
 | [TC-073-900](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-073-001](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-001) | Không ([]) |
 
 <a id="tc-073-001"></a>
@@ -153,6 +154,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 - Không sinh trùng; task nhìn thấy không tự cho đọc PII nguồn
 - Không thay đổi records, ví, queue, file, cache hoặc session của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-073-101"></a>
+
+## TC-073-101 — Scanner cursor qua nhiều trang audit cùng timestamp
+
+- **Phụ thuộc nghiệp vụ**: [TC-073-001](../flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md#tc-073-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Nhiều audit events lớn hơn một page, một số cùng createdAt; eventKey riêng; restart giữa hai page
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CATALOG, FX-CRM, FX-HRM, FX-STOCK, FX-WORKSPACE, FX-SALES, FX-WORK, FX-OUTBOX.
+- **Isolation**: `runId/workerId/TC-073-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), FI (Tiêm lỗi và phục hồi).
+- **Nguồn đối chiếu**: [apps/api/src/work-management/work-integration.service.ts](../../../apps/api/src/work-management/work-integration.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Scan từng page; restart rồi tiếp tục/replay một page; đối chiếu tập event IDs
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Không bỏ event chỉ vì trùng timestamp; không hai task hiệu lực cho một event/rule; cursor tiến sau khi run/outbox được ghi bền vững
+- Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
 

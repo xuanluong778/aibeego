@@ -1,8 +1,8 @@
 # Test design FLOW-066: Việc của tôi, lịch, dashboard và hộp thư nhiều workspace
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-066-003](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-003) | P1 | Hơn 500 task và inbox 100+ | [TC-066-001](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-001) | Không ([]) |
 | [TC-066-004](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-004) | P0 | Thu hồi ACL/gói sau notification | [TC-066-001](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-001) | Không ([]) |
 | [TC-066-005](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-005) | P1 | Unread và report/invitation | [TC-066-001](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-001) | Không ([]) |
+| [TC-066-101](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-101) | P0 | Thu hồi membership khi browser đang mở inbox | [TC-066-001](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-001) | Không ([]) |
 | [TC-066-900](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-066-001](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-001) | Không ([]) |
 
 <a id="tc-066-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-066-101"></a>
+
+## TC-066-101 — Thu hồi membership khi browser đang mở inbox
+
+- **Phụ thuộc nghiệp vụ**: [TC-066-001](../flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md#tc-066-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / E2E; DOMAIN.
+- **Given / dữ liệu đầu vào**: A đang xem inbox/task workspace W; membership W bị revoke từ session owner khác
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-WORKSPACE, FX-WORK.
+- **Isolation**: `runId/workerId/TC-066-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: UI (Tương tác và trạng thái giao diện), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/web/src/components/work-management/work-report-panel.tsx](../../../apps/web/src/components/work-management/work-report-panel.tsx), [apps/api/src/work-management/work-inbox.service.ts](../../../apps/api/src/work-management/work-inbox.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Refresh inbox; mở deep link cũ; dùng back và đổi workspace
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Không tiếp tục tải nội dung W bằng cache/link cũ; badge/count và thông báo không tạo quyền; workspace khác còn hợp lệ vẫn mở đúng
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-066-900"></a>
 
 ## TC-066-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,20 +222,20 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-7ca06ec5248f` | `GET /api/v1/work-management/notifications` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 351) |
-| `OP-98cb3627a39a` | `POST /api/v1/work-management/notifications/:id/read` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 361) |
-| `OP-378c92dcc801` | `POST /api/v1/work-management/notifications/read-all` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 367) |
-| `OP-2b41cd187fc3` | `GET /api/v1/work-management/my-work` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 387) |
-| `OP-493bf371791b` | `GET /api/v1/work-management/calendar` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 395) |
-| `OP-5d2d87ad8a97` | `GET /api/v1/work-management/dashboard` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 403) |
-| `OP-13cc7feefe29` | `GET /api/v1/work-management/employees/:employeeId/stats` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 410) |
-| `OP-12adb8fd6dd0` | `GET /api/v1/work-management/export-report` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 418) |
-| `OP-fac219e6a39f` | `GET /api/v1/work-management/reports/export` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 419) |
-| `OP-78a5c194e826` | `GET /api/v1/work-management/audit-logs` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 472) |
+| `OP-7ca06ec5248f` | `GET /api/v1/work-management/notifications` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 377) |
+| `OP-98cb3627a39a` | `POST /api/v1/work-management/notifications/:id/read` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 387) |
+| `OP-378c92dcc801` | `POST /api/v1/work-management/notifications/read-all` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 393) |
+| `OP-2b41cd187fc3` | `GET /api/v1/work-management/my-work` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 413) |
+| `OP-493bf371791b` | `GET /api/v1/work-management/calendar` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 421) |
+| `OP-5d2d87ad8a97` | `GET /api/v1/work-management/dashboard` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 429) |
+| `OP-13cc7feefe29` | `GET /api/v1/work-management/employees/:employeeId/stats` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 436) |
+| `OP-12adb8fd6dd0` | `GET /api/v1/work-management/export-report` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 444) |
+| `OP-fac219e6a39f` | `GET /api/v1/work-management/reports/export` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 445) |
+| `OP-78a5c194e826` | `GET /api/v1/work-management/audit-logs` | [apps/api/src/work-management/work-management.controller.ts](../../../apps/api/src/work-management/work-management.controller.ts) (dòng 498) |
 | `OP-0e94d14eb9ec` | `GET /api/v1/work-workspaces/projects` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 44) |
 | `OP-c032ae9f3b7d` | `GET /api/v1/work-workspaces/my-work` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 67) |
 | `OP-4992173d0db7` | `GET /api/v1/work-workspaces/inbox` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 106) |
-| `OP-7253ecf78423` | `PATCH /api/v1/work-workspaces/inbox/:id/read` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 109) |
+| `OP-7253ecf78423` | `PATCH /api/v1/work-workspaces/inbox/:id/read` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 118) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

@@ -64,6 +64,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 ---
 
+## 9. Flow test case và test design
+
+- [Test design TD-034](../Test-Design/flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
+
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
 [← FLOW-033](./FLOW-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md) | [Mục lục Flow](./README.md) | [FLOW-035 →](./FLOW-035-xu-ly-thanh-toan-don-ban-le-hoan-tien-truc-tiep.md)

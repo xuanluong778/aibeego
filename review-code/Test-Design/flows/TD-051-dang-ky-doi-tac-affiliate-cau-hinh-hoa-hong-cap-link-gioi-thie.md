@@ -1,8 +1,8 @@
 # Test design FLOW-051: Đăng ký Đối tác Affiliate, Cấu hình Hoa hồng & Cấp Link Giới thiệu
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-051-dang-ky-doi-tac-affiliate-cau-hinh-hoa-hong-cap-link-gioi-thie.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-051-dang-ky-doi-tac-affiliate-cau-hinh-hoa-hong-cap-link-gioi-thie.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -191,15 +191,17 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-89fabbb87e0a` | `GET /api/v1/admin/affiliate/overview` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 32) |
-| `OP-a4233a0fd826` | `GET /api/v1/admin/affiliate/partners` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 37) |
-| `OP-9aa45af569b5` | `PATCH /api/v1/admin/affiliate/partners/:id/status` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 42) |
-| `OP-81840273940e` | `PATCH /api/v1/admin/affiliate/partners/:id/rate` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 52) |
-| `OP-7de9bcbef61f` | `GET /api/v1/admin/affiliate/settings` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 132) |
-| `OP-d7bbdacd8460` | `PATCH /api/v1/admin/affiliate/settings` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 137) |
-| `OP-4a77d9569827` | `GET /api/v1/admin/affiliate/audit-logs` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 146) |
-| `OP-fef7a283cfb0` | `GET /api/v1/affiliate/me` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 28) |
+| `OP-89fabbb87e0a` | `GET /api/v1/admin/affiliate/overview` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 23) |
+| `OP-a4233a0fd826` | `GET /api/v1/admin/affiliate/partners` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 28) |
+| `OP-9aa45af569b5` | `PATCH /api/v1/admin/affiliate/partners/:id/status` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 33) |
+| `OP-81840273940e` | `PATCH /api/v1/admin/affiliate/partners/:id/rate` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 43) |
+| `OP-7de9bcbef61f` | `GET /api/v1/admin/affiliate/settings` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 123) |
+| `OP-d7bbdacd8460` | `PATCH /api/v1/admin/affiliate/settings` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 128) |
+| `OP-4a77d9569827` | `GET /api/v1/admin/affiliate/audit-logs` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 137) |
+| `OP-fef7a283cfb0` | `GET /api/v1/affiliate/me` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 24) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E12-001](../SCENARIOS.md#tc-e12-001) | Không ([]) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

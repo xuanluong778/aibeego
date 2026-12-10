@@ -1,8 +1,8 @@
 # Test design FLOW-016: Cấu hình Tên miền Gửi Email (SPF/DKIM/DMARC) & Webhook Chuyển phát
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-016-003](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-003) | P1 | Webhook chuyển phát chữ ký | [TC-016-001](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001) | Không ([]) |
 | [TC-016-004](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-004) | P1 | Bounce/complaint lặp | [TC-016-001](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001) | Không ([]) |
 | [TC-016-005](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-005) | P0 | Domain tenant khác/xóa | [TC-016-001](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001) | Không ([]) |
+| [TC-016-101](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-101) | P0 | SNS signing certificate không được thành SSRF | [TC-016-001](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001) | Không ([]) |
 | [TC-016-900](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-016-001](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001) | Không ([]) |
 
 <a id="tc-016-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-016-101"></a>
+
+## TC-016-101 — SNS signing certificate không được thành SSRF
+
+- **Phụ thuộc nghiệp vụ**: [TC-016-001](../flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md#tc-016-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: SES/SNS event test; SigningCertURL localhost/private/host lạ và URL hợp lệ của fixture verifier
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-EMAIL.
+- **Isolation**: `runId/workerId/TC-016-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: EP (Phân vùng tương đương), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/email-marketing/ses-webhook-security.ts](../../../apps/api/src/email-marketing/ses-webhook-security.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Verify từng event, theo dõi HTTP stub outbound
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- URL chứng thư ngoài allowlist bị từ chối trước fetch; không suppression/delivery mutation khi verify thất bại; nhánh hợp lệ vẫn xác minh chữ ký thật bằng cert test
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-016-900"></a>
 
 ## TC-016-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,15 +222,18 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-f9471c7596d7` | `POST /api/v1/email-marketing/public/ses-events` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 60) |
-| `OP-efd09a288a19` | `GET /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 352) |
-| `OP-67a6ac14cebf` | `POST /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 358) |
-| `OP-93a464e653c7` | `PATCH /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 364) |
-| `OP-8f3861372150` | `POST /api/v1/email-marketing/domains/:id/verify` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 374) |
-| `OP-2ff10c55f2be` | `POST /api/v1/email-marketing/domains/:id/check` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 380) |
-| `OP-fc212458f47b` | `DELETE /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 386) |
+| `OP-f9471c7596d7` | `POST /api/v1/email-marketing/public/ses-events` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 57) |
+| `OP-efd09a288a19` | `GET /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 348) |
+| `OP-67a6ac14cebf` | `POST /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 354) |
+| `OP-93a464e653c7` | `PATCH /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 360) |
+| `OP-8f3861372150` | `POST /api/v1/email-marketing/domains/:id/verify` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 370) |
+| `OP-2ff10c55f2be` | `POST /api/v1/email-marketing/domains/:id/check` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 376) |
+| `OP-fc212458f47b` | `DELETE /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 382) |
 | `OP-5132b28c4300` | `POST /api/v1/webhooks/brevo` | [apps/api/src/webhooks/brevo-webhook.controller.ts](../../../apps/api/src/webhooks/brevo-webhook.controller.ts) (dòng 30) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E08-001](../SCENARIOS.md#tc-e08-001) | Không ([]) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E08-002](../SCENARIOS.md#tc-e08-002) | [TC-E08-001](../SCENARIOS.md#tc-e08-001) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

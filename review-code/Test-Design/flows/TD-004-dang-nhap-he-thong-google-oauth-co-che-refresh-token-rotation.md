@@ -1,8 +1,8 @@
 # Test design FLOW-004: Đăng nhập Hệ thống, Google OAuth & Cơ chế Refresh Token Rotation
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-004-dang-nhap-he-thong-google-oauth-co-che-refresh-token-rotation.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-004-dang-nhap-he-thong-google-oauth-co-che-refresh-token-rotation.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -191,9 +191,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-63eedafbd1fd` | `POST /api/v1/auth/login` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 130) |
-| `OP-9c58b11317e9` | `POST /api/v1/auth/google` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 143) |
-| `OP-343c8e9f7d88` | `POST /api/v1/auth/refresh` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 182) |
+| `OP-63eedafbd1fd` | `POST /api/v1/auth/login` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 135) |
+| `OP-9c58b11317e9` | `POST /api/v1/auth/google` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 146) |
+| `OP-343c8e9f7d88` | `POST /api/v1/auth/refresh` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 181) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

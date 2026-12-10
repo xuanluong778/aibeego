@@ -13,7 +13,10 @@ import { EmployeesService } from './employees.service';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
-import { RequirePermissions } from '../common/decorators/require-permissions.decorator';
+import {
+  RequirePermissions,
+  RequirePermissionsEnforced,
+} from '../common/decorators/require-permissions.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { ClientIp } from '../common/decorators/client-ip.decorator';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
@@ -61,7 +64,7 @@ export class EmployeesController {
   }
 
   @Patch(':id')
-  @RequirePermissions('hrm.employee.write')
+  @RequirePermissionsEnforced('hrm.employee.write')
   update(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -76,11 +79,12 @@ export class EmployeesController {
   }
 
   @Delete(':id')
-  @RequirePermissions('hrm.employee.write')
+  @RequirePermissionsEnforced('hrm.employee.write')
   remove(@CurrentUser() user: AuthUser, @Param('id') id: string, @ClientIp() ipAddress?: string) {
     return this.service.remove(user.organizationId, id, {
       userId: user.id,
       ipAddress,
+      auth: user,
     });
   }
 }

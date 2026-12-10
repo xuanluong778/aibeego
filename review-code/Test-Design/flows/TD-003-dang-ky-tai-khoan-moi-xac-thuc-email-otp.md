@@ -1,8 +1,8 @@
 # Test design FLOW-003: Đăng ký Tài khoản Mới & Xác thực Email OTP
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-003-003](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-003) | P1 | Gửi lại quá sớm | [TC-003-001](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001) | Không ([]) |
 | [TC-003-004](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-004) | P0 | Email hoặc slug trùng | [TC-003-001](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001) | Không ([]) |
 | [TC-003-005](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-005) | P1 | Đăng ký cộng tác | [TC-003-001](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001) | Không ([]) |
+| [TC-003-101](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-101) | P0 | OTP ngay sát hạn năm phút | [TC-003-001](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001) | Không ([]) |
+| [TC-003-102](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-102) | P0 | Lần nhập sai cuối khóa phiên OTP | [TC-003-001](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001) | Không ([]) |
 | [TC-003-900](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-003-001](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001) | Không ([]) |
 
 <a id="tc-003-001"></a>
@@ -158,6 +160,66 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-003-101"></a>
+
+## TC-003-101 — OTP ngay sát hạn năm phút
+
+- **Phụ thuộc nghiệp vụ**: [TC-003-001](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: OTP chưa dùng, còn lượt thử; expiresAt E; clock E-1ms, E, E+1ms ở ba context
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH.
+- **Isolation**: `runId/workerId/TC-003-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), ST (Chuyển trạng thái).
+- **Nguồn đối chiếu**: [apps/api/src/auth/auth.service.ts](../../../apps/api/src/auth/auth.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Verify code đúng tại từng mốc
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- E-1ms hợp lệ; E và E+1ms từ chối và invalidatedAt được ghi; không user/org/session mới ở hai biến thể quá hạn
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-003-102"></a>
+
+## TC-003-102 — Lần nhập sai cuối khóa phiên OTP
+
+- **Phụ thuộc nghiệp vụ**: [TC-003-001](../flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md#tc-003-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Hai OTP riêng có attemptCount 3 và 4, maxAttempts 5
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH.
+- **Isolation**: `runId/workerId/TC-003-102/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), ST (Chuyển trạng thái).
+- **Nguồn đối chiếu**: [apps/api/src/auth/auth.service.ts](../../../apps/api/src/auth/auth.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Nhập code sai một lần; thử code đúng sau khi lượt thứ năm bị sai
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Từ 3 lên 4 còn một lượt; từ 4 lên 5 bị invalidated; code đúng sau đó không tạo tài khoản
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-003-900"></a>
 
 ## TC-003-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,13 +253,14 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-2d39ae6167f3` | `POST /api/v1/auth/register` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 83) |
-| `OP-655f069a7f58` | `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 97) |
-| `OP-645410d89124` | `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 103) |
-| `OP-5f25cbb13e59` | `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 113) |
+| `OP-2d39ae6167f3` | `POST /api/v1/auth/register` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 94) |
+| `OP-655f069a7f58` | `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 104) |
+| `OP-645410d89124` | `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 110) |
+| `OP-5f25cbb13e59` | `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 120) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
 | Case | requiresPass (AND) | Nếu prerequisite thất bại |
 | --- | --- | --- |
 | [TC-E01-001](../SCENARIOS.md#tc-e01-001) | Không ([]) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E12-002](../SCENARIOS.md#tc-e12-002) | [TC-E12-001](../SCENARIOS.md#tc-e12-001) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

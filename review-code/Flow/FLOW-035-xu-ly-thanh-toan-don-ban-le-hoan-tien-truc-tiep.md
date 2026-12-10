@@ -1,7 +1,7 @@
 # [FLOW-035] Xử lý Thanh toán Đơn Bán lẻ & Hoàn tiền Trực tiếp
 
 > **Tầng nghiệp vụ**: TẦNG 8: BÁN HÀNG, ĐƠN HÀNG, THANH TOÁN & ĐỔI TRẢ  
-> **Mã định danh**: FLOW-035; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
+> **Mã định danh**: FLOW-035; cập nhật theo source ngày 10/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
@@ -25,7 +25,8 @@
 1. Khách thanh toán một phần (đặt cọc) hoặc toàn bộ đơn hàng qua `POST /sales/orders/:id/payments`.
 2. Hệ thống ghi nhận `SalesPayment`, cộng dồn `amountPaid`, tính `amountDue = Math.max(0, total - amountPaid)`.
 3. Tự động cập nhật `paymentStatus`: `UNPAID` -> `PARTIAL` (nếu 0 < `amountPaid` < `total`) -> `PAID` (nếu `amountPaid` >= `total`).
-4. Trường hợp thanh toán thừa hoặc hủy/giảm đơn: thực hiện hoàn tiền (`POST /sales/orders/:id/refunds`) căn cứ trên `amountRefundable`.
+4. [SalesPaymentService.addPayment](../../apps/api/src/sales/payment.service.ts) khóa order và từ chối nếu net đã thu cộng khoản mới vượt tổng đơn sau làm tròn. Không mô tả API thu tiền như cho phép thanh toán thừa tùy ý.
+5. Hoàn tiền qua `POST /sales/orders/:id/refunds`: addRefund kiểm số tiền không vượt net thực thu hiện tại rồi trừ amountPaid, ghi REFUND và cập nhật trạng thái. Trường amountRefundable trong [serializer chi tiết](../../apps/api/src/sales/sales.service.ts) hiện tính phần vượt total, không phải oracle giới hạn của endpoint refund.
 
 Có PARTIALLY_REFUNDED/REFUNDED khi hoàn tiền; phân biệt payment, refund và return nghiệp vụ FLOW-037. Khóa/idempotency bảo vệ thao tác thu/hoàn lặp; kiểm tra số tiền vượt khả dụng và tenant.
 
@@ -40,7 +41,7 @@ Có PARTIALLY_REFUNDED/REFUNDED khi hoàn tiền; phân biệt payment, refund v
 
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
-* **Kích hoạt / Mở khóa**: FLOW-036, FLOW-043 (Attribution), FLOW-052 (Hoa hồng Affiliate), FLOW-059 (Tài chính)
+* **Kích hoạt / Mở khóa**: FLOW-036, FLOW-043 (Attribution), báo cáo POS thuộc FLOW-059. Thu tiền POS không tự là nguồn hoa hồng FLOW-052; affiliate dùng PaymentOrder billing đủ điều kiện.
 
 ---
 
@@ -61,6 +62,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-035](../Test-Design/flows/TD-035-xu-ly-thanh-toan-don-ban-le-hoan-tien-truc-tiep.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

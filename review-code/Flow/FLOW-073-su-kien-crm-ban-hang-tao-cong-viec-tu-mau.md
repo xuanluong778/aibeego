@@ -65,6 +65,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 ---
 
+## 9. Flow test case và test design
+
+- [Test design TD-073](../Test-Design/flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
+
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 
 [← FLOW-072](./FLOW-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md) | [Mục lục Flow](./README.md) | [FLOW-074 →](./FLOW-074-bao-cao-cong-viec-ai-lich-gui-pham-vi-nguoi-nhan.md)

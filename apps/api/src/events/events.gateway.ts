@@ -204,6 +204,13 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.server?.in(room).emit('auth:session-revoked', {});
     this.server?.in(room).disconnectSockets(true);
   }
+  async revokeOrganization(organizationId: string) {
+    for (const client of (await this.server?.fetchSockets()) ?? []) {
+      if (client.data.organizationId !== organizationId) continue;
+      client.emit('auth:session-revoked', {});
+      client.disconnect(true);
+    }
+  }
   emitToOrg(organizationId: string, event: string, payload: unknown) {
     this.server.to(`org:${organizationId}`).emit(event, payload);
   }

@@ -1,8 +1,8 @@
 # Test design FLOW-052: Theo dõi Click/Referral, Tính Hoa hồng & Kiểm duyệt Gian lận
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-052-003](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-003) | P0 | Replay/renewal/upgrade | [TC-052-001](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-001) | Không ([]) |
 | [TC-052-004](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-004) | P0 | Fraud và tự giới thiệu | [TC-052-001](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-001) | Không ([]) |
 | [TC-052-005](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-005) | P1 | Hold/reverse và quà admin | [TC-052-001](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-001) | Không ([]) |
+| [TC-052-101](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-101) | P0 | Đổi tỷ lệ không sửa commission đã ghi | [TC-052-001](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-001) | Không ([]) |
 | [TC-052-900](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-052-001](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-001) | Không ([]) |
 
 <a id="tc-052-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-052-101"></a>
+
+## TC-052-101 — Đổi tỷ lệ không sửa commission đã ghi
+
+- **Phụ thuộc nghiệp vụ**: [TC-052-001](../flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md#tc-052-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Commission C từ order đã paid, rate/amount snapshot biết trước; đổi rate cho giao dịch tương lai
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-AFFILIATE.
+- **Isolation**: `runId/workerId/TC-052-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/affiliate/affiliate.service.ts](../../../apps/api/src/affiliate/affiliate.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Đọc C, replay paid order cũ, rồi paid order mới đủ điều kiện
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- C không bị tính lại hoặc nhân đôi khi replay; giao dịch mới áp rate có hiệu lực theo service; tổng available/pending khớp từng commission lưu
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-052-900"></a>
 
 ## TC-052-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,15 +222,17 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-e09bbcb5c5fb` | `GET /api/v1/admin/affiliate/referrals` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 62) |
-| `OP-2e38ccbbe083` | `GET /api/v1/admin/affiliate/commissions` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 67) |
-| `OP-d483d980b3c3` | `POST /api/v1/admin/affiliate/commissions/:id/approve` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 72) |
-| `OP-5b53ab7a7443` | `POST /api/v1/admin/affiliate/commissions/:id/reverse` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 82) |
-| `OP-ac9ebb7b96e8` | `GET /api/v1/admin/affiliate/fraud` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 127) |
-| `OP-96830f7de724` | `POST /api/v1/affiliate/track` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 20) |
-| `OP-157e65ce533e` | `GET /api/v1/affiliate/referrals` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 34) |
-| `OP-df11e41b774e` | `GET /api/v1/affiliate/commissions` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 48) |
+| `OP-e09bbcb5c5fb` | `GET /api/v1/admin/affiliate/referrals` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 53) |
+| `OP-2e38ccbbe083` | `GET /api/v1/admin/affiliate/commissions` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 58) |
+| `OP-d483d980b3c3` | `POST /api/v1/admin/affiliate/commissions/:id/approve` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 63) |
+| `OP-5b53ab7a7443` | `POST /api/v1/admin/affiliate/commissions/:id/reverse` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 73) |
+| `OP-ac9ebb7b96e8` | `GET /api/v1/admin/affiliate/fraud` | [apps/api/src/affiliate/affiliate-admin.controller.ts](../../../apps/api/src/affiliate/affiliate-admin.controller.ts) (dòng 118) |
+| `OP-96830f7de724` | `POST /api/v1/affiliate/track` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 16) |
+| `OP-157e65ce533e` | `GET /api/v1/affiliate/referrals` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 30) |
+| `OP-df11e41b774e` | `GET /api/v1/affiliate/commissions` | [apps/api/src/affiliate/affiliate.controller.ts](../../../apps/api/src/affiliate/affiliate.controller.ts) (dòng 44) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E12-005](../SCENARIOS.md#tc-e12-005) | [TC-E12-004](../SCENARIOS.md#tc-e12-004) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

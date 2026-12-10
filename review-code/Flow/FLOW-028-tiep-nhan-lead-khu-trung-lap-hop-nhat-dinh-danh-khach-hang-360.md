@@ -1,7 +1,7 @@
 # [FLOW-028] Tiếp nhận Lead, Khử trùng lặp & Hợp nhất Định danh Khách hàng 360
 
 > **Tầng nghiệp vụ**: TẦNG 6: QUẢN LÝ QUAN HỆ KHÁCH HÀNG (CRM 360) & ĐỊNH DANH ĐA KÊNH  
-> **Mã định danh**: FLOW-028; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
+> **Mã định danh**: FLOW-028; cập nhật theo source ngày 10/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
 ---
@@ -25,7 +25,7 @@
 1. Khi có Lead mới, hệ thống chuẩn hóa số điện thoại/email và đối chiếu với `Customer` & `CustomerIdentity`.
 2. Nếu phát hiện khách hàng cũ (trùng SĐT/Email/Messaging Identity): gợi ý liên kết hoặc tự động gắn `Lead` mới vào hồ sơ `Customer` sẵn có để không tạo bản sao rác.
 3. Trên màn hình Khách hàng 360 (`/customers/[id]`), nhân viên xem được toàn bộ lịch sử mua hàng, lịch hẹn spa, tương tác chat Messenger/Zalo và danh sách nghi ngờ trùng lặp (`duplicates`).
-4. Nếu có 2 hồ sơ trùng nhau: dùng `POST /crm/customers/merge` hoặc `messaging-identities/merge` để gộp về 1 khách hàng gốc (có lưu `CustomerMergeLog` / `MessagingIdentityMergeLog` cho phép hoàn tác `undo`).
+4. Nếu có 2 hồ sơ trùng nhau: dùng `POST /crm/customers/merge` cho customer hoặc `messaging-identities/merge` cho messaging identity. Hai cơ chế lưu log riêng; chỉ dùng undo ở endpoint/service có triển khai, không suy từ sự tồn tại của CustomerMergeLog.
 
 5. Khách hàng độc lập còn có danh sách/tìm kiếm/lọc nguồn, tạo/sửa/xóa, lịch sử và ghi chú qua `/customers`; `/contacts` là alias legacy. Merge customer và merge messaging identity là hai cơ chế khác nhau, chỉ hoàn tác khi endpoint/service tương ứng có hỗ trợ.
 
@@ -36,7 +36,7 @@
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
 
-* Lưu lịch sử merge để có thể `undo` nếu gộp nhầm; bảo toàn toàn bộ đơn hàng và lịch sử khi gộp.
+* [Customer360Service.mergeCustomers](../../apps/api/src/crm/customer-360.service.ts) chuyển Lead, Appointment, Order dịch vụ, CrmTask và AutomationLog sang primary, hợp nhất một số trường/tags, đánh dấu secondary inactive và lưu snapshot. Hàm này chưa chuyển SalesOrder POS; không mô tả như đã hợp nhất mọi đơn bán lẻ. Customer merge có log không đồng nghĩa đã có API undo; undo messaging identity là cơ chế riêng.
 
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
@@ -53,10 +53,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/crm/customers/:id/360` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L220) |
-| `GET /api/v1/crm/customers/:id/duplicates` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L226) |
-| `POST /api/v1/crm/customers/merge` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L232) |
-| `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L243) |
+| `GET /api/v1/crm/customers/:id/360` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L216) |
+| `GET /api/v1/crm/customers/:id/duplicates` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L222) |
+| `POST /api/v1/crm/customers/merge` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L228) |
+| `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L239) |
 | `GET /api/v1/customers/sources` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L27) |
 | `GET /api/v1/customers` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L33) |
 | `GET /api/v1/customers/:id/history` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L39) |
@@ -88,15 +88,15 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/leads/:id/activity` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L172) |
 | `POST /api/v1/leads/:id/notes` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L178) |
 | `DELETE /api/v1/leads/:id` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L188) |
-| `GET /api/v1/messaging-identities` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L30) |
-| `GET /api/v1/messaging-identities/merge-logs` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L36) |
-| `GET /api/v1/messaging-identities/:id` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L45) |
-| `GET /api/v1/messaging-identities/:id/suggest-links` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L51) |
-| `POST /api/v1/messaging-identities/upsert` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L57) |
-| `PATCH /api/v1/messaging-identities/:id/link` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L63) |
-| `POST /api/v1/messaging-identities/:id/link-verified-phone` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L73) |
-| `POST /api/v1/messaging-identities/merge` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L79) |
-| `POST /api/v1/messaging-identities/merge-logs/:logId/undo` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L85) |
+| `GET /api/v1/messaging-identities` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L21) |
+| `GET /api/v1/messaging-identities/merge-logs` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L27) |
+| `GET /api/v1/messaging-identities/:id` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L36) |
+| `GET /api/v1/messaging-identities/:id/suggest-links` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L42) |
+| `POST /api/v1/messaging-identities/upsert` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L48) |
+| `PATCH /api/v1/messaging-identities/:id/link` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L54) |
+| `POST /api/v1/messaging-identities/:id/link-verified-phone` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L60) |
+| `POST /api/v1/messaging-identities/merge` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L66) |
+| `POST /api/v1/messaging-identities/merge-logs/:logId/undo` | [apps/api/src/messaging-identity/messaging-identity.controller.ts](../../apps/api/src/messaging-identity/messaging-identity.controller.ts#L72) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -106,6 +106,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 <!-- END CODE COVERAGE -->
 
 ---
+
+## 9. Flow test case và test design
+
+- [Test design TD-028](../Test-Design/flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md): given, bước chạy, expected, fixture và dependency của từng case.
+- [Flow thực hiện test và scenario liên quan](./TEST-CASE-FLOWS.md); [bảng quyết định/dữ liệu biên](../Test-Design/DESIGN-MATRICES.md).
+- [Mẫu ghi kết quả](../Test-Design/TEST-RUN-TEMPLATE.md). Thiết kế chưa phải bằng chứng đã chạy đạt; case độc lập tự dựng fixture, chỉ requiresPass trong scenario mới tạo phụ thuộc thực thi.
 
 ## ĐIỀU HƯỚNG LIÊN KẾT LUỒNG
 

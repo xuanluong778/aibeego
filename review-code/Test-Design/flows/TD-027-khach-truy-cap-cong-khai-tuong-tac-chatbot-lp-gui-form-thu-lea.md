@@ -1,8 +1,8 @@
 # Test design FLOW-027: Khách Truy cập Công khai, Tương tác Chatbot LP & Gửi Form Thu Lead
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -191,12 +191,12 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-aa89e5c8ed06` | `GET /api/v1/landing-pages/public/:slug` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 84) |
-| `OP-e1093638c46c` | `POST /api/v1/landing-pages/public/:slug/lead` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 94) |
-| `OP-7dbb8f32d91f` | `GET /api/v1/landing-pages/public/:slug/chatbot/config` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 105) |
-| `OP-48ff2e647f17` | `POST /api/v1/landing-pages/public/:slug/chatbot/message` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 117) |
-| `OP-08bf4ac788fd` | `POST /api/v1/landing-pages/public/:slug/chatbot/lead` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 138) |
-| `OP-1c1d44346445` | `POST /api/v1/landing-pages/public/:slug/events` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 166) |
+| `OP-aa89e5c8ed06` | `GET /api/v1/landing-pages/public/:slug` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 102) |
+| `OP-e1093638c46c` | `POST /api/v1/landing-pages/public/:slug/lead` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 116) |
+| `OP-7dbb8f32d91f` | `GET /api/v1/landing-pages/public/:slug/chatbot/config` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 127) |
+| `OP-48ff2e647f17` | `POST /api/v1/landing-pages/public/:slug/chatbot/message` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 139) |
+| `OP-08bf4ac788fd` | `POST /api/v1/landing-pages/public/:slug/chatbot/lead` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 160) |
+| `OP-1c1d44346445` | `POST /api/v1/landing-pages/public/:slug/events` | [apps/api/src/landing-pages/landing-pages-public.controller.ts](../../../apps/api/src/landing-pages/landing-pages-public.controller.ts) (dòng 188) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

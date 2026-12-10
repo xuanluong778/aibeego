@@ -14,7 +14,10 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
-import { RequirePermissions } from '../common/decorators/require-permissions.decorator';
+import {
+  RequirePermissions,
+  RequirePermissionsEnforced,
+} from '../common/decorators/require-permissions.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { ClientIp } from '../common/decorators/client-ip.decorator';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
@@ -60,7 +63,7 @@ export class HrmEmployeesController {
   }
 
   @Post(':id/deactivate')
-  @RequirePermissions('hrm.employee.write')
+  @RequirePermissionsEnforced('hrm.employee.write')
   deactivate(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -69,11 +72,12 @@ export class HrmEmployeesController {
     return this.employees.deactivate(user.organizationId, id, {
       userId: user.id,
       ipAddress,
+      auth: user,
     });
   }
 
   @Post(':id/account')
-  @RequirePermissions('hrm.account.manage')
+  @RequirePermissionsEnforced('hrm.account.manage')
   createAccount(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -88,7 +92,7 @@ export class HrmEmployeesController {
   }
 
   @Post(':id/account/reset-password')
-  @RequirePermissions('hrm.account.manage')
+  @RequirePermissionsEnforced('hrm.account.manage')
   resetPassword(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -103,7 +107,7 @@ export class HrmEmployeesController {
   }
 
   @Get(':id/contracts')
-  @RequirePermissions('hrm.contract.read')
+  @RequirePermissionsEnforced('hrm.contract.read')
   listContracts(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.contracts.listByEmployee(user.organizationId, id);
   }
@@ -123,13 +127,13 @@ export class HrmEmployeesController {
   }
 
   @Get(':id/documents')
-  @RequirePermissions('hrm.document.read')
+  @RequirePermissionsEnforced('hrm.document.read')
   listDocuments(@CurrentUser() user: AuthUser, @Param('id') id: string) {
-    return this.documents.listByEmployee(user.organizationId, id);
+    return this.documents.listByEmployee(user.organizationId, id, user);
   }
 
   @Post(':id/documents/upload')
-  @RequirePermissions('hrm.document.write')
+  @RequirePermissionsEnforced('hrm.document.write')
   @UseInterceptors(FileInterceptor('file', createUploadMulterOptions('document')))
   uploadDocument(
     @CurrentUser() user: AuthUser,
@@ -148,11 +152,12 @@ export class HrmEmployeesController {
     return this.documents.upload(user.organizationId, id, file, meta, {
       userId: user.id,
       ipAddress,
+      auth: user,
     });
   }
 
   @Post(':id/documents')
-  @RequirePermissions('hrm.document.write')
+  @RequirePermissionsEnforced('hrm.document.write')
   createDocument(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -162,11 +167,12 @@ export class HrmEmployeesController {
     return this.documents.create(user.organizationId, id, dto, {
       userId: user.id,
       ipAddress,
+      auth: user,
     });
   }
 
   @Patch(':id')
-  @RequirePermissions('hrm.employee.write')
+  @RequirePermissionsEnforced('hrm.employee.write')
   update(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
@@ -176,6 +182,7 @@ export class HrmEmployeesController {
     return this.employees.update(user.organizationId, id, dto, {
       userId: user.id,
       ipAddress,
+      auth: user,
     });
   }
 

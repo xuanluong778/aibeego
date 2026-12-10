@@ -55,13 +55,13 @@ export class AdUrlAnalyzeService {
     user: AuthUser,
     body: { sourceUrl: string; adPostKind: 'product' | 'service'; brandName?: string },
   ): Promise<AdUrlAnalyzeJobPublic> {
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `ad-url-analyze:user:${user.organizationId}:${user.id}`,
       AD_URL_ANALYZE_LIMITS.rateLimitMax,
       AD_URL_ANALYZE_LIMITS.rateLimitWindowMs,
       'Bạn đã phân tích quá nhiều link trong thời gian ngắn. Thử lại sau vài phút.',
     );
-    this.rateLimit.assertWithinLimit(
+    await this.rateLimit.assertWithinLimit(
       `ad-url-analyze:org:${user.organizationId}`,
       AD_URL_ANALYZE_LIMITS.orgRateLimitMax,
       AD_URL_ANALYZE_LIMITS.orgRateLimitWindowMs,

@@ -1,8 +1,8 @@
 # Test design FLOW-045: Kịch bản Automation Workflow & Chuỗi Email Chăm sóc Tự động
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-045-003](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-003) | P1 | Trigger replay và delay | [TC-045-001](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-001) | Không ([]) |
 | [TC-045-004](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-004) | P0 | Biến và kênh không hợp lệ | [TC-045-001](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-001) | Không ([]) |
 | [TC-045-005](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-005) | P0 | Email recipe và CRUD | [TC-045-001](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-001) | Không ([]) |
+| [TC-045-101](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-101) | P1 | Pause flow trong lúc delay đang chờ | [TC-045-001](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-001) | Không ([]) |
 | [TC-045-900](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-045-001](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-001) | Không ([]) |
 
 <a id="tc-045-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-045-101"></a>
+
+## TC-045-101 — Pause flow trong lúc delay đang chờ
+
+- **Phụ thuộc nghiệp vụ**: [TC-045-001](../flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md#tc-045-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Execution đã qua bước đầu và có delayed step chưa tới giờ
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-EMAIL, FX-MESSAGING, FX-AUTOMATION.
+- **Isolation**: `runId/workerId/TC-045-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), FI (Tiêm lỗi và phục hồi).
+- **Nguồn đối chiếu**: [apps/api/src/automation/automation.service.ts](../../../apps/api/src/automation/automation.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Pause flow; advance virtual clock; process delayed job đã tồn tại
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Job kiểm tra lại trạng thái flow trước side effect; không gửi bước tiếp khi flow đã pause; log phân biệt deferred/skipped với sent; không nói đã thu hồi bước gửi trước đó
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-045-900"></a>
 
 ## TC-045-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,29 +222,29 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-f6fd4c27e7dc` | `GET /api/v1/automation/variables` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 42) |
-| `OP-ed157d9e857a` | `GET /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 48) |
-| `OP-fe4431cd06fe` | `POST /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 54) |
-| `OP-faf32c07988b` | `PATCH /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 60) |
-| `OP-301300a82eea` | `POST /api/v1/automation/templates/:id/preview` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 70) |
-| `OP-582699b6a516` | `DELETE /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 80) |
-| `OP-062e99ea6b87` | `GET /api/v1/automation/funnels` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 86) |
-| `OP-74fe26f29c50` | `GET /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 92) |
-| `OP-f73ce678f9a5` | `POST /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 98) |
-| `OP-0f527413ab2a` | `PATCH /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 109) |
-| `OP-be762fcc0ae5` | `POST /api/v1/automation/flows/:id/approve` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 125) |
-| `OP-a434aef27680` | `DELETE /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 131) |
-| `OP-7c3ae6aa7763` | `PATCH /api/v1/automation/flows/:id/pause` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 137) |
-| `OP-e00dde098f97` | `POST /api/v1/automation/flows/:id/simulate` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 152) |
-| `OP-be1b90953692` | `GET /api/v1/automation/logs` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 162) |
-| `OP-7adb0bde0518` | `GET /api/v1/email-marketing/automations/recipes` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 392) |
-| `OP-af73f9f11608` | `GET /api/v1/email-marketing/automations/crm-stages` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 398) |
-| `OP-76e084c64e83` | `GET /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 404) |
-| `OP-d68a0bd7f784` | `POST /api/v1/email-marketing/automations/from-recipe` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 410) |
-| `OP-5abe4d2e57bc` | `POST /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 419) |
-| `OP-ebf6e71f5a22` | `PATCH /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 425) |
-| `OP-0fe7d0a33eb8` | `DELETE /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 435) |
-| `OP-f7ca221bb3a2` | `POST /api/v1/email-marketing/automations/:id/run` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 441) |
+| `OP-f6fd4c27e7dc` | `GET /api/v1/automation/variables` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 41) |
+| `OP-ed157d9e857a` | `GET /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 47) |
+| `OP-fe4431cd06fe` | `POST /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 53) |
+| `OP-faf32c07988b` | `PATCH /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 59) |
+| `OP-301300a82eea` | `POST /api/v1/automation/templates/:id/preview` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 69) |
+| `OP-582699b6a516` | `DELETE /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 79) |
+| `OP-062e99ea6b87` | `GET /api/v1/automation/funnels` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 85) |
+| `OP-74fe26f29c50` | `GET /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 91) |
+| `OP-f73ce678f9a5` | `POST /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 97) |
+| `OP-0f527413ab2a` | `PATCH /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 103) |
+| `OP-be762fcc0ae5` | `POST /api/v1/automation/flows/:id/approve` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 113) |
+| `OP-a434aef27680` | `DELETE /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 119) |
+| `OP-7c3ae6aa7763` | `PATCH /api/v1/automation/flows/:id/pause` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 125) |
+| `OP-e00dde098f97` | `POST /api/v1/automation/flows/:id/simulate` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 135) |
+| `OP-be1b90953692` | `GET /api/v1/automation/logs` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 145) |
+| `OP-7adb0bde0518` | `GET /api/v1/email-marketing/automations/recipes` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 388) |
+| `OP-af73f9f11608` | `GET /api/v1/email-marketing/automations/crm-stages` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 394) |
+| `OP-76e084c64e83` | `GET /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 400) |
+| `OP-d68a0bd7f784` | `POST /api/v1/email-marketing/automations/from-recipe` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 406) |
+| `OP-5abe4d2e57bc` | `POST /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 415) |
+| `OP-ebf6e71f5a22` | `PATCH /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 421) |
+| `OP-0fe7d0a33eb8` | `DELETE /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 431) |
+| `OP-f7ca221bb3a2` | `POST /api/v1/email-marketing/automations/:id/run` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 437) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

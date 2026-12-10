@@ -1,8 +1,8 @@
 # Test design FLOW-072: Gợi ý và tự phân công theo kỹ năng, tải việc, lịch sẵn sàng
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-072-003](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-003) | P1 | Ngoài giờ/nghỉ/vượt tải | [TC-072-001](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-001) | Không ([]) |
 | [TC-072-004](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-004) | P1 | Policy tắt/actor không sở hữu | [TC-072-001](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-001) | Không ([]) |
 | [TC-072-005](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-005) | P0 | Hai job và version cũ | [TC-072-001](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-001) | Không ([]) |
+| [TC-072-101](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-101) | P1 | Không có ứng viên fit phải giữ chưa giao | [TC-072-001](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-001) | Không ([]) |
 | [TC-072-900](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-072-001](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-001) | Không ([]) |
 
 <a id="tc-072-001"></a>
@@ -153,6 +154,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 - Không đè assignment mới; tái kiểm tra canFit/quyền; conflict rõ
 - Không thay đổi records, ví, queue, file, cache hoặc session của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-072-101"></a>
+
+## TC-072-101 — Không có ứng viên fit phải giữ chưa giao
+
+- **Phụ thuộc nghiệp vụ**: [TC-072-001](../flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md#tc-072-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Policy bật, task chưa primary; mọi candidate đều away hoặc thiếu skills/quyền/estimate
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-CREDIT, FX-WORKSPACE, FX-WORK, FX-WORK-AI.
+- **Isolation**: `runId/workerId/TC-072-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: EP (Phân vùng tương đương), DT (Bảng quyết định).
+- **Nguồn đối chiếu**: [apps/api/src/work-management/work-assignment.service.ts](../../../apps/api/src/work-management/work-assignment.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Recommendations rồi process auto-assignment
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Không chọn ngẫu nhiên người đầu làm fallback; task vẫn chưa primary; có reason/unknown/partial phù hợp, không phát notification giao việc giả
+- Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
 

@@ -1,6 +1,6 @@
 # Fixture catalog và thứ tự dựng
 
-> Thiết kế 03/12/2026; factory hợp đồng, chưa phải code seed/database.
+> Thiết kế 10/12/2026; factory hợp đồng, chưa phải code seed/database.
 
 Dựng theo DAG dưới đây cho chính case/scenario. A/B là hai tenant **riêng của context**, không phải tài khoản dùng chung toàn bộ suite. Namespace và teardown theo [EXECUTION-POLICY](./EXECUTION-POLICY.md).
 

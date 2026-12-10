@@ -1,8 +1,8 @@
 # Test design FLOW-012: Thanh toán VietQR Động & Tự động Đối soát Webhook SePAY
 
-> Thiết kế 03/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
-[Flow nguồn](../../Flow/FLOW-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Mục lục](../README.md)
+[Flow nguồn](../../Flow/FLOW-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
 ## Phạm vi và điều kiện chung
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-012-003](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-003) | P0 | Sai tiền/nội dung/tài khoản | [TC-012-001](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-001) | Không ([]) |
 | [TC-012-004](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-004) | P0 | Replay và xử lý đồng thời | [TC-012-001](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-001) | Không ([]) |
 | [TC-012-005](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-005) | P0 | Đơn đã hủy/hết hạn và review | [TC-012-001](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-001) | Không ([]) |
+| [TC-012-101](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-101) | P0 | Hủy order đua webhook thanh toán | [TC-012-001](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-001) | Không ([]) |
 | [TC-012-900](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-012-001](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-001) | Không ([]) |
 
 <a id="tc-012-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-012-101"></a>
+
+## TC-012-101 — Hủy order đua webhook thanh toán
+
+- **Phụ thuộc nghiệp vụ**: [TC-012-001](../flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md#tc-012-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Order PENDING chưa hết hạn; signed event đúng amount/account/code
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT.
+- **Isolation**: `runId/workerId/TC-012-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: CONC (Tranh chấp đồng thời), ST (Chuyển trạng thái).
+- **Nguồn đối chiếu**: [apps/api/src/billing/billing.service.ts](../../../apps/api/src/billing/billing.service.ts).
+- **Mốc bổ sung**: 10/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Đồng thời cancel và nhận webhook; đọc transaction/order/subscription/credit
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Trạng thái cuối theo một thứ tự commit hợp lệ; không CANCELLED nhưng vẫn activate ngầm; tiền nhận khi đã hủy phải có dấu vết xử lý/review, không bị mất khỏi transaction log
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-012-900"></a>
 
 ## TC-012-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -209,3 +240,4 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | --- | --- | --- |
 | [TC-E03-002](../SCENARIOS.md#tc-e03-002) | [TC-E03-001](../SCENARIOS.md#tc-e03-001) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
 | [TC-E03-004](../SCENARIOS.md#tc-e03-004) | [TC-E03-003](../SCENARIOS.md#tc-e03-003) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
+| [TC-E12-004](../SCENARIOS.md#tc-e12-004) | [TC-E12-003](../SCENARIOS.md#tc-e12-003) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |
