@@ -11,9 +11,13 @@ import {
   Query,
   Req,
   Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
+import { createUploadMulterOptions } from '../common/uploads/upload-policy';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
@@ -66,6 +70,17 @@ export class AutoPostController {
   @UseGuards(JwtAuthGuard, TenantGuard)
   rewriteAi(@CurrentUser() user: AuthUser, @Body() dto: RewriteAutoPostDto) {
     return this.service.rewriteAi(user, dto);
+  }
+
+  @Post('media/upload')
+  @UseGuards(JwtAuthGuard, TenantGuard)
+  @UseInterceptors(FileInterceptor('file', createUploadMulterOptions('auto_post_media')))
+  uploadMedia(
+    @CurrentUser() user: AuthUser,
+    @UploadedFile()
+    file: { originalname?: string; mimetype?: string; size?: number; buffer?: Buffer } | undefined,
+  ) {
+    return this.service.uploadMedia(user, file);
   }
 
   @Post('drafts')

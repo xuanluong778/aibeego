@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CalendarClock, Loader2, Save, Send, X } from 'lucide-react';
 import { LoadingState } from '@/components/shared/page-state';
 import { FacebookFanpagePreview } from '@/components/auto-post/facebook-fanpage-preview';
+import { AutoPostMediaInput } from '@/components/auto-post/auto-post-media-input';
 import {
   AutoPostActionButton,
   AutoPostActionIcon,
@@ -236,15 +237,12 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
               spellCheck
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="auto-post-manual-image">{t('facebookFlow.imageUrlOptional')}</Label>
-            <Input
-              id="auto-post-manual-image"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://...jpg"
-            />
-          </div>
+          <AutoPostMediaInput
+            id="auto-post-manual-image"
+            value={imageUrl}
+            onChange={setImageUrl}
+            disabled={isBusy}
+          />
           <div className="space-y-1.5">
             <Label htmlFor="auto-post-manual-link">{t('facebookFlow.landingLinkOptional')}</Label>
             <Input

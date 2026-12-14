@@ -1,5 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { existsSync, readFileSync } from 'fs';
+import { basename, extname, join, resolve, sep } from 'path';
+import { contentTypeForExt } from '../common/uploads/upload-policy';
 import {
   fetchAllManagedPages,
   mergeGrantedScopes,
@@ -243,6 +246,33 @@ export class AutoPostMetaService {
     return fetchAllManagedPages((url) => this.getJson(url, accessToken), this.apiVersion);
   }
 
+  private resolveLocalPublicUpload(
+    mediaUrl: string,
+  ): { buffer: Buffer; filename: string; mimeType: string } | null {
+    try {
+      const trimmed = mediaUrl.trim();
+      const pathname = trimmed.startsWith('/') ? trimmed : new URL(trimmed).pathname;
+      if (!pathname.startsWith('/uploads/public/') || pathname.includes('..') || pathname.includes('\0')) {
+        return null;
+      }
+      const uploadsRoot = resolve(join(process.cwd(), 'uploads'));
+      const publicRoot = resolve(join(uploadsRoot, 'public'));
+      const rel = pathname.slice('/uploads/'.length);
+      const abs = resolve(join(uploadsRoot, rel));
+      if (!abs.startsWith(publicRoot + sep) || !existsSync(abs)) {
+        return null;
+      }
+      const ext = extname(abs).toLowerCase();
+      return {
+        buffer: readFileSync(abs),
+        filename: basename(abs),
+        mimeType: contentTypeForExt(ext),
+      };
+    } catch {
+      return null;
+    }
+  }
+
   async publishPagePost(
     pageId: string,
     pageAccessToken: string,
@@ -257,18 +287,66 @@ export class AutoPostMetaService {
     }
 
     let published: MetaPublishResult;
-    if (media.imageUrl) {
-      const params = new URLSearchParams({
-        url: media.imageUrl,
-        caption: payload.message,
-        published: 'true',
-        access_token: pageAccessToken,
-      });
-      const res = await fetch(
-        `https://graph.facebook.com/${this.apiVersion}/${pageId}/photos?${params.toString()}`,
-        { method: 'POST' },
-      );
-      published = await this.parsePublishResponse(res);
+    if (media.videoUrl) {
+      const localFile = this.resolveLocalPublicUpload(media.videoUrl);
+      if (localFile) {
+        const form = new FormData();
+        form.append(
+          'source',
+          new Blob([new Uint8Array(localFile.buffer)], { type: localFile.mimeType }),
+          localFile.filename,
+        );
+        form.append('description', payload.message);
+        form.append('published', 'true');
+        form.append('access_token', pageAccessToken);
+        const res = await fetch(
+          `https://graph-video.facebook.com/${this.apiVersion}/${pageId}/videos`,
+          { method: 'POST', body: form },
+        );
+        published = await this.parsePublishResponse(res);
+      } else {
+        const params = new URLSearchParams({
+          file_url: media.videoUrl,
+          description: payload.message,
+          published: 'true',
+          access_token: pageAccessToken,
+        });
+        const res = await fetch(
+          `https://graph.facebook.com/${this.apiVersion}/${pageId}/videos?${params.toString()}`,
+          { method: 'POST' },
+        );
+        published = await this.parsePublishResponse(res);
+      }
+    } else if (media.imageUrl) {
+      const localFile = this.resolveLocalPublicUpload(media.imageUrl);
+      if (localFile) {
+        const form = new FormData();
+        form.append(
+          'source',
+          new Blob([new Uint8Array(localFile.buffer)], { type: localFile.mimeType }),
+          localFile.filename,
+        );
+        form.append('caption', payload.message);
+        form.append('published', 'true');
+        form.append('access_token', pageAccessToken);
+        const res = await fetch(
+          `https://graph.facebook.com/${this.apiVersion}/${pageId}/photos`,
+          { method: 'POST', body: form },
+        );
+        published = await this.parsePublishResponse(res);
+      } else {
+        const params = new URLSearchParams({
+          url: media.imageUrl,
+          caption: payload.message,
+          published: 'true',
+          access_token: pageAccessToken,
+        });
+        const res = await fetch(
+          `https://graph.facebook.com/${this.apiVersion}/${pageId}/photos?${params.toString()}`,
+          { method: 'POST' },
+        );
+        published = await this.parsePublishResponse(res);
+      }
     } else {
       const body: Record<string, string> = {
         message: payload.message,

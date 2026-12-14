@@ -60,8 +60,17 @@ export function FacebookFanpagePreview({
 
         {imageUrl?.trim() && (
           <div className="rounded-lg overflow-hidden border bg-slate-50">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imageUrl} alt="Preview" className="w-full max-h-72 object-cover" />
+            {/\.(mp4|mov|webm)(\?|#|$)/i.test(imageUrl.trim()) ? (
+              <video
+                src={imageUrl.trim()}
+                controls
+                playsInline
+                className="w-full max-h-72 bg-black"
+              />
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img src={imageUrl} alt="Preview" className="w-full max-h-72 object-cover" />
+            )}
           </div>
         )}
 

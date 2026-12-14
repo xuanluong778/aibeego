@@ -16,7 +16,8 @@ export type UploadProfile =
   | 'diagram'
   | 'kb_text'
   | 'video_transcription'
-  | 'lp_background';
+  | 'lp_background'
+  | 'auto_post_media';
 
 type Rule = {
   maxBytes: number;
@@ -118,6 +119,7 @@ const PROFILE_EXTS: Record<UploadProfile, string[]> = {
   kb_text: ['.txt', '.pdf', '.md', '.csv'],
   video_transcription: ['.mp4', '.webm', '.mov', '.mp3', '.wav'],
   lp_background: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4', '.webm'],
+  auto_post_media: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4', '.webm', '.mov'],
 };
 
 // Allow .md for kb via temporary rule
@@ -139,6 +141,7 @@ const PROFILE_MAX: Record<UploadProfile, number> = {
     Number(process.env.VIDEO_TRANSCRIPTION_MAX_FILE_BYTES) || 500 * 1024 * 1024,
   ),
   lp_background: 25 * 1024 * 1024,
+  auto_post_media: 50 * 1024 * 1024,
 };
 
 /** Public-safe media prefix under uploads/ (no JWT; images only). */
@@ -154,6 +157,7 @@ export const PUBLIC_MEDIA_EXT = new Set([
   '.webp',
   '.mp4',
   '.webm',
+  '.mov',
 ]);
 export const PUBLIC_IMAGE_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp']);
 
@@ -297,6 +301,8 @@ export function contentTypeForExt(ext: string): string {
       return 'video/mp4';
     case '.webm':
       return 'video/webm';
+    case '.mov':
+      return 'video/quicktime';
     case '.mp3':
       return 'audio/mpeg';
     case '.wav':

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { CalendarClock, Loader2, Save, Send, X } from 'lucide-react';
 import { LoadingState } from '@/components/shared/page-state';
 import { FacebookFanpagePreview } from '@/components/auto-post/facebook-fanpage-preview';
+import { AutoPostMediaInput } from '@/components/auto-post/auto-post-media-input';
 import { AiMarketingPostPicker } from '@/components/auto-post/ai-marketing-post-picker';
 import {
   AutoPostActionButton,
@@ -408,12 +409,12 @@ export function AutoPostFromLibraryPanel({
               </Select>
             )}
           </div>
-          <div className="space-y-1.5">
-            <Label>{t('facebookFlow.imageUrl')}</Label>
-            <Input
+          <div>
+            <AutoPostMediaInput
+              id="auto-post-library-image"
               value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://...jpg"
+              onChange={setImageUrl}
+              disabled={isBusy}
             />
           </div>
           <div className="space-y-1.5 md:col-span-2">

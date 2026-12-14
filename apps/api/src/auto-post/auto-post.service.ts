@@ -10,7 +10,16 @@ import { AutoPostStatus } from '@marketingspa/database';
 import type Redis from 'ioredis';
 import type { Queue } from 'bullmq';
 import { randomUUID } from 'crypto';
+import { existsSync, mkdirSync, writeFileSync } from 'fs';
+import { join } from 'path';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  assertUploadFile,
+  PUBLIC_MEDIA_EXT,
+  PUBLIC_UPLOAD_PREFIX,
+  randomStoredFilename,
+} from '../common/uploads/upload-policy';
+import { writePlanFile } from '../common/uploads/plan-storage';
 import { OpenAiService } from '../openai/openai.service';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { AUTO_POST_QUEUE } from '../queue/queue.constants';
@@ -133,6 +142,49 @@ export class AutoPostService {
 
   async rewriteAi(_user: AuthUser, dto: RewriteAutoPostDto) {
     return rewriteAutoPostContent(this.openai, dto.mode, dto.caption, dto.cta);
+  }
+
+  /** Upload ảnh (tối đa 10MB) hoặc video (tối đa 50MB) phục vụ Auto Post Fanpage. */
+  async uploadMedia(
+    user: AuthUser,
+    file: { originalname?: string; mimetype?: string; size?: number; buffer?: Buffer } | undefined,
+  ) {
+    const classified = assertUploadFile('auto_post_media', file);
+    if (!file?.buffer?.length) {
+      throw new BadRequestException('Thiếu file upload');
+    }
+    const { filename, ext } = randomStoredFilename(classified.originalName);
+    if (!PUBLIC_MEDIA_EXT.has(ext)) {
+      throw new BadRequestException('Chỉ hỗ trợ ảnh JPG, PNG, GIF, WebP hoặc video MP4, MOV, WebM');
+    }
+
+    const relDir = join(PUBLIC_UPLOAD_PREFIX.replace(/\/$/, ''), 'auto-post', user.organizationId);
+    const absDir = join(process.cwd(), 'uploads', relDir);
+    if (!existsSync(absDir)) mkdirSync(absDir, { recursive: true });
+
+    const absPath = join(absDir, filename);
+    if (existsSync(absPath)) {
+      throw new BadRequestException('Xung đột tên file — thử lại');
+    }
+
+    await writePlanFile(this.prisma, user.organizationId, absPath, file.buffer.length, async () =>
+      writeFileSync(absPath, file.buffer!),
+    );
+
+    const relativeUrl = `/uploads/${relDir.replace(/\\/g, '/')}/${filename}`;
+    const publicBase = (process.env.API_URL || process.env.APP_URL || '').trim().replace(/\/$/, '');
+    const url = publicBase.startsWith('https://') ? `${publicBase}${relativeUrl}` : relativeUrl;
+    const mediaType = ['.mp4', '.mov', '.webm'].includes(ext) ? 'video' : 'image';
+
+    return {
+      ok: true,
+      url,
+      relativeUrl,
+      mediaType,
+      mimeType: classified.mime,
+      sizeBytes: classified.size,
+      originalName: classified.originalName,
+    };
   }
 
   async saveDraft(user: AuthUser, dto: SaveAutoPostDraftDto) {
@@ -823,7 +875,7 @@ export class AutoPostService {
     dto: SaveAutoPostDraftDto,
     fanpage: { id: string; pageId: string; pageName: string } | null,
   ) {
-    let media: { imageUrl?: string; linkUrl?: string };
+    let media: { imageUrl?: string; videoUrl?: string; linkUrl?: string };
     try {
       media = normalizePublishMedia({
         imageUrl: dto.imageUrl,
@@ -860,7 +912,7 @@ export class AutoPostService {
       postType: dto.postType,
       topic: dto.topic.trim(),
       caption: dto.caption.trim(),
-      imageUrl: media.imageUrl ?? null,
+      imageUrl: media.videoUrl ?? media.imageUrl ?? null,
       linkUrl: media.linkUrl ?? null,
       hashtags: dto.hashtags?.trim() || null,
       cta: dto.cta?.trim() || null,

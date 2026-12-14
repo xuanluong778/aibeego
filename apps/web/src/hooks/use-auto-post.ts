@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api-client';
+import { apiClient, apiUpload } from '@/lib/api-client';
 import { invalidateCredits } from '@/hooks/use-credit';
 import { invalidateFanpageConnectionCaches } from '@/lib/invalidate-fanpage-connection-caches';
 import type {
@@ -291,6 +291,22 @@ export function useAutoPostMutations() {
     onSuccess: invalidate,
   });
 
+  const uploadMedia = useMutation({
+    mutationFn: (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      return apiUpload<{
+        ok: boolean;
+        url: string;
+        relativeUrl: string;
+        mediaType: 'image' | 'video';
+        mimeType: string;
+        sizeBytes: number;
+        originalName: string;
+      }>(`${BASE}/media/upload`, formData);
+    },
+  });
+
   const deletePost = useMutation({
     mutationFn: (postId: string) => apiClient(`${BASE}/posts/${postId}`, { method: 'DELETE' }),
     onSuccess: invalidate,
@@ -311,6 +327,7 @@ export function useAutoPostMutations() {
     schedule,
     cancelSchedule,
     retry,
+    uploadMedia,
     deletePost,
   };
 }
