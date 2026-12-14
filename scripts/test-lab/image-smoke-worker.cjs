@@ -22,7 +22,7 @@ const { prisma } = require('@marketingspa/database');
   await prisma.$connect();
   throw Error('Unexpected database connection in isolated fixture');
 } catch (e) {
-  if (e.code !== 'P1001') throw e;
+  if ((e.errorCode || e.code) !== 'P1001') throw e;
   console.log(JSON.stringify({generatedClient:true,engineLoaded:true,databaseUnavailable:true}));
 } finally { await prisma.$disconnect(); } })().catch(e=>{console.error(e.message);process.exitCode=1;});`;
 const scripts = {
