@@ -1,5 +1,11 @@
-/** Helper for forced-English Meta reviewer locale overrides when present on user profile. */
-export function isForcedEnglishUiUser(user?: { email?: string | null } | null): boolean {
-  void user;
-  return false;
+import type { AuthUser } from '@/types/api';
+import type { UiLocale } from '@/i18n/types';
+
+/** Meta App Reviewer — UI locked to English when server sets forceUiLocale. */
+export function isForcedEnglishUiUser(user: AuthUser | null | undefined): boolean {
+  return Boolean(user?.forceUiLocale && user.uiLocale === 'en');
+}
+
+export function resolveForcedUiLocale(user: AuthUser | null | undefined): UiLocale | null {
+  return isForcedEnglishUiUser(user) ? 'en' : null;
 }

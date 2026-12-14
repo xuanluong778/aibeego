@@ -28,6 +28,7 @@ import {
   mapMetaPageToDetails,
   mapMetaPosts,
   mergeConnectionScopes,
+  MISSING_READ_ENGAGEMENT_MESSAGE,
   PERMISSION_DECLINED_MESSAGE,
   snapshotHasTokenLeak,
   toLegacyErrorCode,
@@ -118,12 +119,19 @@ export class AutoPostFacebookPageDetailsService {
     const permissions = buildPermissionsFlags(resolved.scopes);
     const warnings: string[] = [];
 
-    // Chỉ chặn sớm khi user từ chối tường minh — còn lại thử Graph (metadata luôn hữu ích)
+    // Chặn sớm khi thiếu pages_read_engagement — không trả success kèm warning im lặng
     if (!resolved.isEnvToken && resolved.permissionDeclined) {
       throw new ForbiddenException({
         code: 'permission_declined',
         legacyCode: 'MISSING_PAGES_READ_ENGAGEMENT',
         message: PERMISSION_DECLINED_MESSAGE,
+      });
+    }
+    if (!resolved.isEnvToken && !hasPagesReadEngagement(resolved.scopes)) {
+      throw new ForbiddenException({
+        code: 'permission_missing',
+        legacyCode: 'MISSING_PAGES_READ_ENGAGEMENT',
+        message: MISSING_READ_ENGAGEMENT_MESSAGE,
       });
     }
 
@@ -141,23 +149,27 @@ export class AutoPostFacebookPageDetailsService {
       recentPosts = await this.fetchRecentPosts(resolved);
     } catch (err) {
       const classified = this.classifyThrown(err);
+      const failCode = classified.code as string;
       if (
         classified.code === 'expired_token' ||
         classified.code === 'TOKEN_EXPIRED' ||
         classified.code === 'invalid_page_token' ||
         classified.code === 'wrong_page_id' ||
-        classified.code === 'PAGE_ACCESS_REVOKED'
+        classified.code === 'PAGE_ACCESS_REVOKED' ||
+        failCode === 'permission_missing' ||
+        failCode === 'permission_declined'
       ) {
-        // Token/page sai ảnh hưởng cả metadata đã lấy — báo lỗi cứng
+        // Token/page sai hoặc thiếu quyền — báo lỗi cứng, không success + warning
         this.rethrowAsHttp(err);
       }
       postsError = classified.message;
+      // English messages — Meta App Review uses ?lang=en; FE also localizes sync banners via copy.
       warnings.push(
         classified.code === 'permission_missing' || classified.code === 'permission_declined'
-          ? `Đã tải thông tin Fanpage. Không đọc được bài viết từ Facebook: ${classified.message}`
+          ? `Page information loaded. Could not read posts from Facebook: ${classified.message}`
           : classified.code === 'rate_limited' || classified.code === 'META_RATE_LIMIT'
-            ? `Không tải được bài đăng gần đây do giới hạn Facebook: ${classified.message}`
-            : `Không tải được danh sách bài đăng gần đây: ${classified.message}`,
+            ? `Could not load recent posts due to Facebook rate limits: ${classified.message}`
+            : `Could not load recent posts: ${classified.message}`,
       );
       const previous = await this.loadPersistedSnapshot(organizationId, fanpageId);
       recentPosts = previous?.recentPosts ?? [];
@@ -181,7 +193,7 @@ export class AutoPostFacebookPageDetailsService {
       stale: false,
       dataSource: 'live',
       pageTokenRefreshed: resolved.pageTokenRefreshed,
-      syncStatus: 'Đồng bộ thành công từ Facebook',
+      syncStatus: 'Synced from Facebook',
       graphEndpoints: {
         page: `GET https://graph.facebook.com/${apiVersion}/{page-id}?fields=${pageFields}`,
         posts: `GET https://graph.facebook.com/${apiVersion}/{page-id}/published_posts?fields=${postFields}&limit=${FANPAGE_DETAILS_POST_LIMIT}`,
@@ -233,7 +245,7 @@ export class AutoPostFacebookPageDetailsService {
       cached: true,
       stale: false,
       dataSource: 'sync',
-      syncStatus: 'Đồng bộ thành công từ Facebook',
+      syncStatus: 'Synced from Facebook',
       lastSyncedAt: row.lastSyncedAt.toISOString(),
       lastPostCreatedAt: row.lastPostCreatedAt?.toISOString() ?? snap.lastPostCreatedAt ?? null,
       lastSyncedAtDisplay: formatHoChiMinhDateTime(row.lastSyncedAt),
@@ -284,7 +296,7 @@ export class AutoPostFacebookPageDetailsService {
       permissions,
       refreshedAt: '',
       warnings: [
-        'Chưa đồng bộ từ Facebook. Bấm Đồng bộ thông tin Fanpage để lấy dữ liệu và bài viết mới nhất.',
+        'Not synced from Facebook yet. Click Sync Page from Facebook to load live Page data and posts.',
       ],
       cached: false,
       stale: false,
@@ -401,7 +413,7 @@ export class AutoPostFacebookPageDetailsService {
       throw new UnauthorizedException({
         code: 'expired_token',
         legacyCode: 'TOKEN_EXPIRED',
-        message: 'Kết nối Facebook chưa sẵn sàng. Vui lòng kết nối lại Facebook.',
+        message: 'Facebook connection is not ready. Please reconnect Facebook Pages.',
       });
     }
 
@@ -419,7 +431,7 @@ export class AutoPostFacebookPageDetailsService {
       throw new UnauthorizedException({
         code: 'expired_token',
         legacyCode: 'TOKEN_EXPIRED',
-        message: 'Token Facebook đã hết hạn. Vui lòng kết nối lại Facebook.',
+        message: 'Your Facebook session expired. Please reconnect Facebook Pages.',
       });
     }
 

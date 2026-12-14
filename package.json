@@ -4,6 +4,10 @@
   "private": true,
   "description": "SaaS marketing platform for spas - MVP monorepo",
   "scripts": {
+    "test:lab": "node scripts/test-lab/run.cjs --open",
+    "test:lab:security-1-4": "node scripts/test-lab/run.cjs unit-1-4",
+    "test:lab:security-5-9": "node scripts/test-lab/run.cjs unit-5-9",
+    "test:lab:api": "node scripts/test-lab/run.cjs api-01",
     "dev": "node scripts/ensure-dev-infra.cjs && turbo run dev",
     "dev:web": "pnpm --filter @marketingspa/web dev",
     "dev:api": "pnpm --filter @marketingspa/api dev",

@@ -1,0 +1,778 @@
+/* App surfaces only. Vector icons and upright text retain their native resolution. */
+@media screen {
+  [data-app-shell-main='1'] {
+    --surface-3d-edge: #396555;
+    --surface-3d-text: #f0f7f2;
+    --surface-3d-muted: #bfd4c7;
+    --surface-3d-glow: #ffb477;
+  }
+
+  /* Compatibility selectors also cover existing compiled modules during scoped releases. */
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(
+      .ui-surface-3d,
+      .ui-feature-card-3d,
+      div[class~='border'][class*='bg-card'][class*='rounded-'],
+      div[class~='border'][class~='bg-white/5'][class*='rounded-'],
+      div[class~='border'][class~='bg-white'][class*='rounded-'],
+      div[class~='border'][class*='bg-slate-50'][class*='rounded-'],
+      div[class~='rounded-[17px]'][class~='border'],
+      a[class~='rounded-[17px]'][class~='border'],
+      a[class~='min-h-[148px]'],
+      a[class~='min-h-[168px]'],
+      a[class~='border'][class*='rounded-'][class~='p-4']
+    ):not(
+      :where(
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *,
+        [class*='animate-pulse']
+      )
+    ) {
+    --surface-3d-applied: 1;
+    border-radius: 16px;
+    box-shadow:
+      inset 0 1px 0 #ffffff20,
+      inset 0 -1px 0 #00000026,
+      0 4px 0 #06231a,
+      0 10px 20px #00000030;
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(
+      .ui-surface-3d,
+      .ui-feature-card-3d,
+      div[class~='border'][class*='bg-card'][class*='rounded-'],
+      div[class~='border'][class~='bg-white/5'][class*='rounded-'],
+      div[class~='border'][class~='bg-white'][class*='rounded-'],
+      div[class~='border'][class*='bg-slate-50'][class*='rounded-'],
+      div[class~='rounded-[17px]'][class~='border'],
+      a[class~='rounded-[17px]'][class~='border'],
+      a[class~='min-h-[148px]'],
+      a[class~='min-h-[168px]'],
+      a[class~='border'][class*='rounded-'][class~='p-4']
+    ):not(
+      :where(
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *,
+        [class*='animate-pulse'],
+        [class*='border-amber'],
+        [class*='border-yellow'],
+        [class*='border-red'],
+        [class*='border-destructive'],
+        [class*='bg-amber'],
+        [class*='bg-yellow'],
+        [class*='bg-red'],
+        [class*='bg-destructive'],
+        [data-status='error'],
+        [data-status='warning']
+      )
+    ) {
+    border-color: var(--surface-3d-edge);
+    background: linear-gradient(145deg, #205041 0%, #133d30 48%, #0d3026 100%);
+    color: var(--surface-3d-text);
+  }
+
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(
+      .ui-module-hub-3d,
+      [class~='space-y-8'][class~='pb-10']:has(a[class~='min-h-[148px]'])
+    ) {
+    container-type: inline-size;
+  }
+
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-grid-3d, .grid:has(> a[class~='min-h-[148px]'])) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px 18px;
+  }
+
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]']) {
+    --surface-3d-feature: 1;
+    --surface-icon-top: #8c71b9;
+    --surface-icon-bottom: #3c2e56;
+    --surface-icon-ink: #f0e0ff;
+    --surface-icon-base: #2d2340;
+    min-height: 190px;
+    padding: 20px;
+    border: 1px solid var(--surface-3d-edge);
+    border-radius: 18px;
+    box-shadow:
+      inset 0 1px 0 #ffffff25,
+      inset 0 -1px 0 #00000030,
+      0 5px 0 #051f17,
+      0 6px 0 #426b5140,
+      0 12px 20px #00000035;
+    transition:
+      translate 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]']):nth-child(
+      5n + 1
+    ) {
+    --surface-icon-top: #a67b38;
+    --surface-icon-bottom: #47321c;
+    --surface-icon-ink: #ffdfaa;
+    --surface-icon-base: #342515;
+  }
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]']):nth-child(
+      5n + 3
+    ) {
+    --surface-icon-top: #4e879d;
+    --surface-icon-bottom: #204251;
+    --surface-icon-ink: #c5efff;
+    --surface-icon-base: #18333e;
+  }
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]']):nth-child(
+      5n + 4
+    ) {
+    --surface-icon-top: #528b70;
+    --surface-icon-bottom: #234a37;
+    --surface-icon-ink: #d1ffe3;
+    --surface-icon-base: #193728;
+  }
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]']):nth-child(
+      5n + 5
+    ) {
+    --surface-icon-top: #a66d6a;
+    --surface-icon-bottom: #50302e;
+    --surface-icon-ink: #ffdfd8;
+    --surface-icon-base: #3c2422;
+  }
+
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]'])
+    .ui-card-icon-3d,
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]'])
+    > div:first-of-type
+    > div:first-child {
+    --surface-3d-icon: 1;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 1px solid #ffffff38;
+    border-radius: 13px;
+    background: linear-gradient(140deg, var(--surface-icon-top), var(--surface-icon-bottom));
+    box-shadow:
+      inset 1px 1px 0 #ffffff55,
+      inset -1px -1px 0 #00000020,
+      0 4px 0 var(--surface-icon-base),
+      0 7px 10px #00000050;
+    color: var(--surface-icon-ink);
+    rotate: -6deg;
+  }
+
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]'])
+    > div:first-of-type
+    > div:first-child
+    > svg {
+    width: 24px;
+    height: 24px;
+    color: var(--surface-icon-ink) !important;
+    stroke-width: 1.8;
+    rotate: 6deg;
+  }
+
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]'])
+    > h3 {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--surface-3d-text);
+    font-size: 15px;
+    line-height: 1.45;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]'])
+    > p {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--surface-3d-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 7px;
+  }
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]'])
+    > span:last-child {
+    color: #ffbd80;
+    font-size: 12px;
+    margin-top: 16px;
+  }
+
+  [data-app-shell-main='1']
+    :not(
+      :where(
+        [data-overview-3d],
+        [data-overview-3d] *,
+        [data-lp-canvas-root],
+        [data-lp-canvas-root] *,
+        [data-lp-public-root],
+        [data-lp-public-root] *,
+        [data-email-preview],
+        [data-email-preview] *,
+        [data-theme-preserve],
+        [data-theme-preserve] *,
+        .react-flow__node,
+        .react-flow__node *,
+        [role='dialog'] *,
+        [role='menu'] *,
+        [role='listbox'] *
+      )
+    ):where(
+      .ui-feature-card-3d,
+      a[class~='min-h-[148px]'],
+      a[class~='min-h-[168px]']
+    ):focus-visible {
+    outline: 2px solid #ffd2a8;
+    outline-offset: 5px;
+    border-color: var(--surface-3d-glow) !important;
+    box-shadow:
+      inset 0 1px 0 #ffe7bd50,
+      0 5px 0 #3d331d,
+      0 13px 24px #00000045,
+      0 0 28px #ffab4a35;
+  }
+
+  @container (min-width: 500px) {
+    [data-app-shell-main='1']
+      :not(
+        :where(
+          [data-overview-3d],
+          [data-overview-3d] *,
+          [data-lp-canvas-root],
+          [data-lp-canvas-root] *,
+          [data-lp-public-root],
+          [data-lp-public-root] *,
+          [data-email-preview],
+          [data-email-preview] *,
+          [data-theme-preserve],
+          [data-theme-preserve] *,
+          .react-flow__node,
+          .react-flow__node *,
+          [role='dialog'] *,
+          [role='menu'] *,
+          [role='listbox'] *
+        )
+      ):where(.ui-feature-grid-3d, .grid:has(> a[class~='min-h-[148px]'])) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 760px) {
+    [data-app-shell-main='1']
+      :not(
+        :where(
+          [data-overview-3d],
+          [data-overview-3d] *,
+          [data-lp-canvas-root],
+          [data-lp-canvas-root] *,
+          [data-lp-public-root],
+          [data-lp-public-root] *,
+          [data-email-preview],
+          [data-email-preview] *,
+          [data-theme-preserve],
+          [data-theme-preserve] *,
+          .react-flow__node,
+          .react-flow__node *,
+          [role='dialog'] *,
+          [role='menu'] *,
+          [role='listbox'] *
+        )
+      ):where(.ui-feature-grid-3d, .grid:has(> a[class~='min-h-[148px]'])) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 1050px) {
+    [data-app-shell-main='1']
+      :not(
+        :where(
+          [data-overview-3d],
+          [data-overview-3d] *,
+          [data-lp-canvas-root],
+          [data-lp-canvas-root] *,
+          [data-lp-public-root],
+          [data-lp-public-root] *,
+          [data-email-preview],
+          [data-email-preview] *,
+          [data-theme-preserve],
+          [data-theme-preserve] *,
+          .react-flow__node,
+          .react-flow__node *,
+          [role='dialog'] *,
+          [role='menu'] *,
+          [role='listbox'] *
+        )
+      ):where(.ui-feature-grid-3d, .grid:has(> a[class~='min-h-[148px]'])) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* Hover changes the surface only; form/table panels do not move. */
+    [data-app-shell-main='1']
+      :not(
+        :where(
+          [data-overview-3d],
+          [data-overview-3d] *,
+          [data-lp-canvas-root],
+          [data-lp-canvas-root] *,
+          [data-lp-public-root],
+          [data-lp-public-root] *,
+          [data-email-preview],
+          [data-email-preview] *,
+          [data-theme-preserve],
+          [data-theme-preserve] *,
+          .react-flow__node,
+          .react-flow__node *,
+          [role='dialog'] *,
+          [role='menu'] *,
+          [role='listbox'] *
+        )
+      ):where(
+        .ui-surface-3d,
+        div[class~='border'][class*='bg-card'][class*='rounded-'],
+        div[class~='border'][class~='bg-white/5'][class*='rounded-'],
+        div[class~='border'][class~='bg-white'][class*='rounded-'],
+        div[class~='border'][class*='bg-slate-50'][class*='rounded-'],
+        div[class~='rounded-[17px]'][class~='border'],
+        a[class~='rounded-[17px]'][class~='border'],
+        a[class~='border'][class*='rounded-'][class~='p-4']
+      ):not(
+        :where(
+          [data-overview-3d] *,
+          [data-lp-canvas-root] *,
+          [data-lp-public-root] *,
+          [data-email-preview] *,
+          [data-theme-preserve] *,
+          .react-flow__node *,
+          [class*='animate-pulse'],
+          [class*='border-amber'],
+          [class*='border-red'],
+          [class*='border-destructive']
+        )
+      ):hover {
+      border-color: #c58e60 !important;
+      box-shadow:
+        inset 0 1px 0 #ffffff25,
+        0 4px 0 #06231a,
+        0 10px 22px #00000035,
+        0 0 18px #ffab4a20;
+    }
+    [data-app-shell-main='1']
+      :not(
+        :where(
+          [data-overview-3d],
+          [data-overview-3d] *,
+          [data-lp-canvas-root],
+          [data-lp-canvas-root] *,
+          [data-lp-public-root],
+          [data-lp-public-root] *,
+          [data-email-preview],
+          [data-email-preview] *,
+          [data-theme-preserve],
+          [data-theme-preserve] *,
+          .react-flow__node,
+          .react-flow__node *,
+          [role='dialog'] *,
+          [role='menu'] *,
+          [role='listbox'] *
+        )
+      ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]']):hover {
+      translate: 0 -5px;
+      border-color: var(--surface-3d-glow) !important;
+      box-shadow:
+        inset 0 1px 0 #ffe7bd50,
+        inset 0 -1px 0 #00000030,
+        0 5px 0 #3d331d,
+        0 13px 24px #00000045,
+        0 0 28px #ffab4a35;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-app-shell-main='1']
+      :not(
+        :where(
+          [data-overview-3d],
+          [data-overview-3d] *,
+          [data-lp-canvas-root],
+          [data-lp-canvas-root] *,
+          [data-lp-public-root],
+          [data-lp-public-root] *,
+          [data-email-preview],
+          [data-email-preview] *,
+          [data-theme-preserve],
+          [data-theme-preserve] *,
+          .react-flow__node,
+          .react-flow__node *,
+          [role='dialog'] *,
+          [role='menu'] *,
+          [role='listbox'] *
+        )
+      ):where(
+        .ui-surface-3d,
+        .ui-feature-card-3d,
+        a[class~='min-h-[148px]'],
+        a[class~='min-h-[168px]']
+      ) {
+      transition: none;
+    }
+    [data-app-shell-main='1']
+      :not(
+        :where(
+          [data-overview-3d],
+          [data-overview-3d] *,
+          [data-lp-canvas-root],
+          [data-lp-canvas-root] *,
+          [data-lp-public-root],
+          [data-lp-public-root] *,
+          [data-email-preview],
+          [data-email-preview] *,
+          [data-theme-preserve],
+          [data-theme-preserve] *,
+          .react-flow__node,
+          .react-flow__node *,
+          [role='dialog'] *,
+          [role='menu'] *,
+          [role='listbox'] *
+        )
+      ):where(.ui-feature-card-3d, a[class~='min-h-[148px]'], a[class~='min-h-[168px]']):hover {
+      translate: none;
+      transform: none;
+    }
+  }
+}
+
+/* Balance complete groups instead of leaving an empty fourth column. */
+@media screen {
+  @container (min-width: 1050px) {
+    [data-app-shell-main='1']
+      :where(.ui-feature-grid-3d, .grid:has(> a[class~='min-h-[148px]'])):has(
+        > a:nth-child(9):last-child
+      ),
+    [data-app-shell-main='1']
+      :where(.ui-feature-grid-3d, .grid:has(> a[class~='min-h-[148px]'])):has(
+        > a:nth-child(6):last-child
+      ),
+    [data-app-shell-main='1']
+      :where(.ui-feature-grid-3d, .grid:has(> a[class~='min-h-[148px]'])):has(
+        > a:nth-child(3):last-child
+      ) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    [data-app-shell-main='1']
+      :where(.ui-feature-grid-3d, .grid:has(> a[class~='min-h-[148px]'])):has(
+        > a:nth-child(2):last-child
+      ) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

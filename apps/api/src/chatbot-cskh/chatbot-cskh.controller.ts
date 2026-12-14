@@ -26,6 +26,7 @@ import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import {
   AttachZaloOaDto,
+  AssignFacebookPageBotDto,
   ConnectFacebookPageDto,
   CreateChannelDto,
   CreateChatbotBotDto,
@@ -286,6 +287,17 @@ export class ChatbotCskhController {
   @RequirePermissions('automation.integration.manage')
   syncMessagingFromChatbot(@CurrentUser() user: AuthUser) {
     return this.service.syncMessagingFromChatbotPages(user.organizationId, user.id);
+  }
+
+  @Patch('facebook/pages/:id')
+  @UseGuards(PermissionsGuard)
+  @RequirePermissions('automation.integration.manage')
+  assignFacebookPageBot(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: AssignFacebookPageBotDto,
+  ) {
+    return this.service.assignFacebookPageBot(user.organizationId, id, dto);
   }
 
   @Delete('facebook/pages/:id')

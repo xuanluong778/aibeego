@@ -2,6 +2,7 @@ import type { Job } from 'bullmq';
 import type Redis from 'ioredis';
 import { AutoPostFacebookConnectionStatus, AutoPostStatus } from '@marketingspa/database';
 import { prisma } from '@marketingspa/database';
+import { assertGiftProductFeature } from '@marketingspa/database';
 import { decryptSecret, publishToFacebookPage } from '../lib/auto-post-publish';
 import {
   friendlyPublishError,
@@ -77,6 +78,7 @@ export async function processAutoPostPublish(
     }
 
     try {
+      await assertGiftProductFeature(prisma,organizationId,'content_auto_post');
       const page = await prisma.autoPostFacebookPage.findFirst({
         where: {
           id: post.fanpageId,
@@ -88,6 +90,14 @@ export async function processAutoPostPublish(
       if (!page) throw new Error('Fanpage không tồn tại');
 
       const conn = page.connection;
+      if (
+        conn.status === AutoPostFacebookConnectionStatus.DISCONNECTED ||
+        conn.status === AutoPostFacebookConnectionStatus.ERROR
+      ) {
+        throw new Error(
+          'NEEDS_RECONNECT: Kết nối Facebook chưa sẵn sàng — vui lòng kết nối lại Fanpage',
+        );
+      }
       if (
         conn.status === AutoPostFacebookConnectionStatus.TOKEN_EXPIRED ||
         (conn.tokenExpiresAt && conn.tokenExpiresAt.getTime() < Date.now())
@@ -102,13 +112,21 @@ export async function processAutoPostPublish(
         throw new Error('NEEDS_RECONNECT: Token Facebook đã hết hạn — vui lòng kết nối lại');
       }
 
+      const gate = await import('../lib/meta-enforcement-gate');
+      const restrictionFile =
+        process.env.META_FACEBOOK_RESTRICTION_FILE || gate.DEFAULT_RESTRICTION_FILE;
+      gate.assertStoredFacebookTokenAllowed(
+        conn.scopes,
+        (key) => process.env[key],
+        gate.loadRestrictionState(restrictionFile),
+      );
+
       const isEnv = conn.scopes?.includes('env_page_token');
       if (!isEnv && !conn.scopes?.includes('pages_manage_posts')) {
         throw new Error('MISSING_PERMISSION: pages_manage_posts');
       }
 
       const accessToken = decryptSecret(page.encryptedPageAccessToken);
-      await new PlanPolicy(prisma).consume(organizationId, 'posts', `post:${postId}`);
       const published = await publishToFacebookPage(page.pageId, accessToken, {
         message: post.caption.trim(),
         link: post.linkUrl ?? undefined,
@@ -202,4 +220,3 @@ export async function processAutoPostScheduledScan(redis?: Redis) {
   }
   return { due: due.length, processed };
 }
-import { PlanPolicy } from '@marketingspa/database';

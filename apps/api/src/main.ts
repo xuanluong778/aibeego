@@ -16,6 +16,7 @@ import { resolveChatbotWidgetPath } from './chatbot-cskh/utils/chatbot-widget';
 import { REQUEST_ID_HEADER } from './common/middleware/request-id.middleware';
 import { createAuthenticatedUploadsHandler } from './common/middleware/authenticated-uploads.middleware';
 import { isCorsOriginAllowed, resolveCorsOrigins } from './common/utils/cors-origins';
+import { configureTrustProxy } from './common/utils/trust-proxy';
 
 async function bootstrap() {
   initSentry();
@@ -121,10 +122,7 @@ async function bootstrap() {
   }
 
   const config = app.get(ConfigService);
-  const trustProxy = config.get<string>('TRUST_PROXY') ?? process.env.TRUST_PROXY ?? '1';
-  if (trustProxy === '1' || trustProxy === 'true') {
-    app.set('trust proxy', 1);
-  }
+  configureTrustProxy(app, config.get<string>('TRUST_PROXY') ?? process.env.TRUST_PROXY);
   const { assertEncryptionKeyConfigured } = await import('./common/utils/assert-encryption-key');
   assertEncryptionKeyConfigured(config.get<string>('ENCRYPTION_KEY'));
 

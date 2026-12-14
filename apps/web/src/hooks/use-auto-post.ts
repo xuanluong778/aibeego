@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient, apiUpload } from '@/lib/api-client';
+import { apiClient } from '@/lib/api-client';
 import { invalidateCredits } from '@/hooks/use-credit';
 import { invalidateFanpageConnectionCaches } from '@/lib/invalidate-fanpage-connection-caches';
 import type {
@@ -108,7 +108,11 @@ export function useFanpagePermissionsDiagnostics(enabled = false) {
   });
 }
 
-export function useAutoPostList(status?: AutoPostStatus, industryId?: string) {
+export function useAutoPostList(
+  status?: AutoPostStatus,
+  industryId?: string,
+  options?: { refetchOnWindowFocus?: boolean; refetchIntervalMs?: number },
+) {
   const params = new URLSearchParams();
   if (status) params.set('status', status);
   if (industryId) params.set('industryId', industryId);
@@ -116,6 +120,9 @@ export function useAutoPostList(status?: AutoPostStatus, industryId?: string) {
   return useQuery({
     queryKey: ['auto-post', 'posts', status ?? 'all', industryId ?? 'all'],
     queryFn: () => apiClient<{ items: AutoPostItem[] }>(`${BASE}/posts${qs}`),
+    staleTime: 30_000,
+    refetchOnWindowFocus: options?.refetchOnWindowFocus ?? false,
+    refetchInterval: options?.refetchIntervalMs,
   });
 }
 
@@ -291,22 +298,6 @@ export function useAutoPostMutations() {
     onSuccess: invalidate,
   });
 
-  const uploadMedia = useMutation({
-    mutationFn: (file: File) => {
-      const formData = new FormData();
-      formData.append('file', file);
-      return apiUpload<{
-        ok: boolean;
-        url: string;
-        relativeUrl: string;
-        mediaType: 'image' | 'video';
-        mimeType: string;
-        sizeBytes: number;
-        originalName: string;
-      }>(`${BASE}/media/upload`, formData);
-    },
-  });
-
   const deletePost = useMutation({
     mutationFn: (postId: string) => apiClient(`${BASE}/posts/${postId}`, { method: 'DELETE' }),
     onSuccess: invalidate,
@@ -327,7 +318,6 @@ export function useAutoPostMutations() {
     schedule,
     cancelSchedule,
     retry,
-    uploadMedia,
     deletePost,
   };
 }

@@ -1,203 +1,165 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { Facebook, Loader2, RefreshCw, Send } from 'lucide-react';
-import { FacebookFanpagePreview } from '@/components/auto-post/facebook-fanpage-preview';
+import Link from 'next/link';
+import { Facebook, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { ErrorState, LoadingState } from '@/components/shared/page-state';
+import { useAutoPostFacebookStatus } from '@/hooks/use-auto-post';
 import { useMetaFanpageMutations, useMetaFanpageStatus } from '@/hooks/use-meta-fanpage';
-import { formatMutationError } from '@/lib/format-mutation-error';
-import { useT } from '@/i18n/i18n-provider';
+import { formatFacebookMutationError } from '@/lib/format-facebook-mutation-error';
+import { contentAutoPostHref } from '@/lib/facebook-review-copy';
+import { shouldShowFacebookSessionError } from '@/lib/facebook-session-ui';
+import { humanizeFacebookChannelError } from '@/lib/humanize-facebook-channel-error';
+import { useFacebookCopy } from '@/lib/use-facebook-copy';
+import type { AutoPostFacebookPage } from '@/types/auto-post';
 
+/**
+ * Trạng thái Fanpage trên tab Auto Post.
+ * Ưu tiên OAuth / Fanpage đã lưu (Kết nối kênh); fallback token môi trường.
+ * Page ID chỉ hiện khi đã kết nối thành công.
+ */
 export function MetaFanpageAutoPostPanel() {
-  const t = useT();
-  const { data: status, isLoading, refetch, isFetching } = useMetaFanpageStatus();
-  const { checkConnection, publishNow } = useMetaFanpageMutations();
+  const { locale, autoPost: t } = useFacebookCopy();
+  const {
+    data: fbStatus,
+    isLoading: fbLoading,
+    isFetching: fbFetching,
+    refetch: refetchFb,
+  } = useAutoPostFacebookStatus();
+  const { data: envStatus, isLoading: envLoading } = useMetaFanpageStatus();
+  const { checkConnection } = useMetaFanpageMutations();
 
-  const [message, setMessage] = useState('');
-  const [link, setLink] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
   const [msg, setMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const connected = Boolean(status?.connected);
-  const pageName = status?.pageName || 'Fanpage';
+  const oauthPages = fbStatus?.pages ?? [];
+  const oauthConnected = Boolean(fbStatus?.connected && oauthPages.length > 0);
+  const envConnected = Boolean(envStatus?.connected);
 
-  const canPublish = useMemo(() => {
-    if (!connected) return false;
-    if (!message.trim()) return false;
-    if (link.trim() && imageUrl.trim()) return false;
-    return true;
-  }, [connected, message, link, imageUrl]);
+  const connected = oauthConnected || envConnected;
+  const envPageFallback = t.envPageNameFallback;
+  const pages: AutoPostFacebookPage[] = useMemo(() => {
+    if (oauthConnected) return oauthPages;
+    if (envConnected) {
+      return [
+        {
+          id: envStatus?.pageId || 'env',
+          pageId: envStatus?.pageId || envStatus?.pageIdMasked || '',
+          pageName: envStatus?.pageName || envPageFallback,
+          pagePictureUrl: null,
+        },
+      ];
+    }
+    return [];
+  }, [oauthConnected, oauthPages, envConnected, envStatus, envPageFallback]);
+
+  const primary = pages[0];
+  const checking = checkConnection.isPending || fbFetching;
 
   const handleCheck = useCallback(async () => {
     setMsg('');
     setErrorMsg('');
     try {
-      const data = await checkConnection.mutateAsync();
-      setMsg(data.message);
-      if (!data.connected) setErrorMsg(data.message);
+      const [fb, env] = await Promise.all([refetchFb(), checkConnection.mutateAsync()]);
+      const fbData = fb.data;
+      const fbOk = Boolean(fbData?.connected && (fbData.pages?.length ?? 0) > 0);
+      const envOk = Boolean(env.connected);
+      if (fbOk) {
+        const names = fbData!.pages.map((p) => p.pageName).join(', ');
+        setMsg(t.connectSuccess(names));
+      } else if (envOk) {
+        setMsg(env.message || t.connectSuccessGeneric);
+      } else {
+        const sessionErr =
+          fbData &&
+          shouldShowFacebookSessionError(fbData, { hasSuccessMsg: false, hasErrorMsg: false })
+            ? humanizeFacebookChannelError(fbData.lastError, t.notConnectedError, locale)
+            : null;
+        setErrorMsg(sessionErr || env.message || t.notConnectedError);
+      }
     } catch (error) {
-      setErrorMsg(formatMutationError(error, t('facebookFlow.cannotCheckConnection')));
+      setErrorMsg(formatFacebookMutationError(error, locale, t.checkFailed));
     }
-  }, [checkConnection, t]);
+  }, [checkConnection, locale, refetchFb, t]);
 
-  const handlePublish = useCallback(async () => {
-    setMsg('');
-    setErrorMsg('');
-    if (link.trim() && imageUrl.trim()) {
-      setErrorMsg(t('facebookFlow.pickLinkOrImage'));
-      return;
-    }
-    const ok = window.confirm(t('facebookFlow.confirmPublishPublic'));
-    if (!ok) return;
-
-    try {
-      const result = await publishNow.mutateAsync({
-        message: message.trim(),
-        link: link.trim() || undefined,
-        imageUrl: imageUrl.trim() || undefined,
-      });
-      setMsg(t('facebookFlow.publishedOkWithId', { id: result.facebookPostId }));
-      setMessage('');
-      setLink('');
-      setImageUrl('');
-      await refetch();
-    } catch (error) {
-      setErrorMsg(formatMutationError(error, t('facebookFlow.publishFailed')));
-    }
-  }, [publishNow, message, link, imageUrl, refetch, t]);
-
-  if (isLoading) {
-    return <LoadingState message={t('facebookFlow.checkingConnection')} />;
+  if (fbLoading && envLoading) {
+    return <LoadingState message={t.checkingConnection} />;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-lg border bg-card p-5 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold flex items-center gap-2">
-              <Facebook className="h-5 w-5 text-[#1877F2]" />
-              {t('facebookFlow.connectTitle')}
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">{t('facebookFlow.tokenOnServer')}</p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleCheck}
-            disabled={checkConnection.isPending || isFetching}
-          >
-            {checkConnection.isPending || isFetching ? (
+    <div className="rounded-lg border bg-card p-5 shadow-sm space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Facebook className="h-5 w-5 text-[#1877F2]" />
+            {t.title}
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            {connected ? t.connectedHint : t.notConnectedHint}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {!connected && (
+            <Button asChild variant="secondary">
+              <Link href={contentAutoPostHref('channels', locale)}>{t.connectChannels}</Link>
+            </Button>
+          )}
+          <Button type="button" variant="outline" onClick={handleCheck} disabled={checking}>
+            {checking ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
               <RefreshCw className="mr-2 h-4 w-4" />
             )}
-            {t('facebookFlow.checkConnection')}
+            {t.checkConnection}
           </Button>
         </div>
+      </div>
 
-        <div className="grid gap-3 sm:grid-cols-3 text-sm">
+      <div className={`grid gap-3 text-sm ${connected ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+        <div className="rounded-md border px-3 py-2">
+          <p className="text-muted-foreground text-xs">{t.statusLabel}</p>
+          <p className={connected ? 'font-medium text-emerald-600' : 'font-medium text-amber-600'}>
+            {connected ? t.connectedStatus : t.notConnectedStatus}
+          </p>
+        </div>
+        <div className="rounded-md border px-3 py-2">
+          <p className="text-muted-foreground text-xs">{t.pageNameLabel}</p>
+          <p className="font-medium truncate">
+            {connected ? primary?.pageName || '—' : '—'}
+            {pages.length > 1 ? ` (+${pages.length - 1})` : ''}
+          </p>
+        </div>
+        {connected ? (
           <div className="rounded-md border px-3 py-2">
-            <p className="text-muted-foreground text-xs">{t('facebookFlow.statusLabel')}</p>
-            <p
-              className={connected ? 'font-medium text-emerald-700' : 'font-medium text-amber-700'}
-            >
-              {connected ? t('facebookFlow.connected') : t('facebookFlow.notConnected')}
+            <p className="text-muted-foreground text-xs">Page ID</p>
+            <p className="font-medium font-mono break-all">
+              {primary?.pageId || envStatus?.pageIdMasked || '—'}
             </p>
           </div>
-          <div className="rounded-md border px-3 py-2">
-            <p className="text-muted-foreground text-xs">{t('facebookFlow.fanpageName')}</p>
-            <p className="font-medium truncate">{status?.pageName || '—'}</p>
-          </div>
-          <div className="rounded-md border px-3 py-2">
-            <p className="text-muted-foreground text-xs">{t('facebookFlow.pageId')}</p>
-            <p className="font-medium font-mono">{status?.pageIdMasked || '—'}</p>
-          </div>
-        </div>
-
-        {!status?.configured && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            {t('facebookFlow.envConfigPrefix')} <code>META_PAGE_ID</code>,{' '}
-            <code>META_PAGE_ACCESS_TOKEN</code>, <code>META_GRAPH_VERSION</code>{' '}
-            {t('facebookFlow.envConfigSuffix')}
-          </div>
-        )}
-
-        {msg && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
-            {msg}
-          </div>
-        )}
-        {errorMsg && <ErrorState message={errorMsg} onRetry={() => setErrorMsg('')} />}
+        ) : null}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-lg border bg-card p-5 shadow-sm space-y-4">
-          <h3 className="font-semibold">{t('facebookFlow.postToFanpage')}</h3>
-          {!connected ? (
-            <p className="text-xs text-amber-700">{t('facebookFlow.composeWhileDisconnected')}</p>
-          ) : null}
-          <div className="space-y-2">
-            <Label htmlFor="meta-fp-message">{t('facebookFlow.content')}</Label>
-            <Textarea
-              id="meta-fp-message"
-              rows={6}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder={t('facebookFlow.contentPlaceholderShort')}
-              disabled={publishNow.isPending}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="meta-fp-link">{t('facebookFlow.linkOptional')}</Label>
-            <Input
-              id="meta-fp-link"
-              value={link}
-              onChange={(e) => setLink(e.target.value)}
-              placeholder="https://..."
-              disabled={publishNow.isPending || Boolean(imageUrl.trim())}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="meta-fp-image">{t('facebookFlow.imageUrl')}</Label>
-            <Input
-              id="meta-fp-image"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://.../image.jpg"
-              disabled={publishNow.isPending || Boolean(link.trim())}
-            />
-          </div>
-          <Button
-            type="button"
-            className="w-full"
-            onClick={handlePublish}
-            disabled={!canPublish || publishNow.isPending}
-          >
-            {publishNow.isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="mr-2 h-4 w-4" />
-            )}
-            {t('facebookFlow.publishNow')}
-          </Button>
-        </div>
+      {connected && pages.length > 1 && (
+        <ul className="space-y-1.5 text-sm">
+          {pages.map((p) => (
+            <li
+              key={p.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2"
+            >
+              <span className="font-medium">{p.pageName}</span>
+              <span className="font-mono text-xs text-muted-foreground">{p.pageId}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">{t('facebookFlow.preview')}</p>
-          <FacebookFanpagePreview
-            pageName={pageName}
-            caption={message}
-            imageUrl={imageUrl}
-            linkUrl={link}
-          />
+      {msg && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
+          {msg}
         </div>
-      </div>
+      )}
+      {errorMsg && <ErrorState message={errorMsg} onRetry={() => setErrorMsg('')} />}
     </div>
   );
 }

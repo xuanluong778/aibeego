@@ -74,11 +74,11 @@ export class AutoPostController {
 
   @Post('media/upload')
   @UseGuards(JwtAuthGuard, TenantGuard)
-  @UseInterceptors(FileInterceptor('file', createUploadMulterOptions('auto_post_media')))
+  @UseInterceptors(FileInterceptor('file', createUploadMulterOptions('media')))
   uploadMedia(
     @CurrentUser() user: AuthUser,
     @UploadedFile()
-    file: { originalname?: string; mimetype?: string; size?: number; buffer?: Buffer } | undefined,
+    file?: { buffer: Buffer; mimetype?: string; originalname?: string; size?: number },
   ) {
     return this.service.uploadMedia(user, file);
   }

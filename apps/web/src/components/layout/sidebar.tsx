@@ -125,6 +125,15 @@ export function Sidebar({
                   haveTab === 'zalo-oa'
                 );
               }
+              if (value === 'websites') {
+                return (
+                  haveTab === 'websites' ||
+                  haveTab === 'website' ||
+                  haveTab === 'publishing' ||
+                  haveTab === 'wordpress' ||
+                  haveTab === 'seo-settings'
+                );
+              }
               if (value === 'api') {
                 return haveTab === 'api' || haveTab === 'integrations';
               }
@@ -166,6 +175,7 @@ export function Sidebar({
           return true;
         }
         if (pathname === '/teleprompter' || pathname.startsWith('/teleprompter/')) return true;
+        if (pathname === '/content-seo' || pathname.startsWith('/content-seo/')) return true;
         if (
           pathname === CONTENT_AUTO_POST_BASE ||
           pathname.startsWith(`${CONTENT_AUTO_POST_BASE}/`)

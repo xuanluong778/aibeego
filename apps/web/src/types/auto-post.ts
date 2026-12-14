@@ -67,6 +67,7 @@ export interface AutoPostOAuthPagesResponse {
 export interface AutoPostFacebookStatus {
   connected: boolean;
   status: string;
+  sessionState?: 'CONNECTED' | 'EXPIRED' | 'REVOKED' | 'DISCONNECTED' | 'OAUTH_PENDING';
   needsReconnect?: boolean;
   facebookUserName: string | null;
   pages: AutoPostFacebookPage[];
@@ -272,6 +273,19 @@ export const defaultAutoPostFormState: AutoPostFormState = {
   scheduledAt: '',
 };
 
-export function autoPostTypeLabel(type: AutoPostType): string {
+export function autoPostTypeLabel(type: AutoPostType, locale: 'en' | 'vi' = 'vi'): string {
+  if (locale === 'en') {
+    const en: Record<AutoPostType, string> = {
+      SPA_SALES: 'Sales post',
+      BRAND_BUILDING: 'Brand building',
+      CUSTOMER_FEEDBACK: 'Customer feedback',
+      PROMOTION: 'Promotion',
+      BEAUTY_KNOWLEDGE: 'Expert knowledge',
+      OLD_CUSTOMER_CARE: 'Customer care',
+      OPENING_EVENT: 'Opening / event',
+      INBOX_BOOKING: 'Inbox / booking',
+    };
+    return en[type] ?? type;
+  }
   return AUTO_POST_TYPE_OPTIONS.find((o) => o.value === type)?.label ?? type;
 }

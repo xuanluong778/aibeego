@@ -52,7 +52,8 @@ export interface ChatbotInboxFiltersProps {
 }
 
 /**
- * [Chọn Project ▼] [Tất cả | Fanpage | Zalo | Website] [Chọn Fanpage/OA/Website ▼]
+ * [Chọn Project / Fanpage / OA / Website ▼] [Tất cả | Fanpage | Zalo | Website]
+ * Một dropdown bên trái — đổi theo tab kênh (không có dropdown thứ hai bên phải).
  */
 export function ChatbotInboxFilters({
   bots,
@@ -68,10 +69,11 @@ export function ChatbotInboxFilters({
   unreadByBot = {},
 }: ChatbotInboxFiltersProps) {
   const t = useT();
+
   const fanpageValue = channelId
     ? (() => {
         const hit = fanpages.find((p) => p.pageId === channelId);
-        return hit ? `${hit.botId}::${hit.pageId}` : `__all__`;
+        return hit ? `${hit.botId}::${hit.pageId}` : '__all__';
       })()
     : '__all__';
 
@@ -89,62 +91,38 @@ export function ChatbotInboxFilters({
         const hit =
           oas.find((o) => o.accountRef === channelId && o.botId === botId) ||
           oas.find((o) => o.accountRef === channelId);
-        return hit ? `${hit.botId}::${hit.accountRef}` : `__all__`;
+        return hit ? `${hit.botId}::${hit.accountRef}` : '__all__';
       })()
     : '__all__';
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Select
-        value={botId || ''}
-        onValueChange={(v) => {
-          onBotIdChange(v || null);
-          onChannelIdChange(null);
-        }}
-      >
-        <SelectTrigger className="w-full min-w-0 sm:w-[220px]">
-          <SelectValue placeholder={t('chatbot.selectProjectBot')} />
-        </SelectTrigger>
-        <SelectContent>
-          {bots.map((b) => {
-            const n = unreadByBot[b.id] || 0;
-            return (
-              <SelectItem key={b.id} value={b.id}>
-                {b.botName || b.businessName || b.id.slice(0, 8)}
-                {n > 0 ? ` (${n})` : ''}
-              </SelectItem>
-            );
-          })}
-        </SelectContent>
-      </Select>
+      {channel === 'all' ? (
+        <Select
+          value={botId || ''}
+          onValueChange={(v) => {
+            onBotIdChange(v || null);
+            onChannelIdChange(null);
+          }}
+        >
+          <SelectTrigger className="w-full min-w-0 sm:w-[min(100%,320px)]">
+            <SelectValue placeholder={t('chatbot.selectProjectBot')} />
+          </SelectTrigger>
+          <SelectContent>
+            {bots.map((b) => {
+              const n = unreadByBot[b.id] || 0;
+              return (
+                <SelectItem key={b.id} value={b.id}>
+                  {b.botName || b.businessName || b.id.slice(0, 8)}
+                  {n > 0 ? ` (${n})` : ''}
+                </SelectItem>
+              );
+            })}
+          </SelectContent>
+        </Select>
+      ) : null}
 
-      <div className="flex max-w-full flex-wrap rounded-md border p-0.5">
-        {(
-          [
-            ['all', t('chatbot.all')],
-            ['facebook', 'Fanpage'],
-            ['zalo', 'Zalo'],
-            ['website', 'Website'],
-          ] as const
-        ).map(([key, label]) => (
-          <Button
-            key={key}
-            type="button"
-            size="sm"
-            variant={channel === key ? 'default' : 'ghost'}
-            className="h-10 min-w-[4.5rem] px-3 sm:h-8"
-            disabled={!botId}
-            onClick={() => {
-              onChannelChange(key);
-              onChannelIdChange(null);
-            }}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
-
-      {channel === 'facebook' && (
+      {channel === 'facebook' ? (
         <Select
           value={fanpageValue}
           onValueChange={(v) => {
@@ -156,7 +134,6 @@ export function ChatbotInboxFilters({
             if (nextBotId && nextBotId !== botId) onBotIdChange(nextBotId);
             onChannelIdChange(pageId || null);
           }}
-          disabled={!botId}
         >
           <SelectTrigger className="w-full min-w-0 sm:w-[min(100%,320px)]">
             <SelectValue placeholder={t('chatbot.selectFanpage')} />
@@ -171,9 +148,9 @@ export function ChatbotInboxFilters({
             ))}
           </SelectContent>
         </Select>
-      )}
+      ) : null}
 
-      {channel === 'zalo' && (
+      {channel === 'zalo' ? (
         <Select
           value={oaValue}
           onValueChange={(v) => {
@@ -185,7 +162,6 @@ export function ChatbotInboxFilters({
             if (nextBotId && nextBotId !== botId) onBotIdChange(nextBotId);
             onChannelIdChange(accountRef || null);
           }}
-          disabled={!botId}
         >
           <SelectTrigger className="w-full min-w-0 sm:w-[min(100%,320px)]">
             <SelectValue placeholder={t('chatbot.selectZaloOa')} />
@@ -198,7 +174,7 @@ export function ChatbotInboxFilters({
               if (displayOas.length === 0) {
                 return (
                   <SelectItem value="__empty__" disabled>
-                    Chưa kết nối Zalo OA — vào Zalo Marketing để OAuth OA
+                    {t('chatbot.noZaloOaConnected')}
                   </SelectItem>
                 );
               }
@@ -209,15 +185,15 @@ export function ChatbotInboxFilters({
                 >
                   {o.oaName || o.accountRef}
                   {o.botName ? ` · ${o.botName}` : ''}
-                  {botId && o.botId !== botId ? t('chatbot.switchProject') : ''}
+                  {botId && o.botId !== botId ? ` ${t('chatbot.switchProject')}` : ''}
                 </SelectItem>
               ));
             })()}
           </SelectContent>
         </Select>
-      )}
+      ) : null}
 
-      {channel === 'website' && (
+      {channel === 'website' ? (
         <Select
           value={websiteValue}
           onValueChange={(v) => {
@@ -229,7 +205,6 @@ export function ChatbotInboxFilters({
             if (nextBotId && nextBotId !== botId) onBotIdChange(nextBotId);
             onChannelIdChange(domain || null);
           }}
-          disabled={!botId}
         >
           <SelectTrigger className="w-full min-w-0 sm:w-[min(100%,320px)]">
             <SelectValue placeholder={t('chatbot.selectWebsite')} />
@@ -250,7 +225,32 @@ export function ChatbotInboxFilters({
             )}
           </SelectContent>
         </Select>
-      )}
+      ) : null}
+
+      <div className="flex max-w-full flex-wrap rounded-md border p-0.5">
+        {(
+          [
+            ['all', t('chatbot.all')],
+            ['facebook', 'Fanpage'],
+            ['zalo', 'Zalo'],
+            ['website', 'Website'],
+          ] as const
+        ).map(([key, label]) => (
+          <Button
+            key={key}
+            type="button"
+            size="sm"
+            variant={channel === key ? 'default' : 'ghost'}
+            className="h-8 px-3"
+            onClick={() => {
+              onChannelChange(key);
+              onChannelIdChange(null);
+            }}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -18,7 +18,7 @@ import {
 } from '@/lib/content-auto-post-routes';
 import { deleteContentHistoryItem, loadContentHistory } from '@/lib/content-marketing-form';
 import type { ContentHistoryItem, ContentStudioTab } from '@/types/content-marketing';
-import { useT } from '@/i18n/i18n-provider';
+import { useFacebookCopy } from '@/lib/use-facebook-copy';
 
 export function ContentLibraryPanel({
   onEditItem,
@@ -29,8 +29,8 @@ export function ContentLibraryPanel({
   onNavigateTab: (tab: ContentAutoPostTab) => void;
   refreshKey?: number;
 }) {
-  const t = useT();
   const { data: user } = useCurrentUser();
+  const { autoPost: fb } = useFacebookCopy();
   const [history, setHistory] = useState<ContentHistoryItem[]>([]);
   const [historyTabFilter, setHistoryTabFilter] = useState<ContentStudioTab>('ad');
   const [historyModalItem, setHistoryModalItem] = useState<ContentHistoryItem | null>(null);
@@ -65,8 +65,8 @@ export function ContentLibraryPanel({
 
   const handleDeleteHistory = useCallback(
     (item: ContentHistoryItem) => {
-      const title = item.title?.trim() || t('facebookFlow.deleteThisPost');
-      if (!window.confirm(t('facebookFlow.confirmDeleteLibrary', { title }))) return;
+      const title = item.title?.trim() || 'bài viết này';
+      if (!window.confirm(`Xóa "${title}" khỏi thư viện?`)) return;
       deleteContentHistoryItem(item.id, user?.id);
       if (historyModalItem?.id === item.id) {
         setHistoryModalOpen(false);
@@ -74,25 +74,25 @@ export function ContentLibraryPanel({
       }
       refreshHistory();
     },
-    [user?.id, historyModalItem, refreshHistory, t],
+    [user?.id, historyModalItem, refreshHistory],
   );
 
   const emptyMessage =
     historyTabFilter === 'ad'
-      ? t('facebookFlow.emptyAdInLibrary')
+      ? 'Chưa có bài quảng cáo bán hàng trong thư viện'
       : historyTabFilter === 'personal'
-        ? t('facebookFlow.emptyBrandInLibrary')
-        : t('facebookFlow.emptyAdvancedInLibrary');
+        ? 'Chưa có bài xây dựng thương hiệu trong thư viện'
+        : 'Chưa có bài viết nâng cao trong thư viện';
 
   return (
     <section className="space-y-4">
       <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm text-emerald-900">
-        {t('facebookFlow.libraryIntro')}
+        {fb.libraryPublishHint}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold text-white">
-          {t('facebookFlow.tabs.library')}
+          {fb.libraryTitle}
           {filteredHistory.length > 0 ? (
             <span className="ml-2 text-sm font-normal text-white/70">
               ({filteredHistory.length})
@@ -110,7 +110,7 @@ export function ContentLibraryPanel({
             <SelectContent>
               {AI_MARKETING_TAB_FILTER_OPTIONS.map((o) => (
                 <SelectItem key={o.value} value={o.value}>
-                  {t(`facebookFlow.tabFilter.${o.value}`)}
+                  {o.label}
                 </SelectItem>
               ))}
             </SelectContent>

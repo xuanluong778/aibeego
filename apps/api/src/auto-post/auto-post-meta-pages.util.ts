@@ -89,6 +89,41 @@ export function pageCanManagePosts(page: MetaPageAccountParsed): boolean {
   return Boolean(page.access_token);
 }
 
+/**
+ * OAuth page select — chấp nhận user scopes hoặc tasks khi debug_token page token thiếu scopes (L4B).
+ */
+export function pageTokenAllowsManagePosts(input: {
+  debugScopes: string[];
+  userScopes: string[];
+  pageTasks: string[];
+  hasPageToken: boolean;
+  isValid: boolean;
+}): boolean {
+  if (!input.isValid || !input.hasPageToken) return false;
+  if (input.debugScopes.includes('pages_manage_posts')) return true;
+  if (input.userScopes.includes('pages_manage_posts')) return true;
+  if (input.pageTasks.includes('CREATE_CONTENT') || input.pageTasks.includes('MANAGE')) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Publish path — chỉ chấp nhận quyền trên page token (debug_token) hoặc tasks CREATE_CONTENT/MANAGE.
+ */
+export function pageTokenAllowsManagePostsAtPublish(input: {
+  pageDebugScopes: string[];
+  pageTasks: string[];
+  isValid: boolean;
+}): boolean {
+  if (!input.isValid) return false;
+  if (input.pageDebugScopes.includes('pages_manage_posts')) return true;
+  if (input.pageTasks.includes('CREATE_CONTENT') || input.pageTasks.includes('MANAGE')) {
+    return true;
+  }
+  return false;
+}
+
 export function toOAuthPagesListItem(page: MetaPageAccountParsed) {
   return {
     id: page.id,

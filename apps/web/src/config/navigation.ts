@@ -42,6 +42,8 @@ import {
   LibraryBig,
   Send,
   Clapperboard,
+  Globe,
+  FileSearch,
   type LucideIcon,
 } from 'lucide-react';
 import { CONTENT_AUTO_POST_BASE } from '@/lib/content-auto-post-routes';
@@ -68,6 +70,7 @@ export const SETTINGS_TABS = [
   'language',
   'knowledge',
   'connections',
+  'websites',
   'api',
   'system',
   'assignment',
@@ -79,6 +82,7 @@ export const settingsNavItems: NavItem[] = [
   { title: 'nav.settingsLanguage', href: '/settings?tab=language', icon: Languages },
   { title: 'nav.settingsKnowledge', href: '/settings?tab=knowledge', icon: BookOpen },
   { title: 'nav.settingsConnections', href: '/settings?tab=connections', icon: Link2 },
+  { title: 'nav.settingsWebsites', href: '/settings?tab=websites', icon: Globe },
   { title: 'nav.settingsApi', href: '/settings?tab=api', icon: KeyRound },
   { title: 'nav.settingsSystem', href: '/settings?tab=system', icon: Settings },
   { title: 'nav.settingsAssignment', href: '/settings?tab=assignment', icon: UserPlus },
@@ -177,6 +181,7 @@ export const sidebarNavGroups: NavGroup[] = [
         icon: Link2,
       },
       { title: 'nav.teleprompter', href: '/teleprompter', icon: Clapperboard },
+      { title: 'nav.contentSeo', href: '/content-seo', icon: FileSearch },
     ],
   },
   {
@@ -259,6 +264,15 @@ export function parseSettingsTab(raw: string | null | undefined): SettingsTab {
   if (v === 'connections' || v === 'connect' || v === 'zalo' || v === 'zalo-oa') {
     return 'connections';
   }
+  if (
+    v === 'websites' ||
+    v === 'website' ||
+    v === 'publishing' ||
+    v === 'wordpress' ||
+    v === 'seo-settings'
+  ) {
+    return 'websites';
+  }
   if (v === 'api' || v === 'integrations') return 'api';
   if (v === 'system' || v === 'general') return 'system';
   if (v === 'assignment' || v === 'sla' || v === 'assign') return 'assignment';
@@ -281,6 +295,9 @@ export function getPageTitleKey(pathname: string): string {
   }
   if (pathname === '/teleprompter' || pathname.startsWith('/teleprompter/')) {
     return 'nav.teleprompter';
+  }
+  if (pathname === '/content-seo' || pathname.startsWith('/content-seo/')) {
+    return 'nav.contentSeo';
   }
   if (pathname === '/pricing' || pathname.startsWith('/pricing/')) {
     return 'nav.pricing';

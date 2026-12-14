@@ -1,4 +1,3 @@
-import { planBilledChat } from './utils/plan-billed-chat';
 import { Injectable } from '@nestjs/common';
 import { AdPlatform, ChatbotBotStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
@@ -8,11 +7,22 @@ import { EventsGateway } from '../events/events.gateway';
 import { LeadsService } from '../leads/leads.service';
 import { PublicLeadDto, PublicMessageDto } from './dto/chatbot-cskh.dto';
 import { generateAiReply } from './utils/chatbot-ai.util';
+import { persistConversationAiResult } from './utils/chatbot-conversation-persist.util';
 import { CREDIT_EXHAUSTED_MESSAGE, defaultGreeting } from './utils/chatbot-constants';
+import { RagKbService } from '../rag-kb/rag-kb.service';
 
 interface RateBucket {
   count: number;
   resetAt: number;
+}
+
+function hostnameFromPageUrl(pageUrl?: string): string | undefined {
+  if (!pageUrl?.trim()) return undefined;
+  try {
+    return new URL(pageUrl).hostname.replace(/^www\./i, '').toLowerCase();
+  } catch {
+    return undefined;
+  }
 }
 
 function parseAttributionFromPageUrl(pageUrl?: string) {
@@ -53,6 +63,7 @@ export class ChatbotCskhPublicService {
     private readonly openAi: OpenAiService,
     private readonly events: EventsGateway,
     private readonly leads: LeadsService,
+    private readonly ragKb: RagKbService,
   ) {}
 
   async getPublicConfig(botId: string, pageUrl = '', origin = '') {
@@ -90,9 +101,16 @@ export class ChatbotCskhPublicService {
     }
 
     const sessionId = this.normalizeSession(dto.sessionId);
-    const conversation = await this.getOrCreateConversation(bot.organizationId, bot.id, sessionId);
+    let conversation = await this.getOrCreateConversation(bot.organizationId, bot.id, sessionId);
+    const websiteRef = hostnameFromPageUrl(dto.pageUrl) || hostnameFromPageUrl(origin) || undefined;
+    if (websiteRef && !conversation.channelRef) {
+      conversation = await this.prisma.chatbotConversation.update({
+        where: { id: conversation.id },
+        data: { channelRef: websiteRef },
+      });
+    }
 
-    const userMessage = await this.prisma.chatbotMessage.create({
+    await this.prisma.chatbotMessage.create({
       data: {
         conversationId: conversation.id,
         role: 'user',
@@ -104,16 +122,18 @@ export class ChatbotCskhPublicService {
       this.events.broadcastChatbotMessageNew(bot.organizationId, {
         conversationId: conversation.id,
         channel: 'website',
+        channelRef: conversation.channelRef || websiteRef,
         preview: dto.message.trim().slice(0, 120),
         visitorName: conversation.visitorName || undefined,
         botId: bot.id,
+        direction: 'INBOUND',
       });
     } catch {
       /* ignore realtime errors */
     }
 
     if (conversation.humanTakeover) {
-      const staffMsg = 'Nhân viên đang hỗ trợ bạn. Bot đã tạm dừng — vui lòng chờ phản hồi từ spa.';
+      const staffMsg = `Nhân viên đang hỗ trợ bạn. Bot đã tạm dừng — vui lòng chờ phản hồi từ ${bot.businessName || bot.botName || 'chúng tôi'}.`;
       await this.prisma.chatbotMessage.create({
         data: {
           conversationId: conversation.id,
@@ -130,91 +150,80 @@ export class ChatbotCskhPublicService {
       };
     }
 
-    const [sources, history, settings, usage] = await Promise.all([
-      bot.knowledgeBaseId
-        ? Promise.resolve([])
-        : this.prisma.chatbotKnowledgeSource.findMany({
-            where: {
-              organizationId: bot.organizationId,
-              botId: bot.id,
-              status: { in: ['active', 'ready'] },
-            },
-          }),
+    const [history, settings, usage] = await Promise.all([
       this.prisma.chatbotMessage.findMany({
-        where: { conversationId: conversation.id, id: { not: userMessage.id } },
-        orderBy: { createdAt: 'desc' },
+        where: { conversationId: conversation.id },
+        orderBy: { createdAt: 'asc' },
         take: 20,
       }),
       this.chatbot.getSettings(bot.organizationId),
       this.chatbot.getUsageSnapshot(bot.organizationId),
     ]);
 
-    const openAiChat = planBilledChat(
-      this.prisma,
-      bot.organizationId,
-      this.openAi.isConfigured()
-        ? async (input: {
-            model: string;
-            systemPrompt: string;
-            history: Array<{ role: string; content: string }>;
-            userText: string;
-            temperature: number;
-            responseFormat?: 'json_object';
-          }) =>
-            this.openAi.chatCompletion({
-              model: input.model,
-              temperature: input.temperature,
-              maxTokens: 500,
-              responseFormat: input.responseFormat,
-              messages: [
-                { role: 'system', content: input.systemPrompt },
-                ...input.history.slice(-8),
-                { role: 'user', content: input.userText },
-              ],
-            })
-        : undefined,
-    );
+    const openAiChat = this.openAi.isConfigured()
+      ? async (input: {
+          model: string;
+          systemPrompt: string;
+          history: Array<{ role: string; content: string }>;
+          userText: string;
+          temperature: number;
+        }) =>
+          this.openAi.chatCompletion({
+            model: input.model,
+            temperature: input.temperature,
+            maxTokens: 500,
+            messages: [
+              { role: 'system', content: input.systemPrompt },
+              ...input.history.slice(-8),
+              { role: 'user', content: input.userText },
+            ],
+          })
+      : undefined;
 
-    history.reverse();
-    const knowledge = await this.chatbot.getReplyKnowledge(
-      bot.organizationId,
-      bot.id,
-      dto.message,
-      history,
-    );
-    let aiResult = await generateAiReply({
+    const aiResult = await generateAiReply({
       bot,
       userText: dto.message,
-      sources,
-      knowledge,
       history,
       settings,
       usageAllowed: usage.allowed,
       openAiChat,
+      conversationState: conversation.conversationState,
+      visitorPhone: conversation.visitorPhone,
+      visitorName: conversation.visitorName,
+      organizationId: bot.organizationId,
+      ragKb: this.ragKb,
     });
-    aiResult = await this.chatbot.guardReplyKnowledge(
-      bot.organizationId,
-      bot.id,
-      knowledge,
-      aiResult,
-    );
 
     await this.prisma.chatbotMessage.create({
       data: {
         conversationId: conversation.id,
         role: 'assistant',
         message: aiResult.reply,
-        metadata: {
-          retrievalMode: knowledge?.mode || 'legacy',
-          evidence: aiResult.evidence || [],
-          blockedCode: aiResult.blockedCode || null,
-        } as object,
       },
     });
 
-    await this.prisma.chatbotConversation.update({
-      where: { id: conversation.id },
-      data: { lastUserMessageAt: new Date(), updatedAt: new Date() },
+    const leadSource = await this.prisma.leadSource.findFirst({
+      where: { organizationId: bot.organizationId, code: 'CHATBOT' },
+    });
+
+    await persistConversationAiResult(this.prisma, {
+      conversationId: conversation.id,
+      organizationId: bot.organizationId,
+      botId: bot.id,
+      aiResult,
+      pageUrl: dto.pageUrl,
+      createCrmLead: leadSource
+        ? async ({ phone, name, need }) => {
+            const crmLead = await this.leads.create(bot.organizationId, {
+              leadSourceId: leadSource.id,
+              name: name || 'Khách chatbot',
+              phone,
+              note: need || 'Lead từ Chatbot CSKH',
+              attribution: parseAttributionFromPageUrl(dto.pageUrl),
+            });
+            return crmLead;
+          }
+        : undefined,
     });
 
     if (aiResult.usedAi) {
@@ -228,7 +237,7 @@ export class ChatbotCskhPublicService {
       show_lead: aiResult.showLead,
       no_data: aiResult.noData,
       used_ai: aiResult.usedAi,
-      evidence: aiResult.evidence || [],
+      human_handoff: aiResult.humanHandoff ?? false,
     };
   }
 

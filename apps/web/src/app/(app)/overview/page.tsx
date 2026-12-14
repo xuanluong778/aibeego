@@ -5,7 +5,6 @@ import {
   CalendarDays,
   UserCheck,
   Wallet,
-  Megaphone,
   TrendingUp,
   AlertTriangle,
   Coins,
@@ -19,29 +18,33 @@ import { LoadingState, ErrorState } from '@/components/shared/page-state';
 import { formatCurrency, formatCredit, formatDateTime } from '@/lib/format';
 import { OverviewQuickAccessSection } from '@/components/overview/quick-access-section';
 import { useT } from '@/i18n/i18n-provider';
+import { cn } from '@/lib/utils';
+import styles from '@/components/overview/overview.module.css';
 
 function StatCard({
+  id,
   title,
   value,
   icon: Icon,
   subtitle,
 }: {
+  id: string;
   title: string;
   value: string | number;
   icon: React.ElementType;
   subtitle?: string;
 }) {
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
-        {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
-      </CardContent>
-    </Card>
+    <div className={styles.metric} data-overview-stat={id}>
+      <div className={styles.metricHeader}>
+        <h3 className={styles.metricTitle}>{title}</h3>
+        <Icon aria-hidden />
+      </div>
+      <span className={styles.metricValue} data-overview-stat-value>
+        {value}
+      </span>
+      {subtitle && <p className={styles.metricSubtitle}>{subtitle}</p>}
+    </div>
   );
 }
 
@@ -55,15 +58,21 @@ export default function OverviewPage() {
   const isTrialing = (sub.data?.subscriptionStatus ?? sub.data?.status) === 'TRIALING';
 
   const maxFunnel = Math.max(...(funnel?.map((f) => f.count) ?? [0]), 1);
+  const creditSubtitle =
+    isTrialing && trial?.remainingDays != null
+      ? t('overview.trialRemaining', { days: trial.remainingDays })
+      : Number(credit.data?.available ?? 0) <= 0
+        ? t('overview.creditsOut')
+        : t('overview.creditsForAi');
 
   return (
-    <div className="space-y-8">
+    <div className={styles.overview} data-overview-3d>
       <OverviewQuickAccessSection />
 
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('overview.todayTitle')}</h1>
-          <p className="text-muted-foreground text-sm">{t('overview.realtimeSubtitle')}</p>
+      <div className={styles.today}>
+        <div className={styles.todayHeading}>
+          <h2 className={styles.todayTitle}>{t('overview.todayTitle')}</h2>
+          <p className={styles.todaySubtitle}>{t('overview.realtimeSubtitle')}</p>
         </div>
 
         {isLoading ? (
@@ -72,62 +81,76 @@ export default function OverviewPage() {
           <ErrorState onRetry={refetch} />
         ) : (
           <>
-            <div
-              className={
-                canFinanceRead
-                  ? 'grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-7'
-                  : 'grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'
-              }
-            >
+            <div className={styles.metricGrid}>
               <StatCard
-                title={t('overview.aiCreditsRemaining')}
-                value={formatCredit(Number(credit.data?.available ?? credit.data?.balance ?? 0))}
-                icon={Coins}
-                subtitle={
-                  isTrialing && trial?.remainingDays != null
-                    ? t('overview.trialRemaining', { days: trial.remainingDays })
-                    : Number(credit.data?.available ?? 0) <= 0
-                      ? t('overview.creditsOut')
-                      : t('overview.creditsForAi')
-                }
+                id="leads"
+                title={t('overview.leadsToday')}
+                value={stats.leadsToday}
+                icon={UserPlus}
               />
-              <StatCard title={t('overview.leadsToday')} value={stats.leadsToday} icon={UserPlus} />
               <StatCard
+                id="appointments"
                 title={t('overview.appointmentsToday')}
                 value={stats.appointmentsToday}
                 icon={CalendarDays}
+                subtitle={
+                  canFinanceRead
+                    ? `${t('overview.arrivedToday')}: ${stats.arrivedToday}`
+                    : undefined
+                }
               />
-              <StatCard
-                title={t('overview.arrivedToday')}
-                value={stats.arrivedToday}
-                icon={UserCheck}
-              />
-              {canFinanceRead && (
+              {canFinanceRead ? (
                 <>
                   <StatCard
+                    id="revenue"
                     title={t('overview.revenue')}
                     value={formatCurrency(stats.revenue)}
                     icon={Wallet}
                   />
                   <StatCard
-                    title={t('overview.adSpend')}
-                    value={formatCurrency(stats.adSpend)}
-                    icon={Megaphone}
-                  />
-                  <StatCard
+                    id="profit"
                     title={t('overview.estimatedProfit')}
                     value={formatCurrency(stats.profit)}
                     icon={TrendingUp}
-                    subtitle={t('overview.profitFormula')}
+                    subtitle={`${t('overview.adSpend')}: ${formatCurrency(stats.adSpend)}`}
+                  />
+                </>
+              ) : (
+                <>
+                  <StatCard
+                    id="arrived"
+                    title={t('overview.arrivedToday')}
+                    value={stats.arrivedToday}
+                    icon={UserCheck}
+                  />
+                  <StatCard
+                    id="credits"
+                    title={t('overview.aiCreditsRemaining')}
+                    value={formatCredit(
+                      Number(credit.data?.available ?? credit.data?.balance ?? 0),
+                    )}
+                    icon={Coins}
+                    subtitle={creditSubtitle}
                   />
                 </>
               )}
             </div>
+            {canFinanceRead && (
+              <p className={styles.balance}>
+                <Coins aria-hidden />
+                {t('overview.aiCreditsRemaining')}:{' '}
+                {formatCredit(Number(credit.data?.available ?? credit.data?.balance ?? 0))}
+                <span aria-hidden>·</span>
+                {creditSubtitle}
+              </p>
+            )}
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Card>
+            <div className={styles.panels}>
+              <Card className={styles.panel}>
                 <CardHeader>
-                  <CardTitle className="text-base">{t('overview.conversionFunnel')}</CardTitle>
+                  <CardTitle className={styles.panelTitle}>
+                    {t('overview.conversionFunnel')}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {funnel.map((step) => (
@@ -147,9 +170,11 @@ export default function OverviewPage() {
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className={styles.panel}>
                 <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle className="text-base">{t('overview.todaysAppointments')}</CardTitle>
+                  <CardTitle className={styles.panelTitle}>
+                    {t('overview.todaysAppointments')}
+                  </CardTitle>
                   <Badge variant="secondary">{appointments.length}</Badge>
                 </CardHeader>
                 <CardContent>
@@ -182,10 +207,10 @@ export default function OverviewPage() {
             </div>
 
             {staleLeads.length > 0 && (
-              <Card className="border-amber-200 bg-amber-50/50">
+              <Card className={cn(styles.panel, styles.warning)} data-overview-stale-leads>
                 <CardHeader className="flex flex-row items-center gap-2 pb-2">
                   <AlertTriangle className="h-5 w-5 text-amber-600" />
-                  <CardTitle className="text-base text-amber-900">
+                  <CardTitle className={styles.panelTitle}>
                     {t('overview.staleLeadsWarning', { count: staleLeads.length })}
                   </CardTitle>
                 </CardHeader>

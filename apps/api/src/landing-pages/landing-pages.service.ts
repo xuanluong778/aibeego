@@ -1,4 +1,5 @@
-import { writePlanFile } from '../common/uploads/plan-storage';
+import { writePlanFile, writeImagePlanFile } from '../common/uploads/plan-storage';
+import { prepareImageUpload } from '../common/uploads/prepare-image-upload';
 import { domainMethods } from './landing-page-domain-manager';
 import {
   BadRequestException,
@@ -3246,7 +3247,8 @@ export class LandingPagesService implements OnModuleInit {
     if (!file?.buffer?.length) {
       throw new BadRequestException('Thiếu file upload');
     }
-    const { filename, ext } = randomStoredFilename(classified.originalName);
+    const image = await prepareImageUpload(this.prisma, user.organizationId, file, 'image', 'artwork');
+    const { filename, ext } = randomStoredFilename(`image${image.ext}`);
     if (!PUBLIC_MEDIA_EXT.has(ext)) {
       throw new BadRequestException('Chỉ hỗ trợ JPG/PNG/WebP/GIF');
     }
@@ -3262,15 +3264,13 @@ export class LandingPagesService implements OnModuleInit {
     if (existsSync(absPath)) {
       throw new BadRequestException('Xung đột tên file — thử lại');
     }
-    await writePlanFile(this.prisma, user.organizationId, absPath, file.buffer.length, async () =>
-      writeFileSync(absPath, file.buffer!),
-    );
+    await writeImagePlanFile(this.prisma, user.organizationId, absPath, image.buffer);
     const url = `/uploads/${relDir.replace(/\\/g, '/')}/${filename}`;
     return {
       ok: true,
       url,
-      mimeType: classified.mime,
-      sizeBytes: classified.size,
+      mimeType: image.mime,
+      sizeBytes: image.sizeBytes,
       originalName: classified.originalName,
     };
   }
@@ -3286,7 +3286,10 @@ export class LandingPagesService implements OnModuleInit {
     if (!file?.buffer?.length) {
       throw new BadRequestException('Thiếu file upload');
     }
-    const { filename, ext } = randomStoredFilename(classified.originalName);
+    const image = PUBLIC_IMAGE_EXT.has(classified.ext)
+      ? await prepareImageUpload(this.prisma, user.organizationId, file, 'lp_background', 'hero')
+      : null;
+    const { filename, ext } = randomStoredFilename(image ? `image${image.ext}` : classified.originalName);
     if (!PUBLIC_MEDIA_EXT.has(ext)) {
       throw new BadRequestException('Chỉ hỗ trợ JPG, PNG, WebP, GIF, MP4, WebM');
     }
@@ -3302,15 +3305,19 @@ export class LandingPagesService implements OnModuleInit {
     if (existsSync(absPath)) {
       throw new BadRequestException('Xung đột tên file — thử lại');
     }
-    await writePlanFile(this.prisma, user.organizationId, absPath, file.buffer.length, async () =>
-      writeFileSync(absPath, file.buffer!),
-    );
+    if (image) {
+      await writeImagePlanFile(this.prisma, user.organizationId, absPath, image.buffer);
+    } else {
+      await writePlanFile(this.prisma, user.organizationId, absPath, file.buffer.length, async () =>
+        writeFileSync(absPath, file.buffer!),
+      );
+    }
     const url = `/uploads/${relDir.replace(/\\/g, '/')}/${filename}`;
     return {
       ok: true,
       url,
-      mimeType: classified.mime,
-      sizeBytes: classified.size,
+      mimeType: image?.mime ?? classified.mime,
+      sizeBytes: image?.sizeBytes ?? classified.size,
       originalName: classified.originalName,
     };
   }

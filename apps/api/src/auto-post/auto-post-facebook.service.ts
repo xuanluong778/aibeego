@@ -1,5 +1,3 @@
-import { planFanpageIds } from '@marketingspa/database';
-import { assertPlanResource } from '@marketingspa/database';
 import {
   BadRequestException,
   Inject,
@@ -11,7 +9,9 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { withVerifiedIssuerScope } from '../meta/meta-enforcement-gate';
 import { AutoPostFacebookConnectionStatus, AutoPostStatus } from '@marketingspa/database';
+import { isFacebookPageReviewer } from '@marketingspa/shared';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import type { Queue } from 'bullmq';
 import type Redis from 'ioredis';
@@ -22,11 +22,14 @@ import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { AUTO_POST_QUEUE } from '../queue/queue.constants';
 import { REDIS_CLIENT } from '../redis/redis.constants';
 import { AutoPostMetaService } from './auto-post-meta.service';
+import { canUseAutoPostOAuthCanary } from './meta-reviewer-access.util';
 import {
   buildOAuthPagesListResult,
   mergeGrantedScopes,
   missingRequiredPageScopes,
   AUTO_POST_REQUIRED_PAGE_SCOPES,
+  pageTokenAllowsManagePosts,
+  pageTokenAllowsManagePostsAtPublish,
   type OAuthPagesListResult,
 } from './auto-post-meta-pages.util';
 import { MetaFanpageService } from '../meta-fanpage/meta-fanpage.service';
@@ -37,10 +40,17 @@ import {
   canUseServerEnvFanpage,
   parseMetaFanpageAllowedOrgIds,
 } from '../meta-fanpage/meta-fanpage-access';
+import { formatOAuthCallbackFailure, throwAutoPostOAuthStartError } from './auto-post-oauth-errors';
 import {
   humanizeAutoPostFacebookError,
   humanizeOAuthPagesStatusMessage,
 } from './auto-post-user-facing-errors';
+import {
+  publicFacebookLastError,
+  resolveFacebookSessionState,
+  type FacebookSessionState,
+} from './facebook-session-state';
+import { sanitizeFacebookUserDisplayName } from './facebook-display-name.util';
 import { assertMetaAppSecretMatchesAppId } from './assert-auto-post-meta-oauth';
 import { MetaGraphUsageService } from './meta-graph-usage.service';
 import { withRedisSingleFlight } from './meta-redis-cache';
@@ -98,17 +108,14 @@ export class AutoPostFacebookService {
   ) {}
 
   /**
-   * Luôn mở OAuth Login for Business — không tự đồng bộ SERVER_ENV dù META_PAGE_* tồn tại.
+   * Mở OAuth Fanpage (standard Facebook Login mặc định — scope=pages_*).
    * SUPER_ADMIN chọn SERVER_ENV qua endpoint connectServerEnv riêng.
    */
-  async getOAuthStartUrl(user: AuthUser): Promise<{ url: string; mode: 'oauth' }> {
+  async getOAuthStartUrl(
+    user: AuthUser,
+  ): Promise<{ url: string; mode: 'oauth' | 'oauth_business' }> {
     const advanced = this.isAdvancedDiagnosticsUser(user);
-    const fail = (technical: string, friendly?: string) => {
-      const msg = advanced
-        ? technical
-        : (humanizeAutoPostFacebookError(friendly ?? technical) ?? technical);
-      throw new BadRequestException(msg);
-    };
+    const logBlocked = (msg: string) => this.logger.warn(msg);
 
     const oauthEnabled =
       (this.config.get<string>('OAUTH_CONNECTION') ?? process.env.OAUTH_CONNECTION ?? '')
@@ -116,31 +123,29 @@ export class AutoPostFacebookService {
         .toLowerCase() === 'true';
 
     if (!oauthEnabled) {
-      fail(
+      throwAutoPostOAuthStartError(
+        'OAUTH_DISABLED',
         'Kết nối OAuth chưa bật cho tenant này. Vui lòng liên hệ hỗ trợ để bật OAUTH_CONNECTION hoặc dùng SERVER_ENV (admin/allowlist).',
+        { advanced, log: logBlocked },
       );
     }
 
-    // Canary gate: khi AUTO_POST_OAUTH_CANARY=true chỉ SUPER_ADMIN hoặc org trong AUTO_POST_OAUTH_CANARY_ORG_IDS
+    // Canary gate: SUPER_ADMIN | org allowlist | META_REVIEWER_EMAIL
     if (!this.canUseOAuthCanary(user)) {
-      fail(
+      throwAutoPostOAuthStartError(
+        'OAUTH_CANARY_BLOCKED',
         'OAuth Fanpage đang chạy canary — chỉ SUPER_ADMIN hoặc tổ chức allowlist được kết nối. Chưa mở cho toàn bộ khách hàng.',
-      );
-    }
-
-    if (!this.meta.loginConfigId) {
-      fail(
-        'Facebook Login for Business cần META_LOGIN_CONFIG_ID (META_LOGIN_CONFIG_ID/ FACEBOOOK_LOGIN_CONFIG_ID).',
+        { advanced, log: logBlocked },
       );
     }
 
     this.ensureMetaConfig();
-    // Fail-fast: App ID / config_id / redirect domain Ai Bee Go (không SEOAuto)
+    // Fail-fast: App ID / config_id / redirect domain MarketingAutoAZ (không SEOAuto)
     try {
       this.meta.assertProductionOAuthConfig();
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'oauth_config_invalid';
-      fail(msg);
+      throwAutoPostOAuthStartError('OAUTH_CONFIG_INVALID', msg, { advanced, log: logBlocked });
     }
     try {
       await assertMetaAppSecretMatchesAppId({
@@ -150,13 +155,38 @@ export class AutoPostFacebookService {
       });
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'meta_app_secret_mismatch';
-      fail(msg);
+      throwAutoPostOAuthStartError('OAUTH_APP_SECRET_MISMATCH', msg, { advanced, log: logBlocked });
     }
     // Luôn tạo phiên OAuth mới — không tái sử dụng pending/connection token cũ
     // (sau khi user gỡ Business Integration trên Facebook).
     await this.resetOAuthSessionForReconnect(user.id, user.organizationId);
     const { state } = await this.createOAuthState(user.id, user.organizationId);
-    return { url: this.meta.buildOAuthUrl(state), mode: 'oauth' };
+    const useConfigId = this.shouldUseFanpageLoginForBusiness(user);
+    if (useConfigId && !this.meta.loginConfigId) {
+      throwAutoPostOAuthStartError(
+        'OAUTH_CONFIG_INVALID',
+        'META_FANPAGE_LOGIN_CONFIG_ID chưa cấu hình — bắt buộc cho App Review reviewer OAuth (Facebook Login for Business).',
+        { advanced, log: logBlocked },
+      );
+    }
+    return {
+      url: this.meta.buildOAuthUrl(state, { useConfigId }),
+      mode: useConfigId ? 'oauth_business' : 'oauth',
+    };
+  }
+
+  /** App Review reviewers → Login for Business (config_id); everyone else → standard scope login. */
+  private shouldUseFanpageLoginForBusiness(user: AuthUser): boolean {
+    if (isFacebookPageReviewer(user.email)) return true;
+    return (
+      (
+        this.config.get<string>('META_FANPAGE_OAUTH_USE_CONFIG_ID') ??
+        process.env.META_FANPAGE_OAUTH_USE_CONFIG_ID ??
+        ''
+      )
+        .trim()
+        .toLowerCase() === 'true'
+    );
   }
 
   private isAdvancedDiagnosticsUser(user: AuthUser): boolean {
@@ -183,7 +213,7 @@ export class AutoPostFacebookService {
     }
     return {
       status: result.status,
-      facebookUserName: result.facebookUserName,
+      facebookUserName: sanitizeFacebookUserDisplayName(result.facebookUserName),
       pages: result.pages,
       message: friendly,
       grantedScopes: [],
@@ -216,8 +246,7 @@ export class AutoPostFacebookService {
       where: { userId_organizationId: { userId, organizationId } },
       data: {
         status: AutoPostFacebookConnectionStatus.DISCONNECTED,
-        lastError:
-          'NEEDS_RECONNECT: Phiên OAuth mới đã bắt đầu — hoàn tất đăng nhập Facebook để cấp quyền lại',
+        lastError: null,
         scopes: [],
       },
     });
@@ -375,11 +404,22 @@ export class AutoPostFacebookService {
       }
 
       const short = await this.meta.exchangeCodeForToken(code);
-      const longLived = await this.meta.exchangeForLongLivedToken(short.access_token);
-      const accessToken = longLived.access_token;
+      let accessToken = short.access_token;
+      let tokenExpiresIn = short.expires_in;
+      try {
+        const longLived = await this.meta.exchangeForLongLivedToken(short.access_token);
+        if (longLived?.access_token) {
+          accessToken = longLived.access_token;
+          tokenExpiresIn = longLived.expires_in;
+        }
+      } catch (exchangeErr) {
+        this.logger.debug(
+          `Skip fb_exchange_token, keep code token: ${exchangeErr instanceof Error ? exchangeErr.message : 'err'}`,
+        );
+      }
       const me = await this.meta.getMe(accessToken);
       const diag = await this.meta.diagnoseUserPermissions(accessToken);
-      const grantedScopes = diag.granted;
+      const grantedScopes = withVerifiedIssuerScope(diag.granted);
       const missingPageScopes = diag.missingRequired;
 
       // pages_read_engagement bị từ chối tường minh
@@ -405,7 +445,7 @@ export class AutoPostFacebookService {
           `Hiện có: ${grantedScopes.join(', ') || 'public_profile'}. ` +
           `Thiếu: ${missingPageScopes.join(', ')}. ` +
           (diag.declined.length ? `Đã từ chối: ${diag.declined.join(', ')}. ` : '') +
-          `Cập nhật Login Configuration ${configId} trên Meta Developer (thêm pages_show_list, pages_read_engagement, pages_manage_posts) rồi bấm Kết nối lại Facebook trên Ai Bee Go.`;
+          `Cập nhật Login Configuration ${configId} trên Meta Developer (thêm pages_show_list, pages_read_engagement, pages_manage_posts) rồi bấm Kết nối lại Facebook trên MarketingAutoAZ.`;
         const hint = humanizeAutoPostFacebookError(hintTechnical) ?? hintTechnical;
         await this.prisma.autoPostFacebookOAuthPendingConnection.deleteMany({
           where: { userId, organizationId },
@@ -420,9 +460,7 @@ export class AutoPostFacebookService {
         return { redirectUrl: `${base}error&message=${encodeURIComponent(hint)}` };
       }
 
-      const expiresAt = longLived.expires_in
-        ? new Date(Date.now() + longLived.expires_in * 1000)
-        : null;
+      const expiresAt = tokenExpiresIn ? new Date(Date.now() + tokenExpiresIn * 1000) : null;
       const encryptedAccessToken = encryptSecret(accessToken, this.getEncryptionKey());
 
       // Phase 3: chỉ lưu pending, KHÔNG ghi đè connection/page active.
@@ -453,22 +491,34 @@ export class AutoPostFacebookService {
         },
       });
 
-      // OAuth reconnect — cache chi tiết Fanpage cũ không còn tin cậy
+      // OAuth reconnect — cache chi tiết Fanpage cũ không còn tin cậy; xóa stale lastError trên connection cũ.
       await this.pageDetails.invalidateOrgCache(organizationId);
+      await this.prisma.autoPostFacebookConnection
+        .updateMany({
+          where: { userId, organizationId },
+          data: { lastError: null },
+        })
+        .catch(() => undefined);
 
       return { redirectUrl: `${base}oauth_connected&mode=oauth` };
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'oauth_failed';
-      const safeMsg = redactMetaSecrets(msg).slice(0, 300);
+      const { userMessage, technicalMessage, meta } = formatOAuthCallbackFailure(e);
+      const safeTech = redactMetaSecrets(technicalMessage).slice(0, 300);
+      const metaBits = [
+        meta?.code != null ? `code=${meta.code}` : null,
+        meta?.error_subcode != null ? `subcode=${meta.error_subcode}` : null,
+        meta?.type ? `type=${meta.type}` : null,
+      ]
+        .filter(Boolean)
+        .join(' ');
 
       this.logger.warn(
-        `Auto Post OAuth failed for user ${userId}: ${redactMetaSecrets(msg).slice(0, 180)}`,
+        `Auto Post OAuth failed for user ${userId}: ${safeTech}${metaBits ? ` (${metaBits})` : ''}`,
       );
 
       return {
         redirectUrl: `${base}error&message=${encodeURIComponent(
-          humanizeAutoPostFacebookError(safeMsg) ??
-            'Đã xảy ra lỗi khi kết nối Facebook. Vui lòng thử lại hoặc liên hệ hỗ trợ.',
+          humanizeAutoPostFacebookError(userMessage) ?? userMessage,
         )}`,
       };
     }
@@ -612,6 +662,14 @@ export class AutoPostFacebookService {
 
   async getConnectionStatus(userId: string, organizationId: string, user?: AuthUser) {
     // Không auto-sync SERVER_ENV — admin phải bấm «Dùng Fanpage nội bộ» trong khu vực nâng cao.
+    const pending = await this.prisma.autoPostFacebookOAuthPendingConnection.findUnique({
+      where: { userId_organizationId: { userId, organizationId } },
+      select: { tokenExpiresAt: true },
+    });
+    const pendingOAuthValid = Boolean(
+      pending && (!pending.tokenExpiresAt || pending.tokenExpiresAt.getTime() > Date.now()),
+    );
+
     const conn = await this.prisma.autoPostFacebookConnection.findUnique({
       where: { userId_organizationId: { userId, organizationId } },
       include: { pages: { orderBy: { pageName: 'asc' } } },
@@ -620,28 +678,28 @@ export class AutoPostFacebookService {
     const advanced = user ? this.isAdvancedDiagnosticsUser(user) : false;
 
     if (!conn) {
+      const sessionState: FacebookSessionState = pendingOAuthValid
+        ? 'OAUTH_PENDING'
+        : 'DISCONNECTED';
       return {
         connected: false,
-        status: 'DISCONNECTED' as const,
+        status: sessionState === 'OAUTH_PENDING' ? 'OAUTH_PENDING' : 'DISCONNECTED',
+        sessionState,
         needsReconnect: false,
         facebookUserName: null,
-        pages: [] as Array<{
-          id: string;
-          pageId: string;
-          pageName: string;
-          pagePictureUrl: string | null;
-        }>,
+        pages: [] as Array<ReturnType<typeof toPublicFanpagePage>>,
         tokenExpiresAt: null,
         lastError: null,
         connectionMode: 'oauth' as const,
       };
     }
 
-    const isTokenExpired =
+    const isTokenExpired = Boolean(
       (conn.status === AutoPostFacebookConnectionStatus.CONNECTED ||
         conn.status === AutoPostFacebookConnectionStatus.TOKEN_EXPIRED) &&
       conn.tokenExpiresAt &&
-      conn.tokenExpiresAt.getTime() < Date.now();
+      conn.tokenExpiresAt.getTime() < Date.now(),
+    );
 
     const missingManagePosts =
       !conn.scopes?.includes('env_page_token') &&
@@ -670,17 +728,32 @@ export class AutoPostFacebookService {
       lastError = lastError ?? 'MISSING_PERMISSION: pages_manage_posts';
     }
 
+    const connectionMode = conn.scopes?.includes('env_page_token')
+      ? ('env' as const)
+      : ('oauth' as const);
+    const sessionState = resolveFacebookSessionState({
+      hasConnection: true,
+      connectionStatus: conn.status,
+      pendingOAuthValid,
+      isTokenExpired,
+      apiStatus: status,
+    });
+    const publicLastError = publicFacebookLastError(
+      sessionState,
+      lastError,
+      humanizeAutoPostFacebookError,
+    );
     const publicPayload = {
-      connected: conn.pages.length > 0,
+      connected: sessionState === 'CONNECTED',
       status,
-      needsReconnect: status === 'NEEDS_RECONNECT',
-      facebookUserName: conn.facebookUserName,
+      sessionState,
+      needsReconnect: sessionState === 'REVOKED' || sessionState === 'EXPIRED',
+      facebookUserName: sanitizeFacebookUserDisplayName(conn.facebookUserName, {
+        connectionMode,
+      }),
       tokenExpiresAt: conn.tokenExpiresAt?.toISOString() ?? null,
-      // Không humanize(null) → chuỗi lỗi giả "Đã xảy ra lỗi khi kết nối Facebook"
-      lastError: lastError ? humanizeAutoPostFacebookError(lastError) : null,
-      connectionMode: conn.scopes?.includes('env_page_token')
-        ? ('env' as const)
-        : ('oauth' as const),
+      lastError: publicLastError,
+      connectionMode,
       pages: conn.pages.map((p) => toPublicFanpagePage(p)),
     };
 
@@ -689,6 +762,7 @@ export class AutoPostFacebookService {
       return {
         connected: publicPayload.connected,
         status: publicPayload.status,
+        sessionState: publicPayload.sessionState,
         needsReconnect: publicPayload.needsReconnect,
         facebookUserName: publicPayload.facebookUserName,
         tokenExpiresAt: publicPayload.tokenExpiresAt,
@@ -719,7 +793,7 @@ export class AutoPostFacebookService {
       return finish(
         buildOAuthPagesListResult({
           status: 'NO_PENDING_OAUTH',
-          message: 'Chưa có phiên OAuth — bấm Kết nối Facebook OAuth trên Ai Bee Go.',
+          message: 'Chưa có phiên OAuth — bấm Kết nối Facebook OAuth trên MarketingAutoAZ.',
         }),
       );
     }
@@ -746,7 +820,7 @@ export class AutoPostFacebookService {
 
     let grantedScopes: string[];
     try {
-      grantedScopes = await this.meta.resolveGrantedScopes(accessToken);
+      grantedScopes = withVerifiedIssuerScope(await this.meta.resolveGrantedScopes(accessToken));
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'meta_api_error';
       // Token bị thu hồi / hết hạn sau khi gỡ Business Integration
@@ -902,7 +976,7 @@ export class AutoPostFacebookService {
       try {
         // Soft-skip debug_token CHỈ khi page token vừa lấy trực tiếp từ /me/accounts
         // trong cùng request (managed ở trên). Token cũ / reconnect / quyền không rõ → debug đầy đủ.
-        const softOk = this.pageTokenAllowsManagePosts({
+        const softOk = pageTokenAllowsManagePosts({
           debugScopes: oauthUser.scopes,
           userScopes: oauthUser.scopes,
           pageTasks: chosen.tasks ?? [],
@@ -910,12 +984,14 @@ export class AutoPostFacebookService {
           isValid: true,
         });
 
-        let grantedScopes = oauthUser.scopes.filter((s) => s.startsWith('pages_'));
+        let grantedScopes = withVerifiedIssuerScope(
+          oauthUser.scopes.filter((s) => s.startsWith('pages_') || s.startsWith('issuer_app:')),
+        );
         let tokenExpiresAt = oauthUser.tokenExpiresAt;
 
         if (!softOk) {
           const debug = await this.meta.debugToken(chosen.access_token);
-          grantedScopes = debug.scopes ?? [];
+          grantedScopes = withVerifiedIssuerScope(debug.scopes ?? []);
           if (!debug.is_valid) {
             failed.push({ pageId, reason: 'Token Facebook đã hết hạn — vui lòng kết nối lại' });
             continue;
@@ -925,7 +1001,7 @@ export class AutoPostFacebookService {
             continue;
           }
           if (
-            !this.pageTokenAllowsManagePosts({
+            !pageTokenAllowsManagePosts({
               debugScopes: grantedScopes,
               userScopes: oauthUser.scopes,
               pageTasks: chosen.tasks ?? [],
@@ -1010,10 +1086,6 @@ export class AutoPostFacebookService {
       });
 
       for (const item of accepted) {
-        await assertPlanResource(tx, organizationId, 'fanpages', async () => {
-          const ids = await planFanpageIds(tx, organizationId);
-          return ids.size - (ids.has(item.page.id) ? 1 : 0);
-        });
         await tx.autoPostFacebookPage.upsert({
           where: {
             connectionId_pageId: { connectionId: newConn.id, pageId: item.page.id },
@@ -1402,11 +1474,66 @@ export class AutoPostFacebookService {
       throw new BadRequestException('MISSING_PERMISSION: pages_manage_posts');
     }
 
+    const accessToken = decryptSecret(page.encryptedPageAccessToken, this.getEncryptionKey());
+
+    if (!isEnv) {
+      await this.assertPageTokenCanPublish({
+        pageId: page.pageId,
+        pageAccessToken: accessToken,
+        userAccessToken: decryptSecret(conn.encryptedAccessToken, this.getEncryptionKey()),
+      });
+    }
+
     return {
       pageId: page.pageId,
       pageName: page.pageName,
-      accessToken: decryptSecret(page.encryptedPageAccessToken, this.getEncryptionKey()),
+      accessToken,
     };
+  }
+
+  /** Verify page token thực sự có quyền publish (debug_token + tasks từ /me/accounts). */
+  async assertPageTokenCanPublish(input: {
+    pageId: string;
+    pageAccessToken: string;
+    userAccessToken: string;
+  }): Promise<void> {
+    const debug = await this.meta.debugToken(input.pageAccessToken);
+    if (!debug.is_valid) {
+      throw new UnauthorizedException(
+        'NEEDS_RECONNECT: Token Fanpage không hợp lệ — vui lòng kết nối lại',
+      );
+    }
+
+    let pageTasks: string[] = [];
+    if (
+      !pageTokenAllowsManagePostsAtPublish({
+        pageDebugScopes: debug.scopes ?? [],
+        pageTasks: [],
+        isValid: debug.is_valid,
+      })
+    ) {
+      try {
+        const managed = await this.meta.getManagedPages(input.userAccessToken);
+        const match = managed.find((p) => p.id === input.pageId);
+        pageTasks = match?.tasks ?? [];
+      } catch (err) {
+        this.logger.warn(
+          `assertPageTokenCanPublish /me/accounts fallback failed pageId=${input.pageId}: ${
+            err instanceof Error ? err.message : String(err)
+          }`.slice(0, 180),
+        );
+      }
+    }
+
+    if (
+      !pageTokenAllowsManagePostsAtPublish({
+        pageDebugScopes: debug.scopes ?? [],
+        pageTasks,
+        isValid: debug.is_valid,
+      })
+    ) {
+      throw new BadRequestException('MISSING_PERMISSION: pages_manage_posts');
+    }
   }
 
   async logApiError(
@@ -1423,28 +1550,11 @@ export class AutoPostFacebookService {
   }
 
   private canUseOAuthCanary(user: AuthUser): boolean {
-    const canaryOn =
-      (
-        this.config.get<string>('AUTO_POST_OAUTH_CANARY') ??
-        process.env.AUTO_POST_OAUTH_CANARY ??
-        ''
-      )
-        .trim()
-        .toLowerCase() === 'true';
-    // Canary tắt → OAuth mở theo OAUTH_CONNECTION (sau khi smoke PASS mới tắt canary).
-    if (!canaryOn) return true;
-
-    if (user.role === 'SUPER_ADMIN') return true;
-
-    const raw =
-      this.config.get<string>('AUTO_POST_OAUTH_CANARY_ORG_IDS') ??
-      process.env.AUTO_POST_OAUTH_CANARY_ORG_IDS ??
-      '';
-    const orgs = raw
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    return Boolean(user.organizationId && orgs.includes(user.organizationId));
+    // Runtime env (PM2) must win over ConfigModule .env snapshot — canary flag changes on restart.
+    return canUseAutoPostOAuthCanary(
+      user,
+      (key) => process.env[key] ?? this.config.get<string>(key),
+    );
   }
 
   private async requireConnection(userId: string, organizationId: string) {
@@ -1538,29 +1648,6 @@ export class AutoPostFacebookService {
     }
 
     throw new NotFoundException('Chưa có OAuth pending — vui lòng kết nối lại');
-  }
-
-  /**
-   * Page token từ /me/accounts: debug_token đôi khi không liệt kê scopes (System User / L4B).
-   * Chấp nhận khi token valid + có page token + (scope user/page hoặc tasks CREATE_CONTENT/MANAGE).
-   */
-  private pageTokenAllowsManagePosts(input: {
-    debugScopes: string[];
-    userScopes: string[];
-    pageTasks: string[];
-    hasPageToken: boolean;
-    isValid: boolean;
-  }): boolean {
-    if (!input.isValid || !input.hasPageToken) return false;
-    if (input.debugScopes.includes('pages_manage_posts')) return true;
-    if (input.userScopes.includes('pages_manage_posts')) return true;
-    if (input.pageTasks.includes('CREATE_CONTENT') || input.pageTasks.includes('MANAGE')) {
-      return true;
-    }
-    // Token page từ /me/accounts sau khi user đã cấp đủ quyền ở bước list
-    return input.userScopes.some((s) =>
-      ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts'].includes(s),
-    );
   }
 
   private async requireOAuthPending(userId: string, organizationId: string) {

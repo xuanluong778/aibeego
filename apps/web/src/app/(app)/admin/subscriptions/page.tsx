@@ -5,16 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ErrorState, LoadingState } from '@/components/shared/page-state';
 import { formatCredit, formatDateTime } from '@/lib/format';
-import {
-  useAdminGiftSubscription,
-  useAdminSubscriptions,
-  type AdminSubscriptionItem,
-} from '@/hooks/use-platform-admin';
-import {
-  GiftSubscriptionDialog,
-  giftSuccessMessage,
-  type GiftTimeUnit,
-} from '@/components/admin/gift-subscription-dialog';
+import { useAdminSubscriptions, type AdminSubscriptionItem } from '@/hooks/use-platform-admin';
+import { AdminGiftsDialog } from '@/components/admin/admin-gifts-dialog';
 import { AdminCreditHistoryDialog } from '@/components/admin/credit-history-dialog';
 
 export default function AdminSubscriptionsPage() {
@@ -25,49 +17,10 @@ export default function AdminSubscriptionsPage() {
   const [historyTarget, setHistoryTarget] = useState<AdminSubscriptionItem | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const list = useAdminSubscriptions({ q, status, page, pageSize: 20 });
-  const giftMut = useAdminGiftSubscription();
 
   function showToast(message: string) {
     setToast(message);
     window.setTimeout(() => setToast(null), 5000);
-  }
-
-  function handleGiftConfirm(payload: {
-    amount: number;
-    unit: GiftTimeUnit;
-    permanent?: boolean;
-    creditAmount: number;
-    idempotencyKey: string;
-  }) {
-    if (!giftTarget) return;
-    giftMut.mutate(
-      {
-        id: giftTarget.id,
-        amount: payload.amount,
-        unit: payload.unit,
-        permanent: payload.permanent,
-        creditAmount: payload.creditAmount,
-        idempotencyKey: payload.idempotencyKey,
-      },
-      {
-        onSuccess: (r) => {
-          const res = r as { idempotent?: boolean };
-          if (!res.idempotent) {
-            showToast(
-              giftSuccessMessage(
-                payload.amount,
-                payload.unit,
-                payload.permanent,
-                payload.creditAmount,
-              ),
-            );
-          }
-          setGiftTarget(null);
-          void list.refetch();
-        },
-        onError: (e) => window.alert(e instanceof Error ? e.message : 'Không tặng được quà'),
-      },
-    );
   }
 
   if (list.isLoading) return <LoadingState />;
@@ -152,12 +105,7 @@ export default function AdminSubscriptionsPage() {
                     <Badge variant="outline">{s.status}</Badge>
                   </td>
                   <td className="px-3 py-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={giftMut.isPending}
-                      onClick={() => setGiftTarget(s)}
-                    >
+                    <Button size="sm" variant="secondary" onClick={() => setGiftTarget(s)}>
                       🎁 Quà tặng
                     </Button>
                   </td>
@@ -189,14 +137,16 @@ export default function AdminSubscriptionsPage() {
         </div>
       )}
 
-      <GiftSubscriptionDialog
+      <AdminGiftsDialog
         open={Boolean(giftTarget)}
         onOpenChange={(open) => {
           if (!open) setGiftTarget(null);
         }}
         subscription={giftTarget}
-        pending={giftMut.isPending}
-        onConfirm={handleGiftConfirm}
+        onComplete={(message) => {
+          showToast(message);
+          void list.refetch();
+        }}
       />
 
       <AdminCreditHistoryDialog

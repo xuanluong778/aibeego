@@ -7,7 +7,6 @@ import { CalendarClock, Facebook, Loader2, Save, Send, Sparkles, Unplug } from '
 import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState, LoadingState } from '@/components/shared/page-state';
 import { FacebookFanpagePreview } from '@/components/auto-post/facebook-fanpage-preview';
-import { AutoPostMediaInput } from '@/components/auto-post/auto-post-media-input';
 import { AutoPostHistoryTable } from '@/components/auto-post/auto-post-history-table';
 import { AiMarketingPostPicker } from '@/components/auto-post/ai-marketing-post-picker';
 import { Button } from '@/components/ui/button';
@@ -388,12 +387,12 @@ export function AutoPostStudio() {
             )}
           </div>
 
-          <div className="lg:col-span-2">
-            <AutoPostMediaInput
-              id="auto-post-studio-image"
+          <div className="space-y-1.5 lg:col-span-2">
+            <Label>{t('facebookFlow.imageUrl')}</Label>
+            <Input
               value={imageUrl}
-              onChange={setImageUrl}
-              disabled={isBusy}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="https://...jpg"
             />
           </div>
 

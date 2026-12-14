@@ -3,14 +3,22 @@ import type { ContentHistoryItem, ContentStudioTab } from '@/types/content-marke
 import type { AutoPostType } from '@/types/auto-post';
 import { loadContentHistory } from '@/lib/content-marketing-form';
 import { buildContentAutoPostHref } from '@/lib/content-auto-post-routes';
+import { getFacebookReviewCopy } from '@/lib/facebook-review-copy';
+import type { FacebookReviewLocale } from '@/lib/facebook-review-locale';
 
 const PENDING_KEY = 'ms_auto_post_from_ai';
 
-export const AI_MARKETING_TAB_FILTER_OPTIONS: { value: ContentStudioTab; label: string }[] = [
-  { value: 'ad', label: 'Quảng Cáo Bán Hàng' },
-  { value: 'personal', label: 'Xây Dựng Thương Hiệu' },
-  { value: 'advanced', label: 'Viết bài nâng cao' },
-];
+export function getAiMarketingTabFilterOptions(locale: FacebookReviewLocale = 'vi') {
+  const ap = getFacebookReviewCopy(locale).autoPost;
+  return [
+    { value: 'ad' as ContentStudioTab, label: ap.categoryAdSales },
+    { value: 'personal' as ContentStudioTab, label: ap.categoryBrandBuilding },
+    { value: 'advanced' as ContentStudioTab, label: ap.categoryAdvanced },
+  ];
+}
+
+/** @deprecated Use getAiMarketingTabFilterOptions(locale) for locale-aware labels */
+export const AI_MARKETING_TAB_FILTER_OPTIONS = getAiMarketingTabFilterOptions('vi');
 
 export interface AiMarketingPostPayload {
   historyId?: string;
@@ -24,8 +32,15 @@ export interface AiMarketingPostPayload {
   customIndustry?: string | null;
 }
 
-export function aiMarketingTabLabel(tab: ContentStudioTab): string {
-  return AI_MARKETING_TAB_FILTER_OPTIONS.find((o) => o.value === tab)?.label ?? tab;
+export function aiMarketingTabLabel(
+  tab: ContentStudioTab,
+  locale: FacebookReviewLocale = 'vi',
+): string {
+  return getAiMarketingTabFilterOptions(locale).find((o) => o.value === tab)?.label ?? tab;
+}
+
+function untitledFallback(locale: FacebookReviewLocale): string {
+  return getFacebookReviewCopy(locale).autoPost.untitledFallback;
 }
 
 export function mapAiTabToAutoPostType(tab: ContentStudioTab): AutoPostType {
@@ -34,14 +49,17 @@ export function mapAiTabToAutoPostType(tab: ContentStudioTab): AutoPostType {
   return 'SPA_SALES';
 }
 
-export function contentHistoryItemToPayload(item: ContentHistoryItem): AiMarketingPostPayload {
+export function contentHistoryItemToPayload(
+  item: ContentHistoryItem,
+  locale: FacebookReviewLocale = 'vi',
+): AiMarketingPostPayload {
   return {
     historyId: item.id,
     tab: item.tab,
-    title: item.title?.trim() || 'Không có tiêu đề',
+    title: item.title?.trim() || untitledFallback(locale),
     content: item.content,
     contentScore: item.contentScore,
-    sourceLabel: aiMarketingTabLabel(item.tab),
+    sourceLabel: aiMarketingTabLabel(item.tab, locale),
     industryId: item.industryId,
     industryName: item.industryName,
     customIndustry: item.customIndustry,
@@ -62,8 +80,8 @@ export function loadPendingAutoPost(): AiMarketingPostPayload | null {
     if (!parsed?.content?.trim() || !parsed.tab) return null;
     return {
       ...parsed,
-      title: parsed.title?.trim() || 'Không có tiêu đề',
-      sourceLabel: parsed.sourceLabel || aiMarketingTabLabel(parsed.tab),
+      title: parsed.title?.trim() || untitledFallback('vi'),
+      sourceLabel: parsed.sourceLabel || aiMarketingTabLabel(parsed.tab, 'vi'),
     };
   } catch {
     return null;
@@ -78,15 +96,19 @@ export function clearPendingAutoPost(): void {
 export function resolveAutoPostFromAi(
   userId: string | undefined,
   historyId?: string | null,
+  locale: FacebookReviewLocale = 'vi',
 ): AiMarketingPostPayload | null {
   const pending = loadPendingAutoPost();
   if (pending && (!historyId || pending.historyId === historyId)) {
-    return pending;
+    return {
+      ...pending,
+      sourceLabel: aiMarketingTabLabel(pending.tab, locale),
+    };
   }
   if (!historyId) return pending;
 
   const item = loadContentHistory(userId).find((h) => h.id === historyId);
-  return item ? contentHistoryItemToPayload(item) : pending;
+  return item ? contentHistoryItemToPayload(item, locale) : pending;
 }
 
 export function sendToAutoPost(router: AppRouterInstance, payload: AiMarketingPostPayload): void {
@@ -101,12 +123,13 @@ export function buildLiveAiPayload(
   title: string,
   content: string,
   contentScore?: number,
+  locale: FacebookReviewLocale = 'vi',
 ): AiMarketingPostPayload {
   return {
     tab,
-    title: title.trim() || 'Không có tiêu đề',
+    title: title.trim() || untitledFallback(locale),
     content,
     contentScore,
-    sourceLabel: aiMarketingTabLabel(tab),
+    sourceLabel: aiMarketingTabLabel(tab, locale),
   };
 }

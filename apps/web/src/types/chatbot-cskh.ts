@@ -170,6 +170,7 @@ export interface ChatbotEmbedInfo {
 
 export interface ChatbotFacebookPage {
   id: string;
+  botId?: string;
   pageId: string;
   pageName: string;
   aiEnabled: boolean;

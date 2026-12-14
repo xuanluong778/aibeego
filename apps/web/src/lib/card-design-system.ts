@@ -105,7 +105,7 @@ export const FEATURE_TONE_STYLES: Record<FeatureCardTone, ToneStyle> = {
 export function mazFeatureCardShellClass(tone: FeatureCardTone = 'brand', className?: string) {
   const t = FEATURE_TONE_STYLES[tone];
   return cn(
-    'group relative flex h-full min-h-[168px] flex-col overflow-hidden rounded-[17px] p-5',
+    'ui-feature-card-3d group relative flex h-full min-h-[168px] flex-col overflow-hidden rounded-[17px] p-5',
     'border border-white/[0.12]',
     'bg-gradient-to-br from-white/[0.07] via-white/[0.03] to-transparent',
     'shadow-[0_1px_0_0_rgba(255,255,255,0.06)_inset,0_8px_32px_-12px_rgba(0,0,0,0.4)]',
@@ -128,7 +128,7 @@ export function mazFeatureCardGlowClass(tone: FeatureCardTone = 'brand') {
 export function mazIconGlassClass(tone: FeatureCardTone = 'brand') {
   const t = FEATURE_TONE_STYLES[tone];
   return cn(
-    'relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] ring-1',
+    'ui-card-icon-3d relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] ring-1',
     'shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_6px_16px_-4px_rgba(0,0,0,0.45)]',
     'transition-transform duration-300 group-hover:scale-[1.04]',
     t.iconShell,
@@ -138,7 +138,7 @@ export function mazIconGlassClass(tone: FeatureCardTone = 'brand') {
 /** Shared glass surface for stat/info panels (non-link cards). */
 export function mazCardSurfaceClass(className?: string) {
   return cn(
-    'rounded-[17px] border border-white/[0.12]',
+    'ui-surface-3d rounded-[17px] border border-white/[0.12]',
     'bg-gradient-to-br from-white/[0.07] via-white/[0.03] to-transparent',
     'shadow-[0_1px_0_0_rgba(255,255,255,0.06)_inset,0_8px_32px_-12px_rgba(0,0,0,0.4)]',
     className,

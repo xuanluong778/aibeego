@@ -1,5 +1,11 @@
 import type { AutoPostType } from '@marketingspa/database';
 import { resolveAutoPostOAuthRedirectUri } from './assert-auto-post-meta-oauth';
+import {
+  META_FANPAGE_OAUTH_SCOPES,
+  META_MESSENGER_OAUTH_SCOPES,
+  resolveMetaFanpageLoginConfigId,
+} from '../meta/meta-oauth-config';
+import { resolveMarketingAutoazMetaAppId } from '../meta/meta-enforcement-gate';
 
 export const AUTO_POST_TYPE_LABELS: Record<AutoPostType, string> = {
   SPA_SALES: 'Bài bán hàng spa',
@@ -12,15 +18,20 @@ export const AUTO_POST_TYPE_LABELS: Record<AutoPostType, string> = {
   INBOX_BOOKING: 'Bài kéo inbox/đặt lịch',
 };
 
-/** Default Facebook Login scopes (Standard Access) — include Messenger for Chatbot E2E. */
-export const AUTO_POST_META_SCOPES = [
-  'public_profile',
-  'pages_show_list',
-  'pages_read_engagement',
-  'pages_manage_posts',
-  'pages_messaging',
-  'pages_manage_metadata',
-];
+/**
+ * Auto Post Fanpage OAuth — tối thiểu cho App Review (3 quyền Pages + public_profile).
+ * Login Configuration `2006772376877449` (META_FANPAGE_LOGIN_CONFIG_ID) trên Meta Dashboard.
+ */
+export const AUTO_POST_FANPAGE_OAUTH_SCOPES = [...META_FANPAGE_OAUTH_SCOPES] as const;
+
+/**
+ * Messenger / webhook — flow riêng; KHÔNG gộp vào Auto Post OAuth mặc định.
+ * CSKH vẫn có thể dùng page token từ Auto Post; thiếu scope → OAuth Messenger riêng.
+ */
+export const AUTO_POST_MESSENGER_OAUTH_SCOPES = [...META_MESSENGER_OAUTH_SCOPES] as const;
+
+/** Alias — chỉ Fanpage posting scopes (không pages_messaging / pages_manage_metadata). */
+export const AUTO_POST_META_SCOPES: string[] = [...AUTO_POST_FANPAGE_OAUTH_SCOPES];
 
 /**
  * App Meta kiểu Business (Facebook Login for Business) phải dùng config_id
@@ -29,21 +40,29 @@ export const AUTO_POST_META_SCOPES = [
 export function resolveMetaLoginConfigId(
   getEnv: (key: string) => string | undefined,
 ): string | undefined {
-  const raw =
-    getEnv('META_LOGIN_CONFIG_ID')?.trim() ||
-    getEnv('FACEBOOK_LOGIN_CONFIG_ID')?.trim() ||
-    getEnv('FACEBOOK_CONFIG_ID')?.trim();
-  return raw || undefined;
+  return resolveMetaFanpageLoginConfigId(getEnv);
+}
+
+/**
+ * - false / unset: classic Facebook OAuth dialog với `scope=...`
+ * - true: Facebook Login for Business (config_id) — chỉ dùng khi Meta Dashboard yêu cầu.
+ */
+export function resolveFanpageOAuthUseConfigId(
+  getEnv: (key: string) => string | undefined,
+): boolean {
+  return (getEnv('META_FANPAGE_OAUTH_USE_CONFIG_ID') ?? '').trim().toLowerCase() === 'true';
 }
 
 export function resolveMetaAppId(getEnv: (key: string) => string | undefined): string | undefined {
-  return getEnv('META_APP_ID')?.trim() || getEnv('FACEBOOK_APP_ID')?.trim() || undefined;
+  const appId = getEnv('META_APP_ID')?.trim();
+  if (!appId) return undefined;
+  return resolveMarketingAutoazMetaAppId(getEnv);
 }
 
 export function resolveMetaAppSecret(
   getEnv: (key: string) => string | undefined,
 ): string | undefined {
-  return getEnv('META_APP_SECRET')?.trim() || getEnv('FACEBOOK_APP_SECRET')?.trim() || undefined;
+  return getEnv('META_APP_SECRET')?.trim() || undefined;
 }
 
 /**
@@ -61,7 +80,7 @@ export function isAutoPostOAuthState(state: string | undefined): boolean {
 }
 
 /**
- * Ai Bee Go OAuth state (base64url): 5 segments = Auto Post, 6 = Ads.
+ * MarketingAutoAZ OAuth state (base64url): 5 segments = Auto Post, 6 = Ads.
  * Relay partner state là JWT (có dấu chấm) — không trùng format này.
  */
 export function isMarketingAutoazOAuthState(state: string | undefined): boolean {
@@ -77,7 +96,7 @@ export function isMarketingAutoazOAuthState(state: string | undefined): boolean 
 
 /**
  * Redirect URI Auto Post Fanpage OAuth.
- * Production Ai Bee Go: chỉ META_AUTO_POST_REDIRECT_URI (không relay seoauto).
+ * Production MarketingAutoAZ: chỉ META_AUTO_POST_REDIRECT_URI (không relay seoauto).
  * @deprecated Prefer resolveAutoPostOAuthRedirectUri from assert-auto-post-meta-oauth.
  */
 export function resolveMetaOAuthRedirectUri(
@@ -96,7 +115,7 @@ export function resolveAutoPostMetaScopes(getEnv: (key: string) => string | unde
       .map((s) => s.trim())
       .filter(Boolean);
   }
-  return AUTO_POST_META_SCOPES;
+  return [...AUTO_POST_FANPAGE_OAUTH_SCOPES];
 }
 
 export function buildAutoPostPrompt(input: {

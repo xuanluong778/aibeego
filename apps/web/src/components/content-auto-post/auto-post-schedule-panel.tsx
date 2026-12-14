@@ -11,37 +11,39 @@ import {
 import { LoadingState } from '@/components/shared/page-state';
 import { AutoPostHistoryTable } from '@/components/auto-post/auto-post-history-table';
 import { useAutoPostList, useAutoPostMutations } from '@/hooks/use-auto-post';
-import { type AutoPostStatus } from '@/types/auto-post';
-import { useT } from '@/i18n/i18n-provider';
-
-const STATUS_I18N: Record<AutoPostStatus, string> = {
-  DRAFT: 'facebookFlow.statusDraft',
-  PENDING: 'facebookFlow.statusPending',
-  SCHEDULED: 'facebookFlow.statusScheduled',
-  PUBLISHING: 'facebookFlow.statusPublishing',
-  PUBLISHED: 'facebookFlow.statusPublished',
-  FAILED: 'facebookFlow.statusFailed',
-  CANCELLED: 'facebookFlow.statusCancelled',
-};
-
-const STATUS_VALUES = Object.keys(STATUS_I18N) as AutoPostStatus[];
+import type { AutoPostStatus } from '@/types/auto-post';
+import { useFacebookCopy } from '@/lib/use-facebook-copy';
+import { formatMutationError } from '@/lib/format-mutation-error';
 
 export function AutoPostSchedulePanel() {
-  const t = useT();
   const [statusFilter, setStatusFilter] = useState<'all' | AutoPostStatus>('all');
-  const { data, isLoading } = useAutoPostList(statusFilter === 'all' ? undefined : statusFilter);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const { autoPost: fb } = useFacebookCopy();
+  const { data, isLoading } = useAutoPostList(
+    statusFilter === 'all' ? undefined : statusFilter,
+    undefined,
+    {
+      refetchOnWindowFocus: true,
+      refetchIntervalMs: 60_000,
+    },
+  );
   const mutations = useAutoPostMutations();
 
   const items = useMemo(() => data?.items ?? [], [data?.items]);
+
   const statusFilterOptions = useMemo(
-    () => [
-      { value: 'all' as const, label: t('facebookFlow.allStatuses') },
-      ...STATUS_VALUES.map((value) => ({
-        value,
-        label: t(STATUS_I18N[value]),
-      })),
-    ],
-    [t],
+    () =>
+      [
+        { value: 'all' as const, label: fb.statusFilterAll },
+        { value: 'DRAFT' as const, label: fb.statusDraft },
+        { value: 'PENDING' as const, label: fb.statusPending },
+        { value: 'SCHEDULED' as const, label: fb.statusScheduled },
+        { value: 'PUBLISHING' as const, label: fb.statusPublishing },
+        { value: 'PUBLISHED' as const, label: fb.statusPublished },
+        { value: 'FAILED' as const, label: fb.statusFailed },
+        { value: 'CANCELLED' as const, label: fb.statusCancelled },
+      ] satisfies { value: 'all' | AutoPostStatus; label: string }[],
+    [fb],
   );
 
   const isBusy =
@@ -52,12 +54,18 @@ export function AutoPostSchedulePanel() {
   return (
     <div className="space-y-4">
       <div className="rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3 text-sm text-blue-900">
-        {t('facebookFlow.scheduleHint')}
+        {fb.schedulePanelIntro}
       </div>
+
+      {actionError ? (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {actionError}
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold">
-          {t('facebookFlow.scheduleHistory')}
+          {fb.scheduleTitle}
           {items.length > 0 ? (
             <span className="ml-2 text-sm font-normal text-muted-foreground">({items.length})</span>
           ) : null}
@@ -82,7 +90,7 @@ export function AutoPostSchedulePanel() {
       </div>
 
       {isLoading ? (
-        <LoadingState message={t('facebookFlow.loadingSchedule')} />
+        <LoadingState message={fb.loadingSchedule} />
       ) : (
         <AutoPostHistoryTable
           items={items}
@@ -90,8 +98,11 @@ export function AutoPostSchedulePanel() {
           onRetry={(id) => mutations.retry.mutate(id)}
           onCancel={(id) => mutations.cancelSchedule.mutate(id)}
           onDelete={(id) => {
-            if (window.confirm(t('facebookFlow.confirmDeleteSchedule'))) {
-              mutations.deletePost.mutate(id);
+            if (window.confirm(fb.scheduleDeleteConfirm)) {
+              mutations.deletePost.mutate(id, {
+                onSuccess: () => setActionError(null),
+                onError: (e) => setActionError(formatMutationError(e)),
+              });
             }
           }}
         />

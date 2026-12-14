@@ -21,12 +21,17 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { EmptyState, LoadingState } from '@/components/shared/page-state';
-import { BOT_STATUS_LABELS, type ChatbotBot, type ChatbotBotStatus } from '@/types/chatbot-cskh';
+import {
+  BOT_STATUS_LABELS,
+  type ChatbotBot,
+  type ChatbotBotStatus,
+  type ChatbotFacebookPage,
+} from '@/types/chatbot-cskh';
 import { copyToClipboard } from '@/lib/copy-to-clipboard';
-import { useT } from '@/i18n/i18n-provider';
 
 interface ChatbotEmbedListProps {
   bots: ChatbotBot[] | undefined;
+  facebookPages?: ChatbotFacebookPage[];
   isLoading: boolean;
   selectedBotId: string | null;
   embedCode?: string;
@@ -43,6 +48,7 @@ interface ChatbotEmbedListProps {
 
 export function ChatbotEmbedList({
   bots,
+  facebookPages,
   isLoading,
   selectedBotId,
   embedCode,
@@ -54,32 +60,28 @@ export function ChatbotEmbedList({
   onUpdateStatus,
   statusChangingId,
 }: ChatbotEmbedListProps) {
-  const t = useT();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
 
   const activeBot = bots?.find((b) => b.id === selectedBotId) ?? bots?.[0];
   const code = embedCode ?? activeBot?.embedCode ?? '';
 
-  const handleCopy = useCallback(
-    async (text: string, key: string) => {
-      setCopyError(null);
-      const ok = await copyToClipboard(text);
-      if (ok) {
-        setCopiedKey(key);
-        window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 2000);
-      } else {
-        setCopyError(t('chatbot.copyFailed'));
-      }
-    },
-    [t],
-  );
+  const handleCopy = useCallback(async (text: string, key: string) => {
+    setCopyError(null);
+    const ok = await copyToClipboard(text);
+    if (ok) {
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 2000);
+    } else {
+      setCopyError('Không copy được. Hãy chọn và copy thủ công từ ô mã bên trên.');
+    }
+  }, []);
 
   return (
     <div className="space-y-6">
       {showEmbed && (
         <section className="rounded-lg border bg-[#0B2115] text-white p-5 space-y-3">
-          <h3 className="font-semibold text-lg">{t('chatbot.embedCode')}</h3>
+          <h3 className="font-semibold text-lg">Mã nhúng website</h3>
           <p className="text-sm text-white/75">
             Dán đoạn mã sau trước thẻ <code className="text-white/90">&lt;/body&gt;</code> trên
             website. Kích hoạt chatbot trước khi widget hiển thị cho khách.
@@ -99,7 +101,7 @@ export function ChatbotEmbedList({
               <Label className="text-white/80 shrink-0">Chatbot:</Label>
               <Select value={activeBot?.id ?? ''} onValueChange={onSelectBot}>
                 <SelectTrigger className="bg-white/10 border-white/20 text-white">
-                  <SelectValue placeholder={t('chatbot.selectBot')} />
+                  <SelectValue placeholder="Chọn bot" />
                 </SelectTrigger>
                 <SelectContent>
                   {bots.map((b) => (
@@ -148,25 +150,27 @@ export function ChatbotEmbedList({
                   )}
                 </Button>
                 {copiedKey === 'main' && (
-                  <span className="text-sm text-emerald-300">{t('chatbot.copied')}</span>
+                  <span className="text-sm text-emerald-300">
+                    Mã đã được sao chép vào clipboard.
+                  </span>
                 )}
               </div>
               {copyError && <p className="text-sm text-amber-300">{copyError}</p>}
             </>
           ) : (
-            <p className="text-sm text-white/60">{t('chatbot.createToEmbed')}</p>
+            <p className="text-sm text-white/60">Tạo và kích hoạt chatbot để lấy mã nhúng.</p>
           )}
         </section>
       )}
 
       {showList && (
         <section className="space-y-3">
-          <h3 className="font-semibold text-lg">{t('chatbot.botList')}</h3>
+          <h3 className="font-semibold text-lg">Danh sách chatbot</h3>
 
           {isLoading && <LoadingState />}
 
           {!isLoading && (!bots || bots.length === 0) && (
-            <EmptyState title={t('chatbot.emptyBots')} description={t('chatbot.emptyBotsHint')} />
+            <EmptyState title="Chưa có chatbot" description="Nhấn Tạo chatbot để bắt đầu" />
           )}
 
           {!isLoading && bots && bots.length > 0 && (
@@ -174,16 +178,10 @@ export function ChatbotEmbedList({
               <Table>
                 <TableHeader>
                   <TableRow className="bg-[#0B2115] hover:bg-[#0B2115]">
-                    <TableHead className="text-white font-semibold">
-                      {t('chatbot.nameCol')}
-                    </TableHead>
+                    <TableHead className="text-white font-semibold">TÊN</TableHead>
                     <TableHead className="text-white font-semibold">WEBSITE</TableHead>
-                    <TableHead className="text-white font-semibold">
-                      {t('chatbot.statusCol')}
-                    </TableHead>
-                    <TableHead className="text-white font-semibold text-right">
-                      {t('chatbot.actionsCol')}
-                    </TableHead>
+                    <TableHead className="text-white font-semibold">TRẠNG THÁI</TableHead>
+                    <TableHead className="text-white font-semibold text-right">THAO TÁC</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -193,7 +191,34 @@ export function ChatbotEmbedList({
                       className={selectedBotId === bot.id ? 'bg-muted/50' : undefined}
                       onClick={() => onSelectBot(bot.id)}
                     >
-                      <TableCell className="font-medium">{bot.botName}</TableCell>
+                      <TableCell className="font-medium">
+                        <div>{bot.botName}</div>
+                        {facebookPages &&
+                          (() => {
+                            const linkedPages = facebookPages.filter(
+                              (p) => (p.botId ?? p.bot?.id) === bot.id,
+                            );
+                            if (linkedPages.length === 0) {
+                              return (
+                                <div className="mt-0.5 text-xs font-normal text-muted-foreground">
+                                  Chưa gắn Fanpage
+                                </div>
+                              );
+                            }
+                            return (
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                {linkedPages.map((p) => (
+                                  <span
+                                    key={p.id}
+                                    className="inline-flex items-center rounded bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-normal text-emerald-700 dark:text-emerald-300"
+                                  >
+                                    FB: {p.pageName}
+                                  </span>
+                                ))}
+                              </div>
+                            );
+                          })()}
+                      </TableCell>
                       <TableCell className="text-muted-foreground max-w-[240px] truncate">
                         {bot.websiteUrl || '—'}
                       </TableCell>
@@ -225,7 +250,7 @@ export function ChatbotEmbedList({
                               onClick={() => onUpdateStatus(bot.id, 'ACTIVE')}
                             >
                               <Play className="h-3 w-3 mr-1" />
-                              {t('common.activate')}
+                              Kích hoạt
                             </Button>
                           )}
                           {bot.status === 'ACTIVE' && onUpdateStatus && (
@@ -238,7 +263,7 @@ export function ChatbotEmbedList({
                               onClick={() => onUpdateStatus(bot.id, 'PAUSED')}
                             >
                               <Pause className="h-3 w-3 mr-1" />
-                              {t('common.pause')}
+                              Tạm dừng
                             </Button>
                           )}
                           <Button
@@ -252,12 +277,12 @@ export function ChatbotEmbedList({
                             {copiedKey === bot.id ? (
                               <>
                                 <Check className="h-3 w-3 mr-1" />
-                                {t('creditsPage.copied')}
+                                Đã copy
                               </>
                             ) : (
                               <>
                                 <Copy className="h-3 w-3 mr-1" />
-                                {t('common.copy')}
+                                Copy mã
                               </>
                             )}
                           </Button>
@@ -267,7 +292,7 @@ export function ChatbotEmbedList({
                             variant="outline"
                             onClick={() => onEdit(bot)}
                           >
-                            {t('common.edit')}
+                            Sửa
                           </Button>
                           <Button
                             type="button"
@@ -277,7 +302,7 @@ export function ChatbotEmbedList({
                             onClick={() => onDelete(bot.id)}
                           >
                             <Trash2 className="h-3 w-3 mr-1" />
-                            {t('common.delete')}
+                            Xóa
                           </Button>
                         </div>
                       </TableCell>

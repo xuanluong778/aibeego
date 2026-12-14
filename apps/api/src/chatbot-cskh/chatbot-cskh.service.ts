@@ -1,7 +1,6 @@
-import { planFanpageIds } from '@marketingspa/database';
-import { PlanPolicy } from '@marketingspa/database';
 import {
   BadRequestException,
+  ForbiddenException,
   Inject,
   Injectable,
   Logger,
@@ -12,14 +11,14 @@ import { ConfigService } from '@nestjs/config';
 import {
   AutoPostFacebookConnectionStatus,
   ChatbotBotStatus,
-  ChatbotSourceType,
   MessageChannel,
   MessagingProviderKind,
   Prisma,
+  assertGiftProductFeature,
+  PlanPolicyError,
 } from '@marketingspa/database';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
-
 import {
   ConnectFacebookPageDto,
   CreateChannelDto,
@@ -31,31 +30,19 @@ import {
   UpdateSettingsDto,
 } from './dto/chatbot-cskh.dto';
 import { buildEmbedCode, defaultGreeting, resolveEmbedApiUrl } from './utils/chatbot-constants';
+import { resolveBotIdForFanpageName } from './utils/chatbot-fanpage-bot.util';
 import { encodeStoredSecret } from '../common/utils/token-security.util';
 import { decryptSecret } from '../common/utils/encryption.util';
 import { CSKH_FB_ERROR, CSKH_FB_REQUIRED_SCOPES } from './utils/chatbot-fb-errors';
 import { ChatbotFacebookWebhookService } from './chatbot-facebook-webhook.service';
-import {
-  formatDiagramNodeContent,
-  KNOWLEDGE_DIAGRAM_URL,
-  parseKnowledgeDiagramFile,
-} from './utils/knowledge-diagram.util';
-import {
-  chunkWebsiteContent,
-  CrawlFetchError,
-  CrawlValidationError,
-  fetchAndExtractUrl,
-} from './utils/website-crawl.util';
 import { sendZaloOaHttp, WS_EVENTS } from '@marketingspa/shared';
 import { pickBetterZaloDisplayName } from '@marketingspa/shared';
 import { ChannelConnectionsService } from '../messaging/channel-connections.service';
+import { RagKbService } from '../rag-kb/rag-kb.service';
 import { EventsGateway } from '../events/events.gateway';
-import { RagRetrievalService } from '../rag-kb/rag-retrieval.service';
 import type { RagPacket } from '../rag-kb/rag-retrieval.service';
-import type { AiReplyResult } from './utils/chatbot-ai.util';
 
 const MAX_BOTS = 10;
-const MAX_SOURCES = 50;
 const MAX_CHANNELS = 30;
 
 @Injectable()
@@ -69,7 +56,7 @@ export class ChatbotCskhService {
     private readonly facebookWebhook: ChatbotFacebookWebhookService,
     private readonly channelConnections: ChannelConnectionsService,
     private readonly events: EventsGateway,
-    private readonly ragRetrieval: RagRetrievalService,
+    private readonly ragKb: RagKbService,
   ) {}
 
   private appBaseUrl(): string {
@@ -101,9 +88,9 @@ export class ChatbotCskhService {
   }
 
   async getOverview(organizationId: string) {
-    const [bots, sources, channels, conversations, leadsToday, usage] = await Promise.all([
+    const [bots, kbDocs, channels, conversations, leadsToday, usage] = await Promise.all([
       this.prisma.chatbotBot.findMany({ where: { organizationId } }),
-      this.prisma.chatbotKnowledgeSource.count({ where: { organizationId } }),
+      this.prisma.ragKbDocument.count({ where: { organizationId } }),
       this.prisma.chatbotChannel.count({ where: { organizationId } }),
       this.prisma.chatbotConversation.count({ where: { organizationId } }),
       this.prisma.chatbotLead.count({
@@ -118,7 +105,7 @@ export class ChatbotCskhService {
     return {
       botsTotal: bots.length,
       botsActive: bots.filter((b) => b.status === ChatbotBotStatus.ACTIVE).length,
-      sourcesTotal: sources,
+      sourcesTotal: kbDocs,
       channelsTotal: channels,
       conversationsTotal: conversations,
       leadsToday,
@@ -146,28 +133,24 @@ export class ChatbotCskhService {
     if (count >= MAX_BOTS) {
       throw new BadRequestException(`Tối đa ${MAX_BOTS} chatbot.`);
     }
+    await this.validateKnowledgeBaseId(organizationId, dto.knowledgeBaseId);
 
-    const bot = await new PlanPolicy(this.prisma).resource(
-      organizationId,
-      'bots',
-      (tx) => tx.chatbotBot.count({ where: { organizationId } }),
-      (tx) =>
-        tx.chatbotBot.create({
-          data: {
-            organizationId,
-            botName: dto.botName,
-            websiteUrl: dto.websiteUrl,
-            businessName: dto.businessName,
-            industry: dto.industry,
-            hotline: dto.hotline,
-            mainServices: dto.mainServices,
-            consultationTone: dto.consultationTone ?? 'friendly',
-            greeting: dto.greeting,
-            allowedDomains: dto.allowedDomains,
-            status: dto.status ?? ChatbotBotStatus.DRAFT,
-          },
-        }),
-    );
+    const bot = await this.prisma.chatbotBot.create({
+      data: {
+        organizationId,
+        botName: dto.botName,
+        websiteUrl: dto.websiteUrl,
+        businessName: dto.businessName,
+        industry: dto.industry,
+        hotline: dto.hotline,
+        mainServices: dto.mainServices,
+        consultationTone: dto.consultationTone ?? 'friendly',
+        greeting: dto.greeting,
+        allowedDomains: dto.allowedDomains,
+        status: dto.status ?? ChatbotBotStatus.DRAFT,
+        knowledgeBaseId: dto.knowledgeBaseId ?? undefined,
+      },
+    });
 
     await this.prisma.chatbotChannel.create({
       data: {
@@ -184,6 +167,9 @@ export class ChatbotCskhService {
 
   async updateBot(organizationId: string, id: string, dto: UpdateChatbotBotDto) {
     await this.findBotOrThrow(organizationId, id);
+    if (dto.knowledgeBaseId !== undefined) {
+      await this.validateKnowledgeBaseId(organizationId, dto.knowledgeBaseId);
+    }
     const bot = await this.prisma.chatbotBot.update({
       where: { id },
       data: dto,
@@ -215,54 +201,30 @@ export class ChatbotCskhService {
     };
   }
 
-  async listKnowledge(organizationId: string, botId?: string) {
-    return this.prisma.chatbotKnowledgeSource.findMany({
-      where: {
-        organizationId,
-        ...(botId ? { botId } : {}),
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+  async listKnowledge(_organizationId: string, _botId?: string) {
+    throw new BadRequestException(
+      'Tab Kiến thức đã được thay bằng Knowledge Base (Settings). Quản lý tại /settings/knowledge-base.',
+    );
   }
 
-  async createKnowledge(organizationId: string, dto: CreateKnowledgeSourceDto) {
-    await this.findBotOrThrow(organizationId, dto.botId);
-    const count = await this.prisma.chatbotKnowledgeSource.count({
-      where: { organizationId, botId: dto.botId },
-    });
-    if (count >= MAX_SOURCES) {
-      throw new BadRequestException(`Tối đa ${MAX_SOURCES} nguồn dữ liệu.`);
-    }
-
-    return this.prisma.chatbotKnowledgeSource.create({
-      data: {
-        organizationId,
-        botId: dto.botId,
-        title: dto.title,
-        sourceType: dto.sourceType,
-        content: dto.content,
-        url: dto.url,
-        status: 'active',
-      },
-    });
+  async createKnowledge(_organizationId: string, _dto: CreateKnowledgeSourceDto) {
+    throw new BadRequestException(
+      'Không còn upload kiến thức tại Chatbot CSKH. Dùng Knowledge Base trong Settings.',
+    );
   }
 
-  async deleteKnowledge(organizationId: string, id: string) {
-    const row = await this.prisma.chatbotKnowledgeSource.findFirst({
-      where: { id, organizationId },
-    });
-    if (!row) throw new NotFoundException('Không tìm thấy nguồn dữ liệu');
-    await this.prisma.chatbotKnowledgeSource.delete({ where: { id } });
-    return { success: true };
+  async deleteKnowledge(_organizationId: string, _id: string) {
+    throw new BadRequestException(
+      'Nguồn kiến thức cũ đã ngừng. Xóa tài liệu tại Knowledge Base trong Settings.',
+    );
   }
 
   /**
-   * Upload sơ đồ tri thức (.txt/.md/.csv/.json) → tách thành các nguồn FILE
-   * đánh dấu url = internal://knowledge-diagram để AI ưu tiên.
+   * @deprecated Dùng Knowledge Base (Settings) để upload sơ đồ tri thức.
    */
   async uploadKnowledgeDiagram(
-    organizationId: string,
-    params: {
+    _organizationId: string,
+    _params: {
       botId: string;
       title?: string;
       filename: string;
@@ -270,161 +232,16 @@ export class ChatbotCskhService {
       replaceExisting?: boolean;
     },
   ) {
-    if (!params.botId?.trim()) {
-      throw new BadRequestException('Thiếu botId — chọn chatbot trước khi upload sơ đồ.');
-    }
-    await this.findBotOrThrow(organizationId, params.botId);
-
-    const allowed = /\.(txt|md|markdown|csv|json)$/i;
-    if (!allowed.test(params.filename || '')) {
-      throw new BadRequestException('Chỉ hỗ trợ file .txt, .md, .csv, .json cho sơ đồ tri thức.');
-    }
-    if (!params.buffer?.length) {
-      throw new BadRequestException('File trống hoặc không đọc được.');
-    }
-    if (params.buffer.length > 2 * 1024 * 1024) {
-      throw new BadRequestException('File tối đa 2MB.');
-    }
-
-    const text = params.buffer.toString('utf8');
-    let nodes;
-    try {
-      nodes = parseKnowledgeDiagramFile({
-        filename: params.filename,
-        text,
-        defaultTitle: params.title || 'Sơ đồ tri thức',
-      });
-    } catch (e) {
-      throw new BadRequestException(e instanceof Error ? e.message : 'Không đọc được file');
-    }
-
-    if (!nodes.length) {
-      throw new BadRequestException(
-        'Không tìm thấy nội dung trong file. Dùng Markdown (# tiêu đề), CSV (title,content) hoặc JSON {nodes:[]}.',
-      );
-    }
-
-    if (params.replaceExisting) {
-      await this.prisma.chatbotKnowledgeSource.deleteMany({
-        where: {
-          organizationId,
-          botId: params.botId,
-          url: KNOWLEDGE_DIAGRAM_URL,
-        },
-      });
-    }
-
-    const existing = await this.prisma.chatbotKnowledgeSource.count({
-      where: { organizationId, botId: params.botId },
-    });
-    const remaining = MAX_SOURCES - existing;
-    if (remaining <= 0) {
-      throw new BadRequestException(`Tối đa ${MAX_SOURCES} nguồn dữ liệu. Hãy xóa bớt trước.`);
-    }
-
-    const toCreate = nodes.slice(0, remaining);
-    const mapTitle = (params.title || 'Sơ đồ tri thức').trim().slice(0, 80);
-
-    const created = await this.prisma.$transaction(
-      toCreate.map((node) =>
-        this.prisma.chatbotKnowledgeSource.create({
-          data: {
-            organizationId,
-            botId: params.botId,
-            title: `Sơ đồ: ${node.title}`.slice(0, 160),
-            sourceType: ChatbotSourceType.FILE,
-            content: formatDiagramNodeContent(node),
-            url: KNOWLEDGE_DIAGRAM_URL,
-            status: 'active',
-          },
-        }),
-      ),
+    throw new BadRequestException(
+      'Upload sơ đồ tri thức đã chuyển sang Knowledge Base (Settings).',
     );
-
-    return {
-      success: true,
-      mapTitle,
-      filename: params.filename,
-      imported: created.length,
-      skipped: nodes.length - created.length,
-      sources: created,
-    };
   }
 
   /**
-   * Quét URL website → lưu nội dung vào knowledge (sourceType URL)
-   * để chatbot AI trả lời dựa trên dữ liệu thật từ trang.
+   * @deprecated Dùng Knowledge Base (Settings) để import URL.
    */
-  async crawlKnowledgeFromUrl(organizationId: string, dto: CrawlKnowledgeUrlDto) {
-    const botId = dto.botId.trim();
-    const sourceUrl = dto.url.trim();
-    if (!botId) {
-      throw new BadRequestException('Thiếu botId — chọn chatbot trước khi quét website.');
-    }
-    await this.findBotOrThrow(organizationId, botId);
-
-    let result;
-    try {
-      result = await fetchAndExtractUrl(sourceUrl);
-    } catch (e) {
-      if (e instanceof CrawlValidationError || e instanceof CrawlFetchError) {
-        throw new BadRequestException(e.message);
-      }
-      throw new BadRequestException('Không quét được website.');
-    }
-
-    const pageUrl = result.pageUrl.slice(0, 2000);
-    const baseTitle = (
-      dto.title?.trim() ||
-      result.title ||
-      `Website ${new URL(pageUrl).hostname}`
-    ).slice(0, 140);
-
-    if (dto.replaceExisting) {
-      await this.prisma.chatbotKnowledgeSource.deleteMany({
-        where: {
-          organizationId,
-          botId,
-          OR: [{ url: pageUrl }, { url: sourceUrl }],
-        },
-      });
-    }
-
-    const existing = await this.prisma.chatbotKnowledgeSource.count({
-      where: { organizationId, botId },
-    });
-    const remaining = MAX_SOURCES - existing;
-    if (remaining <= 0) {
-      throw new BadRequestException(`Tối đa ${MAX_SOURCES} nguồn dữ liệu. Hãy xóa bớt trước.`);
-    }
-
-    const chunks = chunkWebsiteContent(result.content).slice(0, remaining);
-    const created = await this.prisma.$transaction(
-      chunks.map((content, i) =>
-        this.prisma.chatbotKnowledgeSource.create({
-          data: {
-            organizationId,
-            botId,
-            title: (chunks.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle).slice(0, 160),
-            sourceType: ChatbotSourceType.URL,
-            content,
-            url: pageUrl,
-            status: 'active',
-            crawlError: null,
-          },
-        }),
-      ),
-    );
-
-    return {
-      success: true,
-      url: pageUrl,
-      title: baseTitle,
-      imported: created.length,
-      contentLength: result.content.length,
-      preview: result.content.slice(0, 280),
-      sources: created,
-    };
+  async crawlKnowledgeFromUrl(_organizationId: string, _dto: CrawlKnowledgeUrlDto) {
+    throw new BadRequestException('Quét website đã chuyển sang Knowledge Base (Settings).');
   }
 
   async listChannels(organizationId: string) {
@@ -1558,46 +1375,125 @@ export class ChatbotCskhService {
   }
 
   async listInboxChannelOptions(organizationId: string, botId?: string | null) {
-    // Luôn trả toàn bộ Fanpage + Website của org (kèm botId) — UI tự đổi Project khi chọn
-    const pages = await this.prisma.chatbotFacebookPage.findMany({
-      where: { organizationId },
-      include: { bot: { select: { id: true, botName: true, businessName: true } } },
-      orderBy: [{ pageName: 'asc' }, { createdAt: 'desc' }],
-    });
-
-    const bots = await this.prisma.chatbotBot.findMany({
-      where: { organizationId },
-      select: {
-        id: true,
-        botName: true,
-        businessName: true,
-        websiteUrl: true,
-        allowedDomains: true,
-      },
-    });
-
-    const fromConv = await this.prisma.chatbotConversation.findMany({
-      where: {
-        organizationId,
-        channel: 'website',
-        channelRef: { not: null },
-      },
-      distinct: ['channelRef', 'botId'],
-      select: { channelRef: true, botId: true },
-      take: 200,
-    });
+    // Luôn trả toàn bộ Fanpage + Website của org (kèm botId) — UI hiển thị hết, tự đổi Project khi chọn
+    const [pages, bots, fromConv, messengerConns, autoPages] = await Promise.all([
+      this.prisma.chatbotFacebookPage.findMany({
+        where: { organizationId },
+        include: { bot: { select: { id: true, botName: true, businessName: true } } },
+        orderBy: [{ pageName: 'asc' }, { createdAt: 'desc' }],
+      }),
+      this.prisma.chatbotBot.findMany({
+        where: { organizationId },
+        select: {
+          id: true,
+          botName: true,
+          businessName: true,
+          websiteUrl: true,
+          allowedDomains: true,
+        },
+      }),
+      this.prisma.chatbotConversation.findMany({
+        where: {
+          organizationId,
+          channel: 'website',
+          channelRef: { not: null },
+        },
+        distinct: ['channelRef', 'botId'],
+        select: { channelRef: true, botId: true },
+        take: 200,
+      }),
+      this.prisma.messagingChannelConnection.findMany({
+        where: { organizationId, channel: MessageChannel.MESSENGER },
+        select: { accountRef: true, displayName: true, status: true },
+        orderBy: [{ displayName: 'asc' }, { createdAt: 'desc' }],
+      }),
+      this.prisma.autoPostFacebookPage.findMany({
+        where: {
+          connection: {
+            organizationId,
+            status: AutoPostFacebookConnectionStatus.CONNECTED,
+          },
+        },
+        select: { pageId: true, pageName: true },
+        orderBy: { pageName: 'asc' },
+      }),
+    ]);
 
     type WebRow = { domain: string; botId: string; botName: string };
     const webMap = new Map<string, WebRow>();
+
+    type FanpageRow = {
+      pageId: string;
+      pageName: string | null;
+      status?: string;
+      botId: string;
+      botName: string;
+    };
+    const fanpageMap = new Map<string, FanpageRow>();
 
     const botNameOf = (id: string) => {
       const b = bots.find((x) => x.id === id);
       return b?.botName || b?.businessName || id.slice(0, 8);
     };
 
+    const defaultBotId = botId || bots[0]?.id || '';
+    const pageById = new Map(pages.map((p) => [p.pageId, p]));
+
+    const addFanpage = (row: FanpageRow) => {
+      if (!/^\d{5,}$/.test(row.pageId)) return;
+      const existing = fanpageMap.get(row.pageId);
+      if (!existing) {
+        fanpageMap.set(row.pageId, row);
+        return;
+      }
+      // Ưu tiên bản ghi có botId khớp Project đang chọn hoặc có trong ChatbotFacebookPage
+      if (botId && row.botId === botId && existing.botId !== botId) {
+        fanpageMap.set(row.pageId, row);
+      }
+    };
+
+    for (const p of pages) {
+      addFanpage({
+        pageId: p.pageId,
+        pageName: p.pageName,
+        status: p.status,
+        botId: p.botId,
+        botName: p.bot?.botName || p.bot?.businessName || p.botId.slice(0, 8),
+      });
+    }
+
+    for (const m of messengerConns) {
+      const linked = pageById.get(m.accountRef);
+      addFanpage({
+        pageId: m.accountRef,
+        pageName: m.displayName || linked?.pageName || m.accountRef,
+        status: String(m.status),
+        botId: linked?.botId || defaultBotId,
+        botName: linked ? botNameOf(linked.botId) : botNameOf(defaultBotId),
+      });
+    }
+
+    for (const ap of autoPages) {
+      const linked = pageById.get(ap.pageId);
+      addFanpage({
+        pageId: ap.pageId,
+        pageName: ap.pageName || linked?.pageName || ap.pageId,
+        status: linked?.status,
+        botId: linked?.botId || defaultBotId,
+        botName: linked ? botNameOf(linked.botId) : botNameOf(defaultBotId),
+      });
+    }
+
+    const isLikelyDomain = (host: string) => {
+      if (!host || host.length < 3) return false;
+      if (/[\s]/.test(host)) return false;
+      if (host === 'localhost' || host.endsWith('.local')) return true;
+      return host.includes('.') && /^[a-z0-9.-]+$/i.test(host);
+    };
+
     for (const row of fromConv) {
       const domain = (row.channelRef || '').trim();
-      if (!domain) continue;
+      if (!domain || !isLikelyDomain(domain.replace(/^www\./, ''))) continue;
       const key = `${row.botId}::${domain}`;
       if (!webMap.has(key)) {
         webMap.set(key, { domain, botId: row.botId, botName: botNameOf(row.botId) });
@@ -1615,7 +1511,7 @@ export class ChatbotCskhService {
           host = s.replace(/^https?:\/\//, '').split('/')[0] || s;
         }
         host = host.replace(/^www\./, '').slice(0, 128);
-        if (!host) return;
+        if (!host || !isLikelyDomain(host)) return;
         const key = `${bot.id}::${host}`;
         if (!webMap.has(key)) {
           webMap.set(key, {
@@ -1629,18 +1525,15 @@ export class ChatbotCskhService {
       for (const d of (bot.allowedDomains || '').split(/[\s,;]+/)) addDomain(d);
     }
 
-    const fanpages = pages.map((p) => ({
-      pageId: p.pageId,
-      pageName: p.pageName,
-      status: p.status,
-      botId: p.botId,
-      botName: p.bot?.botName || p.bot?.businessName || p.botId.slice(0, 8),
-    }));
-
-    // Nếu đang chọn Project — đưa kênh của Project đó lên đầu
-    const sortedFanpages = botId
-      ? [...fanpages.filter((p) => p.botId === botId), ...fanpages.filter((p) => p.botId !== botId)]
-      : fanpages;
+    const fanpages = [...fanpageMap.values()].sort((a, b) => {
+      const nameA = (a.pageName || a.pageId).localeCompare(b.pageName || b.pageId);
+      if (botId) {
+        const aMine = a.botId === botId ? 0 : 1;
+        const bMine = b.botId === botId ? 0 : 1;
+        if (aMine !== bMine) return aMine - bMine;
+      }
+      return nameA;
+    });
 
     const websites = [...webMap.values()].sort((a, b) => {
       if (botId) {
@@ -1689,7 +1582,7 @@ export class ChatbotCskhService {
       : oas;
 
     return {
-      fanpages: sortedFanpages,
+      fanpages,
       websites,
       oas: sortedOas,
       /** Số Fanpage thuộc Project đang chọn (tiện UI) */
@@ -1807,41 +1700,40 @@ export class ChatbotCskhService {
 
     const existing = await this.prisma.chatbotFacebookPage.findUnique({ where: { pageId } });
     if (existing && existing.organizationId !== organizationId) {
-      throw new NotFoundException('Không tìm thấy Fanpage');
+      const canReclaim = await this.canReclaimPageFromOtherOrg(existing.organizationId, pageId);
+      if (!canReclaim) {
+        throw new BadRequestException(
+          'Fanpage đang kết nối ở tổ chức khác — hãy Ngắt kết nối Facebook ở tổ chức cũ trước.',
+        );
+      }
+      this.logger.warn(
+        `Reclaiming orphaned ChatbotFacebookPage page=••••${pageId.slice(-4)} from org=${existing.organizationId} to org=${organizationId}`,
+      );
     }
 
-    const page = await new PlanPolicy(this.prisma).resource(
-      organizationId,
-      'fanpages',
-      async (tx) => {
-        const ids = await planFanpageIds(tx, organizationId);
-        return ids.size - (ids.has(pageId) ? 1 : 0);
+    const page = await this.prisma.chatbotFacebookPage.upsert({
+      where: { pageId },
+      create: {
+        organizationId,
+        botId: dto.botId,
+        pageId,
+        pageName,
+        pageAccessTokenEncrypted: tokenStored,
+        aiEnabled: dto.aiEnabled ?? true,
+        status: 'connected',
+        webhookSubscribed: subscribed,
       },
-      (tx) =>
-        tx.chatbotFacebookPage.upsert({
-          where: { pageId },
-          create: {
-            organizationId,
-            botId: dto.botId,
-            pageId,
-            pageName,
-            pageAccessTokenEncrypted: tokenStored,
-            aiEnabled: dto.aiEnabled ?? true,
-            status: 'connected',
-            webhookSubscribed: subscribed,
-          },
-          update: {
-            organizationId,
-            botId: dto.botId,
-            pageName,
-            pageAccessTokenEncrypted: tokenStored,
-            aiEnabled: dto.aiEnabled ?? true,
-            status: 'connected',
-            webhookSubscribed: subscribed,
-          },
-          include: { bot: { select: { id: true, botName: true } } },
-        }),
-    );
+      update: {
+        organizationId,
+        botId: dto.botId,
+        pageName,
+        pageAccessTokenEncrypted: tokenStored,
+        aiEnabled: dto.aiEnabled ?? true,
+        status: 'connected',
+        webhookSubscribed: subscribed,
+      },
+      include: { bot: { select: { id: true, botName: true } } },
+    });
 
     // Chuẩn hóa channelRef cũ (từng lưu nhầm pageName) → pageId
     await this.prisma.chatbotConversation.updateMany({
@@ -1887,6 +1779,42 @@ export class ChatbotCskhService {
     };
   }
 
+  async assignFacebookPageBot(
+    organizationId: string,
+    id: string,
+    dto: { botId: string; aiEnabled?: boolean },
+  ) {
+    await this.findBotOrThrow(organizationId, dto.botId);
+    const existing = await this.prisma.chatbotFacebookPage.findFirst({
+      where: { id, organizationId },
+    });
+    if (!existing) throw new NotFoundException('Không tìm thấy Fanpage');
+
+    const page = await this.prisma.chatbotFacebookPage.update({
+      where: { id },
+      data: {
+        botId: dto.botId,
+        ...(dto.aiEnabled !== undefined ? { aiEnabled: dto.aiEnabled } : {}),
+      },
+      include: { bot: { select: { id: true, botName: true } } },
+    });
+
+    return {
+      id: page.id,
+      organizationId: page.organizationId,
+      botId: page.botId,
+      pageId: page.pageId,
+      pageName: page.pageName,
+      aiEnabled: page.aiEnabled,
+      status: page.status,
+      webhookSubscribed: page.webhookSubscribed,
+      createdAt: page.createdAt,
+      updatedAt: page.updatedAt,
+      hasPageToken: Boolean(page.pageAccessTokenEncrypted),
+      bot: page.bot,
+    };
+  }
+
   async disconnectFacebookPage(organizationId: string, id: string) {
     const page = await this.prisma.chatbotFacebookPage.findFirst({
       where: { id, organizationId },
@@ -1910,12 +1838,13 @@ export class ChatbotCskhService {
   async syncMessagingFromChatbotPages(organizationId: string, userId?: string) {
     const result = await this.channelConnections.syncFromOrgSources(organizationId, userId);
     const bridge = await this.ensureChatbotPagesFromAutoPost(organizationId, userId);
+    const repair = await this.repairFanpageBotMappings(organizationId);
     if (result.synced === 0 && result.failed === 0 && bridge.linked === 0 && bridge.failed === 0) {
       throw new BadRequestException(
         'Chưa có Fanpage/Zalo OA nào để đồng bộ. Kết nối Fanpage tại Chatbot CSKH hoặc Nội dung → Kết nối kênh trước.',
       );
     }
-    return { ...result, chatbotBridge: bridge };
+    return { ...result, chatbotBridge: bridge, fanpageBotRepair: repair };
   }
 
   /**
@@ -1938,6 +1867,11 @@ export class ChatbotCskhService {
     if (!bot) {
       return { linked: 0, failed: 0, results, skippedReason: 'no_active_bot' as const };
     }
+
+    const activeBots = await this.prisma.chatbotBot.findMany({
+      where: { organizationId, status: ChatbotBotStatus.ACTIVE },
+      orderBy: { updatedAt: 'desc' },
+    });
 
     const encryptionKey = this.config.get<string>('ENCRYPTION_KEY');
     if (!encryptionKey || encryptionKey.length < 16) {
@@ -2011,46 +1945,55 @@ export class ChatbotCskhService {
         const existing = await this.prisma.chatbotFacebookPage.findUnique({
           where: { pageId: page.pageId },
         });
+        let transferredFromOtherOrg = false;
         if (existing && existing.organizationId !== organizationId) {
-          results.push({
-            pageId: page.pageId,
-            pageName,
-            ok: false,
-            error: 'page_owned_by_other_org',
-          });
-          continue;
+          const canReclaim = await this.canReclaimPageFromOtherOrg(
+            existing.organizationId,
+            page.pageId,
+          );
+          if (!canReclaim) {
+            results.push({
+              pageId: page.pageId,
+              pageName,
+              ok: false,
+              error: 'page_owned_by_other_org',
+            });
+            continue;
+          }
+          transferredFromOtherOrg = true;
+          this.logger.warn(
+            `Reclaiming orphaned ChatbotFacebookPage page=••••${page.pageId.slice(-4)} from org=${existing.organizationId} to org=${organizationId}`,
+          );
         }
 
-        await new PlanPolicy(this.prisma).resource(
-          organizationId,
-          'fanpages',
-          async (tx) => {
-            const ids = await planFanpageIds(tx, organizationId);
-            return ids.size - (ids.has(page.pageId) ? 1 : 0);
+        const targetBotId =
+          resolveBotIdForFanpageName(
+            pageName,
+            activeBots,
+            transferredFromOtherOrg ? undefined : existing?.botId,
+          ) ?? bot.id;
+
+        await this.prisma.chatbotFacebookPage.upsert({
+          where: { pageId: page.pageId },
+          create: {
+            organizationId,
+            botId: targetBotId,
+            pageId: page.pageId,
+            pageName,
+            pageAccessTokenEncrypted: tokenStored,
+            aiEnabled: true,
+            status: 'connected',
+            webhookSubscribed: subscribed,
           },
-          (tx) =>
-            tx.chatbotFacebookPage.upsert({
-              where: { pageId: page.pageId },
-              create: {
-                organizationId,
-                botId: bot.id,
-                pageId: page.pageId,
-                pageName,
-                pageAccessTokenEncrypted: tokenStored,
-                aiEnabled: true,
-                status: 'connected',
-                webhookSubscribed: subscribed,
-              },
-              update: {
-                organizationId,
-                botId: bot.id,
-                pageName,
-                pageAccessTokenEncrypted: tokenStored,
-                status: 'connected',
-                webhookSubscribed: subscribed,
-              },
-            }),
-        );
+          update: {
+            organizationId,
+            botId: targetBotId,
+            pageName,
+            pageAccessTokenEncrypted: tokenStored,
+            status: 'connected',
+            webhookSubscribed: subscribed,
+          },
+        });
 
         try {
           await this.channelConnections.upsertMessengerFromChatbot(
@@ -2087,20 +2030,258 @@ export class ChatbotCskhService {
       }
     }
 
+    const repair = await this.repairFanpageBotMappings(organizationId);
+
     return {
       linked: results.filter((r) => r.ok).length,
       failed: results.filter((r) => !r.ok).length,
       results,
+      repair,
+    };
+  }
+
+  /**
+   * Sửa mapping Fanpage → Bot theo tên (vd. «Thế Giới DIGI» → bot cùng tên, không gán bot spa mặc định).
+   */
+  async repairFanpageBotMappings(organizationId: string) {
+    const pages = await this.prisma.chatbotFacebookPage.findMany({
+      where: { organizationId },
+      select: { id: true, pageId: true, pageName: true, botId: true },
+    });
+    const activeBots = await this.prisma.chatbotBot.findMany({
+      where: { organizationId, status: ChatbotBotStatus.ACTIVE },
+      orderBy: { updatedAt: 'desc' },
+    });
+    if (!pages.length || !activeBots.length) {
+      return {
+        repaired: 0,
+        details: [] as Array<{ pageId: string; pageName: string | null; from: string; to: string }>,
+      };
+    }
+
+    const details: Array<{ pageId: string; pageName: string | null; from: string; to: string }> =
+      [];
+    for (const page of pages) {
+      const target = resolveBotIdForFanpageName(page.pageName || '', activeBots, page.botId);
+      if (!target || target === page.botId) continue;
+      await this.prisma.chatbotFacebookPage.update({
+        where: { id: page.id },
+        data: { botId: target },
+      });
+      details.push({
+        pageId: page.pageId,
+        pageName: page.pageName,
+        from: page.botId,
+        to: target,
+      });
+    }
+    if (details.length) {
+      this.logger.log(
+        `repairFanpageBotMappings org=${organizationId.slice(0, 8)} repaired=${details.length}`,
+      );
+    }
+
+    // Sửa hội thoại FB bị humanTakeover do chiến dịch + đồng bộ botId theo Fanpage
+    const fbRepair = await this.repairFacebookInboxConversations(organizationId);
+
+    return { repaired: details.length, details, fbInboxRepair: fbRepair };
+  }
+
+  /**
+   * Gỡ humanTakeover sai (chiến dịch bulk) + gán đúng botId Fanpage cho mọi hội thoại FB.
+   */
+  async repairFacebookInboxConversations(organizationId: string) {
+    const pages = await this.prisma.chatbotFacebookPage.findMany({
+      where: { organizationId },
+      select: { pageId: true, botId: true },
+    });
+    let resumed = 0;
+    let botSynced = 0;
+    let merged = 0;
+
+    for (const page of pages) {
+      const convs = await this.prisma.chatbotConversation.findMany({
+        where: {
+          organizationId,
+          channel: 'facebook',
+          channelRef: page.pageId,
+        },
+        select: { id: true, botId: true, humanTakeover: true, sessionId: true },
+        orderBy: { updatedAt: 'desc' },
+      });
+
+      const bySession = new Map<string, typeof convs>();
+      for (const conv of convs) {
+        const list = bySession.get(conv.sessionId) ?? [];
+        list.push(conv);
+        bySession.set(conv.sessionId, list);
+      }
+
+      for (const [, group] of bySession) {
+        if (group.length <= 1) continue;
+        const canonical = group.find((c) => c.botId === page.botId) ?? group[0]!;
+        for (const dup of group) {
+          if (dup.id === canonical.id) continue;
+          await this.mergeFbConversationRecords(canonical.id, dup.id);
+          merged += 1;
+        }
+      }
+
+      const refreshed = await this.prisma.chatbotConversation.findMany({
+        where: {
+          organizationId,
+          channel: 'facebook',
+          channelRef: page.pageId,
+        },
+        select: {
+          id: true,
+          botId: true,
+          humanTakeover: true,
+          sessionId: true,
+          lastUserMessageAt: true,
+        },
+      });
+
+      for (const conv of refreshed) {
+        if (conv.botId !== page.botId) {
+          const conflict = await this.prisma.chatbotConversation.findFirst({
+            where: { botId: page.botId, sessionId: conv.sessionId },
+          });
+          if (conflict && conflict.id !== conv.id) {
+            await this.mergeFbConversationRecords(conflict.id, conv.id);
+            merged += 1;
+            continue;
+          }
+          await this.prisma.chatbotConversation.update({
+            where: { id: conv.id },
+            data: { botId: page.botId },
+          });
+          botSynced += 1;
+        }
+
+        if (!conv.humanTakeover) continue;
+        const staffSinceUser = await this.prisma.chatbotMessage.findFirst({
+          where: {
+            conversationId: conv.id,
+            senderType: 'STAFF',
+            ...(conv.lastUserMessageAt ? { createdAt: { gte: conv.lastUserMessageAt } } : {}),
+          },
+          select: { id: true },
+        });
+        if (staffSinceUser) continue;
+
+        await this.prisma.chatbotConversation.update({
+          where: { id: conv.id },
+          data: { humanTakeover: false, status: 'OPEN' },
+        });
+        resumed += 1;
+      }
+    }
+
+    return { resumed, botSynced, merged };
+  }
+
+  private async mergeFbConversationRecords(keepId: string, mergeId: string): Promise<void> {
+    if (keepId === mergeId) return;
+    await this.prisma.chatbotMessage.updateMany({
+      where: { conversationId: mergeId },
+      data: { conversationId: keepId },
+    });
+    await this.prisma.chatbotLead.updateMany({
+      where: { conversationId: mergeId },
+      data: { conversationId: keepId },
+    });
+    await this.prisma.messagingContactIdentity.updateMany({
+      where: { chatbotConversationId: mergeId },
+      data: { chatbotConversationId: keepId },
+    });
+    await this.prisma.chatbotConversation.delete({ where: { id: mergeId } });
+  }
+
+  async getUsageSnapshot(organizationId: string) {
+    await this.assertGiftAccess(organizationId);
+    const settings = await this.ensureSettings(organizationId);
+    const month = new Date().toISOString().slice(0, 7);
+    const rows = await this.prisma.chatbotUsage.findMany({
+      where: { organizationId, month },
+    });
+    const used = rows.reduce((sum, r) => sum + r.aiReplies, 0);
+    const limit = settings.monthlyLimit;
+    return { used, limit, remaining: Math.max(0, limit - used), allowed: used < limit };
+  }
+
+  private async canReclaimPageFromOtherOrg(
+    existingOrganizationId: string,
+    pageId: string,
+  ): Promise<boolean> {
+    const activeInOtherOrg = await this.prisma.autoPostFacebookPage.findFirst({
+      where: {
+        pageId,
+        connection: {
+          organizationId: existingOrganizationId,
+          status: AutoPostFacebookConnectionStatus.CONNECTED,
+        },
+      },
+      select: { id: true },
+    });
+    return !activeInOtherOrg;
+  }
+
+  async findBotOrThrow(organizationId: string, id: string) {
+    const bot = await this.prisma.chatbotBot.findFirst({
+      where: { id, organizationId },
+    });
+    if (!bot) throw new NotFoundException('Không tìm thấy chatbot');
+    return bot;
+  }
+
+  async findBotPublic(botId: string) {
+    const bot=await this.prisma.chatbotBot.findUnique({ where: { id: botId } });
+    if(bot)await this.assertGiftAccess(bot.organizationId);
+    return bot;
+  }
+
+  private async assertGiftAccess(organizationId:string){
+    try{await assertGiftProductFeature(this.prisma,organizationId,'chatbot_cskh')}
+    catch(error){if(error instanceof PlanPolicyError)throw new ForbiddenException({code:error.code,message:error.message});throw error}
+  }
+
+  private async ensureSettings(organizationId: string) {
+    return this.prisma.chatbotOrgSettings.upsert({
+      where: { organizationId },
+      create: { organizationId },
+      update: {},
+    });
+  }
+
+  private async validateKnowledgeBaseId(organizationId: string, knowledgeBaseId?: string | null) {
+    if (knowledgeBaseId === undefined || knowledgeBaseId === null || knowledgeBaseId === '') {
+      return;
+    }
+    const kb = await this.prisma.ragKnowledgeBase.findFirst({
+      where: { id: knowledgeBaseId, organizationId },
+      select: { id: true },
+    });
+    if (!kb) {
+      throw new BadRequestException('Knowledge Base không thuộc tổ chức này');
+    }
+  }
+
+  private enrichBot(bot: Prisma.ChatbotBotGetPayload<object>) {
+    const greeting =
+      bot.greeting?.trim() ||
+      defaultGreeting(bot.botName, bot.businessName ?? '', bot.consultationTone);
+    const apiUrl = this.embedApiUrl(bot.websiteUrl);
+    return {
+      ...bot,
+      greeting,
+      embedCode: buildEmbedCode(bot.id, apiUrl),
     };
   }
 
   async getReadyKnowledge(organizationId: string, botId: string) {
     return this.prisma.chatbotKnowledgeSource.findMany({
-      where: {
-        organizationId,
-        botId,
-        status: { in: ['ready', 'active'] },
-      },
+      where: { organizationId, botId, status: { in: ['ready', 'active'] } },
       orderBy: { updatedAt: 'desc' },
     });
   }
@@ -2111,16 +2292,19 @@ export class ChatbotCskhService {
     text: string,
     history: Array<{ role: string; message: string }> = [],
   ) {
-    return this.ragRetrieval.forBot(organizationId, botId, text, history);
+    return this.ragKb.forBot(organizationId, botId, text, history);
   }
 
-  async guardReplyKnowledge<T extends AiReplyResult>(
-    organizationId: string,
-    botId: string,
-    packet: RagPacket | undefined,
-    result: T,
-  ): Promise<T> {
-    if (!packet || (await this.ragRetrieval.isCurrent(organizationId, botId, packet)))
+  async guardReplyKnowledge<
+    T extends {
+      reply: string;
+      noData?: boolean;
+      showLead?: boolean;
+      blockedCode?: string;
+      evidence?: unknown;
+    },
+  >(organizationId: string, botId: string, packet: RagPacket | undefined, result: T): Promise<T> {
+    if (!packet || (await this.ragKb.isRetrievalCurrent(organizationId, botId, packet)))
       return result;
     return {
       ...result,
@@ -2140,51 +2324,6 @@ export class ChatbotCskhService {
       create: { organizationId, botId, month, aiReplies: 1 },
       update: { aiReplies: { increment: 1 } },
     });
-  }
-
-  async getUsageSnapshot(organizationId: string) {
-    const planUsage = await new PlanPolicy(this.prisma).usage(organizationId, 'chatbotReplies');
-    if (planUsage) return planUsage;
-    const settings = await this.ensureSettings(organizationId);
-    const month = new Date().toISOString().slice(0, 7);
-    const rows = await this.prisma.chatbotUsage.findMany({
-      where: { organizationId, month },
-    });
-    const used = rows.reduce((sum, r) => sum + r.aiReplies, 0);
-    const limit = settings.monthlyLimit;
-    return { used, limit, remaining: Math.max(0, limit - used), allowed: used < limit };
-  }
-
-  async findBotOrThrow(organizationId: string, id: string) {
-    const bot = await this.prisma.chatbotBot.findFirst({
-      where: { id, organizationId },
-    });
-    if (!bot) throw new NotFoundException('Không tìm thấy chatbot');
-    return bot;
-  }
-
-  async findBotPublic(botId: string) {
-    return this.prisma.chatbotBot.findUnique({ where: { id: botId } });
-  }
-
-  private async ensureSettings(organizationId: string) {
-    return this.prisma.chatbotOrgSettings.upsert({
-      where: { organizationId },
-      create: { organizationId },
-      update: {},
-    });
-  }
-
-  private enrichBot(bot: Prisma.ChatbotBotGetPayload<object>) {
-    const greeting =
-      bot.greeting?.trim() ||
-      defaultGreeting(bot.botName, bot.businessName ?? '', bot.consultationTone);
-    const apiUrl = this.embedApiUrl(bot.websiteUrl);
-    return {
-      ...bot,
-      greeting,
-      embedCode: buildEmbedCode(bot.id, apiUrl),
-    };
   }
 
   newSessionId(): string {

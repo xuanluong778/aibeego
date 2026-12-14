@@ -27,14 +27,14 @@ export function ModuleFeatureCard({
     <Link
       href={href}
       className={cn(
-        'flex h-full min-h-[148px] flex-col rounded-xl bg-white/5 p-4',
+        'ui-feature-card-3d flex h-full min-h-[148px] flex-col rounded-xl bg-white/5 p-4',
         'transition-colors duration-200 motion-reduce:transition-none hover:bg-white/[0.15]',
         'focus-visible:bg-white/[0.15] focus-visible:outline-none',
         className,
       )}
     >
       <div className="mb-3 flex items-start justify-between gap-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0A3D30]/80 ring-1 ring-white/15">
+        <div className="ui-card-icon-3d flex h-10 w-10 items-center justify-center rounded-lg bg-[#0A3D30]/80 ring-1 ring-white/15">
           <Icon className="h-5 w-5 text-[#F97316]" aria-hidden />
         </div>
         {badge != null && badge !== '' ? (

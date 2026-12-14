@@ -3,6 +3,12 @@ import { currentBillingMonth, planDefinition } from '@marketingspa/shared';
 import { PlanPolicy } from './plan-policy';
 import { randomUUID } from 'node:crypto';
 import { creditCallContext } from './credit-context';
+import {
+  syncGiftCreditWallet,
+  takeGiftCredits,
+  returnGiftCredits,
+  type GiftCreditAllocation,
+} from './gift-credit';
 
 export type CreditBalanceSnapshot = {
   organizationId: string;
@@ -13,6 +19,7 @@ export type CreditBalanceSnapshot = {
   lifetimeUsed: number;
   planBalance?: number;
   purchasedBalance?: number;
+  giftBalance?: number;
 };
 
 export type CreditMutationResult = {
@@ -73,6 +80,7 @@ type CreditUsageParams = {
 type PrismaLike = PrismaClient | Prisma.TransactionClient;
 
 type WalletRow = {
+  giftBalance?: number;
   id: string;
   organizationId: string;
   balance: Prisma.Decimal;
@@ -100,6 +108,8 @@ export type PaidFeatureContext = {
 };
 
 export type RunPaidFeatureParams<T> = {
+  /** Server-owned product context, for a module using another module's billable provider. */
+  entitlementFeature?: 'content_ads_check' | 'content_seo';
   organizationId: string;
   featureCode: string;
   referenceId: string;
@@ -271,11 +281,21 @@ export class CreditLedger {
           });
         }
 
+        const giftAllocations = await takeGiftCredits(
+          tx,
+          params.organizationId,
+          params.amount,
+          this.now(),
+        );
+        const giftAmount = giftAllocations.reduce((sum, a) => sum + a.amount, 0);
+
         const updated = await tx.creditWallet.update({
           where: { id: wallet.id },
           data: {
             balance: this.decimal(balance - params.amount),
-            planBalance: this.decimal(Math.max(0, Number(wallet.planBalance) - params.amount)),
+            planBalance: this.decimal(
+              Math.max(0, Number(wallet.planBalance) - (params.amount - giftAmount)),
+            ),
             reservedBalance: this.decimal(reserved + params.amount),
           },
         });
@@ -295,12 +315,20 @@ export class CreditLedger {
               featureCode: params.featureCode,
               metadata: {
                 ...(params.metadata ?? {}),
-                planCreditAmount: Math.min(Number(wallet.planBalance), params.amount),
+                giftCreditAllocations: giftAllocations,
+                planCreditAmount: Math.min(Number(wallet.planBalance), params.amount - giftAmount),
                 planPeriodKey: wallet.planPeriodKey,
               } as Prisma.InputJsonValue,
             },
           });
-          return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
+          return {
+            transactionId: txn.id,
+            idempotent: false,
+            balance: this.snapshot({
+              ...updated,
+              giftBalance: Math.max(0, Number(wallet.giftBalance ?? 0) - giftAmount),
+            }),
+          };
         } catch (err) {
           // Abort tx so wallet mutation rolls back; outer helper returns idempotent read.
           this.throwIdempotentConflict(params.idempotencyKey, err);
@@ -371,7 +399,11 @@ export class CreditLedger {
               metadata: (params.metadata ?? reserveTx.metadata ?? {}) as Prisma.InputJsonValue,
             },
           });
-          return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
+          return {
+            transactionId: txn.id,
+            idempotent: false,
+            balance: this.snapshot({ ...updated, giftBalance: wallet.giftBalance }),
+          };
         } catch (err) {
           this.throwIdempotentConflict(params.idempotencyKey, err);
         }
@@ -415,9 +447,18 @@ export class CreditLedger {
         const balance = Number(wallet.balance);
         const reservationMeta = (reserveTx.metadata ?? {}) as Record<string, unknown>;
         const planAmount = Number(reservationMeta.planCreditAmount ?? 0);
+        const giftAllocations = (reservationMeta.giftCreditAllocations ??
+          []) as GiftCreditAllocation[];
+        const giftAmount = giftAllocations.reduce((sum, a) => sum + a.amount, 0);
+        const refundableGift = await returnGiftCredits(
+          tx,
+          params.organizationId,
+          giftAllocations,
+          this.now(),
+        );
         const samePeriod = reservationMeta.planPeriodKey === wallet.planPeriodKey;
         const refundablePlan = samePeriod ? planAmount : 0;
-        const refundable = amount - planAmount + refundablePlan;
+        const refundable = amount - giftAmount - planAmount + refundablePlan + refundableGift;
         const reserved = Number(wallet.reservedBalance);
         if (reserved < amount) {
           throw new CreditError('RESERVE_UNDERFLOW', 'reservedBalance không đủ để release');
@@ -448,7 +489,14 @@ export class CreditLedger {
               metadata: (params.metadata ?? {}) as Prisma.InputJsonValue,
             },
           });
-          return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
+          return {
+            transactionId: txn.id,
+            idempotent: false,
+            balance: this.snapshot({
+              ...updated,
+              giftBalance: Number(wallet.giftBalance ?? 0) + refundableGift,
+            }),
+          };
         } catch (err) {
           this.throwIdempotentConflict(params.idempotencyKey, err);
         }
@@ -477,19 +525,21 @@ export class CreditLedger {
             ? 'chatbotReplies'
             : null;
     const policy = new PlanPolicy(this.prisma);
-    const feature = params.featureCode.startsWith('work_ai.')
-      ? 'work_management'
-      : params.featureCode === 'email.send'
-        ? 'email_marketing'
-        : params.featureCode === 'video.transcribe'
-          ? 'video_transcription'
-          : params.featureCode.startsWith('landing_page.')
-            ? 'landing_pages'
-            : params.featureCode === 'chatbot.reply'
-              ? 'chatbot_cskh'
-              : params.featureCode === 'ads_ai.creative'
-                ? 'ads_performance'
-                : 'content_ai';
+    const feature =
+      params.entitlementFeature ??
+      (params.featureCode.startsWith('work_ai.')
+        ? 'work_management'
+        : params.featureCode === 'email.send'
+          ? 'email_marketing'
+          : params.featureCode === 'video.transcribe'
+            ? 'video_transcription'
+            : params.featureCode.startsWith('landing_page.')
+              ? 'landing_pages'
+              : params.featureCode === 'chatbot.reply'
+                ? 'chatbot_cskh'
+                : params.featureCode === 'ads_ai.creative'
+                  ? 'ads_performance'
+                  : 'content_ai');
     await policy.assertFeature(params.organizationId, feature);
 
     if (await this.hasCommitted(params.organizationId, ref)) {
@@ -638,7 +688,11 @@ export class CreditLedger {
             paymentId: params.paymentId,
           },
         });
-        return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
+        return {
+          transactionId: txn.id,
+          idempotent: false,
+          balance: this.snapshot({ ...updated, giftBalance: wallet.giftBalance }),
+        };
       } catch (err) {
         this.throwIdempotentConflict(params.idempotencyKey, err);
       }
@@ -686,9 +740,19 @@ export class CreditLedger {
         });
       }
 
+      const giftAllocations = await takeGiftCredits(
+        tx,
+        params.organizationId,
+        params.amount,
+        this.now(),
+      );
+      const giftAmount = giftAllocations.reduce((sum, a) => sum + a.amount, 0);
+
       const data: Prisma.CreditWalletUpdateInput = {
         balance: this.decimal(balance - params.amount),
-        planBalance: this.decimal(Math.max(0, Number(wallet.planBalance) - params.amount)),
+        planBalance: this.decimal(
+          Math.max(0, Number(wallet.planBalance) - (params.amount - giftAmount)),
+        ),
       };
       if (opts.trackLifetimeUsed) {
         data.lifetimeUsed = this.decimal(Number(wallet.lifetimeUsed) + params.amount);
@@ -707,10 +771,20 @@ export class CreditLedger {
             referenceId: params.referenceId,
             idempotencyKey: params.idempotencyKey,
             featureCode: params.featureCode,
-            metadata: (params.metadata ?? {}) as Prisma.InputJsonValue,
+            metadata: {
+              ...(params.metadata ?? {}),
+              giftCreditAllocations: giftAllocations,
+            } as Prisma.InputJsonValue,
           },
         });
-        return { transactionId: txn.id, idempotent: false, balance: this.snapshot(updated) };
+        return {
+          transactionId: txn.id,
+          idempotent: false,
+          balance: this.snapshot({
+            ...updated,
+            giftBalance: Math.max(0, Number(wallet.giftBalance ?? 0) - giftAmount),
+          }),
+        };
       } catch (err) {
         this.throwIdempotentConflict(params.idempotencyKey, err);
       }
@@ -752,7 +826,8 @@ export class CreditLedger {
       await tx.$executeRaw`SELECT id FROM credit_wallets WHERE organization_id = ${organizationId} FOR UPDATE`;
       wallet = await tx.creditWallet.findUniqueOrThrow({ where: { organizationId } });
     }
-    return this.syncMonthlyPlanCredits(tx, wallet);
+    const refreshed = await this.syncMonthlyPlanCredits(tx, wallet);
+    return syncGiftCreditWallet(tx, refreshed, this.now());
   }
 
   /** Lazy monthly refresh under the wallet lock: no cron and no advance annual grant. */
@@ -944,7 +1019,11 @@ export class CreditLedger {
       lifetimeEarned: Number(wallet.lifetimeEarned),
       lifetimeUsed: Number(wallet.lifetimeUsed),
       planBalance: Number(wallet.planBalance),
-      purchasedBalance: Math.max(0, balance - Number(wallet.planBalance)),
+      purchasedBalance: Math.max(
+        0,
+        balance - Number(wallet.planBalance) - Number(wallet.giftBalance ?? 0),
+      ),
+      giftBalance: Number(wallet.giftBalance ?? 0),
     };
   }
 

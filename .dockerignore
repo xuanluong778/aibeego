@@ -21,6 +21,7 @@ tmp
 .DS_Store
 **/tmp
 *.zip
+!apps/api/assets/maz-seo.zip
 backups
 *.dump
 *.sql
@@ -28,3 +29,6 @@ backups
 
 # Isolated production release build
 **/.next-platform-release/
+
+# Prisma migration SQL must be included in migration images.
+!packages/database/prisma/migrations/**/migration.sql
