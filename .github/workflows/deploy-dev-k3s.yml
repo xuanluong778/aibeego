@@ -184,7 +184,7 @@ jobs:
           SSH_ARGS=(-i "$RUNNER_TEMP/k3s-ssh/key" -p "$VPS_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/k3s-ssh/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=6)
           REMOTE_DIR="/opt/aibeego-k3s/dev/releases/${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           ssh "${SSH_ARGS[@]}" "${VPS_USER}@${VPS_HOST}" "umask 077; mkdir -p '$REMOTE_DIR'; tar -xzf - -C '$REMOTE_DIR'" < release.tgz
-          ssh "${SSH_ARGS[@]}" "${VPS_USER}@${VPS_HOST}" "sudo -n python3 '$REMOTE_DIR/deploy/k3s/release.py' --config /etc/aibeego-k3s/dev.json --release '$REMOTE_DIR/release.json'"
+          ssh "${SSH_ARGS[@]}" "${VPS_USER}@${VPS_HOST}" "sudo -n /usr/local/sbin/aibeego-k3s-release '$REMOTE_DIR/release.json'"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

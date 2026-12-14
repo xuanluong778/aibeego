@@ -30,7 +30,7 @@ VPS free space and image sizes must be checked live before installation/cutover.
    backups and rollback images. Install a pinned K3s release with ServiceLB disabled.
    Keep Metrics Server. Account for existing Docker workloads in Kubelet reservations;
    K3s does not reserve resources automatically for these unrelated containers.
-2. Existing host Nginx keeps TLS/80/443. For a compatible Traefik chart v40, apply
+2. Existing host Nginx keeps TLS/80/443. For a compatible Traefik chart v40+ (installed v42.4.1), apply
    `traefik-nodeport.yaml`; verify NodePort 32080 and forwarding from the host proxy.
    Keep Kubernetes/NodePort management access restricted to the intended network.
 3. Copy `dev.example.json` to `/etc/aibeego-k3s/dev.json` (0600), set node/context,
@@ -68,8 +68,7 @@ Environment `dev` secrets:
 `K3S_DEV_VPS_HOST`, `K3S_DEV_VPS_USER`, optional `K3S_DEV_VPS_PORT` (22),
 `K3S_DEV_VPS_SSH_KEY`, `K3S_DEV_VPS_KNOWN_HOSTS` (verified host keys).
 Use a dedicated deployment key, not a personal key shared with other servers.
-The account needs write access to `/opt/aibeego-k3s/dev/releases` and the privileges
-required to run the release helper. Runtime credentials and kubeconfig stay on VPS.
+The account needs write access to `/opt/aibeego-k3s/dev/releases` and sudo permission only for root-owned `/usr/local/sbin/aibeego-k3s-release`. Install `entrypoint.py` there as root (0755); keep render/release/capacity helpers root-owned in `/opt/aibeego-k3s/dev/kit`. CI uploads manifests, but never executes uploaded Python as root. Deployment-kit changes require an operator to update that root-owned kit. Runtime credentials and kubeconfig stay on VPS.
 
 ## Routine release behavior
 
@@ -87,3 +86,5 @@ required to run the release helper. Runtime credentials and kubeconfig stay on V
 
 Sources: [K3s requirements](https://docs.k3s.io/installation/requirements),
 [Kubelet eviction defaults](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/).
+
+The current node uses private management address 10.41.0.1 on a dummy interface and NodePort 32080 restricted by kube-proxy to that address. Public Nginx forwards to that private address. API TRUST_PROXY=2 accounts for Nginx then Traefik; direct public API/NodePort access must remain restricted.

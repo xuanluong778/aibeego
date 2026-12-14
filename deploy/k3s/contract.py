@@ -12,6 +12,7 @@ from unittest.mock import patch
 import render
 import release as engine
 from capacity import capacity_report, GIB
+from entrypoint import validate_release_path
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN_ID = sys.argv[1]
@@ -260,6 +261,28 @@ try:
              'requiredGiB': capacity_report(100 * GIB, 12 * GIB, linux_config)['required_available_bytes'] / GIB,
              'bootstrapRequiredGiB': capacity_report(100 * GIB, 12 * GIB, linux_config, bootstrap=True)['required_available_bytes'] / GIB,
              'ready': capacity_report(100 * GIB, 12 * GIB, linux_config)['ready']})
+    fixture_releases = folder / 'releases'
+    approved = fixture_releases / ('a' * 40 + '-12-1') / 'release.json'
+    approved.parent.mkdir(parents=True)
+    approved.write_text('{}')
+    case(28, 'Root entry point accepts a bounded manifest under the release root',
+         {'folder': 'fullSHA-run-attempt', 'bytes': 2}, True,
+         lambda: validate_release_path(approved, fixture_releases) == approved.resolve())
+    outside = folder / 'outside' / approved.parent.name / 'release.json'
+    outside.parent.mkdir(parents=True); outside.write_text('{}')
+    case(29, 'Root entry point rejects a manifest outside the release root',
+         {'location': 'outside approved root'}, True,
+         lambda: rejected(lambda: validate_release_path(outside, fixture_releases)))
+    oversized = fixture_releases / ('b' * 40 + '-13-1') / 'release.json'
+    oversized.parent.mkdir(); oversized.write_text('x' * 16385)
+    case(30, 'Root entry point rejects an oversized manifest before parsing',
+         {'bytes': 16385, 'maximum': 16384}, True,
+         lambda: rejected(lambda: validate_release_path(oversized, fixture_releases)))
+    malformed = fixture_releases / 'not-an-approved-release' / 'release.json'
+    malformed.parent.mkdir(); malformed.write_text('{}')
+    case(31, 'Root entry point rejects an arbitrary upload directory',
+         {'folder': 'not-an-approved-release'}, True,
+         lambda: rejected(lambda: validate_release_path(malformed, fixture_releases)))
 except Exception as exc:
     failures += 1
     emit("error", status="FAILED", actual=str(exc))
