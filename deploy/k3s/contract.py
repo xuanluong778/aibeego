@@ -289,6 +289,11 @@ try:
              'mount': next(v['mountPath'] for v in by['Deployment', 'worker']['spec']['template']['spec']['containers'][0]['volumeMounts'] if v['name']=='worker-backups'),
              'node': next(v['value'] for v in by['Deployment', 'worker']['spec']['template']['spec']['containers'][0]['env'] if v['name']=='NODE_BIN'),
              'retention': next(i['spec']['persistentVolumeReclaimPolicy'] for i in render.storage(linux_config) if i['kind']=='PersistentVolume' and i['metadata']['name']=='aibeego-dev-worker-backups')})
+    case(33, 'Legacy media access keeps all other Linux capabilities dropped',
+         {'mediaOwner': 'legacy Linux website user', 'requirement': 'read/write existing uploads without recursive chmod/chown'},
+         {'api': ['DAC_OVERRIDE'], 'worker': ['DAC_OVERRIDE'], 'web': [], 'dropped': ['ALL']}, lambda: {
+             **{n: by['Deployment', n]['spec']['template']['spec']['containers'][0]['securityContext']['capabilities'].get('add', []) for n in ('api','worker','web')},
+             'dropped': by['Deployment','api']['spec']['template']['spec']['containers'][0]['securityContext']['capabilities']['drop']})
 except Exception as exc:
     failures += 1
     emit("error", status="FAILED", actual=str(exc))

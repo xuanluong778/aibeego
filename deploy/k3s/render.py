@@ -87,6 +87,8 @@ def pod(config, release, name):
             "nodeSelector": {"kubernetes.io/hostname": config["node_name"]},
             "terminationGracePeriodSeconds": 600 if name == "worker" else 45, "containers": [container]}
     if name in ("api", "worker"):
+        # Preserve legacy upload ownership without recursively changing customer files.
+        container['securityContext']['capabilities']['add'] = ['DAC_OVERRIDE']
         env.update(AUTO_POST_UPLOADS_DIR="/app/uploads", CONTENT_ADS_STUDIO_STORAGE_DIR="/app/uploads-private/content-ads-studio",
                    TELEPROMPTER_UPLOAD_DIR="/app/uploads-private/teleprompter-recordings",
                    VIDEO_TRANSCRIPTION_UPLOAD_DIR="/app/uploads-private/video-transcriptions")

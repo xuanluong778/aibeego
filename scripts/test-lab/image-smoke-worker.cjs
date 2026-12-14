@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
 const assert = require('node:assert/strict');
+const os = require('node:os');
 const { emit } = require('./events.cjs');
 const root = path.resolve(__dirname, '../..');
 const component = process.argv[3];
@@ -11,14 +12,19 @@ const id = process.argv[2];
 if (!/^[a-f0-9]{12}$/.test(id)) throw Error('Invalid run ID');
 const name = `aibeego-image-smoke-${id}`;
 const expected = {
-  api: { generatedClient: true, engineLoaded: true, databaseUnavailable: true },
-  worker: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, mediaTools: true, backupTools: true, backupScript: true },
+  api: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, legacyMediaWritable: true },
+  worker: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, legacyMediaWritable: true, mediaTools: true, backupTools: true, backupScript: true },
   web: { serverSyntax: true, staticAssets: true, publicAssets: true },
   migrate: { cliVersion: '6.19.3', schema: true, migrations: true },
 }[component];
 const databaseProbe = `
 const { prisma } = require('@marketingspa/database');
 const extra = {};
+const mediaFs=require('node:fs');
+mediaFs.writeFileSync('/probe-media/fixture.txt','isolated-upload-fixture');
+if(mediaFs.readFileSync('/probe-media/fixture.txt','utf8')!=='isolated-upload-fixture')throw Error('Fixture bytes mismatch');
+mediaFs.unlinkSync('/probe-media/fixture.txt');
+extra.legacyMediaWritable=true;
 ${component === 'worker' ? `
 const cp=require('node:child_process'),fs=require('node:fs');
 for(const [name,args] of [['ffmpeg',['-version']],['ffprobe',['-version']],['yt-dlp',['--version']],['bash',['--version']],['pg_dump',['--version']],['ssh',['-V']],['curl',['--version']]])cp.execFileSync(name,args,{stdio:'pipe'});
@@ -48,7 +54,7 @@ function docker(args, timeout = 45000) {
   if (r.error) throw r.error;
   return r;
 }
-let baselineClear = false, failed = false;
+let baselineClear = false, failed = false, mediaFixture;
 emit({ type: 'case-start', id: 'IMAGE-01', caseId: 'IMAGE-01', title: `${component}: packaged runtime contract`,
   input: { component, network: 'none', readOnly: true, script: scripts[component] }, expected });
 try {
@@ -60,9 +66,17 @@ try {
   emit({ type: 'setup', status: 'PASS', input: { image, name }, expected: 'No fixture container; no website DB/provider credentials', actual: { baseline: [], database: 'Unreachable loopback fixture' } });
   const pulled = docker(['pull', image]);
   if (pulled.status !== 0) throw Error(pulled.stderr || 'Unable to fetch exact image digest');
+  const storageArgs=[];
+  if (['api','worker'].includes(component)) {
+    mediaFixture=fs.mkdtempSync(path.join(os.tmpdir(),'aibeego-image-media-'+id+'-'));
+    fs.chmodSync(mediaFixture,0o755);
+    if (fs.statSync(mediaFixture).uid===0) throw Error('Media fixture must be owned by a non-root Linux runner');
+    storageArgs.push('--mount',`type=bind,source=${mediaFixture},target=/probe-media`,'--cap-drop','ALL','--cap-add','DAC_OVERRIDE');
+  }
   const created = docker(['create', '--pull', 'never', '--name', name, '--label', `aibeego.test.run=${id}`,
     '--network', 'none', '--read-only', '--tmpfs', '/tmp:rw,nosuid,size=64m',
     '--memory', '512m', '--cpus', '1', '--pids-limit', '128',
+    ...storageArgs,
     '-e', 'DATABASE_URL=postgresql://fixture:fixture@127.0.0.1:5432/ci?connect_timeout=2',
     '--entrypoint', 'node', image, '-e', scripts[component]]);
   if (created.status !== 0) throw Error(created.stderr || 'Unable to create fixture container');
@@ -89,6 +103,12 @@ try {
     }
     const after = docker(['container', 'ls', '-aq', '--filter', `name=^/${name}$`]);
     if (after.status !== 0 || after.stdout.trim()) throw Error('Fixture container still exists or baseline could not be checked');
+    if(mediaFixture){
+      const target=path.resolve(mediaFixture);
+      if(!target.startsWith(path.resolve(os.tmpdir())+path.sep)||!path.basename(target).startsWith('aibeego-image-media-'+id+'-'))throw Error('Unsafe media fixture cleanup path');
+      fs.rmSync(target,{recursive:true,force:true});
+      if(fs.existsSync(target))throw Error('Media fixture directory remains');
+    }
     emit({ type: 'cleanup', status: 'PASS', expected: 'Fixture container absent; no DB or website mutations', actual: { remainingContainers: [], databaseUsed: false } });
   } catch (e) {
     failed = true;
