@@ -1,0 +1,17 @@
+{
+  "namespace": "aibeego-dev",
+  "context": "default",
+  "image_prefix": "ghcr.io/xuanluong778/aibeego",
+  "public_url": "https://aibeego.com",
+  "hosts": ["aibeego.com", "www.aibeego.com", "*.aibeego.com"],
+  "node_name": "REPLACE_WITH_KUBERNETES_NODE_NAME",
+  "uploads_path": "/var/www/marketingaut_usr/data/www/marketingautoaz.com/apps/api/uploads",
+  "private_uploads_path": "/opt/marketingaz/private-media",
+  "postgres_container": "marketingspa-postgres",
+  "backup_dir": "/opt/marketingaz/backups/k3s",
+  "minimum_free_gib": 10,
+  "release_working_set_gib": 4,
+  "cutover_complete": false,
+  "web": {"min": 2, "max": 3, "cpu_request": "250m", "cpu_limit": "1000m", "memory_request": "256Mi", "memory_limit": "768Mi", "cpu_target": 65},
+  "api": {"min": 2, "max": 3, "cpu_request": "300m", "cpu_limit": "1000m", "memory_request": "384Mi", "memory_limit": "1024Mi", "cpu_target": 65}
+}

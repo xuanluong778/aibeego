@@ -1,0 +1,26 @@
+# Apply before exposing traffic. Requires the K3s Traefik chart v40 schema.
+# Install K3s with --disable=servicelb so no component occupies host ports 80/443.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    service:
+      spec:
+        type: NodePort
+        externalTrafficPolicy: Local
+    ports:
+      web:
+        nodePort: 32080
+        forwardedHeaders:
+          # Add the actual host-Nginx source IP after observing it during cutover.
+          # Never set insecure: true or trust all addresses.
+          trustedIPs:
+            - "127.0.0.1/32"
+            - "::1/128"
+        redirections:
+          entryPoint: {}
+      websecure:
+        nodePort: 32443

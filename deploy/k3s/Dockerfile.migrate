@@ -1,0 +1,8 @@
+# Keep the CLI aligned with pnpm-lock.yaml; deploy/k3s contract suite checks this.
+FROM node:20-alpine
+RUN apk add --no-cache openssl libc6-compat && npm install --global prisma@6.19.3
+WORKDIR /migration
+COPY packages/database/prisma/schema.prisma ./schema.prisma
+COPY packages/database/prisma/migrations ./migrations
+ENV NODE_ENV=production
+CMD ["prisma", "migrate", "deploy", "--schema=/migration/schema.prisma"]

@@ -37,7 +37,10 @@ async function fetchPublic(slug: string): Promise<PublicLandingPayload | null> {
         : [`lp-public-${slug}`];
     const res = await fetch(
       `${landingPagePublicApiBase()}/api/v1/landing-pages/public/${encodeURIComponent(slug)}${scope ? `?organizationId=${encodeURIComponent(scope.organizationId)}` : ''}`,
-      isDomainKey || !isrTags ? { cache: 'no-store' } : { next: { revalidate: 60, tags: isrTags } },
+      // Each K3s replica must see publish/unpublish changes without relying on another pod's ISR cache.
+      isDomainKey || !isrTags || process.env.AIBEEGO_MULTI_REPLICA === '1'
+        ? { cache: 'no-store' }
+        : { next: { revalidate: 60, tags: isrTags } },
     );
     if (!res.ok) return null;
     const page = (await res.json()) as PublicLandingPayload;
