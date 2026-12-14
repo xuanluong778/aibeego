@@ -67,7 +67,7 @@ def pod(config, release, name):
     port = 4000 if name == "api" else 3000
     env = {"NODE_ENV": "production", "HOST": "0.0.0.0", "HOSTNAME": "0.0.0.0"}
     if name == "api":
-        env.update(PORT="4000", PROCESS_ROLE="api", SOCKET_REDIS_ADAPTER="1", DATABASE_CONNECTION_LIMIT="4")
+        env.update(PORT="4000", PROCESS_ROLE="api", SOCKET_REDIS_ADAPTER="1", DATABASE_CONNECTION_LIMIT="4", TRUST_PROXY="2")
     elif name == "worker":
         env.update(PROCESS_ROLE="worker", WORKER_SINGLETON_GUARD="1", DATABASE_CONNECTION_LIMIT="4")
     else:
