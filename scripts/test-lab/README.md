@@ -5,7 +5,7 @@ http://127.0.0.1:4318; evidence is kept under `tmp/test-lab/<runId>/`.
 
 This committed CI catalog contains four offline suites:
 
-- `k3s-deploy-contract`: 31 offline configuration/orchestration/entry point checks. Kubernetes,
+- `k3s-deploy-contract`: 32 offline configuration/orchestration/entry point/storage checks. Kubernetes,
   database backup and public smoke are fixtures; it does not install K3s or test real HPA.
 - `unit-1-4`: 11 source security regressions with fake DB/mail and temporary files.
 - `unit-5-9`: 17 source security regressions with fake DB/token boundaries and temporary files.

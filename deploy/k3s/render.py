@@ -69,7 +69,11 @@ def pod(config, release, name):
     if name == "api":
         env.update(PORT="4000", PROCESS_ROLE="api", SOCKET_REDIS_ADAPTER="1", DATABASE_CONNECTION_LIMIT="4", TRUST_PROXY="2")
     elif name == "worker":
-        env.update(PROCESS_ROLE="worker", WORKER_SINGLETON_GUARD="1", DATABASE_CONNECTION_LIMIT="4")
+        env.update(PROCESS_ROLE="worker", WORKER_SINGLETON_GUARD="1", DATABASE_CONNECTION_LIMIT="4",
+                   NODE_BIN="/usr/local/bin/node", BACKUP_DIR="/app/backups/postgres",
+                   BACKUP_OFFSITE_DIR="/app/backups/offsite", BACKUP_ENCRYPTION_KEY_FILE="/app/backups/encryption.key",
+                   BACKUP_OFFSITE_STATUS="/app/backups/postgres/last-offsite.json",
+                   OPS_ALERT_COOLDOWN_FILE="/app/backups/ops/alert-cooldown.json", OPS_ALERT_LOG="/app/backups/ops/alerts.log")
     else:
         env.update(PORT="3000", API_INTERNAL_URL="http://api:4000", AIBEEGO_MULTI_REPLICA="1")
     resources = config.get(name, {"cpu_request": "200m", "cpu_limit": "1000m", "memory_request": "384Mi", "memory_limit": "1024Mi"})
@@ -91,6 +95,9 @@ def pod(config, release, name):
             ("uploads", "/app/uploads"), ("private-media", "/app/uploads-private"))]
         spec["volumes"] = [{"name": n, "persistentVolumeClaim": {"claimName": c}} for n, c in (
             ("uploads", "aibeego-uploads"), ("private-media", "aibeego-private-media"))]
+        if name == "worker":
+            container["volumeMounts"].append({"name": "worker-backups", "mountPath": "/app/backups"})
+            spec["volumes"].append({"name": "worker-backups", "persistentVolumeClaim": {"claimName": "aibeego-worker-backups"}})
     if name != "worker":
         container["ports"] = [{"name": "http", "containerPort": port}]
         live, ready = ("/api/v1/health", "/api/v1/ready") if name == "api" else ("/login", "/login")
@@ -166,11 +173,12 @@ def migration(config, release, job_name):
 def storage(config):
     ns = config["namespace"]
     items = [{"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": ns}}]
-    for name, key in (("uploads", "uploads_path"), ("private-media", "private_uploads_path")):
+    for name, source in (("uploads", config["uploads_path"]), ("private-media", config["private_uploads_path"]),
+                         ("worker-backups", config["backup_dir"].rstrip('/') + '/worker')):
         pv = obj("PersistentVolume", "aibeego-dev-" + name, ns, {
             "capacity": {"storage": "20Gi"}, "volumeMode": "Filesystem", "accessModes": ["ReadWriteOnce"],
             "persistentVolumeReclaimPolicy": "Retain", "storageClassName": "",
-            "local": {"path": config[key]}, "nodeAffinity": {"required": {"nodeSelectorTerms": [{"matchExpressions": [
+            "local": {"path": source}, "nodeAffinity": {"required": {"nodeSelectorTerms": [{"matchExpressions": [
                 {"key": "kubernetes.io/hostname", "operator": "In", "values": [config["node_name"]]}]}]}}})
         del pv["metadata"]["namespace"]
         pvc = obj("PersistentVolumeClaim", "aibeego-" + name, ns, {"accessModes": ["ReadWriteOnce"], "storageClassName": "",

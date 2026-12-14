@@ -164,8 +164,8 @@ try:
             by["Deployment", "api"]["spec"]["template"]["spec"]["containers"][0]["startupProbe"]["failureThreshold"]])
     case(8, "Volume ảnh cũ và private media được giữ trên đúng node", {"storage": "static local PV"},
          {"policies": ["Retain", "Retain"], "paths": ["/fixture/uploads", "/fixture/private"], "node": "fixture-node"}, lambda: {
-             "policies": [i["spec"]["persistentVolumeReclaimPolicy"] for i in render.storage(linux_config) if i["kind"] == "PersistentVolume"],
-             "paths": [i["spec"]["local"]["path"] for i in render.storage(linux_config) if i["kind"] == "PersistentVolume"],
+             "policies": [i["spec"]["persistentVolumeReclaimPolicy"] for i in render.storage(linux_config) if i["kind"] == "PersistentVolume" and i['metadata']['name'] in ('aibeego-dev-uploads', 'aibeego-dev-private-media')],
+             "paths": [i["spec"]["local"]["path"] for i in render.storage(linux_config) if i["kind"] == "PersistentVolume" and i['metadata']['name'] in ('aibeego-dev-uploads', 'aibeego-dev-private-media')],
              "node": by["Deployment", "api"]["spec"]["template"]["spec"]["nodeSelector"]["kubernetes.io/hostname"]})
     case(9, "Revalidate vào FE, Socket.IO có sticky routing", {"paths": ["/api/landing-pages/revalidate", "/socket.io"]},
          {"revalidate": "web", "socket": "api", "sticky": "true"}, lambda: {
@@ -283,6 +283,12 @@ try:
     case(31, 'Root entry point rejects an arbitrary upload directory',
          {'folder': 'not-an-approved-release'}, True,
          lambda: rejected(lambda: validate_release_path(malformed, fixture_releases)))
+    case(32, 'Worker backup storage survives Pod replacement and uses container Node',
+         {'backupMount': '/app/backups', 'retention': 'Retain'},
+         {'mount': '/app/backups', 'node': '/usr/local/bin/node', 'retention': 'Retain'}, lambda: {
+             'mount': next(v['mountPath'] for v in by['Deployment', 'worker']['spec']['template']['spec']['containers'][0]['volumeMounts'] if v['name']=='worker-backups'),
+             'node': next(v['value'] for v in by['Deployment', 'worker']['spec']['template']['spec']['containers'][0]['env'] if v['name']=='NODE_BIN'),
+             'retention': next(i['spec']['persistentVolumeReclaimPolicy'] for i in render.storage(linux_config) if i['kind']=='PersistentVolume' and i['metadata']['name']=='aibeego-dev-worker-backups')})
 except Exception as exc:
     failures += 1
     emit("error", status="FAILED", actual=str(exc))

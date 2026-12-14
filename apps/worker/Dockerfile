@@ -22,8 +22,10 @@ RUN set -e; \
 
 
 FROM node:20-alpine AS runner
-RUN apk add --no-cache openssl libc6-compat
+RUN apk add --no-cache openssl libc6-compat ffmpeg yt-dlp bash curl postgresql16-client openssh-client
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=builder /prod/worker/ ./
+COPY --from=builder /app/scripts/backup-postgres.sh ./scripts/backup-postgres.sh
+COPY --from=builder /app/scripts/lib ./scripts/lib
 CMD ["node", "dist/index.js"]

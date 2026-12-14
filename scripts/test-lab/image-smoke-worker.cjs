@@ -12,18 +12,24 @@ if (!/^[a-f0-9]{12}$/.test(id)) throw Error('Invalid run ID');
 const name = `aibeego-image-smoke-${id}`;
 const expected = {
   api: { generatedClient: true, engineLoaded: true, databaseUnavailable: true },
-  worker: { generatedClient: true, engineLoaded: true, databaseUnavailable: true },
+  worker: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, mediaTools: true, backupTools: true, backupScript: true },
   web: { serverSyntax: true, staticAssets: true, publicAssets: true },
   migrate: { cliVersion: '6.19.3', schema: true, migrations: true },
 }[component];
 const databaseProbe = `
 const { prisma } = require('@marketingspa/database');
+const extra = {};
+${component === 'worker' ? `
+const cp=require('node:child_process'),fs=require('node:fs');
+for(const [name,args] of [['ffmpeg',['-version']],['ffprobe',['-version']],['yt-dlp',['--version']],['bash',['--version']],['pg_dump',['--version']],['ssh',['-V']],['curl',['--version']]])cp.execFileSync(name,args,{stdio:'pipe'});
+if(!fs.existsSync('/app/scripts/backup-postgres.sh')||!fs.existsSync('/app/scripts/lib/pg-dump-env.cjs')||!fs.existsSync('/app/scripts/lib/backup-offsite-upload.cjs'))throw Error('Missing backup scripts');
+Object.assign(extra,{mediaTools:true,backupTools:true,backupScript:true});` : ''}
 (async () => { try {
   await prisma.$connect();
   throw Error('Unexpected database connection in isolated fixture');
 } catch (e) {
   if ((e.errorCode || e.code) !== 'P1001') throw e;
-  console.log(JSON.stringify({generatedClient:true,engineLoaded:true,databaseUnavailable:true}));
+  console.log(JSON.stringify({generatedClient:true,engineLoaded:true,databaseUnavailable:true,...extra}));
 } finally { await prisma.$disconnect(); } })().catch(e=>{console.error(e.message);process.exitCode=1;});`;
 const scripts = {
   api: databaseProbe, worker: databaseProbe,

@@ -88,3 +88,5 @@ Sources: [K3s requirements](https://docs.k3s.io/installation/requirements),
 [Kubelet eviction defaults](https://kubernetes.io/docs/reference/config-api/kubelet-config.v1beta1/).
 
 The current node uses private management address 10.41.0.1 on a dummy interface and NodePort 32080 restricted by kube-proxy to that address. Public Nginx forwards to that private address. API TRUST_PROXY=2 accounts for Nginx then Traefik; direct public API/NodePort access must remain restricted.
+
+Worker image includes ffmpeg/ffprobe/yt-dlp for transcription and Bash/PostgreSQL 16 client/backup scripts. Its separate Retain PV points to `<backup_dir>/worker`, mounted at `/app/backups`; preserve the existing encryption key there as encryption.key (0600) during bootstrap. Release backups outside that subdirectory remain outside the Worker mount. The image smoke checks binary execution and script presence without accessing DB or external backup providers.

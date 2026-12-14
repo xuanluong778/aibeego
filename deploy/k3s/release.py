@@ -86,7 +86,7 @@ def preflight(kube, config, release):
     metrics = kube.get("apiservice", "v1beta1.metrics.k8s.io")
     if not any(c["type"] == "Available" and c["status"] == "True" for c in metrics.get("status", {}).get("conditions", [])):
         raise ReleaseError("Metrics API is not Available; HPA cannot operate")
-    for name in ("aibeego-uploads", "aibeego-private-media"):
+    for name in ("aibeego-uploads", "aibeego-private-media", "aibeego-worker-backups"):
         if kube.get("pvc", name).get("status", {}).get("phase") != "Bound":
             raise ReleaseError("Media PVC is not Bound: " + name)
     kube.get("secret", "ghcr-pull")
