@@ -39,7 +39,7 @@
   box-shadow: 0 0 10px #ffa95850;
 }
 .overview .title {
-  color: var(--overview-text);
+  color: #fb923c;
   font-size: clamp(1.65rem, 2.5vw, 2rem);
   line-height: 1.2;
   font-weight: 700;
