@@ -3,7 +3,7 @@
 Run `node scripts/test-lab/run.cjs <suite>`. The report opens at
 http://127.0.0.1:4318; evidence is kept under `tmp/test-lab/<runId>/`.
 
-This committed CI catalog contains three suites:
+This committed CI catalog contains three offline suites:
 
 - `k3s-deploy-contract`: 27 offline configuration/orchestration checks. Kubernetes,
   database backup and public smoke are fixtures; it does not install K3s or test real HPA.
@@ -21,3 +21,5 @@ regressions also need workspace dependencies installed and shared/Prisma generat
 If another checkout's Test Lab is already listening on 4318, do not submit this
 checkout's tests to that server. Use a separate server port, or stop only an idle
 server whose process path has been verified before starting this checkout's server.
+
+Four `image-<api|worker|web|migrate>-smoke` suites each run one packaging check on the exact digest in `image-<component>.json`. Docker is required. The labelled temporary container has no network, a read-only root and fixture-only DB URL. API/Worker must load the generated Prisma engine and return P1001 for the unreachable fixture database; Web syntax/assets and migration CLI/schema are checked separately. Finally the container is removed and its absence verified. These are packaging checks, not application integration/HPA/load tests. Published images remain in the registry.

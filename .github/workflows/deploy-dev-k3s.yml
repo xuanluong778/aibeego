@@ -110,6 +110,16 @@ jobs:
           with open('image-' + os.environ['COMPONENT'] + '.json', 'w') as f:
               json.dump({os.environ['COMPONENT']: os.environ['IMAGE'] + '@' + os.environ['DIGEST']}, f)
           PY
+      - name: Test Lab published image runtime packaging
+        run: node scripts/test-lab/run.cjs image-${{ matrix.component }}-smoke
+      - name: Preserve image smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-smoke-${{ matrix.component }}-${{ github.run_id }}
+          path: tmp/test-lab/
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: k3s-image-${{ matrix.component }}-${{ github.run_id }}
