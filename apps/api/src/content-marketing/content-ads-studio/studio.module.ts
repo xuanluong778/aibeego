@@ -30,7 +30,8 @@ import { ContentAdsStudioController } from './studio.controller';
           config.get<string>('CONTENT_ADS_STUDIO_STORAGE_DIR') ||
             join(process.cwd(), 'uploads-private', 'content-ads-studio'),
         ),
-        rateLimit: async (key, max, window, message) => await rate.assertWithinLimit(key, max, window, message),
+        rateLimit: async (key, max, window, message) =>
+          await rate.assertWithinLimit(key, max, window, message),
         audioRate: () => credit.getFeatureCost('video.transcribe'),
         runMedia: (user, reference, fn) =>
           creditCallContext.run(

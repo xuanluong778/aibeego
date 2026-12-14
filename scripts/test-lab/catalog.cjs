@@ -1,5 +1,6 @@
 // Keep the K3s runtime gates and application feature contracts in one catalog.
 module.exports = [
+  ...require('./image-upload-catalog.cjs').filter(s => /stage-[234]$/.test(s.id)),
   {
     "id": "proxy-chain",
     "title": "Client IP through Nginx and Traefik",

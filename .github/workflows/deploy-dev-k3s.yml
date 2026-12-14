@@ -48,6 +48,9 @@ jobs:
           node scripts/test-lab/run.cjs proxy-chain
           node scripts/test-lab/run.cjs studio-final-regression
           node scripts/test-lab/run.cjs maz152-quota
+          node scripts/test-lab/run.cjs image-upload-stage-2
+          node scripts/test-lab/run.cjs image-upload-stage-3
+          node scripts/test-lab/run.cjs image-upload-stage-4
       - name: Preserve Test Lab evidence including failed runs and cleanup
         if: always()
         uses: actions/upload-artifact@v4

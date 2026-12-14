@@ -15,7 +15,7 @@ const crypto = require('node:crypto');
 const pluginManifest = component === 'api' ? JSON.parse(fs.readFileSync(path.join(root, 'tmp/maz-seo-release/1.5.2/manifest.json'), 'utf8')) : null;
 const migrationChecksums = Object.fromEntries(fs.readdirSync(path.join(root, 'packages/database/prisma/migrations'), {withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>{const file=path.join(root,'packages/database/prisma/migrations',x.name,'migration.sql');return [x.name,crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')];}));
 const expected = {
-  api: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, legacyMediaWritable: true, mediaTools: true, pluginSha256: pluginManifest?.sha256 },
+  api: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, legacyMediaWritable: true, mediaTools: true, pluginSha256: pluginManifest?.sha256, sharpNative: true, optimizedImageReadable: true, apngPreserved: true },
   worker: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, legacyMediaWritable: true, mediaTools: true, backupTools: true, backupScript: true },
   web: { serverSyntax: true, staticAssets: true, publicAssets: true, contentSeoRoute: true },
   migrate: { cliVersion: '6.19.3', schema: true, migrations: true, migrationChecksums },
@@ -38,7 +38,21 @@ const cp=require('node:child_process'),fs=require('node:fs');
 for(const [name,args] of [['ffmpeg',['-version']],['ffprobe',['-version']],['yt-dlp',['--version']],['bash',['--version']],['pg_dump',['--version']],['ssh',['-V']],['curl',['--version']]])cp.execFileSync(name,args,{stdio:'pipe'});
 if(!fs.existsSync('/app/scripts/backup-postgres.sh')||!fs.existsSync('/app/scripts/lib/pg-dump-env.cjs')||!fs.existsSync('/app/scripts/lib/backup-offsite-upload.cjs'))throw Error('Missing backup scripts');
 Object.assign(extra,{mediaTools:true,backupTools:true,backupScript:true});` : ''}
-(async () => { try {
+(async () => {
+${component === 'api' ? `
+const sharp=require('sharp');
+if(sharp.versions.sharp!=='0.35.6')throw Error('Unexpected Sharp version');
+const {ImageProcessingService,imageProcessingConfig}=require('./dist/common/uploads/image-processing.service');
+const processor=new ImageProcessingService(imageProcessingConfig({}));
+const original=await sharp({create:{width:80,height:40,channels:3,background:'#229977'}}).png().toBuffer();
+const optimized=await processor.process({buffer:original,originalname:'fixture.png',mimetype:'image/png'},'content');
+const decoded=await sharp(optimized.buffer).metadata();
+if(decoded.width!==80||decoded.height!==40||optimized.sizeBytes!==optimized.buffer.length||optimized.mime!=='image/'+decoded.format)throw Error('Optimized image metadata mismatch');
+const motionBytes=Buffer.from('${require('./image-upload/apng-fixture.cjs')().toString('base64')}','base64');
+const motion=await processor.process({buffer:motionBytes,originalname:'fixture.png',mimetype:'image/png'},'content');
+if(!motion.animated||!motion.buffer.equals(motionBytes))throw Error('APNG animation was changed');
+Object.assign(extra,{sharpNative:true,optimizedImageReadable:true,apngPreserved:true});` : ''}
+try {
   await prisma.$connect();
   throw Error('Unexpected database connection in isolated fixture');
 } catch (e) {

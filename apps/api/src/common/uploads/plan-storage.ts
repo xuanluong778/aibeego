@@ -1,5 +1,21 @@
 import { PlanPolicyError, organizationPlan, type PrismaClient } from '@marketingspa/database';
-import { stat, unlink } from 'node:fs/promises';
+import { open, stat, unlink } from 'node:fs/promises';
+
+/** Validate the received bytes too: compression must not bypass plan input limits. */
+export async function assertPlanUploadBytes(
+  db: PrismaClient,
+  organizationId: string,
+  bytes: number,
+) {
+  const { definition } = await organizationPlan(db, organizationId);
+  if (definition && bytes > definition.limits.uploadMb * 1024 * 1024) {
+    throw new PlanPolicyError('PLAN_LIMIT_REACHED', 'Tệp vượt dung lượng cho phép của gói.', {
+      resource: 'uploadMb',
+      limit: definition.limits.uploadMb * 1024 * 1024,
+      used: 0,
+    });
+  }
+}
 
 /** Only server-generated destination paths may be passed here. Never accepts a client path. */
 export async function writePlanFile<T>(
@@ -57,4 +73,30 @@ export async function writePlanFile<T>(
     },
     { timeout: 30000 },
   );
+}
+
+/** Image-only ownership/cleanup wrapper; preserve legacy document/video write semantics. */
+export async function writeImagePlanFile(
+  db: PrismaClient,
+  organizationId: string,
+  destination: string,
+  buffer: Buffer,
+): Promise<void> {
+  // Own the new file exclusively before invoking the legacy quota transaction.
+  // EEXIST never reaches writePlanFile's cleanup and cannot remove another upload.
+  const handle = await open(destination, 'wx', 0o600);
+  try {
+    await writePlanFile(db, organizationId, destination, buffer.length, () =>
+      handle.writeFile(buffer),
+    );
+  } catch (error) {
+    await handle.close();
+    // Also covers COMMIT failures after the quota callback returned successfully.
+    await unlink(destination).catch((cleanupError: NodeJS.ErrnoException) => {
+      if (cleanupError.code !== 'ENOENT')
+        throw new Error('Upload cleanup failed', { cause: error });
+    });
+    throw error;
+  }
+  await handle.close();
 }

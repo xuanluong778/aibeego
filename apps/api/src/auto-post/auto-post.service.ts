@@ -33,6 +33,8 @@ import {
   resolveAutoPostUploadsRoot,
 } from './auto-post-media.util';
 import { assertUploadFile, randomStoredFilename } from '../common/uploads/upload-policy';
+import { prepareImageUpload } from '../common/uploads/prepare-image-upload';
+import { writeImagePlanFile } from '../common/uploads/plan-storage';
 import { withSignedUploadUrl } from '../common/uploads/upload-signed-url';
 import {
   canUseServerEnvFanpage,
@@ -142,7 +144,7 @@ export class AutoPostService {
     return rewriteAutoPostContent(this.openai, dto.mode, dto.caption, dto.cta);
   }
 
-  uploadMedia(
+  async uploadMedia(
     user: AuthUser,
     file?: { buffer: Buffer; mimetype?: string; originalname?: string; size?: number },
   ) {
@@ -150,11 +152,20 @@ export class AutoPostService {
     if (!file?.buffer?.length) {
       throw new BadRequestException('File upload rỗng');
     }
-    const { filename, ext } = randomStoredFilename(classified.originalName);
+    const isImage = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(classified.ext);
+    const image = isImage
+      ? await prepareImageUpload(this.prisma, user.organizationId, file, 'media', 'social')
+      : null;
+    const { filename, ext } = randomStoredFilename(image ? `image${image.ext}` : classified.originalName);
     const uploadsRoot = resolveAutoPostUploadsRoot();
     const orgDir = resolve(uploadsRoot, 'auto-post', user.organizationId);
     mkdirSync(orgDir, { recursive: true });
-    writeFileSync(resolve(orgDir, filename), file.buffer);
+    const destination = resolve(orgDir, filename);
+    if (image) {
+      await writeImagePlanFile(this.prisma, user.organizationId, destination, image.buffer);
+    } else {
+      writeFileSync(destination, file.buffer);
+    }
 
     const relPath = `/uploads/auto-post/${user.organizationId}/${filename}`;
     const appBase = (process.env.APP_URL || '').trim().replace(/\/$/, '');
@@ -167,7 +178,7 @@ export class AutoPostService {
       path: relPath,
       mediaType,
       filename: classified.originalName,
-      size: classified.size,
+      size: image?.sizeBytes ?? classified.size,
     };
   }
 
