@@ -11,6 +11,7 @@ import { SettingsConnectionsPanel } from '@/components/settings/settings-connect
 import { SettingsLanguagePanel } from '@/components/settings/settings-language-panel';
 import { SettingsSystemPanel } from '@/components/settings/settings-system-panel';
 import { SettingsAssignmentPanel } from '@/components/settings/settings-assignment-panel';
+import { SeoSettingsView } from '@/components/seo-settings/seo-settings-view';
 import { KnowledgeBasePage } from '@/components/knowledge-base/knowledge-base-page';
 import { ModuleHubRoute } from '@/components/module-hub/module-hub-route';
 import { useCurrentUser } from '@/hooks/use-auth';
@@ -56,6 +57,7 @@ export default function SettingsPage() {
             <>
               <TabsTrigger value="knowledge">{t('settings.tabs.knowledge')}</TabsTrigger>
               <TabsTrigger value="connections">{t('settings.tabs.connections')}</TabsTrigger>
+              <TabsTrigger value="websites">{t('settings.tabs.websites')}</TabsTrigger>
               <TabsTrigger value="api">{t('settings.tabs.api')}</TabsTrigger>
               <TabsTrigger value="system">{t('settings.tabs.system')}</TabsTrigger>
               <TabsTrigger value="assignment">{t('settings.tabs.assignment')}</TabsTrigger>
@@ -77,6 +79,10 @@ export default function SettingsPage() {
 
         <TabsContent value="connections" className="mt-2">
           <SettingsConnectionsPanel />
+        </TabsContent>
+
+        <TabsContent value="websites" className="mt-2">
+          <SeoSettingsView />
         </TabsContent>
 
         <TabsContent value="api" className="mt-2">

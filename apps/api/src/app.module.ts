@@ -42,6 +42,8 @@ import { CreditModule } from './credit/credit.module';
 import { PlatformAdminModule } from './platform-admin/platform-admin.module';
 import { AffiliateModule } from './affiliate/affiliate.module';
 import { VideoTranscriptionModule } from './video-transcription/video-transcription.module';
+import { SeoSettingsModule } from './seo-settings/seo-settings.module';
+import { ContentAiModule } from './content-ai/content-ai.module';
 import { MarketingAutopilotModule } from './marketing-autopilot/marketing-autopilot.module';
 import { FunnelBuilderModule } from './funnel-builder/funnel-builder.module';
 import { LandingPagesModule } from './landing-pages/landing-pages.module';
@@ -106,6 +108,8 @@ import { AssistantModule } from './assistant/assistant.module';
     PlatformAdminModule,
     AffiliateModule,
     VideoTranscriptionModule,
+    SeoSettingsModule,
+    ContentAiModule,
   ],
 })
 export class AppModule {}

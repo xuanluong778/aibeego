@@ -1,5 +1,3 @@
-import { planFanpageIds } from '@marketingspa/database';
-import { PlanPolicy } from '@marketingspa/database';
 import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -12,6 +10,8 @@ import {
   MessagingChannelAccountStatus,
   MessagingProviderKind,
   Prisma,
+  ACTIVATION_EVENT,
+  recordActivationEvent,
 } from '@marketingspa/database';
 import type { Queue } from 'bullmq';
 import { PrismaService } from '../prisma/prisma.service';
@@ -1161,61 +1161,42 @@ export class ChannelConnectionsService {
       throw new NotFoundException('Kết nối kênh không tồn tại');
     }
 
-    const row = await new PlanPolicy(this.prisma).resource(
-      params.organizationId,
-      params.channel === 'ZALO' ? 'zaloOas' : 'fanpages',
-      async (tx) => {
-        if (params.channel === 'MESSENGER') {
-          const ids = await planFanpageIds(tx, params.organizationId);
-          return ids.size - (ids.has(params.accountRef) ? 1 : 0);
-        }
-        return tx.messagingChannelConnection.count({
-          where: {
-            organizationId: params.organizationId,
-            channel: params.channel,
-            status: 'ACTIVE',
-          },
-        });
+    const row = await this.prisma.messagingChannelConnection.upsert({
+      where: {
+        organizationId_channel_accountRef: {
+          organizationId: params.organizationId,
+          channel: params.channel,
+          accountRef: params.accountRef,
+        },
       },
-      (tx) =>
-        tx.messagingChannelConnection.upsert({
-          where: {
-            organizationId_channel_accountRef: {
-              organizationId: params.organizationId,
-              channel: params.channel,
-              accountRef: params.accountRef,
-            },
-          },
-          create: {
-            organizationId: params.organizationId,
-            channel: params.channel,
-            providerKind: params.providerKind,
-            accountRef: params.accountRef,
-            displayName: validated.displayName ?? params.displayName,
-            encryptedCredentials: encrypted,
-            status: MessagingChannelAccountStatus.ACTIVE,
-            permissions: (validated.permissions ?? []) as Prisma.InputJsonValue,
-            tokenExpiresAt: validated.tokenExpiresAt,
-            lastTestedAt: new Date(),
-            lastSyncedAt: new Date(),
-            webhookSubscribed: params.webhookSubscribed ?? false,
-            metadata: metadata as Prisma.InputJsonValue,
-          },
-          update: {
-            displayName: validated.displayName ?? params.displayName,
-            encryptedCredentials: encrypted,
-            status: MessagingChannelAccountStatus.ACTIVE,
-            permissions: (validated.permissions ?? []) as Prisma.InputJsonValue,
-            tokenExpiresAt: validated.tokenExpiresAt,
-            lastTestedAt: new Date(),
-            lastSyncedAt: new Date(),
-            isPaused: false,
-            webhookSubscribed: params.webhookSubscribed ?? undefined,
-            metadata: metadata as Prisma.InputJsonValue,
-          },
-        }),
-      params.channel !== 'MESSENGER' && existingGlobal?.status === 'ACTIVE' ? 0 : 1,
-    );
+      create: {
+        organizationId: params.organizationId,
+        channel: params.channel,
+        providerKind: params.providerKind,
+        accountRef: params.accountRef,
+        displayName: validated.displayName ?? params.displayName,
+        encryptedCredentials: encrypted,
+        status: MessagingChannelAccountStatus.ACTIVE,
+        permissions: (validated.permissions ?? []) as Prisma.InputJsonValue,
+        tokenExpiresAt: validated.tokenExpiresAt,
+        lastTestedAt: new Date(),
+        lastSyncedAt: new Date(),
+        webhookSubscribed: params.webhookSubscribed ?? false,
+        metadata: metadata as Prisma.InputJsonValue,
+      },
+      update: {
+        displayName: validated.displayName ?? params.displayName,
+        encryptedCredentials: encrypted,
+        status: MessagingChannelAccountStatus.ACTIVE,
+        permissions: (validated.permissions ?? []) as Prisma.InputJsonValue,
+        tokenExpiresAt: validated.tokenExpiresAt,
+        lastTestedAt: new Date(),
+        lastSyncedAt: new Date(),
+        isPaused: false,
+        webhookSubscribed: params.webhookSubscribed ?? undefined,
+        metadata: metadata as Prisma.InputJsonValue,
+      },
+    });
 
     await this.audit.log({
       organizationId: params.organizationId,
@@ -1229,6 +1210,13 @@ export class ChannelConnectionsService {
         accountRef: params.accountRef,
       }) as Prisma.InputJsonValue,
     });
+
+    void recordActivationEvent(this.prisma, {
+      organizationId: params.organizationId,
+      eventType: ACTIVATION_EVENT.FIRST_CHANNEL_CONNECTED,
+      source: 'messaging.channel.connect',
+      metadata: { channel: params.channel, connectionId: row.id },
+    }).catch(() => undefined);
 
     return this.toPublic(row);
   }

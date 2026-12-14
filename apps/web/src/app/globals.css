@@ -5,6 +5,7 @@
 @import 'tailwindcss/utilities';
 @import '../styles/dark-theme-utilities.css';
 @import '../styles/dark-theme.css';
+@import '../styles/app-surfaces-3d.css';
 
 @layer base {
   :root {

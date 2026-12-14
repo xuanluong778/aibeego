@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageHeader } from '@/components/shared/page-header';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,31 +10,25 @@ import { AutoPostPublishPanel } from '@/components/content-auto-post/auto-post-p
 import { AutoPostSchedulePanel } from '@/components/content-auto-post/auto-post-schedule-panel';
 import { AutoPostChannelsPanel } from '@/components/content-auto-post/auto-post-channels-panel';
 import {
+  getContentAutoPostMenuDescription,
   CONTENT_AUTO_POST_TABS,
   buildContentAutoPostHref,
+  getContentAutoPostTabLabel,
   isContentAutoPostTab,
   legacyTabToContentAutoPostTab,
   resolveContentCreateSection,
   type ContentAutoPostTab,
 } from '@/lib/content-auto-post-routes';
-import { useT } from '@/i18n/i18n-provider';
+import { useFacebookReviewLocale } from '@/lib/facebook-review-locale';
 import type { ContentHistoryItem } from '@/types/content-marketing';
 
-const TAB_I18N: Record<ContentAutoPostTab, string> = {
-  create: 'facebookFlow.tabs.create',
-  library: 'facebookFlow.tabs.library',
-  'auto-post': 'facebookFlow.tabs.autoPost',
-  schedule: 'facebookFlow.tabs.schedule',
-  channels: 'facebookFlow.tabs.channels',
-};
-
-/** Chiều cao thanh tab (py-2 + trigger ~36px) — spacer tránh content bị che. */
-const CONTENT_TAB_BAR_H = 'h-12';
+/** Fallback spacer when bar not measured yet (single-row tab height). */
+const CONTENT_TAB_BAR_FALLBACK_PX = 48;
 
 export function ContentAutoPostShell() {
-  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const fbLocale = useFacebookReviewLocale();
   const tabParam = searchParams.get('tab');
   const sectionParam = searchParams.get('section');
   const activeTab: ContentAutoPostTab = isContentAutoPostTab(tabParam)
@@ -46,6 +40,8 @@ export function ContentAutoPostShell() {
   const [historyEditItem, setHistoryEditItem] = useState<ContentHistoryItem | null>(null);
   const [libraryRefreshKey, setLibraryRefreshKey] = useState(0);
   const [scheduleRefreshKey, setScheduleRefreshKey] = useState(0);
+  const tabBarRef = useRef<HTMLDivElement>(null);
+  const [tabBarHeight, setTabBarHeight] = useState(CONTENT_TAB_BAR_FALLBACK_PX);
 
   const setTab = useCallback(
     (tab: ContentAutoPostTab) => {
@@ -81,6 +77,23 @@ export function ContentAutoPostShell() {
     }
   }, [tabParam, activeTab, sectionParam, sectionInvalid, router]);
 
+  useLayoutEffect(() => {
+    const el = tabBarRef.current;
+    if (!el) return;
+    const measure = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      if (h > 0) setTabBarHeight(h);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
   const handleHistoryChange = useCallback(() => {
     setLibraryRefreshKey((k) => k + 1);
   }, []);
@@ -100,28 +113,31 @@ export function ContentAutoPostShell() {
         {/*
           fixed ngay dưới Topbar (h-14) theo viewport — không phụ thuộc sticky/main padding.
           lg:left-64 tránh đè sidebar.
+          Mobile: horizontal scroll (no wrap) to avoid overlap / wrong spacer height.
         */}
-        <div className="fixed inset-x-0 top-14 z-40 border-b border-white/10 bg-[#0A3D30] lg:left-64">
-          <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-2 text-white">
-            {CONTENT_AUTO_POST_TABS.map((tab) => (
+        <div
+          ref={tabBarRef}
+          className="fixed inset-x-0 top-14 z-40 border-b border-white/10 bg-[#0A3D30] lg:left-64"
+        >
+          <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto overscroll-x-contain rounded-none bg-transparent p-2 text-white [scrollbar-width:thin]">
+            {CONTENT_AUTO_POST_TABS.map((t) => (
               <TabsTrigger
-                key={tab.value}
-                value={tab.value}
-                className="rounded-md text-xs sm:text-sm data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
+                key={t.value}
+                value={t.value}
+                className="shrink-0 rounded-md px-2.5 text-xs sm:px-3 sm:text-sm data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
               >
-                {t(TAB_I18N[tab.value])}
+                {getContentAutoPostTabLabel(t.value, fbLocale)}
               </TabsTrigger>
             ))}
           </TabsList>
         </div>
 
-        {/* Spacer = chiều cao bar fixed để nội dung không bị che / không tạo khoảng hở ảo */}
-        <div className={CONTENT_TAB_BAR_H} aria-hidden />
+        <div style={{ height: tabBarHeight }} aria-hidden />
 
         <div className="mt-4 space-y-6">
           <PageHeader
-            title={t('facebookFlow.studioTitle')}
-            description={t('facebookFlow.studioDescription')}
+            title="Content Studio"
+            description={getContentAutoPostMenuDescription(fbLocale)}
             titleClassName="text-2xl font-bold tracking-tight text-[#F97316] sm:text-3xl"
           />
 

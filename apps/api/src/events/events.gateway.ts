@@ -43,6 +43,8 @@ export interface WsChatbotMessageNewPayload {
   visitorName?: string;
   pageName?: string;
   botId?: string;
+  channelRef?: string;
+  direction?: string;
 }
 
 /** Socket.IO gateway — realtime theo organization room (JWT bắt buộc) */

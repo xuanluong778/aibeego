@@ -62,6 +62,10 @@ export class CreateChatbotBotDto {
   @IsOptional()
   @IsEnum(ChatbotBotStatus)
   status?: ChatbotBotStatus;
+
+  @IsOptional()
+  @IsUUID()
+  knowledgeBaseId?: string | null;
 }
 
 export class UpdateChatbotBotDto {
@@ -105,6 +109,10 @@ export class UpdateChatbotBotDto {
   @IsOptional()
   @IsEnum(ChatbotBotStatus)
   status?: ChatbotBotStatus;
+
+  @IsOptional()
+  @IsUUID()
+  knowledgeBaseId?: string | null;
 }
 
 export class CreateKnowledgeSourceDto {
@@ -249,6 +257,15 @@ export class ConnectFacebookPageDto {
 
   @IsString()
   pageAccessToken!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  aiEnabled?: boolean;
+}
+
+export class AssignFacebookPageBotDto {
+  @IsUUID()
+  botId!: string;
 
   @IsOptional()
   @IsBoolean()

@@ -47,7 +47,7 @@ export async function workMemberUsage(
   const reservations = new Set(
     invitations.map((i) => workMemberIdentity(i.email)).filter((key) => !members.has(key)),
   );
-  const limit = plan.definition ? WORK_COLLABORATION_POLICY.members[plan.definition.tier] : null;
+  const limit = plan.subscription ? plan.workMembers : null;
   return {
     members,
     reservations,

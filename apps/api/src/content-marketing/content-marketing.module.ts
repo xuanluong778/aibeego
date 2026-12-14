@@ -6,9 +6,10 @@ import { OpinionVoiceProfileService } from './opinion-voice-profile.service';
 import { TeleprompterSourceService } from './teleprompter-source.service';
 import { AdUrlAnalyzeService } from './ad-url-analyze.service';
 import { PrismaModule } from '../prisma/prisma.module';
+import { ContentAdsStudioModule } from './content-ads-studio/studio.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, ContentAdsStudioModule],
   controllers: [ContentMarketingController],
   providers: [
     ContentMarketingService,

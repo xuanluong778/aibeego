@@ -3,7 +3,7 @@ import { Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import type { Queue } from 'bullmq';
 import { MessageChannel, MessagingProviderKind } from '@marketingspa/database';
-import { verifyZaloWebhookSignature } from '@marketingspa/shared';
+import { verifyZaloWebhookSignature, sanitizeBullJobId } from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { QueueEnqueueService } from '../common/services/queue-enqueue.service';
 import { MESSAGING_WEBHOOK_QUEUE } from '../queue/queue.constants';
@@ -23,13 +23,6 @@ export type MessagingWebhookJobData = {
 export class MessagingWebhookIngressService {
   private readonly logger = new Logger(MessagingWebhookIngressService.name);
   private chatbotPageHandler: ((payload: unknown) => void) | null = null;
-  private chatbotZaloHandler:
-    ((connectionId: string, organizationId: string, payload: unknown) => void) | null = null;
-  registerChatbotZaloHandler(
-    handler: (connectionId: string, organizationId: string, payload: unknown) => void,
-  ) {
-    this.chatbotZaloHandler = handler;
-  }
 
   constructor(
     private readonly prisma: PrismaService,
@@ -186,7 +179,6 @@ export class MessagingWebhookIngressService {
     const provider = this.providers.get(MessagingProviderKind.ZALO_OA);
     const events = provider.normalizeWebhook(payload, oaId);
     await this.enqueueEvents(connection, events, payload);
-    this.chatbotZaloHandler?.(connection.id, connection.organizationId, payload);
   }
 
   private async enqueueEvents(
@@ -231,7 +223,7 @@ export class MessagingWebhookIngressService {
       };
 
       await this.queueEnqueue.add(this.webhookQueue, 'process-webhook', jobData, {
-        jobId: `${connection.channel}:${eventKey}`.slice(0, 120),
+        jobId: sanitizeBullJobId(`${connection.channel}:${eventKey}`),
         removeOnComplete: 1000,
         removeOnFail: 5000,
       });

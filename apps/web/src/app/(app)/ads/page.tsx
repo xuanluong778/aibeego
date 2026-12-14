@@ -1,7 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { Suspense } from 'react';
 import { LoadingState } from '@/components/shared/page-state';
+import { StudioDraftInbox } from '@/components/content-marketing/content-ads-studio/studio-draft-inbox';
 
 const AiAdsManagerPage = dynamic(
   () =>
@@ -12,5 +14,12 @@ const AiAdsManagerPage = dynamic(
 );
 
 export default function AdsPage() {
-  return <AiAdsManagerPage />;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <StudioDraftInbox />
+      </Suspense>
+      <AiAdsManagerPage />
+    </>
+  );
 }

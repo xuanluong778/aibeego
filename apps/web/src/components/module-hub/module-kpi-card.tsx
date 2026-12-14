@@ -7,7 +7,9 @@ import type { ModuleHubKpi } from '@/config/module-hubs';
 export function ModuleKpiCard({ kpi, className }: { kpi: ModuleHubKpi; className?: string }) {
   const t = useT();
   return (
-    <div className={cn('rounded-xl border border-white/10 bg-white/5 p-4', className)}>
+    <div
+      className={cn('ui-surface-3d rounded-xl border border-white/10 bg-white/5 p-4', className)}
+    >
       <p className="text-xs text-white/60">{t(kpi.labelKey)}</p>
       <p className="mt-1 text-xl font-semibold tracking-tight text-white">{kpi.value}</p>
       {kpi.hintKey ? <p className="mt-1 text-[11px] text-white/45">{t(kpi.hintKey)}</p> : null}

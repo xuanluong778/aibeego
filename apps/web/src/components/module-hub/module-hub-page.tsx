@@ -35,7 +35,7 @@ export function ModuleHubPage({
   const Icon = hub.icon;
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="ui-module-hub-3d space-y-8 pb-10">
       <PageHeader title={t(hub.titleKey)} description={t(hub.descriptionKey)}>
         <div className="flex flex-wrap items-center gap-2">
           <div className="hidden h-10 w-10 items-center justify-center rounded-xl bg-[#0A3D30] ring-1 ring-white/15 sm:flex">
@@ -57,7 +57,7 @@ export function ModuleHubPage({
             description={t('moduleHub.emptyFeaturesDesc')}
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="ui-feature-grid-3d grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {hub.features.map((f) => (
               <ModuleFeatureCard
                 key={`${f.titleKey}-${f.href}`}

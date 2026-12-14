@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -8,6 +9,7 @@ import {
 } from './auto-post-meta-pages.util';
 import {
   resolveAutoPostMetaScopes,
+  resolveFanpageOAuthUseConfigId,
   resolveMetaAppId,
   resolveMetaAppSecret,
   resolveMetaLoginConfigId,
@@ -16,7 +18,7 @@ import {
   assertAutoPostMetaOAuthConfig,
   resolveAutoPostOAuthRedirectUri,
 } from './assert-auto-post-meta-oauth';
-import { normalizePublishMedia } from './auto-post-media.util';
+import { normalizePublishMedia, resolveLocalAutoPostUploadFile } from './auto-post-media.util';
 import {
   formatMetaGraphErrorTechnical,
   formatMetaGraphErrorUserFacing,
@@ -51,7 +53,7 @@ export class AutoPostMetaService {
 
   get appId(): string {
     const id = resolveMetaAppId((k) => this.env(k));
-    if (!id) throw new Error('META_APP_ID / FACEBOOK_APP_ID chưa cấu hình');
+    if (!id) throw new Error('META_APP_ID chưa cấu hình');
     return id;
   }
 
@@ -69,7 +71,7 @@ export class AutoPostMetaService {
     return resolveAutoPostOAuthRedirectUri((k) => this.env(k));
   }
 
-  /** Fail-fast App ID / config_id / redirect Ai Bee Go trước khi build OAuth URL. */
+  /** Fail-fast App ID / config_id / redirect MarketingAutoAZ trước khi build OAuth URL. */
   assertProductionOAuthConfig(): {
     appId: string;
     loginConfigId: string;
@@ -83,12 +85,10 @@ export class AutoPostMetaService {
   }
 
   /**
-   * Facebook Login for Business (app Business) — chỉ dùng config_id.
-   * Không truyền scope=pages_* kèm config_id: Meta sẽ báo "Invalid Scopes".
-   * Quyền Pages phải khai trong Login Configuration trên Meta Developer.
-   * Standard Login (không có config_id) vẫn dùng scope như cũ.
+   * Fanpage OAuth URL. Reviewers and customers use this same Login for Business flow.
+   * META_FANPAGE_OAUTH_USE_CONFIG_ID=false is the only opt-out.
    */
-  buildOAuthUrl(state: string): string {
+  buildOAuthUrl(state: string, options?: { useConfigId?: boolean }): string {
     const asserted = this.assertProductionOAuthConfig();
     const params = new URLSearchParams({
       client_id: asserted.appId,
@@ -100,8 +100,10 @@ export class AutoPostMetaService {
       return_scopes: 'true',
     });
 
+    const useConfigId = options?.useConfigId ?? resolveFanpageOAuthUseConfigId((k) => this.env(k));
     const configId = asserted.loginConfigId || this.loginConfigId;
-    if (configId) {
+
+    if (useConfigId && configId) {
       params.set('config_id', configId);
       const overrideDefault =
         (this.env('META_LOGIN_OVERRIDE_DEFAULT_RESPONSE_TYPE') ?? '').trim().toLowerCase() ===
@@ -109,8 +111,6 @@ export class AutoPostMetaService {
       if (overrideDefault) {
         params.set('override_default_response_type', 'true');
       }
-      // Mặc định KHÔNG append scope khi có config_id (tránh Invalid Scopes).
-      // Chỉ bật META_OAUTH_APPEND_SCOPES=true nếu Configuration là loại hỗ trợ thêm scope.
       const appendScopes =
         (this.env('META_OAUTH_APPEND_SCOPES') ?? 'false').trim().toLowerCase() === 'true';
       if (appendScopes) {
@@ -256,23 +256,77 @@ export class AutoPostMetaService {
       this.logger.log(`publish media normalize: ${media.note}`);
     }
 
-    let published: MetaPublishResult;
-    if (media.imageUrl) {
-      const params = new URLSearchParams({
-        url: media.imageUrl,
-        caption: payload.message,
-        published: 'true',
-        access_token: pageAccessToken,
-      });
-      const res = await fetch(
-        `https://graph.facebook.com/${this.apiVersion}/${pageId}/photos?${params.toString()}`,
-        { method: 'POST' },
+    if (media.videoUrl) {
+      const localVideo = resolveLocalAutoPostUploadFile(media.videoUrl);
+      let res: Response;
+      if (localVideo) {
+        const buf = readFileSync(localVideo.absPath);
+        const form = new FormData();
+        form.append('source', new Blob([buf], { type: localVideo.mimeType }), localVideo.filename);
+        form.append('description', payload.message);
+        form.append('published', 'true');
+        form.append('access_token', pageAccessToken);
+        res = await fetch(`https://graph-video.facebook.com/${this.apiVersion}/${pageId}/videos`, {
+          method: 'POST',
+          body: form,
+        });
+      } else {
+        const params = new URLSearchParams({
+          file_url: media.videoUrl,
+          description: payload.message,
+          published: 'true',
+          access_token: pageAccessToken,
+        });
+        res = await fetch(
+          `https://graph.facebook.com/${this.apiVersion}/${pageId}/videos?${params.toString()}`,
+          { method: 'POST' },
+        );
+      }
+      const published = await this.parsePublishResponse(res);
+      const permalinkUrl = await this.verifyVideoAndPermalink(
+        pageId,
+        published.id,
+        pageAccessToken,
       );
+      return { id: published.id, permalinkUrl };
+    }
+
+    let published: MetaPublishResult & { post_id?: string };
+    if (media.imageUrl) {
+      const localImage = resolveLocalAutoPostUploadFile(media.imageUrl);
+      let res: Response;
+      if (localImage) {
+        const buf = readFileSync(localImage.absPath);
+        const form = new FormData();
+        form.append('source', new Blob([buf], { type: localImage.mimeType }), localImage.filename);
+        form.append('caption', payload.message);
+        form.append('published', 'true');
+        form.append('access_token', pageAccessToken);
+        res = await fetch(`https://graph.facebook.com/${this.apiVersion}/${pageId}/photos`, {
+          method: 'POST',
+          body: form,
+        });
+      } else {
+        const params = new URLSearchParams({
+          url: media.imageUrl,
+          caption: payload.message,
+          published: 'true',
+          access_token: pageAccessToken,
+        });
+        res = await fetch(
+          `https://graph.facebook.com/${this.apiVersion}/${pageId}/photos?${params.toString()}`,
+          { method: 'POST' },
+        );
+      }
       published = await this.parsePublishResponse(res);
+      const timelineId = published.post_id || published.id;
+      await this.assertPostOnPageTimeline(pageId, pageAccessToken, timelineId);
+      const permalinkUrl = await this.fetchPostPermalink(timelineId, pageAccessToken);
+      return { id: timelineId, permalinkUrl };
     } else {
-      const body: Record<string, string> = {
+      const body: Record<string, string | boolean> = {
         message: payload.message,
-        published: 'true',
+        published: true,
         access_token: pageAccessToken,
       };
       if (media.linkUrl) {
@@ -287,8 +341,72 @@ export class AutoPostMetaService {
       published = await this.parsePublishResponse(res);
     }
 
+    await this.assertPostOnPageTimeline(pageId, pageAccessToken, published.id);
     const permalinkUrl = await this.fetchPostPermalink(published.id, pageAccessToken);
-    return { ...published, permalinkUrl };
+    return { id: published.id, permalinkUrl };
+  }
+
+  private async verifyVideoAndPermalink(
+    pageId: string,
+    videoId: string,
+    pageAccessToken: string,
+  ): Promise<string | null> {
+    try {
+      const url =
+        `https://graph.facebook.com/${this.apiVersion}/${encodeURIComponent(videoId)}` +
+        `?fields=id,permalink_url,status` +
+        `&access_token=${encodeURIComponent(pageAccessToken)}`;
+      const res = await fetch(url);
+      const body = (await res.json()) as {
+        id?: string;
+        permalink_url?: string;
+        status?: { video_status?: string };
+        error?: { message?: string };
+      };
+      if (res.ok && !body.error) {
+        if (body.status?.video_status === 'error') {
+          throw new Error('Meta báo lỗi khi xử lý video đăng lên Fanpage');
+        }
+        const raw = body.permalink_url?.trim();
+        if (raw) {
+          return raw.startsWith('/') ? `https://www.facebook.com${raw}` : raw;
+        }
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('xử lý video')) throw err;
+      this.logger.warn(
+        `verifyVideoAndPermalink fallback for ${videoId}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+    return `https://www.facebook.com/${pageId}/videos/${videoId}`;
+  }
+
+  /**
+   * Graph có thể trả post id + permalink nhưng bài không nằm trên timeline Fanpage
+   * (is_published=false / không có trong published_posts). Fail sớm thay vì báo thành công.
+   */
+  private async assertPostOnPageTimeline(
+    pageId: string,
+    pageAccessToken: string,
+    postId: string,
+  ): Promise<void> {
+    const sinceUnix = Math.floor(Date.now() / 1000) - 120;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const ids = await this.listPublishedPostIds(pageId, pageAccessToken, sinceUnix);
+      if (ids?.has(postId)) return;
+      if (ids === null) {
+        this.logger.warn(
+          `assertPostOnPageTimeline: published_posts unavailable for ${pageId}, skip verify`,
+        );
+        return;
+      }
+      if (attempt < 3) {
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    }
+    throw new Error(
+      'Meta đã tạo bài nhưng không thấy trên timeline Fanpage (published_posts). Thử lại hoặc kiểm tra Page trên Facebook.',
+    );
   }
 
   /** Lấy permalink công khai — page id trên URL thường khác Graph page id. */
@@ -314,7 +432,7 @@ export class AutoPostMetaService {
         return null;
       }
       if (body.is_published === false) {
-        this.logger.warn(`Meta post ${postId} is_published=false`);
+        throw new Error('Meta post is_published=false — bài không hiển thị trên timeline Fanpage');
       }
       return body.permalink_url?.trim() || null;
     } catch (err) {
@@ -365,6 +483,16 @@ export class AutoPostMetaService {
       if (code === 190) return 'unknown';
       // Rate limit
       if (code === 4 || code === 17 || code === 32 || res.status === 429) return 'unknown';
+      // Code 10 mơ hồ — thiếu quyền ≠ bài đã xóa
+      if (
+        code === 10 &&
+        (msg.includes('permission') ||
+          msg.includes('pages_read_engagement') ||
+          msg.includes('page public content access') ||
+          msg.includes('reviewable feature'))
+      ) {
+        return 'unknown';
+      }
 
       if (
         code === 10 ||
@@ -466,8 +594,11 @@ export class AutoPostMetaService {
     return res.data;
   }
 
-  private async parsePublishResponse(res: Response): Promise<MetaPublishResult> {
+  private async parsePublishResponse(
+    res: Response,
+  ): Promise<MetaPublishResult & { post_id?: string }> {
     const body = (await res.json()) as MetaPublishResult & {
+      post_id?: string;
       error?: MetaGraphErrorShape;
     };
     if (!res.ok || body.error) {
@@ -478,7 +609,7 @@ export class AutoPostMetaService {
       throw new Error(user === tech ? user : `${user} (${tech})`);
     }
     if (!body.id) throw new Error('Meta không trả về post id');
-    return { id: body.id };
+    return { id: body.id, post_id: body.post_id };
   }
 
   private async getJson<T>(url: string, accessToken?: string): Promise<T> {

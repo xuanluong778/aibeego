@@ -22,15 +22,18 @@ export function AiMarketingPostPicker({
   onSelect,
   className,
   emptyMessage,
+  locale: localeProp,
 }: {
   items: ContentHistoryItem[];
   selectedId?: string;
   onSelect: (payload: AiMarketingPostPayload) => void;
   className?: string;
   emptyMessage?: string;
+  locale?: 'vi' | 'en';
 }) {
   const t = useT();
-  const { locale } = useI18n();
+  const { locale: contextLocale } = useI18n();
+  const locale = localeProp ?? contextLocale;
   if (items.length === 0) {
     return (
       <div className={cn('rounded-xl border border-dashed p-8 text-center space-y-3', className)}>

@@ -27,3 +27,12 @@ Four `image-<api|worker|web|migrate>-smoke` suites each run one packaging check 
 `proxy-chain` runs three real Express HTTP regressions on isolated loopback sockets. It verifies default one-hop compatibility, the two-hop K3s client IP and rejection of spoofed prefixes/invalid hop configuration. Finally each fixture listener is closed and checked; no business DB is used.
 
 Linux image smoke also mounts a run-owned 0755 directory owned by the non-root CI runner, then checks exact fixture write/read/delete with API/Worker capabilities matching K3s. Finally it removes and verifies both the container and temporary directory. This never writes website uploads.
+
+
+## Đồng bộ source ứng dụng ngày 14/12/2026
+
+Test Lab của checkout phát hành dùng TEST_LAB_PORT=4334. Các adapter source: admin-gifts-contract (15), policy (16), credit (18), integrated (41), build (3), UI (15), maz152-quota (15), studio-final-regression (60) và studio-stage-10 (15). Bộ tích hợp lặp các API contract; không cộng lượt chạy thành các case nghiệp vụ độc lập. PostgreSQL/Redis và dữ liệu test cô lập; provider/login/UI API là fixture, không ghi website. Các bộ Docker fixture cần image aibeego9999-build:20261203-92e05e9 có sẵn.
+
+Image smoke CI kiểm thêm route Content SEO compiled, ffmpeg/ffprobe trong API, SHA-256 plugin được build từ source cùng checkout, và checksum từng migration SQL thật trong image; không chỉ kiểm tra tên thư mục migration. Build API/Worker/Web thật do Dockerfile chạy trong pipeline. Các bộ source này không thay thế kiểm thử toàn bộ 688 case thiết kế hoặc E2E provider thật.
+
+Historical studio-stage-10 run 4929acba1a2c remains FAILED: 14 functional cases PASS; one raw checksum case differs only by CRLF/LF in eight legacy files. Original baseline hash 416975dcb05aa7699d0b8ede04feb56397744c546dc9d3bbaab15c2c2a361243 is preserved. Those eight workspace originals match the historical hashes, and normalized content matches the release. No oracle or checksum was replaced to obtain PASS. This historical suite needs its original local baseline and is not selected by default.

@@ -28,6 +28,8 @@ export interface AuthUser {
   };
   /** Preferred UI locale from `/auth/me`; sync via PATCH `/auth/locale`. */
   uiLocale?: 'vi' | 'en' | null;
+  /** Server-driven flag locking reviewer UI locale. */
+  forceUiLocale?: boolean;
 }
 
 export interface AuthResponse {

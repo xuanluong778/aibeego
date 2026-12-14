@@ -13,6 +13,7 @@ import {
   UpdateRagKbDto,
 } from './dto/rag-kb.dto';
 import { formatRagForPrompt, type RagPromptMode } from './rag-prompt.util';
+import { type KnowledgeChunk, ragHitToKnowledgeChunk } from './knowledge-chunk.types';
 import {
   CrawlFetchError,
   CrawlValidationError,
@@ -306,6 +307,43 @@ export class RagKbService {
     if (!doc) throw new NotFoundException('Không tìm thấy tài liệu');
     await this.prisma.ragKbDocument.delete({ where: { id: docId } });
     return this.get(organizationId, kbId);
+  }
+
+  async searchAsKnowledgeChunks(
+    organizationId: string,
+    params: { query: string; knowledgeBaseId: string; limit?: number },
+  ): Promise<KnowledgeChunk[]> {
+    const kb = await this.findKbOrThrow(organizationId, params.knowledgeBaseId);
+    const hits = await this.retrieval.search(organizationId, params.query, params.knowledgeBaseId);
+    const top = hits.slice(0, params.limit ?? 5);
+    return top.map((h) =>
+      ragHitToKnowledgeChunk({
+        knowledgeBaseId: h.knowledgeBaseId,
+        knowledgeBaseName: kb.name,
+        documentId: h.documentId,
+        title: h.title,
+        score: h.score,
+        excerpt: h.content,
+        fullContent: h.content,
+      }),
+    );
+  }
+
+  forBot(
+    organizationId: string,
+    botId: string,
+    text: string,
+    history: Array<{ role: string; message: string }> = [],
+  ) {
+    return this.retrieval.forBot(organizationId, botId, text, history);
+  }
+
+  isRetrievalCurrent(
+    organizationId: string,
+    botId: string,
+    packet: Parameters<RagRetrievalService['isCurrent']>[2],
+  ) {
+    return this.retrieval.isCurrent(organizationId, botId, packet);
   }
 
   async search(organizationId: string, dto: RagKbSearchDto) {

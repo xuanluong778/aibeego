@@ -5,7 +5,9 @@ WORKDIR /app
 ENV NODE_ENV=development
 
 FROM base AS builder
+RUN apk add --no-cache python3
 COPY . .
+RUN python3 scripts/build-maz-seo-plugin.py
 RUN pnpm install --frozen-lockfile
 RUN pnpm exec prisma generate --schema=packages/database/prisma/schema.prisma
 RUN pnpm --filter @marketingspa/shared build
@@ -21,9 +23,10 @@ RUN set -e; \
     cp -a "$(dirname "$src")" "$dest"
 
 FROM node:20-alpine AS runner
-RUN apk add --no-cache openssl libc6-compat
+RUN apk add --no-cache openssl libc6-compat ffmpeg
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=builder /prod/api/ ./
+COPY --from=builder /app/apps/api/assets ./assets
 EXPOSE 4000
 CMD ["node", "dist/main.js"]

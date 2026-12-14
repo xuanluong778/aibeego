@@ -11,11 +11,14 @@ if (!['api', 'worker', 'web', 'migrate'].includes(component)) throw Error('Inval
 const id = process.argv[2];
 if (!/^[a-f0-9]{12}$/.test(id)) throw Error('Invalid run ID');
 const name = `aibeego-image-smoke-${id}`;
+const crypto = require('node:crypto');
+const pluginManifest = component === 'api' ? JSON.parse(fs.readFileSync(path.join(root, 'tmp/maz-seo-release/1.5.2/manifest.json'), 'utf8')) : null;
+const migrationChecksums = Object.fromEntries(fs.readdirSync(path.join(root, 'packages/database/prisma/migrations'), {withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>{const file=path.join(root,'packages/database/prisma/migrations',x.name,'migration.sql');return [x.name,crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')];}));
 const expected = {
-  api: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, legacyMediaWritable: true },
+  api: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, legacyMediaWritable: true, mediaTools: true, pluginSha256: pluginManifest?.sha256 },
   worker: { generatedClient: true, engineLoaded: true, databaseUnavailable: true, legacyMediaWritable: true, mediaTools: true, backupTools: true, backupScript: true },
-  web: { serverSyntax: true, staticAssets: true, publicAssets: true },
-  migrate: { cliVersion: '6.19.3', schema: true, migrations: true },
+  web: { serverSyntax: true, staticAssets: true, publicAssets: true, contentSeoRoute: true },
+  migrate: { cliVersion: '6.19.3', schema: true, migrations: true, migrationChecksums },
 }[component];
 const databaseProbe = `
 const { prisma } = require('@marketingspa/database');
@@ -25,6 +28,11 @@ mediaFs.writeFileSync('/probe-media/fixture.txt','isolated-upload-fixture');
 if(mediaFs.readFileSync('/probe-media/fixture.txt','utf8')!=='isolated-upload-fixture')throw Error('Fixture bytes mismatch');
 mediaFs.unlinkSync('/probe-media/fixture.txt');
 extra.legacyMediaWritable=true;
+${component === 'api' ? `
+const cp=require('node:child_process'),fs=require('node:fs');
+for(const bin of ['ffmpeg','ffprobe'])cp.execFileSync(bin,['-version'],{stdio:'pipe'});
+extra.mediaTools=true;
+extra.pluginSha256=require('node:crypto').createHash('sha256').update(fs.readFileSync('/app/assets/maz-seo.zip')).digest('hex');` : ''}
 ${component === 'worker' ? `
 const cp=require('node:child_process'),fs=require('node:fs');
 for(const [name,args] of [['ffmpeg',['-version']],['ffprobe',['-version']],['yt-dlp',['--version']],['bash',['--version']],['pg_dump',['--version']],['ssh',['-V']],['curl',['--version']]])cp.execFileSync(name,args,{stdio:'pipe'});
@@ -42,12 +50,16 @@ const scripts = {
   web: `const fs=require('node:fs'),cp=require('node:child_process');
 cp.execFileSync(process.execPath,['--check','apps/web/server.js']);
 if(!fs.statSync('apps/web/.next/static').isDirectory()||!fs.statSync('apps/web/public').isDirectory())throw Error('Missing assets');
-console.log(JSON.stringify({serverSyntax:true,staticAssets:true,publicAssets:true}));`,
+const routes=JSON.parse(fs.readFileSync('apps/web/.next/server/app-paths-manifest.json','utf8'));
+if(!routes['/(app)/content-seo/page'])throw Error('Content SEO page absent from compiled release');
+console.log(JSON.stringify({serverSyntax:true,staticAssets:true,publicAssets:true,contentSeoRoute:true}));`,
   migrate: `const fs=require('node:fs'),cp=require('node:child_process');
 const version=cp.execFileSync('prisma',['--version'],{encoding:'utf8'});
 if(!/^prisma\\s*:\\s*6\\.19\\.3\\s*$/m.test(version))throw Error('Unexpected Prisma CLI version');
 if(!fs.statSync('/migration/schema.prisma').isFile()||!fs.readdirSync('/migration/migrations').some(x=>x!=='migration_lock.toml'))throw Error('Missing migration inputs');
-console.log(JSON.stringify({cliVersion:'6.19.3',schema:true,migrations:true}));`,
+const crypto=require('node:crypto');
+const migrationChecksums=Object.fromEntries(fs.readdirSync('/migration/migrations',{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>[x.name,crypto.createHash('sha256').update(fs.readFileSync('/migration/migrations/'+x.name+'/migration.sql')).digest('hex')]));
+console.log(JSON.stringify({cliVersion:'6.19.3',schema:true,migrations:true,migrationChecksums}));`,
 };
 function docker(args, timeout = 45000) {
   const r = cp.spawnSync('docker', args, { cwd: root, encoding: 'utf8', timeout, windowsHide: true });

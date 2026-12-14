@@ -77,22 +77,22 @@ export function ContentCreatePanel({
         onValueChange={(v) => setInnerTab(v as StudioInnerTab)}
         className="space-y-6"
       >
-        <TabsList className="grid w-full max-w-2xl grid-cols-3 bg-white/15 text-white">
+        <TabsList className="flex h-auto w-full max-w-2xl flex-nowrap justify-start gap-1 overflow-x-auto overscroll-x-contain bg-white/15 text-white [scrollbar-width:thin] sm:grid sm:grid-cols-3 sm:overflow-visible">
           <TabsTrigger
             value="ad"
-            className="data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
+            className="shrink-0 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
           >
             Quảng cáo bán hàng
           </TabsTrigger>
           <TabsTrigger
             value="advanced"
-            className="data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
+            className="shrink-0 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
           >
             Viết bài nâng cao
           </TabsTrigger>
           <TabsTrigger
             value="personal"
-            className="data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
+            className="shrink-0 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
           >
             Xây dựng thương hiệu
           </TabsTrigger>

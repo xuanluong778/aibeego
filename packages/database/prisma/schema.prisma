@@ -730,6 +730,10 @@ enum MessagingIdentityLinkSource {
 
 /// Spa / tenant
 model Organization {
+  giftGrants OrganizationGiftGrant[]
+  giftPreviews OrganizationGiftPreview[]
+  giftCreditPeriods OrganizationGiftCreditPeriod[]
+  giftCreditAnchor OrganizationGiftCreditAnchor?
   workWorkspaceSettings WorkWorkspaceSettings?
   workReports WorkReport[]
   workReportSchedules WorkReportSchedule[]
@@ -1131,6 +1135,17 @@ model User {
   assistantAuditLogs         AssistantAuditLog[]
   googleAdsCampaignDraftsCreated GoogleAdsCampaignDraft[] @relation("GoogleAdsCampaignDraftAuthor")
   googleAdsCampaignDraftsApproved GoogleAdsCampaignDraft[] @relation("GoogleAdsCampaignDraftApprover")
+  contentAiProjects               ContentAiProject[]
+  contentAiGenerationJobs         ContentAiGenerationJob[]
+  contentAiPublishSchedules       ContentAiPublishSchedule[]
+  contentAiAutoUpdateSnapshots    ContentAiAutoUpdateSnapshot[]
+  seoPublishingSites              SeoPublishingSite[]
+  seoUserApiKeys                  SeoUserApiKey[]
+  seoAiProviderPref               SeoAiProviderPref?
+  seoAiKnowledgeBases             SeoAiKnowledgeBase[]
+  seoAiKnowledgeDocuments         SeoAiKnowledgeDocument[]
+  seoUserSetting                  SeoUserSetting?
+  contentAiWritingSkills          ContentAiWritingSkill[]
 }
 
 /// Idempotency cho thao tác admin (tặng thời gian, …) — chống double-submit
@@ -4722,6 +4737,7 @@ model ChatbotConversation {
   lastUserMessageAt DateTime?                 @map("last_user_message_at")
   /// Nhân viên đã đánh dấu đọc trong inbox (không gửi Meta)
   staffReadAt       DateTime?                 @map("staff_read_at")
+  conversationState Json?                     @map("conversation_state")
   createdAt         DateTime                  @default(now()) @map("created_at")
   updatedAt         DateTime                  @updatedAt @map("updated_at")
 
@@ -7812,4 +7828,353 @@ model AccountResourceLease {
  @@index([userId,createdAt])
  @@index([userId,endedAt,expiresAt])
  @@map("account_resource_leases")
+}
+
+// =============================================================================
+// Content SEO & WordPress Publishing Settings (ported from SiteAuto Content AI)
+// =============================================================================
+
+model ContentAiProject {
+  id                 String    @id @default(uuid())
+  userId             String    @map("user_id")
+  title              String    @default("") @db.VarChar(500)
+  slug               String?   @db.VarChar(500)
+  primaryKeyword     String    @map("primary_keyword") @db.VarChar(500)
+  primaryKeywordNorm String    @default("") @map("primary_keyword_norm") @db.VarChar(500)
+  secondaryKeywords  String?   @map("secondary_keywords") @db.Text
+  metaDescription    String?   @map("meta_description") @db.Text
+  tags               String?   @db.Text
+  targetWebsite      String?   @map("target_website") @db.VarChar(2000)
+  targetWebsiteNorm  String    @default("") @map("target_website_norm") @db.VarChar(255)
+  brandName          String?   @map("brand_name") @db.VarChar(255)
+  competitorUrl      String?   @map("competitor_url") @db.VarChar(2000)
+  outlineContent     String?   @map("outline_content") @db.Text
+  content            String    @default("") @db.Text
+  targetWordCount    Int       @default(1000) @map("target_word_count")
+  actualWordCount    Int       @default(0) @map("actual_word_count")
+  wordCountMode      String    @default("1000") @map("word_count_mode") @db.VarChar(32)
+  llmProvider        String    @default("auto") @map("llm_provider") @db.VarChar(64)
+  wpCategoryId       String?   @map("wp_category_id") @db.VarChar(128)
+  wpCategoryName     String?   @map("wp_category_name") @db.VarChar(255)
+  featuredImageUrl   String?   @map("featured_image_url") @db.VarChar(2000)
+  status             String    @default("draft") @db.VarChar(32)
+  mode               String    @default("single") @db.VarChar(32)
+  batchId            String?   @map("batch_id") @db.VarChar(64)
+  seoScore           Int?      @map("seo_score")
+  seoAnalysisJson    Json?     @map("seo_analysis_json")
+  payloadJson        Json?     @map("payload_json")
+  wpPostId           Int?      @map("wp_post_id")
+  wpPostUrl          String?   @map("wp_post_url") @db.VarChar(2000)
+  publishedAt        DateTime? @map("published_at")
+  deletedAt          DateTime? @map("deleted_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  user      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedules ContentAiPublishSchedule[]
+
+  @@index([userId, deletedAt, updatedAt])
+  @@index([userId, primaryKeywordNorm])
+  @@index([userId, targetWebsiteNorm])
+  @@index([batchId])
+  @@map("content_ai_projects")
+}
+
+model ContentAiGenerationJob {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  projectId      String?   @map("project_id")
+  jobType        String    @default("single_write") @map("job_type") @db.VarChar(64)
+  state          String    @default("queued") @db.VarChar(24)
+  progress       Int       @default(0)
+  message        String    @default("") @db.VarChar(500)
+  requestPayload Json?     @map("request_payload")
+  resultPayload  Json?     @map("result_payload")
+  error          String?   @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  startedAt      DateTime? @map("started_at")
+  completedAt    DateTime? @map("completed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, state, createdAt])
+  @@index([projectId])
+  @@map("content_ai_generation_jobs")
+}
+
+model ContentAiPublishSchedule {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  projectId        String    @map("project_id")
+  publishingSiteId String?   @map("publishing_site_id")
+  wpCategoryId     String?   @map("wp_category_id") @db.VarChar(128)
+  postStatus       String    @default("publish") @map("post_status") @db.VarChar(32)
+  scheduledAt      DateTime  @map("scheduled_at")
+  status           String    @default("scheduled") @db.VarChar(32)
+  wpPostId         Int?      @map("wp_post_id")
+  wpPostUrl        String?   @map("wp_post_url") @db.VarChar(2000)
+  errorMessage     String?   @map("error_message") @db.Text
+  publishedAt      DateTime? @map("published_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project        ContentAiProject   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  publishingSite SeoPublishingSite? @relation(fields: [publishingSiteId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status, scheduledAt])
+  @@map("content_ai_publish_schedules")
+}
+
+model ContentAiAutoUpdateSnapshot {
+  id               String   @id @default(uuid())
+  userId           String   @map("user_id")
+  publishingSiteId String?  @map("publishing_site_id")
+  postUrl          String   @map("post_url") @db.VarChar(2000)
+  wpPostId         Int?     @map("wp_post_id")
+  title            String   @db.VarChar(500)
+  originalHtml     String   @map("original_html") @db.Text
+  updatedHtml      String?  @map("updated_html") @db.Text
+  seoScoreBefore   Int?     @map("seo_score_before")
+  seoScoreAfter    Int?     @map("seo_score_after")
+  status           String   @default("snapshot") @db.VarChar(32)
+  metaJson         Json?    @map("meta_json")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("content_ai_auto_update_snapshots")
+}
+
+model SeoPublishingSite {
+  id                  String    @id @default(uuid())
+  userId              String    @map("user_id")
+  name                String    @db.VarChar(255)
+  platform            String    @default("wordpress") @db.VarChar(32)
+  siteUrl             String    @map("site_url") @db.VarChar(2000)
+  siteUrlNorm         String    @map("site_url_norm") @db.VarChar(255)
+  username            String?   @db.VarChar(255)
+  credentialEncrypted String    @map("credential_encrypted") @db.Text
+  status              String    @default("connected") @db.VarChar(32)
+  categoriesJson      Json?     @map("categories_json")
+  lastTestedAt        DateTime? @map("last_tested_at")
+  lastTestMessage     String?   @map("last_test_message") @db.VarChar(1000)
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  user      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedules ContentAiPublishSchedule[]
+
+  @@index([userId, siteUrlNorm])
+  @@map("seo_publishing_sites")
+}
+
+model SeoUserApiKey {
+  id                String    @id @default(uuid())
+  userId            String    @map("user_id")
+  name              String    @db.VarChar(255)
+  provider          String    @db.VarChar(64)
+  keyEncrypted      String    @map("key_encrypted") @db.Text
+  keyMasked         String    @map("key_masked") @db.VarChar(64)
+  dailyLimit        Int?      @map("daily_limit")
+  priority          Int       @default(10)
+  enabled           Boolean   @default(true)
+  status            String    @default("active") @db.VarChar(32)
+  lastVerifiedAt    DateTime? @map("last_verified_at")
+  lastVerifyMessage String?   @map("last_verify_message") @db.VarChar(500)
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, provider, enabled])
+  @@map("seo_user_api_keys")
+}
+
+model SeoAiProviderPref {
+  id                 String   @id @default(uuid())
+  userId             String   @unique @map("user_id")
+  pipelineMultiModel Boolean  @default(false) @map("pipeline_multi_model")
+  defaultProvider    String   @default("auto") @map("default_provider") @db.VarChar(64)
+  prefsJson          Json?    @map("prefs_json")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("seo_ai_provider_prefs")
+}
+
+model SeoAiKnowledgeBase {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
+  tone        String   @default("chuyen_nghiep") @db.VarChar(64)
+  brandVoice  String?  @map("brand_voice") @db.Text
+  isDefault   Boolean  @default(false) @map("is_default")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user      User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents SeoAiKnowledgeDocument[]
+
+  @@index([userId, updatedAt])
+  @@map("seo_ai_knowledge_bases")
+}
+
+model SeoAiKnowledgeDocument {
+  id          String   @id @default(uuid())
+  kbId        String   @map("kb_id")
+  userId      String   @map("user_id")
+  title       String   @db.VarChar(300)
+  sourceType  String   @default("text") @map("source_type") @db.VarChar(32)
+  contentText String   @map("content_text") @db.Text
+  wordCount   Int      @default(0) @map("word_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  knowledgeBase SeoAiKnowledgeBase @relation(fields: [kbId], references: [id], onDelete: Cascade)
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([kbId, createdAt])
+  @@index([userId])
+  @@map("seo_ai_knowledge_documents")
+}
+
+model SeoUserSetting {
+  id                      String   @id @default(uuid())
+  userId                  String   @unique @map("user_id")
+  emailNotifyEnabled      Boolean  @default(true) @map("email_notify_enabled")
+  emailNotifyAddress      String?  @map("email_notify_address") @db.VarChar(255)
+  emailNotifyDelaySeconds Int      @default(120) @map("email_notify_delay_seconds")
+  systemSettingsJson      Json?    @map("system_settings_json")
+  searchConsoleJson       Json?    @map("search_console_json")
+  wpPluginConfigJson      Json?    @map("wp_plugin_config_json")
+  createdAt               DateTime @default(now()) @map("created_at")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("seo_user_settings")
+}
+
+model ContentAiWritingSkill {
+  id              String    @id @default(uuid())
+  userId          String    @map("user_id")
+  name            String    @db.VarChar(160)
+  slug            String    @db.VarChar(160)
+  category        String    @default("seo") @db.VarChar(64)
+  description     String    @default("") @db.Text
+  personaRole     String    @default("") @map("persona_role") @db.Text
+  writingTone     String    @default("") @map("writing_tone") @db.VarChar(160)
+  targetAudience  String    @default("") @map("target_audience") @db.Text
+  structureRules  String    @default("") @map("structure_rules") @db.Text
+  styleGuidelines String    @default("") @map("style_guidelines") @db.Text
+  doRules         String    @default("") @map("do_rules") @db.Text
+  dontRules       String    @default("") @map("dont_rules") @db.Text
+  outputTemplate  String    @default("") @map("output_template") @db.Text
+  exampleSnippet  String    @default("") @map("example_snippet") @db.Text
+  appliesToBrief  Boolean   @default(true) @map("applies_to_brief")
+  isDefault       Boolean   @default(false) @map("is_default")
+  isActive        Boolean   @default(true) @map("is_active")
+  usageCount      Int       @default(0) @map("usage_count")
+  lastUsedAt      DateTime? @map("last_used_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slug])
+  @@index([userId, isActive, updatedAt])
+  @@index([userId, isDefault])
+  @@map("content_ai_writing_skills")
+}
+
+model OrganizationGiftGrant {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  actorUserId String @map("actor_user_id")
+  catalogVersion Int @map("catalog_version")
+  draft Json
+  items Json
+  reason String
+  note String?
+  idempotencyKey String @map("idempotency_key")
+  requestHash String @map("request_hash")
+  previewId String @map("preview_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedByUserId String? @map("revoked_by_user_id")
+  revokeReason String? @map("revoke_reason")
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade)
+  usage OrganizationGiftUsage[]
+  creditBuckets OrganizationGiftCreditBucket[]
+  @@unique([organizationId,actorUserId,idempotencyKey],map:"gift_grants_idempotency_key")
+  @@unique([id,organizationId],map:"gift_grants_id_org_key")
+  @@index([organizationId,createdAt],map:"organization_gift_grants_org_created_idx")
+  @@map("organization_gift_grants")
+}
+model OrganizationGiftPreview {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  actorUserId String @map("actor_user_id")
+  draft Json
+  items Json
+  baselineHash String @map("baseline_hash")
+  requestHash String @map("request_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade)
+  @@index([expiresAt],map:"organization_gift_previews_expires_idx")
+  @@map("organization_gift_previews")
+}
+model OrganizationGiftUsage {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  grantId String @map("grant_id")
+  itemIndex Int @map("item_index")
+  resource String
+  referenceId String @map("reference_id")
+  periodKey String @map("period_key")
+  amount Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  grant OrganizationGiftGrant @relation(fields:[grantId,organizationId],references:[id,organizationId],onDelete:Cascade)
+  @@unique([grantId,itemIndex,resource,referenceId],map:"gift_usage_reference_key")
+  @@index([organizationId,resource,periodKey],map:"organization_gift_usage_period_idx")
+  @@map("organization_gift_usage")
+}
+model OrganizationGiftCreditBucket {
+  id String @id @default(uuid())
+  organizationId String @map("organization_id")
+  grantId String @map("grant_id")
+  itemIndex Int @map("item_index")
+  periodKey String @default("once") @map("period_key")
+  amount Decimal @db.Decimal(12,2)
+  remaining Decimal @db.Decimal(12,2)
+  startsAt DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt DateTime @map("ends_at") @db.Timestamptz(3)
+  creditedAt DateTime? @map("credited_at") @db.Timestamptz(3)
+  closedAt DateTime? @map("closed_at") @db.Timestamptz(3)
+  grant OrganizationGiftGrant @relation(fields:[grantId,organizationId],references:[id,organizationId],onDelete:Cascade)
+  @@unique([grantId,itemIndex,periodKey],map:"gift_credit_bucket_period_key")
+  @@index([organizationId,closedAt],map:"organization_gift_credit_buckets_org_idx")
+  @@map("organization_gift_credit_buckets")
+}
+model OrganizationGiftCreditPeriod {
+  organizationId String @map("organization_id")
+  periodKey String @map("period_key")
+  issued Int @default(0)
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade)
+  @@id([organizationId,periodKey])
+  @@map("organization_gift_credit_periods")
+}
+model OrganizationGiftCreditAnchor {
+  organizationId String @id @map("organization_id")
+  startsAt DateTime @map("starts_at") @db.Timestamptz(3)
+  organization Organization @relation(fields:[organizationId],references:[id],onDelete:Cascade)
+  @@map("organization_gift_credit_anchors")
 }

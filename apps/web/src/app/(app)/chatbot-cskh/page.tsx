@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ElementType,
-  type UIEvent,
-} from 'react';
+import { useEffect, useMemo, useRef, useState, type ElementType, type UIEvent } from 'react';
 import { Bot, Globe, MessageSquare, Plus, Trash2, Users, Zap, Facebook } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { LoadingState, EmptyState, ErrorState } from '@/components/shared/page-state';
@@ -25,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useT } from '@/i18n/i18n-provider';
 import {
   useChatbotOverview,
   useChatbotBots,
@@ -43,20 +34,25 @@ import {
   useUpdateChatbotBot,
   useDeleteChatbotBot,
   useChatbotEmbed,
+  useCreateKnowledge,
+  useDeleteKnowledge,
   useCreateChannel,
   useDeleteChannel,
   useUpdateChatbotSettings,
   useConnectFacebookPage,
   useDisconnectFacebookPage,
+  useAssignFacebookPageBot,
   useSyncChatbotFacebookFromAutoPost,
   useChatbotTakeover,
   useChatbotInboxReply,
   useChatbotConversation,
   useMarkChatbotConversationRead,
 } from '@/hooks/use-chatbot-cskh';
-import { CHANNEL_LABELS, type ChatbotBot } from '@/types/chatbot-cskh';
+import { CHANNEL_LABELS, SOURCE_TYPE_LABELS, type ChatbotBot } from '@/types/chatbot-cskh';
 import { formatDateTime } from '@/lib/format';
 import Link from 'next/link';
+import { facebookChannelsHref, getFacebookReviewCopy } from '@/lib/facebook-review-copy';
+import { useFacebookReviewLocale } from '@/lib/facebook-review-locale';
 import { BotFormPanel } from '@/components/chatbot-cskh/bot-form-panel';
 import { ChatbotEmbedList } from '@/components/chatbot-cskh/chatbot-embed-list';
 import { ChatbotVisitorAvatar } from '@/components/chatbot-cskh/chatbot-visitor-avatar';
@@ -65,9 +61,6 @@ import {
   type InboxChannelFilter,
 } from '@/components/chatbot-cskh/chatbot-inbox-filters';
 import { useAutoPostStatus } from '@/hooks/use-auto-post';
-import { useSearchParams } from 'next/navigation';
-import { ApiError } from '@/lib/api-client';
-import { useSharedKnowledgeBots } from '@/hooks/use-rag-kb';
 
 function StatCard({
   label,
@@ -128,47 +121,16 @@ function ConversationDetailSkeleton() {
   );
 }
 
-function chatbotSaveError(error: unknown): string | undefined {
-  if (!error) return undefined;
-  const detail =
-    error instanceof ApiError && error.errors?.length
-      ? error.errors.join('; ')
-      : error instanceof Error
-        ? error.message
-        : 'Vui lòng thử lại.';
-  return `Không thể lưu hoặc kích hoạt chatbot: ${detail}`;
-}
-
-function newChatbotDraft(): Partial<ChatbotBot> {
-  return {
-    botName: 'Chatbot Spa',
-    consultationTone: 'friendly',
-    status: 'DRAFT',
-    industry: 'Spa / Thẩm mỹ',
-  };
-}
-
 export default function ChatbotCskhPage() {
-  return (
-    <Suspense fallback={<LoadingState />}>
-      <ChatbotCskhContent />
-    </Suspense>
-  );
-}
-
-function ChatbotCskhContent() {
-  const t = useT();
-  const searchParams = useSearchParams();
-  const setupRequest = searchParams.toString();
-  const appliedSetup = useRef<string | null>(null);
-  const [setupError, setSetupError] = useState<string | null>(null);
-  const [botNotice, setBotNotice] = useState<string | null>(null);
-  const [setupFocus, setSetupFocus] = useState<'name' | 'activate' | 'knowledge' | null>(null);
   const [selectedBotId, setSelectedBotId] = useState<string | null>(null);
   const [inboxId, setInboxId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('bots');
   const [botForm, setBotForm] = useState<Partial<ChatbotBot> | null>(null);
+  const [kbForm, setKbForm] = useState({ title: '', content: '', sourceType: 'FAQ' });
   const [fbForm, setFbForm] = useState({ pageName: '', pageId: '', pageAccessToken: '' });
+  const [showFbDiag, setShowFbDiag] = useState(false);
+  const [showManualFbToken, setShowManualFbToken] = useState(false);
+  const [showCreatedChannels, setShowCreatedChannels] = useState(false);
   const [settingsForm, setSettingsForm] = useState<{
     model?: string;
     temperature?: number;
@@ -184,7 +146,6 @@ function ChatbotCskhContent() {
   const overview = useChatbotOverview();
   const bots = useChatbotBots();
   const knowledge = useChatbotKnowledge(selectedBotId ?? undefined);
-  const sharedKnowledge = useSharedKnowledgeBots();
   const { data: autoPostStatus } = useAutoPostStatus();
   const canPastePageToken = Boolean(autoPostStatus?.canUseServerEnv);
   const channels = useChatbotChannels();
@@ -205,95 +166,35 @@ function ChatbotCskhContent() {
   const openAiStatus = useChatbotOpenAiStatus(testOpenAi);
   const facebook = useChatbotFacebookPages();
   const fbWebhook = useChatbotFacebookWebhookStatus();
+  const fbLocale = useFacebookReviewLocale();
+  const fbCopy = getFacebookReviewCopy(fbLocale);
+  const m = fbCopy.messenger;
+  const d = m.diag;
+  const fbAutoPost = fbCopy.autoPost;
   const embed = useChatbotEmbed(selectedBotId);
 
   const createBot = useCreateChatbotBot();
   const updateBot = useUpdateChatbotBot();
   const deleteBot = useDeleteChatbotBot();
+  const createKb = useCreateKnowledge();
+  const deleteKb = useDeleteKnowledge();
   const createChannel = useCreateChannel();
   const deleteChannel = useDeleteChannel();
   const updateSettings = useUpdateChatbotSettings();
   const connectFb = useConnectFacebookPage();
   const disconnectFb = useDisconnectFacebookPage();
+  const assignFbBot = useAssignFacebookPageBot();
   const syncFbFromAutoPost = useSyncChatbotFacebookFromAutoPost();
   const takeover = useChatbotTakeover();
   const inboxReply = useChatbotInboxReply();
 
-  const inboxItems = useMemo(
-    () =>
-      inbox.data?.pages.flatMap((p) => {
-        if (Array.isArray(p?.items)) return p.items;
-        if (Array.isArray(p)) return p;
-        return [];
-      }) ?? [],
-    [inbox.data],
-  );
+  const inboxItems = useMemo(() => inbox.data?.pages.flatMap((p) => p.items) ?? [], [inbox.data]);
 
   useEffect(() => {
     if (!selectedBotId && bots.data?.[0]?.id) {
       setSelectedBotId(bots.data[0].id);
     }
   }, [bots.data, selectedBotId]);
-
-  // Links from the Landing Page open the relevant form; activation still requires a click.
-  useEffect(() => {
-    if (appliedSetup.current === setupRequest) return;
-    const params = new URLSearchParams(setupRequest);
-    const action = params.get('action');
-    const requestedBot = params.get('botId');
-    const tab = params.get('tab');
-    const tabs = ['bots', 'knowledge', 'channels', 'embed', 'inbox', 'leads', 'settings'];
-    setSetupError(null);
-    setBotNotice(null);
-    if (action === 'create') {
-      setActiveTab('bots');
-      setBotForm(newChatbotDraft());
-      setSetupFocus('name');
-    } else if (requestedBot) {
-      if (bots.isPending || bots.isError) return;
-      const bot = bots.data?.find((item) => item.id === requestedBot);
-      if (!bot) {
-        setBotForm(null);
-        setActiveTab('embed');
-        setSetupFocus(null);
-        setSetupError(
-          'Không tìm thấy chatbot được liên kết trong tài khoản này. Hãy chọn chatbot hiện có hoặc tạo chatbot mới.',
-        );
-      } else {
-        setSelectedBotId(bot.id);
-        if (action === 'activate' || action === 'edit') {
-          setActiveTab('bots');
-          setBotForm({ ...bot });
-          setSetupFocus(action === 'activate' && bot.status !== 'ACTIVE' ? 'activate' : 'name');
-        } else if (tab === 'knowledge') {
-          setBotForm(null);
-          setActiveTab('knowledge');
-          setSetupFocus('knowledge');
-        } else if (tab && tabs.includes(tab)) {
-          setActiveTab(tab);
-        }
-      }
-    } else if (tab && tabs.includes(tab)) {
-      setActiveTab(tab);
-    }
-    appliedSetup.current = setupRequest;
-  }, [setupRequest, bots.data, bots.isPending, bots.isError]);
-
-  useEffect(() => {
-    if (!setupFocus) return;
-    const frame = window.requestAnimationFrame(() => {
-      const selector =
-        setupFocus === 'activate'
-          ? '[data-chatbot-activate]'
-          : setupFocus === 'knowledge'
-            ? '[data-chatbot-knowledge-title]'
-            : '[data-chatbot-name]';
-      const field = document.querySelector<HTMLElement>(selector);
-      field?.scrollIntoView({ block: 'center' });
-      field?.focus({ preventScroll: true });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [setupFocus, setupRequest, activeTab, botForm?.id]);
 
   useEffect(() => {
     if (!inboxId) return;
@@ -319,39 +220,25 @@ function ChatbotCskhContent() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('chatbot.title')} description={t('chatbot.extendedDescription')} />
-
-      {setupError ? (
-        <p
-          role="alert"
-          className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
-        >
-          {setupError}
-        </p>
-      ) : null}
+      <PageHeader
+        title="Chatbot CSKH"
+        description="Tạo chatbot tư vấn khách, quản lý kiến thức và gắn lên website hoặc Facebook"
+      />
 
       {overview.isLoading && <LoadingState />}
       {overview.isError && <ErrorState onRetry={overview.refetch} />}
 
       {overview.data && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="Chatbot đang chạy" value={overview.data.botsActive} icon={Bot} />
           <StatCard
-            label={t('chatbot.stats.activeBots')}
-            value={overview.data.botsActive}
-            icon={Bot}
-          />
-          <StatCard
-            label={t('chatbot.stats.conversations')}
+            label="Hội thoại"
             value={overview.data.conversationsTotal}
             icon={MessageSquare}
           />
+          <StatCard label="Khách tiềm năng hôm nay" value={overview.data.leadsToday} icon={Users} />
           <StatCard
-            label={t('chatbot.stats.leadsToday')}
-            value={overview.data.leadsToday}
-            icon={Users}
-          />
-          <StatCard
-            label={t('chatbot.stats.aiRepliesRemaining')}
+            label="Câu trả lời AI còn lại"
             value={`${overview.data.repliesRemaining}/${overview.data.monthlyReplyLimit}`}
             icon={Zap}
           />
@@ -359,25 +246,42 @@ function ChatbotCskhContent() {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="flex flex-wrap h-auto gap-1">
-          <TabsTrigger value="bots">{t('chatbot.tabs.bots')}</TabsTrigger>
-          <TabsTrigger value="knowledge">{t('chatbot.tabs.knowledge')}</TabsTrigger>
-          <TabsTrigger value="channels">{t('chatbot.tabs.channels')}</TabsTrigger>
-          <TabsTrigger value="embed">{t('chatbot.tabs.embed')}</TabsTrigger>
-          <TabsTrigger value="inbox">{t('chatbot.tabs.inbox')}</TabsTrigger>
-          <TabsTrigger value="leads">{t('chatbot.tabs.leads')}</TabsTrigger>
-          <TabsTrigger value="settings">{t('chatbot.tabs.settings')}</TabsTrigger>
+        <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:thin]">
+          <TabsTrigger value="bots" className="shrink-0">
+            Chatbot
+          </TabsTrigger>
+          <TabsTrigger value="knowledge" className="shrink-0">
+            Kiến thức
+          </TabsTrigger>
+          <TabsTrigger value="channels" className="shrink-0">
+            Kênh chat
+          </TabsTrigger>
+          <TabsTrigger value="embed" className="shrink-0">
+            Gắn lên website
+          </TabsTrigger>
+          <TabsTrigger value="inbox" className="shrink-0">
+            Hộp thư
+          </TabsTrigger>
+          <TabsTrigger value="leads" className="shrink-0">
+            Khách tiềm năng
+          </TabsTrigger>
+          <TabsTrigger value="settings" className="shrink-0">
+            Cài đặt AI
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="bots" className="space-y-4">
           <div className="flex justify-end">
             <Button
-              disabled={createBot.isPending || updateBot.isPending}
               onClick={() => {
                 createBot.reset();
                 updateBot.reset();
-                setBotNotice(null);
-                setBotForm(newChatbotDraft());
+                setBotForm({
+                  botName: 'Chatbot Spa',
+                  consultationTone: 'friendly',
+                  status: 'DRAFT',
+                  industry: 'Spa / Thẩm mỹ',
+                });
               }}
             >
               <Plus className="h-4 w-4 mr-2" />
@@ -385,28 +289,29 @@ function ChatbotCskhContent() {
             </Button>
           </div>
 
-          {bots.isLoading && <LoadingState />}
           {bots.isError && <ErrorState onRetry={bots.refetch} />}
 
-          {botNotice && !botForm ? (
-            <p
-              role="status"
-              className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm"
-            >
-              {botNotice}
-            </p>
-          ) : null}
+          {(createBot.isError || updateBot.isError || deleteBot.isError) && !botForm && (
+            <div className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              {(createBot.error as Error | null)?.message ||
+                (updateBot.error as Error | null)?.message ||
+                (deleteBot.error as Error | null)?.message ||
+                'Không thể lưu hoặc cập nhật chatbot. Vui lòng thử lại.'}
+            </div>
+          )}
 
           {botForm && (
             <BotFormPanel
               form={botForm}
-              onChange={(patch) => {
-                if (createBot.isError) createBot.reset();
-                if (updateBot.isError) updateBot.reset();
-                setBotForm({ ...botForm, ...patch });
-              }}
-              error={chatbotSaveError(botForm.id ? updateBot.error : createBot.error)}
+              onChange={(patch) => setBotForm({ ...botForm, ...patch })}
               saving={createBot.isPending || updateBot.isPending}
+              errorMessage={
+                createBot.isError
+                  ? (createBot.error as Error)?.message || 'Không thể tạo chatbot.'
+                  : updateBot.isError
+                    ? (updateBot.error as Error)?.message || 'Không thể cập nhật chatbot.'
+                    : null
+              }
               onSave={() => {
                 if (botForm.id) {
                   updateBot.mutate(
@@ -422,99 +327,495 @@ function ChatbotCskhContent() {
                   });
                 }
               }}
-              onCancel={() => setBotForm(null)}
+              onCancel={() => {
+                createBot.reset();
+                updateBot.reset();
+                setBotForm(null);
+              }}
               onActivate={() => {
                 if (botForm.id) {
                   updateBot.mutate(
                     { ...botForm, id: botForm.id, status: 'ACTIVE' },
-                    {
-                      onSuccess: () => {
-                        setBotForm(null);
-                        setBotNotice('Đã kích hoạt chatbot.');
-                      },
-                    },
+                    { onSuccess: () => setBotForm(null) },
                   );
                 }
+              }}
+            />
+          )}
+
+          {!bots.isError && (
+            <ChatbotEmbedList
+              bots={bots.data}
+              facebookPages={facebook.data}
+              isLoading={bots.isLoading}
+              selectedBotId={botId}
+              showEmbed={false}
+              showList
+              onSelectBot={setSelectedBotId}
+              onDelete={(id) => {
+                deleteBot.mutate(id, {
+                  onSuccess: () => {
+                    if (selectedBotId === id) setSelectedBotId(null);
+                    if (botForm?.id === id) setBotForm(null);
+                  },
+                });
+              }}
+              onUpdateStatus={(id, status) => updateBot.mutate({ id, status })}
+              statusChangingId={updateBot.isPending ? (updateBot.variables?.id ?? null) : null}
+              onEdit={(bot) => {
+                createBot.reset();
+                updateBot.reset();
+                setSelectedBotId(bot.id);
+                setBotForm(bot);
               }}
             />
           )}
         </TabsContent>
 
         <TabsContent value="knowledge" className="space-y-4">
-          <div className="space-y-4 rounded-lg border p-5" data-chatbot-shared-knowledge>
-            <h2 className="text-lg font-semibold">Kho tri thức dùng chung</h2>
-            <p className="text-sm text-muted-foreground">
-              Tài liệu và sơ đồ tri thức được quản lý tại Cài đặt. Chọn kho một lần cho chatbot;
-              Fanpage, Landing Page, Zalo OA và website đã gắn với bot dùng cùng nguồn.
-            </p>
-            <Label>Chatbot</Label>
-            <Select value={botId || ''} onValueChange={setSelectedBotId}>
-              <SelectTrigger aria-label="Chatbot dùng kho tri thức">
-                <SelectValue placeholder="Chọn chatbot" />
+          <div className="flex flex-wrap gap-2 items-center">
+            <Label>Chatbot:</Label>
+            <Select value={botId ?? ''} onValueChange={setSelectedBotId}>
+              <SelectTrigger className="w-full max-w-full sm:w-[220px]">
+                <SelectValue placeholder="Chọn bot" />
               </SelectTrigger>
               <SelectContent>
-                {bots.data?.map((bot) => (
-                  <SelectItem key={bot.id} value={bot.id}>
-                    {bot.botName}
+                {bots.data?.map((b) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    {b.botName}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {botId ? (
-              <p className="text-sm">
-                Đang dùng:{' '}
-                <strong>
-                  {sharedKnowledge.data?.find((bot) => bot.id === botId)?.knowledgeBaseName ||
-                    'Nguồn hiện có của chatbot'}
-                </strong>{' '}
-                ·{' '}
-                {
-                  (knowledge.data || []).filter((source) =>
-                    ['active', 'ready'].includes(source.status),
-                  ).length
-                }{' '}
-                nguồn sẵn sàng
-              </p>
-            ) : null}
-            <Button asChild>
-              <Link
-                href={`/settings?tab=knowledge${botId ? `&botId=${encodeURIComponent(botId)}` : ''}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Mở kho tri thức trong Cài đặt
-              </Link>
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              Tại đây bạn có thể tải TXT/MD, nhập nội dung và chọn kho cho chatbot. Nguồn cũ vẫn
-              được giữ khi chuyển.
-            </p>
           </div>
+
+          {!botId && <EmptyState title="Chọn hoặc tạo chatbot trước" />}
+
+          {botId && (
+            <>
+              <div className="rounded-lg border p-4 space-y-3 max-w-2xl">
+                <h3 className="font-semibold">Thêm nguồn kiến thức</h3>
+                <Input
+                  placeholder="Tiêu đề (VD: Bảng giá dịch vụ)"
+                  value={kbForm.title}
+                  onChange={(e) => setKbForm({ ...kbForm, title: e.target.value })}
+                />
+                <Select
+                  value={kbForm.sourceType}
+                  onValueChange={(v) => setKbForm({ ...kbForm, sourceType: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(SOURCE_TYPE_LABELS).map(([k, v]) => (
+                      <SelectItem key={k} value={k}>
+                        {v}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Textarea
+                  placeholder="Nội dung FAQ, chính sách, bảng giá..."
+                  rows={5}
+                  value={kbForm.content}
+                  onChange={(e) => setKbForm({ ...kbForm, content: e.target.value })}
+                />
+                <Button
+                  disabled={!kbForm.title || createKb.isPending}
+                  onClick={() =>
+                    createKb.mutate(
+                      {
+                        botId,
+                        title: kbForm.title,
+                        sourceType: kbForm.sourceType,
+                        content: kbForm.content,
+                      },
+                      { onSuccess: () => setKbForm({ title: '', content: '', sourceType: 'FAQ' }) },
+                    )
+                  }
+                >
+                  Thêm nguồn
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                {knowledge.data?.map((src) => (
+                  <div
+                    key={src.id}
+                    className="flex items-start justify-between gap-3 rounded-lg border p-3"
+                  >
+                    <div>
+                      <p className="font-medium">{src.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {SOURCE_TYPE_LABELS[src.sourceType]}
+                      </p>
+                      <p className="text-sm mt-1 line-clamp-2">{src.content}</p>
+                    </div>
+                    <Button size="sm" variant="ghost" onClick={() => deleteKb.mutate(src.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </TabsContent>
 
         <TabsContent value="channels" className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
-            {(['WEBSITE_WIDGET', 'ZALO', 'FACEBOOK', 'TELEGRAM', 'API'] as const).map((type) => (
-              <div key={type} className="rounded-lg border p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  {type === 'FACEBOOK' ? (
-                    <Facebook className="h-4 w-4" />
-                  ) : (
-                    <Globe className="h-4 w-4" />
-                  )}
-                  <h3 className="font-medium">{CHANNEL_LABELS[type]}</h3>
-                </div>
-                <p className="text-sm text-muted-foreground mb-3">
-                  {type === 'WEBSITE_WIDGET' && 'Hiện ô chat trên website spa của bạn.'}
-                  {type === 'ZALO' && 'Nhận tin nhắn từ Zalo OA (nhờ hỗ trợ kỹ thuật cấu hình).'}
-                  {type === 'FACEBOOK' && 'Nhận tin nhắn từ trang Facebook — kết nối bên dưới.'}
-                  {type === 'TELEGRAM' && 'Nhận tin nhắn qua Telegram (nhờ hỗ trợ cấu hình).'}
-                  {type === 'API' && 'Kết nối phần mềm khác — nhờ hỗ trợ kỹ thuật.'}
+          <div className="rounded-lg border p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <h3 className="font-semibold flex items-center gap-2">
+                  <Facebook className="h-4 w-4" /> {m.connectPage}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Gắn Fanpage để nhận &amp; trả lời tin nhắn Messenger tự động theo từng chatbot.
                 </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={syncFbFromAutoPost.isPending}
+                  onClick={() => syncFbFromAutoPost.mutate()}
+                >
+                  {syncFbFromAutoPost.isPending
+                    ? fbAutoPost.connecting
+                    : fbAutoPost.syncFromAutoPost}
+                </Button>
+                {!canPastePageToken && (
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={facebookChannelsHref(fbLocale)}>{m.connectAtChannels}</Link>
+                  </Button>
+                )}
+                {fbWebhook.data && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setShowFbDiag((v) => !v)}
+                  >
+                    {showFbDiag ? 'Ẩn chi tiết' : 'Chi tiết kỹ thuật'}
+                  </Button>
+                )}
+                {canPastePageToken && (fbWebhook.data?.connectedPageCount ?? 0) > 0 && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setShowManualFbToken((v) => !v)}
+                  >
+                    {showManualFbToken ? 'Ẩn nhập token' : 'Nhập token thủ công'}
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {fbWebhook.data && (
+              <div
+                className={`rounded-md px-3 py-2 text-sm ${
+                  fbWebhook.data.tokenHealth === 'ok' &&
+                  fbWebhook.data.webhookSubscribed &&
+                  (fbWebhook.data.connectedPageCount ?? 0) > 0
+                    ? 'bg-emerald-50 text-emerald-800'
+                    : 'bg-amber-50 text-amber-900'
+                }`}
+              >
+                {fbWebhook.data.tokenHealth === 'expired'
+                  ? canPastePageToken
+                    ? m.tokenExpiredAdmin
+                    : m.tokenExpiredUser
+                  : fbWebhook.data.lastErrorCode === 'MESSENGER_STANDARD_ACCESS'
+                    ? m.webhookStandardAccess
+                    : fbWebhook.data.lastErrorCode === 'MISSING_SCOPE'
+                      ? m.webhookMissingScope
+                      : (fbWebhook.data.connectedPageCount ?? 0) > 0
+                        ? fbWebhook.data.webhookSubscribed
+                          ? m.webhookReady
+                          : m.webhookNotSubscribed
+                        : fbWebhook.data.serverConfigured
+                          ? m.serverConfiguredSelectBot
+                          : canPastePageToken
+                            ? m.notConfiguredPaste
+                            : m.notConfigured}
+              </div>
+            )}
+
+            {syncFbFromAutoPost.isError && (
+              <p className="text-sm text-red-700">
+                {(syncFbFromAutoPost.error as Error)?.message || fbAutoPost.syncFailed}
+              </p>
+            )}
+            {syncFbFromAutoPost.isSuccess &&
+              (() => {
+                const bridge = syncFbFromAutoPost.data?.chatbotBridge;
+                if (bridge?.skippedReason === 'no_active_bot') {
+                  return (
+                    <p className="text-sm text-amber-700">
+                      Chưa có chatbot ở trạng thái Đang chạy (ACTIVE). Hãy vào tab Chatbot bấm Kích
+                      hoạt rồi đồng bộ lại.
+                    </p>
+                  );
+                }
+                if ((bridge?.linked ?? 0) > 0) {
+                  return (
+                    <p className="text-sm text-emerald-700">
+                      Đã gắn {bridge!.linked} Fanpage vào chatbot
+                      {(bridge?.failed ?? 0) > 0 ? ` (${bridge!.failed} trang lỗi)` : ''}.
+                    </p>
+                  );
+                }
+                if ((bridge?.failed ?? 0) > 0) {
+                  const errDetail = bridge?.results?.find((r) => !r.ok)?.error;
+                  return (
+                    <p className="text-sm text-red-700">
+                      Đồng bộ không thành công ({bridge!.failed} trang lỗi
+                      {errDetail ? `: ${errDetail}` : ''}).
+                    </p>
+                  );
+                }
+                return null;
+              })()}
+
+            {facebook.data && facebook.data.length > 0 && (
+              <div className="space-y-2 pt-1">
+                {facebook.data.map((p) => {
+                  const currentBotId = p.botId ?? p.bot?.id ?? '';
+                  return (
+                    <div
+                      key={p.id}
+                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-md border border-border/60 px-3 py-2 text-sm"
+                    >
+                      <div className="flex flex-wrap items-center gap-2 min-w-0">
+                        <span className="font-medium truncate">
+                          {p.pageName || m.defaultPageName}
+                        </span>
+                        {p.webhookSubscribed === false && (
+                          <span className="text-xs text-amber-600">
+                            {m.webhookNotRegisteredInline}
+                          </span>
+                        )}
+                        {p.webhookSubscribed && (
+                          <span className="text-xs text-emerald-700">{m.webhookOkInline}</span>
+                        )}
+                        <span className="text-xs text-muted-foreground">
+                          · {p.aiEnabled ? m.aiOnInline : m.aiOffInline}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {(bots.data?.length ?? 0) > 0 && (
+                          <Select
+                            value={currentBotId}
+                            disabled={assignFbBot.isPending}
+                            onValueChange={(nextBotId) => {
+                              if (nextBotId && nextBotId !== currentBotId) {
+                                assignFbBot.mutate({ id: p.id, botId: nextBotId });
+                              }
+                            }}
+                          >
+                            <SelectTrigger className="h-8 w-[190px] text-xs">
+                              <SelectValue placeholder="Chọn chatbot" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {(bots.data ?? []).map((b) => (
+                                <SelectItem key={b.id} value={b.id}>
+                                  {b.botName}
+                                  {b.status !== 'ACTIVE' ? ' (nháp)' : ''}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                        <Button size="sm" variant="ghost" onClick={() => disconnectFb.mutate(p.id)}>
+                          {fbAutoPost.disconnect}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {assignFbBot.isError && (
+              <p className="text-sm text-red-700">
+                {(assignFbBot.error as Error)?.message || 'Không thể đổi chatbot cho Fanpage.'}
+              </p>
+            )}
+
+            {fbWebhook.data && showFbDiag && (
+              <div className="rounded-md border border-border/60 p-3 space-y-2 text-xs text-muted-foreground">
+                <ul className="space-y-1">
+                  <li>
+                    {d.tokenPage}:{' '}
+                    {fbWebhook.data.tokenHealth === 'ok'
+                      ? d.tokenValid
+                      : fbWebhook.data.tokenHealth === 'expired'
+                        ? d.tokenExpired
+                        : fbWebhook.data.tokenHealth === 'decode_failed'
+                          ? d.tokenDecodeFailed
+                          : fbWebhook.data.tokenHealth === 'missing'
+                            ? d.tokenMissing
+                            : '—'}
+                    {fbWebhook.data.tokenError ? ` (${fbWebhook.data.tokenError})` : ''}
+                    {' · '}
+                    {d.webhookVerify}:{' '}
+                    {fbWebhook.data.verifyTokenConfigured ? d.configured : d.notConfigured}
+                    {' · '}
+                    {d.bot}: {fbWebhook.data.botActive ? d.botActive : d.botNotActive}
+                    {' · '}
+                    {d.ai}: {fbWebhook.data.aiEnabled ? d.aiOn : d.aiOff}
+                  </li>
+                  <li>
+                    {d.subscribedApps}: {(fbWebhook.data.subscribedFields || []).join(', ') || '—'}
+                    {' · '}
+                    {fbWebhook.data.webhookSubscribed
+                      ? d.webhookRegistered
+                      : d.webhookNotRegistered}
+                  </li>
+                  <li>
+                    {d.realtime}:{' '}
+                    {fbWebhook.data.realtime?.connected
+                      ? 'Redis OK'
+                      : `Redis ${fbWebhook.data.realtime?.status || 'offline'}`}
+                    {' · '}
+                    {d.lastMessageReceived}:{' '}
+                    {fbWebhook.data.lastWebhookAt
+                      ? formatDateTime(fbWebhook.data.lastWebhookAt)
+                      : d.neverReceived}
+                    {' · '}
+                    {d.lastError}:{' '}
+                    {fbWebhook.data.lastErrorCode === 'MESSENGER_STANDARD_ACCESS'
+                      ? d.standardAccessError
+                      : fbWebhook.data.lastErrorCode === 'MISSING_SCOPE'
+                        ? d.missingScopeError
+                        : fbWebhook.data.lastErrorCode === 'TOKEN_EXPIRED'
+                          ? 'TOKEN_EXPIRED'
+                          : fbWebhook.data.lastErrorCode ||
+                            fbWebhook.data.lastWebhookError ||
+                            d.none}
+                  </li>
+                  <li className="break-all">
+                    {d.callbackUrl}: {fbWebhook.data.webhookUrl || '—'}
+                  </li>
+                  <li>
+                    {d.visitorAvatar}:{' '}
+                    {fbWebhook.data.visitorAvatarAccess === 'ok'
+                      ? d.avatarOk
+                      : fbWebhook.data.visitorAvatarAccess === 'blocked'
+                        ? d.avatarBlocked
+                        : fbWebhook.data.visitorAvatarAccess === 'no_data'
+                          ? d.avatarNoData
+                          : d.avatarUnchecked}
+                  </li>
+                </ul>
+                {(() => {
+                  const visibleHints = (fbWebhook.data.hints ?? []).filter(
+                    (h) =>
+                      !((fbWebhook.data.connectedPageCount ?? 0) > 0 && h.includes('META_PAGE_ID')),
+                  );
+                  if (visibleHints.length === 0) return null;
+                  return (
+                    <ul className="text-xs text-amber-800 list-disc pl-4 space-y-0.5">
+                      {visibleHints.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+                  );
+                })()}
+              </div>
+            )}
+
+            {canPastePageToken &&
+              (showManualFbToken || (fbWebhook.data?.connectedPageCount ?? 0) === 0) && (
+                <div className="grid gap-2 sm:grid-cols-4 pt-2 border-t border-border/60">
+                  <Input
+                    name="fb-page-id"
+                    autoComplete="off"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    placeholder={m.form.pageIdPlaceholder}
+                    value={fbForm.pageId}
+                    onChange={(e) => setFbForm({ ...fbForm, pageId: e.target.value })}
+                  />
+                  <Input
+                    name="fb-page-access-token"
+                    type="password"
+                    placeholder={m.form.pageTokenPlaceholder}
+                    value={fbForm.pageAccessToken}
+                    onChange={(e) => setFbForm({ ...fbForm, pageAccessToken: e.target.value })}
+                    autoComplete="new-password"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    readOnly
+                    onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
+                  />
+                  <Input
+                    name="fb-page-name"
+                    autoComplete="off"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    placeholder={m.form.pageNamePlaceholder}
+                    value={fbForm.pageName}
+                    onChange={(e) => setFbForm({ ...fbForm, pageName: e.target.value })}
+                  />
+                  <Button
+                    disabled={!botId || connectFb.isPending}
+                    onClick={() =>
+                      botId &&
+                      connectFb.mutate(
+                        {
+                          botId,
+                          pageName: fbForm.pageName || undefined,
+                          pageId: fbForm.pageId || undefined,
+                          pageAccessToken: fbForm.pageAccessToken || undefined,
+                        },
+                        {
+                          onSuccess: () => {
+                            setFbForm({ pageName: '', pageId: '', pageAccessToken: '' });
+                            setShowManualFbToken(false);
+                          },
+                        },
+                      )
+                    }
+                  >
+                    {connectFb.isPending ? fbAutoPost.connecting : fbAutoPost.connectRenew}
+                  </Button>
+                </div>
+              )}
+
+            {connectFb.isError && (
+              <p className="text-sm text-red-700">
+                {(connectFb.error as Error)?.message || fbAutoPost.syncFailed}
+              </p>
+            )}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {(['WEBSITE_WIDGET', 'ZALO', 'FACEBOOK', 'TELEGRAM', 'API'] as const).map((type) => (
+              <div key={type} className="rounded-lg border p-3 flex flex-col justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    {type === 'FACEBOOK' ? (
+                      <Facebook className="h-4 w-4 shrink-0" />
+                    ) : (
+                      <Globe className="h-4 w-4 shrink-0" />
+                    )}
+                    <h3 className="font-medium text-sm">{CHANNEL_LABELS[type]}</h3>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {type === 'WEBSITE_WIDGET' && 'Widget chat trên website.'}
+                    {type === 'ZALO' && 'Tin nhắn Zalo OA.'}
+                    {type === 'FACEBOOK' && 'Tin nhắn Facebook Fanpage.'}
+                    {type === 'TELEGRAM' && 'Tin nhắn qua Telegram.'}
+                    {type === 'API' && 'Kết nối API ngoài.'}
+                  </p>
+                </div>
                 {type !== 'WEBSITE_WIDGET' && (
                   <Button
                     size="sm"
                     variant="outline"
+                    className="w-fit"
                     onClick={() =>
                       createChannel.mutate({
                         name: CHANNEL_LABELS[type],
@@ -530,221 +831,66 @@ function ChatbotCskhContent() {
             ))}
           </div>
 
-          <div className="space-y-2">
-            <h3 className="font-semibold">Kênh đã tạo</h3>
-            {channels.data?.map((ch) => (
-              <div key={ch.id} className="flex items-center justify-between rounded-lg border p-3">
-                <div>
-                  <p className="font-medium">{ch.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {CHANNEL_LABELS[ch.channelType]} · {ch.bot?.botName ?? '—'} · {ch.status}
-                  </p>
-                </div>
-                <Button size="sm" variant="ghost" onClick={() => deleteChannel.mutate(ch.id)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-          </div>
-
-          <div className="rounded-lg border p-4 space-y-3 max-w-xl">
-            <h3 className="font-semibold flex items-center gap-2">
-              <Facebook className="h-4 w-4" /> Kết nối trang Facebook
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              {canPastePageToken
-                ? 'Admin/allowlist có thể dán Page Access Token để gia hạn. Token không hiển thị lại sau khi lưu.'
-                : 'Kết nối Fanpage qua OAuth tại Nội dung → Kết nối kênh. Không nhập Page Access Token trên trình duyệt.'}
-            </p>
-            {fbWebhook.data && (
-              <div className="space-y-2">
-                <div
-                  className={`rounded-md p-3 text-sm ${
-                    fbWebhook.data.tokenHealth === 'ok' &&
-                    fbWebhook.data.webhookSubscribed &&
-                    (fbWebhook.data.connectedPageCount ?? 0) > 0
-                      ? 'bg-emerald-50 text-emerald-800'
-                      : 'bg-amber-50 text-amber-900'
-                  }`}
-                >
-                  {fbWebhook.data.tokenHealth === 'expired'
-                    ? canPastePageToken
-                      ? 'Page Access Token đã hết hạn / thiếu quyền — Meta không gửi tin về hệ thống. Dán token mới bên dưới rồi Kết nối lại.'
-                      : 'Token Fanpage hết hạn / thiếu quyền. Liên hệ admin hoặc kết nối lại qua OAuth tại Nội dung → Kết nối kênh.'
-                    : fbWebhook.data.lastErrorCode === 'MESSENGER_STANDARD_ACCESS'
-                      ? 'Token và webhook OK, nhưng Meta App chưa có Advanced Access pages_messaging — chỉ trả lời được Admin/Developer/Tester. Thêm Tester trong Meta App Roles hoặc xin Advanced Access.'
-                      : fbWebhook.data.lastErrorCode === 'MISSING_SCOPE'
-                        ? 'Token thiếu scope (pages_messaging / pages_manage_metadata). Kết nối lại Facebook OAuth để cấp token mới — không sửa DB thủ công.'
-                        : fbWebhook.data.serverConfigured
-                          ? (fbWebhook.data.connectedPageCount ?? 0) > 0
-                            ? fbWebhook.data.webhookSubscribed
-                              ? 'Fanpage đã kết nối và webhook sẵn sàng nhận tin Messenger.'
-                              : 'Fanpage đã kết nối nhưng chưa subscribe webhook — bấm Kết nối lại.'
-                            : 'Hệ thống đã cấu hình Page. Chọn chatbot rồi bấm Kết nối.'
-                          : canPastePageToken
-                            ? 'Chưa cấu hình Fanpage. Nhập Page ID + Page Access Token bên dưới.'
-                            : 'Chưa cấu hình Fanpage. Dùng «Kết nối Facebook» tại Nội dung → Kết nối kênh.'}
-                </div>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>
-                    Token Page:{' '}
-                    {fbWebhook.data.tokenHealth === 'ok'
-                      ? 'hợp lệ'
-                      : fbWebhook.data.tokenHealth === 'expired'
-                        ? 'HẾT HẠN / THIẾU QUYỀN'
-                        : fbWebhook.data.tokenHealth === 'decode_failed'
-                          ? 'lỗi giải mã'
-                          : fbWebhook.data.tokenHealth === 'missing'
-                            ? 'thiếu'
-                            : '—'}
-                    {fbWebhook.data.tokenError ? ` (${fbWebhook.data.tokenError})` : ''}
-                    {' · '}Webhook verify:{' '}
-                    {fbWebhook.data.verifyTokenConfigured ? 'đã cấu hình' : 'thiếu'}
-                    {' · '}Bot: {fbWebhook.data.botActive ? 'ACTIVE' : 'chưa ACTIVE'}
-                    {' · '}AI: {fbWebhook.data.aiEnabled ? 'bật' : 'tắt'}
-                  </li>
-                  <li>
-                    subscribed_apps: {(fbWebhook.data.subscribedFields || []).join(', ') || '—'}
-                    {' · '}
-                    {fbWebhook.data.webhookSubscribed ? 'đã đăng ký' : 'chưa đăng ký'}
-                  </li>
-                  <li>
-                    Realtime:{' '}
-                    {fbWebhook.data.realtime?.connected
-                      ? 'Redis OK'
-                      : `Redis ${fbWebhook.data.realtime?.status || 'offline'}`}
-                    {' · '}Lần nhận tin gần nhất:{' '}
-                    {fbWebhook.data.lastWebhookAt
-                      ? formatDateTime(fbWebhook.data.lastWebhookAt)
-                      : 'chưa nhận'}
-                    {' · '}Lỗi gần nhất:{' '}
-                    {fbWebhook.data.lastErrorCode === 'MESSENGER_STANDARD_ACCESS'
-                      ? 'MESSENGER_STANDARD_ACCESS (chưa Advanced Access)'
-                      : fbWebhook.data.lastErrorCode === 'MISSING_SCOPE'
-                        ? 'MISSING_SCOPE (reconnect OAuth)'
-                        : fbWebhook.data.lastErrorCode === 'TOKEN_EXPIRED'
-                          ? 'TOKEN_EXPIRED'
-                          : fbWebhook.data.lastErrorCode ||
-                            fbWebhook.data.lastWebhookError ||
-                            'không'}
-                  </li>
-                  <li className="break-all">Callback URL: {fbWebhook.data.webhookUrl || '—'}</li>
-                  <li>
-                    Avatar khách Messenger:{' '}
-                    {fbWebhook.data.visitorAvatarAccess === 'ok'
-                      ? 'Meta cho phép lấy ảnh thật (profile_pic)'
-                      : fbWebhook.data.visitorAvatarAccess === 'blocked'
-                        ? 'Meta chặn ảnh — cần App Review «Business Asset User Profile Access»'
-                        : fbWebhook.data.visitorAvatarAccess === 'no_data'
-                          ? 'chưa có hội thoại để kiểm tra'
-                          : 'chưa kiểm tra'}
-                  </li>
-                </ul>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={syncFbFromAutoPost.isPending}
-                  onClick={() => syncFbFromAutoPost.mutate()}
-                >
-                  {syncFbFromAutoPost.isPending ? 'Đang đồng bộ…' : 'Đồng bộ Fanpage từ Auto Post'}
-                </Button>
-                {syncFbFromAutoPost.isError && (
-                  <p className="text-sm text-red-700">
-                    {(syncFbFromAutoPost.error as Error)?.message || 'Đồng bộ thất bại'}
-                  </p>
-                )}
-                {(fbWebhook.data.hints?.length ?? 0) > 0 && (
-                  <ul className="text-xs text-amber-800 list-disc pl-4 space-y-0.5">
-                    {fbWebhook.data.hints!.map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
-                  </ul>
+          {(channels.data?.length ?? 0) > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-sm">
+                  Kênh đã tạo ({channels.data?.length ?? 0})
+                </h3>
+                {(channels.data?.length ?? 0) > 3 && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setShowCreatedChannels((v) => !v)}
+                  >
+                    {showCreatedChannels ? 'Thu gọn' : 'Xem tất cả'}
+                  </Button>
                 )}
               </div>
-            )}
-            {canPastePageToken ? (
-              <>
-                <Input
-                  placeholder="Page ID (vd: 1234567890)"
-                  value={fbForm.pageId}
-                  onChange={(e) => setFbForm({ ...fbForm, pageId: e.target.value })}
-                />
-                <Input
-                  type="password"
-                  placeholder="Page Access Token mới (bắt buộc nếu token hết hạn)"
-                  value={fbForm.pageAccessToken}
-                  onChange={(e) => setFbForm({ ...fbForm, pageAccessToken: e.target.value })}
-                  autoComplete="off"
-                />
-                <Input
-                  placeholder="Tên trang (tuỳ chọn)"
-                  value={fbForm.pageName}
-                  onChange={(e) => setFbForm({ ...fbForm, pageName: e.target.value })}
-                />
-                <Button
-                  disabled={!botId || connectFb.isPending}
-                  onClick={() =>
-                    botId &&
-                    connectFb.mutate(
-                      {
-                        botId,
-                        pageName: fbForm.pageName || undefined,
-                        pageId: fbForm.pageId || undefined,
-                        pageAccessToken: fbForm.pageAccessToken || undefined,
-                      },
-                      {
-                        onSuccess: () =>
-                          setFbForm({ pageName: '', pageId: '', pageAccessToken: '' }),
-                      },
-                    )
-                  }
-                >
-                  {connectFb.isPending ? 'Đang kết nối…' : 'Kết nối / Gia hạn Fanpage'}
-                </Button>
-              </>
-            ) : (
-              <Button variant="outline" asChild>
-                <Link href="/content?tab=channels">Kết nối Facebook</Link>
-              </Button>
-            )}
-            {connectFb.isError && (
-              <p className="text-sm text-red-700">
-                {(connectFb.error as Error)?.message || 'Kết nối thất bại'}
-              </p>
-            )}
-            {facebook.data?.map((p) => (
-              <div key={p.id} className="flex justify-between items-center text-sm border-t pt-2">
-                <span>
-                  {p.pageName}
-                  {p.webhookSubscribed === false && (
-                    <span className="ml-2 text-amber-600">· webhook chưa đăng ký</span>
-                  )}
-                  {p.webhookSubscribed && (
-                    <span className="ml-2 text-emerald-700">· webhook OK</span>
-                  )}
-                  <span className="ml-2 text-muted-foreground">
-                    · AI {p.aiEnabled ? 'bật' : 'tắt'}
-                  </span>
-                </span>
-                <Button size="sm" variant="ghost" onClick={() => disconnectFb.mutate(p.id)}>
-                  Ngắt kết nối
-                </Button>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {(showCreatedChannels ? channels.data : channels.data?.slice(0, 3))?.map((ch) => (
+                  <div
+                    key={ch.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-sm truncate">{ch.name}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {ch.bot?.botName ?? '—'} · {ch.status}
+                      </p>
+                    </div>
+                    <Button size="sm" variant="ghost" onClick={() => deleteChannel.mutate(ch.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="embed" className="space-y-4">
           <ChatbotEmbedList
             bots={bots.data}
+            facebookPages={facebook.data}
             isLoading={bots.isLoading}
             selectedBotId={botId}
             embedCode={embed.data?.embedCode}
             onSelectBot={setSelectedBotId}
-            onDelete={(id) => deleteBot.mutate(id)}
+            onDelete={(id) => {
+              deleteBot.mutate(id, {
+                onSuccess: () => {
+                  if (selectedBotId === id) setSelectedBotId(null);
+                  if (botForm?.id === id) setBotForm(null);
+                },
+              });
+            }}
             onUpdateStatus={(id, status) => updateBot.mutate({ id, status })}
             statusChangingId={updateBot.isPending ? (updateBot.variables?.id ?? null) : null}
             onEdit={(bot) => {
+              createBot.reset();
+              updateBot.reset();
               setSelectedBotId(bot.id);
               setBotForm(bot);
               setActiveTab('bots');
@@ -791,8 +937,8 @@ function ChatbotCskhContent() {
                 {inbox.isError && <ErrorState onRetry={() => void inbox.refetch()} />}
                 {!inbox.isLoading && !inbox.isError && inboxItems.length === 0 && (
                   <EmptyState
-                    title={t('inbox.emptyConversations')}
-                    description={t('inbox.emptyConversationsHint')}
+                    title="Chưa có hội thoại"
+                    description="Khi khách nhắn qua Messenger, Zalo OA hoặc Website, tin sẽ hiện ở đây."
                   />
                 )}
                 {inboxItems.map((c) => {
@@ -871,14 +1017,14 @@ function ChatbotCskhContent() {
                           name={
                             isZalo
                               ? c.zaloOa?.oaName || 'Zalo OA'
-                              : c.fanpage?.pageName || 'Fanpage'
+                              : c.fanpage?.pageName || m.defaultPageName
                           }
                           src={isZalo ? c.zaloOa?.avatarUrl : c.fanpage?.avatarUrl}
                           size={28}
                           title={
                             isZalo
                               ? c.zaloOa?.oaName || c.zaloOa?.accountRef || 'Zalo OA'
-                              : c.fanpage?.pageName || c.fanpage?.pageId || 'Fanpage'
+                              : c.fanpage?.pageName || c.fanpage?.pageId || m.defaultPageName
                           }
                         />
                       </div>
@@ -936,7 +1082,7 @@ function ChatbotCskhContent() {
                             ? ` (${conversation.data.zaloOa.accountRef})`
                             : ''}
                           {conversation.data.fanpage?.pageName
-                            ? ` · Fanpage ${conversation.data.fanpage.pageName}`
+                            ? m.pageNamePrefix(conversation.data.fanpage.pageName)
                             : ''}
                           {conversation.data.fanpage?.pageId
                             ? ` (${conversation.data.fanpage.pageId})`
@@ -973,42 +1119,44 @@ function ChatbotCskhContent() {
                   </div>
                 )}
                 <div className="flex-1 overflow-y-auto max-h-[360px]">
-                  {conversation.data?.messages?.map((m) => {
-                    const inbound = m.direction === 'INBOUND' || m.role === 'user';
-                    const failed = m.status === 'FAILED';
+                  {conversation.data?.messages?.map((msg) => {
+                    const inbound = msg.direction === 'INBOUND' || msg.role === 'user';
+                    const failed = msg.status === 'FAILED';
                     const outbound =
-                      m.direction === 'OUTBOUND' || m.role === 'assistant' || m.role === 'system';
+                      msg.direction === 'OUTBOUND' ||
+                      msg.role === 'assistant' ||
+                      msg.role === 'system';
                     const isZaloThread = conversation.data?.channel === 'zalo';
                     const label =
-                      failed || m.senderType === 'SYSTEM'
+                      failed || msg.senderType === 'SYSTEM'
                         ? 'Hệ thống'
-                        : m.senderType === 'STAFF'
+                        : msg.senderType === 'STAFF'
                           ? 'Nhân viên'
-                          : m.senderType === 'BOT' || m.role === 'assistant'
+                          : msg.senderType === 'BOT' || msg.role === 'assistant'
                             ? isZaloThread
                               ? 'Bot / OA'
-                              : 'Bot / Fanpage'
-                            : m.senderType === 'CUSTOMER' || m.role === 'user'
+                              : m.botPageLabel
+                            : msg.senderType === 'CUSTOMER' || msg.role === 'user'
                               ? 'Khách'
-                              : m.senderType || m.role;
+                              : msg.senderType || msg.role;
                     const statusLabel = failed
                       ? isZaloThread
                         ? 'Chưa gửi Zalo'
                         : 'Chưa gửi Messenger'
-                      : m.status === 'SENT'
+                      : msg.status === 'SENT'
                         ? isZaloThread
                           ? 'Đã gửi Zalo'
                           : 'Đã gửi Messenger'
-                        : m.status === 'DELIVERED'
+                        : msg.status === 'DELIVERED'
                           ? 'Đã nhận'
-                          : m.status === 'SEEN'
+                          : msg.status === 'SEEN'
                             ? 'Đã xem'
-                            : m.status;
+                            : msg.status;
                     return (
-                      <div key={m.id} className={`mb-2 text-sm ${inbound ? 'text-right' : ''}`}>
+                      <div key={msg.id} className={`mb-2 text-sm ${inbound ? 'text-right' : ''}`}>
                         <p className="mb-0.5 text-[10px] text-muted-foreground">
                           {label}
-                          {m.direction ? ` · ${m.direction}` : ''}
+                          {msg.direction ? ` · ${msg.direction}` : ''}
                         </p>
                         <span
                           className={`inline-block rounded-lg px-3 py-2 ${
@@ -1021,25 +1169,25 @@ function ChatbotCskhContent() {
                                   : 'bg-muted'
                           }`}
                         >
-                          {m.message}
+                          {msg.message}
                         </span>
-                        {m.status ? (
+                        {msg.status ? (
                           <p
                             className={`mt-0.5 text-[10px] ${
                               failed ? 'font-medium text-destructive' : 'text-muted-foreground'
                             }`}
                           >
                             {statusLabel}
-                            {m.errorCode === 'MESSENGER_STANDARD_ACCESS'
+                            {msg.errorCode === 'MESSENGER_STANDARD_ACCESS'
                               ? ' · Chưa Advanced Access (chỉ Admin/Dev/Tester)'
-                              : m.errorCode === 'MISSING_SCOPE'
+                              : msg.errorCode === 'MISSING_SCOPE'
                                 ? ' · Thiếu scope — reconnect OAuth'
-                                : m.errorCode === 'TOKEN_EXPIRED'
+                                : msg.errorCode === 'TOKEN_EXPIRED'
                                   ? ' · Token hết hạn'
-                                  : m.errorCode && failed
-                                    ? ` · ${m.errorCode}`
-                                    : m.errorCode && m.status !== 'SENT'
-                                      ? ` · ${m.errorCode}`
+                                  : msg.errorCode && failed
+                                    ? ` · ${msg.errorCode}`
+                                    : msg.errorCode && msg.status !== 'SENT'
+                                      ? ` · ${msg.errorCode}`
                                       : ''}
                           </p>
                         ) : null}

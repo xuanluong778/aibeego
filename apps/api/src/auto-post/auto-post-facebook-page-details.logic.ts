@@ -5,10 +5,10 @@ import type {
 } from './auto-post-facebook-page-details.types';
 
 export const MISSING_READ_ENGAGEMENT_MESSAGE =
-  'Fanpage chưa cấp quyền đọc thông tin (pages_read_engagement). Vui lòng kết nối lại Facebook và cấp đủ quyền.';
+  'This Facebook Page is missing pages_read_engagement. Reconnect Facebook Pages and grant the permission.';
 
 export const PERMISSION_DECLINED_MESSAGE =
-  'Bạn đã từ chối quyền pages_read_engagement trên Facebook. Vui lòng Kết nối lại và chấp nhận quyền này.';
+  'pages_read_engagement was declined on Facebook. Reconnect Facebook Pages and accept this permission.';
 
 type MetaErrorLike = {
   message?: string;

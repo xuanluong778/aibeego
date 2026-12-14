@@ -15,6 +15,9 @@ import type { BillingPlan } from '@/hooks/use-billing';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/format';
 
+// Content SEO has its own allowance; Auto Post uses the existing posts limit.
+const SEO_ARTICLES_PER_MONTH: Record<PlanTier, number> = { BASIC: 30, PRO: 120, VIP: 500 };
+
 const positioning: Record<PlanTier, { audience: string; outcome: string; heading: string }> = {
   BASIC: {
     audience: 'Cá nhân & nhóm nhỏ',
@@ -37,7 +40,8 @@ function benefits(definition: PlanDefinition) {
   const has = (feature: string) => definition.features.includes(feature);
   if (definition.tier === 'BASIC')
     return [
-      has('content_ai') && 'Content AI, phiên âm video & lên lịch đăng bài',
+      has('content_ai') && 'Content AI, Content SEO & kiểm tra Content Ads',
+      has('video_transcription') && 'Phiên âm video & lên lịch đăng bài',
       has('crm') && 'CRM, Landing Page & lịch hẹn',
       has('chatbot_cskh') && 'Chatbot, Email Marketing & kết nối Zalo OA',
       has('work_management') && 'Quản lý công việc, dự án & báo cáo',
@@ -73,6 +77,16 @@ export function PricingPlanOverview({
   if (!plans.length) return null;
   const definitions = plans.map((plan) => plan.entitlement!);
   const rows: CompareRow[] = [
+    {
+      id: 'seo_articles',
+      label: 'Content SEO · bài viết / tháng',
+      values: definitions.map((d) =>
+        d.features.includes('content_ai')
+          ? number(SEO_ARTICLES_PER_MONTH[d.tier])
+          : 'Không bao gồm',
+      ),
+      group: 'Hạn mức chính',
+    },
     {
       id: 'credits',
       label: 'Credit AI mỗi tháng',
@@ -136,6 +150,7 @@ export function PricingPlanOverview({
   const summaryRows = [
     ...rows.filter((row) =>
       [
+        'seo_articles',
         'credits',
         'users',
         'work',
@@ -197,6 +212,7 @@ export function PricingPlanOverview({
           const copy = positioning[definition.tier];
           const recommended = Boolean(plan.highlightLabel);
           const metrics = [
+            ['Content SEO / tháng', `${number(SEO_ARTICLES_PER_MONTH[definition.tier])} bài`],
             ['Credit AI / tháng', number(definition.monthlyCredits)],
             ['Tài khoản sử dụng gói¹', number(definition.limits.users)],
             [
@@ -295,6 +311,24 @@ export function PricingPlanOverview({
           );
         })}
       </div>
+
+      <section
+        aria-labelledby="pricing-content-seo-title"
+        className="space-y-2 rounded-2xl border border-teal-400/40 bg-[#10483C] p-5 text-sm leading-6 text-white/85 sm:p-6"
+      >
+        <h2 id="pricing-content-seo-title" className="font-semibold text-white">
+          Content SEO trong mọi gói
+        </h2>
+        <p>Viết bài SEO bằng AI, viết hàng loạt, tối ưu nội dung và đăng WordPress qua MAZ SEO.</p>
+        <p>
+          Hạn mức dùng chung trong tổ chức và các website, làm mới đầu tháng theo giờ Việt Nam. Bài
+          tạo lỗi không tính; viết lại toàn bài tính một lượt.
+        </p>
+        <p>
+          Hạn mức viết SEO tính riêng với lượt đăng Auto Post và vẫn tính theo tháng khi mua gói 6
+          hoặc 12 tháng.
+        </p>
+      </section>
 
       <section
         aria-labelledby="pricing-accounts-title"

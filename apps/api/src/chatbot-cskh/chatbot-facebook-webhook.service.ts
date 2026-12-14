@@ -1,4 +1,3 @@
-import { planBilledChat } from './utils/plan-billed-chat';
 import {
   Inject,
   Injectable,
@@ -20,14 +19,17 @@ import { OpenAiService } from '../openai/openai.service';
 import { ChatbotCskhService } from './chatbot-cskh.service';
 import { EventsGateway } from '../events/events.gateway';
 import { MessagingWebhookIngressService } from '../messaging/messaging-webhook-ingress.service';
-import { generateAiReply } from './utils/chatbot-ai.util';
-import { CREDIT_EXHAUSTED_MESSAGE, NO_DATA_REPLY } from './utils/chatbot-constants';
+import { generateAiReply, buildSmartFallback } from './utils/chatbot-ai.util';
+import { persistConversationAiResult } from './utils/chatbot-conversation-persist.util';
+import { CREDIT_EXHAUSTED_MESSAGE } from './utils/chatbot-constants';
+import { RagKbService } from '../rag-kb/rag-kb.service';
 import {
   CSKH_FB_ERROR,
   CSKH_FB_REQUIRED_SCOPES,
   CSKH_FB_SUBSCRIBED_FIELDS,
   CSKH_FB_SUBSCRIBED_FIELDS_LIST,
 } from './utils/chatbot-fb-errors';
+import { LeadsService } from '../leads/leads.service';
 import { decodeStoredSecret, maskExternalId } from '../common/utils/token-security.util';
 
 type MetaMessagingEvent = {
@@ -91,6 +93,8 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
     private readonly config: ConfigService,
     private readonly events: EventsGateway,
     private readonly messagingIngress: MessagingWebhookIngressService,
+    private readonly leads: LeadsService,
+    private readonly ragKb: RagKbService,
   ) {}
 
   onModuleInit() {
@@ -747,6 +751,9 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
     }
     this.processedCount += 1;
 
+    // Chiến dịch / NEEDS_STAFF không có tin STAFF → cho bot trả lời lại
+    const stillTakeover = await this.resumeBotIfNoStaffReply(conversation.id);
+
     // AI reply — tách khỏi lưu tin; rate-limit chỉ áp dụng cho reply
     const rateKey = `${fbPage.pageId}:${psid}`;
     if (!this.allowReply(rateKey)) {
@@ -756,7 +763,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       return;
     }
 
-    if (conversation.humanTakeover) {
+    if (stillTakeover) {
       await this.markNeedsStaff(conversation.id);
       return;
     }
@@ -793,7 +800,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
     text: string;
   }) {
     const { fbPage, psid, eventId, text } = params;
-    const sessionId = `fb:${fbPage.pageId}:${psid}`.slice(0, 64);
+    const sessionId = this.buildFbSessionId(fbPage.botId, fbPage.pageId, psid);
     const conversation = await this.getOrCreateFbConversation(
       fbPage.organizationId,
       fbPage.botId,
@@ -902,10 +909,12 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       this.events.broadcastChatbotMessageNew(fbPage.organizationId, {
         conversationId: conversation.id,
         channel: 'facebook',
+        channelRef: fbPage.pageId,
         preview: text.slice(0, 120),
         visitorName: displayName,
         pageName: fbPage.pageName || undefined,
         botId: fbPage.botId,
+        direction: 'INBOUND',
       });
     } catch (err) {
       this.logger.warn(`Realtime chatbot notify failed: ${(err as Error).message}`);
@@ -997,9 +1006,11 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
         this.events.broadcastChatbotMessageNew(fbPage.organizationId, {
           conversationId: conversation.id,
           channel: 'facebook',
+          channelRef: fbPage.pageId,
           preview: text.slice(0, 120),
           pageName: fbPage.pageName || undefined,
           botId: fbPage.botId,
+          direction: 'OUTBOUND',
         });
       } catch {
         /* ignore */
@@ -1198,85 +1209,60 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       },
     });
 
-    const [sources, history, settings] = await Promise.all([
-      fbPage.bot.knowledgeBaseId
-        ? Promise.resolve([])
-        : this.prisma.chatbotKnowledgeSource.findMany({
-            where: {
-              organizationId: fbPage.organizationId,
-              botId: fbPage.botId,
-              status: { in: ['active', 'ready'] },
-            },
-          }),
+    const [history, settings, convMeta] = await Promise.all([
       this.prisma.chatbotMessage.findMany({
         where: { conversationId, id: { not: processingMsg.id } },
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: 'asc' },
         take: 20,
       }),
       this.chatbot.getSettings(fbPage.organizationId),
+      this.prisma.chatbotConversation.findUnique({
+        where: { id: conversationId },
+        select: {
+          conversationState: true,
+          visitorPhone: true,
+          visitorName: true,
+        },
+      }),
     ]);
 
-    const openAiChat = planBilledChat(
-      this.prisma,
-      fbPage.organizationId,
-      this.openAi.isConfigured()
-        ? async (input: {
-            model: string;
-            systemPrompt: string;
-            history: Array<{ role: string; content: string }>;
-            userText: string;
-            temperature: number;
-            responseFormat?: 'json_object';
-          }) =>
-            this.openAi.chatCompletion({
-              model: input.model,
-              temperature: input.temperature,
-              maxTokens: 500,
-              responseFormat: input.responseFormat,
-              timeoutMs: 12_000,
-              messages: [
-                { role: 'system', content: input.systemPrompt },
-                ...input.history.slice(-8),
-                { role: 'user', content: input.userText },
-              ],
-            })
-        : undefined,
-    );
+    const openAiChat = this.openAi.isConfigured()
+      ? async (input: {
+          model: string;
+          systemPrompt: string;
+          history: Array<{ role: string; content: string }>;
+          userText: string;
+          temperature: number;
+        }) =>
+          this.openAi.chatCompletion({
+            model: input.model,
+            temperature: input.temperature,
+            maxTokens: 500,
+            timeoutMs: 12_000,
+            messages: [
+              { role: 'system', content: input.systemPrompt },
+              ...input.history.slice(-8),
+              { role: 'user', content: input.userText },
+            ],
+          })
+      : undefined;
 
-    let aiResult: {
-      reply: string;
-      usedAi: boolean;
-      showLead: boolean;
-      noData: boolean;
-      blockedCode?: string;
-      evidence?: import('./utils/chatbot-ai.util').AiEvidenceItem[];
-    };
+    let aiResult: Awaited<ReturnType<typeof generateAiReply>>;
     try {
-      history.reverse();
-      if (history.at(-1)?.role === 'user' && history.at(-1)?.message === text) history.pop();
-      const knowledge = await this.chatbot.getReplyKnowledge(
-        fbPage.organizationId,
-        fbPage.botId,
-        text,
-        history,
-      );
       aiResult = await generateAiReply({
         bot: fbPage.bot,
         userText: text,
-        sources,
-        knowledge,
         history,
         settings,
         usageAllowed: usage.allowed,
         openAiChat,
         maxRetries: 1,
+        conversationState: convMeta?.conversationState,
+        visitorPhone: convMeta?.visitorPhone,
+        visitorName: convMeta?.visitorName,
+        organizationId: fbPage.organizationId,
+        ragKb: this.ragKb,
       });
-      aiResult = await this.chatbot.guardReplyKnowledge(
-        fbPage.organizationId,
-        fbPage.botId,
-        knowledge,
-        aiResult,
-      );
     } catch (err) {
       this.logger.warn(`FB AI error: ${(err as Error).message}`);
       this.lastWebhookError = `${CSKH_FB_ERROR.OPENAI_ERROR}:${(err as Error).message}`.slice(
@@ -1284,7 +1270,10 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
         160,
       );
       aiResult = {
-        reply: NO_DATA_REPLY,
+        reply: buildSmartFallback({
+          bot: fbPage.bot,
+          userText: text,
+        }),
         usedAi: false,
         showLead: true,
         noData: true,
@@ -1299,7 +1288,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       this.lastWebhookError = this.lastWebhookError || `${CSKH_FB_ERROR.OPENAI_ERROR}:fallback`;
     }
 
-    if (aiResult.showLead || aiResult.noData) {
+    if ((aiResult.showLead || aiResult.noData) && !aiResult.humanHandoff) {
       await this.markNeedsStaff(conversationId);
     }
 
@@ -1323,12 +1312,12 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       });
     }
 
-    // Takeover lại trước khi gửi Messenger
+    // Kiểm tra takeover từ nhân viên (không phải handoff vừa tạo)
     const beforeSend = await this.prisma.chatbotConversation.findUnique({
       where: { id: conversationId },
       select: { humanTakeover: true },
     });
-    if (beforeSend?.humanTakeover) {
+    if (beforeSend?.humanTakeover && !aiResult.humanHandoff) {
       await this.prisma.chatbotMessage.update({
         where: { id: processingMsg.id },
         data: {
@@ -1359,10 +1348,6 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       where: { id: processingMsg.id },
       data: {
         message: aiResult.reply.slice(0, 2000),
-        metadata: {
-          evidence: aiResult.evidence || [],
-          blockedCode: aiResult.blockedCode || null,
-        } as object,
         status: sent ? 'SENT' : 'FAILED',
         direction: 'OUTBOUND',
         senderType: 'BOT',
@@ -1373,17 +1358,58 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       },
     });
 
+    // Lưu state + lead SAU KHI gửi — tránh humanTakeover chặn send
+    if (sent) {
+      const leadSource = await this.prisma.leadSource.findFirst({
+        where: { organizationId: fbPage.organizationId, code: 'CHATBOT' },
+      });
+
+      await persistConversationAiResult(this.prisma, {
+        conversationId,
+        organizationId: fbPage.organizationId,
+        botId: fbPage.botId,
+        aiResult: aiResult,
+        createCrmLead: leadSource
+          ? async ({ phone, name, need }) => {
+              const crmLead = await this.leads.create(fbPage.organizationId, {
+                leadSourceId: leadSource.id,
+                name: name || 'Khách Messenger',
+                phone,
+                note: need || 'Lead từ Chatbot Fanpage',
+              });
+              return crmLead;
+            }
+          : undefined,
+      });
+    } else {
+      await this.prisma.chatbotConversation.update({
+        where: { id: conversationId },
+        data: {
+          lastUserMessageAt: new Date(),
+          ...(aiResult.conversationState
+            ? { conversationState: aiResult.conversationState as object }
+            : {}),
+        },
+      });
+    }
+
     try {
       this.events.broadcastChatbotMessageNew(fbPage.organizationId, {
         conversationId,
         channel: 'facebook',
+        channelRef: fbPage.pageId,
         preview: aiResult.reply.slice(0, 120),
         pageName: fbPage.pageName || undefined,
         botId: fbPage.botId,
+        direction: 'OUTBOUND',
       });
     } catch {
       /* ignore */
     }
+  }
+
+  private buildFbSessionId(botId: string, pageId: string, psid: string): string {
+    return `fb:${botId}:${pageId}:${psid}`.slice(0, 64);
   }
 
   private async getOrCreateFbConversation(
@@ -1394,17 +1420,41 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
     channelRef: string,
   ) {
     const pageId = channelRef.slice(0, 128);
-    const existing = await this.prisma.chatbotConversation.findUnique({
-      where: { botId_sessionId: { botId, sessionId } },
-    });
+    const scopedSessionId = this.buildFbSessionId(botId, pageId, psid);
+    const legacySessionId = `fb:${pageId}:${psid}`.slice(0, 64);
+
+    const existing =
+      (await this.prisma.chatbotConversation.findFirst({
+        where: {
+          organizationId,
+          botId,
+          sessionId: { in: [scopedSessionId, legacySessionId, sessionId] },
+          channel: 'facebook',
+        },
+        orderBy: { updatedAt: 'desc' },
+      })) ??
+      (await this.prisma.chatbotConversation.findFirst({
+        where: {
+          organizationId,
+          botId,
+          channel: 'facebook',
+          externalUserId: psid,
+          channelRef: pageId,
+        },
+        orderBy: { updatedAt: 'desc' },
+      }));
+
+    const touch = {
+      externalUserId: psid,
+      channelRef: pageId,
+      channel: 'facebook' as const,
+      sessionId: scopedSessionId,
+    };
+
     if (existing) {
       return this.prisma.chatbotConversation.update({
         where: { id: existing.id },
-        data: {
-          externalUserId: psid,
-          channelRef: pageId,
-          channel: 'facebook',
-        },
+        data: { ...touch, botId },
       });
     }
 
@@ -1412,7 +1462,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       data: {
         organizationId,
         botId,
-        sessionId,
+        sessionId: scopedSessionId,
         channel: 'facebook',
         externalUserId: psid,
         channelRef: pageId,
@@ -1420,6 +1470,50 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
         visitorName: `PSID …${psid.slice(-4)}`,
       },
     });
+  }
+
+  /** Gộp hội thoại trùng sessionId (bot cũ/sai) vào hội thoại đích. */
+  private async mergeFbConversations(keepId: string, mergeId: string): Promise<void> {
+    if (keepId === mergeId) return;
+
+    await this.prisma.chatbotMessage.updateMany({
+      where: { conversationId: mergeId },
+      data: { conversationId: keepId },
+    });
+    await this.prisma.chatbotLead.updateMany({
+      where: { conversationId: mergeId },
+      data: { conversationId: keepId },
+    });
+    await this.prisma.messagingContactIdentity.updateMany({
+      where: { chatbotConversationId: mergeId },
+      data: { chatbotConversationId: keepId },
+    });
+    await this.prisma.chatbotConversation.delete({ where: { id: mergeId } });
+  }
+
+  /** Bật lại bot nếu humanTakeover nhưng nhân viên chưa trả lời tin khách mới nhất. */
+  private async resumeBotIfNoStaffReply(conversationId: string): Promise<boolean> {
+    const conv = await this.prisma.chatbotConversation.findUnique({
+      where: { id: conversationId },
+      select: { humanTakeover: true, lastUserMessageAt: true },
+    });
+    if (!conv?.humanTakeover) return false;
+
+    const staffSinceUser = await this.prisma.chatbotMessage.findFirst({
+      where: {
+        conversationId,
+        senderType: 'STAFF',
+        ...(conv.lastUserMessageAt ? { createdAt: { gte: conv.lastUserMessageAt } } : {}),
+      },
+      select: { id: true },
+    });
+    if (staffSinceUser) return true;
+
+    await this.prisma.chatbotConversation.update({
+      where: { id: conversationId },
+      data: { humanTakeover: false, status: ChatbotConversationStatus.OPEN },
+    });
+    return false;
   }
 
   private async markNeedsStaff(conversationId: string) {

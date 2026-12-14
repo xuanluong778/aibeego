@@ -78,3 +78,4 @@ export type { ActivationEventType, RecordActivationEventInput } from './activati
 export * from './plan-policy';
 
 export * from './work-member-policy';
+export * from './gift-entitlements';

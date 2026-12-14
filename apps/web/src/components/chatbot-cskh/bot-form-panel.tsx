@@ -25,7 +25,7 @@ interface BotFormPanelProps {
   onCancel: () => void;
   onActivate?: () => void;
   saving?: boolean;
-  error?: string;
+  errorMessage?: string | null;
 }
 
 export function BotFormPanel({
@@ -35,7 +35,7 @@ export function BotFormPanel({
   onCancel,
   onActivate,
   saving,
-  error,
+  errorMessage,
 }: BotFormPanelProps) {
   const suggest = useChatbotSuggest();
   const [greetingHints, setGreetingHints] = useState<string[]>([]);
@@ -65,14 +65,12 @@ export function BotFormPanel({
   }
 
   return (
-    <div className="rounded-lg border p-4 space-y-4 max-w-2xl" data-chatbot-bot-form>
+    <div className="rounded-lg border p-4 space-y-4 max-w-2xl">
       <h3 className="font-semibold">{form.id ? 'Chỉnh sửa chatbot' : 'Tạo chatbot mới'}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <Label>Tên chatbot *</Label>
           <Input
-            data-chatbot-name
-            aria-label="Tên chatbot"
             value={form.botName ?? ''}
             onChange={(e) => onChange({ botName: e.target.value })}
           />
@@ -197,22 +195,17 @@ export function BotFormPanel({
           />
         </div>
       </div>
-      {error ? (
-        <p
-          role="alert"
-          data-chatbot-save-error
-          className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-        >
-          {error}
-        </p>
-      ) : null}
+      {errorMessage && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {errorMessage}
+        </div>
+      )}
       <div className="flex gap-2 flex-wrap">
         {form.id && form.status !== 'ACTIVE' && onActivate && (
           <Button
             type="button"
             className="bg-emerald-600 hover:bg-emerald-700 text-white"
-            disabled={saving || !form.botName}
-            data-chatbot-activate
+            disabled={saving || !form.botName?.trim()}
             onClick={onActivate}
           >
             Kích hoạt chatbot
@@ -228,10 +221,10 @@ export function BotFormPanel({
             Tạm dừng
           </Button>
         )}
-        <Button disabled={!form.botName || saving} onClick={onSave}>
-          Lưu
+        <Button disabled={!form.botName?.trim() || saving} onClick={onSave}>
+          {saving ? 'Đang lưu...' : 'Lưu'}
         </Button>
-        <Button variant="outline" onClick={onCancel}>
+        <Button type="button" variant="outline" onClick={onCancel}>
           Hủy
         </Button>
       </div>

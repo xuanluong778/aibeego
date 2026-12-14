@@ -1,6 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient, apiUpload } from '@/lib/api-client';
-import { toChatbotBotPayload } from '@/lib/chatbot-bot-payload';
 import { invalidateFanpageConnectionCaches } from '@/lib/invalidate-fanpage-connection-caches';
 import type {
   ChatbotBot,
@@ -30,10 +29,8 @@ export function useChatbotOverview() {
 export function useChatbotBots(options?: { refetchOnWindowFocus?: boolean | 'always' }) {
   return useQuery({
     queryKey: [...KEY, 'bots'],
-    ...(options?.refetchOnWindowFocus
-      ? { refetchOnWindowFocus: options.refetchOnWindowFocus }
-      : {}),
     queryFn: () => apiClient<ChatbotBot[]>('/chatbot-cskh/bots'),
+    refetchOnWindowFocus: options?.refetchOnWindowFocus,
   });
 }
 
@@ -44,10 +41,8 @@ export function useChatbotKnowledge(
   const qs = botId ? `?botId=${botId}` : '';
   return useQuery({
     queryKey: [...KEY, 'knowledge', botId],
-    ...(options?.refetchOnWindowFocus
-      ? { refetchOnWindowFocus: options.refetchOnWindowFocus }
-      : {}),
     queryFn: () => apiClient<ChatbotKnowledgeSource[]>(`/chatbot-cskh/knowledge${qs}`),
+    refetchOnWindowFocus: options?.refetchOnWindowFocus,
   });
 }
 
@@ -73,28 +68,20 @@ export function useChatbotInbox(opts?: {
   const enabled = opts?.enabled !== false && Boolean(botId);
   return useInfiniteQuery({
     queryKey: [...KEY, 'inbox', pageSize, botId, channel, channelId],
-    queryFn: async ({ pageParam }) => {
+    queryFn: ({ pageParam }) => {
       const qs = new URLSearchParams({ limit: String(pageSize) });
       if (pageParam) qs.set('cursor', pageParam);
       if (botId) qs.set('botId', botId);
       if (channel) qs.set('channel', channel);
       if (channelId) qs.set('channelId', channelId);
-      // Compat: API cũ trả mảng; API mới trả { items, nextCursor }.
-      const raw = await apiClient<ChatbotInboxPage | unknown[]>(`/chatbot-cskh/inbox?${qs}`);
-      if (Array.isArray(raw)) {
-        return { items: raw as ChatbotInboxPage['items'], nextCursor: null, hasMore: false };
-      }
-      if (raw && typeof raw === 'object' && Array.isArray((raw as ChatbotInboxPage).items)) {
-        return raw as ChatbotInboxPage;
-      }
-      return { items: [], nextCursor: null, hasMore: false };
+      return apiClient<ChatbotInboxPage>(`/chatbot-cskh/inbox?${qs}`);
     },
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled,
     staleTime: 20_000,
-    refetchInterval: (query) => (query.state.data ? 60_000 : false),
-    refetchOnWindowFocus: false,
+    refetchInterval: (query) => (query.state.data ? 30_000 : false),
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -119,11 +106,10 @@ export function useChatbotUnreadSummary(
       if (channelId) qs.set('channelId', channelId);
       return apiClient<ChatbotUnreadSummary>(`/chatbot-cskh/inbox/unread-summary?${qs}`);
     },
-    enabled: opts?.enabled ?? true,
-    refetchInterval: false,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-    retry: false,
+    enabled: opts?.enabled !== false,
+    refetchInterval: 30_000,
+    staleTime: 5_000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -159,7 +145,6 @@ export function useChatbotInboxChannelOptions(botId: string | null) {
     // Luôn fetch (kể cả chưa chọn bot) để hiện đủ Fanpage/Website org
     enabled: true,
     staleTime: 15_000,
-    retry: false,
   });
 }
 
@@ -274,13 +259,28 @@ export function useChatbotFacebookWebhookStatus() {
   });
 }
 
+function pickChatbotBotPayload(body: Partial<ChatbotBot>) {
+  return {
+    ...(body.botName !== undefined ? { botName: body.botName.trim() } : {}),
+    ...(body.websiteUrl !== undefined ? { websiteUrl: body.websiteUrl } : {}),
+    ...(body.businessName !== undefined ? { businessName: body.businessName } : {}),
+    ...(body.industry !== undefined ? { industry: body.industry } : {}),
+    ...(body.hotline !== undefined ? { hotline: body.hotline } : {}),
+    ...(body.mainServices !== undefined ? { mainServices: body.mainServices } : {}),
+    ...(body.consultationTone !== undefined ? { consultationTone: body.consultationTone } : {}),
+    ...(body.greeting !== undefined ? { greeting: body.greeting } : {}),
+    ...(body.allowedDomains !== undefined ? { allowedDomains: body.allowedDomains } : {}),
+    ...(body.status !== undefined ? { status: body.status } : {}),
+  };
+}
+
 export function useCreateChatbotBot() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: Partial<ChatbotBot>) =>
       apiClient<ChatbotBot>('/chatbot-cskh/bots', {
         method: 'POST',
-        body: JSON.stringify(toChatbotBotPayload(body)),
+        body: JSON.stringify(pickChatbotBotPayload(body)),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
@@ -292,7 +292,7 @@ export function useUpdateChatbotBot() {
     mutationFn: ({ id, ...body }: Partial<ChatbotBot> & { id: string }) =>
       apiClient<ChatbotBot>(`/chatbot-cskh/bots/${id}`, {
         method: 'PATCH',
-        body: JSON.stringify(toChatbotBotPayload(body)),
+        body: JSON.stringify(pickChatbotBotPayload(body)),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
@@ -460,10 +460,41 @@ export function useDisconnectFacebookPage() {
   });
 }
 
+export function useAssignFacebookPageBot() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (params: { id: string; botId: string }) =>
+      apiClient<ChatbotFacebookPage>(`/chatbot-cskh/facebook/pages/${params.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ botId: params.botId }),
+      }),
+    onSuccess: () => invalidateFanpageConnectionCaches(qc),
+  });
+}
+
+export interface SyncMessagingFromAutoPostResult {
+  synced?: number;
+  failed?: number;
+  chatbotBridge?: {
+    linked: number;
+    failed: number;
+    skippedReason?: string;
+    results?: Array<{
+      pageId: string;
+      pageName?: string | null;
+      ok: boolean;
+      error?: string;
+    }>;
+  };
+}
+
 export function useSyncChatbotFacebookFromAutoPost() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => apiClient('/chatbot-cskh/facebook/pages/sync-messaging', { method: 'POST' }),
+    mutationFn: () =>
+      apiClient<SyncMessagingFromAutoPostResult>('/chatbot-cskh/facebook/pages/sync-messaging', {
+        method: 'POST',
+      }),
     onSuccess: () => invalidateFanpageConnectionCaches(qc),
   });
 }

@@ -21,6 +21,33 @@ export const CONTENT_AUTO_POST_TABS: {
   { value: 'channels', label: 'Kết nối kênh' },
 ];
 
+const CONTENT_AUTO_POST_TAB_LABELS_EN: Record<ContentAutoPostTab, string> = {
+  create: 'Create content',
+  library: 'Content library',
+  'auto-post': 'Auto Post',
+  schedule: 'Schedule',
+  channels: 'Connect channels',
+};
+
+export const CONTENT_AUTO_POST_MENU_DESCRIPTION_EN =
+  'Content Studio — create content, build your brand, and auto-post to connected channels';
+
+export function getContentAutoPostMenuDescription(locale: 'en' | 'vi' = 'vi'): string {
+  return locale === 'en'
+    ? CONTENT_AUTO_POST_MENU_DESCRIPTION_EN
+    : CONTENT_AUTO_POST_MENU_DESCRIPTION;
+}
+
+export function getContentAutoPostTabLabel(
+  tab: ContentAutoPostTab,
+  locale: 'en' | 'vi' = 'vi',
+): string {
+  if (locale === 'en') {
+    return CONTENT_AUTO_POST_TAB_LABELS_EN[tab];
+  }
+  return CONTENT_AUTO_POST_TABS.find((t) => t.value === tab)?.label ?? tab;
+}
+
 export const CONTENT_CREATE_SECTIONS: ContentCreateSectionParam[] = [
   'ad',
   'advanced',

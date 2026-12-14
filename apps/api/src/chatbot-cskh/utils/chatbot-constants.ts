@@ -32,7 +32,7 @@ export const LEAD_KEYWORDS = [
 ];
 
 export function defaultGreeting(botName: string, businessName: string, tone: string): string {
-  const name = (businessName || botName || 'Spa').trim();
+  const name = (businessName || botName || 'doanh nghiệp').trim();
   const t = (tone || 'friendly').toLowerCase();
   if (t === 'professional') {
     return `Xin chào, tôi là trợ lý ảo của ${name}. Tôi có thể hỗ trợ thông tin dịch vụ cho bạn.`;

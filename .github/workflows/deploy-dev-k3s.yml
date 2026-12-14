@@ -31,16 +31,23 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install source regression prerequisite
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y ripgrep
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y ripgrep ffmpeg
       - run: python -m pip install PyYAML==6.0.3
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:generate && pnpm --filter @marketingspa/shared build
+      - name: Compile current application for quota integration tests
+        run: |
+          pnpm --filter @marketingspa/database build
+          pnpm --filter @marketingspa/api build
+          pnpm --filter @marketingspa/worker build
       - name: Test Lab deployment contracts and offline regressions
         run: |
           node scripts/test-lab/run.cjs k3s-deploy-contract
           node scripts/test-lab/run.cjs unit-1-4
           node scripts/test-lab/run.cjs unit-5-9
           node scripts/test-lab/run.cjs proxy-chain
+          node scripts/test-lab/run.cjs studio-final-regression
+          node scripts/test-lab/run.cjs maz152-quota
       - name: Preserve Test Lab evidence including failed runs and cleanup
         if: always()
         uses: actions/upload-artifact@v4
@@ -111,6 +118,9 @@ jobs:
           with open('image-' + os.environ['COMPONENT'] + '.json', 'w') as f:
               json.dump({os.environ['COMPONENT']: os.environ['IMAGE'] + '@' + os.environ['DIGEST']}, f)
           PY
+      - name: Build expected plugin from the checked-out source
+        if: matrix.component == 'api'
+        run: python3 scripts/build-maz-seo-plugin.py
       - name: Test Lab published image runtime packaging
         run: node scripts/test-lab/run.cjs image-${{ matrix.component }}-smoke
       - name: Preserve image smoke evidence

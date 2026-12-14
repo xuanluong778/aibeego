@@ -6,6 +6,8 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
+import { mkdirSync, writeFileSync } from 'fs';
+import { resolve } from 'path';
 import { AutoPostStatus } from '@marketingspa/database';
 import type Redis from 'ioredis';
 import type { Queue } from 'bullmq';
@@ -25,7 +27,13 @@ import {
   isPermanentPublishError,
   sanitizePublishErrorMessage,
 } from './auto-post-publish-errors';
-import { normalizePublishMedia } from './auto-post-media.util';
+import {
+  looksLikeDirectVideoUrl,
+  normalizePublishMedia,
+  resolveAutoPostUploadsRoot,
+} from './auto-post-media.util';
+import { assertUploadFile, randomStoredFilename } from '../common/uploads/upload-policy';
+import { withSignedUploadUrl } from '../common/uploads/upload-signed-url';
 import {
   canUseServerEnvFanpage,
   parseMetaFanpageAllowedOrgIds,
@@ -72,8 +80,7 @@ export class AutoPostService {
 
   status(user?: AuthUser) {
     const metaConfigured = Boolean(
-      (process.env.META_APP_ID || process.env.FACEBOOK_APP_ID) &&
-      (process.env.META_APP_SECRET || process.env.FACEBOOK_APP_SECRET),
+      process.env.META_APP_ID?.trim() && process.env.META_APP_SECRET?.trim(),
     );
     const metaLoginConfigIdValue =
       process.env.META_LOGIN_CONFIG_ID?.trim() ||
@@ -114,7 +121,7 @@ export class AutoPostService {
       metaConfigured,
       metaLoginConfigId,
       metaLoginConfigIdValue,
-      metaAppId: process.env.META_APP_ID?.trim() || process.env.FACEBOOK_APP_ID?.trim() || null,
+      metaAppId: process.env.META_APP_ID?.trim() || null,
       metaPageEnvConfigured,
       canUseServerEnv: true,
       oauthConnectionEnabled,
@@ -133,6 +140,35 @@ export class AutoPostService {
 
   async rewriteAi(_user: AuthUser, dto: RewriteAutoPostDto) {
     return rewriteAutoPostContent(this.openai, dto.mode, dto.caption, dto.cta);
+  }
+
+  uploadMedia(
+    user: AuthUser,
+    file?: { buffer: Buffer; mimetype?: string; originalname?: string; size?: number },
+  ) {
+    const classified = assertUploadFile('media', file);
+    if (!file?.buffer?.length) {
+      throw new BadRequestException('File upload rỗng');
+    }
+    const { filename, ext } = randomStoredFilename(classified.originalName);
+    const uploadsRoot = resolveAutoPostUploadsRoot();
+    const orgDir = resolve(uploadsRoot, 'auto-post', user.organizationId);
+    mkdirSync(orgDir, { recursive: true });
+    writeFileSync(resolve(orgDir, filename), file.buffer);
+
+    const relPath = `/uploads/auto-post/${user.organizationId}/${filename}`;
+    const appBase = (process.env.APP_URL || '').trim().replace(/\/$/, '');
+    const rawUrl = appBase ? `${appBase}${relPath}` : relPath;
+    const url = withSignedUploadUrl(rawUrl, 7 * 24 * 3600);
+    const mediaType = ext === '.mp4' || ext === '.mov' || ext === '.webm' ? 'video' : 'image';
+
+    return {
+      url,
+      path: relPath,
+      mediaType,
+      filename: classified.originalName,
+      size: classified.size,
+    };
   }
 
   async saveDraft(user: AuthUser, dto: SaveAutoPostDraftDto) {
@@ -199,7 +235,7 @@ export class AutoPostService {
 
   /**
    * Bài Đã đăng nhưng đã bị xóa trên Fanpage → xóa khỏi Lịch đăng & lịch sử.
-   * Dùng published_posts (tin cậy hơn GET từng post). Lỗi token/API → bỏ qua.
+   * published_posts (batch) + xác nhận Graph từng bài (tránh xóa nhầm bài chưa lên timeline).
    */
   private async purgePostsDeletedOnFacebook(userId: string, organizationId: string) {
     const published = await this.prisma.autoPost.findMany({
@@ -208,11 +244,12 @@ export class AutoPostService {
         organizationId,
         status: AutoPostStatus.PUBLISHED,
         facebookPostId: { not: null },
-        fanpageId: { not: null },
+        OR: [{ fanpageId: { not: null } }, { fanpagePageId: { not: null } }],
       },
       select: {
         id: true,
         fanpageId: true,
+        fanpagePageId: true,
         facebookPostId: true,
         publishedAt: true,
       },
@@ -221,32 +258,28 @@ export class AutoPostService {
     });
     if (!published.length) return;
 
-    const byFanpage = new Map<string, typeof published>();
+    const byPage = new Map<string, typeof published>();
     for (const post of published) {
-      if (!post.fanpageId) continue;
-      const list = byFanpage.get(post.fanpageId) ?? [];
+      const key = post.fanpageId
+        ? `fp:${post.fanpageId}`
+        : post.fanpagePageId?.trim()
+          ? `pid:${post.fanpagePageId.trim()}`
+          : null;
+      if (!key) continue;
+      const list = byPage.get(key) ?? [];
       list.push(post);
-      byFanpage.set(post.fanpageId, list);
+      byPage.set(key, list);
     }
 
     const deletedIds: string[] = [];
 
-    for (const [fanpageId, posts] of byFanpage) {
-      let pageId: string;
-      let accessToken: string;
-      try {
-        const tok = await this.facebook.getPageAccessToken(userId, organizationId, fanpageId);
-        const usable = await this.meta.assertPageTokenUsable(tok.pageId, tok.accessToken);
-        if (!usable) {
-          this.logger.warn(`purge: page token not usable for fanpage ${fanpageId}`);
-          continue;
-        }
-        pageId = tok.pageId;
-        accessToken = tok.accessToken;
-      } catch (err) {
-        this.logger.warn(
-          `purge: skip fanpage ${fanpageId}: ${err instanceof Error ? err.message : String(err)}`,
-        );
+    for (const [groupKey, posts] of byPage) {
+      const tok = await this.resolvePageAccessTokenForPurge(userId, organizationId, groupKey);
+      if (!tok) continue;
+
+      const usable = await this.meta.assertPageTokenUsable(tok.pageId, tok.accessToken);
+      if (!usable) {
+        this.logger.warn(`purge: page token not usable for ${groupKey}`);
         continue;
       }
 
@@ -256,15 +289,18 @@ export class AutoPostService {
       const oldestMs = times.length ? Math.min(...times) : Date.now() - 7 * 86400_000;
       const sinceUnix = Math.floor(oldestMs / 1000) - 86400;
 
-      const liveIds = await this.meta.listPublishedPostIds(pageId, accessToken, sinceUnix);
+      const liveIds = await this.meta.listPublishedPostIds(tok.pageId, tok.accessToken, sinceUnix);
       if (!liveIds) continue;
 
       for (const post of posts) {
         const fbId = post.facebookPostId?.trim();
         if (!fbId) continue;
-        if (!liveIds.has(fbId)) {
-          deletedIds.push(post.id);
-        }
+        if (liveIds.has(fbId)) continue;
+
+        const exists = await this.meta.checkFacebookPostExists(fbId, tok.accessToken);
+        if (exists === 'exists') continue;
+
+        deletedIds.push(post.id);
       }
     }
 
@@ -283,6 +319,36 @@ export class AutoPostService {
     );
   }
 
+  /** Token Fanpage cho purge — theo fanpageId hoặc fanpagePageId (legacy rows). */
+  private async resolvePageAccessTokenForPurge(
+    userId: string,
+    organizationId: string,
+    groupKey: string,
+  ): Promise<{ pageId: string; accessToken: string } | null> {
+    try {
+      if (groupKey.startsWith('fp:')) {
+        const fanpageId = groupKey.slice(3);
+        const tok = await this.facebook.getPageAccessToken(userId, organizationId, fanpageId);
+        return { pageId: tok.pageId, accessToken: tok.accessToken };
+      }
+      if (groupKey.startsWith('pid:')) {
+        const pageId = groupKey.slice(4);
+        const page = await this.prisma.autoPostFacebookPage.findFirst({
+          where: { pageId, userId, connection: { organizationId } },
+        });
+        if (!page) return null;
+        const tok = await this.facebook.getPageAccessToken(userId, organizationId, page.id);
+        return { pageId: tok.pageId, accessToken: tok.accessToken };
+      }
+      return null;
+    } catch (err) {
+      this.logger.warn(
+        `purge: skip ${groupKey}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      return null;
+    }
+  }
+
   async getPost(userId: string, organizationId: string, id: string) {
     const post = await this.requireOwnedPost(userId, organizationId, id);
     return this.serializePost(post);
@@ -290,8 +356,14 @@ export class AutoPostService {
 
   async deletePost(userId: string, organizationId: string, id: string) {
     const post = await this.requireOwnedPost(userId, organizationId, id);
-    if (post.status === AutoPostStatus.PUBLISHING || post.status === AutoPostStatus.PUBLISHED) {
-      throw new BadRequestException('Không thể xóa bài đã/đang đăng');
+    if (post.status === AutoPostStatus.PUBLISHING) {
+      throw new BadRequestException('Bài đang được đăng — thử lại sau khi hoàn tất');
+    }
+    try {
+      const job = await this.autoPostQueue.getJob(`auto-post-${id}`);
+      if (job) await job.remove();
+    } catch {
+      /* ignore missing/expired job */
     }
     await this.prisma.autoPost.delete({ where: { id } });
     return { ok: true };
@@ -774,7 +846,6 @@ export class AutoPostService {
     userId: string,
     organizationId: string,
     post: {
-      id: string;
       fanpageId: string | null;
       caption: string;
       linkUrl: string | null;
@@ -790,7 +861,6 @@ export class AutoPostService {
       post.fanpageId,
     );
 
-    await new PlanPolicy(this.prisma).consume(organizationId, 'posts', `post:${post.id}`);
     const result = await this.meta.publishPagePost(pageId, accessToken, {
       message: post.caption.trim(),
       link: post.linkUrl ?? undefined,
@@ -823,7 +893,7 @@ export class AutoPostService {
     dto: SaveAutoPostDraftDto,
     fanpage: { id: string; pageId: string; pageName: string } | null,
   ) {
-    let media: { imageUrl?: string; linkUrl?: string };
+    let media: { imageUrl?: string; videoUrl?: string; linkUrl?: string };
     try {
       media = normalizePublishMedia({
         imageUrl: dto.imageUrl,
@@ -860,7 +930,7 @@ export class AutoPostService {
       postType: dto.postType,
       topic: dto.topic.trim(),
       caption: dto.caption.trim(),
-      imageUrl: media.imageUrl ?? null,
+      imageUrl: media.videoUrl ?? media.imageUrl ?? null,
       linkUrl: media.linkUrl ?? null,
       hashtags: dto.hashtags?.trim() || null,
       cta: dto.cta?.trim() || null,
@@ -920,8 +990,19 @@ export class AutoPostService {
     createdAt: Date;
     updatedAt: Date;
   }) {
+    const signedMediaUrl =
+      post.imageUrl && post.imageUrl.includes('/uploads/')
+        ? withSignedUploadUrl(post.imageUrl, 7 * 24 * 3600)
+        : post.imageUrl;
     return {
       ...post,
+      imageUrl: signedMediaUrl,
+      mediaType:
+        signedMediaUrl && looksLikeDirectVideoUrl(signedMediaUrl)
+          ? 'video'
+          : signedMediaUrl
+            ? 'image'
+            : null,
       industryId: post.industryId ?? null,
       industryName: post.industryName ?? null,
       customIndustry: post.customIndustry ?? null,
@@ -936,4 +1017,3 @@ export class AutoPostService {
     };
   }
 }
-import { PlanPolicy } from '@marketingspa/database';

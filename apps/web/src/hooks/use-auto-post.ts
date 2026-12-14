@@ -108,7 +108,11 @@ export function useFanpagePermissionsDiagnostics(enabled = false) {
   });
 }
 
-export function useAutoPostList(status?: AutoPostStatus, industryId?: string) {
+export function useAutoPostList(
+  status?: AutoPostStatus,
+  industryId?: string,
+  options?: { refetchOnWindowFocus?: boolean; refetchIntervalMs?: number },
+) {
   const params = new URLSearchParams();
   if (status) params.set('status', status);
   if (industryId) params.set('industryId', industryId);
@@ -116,6 +120,9 @@ export function useAutoPostList(status?: AutoPostStatus, industryId?: string) {
   return useQuery({
     queryKey: ['auto-post', 'posts', status ?? 'all', industryId ?? 'all'],
     queryFn: () => apiClient<{ items: AutoPostItem[] }>(`${BASE}/posts${qs}`),
+    staleTime: 30_000,
+    refetchOnWindowFocus: options?.refetchOnWindowFocus ?? false,
+    refetchInterval: options?.refetchIntervalMs,
   });
 }
 

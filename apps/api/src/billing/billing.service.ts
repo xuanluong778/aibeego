@@ -34,6 +34,7 @@ import {
   planBonusMonths,
   requiredPlanFeature,
   billingAnniversary,
+  giftFeatureForPath,
 } from '@marketingspa/shared';
 import { organizationPlan } from '@marketingspa/database';
 
@@ -65,6 +66,7 @@ type SepayWebhookBody = {
 @Injectable()
 export class BillingService {
   private readonly logger = new Logger(BillingService.name);
+  protected entitlementNow=()=>new Date();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -102,7 +104,7 @@ export class BillingService {
   }
 
   async getPlanEntitlements(organizationId: string) {
-    const { subscription, definition } = await organizationPlan(this.prisma, organizationId);
+    const { subscription, definition, items, giftOnly, workMembers, seoLimit } = await organizationPlan(this.prisma, organizationId, this.entitlementNow());
     const scheduled = await this.prisma.subscription.findMany({
       where: { organizationId, status: 'ACTIVE', currentPeriodStart: { gt: new Date() } },
       include: { plan: { select: { name: true } } },
@@ -114,6 +116,10 @@ export class BillingService {
       limits: definition?.limits ?? null,
       monthlyCredits: definition?.monthlyCredits ?? 0,
       legacy: Boolean(subscription && !definition),
+      giftOnly,
+      giftFeatures: items.filter(i => i.kind === 'feature').map(i => i.feature),
+      workMembers,
+      seoArticles: seoLimit,
       scheduled: scheduled.map((row) => ({
         name: row.plan.name,
         startsAt: row.currentPeriodStart,
@@ -178,7 +184,7 @@ export class BillingService {
     isTrial: boolean;
   }> {
     await this.expireTrialIfNeeded(organizationId);
-    const now = new Date();
+    const now = this.entitlementNow();
     const active = await this.prisma.subscription.findFirst({
       where: {
         organizationId,
@@ -200,6 +206,9 @@ export class BillingService {
       select: { id: true },
     });
     if (trial) return { ok: true, reason: 'TRIALING', isTrial: true };
+
+    const gifts = await organizationPlan(this.prisma, organizationId, this.entitlementNow());
+    if (gifts.hasProductGift) return { ok: true, reason: 'ACTIVE', isTrial: false };
 
     const trialExpired = await this.prisma.subscription.findFirst({
       where: { organizationId, status: SubscriptionStatus.TRIAL_EXPIRED },
@@ -229,8 +238,22 @@ export class BillingService {
   async isFeatureAllowedForOrg(organizationId: string, apiPath: string): Promise<boolean> {
     const ent = await this.hasValidEntitlement(organizationId);
     if (!ent.ok) return false;
+    const giftPolicy = await organizationPlan(this.prisma, organizationId, this.entitlementNow());
+    if (giftPolicy.hasProductGift) {
+      const feature = giftFeatureForPath(apiPath);
+      if (feature && giftPolicy.features.includes(feature)) return true;
+      const fullGift = giftPolicy.items.some(i => i.kind === 'plan' || i.kind === 'time');
+      if (giftPolicy.giftOnly && !fullGift && !ent.isTrial) {
+        const p = apiPath.replace(/^\/api\/v1\//, '').replace(/^\//, '');
+        return (p === 'uploads' || p.startsWith('uploads/')) && (giftPolicy.limits.storageMb ?? 0) > 0;
+      }
+      if (fullGift && !ent.isTrial) {
+        const required = requiredPlanFeature(apiPath);
+        return !required || giftPolicy.features.includes(required);
+      }
+    }
     if (!ent.isTrial) {
-      const { definition } = await organizationPlan(this.prisma, organizationId);
+      const { definition } = await organizationPlan(this.prisma, organizationId, this.entitlementNow());
       const feature = requiredPlanFeature(apiPath);
       return !definition || !feature || definition.features.includes(feature);
     }
@@ -254,6 +277,21 @@ export class BillingService {
    */
   async getCurrentSubscription(organizationId: string, viewer?: { email?: string; role?: string }) {
     await this.expireTrialIfNeeded(organizationId);
+    const giftPolicy = await organizationPlan(this.prisma, organizationId, this.entitlementNow());
+    if (giftPolicy.giftOnly && giftPolicy.subscription) {
+      const sub = giftPolicy.subscription;
+      const remainingDays = Math.max(0, Math.ceil((sub.currentPeriodEnd.getTime() - Date.now()) / 86400000));
+      return {
+        email: viewer?.email ?? null, role: viewer?.role ?? null,
+        id: sub.id, hasPlan: true, planCode: sub.plan.code, planName: sub.plan.name,
+        durationMonths: 0, startedAt: sub.currentPeriodStart, expiresAt: sub.currentPeriodEnd,
+        remainingDays, daysRemaining: remainingDays, status: 'ACTIVE' as const,
+        subscriptionStatus: 'ACTIVE' as const, isExpired: false, giftOnly: true,
+        currentPeriodStart: sub.currentPeriodStart, currentPeriodEnd: sub.currentPeriodEnd,
+        plan: { code: sub.plan.code, name: sub.plan.name, durationMonths: 0 },
+        display: { ...buildSubscriptionDisplay({ planCode: sub.plan.code, durationMonths: 0, status: 'ACTIVE', rawExpiresAt: sub.currentPeriodEnd }), planLabel: sub.plan.name },
+      };
+    }
     const claim = await this.prisma.trialClaim.findUnique({
       where: { organizationId },
       select: { id: true, activatedAt: true, trialEndsAt: true },

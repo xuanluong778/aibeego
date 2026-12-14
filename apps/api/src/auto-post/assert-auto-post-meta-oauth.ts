@@ -1,11 +1,15 @@
 /**
- * Fail-fast cấu hình OAuth Auto Post cho Ai Bee Go production.
+ * Fail-fast cấu hình OAuth Auto Post cho Ai Bee Go / MarketingAutoAZ production.
  * Chặn fallback sang SEOAuto / Meta App khác.
  */
 
+import { resolveMetaFanpageLoginConfigId } from '../meta/meta-oauth-config';
+
 export const MARKETINGAUTOAZ_META_APP_ID = '1045516051171576';
-/** Login Configuration ID dự kiến trên App Ai Bee Go (Meta Dashboard). */
-export const MARKETINGAUTOAZ_META_LOGIN_CONFIG_ID = '2006772376877449';
+/** Fanpage Login Configuration ID (System-user token + Assets: Pages) — scopes: public_profile + 3 Pages permissions. */
+export const MARKETINGAUTOAZ_META_FANPAGE_LOGIN_CONFIG_ID = '2006772376877449';
+/** @deprecated Alias — dùng MARKETINGAUTOAZ_META_FANPAGE_LOGIN_CONFIG_ID */
+export const MARKETINGAUTOAZ_META_LOGIN_CONFIG_ID = MARKETINGAUTOAZ_META_FANPAGE_LOGIN_CONFIG_ID;
 export const MARKETINGAUTOAZ_AUTO_POST_OAUTH_REDIRECT_URI =
   'https://aibeego.com/api/v1/auto-post/facebook/oauth/callback';
 
@@ -43,7 +47,7 @@ function isMarketingAutoazProduction(getEnv: (key: string) => string | undefined
 }
 
 /**
- * Redirect URI Auto Post: chỉ dùng URI production Ai Bee Go đã whitelist.
+ * Redirect URI Auto Post: chỉ dùng URI production MarketingAutoAZ đã whitelist.
  * Không fallback seoauto relay / META_FACEBOOK_OAUTH_REDIRECT_URI / Ads redirect.
  */
 export function resolveAutoPostOAuthRedirectUri(
@@ -57,7 +61,7 @@ export function resolveAutoPostOAuthRedirectUri(
   if (isMarketingAutoazProduction(getEnv)) {
     if (!dedicated) {
       throw new Error(
-        'META_AUTO_POST_REDIRECT_URI bắt buộc trên Ai Bee Go production ' +
+        'META_AUTO_POST_REDIRECT_URI bắt buộc trên MarketingAutoAZ production ' +
           `(ví dụ ${MARKETINGAUTOAZ_AUTO_POST_OAUTH_REDIRECT_URI}). ` +
           'Không dùng META_FACEBOOK_OAUTH_REDIRECT_URI / seoauto.vn.',
       );
@@ -80,16 +84,14 @@ export function resolveAutoPostOAuthRedirectUri(
 export function assertAutoPostMetaOAuthConfig(
   getEnv: (key: string) => string | undefined,
 ): AutoPostMetaOAuthAssertResult {
-  const appId = getEnv('META_APP_ID')?.trim() || getEnv('FACEBOOK_APP_ID')?.trim() || '';
-  const loginConfigId =
-    getEnv('META_LOGIN_CONFIG_ID')?.trim() ||
-    getEnv('FACEBOOK_LOGIN_CONFIG_ID')?.trim() ||
-    getEnv('FACEBOOK_CONFIG_ID')?.trim() ||
-    '';
+  const appId = getEnv('META_APP_ID')?.trim() || '';
+  const loginConfigId = resolveMetaFanpageLoginConfigId(getEnv) ?? '';
   const redirectUri = resolveAutoPostOAuthRedirectUri(getEnv);
   const expectedAppId = getEnv('META_EXPECTED_APP_ID')?.trim() || MARKETINGAUTOAZ_META_APP_ID;
   const expectedConfigId =
-    getEnv('META_EXPECTED_LOGIN_CONFIG_ID')?.trim() || MARKETINGAUTOAZ_META_LOGIN_CONFIG_ID;
+    getEnv('META_EXPECTED_LOGIN_CONFIG_ID')?.trim() ||
+    getEnv('META_EXPECTED_FANPAGE_LOGIN_CONFIG_ID')?.trim() ||
+    MARKETINGAUTOAZ_META_FANPAGE_LOGIN_CONFIG_ID;
 
   if (!isMarketingAutoazProduction(getEnv)) {
     const oauthConnection = (getEnv('OAUTH_CONNECTION') ?? '').trim().toLowerCase();
@@ -97,34 +99,36 @@ export function assertAutoPostMetaOAuthConfig(
       // Dev/staging may boot without Meta credentials when OAuth is explicitly disabled.
       return { appId, loginConfigId, redirectUri };
     }
-    if (!appId) throw new Error('META_APP_ID / FACEBOOK_APP_ID chưa cấu hình');
+    if (!appId) throw new Error('META_APP_ID chưa cấu hình');
     if (!loginConfigId) {
-      throw new Error('META_LOGIN_CONFIG_ID bắt buộc cho Facebook Login for Business');
+      throw new Error(
+        'META_FANPAGE_LOGIN_CONFIG_ID (hoặc META_LOGIN_CONFIG_ID) bắt buộc cho Facebook Login for Business',
+      );
     }
     return { appId, loginConfigId, redirectUri };
   }
 
   if (!appId) {
-    throw new Error('META_APP_ID chưa cấu hình cho Ai Bee Go production');
+    throw new Error('META_APP_ID chưa cấu hình cho MarketingAutoAZ production');
   }
   if (appId !== expectedAppId) {
     throw new Error(
-      `META_APP_ID sai môi trường Ai Bee Go. Bắt buộc ${expectedAppId}, hiện tại ${appId}. ` +
+      `META_APP_ID sai môi trường MarketingAutoAZ. Bắt buộc ${expectedAppId}, hiện tại ${appId}. ` +
         'Không dùng App SEOAuto / chatbotspa.',
     );
   }
   if (FORBIDDEN_APP_IDS.has(appId)) {
-    throw new Error(`META_APP_ID ${appId} bị cấm trên Ai Bee Go (SEOAuto/chatbotspa).`);
+    throw new Error(`META_APP_ID ${appId} bị cấm trên MarketingAutoAZ (SEOAuto/chatbotspa).`);
   }
 
   if (!loginConfigId) {
     throw new Error(
-      'META_LOGIN_CONFIG_ID bắt buộc (Facebook Login for Business Configuration ID).',
+      'META_FANPAGE_LOGIN_CONFIG_ID (hoặc META_LOGIN_CONFIG_ID) bắt buộc (Facebook Login for Business Configuration ID).',
     );
   }
   if (loginConfigId !== expectedConfigId) {
     throw new Error(
-      `META_LOGIN_CONFIG_ID phải là Configuration ID của App Ai Bee Go (${expectedConfigId}). ` +
+      `META_FANPAGE_LOGIN_CONFIG_ID phải là Configuration ID Fanpage của App MarketingAutoAZ (${expectedConfigId}). ` +
         `Hiện tại: ${loginConfigId}`,
     );
   }
@@ -137,7 +141,7 @@ export function assertAutoPostMetaOAuthConfig(
   }
   if (FORBIDDEN_REDIRECT_HOSTS.has(host)) {
     throw new Error(
-      `Redirect OAuth không được trỏ ${host}. Dùng callback Ai Bee Go: ` +
+      `Redirect OAuth không được trỏ ${host}. Dùng callback MarketingAutoAZ: ` +
         MARKETINGAUTOAZ_AUTO_POST_OAUTH_REDIRECT_URI,
     );
   }
@@ -210,7 +214,7 @@ export async function assertMetaAppSecretMatchesAppId(input: {
     throw new Error(
       `META_APP_SECRET không khớp META_APP_ID ${input.appId} ` +
         `(Graph: ${body.error?.message ?? `id=${body.id ?? 'n/a'}`}). ` +
-        'Lấy App Secret đúng từ Meta Developer → App Ai Bee Go.',
+        'Lấy App Secret đúng từ Meta Developer → App MarketingAutoAZ.',
     );
   }
 }

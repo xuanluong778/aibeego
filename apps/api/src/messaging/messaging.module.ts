@@ -9,17 +9,21 @@ import { MessagingEligibilityController } from './messaging-eligibility.controll
 import { MessagingEligibilityService } from './messaging-eligibility.service';
 import { MessagingOrgPolicyController } from './messaging-org-policy.controller';
 import { MessagingOrgPolicyService } from './messaging-org-policy.service';
+import { MetaMessengerOAuthController } from './meta-messenger-oauth.controller';
+import { MetaMessengerOAuthService } from './meta-messenger-oauth.service';
 
 @Module({
   imports: [forwardRef(() => MessagingIdentityModule)],
   controllers: [
     ChannelConnectionsController,
+    MetaMessengerOAuthController,
     MessagingWebhookController,
     MessagingEligibilityController,
     MessagingOrgPolicyController,
   ],
   providers: [
     ChannelConnectionsService,
+    MetaMessengerOAuthService,
     MessagingWebhookIngressService,
     MessagingProviderRegistry,
     MessagingEligibilityService,

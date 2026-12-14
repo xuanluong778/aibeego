@@ -148,7 +148,7 @@ type Params = {
     responseFormat?: 'json_object';
   }) => Promise<string>;
 };
-export interface LandingPageReplyResult extends AiReplyResult {
+export interface LandingPageReplyResult extends Omit<AiReplyResult, 'conversationState'> {
   conversationState: LandingPageConversationState;
   answerMode?: 'knowledge' | 'advice' | 'handoff';
 }
