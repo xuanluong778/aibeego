@@ -43,7 +43,7 @@ function docker(args, timeout = 45000) {
   return r;
 }
 let baselineClear = false, failed = false;
-emit({ type: 'case-start', caseId: 'IMAGE-01', title: `${component}: packaged runtime contract`,
+emit({ type: 'case-start', id: 'IMAGE-01', caseId: 'IMAGE-01', title: `${component}: packaged runtime contract`,
   input: { component, network: 'none', readOnly: true, script: scripts[component] }, expected });
 try {
   const image = JSON.parse(fs.readFileSync(path.join(root, `image-${component}.json`), 'utf8'))[component];
