@@ -380,6 +380,27 @@ và `docs/sharp-image-uploads.md` để biết scope, giới hạn APNG, quota k
 
 # Test Lab
 
+## Section height regression
+
+Start `node scripts/test-lab/landing-page-section-height-server.cjs` on
+http://127.0.0.1:4358. Set `TEST_LAB_PORT=4358` in the runner terminal, then run
+`node scripts/test-lab/run.cjs landing-page-section-height`.
+
+LP-UI-20 has 38 assertions using the real Builder/renderer in Chromium: N/S
+pointer hit-test, 60px growth/shrink during drag and after commit, adjacent
+section flow, stable top/width, Undo, Escape, natural content minimum, fixture
+autosave, preview and reload. It covers Agency and Blank Starter. Expected
+results are fixed before interaction; actual bounding boxes are recorded.
+
+Requires Docker with `aibeego9999-build:20261203-92e05e9`, installed Playwright
+(including pnpm's playwright-core layout) and Chromium. The build uses fixture
+image dependencies and mounts this checkout read-only with network disabled.
+Browser API/auth/autosave are in-memory fixtures; external requests are blocked.
+Finally closes contexts/browser/HTTP, removes labelled build containers and the
+run's build directory, and compares website container baseline separately.
+No website DB writes/restores. Reports, screenshots and failed runs stay under
+`tmp/test-lab/`. This case does not represent the full design-case catalog.
+
 Run `node scripts/test-lab/run.cjs <suite>`. The report opens at
 http://127.0.0.1:4318; evidence is kept under `tmp/test-lab/<runId>/`.
 

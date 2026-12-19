@@ -824,6 +824,8 @@ type DragSession = {
   mode?: 'absolute' | 'offset';
   /** Resize */
   handle?: FreeResizeHandle;
+  /** Vertical flow resizing changes the occupied height, never its translation. */
+  flowHeightResize?: boolean;
   /** Rotate — pointer angle at gesture start (radians) + box center in client space. */
   startPointerAngle?: number;
   centerClientX?: number;
@@ -1241,6 +1243,7 @@ export function useFreeDragBox({
         if (s.mode !== 'offset') syncCanvasFreeReserve(s.el);
       }
       if (flowResizeCommit) {
+        if (s.flowHeightResize) s.el.style.cssText = s.originalStyle;
         // Stay in document flow — only lock the author-chosen height.
         s.el.style.position = '';
         s.el.style.left = '';
@@ -1248,6 +1251,7 @@ export function useFreeDragBox({
         s.el.style.width = '';
         s.el.style.height = '';
         s.el.style.minHeight = `${Math.max(56, flowHPending)}px`;
+        s.el.style.setProperty('--lp-flow-section-min-height', `${Math.max(56, flowHPending)}px`);
         s.el.style.zIndex = '';
         s.el.style.transform = '';
       }
@@ -1437,6 +1441,21 @@ export function useFreeDragBox({
         const scale = sess.canvasScale && sess.canvasScale > 0 ? sess.canvasScale : 1;
         // Snapshot geometry at pointerdown — never re-measure DOM size per frame.
         const { dx: rawDx, dy: rawDy } = surfacePointerDelta(sess, clientX, clientY, scale);
+        if (sess.flowHeightResize) {
+          // Adjacent flow sections move with this box; touching edges are not
+          // collisions. Keep the top fixed and let content set its natural minimum.
+          sess.lastH = Math.max(
+            56,
+            Math.round(sess.height + (sess.handle === 'n' ? -rawDy : rawDy)),
+          );
+          sess.reserveHeight = sess.lastH;
+          sess.el.style.height = 'auto';
+          sess.el.style.minHeight = `${sess.lastH}px`;
+          sess.el.style.setProperty('--lp-flow-section-min-height', `${sess.lastH}px`);
+          publishGuidesRef.current?.(EMPTY_GUIDES);
+          emitFreeDragFrame();
+          return;
+        }
         const theta = (sess.rotate * Math.PI) / 180;
         const cos = Math.cos(theta);
         const sin = Math.sin(theta);
@@ -2273,10 +2292,13 @@ export function useFreeDragBox({
       if (!s) return;
       s.kind = 'resize';
       s.handle = handle;
+      s.flowHeightResize = flowSectionResize && (handle === 'n' || handle === 's');
       lastUserResizeAtRef.current = performance.now();
       s.el.setAttribute('data-lp-free-resizing', '1');
       s.el.style.cursor = resizeHandleCursor(handle);
-      s.el.style.height = `${s.height}px`;
+      s.el.style.height = s.flowHeightResize ? 'auto' : `${s.height}px`;
+      if (s.flowHeightResize)
+        s.el.style.setProperty('--lp-flow-section-min-height', `${s.height}px`);
       s.el.style.minHeight = `${s.height}px`;
       s.el.style.width = `${s.width}px`;
       if (s.mode !== 'offset') syncCanvasFreeReserve(s.el);
@@ -2359,31 +2381,37 @@ export function useFreeDragBox({
   // from live geometry so parent re-renders do not snap minHeight back to 56.
   const sessMode = dragging ? sessionRef.current?.mode : undefined;
   const geometryStyle =
-    freeLayoutStyle(layout, dragging, mode, live) ??
-    (dragging && live && sessMode === 'offset'
+    sessionRef.current?.flowHeightResize && dragging && live
       ? ({
-          position: 'relative',
-          height: live.height,
+          height: 'auto',
           minHeight: live.height,
-          ...(live.width > 0
-            ? {
-                width: live.width,
-                ['--lp-free-w' as string]: `${live.width}px`,
-                maxWidth: 'none' as const,
-              }
-            : null),
-          boxSizing: 'border-box',
-          ...(live.x || live.y
-            ? {
-                transform: `translate3d(${live.x}px, ${live.y}px, 0)${
-                  live.rotate ? ` rotate(${normalizeRotate(live.rotate)}deg)` : ''
-                }`,
-              }
-            : live.rotate
-              ? { transform: `rotate(${normalizeRotate(live.rotate)}deg)` }
-              : null),
+          ['--lp-flow-section-min-height' as string]: `${live.height}px`,
         } as CSSProperties)
-      : undefined);
+      : (freeLayoutStyle(layout, dragging, mode, live) ??
+        (dragging && live && sessMode === 'offset'
+          ? ({
+              position: 'relative',
+              height: live.height,
+              minHeight: live.height,
+              ...(live.width > 0
+                ? {
+                    width: live.width,
+                    ['--lp-free-w' as string]: `${live.width}px`,
+                    maxWidth: 'none' as const,
+                  }
+                : null),
+              boxSizing: 'border-box',
+              ...(live.x || live.y
+                ? {
+                    transform: `translate3d(${live.x}px, ${live.y}px, 0)${
+                      live.rotate ? ` rotate(${normalizeRotate(live.rotate)}deg)` : ''
+                    }`,
+                  }
+                : live.rotate
+                  ? { transform: `rotate(${normalizeRotate(live.rotate)}deg)` }
+                  : null),
+            } as CSSProperties)
+          : undefined));
 
   // Geometry belongs to the visual frame. React must not apply the same
   // translation again to its inner chrome during a parent render mid-gesture.

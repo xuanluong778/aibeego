@@ -1424,3 +1424,5 @@ module.exports = [
     "historical": false
   }
 ];
+
+module.exports.push({ id: 'landing-page-section-height', title: 'Landing Page: N/S section height', count: 1, kind: 'ui', worker: 'landing-page-section-height-worker.cjs', description: 'LP-UI-20: real Builder/renderer and Chromium, adjacent sections on Agency and Blank Starter; 38 assertions for pointer hit-test, N/S growth/shrink, flow, Undo/Escape, natural content minimum, autosave fixture, preview/reload. No website DB writes. Separate cleanup and website baseline verification.' });

@@ -5731,6 +5731,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       ) as HTMLElement | null;
       if (shell) {
         shell.style.minHeight = `${nextMin}px`;
+        shell.style.setProperty('--lp-flow-section-min-height', `${nextMin}px`);
         shell.style.height = '';
       }
       pushHistory(

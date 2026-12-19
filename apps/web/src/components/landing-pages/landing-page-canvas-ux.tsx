@@ -1094,7 +1094,14 @@ function SelectableShellInteractive({
         freeDrag.shellStyle ||
         // Empty / short flow sections still need a hit target for click + Delete.
         // Prefer persisted style.minHeight so N/S grow sticks after commit.
-        (!layout ? { minHeight: Math.max(56, flowMinHeightPx || 0) } : undefined)
+        (!layout
+          ? {
+              minHeight: Math.max(56, flowMinHeightPx || 0),
+              ...(flowMinHeightPx
+                ? { ['--lp-flow-section-min-height' as string]: `${flowMinHeightPx}px` }
+                : null),
+            }
+          : undefined)
       }
       onPointerDown={(e) => {
         if (e.button !== 0) return;
@@ -1216,7 +1223,7 @@ function SelectableShellInteractive({
       }
       className={
         (isSectionSelected
-          ? `relative z-[1] outline outline-2 ${buttonLike ? 'outline-offset-0' : 'outline-offset-2'} ${isBgSelected ? 'outline-violet-500/90' : 'outline-[#F97316]/90'} data-[lp-free-dragging=1]:outline-dashed data-[lp-free-dragging=1]:outline-blue-700 data-[lp-preset-drop=1]:outline-dashed data-[lp-preset-drop=1]:outline-violet-500`
+          ? `relative z-[20] outline outline-2 ${buttonLike ? 'outline-offset-0' : 'outline-offset-2'} ${isBgSelected ? 'outline-violet-500/90' : 'outline-[#F97316]/90'} data-[lp-free-dragging=1]:outline-dashed data-[lp-free-dragging=1]:outline-blue-700 data-[lp-preset-drop=1]:outline-dashed data-[lp-preset-drop=1]:outline-violet-500`
           : isSectionMultiChrome
             ? `relative z-[1] outline outline-1 outline-dashed ${buttonLike ? 'outline-offset-0' : 'outline-offset-2'} outline-[#F97316]/55 data-[lp-preset-drop=1]:outline-dashed data-[lp-preset-drop=1]:outline-violet-500`
             : `relative cursor-pointer ${buttonLike ? 'outline-offset-0' : 'outline-offset-2'} [@media(hover:hover)]:hover:outline [@media(hover:hover)]:hover:outline-1 [@media(hover:hover)]:hover:outline-dashed [@media(hover:hover)]:hover:outline-[#F97316]/45 data-[lp-drop-over=1]:outline data-[lp-drop-over=1]:outline-2 data-[lp-drop-over=1]:outline-dashed data-[lp-drop-over=1]:outline-[#F97316]/70 data-[lp-preset-drop=1]:outline-violet-500 data-[lp-preset-drop=1]:bg-violet-500/5`) +
