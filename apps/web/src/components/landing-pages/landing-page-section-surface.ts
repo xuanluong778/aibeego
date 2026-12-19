@@ -42,8 +42,14 @@ export function landingPageSectionSurfaceStyle(
     lpBgFlip?: string;
     lpBgMotion?: string;
   };
+  const chrome = landingPageDesignChromeStyle(st as Record<string, unknown>);
+  // The section chrome owns the live flow height. Use it for the inner
+  // surface too, so its saved minHeight cannot block a shrink mid-gesture.
+  // Public render falls back to the persisted value without editor chrome.
+  if (chrome.minHeight != null) {
+    chrome.minHeight = `var(--lp-flow-section-min-height, ${typeof chrome.minHeight === 'number' ? `${chrome.minHeight}px` : chrome.minHeight})`;
+  }
   if (sectionSettingsActive(st)) {
-    const chrome = landingPageDesignChromeStyle(st as Record<string, unknown>);
     const rest: Record<string, unknown> = { ...chrome };
     delete rest.opacity;
     delete rest.border;
@@ -68,7 +74,6 @@ export function landingPageSectionSurfaceStyle(
   const bgImage = st.backgroundImage || undefined;
 
   if (useUnderlay && bgImage) {
-    const chrome = landingPageDesignChromeStyle(st as Record<string, unknown>);
     const chromeRest: Record<string, unknown> = { ...chrome };
     delete chromeRest.transform;
     return {
@@ -82,7 +87,6 @@ export function landingPageSectionSurfaceStyle(
     };
   }
 
-  const chrome = landingPageDesignChromeStyle(st as Record<string, unknown>);
   // Prefer explicit bg-flip underlay path; otherwise allow design transform chrome.
   const { transform: chromeTransform, ...chromeRest } = chrome;
   const tone =
