@@ -1,0 +1,5 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+COPY api /tmp/publishing-release/api
+COPY release-manifest.json patch.cjs /tmp/publishing-release/
+RUN node /tmp/publishing-release/patch.cjs api

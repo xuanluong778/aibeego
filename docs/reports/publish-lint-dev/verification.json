@@ -1,0 +1,50 @@
+{
+  "sourceBase": "d4c6530555c848c7a19dd9095f5b80ecf099cd1f",
+  "initialPushedCommit": "8f1b748169597ceac27dfbd09e62864068f1dc13",
+  "fullCheckRun": "e10757ec27c2",
+  "fullRunResult": "15 PASS / 1 FAILED (Flow broken link); cleanup PASS; history preserved",
+  "correctiveDocsRun": "3fa4c41480c2",
+  "correctiveDocsResult": "3 PASS; cleanup PASS",
+  "applicationSourceChangedAfterFullChecks": [],
+  "lint": [
+    {
+      "project": "api",
+      "files": 660,
+      "errors": 0,
+      "warnings": 130,
+      "fatal": 0,
+      "rules": {
+        "@typescript-eslint/no-explicit-any": 130
+      }
+    },
+    {
+      "project": "worker",
+      "files": 63,
+      "errors": 0,
+      "warnings": 23,
+      "fatal": 0,
+      "rules": {
+        "@typescript-eslint/no-explicit-any": 23
+      }
+    },
+    {
+      "project": "web",
+      "files": 742,
+      "errors": 0,
+      "warnings": 67,
+      "fatal": 0,
+      "rules": {
+        "react-hooks/exhaustive-deps": 35,
+        "@next/next/no-img-element": 15,
+        "@typescript-eslint/no-explicit-any": 17
+      }
+    }
+  ],
+  "originalChecklistCapturedAndIncluded": true,
+  "protectedCiFilesUnchanged": true,
+  "cancelledInitialActions": [
+    50436197922,
+    50436197883
+  ],
+  "productCases717Executed": false
+}

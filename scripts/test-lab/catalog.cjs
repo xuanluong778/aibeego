@@ -1,5 +1,14 @@
 module.exports = [
   {
+    "id": "publish-lint-docs",
+    "title": "GitHub dev · Recheck linked source documentation",
+    "count": 3,
+    "kind": "unit",
+    "worker": "publish-lint-docs-worker.cjs",
+    "scope": "local",
+    "description": "Read-only Flow/Design/planner checks after restoring referenced deployment source docs. Separate cleanup; no DB/provider."
+  },
+  {
     "id": "publish-lint-dev",
     "title": "GitHub dev · Candidate lint + source mới",
     "count": 16,

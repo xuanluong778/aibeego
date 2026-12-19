@@ -1,0 +1,4 @@
+publishing.cjs
+api/
+release-manifest.json
+__pycache__/

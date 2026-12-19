@@ -1,0 +1,7 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+USER root
+COPY publishing.cjs release-manifest.json patch.cjs /tmp/publishing-release/
+RUN node /tmp/publishing-release/patch.cjs web
+ARG RUNTIME_USER=0
+USER ${RUNTIME_USER}
