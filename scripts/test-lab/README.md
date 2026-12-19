@@ -1,5 +1,20 @@
 # Trang kiểm thử dành cho người dùng
 
+## Landing Page CI/CD gate
+
+Chạy `node scripts/test-lab/run.cjs landing-page-autosave-ci` cho regression autosave
+và `node scripts/test-lab/run.cjs landing-page-ci-gates` cho toàn bộ bốn script
+release hiện có (SaaS-ready, engine, catalog, validator). Không thay assertion,
+fixtures hoặc expected của các script này. Adapter ghi command/input, exit thực tế,
+expected exit 0 và log đầy đủ; process/timer/transport là fixture, DB URL trỏ tới
+cổng loopback đóng, không ghi DB website. Cleanup kiểm thư mục fixture và hash
+source/schema/lock riêng, kể cả khi gate FAILED. Build output nằm trong checkout.
+Trên checkout local của đợt deploy này dùng `TEST_LAB_PORT=4362` để xem lịch sử
+FAILED/PASS riêng, không thay báo cáo cũ tại các cổng khác. Cả CI Landing Page và
+pipeline K3s lưu Test Lab artifact; K3s phải PASS các gate này trước khi build/deploy.
+Đây không phải kiểm thử toàn bộ case thiết kế hay provider thật.
+
+
 ## Đợt xử lý lint sau giai đoạn 1
 
 Trong checkout cô lập đã chuẩn bị toolchain/snapshot ở `tmp/stage1/`, chạy tuần tự:

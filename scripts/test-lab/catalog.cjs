@@ -1,5 +1,23 @@
 module.exports = [
   {
+    "id": "landing-page-autosave-ci",
+    "title": "Landing Page - Autosave source callbacks",
+    "count": 1,
+    "kind": "unit",
+    "worker": "landing-page-ci-worker.cjs",
+    "scope": "local",
+    "description": "Existing autosave assertions with real callbacks, deterministic transport/timers; isolated process, source baseline and cleanup."
+  },
+  {
+    "id": "landing-page-ci-gates",
+    "title": "Landing Page - All existing CI release gates",
+    "count": 4,
+    "kind": "unit",
+    "worker": "landing-page-ci-worker.cjs",
+    "scope": "local",
+    "description": "Existing SaaS-ready, phase 2, phase 3 and catalog scripts unchanged; exit zero required for every gate. No website DB/provider. Separate cleanup and source baseline."
+  },
+  {
     "id": "publish-lint-docs",
     "title": "GitHub dev · Recheck linked source documentation",
     "count": 3,

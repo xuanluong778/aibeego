@@ -1,0 +1,34 @@
+{
+  "base": "0d3e91cc9c66cc6d6cf5325c38710dfebbe55710",
+  "runs": {
+    "c6dcc040e717": {
+      "suite": "landing-page-autosave-ci",
+      "status": "FAILED",
+      "cleanup": "PASS"
+    },
+    "5ffc403cb086": {
+      "suite": "landing-page-autosave-ci",
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    "d05eb5a6d910": {
+      "suite": "landing-page-ci-gates",
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    "19e87cee0fc8": {
+      "suite": "k3s-deploy-contract",
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    "7c1d4791f7cc": {
+      "suite": "landing-page-autosave-ci",
+      "status": "PASS",
+      "cleanup": "PASS"
+    }
+  },
+  "existingAutosaveAssertionsUnchanged": true,
+  "applicationSourceChanged": false,
+  "websiteDatabaseUsed": false,
+  "productDesignCasesExecuted": 0
+}

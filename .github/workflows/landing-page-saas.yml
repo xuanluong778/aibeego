@@ -8,6 +8,8 @@ on:
       - 'packages/shared/src/**'
       - 'packages/database/prisma/**'
       - 'scripts/test-landing-page*.cjs'
+      - 'scripts/helpers/landing-page-*.cjs'
+      - 'scripts/test-lab/landing-page-ci-worker.cjs'
       - 'scripts/validate-landing-page-template-catalog.cjs'
       - 'scripts/release-landing-page.cjs'
       - '.github/workflows/landing-page-saas.yml'
@@ -19,6 +21,8 @@ on:
       - 'packages/shared/src/**'
       - 'packages/database/prisma/**'
       - 'scripts/test-landing-page*.cjs'
+      - 'scripts/helpers/landing-page-*.cjs'
+      - 'scripts/test-lab/landing-page-ci-worker.cjs'
       - 'scripts/validate-landing-page-template-catalog.cjs'
       - 'scripts/release-landing-page.cjs'
       - '.github/workflows/landing-page-saas.yml'
@@ -43,16 +47,16 @@ jobs:
           pnpm db:generate
           pnpm --filter @marketingspa/shared build
           pnpm --filter @marketingspa/database build
-      - name: Critical Landing Page gates
-        run: node scripts/test-landing-page-saas-ready.cjs
-      - name: Phase 2 engine gates
-        run: |
-          pnpm --filter @marketingspa/shared build
-          node scripts/test-landing-page-phase2-engine.cjs
-      - name: Phase 3 full catalog gates
-        run: node scripts/test-landing-page-phase3-catalog.cjs
-      - name: Template catalog validators
-        run: node scripts/validate-landing-page-template-catalog.cjs
+      - name: All existing Landing Page gates with Test Lab evidence
+        run: node scripts/test-lab/run.cjs landing-page-ci-gates
+      - name: Preserve assertions and cleanup including failed runs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-lab-landing-page-${{ github.run_id }}
+          path: tmp/test-lab/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Shared build freshness
         run: |
           pnpm --filter @marketingspa/shared build

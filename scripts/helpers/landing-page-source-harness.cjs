@@ -174,6 +174,9 @@ function harness(locked = false, hidden = false) {
     clearTimeout,
     window: { setTimeout, clearTimeout },
     document: { activeElement: null },
+    // DOM gesture/history notifications are external effects in this VM fixture.
+    cancelAllFreeDrags() {},
+    markHistoryRestored() {},
     requestAnimationFrame() {},
     setSaveMsg(value) {
       ctx.saveMsg = value;
@@ -235,7 +238,7 @@ function harness(locked = false, hidden = false) {
     'updateBlock',
     'applyNestedBlockField',
     'toggleBlockLock',
-    'blurInspectorEditors',
+    'flushActiveEditorsForHistory',
     'undo',
     'redo',
     'persist',

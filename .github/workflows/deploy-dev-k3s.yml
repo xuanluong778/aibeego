@@ -43,6 +43,7 @@ jobs:
       - name: Test Lab deployment contracts and offline regressions
         run: |
           node scripts/test-lab/run.cjs k3s-deploy-contract
+          node scripts/test-lab/run.cjs landing-page-ci-gates
           node scripts/test-lab/run.cjs unit-1-4
           node scripts/test-lab/run.cjs unit-5-9
           node scripts/test-lab/run.cjs proxy-chain
