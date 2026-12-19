@@ -452,7 +452,10 @@ export class TransactionEventsService {
       platformBillingEventsCount: filteredBilling.length,
       customerEvents: filteredCustomer,
       platformBillingEvents: filteredBilling,
-      separationGuaranteed: filteredCustomer.every((e) => e.domain === 'CUSTOMER_COMMERCE' && e.isCustomerTransaction) &&
+      separationGuaranteed:
+        filteredCustomer.every(
+          (e) => e.domain === 'CUSTOMER_COMMERCE' && e.isCustomerTransaction,
+        ) &&
         filteredBilling.every((e) => e.domain === 'PLATFORM_BILLING' && !e.isCustomerTransaction),
     };
   }

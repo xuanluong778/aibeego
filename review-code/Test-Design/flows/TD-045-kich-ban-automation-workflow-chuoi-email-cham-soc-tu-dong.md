@@ -281,8 +281,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-dc4e51ba62b3` | `POST /api/v1/automation/post-purchase/draft-flow` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 259) |
 | `OP-3087441ada64` | `POST /api/v1/automation/post-purchase/drafts-from-transaction` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 269) |
 | `OP-e8752ff37b3b` | `POST /api/v1/automation/post-purchase/adjust-for-event` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 279) |
-| `OP-6cb2e355ff09` | `GET /api/v1/automation/post-purchase/drafts` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 289) |
-| `OP-b959ac08a23c` | `POST /api/v1/automation/post-purchase/drafts/:id/approve-send` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 296) |
+| `OP-6cb2e355ff09` | `GET /api/v1/automation/post-purchase/drafts` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 286) |
+| `OP-b959ac08a23c` | `POST /api/v1/automation/post-purchase/drafts/:id/approve-send` | [apps/api/src/automation/automation.controller.ts](../../../apps/api/src/automation/automation.controller.ts) (dòng 293) |
 | `OP-7adb0bde0518` | `GET /api/v1/email-marketing/automations/recipes` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 416) |
 | `OP-af73f9f11608` | `GET /api/v1/email-marketing/automations/crm-stages` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 422) |
 | `OP-76e084c64e83` | `GET /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 428) |

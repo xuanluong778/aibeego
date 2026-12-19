@@ -223,8 +223,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
 | `OP-e7ccaacedb46` | `GET /api/v1/attribution/metrics-contract` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 61) |
-| `OP-2b53360dad13` | `GET /api/v1/finance/metrics-contract` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 162) |
-| `OP-832a95dda133` | `GET /api/v1/finance/metrics-contract/evaluate` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 170) |
+| `OP-2b53360dad13` | `GET /api/v1/finance/metrics-contract` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 159) |
+| `OP-832a95dda133` | `GET /api/v1/finance/metrics-contract/evaluate` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 167) |
 | `OP-7363bd3b83f3` | `GET /api/v1/hrm/audit` | [apps/api/src/hrm/hrm-audit.controller.ts](../../../apps/api/src/hrm/hrm-audit.controller.ts) (dòng 15) |
 | `OP-aaa03f505811` | `GET /api/v1/landing-pages/overview` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 76) |
 | `OP-5bf0c7d93446` | `GET /api/v1/landing-pages/analytics` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 94) |

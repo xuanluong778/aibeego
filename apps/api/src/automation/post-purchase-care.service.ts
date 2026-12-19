@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  Optional,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
   MessageChannel,
   MessagingChannelAccountStatus,
@@ -39,9 +33,7 @@ import { renderTemplate } from './template-renderer.util';
 const POST_PURCHASE_STEP = 'post_purchase_care_draft';
 
 function asObj(v: unknown): Record<string, unknown> {
-  return v && typeof v === 'object' && !Array.isArray(v)
-    ? (v as Record<string, unknown>)
-    : {};
+  return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 }
 
 export type PostPurchaseSendResult = {
@@ -217,7 +209,11 @@ export class PostPurchaseCareService {
     sinceIso?: string | null,
   ) {
     if (!customerId && !leadId) {
-      return { inboundMessages: [], humanTakeover: false, conversationStatus: null as string | null };
+      return {
+        inboundMessages: [],
+        humanTakeover: false,
+        conversationStatus: null as string | null,
+      };
     }
     const identities = customerId
       ? await this.prisma.messagingContactIdentity.findMany({
@@ -293,8 +289,7 @@ export class PostPurchaseCareService {
     const tpl = await this.requireApprovedTemplate(organizationId, dto.messageTemplateId);
 
     const triggerType = dto.triggerType ?? 'ORDER_COMPLETED';
-    const flowName =
-      dto.name?.trim() || `Bản nháp chăm sóc sau mua (${tpl.channel}) — Chờ duyệt`;
+    const flowName = dto.name?.trim() || `Bản nháp chăm sóc sau mua (${tpl.channel}) — Chờ duyệt`;
 
     const flow = await new PlanPolicy(this.prisma).resource(
       organizationId,
@@ -444,7 +439,10 @@ export class PostPurchaseCareService {
       (s) => decision.allowedStages.includes(s),
     );
     const schedulePlan = computePostPurchaseSchedulePlan({
-      anchorIso: decision.orderState?.qualifyingOccurredAt ?? createdEvent?.occurredAt ?? new Date().toISOString(),
+      anchorIso:
+        decision.orderState?.qualifyingOccurredAt ??
+        createdEvent?.occurredAt ??
+        new Date().toISOString(),
       stages: requestedStages,
       items: decision.activeItems,
       guideDelayMinutes: dto.guideDelayMinutes,
@@ -452,8 +450,18 @@ export class PostPurchaseCareService {
       repurchaseCycleDays: dto.repurchaseCycleDays,
     });
 
-    const drafts: Array<{ id: string; stage: PostPurchaseStage; scheduledAt: string; campaignType: string; taskId: string }> = [];
-    const blockedStages: Array<{ stage: PostPurchaseStage; reasonCode: string; reasonMessage: string }> = [];
+    const drafts: Array<{
+      id: string;
+      stage: PostPurchaseStage;
+      scheduledAt: string;
+      campaignType: string;
+      taskId: string;
+    }> = [];
+    const blockedStages: Array<{
+      stage: PostPurchaseStage;
+      reasonCode: string;
+      reasonMessage: string;
+    }> = [];
 
     for (const slot of schedulePlan) {
       const spec = POST_PURCHASE_STAGE_SPECS[slot.stage];
@@ -950,7 +958,11 @@ export class PostPurchaseCareService {
         })
       : null;
     if (!ident) {
-      return { success: false, reasonCode: 'IDENTITY_NOT_FOUND', message: 'Không tìm thấy định danh hợp lệ' };
+      return {
+        success: false,
+        reasonCode: 'IDENTITY_NOT_FOUND',
+        message: 'Không tìm thấy định danh hợp lệ',
+      };
     }
 
     const conn = await this.prisma.messagingChannelConnection.findFirst({
@@ -963,7 +975,11 @@ export class PostPurchaseCareService {
       orderBy: { lastSyncedAt: 'desc' },
     });
     if (!conn) {
-      return { success: false, reasonCode: 'CONNECTION_INACTIVE', message: 'Kết nối kênh không khả dụng' };
+      return {
+        success: false,
+        reasonCode: 'CONNECTION_INACTIVE',
+        message: 'Kết nối kênh không khả dụng',
+      };
     }
 
     const creds = this.channelConnections.decryptCredentials(conn.encryptedCredentials);
@@ -973,7 +989,12 @@ export class PostPurchaseCareService {
         recipientId: ident.externalUserId,
         text: params.renderedContent,
       });
-      return { success: out.success, messageId: out.messageId, reasonCode: out.reasonCode, message: out.message };
+      return {
+        success: out.success,
+        messageId: out.messageId,
+        reasonCode: out.reasonCode,
+        message: out.message,
+      };
     }
     if (params.channel === 'ZALO') {
       let token = creds.accessToken || creds.oaAccessToken || '';
@@ -988,8 +1009,17 @@ export class PostPurchaseCareService {
         recipientId: ident.externalUserId,
         text: params.renderedContent,
       });
-      return { success: out.success, messageId: out.messageId, reasonCode: out.reasonCode, message: out.message };
+      return {
+        success: out.success,
+        messageId: out.messageId,
+        reasonCode: out.reasonCode,
+        message: out.message,
+      };
     }
-    return { success: false, reasonCode: 'UNSUPPORTED_CHANNEL', message: `Chưa hỗ trợ gửi kênh ${params.channel}` };
+    return {
+      success: false,
+      reasonCode: 'UNSUPPORTED_CHANNEL',
+      message: `Chưa hỗ trợ gửi kênh ${params.channel}`,
+    };
   }
 }

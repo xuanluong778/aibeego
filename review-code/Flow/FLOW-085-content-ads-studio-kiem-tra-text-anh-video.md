@@ -48,11 +48,11 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/content-marketing/content-ads-studio/capabilities` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L56) |
-| `POST /api/v1/content-marketing/content-ads-studio/assets` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L59) |
-| `GET /api/v1/content-marketing/content-ads-studio/assets/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L70) |
-| `POST /api/v1/content-marketing/content-ads-studio/check` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L73) |
-| `GET /api/v1/content-marketing/content-ads-studio/checks/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L78) |
+| `GET /api/v1/content-marketing/content-ads-studio/capabilities` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L52) |
+| `POST /api/v1/content-marketing/content-ads-studio/assets` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L55) |
+| `GET /api/v1/content-marketing/content-ads-studio/assets/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L66) |
+| `POST /api/v1/content-marketing/content-ads-studio/check` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L69) |
+| `GET /api/v1/content-marketing/content-ads-studio/checks/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L74) |
 
 **Xử lý nền / điểm vào dùng chung**:
 

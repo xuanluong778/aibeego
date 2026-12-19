@@ -54,10 +54,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L58) |
-| `POST /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L63) |
-| `PATCH /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L70) |
-| `DELETE /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L81) |
+| `GET /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L55) |
+| `POST /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L60) |
+| `PATCH /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L67) |
+| `DELETE /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L78) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

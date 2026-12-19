@@ -250,9 +250,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-655f069a7f58` | `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 104) |
-| `OP-645410d89124` | `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 110) |
-| `OP-5f25cbb13e59` | `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 120) |
+| `OP-655f069a7f58` | `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 100) |
+| `OP-645410d89124` | `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 106) |
+| `OP-5f25cbb13e59` | `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 116) |
 | `OP-d5d775fc90be` | `GET /api/v1/work-workspaces/roster` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 38) |
 | `OP-a986a41c70f3` | `GET /api/v1/work-workspaces` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 124) |
 | `OP-2f060634f64f` | `GET /api/v1/work-workspaces/invitations` | [apps/api/src/work-management/work-workspace.controller.ts](../../../apps/api/src/work-management/work-workspace.controller.ts) (dòng 127) |

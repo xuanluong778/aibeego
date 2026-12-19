@@ -222,9 +222,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-8d576d7c0e6d` | `GET /api/v1/auth/sessions` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 160) |
-| `OP-3b53420871da` | `DELETE /api/v1/auth/sessions/:id` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 165) |
-| `OP-1874fcac3695` | `POST /api/v1/auth/sessions/complete-login` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 170) |
+| `OP-8d576d7c0e6d` | `GET /api/v1/auth/sessions` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 156) |
+| `OP-3b53420871da` | `DELETE /api/v1/auth/sessions/:id` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 161) |
+| `OP-1874fcac3695` | `POST /api/v1/auth/sessions/complete-login` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 166) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

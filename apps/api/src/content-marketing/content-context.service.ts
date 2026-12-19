@@ -21,9 +21,7 @@ import type { AuthUser } from '../common/interfaces/auth-user.interface';
 const AI_REPORT_TYPE = 'CONTENT_RESOURCE_CONTEXT';
 
 function asObj(v: unknown): Record<string, unknown> {
-  return v && typeof v === 'object' && !Array.isArray(v)
-    ? (v as Record<string, unknown>)
-    : {};
+  return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 }
 
 function reportTitle(resourceType: ContentResourceType, resourceId: string): string {
@@ -62,7 +60,9 @@ export class ContentContextService {
   constructor(private readonly prisma: PrismaService) {}
 
   private normalizeResourceType(raw: string): ContentResourceType {
-    const up = String(raw ?? '').trim().toUpperCase();
+    const up = String(raw ?? '')
+      .trim()
+      .toUpperCase();
     if (!(CONTENT_RESOURCE_TYPES as readonly string[]).includes(up)) {
       throw new BadRequestException(
         `Loại tài nguyên không hợp lệ: ${raw}. Hỗ trợ: ${CONTENT_RESOURCE_TYPES.join(', ')}`,
@@ -131,7 +131,8 @@ export class ContentContextService {
           storedRaw: payload.contentContext ?? null,
           hasExplicitContext: payload.contentContext != null,
           legacyDefaults: {
-            productName: typeof payload.productName === 'string' ? payload.productName : row.brandName,
+            productName:
+              typeof payload.productName === 'string' ? payload.productName : row.brandName,
             goal: typeof payload.goal === 'string' ? payload.goal : null,
           },
           lockInput: {
@@ -483,7 +484,9 @@ export class ContentContextService {
   ) {
     const key = (input.campaignKey || '').trim();
     if (!key) {
-      throw new BadRequestException('Cần truyền campaignKey để liên kết các tài nguyên cùng chiến dịch');
+      throw new BadRequestException(
+        'Cần truyền campaignKey để liên kết các tài nguyên cùng chiến dịch',
+      );
     }
 
     const linked: ResolvedContentResourceContext[] = [];

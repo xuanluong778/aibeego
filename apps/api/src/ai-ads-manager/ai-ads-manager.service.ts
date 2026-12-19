@@ -602,7 +602,7 @@ export class AiAdsManagerService {
     });
   }
 
-  async sendReport(user: AuthUser, dateFrom: string, dateTo: string) {
+  async sendReport(user: AuthUser, _dateFrom: string, _dateTo: string) {
     const report = await this.prisma.adEmailReport.findFirst({
       where: { organizationId: user.organizationId, enabled: true },
     });

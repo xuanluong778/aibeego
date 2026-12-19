@@ -35,12 +35,14 @@ const APPROVED_ASSET_STATES = new Set(['APPROVED', 'QUEUED', 'RUNNING', 'EXECUTE
 const REVOKED_APPROVAL_STATES = new Set(['REVOKED', 'EXPIRED', 'INVALIDATED', 'STOPPED']);
 
 function asObj(v: unknown): Record<string, unknown> {
-  return v && typeof v === 'object' && !Array.isArray(v)
-    ? (v as Record<string, unknown>)
-    : {};
+  return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 }
 
-function reportTitle(channel: PublishTrackingChannel, resourceType: string, resourceId: string): string {
+function reportTitle(
+  channel: PublishTrackingChannel,
+  resourceType: string,
+  resourceId: string,
+): string {
   return `${channel}:${resourceType}:${resourceId}`;
 }
 
@@ -59,7 +61,10 @@ function entityTypesForResource(resourceType: ContentResourceType): string[] {
   }
 }
 
-function mapAutoPostStatusToPublication(status: string, hasFbId: boolean): PublishPublicationStatus {
+function mapAutoPostStatusToPublication(
+  status: string,
+  hasFbId: boolean,
+): PublishPublicationStatus {
   if (status === 'PUBLISHED' && hasFbId) return 'PUBLISHED';
   if (status === 'SCHEDULED') return 'SCHEDULED';
   if (status === 'FAILED') return 'FAILED';
@@ -84,7 +89,9 @@ export class ContentPublishTrackingService {
   ) {}
 
   private normalizeChannel(raw: string): PublishTrackingChannel {
-    const up = String(raw ?? '').trim().toUpperCase();
+    const up = String(raw ?? '')
+      .trim()
+      .toUpperCase();
     if (!(PUBLISH_TRACKING_CHANNELS as readonly string[]).includes(up)) {
       throw new BadRequestException(
         `Kênh xuất bản không hợp lệ: ${raw}. Hỗ trợ: ${PUBLISH_TRACKING_CHANNELS.join(', ')}`,
@@ -137,8 +144,7 @@ export class ContentPublishTrackingService {
     }
 
     const latest = asset.mission?.approvals?.[0];
-    const approvalValid =
-      !!latest && !REVOKED_APPROVAL_STATES.has(latest.runStatus);
+    const approvalValid = !!latest && !REVOKED_APPROVAL_STATES.has(latest.runStatus);
     const statusApproved =
       APPROVED_ASSET_STATES.has(asset.status) ||
       (asset.mission ? APPROVED_ASSET_STATES.has(asset.mission.status) && approvalValid : false);
@@ -189,9 +195,7 @@ export class ContentPublishTrackingService {
 
     if (input.channel === 'FACEBOOK') {
       const postId =
-        input.resourceType === 'AUTO_POST'
-          ? input.resourceId
-          : input.targetFlowId?.trim();
+        input.resourceType === 'AUTO_POST' ? input.resourceId : input.targetFlowId?.trim();
       if (!postId) {
         throw new BadRequestException(
           'Kênh FACEBOOK cần resource AUTO_POST hoặc targetFlowId trỏ tới AutoPost của tổ chức',
@@ -228,7 +232,12 @@ export class ContentPublishTrackingService {
         targetFlowType: 'AUTO_POST',
         targetFlowId: post.id,
         recordingId: null,
-        contentHash: computeApprovedContentHash([post.topic, post.caption, post.hashtags, post.cta]),
+        contentHash: computeApprovedContentHash([
+          post.topic,
+          post.caption,
+          post.hashtags,
+          post.cta,
+        ]),
         inferredDestinationUrl: post.linkUrl ?? null,
         initialStatus: mapAutoPostStatusToPublication(post.status, Boolean(post.facebookPostId)),
         initialPublishedId: post.facebookPostId ?? null,
@@ -239,7 +248,9 @@ export class ContentPublishTrackingService {
 
     if (input.channel === 'VIDEO') {
       if (input.resourceType !== 'VIDEO_SCRIPT' && input.resourceType !== 'AUTO_POST') {
-        throw new BadRequestException('Kênh VIDEO chỉ hỗ trợ resourceType VIDEO_SCRIPT hoặc AUTO_POST');
+        throw new BadRequestException(
+          'Kênh VIDEO chỉ hỗ trợ resourceType VIDEO_SCRIPT hoặc AUTO_POST',
+        );
       }
 
       if (input.resourceType === 'VIDEO_SCRIPT') {
@@ -301,7 +312,9 @@ export class ContentPublishTrackingService {
         const contextApproved =
           ctx.locked ||
           Boolean(linkedAutoPost?.approvedAt) ||
-          (linkedAutoPost ? ['SCHEDULED', 'PUBLISHING', 'PUBLISHED'].includes(linkedAutoPost.status) : false);
+          (linkedAutoPost
+            ? ['SCHEDULED', 'PUBLISHING', 'PUBLISHED'].includes(linkedAutoPost.status)
+            : false);
 
         return {
           approved: missionCheck.approved || contextApproved,
@@ -319,11 +332,16 @@ export class ContentPublishTrackingService {
           ]),
           inferredDestinationUrl: linkedAutoPost?.linkUrl ?? null,
           initialStatus: linkedAutoPost
-            ? mapAutoPostStatusToPublication(linkedAutoPost.status, Boolean(linkedAutoPost.facebookPostId))
+            ? mapAutoPostStatusToPublication(
+                linkedAutoPost.status,
+                Boolean(linkedAutoPost.facebookPostId),
+              )
             : 'LINKED_READY',
           initialPublishedId: linkedAutoPost?.facebookPostId ?? null,
           initialPublishedUrl: linkedAutoPost?.facebookPermalink ?? null,
-          initialPublishedAt: linkedAutoPost?.publishedAt ? linkedAutoPost.publishedAt.toISOString() : null,
+          initialPublishedAt: linkedAutoPost?.publishedAt
+            ? linkedAutoPost.publishedAt.toISOString()
+            : null,
         };
       }
 
@@ -346,7 +364,9 @@ export class ContentPublishTrackingService {
       });
       if (!post) throw new NotFoundException('Không tìm thấy bài video AutoPost');
       const nativelyApproved =
-        Boolean(post.approvedAt) || ['SCHEDULED', 'PUBLISHING', 'PUBLISHED'].includes(post.status) || ctx.locked;
+        Boolean(post.approvedAt) ||
+        ['SCHEDULED', 'PUBLISHING', 'PUBLISHED'].includes(post.status) ||
+        ctx.locked;
       return {
         approved: missionCheck.approved || nativelyApproved,
         missionId: missionCheck.missionId,
@@ -354,7 +374,12 @@ export class ContentPublishTrackingService {
         targetFlowType: 'AUTO_POST',
         targetFlowId: post.id,
         recordingId: input.recordingId?.trim() || null,
-        contentHash: computeApprovedContentHash([post.topic, post.caption, post.hashtags, post.cta]),
+        contentHash: computeApprovedContentHash([
+          post.topic,
+          post.caption,
+          post.hashtags,
+          post.cta,
+        ]),
         inferredDestinationUrl: post.linkUrl ?? null,
         initialStatus: mapAutoPostStatusToPublication(post.status, Boolean(post.facebookPostId)),
         initialPublishedId: post.facebookPostId ?? null,
@@ -400,8 +425,7 @@ export class ContentPublishTrackingService {
       ]),
       inferredDestinationUrl: null,
       initialStatus: mapEmailStatusToPublication(camp.status),
-      initialPublishedId:
-        ['RUNNING', 'COMPLETED'].includes(camp.status) ? camp.id : null,
+      initialPublishedId: ['RUNNING', 'COMPLETED'].includes(camp.status) ? camp.id : null,
       initialPublishedUrl: null,
       initialPublishedAt: camp.startedAt ? camp.startedAt.toISOString() : null,
       ...(camp.template?.htmlBody ? {} : {}),
@@ -427,7 +451,9 @@ export class ContentPublishTrackingService {
     },
   ) {
     const channel = this.normalizeChannel(dto.channel);
-    const resourceType = String(dto.resourceType ?? '').trim().toUpperCase() as ContentResourceType;
+    const resourceType = String(dto.resourceType ?? '')
+      .trim()
+      .toUpperCase() as ContentResourceType;
     const target = await this.loadAndVerifyApprovedTarget({
       user,
       channel,
@@ -499,7 +525,9 @@ export class ContentPublishTrackingService {
       orderBy: { createdAt: 'desc' },
     });
 
-    const prevContent = existing ? (asObj(existing.content) as Partial<PublishTrackingRecord>) : null;
+    const prevContent = existing
+      ? (asObj(existing.content) as Partial<PublishTrackingRecord>)
+      : null;
     const record: PublishTrackingRecord = {
       id: existing?.id ?? '',
       organizationId: user.organizationId,
@@ -677,7 +705,10 @@ export class ContentPublishTrackingService {
 
     const shouldExecute = dto.executePublish !== false;
 
-    if (record.channel === 'FACEBOOK' || (record.channel === 'VIDEO' && record.targetFlowType === 'AUTO_POST')) {
+    if (
+      record.channel === 'FACEBOOK' ||
+      (record.channel === 'VIDEO' && record.targetFlowType === 'AUTO_POST')
+    ) {
       if (shouldExecute && this.autoPostService) {
         if (dto.scheduledAt) {
           await this.autoPostService.schedule(user.id, user.organizationId, {
@@ -703,16 +734,21 @@ export class ContentPublishTrackingService {
       });
       if (post) {
         nextStatus = mapAutoPostStatusToPublication(post.status, Boolean(post.facebookPostId));
-        actualPublishedId = post.facebookPostId ?? dto.externalPublicationId?.trim() ?? actualPublishedId;
+        actualPublishedId =
+          post.facebookPostId ?? dto.externalPublicationId?.trim() ?? actualPublishedId;
         publishedUrl = post.facebookPermalink ?? dto.publishedUrl?.trim() ?? publishedUrl;
         publishedAt = post.publishedAt ? post.publishedAt.toISOString() : publishedAt;
       }
     } else if (record.channel === 'EMAIL') {
       if (shouldExecute && this.emailMarketingService) {
         if (dto.scheduledAt) {
-          await this.emailMarketingService.scheduleCampaign(user.organizationId, record.targetFlowId, {
-            scheduledAt: dto.scheduledAt,
-          });
+          await this.emailMarketingService.scheduleCampaign(
+            user.organizationId,
+            record.targetFlowId,
+            {
+              scheduledAt: dto.scheduledAt,
+            },
+          );
         } else {
           await this.emailMarketingService.sendCampaign(user.organizationId, record.targetFlowId);
         }
@@ -1077,7 +1113,9 @@ export class ContentPublishTrackingService {
     const emailCampaignIds = synced.channel === 'EMAIL' ? [synced.targetFlowId] : [];
     const dataset = await this.loadOrgReconciliationDataset(user.organizationId, emailCampaignIds);
     const clickEmails =
-      synced.channel === 'EMAIL' ? dataset.clickEmailByCampaign.get(synced.targetFlowId) : undefined;
+      synced.channel === 'EMAIL'
+        ? dataset.clickEmailByCampaign.get(synced.targetFlowId)
+        : undefined;
 
     const reconciliation = reconcilePublishTracking({
       link: synced,
@@ -1128,7 +1166,10 @@ export class ContentPublishTrackingService {
       .map((r) => r.targetFlowId);
     const dataset = await this.loadOrgReconciliationDataset(user.organizationId, emailCampaignIds);
 
-    const items: Array<{ link: PublishTrackingRecord; reconciliation: PublishReconciliationResult }> = [];
+    const items: Array<{
+      link: PublishTrackingRecord;
+      reconciliation: PublishReconciliationResult;
+    }> = [];
     const uniqueConvIds = new Set<string>();
     const uniqueLeadIds = new Set<string>();
     const uniqueOrderRevenue = new Map<string, number>();

@@ -53,9 +53,9 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/auth/sessions` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L160) |
-| `DELETE /api/v1/auth/sessions/:id` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L165) |
-| `POST /api/v1/auth/sessions/complete-login` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L170) |
+| `GET /api/v1/auth/sessions` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L156) |
+| `DELETE /api/v1/auth/sessions/:id` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L161) |
+| `POST /api/v1/auth/sessions/complete-login` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L166) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

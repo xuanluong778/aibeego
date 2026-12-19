@@ -649,22 +649,39 @@ export class ChannelConnectionsService {
    * Lưu cả access token + refresh token mới (encrypted). Không log secret.
    */
   async refreshZaloOaToken(organizationId: string, id: string, userId?: string) {
-    const result = await this.prisma.$transaction(async tx => {
-      const [claim] = await tx.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_try_advisory_xact_lock(hashtextextended(${`zalo-refresh:${id}`}, 0)) AS locked`;
-      if (!claim?.locked) throw new BadRequestException('OA đang được làm mới token; vui lòng thử lại sau');
-      await tx.$queryRaw`SELECT id FROM messaging_channel_connections WHERE id = ${id} AND organization_id = ${organizationId} FOR UPDATE`;
-      const scoped = Object.create(this) as ChannelConnectionsService;
-      Object.defineProperty(scoped, 'prisma', { value: tx });
-      return scoped.refreshZaloOaTokenLocked(organizationId, id, userId);
-    }, { timeout: 20_000 });
+    const result = await this.prisma.$transaction(
+      async (tx) => {
+        const [claim] = await tx.$queryRaw<
+          Array<{ locked: boolean }>
+        >`SELECT pg_try_advisory_xact_lock(hashtextextended(${`zalo-refresh:${id}`}, 0)) AS locked`;
+        if (!claim?.locked)
+          throw new BadRequestException('OA đang được làm mới token; vui lòng thử lại sau');
+        await tx.$queryRaw`SELECT id FROM messaging_channel_connections WHERE id = ${id} AND organization_id = ${organizationId} FOR UPDATE`;
+        const scoped = Object.create(this) as ChannelConnectionsService;
+        Object.defineProperty(scoped, 'prisma', { value: tx });
+        return scoped.refreshZaloOaTokenLocked(organizationId, id, userId);
+      },
+      { timeout: 20_000 },
+    );
     try {
-      await this.audit.log({ organizationId, userId, action: 'MESSAGING_CHANNEL_TOKEN_REFRESHED', entityType: 'MESSAGING_CHANNEL_CONNECTION', entityId: id,
-        metadata: redactForAudit({ oaId: result.oaId, accessTokenExpiresAt: result.accessTokenExpiresAt?.toISOString() ?? null }) as Prisma.InputJsonValue });
-    } catch { this.logger.warn('Zalo token refreshed; audit follow-up unavailable'); }
+      await this.audit.log({
+        organizationId,
+        userId,
+        action: 'MESSAGING_CHANNEL_TOKEN_REFRESHED',
+        entityType: 'MESSAGING_CHANNEL_CONNECTION',
+        entityId: id,
+        metadata: redactForAudit({
+          oaId: result.oaId,
+          accessTokenExpiresAt: result.accessTokenExpiresAt?.toISOString() ?? null,
+        }) as Prisma.InputJsonValue,
+      });
+    } catch {
+      this.logger.warn('Zalo token refreshed; audit follow-up unavailable');
+    }
     return result;
   }
 
-  private async refreshZaloOaTokenLocked(organizationId: string, id: string, userId?: string) {
+  private async refreshZaloOaTokenLocked(organizationId: string, id: string, _userId?: string) {
     const row = await this.ensureConnection(organizationId, id);
     if (row.channel !== MessageChannel.ZALO || row.providerKind !== MessagingProviderKind.ZALO_OA) {
       throw new BadRequestException('Chỉ hỗ trợ refresh token cho Zalo OA');
@@ -696,11 +713,13 @@ export class ChannelConnectionsService {
         appSecret,
         refreshToken,
       });
-    } catch (err) {
+    } catch {
       this.logger.warn(
         `Zalo refresh failed connection=${row.id.slice(0, 8)}… oa=••••${row.accountRef.slice(-4)}`,
       );
-      throw new BadRequestException('Chưa làm mới được token Zalo; vui lòng kiểm tra kết nối và thử lại');
+      throw new BadRequestException(
+        'Chưa làm mới được token Zalo; vui lòng kiểm tra kết nối và thử lại',
+      );
     }
 
     const nextCreds: Record<string, string> = {
@@ -752,7 +771,10 @@ export class ChannelConnectionsService {
     if (needsRefresh) {
       await this.refreshZaloOaToken(organizationId, connectionId);
       const again = await this.ensureConnection(organizationId, connectionId);
-      if (again.isPaused || (again.tokenExpiresAt && again.tokenExpiresAt.getTime() <= Date.now())) {
+      if (
+        again.isPaused ||
+        (again.tokenExpiresAt && again.tokenExpiresAt.getTime() <= Date.now())
+      ) {
         throw new BadRequestException('OA đang tạm dừng hoặc token đã hết hạn');
       }
       const creds = this.decryptCredentials(again.encryptedCredentials);
@@ -763,7 +785,8 @@ export class ChannelConnectionsService {
       };
     }
 
-    if (expiresAt && expiresAt.getTime() <= Date.now()) throw new BadRequestException('Token OA đã hết hạn — hãy kết nối lại');
+    if (expiresAt && expiresAt.getTime() <= Date.now())
+      throw new BadRequestException('Token OA đã hết hạn — hãy kết nối lại');
     return {
       accessToken: credentials.accessToken ?? '',
       connectionId,
@@ -842,11 +865,12 @@ export class ChannelConnectionsService {
       credentials,
     });
 
-    const status = result.verification === 'UNAVAILABLE' || result.verification === 'PARTIAL'
-      ? row.status
-      : result.valid
-      ? MessagingChannelAccountStatus.ACTIVE
-      : this.mapInvalidStatus(result.message ?? 'Connection invalid', result.reasonCode);
+    const status =
+      result.verification === 'UNAVAILABLE' || result.verification === 'PARTIAL'
+        ? row.status
+        : result.valid
+          ? MessagingChannelAccountStatus.ACTIVE
+          : this.mapInvalidStatus(result.message ?? 'Connection invalid', result.reasonCode);
 
     const updated = await this.prisma.messagingChannelConnection.update({
       where: { id: row.id },
@@ -887,7 +911,7 @@ export class ChannelConnectionsService {
     const nextTokenExpiresAt =
       validated.tokenExpiresAt !== undefined
         ? validated.tokenExpiresAt
-        : this.parseOptionalDate(dto.credentials.accessTokenExpiresAt) ?? null;
+        : (this.parseOptionalDate(dto.credentials.accessTokenExpiresAt) ?? null);
 
     const updated = await this.prisma.messagingChannelConnection.update({
       where: { id: row.id },
@@ -915,21 +939,29 @@ export class ChannelConnectionsService {
 
   async setPaused(organizationId: string, id: string, isPaused: boolean, userId?: string) {
     const row = await this.ensureConnection(organizationId, id);
-    const metadata = row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
-      ? { ...(row.metadata as Record<string, unknown>) } : {};
+    const metadata =
+      row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+        ? { ...(row.metadata as Record<string, unknown>) }
+        : {};
     const priorStatus = metadata.statusBeforePause;
     let status = row.status;
     if (isPaused) {
-      if (row.status !== MessagingChannelAccountStatus.PAUSED) metadata.statusBeforePause = row.status;
+      if (row.status !== MessagingChannelAccountStatus.PAUSED)
+        metadata.statusBeforePause = row.status;
       status = MessagingChannelAccountStatus.PAUSED;
     } else if (row.status === MessagingChannelAccountStatus.PAUSED) {
-      status = Object.values(MessagingChannelAccountStatus).includes(priorStatus as MessagingChannelAccountStatus) && priorStatus !== MessagingChannelAccountStatus.PAUSED
-        ? priorStatus as MessagingChannelAccountStatus : MessagingChannelAccountStatus.ACTIVE;
+      status =
+        Object.values(MessagingChannelAccountStatus).includes(
+          priorStatus as MessagingChannelAccountStatus,
+        ) && priorStatus !== MessagingChannelAccountStatus.PAUSED
+          ? (priorStatus as MessagingChannelAccountStatus)
+          : MessagingChannelAccountStatus.ACTIVE;
       delete metadata.statusBeforePause;
     }
     if (!isPaused && status === MessagingChannelAccountStatus.ACTIVE) {
       if (!row.encryptedCredentials) status = MessagingChannelAccountStatus.DISCONNECTED;
-      else if (row.tokenExpiresAt && row.tokenExpiresAt.getTime() <= Date.now()) status = MessagingChannelAccountStatus.EXPIRED;
+      else if (row.tokenExpiresAt && row.tokenExpiresAt.getTime() <= Date.now())
+        status = MessagingChannelAccountStatus.EXPIRED;
     }
     const updated = await this.prisma.messagingChannelConnection.update({
       where: { id: row.id },
@@ -1262,11 +1294,12 @@ export class ChannelConnectionsService {
     return key;
   }
 
-  private mapInvalidStatus(
-    message: string,
-    reasonCode?: string,
-  ): MessagingChannelAccountStatus {
-    if (reasonCode === 'REAUTH_REQUIRED' || reasonCode === 'MISSING_PERMISSION' || reasonCode === 'ACCOUNT_MISMATCH') {
+  private mapInvalidStatus(message: string, reasonCode?: string): MessagingChannelAccountStatus {
+    if (
+      reasonCode === 'REAUTH_REQUIRED' ||
+      reasonCode === 'MISSING_PERMISSION' ||
+      reasonCode === 'ACCOUNT_MISMATCH'
+    ) {
       return MessagingChannelAccountStatus.REAUTH_REQUIRED;
     }
     const lower = message.toLowerCase();

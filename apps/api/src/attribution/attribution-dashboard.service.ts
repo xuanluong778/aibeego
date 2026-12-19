@@ -94,105 +94,127 @@ export class AttributionDashboardService {
       query.channel || query.adCampaignId || query.adId || query.utmSource,
     );
 
-    const [events, spends, payments, unattributedLeadsCount, orgAllCompletedPayments, salesPaymentsIn, salesPaymentsRefund] =
-      await Promise.all([
-        leadIds.length
-          ? this.prisma.marketingFunnelEvent.findMany({
-              where: {
-                organizationId,
-                leadId: { in: leadIds },
-                occurredAt: { gte: from, lte: to },
-                ...(query.serviceId && { serviceId: query.serviceId }),
+    const [
+      events,
+      spends,
+      payments,
+      unattributedLeadsCount,
+      orgAllCompletedPayments,
+      salesPaymentsIn,
+      salesPaymentsRefund,
+    ] = await Promise.all([
+      leadIds.length
+        ? this.prisma.marketingFunnelEvent.findMany({
+            where: {
+              organizationId,
+              leadId: { in: leadIds },
+              occurredAt: { gte: from, lte: to },
+              ...(query.serviceId && { serviceId: query.serviceId }),
+              ...(query.branchId && { branchId: query.branchId }),
+              ...(query.employeeId && { employeeId: query.employeeId }),
+            },
+          })
+        : Promise.resolve([]),
+      campaignIds.length
+        ? this.prisma.adDailyStat.groupBy({
+            by: ['adCampaignId'],
+            where: {
+              organizationId,
+              adCampaignId: { in: campaignIds },
+              date: { gte: from, lte: to },
+            },
+            _sum: { spend: true },
+          })
+        : Promise.resolve([]),
+      leadIds.length
+        ? this.prisma.payment.findMany({
+            where: {
+              organizationId,
+              paidAt: { gte: from, lte: to },
+              // REFUNDED payments are excluded — status flip removes revenue (no double-subtract)
+              status: PaymentStatus.COMPLETED,
+              order: {
+                status: { notIn: [OrderStatus.CANCELLED, OrderStatus.DRAFT] },
                 ...(query.branchId && { branchId: query.branchId }),
-                ...(query.employeeId && { employeeId: query.employeeId }),
+                OR: [
+                  { leadId: { in: leadIds } },
+                  { customer: { leads: { some: { id: { in: leadIds } } } } },
+                ],
               },
-            })
-          : Promise.resolve([]),
-        campaignIds.length
-          ? this.prisma.adDailyStat.groupBy({
-              by: ['adCampaignId'],
-              where: {
-                organizationId,
-                adCampaignId: { in: campaignIds },
-                date: { gte: from, lte: to },
-              },
-              _sum: { spend: true },
-            })
-          : Promise.resolve([]),
-        leadIds.length
-          ? this.prisma.payment.findMany({
-              where: {
-                organizationId,
-                paidAt: { gte: from, lte: to },
-                // REFUNDED payments are excluded — status flip removes revenue (no double-subtract)
-                status: PaymentStatus.COMPLETED,
-                order: {
-                  status: { notIn: [OrderStatus.CANCELLED, OrderStatus.DRAFT] },
-                  ...(query.branchId && { branchId: query.branchId }),
-                  OR: [
-                    { leadId: { in: leadIds } },
-                    { customer: { leads: { some: { id: { in: leadIds } } } } },
-                  ],
-                },
-              },
-              include: {
-                order: { select: { id: true, leadId: true, customerId: true, items: true } },
-              },
-            })
-          : Promise.resolve([]),
-        hasSourceFilter
-          ? Promise.resolve(0)
-          : this.prisma.lead.count({
-              where: {
-                organizationId,
-                createdAt: { gte: from, lte: to },
-                attribution: { is: null },
+            },
+            include: {
+              order: { select: { id: true, leadId: true, customerId: true, items: true } },
+            },
+          })
+        : Promise.resolve([]),
+      hasSourceFilter
+        ? Promise.resolve(0)
+        : this.prisma.lead.count({
+            where: {
+              organizationId,
+              createdAt: { gte: from, lte: to },
+              attribution: { is: null },
+              ...(query.branchId && { branchId: query.branchId }),
+              ...(query.employeeId && { assignedToId: query.employeeId }),
+            },
+          }),
+      hasSourceFilter
+        ? Promise.resolve([])
+        : this.prisma.payment.findMany({
+            where: {
+              organizationId,
+              paidAt: { gte: from, lte: to },
+              status: PaymentStatus.COMPLETED,
+              order: {
+                status: { notIn: [OrderStatus.CANCELLED, OrderStatus.DRAFT] },
                 ...(query.branchId && { branchId: query.branchId }),
-                ...(query.employeeId && { assignedToId: query.employeeId }),
               },
-            }),
-        hasSourceFilter
-          ? Promise.resolve([])
-          : this.prisma.payment.findMany({
-              where: {
-                organizationId,
-                paidAt: { gte: from, lte: to },
-                status: PaymentStatus.COMPLETED,
-                order: {
-                  status: { notIn: [OrderStatus.CANCELLED, OrderStatus.DRAFT] },
-                  ...(query.branchId && { branchId: query.branchId }),
-                },
+            },
+            select: {
+              id: true,
+              orderId: true,
+              amount: true,
+              order: { select: { leadId: true, customerId: true } },
+            },
+          }),
+      hasSourceFilter
+        ? Promise.resolve([])
+        : this.prisma.salesPayment.findMany({
+            where: {
+              organizationId,
+              kind: SalesPaymentKind.PAYMENT,
+              paidAt: { gte: from, lte: to },
+              order: {
+                status: { notIn: [SalesOrderStatus.CANCELLED, SalesOrderStatus.DRAFT] },
+                ...(query.branchId && { branchId: query.branchId }),
               },
-              select: { id: true, orderId: true, amount: true, order: { select: { leadId: true, customerId: true } } },
-            }),
-        hasSourceFilter
-          ? Promise.resolve([])
-          : this.prisma.salesPayment.findMany({
-              where: {
-                organizationId,
-                kind: SalesPaymentKind.PAYMENT,
-                paidAt: { gte: from, lte: to },
-                order: {
-                  status: { notIn: [SalesOrderStatus.CANCELLED, SalesOrderStatus.DRAFT] },
-                  ...(query.branchId && { branchId: query.branchId }),
-                },
+            },
+            select: {
+              id: true,
+              orderId: true,
+              amount: true,
+              order: { select: { customerId: true } },
+            },
+          }),
+      hasSourceFilter
+        ? Promise.resolve([])
+        : this.prisma.salesPayment.findMany({
+            where: {
+              organizationId,
+              kind: SalesPaymentKind.REFUND,
+              paidAt: { gte: from, lte: to },
+              order: {
+                ...(query.branchId && { branchId: query.branchId }),
               },
-              select: { id: true, orderId: true, amount: true, order: { select: { customerId: true } } },
-            }),
-        hasSourceFilter
-          ? Promise.resolve([])
-          : this.prisma.salesPayment.findMany({
-              where: {
-                organizationId,
-                kind: SalesPaymentKind.REFUND,
-                paidAt: { gte: from, lte: to },
-                order: {
-                  ...(query.branchId && { branchId: query.branchId }),
-                },
-              },
-              select: { id: true, orderId: true, amount: true, order: { select: { customerId: true } } },
-            }),
-      ]);
+            },
+            select: {
+              id: true,
+              orderId: true,
+              amount: true,
+              order: { select: { customerId: true } },
+            },
+          }),
+    ]);
 
     const spendByCampaign = new Map(spends.map((s) => [s.adCampaignId, Number(s._sum.spend ?? 0)]));
 

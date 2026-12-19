@@ -1,5 +1,54 @@
 module.exports = [
   {
+    "id": "publish-lint-dev",
+    "title": "GitHub dev · Candidate lint + source mới",
+    "count": 16,
+    "kind": "unit",
+    "worker": "publish-lint-dev-worker.cjs",
+    "scope": "local",
+    "description": "Candidate từ dev + lint source + checklist mới, giữ CI/proxy; full typecheck/lint và docs, fixture DB URL, cleanup riêng. Cần tmp/publish-lint release baseline."
+  },
+  {
+    "id": "lint-remediation-static",
+    "title": "Lint remediation · Full build/typecheck/lint và tài liệu",
+    "count": 14,
+    "kind": "unit",
+    "worker": "lint-remediation-static-worker.cjs",
+    "description": "Thay đổi source đã được duyệt có ledger riêng; giữ lint rules/lock/schema/baseline lịch sử, không dùng DB website. 5 full typecheck, 3 full lint, validator tài liệu và cleanup riêng.",
+    "scope": "local",
+    "historical": false
+  },
+  {
+    "id": "lint-remediation-behavior",
+    "title": "Lint remediation · Regression hành vi và bảo toàn giao diện",
+    "count": 6,
+    "kind": "unit",
+    "worker": "lint-remediation-behavior-worker.cjs",
+    "description": "Filename/control characters, public preferences, media Promise, Ads fail-closed, semantic format và Web chỉ LF. DB/provider fixture, child process/thư mục tạm được cleanup kiểm chứng.",
+    "scope": "local",
+    "historical": false
+  },
+  {
+    "id": "stage1-prisma-sync",
+    "title": "Giai đoạn 1 · Prisma schema qua formatter đã được duyệt",
+    "count": 1,
+    "kind": "unit",
+    "worker": "stage1-static-worker.cjs",
+    "description": "Generate client, format hai bản schema fixture rồi so khớp đầy đủ; không sửa schema sản phẩm hoặc baseline lịch sử, không migration/seed/DB website.",
+    "scope": "local",
+    "historical": false
+  },
+  {
+    "id": "stage1-static",
+    "title": "Giai đoạn 1 · Toolchain, Prisma, build, full typecheck/lint và tài liệu",
+    "count": 16,
+    "kind": "unit",
+    "worker": "stage1-static-worker.cjs",
+    "description": "Source local cô lập, Node20/frozen lock; không migration/seed/DB website. Giữ toàn bộ diagnostic và xác minh baseline workspace gốc; không thực thi 717 case sản phẩm.",
+    "scope": "local",
+    "historical": false
+  },
+  {
     "id": "image-upload-stage-2",
     "title": "Sharp upload · Bước 2",
     "count": 8,

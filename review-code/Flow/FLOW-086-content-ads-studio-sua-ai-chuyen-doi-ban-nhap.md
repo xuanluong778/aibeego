@@ -54,11 +54,11 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/content-marketing/content-ads-studio/optimize` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L81) |
-| `POST /api/v1/content-marketing/content-ads-studio/creative` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L91) |
-| `POST /api/v1/content-marketing/content-ads-studio/handoff` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L96) |
-| `POST /api/v1/content-marketing/content-ads-studio/versions` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L105) |
-| `GET /api/v1/content-marketing/content-ads-studio/versions/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L108) |
+| `POST /api/v1/content-marketing/content-ads-studio/optimize` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L77) |
+| `POST /api/v1/content-marketing/content-ads-studio/creative` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L87) |
+| `POST /api/v1/content-marketing/content-ads-studio/handoff` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L92) |
+| `POST /api/v1/content-marketing/content-ads-studio/versions` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L101) |
+| `GET /api/v1/content-marketing/content-ads-studio/versions/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts#L104) |
 
 **Xử lý nền / điểm vào dùng chung**:
 

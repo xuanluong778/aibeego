@@ -191,11 +191,11 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-e70742ef3019` | `POST /api/v1/content-marketing/content-ads-studio/optimize` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 81) |
-| `OP-de2621b9350d` | `POST /api/v1/content-marketing/content-ads-studio/creative` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 91) |
-| `OP-4a371ece5800` | `POST /api/v1/content-marketing/content-ads-studio/handoff` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 96) |
-| `OP-3762c2976230` | `POST /api/v1/content-marketing/content-ads-studio/versions` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 105) |
-| `OP-ffe934db6497` | `GET /api/v1/content-marketing/content-ads-studio/versions/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 108) |
+| `OP-e70742ef3019` | `POST /api/v1/content-marketing/content-ads-studio/optimize` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 77) |
+| `OP-de2621b9350d` | `POST /api/v1/content-marketing/content-ads-studio/creative` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 87) |
+| `OP-4a371ece5800` | `POST /api/v1/content-marketing/content-ads-studio/handoff` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 92) |
+| `OP-3762c2976230` | `POST /api/v1/content-marketing/content-ads-studio/versions` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 101) |
+| `OP-ffe934db6497` | `GET /api/v1/content-marketing/content-ads-studio/versions/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 104) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

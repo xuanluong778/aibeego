@@ -11,7 +11,14 @@ export const AI_DEFAULT_PROVIDER_IDS = [
 
 /** Nền tảng xuất bản được hỗ trợ trong bảng seo_publishing_sites. */
 export const PUBLISHING_PLATFORM_IDS = [
-  'wordpress', 'shopify', 'haravan', 'webcake', 'wix', 'webflow', 'sapo', 'other',
+  'wordpress',
+  'shopify',
+  'haravan',
+  'webcake',
+  'wix',
+  'webflow',
+  'sapo',
+  'other',
 ] as const;
 
 export const WP_PLUGIN_SLUG = 'maz-seo';

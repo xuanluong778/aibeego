@@ -2,11 +2,7 @@ import { validateMessengerConnection, validateZaloConnection } from './connectio
 import { Injectable, Logger } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { MessagingProviderKind } from '@marketingspa/database';
-import type {
-  MessagingProvider,
-  NormalizedWebhookEvent,
-} from './messaging-provider.interface';
-
+import type { MessagingProvider, NormalizedWebhookEvent } from './messaging-provider.interface';
 
 function safeEqualUtf8(a: string, b: string): boolean {
   try {
@@ -67,7 +63,8 @@ export class MessagingProviderRegistry {
 
   private zaloLikeProvider(kind: MessagingProviderKind): MessagingProvider {
     return {
-      validateConnection: (params) => validateZaloConnection(params, kind === MessagingProviderKind.ZBS_TEMPLATE),
+      validateConnection: (params) =>
+        validateZaloConnection(params, kind === MessagingProviderKind.ZBS_TEMPLATE),
       verifyWebhookSignature: (rawBody, signature, secret) =>
         verifyZaloHmacSignature(rawBody, signature, secret),
       normalizeWebhook(): NormalizedWebhookEvent[] {

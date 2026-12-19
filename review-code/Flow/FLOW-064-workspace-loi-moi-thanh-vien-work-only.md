@@ -54,9 +54,9 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L104) |
-| `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L110) |
-| `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L120) |
+| `POST /api/v1/auth/register/send-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L100) |
+| `POST /api/v1/auth/register/resend-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L106) |
+| `POST /api/v1/auth/register/verify-otp` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L116) |
 | `GET /api/v1/work-workspaces/roster` | [apps/api/src/work-management/work-workspace.controller.ts](../../apps/api/src/work-management/work-workspace.controller.ts#L38) |
 | `GET /api/v1/work-workspaces` | [apps/api/src/work-management/work-workspace.controller.ts](../../apps/api/src/work-management/work-workspace.controller.ts#L124) |
 | `GET /api/v1/work-workspaces/invitations` | [apps/api/src/work-management/work-workspace.controller.ts](../../apps/api/src/work-management/work-workspace.controller.ts#L127) |

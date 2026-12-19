@@ -1,0 +1,116 @@
+{
+  "status": "PASS_FOR_ISOLATED_SNAPSHOT",
+  "runs": [
+    {
+      "suite": "lint-remediation-behavior",
+      "runId": "5b93563bf2d3",
+      "passed": 6,
+      "failed": 0,
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lint-remediation-static",
+      "runId": "232454cffa9f",
+      "passed": 14,
+      "failed": 0,
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "unit-1-4",
+      "runId": "10b4ffe876a0",
+      "passed": 11,
+      "failed": 0,
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "unit-5-9",
+      "runId": "9077807333a1",
+      "passed": 17,
+      "failed": 0,
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "studio-final-regression",
+      "runId": "c8a7e342e79a",
+      "passed": 60,
+      "failed": 0,
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "flows-content-design-review",
+      "runId": "de8d2a843420",
+      "passed": 4,
+      "failed": 0,
+      "cleanup": "PASS"
+    }
+  ],
+  "sourceCheckout": "C:\\Users\\xuan Luong\\.codex\\worktrees\\stage1-static-audit\\aibeego",
+  "originalCheckout": "D:\\Backup VPS\\Backup new\\aibeego",
+  "lintBeforeErrors": 191210,
+  "lintAfter": [
+    {
+      "project": "api",
+      "files": 659,
+      "errors": 0,
+      "warnings": 130,
+      "fatal": 0,
+      "rules": {
+        "@typescript-eslint/no-explicit-any": 130
+      }
+    },
+    {
+      "project": "worker",
+      "files": 63,
+      "errors": 0,
+      "warnings": 23,
+      "fatal": 0,
+      "rules": {
+        "@typescript-eslint/no-explicit-any": 23
+      }
+    },
+    {
+      "project": "web",
+      "files": 742,
+      "errors": 0,
+      "warnings": 67,
+      "fatal": 0,
+      "rules": {
+        "react-hooks/exhaustive-deps": 35,
+        "@next/next/no-img-element": 15,
+        "@typescript-eslint/no-explicit-any": 17
+      }
+    }
+  ],
+  "warningsRemaining": 220,
+  "formatFiles": 600,
+  "changedApplicationFiles": 604,
+  "manualFiles": [
+    "apps/api/src/ai-ads-manager/ai-ads-manager.service.ts",
+    "apps/api/src/automation/post-purchase-care.service.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.service.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.video.ts",
+    "apps/api/src/content-marketing/content-demand.service.ts",
+    "apps/api/src/email-marketing/email-marketing.service.ts",
+    "apps/api/src/finance/finance.service.ts",
+    "apps/api/src/marketing-autopilot/orchestrator/approval-package-readiness.util.ts",
+    "apps/api/src/messaging/channel-connections.service.ts",
+    "apps/api/src/seo-settings/seo-settings.service.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.filename.ts"
+  ],
+  "historicalBaselinesUnchanged": true,
+  "designExpectedUnchanged": true,
+  "originalIndexUnchanged": true,
+  "originalGitStatusUnchanged": false,
+  "protectedEnvironmentUnchanged": true,
+  "originalSourceDriftObservedAtHandoff": [
+    {
+      "file": "apps/web/src/components/work-management/work-checklist-item-row.tsx",
+      "observedSha256": "c770025e8574f75fb37be72e9dcd55f64d6e6a7023392e6c7ed8a5b9cd752526",
+      "modifiedAtUtc": "2026-12-19T02:24:56.593775+00:00"
+    }
+  ],
+  "staticRunFinishedAt": "2026-12-19T02:21:54.343Z",
+  "driftNotMergedOrOverwritten": true,
+  "webChangesBeyondLineEndingsComparedToStage1Snapshot": [],
+  "designCasesExecuted": 0
+}

@@ -69,7 +69,7 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../apps/api/src/messaging/messaging-webhook.controller.ts#L36) |
 | `POST /api/v1/messaging/webhooks/zalo` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../apps/api/src/messaging/messaging-webhook.controller.ts#L51) |
 | `GET /api/v1/messaging/facebook/oauth/start` | [apps/api/src/messaging/meta-messenger-oauth.controller.ts](../../apps/api/src/messaging/meta-messenger-oauth.controller.ts#L15) |
-| `POST /api/v1/webhooks/zalo` | [apps/api/src/webhooks/zalo-webhook.controller.ts](../../apps/api/src/webhooks/zalo-webhook.controller.ts#L19) |
+| `POST /api/v1/webhooks/zalo` | [apps/api/src/webhooks/zalo-webhook.controller.ts](../../apps/api/src/webhooks/zalo-webhook.controller.ts#L27) |
 | `GET /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L16) |
 | `POST /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L22) |
 | `POST /api/v1/zalo/connections/:id/test` | [apps/api/src/zalo/zalo-connections.controller.ts](../../apps/api/src/zalo/zalo-connections.controller.ts#L28) |

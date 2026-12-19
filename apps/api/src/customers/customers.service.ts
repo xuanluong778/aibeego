@@ -9,12 +9,7 @@ import {
   type Customer,
   type Prisma,
 } from '@marketingspa/database';
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-  Optional,
-} from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
   CUSTOMER_360_EVENTS,
   customerOutboxIdempotencyKey,
@@ -307,7 +302,11 @@ export class CustomersService {
               idempotencyKey: customerOutboxIdempotencyKey(CUSTOMER_360_EVENTS.CREATED, [
                 res.customer.id,
               ]),
-              payload: { source: dto.source ?? 'crm', email: res.customer.email, phone: res.customer.phone },
+              payload: {
+                source: dto.source ?? 'crm',
+                email: res.customer.email,
+                phone: res.customer.phone,
+              },
             }),
           );
         } else if (res.outcome === 'filled' || res.emailAdded || res.phoneAdded) {
@@ -320,7 +319,11 @@ export class CustomersService {
                 res.customer.id,
                 String(Date.now()),
               ]),
-              payload: { source: dto.source ?? 'crm', email: res.customer.email, phone: res.customer.phone },
+              payload: {
+                source: dto.source ?? 'crm',
+                email: res.customer.email,
+                phone: res.customer.phone,
+              },
             }),
           );
         }

@@ -87,14 +87,19 @@ export class BrevoWebhookService {
   }
 
   private async processOne(event: ParsedBrevoWebhookEvent): Promise<{
-    duplicate: boolean; updated: number; suppressed: number;
+    duplicate: boolean;
+    updated: number;
+    suppressed: number;
   }> {
-    return this.prisma.$transaction(async tx => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`brevo:${event.eventKey}`}, 0))::text`;
-      const scoped = Object.create(this) as BrevoWebhookService;
-      Object.defineProperty(scoped, 'prisma', { value: webhookTransactionClient(tx) });
-      return scoped.applyEvent(event);
-    }, { timeout: 15_000 });
+    return this.prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`brevo:${event.eventKey}`}, 0))::text`;
+        const scoped = Object.create(this) as BrevoWebhookService;
+        Object.defineProperty(scoped, 'prisma', { value: webhookTransactionClient(tx) });
+        return scoped.applyEvent(event);
+      },
+      { timeout: 15_000 },
+    );
   }
 
   private async applyEvent(event: ParsedBrevoWebhookEvent): Promise<{
@@ -102,26 +107,28 @@ export class BrevoWebhookService {
     updated: number;
     suppressed: number;
   }> {
-      const claim = await this.prisma.emailWebhookEvent.createMany({
-        data: {
-          provider: 'brevo',
-          eventKey: event.eventKey,
-          eventKind: event.kind,
-          messageId: event.messageId,
-          recipientId: event.recipientId,
-          campaignId: event.campaignId,
-          metadata: {
-            rawEvent: event.rawEvent,
-            hasEmail: Boolean(event.email),
-            tagCount: event.tags.length,
-          } as Prisma.InputJsonValue,
-        }, skipDuplicates: true,
-      });
+    const claim = await this.prisma.emailWebhookEvent.createMany({
+      data: {
+        provider: 'brevo',
+        eventKey: event.eventKey,
+        eventKind: event.kind,
+        messageId: event.messageId,
+        recipientId: event.recipientId,
+        campaignId: event.campaignId,
+        metadata: {
+          rawEvent: event.rawEvent,
+          hasEmail: Boolean(event.email),
+          tagCount: event.tags.length,
+        } as Prisma.InputJsonValue,
+      },
+      skipDuplicates: true,
+    });
     if (!claim.count) return { duplicate: true, updated: 0, suppressed: 0 };
 
     const candidates = await this.findRecipients(event);
-    for (const id of candidates.map(r => r.id).sort()) {
-      await this.prisma.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`email-recipient:${id}`}, 0))::text`;
+    for (const id of candidates.map((r) => r.id).sort()) {
+      await this.prisma
+        .$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`email-recipient:${id}`}, 0))::text`;
     }
     const recipients = candidates.length ? await this.findRecipients(event) : [];
     let updated = 0;

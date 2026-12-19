@@ -85,7 +85,10 @@ export function matchesClassificationFilters(
   view: CustomerClassificationView,
   criteria: CustomerClassificationFilterCriteria,
 ): boolean {
-  if (criteria.purchaseHistory && view.dimensions.purchaseHistory.state !== criteria.purchaseHistory) {
+  if (
+    criteria.purchaseHistory &&
+    view.dimensions.purchaseHistory.state !== criteria.purchaseHistory
+  ) {
     return false;
   }
   if (
@@ -145,7 +148,10 @@ function mapLegacyOrderStatusToFact(status: string): TransactionFactInput['statu
   return null;
 }
 
-function groupByKey<T>(items: T[], getKey: (item: T) => string | null | undefined): Map<string, T[]> {
+function groupByKey<T>(
+  items: T[],
+  getKey: (item: T) => string | null | undefined,
+): Map<string, T[]> {
   const map = new Map<string, T[]>();
   for (const item of items) {
     const key = getKey(item);
@@ -169,7 +175,8 @@ export class CustomerClassificationService {
       organizationId,
       customerId,
     });
-    const targetId = resolved.status === 'MATCHED' && resolved.customerId ? resolved.customerId : customerId;
+    const targetId =
+      resolved.status === 'MATCHED' && resolved.customerId ? resolved.customerId : customerId;
     const customer = await this.prisma.customer.findFirst({
       where: { id: targetId, organizationId },
       select: {
@@ -394,9 +401,7 @@ export class CustomerClassificationService {
           channel: conv.channel,
           senderRole: m.role === 'user' || m.senderType === 'CUSTOMER' ? 'user' : 'assistant',
           direction:
-            m.direction === 'INBOUND' || m.direction === 'OUTBOUND'
-              ? m.direction
-              : undefined,
+            m.direction === 'INBOUND' || m.direction === 'OUTBOUND' ? m.direction : undefined,
           message: m.message,
           occurredAt: m.createdAt.toISOString(),
         }));
@@ -451,7 +456,9 @@ export class CustomerClassificationService {
       >();
       for (const log of logsByCust.get(cid) ?? []) {
         if (log.action === 'CUSTOMER_CLASSIFICATION_OVERRIDE_CLEARED') {
-          const meta = (log.metadata || {}) as { dimension?: ManualClassificationOverride['dimension'] };
+          const meta = (log.metadata || {}) as {
+            dimension?: ManualClassificationOverride['dimension'];
+          };
           if (meta.dimension) activeOverridesMap.delete(meta.dimension);
           else activeOverridesMap.clear();
           continue;

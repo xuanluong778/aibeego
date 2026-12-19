@@ -26,7 +26,7 @@
       "number": 3,
       "title": "Đăng ký Tài khoản Mới & Xác thực Email OTP",
       "sourceFlow": "review-code/Flow/FLOW-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md",
-      "sourceHash": "e492776722d6bd37a919d14d6e27bc453a0fc100970913dfb601747a8c393692",
+      "sourceHash": "dbbcd4b87a7a10fecd07fecb9e4474f098f879b4caae555b0a5c5d0da866a76d",
       "designFile": "flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md"
     },
     {
@@ -34,7 +34,7 @@
       "number": 4,
       "title": "Đăng nhập Hệ thống, Google OAuth & Cơ chế Refresh Token Rotation",
       "sourceFlow": "review-code/Flow/FLOW-004-dang-nhap-he-thong-google-oauth-co-che-refresh-token-rotation.md",
-      "sourceHash": "500cbaffbe0849866095de86dea5f150c6db375785c4b23729253cba7f51468d",
+      "sourceHash": "8e13a039c3fa11df71ec67cce10c0681e078a652375d938f365d15e0f2080c24",
       "designFile": "flows/TD-004-dang-nhap-he-thong-google-oauth-co-che-refresh-token-rotation.md"
     },
     {
@@ -42,7 +42,7 @@
       "number": 5,
       "title": "Quên Mật khẩu, Xác minh Email & Đặt lại Mật khẩu",
       "sourceFlow": "review-code/Flow/FLOW-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md",
-      "sourceHash": "f9f7c7a6c8d437b8b99bffc760d9ea42fda23e044c6e662d8a38ed7d97d2ae26",
+      "sourceHash": "41c56929e2220b72787e8b2649a3f1dbb6d1f301bb233c30672a61bb718501e8",
       "designFile": "flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md"
     },
     {
@@ -50,7 +50,7 @@
       "number": 6,
       "title": "Quản lý Hồ sơ Cá nhân, Ngôn ngữ UI & Kiểm soát Phiên Đăng nhập",
       "sourceFlow": "review-code/Flow/FLOW-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md",
-      "sourceHash": "5be85d3ec0cd535f73c52a362cf7e70fd0d6f395518f8a496455b9acef80f51a",
+      "sourceHash": "7cf6e98b72c91bd78ad5534dcf754f815abee3a6072fb0a4c32de47c5c21f29d",
       "designFile": "flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md"
     },
     {
@@ -58,7 +58,7 @@
       "number": 7,
       "title": "Thiết lập Tổ chức & Hồ sơ Thương hiệu Doanh nghiệp",
       "sourceFlow": "review-code/Flow/FLOW-007-thiet-lap-to-chuc-ho-so-thuong-hieu-doanh-nghiep.md",
-      "sourceHash": "2bd461a6bfdbf0deb455e8ed921030d637d3ce187a868b2672b10a535010fdcf",
+      "sourceHash": "a4e49a675a9af3b995e4698a5185f67b11f33da23a104b4b35db6613b717b004",
       "designFile": "flows/TD-007-thiet-lap-to-chuc-ho-so-thuong-hieu-doanh-nghiep.md"
     },
     {
@@ -66,7 +66,7 @@
       "number": 8,
       "title": "Quản lý Chi nhánh & Cơ sở Kinh doanh (Branches)",
       "sourceFlow": "review-code/Flow/FLOW-008-quan-ly-chi-nhanh-co-so-kinh-doanh.md",
-      "sourceHash": "926f5852b7c21ae797b465404cb104e92d624cb0f1f5870cd320c3ace011193e",
+      "sourceHash": "5e6c178895beef0434fa1820d67316fa4dba4d9ebb41485b5c9c9b041f4930cc",
       "designFile": "flows/TD-008-quan-ly-chi-nhanh-co-so-kinh-doanh.md"
     },
     {
@@ -122,7 +122,7 @@
       "number": 15,
       "title": "Kết nối Zalo Official Account (OA / ZNS / ZBS) & Chính sách Nhắn tin",
       "sourceFlow": "review-code/Flow/FLOW-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md",
-      "sourceHash": "a2d8363fcc5a5507820dfa273b9c25ec8564c4919218d40491cbcbc37cb038b3",
+      "sourceHash": "a8cc31e3dadff73fc10fadea0ded393ebe00db5a6fe9a732f25969dabdd91c96",
       "designFile": "flows/TD-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md"
     },
     {
@@ -226,7 +226,7 @@
       "number": 28,
       "title": "Tiếp nhận Lead, Khử trùng lặp & Hợp nhất Định danh Khách hàng 360",
       "sourceFlow": "review-code/Flow/FLOW-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md",
-      "sourceHash": "849067a6d95285eccda98bf132d0c52e07d02a74536097513b84a0ebdda619cf",
+      "sourceHash": "a52bac38287eb42054b1181f9d5cab8705187bfd42b29bc3be1f4f86b82e86e5",
       "designFile": "flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md"
     },
     {
@@ -266,7 +266,7 @@
       "number": 33,
       "title": "Tạo Đơn hàng Dịch vụ Spa & Thu tiền tại Quầy (Service Orders)",
       "sourceFlow": "review-code/Flow/FLOW-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md",
-      "sourceHash": "b4f871784b6393e780c53f5e22675e3dd9c6f007a1eb1c25644f787f100e9de5",
+      "sourceHash": "1856e72b3ede9be7f1353629b38f8992860d4d9c402148eee4f2992c946e2d30",
       "designFile": "flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md"
     },
     {
@@ -306,7 +306,7 @@
       "number": 38,
       "title": "Sáng tạo Nội dung AI, Giọng văn Cá nhân & Kiểm duyệt Chính sách Facebook",
       "sourceFlow": "review-code/Flow/FLOW-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md",
-      "sourceHash": "0af41a0d9ecd57cd98019c982b869ff323e404a7689aa016586bff2cc0a3d6d6",
+      "sourceHash": "0bdb35f8f433f985021d7ecba091aa9f326667292ab306ae5c86772f9a6640ca",
       "designFile": "flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md"
     },
     {
@@ -362,7 +362,7 @@
       "number": 45,
       "title": "Kịch bản Automation Workflow & Chuỗi Email Chăm sóc Tự động",
       "sourceFlow": "review-code/Flow/FLOW-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md",
-      "sourceHash": "6e1028fed44f5dbd7e2ae0e28fddb495c3fedce3d62d78cdcb0c124d3f28f152",
+      "sourceHash": "13eaf7f4a2352afde7508ebdf6cddfe51341e1d5c5cef237250545ec928c9e1d",
       "designFile": "flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md"
     },
     {
@@ -474,7 +474,7 @@
       "number": 59,
       "title": "Quản lý Thu - Chi & Tổng hợp Sổ quỹ Dòng tiền (`Finance`)",
       "sourceFlow": "review-code/Flow/FLOW-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md",
-      "sourceHash": "1ce2d9b599e59cb226601c9f513e623a9d6abda1156ef53fbf1353c1a07c9cb5",
+      "sourceHash": "10990f869ab7c579520ee5443419e029181d1bc3f7237ef2e79718504f49d029",
       "designFile": "flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md"
     },
     {
@@ -490,7 +490,7 @@
       "number": 61,
       "title": "Báo cáo Tổng quan Điều hành (BI Dashboard), AI Report & Nhật ký Kiểm toán",
       "sourceFlow": "review-code/Flow/FLOW-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md",
-      "sourceHash": "b04c5d9040ac1cc9ebd97d8e674ba731b84de22a90ad286e6dfcdf046d0114bc",
+      "sourceHash": "582ead559b143dfe8d2ce7bfbdb4e1ae32fc16d6f3cc25e35d6a54acc7b0c99b",
       "designFile": "flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md"
     },
     {
@@ -506,7 +506,7 @@
       "number": 63,
       "title": "Giới hạn phiên đăng nhập và chọn thiết bị cần đăng xuất",
       "sourceFlow": "review-code/Flow/FLOW-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md",
-      "sourceHash": "4fc7e4f805b991f7021c748b90de57f5d4471fa000aaed754d123221fd537a8b",
+      "sourceHash": "f95732aacfd20f7b9d4d7a93c48c94515e1a668901f795db0ebf8a03d9e4880b",
       "designFile": "flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md"
     },
     {
@@ -514,7 +514,7 @@
       "number": 64,
       "title": "Workspace công việc, lời mời, thành viên và tài khoản WORK_ONLY",
       "sourceFlow": "review-code/Flow/FLOW-064-workspace-loi-moi-thanh-vien-work-only.md",
-      "sourceHash": "cf9e7e0443bff20c05681dfb0dd362d89828cef1bba8d8cdbca7c6fa02f41089",
+      "sourceHash": "35cc40e9e1a528d4a5b6758b050b1d170b44ee0eba1a99552fcbb2b12e193416",
       "designFile": "flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md"
     },
     {
@@ -682,7 +682,7 @@
       "number": 85,
       "title": "Content Ads Studio: kiểm tra văn bản, hình ảnh và video",
       "sourceFlow": "review-code/Flow/FLOW-085-content-ads-studio-kiem-tra-text-anh-video.md",
-      "sourceHash": "9a1f41e58ba0189df49c5b5066900407f3e87e8cf0ce7039620c89b543dc9cfc",
+      "sourceHash": "534ebf6d67652cdfae4238f1e7c7013e17c04b6c57a6083ba2c25f8b3f5f578b",
       "designFile": "flows/TD-085-content-ads-studio-kiem-tra-text-anh-video.md"
     },
     {
@@ -690,7 +690,7 @@
       "number": 86,
       "title": "Content Ads Studio: sửa bằng AI, tối ưu nội dung và chuyển bản nháp",
       "sourceFlow": "review-code/Flow/FLOW-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md",
-      "sourceHash": "4f423b7c364643cf21864707e674d097bc98ff53463713ed605b80ef7111dbfd",
+      "sourceHash": "abb81c61551a06b8c501e6ceb762cf4fd252c2b2c74fda4f0bbd941e6091c5bb",
       "designFile": "flows/TD-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md"
     }
   ],
@@ -1921,7 +1921,7 @@
           "method": "POST",
           "path": "/api/v1/auth/register/send-otp",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 104,
+          "line": 100,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -1935,7 +1935,7 @@
           "method": "POST",
           "path": "/api/v1/auth/register/resend-otp",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 110,
+          "line": 106,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -1949,7 +1949,7 @@
           "method": "POST",
           "path": "/api/v1/auth/register/verify-otp",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 120,
+          "line": 116,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2249,7 +2249,7 @@
           "method": "POST",
           "path": "/api/v1/auth/login",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 135,
+          "line": 131,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2263,7 +2263,7 @@
           "method": "POST",
           "path": "/api/v1/auth/google",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 146,
+          "line": 142,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2277,7 +2277,7 @@
           "method": "POST",
           "path": "/api/v1/auth/refresh",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 181,
+          "line": 177,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2577,7 +2577,7 @@
           "method": "POST",
           "path": "/api/v1/auth/forgot-password",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 229,
+          "line": 225,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2591,7 +2591,7 @@
           "method": "POST",
           "path": "/api/v1/auth/reset-password",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 234,
+          "line": 230,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2605,7 +2605,7 @@
           "method": "POST",
           "path": "/api/v1/auth/verify-email",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 239,
+          "line": 235,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2619,7 +2619,7 @@
           "method": "POST",
           "path": "/api/v1/auth/resend-verification",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 244,
+          "line": 240,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2919,7 +2919,7 @@
           "method": "POST",
           "path": "/api/v1/auth/logout",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 203,
+          "line": 199,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2933,7 +2933,7 @@
           "method": "POST",
           "path": "/api/v1/auth/logout-all",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 217,
+          "line": 213,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2947,7 +2947,7 @@
           "method": "POST",
           "path": "/api/v1/auth/change-password",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 250,
+          "line": 246,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2961,7 +2961,7 @@
           "method": "GET",
           "path": "/api/v1/auth/me",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 266,
+          "line": 262,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -2975,7 +2975,7 @@
           "method": "PATCH",
           "path": "/api/v1/auth/locale",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 272,
+          "line": 268,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -3351,7 +3351,7 @@
           "method": "GET",
           "path": "/api/v1/organizations/current",
           "controller": "apps/api/src/organizations/organizations.controller.ts",
-          "line": 46,
+          "line": 43,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -3365,7 +3365,7 @@
           "method": "PATCH",
           "path": "/api/v1/organizations/current",
           "controller": "apps/api/src/organizations/organizations.controller.ts",
-          "line": 51,
+          "line": 48,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -3665,7 +3665,7 @@
           "method": "GET",
           "path": "/api/v1/organizations/branches",
           "controller": "apps/api/src/organizations/organizations.controller.ts",
-          "line": 58,
+          "line": 55,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -3679,7 +3679,7 @@
           "method": "POST",
           "path": "/api/v1/organizations/branches",
           "controller": "apps/api/src/organizations/organizations.controller.ts",
-          "line": 63,
+          "line": 60,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -3693,7 +3693,7 @@
           "method": "PATCH",
           "path": "/api/v1/organizations/branches/:id",
           "controller": "apps/api/src/organizations/organizations.controller.ts",
-          "line": 70,
+          "line": 67,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -3707,7 +3707,7 @@
           "method": "DELETE",
           "path": "/api/v1/organizations/branches/:id",
           "controller": "apps/api/src/organizations/organizations.controller.ts",
-          "line": 81,
+          "line": 78,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -7110,7 +7110,7 @@
           "method": "POST",
           "path": "/api/v1/webhooks/zalo",
           "controller": "apps/api/src/webhooks/zalo-webhook.controller.ts",
-          "line": 19,
+          "line": 27,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -13869,7 +13869,7 @@
           "method": "GET",
           "path": "/api/v1/crm/leads/:leadId/journey",
           "controller": "apps/api/src/crm/crm.controller.ts",
-          "line": 300,
+          "line": 304,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -16644,7 +16644,7 @@
           "method": "POST",
           "path": "/api/v1/finance/transaction-events/normalize",
           "controller": "apps/api/src/finance/finance.controller.ts",
-          "line": 151,
+          "line": 148,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -18993,7 +18993,7 @@
           "method": "GET",
           "path": "/api/v1/content-marketing/context/campaigns/:campaignKey",
           "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-          "line": 385,
+          "line": 382,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -19007,7 +19007,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/demand/suggestions",
           "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-          "line": 394,
+          "line": 391,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -19021,7 +19021,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/demand/generate-draft",
           "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-          "line": 403,
+          "line": 397,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -19035,7 +19035,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/publish-tracking/link",
           "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-          "line": 412,
+          "line": 403,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -19049,7 +19049,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/publish-tracking/execute",
           "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-          "line": 421,
+          "line": 409,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -19063,7 +19063,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/publish-tracking/receipt",
           "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-          "line": 430,
+          "line": 415,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -19077,7 +19077,7 @@
           "method": "GET",
           "path": "/api/v1/content-marketing/publish-tracking/campaign/:campaignKey",
           "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-          "line": 439,
+          "line": 421,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -19091,7 +19091,7 @@
           "method": "GET",
           "path": "/api/v1/content-marketing/publish-tracking/:trackingId/reconcile",
           "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-          "line": 448,
+          "line": 430,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -24365,7 +24365,7 @@
           "method": "GET",
           "path": "/api/v1/automation/post-purchase/drafts",
           "controller": "apps/api/src/automation/automation.controller.ts",
-          "line": 289,
+          "line": 286,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -24379,7 +24379,7 @@
           "method": "POST",
           "path": "/api/v1/automation/post-purchase/drafts/:id/approve-send",
           "controller": "apps/api/src/automation/automation.controller.ts",
-          "line": 296,
+          "line": 293,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -32531,7 +32531,7 @@
           "method": "POST",
           "path": "/api/v1/finance/transaction-events/normalize",
           "controller": "apps/api/src/finance/finance.controller.ts",
-          "line": 151,
+          "line": 148,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -32545,7 +32545,7 @@
           "method": "GET",
           "path": "/api/v1/finance/metrics-contract",
           "controller": "apps/api/src/finance/finance.controller.ts",
-          "line": 162,
+          "line": 159,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -32559,7 +32559,7 @@
           "method": "GET",
           "path": "/api/v1/finance/metrics-contract/evaluate",
           "controller": "apps/api/src/finance/finance.controller.ts",
-          "line": 170,
+          "line": 167,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -33317,7 +33317,7 @@
           "method": "GET",
           "path": "/api/v1/finance/metrics-contract",
           "controller": "apps/api/src/finance/finance.controller.ts",
-          "line": 162,
+          "line": 159,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -33331,7 +33331,7 @@
           "method": "GET",
           "path": "/api/v1/finance/metrics-contract/evaluate",
           "controller": "apps/api/src/finance/finance.controller.ts",
-          "line": 170,
+          "line": 167,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -34490,7 +34490,7 @@
           "method": "GET",
           "path": "/api/v1/auth/sessions",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 160,
+          "line": 156,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -34504,7 +34504,7 @@
           "method": "DELETE",
           "path": "/api/v1/auth/sessions/:id",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 165,
+          "line": 161,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -34518,7 +34518,7 @@
           "method": "POST",
           "path": "/api/v1/auth/sessions/complete-login",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 170,
+          "line": 166,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -34908,7 +34908,7 @@
           "method": "POST",
           "path": "/api/v1/auth/register/send-otp",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 104,
+          "line": 100,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -34922,7 +34922,7 @@
           "method": "POST",
           "path": "/api/v1/auth/register/resend-otp",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 110,
+          "line": 106,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -34936,7 +34936,7 @@
           "method": "POST",
           "path": "/api/v1/auth/register/verify-otp",
           "controller": "apps/api/src/auth/auth.controller.ts",
-          "line": 120,
+          "line": 116,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -44552,7 +44552,7 @@
           "method": "GET",
           "path": "/api/v1/content-marketing/content-ads-studio/capabilities",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 56,
+          "line": 52,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -44566,7 +44566,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/content-ads-studio/assets",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 59,
+          "line": 55,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -44580,7 +44580,7 @@
           "method": "GET",
           "path": "/api/v1/content-marketing/content-ads-studio/assets/:id",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 70,
+          "line": 66,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -44594,7 +44594,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/content-ads-studio/check",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 73,
+          "line": 69,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -44608,7 +44608,7 @@
           "method": "GET",
           "path": "/api/v1/content-marketing/content-ads-studio/checks/:id",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 78,
+          "line": 74,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -44944,7 +44944,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/content-ads-studio/optimize",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 81,
+          "line": 77,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -44958,7 +44958,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/content-ads-studio/creative",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 91,
+          "line": 87,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -44972,7 +44972,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/content-ads-studio/handoff",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 96,
+          "line": 92,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -44986,7 +44986,7 @@
           "method": "POST",
           "path": "/api/v1/content-marketing/content-ads-studio/versions",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 105,
+          "line": 101,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -45000,7 +45000,7 @@
           "method": "GET",
           "path": "/api/v1/content-marketing/content-ads-studio/versions/:id",
           "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-          "line": 108,
+          "line": 104,
           "variants": [
             "VALID_CONTRACT",
             "INVALID_INPUT_WHERE_APPLICABLE",
@@ -55943,7 +55943,7 @@
       "method": "POST",
       "path": "/api/v1/auth/register/send-otp",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 104,
+      "line": 100,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -55959,7 +55959,7 @@
       "method": "POST",
       "path": "/api/v1/auth/register/resend-otp",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 110,
+      "line": 106,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -55975,7 +55975,7 @@
       "method": "POST",
       "path": "/api/v1/auth/register/verify-otp",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 120,
+      "line": 116,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -55991,7 +55991,7 @@
       "method": "POST",
       "path": "/api/v1/auth/login",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 135,
+      "line": 131,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56007,7 +56007,7 @@
       "method": "POST",
       "path": "/api/v1/auth/google",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 146,
+      "line": 142,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56023,7 +56023,7 @@
       "method": "POST",
       "path": "/api/v1/auth/refresh",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 181,
+      "line": 177,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56039,7 +56039,7 @@
       "method": "POST",
       "path": "/api/v1/auth/forgot-password",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 229,
+      "line": 225,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56055,7 +56055,7 @@
       "method": "POST",
       "path": "/api/v1/auth/reset-password",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 234,
+      "line": 230,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56071,7 +56071,7 @@
       "method": "POST",
       "path": "/api/v1/auth/verify-email",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 239,
+      "line": 235,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56087,7 +56087,7 @@
       "method": "POST",
       "path": "/api/v1/auth/resend-verification",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 244,
+      "line": 240,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56103,7 +56103,7 @@
       "method": "POST",
       "path": "/api/v1/auth/logout",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 203,
+      "line": 199,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56119,7 +56119,7 @@
       "method": "POST",
       "path": "/api/v1/auth/logout-all",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 217,
+      "line": 213,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56135,7 +56135,7 @@
       "method": "POST",
       "path": "/api/v1/auth/change-password",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 250,
+      "line": 246,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56151,7 +56151,7 @@
       "method": "GET",
       "path": "/api/v1/auth/me",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 266,
+      "line": 262,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56167,7 +56167,7 @@
       "method": "PATCH",
       "path": "/api/v1/auth/locale",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 272,
+      "line": 268,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56263,7 +56263,7 @@
       "method": "GET",
       "path": "/api/v1/organizations/current",
       "controller": "apps/api/src/organizations/organizations.controller.ts",
-      "line": 46,
+      "line": 43,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56279,7 +56279,7 @@
       "method": "PATCH",
       "path": "/api/v1/organizations/current",
       "controller": "apps/api/src/organizations/organizations.controller.ts",
-      "line": 51,
+      "line": 48,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56295,7 +56295,7 @@
       "method": "GET",
       "path": "/api/v1/organizations/branches",
       "controller": "apps/api/src/organizations/organizations.controller.ts",
-      "line": 58,
+      "line": 55,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56311,7 +56311,7 @@
       "method": "POST",
       "path": "/api/v1/organizations/branches",
       "controller": "apps/api/src/organizations/organizations.controller.ts",
-      "line": 63,
+      "line": 60,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56327,7 +56327,7 @@
       "method": "PATCH",
       "path": "/api/v1/organizations/branches/:id",
       "controller": "apps/api/src/organizations/organizations.controller.ts",
-      "line": 70,
+      "line": 67,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -56343,7 +56343,7 @@
       "method": "DELETE",
       "path": "/api/v1/organizations/branches/:id",
       "controller": "apps/api/src/organizations/organizations.controller.ts",
-      "line": 81,
+      "line": 78,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -57735,7 +57735,7 @@
       "method": "POST",
       "path": "/api/v1/webhooks/zalo",
       "controller": "apps/api/src/webhooks/zalo-webhook.controller.ts",
-      "line": 19,
+      "line": 27,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -60823,7 +60823,7 @@
       "method": "GET",
       "path": "/api/v1/crm/leads/:leadId/journey",
       "controller": "apps/api/src/crm/crm.controller.ts",
-      "line": 300,
+      "line": 304,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -62247,7 +62247,7 @@
       "method": "POST",
       "path": "/api/v1/finance/transaction-events/normalize",
       "controller": "apps/api/src/finance/finance.controller.ts",
-      "line": 151,
+      "line": 148,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -63111,7 +63111,7 @@
       "method": "GET",
       "path": "/api/v1/content-marketing/context/campaigns/:campaignKey",
       "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-      "line": 385,
+      "line": 382,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -63127,7 +63127,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/demand/suggestions",
       "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-      "line": 394,
+      "line": 391,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -63143,7 +63143,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/demand/generate-draft",
       "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-      "line": 403,
+      "line": 397,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -63159,7 +63159,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/publish-tracking/link",
       "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-      "line": 412,
+      "line": 403,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -63175,7 +63175,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/publish-tracking/execute",
       "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-      "line": 421,
+      "line": 409,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -63191,7 +63191,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/publish-tracking/receipt",
       "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-      "line": 430,
+      "line": 415,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -63207,7 +63207,7 @@
       "method": "GET",
       "path": "/api/v1/content-marketing/publish-tracking/campaign/:campaignKey",
       "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-      "line": 439,
+      "line": 421,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -63223,7 +63223,7 @@
       "method": "GET",
       "path": "/api/v1/content-marketing/publish-tracking/:trackingId/reconcile",
       "controller": "apps/api/src/content-marketing/content-marketing.controller.ts",
-      "line": 448,
+      "line": 430,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -66503,7 +66503,7 @@
       "method": "GET",
       "path": "/api/v1/automation/post-purchase/drafts",
       "controller": "apps/api/src/automation/automation.controller.ts",
-      "line": 289,
+      "line": 286,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -66519,7 +66519,7 @@
       "method": "POST",
       "path": "/api/v1/automation/post-purchase/drafts/:id/approve-send",
       "controller": "apps/api/src/automation/automation.controller.ts",
-      "line": 296,
+      "line": 293,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -70615,7 +70615,7 @@
       "method": "POST",
       "path": "/api/v1/finance/transaction-events/normalize",
       "controller": "apps/api/src/finance/finance.controller.ts",
-      "line": 151,
+      "line": 148,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -70631,7 +70631,7 @@
       "method": "GET",
       "path": "/api/v1/finance/metrics-contract",
       "controller": "apps/api/src/finance/finance.controller.ts",
-      "line": 162,
+      "line": 159,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -70647,7 +70647,7 @@
       "method": "GET",
       "path": "/api/v1/finance/metrics-contract/evaluate",
       "controller": "apps/api/src/finance/finance.controller.ts",
-      "line": 170,
+      "line": 167,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -70791,7 +70791,7 @@
       "method": "GET",
       "path": "/api/v1/finance/metrics-contract",
       "controller": "apps/api/src/finance/finance.controller.ts",
-      "line": 162,
+      "line": 159,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -70807,7 +70807,7 @@
       "method": "GET",
       "path": "/api/v1/finance/metrics-contract/evaluate",
       "controller": "apps/api/src/finance/finance.controller.ts",
-      "line": 170,
+      "line": 167,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -71415,7 +71415,7 @@
       "method": "GET",
       "path": "/api/v1/auth/sessions",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 160,
+      "line": 156,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -71431,7 +71431,7 @@
       "method": "DELETE",
       "path": "/api/v1/auth/sessions/:id",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 165,
+      "line": 161,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -71447,7 +71447,7 @@
       "method": "POST",
       "path": "/api/v1/auth/sessions/complete-login",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 170,
+      "line": 166,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -71463,7 +71463,7 @@
       "method": "POST",
       "path": "/api/v1/auth/register/send-otp",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 104,
+      "line": 100,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -71479,7 +71479,7 @@
       "method": "POST",
       "path": "/api/v1/auth/register/resend-otp",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 110,
+      "line": 106,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -71495,7 +71495,7 @@
       "method": "POST",
       "path": "/api/v1/auth/register/verify-otp",
       "controller": "apps/api/src/auth/auth.controller.ts",
-      "line": 120,
+      "line": 116,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74391,7 +74391,7 @@
       "method": "GET",
       "path": "/api/v1/content-marketing/content-ads-studio/capabilities",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 56,
+      "line": 52,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74407,7 +74407,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/content-ads-studio/assets",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 59,
+      "line": 55,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74423,7 +74423,7 @@
       "method": "GET",
       "path": "/api/v1/content-marketing/content-ads-studio/assets/:id",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 70,
+      "line": 66,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74439,7 +74439,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/content-ads-studio/check",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 73,
+      "line": 69,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74455,7 +74455,7 @@
       "method": "GET",
       "path": "/api/v1/content-marketing/content-ads-studio/checks/:id",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 78,
+      "line": 74,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74471,7 +74471,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/content-ads-studio/optimize",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 81,
+      "line": 77,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74487,7 +74487,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/content-ads-studio/creative",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 91,
+      "line": 87,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74503,7 +74503,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/content-ads-studio/handoff",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 96,
+      "line": 92,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74519,7 +74519,7 @@
       "method": "POST",
       "path": "/api/v1/content-marketing/content-ads-studio/versions",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 105,
+      "line": 101,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",
@@ -74535,7 +74535,7 @@
       "method": "GET",
       "path": "/api/v1/content-marketing/content-ads-studio/versions/:id",
       "controller": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
-      "line": 108,
+      "line": 104,
       "variants": [
         "VALID_CONTRACT",
         "INVALID_INPUT_WHERE_APPLICABLE",

@@ -78,7 +78,7 @@ export async function processAutoPostPublish(
     }
 
     try {
-      await assertGiftProductFeature(prisma,organizationId,'content_auto_post');
+      await assertGiftProductFeature(prisma, organizationId, 'content_auto_post');
       const page = await prisma.autoPostFacebookPage.findFirst({
         where: {
           id: post.fanpageId,
@@ -144,15 +144,17 @@ export async function processAutoPostPublish(
         },
       });
 
-      await prisma.autoPostPublishLog.create({
-        data: {
-          userId,
-          postId,
-          action: 'scheduled_publish',
-          status: 'success',
-          facebookPostId: published.id,
-        },
-      }).catch(() => undefined); // Post receipt is already durable; a log failure must not trigger resend.
+      await prisma.autoPostPublishLog
+        .create({
+          data: {
+            userId,
+            postId,
+            action: 'scheduled_publish',
+            status: 'success',
+            facebookPostId: published.id,
+          },
+        })
+        .catch(() => undefined); // Post receipt is already durable; a log failure must not trigger resend.
 
       return { ok: true, facebookPostId: published.id };
     } catch (e) {
@@ -162,11 +164,14 @@ export async function processAutoPostPublish(
       await prisma.autoPostApiLog.create({
         data: { userId, postId, action: 'scheduled_publish', message: msg },
       });
-      const needsReconciliation = !isPermanentPublishError(msg) && !isPermanentPublishError(display);
+      const needsReconciliation =
+        !isPermanentPublishError(msg) && !isPermanentPublishError(display);
       await prisma.autoPost.update({
         where: { id: postId },
-        data: { status: needsReconciliation ? AutoPostStatus.PUBLISHING : AutoPostStatus.FAILED,
-          errorMessage: needsReconciliation ? `RECONCILIATION_REQUIRED: ${msg}` : msg },
+        data: {
+          status: needsReconciliation ? AutoPostStatus.PUBLISHING : AutoPostStatus.FAILED,
+          errorMessage: needsReconciliation ? `RECONCILIATION_REQUIRED: ${msg}` : msg,
+        },
       });
       await prisma.autoPostPublishLog.create({
         data: {

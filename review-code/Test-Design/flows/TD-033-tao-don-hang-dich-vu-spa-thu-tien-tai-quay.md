@@ -230,7 +230,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-60320b6aa361` | `POST /api/v1/finance/payments/:id/refund` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 92) |
 | `OP-06a6c6ddf151` | `GET /api/v1/finance/transaction-events/contract` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 132) |
 | `OP-efeee8aa76cd` | `GET /api/v1/finance/transaction-events` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 140) |
-| `OP-671ca04ce61d` | `POST /api/v1/finance/transaction-events/normalize` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 151) |
+| `OP-671ca04ce61d` | `POST /api/v1/finance/transaction-events/normalize` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 148) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

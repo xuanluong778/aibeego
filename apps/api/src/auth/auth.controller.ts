@@ -92,11 +92,7 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  register(
-    @Body() dto: RegisterDto,
-    @Req() req: Request,
-    @ClientIp() ip?: string,
-  ) {
+  register(@Body() dto: RegisterDto, @Req() req: Request, @ClientIp() ip?: string) {
     return this.authService.register(dto, authMeta(req, ip));
   }
 

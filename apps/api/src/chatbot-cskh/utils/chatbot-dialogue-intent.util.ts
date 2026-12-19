@@ -1,4 +1,5 @@
 import type { ChatbotBot } from '@marketingspa/database';
+import { analyzeVietnameseCustomerMessage } from '@marketingspa/shared';
 import type { ConversationState, HistoryMessage } from './chatbot-conversation-context.util';
 import {
   buildContextualRagQuery,
@@ -38,7 +39,14 @@ export function classifyDialogueIntent(
   if (extractPhoneFromText(t, bot) && isPhoneOnlyMessage(t, bot)) return 'PROVIDE_PHONE';
   if (detectAskProvidePhone(t, bot)) return 'ASK_PROVIDE_PHONE';
   if (detectHandoffRequest(t)) return 'HUMAN_HANDOFF';
-  if (detectPricingIntent(t)) return 'PRICING';
+  const vnSignals = analyzeVietnameseCustomerMessage(t, 'inbound');
+  if (vnSignals.isDeclined) return 'GENERAL';
+  if (
+    vnSignals.isPriceInquiry ||
+    (!vnSignals.isUncertain && detectPricingIntent(t) && !/không|khỏi|thôi/i.test(t))
+  ) {
+    return 'PRICING';
+  }
   if (state.currentTopic && isKnowledgeQuestion(t, bot)) return 'FAQ';
   if (FAQ_RE.test(t) || isKnowledgeQuestion(t, bot)) return 'FAQ';
   if (detectServiceTopic(t)) return 'SERVICE_INQUIRY';

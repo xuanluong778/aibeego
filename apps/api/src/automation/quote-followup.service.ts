@@ -148,9 +148,7 @@ export class QuoteFollowUpService {
       }
 
       const activatedAtIso =
-        typeof rawCfg.activatedAt === 'string'
-          ? rawCfg.activatedAt
-          : flow.createdAt.toISOString();
+        typeof rawCfg.activatedAt === 'string' ? rawCfg.activatedAt : flow.createdAt.toISOString();
       if (quotedAt.getTime() < Date.parse(activatedAtIso)) {
         continue;
       }
@@ -520,7 +518,8 @@ export class QuoteFollowUpService {
         leadId: r.leadId,
         stepName: r.stepName,
         executedAt: r.executedAt,
-        stopReason: meta.stopReason ?? (Array.isArray(meta.stopReasons) ? meta.stopReasons[0] : null) ?? null,
+        stopReason:
+          meta.stopReason ?? (Array.isArray(meta.stopReasons) ? meta.stopReasons[0] : null) ?? null,
         cancellationReasonVi: meta.cancellationReasonVi ?? meta.detail ?? null,
         eventIdempotencyKey: meta.eventIdempotencyKey ?? null,
         abortedBeforeSend: Boolean(meta.abortedBeforeSend),

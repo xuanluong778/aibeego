@@ -101,14 +101,14 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/content-marketing/context/resource/:resourceType/:resourceId` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L351) |
 | `PUT /api/v1/content-marketing/context/resource/:resourceType/:resourceId` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L361) |
 | `POST /api/v1/content-marketing/context/campaign-link` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L376) |
-| `GET /api/v1/content-marketing/context/campaigns/:campaignKey` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L385) |
-| `POST /api/v1/content-marketing/demand/suggestions` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L394) |
-| `POST /api/v1/content-marketing/demand/generate-draft` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L403) |
-| `POST /api/v1/content-marketing/publish-tracking/link` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L412) |
-| `POST /api/v1/content-marketing/publish-tracking/execute` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L421) |
-| `POST /api/v1/content-marketing/publish-tracking/receipt` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L430) |
-| `GET /api/v1/content-marketing/publish-tracking/campaign/:campaignKey` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L439) |
-| `GET /api/v1/content-marketing/publish-tracking/:trackingId/reconcile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L448) |
+| `GET /api/v1/content-marketing/context/campaigns/:campaignKey` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L382) |
+| `POST /api/v1/content-marketing/demand/suggestions` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L391) |
+| `POST /api/v1/content-marketing/demand/generate-draft` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L397) |
+| `POST /api/v1/content-marketing/publish-tracking/link` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L403) |
+| `POST /api/v1/content-marketing/publish-tracking/execute` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L409) |
+| `POST /api/v1/content-marketing/publish-tracking/receipt` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L415) |
+| `GET /api/v1/content-marketing/publish-tracking/campaign/:campaignKey` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L421) |
+| `GET /api/v1/content-marketing/publish-tracking/:trackingId/reconcile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L430) |
 
 **Xử lý nền / điểm vào dùng chung**:
 

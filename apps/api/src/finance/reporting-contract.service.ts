@@ -244,10 +244,13 @@ export class ReportingContractService {
     ]);
 
     const quotes: ContractQuoteFact[] = quoteLogs.map((l) => {
-      const res = (l.result && typeof l.result === 'object' ? l.result : {}) as Record<string, unknown>;
-      const qe = (res.quoteEvent && typeof res.quoteEvent === 'object'
-        ? res.quoteEvent
-        : {}) as Record<string, unknown>;
+      const res = (l.result && typeof l.result === 'object' ? l.result : {}) as Record<
+        string,
+        unknown
+      >;
+      const qe = (
+        res.quoteEvent && typeof res.quoteEvent === 'object' ? res.quoteEvent : {}
+      ) as Record<string, unknown>;
       return {
         quoteId: (res.quoteId as string) || (qe.quoteId as string) || l.id,
         customerId: l.customerId,
@@ -320,9 +323,9 @@ export class ReportingContractService {
     ];
 
     const returnFacts: ContractReturnFact[] = confirmedReturns.map((r) => {
-      const snap = (r.allocationSnapshot && typeof r.allocationSnapshot === 'object'
-        ? r.allocationSnapshot
-        : {}) as { totals?: { revenueReversal?: number; suggestedRefundMax?: number } };
+      const snap = (
+        r.allocationSnapshot && typeof r.allocationSnapshot === 'object' ? r.allocationSnapshot : {}
+      ) as { totals?: { revenueReversal?: number; suggestedRefundMax?: number } };
       return {
         id: r.id,
         orderId: r.orderId,
@@ -353,9 +356,7 @@ export class ReportingContractService {
       let unknownQty = 0;
       for (const l of m.lines) {
         const lineAmt =
-          l.costAmount != null
-            ? Number(l.costAmount)
-            : Number(l.unitCost ?? 0) * l.quantity;
+          l.costAmount != null ? Number(l.costAmount) : Number(l.unitCost ?? 0) * l.quantity;
         costAmount += lineAmt;
         if (l.costBasis === 'UNKNOWN' || (l.costBasis == null && Number(l.unitCost ?? 0) <= 0)) {
           unknownQty += l.quantity;

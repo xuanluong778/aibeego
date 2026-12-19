@@ -227,8 +227,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-b20415c1aa09` | `GET /api/v1/organizations/readiness` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 26) |
 | `OP-c1c9b203dc96` | `GET /api/v1/organizations/vertical-templates` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 31) |
 | `OP-200aa3ecc6a1` | `POST /api/v1/organizations/vertical-templates/apply` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 36) |
-| `OP-17ccee86575e` | `GET /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 46) |
-| `OP-c54b32a1505c` | `PATCH /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 51) |
+| `OP-17ccee86575e` | `GET /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 43) |
+| `OP-c54b32a1505c` | `PATCH /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 48) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

@@ -87,125 +87,127 @@ export class SalesPaymentService {
       note: dto.note?.trim() || null,
     });
 
-    return this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<
-        Array<{
-          id: string;
-          total: Prisma.Decimal;
-          amount_paid: Prisma.Decimal;
-          payment_status: SalesPaymentStatus;
-        }>
-      >`
+    return this.prisma
+      .$transaction(async (tx) => {
+        const locked = await tx.$queryRaw<
+          Array<{
+            id: string;
+            total: Prisma.Decimal;
+            amount_paid: Prisma.Decimal;
+            payment_status: SalesPaymentStatus;
+          }>
+        >`
         SELECT id, total, amount_paid, payment_status
         FROM sales_orders
         WHERE id = ${orderId} AND organization_id = ${organizationId}
         FOR UPDATE
       `;
-      if (!locked.length) throw new NotFoundException('Không tìm thấy đơn hàng');
-      const row = locked[0]!;
+        if (!locked.length) throw new NotFoundException('Không tìm thấy đơn hàng');
+        const row = locked[0]!;
 
-      const cached = await loadSalesIdempotentResult<{ orderId: string }>(tx, {
-        organizationId,
-        operation: 'PAYMENT',
-        idempotencyKey: key,
-        payloadHash: paymentPayloadHash,
-      });
-      if (cached) {
-        const order = await tx.salesOrder.findFirstOrThrow({
-          where: { id: orderId, organizationId },
+        const cached = await loadSalesIdempotentResult<{ orderId: string }>(tx, {
+          organizationId,
+          operation: 'PAYMENT',
+          idempotencyKey: key,
+          payloadHash: paymentPayloadHash,
+        });
+        if (cached) {
+          const order = await tx.salesOrder.findFirstOrThrow({
+            where: { id: orderId, organizationId },
+            include: {
+              payments: true,
+              items: true,
+              customer: { select: { id: true, name: true, phone: true } },
+            },
+          });
+          return this.serializeOrderMoney(order);
+        }
+
+        const total = Number(row.total);
+        const prevPaid = Number(row.amount_paid);
+        const nextPaid = Math.round((prevPaid + amount) * 100) / 100;
+        if (nextPaid > total + 0.009) {
+          throw new BadRequestException(
+            `Thu vượt tổng đơn (đã thu ${prevPaid}, thu thêm ${amount}, tổng ${total})`,
+          );
+        }
+
+        const method = dto.method?.trim() || null;
+        const paidAt = dto.paidAt ? new Date(dto.paidAt) : new Date();
+        const txRef = key || dto.transactionRef?.trim() || null;
+
+        await tx.salesPayment.create({
+          data: {
+            organizationId,
+            orderId,
+            kind: SalesPaymentKind.PAYMENT,
+            amount: this.decimal(amount),
+            method,
+            transactionRef: txRef,
+            paidAt,
+            note: dto.note?.trim() || null,
+            performedById: userId ?? null,
+          },
+        });
+
+        const status = this.deriveStatus(total, nextPaid);
+        const updated = await tx.salesOrder.update({
+          where: { id: orderId },
+          data: {
+            amountPaid: this.decimal(nextPaid),
+            paymentStatus: status,
+            paymentMethod: method ?? undefined,
+            paidAt:
+              status === SalesPaymentStatus.PAID
+                ? paidAt
+                : row.payment_status === SalesPaymentStatus.PAID
+                  ? undefined
+                  : paidAt,
+            transactionRef: txRef ?? undefined,
+          },
           include: {
-            payments: true,
+            payments: { orderBy: { paidAt: 'asc' } },
             items: true,
             customer: { select: { id: true, name: true, phone: true } },
           },
         });
-        return this.serializeOrderMoney(order);
-      }
 
-      const total = Number(row.total);
-      const prevPaid = Number(row.amount_paid);
-      const nextPaid = Math.round((prevPaid + amount) * 100) / 100;
-      if (nextPaid > total + 0.009) {
-        throw new BadRequestException(
-          `Thu vượt tổng đơn (đã thu ${prevPaid}, thu thêm ${amount}, tổng ${total})`,
-        );
-      }
-
-      const method = dto.method?.trim() || null;
-      const paidAt = dto.paidAt ? new Date(dto.paidAt) : new Date();
-      const txRef = key || dto.transactionRef?.trim() || null;
-
-      await tx.salesPayment.create({
-        data: {
-          organizationId,
-          orderId,
-          kind: SalesPaymentKind.PAYMENT,
-          amount: this.decimal(amount),
-          method,
-          transactionRef: txRef,
-          paidAt,
-          note: dto.note?.trim() || null,
-          performedById: userId ?? null,
-        },
-      });
-
-      const status = this.deriveStatus(total, nextPaid);
-      const updated = await tx.salesOrder.update({
-        where: { id: orderId },
-        data: {
-          amountPaid: this.decimal(nextPaid),
-          paymentStatus: status,
-          paymentMethod: method ?? undefined,
-          paidAt:
-            status === SalesPaymentStatus.PAID
-              ? paidAt
-              : row.payment_status === SalesPaymentStatus.PAID
-                ? undefined
-                : paidAt,
-          transactionRef: txRef ?? undefined,
-        },
-        include: {
-          payments: { orderBy: { paidAt: 'asc' } },
-          items: true,
-          customer: { select: { id: true, name: true, phone: true } },
-        },
-      });
-
-      await this.audit.log(
-        {
-          organizationId,
-          userId,
-          action: 'SALES_PAYMENT_RECORDED',
-          entityType: 'SALES_ORDER',
-          entityId: orderId,
-          metadata: { amount, nextPaid, status, method, transactionRef: txRef },
-        },
-        tx,
-      );
-
-      const serialized = this.serializeOrderMoney(updated);
-      await saveSalesIdempotentResult(tx, {
-        organizationId,
-        operation: 'PAYMENT',
-        idempotencyKey: key,
-        payloadHash: paymentPayloadHash,
-        resourceId: orderId,
-        resultJson: { orderId },
-      });
-      return serialized;
-    }).then((res) => {
-      if (res && typeof res === 'object' && 'id' in res && res.id) {
-        void this.quoteFollowUp
-          ?.handleTransactionEventForStop({
+        await this.audit.log(
+          {
             organizationId,
-            sourceModel: 'SALES_ORDER',
-            entityId: String(res.id),
             userId,
-          })
-          .catch(() => undefined);
-      }
-      return res;
-    });
+            action: 'SALES_PAYMENT_RECORDED',
+            entityType: 'SALES_ORDER',
+            entityId: orderId,
+            metadata: { amount, nextPaid, status, method, transactionRef: txRef },
+          },
+          tx,
+        );
+
+        const serialized = this.serializeOrderMoney(updated);
+        await saveSalesIdempotentResult(tx, {
+          organizationId,
+          operation: 'PAYMENT',
+          idempotencyKey: key,
+          payloadHash: paymentPayloadHash,
+          resourceId: orderId,
+          resultJson: { orderId },
+        });
+        return serialized;
+      })
+      .then((res) => {
+        if (res && typeof res === 'object' && 'id' in res && res.id) {
+          void this.quoteFollowUp
+            ?.handleTransactionEventForStop({
+              organizationId,
+              sourceModel: 'SALES_ORDER',
+              entityId: String(res.id),
+              userId,
+            })
+            .catch(() => undefined);
+        }
+        return res;
+      });
   }
 
   async addRefund(
@@ -232,115 +234,117 @@ export class SalesPaymentService {
       note: dto.note?.trim() || null,
     });
 
-    return this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<
-        Array<{
-          id: string;
-          total: Prisma.Decimal;
-          amount_paid: Prisma.Decimal;
-        }>
-      >`
+    return this.prisma
+      .$transaction(async (tx) => {
+        const locked = await tx.$queryRaw<
+          Array<{
+            id: string;
+            total: Prisma.Decimal;
+            amount_paid: Prisma.Decimal;
+          }>
+        >`
         SELECT id, total, amount_paid
         FROM sales_orders
         WHERE id = ${orderId} AND organization_id = ${organizationId}
         FOR UPDATE
       `;
-      if (!locked.length) throw new NotFoundException('Không tìm thấy đơn hàng');
-      const row = locked[0]!;
-      const total = Number(row.total);
-      const prevPaid = Number(row.amount_paid);
+        if (!locked.length) throw new NotFoundException('Không tìm thấy đơn hàng');
+        const row = locked[0]!;
+        const total = Number(row.total);
+        const prevPaid = Number(row.amount_paid);
 
-      const cached = await loadSalesIdempotentResult<{ orderId: string }>(tx, {
-        organizationId,
-        operation: 'REFUND',
-        idempotencyKey: key,
-        payloadHash: refundPayloadHash,
-      });
-      if (cached) {
-        const order = await tx.salesOrder.findFirstOrThrow({
-          where: { id: orderId, organizationId },
+        const cached = await loadSalesIdempotentResult<{ orderId: string }>(tx, {
+          organizationId,
+          operation: 'REFUND',
+          idempotencyKey: key,
+          payloadHash: refundPayloadHash,
+        });
+        if (cached) {
+          const order = await tx.salesOrder.findFirstOrThrow({
+            where: { id: orderId, organizationId },
+            include: {
+              payments: true,
+              items: true,
+              customer: { select: { id: true, name: true, phone: true } },
+            },
+          });
+          return this.serializeOrderMoney(order);
+        }
+
+        if (amount > prevPaid + 0.009) {
+          throw new BadRequestException(`Hoàn vượt số đã thu (${prevPaid})`);
+        }
+
+        const nextPaid = Math.round((prevPaid - amount) * 100) / 100;
+        const paidAt = dto.paidAt ? new Date(dto.paidAt) : new Date();
+        const txRef = key || dto.transactionRef?.trim() || null;
+
+        await tx.salesPayment.create({
+          data: {
+            organizationId,
+            orderId,
+            kind: SalesPaymentKind.REFUND,
+            amount: this.decimal(amount),
+            method: dto.method?.trim() || null,
+            transactionRef: txRef,
+            paidAt,
+            note: dto.note?.trim() || null,
+            performedById: userId ?? null,
+          },
+        });
+
+        const hadPayment = prevPaid > 0;
+        const status = this.deriveAfterRefund(total, nextPaid, hadPayment);
+        const updated = await tx.salesOrder.update({
+          where: { id: orderId },
+          data: {
+            amountPaid: this.decimal(nextPaid),
+            paymentStatus: status,
+            paymentMethod: dto.method?.trim() || undefined,
+            transactionRef: txRef ?? undefined,
+          },
           include: {
-            payments: true,
+            payments: { orderBy: { paidAt: 'asc' } },
             items: true,
             customer: { select: { id: true, name: true, phone: true } },
           },
         });
-        return this.serializeOrderMoney(order);
-      }
 
-      if (amount > prevPaid + 0.009) {
-        throw new BadRequestException(`Hoàn vượt số đã thu (${prevPaid})`);
-      }
-
-      const nextPaid = Math.round((prevPaid - amount) * 100) / 100;
-      const paidAt = dto.paidAt ? new Date(dto.paidAt) : new Date();
-      const txRef = key || dto.transactionRef?.trim() || null;
-
-      await tx.salesPayment.create({
-        data: {
-          organizationId,
-          orderId,
-          kind: SalesPaymentKind.REFUND,
-          amount: this.decimal(amount),
-          method: dto.method?.trim() || null,
-          transactionRef: txRef,
-          paidAt,
-          note: dto.note?.trim() || null,
-          performedById: userId ?? null,
-        },
-      });
-
-      const hadPayment = prevPaid > 0;
-      const status = this.deriveAfterRefund(total, nextPaid, hadPayment);
-      const updated = await tx.salesOrder.update({
-        where: { id: orderId },
-        data: {
-          amountPaid: this.decimal(nextPaid),
-          paymentStatus: status,
-          paymentMethod: dto.method?.trim() || undefined,
-          transactionRef: txRef ?? undefined,
-        },
-        include: {
-          payments: { orderBy: { paidAt: 'asc' } },
-          items: true,
-          customer: { select: { id: true, name: true, phone: true } },
-        },
-      });
-
-      await this.audit.log(
-        {
-          organizationId,
-          userId,
-          action: 'SALES_PAYMENT_REFUNDED',
-          entityType: 'SALES_ORDER',
-          entityId: orderId,
-          metadata: { amount, nextPaid, status },
-        },
-        tx,
-      );
-
-      const serialized = this.serializeOrderMoney(updated);
-      await saveSalesIdempotentResult(tx, {
-        organizationId,
-        operation: 'REFUND',
-        idempotencyKey: key,
-        payloadHash: refundPayloadHash,
-        resourceId: orderId,
-        resultJson: { orderId },
-      });
-      return serialized;
-    }).then((res) => {
-      if (res && typeof res === 'object' && 'id' in res && res.id) {
-        void this.postPurchase
-          ?.adjustForTransactionOrComplaint(
+        await this.audit.log(
+          {
             organizationId,
-            { sourceModel: 'SALES_ORDER', entityId: String(res.id) },
             userId,
-          )
-          .catch(() => undefined);
-      }
-      return res;
-    });
+            action: 'SALES_PAYMENT_REFUNDED',
+            entityType: 'SALES_ORDER',
+            entityId: orderId,
+            metadata: { amount, nextPaid, status },
+          },
+          tx,
+        );
+
+        const serialized = this.serializeOrderMoney(updated);
+        await saveSalesIdempotentResult(tx, {
+          organizationId,
+          operation: 'REFUND',
+          idempotencyKey: key,
+          payloadHash: refundPayloadHash,
+          resourceId: orderId,
+          resultJson: { orderId },
+        });
+        return serialized;
+      })
+      .then((res) => {
+        if (res && typeof res === 'object' && 'id' in res && res.id) {
+          void this.postPurchase
+            ?.adjustForTransactionOrComplaint(
+              organizationId,
+              { sourceModel: 'SALES_ORDER', entityId: String(res.id) },
+              userId,
+            )
+            .catch(() => undefined);
+        }
+        return res;
+      });
   }
 
   serializeOrderMoney<

@@ -1485,5 +1485,6 @@ export class RecordPublicationReceiptDto {
 
   @IsOptional()
   @IsIn(['LINKED_READY', 'SCHEDULED', 'PUBLISHED', 'RUNNING', 'COMPLETED', 'FAILED'])
-  publicationStatus?: 'LINKED_READY' | 'SCHEDULED' | 'PUBLISHED' | 'RUNNING' | 'COMPLETED' | 'FAILED';
+  publicationStatus?:
+    'LINKED_READY' | 'SCHEDULED' | 'PUBLISHED' | 'RUNNING' | 'COMPLETED' | 'FAILED';
 }

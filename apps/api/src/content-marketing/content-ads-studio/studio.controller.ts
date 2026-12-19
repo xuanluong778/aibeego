@@ -32,11 +32,7 @@ import { ContentAdsStudioService } from './studio.service';
 class StudioOptionsDto {
   @IsIn(['rewrite', 'optimize']) action!: 'rewrite' | 'optimize';
   @IsIn(['all', 'headline', 'primaryText', 'cta', 'selected']) scope!:
-    | 'all'
-    | 'headline'
-    | 'primaryText'
-    | 'cta'
-    | 'selected';
+    'all' | 'headline' | 'primaryText' | 'cta' | 'selected';
   @IsOptional() @IsArray() @ArrayMaxSize(30) @IsString({ each: true }) findingIds?: string[];
 }
 class StudioRequestDto {

@@ -26,12 +26,20 @@ import { FunnelLifecycleService } from '../compat/domain-stubs';
 import { ChatbotBotStatus } from '@marketingspa/database';
 import { createHash } from 'node:crypto';
 import {
-  actionOutcome, legacyAssetStatus, legacyExecutionResult,
-  executionReceipt, safeExecutionData, safeExecutionText,
-  dependencyPhaseForAsset, findBlockingDependencyFailure,
-  isAutoPostLiveExecutionPermitted, sortAssetsByDependencyOrder,
+  actionOutcome,
+  legacyAssetStatus,
+  legacyExecutionResult,
+  executionReceipt,
+  safeExecutionData,
+  safeExecutionText,
+  dependencyPhaseForAsset,
+  findBlockingDependencyFailure,
+  isAutoPostLiveExecutionPermitted,
+  sortAssetsByDependencyOrder,
   summarizeMissionExecutionOutcome,
-  type ActionOutcome, type ExecutionState, type ExecutionReceipt,
+  type ActionOutcome,
+  type ExecutionState,
+  type ExecutionReceipt,
   type MissionExecutionOutcomeSummary,
 } from './execution-outcome';
 import { verifyMissionApprovalForExecution } from './approval-snapshot-state.util';
@@ -130,7 +138,9 @@ export class MarketingAutopilotExecutionEngineService {
         blocked: 1,
         failed: 0,
         skipped: 0,
-        queued: 0, unsupported: 0, unknown: 0,
+        queued: 0,
+        unsupported: 0,
+        unknown: 0,
         actions: [
           {
             module: '',
@@ -159,7 +169,9 @@ export class MarketingAutopilotExecutionEngineService {
         blocked: 1,
         failed: 0,
         skipped: 0,
-        queued: 0, unsupported: 0, unknown: 0,
+        queued: 0,
+        unsupported: 0,
+        unknown: 0,
         actions: [
           {
             module: '',
@@ -192,10 +204,7 @@ export class MarketingAutopilotExecutionEngineService {
 
     if (!verification.outcome.valid && verification.outcome.status !== 'VALID') {
       const blockedStatus = verification.outcome.status;
-      const nextRunStatus =
-        blockedStatus === 'SCOPE_INVALIDATED'
-          ? 'INVALIDATED'
-          : blockedStatus;
+      const nextRunStatus = blockedStatus === 'SCOPE_INVALIDATED' ? 'INVALIDATED' : blockedStatus;
       if (approval.runStatus !== 'REVOKED' || nextRunStatus === 'REVOKED') {
         await this.prisma.marketingMissionApproval.update({
           where: { id: approval.id },
@@ -400,7 +409,11 @@ export class MarketingAutopilotExecutionEngineService {
             result: 'BLOCKED_DEPENDENCY',
             message: depBlock.message,
           },
-          after: { status: 'BLOCKED_DEPENDENCY', reasonCode: 'DEPENDENCY_FAILED', failedDependency: depBlock.depKey },
+          after: {
+            status: 'BLOCKED_DEPENDENCY',
+            reasonCode: 'DEPENDENCY_FAILED',
+            failedDependency: depBlock.depKey,
+          },
         });
         await this.prisma.marketingMissionAsset.update({
           where: { id: asset.id },
@@ -450,8 +463,7 @@ export class MarketingAutopilotExecutionEngineService {
 
       const gate = evaluateExecutionGate({
         permissionOk:
-          mission.organizationId === user.organizationId &&
-          verification.approverAuthority.allowed,
+          mission.organizationId === user.organizationId && verification.approverAuthority.allowed,
         integrationOk: integration.ok,
         integrationReason: integration.reason,
         approvalOk: !!approval && inSnapshot && !invalidatedAsset,
@@ -545,7 +557,8 @@ export class MarketingAutopilotExecutionEngineService {
       else if (execAfter.executionState === 'FAILED' || execAfter.executionState === 'UNKNOWN') {
         failed += 1;
         if (execAfter.executionState === 'UNKNOWN') unknown += 1;
-      } else if (['QUEUED', 'PROCESSING', 'ACCEPTED'].includes(execAfter.executionState)) queued += 1;
+      } else if (['QUEUED', 'PROCESSING', 'ACCEPTED'].includes(execAfter.executionState))
+        queued += 1;
       else {
         skipped += 1;
         if (execAfter.executionState === 'UNSUPPORTED') unsupported += 1;
@@ -559,14 +572,34 @@ export class MarketingAutopilotExecutionEngineService {
         result,
         reasonCode: execAfter.reasonCode,
       });
-      results.push({ module: asset.module, entityType: asset.entityType, entityId: asset.entityId,
-        action, result, message: execAfter.message, executionState: execAfter.executionState,
-        reasonCode: execAfter.reasonCode, receipt: execAfter.receipt });
+      results.push({
+        module: asset.module,
+        entityType: asset.entityType,
+        entityId: asset.entityId,
+        action,
+        result,
+        message: execAfter.message,
+        executionState: execAfter.executionState,
+        reasonCode: execAfter.reasonCode,
+        receipt: execAfter.receipt,
+      });
       try {
-        await this.writeLogs({ user, missionId, approvalId, asset, action, before,
+        await this.writeLogs({
+          user,
+          missionId,
+          approvalId,
+          asset,
+          action,
+          before,
           gate: { ...gate, result, message: execAfter.message },
-          after: { ...execAfter.after, executionState: execAfter.executionState,
-            reasonCode: execAfter.reasonCode, receipt: execAfter.receipt }, phaseOnly: 'AFTER' });
+          after: {
+            ...execAfter.after,
+            executionState: execAfter.executionState,
+            reasonCode: execAfter.reasonCode,
+            receipt: execAfter.receipt,
+          },
+          phaseOnly: 'AFTER',
+        });
       } catch {
         // The durable asset receipt is authoritative. Do not repeat an action because audit failed.
         this.logger.warn(`[execution] ${action}: after-log unavailable; inspect asset receipt`);
@@ -604,16 +637,40 @@ export class MarketingAutopilotExecutionEngineService {
 
   /** Persist a claim before side effects. A stale/crashed claim requires reconciliation, never resend. */
   private async executeOnce(input: {
-    user: AuthUser; missionId: string; approvalId: string; approvalVersion?: number;
-    asset: { id: string; module: string; entityType: string; entityId: string; status: string; metadataJson: unknown };
+    user: AuthUser;
+    missionId: string;
+    approvalId: string;
+    approvalVersion?: number;
+    asset: {
+      id: string;
+      module: string;
+      entityType: string;
+      entityId: string;
+      status: string;
+      metadataJson: unknown;
+    };
     action: MarketingAutopilotExecutionAction;
   }): Promise<ActionOutcome & { receipt: ExecutionReceipt }> {
     const { user, missionId, approvalId, approvalVersion, asset, action } = input;
     const operationId = createHash('sha256')
-      .update(JSON.stringify([user.organizationId, missionId, approvalId, asset.id, action])).digest('hex');
-    const metadata = (asset.metadataJson && typeof asset.metadataJson === 'object' && !Array.isArray(asset.metadataJson)
-      ? asset.metadataJson : {}) as Record<string, unknown>;
-    const previous = metadata.lastExecution as { operationId?: string; executionState?: ExecutionState; receipt?: ExecutionReceipt; message?: string; reasonCode?: string } | undefined;
+      .update(JSON.stringify([user.organizationId, missionId, approvalId, asset.id, action]))
+      .digest('hex');
+    const metadata = (
+      asset.metadataJson &&
+      typeof asset.metadataJson === 'object' &&
+      !Array.isArray(asset.metadataJson)
+        ? asset.metadataJson
+        : {}
+    ) as Record<string, unknown>;
+    const previous = metadata.lastExecution as
+      | {
+          operationId?: string;
+          executionState?: ExecutionState;
+          receipt?: ExecutionReceipt;
+          message?: string;
+          reasonCode?: string;
+        }
+      | undefined;
     const identity = {
       operationId,
       organizationId: user.organizationId,
@@ -625,30 +682,61 @@ export class MarketingAutopilotExecutionEngineService {
       startedAt: new Date().toISOString(),
     };
     const unconfirmed = () => {
-      const result = actionOutcome('UNKNOWN', 'RECONCILIATION_REQUIRED', 'Kết quả chưa rõ; cần đối soát trước khi thực hiện lại');
+      const result = actionOutcome(
+        'UNKNOWN',
+        'RECONCILIATION_REQUIRED',
+        'Kết quả chưa rõ; cần đối soát trước khi thực hiện lại',
+      );
       return { ...result, receipt: executionReceipt(identity, result) };
     };
     const replay = (prior: typeof previous) => {
       const receipt = prior?.receipt;
-      if (prior?.operationId !== operationId || !receipt || receipt.version !== 1
-        || receipt.operationId !== operationId || receipt.organizationId !== user.organizationId
-        || receipt.assetId !== asset.id || receipt.missionId !== missionId || receipt.approvalId !== approvalId
-        || receipt.action !== action || receipt.executionState !== prior.executionState) return unconfirmed();
-      if (receipt.executionState === 'PROCESSING' || receipt.executionState === 'UNKNOWN') return unconfirmed();
-      if (['COMPLETED', 'QUEUED', 'ACCEPTED'].includes(receipt.executionState)
-        && (!receipt.recordId || receipt.recordId !== asset.entityId || receipt.source === 'NONE')) return unconfirmed();
-      return { ...actionOutcome(receipt.executionState, receipt.reasonCode, safeExecutionText(prior?.message ?? 'Đã có kết quả cho thao tác này')),
-        receipt };
+      if (
+        prior?.operationId !== operationId ||
+        !receipt ||
+        receipt.version !== 1 ||
+        receipt.operationId !== operationId ||
+        receipt.organizationId !== user.organizationId ||
+        receipt.assetId !== asset.id ||
+        receipt.missionId !== missionId ||
+        receipt.approvalId !== approvalId ||
+        receipt.action !== action ||
+        receipt.executionState !== prior.executionState
+      )
+        return unconfirmed();
+      if (receipt.executionState === 'PROCESSING' || receipt.executionState === 'UNKNOWN')
+        return unconfirmed();
+      if (
+        ['COMPLETED', 'QUEUED', 'ACCEPTED'].includes(receipt.executionState) &&
+        (!receipt.recordId || receipt.recordId !== asset.entityId || receipt.source === 'NONE')
+      )
+        return unconfirmed();
+      return {
+        ...actionOutcome(
+          receipt.executionState,
+          receipt.reasonCode,
+          safeExecutionText(prior?.message ?? 'Đã có kết quả cho thao tác này'),
+        ),
+        receipt,
+      };
     };
     if (previous?.operationId === operationId) return replay(previous);
-    if (previous?.executionState === 'UNKNOWN' || previous?.executionState === 'PROCESSING'
-      || (!previous?.receipt && ['EXECUTED', 'QUEUED', 'RUNNING'].includes(asset.status))) return unconfirmed();
+    if (
+      previous?.executionState === 'UNKNOWN' ||
+      previous?.executionState === 'PROCESSING' ||
+      (!previous?.receipt && ['EXECUTED', 'QUEUED', 'RUNNING'].includes(asset.status))
+    )
+      return unconfirmed();
 
     const freshApproval = await this.prisma.marketingMissionApproval.findFirst({
       where: { id: approvalId, organizationId: user.organizationId, missionId },
       select: { runStatus: true, snapshotJson: true },
     });
-    const freshValidity = (freshApproval?.snapshotJson as { validity?: { expiresAt?: string; revokedAt?: string | null } } | null)?.validity;
+    const freshValidity = (
+      freshApproval?.snapshotJson as {
+        validity?: { expiresAt?: string; revokedAt?: string | null };
+      } | null
+    )?.validity;
     if (
       !freshApproval ||
       freshApproval.runStatus === 'REVOKED' ||
@@ -668,43 +756,87 @@ export class MarketingAutopilotExecutionEngineService {
       };
     }
 
-    const processing = actionOutcome('PROCESSING', 'CLAIMED', 'Đã nhận xử lý, chưa xác nhận kết quả');
+    const processing = actionOutcome(
+      'PROCESSING',
+      'CLAIMED',
+      'Đã nhận xử lý, chưa xác nhận kết quả',
+    );
     const claimReceipt = executionReceipt(identity, processing);
-    const claimMetadata = { ...metadata, lastExecution: { operationId, approvalId, action, executionState: 'PROCESSING', receipt: claimReceipt } };
+    const claimMetadata = {
+      ...metadata,
+      lastExecution: {
+        operationId,
+        approvalId,
+        action,
+        executionState: 'PROCESSING',
+        receipt: claimReceipt,
+      },
+    };
     const claimed = await this.prisma.marketingMissionAsset.updateMany({
-      where: { id: asset.id, organizationId: user.organizationId, missionId,
-        metadataJson: { equals: asset.metadataJson as Prisma.InputJsonValue } },
+      where: {
+        id: asset.id,
+        organizationId: user.organizationId,
+        missionId,
+        metadataJson: { equals: asset.metadataJson as Prisma.InputJsonValue },
+      },
       data: { status: 'RUNNING', metadataJson: claimMetadata as Prisma.InputJsonValue },
     });
     if (claimed.count !== 1) {
-      const current = await this.prisma.marketingMissionAsset.findFirst({ where: { id: asset.id, organizationId: user.organizationId, missionId } });
-      return replay((current?.metadataJson as typeof claimMetadata | undefined)?.lastExecution as typeof previous);
+      const current = await this.prisma.marketingMissionAsset.findFirst({
+        where: { id: asset.id, organizationId: user.organizationId, missionId },
+      });
+      return replay(
+        (current?.metadataJson as typeof claimMetadata | undefined)
+          ?.lastExecution as typeof previous,
+      );
     }
 
     let outcome: ActionOutcome;
-    try { outcome = await this.performExecute(user, action, asset); }
-    catch (error) {
-      this.logger.warn(`[execution] ${operationId}: ${safeExecutionText(error instanceof Error ? error.message : error)}`);
-      outcome = actionOutcome('UNKNOWN', 'RECONCILIATION_REQUIRED', 'Chưa xác nhận kết quả thực thi; không tự thử lại trước khi đối soát');
+    try {
+      outcome = await this.performExecute(user, action, asset);
+    } catch (error) {
+      this.logger.warn(
+        `[execution] ${operationId}: ${safeExecutionText(error instanceof Error ? error.message : error)}`,
+      );
+      outcome = actionOutcome(
+        'UNKNOWN',
+        'RECONCILIATION_REQUIRED',
+        'Chưa xác nhận kết quả thực thi; không tự thử lại trước khi đối soát',
+      );
     }
     outcome.message = safeExecutionText(outcome.message);
     const receipt = executionReceipt(identity, outcome);
     try {
       const saved = await this.prisma.marketingMissionAsset.updateMany({
-        where: { id: asset.id, organizationId: user.organizationId, missionId,
-          metadataJson: { path: ['lastExecution', 'operationId'], equals: operationId } },
+        where: {
+          id: asset.id,
+          organizationId: user.organizationId,
+          missionId,
+          metadataJson: { path: ['lastExecution', 'operationId'], equals: operationId },
+        },
         data: {
           status: legacyAssetStatus(outcome.executionState),
-          metadataJson: { ...metadata, lastExecution: {
-            operationId, approvalId, action, result: legacyExecutionResult(outcome.executionState),
-            executionState: outcome.executionState, reasonCode: outcome.reasonCode,
-            message: outcome.message, at: receipt.observedAt, receipt,
-          } } as Prisma.InputJsonValue,
+          metadataJson: {
+            ...metadata,
+            lastExecution: {
+              operationId,
+              approvalId,
+              action,
+              result: legacyExecutionResult(outcome.executionState),
+              executionState: outcome.executionState,
+              reasonCode: outcome.reasonCode,
+              message: outcome.message,
+              at: receipt.observedAt,
+              receipt,
+            },
+          } as Prisma.InputJsonValue,
         },
       });
       if (saved.count !== 1) return unconfirmed();
     } catch {
-      this.logger.warn(`[execution] ${operationId}: receipt persistence unavailable; reconciliation required`);
+      this.logger.warn(
+        `[execution] ${operationId}: receipt persistence unavailable; reconciliation required`,
+      );
       return unconfirmed();
     }
     return { ...outcome, receipt };
@@ -845,43 +977,90 @@ export class MarketingAutopilotExecutionEngineService {
           where: { id: asset.entityId, organizationId: orgId },
         });
         if (!flow) {
-          return actionOutcome('BLOCKED', 'ENTITY_UNAVAILABLE', 'Automation không tồn tại hoặc không thuộc tổ chức');
+          return actionOutcome(
+            'BLOCKED',
+            'ENTITY_UNAVAILABLE',
+            'Automation không tồn tại hoặc không thuộc tổ chức',
+          );
         }
         const updated = await this.automation.approveFlow(orgId, asset.entityId, user.id);
         return updated.id === asset.entityId && updated.isActive === true
-          ? actionOutcome('COMPLETED', 'LOCAL_STATE_CONFIRMED', 'Automation đã được kích hoạt; chưa xác nhận gửi tin', { isActive: true, id: updated.id })
-          : actionOutcome('UNKNOWN', 'STATE_NOT_CONFIRMED', 'Chưa xác nhận trạng thái kích hoạt automation');
+          ? actionOutcome(
+              'COMPLETED',
+              'LOCAL_STATE_CONFIRMED',
+              'Automation đã được kích hoạt; chưa xác nhận gửi tin',
+              { isActive: true, id: updated.id },
+            )
+          : actionOutcome(
+              'UNKNOWN',
+              'STATE_NOT_CONFIRMED',
+              'Chưa xác nhận trạng thái kích hoạt automation',
+            );
       }
       case 'ACTIVATE_CHATBOT': {
         const bot = await this.prisma.chatbotBot.findFirst({
           where: { id: asset.entityId, organizationId: orgId },
         });
         if (!bot) {
-          return actionOutcome('BLOCKED', 'ENTITY_UNAVAILABLE', 'Chatbot không tồn tại hoặc không thuộc tổ chức');
+          return actionOutcome(
+            'BLOCKED',
+            'ENTITY_UNAVAILABLE',
+            'Chatbot không tồn tại hoặc không thuộc tổ chức',
+          );
         }
         const updated = await this.chatbot.updateBot(orgId, asset.entityId, {
           status: ChatbotBotStatus.ACTIVE,
         } as any);
         return updated.id === asset.entityId && updated.status === ChatbotBotStatus.ACTIVE
-          ? actionOutcome('COMPLETED', 'LOCAL_STATE_CONFIRMED', 'Chatbot đã được kích hoạt; chưa xác nhận gửi tin', { status: updated.status, id: updated.id })
-          : actionOutcome('UNKNOWN', 'STATE_NOT_CONFIRMED', 'Chưa xác nhận trạng thái kích hoạt chatbot');
+          ? actionOutcome(
+              'COMPLETED',
+              'LOCAL_STATE_CONFIRMED',
+              'Chatbot đã được kích hoạt; chưa xác nhận gửi tin',
+              { status: updated.status, id: updated.id },
+            )
+          : actionOutcome(
+              'UNKNOWN',
+              'STATE_NOT_CONFIRMED',
+              'Chưa xác nhận trạng thái kích hoạt chatbot',
+            );
       }
       case 'PUBLISH_FUNNEL': {
         const rec = await this.prisma.marketingAutopilotFunnelSpec.findFirst({
           where: { id: asset.entityId, organizationId: orgId },
         });
         if (!rec) {
-          return actionOutcome('BLOCKED', 'ENTITY_UNAVAILABLE', 'Không tìm thấy bản nháp phễu trong tổ chức');
+          return actionOutcome(
+            'BLOCKED',
+            'ENTITY_UNAVAILABLE',
+            'Không tìm thấy bản nháp phễu trong tổ chức',
+          );
         }
         if (!rec.completeSpec) {
-          return actionOutcome('DRAFT', 'INCOMPLETE_DRAFT', 'Phễu thiếu nội dung hoàn chỉnh, vẫn là bản nháp', { status: rec.status });
+          return actionOutcome(
+            'DRAFT',
+            'INCOMPLETE_DRAFT',
+            'Phễu thiếu nội dung hoàn chỉnh, vẫn là bản nháp',
+            { status: rec.status },
+          );
         }
         if (!this.funnelLifecycle.supportsLivePublish) {
-          return actionOutcome('UNSUPPORTED', 'LIVE_ADAPTER_UNAVAILABLE', 'Tích hợp Autopilot hiện chỉ tạo nháp phễu, chưa hỗ trợ xuất bản');
+          return actionOutcome(
+            'UNSUPPORTED',
+            'LIVE_ADAPTER_UNAVAILABLE',
+            'Tích hợp Autopilot hiện chỉ tạo nháp phễu, chưa hỗ trợ xuất bản',
+          );
         }
-        const published = await this.funnelLifecycle.publish(user, asset.entityId, 'Autopilot approval execution', false);
+        const published = await this.funnelLifecycle.publish(
+          user,
+          asset.entityId,
+          'Autopilot approval execution',
+          false,
+        );
         return published.status === 'ACTIVE' || published.status === 'PUBLISHED'
-          ? actionOutcome('COMPLETED', 'LOCAL_STATE_CONFIRMED', 'Dịch vụ phễu xác nhận xuất bản', { status: published.status, id: asset.entityId })
+          ? actionOutcome('COMPLETED', 'LOCAL_STATE_CONFIRMED', 'Dịch vụ phễu xác nhận xuất bản', {
+              status: published.status,
+              id: asset.entityId,
+            })
           : actionOutcome('UNKNOWN', 'STATE_NOT_CONFIRMED', 'Dịch vụ chưa xác nhận xuất bản phễu');
       }
       case 'SCHEDULE_EMAIL': {
@@ -889,13 +1068,26 @@ export class MarketingAutopilotExecutionEngineService {
           where: { id: asset.entityId, organizationId: orgId },
         });
         if (!camp) {
-          return actionOutcome('BLOCKED', 'ENTITY_UNAVAILABLE', 'Không tìm thấy bản nháp email trong tổ chức');
+          return actionOutcome(
+            'BLOCKED',
+            'ENTITY_UNAVAILABLE',
+            'Không tìm thấy bản nháp email trong tổ chức',
+          );
         }
-        return actionOutcome('DRAFT', 'DRAFT_ONLY', 'Email vẫn là bản nháp, chưa xếp lịch hoặc gửi', { status: camp.status, id: camp.id });
+        return actionOutcome(
+          'DRAFT',
+          'DRAFT_ONLY',
+          'Email vẫn là bản nháp, chưa xếp lịch hoặc gửi',
+          { status: camp.status, id: camp.id },
+        );
       }
       case 'SEND_EMAIL': {
         // Do not route drafts to the separate live email module implicitly.
-        return actionOutcome('UNSUPPORTED', 'LIVE_ADAPTER_UNAVAILABLE', 'Tích hợp email Autopilot chưa hỗ trợ gửi');
+        return actionOutcome(
+          'UNSUPPORTED',
+          'LIVE_ADAPTER_UNAVAILABLE',
+          'Tích hợp email Autopilot chưa hỗ trợ gửi',
+        );
       }
       case 'SCHEDULE_ZALO':
       case 'SCHEDULE_CAMPAIGN': {
@@ -903,19 +1095,43 @@ export class MarketingAutopilotExecutionEngineService {
           where: { id: asset.entityId, organizationId: orgId },
         });
         if (!camp) {
-          return actionOutcome('BLOCKED', 'ENTITY_UNAVAILABLE', 'Không tìm thấy chiến dịch tin nhắn trong tổ chức');
+          return actionOutcome(
+            'BLOCKED',
+            'ENTITY_UNAVAILABLE',
+            'Không tìm thấy chiến dịch tin nhắn trong tổ chức',
+          );
         }
         const when = new Date(Date.now() + 24 * 3600 * 1000);
-        const scheduled = await this.messaging.schedule(orgId, asset.entityId, { scheduledAt: when.toISOString() } as any, user.id);
-        return scheduled.id === asset.entityId && scheduled.status === 'SCHEDULED' && scheduled.scheduledAt
-          ? actionOutcome('QUEUED', 'SCHEDULE_CONFIRMED', 'Chiến dịch đã xếp lịch, chưa gửi', { id: scheduled.id, status: scheduled.status, scheduledAt: new Date(scheduled.scheduledAt).toISOString() })
+        const scheduled = await this.messaging.schedule(
+          orgId,
+          asset.entityId,
+          { scheduledAt: when.toISOString() } as any,
+          user.id,
+        );
+        return scheduled.id === asset.entityId &&
+          scheduled.status === 'SCHEDULED' &&
+          scheduled.scheduledAt
+          ? actionOutcome('QUEUED', 'SCHEDULE_CONFIRMED', 'Chiến dịch đã xếp lịch, chưa gửi', {
+              id: scheduled.id,
+              status: scheduled.status,
+              scheduledAt: new Date(scheduled.scheduledAt).toISOString(),
+            })
           : actionOutcome('UNKNOWN', 'STATE_NOT_CONFIRMED', 'Chưa xác nhận lịch gửi chiến dịch');
       }
       case 'SEND_ZALO': {
         const started = await this.messaging.start(orgId, asset.entityId, user.id);
         return started.id === asset.entityId && started.status === 'PLANNING'
-          ? actionOutcome('QUEUED', 'PLANNER_QUEUED', 'Chiến dịch đang chờ lập danh sách gửi, chưa gửi', { id: started.id, status: started.status })
-          : actionOutcome('UNKNOWN', 'STATE_NOT_CONFIRMED', 'Chưa xác nhận chiến dịch đã vào hàng đợi');
+          ? actionOutcome(
+              'QUEUED',
+              'PLANNER_QUEUED',
+              'Chiến dịch đang chờ lập danh sách gửi, chưa gửi',
+              { id: started.id, status: started.status },
+            )
+          : actionOutcome(
+              'UNKNOWN',
+              'STATE_NOT_CONFIRMED',
+              'Chưa xác nhận chiến dịch đã vào hàng đợi',
+            );
       }
       case 'PUBLISH_FACEBOOK_CONTENT': {
         if (asset.entityType !== 'auto_post') {
@@ -1000,7 +1216,11 @@ export class MarketingAutopilotExecutionEngineService {
               ...(post.fanpageId ? { fanpageIds: [post.fanpageId] } : {}),
             } as any);
             const item = Array.isArray((scheduled as { items?: unknown[] })?.items)
-              ? (scheduled as { items: Array<{ id: string; status: string; scheduledAt?: string | null }> }).items[0]
+              ? (
+                  scheduled as {
+                    items: Array<{ id: string; status: string; scheduledAt?: string | null }>;
+                  }
+                ).items[0]
               : (scheduled as { id: string; status: string; scheduledAt?: string | null });
             if (item?.id === post.id && item?.status === 'SCHEDULED') {
               return actionOutcome(
@@ -1128,10 +1348,18 @@ export class MarketingAutopilotExecutionEngineService {
         }
       }
       case 'PUBLISH_ADS_DRAFT': {
-        return actionOutcome('UNSUPPORTED', 'LIVE_ADAPTER_UNAVAILABLE', 'Autopilot chưa hỗ trợ xuất bản quảng cáo thật; bản nháp được giữ nguyên');
+        return actionOutcome(
+          'UNSUPPORTED',
+          'LIVE_ADAPTER_UNAVAILABLE',
+          'Autopilot chưa hỗ trợ xuất bản quảng cáo thật; bản nháp được giữ nguyên',
+        );
       }
       case 'ENABLE_ADS_CAMPAIGN': {
-        return actionOutcome('UNSUPPORTED', 'LIVE_ADAPTER_UNAVAILABLE', 'Chưa hỗ trợ tự bật chiến dịch quảng cáo từ bản nháp');
+        return actionOutcome(
+          'UNSUPPORTED',
+          'LIVE_ADAPTER_UNAVAILABLE',
+          'Chưa hỗ trợ tự bật chiến dịch quảng cáo từ bản nháp',
+        );
       }
       default:
         return actionOutcome('UNSUPPORTED', 'ACTION_UNSUPPORTED', 'Hành động chưa được hỗ trợ');
@@ -1197,7 +1425,9 @@ export class MarketingAutopilotExecutionEngineService {
         stage: input.gate.stage,
         result: input.gate.result,
         message: safeExecutionText(input.gate.message),
-        ...(typeof input.before.operationId === 'string' ? { operationId: input.before.operationId } : {}),
+        ...(typeof input.before.operationId === 'string'
+          ? { operationId: input.before.operationId }
+          : {}),
         // explicitly never include tokens
       },
     });

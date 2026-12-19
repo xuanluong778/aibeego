@@ -81,8 +81,8 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `POST /api/v1/automation/post-purchase/draft-flow` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L259) |
 | `POST /api/v1/automation/post-purchase/drafts-from-transaction` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L269) |
 | `POST /api/v1/automation/post-purchase/adjust-for-event` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L279) |
-| `GET /api/v1/automation/post-purchase/drafts` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L289) |
-| `POST /api/v1/automation/post-purchase/drafts/:id/approve-send` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L296) |
+| `GET /api/v1/automation/post-purchase/drafts` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L286) |
+| `POST /api/v1/automation/post-purchase/drafts/:id/approve-send` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L293) |
 | `GET /api/v1/email-marketing/automations/recipes` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L416) |
 | `GET /api/v1/email-marketing/automations/crm-stages` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L422) |
 | `GET /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L428) |

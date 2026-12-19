@@ -1,5 +1,28 @@
 # Trang kiểm thử dành cho người dùng
 
+## Đợt xử lý lint sau giai đoạn 1
+
+Trong checkout cô lập đã chuẩn bị toolchain/snapshot ở `tmp/stage1/`, chạy tuần tự:
+
+```powershell
+$lintNode = (Get-Content tmp/stage1/original-baseline.json -Raw | ConvertFrom-Json).node
+& $lintNode scripts/test-lab/run.cjs lint-remediation-behavior
+& $lintNode scripts/test-lab/run.cjs lint-remediation-static
+```
+
+Runner dùng Node20 của môi trường đã chuẩn bị. Gate static gồm build Shared/Database,
+5 full typecheck không emit, 3 full lint giữ nguyên rule/cache=false và validator tài liệu.
+Warnings được ghi đầy đủ theo severity hiện tại; PASS không có nghĩa là không còn warning.
+Gate behavior kiểm tên file, public preferences, media Promise, Ads fail-closed và 600
+file format. Web chỉ được đổi CRLF sang LF. DB/provider là fixture; child process/thư
+mục tạm và workspace gốc được kiểm chứng cleanup/baseline riêng.
+
+`stage1-static` giữ contract snapshot trước khi được duyệt sửa lint; không dùng kiểm
+byte-source nguyên trạng của nó để nghiệm thu source đã sửa. Các run FAILED cũ và
+baseline lịch sử được giữ nguyên. Gate mới kiểm ledger các thay đổi được duyệt tại
+`tmp/lint-remediation/`, không thay expected/oracle cũ để làm source mới PASS.
+Các gate này không phải thực thi toàn bộ 717 case sản phẩm và không tự deploy.
+
 Nhấp đúp **Mo-trang-kiem-thu.cmd** ở thư mục gốc. Hoặc chạy `npm run test:lab`. Mở http://127.0.0.1:4318. Trang chỉ lắng nghe trên máy cục bộ, chưa được triển khai lên aibeego.com hay marketingautoaz.com.
 
 ## Cách xem

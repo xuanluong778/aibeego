@@ -437,9 +437,7 @@ export class MessagingIdentityService {
         orderBy: { createdAt: 'desc' },
         take: 10,
       });
-      const verifiedLeads = leadCandidates.filter(
-        (l) => normalizeCustomerPhone(l.phone) === phone,
-      );
+      const verifiedLeads = leadCandidates.filter((l) => normalizeCustomerPhone(l.phone) === phone);
       if (verifiedLeads.length > 1) {
         throw new ConflictException(
           'Có nhiều Lead trùng SĐT — giữ trạng thái chưa xác định để chọn thủ công',

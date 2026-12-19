@@ -261,7 +261,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-10b979ebf63c` | `GET /api/v1/crm/customers/:id/classification` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 272) |
 | `OP-5a05b41d1fd3` | `POST /api/v1/crm/customers/:id/classification/override` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 278) |
 | `OP-2429ed1b4411` | `DELETE /api/v1/crm/customers/:id/classification/override` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 294) |
-| `OP-23f13fd774ea` | `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 300) |
+| `OP-23f13fd774ea` | `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 304) |
 | `OP-b859bc3c8f12` | `GET /api/v1/customers/sources` | [apps/api/src/customers/customers.controller.ts](../../../apps/api/src/customers/customers.controller.ts) (dòng 27) |
 | `OP-02fa417231a1` | `GET /api/v1/customers/classification-options` | [apps/api/src/customers/customers.controller.ts](../../../apps/api/src/customers/customers.controller.ts) (dòng 33) |
 | `OP-4ea525252a22` | `GET /api/v1/customers` | [apps/api/src/customers/customers.controller.ts](../../../apps/api/src/customers/customers.controller.ts) (dòng 39) |

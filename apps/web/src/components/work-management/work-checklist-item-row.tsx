@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Clock, MoreHorizontal, Trash2, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import {
   checklistDateLabel,
@@ -74,6 +75,29 @@ export function WorkChecklistItemRow({
   const [startDraft, setStartDraft] = useState('');
   const [dueDraft, setDueDraft] = useState('');
   const [query, setQuery] = useState('');
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+
+  const syncTitleHeight = useCallback(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    if (el.scrollHeight > 0) {
+      const border = el.offsetHeight - el.clientHeight;
+      el.style.height = `${el.scrollHeight + border}px`;
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    syncTitleHeight();
+  }, [item.title, syncTitleHeight]);
+
+  useEffect(() => {
+    const el = titleRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(syncTitleHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [syncTitleHeight]);
 
   const assignee = item.assigneeId ? employees.find((e) => e.id === item.assigneeId) : undefined;
   const dateLabel = checklistDateLabel(item);
@@ -117,7 +141,7 @@ export function WorkChecklistItemRow({
   return (
     <li
       className={cn(
-        'group flex items-center gap-2 rounded-lg px-1 py-0.5 transition-colors hover:bg-slate-100/80 focus-within:bg-slate-100/80',
+        'group flex items-center gap-2 rounded-lg px-1 py-1 transition-colors hover:bg-slate-100/80 focus-within:bg-slate-100/80',
         pop && 'bg-slate-100/80',
       )}
     >
@@ -128,14 +152,22 @@ export function WorkChecklistItemRow({
         checked={item.isDone}
         onChange={onToggle}
       />
-      <Input
+      <Textarea
+        ref={titleRef}
+        rows={1}
         className={cn(
-          'h-8 min-w-0 flex-1 border-transparent bg-transparent px-1 text-black shadow-none placeholder:text-slate-400 focus-visible:border-slate-200 focus-visible:bg-white focus-visible:ring-0 focus-visible:ring-offset-0',
+          'min-h-8 min-w-0 flex-1 resize-none overflow-hidden border-transparent bg-transparent px-1 py-1.5 leading-5 text-black shadow-none placeholder:text-slate-400 focus-visible:border-slate-200 focus-visible:bg-white focus-visible:ring-0 focus-visible:ring-offset-0',
           item.isDone && 'line-through opacity-50',
         )}
         readOnly={!canManage}
         value={item.title}
-        onChange={(e) => onTitleChange(e.target.value)}
+        onChange={(e) => onTitleChange(e.target.value.replace(/\r?\n+/g, ' '))}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+        }}
         onBlur={() => {
           if (canManage) onTitleBlur();
         }}

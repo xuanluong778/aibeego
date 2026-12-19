@@ -191,11 +191,11 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-406db57b901c` | `GET /api/v1/content-marketing/content-ads-studio/capabilities` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 56) |
-| `OP-7ee7fe795223` | `POST /api/v1/content-marketing/content-ads-studio/assets` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 59) |
-| `OP-df9d9181dc01` | `GET /api/v1/content-marketing/content-ads-studio/assets/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 70) |
-| `OP-ea7dd47d71a4` | `POST /api/v1/content-marketing/content-ads-studio/check` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 73) |
-| `OP-d62cdb87a5f1` | `GET /api/v1/content-marketing/content-ads-studio/checks/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 78) |
+| `OP-406db57b901c` | `GET /api/v1/content-marketing/content-ads-studio/capabilities` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 52) |
+| `OP-7ee7fe795223` | `POST /api/v1/content-marketing/content-ads-studio/assets` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 55) |
+| `OP-df9d9181dc01` | `GET /api/v1/content-marketing/content-ads-studio/assets/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 66) |
+| `OP-ea7dd47d71a4` | `POST /api/v1/content-marketing/content-ads-studio/check` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 69) |
+| `OP-d62cdb87a5f1` | `GET /api/v1/content-marketing/content-ads-studio/checks/:id` | [apps/api/src/content-marketing/content-ads-studio/studio.controller.ts](../../../apps/api/src/content-marketing/content-ads-studio/studio.controller.ts) (dòng 74) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

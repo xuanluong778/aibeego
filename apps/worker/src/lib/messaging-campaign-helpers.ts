@@ -284,7 +284,10 @@ export async function buildRecipientRenderContext(
   return context;
 }
 
-export async function refreshCampaignAggregates(campaignId: string, db: Prisma.TransactionClient = prisma) {
+export async function refreshCampaignAggregates(
+  campaignId: string,
+  db: Prisma.TransactionClient = prisma,
+) {
   // One database snapshot instead of eleven overlapping scans per recipient update.
   const groups = await db.messagingCampaignRecipient.groupBy({
     by: ['status', 'eligible'],

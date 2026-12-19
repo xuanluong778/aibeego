@@ -26,7 +26,8 @@ export async function mediaCommand(
       if (done) return;
       done = true;
       clearTimeout(timer);
-      error ? reject(error) : resolve({ stdout, stderr });
+      if (error) reject(error);
+      else resolve({ stdout, stderr });
     }
     child.stdout.on('data', (b) => {
       stdout += b;

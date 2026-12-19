@@ -1,0 +1,2434 @@
+{
+  "scope": "User-authorized lint remediation; original/historical baselines unchanged",
+  "files": [
+    {
+      "file": "apps/api/src/ad-performance/facebook-ads/facebook-ads.module.ts",
+      "sha256": "06519dffde0422171dffa940174f54cec2f05867290d18986a25c7ead913df20"
+    },
+    {
+      "file": "apps/api/src/ad-performance/facebook-ads/facebook-ads.service.ts",
+      "sha256": "9f7bba2a553d79f15a556b54dbb49a72d34022ec23c8dabbc5e635e3851a2d7a"
+    },
+    {
+      "file": "apps/api/src/ad-performance/google-ads/assert-google-ads-oauth.ts",
+      "sha256": "92138139434c00e33f1c28ebbac5f9eb11ebf5471e07aea28abfd61cd8160641"
+    },
+    {
+      "file": "apps/api/src/ad-performance/google-ads/dto/google-ads.dto.ts",
+      "sha256": "38313d0729a69b27953f22125b7c631aac8ff3dd8e3883318e7d7d8b2e451ec8"
+    },
+    {
+      "file": "apps/api/src/ad-performance/google-ads/google-ads-api.service.ts",
+      "sha256": "8248774f4175707daa8ec804ac084346df50914c4325f844d9efae1d36a46685"
+    },
+    {
+      "file": "apps/api/src/ad-performance/google-ads/google-ads.controller.ts",
+      "sha256": "15ea770301450aeca92213506a6971a0f7dcd392f978a4733be7fbf043e91db0"
+    },
+    {
+      "file": "apps/api/src/ad-performance/google-ads/google-ads.service.ts",
+      "sha256": "2b93d49f974d942826732f3fbf70d127428e9e9286c43f5b3aaca099e09f29ce"
+    },
+    {
+      "file": "apps/api/src/ads-actions/ads-action.service.ts",
+      "sha256": "779776355b24a6ef0a06db5d0dd77657c5e83fc130a5e472313b4c70c26c0219"
+    },
+    {
+      "file": "apps/api/src/ads-actions/dto/ads-action.dto.ts",
+      "sha256": "3b754a0b9790deae98166d40abe28923cd9dfb514bc705b07346d3ef6bdedaaf"
+    },
+    {
+      "file": "apps/api/src/affiliate/affiliate-admin.controller.ts",
+      "sha256": "60b6536461e6cf8998c3d15dc33cefce041d6b1abf0e9c6310c50f453ae30fd6"
+    },
+    {
+      "file": "apps/api/src/affiliate/affiliate-admin.service.ts",
+      "sha256": "7cdd2a78534514dd353dc0b85d4be72a8be4b722af724344c1bff273b9c05139"
+    },
+    {
+      "file": "apps/api/src/affiliate/affiliate.controller.ts",
+      "sha256": "59d652ad1ea48ae649902afff2a9b9f1f5f9f0a3f1399e7ee0c796b980ba438a"
+    },
+    {
+      "file": "apps/api/src/affiliate/affiliate.service.ts",
+      "sha256": "8b782bf9c242566c91f2fd9976b936b8167760f7bbf50aee8fb166a1c0cbef8e"
+    },
+    {
+      "file": "apps/api/src/ai-ads-manager/ai-ads-manager.controller.ts",
+      "sha256": "5f97188e55861e4221121393ea88e24198f23073ed0683e1f8d92bb4cfe23621"
+    },
+    {
+      "file": "apps/api/src/ai-ads-manager/ai-ads-manager.service.ts",
+      "sha256": "7dfb0019f8db167be11cc67364c4799c93ae183dec738cb40ccdf7dbc9ee6f44"
+    },
+    {
+      "file": "apps/api/src/ai-ads-manager/dto/ai-ads-manager.dto.ts",
+      "sha256": "1d25feca9584a114ed7e8093dc57c8d79c5dd52889698bbb38c39a6b45132038"
+    },
+    {
+      "file": "apps/api/src/ai-ads-manager/dto/google-ads-campaign-builder.dto.ts",
+      "sha256": "8537e836c3fa0f02cab043af38c31b629f391b73057eaff4b16a99118d895db2"
+    },
+    {
+      "file": "apps/api/src/ai-ads-manager/google-ads-autopilot.service.ts",
+      "sha256": "aed2c82905f7efa38bef384049c9db8fb043084e13443bd2942964be1d67a518"
+    },
+    {
+      "file": "apps/api/src/ai-ads-manager/google-ads-campaign-builder.service.ts",
+      "sha256": "1a0173ff7940564906777ba28dc1bed02d7c990d7837d334f9d11176bcc82e2f"
+    },
+    {
+      "file": "apps/api/src/ai-ads-manager/google-ads-optimization.service.ts",
+      "sha256": "7b9b2fb1518ba506df8b303ae0ae2a42c2363f5c2f13d78d5e78cd12d23297a3"
+    },
+    {
+      "file": "apps/api/src/appointments/appointments.service.ts",
+      "sha256": "bdec3f00eb75b813640517e5b41f720e3de28243ff35fcd286b01aa727acbf62"
+    },
+    {
+      "file": "apps/api/src/appointments/dto/appointment.dto.ts",
+      "sha256": "456934e2c5b39e839261c6b5d97a214e8cc2593ac1841cf67549fec61e6f2447"
+    },
+    {
+      "file": "apps/api/src/assistant/tool-registry/tool-runtime.ts",
+      "sha256": "0a56b345f561b43a6d80092f2aee3d381e2e39baa088aa77b6f9177541012f45"
+    },
+    {
+      "file": "apps/api/src/assistant/tools/domain-tools.service.ts",
+      "sha256": "c3a67b909bdd2fc1df8def2fb5f7430e449e4b6b218efa5ca802d6d8007adaad"
+    },
+    {
+      "file": "apps/api/src/assistant/write/pending-action.service.ts",
+      "sha256": "530ce6fbd371de71aceff41be3834836e23da8512411c51083c747fa0434c7f2"
+    },
+    {
+      "file": "apps/api/src/assistant/write/write-execute.service.ts",
+      "sha256": "db9023af4c33ccfa727cc51b925a78c8823b04c966558dddf15c9319bb1d991b"
+    },
+    {
+      "file": "apps/api/src/attribution/attribution-dashboard.service.ts",
+      "sha256": "a4126ae004df7a2fdce1f8c74f3a1ffd09302f2c37063fb6b16d11c66b333966"
+    },
+    {
+      "file": "apps/api/src/attribution/attribution.controller.ts",
+      "sha256": "e8a63af4a4f759710bdc5b0699457bd32e449cf27b1c3ded70e09d7c3500912a"
+    },
+    {
+      "file": "apps/api/src/attribution/attribution.module.ts",
+      "sha256": "8742285cdcdbd8efa8af6d6d7eb159691e35e03f84d636c1a734fc4c0675c74d"
+    },
+    {
+      "file": "apps/api/src/attribution/attribution.service.ts",
+      "sha256": "4fbc39af733a3be88544c5d078426b8cb0d5180d467b4699e11a3b592f0aa5d5"
+    },
+    {
+      "file": "apps/api/src/attribution/dto/attribution.dto.ts",
+      "sha256": "df9123f3395c5513877d1e2e24d8ca58fa805da4221bf31e7949ad0575c5922d"
+    },
+    {
+      "file": "apps/api/src/attribution/offline-conversion.service.ts",
+      "sha256": "d4519366cba92f9465e1081bdb6ef5702c5d169b0012c47e3074bf9d3cb29e9b"
+    },
+    {
+      "file": "apps/api/src/attribution/source-attribution.service.ts",
+      "sha256": "4475fa8ac69989721c0e6618383b888096601045bdb43e8341545e22ed4721b6"
+    },
+    {
+      "file": "apps/api/src/auth/auth-cookie.util.ts",
+      "sha256": "96c9c19464f2e253f7e222e8aa11304f4e9163521e94c56e5b09fd117517bcf5"
+    },
+    {
+      "file": "apps/api/src/auth/auth-mail.redact.ts",
+      "sha256": "e6339e661077c0a084f2e7beabc09267c51ec701e7f17d4912f8393021e4b9ee"
+    },
+    {
+      "file": "apps/api/src/auth/auth-mail.service.ts",
+      "sha256": "9e3b9bc52f2513a871ab0236487a054d1c1618e6f1a12559f53994401bf8ed31"
+    },
+    {
+      "file": "apps/api/src/auth/auth.controller.ts",
+      "sha256": "01191a4eb55dcaf7f257ff3a0f5cfd27cedcde22b5a581ee411c79ca54972821"
+    },
+    {
+      "file": "apps/api/src/auth/dto/auth-security.dto.ts",
+      "sha256": "681e7238b28c3adb3011465e7b9fab1f1e07ef19b8524ddf48b34acaf03eab7d"
+    },
+    {
+      "file": "apps/api/src/auth/dto/register.dto.ts",
+      "sha256": "0c86066bd18efb120f1367f1c83c969f4d00b1e657b0eec2c4a264c0253892e8"
+    },
+    {
+      "file": "apps/api/src/auto-post/auto-post.service.ts",
+      "sha256": "d8b62e349212eee16c91f78a5671abbc7080e66affe482c006390315bde8af80"
+    },
+    {
+      "file": "apps/api/src/automation/automation.controller.ts",
+      "sha256": "66a135e8ab6dbceac09c461c295924fa278c548a32f8592ccbe42f7030dc3d8b"
+    },
+    {
+      "file": "apps/api/src/automation/automation.service.ts",
+      "sha256": "46facea83103de89c14000d85450942de7c0f9aac124d516a7e03d101d502445"
+    },
+    {
+      "file": "apps/api/src/automation/dto/automation.dto.ts",
+      "sha256": "a1c44e3c7e25611793b025c727f25485ce38d80ef24783ff1f919e9932e0da7b"
+    },
+    {
+      "file": "apps/api/src/automation/post-purchase-care.service.ts",
+      "sha256": "caa8dcfd3f9649112981e4283e1134a7188c3d24c15b36b1fad99e9c967821a4"
+    },
+    {
+      "file": "apps/api/src/automation/quote-followup.service.ts",
+      "sha256": "d7cd46f30b12196da82a848587c1592f0e3e5224431bf2f0d27d32eb217347fa"
+    },
+    {
+      "file": "apps/api/src/billing/billing.service.ts",
+      "sha256": "9c2c31e89bd178d6801c47850439cdf7a6006a96e59fa077d5852d79c6d6af8f"
+    },
+    {
+      "file": "apps/api/src/billing/subscription-entitlement.interceptor.ts",
+      "sha256": "563c7bedbef84f527afa1ad8df67bfd198f3089d1ad82902b685ff2baad4715c"
+    },
+    {
+      "file": "apps/api/src/chatbot-cskh/chatbot-cskh.module.ts",
+      "sha256": "5c3184a68117cd6dfb2e36e93616a284a8b9ed3d04d3ac8303965ac343aa704f"
+    },
+    {
+      "file": "apps/api/src/chatbot-cskh/chatbot-cskh.service.ts",
+      "sha256": "d96f80c09e60e790d795b7175854daaf56c6196c4d032c8142feb3d4ae41c8e9"
+    },
+    {
+      "file": "apps/api/src/chatbot-cskh/chatbot-facebook-webhook.service.ts",
+      "sha256": "c7a059095f61eb3eb5de92eefa7248993cd05cad446fb9bf97396e8e74911862"
+    },
+    {
+      "file": "apps/api/src/chatbot-cskh/utils/chatbot-dialogue-intent.util.ts",
+      "sha256": "cc289957541eca2e114443bf582884c958675ae24b46b6537b04cb0576651531"
+    },
+    {
+      "file": "apps/api/src/common/constants/roles.ts",
+      "sha256": "4568293b762ff5bb70202ca76a76f1d688357ef370552e6ade42edd9170b84fc"
+    },
+    {
+      "file": "apps/api/src/common/decorators/client-ip.decorator.ts",
+      "sha256": "ab7ae912e5f29b194fed4d5dd775e04a13886a6433817161f531b219af39b49b"
+    },
+    {
+      "file": "apps/api/src/common/decorators/require-permissions.decorator.ts",
+      "sha256": "1dd33cd6372877f96852e04b0ff0059c7c291a3547cce76c4f17bb6bbeefde64"
+    },
+    {
+      "file": "apps/api/src/common/filters/http-exception.filter.ts",
+      "sha256": "c9bc21bfc833b699772f29bafbc50bcbf831f52950aad119ff2fa01da8cd9498"
+    },
+    {
+      "file": "apps/api/src/common/guards/permissions.guard.ts",
+      "sha256": "1dc207f97060e2e4afcf2fbc0a478ce85b9546b15f6136d3b8b9999f77b30196"
+    },
+    {
+      "file": "apps/api/src/common/middleware/request-id.middleware.ts",
+      "sha256": "ab3c9a115e422013d0e8ed46fb73ab97087739f3cdf06e5777cbad00d13f0d9b"
+    },
+    {
+      "file": "apps/api/src/common/services/tenant-kpi-cache.service.ts",
+      "sha256": "511811cc1dbca006fb044230c727f59a338ace6ccfe6b721de91d8007e7d826a"
+    },
+    {
+      "file": "apps/api/src/common/services/tenant-ownership.service.ts",
+      "sha256": "2720628978ce2099cccd5755a8106acb4dbbf4c0e288aa5aff53725a9a8fea73"
+    },
+    {
+      "file": "apps/api/src/common/uploads/upload-policy.ts",
+      "sha256": "e8447005bc39a2515e54b78a9aeae85ccd65f6283d9a7e9065b50c327669e9ee"
+    },
+    {
+      "file": "apps/api/src/common/uploads/upload-signed-url.ts",
+      "sha256": "0ecf18a1498ecab96e226135387292d3ce453686bedab8ab942b2ca5078ea2e9"
+    },
+    {
+      "file": "apps/api/src/common/utils/cors-origins.ts",
+      "sha256": "c2ae234afde5cc0f1181ab6cf51b7653647e341d49ad8f2f2257a5e7df3c13cd"
+    },
+    {
+      "file": "apps/api/src/common/utils/email-normalize.util.ts",
+      "sha256": "40c32893a5259f26442208a8808130c82ae70826178c150a32da020d7c30d6ac"
+    },
+    {
+      "file": "apps/api/src/common/utils/hash-signal.util.ts",
+      "sha256": "86cefe78e949bdc11e5e08c4cb2bf94c78befd4a899f8e72977b9eb0483427ab"
+    },
+    {
+      "file": "apps/api/src/common/utils/redact-log.util.ts",
+      "sha256": "cbe03f9456cecee26293d3f23c12c0e9a971baed4e1a3ec71b4adb034e9adbc5"
+    },
+    {
+      "file": "apps/api/src/common/utils/status-transitions.util.ts",
+      "sha256": "7e99e35510668aaafaef175b34315b88f699c6dabbb713ee3f4991a1b6d73d76"
+    },
+    {
+      "file": "apps/api/src/config/env-paths.ts",
+      "sha256": "d45604cfc111afeb83f13caa19ea23d8222387297b347acf2aa967c811fd80fc"
+    },
+    {
+      "file": "apps/api/src/content-marketing/ad-product-service.logic.ts",
+      "sha256": "4bee8fb43ade3826a18148303ec0a10e5d4078d5594ab72fa08956f8583cee34"
+    },
+    {
+      "file": "apps/api/src/content-marketing/advanced-article-config.ts",
+      "sha256": "0758f125379c681c8972a7818c8ff1dc23b498a61a258d0199786aa7f5e65437"
+    },
+    {
+      "file": "apps/api/src/content-marketing/advanced-article-logic.ts",
+      "sha256": "97cd25e144104a0d9c392ad707ad6964d1e8b38f0e6d16fdd161af31c1e59a97"
+    },
+    {
+      "file": "apps/api/src/content-marketing/advanced-article-quality.ts",
+      "sha256": "1baea9c4e5e54796920fc2811f9625e6fb20939a4069b2bc7b0de524aea9735c"
+    },
+    {
+      "file": "apps/api/src/content-marketing/advanced-field-suggest.logic.ts",
+      "sha256": "6f0211bfbfd6f3a8b5475a0e9f732fccbb17b8f9f9889b38b800913a51eb2d09"
+    },
+    {
+      "file": "apps/api/src/content-marketing/brand-post-config.ts",
+      "sha256": "99fd3294e91c684ac971cb07de62e90cf67f48b2e5de0b5b262564f275fa8c04"
+    },
+    {
+      "file": "apps/api/src/content-marketing/brand-post-template.ts",
+      "sha256": "93167e4db10a918541bc32ca177b7fb3a0c8c1f310f0e0947fae19b9ab1db4ae"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-ads-studio/studio.controller.ts",
+      "sha256": "08f5c0a518aef75ee6758444259a82eb6dec8f38dc2029191fab9b30f60d6d63"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-ads-studio/studio.types.ts",
+      "sha256": "9fc633dd5cde9e4740e773788f978bd9890002eaab81df85ac5aff14fe841199"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-context.service.ts",
+      "sha256": "44a702f2f031e855226b0b8c1e205380bc1f7f7d9185a86f94da8c15e20c731c"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-demand.service.ts",
+      "sha256": "ccd8cb644b7f079645100b4fcd5a67003d7ba4a31db53b453e192b0620663df5"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-industry.service.ts",
+      "sha256": "8fadaf055633ba69eed2fa34d1b82ab3a6913f39b73668d49afffb8cac68fe02"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-marketing-logic.ts",
+      "sha256": "ea7afd9426fcfe889ef2a61c1770402a46db7cc27163099ea397f38b703917fb"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+      "sha256": "613ea19a558f5b661d44350dcb1372162c43e4d22d1c4ce6607f2ce3838bfa69"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-marketing.service.ts",
+      "sha256": "338e1df1762fd57787aa20f8b1b61a7c372c0b1d0ba8232b8bcd0be4d9c5e843"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-publish-tracking.service.ts",
+      "sha256": "72145d33a36ec93b290729e3771162dcde51f2d67a37d446c9a074811c1e4817"
+    },
+    {
+      "file": "apps/api/src/content-marketing/dto/content-industry.dto.ts",
+      "sha256": "1593577180a12045e63bdd12e554bab887f82fc177deaa0a3e455e63a8c22d1b"
+    },
+    {
+      "file": "apps/api/src/content-marketing/dto/content-marketing.dto.ts",
+      "sha256": "030f498179c8ee047fa98a8283bdb9023dcc03a949a5d51705c243fe497dabe5"
+    },
+    {
+      "file": "apps/api/src/content-marketing/facebook-policy/facebook-policy-import.logic.ts",
+      "sha256": "0275ee03f984fb1bd2ac7e33c28cfa52c058cafe69225f561f9564aa72c1093a"
+    },
+    {
+      "file": "apps/api/src/content-marketing/facebook-policy/facebook-policy-ssrf-fetch.ts",
+      "sha256": "62c33603f99e2f07e5f1b5ec59e1d2e850b1f412207c7e6e5abef150ca4e8f6d"
+    },
+    {
+      "file": "apps/api/src/content-marketing/industry-adaptive.smoke.ts",
+      "sha256": "60063f152b6300806e919898530fb5f6a09a1dea5967ff4ad9c3384fab926787"
+    },
+    {
+      "file": "apps/api/src/content-marketing/industry-context.util.ts",
+      "sha256": "2c9e3660037d7888f7da26ac33f3eb5b3cef27a45473e474a483fdd98c8ce40d"
+    },
+    {
+      "file": "apps/api/src/content-marketing/industry-suggestions.logic.ts",
+      "sha256": "6cfbe81d15e692be60642cee0eadd9f34ae5a1ee0b6ef0c098833cb6880747de"
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-analyze.logic.ts",
+      "sha256": "1f21690457a9f027ca86e02e335db88a6a85122d7f6dfc509e0fc4b5198929f8"
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-generate.logic.ts",
+      "sha256": "bbd5d61deca7996bdd6079220a0dd5e3ffffbd2a69308c8c1b75425a8c3e13d0"
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-safety.logic.ts",
+      "sha256": "bef5b9d57081ec61e32d4f001a4593a25734dbaf9739721f8ba5250c160bfa8e"
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-score-naturalness.logic.ts",
+      "sha256": "d186abcc3b182893fe8bf41b71bc32cfaff44bf7b142e08d788a0755a77cb0de"
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-story.logic.ts",
+      "sha256": "43a1299128a9fe669e60378531f4280ed1d8044e936498650d30dcbdf1488dba"
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-suggest-field.logic.ts",
+      "sha256": "d0e1eaa8b99a68400f0b9a305c658de3f4bf67d8c4a412f223e07902c237c683"
+    },
+    {
+      "file": "apps/api/src/content-marketing/teleprompter-recording.service.ts",
+      "sha256": "ac55e52dd3c499c66e6fda25a8461614fe94ea8e86b7764fd66f0c663ba6c929"
+    },
+    {
+      "file": "apps/api/src/content-marketing/teleprompter-script.logic.ts",
+      "sha256": "5013ad8e18ee4b4e3cc8ce500c0bcb46c44595d2607a8306544e9916cf7d5b81"
+    },
+    {
+      "file": "apps/api/src/content-marketing/teleprompter-source.service.ts",
+      "sha256": "16c63d17fe36605057eac3d534993dc116b711a4d6d49a30773edb8e0a7bde13"
+    },
+    {
+      "file": "apps/api/src/credit/credit.service.ts",
+      "sha256": "ca521944feea770f6fd0a821b455cde81593341e92bcd164a93dab51304f9234"
+    },
+    {
+      "file": "apps/api/src/crm/automation-engine.service.ts",
+      "sha256": "77f9768e3bb0f1ef6c054ee8e533e978c01384efa27284ec94d39ebb712da870"
+    },
+    {
+      "file": "apps/api/src/crm/crm.controller.ts",
+      "sha256": "2b491e3485e1e8f53b6c81585f6b768a53131c474ccd18f46d3b058190d6814d"
+    },
+    {
+      "file": "apps/api/src/crm/customer-journey.service.ts",
+      "sha256": "073ad27a3067a4f539c2b78c3e223dc66c3a01daeea9fb4c9c6ee80554f748ad"
+    },
+    {
+      "file": "apps/api/src/crm/funnel-canvas-runtime.service.ts",
+      "sha256": "a0c30671dea6f0bbb9f0f840f6bd056c1497b3c42fe68c94801056a4a0636e2f"
+    },
+    {
+      "file": "apps/api/src/crm/lead-assignment.service.ts",
+      "sha256": "5df1d6854270f3778d33e67006ac6bc599636d8da41fc4434a7c5f02dcebc515"
+    },
+    {
+      "file": "apps/api/src/crm/lead-scoring.service.ts",
+      "sha256": "d3c3da9bc0e8f8a8116c1c26bdc2c9a2c53e8395de0d913bb68831fd3f02b8e5"
+    },
+    {
+      "file": "apps/api/src/crm/pipeline.service.ts",
+      "sha256": "3d66f12dad5891d8a0998bcad13e1c0737c198f2ed66a438eaa9a27692fa991f"
+    },
+    {
+      "file": "apps/api/src/customers/customer-classification.service.ts",
+      "sha256": "79f6a4033269d64d1e2840b45912cb04c1ad6595fdcf8da6cca9cd565119158a"
+    },
+    {
+      "file": "apps/api/src/customers/customers.service.ts",
+      "sha256": "cb162f00c059f0f03982ed3367cbfce6979b5f4db79dcde579530fc78f7a1fd7"
+    },
+    {
+      "file": "apps/api/src/email/email-router.service.ts",
+      "sha256": "45b482d559e08d39ea8e4dae4b38071fc42aad7bca9f28d28baf34cfa0b6b235"
+    },
+    {
+      "file": "apps/api/src/email-marketing/brevo-webhook.service.ts",
+      "sha256": "d9549d5ecbaaa3af7bb0c915b728fc7f34ce1d5fe2b61b1cf676d09eb65f5c06"
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-domain-dns.util.ts",
+      "sha256": "ac55f9b01b05e275f76dcf7349be51e8646f088ec2885f00271e2dae7372e140"
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-marketing-public.controller.ts",
+      "sha256": "3f48126caec38f66e0e786b968d6ca3adb6b71d6761558fae9d539c5c991108a"
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-marketing-queue.service.ts",
+      "sha256": "fa874d19feefb31919bdfa381930ebd8797fe426f508ccbb527644e685e9a9dd"
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-marketing.util.ts",
+      "sha256": "8d409c6632a23fe0b089e5255ee16110ab5b23d7f4b8e06d0c305e772612767f"
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-preset-templates.ts",
+      "sha256": "0f0ecd6f4e85a8282ae1a478c4e09c12d0acba268d617cc1fda5464e53ecc7c3"
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-spreadsheet.util.ts",
+      "sha256": "203f99440d32cd0e96dd3d91c711f710ccce7875584bc0b2f63546ae7a2f4b56"
+    },
+    {
+      "file": "apps/api/src/email-marketing/ses-webhook-security.ts",
+      "sha256": "6017bce15edab044d1f325c2898c8616afd6317eeb930d31d4a76b31d19a9d29"
+    },
+    {
+      "file": "apps/api/src/email-marketing/ses-webhook.util.ts",
+      "sha256": "dce145f1f492d4c231603ddcb2e5c5f2a7c78554e87667596da35e6c27d78dd0"
+    },
+    {
+      "file": "apps/api/src/email-marketing/webhook-transaction.ts",
+      "sha256": "9135d3ff035f2e436fd810acc813d82cae92bbe88e0968693fe0a3adb72f9220"
+    },
+    {
+      "file": "apps/api/src/finance/dto/finance.dto.ts",
+      "sha256": "f4a0a65e4397ca252f570082965026d83f428a41fe492da9bc3c6513238837c6"
+    },
+    {
+      "file": "apps/api/src/finance/finance.controller.ts",
+      "sha256": "1e4ea1632faf047fbf5c2e2cbb66af1d27958c237a764111c9fd58c48206428a"
+    },
+    {
+      "file": "apps/api/src/finance/finance.service.ts",
+      "sha256": "88d1956647dcc52956bd553de56792b0c46fe74a8e24a3822d2cb70002b73250"
+    },
+    {
+      "file": "apps/api/src/finance/reporting-contract.service.ts",
+      "sha256": "56104dd14d6177db133a642d443d57e61e4c3463ab54530bc16d6be8a66b6835"
+    },
+    {
+      "file": "apps/api/src/finance/transaction-events.service.ts",
+      "sha256": "20c85cc248f844a328487ad05d8427a46af519261440d7a701f80ce19ea3ab72"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/dto/customer-journey.dto.ts",
+      "sha256": "99d0e1c1d29ccdc484163165a6e0fd9b1b096c5560e1b3fbeb25f1f8df33fc75"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/dto/funnel-builder.dto.ts",
+      "sha256": "5e57f1077d99f8e14813208f8ead897b89823a7033c9ec69d28dde22aa67ecbb"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/dto/funnel-consultant.dto.ts",
+      "sha256": "a5ada1960ef1c47fd45d6a433e282fb78d891455c3d3c02922193a9f71236c25"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/dto/funnel-template.dto.ts",
+      "sha256": "a8f1799358557fc4890ae9acc5d932d099031563e48089156edfa3810e209ce0"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/funnel-builder.controller.ts",
+      "sha256": "fd2d8f83ca108cfab91d57f66e2f21f19e659fe2088b037482154383c954902c"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/funnel-builder.service.ts",
+      "sha256": "2d2caca244418154d175d19b141ec6ea0169d255d197955eb7ad74a97f51721e"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/funnel-consultant.service.ts",
+      "sha256": "cc2dfe039152d7cb3cea3631134d9dd533334bda9a2a67e2909f8c4afe8b57fe"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/funnel-generator.service.ts",
+      "sha256": "4ed70a66f40027d4791828c1c0ec37c38eca2dd4638d7672676972ba57460841"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/funnel-inline-edit.service.ts",
+      "sha256": "733159c45c4b5bef7df0860e430fa3996c4a6d2e6fb6f2d188f8027f153d2c2a"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/funnel-lead-capture.service.ts",
+      "sha256": "05b4cbd9e7e3f5ce7eee032dca42904909cffb583818cbcffe16c863ab43911f"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/funnel-lifecycle.service.ts",
+      "sha256": "8e074ec088dae0a119b5e0d9efca650876b7b3705f11bdb0772baa34b440511f"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/funnel-template.service.ts",
+      "sha256": "858444f718490b6fb3075af7af250771e7ce7651c9ff73bec17f44db57ed4676"
+    },
+    {
+      "file": "apps/api/src/funnel-builder/funnel-validator.service.ts",
+      "sha256": "d9d14e6776318b34c3b9e3c5656deb9c19778669e197b11b86e4e4fe14ae0b2f"
+    },
+    {
+      "file": "apps/api/src/health/http-metrics.interceptor.ts",
+      "sha256": "1ecb9dd59f1121438c15f35c556be979dc0afbbb4cbe3ea0df767ac94a26c010"
+    },
+    {
+      "file": "apps/api/src/hrm/dto/attendance.dto.ts",
+      "sha256": "35f87714ddaf5141d3953a145c2035a783509726611672568b5b7652a7d30be2"
+    },
+    {
+      "file": "apps/api/src/hrm/dto/contract.dto.ts",
+      "sha256": "5ad00a4db67be2424ebc98fbe6ad42bcaaa65e7387a156dc4b9e8e6eeb289ec4"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-attendance-scope.ts",
+      "sha256": "d8e136e86aa7ded2d88e4a1c221e2ef0a090235ed344f23a0d177d9ddc603e0b"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-attendance.controller.ts",
+      "sha256": "629620d568b78b42059513b38d89ad304f58937deb01dccf0d58f9e87b27dd86"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-attendance.service.ts",
+      "sha256": "7fbd1cd444ec63e200b70740c27742b66c8c53bade5c3618a3daa975db0527c2"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-contracts.controller.ts",
+      "sha256": "62ddd74ac84defec87b466e9c182489d4dc2b84f547bba8151f55f6938ca3bf0"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-contracts.service.ts",
+      "sha256": "1e3c0214b5f930e8d7448dc3a1d90305c924c2f4ec1ff0dceb709f1dd9adf05e"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-departments.service.ts",
+      "sha256": "41618dba5006ed991341768444fbb69c114574fcb5d53851891209dd094048b0"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-leave.controller.ts",
+      "sha256": "39b64081e0afe158c8f47ec26c163a6ecedd8a67de7054f60b7e34f799a52c78"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-leave.service.ts",
+      "sha256": "c0b949554b260cbfbdefcca87470f318a18cc9cbdfcbc23b7ed9aa777fd82dbf"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-role.rbac.ts",
+      "sha256": "7427efef8fa387c7208ce34b591805bd1f3372974010960d0a8485d7b150d5c3"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-shift-assignments.controller.ts",
+      "sha256": "aa5960a4c1378c3d6e3d5a293deca5a520ca9b21e37854832e8843ed108bbe6e"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-shift-assignments.service.ts",
+      "sha256": "d31a038057e11f0416fa194f5255d76320f7e00135c7b44710bf480666bf356c"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-shift-policies.controller.ts",
+      "sha256": "29385821ba3d69bc240023b0f0191e95573396472a6c759cd66da5df3e41021e"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-shift-policies.service.ts",
+      "sha256": "9f99ddf5bae91949672130925ecd595a002ea77a194187bab5a468db67d4474f"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-timesheet.controller.ts",
+      "sha256": "974b94d650c2e530ec34c7c07736bcbe62c0cc69ffe4e9160361c16c71e1317e"
+    },
+    {
+      "file": "apps/api/src/hrm/hrm-timesheet.service.ts",
+      "sha256": "0d7bd9003e36994641f0d07aac447ffbc50616d730ba27688413119406c48b02"
+    },
+    {
+      "file": "apps/api/src/integrations/integrations.service.ts",
+      "sha256": "a442c7b6ccef612ad75c4efc74e9114ee1cf76275ae491cabfff6f3fb6bf80d2"
+    },
+    {
+      "file": "apps/api/src/landing-pages/dto/landing-pages.dto.ts",
+      "sha256": "be2bc7146e361ef20af19a8aa60f37fb4ca5c3877c3b27e456da506d9d77a0f3"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-ai.service.ts",
+      "sha256": "e300969c5065dca1fdc77221d7ad2612d808a2325e3c23460c67d172334e407c"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-chatbot-context.ts",
+      "sha256": "d5f624bde970823abdb113d0135e921335f0768436a51e8695cdc007ef899c61"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-chatbot-cors.ts",
+      "sha256": "6024ac9a96abea2d7e10a32665324a265edb248567d48eaebbe3eadaba168551"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-chatbot-notification.service.ts",
+      "sha256": "3d0a8c9f18178c3ab5e0f9f282a60ac2a125abca20f139b4560ea9db86fa6443"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-chatbot-rollout.util.ts",
+      "sha256": "cbfb100276680cdb2bb5f564203503bfa061727fd16374ca054b777c378c3f4c"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-domain-dns.util.ts",
+      "sha256": "ee66329374133f408c3c28dde8a40455bdf655353ca9c8c971832b116fcac634"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-knowledge-retrieval.ts",
+      "sha256": "541fa53b674bae15c589c4c6e4f77819dccb7b3e674dbd8635163f1f750400c3"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-platform-domain.ts",
+      "sha256": "bbe20d913baa35d336ee32f066bc4ad543d4620d664363bfe140c26d0082dfee"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-public-cache.service.ts",
+      "sha256": "8b87d5c59d015eb1e097ce49251c5139795e3916a8315d85fcf69e80ecfa6f5f"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-revision.ts",
+      "sha256": "9849d93e047b0c8122f8d78d1281d7ef6d9f6484b5dcfb3c57018302512916d1"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-page-template-pack.service.ts",
+      "sha256": "38fef5014c6b2e8f24aaf36078400027745cf6c9e9d3d4927ef0b54ffb873390"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-pages-public.controller.ts",
+      "sha256": "5aa17e7c89b85a79dc234493869b6ad9cb06c6fcf80d76a76496c21d4825e457"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-pages.controller.ts",
+      "sha256": "dd401f7e46a7d99241e3fb6cc8121b0acf560242009771d34da45a32c9c92737"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-pages.service.ts",
+      "sha256": "6d712732488073b1b4616c925f95cf76dcd0ce22a8a137433edbc13eaf22c896"
+    },
+    {
+      "file": "apps/api/src/landing-pages/template-pack-bulk.ts",
+      "sha256": "1dc8e0dabe4ddaaa225fb636ec04fe197e81a1e6c04503b9fdc203f8dcf24b3e"
+    },
+    {
+      "file": "apps/api/src/landing-pages/template-pack.ts",
+      "sha256": "5e1e11ae1476c3b997d4f567b02e896f88ac99862b27a20e780a0466e0ceab4a"
+    },
+    {
+      "file": "apps/api/src/leads/dto/lead.dto.ts",
+      "sha256": "830fd14985610ceaabda7e44dd75e522397343ed9d5f890d89bbead50020595d"
+    },
+    {
+      "file": "apps/api/src/leads/funnel-analytics.service.ts",
+      "sha256": "58ebd0d503d11178e959bfdadee62ab051cee7dacf275b70f4347b245a00e563"
+    },
+    {
+      "file": "apps/api/src/leads/leads.service.ts",
+      "sha256": "21098791b060ee52c68640b80b28d569aeb4458d07d58860e23c92514bbaa48a"
+    },
+    {
+      "file": "apps/api/src/main.ts",
+      "sha256": "a2c00b4e62c67cf5fba5948d609d63d753f1a0562a9d534d80cb1f41e720169a"
+    },
+    {
+      "file": "apps/api/src/marketing/connectors/connector.registry.ts",
+      "sha256": "4442a43c5e6d168824cd80691222b421763e5d278972dd585b9b317b4355cbbd"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/compat/domain-stubs.ts",
+      "sha256": "83e0da4d060b1b51e31b44863c3981aedb30b11af29a0a566fe8f7cc6d17c2d4"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/context/marketing-context-datasources.service.ts",
+      "sha256": "4a74af97065706f47cf333e751a137af92cd86694af29c23fce86e2ec448bfd5"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/context/marketing-context-engine.service.ts",
+      "sha256": "6be104379ec964a4b86de1f27d59b823aa1e09dcf1a0a29be6990219d61fa44e"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/context/marketing-context.types.ts",
+      "sha256": "25a434a5c3719e6f97dadbf04123feffd93cf304bb069be30d01bbeab996213e"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot-autofill.service.ts",
+      "sha256": "9f92700f8e191ba04451a9244b7fe943344c8ea38c17d0aca1c1f789c99afd74"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot-content-draft.service.ts",
+      "sha256": "eb0c1a5ab4cbb9f566770c0a4519ee7bd4a6804edd2e814292e315a49fe1689f"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot-draft.adapter.ts",
+      "sha256": "5a0104e2fc5c5d16c6e014dfb5b158f7b4ed360e1e71893c5aa401f87e3ae379"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot-form.constants.ts",
+      "sha256": "dec85f04e5d7d5521a7df6748b6f36a9c45c7a1d7d2fa35892e6e349abbc46c4"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot-guardrail.service.ts",
+      "sha256": "dbbb41295b8c0fb9f9f4e87df9b9b5eb48d5cb578421cda6d771c3a30ade3933"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot-planner-v2.prompt.ts",
+      "sha256": "88e7b69050e7f65473299f750095e10a63bca7bcbbcf4d940fe8cd30de62b1be"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot-planner-v3.prompt.ts",
+      "sha256": "fcc62d97090d2d45f84f35940b92ca5a5626ddfeafd7d9e3ff7496c843e5327c"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot-planner.prompt.ts",
+      "sha256": "ddb122c3349e71b10ccc1d451c58496806b4f3ef8893a141008cea1e71b81e73"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot-planner.service.ts",
+      "sha256": "df7d9335b16e26040a68072b7c9499399f6d44ed7078e153345684bde58e71e5"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts",
+      "sha256": "3ef0a909758875391f2fed38132fc6817ac93ce0b96f5e0c12d08028af172efe"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot.service.ts",
+      "sha256": "de826ce93331773cc65fa1d33b88b8ccb470257dfe918a35399a5b75549066e8"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/marketing-autopilot.types.ts",
+      "sha256": "02deda96a010cff55d5e25e369604783d20410a6ed28d11c85b0da330fd2ac86"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/orchestrator/approval-package-readiness.util.ts",
+      "sha256": "8454d314837f3a9aebf255b4442db73447a487fc258e31e76be62e6147e4ff28"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/orchestrator/approval-snapshot-state.util.ts",
+      "sha256": "0eb588e686e6c99e9523696a065708cb870479928014d6e1528aa9cd3fbecf67"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/orchestrator/execution-outcome.ts",
+      "sha256": "38f6b3b203b89e9b93dd5d7c35d98abd15f5ef03742248c8cb38dd8def4b8687"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-execution-engine.service.ts",
+      "sha256": "2d67af82431cc8d15cf189e03fc62e39bf48e0dc54fa32f30a851e92c0ff57eb"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-executor.service.ts",
+      "sha256": "8b931a83120cbfa0805adad1a15a64841cbdfe7e2f7abd4a16f2a6eca14619f5"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/orchestrator/marketing-mission-orchestrator.service.ts",
+      "sha256": "136fbb0c547714148a7521cc09aa032af0a8a70d00b8947f1c3a0ec8b6bb3eb8"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/orchestrator/mission-pipeline.runner.ts",
+      "sha256": "9ce78bff2e02d83a4113cfed72e736f501773f7d2df1d5dc8bff920525f3f252"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/outcome/marketing-autopilot-outcome-learning.service.ts",
+      "sha256": "77e200bbe9b6fac648a59984f050f2f307c6b7c2134c00eae2880046c867d974"
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/outcome/marketing-autopilot-outcome-loop.service.ts",
+      "sha256": "a9d7fcce75722b8e0c62f12876c1e7ceab731e4076c30cdfcb4780e0ca4030e5"
+    },
+    {
+      "file": "apps/api/src/messaging/channel-connections.service.ts",
+      "sha256": "493cee7e6c9d047962ef62f675a06c5b1e307ddd4c75a0db95699e745f485fe4"
+    },
+    {
+      "file": "apps/api/src/messaging/messaging-webhook-ingress.service.ts",
+      "sha256": "d5c88fa301a05e323630a5191f2f2a28e4c8e6e4507540c39f71cf08df62b0f0"
+    },
+    {
+      "file": "apps/api/src/messaging/providers/connection-validation.ts",
+      "sha256": "eddb35878aba9b9e9a56178fda8f05a5fd1ea51bda36777a083242595959997b"
+    },
+    {
+      "file": "apps/api/src/messaging/providers/messaging-provider.registry.ts",
+      "sha256": "7471f998e4aab12d0bafc00e3a6136b58122ba199af40e12c9bd881b0cf94fb0"
+    },
+    {
+      "file": "apps/api/src/messaging-campaign/dto/messaging-campaign.dto.ts",
+      "sha256": "a035d25393dcbec85e85425563896c13dfbec1e06bd700be09f606c0a5ea24dc"
+    },
+    {
+      "file": "apps/api/src/messaging-campaign/messaging-campaign.service.ts",
+      "sha256": "29aa0e2984dabbbda72b88e7d2e562372d285ca0e9e0271f729700aee6709cf5"
+    },
+    {
+      "file": "apps/api/src/messaging-identity/dto/messaging-identity.dto.ts",
+      "sha256": "6c5b13ecc899416ce9e43ecd51cf2c75934a1c5db3a7db539a370c2ccc7eba06"
+    },
+    {
+      "file": "apps/api/src/messaging-identity/messaging-identity.controller.ts",
+      "sha256": "a3d16c1b17de6452c5c8af633229472850bf77f6c5fd50ec87a3cd18e977d9cf"
+    },
+    {
+      "file": "apps/api/src/messaging-identity/messaging-identity.service.ts",
+      "sha256": "7b289227091030b4433e52d25b5011f8b3be11deae44a7a59fb3411a54d8e224"
+    },
+    {
+      "file": "apps/api/src/openai/credit-context.interceptor.ts",
+      "sha256": "0c4522780a02c2d7cf257b9b64a0ec2bc7a3c9f577ea497d12f3dff9445541a5"
+    },
+    {
+      "file": "apps/api/src/openai/openai.service.ts",
+      "sha256": "17505e1ff22293d770413c6adad1b75d638b263a496992db222cd85877ed8556"
+    },
+    {
+      "file": "apps/api/src/organizations/organizations.controller.ts",
+      "sha256": "4a9aff2ca749f326c495554fd6ea4ce447e5219741321721c0c103765f2f99fc"
+    },
+    {
+      "file": "apps/api/src/organizations/organizations.service.ts",
+      "sha256": "45b1dcdd6681adcf30872bd7a30ad7656fd751fb95cf87650f4aee96cd1c7e5f"
+    },
+    {
+      "file": "apps/api/src/organizations/workspace-readiness.service.ts",
+      "sha256": "41ce650af20bfe74f2884bc33526f5377c51f01a4a6996cfebf04fb03edb26b0"
+    },
+    {
+      "file": "apps/api/src/platform-admin/credit-costs-admin.controller.ts",
+      "sha256": "af9d23b3b708d5a833fda871b4bf04a47445a89bda2bbee64b09206c71827cf8"
+    },
+    {
+      "file": "apps/api/src/platform-admin/credit-costs-admin.service.ts",
+      "sha256": "884a30010be53743d7e328f83e54e424835daf883b3f86b8e06508ed69afae57"
+    },
+    {
+      "file": "apps/api/src/platform-admin/dto/platform-admin.dto.ts",
+      "sha256": "c70d3e2860fd1c625c677cb6830d85d5b148d8b118de6c346ded1eaef241e193"
+    },
+    {
+      "file": "apps/api/src/platform-admin/platform-admin-ops.service.ts",
+      "sha256": "1ee695840b1dda8d196d03f76183d64d027aacc936c8d934ded3880377ae03fe"
+    },
+    {
+      "file": "apps/api/src/queue/queue.module.ts",
+      "sha256": "f354e91f43f19655c37279743ebc7dfb041cbd227f59cbdf7ebe937a9f3b8546"
+    },
+    {
+      "file": "apps/api/src/sales/inventory.service.ts",
+      "sha256": "13d0b3babdb8b3342499ccc2c73ca5872fa5233aea5da740536aeea1da0852b6"
+    },
+    {
+      "file": "apps/api/src/sales/payment.service.ts",
+      "sha256": "9c1e045ffafa8541380a5b604445ba0a5b6fd8f7322085629021fe8e130b5101"
+    },
+    {
+      "file": "apps/api/src/sales/product-import.service.ts",
+      "sha256": "ff3474e1a0e5c3e213f2115291c08d31e045ab4d6814723d80b066ec83e527e4"
+    },
+    {
+      "file": "apps/api/src/sales/product-spreadsheet.util.ts",
+      "sha256": "b84dd46c67033a628b225cd630766456be3669aa2d56d2d8b0f33ddaa2dd973a"
+    },
+    {
+      "file": "apps/api/src/sales/purchase.service.ts",
+      "sha256": "296b15aa14ac0be2c52083c29b8e73382a39e471aee4b420386bbac7efb0a4b1"
+    },
+    {
+      "file": "apps/api/src/sales/reports.service.ts",
+      "sha256": "391d34a3da7f89e061b04ec6c560fa1a561b0d46da2fede26150aa7673d1c6b9"
+    },
+    {
+      "file": "apps/api/src/sales/return.service.ts",
+      "sha256": "d5dece853fc66edca14c64dac5c5b1f8f7807d880d66ec8d226fa78292a0370a"
+    },
+    {
+      "file": "apps/api/src/sales/sales-cost-basis.util.ts",
+      "sha256": "ff2a563de8cfd08766c42959b1de6bdf7f3c2d5b9f187ff185171cbbd79858a4"
+    },
+    {
+      "file": "apps/api/src/sales/sales-document-code.service.ts",
+      "sha256": "4f63c47a2a864f5e2d09dd771ee4bfbfb4db28cd91a08ef11433ddb646bd6297"
+    },
+    {
+      "file": "apps/api/src/sales/sales-idempotency.util.ts",
+      "sha256": "d3da306a60a0255dd005c17b96d986f6dd4dcf845abde9bef35d6c461639d20a"
+    },
+    {
+      "file": "apps/api/src/sales/sales-order-payment.util.ts",
+      "sha256": "9958758fc632c425a45135893b8a10b8bff0a6c56561c8c6ec65dd1c2116afaf"
+    },
+    {
+      "file": "apps/api/src/sales/sales-org-scope.util.ts",
+      "sha256": "c4d69c862076d3c069fe601201e8adda87d5dc3efde96dde1ae0a905e239bf4f"
+    },
+    {
+      "file": "apps/api/src/sales/sales-report-cogs.util.ts",
+      "sha256": "7b276ec419490c596b4e84887adaea53b2b74d5153e93088206bbcbaddd1dac0"
+    },
+    {
+      "file": "apps/api/src/sales/sales-response-redact.util.ts",
+      "sha256": "f31f8a6e21d0c7d2775a98427638e9240d7a3e19754301bceb62d0bd10cdf827"
+    },
+    {
+      "file": "apps/api/src/sales/sales-return-allocation.util.ts",
+      "sha256": "ee5aafbbed8bc1f3c9fbcecbc33abfe50cf209e9684eb672be3c9e5fcbffd268"
+    },
+    {
+      "file": "apps/api/src/sales/sales.rbac.ts",
+      "sha256": "9335fda0ac7c20f994535040f1aee693d389e88dba6e7746f5f6870539ab0130"
+    },
+    {
+      "file": "apps/api/src/sales/sales.service.ts",
+      "sha256": "df3752382cee4ffe922557ab2097da131c9c19a05c8c7491a2c999c008c24bd7"
+    },
+    {
+      "file": "apps/api/src/sales/stocktake.service.ts",
+      "sha256": "b100bdfe41e615141e53bdd419847c790b11587fb9b86a8c112de052e4daafbb"
+    },
+    {
+      "file": "apps/api/src/seo-settings/seo-article-quota.ts",
+      "sha256": "fb9fb0f003f0c50f61942ba8a9a04942dec9586f2240c3bbe6581cd37a818abb"
+    },
+    {
+      "file": "apps/api/src/seo-settings/seo-settings.constants.ts",
+      "sha256": "b2890713bd60bdd7198b1f870a1897ac4ea4b56f030b4219bb0864ca1cb2b677"
+    },
+    {
+      "file": "apps/api/src/seo-settings/seo-settings.service.ts",
+      "sha256": "b24f4766a7dff5d5f6dcdc445994849e3c427df10ce9340af03e6137e33bb5f4"
+    },
+    {
+      "file": "apps/api/src/video-transcription/video-transcription-files.ts",
+      "sha256": "a00acb334eb943a6c870704af57490184ea5930f398faa9d5465afb342a4c969"
+    },
+    {
+      "file": "apps/api/src/webhooks/zalo-webhook.controller.ts",
+      "sha256": "c173d2b56c66ffeca9c629bbd5f4576bceff8952d92e397be9baeff1de2be4c1"
+    },
+    {
+      "file": "apps/api/src/work-management/dto/work-lifecycle.dto.ts",
+      "sha256": "5955b0c2052ac5ea192c10f9000ef7d717e2913c44b7c19d5f1d96d930731bc2"
+    },
+    {
+      "file": "apps/api/src/work-management/dto/work-management.dto.ts",
+      "sha256": "81ec15a75f6aef02ad37b8775c610079253d5c0e3c40f442846c85399f054754"
+    },
+    {
+      "file": "apps/api/src/work-management/dto/work-pagination.dto.ts",
+      "sha256": "60b9c060cfd7ca0799931fbb13c70a29a08bf505e3399c55d5c977a554d5a5bf"
+    },
+    {
+      "file": "apps/api/src/work-management/work-ai.service.ts",
+      "sha256": "2dfae7380a061576fc5fabc161cf357dfcc5559e6f025cf2e3290332d83870e8"
+    },
+    {
+      "file": "apps/api/src/work-management/work-assignment-delivery.ts",
+      "sha256": "2507da454534574e94a05faa222d057d2a497d20774822d61846632108a6f460"
+    },
+    {
+      "file": "apps/api/src/work-management/work-assignment.service.ts",
+      "sha256": "4634152cb8eacf719b93a35d1585f01a2ce5ea319cfa88909354429a8da3d6b9"
+    },
+    {
+      "file": "apps/api/src/work-management/work-automation.service.ts",
+      "sha256": "2d00a4997948cd769aaf4d2f65d13e64f8217ac4e4c71649941b2d979b13a6f2"
+    },
+    {
+      "file": "apps/api/src/work-management/work-collab.service.ts",
+      "sha256": "e0dfd88c10a1ae4614b3ccd8a3b4fdc75f2046887805e08b9dba64df974b176f"
+    },
+    {
+      "file": "apps/api/src/work-management/work-events.ts",
+      "sha256": "c9c6e70cd21a1d36d9cd2e76d6e2a3a7d8078ded74af70684764b16cf5faebfd"
+    },
+    {
+      "file": "apps/api/src/work-management/work-inbox.service.ts",
+      "sha256": "b9b53f5006f9a00d42eaafd8714780996e56e9cf9ed9f39edacd44496961260c"
+    },
+    {
+      "file": "apps/api/src/work-management/work-insights.service.ts",
+      "sha256": "163b7cbd2668a210595db0b25eb580556fa4bfce66d93233ae952b3aedce8c31"
+    },
+    {
+      "file": "apps/api/src/work-management/work-integration.service.ts",
+      "sha256": "94e14b30b84799b678fae4ff79ed36ccbd3c5af61b5b14163d2c020bdd8406a4"
+    },
+    {
+      "file": "apps/api/src/work-management/work-invitation-mail.service.ts",
+      "sha256": "7971c22d9fe97eb513006804f1a8f6b3a548c3aa33ca81193de40d18dc02d299"
+    },
+    {
+      "file": "apps/api/src/work-management/work-lifecycle.service.ts",
+      "sha256": "2857ba89707aa92533d32a64e139f34d0c34d003aa93368bd539372e07681b70"
+    },
+    {
+      "file": "apps/api/src/work-management/work-management.controller.ts",
+      "sha256": "01a850f2d0b5ff52c042dc4efb15ad5ee40010d9190ae44d927aec6b62221dd7"
+    },
+    {
+      "file": "apps/api/src/work-management/work-management.module.ts",
+      "sha256": "489e1fd55c29c0782c6ddeea0780834f1d2c8c9e59ebf7fce5c3b202c2cd8c67"
+    },
+    {
+      "file": "apps/api/src/work-management/work-management.service.ts",
+      "sha256": "6138e08270780903601486dab997957cb0da2c77ecb1e71548e438fb9578d396"
+    },
+    {
+      "file": "apps/api/src/work-management/work-metrics.ts",
+      "sha256": "cd076eb845ee8234b369922adc02ad15d5f3380279e65ff5ee01deb20fc8ae00"
+    },
+    {
+      "file": "apps/api/src/work-management/work-operations.service.ts",
+      "sha256": "8ddfb7f5e90899b3058d15698dcef28c7fe0944999760a4f5db45f5aea040cfc"
+    },
+    {
+      "file": "apps/api/src/work-management/work-outbox.service.ts",
+      "sha256": "1b2a06d786bd1c58ef2e4d144a0349824c6ae847c28ec0da6a540990b0981e40"
+    },
+    {
+      "file": "apps/api/src/work-management/work-pagination.ts",
+      "sha256": "19adc5832567c99ce283e5268f6663ff3883c4718fa92c5f6c92ba70c971b38a"
+    },
+    {
+      "file": "apps/api/src/work-management/work-plan.service.ts",
+      "sha256": "9d4cfc0440753da36066f6ca7cdee056d3a08ba5df93a6633dff361d81d816e2"
+    },
+    {
+      "file": "apps/api/src/work-management/work-report.service.ts",
+      "sha256": "08e347d6da975eb6858291c3f8fd9ccdec2b1ce28a481995b2b21b2c9d7da509"
+    },
+    {
+      "file": "apps/api/src/work-management/work-responsibility.service.ts",
+      "sha256": "b3039012edbec7cacc28c7374cd2105daf25b7673925e077e386c98985c4606e"
+    },
+    {
+      "file": "apps/api/src/work-management/work-template.service.ts",
+      "sha256": "71897ebb00c3dd0ce60316df2ca481df9fbae34f874d7d85b0dea04fd21d70c3"
+    },
+    {
+      "file": "apps/api/src/work-management/work-workspace.controller.ts",
+      "sha256": "e17c749ffd3096a92575a31632486eccca56dd767e25b7072c775f25dbc4c1c4"
+    },
+    {
+      "file": "apps/api/src/work-management/work-workspace.service.ts",
+      "sha256": "c4abb471a4f4cca3a35c41cb23563afdfdb72180a784301997467498da6b1ad9"
+    },
+    {
+      "file": "apps/api/src/zalo/zalo-connections.controller.ts",
+      "sha256": "2c6c07bac581579c1c114e8ae2d759de0d9e4bd43cbc93a6d6060f2aef1e433e"
+    },
+    {
+      "file": "apps/api/src/zalo/zalo-connections.service.ts",
+      "sha256": "507cca38065a65fc50ecb0d970a15df9d52910fd1138d83a6ffcab45521132b7"
+    },
+    {
+      "file": "apps/api/src/zalo-marketing/dto/zalo-marketing.dto.ts",
+      "sha256": "c9d65a95081b97c78ce51f00a7bec488c8a74a163792e2d133ea8dffe2f19997"
+    },
+    {
+      "file": "apps/api/src/zalo-marketing/zalo-marketing-public.controller.ts",
+      "sha256": "0a1118b8ed4b2e7cdbbca4c6c00ce93949e29485c90c1640800c261c9055e2d6"
+    },
+    {
+      "file": "apps/api/src/zalo-marketing/zalo-marketing.controller.ts",
+      "sha256": "3e718c3399c40b68c62360be2b2579c7e3d1e2b3e52fba99c3049976b9103155"
+    },
+    {
+      "file": "apps/api/src/zalo-marketing/zalo-marketing.service.ts",
+      "sha256": "2c9c56135f2cf0bcdc4745a0ccc73ecc33c318d1ca1dd861b3a6962eca38894a"
+    },
+    {
+      "file": "apps/api/src/zalo-marketing/zalo-oauth.service.ts",
+      "sha256": "39c3caa6fbfc6de50e98d036c5f64d4aa936f3a313b162850208d67753a6a89a"
+    },
+    {
+      "file": "apps/worker/src/index.ts",
+      "sha256": "d7529b290d94da8f850df3edc5bcac9636416f6998319cd0c39164b999a7444c"
+    },
+    {
+      "file": "apps/worker/src/lib/ad-url-analyze-ai.ts",
+      "sha256": "3ad26a44c33ce69d3bc31b6e46a1cafe5f5308140fb8ffc9c298c7cef535fd61"
+    },
+    {
+      "file": "apps/worker/src/lib/ads-sync-enqueue.ts",
+      "sha256": "6baf005b3f500ff494def66dc30c86aa1f7666d8efaace77481a6f591c8e12e3"
+    },
+    {
+      "file": "apps/worker/src/lib/apply-funnel-score.ts",
+      "sha256": "685843023e3fd812532794ce0936c1375f9bb30a89d0ca102d96cd4317ce9eff"
+    },
+    {
+      "file": "apps/worker/src/lib/dispatch-funnel-automation.ts",
+      "sha256": "e89c3aaed66b93593410e17cd928497d2fa289915ea93ec67743b163b7a18ea0"
+    },
+    {
+      "file": "apps/worker/src/lib/google-ads-api.ts",
+      "sha256": "148e737c0fabc69c2eb50f4cfa286147224e748988a0c7a03fef0a7f01a3b471"
+    },
+    {
+      "file": "apps/worker/src/lib/marketing-mission-pipeline.ts",
+      "sha256": "59890340f252cdbe2fd584903d2f78fc74344abf80a3cb16d5346931d646040f"
+    },
+    {
+      "file": "apps/worker/src/lib/messaging-campaign-eligibility.ts",
+      "sha256": "ef82977c586b85bcdf5fdcb3255d9eaba22c28ed062f2ada4923b85b003dce91"
+    },
+    {
+      "file": "apps/worker/src/lib/messaging-campaign-helpers.ts",
+      "sha256": "46603a749d0682c127ef43a540496d3958e9cae9f5607cd9898c91180d873f31"
+    },
+    {
+      "file": "apps/worker/src/lib/messaging-reply-handler.ts",
+      "sha256": "318639c732135491066c0b916709fbcc40d98d9d57ce086f8b738e60c906c3e8"
+    },
+    {
+      "file": "apps/worker/src/lib/run-canvas-runtime.ts",
+      "sha256": "211c9c229e48f0e09fb05d67052685f05156eb88a5a60aeb55f79d6a8c945d5d"
+    },
+    {
+      "file": "apps/worker/src/lib/sla-breach-scan.ts",
+      "sha256": "75d6c0fb37d3e193d7695472e4fd328326ccc65f178e240ad16e05d0370a4e03"
+    },
+    {
+      "file": "apps/worker/src/lib/zalo-inbox.ts",
+      "sha256": "f678697a1e304b97e3cdeacfa4410456bc15a4d2750c136e59965aa88840dc23"
+    },
+    {
+      "file": "apps/worker/src/lib/zalo-token-refresh.ts",
+      "sha256": "8e93515909dc54c165888ce03feb35cc1dafbc40cc285c6c6cbcd4b08186ef93"
+    },
+    {
+      "file": "apps/worker/src/processors/ad-url-analyze.ts",
+      "sha256": "aaeeb7c246ad657e89187d273061fc88a292163960688218a979881f1a2c2325"
+    },
+    {
+      "file": "apps/worker/src/processors/ads-autopilot.ts",
+      "sha256": "ff120a70c6696eaac8f3cc33037ac96438cebd1105a2536efa50ba1663da2ca4"
+    },
+    {
+      "file": "apps/worker/src/processors/ads-campaign-deploy.ts",
+      "sha256": "4f2983d3cee2c73f5cf5ab59988bfc79b91130c976ee597c75dd8d5928702692"
+    },
+    {
+      "file": "apps/worker/src/processors/auto-post.ts",
+      "sha256": "d0912334fce538d07865d3a24343192ed6bbcf14f0a1561747808e47f85462e5"
+    },
+    {
+      "file": "apps/worker/src/processors/automation-run.ts",
+      "sha256": "375005c0d8135c67c3cb1f4ec6cd3004ce990f8c616b49e3e43021a82828739e"
+    },
+    {
+      "file": "apps/worker/src/processors/email-campaign-plan.ts",
+      "sha256": "3783c88ed623c1f4e000b09f3b05e5b286114eda32c62d51a2a9c807b37f1352"
+    },
+    {
+      "file": "apps/worker/src/processors/email-campaign-send.ts",
+      "sha256": "6be826261940fbc3ac1e8c15ff82fd590358abd367d73bc3915ecc69d0093ac1"
+    },
+    {
+      "file": "apps/worker/src/processors/jobs.ts",
+      "sha256": "ddbaa81f1497cccfcf6dc262a461c57781b92dc7c7f6c5e9f338c6e33fd1beaf"
+    },
+    {
+      "file": "apps/worker/src/processors/marketing-autopilot-mission.ts",
+      "sha256": "93fa8f766335375479102802096aabad92ba4bb00978bd52df3ab6759418f316"
+    },
+    {
+      "file": "apps/worker/src/processors/marketing-autopilot-outcome-scan.ts",
+      "sha256": "56e7e4d5d59beb57ca649dbbf234e7127e7ba7d0f62cafef7552a1725ee5a066"
+    },
+    {
+      "file": "apps/worker/src/processors/messaging-send.ts",
+      "sha256": "64f0c9d920ea700d7b1a8f9cd37e9fae2fe4b7f28c45cd08f1a53aa80e3d7d8b"
+    },
+    {
+      "file": "apps/worker/src/processors/messaging-webhook.ts",
+      "sha256": "c230636e6463d204ae41fe12b3a523e51156740b9c64ff0dc92397a85389e5b1"
+    },
+    {
+      "file": "apps/worker/src/processors/rag-source-sync.ts",
+      "sha256": "d0cff2a5453ac5d884b2d0dd765a2dcd0b16461457a55ce72aade64cf22ad674"
+    },
+    {
+      "file": "apps/worker/src/processors/rag-website-summary.ts",
+      "sha256": "31c7aeb5e135d715984220662b3f442179ddd5eb38cad9822e42fbf6226893e6"
+    },
+    {
+      "file": "apps/worker/src/processors/video-transcription.ts",
+      "sha256": "701dfa1df16d93151431a05e85195021d574af3b82bc808680ca1aa129be3622"
+    },
+    {
+      "file": "apps/worker/src/processors/zalo-oa-token-refresh.ts",
+      "sha256": "44fd2c9876ca99cc2da92f8c2266009ef6397eb0450ade60ffe4147b1f5c6cdc"
+    },
+    {
+      "file": "apps/web/src/app/(app)/admin/affiliate/page.tsx",
+      "sha256": "375e61a315b5fe3fb18499e6fbf93719d7f4c34063375effbbe9072c0e91e828"
+    },
+    {
+      "file": "apps/web/src/app/(app)/admin/billing/page.tsx",
+      "sha256": "34b38652f6bc3e659a68d32b75adeaefa9f657551b260793f97fddfb3e7b04fa"
+    },
+    {
+      "file": "apps/web/src/app/(app)/admin/credit-costs/page.tsx",
+      "sha256": "112721648218884a9f428f162da862fead149ecc51fe88125802f937da452e54"
+    },
+    {
+      "file": "apps/web/src/app/(app)/admin/integrations/page.tsx",
+      "sha256": "4fbc1928dc36853b82e53f73b3157d0510a57e1ab4aea6b2251749d4740e608c"
+    },
+    {
+      "file": "apps/web/src/app/(app)/admin/layout.tsx",
+      "sha256": "e56fbff9a99b5b1a1bcd19c39c34b150418fe8a658e383c62618138df3e8386b"
+    },
+    {
+      "file": "apps/web/src/app/(app)/admin/organizations/page.tsx",
+      "sha256": "3ffa60bdfb832ba4c88597edbe89feb2c5a6872937268eeaf3ef998fbc35d9db"
+    },
+    {
+      "file": "apps/web/src/app/(app)/admin/users/page.tsx",
+      "sha256": "827e8cb6b2168d05f1deecd1fb959d7a33e5a040f3751bfb980de20040f69a63"
+    },
+    {
+      "file": "apps/web/src/app/(app)/admin/users/[id]/page.tsx",
+      "sha256": "a6cf2fb813efc315b0f902500b164901a15bb2781e4ffde2102d444c314e4edf"
+    },
+    {
+      "file": "apps/web/src/app/(app)/attribution/page.tsx",
+      "sha256": "0c6ece2c055ef6709d17305993bd8dffbfa35ecb1fd7f3bbf94950cb4d6a42b2"
+    },
+    {
+      "file": "apps/web/src/app/(app)/automation/page.tsx",
+      "sha256": "f3ff3265f1c36d5f6db33e940a1b7f9e9e915dafbc5ed0c6a2d84cc0be324933"
+    },
+    {
+      "file": "apps/web/src/app/(app)/content/page.tsx",
+      "sha256": "d65ca03a1ede267fa30bd489aa3f9add7f682def7f4f811c96a6cdd869bcfec5"
+    },
+    {
+      "file": "apps/web/src/app/(app)/credits/page.tsx",
+      "sha256": "7d3720ee16e0b8b2862c06a96fcadd2a5a52733cc3be8433eacac4401d14b0d7"
+    },
+    {
+      "file": "apps/web/src/app/(app)/customers/page.tsx",
+      "sha256": "7b3289d9b25bd502f2218e3e9632302e44fc3ef3dd30b5743abf8b54ad03567f"
+    },
+    {
+      "file": "apps/web/src/app/(app)/email-marketing/page.tsx",
+      "sha256": "48c585fe991e8b420ad5168379ae7ca2c968ad3675c7c0c0ea7716fa97c19252"
+    },
+    {
+      "file": "apps/web/src/app/(app)/hrm/attendance/page.tsx",
+      "sha256": "31b696f5769ff7db4c3a07256bca9585a3c7c6c1414194d999a76f14eca84c49"
+    },
+    {
+      "file": "apps/web/src/app/(app)/hrm/employees/page.tsx",
+      "sha256": "83b6315b0d3a892bdc8a9c06308fc620825fff7b0dec768182954d82b658f2c8"
+    },
+    {
+      "file": "apps/web/src/app/(app)/hrm/leave/page.tsx",
+      "sha256": "1945367fc2badf7a5eb7565474c1ffb5b0c825f3970b3a2533fb0797c81a3707"
+    },
+    {
+      "file": "apps/web/src/app/(app)/hrm/shifts/page.tsx",
+      "sha256": "0a7c0810163ceafcd223b37e16eb8bc93387ecf37aba44408cd7181e51aa2703"
+    },
+    {
+      "file": "apps/web/src/app/(app)/landing-pages/analytics/page.tsx",
+      "sha256": "8c889b90f876afd07041ac68dfcf7a4c469b0e6c109dc23f03d41c89ea13abcf"
+    },
+    {
+      "file": "apps/web/src/app/(app)/landing-pages/create/page.tsx",
+      "sha256": "7c5362293972b729374e15e5f2caa5af1b6f187f594e3e1b8a70d140c00fa15e"
+    },
+    {
+      "file": "apps/web/src/app/(app)/landing-pages/domain/page.tsx",
+      "sha256": "7da12f0ff7850cf9c13d666c3b71b71b149ea800fc80a26bfc027eac0e55c1ce"
+    },
+    {
+      "file": "apps/web/src/app/(app)/landing-pages/manage-templates/page.tsx",
+      "sha256": "5ff21eaa35cffd1e1632e46059a7c8ad6d02d264cfcd878f3de902f62c5e01ff"
+    },
+    {
+      "file": "apps/web/src/app/(app)/landing-pages/page.tsx",
+      "sha256": "6d170ba4b020371691cbf8e566dfe9e07a5a88115d407d646956a17d74f1f499"
+    },
+    {
+      "file": "apps/web/src/app/(app)/landing-pages/pages/page.tsx",
+      "sha256": "830e98f07b197e1c9a33052e846395c573aeb8da3569e0e0da1ca8f7ed08df8a"
+    },
+    {
+      "file": "apps/web/src/app/(app)/landing-pages/templates/page.tsx",
+      "sha256": "71abcdca7e56a001664d3130da64fac7451a4ffb011c2f10d1a85c90255f415c"
+    },
+    {
+      "file": "apps/web/src/app/(app)/leads/page.tsx",
+      "sha256": "d0b922442b94fef982eb64f8f1ab39c7bcfd7f67392cd962d16eff772c4ab537"
+    },
+    {
+      "file": "apps/web/src/app/(app)/messages/page.tsx",
+      "sha256": "ab848af27f86449f41f4aacf1b57c8d7e4fcd3d63a55df269b8ce273f5b106c5"
+    },
+    {
+      "file": "apps/web/src/app/(app)/pricing/page.tsx",
+      "sha256": "1e5c12f91ce45cc85066ea2ed6e1e3f33063b2d9ca525316ee429b92c7b41ace"
+    },
+    {
+      "file": "apps/web/src/app/(app)/sales/orders/page.tsx",
+      "sha256": "7d82a20693f8fe4ba91b60b3fac95dc2b140a23a9e6746c6753b7c553e9d7fe7"
+    },
+    {
+      "file": "apps/web/src/app/(app)/sales/page.tsx",
+      "sha256": "cf9d1cb31c043da684952d63a5c93a75a6bd00d000cd57ddf49416d57102c74f"
+    },
+    {
+      "file": "apps/web/src/app/(app)/sales/products/page.tsx",
+      "sha256": "2b899e3a875a66990ea2b8a1b76be6f26c04a2562adbf0e9d802820aabe79a1a"
+    },
+    {
+      "file": "apps/web/src/app/(app)/sales/purchases/page.tsx",
+      "sha256": "858bcc8daef841d8d272243c6de9a0516719847b97525cccb76624396b42f112"
+    },
+    {
+      "file": "apps/web/src/app/(app)/sales/reports/page.tsx",
+      "sha256": "5105573b2a364aee3fa66822e11498f191ff9be379a321f7045a0abe639d0ef5"
+    },
+    {
+      "file": "apps/web/src/app/(app)/sales/stock-movements/page.tsx",
+      "sha256": "e11f21344ac13c563e75d593ba5f2f2c21635720ee312fc731280c770be1c24e"
+    },
+    {
+      "file": "apps/web/src/app/(app)/sales/stocktake/page.tsx",
+      "sha256": "4cb3ad954582f227c5422a963f7092b6c6735c35e344fdf9772384ca74933962"
+    },
+    {
+      "file": "apps/web/src/app/(app)/work-management/insights-ui.tsx",
+      "sha256": "fbe9501f5e7dffb2fb0342d853a8661c4ced401f9792a59951656f706b42d2ab"
+    },
+    {
+      "file": "apps/web/src/app/(app)/zalo-marketing/page.tsx",
+      "sha256": "61fee940bd0cf0b450a4842b06d7b62b026c4cb9fc589b035b9496084f14e3f1"
+    },
+    {
+      "file": "apps/web/src/app/api/landing-pages/revalidate/route.ts",
+      "sha256": "af75da45c3c740d9f7966fa7c1224dd929887068585f5189076b944a548ff942"
+    },
+    {
+      "file": "apps/web/src/app/email-unsubscribe/page.tsx",
+      "sha256": "8253134f39f616940833c3b906cf7070c63d34e8ece7f867dd44366d7101446a"
+    },
+    {
+      "file": "apps/web/src/app/f/[id]/page.tsx",
+      "sha256": "9b2730944677a30eb53008eaeee98d63f1cff0c309bb4f76fe4c6120a1424ba4"
+    },
+    {
+      "file": "apps/web/src/app/lp-template-shot/[slug]/page.tsx",
+      "sha256": "b99e79d12f84688db5abe326d3777bf2bcc2eb96508731ade5dfd7c6ae30a0b9"
+    },
+    {
+      "file": "apps/web/src/app/p/preview/[token]/page.tsx",
+      "sha256": "afbd9a1b9e4737ccf6441f5ddc1ba7f06a98425b3d1aee2f83a0c929c636cd50"
+    },
+    {
+      "file": "apps/web/src/components/admin/credit-history-dialog.tsx",
+      "sha256": "fe592669fb241859f8f49ae620c149b1eb30fe821366d0d48be1be072d6a09e1"
+    },
+    {
+      "file": "apps/web/src/components/affiliate/affiliate-dashboard.tsx",
+      "sha256": "78e51860ddea4130d6593ae97e7d35551a1b57ed7efec6e9dd7a7c18f53a9e4b"
+    },
+    {
+      "file": "apps/web/src/components/affiliate/affiliate-ref-capture.tsx",
+      "sha256": "72cb14fef4da6eed1b2305c599f7968d9ef2646177ad13967facf7794c9edace"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/ads-filters.tsx",
+      "sha256": "a6cf2fb813efc315b0f902500b164901a15bb2781e4ffde2102d444c314e4edf"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/ads-format.ts",
+      "sha256": "659340e204d3c6ef6855c7269b7c4e88ff67c3561e190f1d8334947e9f3c763e"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/ai-ads-manager-page.tsx",
+      "sha256": "315d5056c3bcdd9dc4766d07778e381c1bccaf368d6d2dcff628913b9383ca8d"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/google-ads-autopilot.tsx",
+      "sha256": "7941de81e794986a59c0620f7ae998de90207356007e0d12aea408ff1666aae2"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/google-ads-campaign-builder.tsx",
+      "sha256": "e5dd2a89ab8bb74a53303342183d2c6f19327ab12c9accc53677aedd9a239af3"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/tabs/ai-tab.tsx",
+      "sha256": "5b7db21a99d907dc638391a08ecfbf0bd8b82ec97687429af7e0dacf1ed0a789"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/tabs/connections-tab.tsx",
+      "sha256": "127cf183300ef52524dc1a2373eebcc3674dcdf9b1e1d7779172f786ae5e97c5"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/tabs/overview-tab.tsx",
+      "sha256": "013d748e29ca9f72a9e62e2d10e5f8a297a8195c2fc98bbe31864ca6deffdf06"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/tabs/performance-tab.tsx",
+      "sha256": "9e791147213f0867616e4530c823494aa9f633c3b4777b59e03385f9c88a28d7"
+    },
+    {
+      "file": "apps/web/src/components/ai-ads-manager/tabs/settings-tab.tsx",
+      "sha256": "40a2c3372bddbc059092be8436c031a2e142375f787c91153d78f46ca18c6a71"
+    },
+    {
+      "file": "apps/web/src/components/assistant/assistant-widget.tsx",
+      "sha256": "a966043ba25cf16d939633a3c1f0a92494d52dad8613eb75efb163597ae97f05"
+    },
+    {
+      "file": "apps/web/src/components/auth/google-sign-in-button.tsx",
+      "sha256": "e39b607d71eebdd91b88399edf192cb797f61b92041eb66a2bda76103b7c6e5c"
+    },
+    {
+      "file": "apps/web/src/components/automation/bulk-campaign-panel.tsx",
+      "sha256": "41533a4cd4078a992768d715c1f5dd0a09076bbd86f63f3988e753028b885fe7"
+    },
+    {
+      "file": "apps/web/src/components/automation/campaign-dashboard-dialog.tsx",
+      "sha256": "6031fe03f248c79bbf399f21b3604404036c1969ea347190dc191aca03801b16"
+    },
+    {
+      "file": "apps/web/src/components/automation/channel-connections-panel.tsx",
+      "sha256": "26782594a8fbba82f76018a2f583c765f4bd1c403d1da020621e6251909a7a07"
+    },
+    {
+      "file": "apps/web/src/components/automation/flow-form-dialog.tsx",
+      "sha256": "9ac1c136eb473372446e1ad30fb6567f1e8e85c75cc0af32bc22bbebbd08adb8"
+    },
+    {
+      "file": "apps/web/src/components/business-goals/ad-goal-panel.tsx",
+      "sha256": "b628cd86a1adf2fd1b176275d8e86ad22ecdbeb9ec7aebfae934f4cc2e19191d"
+    },
+    {
+      "file": "apps/web/src/components/business-goals/business-goal-form.tsx",
+      "sha256": "326940f302af7cd7d5d5f9f073a6bfd89886a6184867490384c23f5fe7946159"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/ad-url-analyze-panel.tsx",
+      "sha256": "289b32ddd0e086e0d8f4fc1df3c76a6d5d6365ac83f49be7e01d2564a350bc33"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/advanced-article-content.tsx",
+      "sha256": "c317f7e4b0128d41905e8d85585ed7db5e04bafaac41377d2b90a983175347cb"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/ai-suggest-textarea-field.tsx",
+      "sha256": "55219b379292e723210bf4dfd70272c6ef8d922c67b97f02d42f44c6e6dfda9f"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/facebook-policy/check-content-ads-drawer.tsx",
+      "sha256": "8184a61b41706b60a1fe97146fcef023a953bb3d6d5bcd991dd74a1cff67b876"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/facebook-policy/check-content-ads-panel.tsx",
+      "sha256": "72bb00fdca66a2ccfc03ed261d65700af27bdfc1512b08acafc72598adf86ee6"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/facebook-post-content.tsx",
+      "sha256": "5f95ce17a0a1d9e8037b77a145d7bc5f7900c13bb8aa542e84b8ccde79554895"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/industry-picker.tsx",
+      "sha256": "a6cf2fb813efc315b0f902500b164901a15bb2781e4ffde2102d444c314e4edf"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/personal-opinion-form.tsx",
+      "sha256": "8642ada504e037359936fd875842fbb19b549c379ba695ea416406f4d344de82"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+      "sha256": "fb8858c29a119eab992fa3e93164d0da439a57484da789ce7faf6c6a4b8bbbea"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/preset-or-custom-field.tsx",
+      "sha256": "b5ded1f6a1fdec211f18c091db0eff4906acb199cba21c72a38cdae4f7f40852"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/regulated-industry-banner.tsx",
+      "sha256": "a6cf2fb813efc315b0f902500b164901a15bb2781e4ffde2102d444c314e4edf"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/teleprompter-dialog.tsx",
+      "sha256": "a6cf2fb813efc315b0f902500b164901a15bb2781e4ffde2102d444c314e4edf"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/video-transcription/video-transcription-studio.tsx",
+      "sha256": "3e736e8104ba57ad01527b160220fb5c3de48d3a8b1973c35bf83c499f1d3ba7"
+    },
+    {
+      "file": "apps/web/src/components/crm/lead-detail-drawer.tsx",
+      "sha256": "90d5e63f0049ea3a02a5f4edcb212e8d9bbbddc5941f9b107a96c56fc4095d77"
+    },
+    {
+      "file": "apps/web/src/components/crm/lead-kanban.tsx",
+      "sha256": "0e0d03bead3dcfaec5057863e49df0399c3a7e7b8d232ab2028f6a3e1bb38d44"
+    },
+    {
+      "file": "apps/web/src/components/email-marketing/audience-tab.tsx",
+      "sha256": "7c6651f3fdce6389ec75fea6e91f3c2d55764962c9e1641d09b4457acc61b7e8"
+    },
+    {
+      "file": "apps/web/src/components/email-marketing/automations-tab.tsx",
+      "sha256": "4dd1999bb01450fbca7867e6a648878ebdd1b22fab7f14a867dcbff3bd1d997f"
+    },
+    {
+      "file": "apps/web/src/components/email-marketing/campaign-dashboard-sheet.tsx",
+      "sha256": "cea94be600e55cbd7a8e9d6a65f59896481c63ab633b0ef3ff54e00c8e1321a7"
+    },
+    {
+      "file": "apps/web/src/components/email-marketing/campaign-wizard.tsx",
+      "sha256": "74b67e73a7f88338ebb9d9b7553c1ef20920f480dc5578728fef96b8210384c2"
+    },
+    {
+      "file": "apps/web/src/components/email-marketing/campaigns-tab.tsx",
+      "sha256": "2c64e4b565a9df5cecf504e515da0b81d6275cd83a8c3664c1c5a76acdc12635"
+    },
+    {
+      "file": "apps/web/src/components/email-marketing/overview-tab.tsx",
+      "sha256": "f62f05cc7175909f24e1ef6f728921d33b0dae696ace96d9aa5ece81bf29452c"
+    },
+    {
+      "file": "apps/web/src/components/email-marketing/reports-tab.tsx",
+      "sha256": "84c896828524d8c0322b2ee6a3412fcbfcb09805662cbb65a14f731158905bc8"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-advanced-lifecycle.tsx",
+      "sha256": "b49cb3cfba2fff5a11b16e0883ddcdbaa9945ff0cc153d117c93a658331e45d4"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-advanced-section.tsx",
+      "sha256": "cd2606b8d1c32773dcfbfb92ad688fe0e826273ca5765b68cd68f9049f8c77be"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-analytics-dashboard.tsx",
+      "sha256": "38b234db4d29fd8de6d198e2496e8fc2298fc0260d9730f7ab7d3eaa5b7ba786"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-blocking-alert.tsx",
+      "sha256": "f60b0c3fc360c5854806454c21a2b5570c4fd291818acbfd2be25d13919e8930"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-canvas-panel.tsx",
+      "sha256": "25a1da0a4648d21b8c782eaf179a1ffab618b7f25f7483ad04f404c40d28a54e"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-consultant-panel.tsx",
+      "sha256": "5bac653fbde34bc7125bc262f5beb1866d9700014ab919e18da781facfd2bd9f"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-inline-editable.tsx",
+      "sha256": "e0b3b0bbf2dc981b97c353d82d5a2571f84924b2c40af0101ffd9a611e3cfb2a"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-journey-panel.tsx",
+      "sha256": "c4ad59ab02534f68f55837927886f52cc78e976a941925d4a3b4bcb397e8cfbd"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-lead-dashboard.tsx",
+      "sha256": "bd4d20425b81d1c37e769a891808b211ec116392a3cdc285528346f3a25ca2a9"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-lifecycle-bar.tsx",
+      "sha256": "1d6d7edf4d593d5f47eabe68b4c863d8007a117812ae73862684b0dcaa61b381"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-mine-card.tsx",
+      "sha256": "7a817e9c89e03ff077f373d3aee3c345a57f74111c00eab354afbd9b5907edd9"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-mine-panel.tsx",
+      "sha256": "0b486bfe94ac1f109cdcf6f93529f326bce2dd80268d443e97b5d74370482230"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-public-form-view.tsx",
+      "sha256": "c8e3c6f00308d7ab1c63be1ad054e672e8e4eeddc4f9879f6453f5e87504585d"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-scoring-panel.tsx",
+      "sha256": "5e422f4933a44abe358b16f41d458dbec8041a2a3dfe40cf232877644338f086"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-template-gallery.tsx",
+      "sha256": "68e53a1de778a69b9b9b51b4aed0b7cf3046413018500f3f1e81aad97f1718ce"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-test-dialog.tsx",
+      "sha256": "6930c4ea5a896f1040a2ec99f4c7946537fa793481b03d96fb0c81c6dacf0cc0"
+    },
+    {
+      "file": "apps/web/src/components/funnel/funnel-validator-panel.tsx",
+      "sha256": "466b4b4194d9863b2ae48037e24bb5aac62ff4f4339e95eea23b71bfb4dae0b7"
+    },
+    {
+      "file": "apps/web/src/components/knowledge-base/knowledge-base-page.tsx",
+      "sha256": "02f39420b618b467b4e99673b520802b1e01c14633a9f21806a89496fb41f50d"
+    },
+    {
+      "file": "apps/web/src/components/knowledge-base/knowledge-markdown-editor.tsx",
+      "sha256": "46f9454e09dcadb3c8a32e5d9c7da797554f40faeee65218576a27181515f8c3"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/agency-portfolio-client.ts",
+      "sha256": "79bd54dc74e14a6f733d437a2ccfcb3f08bc0f7ff6079c4f26bc8a93cb123673"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/json-ld-script.tsx",
+      "sha256": "c23143acae8bbb96de5b69606cde7a134e35d5784bc80fe6db36a5c449489dc9"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+      "sha256": "0ee1c03eabe8060e5b38190c8d4fae2dd8c973b96d4254d37f43071643d4bfba"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx",
+      "sha256": "bf07994f9cf48cd233eec504383ea60e677c0cad22b12d039eca734e2376310c"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-ai-menu.tsx",
+      "sha256": "758f7083bd39ddd16ebec9ab7f9815e91e409779fda527c93a4f0a7fad9cf0b4"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-blank-starter-block.tsx",
+      "sha256": "2eb5f0998a9fa73f39abef72d67d0a78e4ef602970afc024df7a6e34a33b37f0"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-block-design-style.ts",
+      "sha256": "d5625bdc70093bf1ecadfb1495217442d54e95405e09be5255c9309d628d6345"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-box-presets.tsx",
+      "sha256": "ac6823be59d0e743bd31bd89488128a8c43fa6ef92c435cfa994f9b6a7d84186"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-builder-sidebar.tsx",
+      "sha256": "9fddf83b849ebc39bdf6e7697f340e7c03112c1e926aeea906ac775db6b6a52e"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-builder-toolbar.tsx",
+      "sha256": "da1476d6dd563938cee163a3a1944f951cdaff83fc86d8c976262430e5ce9ecc"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-button-inspector.tsx",
+      "sha256": "d4e1815316bcdd06859295463e4937c4d7b5fcaf4d7f4556d6e5010ca5e6c595"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-button-library-modal.tsx",
+      "sha256": "c45636c00371c89f9bdbadfbd7857532354e569edc7c7824b476fa6cb6653e65"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-button-presets.tsx",
+      "sha256": "1ef22db7a144e94a49974bb068cb95b72aafa9f1c007bb9eb52a54aec80e23a3"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-canvas-context-menu.tsx",
+      "sha256": "86487f3b10a360a209ab20b47f983f5a9f8a803e09d27435fe17796627d63072"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-canvas-selection.ts",
+      "sha256": "10b8983f12473cbe214120664bba9951e473bba5e58285d4fbe9952eab18a001"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-chart-presets.tsx",
+      "sha256": "d8a1f71459fcd94c32fa7b4b61f03dbbc35af989cbdc906bff648d1bd98b61e5"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-chatbot-inspector.tsx",
+      "sha256": "3c071ce5a8e444dce3df15f236fd6b5c245d61879cdf31189123820fc24a2d5e"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-chatbot-widget.tsx",
+      "sha256": "6d712a8378d12d093b193053d4320d242cddaf7737884c2832f23aabd8e17803"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-color-picker-popover.tsx",
+      "sha256": "76b863563ecd8b5c651c7bb7f843987ccc62ab4ca79eac09480cbc77a6426bfd"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-countdown-launch.tsx",
+      "sha256": "047238e69d791f840e66eeb5d1bc7466c75747b59036a66c162810af87055dcf"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-countdown-library.tsx",
+      "sha256": "d6f0e9138471c3532da86723e02414090b526b9c5ded572c0a4203efa5afcff3"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-countdown.tsx",
+      "sha256": "dd6edd3227f5b0fce128cded2411a079720a692be867862febdcacb97a01d098"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-device-frame.tsx",
+      "sha256": "ffa7539d444f8507032c5c386664da55c9076e15fbb0b4914b3781a495b6802f"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-element-library-modal.tsx",
+      "sha256": "dca4eb1bb0c5f9fdc16d2477e509e1e1aa0a552f6d34a785814907eb70184da2"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-fixed-header.tsx",
+      "sha256": "493a16d69b5cce5229ead53f5255b689cf755861c0101c430594e362876fe0f9"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-form-library-catalog.ts",
+      "sha256": "c90d5819338890f8c351dd4b6867b50b1ad373f638d38bbb2028baf6a8663d3a"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-form-library-modal.tsx",
+      "sha256": "ac3ae36c5f04ad44c688021d585d3a6cf869c065149c657e315a1790f0a2acd8"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-form-presets.tsx",
+      "sha256": "42dc2762ff76dd3298c9777b8b3dffcc8e3fb2a99a9c5d7c12a2508a0e7d8524"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-form-theme-panel.tsx",
+      "sha256": "361777387f066f25dac61ec687763a6dee42a2345e16689012df1e637cb7eb2d"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-free-drag.tsx",
+      "sha256": "2760240e6a64bcc7bd39880544e111c58720a6fb336e46f03ad128edf977cd79"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-gradient-fill-fields.tsx",
+      "sha256": "d2eaa618e90fd4b3528931ccf41e43c452e4dd2a0f77c29e26a03006ba37cda1"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-graphics-icons.tsx",
+      "sha256": "731cc1311f6c774f569daadbc5a0f4842741f06cfbe5cb737ab7cc40d9c0d8a5"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-header-menu-inspector.tsx",
+      "sha256": "2855c071170852b7ec90ffeee882fe777cf2ae34538ce6c25a69d905a0e31a27"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-header-navigation.tsx",
+      "sha256": "3688b25e594c3fd98ead77ee34aced7ffb598b2a3e28b4d60c0929fc01020d27"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-html-document.tsx",
+      "sha256": "e3975736ab7b601f7577ae919935f0f3cf9ee8646012a4e2f9f977ef8656af6b"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-html-inspector.tsx",
+      "sha256": "be7dd1f8e411a5f7790a490f4a144951ad41acf7fa2459fe243eea32ae5f16fe"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-html-isolate.ts",
+      "sha256": "4ca0566fbeea4de5dcae95a9d947fc74cda6a51c44761d5a8ff6ad3a9f41e5fa"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-html-nodes.ts",
+      "sha256": "402749910b69c6e92a3857463e5c0e6b53b715a23f2a41132efc78ce5d6570de"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-icon-inspector.tsx",
+      "sha256": "dd61e9933199739ee0a794f1642d304e8d32438cbbd5381d56f17ca140b9ec35"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-icon-symbol-presets.tsx",
+      "sha256": "224b532f25759987b9cea3af8016e57c049c6ddccfe7b56525890a5b24156dd1"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-image-field.tsx",
+      "sha256": "b205e62a139e3e295b604a9b55ee4e9b53c4d3c4fb165c5b04846791878e08e0"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-industry-extras.tsx",
+      "sha256": "ea05bde9074ee36d1550dec8866f6ae0c15648d2b200f84a5eb97f9dfcb055bf"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-industry-image.tsx",
+      "sha256": "f914fbb7f3e269ab41cdfa13eea4c48df9d932d53d1e076f63651152f78a4a37"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-inline-ai-field.tsx",
+      "sha256": "e80580801532e660ff8f856eff49574b21b8757c8040579ed876036121eeefc2"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-inspector-context.ts",
+      "sha256": "f152f0c7c1854af12e5e473a8b5176e119938b9da772d13c80879db083c208ba"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-inspector-design-tab.tsx",
+      "sha256": "0f1da1b28f0b2b3e50be290c2f457d620de816a1c1d6346cff795507339fb36d"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-inspector-element-actions.tsx",
+      "sha256": "864a19f6586897d69e3ed6ab48c7a0d4d4a63e1d6892457d0c7a036eb9260eae"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-inspector-global-design.tsx",
+      "sha256": "5ac11cc5907cd0cc4b8081f40c39b7d3278614b8ea0578fabb6b494d3a7c1449"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-inspector-responsive.tsx",
+      "sha256": "6322d70ad1ba679ab1d19f7be674f86d83059f02dbba293af5caa9ac3f83ada3"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-inspector-text-content.tsx",
+      "sha256": "3141dccea488d872fd788b6e7b3687b01f2ad34ca56b7835ada6ee0f243ad5da"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-inspector-ui.tsx",
+      "sha256": "0d358e9a433847b4d1d934049057f41d344048eb278ff068ed3c06ca5efb68d0"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-lead-form-fields-inspector.tsx",
+      "sha256": "b641ec7d5d1c5ee97072f5e2cc5ae881991eff4eabe7590923d9d7196ab15b19"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-legacy-css-scope.ts",
+      "sha256": "e3c1d707acd21164cc15ba3d1977c480b02120b97f059e21408288d1fd585719"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-local-service-blocks.tsx",
+      "sha256": "900178c33646123b6e0bec014ecb1b598b4ec31c23cd9b8a5466495453234f6a"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-media-modal.tsx",
+      "sha256": "e4528c7d405d27517f658ba3fd6c74cd0088b3b134d5c5d974aa6dc0931aaee4"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-mobile-consult-cta.tsx",
+      "sha256": "e4d11c892fe538ebc2c2f6bfce4f3cd1f1d096da6eac50dbb35820c435ff9ed5"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-motion-panel.tsx",
+      "sha256": "6ebc09387866a7f4969a4c659319745e111d4aec3e5e446db48082793b739996"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-motion-runtime.ts",
+      "sha256": "539c4792876fe639ca48493879ba0218b348d2b7f19ed5b311a84091ca11da3b"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-name-translator.ts",
+      "sha256": "eb94bb9a26e7e7ab2c0f2b3a6dd69394062e395fac95cea62bbd18fd4eab23ae"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-no-overlap.ts",
+      "sha256": "ba7750fc6378b7a069d95980a1ea03db4b3259d5796886567909c61f986b809d"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-preview-viewport.tsx",
+      "sha256": "74bd7d320d7618c6e8867d9175e8068fef34910320f27e3acd609cc28466a233"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-price-comparison.tsx",
+      "sha256": "27bdc663be5d24f8d9659c3f99f9886e0dffddbb6675d6889d44f067a021d2a1"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-publish-dialog.tsx",
+      "sha256": "f458251f8c8c9aa83337254108a895cc09c2f00a7556a56d12b4d7822a73971b"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-readable-colors.ts",
+      "sha256": "cdbf296ee5c84c75b06d09af0fee954429ffbfef9a29f8d0d8fbfa41de3e561d"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-registration-layout.ts",
+      "sha256": "c8bc1a45cf881eab440947e127a3855ebb5a81835ec6fb0868202f0926c99b68"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-render-overlap-guard.tsx",
+      "sha256": "7e6bfe83367af9341070bd2503c69eae740aafc3b09b90bdb5555f3d198a445a"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-restaurant-blocks.tsx",
+      "sha256": "2c3067b0d6ec7f7e10da9df5cd5aeda05364bcc83e15e28be88295da79041222"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-background-toolbar.tsx",
+      "sha256": "bb9951188dfbbc2cef868a27ed0022e52f65dafb2a518a37b0129a1d789502bd"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+      "sha256": "e3bd397d4e9e0a37b99127a5701d97ef6699779f0f2e6e5c4e2c6b52d6b1d877"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-library-catalog.ts",
+      "sha256": "41132df46ff82a15db44c01c3268b2ac6da3caae174f1da484300fde304d4149"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-library-modal.tsx",
+      "sha256": "8dc1e3fbf158b51944f9f64d7930da363afe1f1bfd0179d111dc2cea3315e645"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-library-preview.tsx",
+      "sha256": "63bf0542a2af3e910b42612e27e6f5bc4744c900bb85891f3e6cea71bf4e599b"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-library-thumbs.tsx",
+      "sha256": "a24fa553a3ca040a79bbdc4ab23424990c388587d46971cbd9f9fb42754e2877"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-row-move.ts",
+      "sha256": "ef5e7f8d9cb2af85a2358eec0e060607f930d2ebd0a5fd68ed4506224d85c4fe"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-settings-panel.tsx",
+      "sha256": "84d694864a9b575b12493f07a5a5877eefb15003dead0f5b18e8dd78f52aca6d"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-settings.ts",
+      "sha256": "0b700d01234f14f137af316888882dee0a3a627a351d8f3dc4c9cb55ab9cb714"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-surface.ts",
+      "sha256": "c673b9582a187d59ab3ebf09d4facde26337144b7cd9405f57e118e8139e0f71"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-shape-silhouettes.tsx",
+      "sha256": "4e0eee4d7f90d980f64e6313df9fa46b52d28ab6073b9887d3f289299b093ce6"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-sidebar-dnd.ts",
+      "sha256": "a6de77c3677e2f4fe0571da4e38be8c1923224160de8058e94c62a82eac16a73"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-sidebar-drop-indicator.tsx",
+      "sha256": "c09ef9e4f0d2e8f75f360f1a0bd4bf34e11c2ae0d59d730bc7280b84f82a152a"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-template-bulk-upload-client.ts",
+      "sha256": "d4f8f14ed4a31d9fd656700dee146df44214f7112a9f4f87c88282ac48fa7315"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx",
+      "sha256": "a407a604da1b6f280b9d38f5830a7d838c050c602c1905d3615bfa019d9742d3"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-text-quick-panel.tsx",
+      "sha256": "20f5a66b7fe246c9e7ea68037357c3e2a0be3d2e9eb42ffeed337e37f402ef2d"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-theme-switcher.tsx",
+      "sha256": "1c6f24ac8c23ae0b213eef92ec449bf7e54e8a865b8df72b5f3a44d01c101612"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-version-history.tsx",
+      "sha256": "c51b3a10db0549a22496926a0afe49b16960cacab5e7298736e230b41bb7f889"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-website-blocks.tsx",
+      "sha256": "74ed9264242b13072a45431c87fd87c5c42e592b20433c4c4955a79c0d4f697b"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/lead-form-crm-inspector.tsx",
+      "sha256": "d8bc52f9691839505b0298522e7280d8437734420985d66bbab4da205ea773de"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/revalidate-public-landing-page.ts",
+      "sha256": "94046928bbb0ad8dc1b790614ee95050344e14b7ea334772437bbf0af2af1682"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/template-hover-preview.tsx",
+      "sha256": "e723dec929935fe2b1c43353e0368cf44b3dc4dad554ba22a550b7f736b7c461"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/template-imac-preview-frame.tsx",
+      "sha256": "73cbefdcbf927c0f41cd9e23bc9f9bb2f0f28a89f226010b764c70f426586fdd"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/template-live-card-preview.tsx",
+      "sha256": "c43eafc53914d0a2bfa06445b5fe900b0d30c24b8a3bbd1408a1bc77860522bb"
+    },
+    {
+      "file": "apps/web/src/components/layout/account-menu.tsx",
+      "sha256": "a6cf2fb813efc315b0f902500b164901a15bb2781e4ffde2102d444c314e4edf"
+    },
+    {
+      "file": "apps/web/src/components/layout/header-subscription-chips.tsx",
+      "sha256": "a4f2a93c38fb197ba9ca05a07da9d1546dca558896f1831864be44223dfaffb6"
+    },
+    {
+      "file": "apps/web/src/components/layout/messages-header-icon.tsx",
+      "sha256": "17b845a9091e3eae27bcc70ff9b642cd63171434a0fcc8cc0cf92e39da13fad6"
+    },
+    {
+      "file": "apps/web/src/components/marketing-autopilot/autopilot-brief-form.tsx",
+      "sha256": "91e475953ba6f1ff87ae8b7da2a29d7b3522693ba2a41151cda65d3be2fbbbf1"
+    },
+    {
+      "file": "apps/web/src/components/marketing-autopilot/budget-scenario-panel.tsx",
+      "sha256": "d6cab3dd4e96abd69edb264baa3fc43caabd30c388a0a136cf567de3bae26f73"
+    },
+    {
+      "file": "apps/web/src/components/marketing-autopilot/content-draft-panel.tsx",
+      "sha256": "3a48463ae4e3cf1c9e97ec61e1cbcba6126bfb0a5f1948a9b71e66fbb4e91a3c"
+    },
+    {
+      "file": "apps/web/src/components/marketing-autopilot/project-history-panel.tsx",
+      "sha256": "08e2cc09bd1a36757d551fa34fee49821496e1334c770be1b3f81b418e1d621e"
+    },
+    {
+      "file": "apps/web/src/components/marketing-autopilot/project-history-toolbar.tsx",
+      "sha256": "c7e1e202fa0a9c31ced140e5ea41a7a173ca86eda82e6cb6932398f43c11a723"
+    },
+    {
+      "file": "apps/web/src/components/module-hub/module-hub-route.tsx",
+      "sha256": "6a1ce49f612da1eddb1ed27a966e6b3456078b5c4c0655b0d132b7db5281d6d2"
+    },
+    {
+      "file": "apps/web/src/components/sales/product-detail-dialog.tsx",
+      "sha256": "5d3f4c4da576695e6faec9e5a5c989ccd6a36c970889b17dd18275383b45222c"
+    },
+    {
+      "file": "apps/web/src/components/sales/product-import-dialog.tsx",
+      "sha256": "e72cdafe3adc9147381eb2cec980ac28d433cce5b8c90c7125eeca7d78e9aae8"
+    },
+    {
+      "file": "apps/web/src/components/sales/product-picker.tsx",
+      "sha256": "62532749ec8a59dff44cc34cacbad32e9f446715492d3a04f7c1f3599c99139f"
+    },
+    {
+      "file": "apps/web/src/components/sales/sales-order-form-dialog.tsx",
+      "sha256": "9c084e26f20bb5977170c743e36e5edc5d61f74ed5d35423c2bcebdd96fc84a0"
+    },
+    {
+      "file": "apps/web/src/components/sales/sales-print-document.tsx",
+      "sha256": "2100c74f1910c252e3469798d0a945a9de623c4db221410b43d37f7c21531ce2"
+    },
+    {
+      "file": "apps/web/src/components/sales/sales-return-dialog.tsx",
+      "sha256": "11a200a3a40171e4b827fe834ced51b0e2d3016c4ba564be012fea9855b04450"
+    },
+    {
+      "file": "apps/web/src/components/settings/settings-assignment-panel.tsx",
+      "sha256": "0728f9d26b5bafca9726316167b67e54645c04f14eff6ff849f9ffa4e9e30ee9"
+    },
+    {
+      "file": "apps/web/src/components/settings/settings-language-panel.tsx",
+      "sha256": "8286db4b16208b77707d017f8c93d725a6c0226d0aca9df4eb93c1ab4f6a0b36"
+    },
+    {
+      "file": "apps/web/src/components/settings/zalo-oa-connections-panel.tsx",
+      "sha256": "71d581888fe5da86e402a8281154f2076d87dc5a6086ba13a196eede2f6f7a38"
+    },
+    {
+      "file": "apps/web/src/components/shared/page-state.tsx",
+      "sha256": "0e12d2557ec0283fe5208a81d8d0efa41c3bfe90cac29179b98a1ebf441e475c"
+    },
+    {
+      "file": "apps/web/src/components/shared/stat-card.tsx",
+      "sha256": "31c8ac8685bcf7b26f2a9a45dac7a8af9b8406cd963a0aa3d8c404d95bdf378a"
+    },
+    {
+      "file": "apps/web/src/components/teleprompter/teleprompter-recordings-library.tsx",
+      "sha256": "3b4653beec90f6c6771c1baacdf971bf4bdde3c93534c9b89d479d3a97b00723"
+    },
+    {
+      "file": "apps/web/src/components/teleprompter/teleprompter-studio.tsx",
+      "sha256": "4dde2d799be3f44ea1f216c744247c02ba1e938e82bb089e362226dfb3c52ee6"
+    },
+    {
+      "file": "apps/web/src/components/ui/dialog.tsx",
+      "sha256": "0ea9a65b675d8c74f60dbf7486aefe6c643f0109dd3c3cc91b3d19c6697e0a8f"
+    },
+    {
+      "file": "apps/web/src/components/work-management/work-ai-panel.tsx",
+      "sha256": "59366aa153c76f74066f20e2df7e8212026836921b915b79bec8020f11c162df"
+    },
+    {
+      "file": "apps/web/src/components/work-management/work-automation-panel.tsx",
+      "sha256": "8e5c9f197a4e34289876af14ac4ab5bc883f285a5cbb1f88689a49cbefef1e55"
+    },
+    {
+      "file": "apps/web/src/components/work-management/work-employee-picker.tsx",
+      "sha256": "d5bf1036b8d02f96297342358570ec5eda0fb9127c7922e94900b83ab8d839b0"
+    },
+    {
+      "file": "apps/web/src/components/work-management/work-project-settings-dialog.tsx",
+      "sha256": "b86965d074297d62c9d72671d7a34e82c7164b3642b15bb08e1e5d1991fcb506"
+    },
+    {
+      "file": "apps/web/src/components/work-management/work-task-board-card.tsx",
+      "sha256": "35327b2796f8d9bd8fb8ad251260c9ad8cfe5a07098799a1a539e630735a221d"
+    },
+    {
+      "file": "apps/web/src/components/work-management/work-task-collab.tsx",
+      "sha256": "a0ebf4289771023f8590716c05913b523f30180ca37473fd7588ebcdb542615c"
+    },
+    {
+      "file": "apps/web/src/components/work-management/work-task-detail-modal.tsx",
+      "sha256": "bfd5ccda889ad09575daa152a501ded2e91cf7be50e048f0b91e2a1a0ec5d162"
+    },
+    {
+      "file": "apps/web/src/components/work-management/work-task-lifecycle-panel.tsx",
+      "sha256": "e752695a0b641cc0b270ea36f98ff0e786d1fc5cbe9c58cb023aff9d1178c20c"
+    },
+    {
+      "file": "apps/web/src/components/work-management/work-task-time-panel.tsx",
+      "sha256": "9a049e8fe3757dc2d47ddb4df5ab685fca4963454f0f87ff4017c92c43938429"
+    },
+    {
+      "file": "apps/web/src/components/zalo-marketing/campaign-wizard.tsx",
+      "sha256": "2eaf921ff0db4c8613e81f1d38253cfce8b00ce0f7090f72ac34d2faf76ac6ac"
+    },
+    {
+      "file": "apps/web/src/components/zalo-marketing/campaigns-tab.tsx",
+      "sha256": "77a3d8018b87b27cd3d28bb768c8ad4d83cc136116c084b466020d95fc157be9"
+    },
+    {
+      "file": "apps/web/src/components/zalo-marketing/mode-tab.tsx",
+      "sha256": "2301143136424897f043dbc87223c70841791500a0d60623590a61c74b26830b"
+    },
+    {
+      "file": "apps/web/src/components/zalo-marketing/oa-tab.tsx",
+      "sha256": "552e889c7c936b17f50d3f2a0e29deb1e2e077b3918b021be93d1790312afa16"
+    },
+    {
+      "file": "apps/web/src/components/zalo-marketing/reports-tab.tsx",
+      "sha256": "64b3dad5e2a2a0cdcfb2f1998a44b97993e45856d8dbca5af4ce265c46e00f4f"
+    },
+    {
+      "file": "apps/web/src/components/zalo-marketing/templates-tab.tsx",
+      "sha256": "8392e74e10b936d51bd4265ed5a15c47282f6893689992a5f086948a6f02477e"
+    },
+    {
+      "file": "apps/web/src/config/nav-i18n.ts",
+      "sha256": "238ff835a9b5bc29c02091a15a427426dd0d965c345d46519f245d68fc169c0b"
+    },
+    {
+      "file": "apps/web/src/hooks/use-ad-url-analyze.ts",
+      "sha256": "35dd17b4608d1fd8086b3a579e4ca877b65f56d91dbf0ad81f9554d083a11544"
+    },
+    {
+      "file": "apps/web/src/hooks/use-affiliate.ts",
+      "sha256": "7e52c4b418fef90236a31f7849c232a8bb19e8b072956de6467dff6322a03d22"
+    },
+    {
+      "file": "apps/web/src/hooks/use-billing.ts",
+      "sha256": "7af4648fad1f26458dd5a835727fb7f83239de800deac3cb9f03505e509bee68"
+    },
+    {
+      "file": "apps/web/src/hooks/use-channel-connections.ts",
+      "sha256": "e17ea7edf713725a64ee3061c840c811d938705e8987bd39670238966a8c81a0"
+    },
+    {
+      "file": "apps/web/src/hooks/use-content-industries.ts",
+      "sha256": "e335a70866caaba651636b86c9353ab02952c50726bf61435d5574520f0ced5d"
+    },
+    {
+      "file": "apps/web/src/hooks/use-content-marketing.ts",
+      "sha256": "42719fc758ef20fc581418a07be79136c9849bbc027e2e933f1d34a5416dbd33"
+    },
+    {
+      "file": "apps/web/src/hooks/use-credit.ts",
+      "sha256": "6bee8ae1b898d3f06127a3c1feca36d1533d5de18cb5a6cfdec353c48836b4b7"
+    },
+    {
+      "file": "apps/web/src/hooks/use-crm.ts",
+      "sha256": "66bd3dfed828ca62562362a42ade207bb49017a5d767567d320b270a5c5c5fa1"
+    },
+    {
+      "file": "apps/web/src/hooks/use-dashboard.ts",
+      "sha256": "47a131fa3ebfa73cb3b07666b2e379faedd882936a5346578162bb0868279273"
+    },
+    {
+      "file": "apps/web/src/hooks/use-finance.ts",
+      "sha256": "f4a130730f899eeebc3f7f49621bff9ec0b4bc3d40ddd826503c5b13cd5b076c"
+    },
+    {
+      "file": "apps/web/src/hooks/use-funnel-consultant.ts",
+      "sha256": "1f725a5862398deea4189051fa99217082c46bfb45b87097139eb05a8ffd7b54"
+    },
+    {
+      "file": "apps/web/src/hooks/use-funnel-lifecycle.ts",
+      "sha256": "a5b18c539ac39ee40d623224950fe19f67c2a695b368bce50ecaf0100ffe8a1a"
+    },
+    {
+      "file": "apps/web/src/hooks/use-funnel.ts",
+      "sha256": "80837129cd87060144f249467749ccff814ca0cd0349e9a60f22ef3351b4002e"
+    },
+    {
+      "file": "apps/web/src/hooks/use-hrm-attendance.ts",
+      "sha256": "72b2860314f25fbb8563d24ab8e319dd01875270776da3935aed541ffdc2117b"
+    },
+    {
+      "file": "apps/web/src/hooks/use-hrm-shifts.ts",
+      "sha256": "f853bd98c2cfc1efca1410afc7b59347da6d54bc3daf16479b91ced36e58180a"
+    },
+    {
+      "file": "apps/web/src/hooks/use-hrm.ts",
+      "sha256": "90eb62c3ad7a988d731a3bceea41dcc106aa44fc070ce01b555592b3b3137ff6"
+    },
+    {
+      "file": "apps/web/src/hooks/use-marketing-autopilot.ts",
+      "sha256": "df7f4e19b456928efe751edf8e204db43e60b989d02370fd758cfe41ce897223"
+    },
+    {
+      "file": "apps/web/src/hooks/use-messaging-campaigns.ts",
+      "sha256": "f8c1c9a8f7c3bef0fcb6f0980b134968a4e0279c01982ceb060c9ceb48eac61e"
+    },
+    {
+      "file": "apps/web/src/hooks/use-messaging-identities.ts",
+      "sha256": "c69958ce6545bb2ce98ea403e1c0879c09d442fe4727b7a2658e7a0c312ad2db"
+    },
+    {
+      "file": "apps/web/src/hooks/use-platform-admin.ts",
+      "sha256": "4e43030187e59854728f65da684a70d892b8e7d46b41a5b981153c5b1d157cdc"
+    },
+    {
+      "file": "apps/web/src/hooks/use-sales.ts",
+      "sha256": "7d296519e005635ca3a21bb3d7369a12b043826b78efeeaa1e0e80837c62fcfa"
+    },
+    {
+      "file": "apps/web/src/hooks/use-subscription-display.ts",
+      "sha256": "91176e602a125f621e6db9b7be1975773d814718c0373c3311d208ed93f8852f"
+    },
+    {
+      "file": "apps/web/src/hooks/use-video-transcription.ts",
+      "sha256": "53f48503f9d4d8ebfb95e1c7a14aa623d20dc0ff80fb910b0dba0d5837061f6c"
+    },
+    {
+      "file": "apps/web/src/hooks/use-work-management.ts",
+      "sha256": "ce61a4a720d912821f396760cfd8f9c71ec45c0e5f07d329727c12f4c3f061f5"
+    },
+    {
+      "file": "apps/web/src/hooks/use-zalo-connections.ts",
+      "sha256": "cd66abbd5df1e80582954c80f322c08f3014907673aeebaadb028983af3dc084"
+    },
+    {
+      "file": "apps/web/src/hooks/use-zalo-marketing.ts",
+      "sha256": "2a4cc409866ad762b968e97a1736160049937afd552cec8d31211675151b441e"
+    },
+    {
+      "file": "apps/web/src/i18n/i18n-provider.tsx",
+      "sha256": "e462d887f0d0e57e54e6b3c2c867f125a068fd7eca44831fb8e2f41948ea0a03"
+    },
+    {
+      "file": "apps/web/src/i18n/index.ts",
+      "sha256": "54ee328d3b52c37f6f88028c3777960a1c0b49586ff8f09fd92d47713ecb8026"
+    },
+    {
+      "file": "apps/web/src/lib/ad-goal-calculator.ts",
+      "sha256": "de087014df8f4193b9e13890737924f7f9368b693710e3a57918a02a10ad3ad3"
+    },
+    {
+      "file": "apps/web/src/lib/ad-url-analyze-apply.ts",
+      "sha256": "7d59dd1316cde02a879250c8fcf49d76e0db544a5ad1b7ace21bb43e1c7fbd95"
+    },
+    {
+      "file": "apps/web/src/lib/advanced-field-suggest.ts",
+      "sha256": "40b1d5e2f720f60c03f8e6ef1d1d6630353a420569f35686a3a445b2fe958ebe"
+    },
+    {
+      "file": "apps/web/src/lib/api.ts",
+      "sha256": "0eb7e24fb6fc16e0e292dfb615ed513ab478570653480440ccdba0818cd66cab"
+    },
+    {
+      "file": "apps/web/src/lib/auth-coordinator.ts",
+      "sha256": "37583e92d699ae876102c8111af87638dd1800b0c95ecdaf83de7df336f88e69"
+    },
+    {
+      "file": "apps/web/src/lib/auth-session-policy.ts",
+      "sha256": "f84d5cc08965643327cf7bebb4f8fdeedffd2b82e2cc7ca1a233b02160a20979"
+    },
+    {
+      "file": "apps/web/src/lib/business-goal-form.ts",
+      "sha256": "8b0d808d883a00f3b452f0867012c6e0d657c10b1517dddb0dbfae4070857022"
+    },
+    {
+      "file": "apps/web/src/lib/business-goal-results.ts",
+      "sha256": "dfa1c8c6963de4b155cf43c5af99652399cbbfd7b596303400c88dd2e188f543"
+    },
+    {
+      "file": "apps/web/src/lib/facebook-policy-ui.ts",
+      "sha256": "d87300e2fba558998616c25f8cfcc62a58584b661b5eabc1c5b7549c59484034"
+    },
+    {
+      "file": "apps/web/src/lib/format-mutation-error.ts",
+      "sha256": "314d93c0f66a08067bf4136ed4d9641f3a36097a579cd2c122b777e296f909a6"
+    },
+    {
+      "file": "apps/web/src/lib/funnel-lifecycle-ui.ts",
+      "sha256": "9203e98783283e10951412b77a4451776da5bd2993edef5b5e830b645fcb0e87"
+    },
+    {
+      "file": "apps/web/src/lib/marketing-autopilot-labels.ts",
+      "sha256": "28cb30868f3a9350b0dadf57c480fda720df78773dedd9a3347f11f245d65bf5"
+    },
+    {
+      "file": "apps/web/src/lib/marketing-autopilot-suggestions.ts",
+      "sha256": "17a7bd4551886569de8e73705ff0898a16c37cfc7fd606574eeff15c3e707e16"
+    },
+    {
+      "file": "apps/web/src/lib/opinion-topic-themes.ts",
+      "sha256": "995a43744d5b343a04b03ad750c8eb522d532ef904081e3ad85a227205412e71"
+    },
+    {
+      "file": "apps/web/src/lib/safe-json-ld.ts",
+      "sha256": "e0440931e3939f49029b31ca5db365529544c557e7d2efbaf6a4f890c89df074"
+    },
+    {
+      "file": "apps/web/src/lib/sales-idempotency.ts",
+      "sha256": "cb7e07622b41e856285e5253ec3f7d6b3bb2cc1571378d0a136ffacb0ba246a6"
+    },
+    {
+      "file": "apps/web/src/lib/subscription-display-labels.ts",
+      "sha256": "3749af5045dcf44d60ab189a5a8c1bbe49ad9c0ce2b0df3b0bec8d9a682655ad"
+    },
+    {
+      "file": "apps/web/src/lib/teleprompter-bridge.ts",
+      "sha256": "ba71f19037f8110ceba22daf4e4e13118d2ce56563bd88ce4a1593c06eb6d0e5"
+    },
+    {
+      "file": "apps/web/src/lib/teleprompter-recording-api.ts",
+      "sha256": "4346b1d2b574ef074ee7dfcd53ce3407cb81f1c337aa415b917c293caf0d7620"
+    },
+    {
+      "file": "apps/web/src/lib/use-sales-idempotency-ref.ts",
+      "sha256": "54aff5536d9ba3fde0cd01e7e4b97c7e30787bfcb0e5c31b4b6b72f3a22577c1"
+    },
+    {
+      "file": "apps/web/src/lib/work-board-filters.ts",
+      "sha256": "673b6aa91d3cc5e02268a1e95a82f4ef96d526b621a94ee9afb5ab9bef24ade0"
+    },
+    {
+      "file": "apps/web/src/lib/work-task-detail.ts",
+      "sha256": "3c12bf438f79b0dd12d36ab01878b1f079341777c2c80e3ba4a0730c9d7a2ce2"
+    },
+    {
+      "file": "apps/web/src/types/ai-ads-manager.ts",
+      "sha256": "72a10c1c11dac3e7c2337c37de88e224f2fed2ff2945b543bb449fd9d862f174"
+    },
+    {
+      "file": "apps/web/src/types/content-marketing.ts",
+      "sha256": "68e63739f836212eba9b306eb8772375923e2f26534bb7e75d93384056bf41ac"
+    },
+    {
+      "file": "apps/web/src/types/funnel.ts",
+      "sha256": "6fc71ba045ecc8371296c41cead272e796e373fa0c0519a6bce8656801d325b3"
+    },
+    {
+      "file": "apps/web/src/types/sales-product-import.ts",
+      "sha256": "176a9090513c0346ce05947308efcba0d7ed6c5f5227455a1b58d8fad65c152a"
+    },
+    {
+      "file": "apps/web/src/types/sales.ts",
+      "sha256": "f0ef2cfabbaa7f596b24a8a04abcbc5fa9cb90fac00641fb87be537d3b5ca721"
+    },
+    {
+      "file": "apps/web/src/types/work-management.ts",
+      "sha256": "7ef3161613d0d70700e9ef0662df8ddb8f2beb2d5e756b26c367415f906fc3c9"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-ads-studio/studio.service.ts",
+      "sha256": "e0fb6fc9513909311e15046dc50cad21f3ee9d1b4662422f331cc488b2f0a0ee"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-ads-studio/studio.video.ts",
+      "sha256": "4011fbbd8e70bf7b348fb51ce96e2a85a1ca0328c868ed2b5302b58acd52919f"
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-marketing.service.ts",
+      "sha256": "71d08bfbf5ed167f09a16687c7705c620ed51492eb8fc5ce569d184dc632f65d"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-ads-studio/studio.filename.ts",
+      "sha256": "03a7814d08fcdf9ed3c5d2fb274820459b7efea331102403609b2324f9441942"
+    }
+  ],
+  "manualFiles": [
+    "apps/api/src/ai-ads-manager/ai-ads-manager.service.ts",
+    "apps/api/src/automation/post-purchase-care.service.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.service.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.video.ts",
+    "apps/api/src/content-marketing/content-demand.service.ts",
+    "apps/api/src/email-marketing/email-marketing.service.ts",
+    "apps/api/src/finance/finance.service.ts",
+    "apps/api/src/marketing-autopilot/orchestrator/approval-package-readiness.util.ts",
+    "apps/api/src/messaging/channel-connections.service.ts",
+    "apps/api/src/seo-settings/seo-settings.service.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.filename.ts"
+  ]
+}

@@ -111,7 +111,8 @@ export class ChatbotCskhService {
 
     return {
       botsTotal: botCounts.reduce((total, group) => total + group._count._all, 0),
-      botsActive: botCounts.find((group) => group.status === ChatbotBotStatus.ACTIVE)?._count._all ?? 0,
+      botsActive:
+        botCounts.find((group) => group.status === ChatbotBotStatus.ACTIVE)?._count._all ?? 0,
       sourcesTotal: kbDocs,
       channelsTotal: channels,
       conversationsTotal: conversations,
@@ -2263,14 +2264,19 @@ export class ChatbotCskhService {
   }
 
   async findBotPublic(botId: string) {
-    const bot=await this.prisma.chatbotBot.findUnique({ where: { id: botId } });
-    if(bot)await this.assertGiftAccess(bot.organizationId);
+    const bot = await this.prisma.chatbotBot.findUnique({ where: { id: botId } });
+    if (bot) await this.assertGiftAccess(bot.organizationId);
     return bot;
   }
 
-  private async assertGiftAccess(organizationId:string){
-    try{await assertGiftProductFeature(this.prisma,organizationId,'chatbot_cskh')}
-    catch(error){if(error instanceof PlanPolicyError)throw new ForbiddenException({code:error.code,message:error.message});throw error}
+  private async assertGiftAccess(organizationId: string) {
+    try {
+      await assertGiftProductFeature(this.prisma, organizationId, 'chatbot_cskh');
+    } catch (error) {
+      if (error instanceof PlanPolicyError)
+        throw new ForbiddenException({ code: error.code, message: error.message });
+      throw error;
+    }
   }
 
   private async ensureSettings(organizationId: string) {

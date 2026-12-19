@@ -135,7 +135,13 @@ export class SourceAttributionService {
   async linkEntitySource(
     organizationId: string,
     dto: {
-      targetEntityType: 'LEAD' | 'CUSTOMER' | 'FINANCE_ORDER' | 'SALES_ORDER' | 'PLATFORM_PAYMENT_ORDER' | 'PLATFORM_CREDIT_TX';
+      targetEntityType:
+        | 'LEAD'
+        | 'CUSTOMER'
+        | 'FINANCE_ORDER'
+        | 'SALES_ORDER'
+        | 'PLATFORM_PAYMENT_ORDER'
+        | 'PLATFORM_CREDIT_TX';
       targetEntityId: string;
       channel?: string;
       fbclid?: string;
@@ -380,74 +386,69 @@ export class SourceAttributionService {
       causalClaimBlocked: true,
     };
 
-    const [
-      leads,
-      financeOrders,
-      salesOrders,
-      evidenceReports,
-      publishReports,
-      adSpends,
-      expenses,
-    ] = await Promise.all([
-      this.prisma.lead.findMany({
-        where: { organizationId, createdAt: { lte: range.toUtc } },
-        select: {
-          id: true,
-          customerId: true,
-          landingPageId: true,
-          landingPageBlockId: true,
-          createdAt: true,
-          attribution: true,
-        },
-      }),
-      this.prisma.order.findMany({
-        where: { organizationId, orderedAt: { lte: range.toUtc } },
-        select: {
-          id: true,
-          customerId: true,
-          leadId: true,
-          status: true,
-          total: true,
-          orderedAt: true,
-          createdAt: true,
-          payments: {
-            select: { id: true, status: true, amount: true, method: true, paidAt: true },
+    const [leads, financeOrders, salesOrders, evidenceReports, publishReports, adSpends, expenses] =
+      await Promise.all([
+        this.prisma.lead.findMany({
+          where: { organizationId, createdAt: { lte: range.toUtc } },
+          select: {
+            id: true,
+            customerId: true,
+            landingPageId: true,
+            landingPageBlockId: true,
+            createdAt: true,
+            attribution: true,
           },
-        },
-      }),
-      this.prisma.salesOrder.findMany({
-        where: { organizationId, createdAt: { lte: range.toUtc } },
-        select: {
-          id: true,
-          customerId: true,
-          status: true,
-          paymentMethod: true,
-          paymentStatus: true,
-          total: true,
-          amountPaid: true,
-          createdAt: true,
-          exportedAt: true,
-          items: { select: { quantity: true, returnedQty: true, totalPrice: true } },
-          payments: { select: { id: true, kind: true, amount: true, method: true, paidAt: true } },
-        },
-      }),
-      this.prisma.aiReport.findMany({
-        where: { organizationId, type: LINK_REPORT_TYPE },
-        select: { content: true },
-      }),
-      this.prisma.aiReport.findMany({
-        where: { organizationId, type: PUBLISH_TRACKING_REPORT_TYPE },
-        select: { content: true },
-      }),
-      this.prisma.adDailyStat.findMany({
-        where: { organizationId, date: { gte: range.fromUtc, lte: range.toUtc } },
-        select: { adCampaignId: true, date: true, spend: true },
-      }),
-      this.prisma.expense.findMany({
-        where: { organizationId, expenseDate: { gte: range.fromUtc, lte: range.toUtc } },
-        select: { id: true, category: true, amount: true, expenseDate: true, adCampaignId: true },
-      }),
-    ]);
+        }),
+        this.prisma.order.findMany({
+          where: { organizationId, orderedAt: { lte: range.toUtc } },
+          select: {
+            id: true,
+            customerId: true,
+            leadId: true,
+            status: true,
+            total: true,
+            orderedAt: true,
+            createdAt: true,
+            payments: {
+              select: { id: true, status: true, amount: true, method: true, paidAt: true },
+            },
+          },
+        }),
+        this.prisma.salesOrder.findMany({
+          where: { organizationId, createdAt: { lte: range.toUtc } },
+          select: {
+            id: true,
+            customerId: true,
+            status: true,
+            paymentMethod: true,
+            paymentStatus: true,
+            total: true,
+            amountPaid: true,
+            createdAt: true,
+            exportedAt: true,
+            items: { select: { quantity: true, returnedQty: true, totalPrice: true } },
+            payments: {
+              select: { id: true, kind: true, amount: true, method: true, paidAt: true },
+            },
+          },
+        }),
+        this.prisma.aiReport.findMany({
+          where: { organizationId, type: LINK_REPORT_TYPE },
+          select: { content: true },
+        }),
+        this.prisma.aiReport.findMany({
+          where: { organizationId, type: PUBLISH_TRACKING_REPORT_TYPE },
+          select: { content: true },
+        }),
+        this.prisma.adDailyStat.findMany({
+          where: { organizationId, date: { gte: range.fromUtc, lte: range.toUtc } },
+          select: { adCampaignId: true, date: true, spend: true },
+        }),
+        this.prisma.expense.findMany({
+          where: { organizationId, expenseDate: { gte: range.fromUtc, lte: range.toUtc } },
+          select: { id: true, category: true, amount: true, expenseDate: true, adCampaignId: true },
+        }),
+      ]);
 
     const knownTrackingCodes = publishReports
       .map((r) => (r.content as { trackingCode?: string } | null)?.trackingCode)
@@ -473,9 +474,9 @@ export class SourceAttributionService {
       const touches: GroundedSourceSignalInput[] = [];
       const attr = l.attribution;
       if (attr) {
-        const raw = (attr.rawPayload && typeof attr.rawPayload === 'object'
-          ? attr.rawPayload
-          : {}) as Record<string, unknown>;
+        const raw = (
+          attr.rawPayload && typeof attr.rawPayload === 'object' ? attr.rawPayload : {}
+        ) as Record<string, unknown>;
         if (Array.isArray(raw.touchHistory)) {
           for (const item of raw.touchHistory) {
             if (item && typeof item === 'object') {

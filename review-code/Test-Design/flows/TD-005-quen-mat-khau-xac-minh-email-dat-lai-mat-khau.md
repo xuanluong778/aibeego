@@ -222,10 +222,10 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-94d5efc324e8` | `POST /api/v1/auth/forgot-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 229) |
-| `OP-87fc681a7e82` | `POST /api/v1/auth/reset-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 234) |
-| `OP-2fcc35253456` | `POST /api/v1/auth/verify-email` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 239) |
-| `OP-314d60fcb742` | `POST /api/v1/auth/resend-verification` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 244) |
+| `OP-94d5efc324e8` | `POST /api/v1/auth/forgot-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 225) |
+| `OP-87fc681a7e82` | `POST /api/v1/auth/reset-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 230) |
+| `OP-2fcc35253456` | `POST /api/v1/auth/verify-email` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 235) |
+| `OP-314d60fcb742` | `POST /api/v1/auth/resend-verification` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 240) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

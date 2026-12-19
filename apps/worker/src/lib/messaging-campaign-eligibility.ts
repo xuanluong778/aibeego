@@ -48,7 +48,10 @@ export const DEFAULT_ORG_POLICY: OrgPolicySnapshot = {
   optOutKeywords: ['STOP', 'DUNG', 'HUY', 'UNSUBSCRIBE', 'OPT OUT'],
 };
 
-export async function getOrgMessagingPolicy(organizationId: string, db: Prisma.TransactionClient = prisma): Promise<OrgPolicySnapshot> {
+export async function getOrgMessagingPolicy(
+  organizationId: string,
+  db: Prisma.TransactionClient = prisma,
+): Promise<OrgPolicySnapshot> {
   const row = await db.messagingOrgPolicy.findUnique({ where: { organizationId } });
   if (!row) return { ...DEFAULT_ORG_POLICY };
   return {
@@ -252,12 +255,15 @@ export async function checkCampaignRecipientEligibility(params: {
   });
 }
 
-export async function cancelPendingForIdentity(params: {
-  organizationId: string;
-  identityId: string;
-  reason: string;
-  onlyCampaignId?: string;
-}, db: Prisma.TransactionClient = prisma) {
+export async function cancelPendingForIdentity(
+  params: {
+    organizationId: string;
+    identityId: string;
+    reason: string;
+    onlyCampaignId?: string;
+  },
+  db: Prisma.TransactionClient = prisma,
+) {
   const where = {
     organizationId: params.organizationId,
     identityId: params.identityId,
@@ -277,14 +283,17 @@ export async function cancelPendingForIdentity(params: {
   return result.count;
 }
 
-export async function applyOptOut(params: {
-  organizationId: string;
-  identityId: string;
-  channel: MessageChannel;
-  externalUserId: string;
-  phoneNormalized?: string | null;
-  note?: string;
-}, db: Prisma.TransactionClient = prisma) {
+export async function applyOptOut(
+  params: {
+    organizationId: string;
+    identityId: string;
+    channel: MessageChannel;
+    externalUserId: string;
+    phoneNormalized?: string | null;
+    note?: string;
+  },
+  db: Prisma.TransactionClient = prisma,
+) {
   await db.messagingContactIdentity.update({
     where: { id: params.identityId },
     data: {
@@ -305,9 +314,12 @@ export async function applyOptOut(params: {
     },
   });
 
-  await cancelPendingForIdentity({
-    organizationId: params.organizationId,
-    identityId: params.identityId,
-    reason: 'OPTED_OUT',
-  }, db);
+  await cancelPendingForIdentity(
+    {
+      organizationId: params.organizationId,
+      identityId: params.identityId,
+      reason: 'OPTED_OUT',
+    },
+    db,
+  );
 }

@@ -51,10 +51,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/auth/forgot-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L229) |
-| `POST /api/v1/auth/reset-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L234) |
-| `POST /api/v1/auth/verify-email` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L239) |
-| `POST /api/v1/auth/resend-verification` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L244) |
+| `POST /api/v1/auth/forgot-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L225) |
+| `POST /api/v1/auth/reset-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L230) |
+| `POST /api/v1/auth/verify-email` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L235) |
+| `POST /api/v1/auth/resend-verification` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L240) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

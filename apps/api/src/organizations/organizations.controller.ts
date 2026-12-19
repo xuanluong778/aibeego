@@ -36,10 +36,7 @@ export class OrganizationsController {
   @Post('vertical-templates/apply')
   @UseGuards(PermissionsGuard)
   @RequirePermissionsEnforced('settings.manage')
-  applyVerticalTemplate(
-    @CurrentUser() user: AuthUser,
-    @Body() body: { packId?: string },
-  ) {
+  applyVerticalTemplate(@CurrentUser() user: AuthUser, @Body() body: { packId?: string }) {
     return this.verticalTemplates.applyPackAsDraft(user, body);
   }
 

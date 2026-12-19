@@ -156,7 +156,9 @@ export class AutoPostService {
     const image = isImage
       ? await prepareImageUpload(this.prisma, user.organizationId, file, 'media', 'social')
       : null;
-    const { filename, ext } = randomStoredFilename(image ? `image${image.ext}` : classified.originalName);
+    const { filename, ext } = randomStoredFilename(
+      image ? `image${image.ext}` : classified.originalName,
+    );
     const uploadsRoot = resolveAutoPostUploadsRoot();
     const orgDir = resolve(uploadsRoot, 'auto-post', user.organizationId);
     mkdirSync(orgDir, { recursive: true });
@@ -512,15 +514,17 @@ export class AutoPostService {
             errorMessage: null,
           },
         });
-        await this.prisma.autoPostPublishLog.create({
-          data: {
-            userId,
-            postId,
-            action: 'publish_now',
-            status: 'success',
-            facebookPostId: published.id,
-          },
-        }).catch(() => this.logger.warn('Auto-post đã lưu biên nhận; chưa ghi được publish log'));
+        await this.prisma.autoPostPublishLog
+          .create({
+            data: {
+              userId,
+              postId,
+              action: 'publish_now',
+              status: 'success',
+              facebookPostId: published.id,
+            },
+          })
+          .catch(() => this.logger.warn('Auto-post đã lưu biên nhận; chưa ghi được publish log'));
         return this.serializePost(updated);
       } catch (e) {
         const raw = e instanceof Error ? e.message : 'Đăng bài thất bại';
@@ -530,8 +534,10 @@ export class AutoPostService {
         const needsReconciliation = !isPermanentPublishError(msg);
         await this.prisma.autoPost.update({
           where: { id: postId },
-          data: { status: needsReconciliation ? AutoPostStatus.PUBLISHING : AutoPostStatus.FAILED,
-            errorMessage: needsReconciliation ? `RECONCILIATION_REQUIRED: ${msg}` : msg },
+          data: {
+            status: needsReconciliation ? AutoPostStatus.PUBLISHING : AutoPostStatus.FAILED,
+            errorMessage: needsReconciliation ? `RECONCILIATION_REQUIRED: ${msg}` : msg,
+          },
         });
         await this.prisma.autoPostPublishLog.create({
           data: {
@@ -798,15 +804,17 @@ export class AutoPostService {
           errorMessage: null,
         },
       });
-      await this.prisma.autoPostPublishLog.create({
-        data: {
-          userId,
-          postId,
-          action: 'scheduled_publish',
-          status: 'success',
-          facebookPostId: published.id,
-        },
-      }).catch(() => this.logger.warn('Auto-post đã lưu biên nhận; chưa ghi được publish log'));
+      await this.prisma.autoPostPublishLog
+        .create({
+          data: {
+            userId,
+            postId,
+            action: 'scheduled_publish',
+            status: 'success',
+            facebookPostId: published.id,
+          },
+        })
+        .catch(() => this.logger.warn('Auto-post đã lưu biên nhận; chưa ghi được publish log'));
       return { ok: true, facebookPostId: published.id };
     } catch (e) {
       const raw = e instanceof Error ? e.message : 'Đăng bài thất bại';
@@ -815,8 +823,10 @@ export class AutoPostService {
       const needsReconciliation = !isPermanentPublishError(msg);
       await this.prisma.autoPost.update({
         where: { id: postId },
-        data: { status: needsReconciliation ? AutoPostStatus.PUBLISHING : AutoPostStatus.FAILED,
-          errorMessage: needsReconciliation ? `RECONCILIATION_REQUIRED: ${msg}` : msg },
+        data: {
+          status: needsReconciliation ? AutoPostStatus.PUBLISHING : AutoPostStatus.FAILED,
+          errorMessage: needsReconciliation ? `RECONCILIATION_REQUIRED: ${msg}` : msg,
+        },
       });
       await this.prisma.autoPostPublishLog.create({
         data: {

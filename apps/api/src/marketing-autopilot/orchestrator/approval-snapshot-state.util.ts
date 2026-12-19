@@ -537,7 +537,7 @@ export function extractLiveMissionScope(input: {
     stableSnapshotHash(livePlanAudience) !== stableSnapshotHash(input.snapshot.audience);
   const audience = audienceChanged
     ? livePlanAudience
-    : pkg?.audienceTargeting ?? plan.customersTarget ?? input.snapshot.audience;
+    : (pkg?.audienceTargeting ?? plan.customersTarget ?? input.snapshot.audience);
 
   const rawChannels: string[] =
     Array.isArray(bp.channels) && bp.channels.length > 0
@@ -546,40 +546,38 @@ export function extractLiveMissionScope(input: {
         ? plan.channels.map(String)
         : Array.isArray(analysis.suggestedChannels) && analysis.suggestedChannels.length > 0
           ? analysis.suggestedChannels.map(String)
-          : input.snapshot.scope?.allowedChannels ?? input.snapshot.channels ?? [];
+          : (input.snapshot.scope?.allowedChannels ?? input.snapshot.channels ?? []);
 
   const planBudgetObj = asObj(plan.budget);
   const planMonthlyBudget =
-    typeof planBudgetObj.monthlyBudget === 'number'
-      ? planBudgetObj.monthlyBudget
-      : null;
+    typeof planBudgetObj.monthlyBudget === 'number' ? planBudgetObj.monthlyBudget : null;
 
   const monthlyBudgetVnd =
     typeof planMonthlyBudget === 'number'
       ? planMonthlyBudget
       : typeof input.projectMonthlyBudget === 'number' && !('monthlyBudget' in planBudgetObj)
         ? input.projectMonthlyBudget
-        : input.snapshot.scope?.monthlyBudgetVnd ?? null;
+        : (input.snapshot.scope?.monthlyBudgetVnd ?? null);
 
   const auto = asObj(plan.automation);
   const quietHoursStart =
     typeof auto.quietHoursStart === 'string'
       ? auto.quietHoursStart
-      : input.snapshot.scope?.quietHoursStart ?? null;
+      : (input.snapshot.scope?.quietHoursStart ?? null);
   const quietHoursEnd =
     typeof auto.quietHoursEnd === 'string'
       ? auto.quietHoursEnd
-      : input.snapshot.scope?.quietHoursEnd ?? null;
+      : (input.snapshot.scope?.quietHoursEnd ?? null);
 
   const fanpageTargetPageId =
     input.autoPostFanpagePageId !== undefined
       ? input.autoPostFanpagePageId
-      : input.snapshot.scope?.fanpageTargetPageId ?? null;
+      : (input.snapshot.scope?.fanpageTargetPageId ?? null);
 
   const plannedPublishAt =
     input.autoPostScheduledAt !== undefined
       ? input.autoPostScheduledAt
-      : input.snapshot.scope?.plannedPublishAt ?? null;
+      : (input.snapshot.scope?.plannedPublishAt ?? null);
 
   return {
     audience,
@@ -651,8 +649,7 @@ export async function verifyMissionApprovalForExecution(input: {
     .map((id) => autoPostById.get(id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
   const primaryAutoPost = orderedSnapPosts[0] ?? null;
-  const scheduledAutoPost =
-    orderedSnapPosts.find((p) => p.scheduledAt != null) ?? primaryAutoPost;
+  const scheduledAutoPost = orderedSnapPosts.find((p) => p.scheduledAt != null) ?? primaryAutoPost;
   const allSnapPostsPublished =
     orderedSnapPosts.length > 0 && orderedSnapPosts.every((p) => p.status === 'PUBLISHED');
 
@@ -675,13 +672,13 @@ export async function verifyMissionApprovalForExecution(input: {
     blueprintJson: input.mission.blueprintJson,
     assets: input.mission.assets,
     autoPostFanpagePageId: primaryAutoPost
-      ? primaryAutoPost.fanpagePageId ?? null
-      : snapshot.scope?.fanpageTargetPageId ?? null,
+      ? (primaryAutoPost.fanpagePageId ?? null)
+      : (snapshot.scope?.fanpageTargetPageId ?? null),
     autoPostScheduledAt: scheduledAutoPost?.scheduledAt
       ? scheduledAutoPost.scheduledAt.toISOString()
       : allSnapPostsPublished
-        ? snapshot.scope?.plannedPublishAt ?? null
-        : snapshot.scope?.plannedPublishAt ?? null,
+        ? (snapshot.scope?.plannedPublishAt ?? null)
+        : (snapshot.scope?.plannedPublishAt ?? null),
   });
 
   const outcome = evaluateApprovalSnapshotValidity({

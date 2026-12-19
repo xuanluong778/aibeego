@@ -222,11 +222,11 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-f33955ffb058` | `POST /api/v1/auth/logout` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 203) |
-| `OP-b73cbacee369` | `POST /api/v1/auth/logout-all` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 217) |
-| `OP-10bd734b68a9` | `POST /api/v1/auth/change-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 250) |
-| `OP-3a07c723fb9a` | `GET /api/v1/auth/me` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 266) |
-| `OP-3b24a4391917` | `PATCH /api/v1/auth/locale` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 272) |
+| `OP-f33955ffb058` | `POST /api/v1/auth/logout` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 199) |
+| `OP-b73cbacee369` | `POST /api/v1/auth/logout-all` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 213) |
+| `OP-10bd734b68a9` | `POST /api/v1/auth/change-password` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 246) |
+| `OP-3a07c723fb9a` | `GET /api/v1/auth/me` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 262) |
+| `OP-3b24a4391917` | `PATCH /api/v1/auth/locale` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 268) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

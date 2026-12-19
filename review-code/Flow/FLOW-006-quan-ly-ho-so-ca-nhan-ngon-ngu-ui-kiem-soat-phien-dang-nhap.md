@@ -52,11 +52,11 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/auth/logout` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L203) |
-| `POST /api/v1/auth/logout-all` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L217) |
-| `POST /api/v1/auth/change-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L250) |
-| `GET /api/v1/auth/me` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L266) |
-| `PATCH /api/v1/auth/locale` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L272) |
+| `POST /api/v1/auth/logout` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L199) |
+| `POST /api/v1/auth/logout-all` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L213) |
+| `POST /api/v1/auth/change-password` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L246) |
+| `GET /api/v1/auth/me` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L262) |
+| `PATCH /api/v1/auth/locale` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L268) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

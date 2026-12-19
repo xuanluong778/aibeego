@@ -1411,7 +1411,10 @@ export class LeadsService {
       steps,
       conversions: {
         leadToBooking: pct(bookedCount, totalLeads),
-        bookingToVisit: canonicalBooked > 0 ? pct(canonicalArrived, canonicalBooked) : pct(visitedCount, bookedCount),
+        bookingToVisit:
+          canonicalBooked > 0
+            ? pct(canonicalArrived, canonicalBooked)
+            : pct(visitedCount, bookedCount),
         visitToPurchase: pct(purchasedCount, visitedCount),
         leadToPurchase: pct(purchasedCount, totalLeads),
       },

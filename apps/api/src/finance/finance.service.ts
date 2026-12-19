@@ -34,7 +34,6 @@ import {
   DashboardQueryDto,
 } from './dto/finance.dto';
 import { buildPaginatedResult, getPaginationParams } from '../common/utils/pagination.util';
-import { resolveDateRange } from '../common/utils/date-range.util';
 import {
   assertPaymentRefundable,
   orderStatusFromPaid,
@@ -550,7 +549,14 @@ export class FinanceService {
           status: { notIn: [SalesOrderStatus.DRAFT] },
           ...branchFilter,
         },
-        select: { id: true, status: true, paymentMethod: true, amountPaid: true, total: true, customerId: true },
+        select: {
+          id: true,
+          status: true,
+          paymentMethod: true,
+          amountPaid: true,
+          total: true,
+          customerId: true,
+        },
       }),
       this.prisma.salesOrder.findMany({
         where: {
@@ -706,7 +712,9 @@ export class FinanceService {
     materialSpend = roundMoney(materialSpend);
     operatingSpend = roundMoney(operatingSpend);
     otherSpend = roundMoney(otherSpend);
-    const expenseTotal = roundMoney(adSpend + salarySpend + materialSpend + operatingSpend + otherSpend);
+    const expenseTotal = roundMoney(
+      adSpend + salarySpend + materialSpend + operatingSpend + otherSpend,
+    );
 
     const revenue = recognizedRevenueNet;
     const profit = roundMoney(revenue - expenseTotal);

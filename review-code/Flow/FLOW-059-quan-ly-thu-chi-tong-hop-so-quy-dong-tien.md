@@ -59,9 +59,9 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `DELETE /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L124) |
 | `GET /api/v1/finance/transaction-events/contract` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L132) |
 | `GET /api/v1/finance/transaction-events` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L140) |
-| `POST /api/v1/finance/transaction-events/normalize` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L151) |
-| `GET /api/v1/finance/metrics-contract` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L162) |
-| `GET /api/v1/finance/metrics-contract/evaluate` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L170) |
+| `POST /api/v1/finance/transaction-events/normalize` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L148) |
+| `GET /api/v1/finance/metrics-contract` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L159) |
+| `GET /api/v1/finance/metrics-contract/evaluate` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L167) |
 | `GET /api/v1/sales/reports/summary` | [apps/api/src/sales/sales.controller.ts](../../apps/api/src/sales/sales.controller.ts#L85) |
 | `GET /api/v1/sales/reports/export.csv` | [apps/api/src/sales/sales.controller.ts](../../apps/api/src/sales/sales.controller.ts#L92) |
 

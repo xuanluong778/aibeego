@@ -139,10 +139,7 @@ export class FinanceController {
   /** Prompt 10.1 — Danh sách sự kiện giao dịch đã chuẩn hóa (mặc định tách riêng thanh toán gói/credit Aibeego). */
   @Get('transaction-events')
   @RequirePermissions(FINANCE_PERMISSIONS.read)
-  listTransactionEvents(
-    @CurrentUser() user: AuthUser,
-    @Query() query: TransactionEventsQueryDto,
-  ) {
+  listTransactionEvents(@CurrentUser() user: AuthUser, @Query() query: TransactionEventsQueryDto) {
     assertFinanceRead(user);
     return this.transactionEvents.listOrganizationTransactionEvents(user.organizationId, query);
   }
@@ -169,10 +166,7 @@ export class FinanceController {
   /** Prompt 11.1 — Đối chiếu chỉ số toàn bộ dữ liệu gốc theo Contract 11.1 (cấm phân trang). */
   @Get('metrics-contract/evaluate')
   @RequirePermissions(FINANCE_PERMISSIONS.read)
-  evaluateMetricsContract(
-    @CurrentUser() user: AuthUser,
-    @Query() query: MetricsContractQueryDto,
-  ) {
+  evaluateMetricsContract(@CurrentUser() user: AuthUser, @Query() query: MetricsContractQueryDto) {
     assertFinanceRead(user);
     return this.reportingContract.evaluateCanonicalSnapshot(user.organizationId, query);
   }

@@ -191,9 +191,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-63eedafbd1fd` | `POST /api/v1/auth/login` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 135) |
-| `OP-9c58b11317e9` | `POST /api/v1/auth/google` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 146) |
-| `OP-343c8e9f7d88` | `POST /api/v1/auth/refresh` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 181) |
+| `OP-63eedafbd1fd` | `POST /api/v1/auth/login` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 131) |
+| `OP-9c58b11317e9` | `POST /api/v1/auth/google` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 142) |
+| `OP-343c8e9f7d88` | `POST /api/v1/auth/refresh` | [apps/api/src/auth/auth.controller.ts](../../../apps/api/src/auth/auth.controller.ts) (dòng 177) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

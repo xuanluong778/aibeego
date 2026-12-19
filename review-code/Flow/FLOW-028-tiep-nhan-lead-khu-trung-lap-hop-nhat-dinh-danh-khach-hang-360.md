@@ -61,7 +61,7 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/crm/customers/:id/classification` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L272) |
 | `POST /api/v1/crm/customers/:id/classification/override` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L278) |
 | `DELETE /api/v1/crm/customers/:id/classification/override` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L294) |
-| `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L300) |
+| `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L304) |
 | `GET /api/v1/customers/sources` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L27) |
 | `GET /api/v1/customers/classification-options` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L33) |
 | `GET /api/v1/customers` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L39) |

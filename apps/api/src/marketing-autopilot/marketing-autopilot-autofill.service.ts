@@ -506,7 +506,8 @@ export class MarketingAutopilotAutofillService {
       amount: 0,
       presetId: '',
       source: 'autofill.insufficient',
-      evidence: 'ads.spend=null cpl=null productPrice=0 — chưa có dữ liệu doanh nghiệp để gợi ý ngân sách',
+      evidence:
+        'ads.spend=null cpl=null productPrice=0 — chưa có dữ liệu doanh nghiệp để gợi ý ngân sách',
       confidence: 'INSUFFICIENT_DATA' as const,
     };
   }

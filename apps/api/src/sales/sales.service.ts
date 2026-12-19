@@ -89,7 +89,14 @@ export class SalesService {
     for (let hop = 0; hop < 5; hop++) {
       const customer = await this.prisma.customer.findFirst({
         where: { id: currentId, organizationId },
-        select: { id: true, name: true, phone: true, note: true, isActive: true, mergedIntoId: true },
+        select: {
+          id: true,
+          name: true,
+          phone: true,
+          note: true,
+          isActive: true,
+          mergedIntoId: true,
+        },
       });
       if (!customer) break;
       if (customer.mergedIntoId) {

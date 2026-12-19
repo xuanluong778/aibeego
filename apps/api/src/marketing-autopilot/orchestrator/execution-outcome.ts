@@ -1,7 +1,16 @@
 /** Detailed execution truth; legacy API/DB status values remain unchanged. */
 export type ExecutionState =
-  | 'DRAFT' | 'AWAITING_APPROVAL' | 'QUEUED' | 'PROCESSING' | 'ACCEPTED'
-  | 'COMPLETED' | 'FAILED' | 'BLOCKED' | 'DEFERRED' | 'UNSUPPORTED' | 'UNKNOWN';
+  | 'DRAFT'
+  | 'AWAITING_APPROVAL'
+  | 'QUEUED'
+  | 'PROCESSING'
+  | 'ACCEPTED'
+  | 'COMPLETED'
+  | 'FAILED'
+  | 'BLOCKED'
+  | 'DEFERRED'
+  | 'UNSUPPORTED'
+  | 'UNKNOWN';
 
 export type ActionOutcome = {
   executionState: ExecutionState;
@@ -15,7 +24,10 @@ export function safeExecutionText(value: unknown): string {
   return String(value ?? '')
     .replace(/\b(?:https?|postgres(?:ql)?|rediss?):\/\/[^\s"'<>]+/gi, '[url redacted]')
     .replace(/\b(?:Bearer|Basic)\s+[A-Za-z0-9+/_.=-]+/gi, '[authorization redacted]')
-    .replace(/((?:["']?)(?:access[_-]?token|refresh[_-]?token|api[_-]?key|client[_-]?secret|password|authorization|cookie|credential|psid|externalUserId)(?:["']?)\s*[:=]\s*)("[^"\r\n]*"|'[^'\r\n]*'|[^\s,;}]+)/gi, '$1[redacted]')
+    .replace(
+      /((?:["']?)(?:access[_-]?token|refresh[_-]?token|api[_-]?key|client[_-]?secret|password|authorization|cookie|credential|psid|externalUserId)(?:["']?)\s*[:=]\s*)("[^"\r\n]*"|'[^'\r\n]*'|[^\s,;}]+)/gi,
+      '$1[redacted]',
+    )
     .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[jwt redacted]')
     .replace(/\b(?:sk-[A-Za-z0-9_-]{12,}|EAA[A-Za-z0-9]{20,})\b/g, '[credential redacted]')
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email redacted]')
@@ -27,10 +39,16 @@ export function safeExecutionData(value: unknown): unknown {
   if (typeof value === 'string') return safeExecutionText(value);
   if (Array.isArray(value)) return value.map(safeExecutionData);
   if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key,
-    /token|secret|password|authorization|cookie|credential|psid|externalUserId|email|phone/i.test(key)
-      ? '[redacted]' : safeExecutionData(item),
-  ]));
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      /token|secret|password|authorization|cookie|credential|psid|externalUserId|email|phone/i.test(
+        key,
+      )
+        ? '[redacted]'
+        : safeExecutionData(item),
+    ]),
+  );
 }
 
 export type ExecutionReceipt = {
@@ -55,7 +73,13 @@ export type ExecutionReceipt = {
 export function executionReceipt(
   identity: Omit<
     ExecutionReceipt,
-    'version' | 'executionState' | 'reasonCode' | 'observedAt' | 'source' | 'recordId' | 'externalReferenceId'
+    | 'version'
+    | 'executionState'
+    | 'reasonCode'
+    | 'observedAt'
+    | 'source'
+    | 'recordId'
+    | 'externalReferenceId'
   >,
   outcome: ActionOutcome,
 ): ExecutionReceipt {
@@ -80,7 +104,9 @@ export function executionReceipt(
     reasonCode: outcome.reasonCode,
     observedAt: new Date().toISOString(),
     source,
-    ...(source !== 'NONE' && typeof outcome.after.id === 'string' ? { recordId: outcome.after.id } : {}),
+    ...(source !== 'NONE' && typeof outcome.after.id === 'string'
+      ? { recordId: outcome.after.id }
+      : {}),
     ...(extRef ? { externalReferenceId: extRef } : {}),
   };
 }
@@ -132,17 +158,22 @@ export function isAutoPostLiveExecutionPermitted(
   return true;
 }
 
-export function dependencyPhaseForAsset(asset: {
-  module: string;
-  entityType: string;
-}): number {
+export function dependencyPhaseForAsset(asset: { module: string; entityType: string }): number {
   const et = asset.entityType.toLowerCase();
   const mod = asset.module.toUpperCase();
   if (et === 'chatbot_bot' || mod === 'CHATBOT') return 0;
-  if (et === 'funnel_recommendation' || et === 'funnel_scoring_config' || mod === 'FUNNEL') return 1;
+  if (et === 'funnel_recommendation' || et === 'funnel_scoring_config' || mod === 'FUNNEL')
+    return 1;
   if (et === 'automation_flow' || mod === 'AUTOMATION') return 2;
   if (et === 'auto_post' || et === 'content_teleprompter_source' || mod === 'CONTENT') return 3;
-  if (et === 'email_campaign' || et === 'messaging_campaign' || mod === 'EMAIL' || mod === 'ZALO' || mod === 'CAMPAIGN') return 4;
+  if (
+    et === 'email_campaign' ||
+    et === 'messaging_campaign' ||
+    mod === 'EMAIL' ||
+    mod === 'ZALO' ||
+    mod === 'CAMPAIGN'
+  )
+    return 4;
   if (et === 'ad_draft' || mod === 'ADS') return 5;
   return 6;
 }
@@ -194,8 +225,7 @@ export function findBlockingDependencyFailure(input: {
   if (currentPhase >= 3) {
     for (const [depKey, dep] of input.priorOutcomes.entries()) {
       if (dep.phase >= currentPhase) continue;
-      const isCorePrereq =
-        dep.entityType === 'chatbot_bot' || dep.entityType === 'automation_flow';
+      const isCorePrereq = dep.entityType === 'chatbot_bot' || dep.entityType === 'automation_flow';
       if (!isCorePrereq) continue;
       const isHardFailure =
         dep.executionState === 'FAILED' ||
@@ -240,7 +270,12 @@ export function summarizeMissionExecutionOutcome(input: {
     ? actions.filter((a) => a.executionState === 'COMPLETED').length
     : input.executed;
   const queuedCount = actions.length
-    ? actions.filter((a) => a.executionState === 'QUEUED' || a.executionState === 'PROCESSING' || a.executionState === 'ACCEPTED').length
+    ? actions.filter(
+        (a) =>
+          a.executionState === 'QUEUED' ||
+          a.executionState === 'PROCESSING' ||
+          a.executionState === 'ACCEPTED',
+      ).length
     : (input.queued ?? 0);
   const stoppedCount = actions.length
     ? actions.filter((a) => a.reasonCode === 'STOPPED_BEFORE_EXECUTION').length
@@ -311,7 +346,8 @@ export function summarizeMissionExecutionOutcome(input: {
     stoppedCount,
     unsupportedCount,
     skippedCount: input.skipped,
-    partialFailure: hasWork && (failedCount > 0 || blockedCount > 0 || unknownCount > 0 || stoppedCount > 0),
+    partialFailure:
+      hasWork && (failedCount > 0 || blockedCount > 0 || unknownCount > 0 || stoppedCount > 0),
     irreversibleActions,
     rollbackPolicy: {
       canUndoDispatchedOutbound: false,
@@ -332,30 +368,53 @@ export function actionOutcome(
 
 export function legacyExecutionResult(state: ExecutionState): string {
   switch (state) {
-    case 'COMPLETED': return 'EXECUTED';
-    case 'QUEUED': case 'PROCESSING': case 'ACCEPTED': return 'PASSED';
-    case 'AWAITING_APPROVAL': return 'BLOCKED_APPROVAL';
-    case 'BLOCKED': return 'BLOCKED_INTEGRATION';
-    case 'FAILED': case 'UNKNOWN': return 'FAILED';
-    default: return 'SKIPPED';
+    case 'COMPLETED':
+      return 'EXECUTED';
+    case 'QUEUED':
+    case 'PROCESSING':
+    case 'ACCEPTED':
+      return 'PASSED';
+    case 'AWAITING_APPROVAL':
+      return 'BLOCKED_APPROVAL';
+    case 'BLOCKED':
+      return 'BLOCKED_INTEGRATION';
+    case 'FAILED':
+    case 'UNKNOWN':
+      return 'FAILED';
+    default:
+      return 'SKIPPED';
   }
 }
 
 export function legacyAssetStatus(state: ExecutionState): string {
   switch (state) {
-    case 'DRAFT': return 'DRAFT';
-    case 'DEFERRED': return 'APPROVED';
-    case 'QUEUED': return 'QUEUED';
-    case 'PROCESSING': case 'ACCEPTED': return 'RUNNING';
-    default: return legacyExecutionResult(state);
+    case 'DRAFT':
+      return 'DRAFT';
+    case 'DEFERRED':
+      return 'APPROVED';
+    case 'QUEUED':
+      return 'QUEUED';
+    case 'PROCESSING':
+    case 'ACCEPTED':
+      return 'RUNNING';
+    default:
+      return legacyExecutionResult(state);
   }
 }
 
-export function executionApprovalRunStatus(result: {
-  executed: number; blocked: number; failed: number; skipped: number;
-  queued?: number; unsupported?: number; unknown?: number;
-} | null): 'FAILED' | 'QUEUED' | 'APPROVED' | 'COMPLETED' {
-  if (!result || result.failed || result.blocked || result.unsupported || result.unknown) return 'FAILED';
+export function executionApprovalRunStatus(
+  result: {
+    executed: number;
+    blocked: number;
+    failed: number;
+    skipped: number;
+    queued?: number;
+    unsupported?: number;
+    unknown?: number;
+  } | null,
+): 'FAILED' | 'QUEUED' | 'APPROVED' | 'COMPLETED' {
+  if (!result || result.failed || result.blocked || result.unsupported || result.unknown)
+    return 'FAILED';
   if (result.queued) return 'QUEUED';
   if (!result.executed || result.skipped) return 'APPROVED';
   return 'COMPLETED';

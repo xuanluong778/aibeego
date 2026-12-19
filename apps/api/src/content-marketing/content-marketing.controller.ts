@@ -374,10 +374,7 @@ export class ContentMarketingController {
 
   /** Prompt 9.1 — Liên kết bài viết, kịch bản video, email và landing page cùng chiến dịch. */
   @Post('context/campaign-link')
-  linkCampaignAssets(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: LinkCampaignAssetsDto,
-  ) {
+  linkCampaignAssets(@CurrentUser() user: AuthUser, @Body() dto: LinkCampaignAssetsDto) {
     return this.contentContext.linkCampaignAssets(user, dto);
   }
 
@@ -392,46 +389,31 @@ export class ContentMarketingController {
 
   /** Prompt 9.2 — Phân tích hội thoại & tri thức cùng tổ chức (ẩn PII) để gợi ý nội dung giải đáp. */
   @Post('demand/suggestions')
-  suggestDemandContent(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: SuggestDemandContentDto,
-  ) {
+  suggestDemandContent(@CurrentUser() user: AuthUser, @Body() dto: SuggestDemandContentDto) {
     return this.contentDemand.suggestFromDemand(user, dto);
   }
 
   /** Prompt 9.2 — Sinh bản nháp từ nhu cầu thật, đánh dấu phần thiếu nguồn và lưu vào luồng duyệt nháp hiện có. */
   @Post('demand/generate-draft')
-  generateDemandDraft(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: GenerateDemandDraftDto,
-  ) {
+  generateDemandDraft(@CurrentUser() user: AuthUser, @Body() dto: GenerateDemandDraftDto) {
     return this.contentDemand.generateAndSaveDraft(user, dto);
   }
 
   /** Prompt 9.3 — Liên kết tài nguyên đã duyệt với luồng đăng Facebook, video, email và gắn mã theo dõi nhất quán. */
   @Post('publish-tracking/link')
-  linkPublishTracking(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: LinkPublishTrackingDto,
-  ) {
+  linkPublishTracking(@CurrentUser() user: AuthUser, @Body() dto: LinkPublishTrackingDto) {
     return this.publishTracking.linkApprovedResource(user, dto);
   }
 
   /** Prompt 9.3 — Thực thi xuất bản / đồng bộ biên nhận thực tế mà vẫn giữ nguyên nội dung đã duyệt. */
   @Post('publish-tracking/execute')
-  executePublishTracking(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: ExecuteLinkedPublishDto,
-  ) {
+  executePublishTracking(@CurrentUser() user: AuthUser, @Body() dto: ExecuteLinkedPublishDto) {
     return this.publishTracking.executeLinkedPublish(user, dto);
   }
 
   /** Prompt 9.3 — Lưu mã xuất bản thực tế từ Facebook, Video hoặc Email. */
   @Post('publish-tracking/receipt')
-  recordPublishReceipt(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: RecordPublicationReceiptDto,
-  ) {
+  recordPublishReceipt(@CurrentUser() user: AuthUser, @Body() dto: RecordPublicationReceiptDto) {
     return this.publishTracking.recordPublicationReceipt(user, dto);
   }
 
@@ -446,10 +428,7 @@ export class ContentMarketingController {
 
   /** Prompt 9.3 — Đối chiếu hội thoại, lead và giao dịch phát sinh theo liên kết xuất bản; loại trừ doanh thu không rõ nguồn. */
   @Get('publish-tracking/:trackingId/reconcile')
-  reconcilePublishTracking(
-    @CurrentUser() user: AuthUser,
-    @Param('trackingId') trackingId: string,
-  ) {
+  reconcilePublishTracking(@CurrentUser() user: AuthUser, @Param('trackingId') trackingId: string) {
     return this.publishTracking.reconcileTrackingLink(user, trackingId);
   }
 }

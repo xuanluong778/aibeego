@@ -110,8 +110,21 @@ export class UpdateSourceAttributionRuleDto {
 }
 
 export class LinkEntitySourceDto extends AttributionInputDto {
-  @IsIn(['LEAD', 'CUSTOMER', 'FINANCE_ORDER', 'SALES_ORDER', 'PLATFORM_PAYMENT_ORDER', 'PLATFORM_CREDIT_TX'])
-  targetEntityType!: 'LEAD' | 'CUSTOMER' | 'FINANCE_ORDER' | 'SALES_ORDER' | 'PLATFORM_PAYMENT_ORDER' | 'PLATFORM_CREDIT_TX';
+  @IsIn([
+    'LEAD',
+    'CUSTOMER',
+    'FINANCE_ORDER',
+    'SALES_ORDER',
+    'PLATFORM_PAYMENT_ORDER',
+    'PLATFORM_CREDIT_TX',
+  ])
+  targetEntityType!:
+    | 'LEAD'
+    | 'CUSTOMER'
+    | 'FINANCE_ORDER'
+    | 'SALES_ORDER'
+    | 'PLATFORM_PAYMENT_ORDER'
+    | 'PLATFORM_CREDIT_TX';
 
   @IsUUID()
   targetEntityId!: string;

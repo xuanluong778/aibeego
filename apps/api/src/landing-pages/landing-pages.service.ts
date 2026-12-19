@@ -3252,7 +3252,13 @@ export class LandingPagesService implements OnModuleInit {
     if (!file?.buffer?.length) {
       throw new BadRequestException('Thiếu file upload');
     }
-    const image = await prepareImageUpload(this.prisma, user.organizationId, file, 'image', 'artwork');
+    const image = await prepareImageUpload(
+      this.prisma,
+      user.organizationId,
+      file,
+      'image',
+      'artwork',
+    );
     const { filename, ext } = randomStoredFilename(`image${image.ext}`);
     if (!PUBLIC_MEDIA_EXT.has(ext)) {
       throw new BadRequestException('Chỉ hỗ trợ JPG/PNG/WebP/GIF');
@@ -3294,7 +3300,9 @@ export class LandingPagesService implements OnModuleInit {
     const image = PUBLIC_IMAGE_EXT.has(classified.ext)
       ? await prepareImageUpload(this.prisma, user.organizationId, file, 'lp_background', 'hero')
       : null;
-    const { filename, ext } = randomStoredFilename(image ? `image${image.ext}` : classified.originalName);
+    const { filename, ext } = randomStoredFilename(
+      image ? `image${image.ext}` : classified.originalName,
+    );
     if (!PUBLIC_MEDIA_EXT.has(ext)) {
       throw new BadRequestException('Chỉ hỗ trợ JPG, PNG, WebP, GIF, MP4, WebM');
     }

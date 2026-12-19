@@ -268,7 +268,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-c2a14b9ea8ae` | `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 36) |
 | `OP-763aee5caf78` | `POST /api/v1/messaging/webhooks/zalo` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 51) |
 | `OP-46194bccad6f` | `GET /api/v1/messaging/facebook/oauth/start` | [apps/api/src/messaging/meta-messenger-oauth.controller.ts](../../../apps/api/src/messaging/meta-messenger-oauth.controller.ts) (dòng 15) |
-| `OP-22d4faabb483` | `POST /api/v1/webhooks/zalo` | [apps/api/src/webhooks/zalo-webhook.controller.ts](../../../apps/api/src/webhooks/zalo-webhook.controller.ts) (dòng 19) |
+| `OP-22d4faabb483` | `POST /api/v1/webhooks/zalo` | [apps/api/src/webhooks/zalo-webhook.controller.ts](../../../apps/api/src/webhooks/zalo-webhook.controller.ts) (dòng 27) |
 | `OP-aceb71bcbb5a` | `GET /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../../apps/api/src/zalo/zalo-connections.controller.ts) (dòng 16) |
 | `OP-a418b2f2fb1e` | `POST /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../../apps/api/src/zalo/zalo-connections.controller.ts) (dòng 22) |
 | `OP-4fc3c3cfa035` | `POST /api/v1/zalo/connections/:id/test` | [apps/api/src/zalo/zalo-connections.controller.ts](../../../apps/api/src/zalo/zalo-connections.controller.ts) (dòng 28) |

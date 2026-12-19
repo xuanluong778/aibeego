@@ -191,10 +191,10 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-849e8ea99008` | `GET /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 58) |
-| `OP-f6bccb1bc33d` | `POST /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 63) |
-| `OP-95b4e2c6fda4` | `PATCH /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 70) |
-| `OP-625a635f42e7` | `DELETE /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 81) |
+| `OP-849e8ea99008` | `GET /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 55) |
+| `OP-f6bccb1bc33d` | `POST /api/v1/organizations/branches` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 60) |
+| `OP-95b4e2c6fda4` | `PATCH /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 67) |
+| `OP-625a635f42e7` | `DELETE /api/v1/organizations/branches/:id` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 78) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

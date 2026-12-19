@@ -1771,7 +1771,8 @@ export class SeoSettingsService implements OnModuleDestroy {
         wpPluginConfigJson: {},
       },
     });
-    const { wpPluginConfigJson: internalConfig, ...preferences } = saved;
+    const preferences: Omit<typeof saved, 'wpPluginConfigJson'> = { ...saved };
+    Reflect.deleteProperty(preferences, 'wpPluginConfigJson');
     return preferences;
   }
 
@@ -1874,17 +1875,39 @@ export class SeoSettingsService implements OnModuleDestroy {
 
   private async buildSignedEntitlement(siteSecret: string, userId: string) {
     const policy = await new SeoArticleQuota(this.prisma).policy(userId);
-    const { user, subscription: sub, definition, allowed, admin } = policy;
+    const { subscription: sub, definition, allowed, admin } = policy;
     const now = new Date();
-    const features = allowed ? ['seo_helper', 'open_graph', 'schema', 'yoast_sync', 'rankmath_sync', 'aioseo_sync', 'seo_audit', 'content_ops', 'publish_guard', 'ai_seo_assistant'] : [];
-    const periodEnd = admin ? now.getTime() + 3600000 : sub ? Math.min(sub.currentPeriodEnd.getTime(), sub.status === 'TRIALING' ? (sub.trialEndsAt?.getTime() ?? 0) : Infinity) : now.getTime();
-    const expiry = new Date(Math.max(now.getTime(), Math.min(periodEnd, now.getTime() + 3600000))).toISOString();
+    const features = allowed
+      ? [
+          'seo_helper',
+          'open_graph',
+          'schema',
+          'yoast_sync',
+          'rankmath_sync',
+          'aioseo_sync',
+          'seo_audit',
+          'content_ops',
+          'publish_guard',
+          'ai_seo_assistant',
+        ]
+      : [];
+    const periodEnd = admin
+      ? now.getTime() + 3600000
+      : sub
+        ? Math.min(
+            sub.currentPeriodEnd.getTime(),
+            sub.status === 'TRIALING' ? (sub.trialEndsAt?.getTime() ?? 0) : Infinity,
+          )
+        : now.getTime();
+    const expiry = new Date(
+      Math.max(now.getTime(), Math.min(periodEnd, now.getTime() + 3600000)),
+    ).toISOString();
     const articleQuota = await new SeoArticleQuota(this.prisma).status(userId);
     const entitlement: Record<string, unknown> = {
       allowed,
       reason: policy.reason,
-      plan_code: admin ? 'ADMIN' : sub?.plan.code ?? null,
-      subscription_status: admin ? 'admin' : sub?.status.toLowerCase() ?? 'none',
+      plan_code: admin ? 'ADMIN' : (sub?.plan.code ?? null),
+      subscription_status: admin ? 'admin' : (sub?.status.toLowerCase() ?? 'none'),
       expires_at: expiry,
       grace_until: expiry,
       network_grace_until: expiry,
@@ -2162,7 +2185,9 @@ export class SeoSettingsService implements OnModuleDestroy {
       try {
         archive = await fs.readFile(candidate);
         break;
-      } catch {}
+      } catch {
+        // Try the next published archive location when this one is unavailable.
+      }
     }
     if (!archive) return { ...offer, message: 'Gói cập nhật chưa được công bố.' };
     const sha256 = crypto.createHash('sha256').update(archive).digest('hex');

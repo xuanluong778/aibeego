@@ -294,7 +294,11 @@ export class CrmController {
   @Delete('customers/:id/classification/override')
   @RequirePermissions('customer.write')
   clearCustomerClassificationOverride(@CurrentUser() user: AuthUser, @Param('id') id: string) {
-    return this.customerClassification.clearClassificationOverride(user.organizationId, id, user.id);
+    return this.customerClassification.clearClassificationOverride(
+      user.organizationId,
+      id,
+      user.id,
+    );
   }
 
   @Get('leads/:leadId/journey')

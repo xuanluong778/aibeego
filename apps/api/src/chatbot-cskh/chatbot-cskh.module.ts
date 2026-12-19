@@ -14,7 +14,14 @@ import { RagKbModule } from '../rag-kb/rag-kb.module';
 import { AutomationModule } from '../automation/automation.module';
 
 @Module({
-  imports: [EventsModule, AttributionModule, LeadsModule, MessagingModule, RagKbModule, AutomationModule],
+  imports: [
+    EventsModule,
+    AttributionModule,
+    LeadsModule,
+    MessagingModule,
+    RagKbModule,
+    AutomationModule,
+  ],
   controllers: [
     ChatbotCskhController,
     ChatbotCskhPublicController,

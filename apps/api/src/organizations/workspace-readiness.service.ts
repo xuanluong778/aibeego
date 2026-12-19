@@ -136,7 +136,9 @@ export class WorkspaceReadinessService {
       }),
     ]);
 
-    const activeMessengerCount = messagingConns.filter((c) => c.providerKind === 'MESSENGER').length;
+    const activeMessengerCount = messagingConns.filter(
+      (c) => c.providerKind === 'MESSENGER',
+    ).length;
     const activeZaloOaCount = messagingConns.filter(
       (c) => c.providerKind === 'ZALO_OA' || c.providerKind === 'ZBS_TEMPLATE',
     ).length;

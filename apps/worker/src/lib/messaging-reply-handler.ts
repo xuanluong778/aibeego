@@ -7,11 +7,7 @@ import {
   prisma,
   type QuoteFollowUpRuntimeDb,
 } from '@marketingspa/database';
-import {
-  detectComplaintSignal,
-  matchesOptOutKeyword,
-  WS_EVENTS,
-} from '@marketingspa/shared';
+import { detectComplaintSignal, matchesOptOutKeyword, WS_EVENTS } from '@marketingspa/shared';
 import type Redis from 'ioredis';
 import { publishRealtime } from './realtime';
 import {
@@ -24,16 +20,19 @@ import { refreshCampaignAggregates } from './messaging-campaign-helpers';
 /**
  * Xử lý inbound reply / opt-out sau khi identity đã upsert.
  */
-export async function handleInboundCustomerMessage(params: {
-  organizationId: string;
-  channel: MessageChannel;
-  accountRef: string;
-  externalUserId: string;
-  text?: string;
-  timestamp: Date;
-  identityId: string;
-  redis?: Redis;
-}, db: Prisma.TransactionClient = prisma) {
+export async function handleInboundCustomerMessage(
+  params: {
+    organizationId: string;
+    channel: MessageChannel;
+    accountRef: string;
+    externalUserId: string;
+    text?: string;
+    timestamp: Date;
+    identityId: string;
+    redis?: Redis;
+  },
+  db: Prisma.TransactionClient = prisma,
+) {
   const policy = await getOrgMessagingPolicy(params.organizationId, db);
   const identity = await db.messagingContactIdentity.findUnique({
     where: { id: params.identityId },
@@ -43,14 +42,17 @@ export async function handleInboundCustomerMessage(params: {
   const isOptOut = policy.stopOnOptOut && matchesOptOutKeyword(params.text, policy.optOutKeywords);
 
   if (isOptOut) {
-    await applyOptOut({
-      organizationId: params.organizationId,
-      identityId: identity.id,
-      channel: params.channel,
-      externalUserId: params.externalUserId,
-      phoneNormalized: identity.phoneNormalized,
-      note: `Keyword opt-out: ${params.text?.slice(0, 80) ?? ''}`,
-    }, db);
+    await applyOptOut(
+      {
+        organizationId: params.organizationId,
+        identityId: identity.id,
+        channel: params.channel,
+        externalUserId: params.externalUserId,
+        phoneNormalized: identity.phoneNormalized,
+        note: `Keyword opt-out: ${params.text?.slice(0, 80) ?? ''}`,
+      },
+      db,
+    );
 
     // Đánh dấu recipient gần nhất OPTED_OUT nếu có
     await db.messagingCampaignRecipient.updateMany({
@@ -141,11 +143,14 @@ export async function handleInboundCustomerMessage(params: {
     await refreshCampaignAggregates(primary.campaignId, db);
 
     if (policy.stopOnReply) {
-      await cancelPendingForIdentity({
-        organizationId: params.organizationId,
-        identityId: identity.id,
-        reason: 'STOPPED_ON_REPLY',
-      }, db);
+      await cancelPendingForIdentity(
+        {
+          organizationId: params.organizationId,
+          identityId: identity.id,
+          reason: 'STOPPED_ON_REPLY',
+        },
+        db,
+      );
     }
 
     // Attribution: ghi metadata campaign
@@ -172,17 +177,20 @@ export async function handleInboundCustomerMessage(params: {
 
     // Chatbot CSKH handover
     if (policy.handoverToChatbotOnReply) {
-      await handoverToChatbot({
-        organizationId: params.organizationId,
-        channel: params.channel,
-        accountRef: params.accountRef,
-        externalUserId: params.externalUserId,
-        identity,
-        text: params.text,
-        timestamp: params.timestamp,
-        campaignId: primary.campaignId,
-        campaignName: campaign?.name,
-      }, db);
+      await handoverToChatbot(
+        {
+          organizationId: params.organizationId,
+          channel: params.channel,
+          accountRef: params.accountRef,
+          externalUserId: params.externalUserId,
+          identity,
+          text: params.text,
+          timestamp: params.timestamp,
+          campaignId: primary.campaignId,
+          campaignName: campaign?.name,
+        },
+        db,
+      );
     }
 
     // CRM task
@@ -242,23 +250,26 @@ export async function handleInboundCustomerMessage(params: {
   return { handled: true, replied: replied.length > 0, optOut: false };
 }
 
-async function handoverToChatbot(params: {
-  organizationId: string;
-  channel: MessageChannel;
-  accountRef: string;
-  externalUserId: string;
-  identity: {
-    id: string;
-    displayName: string | null;
-    phoneNormalized: string | null;
-    chatbotConversationId: string | null;
-    leadId: string | null;
-  };
-  text?: string;
-  timestamp: Date;
-  campaignId: string;
-  campaignName?: string;
-}, db: Prisma.TransactionClient = prisma) {
+async function handoverToChatbot(
+  params: {
+    organizationId: string;
+    channel: MessageChannel;
+    accountRef: string;
+    externalUserId: string;
+    identity: {
+      id: string;
+      displayName: string | null;
+      phoneNormalized: string | null;
+      chatbotConversationId: string | null;
+      leadId: string | null;
+    };
+    text?: string;
+    timestamp: Date;
+    campaignId: string;
+    campaignName?: string;
+  },
+  db: Prisma.TransactionClient = prisma,
+) {
   const bot = await db.chatbotBot.findFirst({
     where: { organizationId: params.organizationId, status: 'ACTIVE' },
     orderBy: { createdAt: 'asc' },

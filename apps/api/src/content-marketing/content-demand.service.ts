@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  Optional,
-} from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Prisma } from '@marketingspa/database';
 import {
   auditDraftGrounding,
@@ -114,10 +108,9 @@ export class ContentDemandService {
         hasPromoInfo: /(?:ưu đãi|khuyến mãi|giảm\s*\d+%|tặng|voucher)/i.test(
           `${d.title} ${d.content ?? ''}`,
         ),
-        hasEvidenceInfo:
-          /(?:chứng nhận|fda|bộ y tế|hiệu quả|feedback|ca thực tế|nghiên cứu)/i.test(
-            `${d.title} ${d.content ?? ''}`,
-          ),
+        hasEvidenceInfo: /(?:chứng nhận|fda|bộ y tế|hiệu quả|feedback|ca thực tế|nghiên cứu)/i.test(
+          `${d.title} ${d.content ?? ''}`,
+        ),
       })),
       ...chatbotKbs.map((k) => ({
         sourceType: 'CHATBOT_KB_SOURCE' as const,
@@ -128,10 +121,9 @@ export class ContentDemandService {
         hasPromoInfo: /(?:ưu đãi|khuyến mãi|giảm\s*\d+%|tặng|voucher)/i.test(
           `${k.title} ${k.content ?? ''}`,
         ),
-        hasEvidenceInfo:
-          /(?:chứng nhận|fda|bộ y tế|hiệu quả|feedback|ca thực tế|nghiên cứu)/i.test(
-            `${k.title} ${k.content ?? ''}`,
-          ),
+        hasEvidenceInfo: /(?:chứng nhận|fda|bộ y tế|hiệu quả|feedback|ca thực tế|nghiên cứu)/i.test(
+          `${k.title} ${k.content ?? ''}`,
+        ),
       })),
       ...products.map((p) => {
         const priceNum = Number(p.price ?? 0);
@@ -361,7 +353,9 @@ export class ContentDemandService {
         data: {
           userId: user.id,
           title: built.title.slice(0, 500),
-          primaryKeyword: redactConversationPii(chosenCluster.sampleQuestions[0] ?? built.title).slice(0, 500),
+          primaryKeyword: redactConversationPii(
+            chosenCluster.sampleQuestions[0] ?? built.title,
+          ).slice(0, 500),
           brandName: input.productName ?? undefined,
           content: htmlBody,
           status: 'draft',

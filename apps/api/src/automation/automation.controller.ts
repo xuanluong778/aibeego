@@ -278,10 +278,7 @@ export class AutomationController {
   /** Prompt 10.3 — Điều chỉnh luồng sau mua khi đơn hủy/hoàn hoặc có khiếu nại. */
   @Post('post-purchase/adjust-for-event')
   @RequirePermissions('automation.campaign.create')
-  adjustPostPurchaseCare(
-    @CurrentUser() user: AuthUser,
-    @Body() dto: AdjustPostPurchaseCareDto,
-  ) {
+  adjustPostPurchaseCare(@CurrentUser() user: AuthUser, @Body() dto: AdjustPostPurchaseCareDto) {
     return this.postPurchaseCare.adjustForTransactionOrComplaint(user.organizationId, dto, user.id);
   }
 

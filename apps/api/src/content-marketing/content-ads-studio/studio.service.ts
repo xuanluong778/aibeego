@@ -29,6 +29,7 @@ import { optimizeStudioContent, type StudioOptimizeOptions } from './studio.opti
 import { createStudioCreative } from './studio.creative';
 import { studioOfferFindings } from './studio.offer';
 import { STUDIO_POLICY_VERSION } from './studio.policy';
+import { sanitizeStudioFilename } from './studio.filename';
 
 export const STUDIO_DEPS = 'CONTENT_ADS_STUDIO_DEPENDENCIES';
 export type StudioDependencies = {
@@ -183,14 +184,16 @@ export class ContentAdsStudioService implements OnModuleInit, OnModuleDestroy {
             cached,
           );
           if (result.state === 'complete') return result;
-        } catch {}
+        } catch {
+          // An expired/missing cached asset falls through to normal processing.
+        }
       }
       const asset: StudioAsset = {
         id,
         organizationId: user.organizationId,
         userId: user.id,
         hash,
-        filename: file.originalname.replace(/[\/\\\x00-\x1f]/g, '_').slice(0, 200),
+        filename: sanitizeStudioFilename(file.originalname),
         mime: file.mimetype,
         kind,
         state: 'queued',

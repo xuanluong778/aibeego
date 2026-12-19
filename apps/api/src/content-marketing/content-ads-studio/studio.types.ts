@@ -33,11 +33,7 @@ export type StudioInput = {
   country: string;
   ageMin: number;
   specialAdCategory:
-    | 'NONE'
-    | 'HOUSING'
-    | 'EMPLOYMENT'
-    | 'CREDIT'
-    | 'SOCIAL_ISSUES_ELECTIONS_POLITICS';
+    'NONE' | 'HOUSING' | 'EMPLOYMENT' | 'CREDIT' | 'SOCIAL_ISSUES_ELECTIONS_POLITICS';
   goal: StudioGoal;
   tone: string;
   facts: string;

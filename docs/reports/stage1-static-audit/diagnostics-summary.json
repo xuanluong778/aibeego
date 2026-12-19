@@ -1,0 +1,243 @@
+{
+  "runId": "45b526f6015a",
+  "status": "FAILED",
+  "passed": 12,
+  "failed": 4,
+  "cleanup": "PASS",
+  "typecheckDiagnostics": {
+    "shared": 0,
+    "database": 0,
+    "api": 0,
+    "worker": 0,
+    "web": 0
+  },
+  "lint": [
+    {
+      "project": "api",
+      "files": 658,
+      "errors": 86703,
+      "warnings": 130,
+      "fatal": 0,
+      "rules": {
+        "prettier/prettier": 86685,
+        "@typescript-eslint/no-explicit-any": 130,
+        "@typescript-eslint/no-unused-vars": 12,
+        "no-empty": 2,
+        "no-control-regex": 1,
+        "no-useless-escape": 1,
+        "@typescript-eslint/no-unused-expressions": 1,
+        "@typescript-eslint/no-unsafe-function-type": 1
+      },
+      "lineEndingOnly": 85640,
+      "otherFormatting": 1045,
+      "nonFormattingErrors": 18
+    },
+    {
+      "project": "worker",
+      "files": 63,
+      "errors": 8946,
+      "warnings": 23,
+      "fatal": 0,
+      "rules": {
+        "prettier/prettier": 8946,
+        "@typescript-eslint/no-explicit-any": 23
+      },
+      "lineEndingOnly": 8678,
+      "otherFormatting": 268,
+      "nonFormattingErrors": 0
+    },
+    {
+      "project": "web",
+      "files": 742,
+      "errors": 95561,
+      "warnings": 67,
+      "fatal": 0,
+      "rules": {
+        "prettier/prettier": 95561,
+        "react-hooks/exhaustive-deps": 35,
+        "@next/next/no-img-element": 15,
+        "@typescript-eslint/no-explicit-any": 17
+      },
+      "lineEndingOnly": 95561,
+      "otherFormatting": 0,
+      "nonFormattingErrors": 0
+    }
+  ],
+  "nonFormattingErrors": [
+    {
+      "file": "apps/api/src/ai-ads-manager/ai-ads-manager.service.ts",
+      "line": 605,
+      "column": 36,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'dateFrom' is defined but never used. Allowed unused args must match /^_/u."
+    },
+    {
+      "file": "apps/api/src/ai-ads-manager/ai-ads-manager.service.ts",
+      "line": 605,
+      "column": 54,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'dateTo' is defined but never used. Allowed unused args must match /^_/u."
+    },
+    {
+      "file": "apps/api/src/automation/post-purchase-care.service.ts",
+      "line": 2,
+      "column": 3,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'BadRequestException' is defined but never used."
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-ads-studio/studio.service.ts",
+      "line": 186,
+      "column": 17,
+      "rule": "no-empty",
+      "message": "Empty block statement."
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-ads-studio/studio.service.ts",
+      "line": 193,
+      "column": 45,
+      "rule": "no-control-regex",
+      "message": "Unexpected control character(s) in regular expression: \\x00, \\x1f."
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-ads-studio/studio.service.ts",
+      "line": 193,
+      "column": 47,
+      "rule": "no-useless-escape",
+      "message": "Unnecessary escape character: \\/."
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-ads-studio/studio.video.ts",
+      "line": 29,
+      "column": 7,
+      "rule": "@typescript-eslint/no-unused-expressions",
+      "message": "Expected an assignment or function call and instead saw an expression."
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-demand.service.ts",
+      "line": 2,
+      "column": 3,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'BadRequestException' is defined but never used."
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-marketing.service.ts",
+      "line": 7,
+      "column": 3,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'ServiceUnavailableException' is defined but never used."
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-marketing.service.ts",
+      "line": 42,
+      "column": 3,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'CREDIT_FEATURE_CODES' is defined but never used."
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-marketing.service.ts",
+      "line": 2981,
+      "column": 10,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'extractJsonObject' is defined but never used."
+    },
+    {
+      "file": "apps/api/src/finance/finance.service.ts",
+      "line": 37,
+      "column": 10,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'resolveDateRange' is defined but never used."
+    },
+    {
+      "file": "apps/api/src/marketing-autopilot/orchestrator/approval-package-readiness.util.ts",
+      "line": 297,
+      "column": 69,
+      "rule": "@typescript-eslint/no-unsafe-function-type",
+      "message": "The `Function` type accepts any function-like value.\nPrefer explicitly defining any function parameters and return type."
+    },
+    {
+      "file": "apps/api/src/messaging/channel-connections.service.ts",
+      "line": 667,
+      "column": 78,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'userId' is defined but never used. Allowed unused args must match /^_/u."
+    },
+    {
+      "file": "apps/api/src/messaging/channel-connections.service.ts",
+      "line": 699,
+      "column": 14,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'err' is defined but never used."
+    },
+    {
+      "file": "apps/api/src/seo-settings/seo-settings.service.ts",
+      "line": 1774,
+      "column": 33,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'internalConfig' is assigned a value but never used."
+    },
+    {
+      "file": "apps/api/src/seo-settings/seo-settings.service.ts",
+      "line": 1877,
+      "column": 13,
+      "rule": "@typescript-eslint/no-unused-vars",
+      "message": "'user' is assigned a value but never used."
+    },
+    {
+      "file": "apps/api/src/seo-settings/seo-settings.service.ts",
+      "line": 2165,
+      "column": 15,
+      "rule": "no-empty",
+      "message": "Empty block statement."
+    }
+  ],
+  "sourceInventoryProof": {
+    "matchedFiles": {
+      "apps/api/src": 660,
+      "apps/worker/src": 63,
+      "apps/web/src": 770,
+      "packages/shared/src": 202,
+      "packages/database/src": 23,
+      "packages/config": 6
+    },
+    "differences": [],
+    "additionalSourceFilesRestored": [
+      "apps/api/src/common/uploads/image-processing.service.ts",
+      "apps/api/src/common/uploads/plan-storage.ts",
+      "apps/api/src/common/uploads/png-animation.ts",
+      "apps/api/src/common/uploads/prepare-image-upload.ts"
+    ],
+    "invalidSnapshotRuns": [
+      "a0f154bf302a",
+      "13c144625468"
+    ],
+    "reason": "Staged source additions and common/uploads source code must be included; customer upload directories remain excluded."
+  },
+  "originalBaseline": {
+    "filesChecked": 5755,
+    "changes": [],
+    "indexUnchanged": true,
+    "gitStatusUnchanged": true
+  },
+  "productCasesExecuted": 0,
+  "prismaVerification": {
+    "runId": "f78673a9378f",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "approval": "User approved Prisma formatter comparison and preserving FAILED history",
+    "formattedSchemaSha256": "b34653a7e908f5d270c6b33f20c615bc5d5ad2d12183946a530045d022c4aa59",
+    "matchesSource": true
+  },
+  "remainingFailedGates": [
+    "API lint",
+    "Worker lint",
+    "Web lint"
+  ],
+  "totals": {
+    "lintErrors": 191210,
+    "lineEndingErrors": 189879,
+    "otherFormattingErrors": 1313,
+    "nonFormattingErrors": 18,
+    "warnings": 220
+  }
+}

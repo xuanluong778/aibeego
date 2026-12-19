@@ -584,7 +584,10 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       url.searchParams.set('access_token', pageAccessToken);
       url.searchParams.set('subscribed_fields', CSKH_FB_SUBSCRIBED_FIELDS);
 
-      const res = await fetch(url.toString(), { method: 'POST', signal: AbortSignal.timeout(8_000) });
+      const res = await fetch(url.toString(), {
+        method: 'POST',
+        signal: AbortSignal.timeout(8_000),
+      });
       const data = (await res.json().catch(() => ({}))) as {
         success?: boolean;
         error?: { message?: string; code?: number };

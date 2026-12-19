@@ -56,9 +56,9 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/auth/login` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L135) |
-| `POST /api/v1/auth/google` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L146) |
-| `POST /api/v1/auth/refresh` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L181) |
+| `POST /api/v1/auth/login` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L131) |
+| `POST /api/v1/auth/google` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L142) |
+| `POST /api/v1/auth/refresh` | [apps/api/src/auth/auth.controller.ts](../../apps/api/src/auth/auth.controller.ts#L177) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

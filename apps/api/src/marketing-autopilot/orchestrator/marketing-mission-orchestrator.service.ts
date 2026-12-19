@@ -280,7 +280,9 @@ export class MarketingMissionOrchestratorService {
     const analysisJson = (analysis?.recommendationJson ?? {}) as Record<string, unknown>;
     const plan = analysisJson.plan ?? analysisJson;
     const planObj = (plan && typeof plan === 'object' ? plan : {}) as Record<string, unknown>;
-    const offerObj = (planObj.offer && typeof planObj.offer === 'object' ? planObj.offer : {}) as Record<string, unknown>;
+    const offerObj = (
+      planObj.offer && typeof planObj.offer === 'object' ? planObj.offer : {}
+    ) as Record<string, unknown>;
 
     const [readiness, liveAssetStates] = await Promise.all([
       inspectMissionReadiness(this.prisma, {
@@ -422,11 +424,7 @@ export class MarketingMissionOrchestratorService {
    * Thu hồi phê duyệt hiện hành — hủy lịch / tạm dừng tài nguyên đang chờ chạy và đưa mission về READY_FOR_APPROVAL.
    * Giữ nguyên lịch sử phiên bản approval cũ và audit log.
    */
-  async revokeApproval(
-    user: AuthUser & { isAi?: boolean },
-    missionId: string,
-    reason?: string,
-  ) {
+  async revokeApproval(user: AuthUser & { isAi?: boolean }, missionId: string, reason?: string) {
     const actor = await assertCanApproveMission(this.prisma, user.organizationId, user);
 
     const mission = await this.prisma.marketingMission.findFirst({
@@ -645,34 +643,46 @@ export class MarketingMissionOrchestratorService {
     const pendingAutomationIds: string[] = [];
 
     for (const asset of mission.assets) {
-      const meta = (asset.metadataJson && typeof asset.metadataJson === 'object'
-        ? asset.metadataJson
-        : {}) as { lastExecution?: { executionState?: ExecutionState; reasonCode?: string } };
+      const meta = (
+        asset.metadataJson && typeof asset.metadataJson === 'object' ? asset.metadataJson : {}
+      ) as { lastExecution?: { executionState?: ExecutionState; reasonCode?: string } };
       const lastState = meta.lastExecution?.executionState;
 
       let irreversibleReason: string | null = null;
       if (asset.entityType === 'auto_post') {
         const post = postMap.get(asset.entityId);
         if (post?.status === 'PUBLISHED' && post.facebookPostId) {
-          irreversibleReason = 'Bài Facebook đã xuất bản (có facebookPostId); không thể thu hồi tự động.';
+          irreversibleReason =
+            'Bài Facebook đã xuất bản (có facebookPostId); không thể thu hồi tự động.';
         } else if (post?.status === 'SCHEDULED') {
           scheduledPostRows.push({ id: post.id, userId: post.userId });
         }
       } else if (asset.entityType === 'messaging_campaign') {
         const camp = campMap.get(asset.entityId);
-        if (camp && (camp.status === 'RUNNING' || camp.status === 'COMPLETED' || camp.sentCount > 0)) {
-          irreversibleReason = 'Chiến dịch tin nhắn đã phát/đang phát; không tuyên bố hoàn tác tin đã gửi.';
-        } else if (camp && (camp.status === 'PLANNING' || camp.status === 'SCHEDULED' || camp.status === 'DRAFT')) {
+        if (
+          camp &&
+          (camp.status === 'RUNNING' || camp.status === 'COMPLETED' || camp.sentCount > 0)
+        ) {
+          irreversibleReason =
+            'Chiến dịch tin nhắn đã phát/đang phát; không tuyên bố hoàn tác tin đã gửi.';
+        } else if (
+          camp &&
+          (camp.status === 'PLANNING' || camp.status === 'SCHEDULED' || camp.status === 'DRAFT')
+        ) {
           pendingCampaignIds.push(camp.id);
         }
       } else if (asset.entityType === 'email_campaign') {
         const em = emailMap.get(asset.entityId);
-        if ((em && em.sentCount > 0) || (lastState === 'COMPLETED' && meta.lastExecution?.reasonCode !== 'DRAFT_ONLY')) {
+        if (
+          (em && em.sentCount > 0) ||
+          (lastState === 'COMPLETED' && meta.lastExecution?.reasonCode !== 'DRAFT_ONLY')
+        ) {
           irreversibleReason = 'Email đã gửi không thể hoàn tác.';
         }
       } else if (asset.entityType === 'automation_flow') {
         if (asset.status === 'EXECUTED' || lastState === 'COMPLETED') {
-          irreversibleReason = 'Automation đã kích hoạt; các tin đã phát trước đó không thể hoàn tác.';
+          irreversibleReason =
+            'Automation đã kích hoạt; các tin đã phát trước đó không thể hoàn tác.';
         } else if (automationIds.includes(asset.entityId)) {
           pendingAutomationIds.push(asset.entityId);
         }
@@ -708,8 +718,7 @@ export class MarketingMissionOrchestratorService {
       }
     }
 
-    const nextRunStatus =
-      alreadyDispatchedIrreversible.length > 0 ? 'STOPPED_PARTIAL' : 'STOPPED';
+    const nextRunStatus = alreadyDispatchedIrreversible.length > 0 ? 'STOPPED_PARTIAL' : 'STOPPED';
     const nextMissionStatus =
       alreadyDispatchedIrreversible.length > 0 ? 'BLOCKED' : 'READY_FOR_APPROVAL';
 
@@ -955,9 +964,7 @@ export class MarketingMissionOrchestratorService {
     }
 
     const summary = execResult?.outcomeSummary;
-    const runStatus = summary
-      ? summary.outcomeStatus
-      : executionApprovalRunStatus(execResult);
+    const runStatus = summary ? summary.outcomeStatus : executionApprovalRunStatus(execResult);
     const terminalStates = new Set([
       'COMPLETED',
       'FAILED',
@@ -986,7 +993,8 @@ export class MarketingMissionOrchestratorService {
             ? 'RUNNING'
             : 'APPROVED';
     const nextErrorJson =
-      summary && (summary.partialFailure || ['FAILED', 'BLOCKED', 'UNKNOWN', 'STOPPED'].includes(runStatus))
+      summary &&
+      (summary.partialFailure || ['FAILED', 'BLOCKED', 'UNKNOWN', 'STOPPED'].includes(runStatus))
         ? (summary as unknown as Prisma.InputJsonValue)
         : undefined;
     await this.prisma.marketingMission.update({
@@ -996,24 +1004,28 @@ export class MarketingMissionOrchestratorService {
         ...(nextErrorJson !== undefined ? { errorJson: nextErrorJson } : {}),
       },
     });
-    await this.prisma.marketingAutopilotProject.update({ where: { id: mission.projectId }, data: { status } });
+    await this.prisma.marketingAutopilotProject.update({
+      where: { id: mission.projectId },
+      data: { status },
+    });
 
     this.logger.log(
       `[approval] mission ${missionId} runStatus=${runStatus}; confirmed actions=${execResult?.executed ?? 0}`,
     );
 
-    if (hasStartedAction) void this.outcomeLoop
-      .startMissionLoop({
-        organizationId: mission.organizationId,
-        missionId,
-        projectId: mission.projectId,
-        approvalId,
-      })
-      .catch((err) => {
-        this.logger.warn(
-          `[outcome-loop] start failed for ${missionId}: ${safeExecutionText(err instanceof Error ? err.message : err)}`,
-        );
-      });
+    if (hasStartedAction)
+      void this.outcomeLoop
+        .startMissionLoop({
+          organizationId: mission.organizationId,
+          missionId,
+          projectId: mission.projectId,
+          approvalId,
+        })
+        .catch((err) => {
+          this.logger.warn(
+            `[outcome-loop] start failed for ${missionId}: ${safeExecutionText(err instanceof Error ? err.message : err)}`,
+          );
+        });
 
     return execResult;
   }
@@ -1076,7 +1088,9 @@ export class MarketingMissionOrchestratorService {
     }
     const plan = analysisJson.plan ?? analysisJson;
     const planObj = (plan && typeof plan === 'object' ? plan : {}) as Record<string, unknown>;
-    const offerObj = (planObj.offer && typeof planObj.offer === 'object' ? planObj.offer : {}) as Record<string, unknown>;
+    const offerObj = (
+      planObj.offer && typeof planObj.offer === 'object' ? planObj.offer : {}
+    ) as Record<string, unknown>;
     const latestApproval = mission.approvals?.[0] ?? null;
 
     const readiness = await inspectMissionReadiness(this.prisma, {

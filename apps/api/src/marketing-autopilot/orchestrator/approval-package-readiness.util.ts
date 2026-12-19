@@ -1,8 +1,5 @@
 import type { PrismaClient } from '@marketingspa/database';
-import type {
-  AutopilotCapacityCheck,
-  AutopilotReadinessFacts,
-} from '@marketingspa/shared';
+import type { AutopilotCapacityCheck, AutopilotReadinessFacts } from '@marketingspa/shared';
 
 type ReadinessDb = Pick<
   PrismaClient,
@@ -63,7 +60,9 @@ export async function inspectMissionReadiness(
     messagingContactIdentity?: { count: (args: unknown) => Promise<number> };
     emailContact?: { count: (args: unknown) => Promise<number> };
     creditWallet?: {
-      findUnique: (args: unknown) => Promise<{ balance?: unknown; reservedBalance?: unknown } | null>;
+      findUnique: (
+        args: unknown,
+      ) => Promise<{ balance?: unknown; reservedBalance?: unknown } | null>;
     };
   };
 
@@ -136,9 +135,7 @@ export async function inspectMissionReadiness(
       where: { organizationId, isActive: true },
     }),
     dbAny.branch?.count
-      ? safeOptionalQuery(() =>
-          dbAny.branch!.count({ where: { organizationId, isActive: true } }),
-        )
+      ? safeOptionalQuery(() => dbAny.branch!.count({ where: { organizationId, isActive: true } }))
       : Promise.resolve(undefined),
     dbAny.ragKbDocument?.count
       ? safeOptionalQuery(() => dbAny.ragKbDocument!.count({ where: { organizationId } }))
@@ -285,16 +282,20 @@ export async function inspectMissionReadiness(
   }
 
   const hasZaloOa = messagingConnections.some((c) => c.providerKind === 'ZALO_OA');
-  const hasMessengerConnection = messagingConnections.some(
-    (c) => c.providerKind === 'MESSENGER',
-  );
+  const hasMessengerConnection = messagingConnections.some((c) => c.providerKind === 'MESSENGER');
 
   const autoPostIds = (params.assets ?? [])
-    .filter((a) => a.entityType === 'auto_post' && typeof (a as { entityId?: string }).entityId === 'string')
+    .filter(
+      (a) =>
+        a.entityType === 'auto_post' && typeof (a as { entityId?: string }).entityId === 'string',
+    )
     .map((a) => String((a as { entityId?: string }).entityId));
 
   let plannedPublishAt: string | null = null;
-  if (autoPostIds.length > 0 && (prisma as { autoPost?: { findMany: Function } }).autoPost?.findMany) {
+  if (
+    autoPostIds.length > 0 &&
+    (prisma as { autoPost?: { findMany: PrismaClient['autoPost']['findMany'] } }).autoPost?.findMany
+  ) {
     const autoPostRows = await (prisma as any).autoPost.findMany({
       where: { organizationId: params.organizationId, id: { in: autoPostIds } },
       select: { id: true, scheduledAt: true },
@@ -316,7 +317,10 @@ export async function inspectMissionReadiness(
       ? undefined
       : creditWallet === null
         ? 0
-        : Math.max(0, Number(creditWallet.balance ?? 0) - Number(creditWallet.reservedBalance ?? 0));
+        : Math.max(
+            0,
+            Number(creditWallet.balance ?? 0) - Number(creditWallet.reservedBalance ?? 0),
+          );
 
   return {
     fanpageTarget,
