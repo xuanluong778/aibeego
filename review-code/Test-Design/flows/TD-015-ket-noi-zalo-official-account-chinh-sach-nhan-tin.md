@@ -1,6 +1,6 @@
 # Test design FLOW-015: Kết nối Zalo Official Account (OA / ZNS / ZBS) & Chính sách Nhắn tin
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -264,10 +264,11 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-c8135a0d8de3` | `POST /api/v1/automation/eligibility/check` | [apps/api/src/messaging/messaging-eligibility.controller.ts](../../../apps/api/src/messaging/messaging-eligibility.controller.ts) (dòng 16) |
 | `OP-4e4f8ac2be8b` | `GET /api/v1/automation/messaging-policy` | [apps/api/src/messaging/messaging-org-policy.controller.ts](../../../apps/api/src/messaging/messaging-org-policy.controller.ts) (dòng 16) |
 | `OP-639490a485d9` | `PATCH /api/v1/automation/messaging-policy` | [apps/api/src/messaging/messaging-org-policy.controller.ts](../../../apps/api/src/messaging/messaging-org-policy.controller.ts) (dòng 22) |
-| `OP-0470d65e5142` | `GET /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 25) |
-| `OP-c2a14b9ea8ae` | `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 35) |
+| `OP-0470d65e5142` | `GET /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 26) |
+| `OP-c2a14b9ea8ae` | `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 36) |
 | `OP-763aee5caf78` | `POST /api/v1/messaging/webhooks/zalo` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 51) |
-| `OP-22d4faabb483` | `POST /api/v1/webhooks/zalo` | [apps/api/src/webhooks/zalo-webhook.controller.ts](../../../apps/api/src/webhooks/zalo-webhook.controller.ts) (dòng 20) |
+| `OP-46194bccad6f` | `GET /api/v1/messaging/facebook/oauth/start` | [apps/api/src/messaging/meta-messenger-oauth.controller.ts](../../../apps/api/src/messaging/meta-messenger-oauth.controller.ts) (dòng 15) |
+| `OP-22d4faabb483` | `POST /api/v1/webhooks/zalo` | [apps/api/src/webhooks/zalo-webhook.controller.ts](../../../apps/api/src/webhooks/zalo-webhook.controller.ts) (dòng 19) |
 | `OP-aceb71bcbb5a` | `GET /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../../apps/api/src/zalo/zalo-connections.controller.ts) (dòng 16) |
 | `OP-a418b2f2fb1e` | `POST /api/v1/zalo/connections` | [apps/api/src/zalo/zalo-connections.controller.ts](../../../apps/api/src/zalo/zalo-connections.controller.ts) (dòng 22) |
 | `OP-4fc3c3cfa035` | `POST /api/v1/zalo/connections/:id/test` | [apps/api/src/zalo/zalo-connections.controller.ts](../../../apps/api/src/zalo/zalo-connections.controller.ts) (dòng 28) |

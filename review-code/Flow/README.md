@@ -1,10 +1,10 @@
-# Hệ thống 77 Flow nghiệp vụ AiBeego
+# Hệ thống 86 Flow nghiệp vụ AiBeego
 
-> Cập nhật ngày **10/12/2026** trên working tree hiện tại. Giữ nguyên 77 mã/tên Flow; đồng bộ bảng nguồn và bổ sung liên kết flow test case/test design. Lần rà soát nền trước: 01/12/2026.
+> Cập nhật ngày **12/12/2026** trên working tree hiện tại. Giữ nguyên 77 mã/tên Flow cũ; bổ sung FLOW-078–086 cho Content SEO, website/WordPress và Content Ads Studio. Lần rà soát trước: 10/12/2026.
 
 Tài liệu mô tả tính năng và nhánh đã tìm thấy trong source. Mã Flow dùng để tham chiếu, không phải thứ tự bắt buộc chạy. “Có A mới có B” áp dụng cho dữ liệu/quyền/điều kiện thực tế; các module có thể chạy độc lập nếu đủ điều kiện của mình.
 
-[Flow test case cho 77 Flow](./TEST-CASE-FLOWS.md) · [Bảng quyết định và dữ liệu biên](../Test-Design/DESIGN-MATRICES.md) · [Rà soát ngày 10/12](../Test-Design/REVIEW-2026-12-10.md)
+[Flow test case cho 86 Flow](./TEST-CASE-FLOWS.md) · [Bảng quyết định và dữ liệu biên](../Test-Design/DESIGN-MATRICES.md) · [Rà soát Content SEO / Ads ngày 12/12](../Test-Design/REVIEW-2026-12-12.md)
 
 ## Cách đọc và giới hạn kiểm chứng
 
@@ -60,6 +60,20 @@ flowchart TD
   F004 --> F062["062 Platform Admin"]
   F007 --> F059["059-061 Tài chính / mục tiêu / báo cáo"]
   F001 --> F077["077 Public / policy / Meta deletion"]
+  F004 --> F078["078 Cấu hình AI cho SEO"]
+  F004 --> F079["079 Website / WordPress / plugin"]
+  F078 --> F080["080 Viết bài đơn / project / job"]
+  F080 --> F081["081 Chấm SEO / sửa / link / ảnh"]
+  F079 --> F082["082 Hàng loạt và lịch đăng WP"]
+  F078 --> F082
+  F079 --> F083["083 Snapshot / cập nhật / restore WP"]
+  F004 --> F084["084 Knowledge / map / Writing Skills"]
+  F084 -. ngữ cảnh tùy chọn .-> F080
+  F084 -. ngữ cảnh tùy chọn .-> F082
+  F004 --> F085["085 Check Ads text / ảnh / video"]
+  F085 --> F086["086 Sửa AI / kiểm tra lại / handoff"]
+  F086 -. bản nháp .-> F040["040 Auto Post"]
+  F086 -. bản nháp .-> F041["041 Ads"]
 ```
 
 Sơ đồ thể hiện các nhánh chính, không thay thế điều kiện chi tiết. Ví dụ: quên mật khẩu không cần đăng nhập; task có thể được tạo trước khi mời thành viên; lead có thể nhập tay; xuất bản LP không bắt buộc chạy quảng cáo.
@@ -166,6 +180,20 @@ Sơ đồ thể hiện các nhánh chính, không thay thế điều kiện chi 
 | [FLOW-043](./FLOW-043-do-luong-nguon-goc-chuyen-doi-ban-nguoc-offline-conversion-cap.md) | Đo lường Nguồn gốc Chuyển đổi (`Attribution`) & Bắn ngược `Offline Conversion CAPI` | Lead/điểm chạm/thanh toán theo nguồn |
 | [FLOW-076](./FLOW-076-nguon-lead-chi-so-quang-cao-thu-cong-campaign-legacy.md) | Nguồn lead, thống kê quảng cáo thủ công và Campaign legacy | Tổ chức; khách hàng/nguồn/dữ liệu nhập tay |
 
+### Content SEO và Content Ads Studio
+
+| Flow | Nội dung | Điều kiện chính |
+| --- | --- | --- |
+| [FLOW-078](./FLOW-078-cau-hinh-content-seo-khoa-api-nha-cung-cap.md) | Cấu hình Content SEO: khóa API, nhà cung cấp AI và tùy chọn | Xem điều kiện riêng trong Flow; không yêu cầu chạy tất cả Flow trước |
+| [FLOW-079](./FLOW-079-website-da-nen-tang-wordpress-plugin-xuat-ban.md) | Website đa nền tảng, ghép nối plugin và xuất bản WordPress | Xem điều kiện riêng trong Flow; không yêu cầu chạy tất cả Flow trước |
+| [FLOW-080](./FLOW-080-content-seo-viet-bai-don-job-luu-du-an.md) | Content SEO viết bài đơn, theo dõi job và lưu dự án | Xem điều kiện riêng trong Flow; không yêu cầu chạy tất cả Flow trước |
+| [FLOW-081](./FLOW-081-content-seo-cham-diem-sua-bai-link-anh.md) | Chấm SEO, tự sửa bài, internal link và hình ảnh | Xem điều kiện riêng trong Flow; không yêu cầu chạy tất cả Flow trước |
+| [FLOW-082](./FLOW-082-content-seo-hang-loat-import-lich-dang.md) | Content SEO hàng loạt: nhập từ khóa, viết bài và lịch đăng | Xem điều kiện riêng trong Flow; không yêu cầu chạy tất cả Flow trước |
+| [FLOW-083](./FLOW-083-content-seo-auto-update-snapshot-khoi-phuc.md) | Content Auto Update: snapshot, sửa bài, xuất bản và khôi phục | Xem điều kiện riêng trong Flow; không yêu cầu chạy tất cả Flow trước |
+| [FLOW-084](./FLOW-084-content-seo-knowledge-topical-map-writing-skill.md) | Knowledge, topical map và thư viện Writing Skills cho Content SEO | Xem điều kiện riêng trong Flow; không yêu cầu chạy tất cả Flow trước |
+| [FLOW-085](./FLOW-085-content-ads-studio-kiem-tra-text-anh-video.md) | Content Ads Studio: kiểm tra văn bản, hình ảnh và video | Xem điều kiện riêng trong Flow; không yêu cầu chạy tất cả Flow trước |
+| [FLOW-086](./FLOW-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md) | Content Ads Studio: sửa bằng AI, tối ưu nội dung và chuyển bản nháp | Xem điều kiện riêng trong Flow; không yêu cầu chạy tất cả Flow trước |
+
 ### Email, workflow và messaging
 
 | Flow | Nội dung | Điều kiện chính |
@@ -246,6 +274,11 @@ Sơ đồ thể hiện các nhánh chính, không thay thế điều kiện chi 
 | Work report | Snapshot/facts theo ACL người nhận; thông báo trong app, không phải email gửi ngoài. FLOW-074. |
 | Work scheduler và queue chung | Scheduler work ở API dùng durable outbox; BullMQ worker là luồng vận hành khác. FLOW-075. |
 | Trang QA | lp-template-shot render mẫu; lp-agency-pilot có điều kiện development/env. FLOW-023/024. |
+| Website ngoài WordPress | Shopify/Haravan/Webcake/Wix/Webflow/Sapo/khác hiện lưu URL, chưa có connector đăng tự động. FLOW-079. |
+| Content SEO và social | Project/job/schema/provider SEO riêng; không coi Content SEO là alias FLOW-038. FLOW-078–084. |
+| Topical map | JSON trong SeoAiKnowledgeDocument, sourceType topical_map; không có bảng map riêng. FLOW-084. |
+| Scheduler SEO | Timer ở API mỗi 30 giây, khác BullMQ Auto Post. Cần test restart/multi-instance trước cam kết exactly-once. FLOW-082. |
+| Ads Studio | Rủi ro độc lập coverage; apply đổi input cần check lại, handoff chỉ chuyển nháp. FLOW-085/086. |
 
 ## Kiểm tra lại độ phủ tài liệu
 
@@ -254,3 +287,5 @@ python review-code/Flow/tools/sync-coverage.py --check
 ```
 
 Sau khi đọc và phân loại thay đổi code, cập nhật ánh xạ trong script nếu cần rồi chạy `--write` và `--check`. Script kiểm tra route/API, mã Flow liên tục, các mục 1–8 và liên kết local. Nó không suy luận logic trong service, không thực thi quyền hay chứng minh provider hoạt động.
+
+Không chạy lại generator lịch sử `scripts/split-flows.cjs` hoặc `scripts/generate-accurate-flows.cjs` để cập nhật danh mục này: chúng còn cấu trúc 58/62 Flow cũ và có thể ghi đè tài liệu mới. Dùng công cụ coverage và Test-Design hiện hành; các lệnh kiểm tra được gom trong Test Lab suite `flows-content-design-review`.

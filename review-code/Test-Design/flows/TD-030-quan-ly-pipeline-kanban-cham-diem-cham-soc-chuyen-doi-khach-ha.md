@@ -1,6 +1,6 @@
 # Test design FLOW-030: Quản lý Pipeline Kanban, Chấm điểm, Chăm sóc & Chuyển đổi Khách hàng
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-030-003](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-003) | P1 | Saved view và phân trang | [TC-030-001](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-001) | Không ([]) |
 | [TC-030-004](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-004) | P1 | Stale alert | [TC-030-001](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-001) | Không ([]) |
 | [TC-030-005](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-005) | P0 | Convert lặp/permission | [TC-030-001](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-001) | Không ([]) |
+| [TC-030-101](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-101) | P0 | Dừng nhắc hỏi giá đúng cơ hội/sản phẩm và kiểm tra trước gửi | [TC-030-001](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-001) | Không ([]) |
 | [TC-030-900](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-030-001](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-001) | Không ([]) |
 
 <a id="tc-030-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-030-101"></a>
+
+## TC-030-101 — Dừng nhắc hỏi giá đúng cơ hội/sản phẩm và kiểm tra trước gửi
+
+- **Phụ thuộc nghiệp vụ**: [TC-030-001](../flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md#tc-030-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Khách hỏi hai dịch vụ độc lập, một dịch vụ vừa mua (gồm COD thu/chưa thu), cùng task thủ công
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-CRM.
+- **Isolation**: `runId/workerId/TC-030-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), CONC (Tranh chấp đồng thời).
+- **Nguồn đối chiếu**: [packages/shared/src/quote-followup-workflow.ts](../../../packages/shared/src/quote-followup-workflow.ts), [packages/shared/src/transaction-stop-followup.ts](../../../packages/shared/src/transaction-stop-followup.ts), [apps/api/src/automation/quote-followup.service.ts](../../../apps/api/src/automation/quote-followup.service.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Xử lý sự kiện giao dịch, phát lại trùng event và duyệt gửi nháp
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Chỉ dừng nháp/job/task khớp cơ hội/sản phẩm đã mua sau báo giá; giữ cơ hội khác và task thủ công; loại PLATFORM_BILLING & COD chưa thu; kiểm tra lại trước outbound
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-030-900"></a>
 
 ## TC-030-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,10 +222,10 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-4ec89ffda26b` | `GET /api/v1/crm/pipeline` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 168) |
-| `OP-dc3b4a319ca8` | `GET /api/v1/crm/pipelines` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 174) |
-| `OP-b9e2b58c59dc` | `POST /api/v1/crm/pipeline/stages` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 180) |
-| `OP-617b8690739b` | `PATCH /api/v1/crm/pipeline/stages/:id/deactivate` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 186) |
+| `OP-4ec89ffda26b` | `GET /api/v1/crm/pipeline` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 189) |
+| `OP-dc3b4a319ca8` | `GET /api/v1/crm/pipelines` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 195) |
+| `OP-b9e2b58c59dc` | `POST /api/v1/crm/pipeline/stages` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 201) |
+| `OP-617b8690739b` | `PATCH /api/v1/crm/pipeline/stages/:id/deactivate` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 207) |
 | `OP-f39ed17a01bd` | `GET /api/v1/leads` | [apps/api/src/leads/leads.controller.ts](../../../apps/api/src/leads/leads.controller.ts) (dòng 46) |
 | `OP-e7aa47acf858` | `GET /api/v1/leads/kanban` | [apps/api/src/leads/leads.controller.ts](../../../apps/api/src/leads/leads.controller.ts) (dòng 52) |
 | `OP-ff2a1ca9317c` | `GET /api/v1/leads/kanban/:status` | [apps/api/src/leads/leads.controller.ts](../../../apps/api/src/leads/leads.controller.ts) (dòng 58) |

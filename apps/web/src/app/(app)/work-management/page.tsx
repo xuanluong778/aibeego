@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   ChevronDown,
@@ -166,7 +166,12 @@ function WorkManagementBoard() {
 
   const patchBoardUrl = useCallback(
     (patch: { projectId?: string | null; workflow?: string; taskId?: string | null }) => {
-      const params = new URLSearchParams(searchParams.toString());
+      if (typeof window !== 'undefined' && window.location.pathname !== '/work-management') {
+        return;
+      }
+      const params = new URLSearchParams(
+        typeof window !== 'undefined' ? window.location.search : searchParams.toString(),
+      );
       if (patch.projectId !== undefined) {
         if (patch.projectId) params.set('projectId', patch.projectId);
         else params.delete('projectId');
@@ -180,7 +185,15 @@ function WorkManagementBoard() {
         else params.delete('taskId');
       }
       const qs = params.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      const nextUrl = qs ? `${pathname}?${qs}` : pathname;
+      if (typeof window !== 'undefined') {
+        const currentUrl = `${window.location.pathname}${window.location.search}`;
+        if (currentUrl !== nextUrl) {
+          window.history.replaceState(window.history.state, '', nextUrl);
+        }
+        return;
+      }
+      router.replace(nextUrl, { scroll: false });
     },
     [pathname, router, searchParams],
   );
@@ -248,21 +261,21 @@ function WorkManagementBoard() {
     (task: WorkTask) => {
       setDetailSnapshot(task);
       setDetailTaskId(task.id);
-      if (task.projectId) selectProject(task.projectId);
+      if (task.projectId && task.projectId !== projectId) selectProject(task.projectId);
       setTaskIdInUrl(task.id);
     },
-    [selectProject, setTaskIdInUrl],
+    [projectId, selectProject, setTaskIdInUrl],
   );
 
   const openTaskDetailById = useCallback(
     (id: string, nextProjectId?: string | null) => {
       setDetailTaskId(id);
-      if (nextProjectId) selectProject(nextProjectId);
+      if (nextProjectId && nextProjectId !== projectId) selectProject(nextProjectId);
       const found = (projectQ.data?.tasks ?? []).find((t) => t.id === id);
       setDetailSnapshot(found ?? null);
       setTaskIdInUrl(id);
     },
-    [projectQ.data?.tasks, selectProject, setTaskIdInUrl],
+    [projectId, projectQ.data?.tasks, selectProject, setTaskIdInUrl],
   );
 
   const closeTaskDetail = useCallback(() => {
@@ -271,8 +284,11 @@ function WorkManagementBoard() {
     setTaskIdInUrl(null);
   }, [setTaskIdInUrl]);
 
-  // Deep link ?taskId= + browser back/forward
+  // Deep link ?taskId= + browser back/forward (only close when taskIdParam transitions non-null -> null)
+  const prevTaskIdParamRef = useRef<string | null>(taskIdParam);
   useEffect(() => {
+    const prev = prevTaskIdParamRef.current;
+    prevTaskIdParamRef.current = taskIdParam;
     if (taskIdParam) {
       setDetailTaskId(taskIdParam);
       const found = (projectQ.data?.tasks ?? []).find((t) => t.id === taskIdParam);
@@ -280,7 +296,7 @@ function WorkManagementBoard() {
         setDetailSnapshot(found);
         if (found.projectId) setProjectId(found.projectId);
       }
-    } else {
+    } else if (prev) {
       setDetailTaskId(null);
       setDetailSnapshot(null);
     }
@@ -567,8 +583,30 @@ function WorkManagementBoard() {
     );
   }
 
-  if (projectsQ.isLoading) return <LoadingState message={t('work.loadingProjects')} />;
-  if (projectsQ.isError) return <ErrorState onRetry={projectsQ.refetch} />;
+  if (projectsQ.isLoading) {
+    return (
+      <div className="space-y-4">
+        <PageHeader
+          title={t('work.title')}
+          description="Giao việc rõ ràng, theo dõi tiến độ và hoàn thành đúng hạn trong một nơi."
+        />
+        <WorkManagementSubNav />
+        <LoadingState message={t('work.loadingProjects')} />
+      </div>
+    );
+  }
+  if (projectsQ.isError) {
+    return (
+      <div className="space-y-4">
+        <PageHeader
+          title={t('work.title')}
+          description="Giao việc rõ ràng, theo dõi tiến độ và hoàn thành đúng hạn trong một nơi."
+        />
+        <WorkManagementSubNav />
+        <ErrorState onRetry={projectsQ.refetch} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -832,97 +870,121 @@ function WorkManagementBoard() {
                   </div>
                 </div>
                 <div className="max-h-[min(55vh,480px)] overflow-y-auto p-2 space-y-2">
-                  {items.map((task) => (
-                    <div
-                      key={task.id}
-                      draggable={canWriteTask && !!task.capabilities?.edit}
-                      onDragStart={(e) => {
-                        setDraggingId(task.id);
-                        e.dataTransfer.setData('text/plain', task.id);
-                        e.dataTransfer.effectAllowed = 'move';
-                      }}
-                      onDragEnd={() => {
-                        setDraggingId(null);
-                        setDropCol(null);
-                      }}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        if (!draggingId || draggingId === task.id) return;
-                        const fullList = allTasksByColumn[col.id] ?? [];
-                        const targetIdx = fullList.findIndex((t) => t.id === task.id);
-                        moveTask.mutate({
-                          id: draggingId,
-                          expectedVersion: projectQ.data?.tasks.find(
-                            (item) => item.id === draggingId,
-                          )?.version,
-                          columnId: col.id,
-                          sortOrder: targetIdx >= 0 ? targetIdx : fullList.length,
-                        });
-                        setDraggingId(null);
-                        setDropCol(null);
-                      }}
-                      className={cn(
-                        'rounded-lg border border-white/10 bg-card p-3 text-white shadow-sm cursor-grab active:cursor-grabbing touch-manipulation',
-                        draggingId === task.id && 'opacity-50',
-                      )}
-                    >
-                      <div className="flex items-start gap-1">
-                        <GripVertical className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
-                        <div
-                          className="min-w-0 flex-1 cursor-pointer"
-                          onClick={() => openTaskDetail(task)}
-                        >
-                          <WorkTaskBoardCard
-                            task={task}
-                            projectNameFallback={projectQ.data?.name}
-                            onOpen={() => openTaskDetail(task)}
-                            onComplete={
-                              columns.some((c) => c.key === 'DONE') &&
-                              task.columnKey !== 'DONE' &&
-                              !task.completedAt &&
-                              canWriteTask &&
-                              !projectQ.data?.isArchived
-                                ? () => {
-                                    const doneColumn = columns.find((c) => c.key === 'DONE');
-                                    if (doneColumn) moveTaskToColumn(task, doneColumn.id);
-                                  }
-                                : undefined
-                            }
-                            completionDisabled={moveTask.isPending}
-                          />
+                  {items.map((task) => {
+                    const canDragCard =
+                      canWriteTask && !!task.capabilities?.edit && !projectQ.data?.isArchived;
+                    return (
+                      <div
+                        key={task.id}
+                        data-work-card={task.id}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          if (!draggingId || draggingId === task.id) return;
+                          const fullList = allTasksByColumn[col.id] ?? [];
+                          const targetIdx = fullList.findIndex((t) => t.id === task.id);
+                          moveTask.mutate({
+                            id: draggingId,
+                            expectedVersion: projectQ.data?.tasks.find(
+                              (item) => item.id === draggingId,
+                            )?.version,
+                            columnId: col.id,
+                            sortOrder: targetIdx >= 0 ? targetIdx : fullList.length,
+                          });
+                          setDraggingId(null);
+                          setDropCol(null);
+                        }}
+                        className={cn(
+                          'rounded-lg border border-white/10 bg-card p-3 text-white shadow-sm cursor-pointer touch-manipulation',
+                          draggingId === task.id && 'opacity-50',
+                        )}
+                        onClick={() => openTaskDetail(task)}
+                      >
+                        <div className="flex items-start gap-1">
+                          <span
+                            role="button"
+                            tabIndex={-1}
+                            aria-label={`Kéo thả công việc: ${task.title}`}
+                            title="Kéo để di chuyển cột"
+                            draggable={canDragCard}
+                            onDragStart={(e) => {
+                              e.stopPropagation();
+                              setDraggingId(task.id);
+                              e.dataTransfer.setData('text/plain', task.id);
+                              e.dataTransfer.effectAllowed = 'move';
+                              const cardEl = e.currentTarget.closest('[data-work-card]');
+                              if (cardEl instanceof HTMLElement) {
+                                e.dataTransfer.setDragImage(cardEl, 24, 20);
+                              }
+                            }}
+                            onDragEnd={() => {
+                              setDraggingId(null);
+                              setDropCol(null);
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                            className={cn(
+                              '-m-1 mt-0.5 shrink-0 rounded p-1 text-muted-foreground',
+                              canDragCard
+                                ? 'cursor-grab active:cursor-grabbing hover:bg-white/10 hover:text-white'
+                                : 'opacity-40',
+                            )}
+                          >
+                            <GripVertical className="h-4 w-4" aria-hidden />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <WorkTaskBoardCard
+                              task={task}
+                              projectNameFallback={projectQ.data?.name}
+                              onOpen={() => openTaskDetail(task)}
+                              onComplete={
+                                columns.some((c) => c.key === 'DONE') &&
+                                task.columnKey !== 'DONE' &&
+                                !task.completedAt &&
+                                canWriteTask &&
+                                !projectQ.data?.isArchived
+                                  ? () => {
+                                      const doneColumn = columns.find((c) => c.key === 'DONE');
+                                      if (doneColumn) moveTaskToColumn(task, doneColumn.id);
+                                    }
+                                  : undefined
+                              }
+                              completionDisabled={moveTask.isPending}
+                            />
+                          </div>
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <WorkTaskActionsMenu
+                              task={task}
+                              columns={columns}
+                              disabled={
+                                !canWriteTask ||
+                                !!projectQ.data?.isArchived ||
+                                moveTask.isPending ||
+                                copyTask.isPending ||
+                                archiveTask.isPending ||
+                                deleteTask.isPending
+                              }
+                              onEdit={() => openEditTask(task)}
+                              onMove={(columnId) => moveTaskToColumn(task, columnId)}
+                              onCopy={() => {
+                                void runTaskAction(() => copyTask.mutateAsync(task.id));
+                              }}
+                              onArchive={() => {
+                                void runTaskAction(() => archiveTask.mutateAsync(task.id));
+                              }}
+                              onDelete={() => {
+                                setDeleteError(null);
+                                setTaskToDelete(task);
+                              }}
+                            />
+                          </div>
                         </div>
-                        <WorkTaskActionsMenu
-                          task={task}
-                          columns={columns}
-                          disabled={
-                            !canWriteTask ||
-                            !!projectQ.data?.isArchived ||
-                            moveTask.isPending ||
-                            copyTask.isPending ||
-                            archiveTask.isPending ||
-                            deleteTask.isPending
-                          }
-                          onEdit={() => openEditTask(task)}
-                          onMove={(columnId) => moveTaskToColumn(task, columnId)}
-                          onCopy={() => {
-                            void runTaskAction(() => copyTask.mutateAsync(task.id));
-                          }}
-                          onArchive={() => {
-                            void runTaskAction(() => archiveTask.mutateAsync(task.id));
-                          }}
-                          onDelete={() => {
-                            setDeleteError(null);
-                            setTaskToDelete(task);
-                          }}
-                        />
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 <WorkKanbanColumnAdd
                   columnId={col.id}

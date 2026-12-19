@@ -31,7 +31,7 @@ export default function AdminOverviewPage() {
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{t('admin.platformOverview')}</p>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Tổ chức / Spa" value={data.organizations} />
+        <Stat label="Tổ chức / Doanh nghiệp" value={data.organizations} />
         <Stat label="Người dùng" value={data.users} />
         <Stat label="User đang hoạt động" value={data.activeUsers} />
         <Stat label="Gói còn hạn" value={data.subscriptionsActive} />

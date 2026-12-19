@@ -38,7 +38,7 @@ export class BillingMailService {
     if (configured && user && configured.toLowerCase().includes(user.toLowerCase())) {
       return configured;
     }
-    return user ? `MarketingSpa <${user}>` : configured || 'thegioimarketingdigi@gmail.com';
+    return user ? `Ai Bee Go <${user}>` : configured || 'thegioimarketingdigi@gmail.com';
   }
 
   async sendPaymentSuccess(params: {
@@ -60,7 +60,7 @@ export class BillingMailService {
       `Số tiền: ${amount}đ`,
       `Hạn sử dụng đến: ${end}`,
       '',
-      'Cảm ơn bạn đã sử dụng MarketingSpa.',
+      'Cảm ơn bạn đã sử dụng Ai Bee Go.',
     ].join('\n');
 
     if (!this.smtpConfigured()) {

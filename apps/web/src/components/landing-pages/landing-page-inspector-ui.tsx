@@ -129,7 +129,7 @@ export function InspectorSliderNumber({
       <div className="flex items-center gap-2">
         <input
           type="range"
-          className="h-1.5 flex-1 accent-emerald-400"
+          className="h-1.5 min-w-0 flex-1 accent-emerald-400"
           min={min}
           max={max}
           step={step}

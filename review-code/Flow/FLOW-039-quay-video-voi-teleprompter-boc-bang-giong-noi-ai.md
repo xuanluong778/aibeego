@@ -52,10 +52,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/content-marketing/analyze-video` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L167) |
-| `POST /api/v1/content-marketing/teleprompter/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L277) |
-| `POST /api/v1/content-marketing/teleprompter-source` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L282) |
-| `GET /api/v1/content-marketing/teleprompter-source/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L290) |
+| `POST /api/v1/content-marketing/analyze-video` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L180) |
+| `POST /api/v1/content-marketing/teleprompter/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L290) |
+| `POST /api/v1/content-marketing/teleprompter-source` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L295) |
+| `GET /api/v1/content-marketing/teleprompter-source/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L303) |
 | `GET /api/v1/content-marketing/teleprompter-signed/:id` | [apps/api/src/content-marketing/teleprompter-signed-download.controller.ts](../../apps/api/src/content-marketing/teleprompter-signed-download.controller.ts#L11) |
 | `POST /api/v1/video-transcriptions` | [apps/api/src/video-transcription/video-transcription.controller.ts](../../apps/api/src/video-transcription/video-transcription.controller.ts#L45) |
 | `POST /api/v1/video-transcriptions/probe-url` | [apps/api/src/video-transcription/video-transcription.controller.ts](../../apps/api/src/video-transcription/video-transcription.controller.ts#L76) |

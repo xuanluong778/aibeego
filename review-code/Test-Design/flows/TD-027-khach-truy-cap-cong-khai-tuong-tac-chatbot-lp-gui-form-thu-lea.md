@@ -1,6 +1,6 @@
 # Test design FLOW-027: Khách Truy cập Công khai, Tương tác Chatbot LP & Gửi Form Thu Lead
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -21,6 +21,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-027-003](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-003) | P1 | Trang nháp/unpublished | [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001) | Không ([]) |
 | [TC-027-004](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-004) | P0 | Chatbot LP và CORS | [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001) | Không ([]) |
 | [TC-027-005](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-005) | P1 | Tracking không chặn chuyển đổi | [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001) | Không ([]) |
+| [TC-027-101](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-101) | P0 | Trùng slug đa tổ chức phải từ chối mơ hồ thay vì trả nhầm tenant và đối chiếu cacheScope | [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001) | Không ([]) |
+| [TC-027-102](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-102) | P0 | Chatbot LP công khai: preview, CORS strict, limit_exceeded, takeover và dedup handoff 10 phút | [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001) | Không ([]) |
+| [TC-027-103](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-103) | P0 | Form lead công khai: định tuyến CRM, webhook SSRF/HMAC, automation trigger và tracking XSS | [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001) | Không ([]) |
 | [TC-027-900](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001) | Không ([]) |
 
 <a id="tc-027-001"></a>
@@ -153,6 +156,96 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 - Hành vi chính hoàn tất; tracking không nhân đôi submission/lead
 - Không thay đổi records, ví, queue, file, cache hoặc session của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-027-101"></a>
+
+## TC-027-101 — Trùng slug đa tổ chức phải từ chối mơ hồ thay vì trả nhầm tenant và đối chiếu cacheScope
+
+- **Phụ thuộc nghiệp vụ**: [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Hai org A/B cùng có trang PUBLISHED trùng slug S (legacy/seed); không dùng host custom domain
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-LP, FX-KB, FX-MESSAGING, FX-CHAT.
+- **Isolation**: `runId/workerId/TC-027-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: SEC (Quyền, dữ liệu và đầu vào không tin cậy), DT (Bảng quyết định).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/landing-pages.service.ts](../../../apps/api/src/landing-pages/landing-pages.service.ts), [apps/web/src/app/p/[slug]/page.tsx](../../../apps/web/src/app/p/%5Bslug%5D/page.tsx).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Gọi GET public/:slug và public/:slug/cache-scope có và không có ?organizationId
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Khi trùng slug mà thiếu scope org/domain thì trả 404 (không tự chọn bản mới nhất); có đúng organizationId trả đúng trang và cacheScope khớp tổ chức
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-027-102"></a>
+
+## TC-027-102 — Chatbot LP công khai: preview, CORS strict, limit_exceeded, takeover và dedup handoff 10 phút
+
+- **Phụ thuộc nghiệp vụ**: [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: LP có chatbot ACTIVE và customDomain verified; biến thể previewToken, conversation humanTakeover=true, org hết hạn mức AI và origin HTTP/HTTPS lạ
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-LP, FX-KB, FX-MESSAGING, FX-CHAT.
+- **Isolation**: `runId/workerId/TC-027-102/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), SEC (Quyền, dữ liệu và đầu vào không tin cậy), CONC (Tranh chấp đồng thời).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/landing-page-chatbot.service.ts](../../../apps/api/src/landing-pages/landing-page-chatbot.service.ts), [apps/api/src/landing-pages/landing-page-chatbot-cors.ts](../../../apps/api/src/landing-pages/landing-page-chatbot-cors.ts).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Gọi OPTIONS/GET/POST chatbot config/message/lead từ origin hợp lệ và giả mạo; gửi 2 lead trùng trong 10 phút
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- CORS chỉ cấp cho HTTPS origin khớp domain đã verify và header Content-Type; preview không ghi lead/usage; takeover trả tin chờ nhân viên; limit_exceeded bật handoff; gửi lặp 10 phút trả deduped=true
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-027-103"></a>
+
+## TC-027-103 — Form lead công khai: định tuyến CRM, webhook SSRF/HMAC, automation trigger và tracking XSS
+
+- **Phụ thuộc nghiệp vụ**: [TC-027-001](../flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md#tc-027-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: LP live có LeadForm cấu hình pipeline/stage/autoAssign/webhookUrl public và private (SSRF), webhookSecret; trackingConfig có dấu nháy đơn
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-LP, FX-KB, FX-MESSAGING, FX-CHAT.
+- **Isolation**: `runId/workerId/TC-027-103/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/landing-pages.service.ts](../../../apps/api/src/landing-pages/landing-pages.service.ts), [packages/shared/src/landing-page-webhook.ts](../../../packages/shared/src/landing-page-webhook.ts), [apps/web/src/components/landing-pages/lp-tracking.ts](../../../apps/web/src/components/landing-pages/lp-tracking.ts).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Submit form lần đầu và lần lặp (>12s) qua public/:slug/lead; kiểm tra trackingConfig lưu và render công khai
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Gán đúng pipeline/stage/tags; chặn webhook URL nội mạng (unsafe_url), gửi X-LP-Webhook-Secret cho URL an toàn; LANDING_PAGE_LEAD_CREATED chỉ bắn khi !isUpdate; ghi nhận vi phạm an toàn nếu tracking ID thoát chuỗi script
+- Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
 

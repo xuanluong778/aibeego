@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { AdPlatform, ChatbotBotStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { OpenAiService } from '../openai/openai.service';
@@ -10,6 +10,7 @@ import { generateAiReply } from './utils/chatbot-ai.util';
 import { persistConversationAiResult } from './utils/chatbot-conversation-persist.util';
 import { CREDIT_EXHAUSTED_MESSAGE, defaultGreeting } from './utils/chatbot-constants';
 import { RagKbService } from '../rag-kb/rag-kb.service';
+import { QuoteFollowUpService } from '../automation/quote-followup.service';
 
 interface RateBucket {
   count: number;
@@ -64,6 +65,7 @@ export class ChatbotCskhPublicService {
     private readonly events: EventsGateway,
     private readonly leads: LeadsService,
     private readonly ragKb: RagKbService,
+    @Optional() private readonly quoteFollowUp?: QuoteFollowUpService,
   ) {}
 
   async getPublicConfig(botId: string, pageUrl = '', origin = '') {
@@ -117,6 +119,15 @@ export class ChatbotCskhPublicService {
         message: dto.message.trim(),
       },
     });
+
+    void this.quoteFollowUp
+      ?.handleInboundCustomerMessageStopCheck({
+        organizationId: bot.organizationId,
+        text: dto.message.trim(),
+        conversationId: conversation.id,
+        leadId: conversation.linkedLeadId,
+      })
+      .catch(() => undefined);
 
     try {
       this.events.broadcastChatbotMessageNew(bot.organizationId, {
@@ -194,13 +205,25 @@ export class ChatbotCskhPublicService {
       ragKb: this.ragKb,
     });
 
-    await this.prisma.chatbotMessage.create({
+    const botReplyMsg = await this.prisma.chatbotMessage.create({
       data: {
         conversationId: conversation.id,
         role: 'assistant',
         message: aiResult.reply,
       },
     });
+
+    void this.quoteFollowUp
+      ?.handleOutboundMessageForQuoteTrigger({
+        organizationId: bot.organizationId,
+        quoteId: botReplyMsg.id,
+        quoteMessageId: botReplyMsg.id,
+        text: aiResult.reply,
+        channel: conversation.channel,
+        conversationId: conversation.id,
+        leadId: conversation.linkedLeadId,
+      })
+      .catch(() => undefined);
 
     const leadSource = await this.prisma.leadSource.findFirst({
       where: { organizationId: bot.organizationId, code: 'CHATBOT' },

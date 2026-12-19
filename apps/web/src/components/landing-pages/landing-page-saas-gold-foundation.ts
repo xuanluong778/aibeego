@@ -52,7 +52,7 @@ export const LP_SAAS_GOLD_FOUNDATION_CSS = `
   line-height: 1.65;
   max-width: 42ch;
 }
-[data-lp-gold-standard="product-led"] [data-lp-hero-cta] a {
+[data-lp-gold-standard="product-led"] [data-lp-hero-cta] :is(a, [data-lp-inline-field="ctaLabel"]) {
   min-width: 12.5rem;
   padding: 0.9rem 1.75rem !important;
   font-weight: 700 !important;
@@ -149,7 +149,7 @@ export const LP_SAAS_GOLD_FOUNDATION_CSS = `
   max-width: 40ch;
   line-height: 1.6;
 }
-[data-lp-gold-standard="ai-modern"] [data-lp-hero-cta] a {
+[data-lp-gold-standard="ai-modern"] [data-lp-hero-cta] :is(a, [data-lp-inline-field="ctaLabel"]) {
   background: var(--lp-primary) !important;
   color: #0B0F1A !important;
   font-weight: 700 !important;

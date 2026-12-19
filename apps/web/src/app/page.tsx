@@ -1,273 +1,559 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
-  FileText,
-  Mail,
-  MessageCircle,
-  Users,
-  Zap,
-  LayoutDashboard,
-  TrendingUp,
-  Calendar,
-  Bot,
+  ArrowRight,
+  CalendarCheck2,
+  CheckCircle2,
+  GitBranch,
+  Inbox,
+  Layers,
+  MessageSquareText,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { LEGAL_ENTITY, MOIT_NOTICE } from '@/config/legal';
+import styles from '@/components/home/home.module.css';
 
-export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: 'Aibeego — Theo sát khách từ lúc hỏi giá đến lúc mua và quay lại',
+  description:
+    'Nền tảng Aibeego kết nối Fanpage, Zalo OA, Email và CRM giúp theo sát khách hàng từ lúc hỏi giá đến đặt lịch, đơn hàng và chăm sóc quay lại có phê duyệt.',
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'vi_VN',
+    url: '/',
+    siteName: 'Aibeego',
+    title: 'Aibeego — Theo sát khách từ lúc hỏi giá đến lúc mua và quay lại',
+    description:
+      'Gom hội thoại Fanpage, Zalo OA, Email về CRM; chuẩn bị nội dung và kế hoạch nháp để đội ngũ kiểm tra, phê duyệt trước khi gửi.',
+    images: [{ url: '/brand/logo.png', width: 1024, height: 1024, alt: 'Aibeego' }],
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Aibeego — Theo sát khách từ lúc hỏi giá đến lúc mua và quay lại',
+    description:
+      'Gom hội thoại Fanpage, Zalo OA, Email về CRM; chuẩn bị nội dung và kế hoạch nháp để đội ngũ kiểm tra, phê duyệt trước khi gửi.',
+    images: ['/brand/logo.png'],
+  },
+};
 
-const BRAND_GREEN = '#0A3D30';
-const BRAND_ORANGE = '#F97316';
-const PAGE_BG = 'var(--ui-bg)';
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Aibeego',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'vi',
+  url: 'https://aibeego.com',
+  description:
+    'Nền tảng quản trị marketing và chăm sóc khách hàng kết nối Fanpage, Zalo OA, Email, CRM, lịch hẹn và đơn hàng với cơ chế phê duyệt.',
+  publisher: {
+    '@type': 'Organization',
+    name: LEGAL_ENTITY.companyName,
+    legalName: LEGAL_ENTITY.companyName,
+    alternateName: LEGAL_ENTITY.internationalName,
+    taxID: LEGAL_ENTITY.taxId,
+    telephone: LEGAL_ENTITY.phone,
+    email: LEGAL_ENTITY.email,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '134/93 Lý Chính Thắng, Phường Xuân Hòa',
+      addressLocality: 'Thành phố Hồ Chí Minh',
+      addressCountry: 'VN',
+    },
+  },
+};
 
-const FEATURES = [
-  { label: 'Content AI', icon: FileText },
-  { label: 'Email Marketing', icon: Mail },
-  { label: 'Zalo Marketing', icon: MessageCircle },
-  { label: 'CRM', icon: Users },
-  { label: 'Automation', icon: Zap },
+const PROBLEMS = [
+  {
+    title: 'Khách hỏi giá xong rồi im lặng',
+    detail:
+      'Tin nhắn nằm rải rác ở Fanpage và Zalo OA nên đội ngũ dễ bỏ sót người cần nhắc lại, không rõ ai đã trả lời hay chưa.',
+    icon: MessageSquareText,
+  },
+  {
+    title: 'Hội thoại tách rời khỏi CRM & đơn hàng',
+    detail:
+      'Thông tin khách, lịch hẹn và giao dịch nằm ở các công cụ khác nhau, khiến nhân viên tư vấn thiếu ngữ cảnh lịch sử.',
+    icon: Layers,
+  },
+  {
+    title: 'Gửi tin hàng loạt dễ sai đối tượng',
+    detail:
+      'Thiếu bước rà soát quyền kênh, danh sách hủy nhận tin (opt-out) và duyệt nội dung dễ gây phiền khách hoặc lỗi nền tảng.',
+    icon: ShieldCheck,
+  },
 ] as const;
 
-function DashboardMockup() {
-  const nav = [
-    { icon: LayoutDashboard, label: 'Tổng quan', active: true },
-    { icon: Users, label: 'CRM' },
-    { icon: Mail, label: 'Email' },
-    { icon: MessageCircle, label: 'Zalo' },
-    { icon: Bot, label: 'AI' },
-  ];
+const JOURNEY_STEPS = [
+  {
+    step: '01 · Thu hút',
+    title: 'Fanpage, Zalo OA & Email',
+    detail:
+      'Tiếp nhận tin nhắn Messenger, sự kiện Zalo OA, chiến dịch Email và form Landing Page vào đúng tổ chức.',
+  },
+  {
+    step: '02 · Hồ sơ',
+    title: 'Lưu về CRM tập trung',
+    detail:
+      'Ghi nhận thông tin liên hệ, phân công nhân sự phụ trách và lưu vết lịch sử tương tác theo khách hàng.',
+  },
+  {
+    step: '03 · Chăm sóc',
+    title: 'CSKH & Chiến dịch có kiểm soát',
+    detail:
+      'Chatbot CSKH hỗ trợ gợi ý từ tri thức doanh nghiệp hoặc chuyển nhân viên; chiến dịch gửi kiểm tra điều kiện trước khi phát.',
+  },
+  {
+    step: '04 · Chuyển đổi',
+    title: 'Lịch hẹn & Đơn hàng',
+    detail:
+      'Quản lý lịch hẹn dịch vụ, đơn hàng bán hàng và trạng thái thanh toán ngay trong cùng không gian làm việc.',
+  },
+  {
+    step: '05 · Quay lại',
+    title: 'Theo dõi kết quả & chăm lại',
+    detail:
+      'Đối soát trạng thái gửi/mở/bấm từ webhook nền tảng cùng lịch sử giao dịch để chuẩn bị bước chăm sóc tiếp theo.',
+  },
+] as const;
 
-  return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex min-h-[340px] md:min-h-[400px]">
-        <aside
-          className="hidden w-[72px] shrink-0 flex-col gap-3 p-3 sm:flex md:w-[140px] md:p-4"
-          style={{ backgroundColor: BRAND_GREEN }}
-        >
-          <div className="mb-2 flex items-center gap-2">
-            <div className="h-7 w-7 rounded-lg" style={{ backgroundColor: BRAND_ORANGE }} />
-            <span className="hidden text-xs font-semibold text-white md:inline">AutoAZ</span>
-          </div>
-          {nav.map((item) => (
-            <div
-              key={item.label}
-              className={`flex items-center gap-2 rounded-xl px-2 py-2 text-[11px] md:px-2.5 ${
-                item.active ? 'bg-white/15 text-white' : 'text-white/60'
-              }`}
-            >
-              <item.icon className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden truncate md:inline">{item.label}</span>
-            </div>
-          ))}
-        </aside>
+const SIMULATED_FLOW = [
+  {
+    idx: '1',
+    title: 'Khách hỏi giá dịch vụ qua Fanpage',
+    sub: 'Webhook xác thực chữ ký → lưu hội thoại vào Inbox',
+    badge: 'Nhận tin',
+    draft: false,
+  },
+  {
+    idx: '2',
+    title: 'Gắn hồ sơ CRM & gợi ý phản hồi theo KB',
+    sub: 'Chatbot CSKH tra cứu tri thức · chuyển nhân viên khi cần',
+    badge: 'CRM + KB',
+    draft: false,
+  },
+  {
+    idx: '3',
+    title: 'Chuẩn bị tin nhắc lại / Email theo dõi',
+    sub: 'AI tạo bản nháp · chờ người phụ trách kiểm tra & duyệt',
+    badge: 'Nháp chờ duyệt',
+    draft: true,
+  },
+  {
+    idx: '4',
+    title: 'Ghi nhận lịch hẹn / đơn hàng & lịch chăm lại',
+    sub: 'Cập nhật trạng thái thực tế trong workspace doanh nghiệp',
+    badge: 'Theo dõi',
+    draft: false,
+  },
+] as const;
 
-        <div className="flex flex-1 flex-col p-4 md:p-5" style={{ backgroundColor: PAGE_BG }}>
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-                Dashboard
-              </p>
-              <p className="text-sm font-semibold md:text-base" style={{ color: 'var(--ui-text)' }}>
-                Hiệu suất marketing hôm nay
-              </p>
-            </div>
-            <div
-              className="rounded-full px-2.5 py-1 text-[10px] font-semibold"
-              style={{ backgroundColor: 'rgba(249,115,22,0.15)', color: 'hsl(var(--heading))' }}
-            >
-              Live
-            </div>
-          </div>
+const AI_ASSIST_ITEMS = [
+  'Content AI & Content SEO tạo dàn ý, bản nháp bài viết và kịch bản theo tri thức doanh nghiệp.',
+  'Chatbot CSKH tra cứu Knowledge Base để đề xuất phản hồi và chuyển trạng thái cần nhân viên khi ngoài phạm vi.',
+  'Autopilot & Content Ads Studio tổng hợp gói kế hoạch nháp (mục tiêu, nội dung, lịch dự kiến) để đội ngũ rà soát.',
+] as const;
 
-          <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3">
-            {[
-              { label: 'Lead mới', value: '128', delta: '+18%' },
-              { label: 'Email mở', value: '42%', delta: '+6%' },
-              { label: 'Booking', value: '36', delta: '+12%' },
-            ].map((kpi) => (
-              <div
-                key={kpi.label}
-                className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
-              >
-                <p className="text-[10px] text-slate-500">{kpi.label}</p>
-                <div className="mt-1 flex items-end justify-between gap-1">
-                  <p className="text-lg font-bold md:text-xl" style={{ color: 'var(--ui-text)' }}>
-                    {kpi.value}
-                  </p>
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-600">
-                    <TrendingUp className="h-3 w-3" />
-                    {kpi.delta}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+const APPROVAL_GUARD_ITEMS = [
+  'Mọi kế hoạch Autopilot ở trạng thái nháp chờ duyệt; tính năng Autopilot tự xuất bản Facebook hay quảng cáo chưa chạy trực tiếp nếu chưa qua luồng hỗ trợ.',
+  'Trước mỗi lượt gửi Messenger, Zalo OA hoặc Email, hệ thống kiểm tra trạng thái kết nối, quyền gửi và lựa chọn từ chối nhận tin.',
+  'Trạng thái hoàn tất chỉ ghi nhận theo phản hồi/biên nhận thực tế từ nhà cung cấp, tách biệt rõ với bản nháp hay xếp hàng.',
+] as const;
 
-          <div className="grid flex-1 gap-2.5 md:grid-cols-2 md:gap-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-              <div className="mb-3 flex items-center gap-2">
-                <Calendar className="h-3.5 w-3.5" style={{ color: 'hsl(var(--heading))' }} />
-                <p className="text-xs font-semibold" style={{ color: 'var(--ui-text)' }}>
-                  Lịch hẹn hôm nay
-                </p>
-              </div>
-              <div className="space-y-2">
-                {[
-                  '09:30 · Tư vấn trị nám',
-                  '14:00 · Follow-up lead Zalo',
-                  '16:30 · Review campaign',
-                ].map((row) => (
-                  <div
-                    key={row}
-                    className="rounded-lg px-2.5 py-2 text-[11px] text-slate-600"
-                    style={{ backgroundColor: PAGE_BG }}
-                  >
-                    {row}
-                  </div>
-                ))}
-              </div>
-            </div>
+const TECHNICAL_EVIDENCE = [
+  {
+    title: 'Xác thực webhook & chống trùng',
+    detail:
+      'Kiểm tra chữ ký Meta/Zalo/Brevo/SES theo chế độ fail-closed và khử trùng sự kiện trước khi xử lý.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Tách biệt theo từng tổ chức',
+    detail:
+      'Dữ liệu kết nối kênh, khách hàng, tri thức và chiến dịch được phân tách theo organizationId và phân quyền vai trò.',
+    icon: UserCheck,
+  },
+  {
+    title: 'Đối soát biên nhận trước khi thử lại',
+    detail:
+      'Phân biệt lỗi tạm thời, lỗi vĩnh viễn và trường hợp chưa rõ kết quả để hạn chế gửi trùng.',
+    icon: GitBranch,
+  },
+  {
+    title: 'Hộp thư & Nhật ký kiểm toán',
+    detail:
+      'Lưu vết các thao tác kết nối, ngắt kết nối, phê duyệt và lịch sử xử lý ngay trong hệ thống.',
+    icon: Inbox,
+  },
+] as const;
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-              <div className="mb-3 flex items-center gap-2">
-                <Zap className="h-3.5 w-3.5" style={{ color: 'hsl(var(--heading))' }} />
-                <p className="text-xs font-semibold" style={{ color: 'var(--ui-text)' }}>
-                  Automation đang chạy
-                </p>
-              </div>
-              <div className="space-y-2">
-                {[
-                  { name: 'Welcome Email', status: 'Active' },
-                  { name: 'Zalo nurture 3 ngày', status: 'Active' },
-                  { name: 'Remarketing Ads', status: 'Queued' },
-                ].map((flow) => (
-                  <div
-                    key={flow.name}
-                    className="flex items-center justify-between rounded-lg px-2.5 py-2"
-                    style={{ backgroundColor: PAGE_BG }}
-                  >
-                    <span className="text-[11px] text-slate-600">{flow.name}</span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        flow.status === 'Active'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-amber-50 text-amber-700'
-                      }`}
-                    >
-                      {flow.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+const START_STEPS = [
+  {
+    title: '1. Tạo tài khoản doanh nghiệp',
+    detail:
+      'Đăng ký tại /register, xác thực OTP email hoặc đăng nhập Google để khởi tạo không gian làm việc.',
+  },
+  {
+    title: '2. Kết nối kênh & nạp tri thức',
+    detail:
+      'Liên kết Fanpage, Zalo OA hoặc nhà cung cấp Email (SES/Brevo/SMTP) và tải tài liệu sản phẩm/dịch vụ.',
+  },
+  {
+    title: '3. Duyệt bản nháp & vận hành',
+    detail:
+      'Kiểm tra luồng Chatbot, Content AI hoặc chiến dịch từ trạng thái nháp trước khi áp dụng cho khách hàng.',
+  },
+] as const;
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen text-slate-900" style={{ backgroundColor: PAGE_BG }}>
-      <header className="border-b border-slate-200 bg-white/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-6">
+    <div className={styles.page} data-home-page="1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+      />
+      <a href="#main-content" className={styles.skipLink}>
+        Chuyển tới nội dung chính
+      </a>
+      <header className={styles.header}>
+        <div className={`${styles.container} ${styles.headerInner}`}>
           <BrandLogo
             size={36}
-            wordmarkClassName="text-base font-bold tracking-tight text-[#0A3D30] md:text-lg"
+            wordmark="Aibeego"
+            wordmarkClassName="text-base font-bold tracking-tight text-white md:text-lg"
             priority
           />
-          <div className="flex items-center gap-2 md:gap-3">
-            <Button
-              variant="ghost"
-              className="hover:bg-slate-100"
-              style={{ color: 'var(--ui-text)' }}
-              asChild
-            >
-              <Link href="/login">Đăng nhập</Link>
-            </Button>
-            <Button
-              className="rounded-xl px-4 text-white hover:opacity-90 md:px-5"
-              style={{ backgroundColor: BRAND_ORANGE }}
-              asChild
-            >
-              <Link href="/register">Dùng miễn phí</Link>
-            </Button>
+          <nav className={styles.nav} aria-label="Điều hướng trang chủ">
+            <a href="#van-de" className={styles.navLink}>
+              Vấn đề
+            </a>
+            <a href="#hanh-trinh" className={styles.navLink}>
+              Hành trình 5 chặng
+            </a>
+            <a href="#ai-phe-duyet" className={styles.navLink}>
+              AI &amp; Phê duyệt
+            </a>
+            <a href="#bat-dau" className={styles.navLink}>
+              Bắt đầu
+            </a>
+          </nav>
+          <div className={styles.headerActions}>
+            <Link href="/login" className={styles.btnGhost}>
+              Đăng nhập
+            </Link>
+            <Link href="/register" className={styles.btnPrimary}>
+              Đăng ký dùng thử
+            </Link>
           </div>
         </div>
       </header>
 
-      <main>
-        <section id="tinh-nang" className="border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-6 md:px-6 md:py-8">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 md:gap-4">
-              {FEATURES.map(({ label, icon: Icon }) => (
-                <div
-                  key={label}
-                  className="flex flex-col items-center gap-2.5 rounded-2xl border border-slate-200 px-3 py-5 text-center shadow-sm md:px-4"
-                  style={{ backgroundColor: PAGE_BG }}
-                >
-                  <div
-                    className="flex h-10 w-10 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: 'rgba(10,61,48,0.1)', color: 'var(--ui-text)' }}
-                  >
-                    <Icon className="h-5 w-5" />
+      <main id="main-content">
+        <section className={styles.hero} aria-labelledby="home-hero-title">
+          <div className={`${styles.container} ${styles.heroGrid}`}>
+            <div>
+              <p className={styles.eyebrow}>
+                <Sparkles size={14} aria-hidden />
+                Aibeego · Kết nối bán hàng &amp; chăm sóc khách hàng
+              </p>
+              <h1 id="home-hero-title" className={styles.heroTitle}>
+                Theo sát khách từ lúc <span className={styles.heroHighlight}>hỏi giá</span> đến lúc{' '}
+                <span className={styles.heroHighlight}>mua và quay lại</span>
+              </h1>
+              <p className={styles.heroDesc}>
+                Gom hội thoại Fanpage, Zalo OA và Email về cùng CRM, gắn lịch hẹn và đơn hàng theo
+                từng khách hàng. AI hỗ trợ chuẩn bị nội dung và kế hoạch nháp để đội ngũ kiểm tra,
+                phê duyệt trước khi gửi.
+              </p>
+              <div className={styles.heroCtas}>
+                <Link href="/register" className={styles.btnPrimary}>
+                  Bắt đầu tạo tài khoản
+                  <ArrowRight size={17} aria-hidden />
+                </Link>
+                <a href="#hanh-trinh" className={styles.btnSecondary}>
+                  Xem hành trình hoạt động
+                </a>
+              </div>
+              <p className={styles.heroNote}>
+                Xác thực tài khoản qua OTP email hoặc Google · Không tự bật chiến dịch khi chưa
+                duyệt.
+              </p>
+            </div>
+
+            <aside className={styles.simBoard} aria-label="Minh họa luồng vận hành mẫu">
+              <div className={styles.simHeader}>
+                <span className={styles.simBrand}>Aibeego Workspace · Luồng mẫu</span>
+                <span className={styles.simBadge}>Mô phỏng minh họa</span>
+              </div>
+              <div className={styles.simBody}>
+                {SIMULATED_FLOW.map((item) => (
+                  <div key={item.idx} className={styles.simStep}>
+                    <span className={styles.simStepIndex} aria-hidden>
+                      {item.idx}
+                    </span>
+                    <div>
+                      <div className={styles.simStepTitle}>{item.title}</div>
+                      <div className={styles.simStepSub}>{item.sub}</div>
+                    </div>
+                    <span className={`${styles.simTag} ${item.draft ? styles.simTagDraft : ''}`}>
+                      {item.badge}
+                    </span>
                   </div>
-                  <p className="text-sm font-semibold" style={{ color: 'var(--ui-text)' }}>
-                    {label}
-                  </p>
-                </div>
+                ))}
+              </div>
+              <div className={styles.simFooter}>
+                Sơ đồ trên là kịch bản mô phỏng minh họa giao diện; kết quả thực tế phụ thuộc cấu
+                hình kênh và dữ liệu doanh nghiệp của bạn.
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section
+          id="van-de"
+          className={`${styles.section} ${styles.sectionAlt} ${styles.anchorTarget}`}
+        >
+          <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <p className={styles.sectionKicker}>Vấn đề thực tế</p>
+              <h2 className={styles.sectionTitle}>
+                Mất khách thường không do thiếu quảng cáo, mà do đứt mạch theo sát
+              </h2>
+              <p className={styles.sectionSubtitle}>
+                Khi hộp thư, dữ liệu khách hàng và lịch hẹn nằm rời rạc, đội ngũ khó biết ai vừa hỏi
+                giá, ai đang chờ tư vấn và ai đã đến hạn chăm sóc lại.
+              </p>
+            </div>
+            <div className={styles.cardGrid3}>
+              {PROBLEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <article key={item.title} className={styles.card}>
+                    <span className={styles.iconChip} aria-hidden>
+                      <Icon size={20} />
+                    </span>
+                    <h3 className={styles.cardTitle}>{item.title}</h3>
+                    <p className={styles.cardText}>{item.detail}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section id="hanh-trinh" className={`${styles.section} ${styles.anchorTarget}`}>
+          <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <p className={styles.sectionKicker}>Hành trình liên thông</p>
+              <h2 className={styles.sectionTitle}>
+                Fanpage / Zalo / Email → CRM → Chăm sóc → Lịch hẹn / Đơn hàng → Kết quả
+              </h2>
+              <p className={styles.sectionSubtitle}>
+                Các module cốt lõi được liên kết trên một workspace theo từng tổ chức, giúp nhân sự
+                nắm trọn ngữ cảnh của mỗi khách hàng.
+              </p>
+            </div>
+            <div className={styles.journeyGrid}>
+              {JOURNEY_STEPS.map((item) => (
+                <article key={item.step} className={styles.journeyCard}>
+                  <span className={styles.journeyNum}>{item.step}</span>
+                  <h3 className={styles.cardTitle}>{item.title}</h3>
+                  <p className={styles.cardText}>{item.detail}</p>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pb-12 pt-10 md:px-6 md:pb-16 md:pt-14">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
-            <div className="max-w-xl">
-              <p
-                className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] md:text-[13px]"
-                style={{ color: 'var(--ui-muted)' }}
-              >
-                Nền tảng Marketing Automation bằng AI
+        <section
+          id="ai-phe-duyet"
+          className={`${styles.section} ${styles.sectionAlt} ${styles.anchorTarget}`}
+        >
+          <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <p className={styles.sectionKicker}>Vai trò AI và phê duyệt</p>
+              <h2 className={styles.sectionTitle}>
+                AI chuẩn bị nhanh, con người giữ quyền duyệt và phát hành
+              </h2>
+              <p className={styles.sectionSubtitle}>
+                Ranh giới rõ ràng giữa phần gợi ý nháp của AI và phần chỉ thực thi khi đủ điều kiện
+                kết nối, quyền hạn cũng như xác nhận từ người phụ trách.
               </p>
-              <h1 className="mb-4 tracking-tight" style={{ color: 'var(--ui-text)' }}>
-                <span className="block whitespace-nowrap text-2xl font-bold leading-tight sm:text-3xl md:text-4xl lg:text-5xl">
-                  Tự động hóa Marketing.
+            </div>
+            <div className={styles.twoCol}>
+              <article className={styles.card}>
+                <span className={styles.iconChip} aria-hidden>
+                  <Sparkles size={20} />
                 </span>
-                <span className="mt-1 block whitespace-nowrap text-xl font-semibold leading-snug text-slate-700 sm:text-2xl md:text-3xl">
-                  Tăng trưởng thông minh hơn.
+                <h3 className={styles.cardTitle}>AI hỗ trợ soạn thảo &amp; gợi ý</h3>
+                <ul className={styles.list}>
+                  {AI_ASSIST_ITEMS.map((text) => (
+                    <li key={text} className={styles.listItem}>
+                      <CheckCircle2 size={16} className={styles.listIcon} aria-hidden />
+                      <span>{text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+
+              <article className={styles.card}>
+                <span className={styles.iconChip} aria-hidden>
+                  <CalendarCheck2 size={20} />
                 </span>
-              </h1>
-              <p className="mb-8 max-w-md text-base leading-relaxed text-slate-600 md:text-lg">
-                Quản lý Content, Email, Zalo, Social và CRM trên một nền tảng duy nhất.
+                <h3 className={styles.cardTitle}>Kiểm soát phê duyệt &amp; trạng thái thật</h3>
+                <ul className={styles.list}>
+                  {APPROVAL_GUARD_ITEMS.map((text) => (
+                    <li key={text} className={styles.listItem}>
+                      <CheckCircle2 size={16} className={styles.listIcon} aria-hidden />
+                      <span>{text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <p className={styles.sectionKicker}>Bằng chứng vận hành kỹ thuật</p>
+              <h2 className={styles.sectionTitle}>
+                Kiểm soát dữ liệu, chữ ký kênh và tính đúng đắn trước khi mở rộng quy mô
+              </h2>
+              <p className={styles.sectionSubtitle}>
+                Aibeego không đưa số liệu tăng trưởng giả định; dưới đây là các cơ chế bảo vệ đã
+                triển khai trong hệ thống.
               </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  size="lg"
-                  className="rounded-xl px-6 text-base font-semibold text-white shadow-md hover:opacity-90"
-                  style={{ backgroundColor: BRAND_ORANGE }}
-                  asChild
-                >
-                  <Link href="/register">Dùng miễn phí 3 ngày</Link>
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="rounded-xl border-slate-300 bg-white hover:bg-white"
-                  style={{ color: 'var(--ui-text)' }}
-                  asChild
-                >
-                  <Link href="#tinh-nang">Xem tính năng</Link>
-                </Button>
-              </div>
+            </div>
+            <div className={styles.evidenceGrid}>
+              {TECHNICAL_EVIDENCE.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <article key={item.title} className={styles.card}>
+                    <span className={styles.iconChip} aria-hidden>
+                      <Icon size={20} />
+                    </span>
+                    <h3 className={styles.cardTitle}>{item.title}</h3>
+                    <p className={styles.cardText}>{item.detail}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="bat-dau"
+          className={`${styles.section} ${styles.sectionAlt} ${styles.anchorTarget}`}
+        >
+          <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <p className={styles.sectionKicker}>Bắt đầu sử dụng</p>
+              <h2 className={styles.sectionTitle}>Ba bước thiết lập workspace đầu tiên</h2>
+            </div>
+            <div className={styles.cardGrid3}>
+              {START_STEPS.map((step) => (
+                <article key={step.title} className={styles.card}>
+                  <h3 className={styles.cardTitle}>{step.title}</h3>
+                  <p className={styles.cardText}>{step.detail}</p>
+                </article>
+              ))}
             </div>
 
-            <div className="w-full">
-              <DashboardMockup />
+            <div className={`${styles.ctaBanner} mt-8`}>
+              <div>
+                <h2 className={styles.sectionTitle}>Sẵn sàng dùng thử trên không gian riêng?</h2>
+                <p className={styles.sectionSubtitle}>
+                  Đăng ký tài khoản miễn phí để kiểm tra luồng kết nối kênh, CRM và Content AI.
+                </p>
+              </div>
+              <div className={styles.heroCtas} style={{ marginTop: 0 }}>
+                <Link href="/register" className={styles.btnPrimary}>
+                  Đăng ký dùng thử
+                  <ArrowRight size={17} aria-hidden />
+                </Link>
+                <Link href="/login" className={styles.btnSecondary}>
+                  Đăng nhập workspace
+                </Link>
+              </div>
             </div>
           </div>
         </section>
       </main>
+
+      <footer className={styles.footer}>
+        <div className={`${styles.container} space-y-5`}>
+          <div className={styles.footerInner}>
+            <BrandLogo
+              size={28}
+              wordmark="Aibeego"
+              wordmarkClassName="text-sm font-bold tracking-tight text-white"
+            />
+            <nav className={styles.footerLinks} aria-label="Liên kết thông tin">
+              <Link href="/facebook-integration" className={styles.footerLink}>
+                Tích hợp Facebook
+              </Link>
+              <Link href="/privacy" className={styles.footerLink}>
+                Chính sách bảo mật
+              </Link>
+              <Link href="/terms" className={styles.footerLink}>
+                Điều khoản sử dụng
+              </Link>
+              <Link href="/payment-policy" className={styles.footerLink}>
+                Chính sách thanh toán
+              </Link>
+              <Link href="/refund-policy" className={styles.footerLink}>
+                Hoàn tiền &amp; khiếu nại
+              </Link>
+              <Link href="/facebook/data-deletion" className={styles.footerLink}>
+                Xóa dữ liệu người dùng
+              </Link>
+            </nav>
+          </div>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-t border-white/10 pt-4 text-xs text-white/75 leading-relaxed">
+            <div className="space-y-1">
+              <p>
+                <strong className="text-white">{LEGAL_ENTITY.companyName}</strong> (
+                {LEGAL_ENTITY.internationalName}) · MST:{' '}
+                <strong className="text-white">{LEGAL_ENTITY.taxId}</strong> · Người đại diện:{' '}
+                <strong className="text-white">{LEGAL_ENTITY.representative}</strong>
+              </p>
+              <p>
+                Địa chỉ: {LEGAL_ENTITY.address} · ĐT:{' '}
+                <a
+                  href={`tel:${LEGAL_ENTITY.phone.replace(/\s/g, '')}`}
+                  className="hover:text-white underline-offset-2 hover:underline"
+                >
+                  {LEGAL_ENTITY.phone}
+                </a>{' '}
+                · Email:{' '}
+                <a
+                  href={`mailto:${LEGAL_ENTITY.email}`}
+                  className="hover:text-white underline-offset-2 hover:underline"
+                >
+                  {LEGAL_ENTITY.email}
+                </a>
+              </p>
+            </div>
+            {MOIT_NOTICE.enabled && (
+              <a
+                href={MOIT_NOTICE.verifyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/25 shrink-0"
+              >
+                <ShieldCheck size={15} aria-hidden />
+                Đã thông báo Bộ Công Thương
+              </a>
+            )}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

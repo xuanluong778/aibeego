@@ -470,6 +470,29 @@ export function resolveFreeSurface(el: HTMLElement): HTMLElement {
     if (canvas) return canvas;
   }
 
+  // Blocks and elements inside a 2-column registration row, as well as form cards
+  // and countdown clusters, share the full canvas surface so dragging/resizing
+  // isn't trapped inside a narrow column or blocked at y=0 of a small section.
+  const elId = el.getAttribute('data-lp-element-id') || '';
+  if (
+    el.closest('[data-lp-registration-row="1"]') ||
+    elId.endsWith('::form') ||
+    elId.endsWith('::countdown')
+  ) {
+    const canvas = el.closest<HTMLElement>('[data-lp-canvas-root]');
+    if (canvas) return canvas;
+  }
+
+  // Top-level section shells move within the page canvas — never relative to themselves.
+  if (el.getAttribute('data-lp-section-chrome') === '1') {
+    const canvas =
+      (el.closest('[data-lp-canvas-root]') as HTMLElement | null) ||
+      (el.closest('article') as HTMLElement | null);
+    if (canvas) return canvas;
+    const parent = el.offsetParent as HTMLElement | null;
+    return parent || el.parentElement || el;
+  }
+
   // All in-section elements (cards, boxes, buttons, text, forms, items) offset
   // relative to their natural flow position, but movement, bounds and guides
   // belong to the whole section. A narrow column or cards-grid sub-surface otherwise
@@ -722,7 +745,7 @@ function resolveDropOverlap(s: {
     const b = protectFreeRect(s.el, cur, cur, bounds, surface, scale, [], { x: 0, y: 1 });
     const d = (r: { left: number; top: number }) => Math.hypot(r.left - cur.left, r.top - cur.top);
     // Gentle nudge only — a large correction reads as the box "jumping".
-    const moved = [a, b].filter((r) => d(r) > 0.5 && d(r) <= 48).sort((p, q) => d(p) - d(q));
+    const moved = [a, b].filter((r) => d(r) > 0.5 && d(r) <= 8).sort((p, q) => d(p) - d(q));
     const best = moved[0];
     if (!best) return;
     s.lastX = Math.round(best.left - bx);
@@ -811,6 +834,8 @@ type DragSession = {
   pendingClientX?: number;
   pendingClientY?: number;
   pendingShift?: boolean;
+  /** True once pointer actually moved during a move gesture (distinguishes click vs drag). */
+  didMove?: boolean;
   /**
    * Nearby clipped visual frame (photo-frame / work-media). Transforms go here
    * so the painted box moves with the cursor, not only the inner chrome.
@@ -828,6 +853,12 @@ type PendingArm = {
 
 /** Active free-drag sessions — cancel when toolbar actions (duplicate/delete) remount DOM. */
 const freeDragCancelers = new Set<() => void>();
+let lastHistoryRestoreAt = 0;
+
+/** Suppress auto grow-back commits briefly right after Undo/Redo restores a section box. */
+export function markHistoryRestored() {
+  lastHistoryRestoreAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
 
 export function cancelAllFreeDrags() {
   // Copy first — cancelers remove themselves while iterating.
@@ -857,13 +888,14 @@ function clearLegacySlotFlowReserves(root?: HTMLElement | null) {
   canvas.querySelectorAll('[data-lp-flow-reserve="1"]').forEach((node) => node.remove());
 }
 
-/** Read cumulative CSS scale from ancestors (viewport preview / transforms). */
+/** Read cumulative CSS transform scale * CSS zoom from ancestors (viewport preview / legacy zoom). */
 export function readCanvasPointerScale(fromEl: HTMLElement | null): number {
   if (!fromEl || typeof window === 'undefined') return 1;
   let node: HTMLElement | null = fromEl;
   let scale = 1;
   while (node) {
-    const t = getComputedStyle(node).transform;
+    const cs = getComputedStyle(node);
+    const t = cs.transform;
     if (t && t !== 'none') {
       try {
         const m = new DOMMatrixReadOnly(t);
@@ -872,6 +904,13 @@ export function readCanvasPointerScale(fromEl: HTMLElement | null): number {
       } catch {
         /* ignore */
       }
+    }
+    const zoomRaw = (cs as CSSStyleDeclaration & { zoom?: string }).zoom;
+    if (zoomRaw && zoomRaw !== 'normal' && zoomRaw !== '1') {
+      const z = zoomRaw.endsWith('%')
+        ? Number.parseFloat(zoomRaw) / 100
+        : Number.parseFloat(zoomRaw);
+      if (Number.isFinite(z) && z > 0.05 && z < 10) scale *= z;
     }
     node = node.parentElement;
   }
@@ -1019,10 +1058,15 @@ function applyParentSectionLiveFit(fromEl: HTMLElement | null) {
   // Never fit the section against itself mid-resize — that clamps grow-taller
   // back to content height and makes N/S handles feel broken.
   if (fromEl.getAttribute('data-lp-section-chrome') === '1') return;
+  // Registration-row blocks keep grid flow stable; growing one column mid-drag causes reflow jitter.
+  if (fromEl.closest('[data-lp-registration-row="1"]')) return;
   const section = fromEl.closest('[data-lp-section-chrome="1"]') as HTMLElement | null;
   if (!section) return;
   const scale = readCanvasPointerScale(section);
+  const currentH = section.getBoundingClientRect().height / (scale > 0.05 ? scale : 1);
   const needed = measureSectionContentHeightCss(section, scale) + SECTION_CONTENT_FIT_PADDING;
+  // Only expand when content genuinely overflows — avoids positive-feedback growth loop.
+  if (needed <= currentH + 1) return;
   // Cap live growth — page-wide snap used to push this into thousands of px.
   const capped = Math.min(needed, 2400);
   if (section.getAttribute('data-lp-position-mode') === 'free') {
@@ -1121,7 +1165,10 @@ export function useFreeDragBox({
         el.style.left = '';
         el.style.top = '';
         el.style.margin = '';
-        if (!layoutRef.current?.width) el.style.width = '';
+        if (!layoutRef.current?.width) {
+          el.style.width = '';
+          el.style.removeProperty('--lp-free-w');
+        }
         // Text hug / no locked height: always clear imperative height after gesture.
         // Keep locked text-box height (inlineTextStyles.height / --lp-text-box-height).
         if (
@@ -1164,10 +1211,14 @@ export function useFreeDragBox({
       } catch {
         /* ignore */
       }
+      // Click-without-move on Move button must not promote flow -> free or pollute Undo.
+      const effectiveCommit =
+        commit &&
+        !(s.kind === 'move' && !s.didMove && s.lastX === s.originX && s.lastY === s.originY);
       // Flow-section height resize: keep minHeight through clearTransform so React
       // does not flash back to content height before the history commit paints.
       const flowResizeCommit =
-        Boolean(commit) &&
+        Boolean(effectiveCommit) &&
         s.kind === 'resize' &&
         s.mode === 'offset' &&
         !layoutRef.current &&
@@ -1176,7 +1227,7 @@ export function useFreeDragBox({
       // React already rendered the live coordinates during the gesture. When
       // the committed coordinates match, React does not rewrite those styles.
       // Keep them on the shell or the frame jumps back when the pointer lifts.
-      clearTransform(commit && s.mode === 'offset' && !flowResizeCommit && !s.paintEl);
+      clearTransform(effectiveCommit && s.mode === 'offset' && !flowResizeCommit && !s.paintEl);
       if (s.el.getAttribute('data-lp-text-hug') === '1') {
         // Text width belongs to inlineTextStyles. Clearing it here makes Undo or
         // the next gesture expand an unchanged React width to max-content.
@@ -1185,7 +1236,7 @@ export function useFreeDragBox({
       }
       // React may see the same saved style before and after a canceled gesture.
       // Restore the original inline styles explicitly, including its saved translate.
-      if (!commit) {
+      if (!effectiveCommit) {
         s.el.style.cssText = s.originalStyle;
         if (s.mode !== 'offset') syncCanvasFreeReserve(s.el);
       }
@@ -1202,14 +1253,20 @@ export function useFreeDragBox({
       }
       sessionRef.current = null;
       setFreeDragScrollAnchorLock(false);
-      if (commit && s.kind === 'move' && s.canvasEl && s.el.closest('[data-lp-non-overlap="1"]')) {
+      if (
+        effectiveCommit &&
+        s.kind === 'move' &&
+        s.canvasEl &&
+        s.el.closest('[data-lp-non-overlap="1"]') &&
+        !s.el.closest('[data-lp-registration-row="1"]')
+      ) {
         resolveDropOverlap(s);
       }
       setDragging(false);
       setLiveAngle(null);
       publishGuidesRef.current?.(EMPTY_GUIDES);
       emitFreeDragFrame();
-      if (!commit) return;
+      if (!effectiveCommit) return;
       if (s.kind === 'resize') lastUserResizeAtRef.current = performance.now();
       // Flow section N/S resize: persist minHeight only — never promote to free
       // (absolute freeLayout pulls the section out of flow → jump + overlap).
@@ -1289,6 +1346,7 @@ export function useFreeDragBox({
     const raf = requestAnimationFrame(() => {
       if (sessionRef.current || pendingRef.current) return;
       if (performance.now() - lastUserResizeAtRef.current < 1200) return;
+      if (performance.now() - lastHistoryRestoreAt < 1200) return;
       const scale = readCanvasPointerScale(el);
       const needed = measureSectionContentHeightCss(el, scale) + SECTION_CONTENT_FIT_PADDING;
       const committed = Math.round(layout.height || 0);
@@ -1395,7 +1453,45 @@ export function useFreeDragBox({
           dy,
           ...(maxW != null ? { maxW } : {}),
         });
-        if (sess.clampToSafeArea && sess.safeArea) {
+        if (sess.mode === 'offset') {
+          const bx = sess.baseLeft ?? 0;
+          const by = sess.baseTop ?? 0;
+          const surfX = bx + next.x;
+          const surfY = by + next.y;
+          if (sess.clampToSafeArea && sess.safeArea) {
+            sess.canvasBox = {
+              ...sess.canvasBox,
+              height: Math.max(sess.canvasBox.height, surfY + next.height + 240, next.height + 560),
+            };
+            const clamped = clampBoxToContentSafeArea(
+              surfX,
+              surfY,
+              next.width,
+              next.height,
+              sess.safeArea,
+            );
+            const maxSurfY = Math.max(0, sess.canvasBox.height - clamped.height);
+            const finalSurfY = Math.min(maxSurfY, Math.max(0, clamped.y));
+            sess.lastX = Math.round(clamped.x - bx);
+            sess.lastY = Math.round(finalSurfY - by);
+            sess.lastW = clamped.width;
+            sess.lastH = clamped.height;
+          } else {
+            sess.canvasBox = {
+              ...sess.canvasBox,
+              width: Math.max(sess.canvasBox.width, surfX + next.width + 48),
+              height: Math.max(sess.canvasBox.height, surfY + next.height + 240, next.height + 560),
+            };
+            const maxSurfX = Math.max(0, sess.canvasBox.width - next.width);
+            const maxSurfY = Math.max(0, sess.canvasBox.height - next.height);
+            const finalSurfX = Math.min(maxSurfX, Math.max(0, surfX));
+            const finalSurfY = Math.min(maxSurfY, Math.max(0, surfY));
+            sess.lastX = Math.round(finalSurfX - bx);
+            sess.lastY = Math.round(finalSurfY - by);
+            sess.lastW = next.width;
+            sess.lastH = next.height;
+          }
+        } else if (sess.clampToSafeArea && sess.safeArea) {
           sess.canvasBox = {
             ...sess.canvasBox,
             height: Math.max(sess.canvasBox.height, next.y + next.height + 240, next.height + 560),
@@ -1429,9 +1525,12 @@ export function useFreeDragBox({
         sess.reserveHeight = sess.lastH;
         const visual = sessionVisualEl(sess);
         if (sess.mode === 'offset') {
+          const isGridCard = visual.hasAttribute('data-lp-item-id');
           visual.style.width = `${sess.lastW}px`;
+          visual.style.setProperty('--lp-free-w', `${sess.lastW}px`);
           visual.style.height = `${sess.lastH}px`;
-          visual.style.minHeight = `${sess.lastH}px`;
+          visual.style.minHeight = isGridCard ? '0' : `${sess.lastH}px`;
+          if (isGridCard) visual.style.overflow = 'hidden';
           visual.style.maxWidth = 'none';
           writeOffsetTransform(visual, sess.lastX, sess.lastY, sess.rotate);
           if (visual !== sess.el) sess.el.style.transform = 'none';
@@ -1440,6 +1539,7 @@ export function useFreeDragBox({
           sess.el.style.left = `${sess.lastX}px`;
           sess.el.style.top = `${sess.lastY}px`;
           sess.el.style.width = `${sess.lastW}px`;
+          sess.el.style.setProperty('--lp-free-w', `${sess.lastW}px`);
           sess.el.style.height = `${sess.lastH}px`;
           sess.el.style.minHeight = `${sess.lastH}px`;
           sess.el.style.maxWidth = 'none';
@@ -1462,6 +1562,9 @@ export function useFreeDragBox({
       }
 
       // --- move ---
+      if (Math.abs(clientX - sess.startClientX) > 1 || Math.abs(clientY - sess.startClientY) > 1) {
+        sess.didMove = true;
+      }
       const scale = sess.canvasScale && sess.canvasScale > 0 ? sess.canvasScale : 1;
       const { dx, dy } = surfacePointerDelta(sess, clientX, clientY, scale);
       let proposedX = sess.originX + dx;
@@ -1477,15 +1580,24 @@ export function useFreeDragBox({
       proposedY = locked.y;
 
       const isOffset = sess.mode === 'offset';
-      // Parent live-fit / grid reflow moves the card's natural flow position
-      // mid-drag; re-derive base each frame so the box stays under the pointer.
       const visual = sessionVisualEl(sess);
-      if (isOffset && !sess.rotate && sess.canvasEl) {
+      // Registration-row and section-chrome offset shells have a stable flow anchor;
+      // freeze baseLeft/baseTop to eliminate reflow/rounding feedback jitter.
+      const freezeOffsetBase =
+        Boolean(sess.el.closest('[data-lp-registration-row="1"]')) ||
+        sess.el.getAttribute('data-lp-section-chrome') === '1';
+      if (isOffset && !freezeOffsetBase && !sess.rotate && sess.canvasEl) {
         const rNow = readRect(visual, sess.canvasEl.getBoundingClientRect(), scale);
-        sess.baseLeft = rNow.left - sess.lastX;
-        sess.baseTop = rNow.top - sess.lastY;
-        proposedX += (sess.startBaseLeft ?? sess.baseLeft) - sess.baseLeft;
-        proposedY += (sess.startBaseTop ?? sess.baseTop) - sess.baseTop;
+        const nextBaseLeft = rNow.left - sess.lastX;
+        const nextBaseTop = rNow.top - sess.lastY;
+        if (Math.abs(nextBaseLeft - (sess.baseLeft ?? nextBaseLeft)) > 1.5) {
+          sess.baseLeft = nextBaseLeft;
+        }
+        if (Math.abs(nextBaseTop - (sess.baseTop ?? nextBaseTop)) > 1.5) {
+          sess.baseTop = nextBaseTop;
+        }
+        proposedX += (sess.startBaseLeft ?? sess.baseLeft ?? 0) - (sess.baseLeft ?? 0);
+        proposedY += (sess.startBaseTop ?? sess.baseTop ?? 0) - (sess.baseTop ?? 0);
       }
       const movingLeft = isOffset ? (sess.baseLeft ?? 0) + proposedX : proposedX;
       const movingTop = isOffset ? (sess.baseTop ?? 0) + proposedY : proposedY;
@@ -1623,11 +1735,19 @@ export function useFreeDragBox({
       const onScroll = () => {
         if (sessionRef.current) applyMove();
       };
+      const onKeyDown = (ev: KeyboardEvent) => {
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          endGesture(false);
+        }
+      };
       window.addEventListener('scroll', onScroll, true);
       window.addEventListener('pointermove', onMove, { capture: true, passive: false });
       window.addEventListener('pointerup', onUp, true);
       window.addEventListener('pointercancel', onCancel, true);
       window.addEventListener('blur', onBlur);
+      window.addEventListener('keydown', onKeyDown, true);
       document.addEventListener('lostpointercapture', onLostCapture, true);
       detachWindow.current = () => {
         window.removeEventListener('scroll', onScroll, true);
@@ -1635,6 +1755,7 @@ export function useFreeDragBox({
         window.removeEventListener('pointerup', onUp, true);
         window.removeEventListener('pointercancel', onCancel, true);
         window.removeEventListener('blur', onBlur);
+        window.removeEventListener('keydown', onKeyDown, true);
         document.removeEventListener('lostpointercapture', onLostCapture, true);
       };
     },
@@ -1685,8 +1806,8 @@ export function useFreeDragBox({
       // the canvas (the shell's real containing block) instead.
       if (
         surfaceEl === el &&
-        el.getAttribute('data-lp-block-type') === 'LeadForm' &&
-        el.querySelector('[data-lp-form-hit],[data-lp-form-block],[data-lp-form-card]')
+        (el.getAttribute('data-lp-block-type') === 'LeadForm' ||
+          el.getAttribute('data-lp-block-type') === 'Countdown')
       ) {
         surfaceEl = el.closest<HTMLElement>('[data-lp-canvas-root]') || surfaceEl;
       }
@@ -1703,8 +1824,8 @@ export function useFreeDragBox({
           ? { ...savedLayout, x: 0, y: 0, rotate: 0 }
           : savedLayout;
       const canvasScale = readCanvasPointerScale(el);
-      const surfaceRect = surfaceEl.getBoundingClientRect();
-      const surfaceCss = surfaceLayoutSize(surfaceEl, canvasScale);
+      let surfaceRect = surfaceEl.getBoundingClientRect();
+      let surfaceCss = surfaceLayoutSize(surfaceEl, canvasScale);
       const useOffset = (opts?.forceMode ?? modeRef.current) === 'offset';
       const paintEl = useOffset ? resolveClippedPaintHost(el) : el;
       const paintOriginalStyle = paintEl === el ? originalStyle : paintEl.style.cssText;
@@ -1730,14 +1851,18 @@ export function useFreeDragBox({
           '[data-lp-button-block],[data-lp-box-block],[data-lp-button-hit],[data-lp-box-hit]',
         ),
       );
-      const isFormShell = Boolean(
-        el.querySelector('[data-lp-form-hit],[data-lp-form-block],[data-lp-form-card]'),
-      );
+      const isSplitForm = Boolean(el.querySelector('[data-lp-form-split="1"]'));
+      const isFormShell =
+        !isSplitForm &&
+        Boolean(el.querySelector('[data-lp-form-hit],[data-lp-form-block],[data-lp-form-card]'));
+      const isClassicCountdownShell =
+        el.getAttribute('data-lp-block-type') === 'Countdown' &&
+        !el.querySelector('[data-lp-countdown-launch="1"]');
       const isCompactShell = isButtonShell || isFormShell;
 
-      // Compact shells (button / LeadForm): hug the visible control so free-drag
-      // has horizontal room. Legacy full-bleed freeLayout.width === surface width
-      // locked maxX=0 and made forms only move vertically.
+      // Compact shells (button / standalone LeadForm): hug the visible control when
+      // detaching from full-bleed/flow layout or healing a bloated saved layout,
+      // while preserving user-resized boxes on move.
       if (!useOffset && isCompactShell) {
         const hitEl = el.querySelector<HTMLElement>(
           '[data-lp-form-hit],[data-lp-form-block],[data-lp-form-card],[data-lp-button-hit],[data-lp-box-hit],[data-lp-button-block],[data-lp-box-block]',
@@ -1750,18 +1875,32 @@ export function useFreeDragBox({
             const layoutW =
               currentLayout?.width && currentLayout.width > 0 ? currentLayout.width : box.width;
             const fullBleed = layoutW >= surfaceCss.width - 12;
-            // Always hug forms; hug buttons on first free or when stuck full-bleed.
-            if (isFormShell || !currentLayout || fullBleed) {
+            const bloatedForm =
+              isFormShell && layoutW > hit.width * 1.6 && layoutW >= surfaceCss.width * 0.75;
+            if (!currentLayout || fullBleed || bloatedForm) {
               dragW = hugW;
-              if (!currentLayout?.height || fullBleed || isFormShell) {
+              if (!currentLayout?.height || fullBleed || bloatedForm) {
                 dragH = hugH;
               }
-              // Align shell origin to the painted card (centered form inside padded section).
-              if (!currentLayout || fullBleed || isFormShell) {
-                box.left = hit.left;
-                box.top = hit.top;
-              }
+              box.left = hit.left;
+              box.top = hit.top;
             }
+          }
+        }
+      } else if (!useOffset && isClassicCountdownShell) {
+        // Standalone classic Countdown detaching from full-bleed flow: hug visible
+        // heading + 4-box clock so it can move horizontally (X) as well as vertically (Y).
+        const layoutW =
+          currentLayout?.width && currentLayout.width > 0 ? currentLayout.width : box.width;
+        const fullBleed = layoutW >= surfaceCss.width - 12;
+        if (!currentLayout || fullBleed) {
+          const vis = measureVisibleContentRect(el);
+          const s = canvasScale > 0.05 ? canvasScale : 1;
+          if (vis.width >= 80 && vis.width < surfaceCss.width - 60) {
+            dragW = Math.min(surfaceCss.width - 40, Math.max(320, Math.round(vis.width + 48)));
+            dragH = Math.max(80, Math.round(vis.height + 32));
+            box.left = Math.max(0, (vis.left - surfaceRect.left) / s - 24);
+            box.top = Math.max(0, (vis.top - surfaceRect.top) / s - 16);
           }
         }
       }
@@ -1779,6 +1918,7 @@ export function useFreeDragBox({
         lockEl.style.top = '';
         // Lock measured width so children do not reflow while dragging.
         lockEl.style.width = `${dragW}px`;
+        lockEl.style.setProperty('--lp-free-w', `${dragW}px`);
         lockEl.style.maxWidth = 'none';
         lockEl.style.boxSizing = 'border-box';
         lockEl.style.zIndex = '30';
@@ -1818,12 +1958,7 @@ export function useFreeDragBox({
           layoutY == null ||
           Math.abs(layoutX - paintedX) > 2 ||
           Math.abs(layoutY - paintedY) > 2;
-        if (
-          opts?.preferPaintedOrigin ||
-          layoutDrifted ||
-          isFormShell ||
-          (isButtonShell && !currentLayout)
-        ) {
+        if (opts?.preferPaintedOrigin || layoutDrifted || (isCompactShell && !currentLayout)) {
           originX = paintedX;
           originY = paintedY;
         } else {
@@ -1845,9 +1980,29 @@ export function useFreeDragBox({
 
         const rot0 = normalizeRotate(currentLayout?.rotate ?? 0);
         el.style.position = 'absolute';
+        // Synchronize containing block if a positioned/transformed ancestor became offsetParent.
+        const actualOffsetParent = el.offsetParent as HTMLElement | null;
+        if (
+          actualOffsetParent &&
+          actualOffsetParent !== surfaceEl &&
+          actualOffsetParent !== document.body &&
+          actualOffsetParent !== document.documentElement
+        ) {
+          const opRect = actualOffsetParent.getBoundingClientRect();
+          const s = canvasScale > 0.05 ? canvasScale : 1;
+          originX = Math.round(originX + (surfaceRect.left - opRect.left) / s);
+          originY = Math.round(originY + (surfaceRect.top - opRect.top) / s);
+          surfaceEl = actualOffsetParent;
+          surfaceRect = opRect;
+          surfaceCss = surfaceLayoutSize(actualOffsetParent, canvasScale);
+          const opMaxX = Math.max(0, surfaceCss.width - dragW);
+          originX = Math.min(opMaxX, Math.max(0, originX));
+          originY = Math.max(0, originY);
+        }
         el.style.left = `${originX}px`;
         el.style.top = `${originY}px`;
         el.style.width = `${dragW}px`;
+        el.style.setProperty('--lp-free-w', `${dragW}px`);
         el.style.height = `${dragH}px`;
         el.style.minHeight = `${dragH}px`;
         el.style.maxWidth = 'none';
@@ -2034,6 +2189,22 @@ export function useFreeDragBox({
     };
   });
 
+  // Reset leftover imperative resize/move inline styles when offset layout returns to null (e.g. Undo).
+  useLayoutEffect(() => {
+    const el = shellRef.current;
+    if (!el || mode !== 'offset' || dragging || layout) return;
+    el.style.width = '';
+    el.style.removeProperty('--lp-free-w');
+    el.style.maxWidth = '';
+    el.style.overflow = '';
+    el.style.transform = '';
+    el.style.zIndex = '';
+    if (el.getAttribute('data-lp-heading-height-locked') !== '1') {
+      el.style.height = '';
+      el.style.minHeight = '';
+    }
+  }, [layout, dragging, mode]);
+
   // Persist offset transform on the clipped visual frame so the rounded box
   // (not only the inner image) stays where the user dropped it.
   useLayoutEffect(() => {
@@ -2084,10 +2255,14 @@ export function useFreeDragBox({
       e.stopPropagation();
       pendingRef.current = null;
       attachWindow(e.pointerId);
-      // Flow section (no freeLayout): resize in offset mode so we never pin
-      // position:absolute mid-gesture (that yanked the section out of flow).
+      // Flow section vertical N/S resize (not LeadForm, registration-row, or horizontal E/W/corner width resize):
+      // keep section in document flow and update style.minHeight only.
       const flowSectionResize =
-        !layoutRef.current && el.getAttribute('data-lp-section-chrome') === '1';
+        !layoutRef.current &&
+        el.getAttribute('data-lp-section-chrome') === '1' &&
+        (handle === 'n' || handle === 's') &&
+        el.getAttribute('data-lp-block-type') !== 'LeadForm' &&
+        el.getAttribute('data-lp-in-registration-row') !== '1';
       // Preserve current section box — do not shrink full-bleed width on resize start.
       startSession(e.pointerId, e.clientX, e.clientY, e.shiftKey, {
         preserveBoxSize: true,
@@ -2190,7 +2365,13 @@ export function useFreeDragBox({
           position: 'relative',
           height: live.height,
           minHeight: live.height,
-          ...(live.width > 0 ? { width: live.width, maxWidth: 'none' as const } : null),
+          ...(live.width > 0
+            ? {
+                width: live.width,
+                ['--lp-free-w' as string]: `${live.width}px`,
+                maxWidth: 'none' as const,
+              }
+            : null),
           boxSizing: 'border-box',
           ...(live.x || live.y
             ? {
@@ -2372,7 +2553,9 @@ export function freeLayoutStyle(
       position: 'relative',
       transform: `translate3d(${src.x}px, ${src.y}px, 0)${rot ? ` rotate(${rot}deg)` : ''}`,
       zIndex: dragging ? 30 : 5,
-      ...(src.width ? { width: src.width, maxWidth: 'none' } : null),
+      ...(src.width
+        ? { width: src.width, ['--lp-free-w' as string]: `${src.width}px`, maxWidth: 'none' }
+        : null),
       // minHeight:0 + overflow:hidden together, not just `height` alone: this
       // element is a CSS grid/flex item (the cards grid — data-lp-cards-grid).
       // Grid/flex items get an implicit "automatic minimum size" equal to their

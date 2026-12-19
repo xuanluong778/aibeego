@@ -841,7 +841,7 @@ export function WritingSkillsPanel({
                           required
                           value={form.name}
                           onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                          placeholder="VD: Chuyên gia Review Spa - Chuẩn E-E-A-T"
+                          placeholder="VD: Chuyên gia tư vấn giải pháp SME - Chuẩn E-E-A-T"
                           className="w-full rounded-xl border border-white/20 bg-[#080e1a] px-3 py-2 text-sm text-white outline-none focus:border-[#00e676]"
                         />
                       </div>
@@ -894,7 +894,7 @@ export function WritingSkillsPanel({
                         <input
                           value={form.slug}
                           onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
-                          placeholder="chuyen-gia-review-spa"
+                          placeholder="chuyen-gia-tu-van-giai-phap"
                           className="w-full rounded-xl border border-white/20 bg-[#080e1a] px-3 py-2 font-mono text-xs text-white outline-none focus:border-[#00e676]"
                         />
                       </div>
@@ -1107,7 +1107,7 @@ export function WritingSkillsPanel({
                   rows={3}
                   value={aiGoal}
                   onChange={(e) => setAiGoal(e.target.value)}
-                  placeholder="VD: Viết bài tư vấn dịch vụ chăm sóc da cho spa cao cấp, giọng nhẹ nhàng đáng tin, không cam kết quá đà, cuối bài mời đặt lịch soi da miễn phí."
+                  placeholder="VD: Viết bài phân tích giải pháp cho doanh nghiệp vừa và nhỏ, giọng khách quan, dẫn chứng rõ ràng, cuối bài mời đăng ký tư vấn."
                   className="w-full rounded-xl border border-white/20 bg-[#080e1a] p-3 text-white outline-none focus:border-[#00e676]"
                 />
               </div>

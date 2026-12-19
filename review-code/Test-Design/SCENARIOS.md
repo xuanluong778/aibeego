@@ -2735,3 +2735,517 @@ flowchart LR
 **Artifact xuất trong scenario**: Không.
 
 **Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e15"></a>
+
+## E15: SEO cấu hình → viết → tối ưu → WordPress → snapshot → restore
+
+```mermaid
+flowchart LR
+  TC_E15_001["TC-E15-001"]
+  TC_E15_002["TC-E15-002"]
+  TC_E15_001 --> TC_E15_002
+  TC_E15_003["TC-E15-003"]
+  TC_E15_002 --> TC_E15_003
+  TC_E15_004["TC-E15-004"]
+  TC_E15_003 --> TC_E15_004
+  TC_E15_005["TC-E15-005"]
+  TC_E15_004 --> TC_E15_005
+  TC_E15_006["TC-E15-006"]
+  TC_E15_005 --> TC_E15_006
+  TC_E15_007["TC-E15-007"]
+  TC_E15_006 --> TC_E15_007
+  TC_E15_008["TC-E15-008"]
+  TC_E15_007 --> TC_E15_008
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E15-001](SCENARIOS.md#tc-e15-001) | FLOW-078 | [TC-078-001](flows/TD-078-cau-hinh-content-seo-khoa-api-nha-cung-cap.md#tc-078-001) | Không ([]) |
+| [TC-E15-002](SCENARIOS.md#tc-e15-002) | FLOW-079 | [TC-079-001](flows/TD-079-website-da-nen-tang-wordpress-plugin-xuat-ban.md#tc-079-001) | [TC-E15-001](SCENARIOS.md#tc-e15-001) |
+| [TC-E15-003](SCENARIOS.md#tc-e15-003) | FLOW-084 | [TC-084-001](flows/TD-084-content-seo-knowledge-topical-map-writing-skill.md#tc-084-001) | [TC-E15-002](SCENARIOS.md#tc-e15-002) |
+| [TC-E15-004](SCENARIOS.md#tc-e15-004) | FLOW-080 | [TC-080-001](flows/TD-080-content-seo-viet-bai-don-job-luu-du-an.md#tc-080-001) | [TC-E15-003](SCENARIOS.md#tc-e15-003) |
+| [TC-E15-005](SCENARIOS.md#tc-e15-005) | FLOW-081 | [TC-081-001](flows/TD-081-content-seo-cham-diem-sua-bai-link-anh.md#tc-081-001) | [TC-E15-004](SCENARIOS.md#tc-e15-004) |
+| [TC-E15-006](SCENARIOS.md#tc-e15-006) | FLOW-079 | [TC-079-001](flows/TD-079-website-da-nen-tang-wordpress-plugin-xuat-ban.md#tc-079-001) | [TC-E15-005](SCENARIOS.md#tc-e15-005) |
+| [TC-E15-007](SCENARIOS.md#tc-e15-007) | FLOW-083 | [TC-083-001](flows/TD-083-content-seo-auto-update-snapshot-khoi-phuc.md#tc-083-001) | [TC-E15-006](SCENARIOS.md#tc-e15-006) |
+| [TC-E15-008](SCENARIOS.md#tc-e15-008) | FLOW-083 | [TC-083-001](flows/TD-083-content-seo-auto-update-snapshot-khoi-phuc.md#tc-083-001) | [TC-E15-007](SCENARIOS.md#tc-e15-007) |
+
+<a id="tc-e15-001"></a>
+
+### TC-E15-001: Chuẩn bị provider SEO
+
+**Phụ thuộc nghiệp vụ**: [TC-078-001](flows/TD-078-cau-hinh-content-seo-khoa-api-nha-cung-cap.md#tc-078-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-WORDPRESS, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E15/attempt`.
+
+**Bước**:
+
+1. Lưu và verify key fixture của scenario; khóa priority/fallback
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- KeyMasked/config đúng và provider stub sẵn sàng
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: seoKeyId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e15-002"></a>
+
+### TC-E15-002: Kết nối WP sink
+
+**Phụ thuộc nghiệp vụ**: [TC-079-001](flows/TD-079-website-da-nen-tang-wordpress-plugin-xuat-ban.md#tc-079-001).
+
+**Phụ thuộc thực thi**: [TC-E15-001](SCENARIOS.md#tc-e15-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORDPRESS, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E15/attempt`.
+
+**Bước**:
+
+1. Thêm site WP và verify REST/HMAC fixture
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Site của actor, danh mục đúng, không leak credential
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: publishingSiteId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e15-003"></a>
+
+### TC-E15-003: Chuẩn bị knowledge và skill
+
+**Phụ thuộc nghiệp vụ**: [TC-084-001](flows/TD-084-content-seo-knowledge-topical-map-writing-skill.md#tc-084-001).
+
+**Phụ thuộc thực thi**: [TC-E15-002](SCENARIOS.md#tc-e15-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORDPRESS, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E15/attempt`.
+
+**Bước**:
+
+1. Tạo KB/doc, skill và map chứa keyword bình giữ nhiệt
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Nguồn đúng owner; context có fact QA xác định
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: seoKbId, skillId, topicalMapId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e15-004"></a>
+
+### TC-E15-004: Viết và lưu bài đơn
+
+**Phụ thuộc nghiệp vụ**: [TC-080-001](flows/TD-080-content-seo-viet-bai-don-job-luu-du-an.md#tc-080-001).
+
+**Phụ thuộc thực thi**: [TC-E15-003](SCENARIOS.md#tc-e15-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORDPRESS, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E15/attempt`.
+
+**Bước**:
+
+1. Generate dùng các ID trên; poll tới terminal; lưu project
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Nội dung đúng fixture, project ready của actor
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: projectId, generationJobId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e15-005"></a>
+
+### TC-E15-005: Chấm và sửa bài
+
+**Phụ thuộc nghiệp vụ**: [TC-081-001](flows/TD-081-content-seo-cham-diem-sua-bai-link-anh.md#tc-081-001).
+
+**Phụ thuộc thực thi**: [TC-E15-004](SCENARIOS.md#tc-e15-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORDPRESS, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E15/attempt`.
+
+**Bước**:
+
+1. Chấm rule, autofix fixture và chọn internal link/ảnh; lưu bản sửa
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Fact/HTML đúng expected, không tự publish
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: editedHtml.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e15-006"></a>
+
+### TC-E15-006: Xuất bản có chủ đích
+
+**Phụ thuộc nghiệp vụ**: [TC-079-001](flows/TD-079-website-da-nen-tang-wordpress-plugin-xuat-ban.md#tc-079-001).
+
+**Phụ thuộc thực thi**: [TC-E15-005](SCENARIOS.md#tc-e15-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORDPRESS, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E15/attempt`.
+
+**Bước**:
+
+1. Publish project lên WP sink, giữ remote ID
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Đúng HTML/metadata/status, chỉ bài của scenario được ghi
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: wpPostId, wpPostUrl.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e15-007"></a>
+
+### TC-E15-007: Snapshot và biên tập bài đã đăng
+
+**Phụ thuộc nghiệp vụ**: [TC-083-001](flows/TD-083-content-seo-auto-update-snapshot-khoi-phuc.md#tc-083-001).
+
+**Phụ thuộc thực thi**: [TC-E15-006](SCENARIOS.md#tc-e15-006).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORDPRESS, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E15/attempt`.
+
+**Bước**:
+
+1. Fetch đúng wpPostId, snapshot H1; sửa thành H2
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- original H1 không đổi, updated H2 và score đúng
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: snapshotId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e15-008"></a>
+
+### TC-E15-008: Cập nhật và phục hồi
+
+**Phụ thuộc nghiệp vụ**: [TC-083-001](flows/TD-083-content-seo-auto-update-snapshot-khoi-phuc.md#tc-083-001).
+
+**Phụ thuộc thực thi**: [TC-E15-007](SCENARIOS.md#tc-e15-007).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-WORDPRESS, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E15/attempt`.
+
+**Bước**:
+
+1. Publish H2 rồi restore original qua snapshot
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Cùng remote ID, HTML cuối H1; kiểm tra status và trường được thực sự phục hồi
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+<a id="scenario-e16"></a>
+
+## E16: Ads nhập → media → kiểm tra → AI → kiểm tra lại → nhận nháp
+
+```mermaid
+flowchart LR
+  TC_E16_001["TC-E16-001"]
+  TC_E16_002["TC-E16-002"]
+  TC_E16_001 --> TC_E16_002
+  TC_E16_003["TC-E16-003"]
+  TC_E16_002 --> TC_E16_003
+  TC_E16_004["TC-E16-004"]
+  TC_E16_003 --> TC_E16_004
+  TC_E16_005["TC-E16-005"]
+  TC_E16_004 --> TC_E16_005
+  TC_E16_006["TC-E16-006"]
+  TC_E16_005 --> TC_E16_006
+  TC_E16_007["TC-E16-007"]
+  TC_E16_006 --> TC_E16_007
+  TC_E16_008["TC-E16-008"]
+  TC_E16_007 --> TC_E16_008
+```
+
+| Case | Flow | Phụ thuộc nghiệp vụ | requiresPass |
+| --- | --- | --- | --- |
+| [TC-E16-001](SCENARIOS.md#tc-e16-001) | FLOW-085 | [TC-085-001](flows/TD-085-content-ads-studio-kiem-tra-text-anh-video.md#tc-085-001) | Không ([]) |
+| [TC-E16-002](SCENARIOS.md#tc-e16-002) | FLOW-085 | [TC-085-001](flows/TD-085-content-ads-studio-kiem-tra-text-anh-video.md#tc-085-001) | [TC-E16-001](SCENARIOS.md#tc-e16-001) |
+| [TC-E16-003](SCENARIOS.md#tc-e16-003) | FLOW-085 | [TC-085-001](flows/TD-085-content-ads-studio-kiem-tra-text-anh-video.md#tc-085-001) | [TC-E16-002](SCENARIOS.md#tc-e16-002) |
+| [TC-E16-004](SCENARIOS.md#tc-e16-004) | FLOW-086 | [TC-086-001](flows/TD-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md#tc-086-001) | [TC-E16-003](SCENARIOS.md#tc-e16-003) |
+| [TC-E16-005](SCENARIOS.md#tc-e16-005) | FLOW-086 | [TC-086-001](flows/TD-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md#tc-086-001) | [TC-E16-004](SCENARIOS.md#tc-e16-004) |
+| [TC-E16-006](SCENARIOS.md#tc-e16-006) | FLOW-085 | [TC-085-001](flows/TD-085-content-ads-studio-kiem-tra-text-anh-video.md#tc-085-001) | [TC-E16-005](SCENARIOS.md#tc-e16-005) |
+| [TC-E16-007](SCENARIOS.md#tc-e16-007) | FLOW-086 | [TC-086-001](flows/TD-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md#tc-086-001) | [TC-E16-006](SCENARIOS.md#tc-e16-006) |
+| [TC-E16-008](SCENARIOS.md#tc-e16-008) | FLOW-041 | [TC-041-001](flows/TD-041-quan-ly-quang-cao-ai.md#tc-041-001) | [TC-E16-007](SCENARIOS.md#tc-e16-007) |
+
+<a id="tc-e16-001"></a>
+
+### TC-E16-001: Nhập brief và chế độ
+
+**Phụ thuộc nghiệp vụ**: [TC-085-001](flows/TD-085-content-ads-studio-kiem-tra-text-anh-video.md#tc-085-001).
+
+**Phụ thuộc thực thi**: Không ([]).
+
+**Given**: Context scenario mới và fixture baseline đã sẵn sàng.
+
+**Fixture**: FX-ADS-STUDIO, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E16/attempt`.
+
+**Bước**:
+
+1. Chọn meta_ads, copy/fact có giá299000 và text fixture risk
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Chưa có kết quả giả; input theo actor
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: studioInput.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e16-002"></a>
+
+### TC-E16-002: Phân tích media của scenario
+
+**Phụ thuộc nghiệp vụ**: [TC-085-001](flows/TD-085-content-ads-studio-kiem-tra-text-anh-video.md#tc-085-001).
+
+**Phụ thuộc thực thi**: [TC-E16-001](SCENARIOS.md#tc-e16-001).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-ADS-STUDIO, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E16/attempt`.
+
+**Bước**:
+
+1. Upload ảnh/video fixture với consent audio xác định; poll
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- State/coverage/timestamp đúng; private media cùng owner
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: studioAssetIds.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e16-003"></a>
+
+### TC-E16-003: Kiểm tra lần đầu
+
+**Phụ thuộc nghiệp vụ**: [TC-085-001](flows/TD-085-content-ads-studio-kiem-tra-text-anh-video.md#tc-085-001).
+
+**Phụ thuộc thực thi**: [TC-E16-002](SCENARIOS.md#tc-e16-002).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-ADS-STUDIO, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E16/attempt`.
+
+**Bước**:
+
+1. Check text và asset IDs; xem finding/evidence
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Risk và coverage độc lập, evidence đúng đoạn/mốc
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: studioCheckId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e16-004"></a>
+
+### TC-E16-004: Tạo bản sửa và hook/CTA
+
+**Phụ thuộc nghiệp vụ**: [TC-086-001](flows/TD-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md#tc-086-001).
+
+**Phụ thuộc thực thi**: [TC-E16-003](SCENARIOS.md#tc-e16-003).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-ADS-STUDIO, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E16/attempt`.
+
+**Bước**:
+
+1. Sửa finding đã chọn, sinh hook/CTA từ facts
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Đề xuất đúng scope, không bịa giá/ưu đãi
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: studioProposal.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e16-005"></a>
+
+### TC-E16-005: Áp dụng bản sửa có xác nhận
+
+**Phụ thuộc nghiệp vụ**: [TC-086-001](flows/TD-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md#tc-086-001).
+
+**Phụ thuộc thực thi**: [TC-E16-004](SCENARIOS.md#tc-e16-004).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-ADS-STUDIO, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E16/attempt`.
+
+**Bước**:
+
+1. So sánh trước/sau, chọn áp dụng một đề xuất
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Bản gốc giữ để so; input mới làm check cũ stale
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: studioRevisedInput.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e16-006"></a>
+
+### TC-E16-006: Kiểm tra lại input hiện tại
+
+**Phụ thuộc nghiệp vụ**: [TC-085-001](flows/TD-085-content-ads-studio-kiem-tra-text-anh-video.md#tc-085-001).
+
+**Phụ thuộc thực thi**: [TC-E16-005](SCENARIOS.md#tc-e16-005).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-ADS-STUDIO, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E16/attempt`.
+
+**Bước**:
+
+1. Check lại toàn bộ input/assets của scenario
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Hash mới khớp input, đủ coverage và không high/prohibited
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: studioRecheckedId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e16-007"></a>
+
+### TC-E16-007: Chuyển bản nháp
+
+**Phụ thuộc nghiệp vụ**: [TC-086-001](flows/TD-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md#tc-086-001).
+
+**Phụ thuộc thực thi**: [TC-E16-006](SCENARIOS.md#tc-e16-006).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-ADS-STUDIO, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E16/attempt`.
+
+**Bước**:
+
+1. Handoff target ads; xác nhận review nếu còn warning
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Chỉ tạo draft ID có owner/TTL; không gửi provider Ads
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: contentAdsDraftId.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.
+
+<a id="tc-e16-008"></a>
+
+### TC-E16-008: Nhận nháp trong Ads
+
+**Phụ thuộc nghiệp vụ**: [TC-041-001](flows/TD-041-quan-ly-quang-cao-ai.md#tc-041-001).
+
+**Phụ thuộc thực thi**: [TC-E16-007](SCENARIOS.md#tc-e16-007).
+
+**Given**: Chỉ dùng artifact trong scenario này do các requiresPass đã PASSED; không thay bằng fixture khác khi đang kiểm tra chuỗi.
+
+**Fixture**: FX-ADS-STUDIO, FX-BROWSER.
+
+**Isolation**: `runId/workerId/E16/attempt`.
+
+**Bước**:
+
+1. Mở Ads URL với contentAdsDraftId của scenario
+2. Lưu artifact IDs/version cùng namespace; snapshot response/state/side effects.
+
+**Expected**:
+
+- Đọc đúng copy; không tự tạo/chạy campaign, browser khác không đọc được bản nháp
+- Không ảnh hưởng namespace khác; thất bại chỉ block hậu duệ requiresPass của scenario.
+
+**Artifact xuất trong scenario**: Không.
+
+**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. Không ghi một failure nghiệp vụ mới cho bước chưa chạy.

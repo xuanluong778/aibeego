@@ -106,7 +106,7 @@ import { resolveInspectorContext } from './landing-page-inspector-context';
 import { LandingPageInspectorElementActions } from './landing-page-inspector-element-actions';
 import { LandingPageInspectorTextContent } from './landing-page-inspector-text-content';
 import { LandingPageItemBoxPanel } from './landing-page-item-box-panel';
-import { normalizeItemBoxChrome, readLpItemBoxes, withLpItemBox } from './landing-page-item-box';
+import { normalizeItemBoxChrome, readBlockItemBox, withLpItemBox } from './landing-page-item-box';
 import { LandingPageTextQuickPanel } from './landing-page-text-quick-panel';
 import { LandingPageHtmlInspector } from './landing-page-html-inspector';
 import {
@@ -238,7 +238,9 @@ import {
   type LpSelectionTarget,
 } from './landing-page-canvas-selection';
 import {
+  cancelAllFreeDrags,
   clampAbsoluteFreeLayout,
+  markHistoryRestored,
   measureSectionContentHeightCss,
   measureVisibleContentRect,
   patchAbsoluteFreeLayoutField,
@@ -714,6 +716,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     else selectCanvas({ blockId: id, element: 'section' });
   }
   const inspectorPanelRef = useRef<HTMLElement | null>(null);
+  const beginGroupMoveRef = useRef<((e: ReactPointerEvent<HTMLElement>) => void) | null>(null);
   /** First live keystroke / slider tick already pushed a history snapshot for this gesture. */
   const inlineHistStarted = useRef(false);
   /** Continuous inspector controls (color/slider) coalesce into one undo step. */
@@ -1398,14 +1401,19 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   useEffect(() => {
     const canvas = canvasScrollRef.current;
     if (!canvas) return;
-    const sync = () => setBuilderChromeTop(canvas.getBoundingClientRect().top);
+    const sync = () => {
+      const top = Math.max(48, Math.round(canvas.getBoundingClientRect().top));
+      setBuilderChromeTop((prev) => (prev === top ? prev : top));
+    };
     sync();
     const observer = new ResizeObserver(sync);
     observer.observe(canvas);
     window.addEventListener('resize', sync);
+    window.addEventListener('scroll', sync, { passive: true, capture: true });
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', sync);
+      window.removeEventListener('scroll', sync, true);
     };
   }, [page, fullscreenPreview]);
 
@@ -1966,18 +1974,26 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   // effect (see BUG-15) — spec/blocks changes already flow down as its props, so no
   // separate imperative re-sync is needed here.
 
-  /** Blur inspector fields so local drafts (hex/slider) resync after undo/redo. */
-  function blurInspectorEditors() {
+  /** Cancel live drag/resize and blur active canvas/toolbar/inspector editors so drafts flush before undo/redo. */
+  function flushActiveEditorsForHistory() {
+    cancelAllFreeDrags();
     if (typeof document === 'undefined') return;
     const ae = document.activeElement as HTMLElement | null;
     if (!ae?.closest) return;
-    if (ae.closest('[data-lp-inspector], [data-lp-section-settings]')) {
+    if (
+      ae.closest(
+        '[data-lp-inline-editing="1"], [data-lp-html-document][data-lp-inline-editing="1"], [data-lp-text-toolbar], [data-lp-text-color-panel], [data-lp-inspector], [data-lp-section-settings]',
+      )
+    ) {
       ae.blur();
     }
   }
 
   const undo = useCallback(() => {
     pendingCanvasCloneRef.current = null;
+    // Flush live inline/toolbar/inspector edits BEFORE reading history/specRef so blur
+    // commits against the pre-undo state and never runs after setSpec to re-apply stale text.
+    flushActiveEditorsForHistory();
     // Skip identical snapshots left by duplicate commits so one Undo always
     // restores a visibly different draft when history has a real prior state.
     let prev: LandingPageSpec | undefined;
@@ -2003,9 +2019,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       setHistoryNav({ undo: historyRef.current.length > 0, redo: futureRef.current.length > 0 });
       return;
     }
-    // Blur first (sync): inspector onBlur must not run after setSpec and re-apply
-    // the draft that Undo just removed.
-    blurInspectorEditors();
+    markHistoryRestored();
     futureRef.current.push(cloneSpec(specRef.current));
     inlineHistStarted.current = false;
     gestureHistStarted.current = false;
@@ -2018,9 +2032,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }, []);
 
   const redo = useCallback(() => {
+    flushActiveEditorsForHistory();
     const next = futureRef.current.pop();
     if (!next) return;
-    blurInspectorEditors();
+    markHistoryRestored();
     historyRef.current.push(cloneSpec(specRef.current));
     inlineHistStarted.current = false;
     gestureHistStarted.current = false;
@@ -2422,6 +2437,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
     const freeLayout = resolveTextLayerFreeLayout(blocks, pos);
+    const paraWidth = viewport === 'mobile' ? 320 : viewport === 'tablet' ? 460 : 520;
     const block = {
       ...defaultBlock('Benefits'),
       type: 'Benefits' as const,
@@ -2430,7 +2446,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       items: [] as Array<{ id: string; title: string; description: string }>,
       spacing: 'none' as const,
       positionMode: 'free' as const,
-      freeLayout: { ...freeLayout, width: 520, height: 96 },
+      freeLayout: { ...freeLayout, width: paraWidth, height: 96 },
     };
     blocks.splice(insertAt, 0, block);
     const styleKey = `${block.id}::subheadline`;
@@ -3181,7 +3197,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   function fitSectionToContent(
     blockId: string,
     viewport: Viewport,
-    opts?: { live?: boolean; padding?: number },
+    opts?: { live?: boolean; padding?: number; mergeLastHistory?: boolean },
   ) {
     const shell = document.querySelector(
       `[data-lp-block-id="${CSS.escape(blockId)}"][data-lp-section-chrome="1"]`,
@@ -3210,6 +3226,17 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       return;
     }
 
+    const commitFit = (nextSpec: LandingPageSpec) => {
+      if (opts?.mergeLastHistory) {
+        revisionRef.current += 1;
+        specRef.current = nextSpec;
+        setSpec(nextSpec);
+        dirtyRef.current = true;
+        return;
+      }
+      pushHistory(nextSpec);
+    };
+
     if (free) {
       const cur = Math.round(free.height ?? free.reserveHeight ?? 0);
       // Height unchanged: still pack siblings — expand-in-place can leave overlap
@@ -3217,7 +3244,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       if (Math.abs(needed - cur) <= 2) {
         const packed = packFreeSectionsVertical(current.blocks, viewport);
         if (packed !== current.blocks) {
-          pushHistory(
+          commitFit(
             markLandingPageUserEdits({ ...current, blocks: packed }, [
               `${blockId}.freeLayout.pack`,
             ]),
@@ -3237,7 +3264,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         nextLayout,
         viewport,
       );
-      pushHistory(
+      commitFit(
         markLandingPageUserEdits({ ...current, blocks: nextBlocks }, [
           `${blockId}.freeLayout.height`,
         ]),
@@ -3255,7 +3282,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     // Live DOM heal so overlapping drop targets clear before the next paint.
     shell.style.minHeight = `${nextMin}px`;
     if (Math.abs(nextMin - curMin) <= 1) return;
-    pushHistory(
+    commitFit(
       markLandingPageUserEdits(
         {
           ...current,
@@ -3407,7 +3434,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         `${blockId}.freeLayout`,
       ]),
     );
-    requestAnimationFrame(() => fitSectionToContent(blockId, viewport));
+    const toggleRev = revisionRef.current;
+    requestAnimationFrame(() => {
+      if (revisionRef.current === toggleRev) {
+        fitSectionToContent(blockId, viewport, { mergeLastHistory: true });
+      }
+    });
   }
 
   /** Delete one or more sections in a single history entry (keyboard / multi-select). */
@@ -3935,16 +3967,27 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   function updateBlockFieldCommit(id: string, field: string, value: string) {
     if (!guardSectionUnlocked(id)) return;
+    const current = specRef.current;
+    const next = applyNestedBlockField(current, id, field, value);
+    // Focus + blur on unchanged text must not push a no-op snapshot or clear Redo stack.
+    let blocksUnchanged = false;
+    try {
+      blocksUnchanged = JSON.stringify(current.blocks) === JSON.stringify(next.blocks);
+    } catch {
+      blocksUnchanged = false;
+    }
+    if (!inlineHistStarted.current && blocksUnchanged) {
+      inlineHistStarted.current = false;
+      return;
+    }
     // History snapshot already taken at first live keystroke (if any).
     if (!inlineHistStarted.current) {
-      historyRef.current.push(cloneSpec(specRef.current));
+      historyRef.current.push(cloneSpec(current));
       if (historyRef.current.length > 50) historyRef.current.shift();
       futureRef.current = [];
       setHistoryNav({ undo: true, redo: false });
     }
     inlineHistStarted.current = false;
-    const current = specRef.current;
-    const next = applyNestedBlockField(current, id, field, value);
     const marked = markLandingPageUserEdits(next, [`${id}.${field}`]);
     revisionRef.current += 1;
     specRef.current = marked;
@@ -4421,7 +4464,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     let edited = specRef.current;
     for (const move of moves) {
       const node = findCanvasTargetNode(move.target),
-        field = node?.getAttribute('data-lp-free-id')?.split('::').slice(1).join('::');
+        rawField = node?.getAttribute('data-lp-free-id')?.split('::').slice(1).join('::'),
+        field = rawField || (isSectionLevelElement(move.target.element) ? '__section' : '');
       if (field) edited = prepareFlowEdit(edited, move.target.blockId, field);
     }
     pushHistory(
@@ -5851,7 +5895,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
             .elementFreeLayouts
         : null) || {};
     // Text hug: never persist a locked geometric height from free-drag measure.
-    const keyLooksText = !field.startsWith('__element:');
+    // Non-text boxes (__element:*, __section, countdownCell:*) keep width & height.
+    const keyLooksText =
+      !field.startsWith('__element:') &&
+      field !== '__section' &&
+      !field.startsWith('countdownCell:');
     const freeLayout = keyLooksText
       ? {
           x: payload.freeLayout.x,
@@ -5954,8 +6002,18 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         [`${key}.freeLayout`],
       ),
     );
-    // After paint: precise DOM measure (transform-aware) + sibling reflow.
-    requestAnimationFrame(() => fitSectionToContent(blockId, payload.viewport));
+    // After paint: precise DOM measure (transform-aware) + sibling reflow, folded into this step.
+    // Skip for registration-row section offsets so moving a block down doesn't inflate its own minHeight.
+    const isRegSectionMove =
+      field === '__section' || shell?.getAttribute('data-lp-in-registration-row') === '1';
+    if (!isRegSectionMove) {
+      const commitRev = revisionRef.current;
+      requestAnimationFrame(() => {
+        if (revisionRef.current === commitRev) {
+          fitSectionToContent(blockId, payload.viewport, { mergeLastHistory: true });
+        }
+      });
+    }
   }
 
   /** Text box 8-handle resize — style width/height (+ typography on corner scale) + free offset in ONE history entry. */
@@ -6009,9 +6067,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const prevRespMap = meta.responsiveInlineTextStyles || {};
     const prevViewport = prevRespMap[key] || {};
     const prevFree = meta.elementFreeLayouts || {};
-    // Grow parent free section if child bottom exceeds committed height — always
-    // reflow from PREV layout when height changes (never grow in place only).
     let nextBlocks = current.blocks;
+    const nextFreeMap: Record<string, LandingPageFreeLayout> = { ...prevFree };
     const parent = current.blocks.find((b) => b.id === blockId);
     const parentFree = parent
       ? resolveFreeLayoutForViewport(
@@ -6021,34 +6078,68 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           payload.viewport,
         )
       : null;
-    if (parentFree) {
-      const childBottom =
-        Math.max(0, payload.freeLayout.y) +
-        Math.max(28, payload.height) +
-        SECTION_CONTENT_FIT_PADDING;
-      let domNeeded = 0;
-      const shell = document.querySelector(
-        `[data-lp-block-id="${CSS.escape(blockId)}"][data-lp-section-chrome="1"]`,
-      ) as HTMLElement | null;
-      if (shell) {
-        const scale = readCanvasPointerScale(shell);
-        domNeeded = measureSectionContentHeightCss(shell, scale) + SECTION_CONTENT_FIT_PADDING;
-      }
-      const needed = Math.max(
-        parentFree.height || 0,
-        childBottom,
-        domNeeded > 0 ? Math.min(domNeeded, 2400) : 0,
+
+    if (parent && !parent.sectionPlacement && isLpTextLayerBlock(parent)) {
+      const base = parentFree || { x: 0, y: 0, width: payload.width, height: payload.height };
+      const nextHeight = Math.max(72, Math.round(payload.height) + 12);
+      const nextSection = clampAbsoluteFreeLayout({
+        ...base,
+        x: Math.round((base.x || 0) + (payload.freeLayout.x || 0)),
+        y: Math.round((base.y || 0) + (payload.freeLayout.y || 0)),
+        width: Math.max(80, Math.round(payload.width) + 8),
+        height: nextHeight,
+        reserveHeight: nextHeight,
+      });
+      delete nextFreeMap[key];
+      nextBlocks = reflowFreeSectionsAfterChange(
+        current.blocks.map((b) =>
+          b.id === blockId
+            ? ({
+                ...b,
+                positionMode: 'free' as const,
+                freeLayout: nextSection,
+                spacing: 'none' as const,
+              } as LandingPageBlock)
+            : b,
+        ),
+        blockId,
+        base,
+        nextSection,
+        payload.viewport,
       );
-      if (needed > (parentFree.height || 0) + 1) {
-        nextBlocks = reflowFreeSectionsAfterChange(
-          current.blocks,
-          blockId,
-          parentFree,
-          ensureSectionFreeLayoutHeight({ ...parentFree, height: needed }),
-          payload.viewport,
+    } else {
+      nextFreeMap[key] = freeLayoutHug;
+      // Grow parent free section if child bottom exceeds committed height — always
+      // reflow from PREV layout when height changes (never grow in place only).
+      if (parentFree) {
+        const childBottom =
+          Math.max(0, payload.freeLayout.y) +
+          Math.max(28, payload.height) +
+          SECTION_CONTENT_FIT_PADDING;
+        let domNeeded = 0;
+        const shell = document.querySelector(
+          `[data-lp-block-id="${CSS.escape(blockId)}"][data-lp-section-chrome="1"]`,
+        ) as HTMLElement | null;
+        if (shell) {
+          const scale = readCanvasPointerScale(shell);
+          domNeeded = measureSectionContentHeightCss(shell, scale) + SECTION_CONTENT_FIT_PADDING;
+        }
+        const needed = Math.max(
+          parentFree.height || 0,
+          childBottom,
+          domNeeded > 0 ? Math.min(domNeeded, 2400) : 0,
         );
-      } else {
-        nextBlocks = packFreeSectionsVertical(current.blocks, payload.viewport);
+        if (needed > (parentFree.height || 0) + 1) {
+          nextBlocks = reflowFreeSectionsAfterChange(
+            current.blocks,
+            blockId,
+            parentFree,
+            ensureSectionFreeLayoutHeight({ ...parentFree, height: needed }),
+            payload.viewport,
+          );
+        } else {
+          nextBlocks = packFreeSectionsVertical(current.blocks, payload.viewport);
+        }
       }
     }
     pushHistory(
@@ -6063,16 +6154,18 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               ...prevRespMap,
               [key]: { ...prevViewport, [payload.viewport]: merged },
             },
-            elementFreeLayouts: {
-              ...prevFree,
-              [key]: freeLayoutHug,
-            },
+            elementFreeLayouts: nextFreeMap,
           },
         },
         [`${key}.textBoxResize`],
       ),
     );
-    requestAnimationFrame(() => fitSectionToContent(blockId, payload.viewport));
+    const resizeRev = revisionRef.current;
+    requestAnimationFrame(() => {
+      if (revisionRef.current === resizeRev) {
+        fitSectionToContent(blockId, payload.viewport, { mergeLastHistory: true });
+      }
+    });
   }
 
   function commitItemFreeLayout(
@@ -6121,7 +6214,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       }),
     };
     pushHistory(markLandingPageUserEdits(next, [`${blockId}.item.${itemId}.freeLayout`]));
-    requestAnimationFrame(() => fitSectionToContent(blockId, payload.viewport));
+    const itemRev = revisionRef.current;
+    requestAnimationFrame(() => {
+      if (revisionRef.current === itemRev) {
+        fitSectionToContent(blockId, payload.viewport, { mergeLastHistory: true });
+      }
+    });
   }
 
   const canvasActionRef = useRef({
@@ -6261,11 +6359,21 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       onDelete: (blockId) => {
         const key = canvasSelectionRef.current.primaryId;
         const parsed = key ? parseLpSelectionKey(key) : null;
-        if (parsed?.blockId === blockId && parsed.field) {
+        if (
+          parsed?.blockId === blockId &&
+          (parsed.field || !isSectionLevelElement(parsed.element))
+        ) {
           canvasActionRef.current.deleteToolbarTarget(parsed);
           return;
         }
         canvasActionRef.current.removeBlock(blockId);
+      },
+      onDeleteTarget: (target) => {
+        canvasActionRef.current.deleteToolbarTarget({
+          blockId: target.blockId,
+          element: target.element || 'section',
+          field: target.field,
+        });
       },
       onToggleFreePosition: (blockId) => toggleBlockFreePosition(blockId),
       onMove: (blockId, direction) => canvasActionRef.current.moveBlock(blockId, direction),
@@ -6446,10 +6554,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       onItemFreeLayoutCommit: (blockId, itemId, payload) =>
         canvasActionRef.current.commitItemFreeLayout(blockId, itemId, payload),
       getElementFreeLayout: (blockId, field) => {
+        if (viewport === 'mobile' || viewport === 'tablet') return null;
         const block = specRef.current.blocks.find((b) => b.id === blockId);
         // Text-layer sections own position via section.freeLayout — never paint a
         // second element translate (double transform / cross-section overlap).
-        if (block && isLpTextLayerBlock(block) && !field.startsWith('__element:')) {
+        if (
+          block &&
+          isLpTextLayerBlock(block) &&
+          !field.startsWith('__element:') &&
+          field !== '__section'
+        ) {
           return null;
         }
         const map =
@@ -7447,6 +7561,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                       onCommit={commitCanvasSelectionMove}
                       onGroup={groupCanvasSelection}
                       onUngroup={ungroupCanvasSelection}
+                      onRegisterMove={(fn) => {
+                        beginGroupMoveRef.current = fn;
+                      }}
                     />
                   )}
                 </LandingPageCanvasContextMenu>
@@ -7457,9 +7574,28 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
           {!fullscreenPreview ? (
             <LandingPageElementVerticalToolbar
-              enabled={!multiSelection}
+              enabled
               canvasRootRef={canvasScrollRef}
               primaryTarget={primaryTarget}
+              multiSelection={multiSelection}
+              multiLocked={selectionHasLocked}
+              multiCanMove={
+                !multiSelection ||
+                Boolean(activeCanvasGroup) ||
+                canGroupSelection ||
+                selectionTargets.every(
+                  (t) =>
+                    Boolean(t.field) ||
+                    t.element === 'image' ||
+                    t.element === 'cta' ||
+                    t.element === 'form' ||
+                    t.element === 'countdown' ||
+                    String(t.element).startsWith('item:') ||
+                    String(t.element).startsWith('grid:') ||
+                    isSectionLevelElement(t.element),
+                )
+              }
+              onMultiMove={(e) => beginGroupMoveRef.current?.(e)}
               onSelect={(t) =>
                 selectCanvas({
                   blockId: t.blockId,
@@ -7467,9 +7603,22 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                   field: t.field,
                 })
               }
-              onSave={saveTargetToSavedLibrary}
-              onDuplicate={duplicateToolbarTarget}
-              onDelete={deleteToolbarTarget}
+              onSave={
+                multiSelection
+                  ? () => {
+                      if (selectionTargets[0]) {
+                        saveTargetToSavedLibrary({
+                          blockId: selectionTargets[0].blockId,
+                          element: 'section',
+                        });
+                      }
+                    }
+                  : saveTargetToSavedLibrary
+              }
+              onDuplicate={
+                multiSelection ? () => duplicateCanvasSelection() : duplicateToolbarTarget
+              }
+              onDelete={multiSelection ? () => deleteCanvasSelection() : deleteToolbarTarget}
               sectionLocked={(id) =>
                 isSectionLocked(id) ||
                 Boolean(
@@ -8334,12 +8483,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                                 );
                                                 if (!current) return;
                                                 const prev =
-                                                  readLpItemBoxes(
-                                                    (current.style || {}) as Record<
-                                                      string,
-                                                      unknown
-                                                    >,
-                                                  )[itemId] || {};
+                                                  readBlockItemBox(current, itemId) || {};
                                                 updateBlock(
                                                   blockId,
                                                   withLpItemBox(current, itemId, {
@@ -9144,10 +9288,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                       (b) => b.id === blockId,
                                     );
                                     if (!current) return;
-                                    const prev =
-                                      readLpItemBoxes(
-                                        (current.style || {}) as Record<string, unknown>,
-                                      )[itemId] || {};
+                                    const prev = readBlockItemBox(current, itemId) || {};
                                     updateBlock(
                                       blockId,
                                       withLpItemBox(current, itemId, {

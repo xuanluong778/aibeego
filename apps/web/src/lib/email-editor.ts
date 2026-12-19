@@ -1,3 +1,9 @@
+import {
+  sanitizeEmailRichHtml,
+  stripEmailHtmlToText,
+  type EmailTextVariant,
+} from '@marketingspa/shared';
+
 export const MERGE_TAGS = [
   { key: 'firstName', label: 'Tên' },
   { key: 'email', label: 'Email' },
@@ -11,8 +17,8 @@ export type EmailBlockType =
 
 export type EmailBlock =
   | { id: string; type: 'heading'; text: string }
-  | { id: string; type: 'text'; text: string }
-  | { id: string; type: 'image'; src: string; alt: string }
+  | { id: string; type: 'text'; text: string; html?: string }
+  | { id: string; type: 'image'; src: string; alt: string; imageIdea?: string }
   | { id: string; type: 'button'; label: string; url: string }
   | { id: string; type: 'divider' }
   | { id: string; type: 'spacer'; height: number }
@@ -32,7 +38,7 @@ export const SAMPLE_MERGE_VARS: Record<string, string> = {
   firstName: 'An',
   name: 'Nguyễn An',
   email: 'an@example.com',
-  company: 'Spa An Nhiên',
+  company: 'Doanh nghiệp Ai Bee Go',
 };
 
 const MARKER = 'EMAIL_EDITOR_V1:';
@@ -54,7 +60,7 @@ export function defaultEmailBlocks(): EmailBlock[] {
     {
       id: newBlockId(),
       type: 'footer',
-      text: 'Bạn nhận email này vì đã để lại thông tin liên hệ.\n{{company}}',
+      text: 'Bạn nhận email này vì đã để lại thông tin liên hệ. Nếu không muốn nhận nữa, hãy hủy đăng ký.\n{{company}}',
     },
   ];
 }
@@ -83,28 +89,87 @@ export function createBlock(type: EmailBlockType): EmailBlock {
 
 export type GeneratedEmailContent = {
   subject: string;
-  previewText: string;
-  heading: string;
-  body: string;
-  ctaLabel: string;
-  ctaUrl: string;
+  preheader?: string;
+  previewText?: string;
+  blocks?: Array<
+    | { type: 'HEADING'; content: string }
+    | { type: 'IMAGE'; imageIdea: string; altText: string; src?: string }
+    | { type: 'TEXT'; content: string; suggestedLinkText?: string }
+    | { type: 'BUTTON'; label: string; url: string }
+  >;
+  heading?: string;
+  body?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
   footer?: string;
 };
 
-export function blocksFromGenerated(content: GeneratedEmailContent): EmailBlock[] {
+export function blocksFromGenerated(
+  content: GeneratedEmailContent,
+  fallbackTargetUrl = 'https://aibeego.com',
+): EmailBlock[] {
   const blocks: EmailBlock[] = [];
-  if (content.heading.trim()) {
+  if (Array.isArray(content.blocks) && content.blocks.length > 0) {
+    for (const b of content.blocks) {
+      if (b.type === 'HEADING' && b.content.trim()) {
+        blocks.push({ id: newBlockId(), type: 'heading', text: b.content.trim() });
+      } else if (b.type === 'IMAGE') {
+        blocks.push({
+          id: newBlockId(),
+          type: 'image',
+          src: b.src?.trim() || '',
+          alt: b.altText?.trim() || 'Hình minh họa chiến dịch',
+          ...(b.imageIdea?.trim() ? { imageIdea: b.imageIdea.trim() } : {}),
+        });
+      } else if (b.type === 'TEXT' && b.content.trim()) {
+        const formatted = formatSuggestedVariantForBlock(
+          {
+            id: 1,
+            angle: 'AI',
+            text: b.content.trim(),
+            html: '',
+            suggestedLinkText: b.suggestedLinkText?.trim() || '',
+          },
+          fallbackTargetUrl,
+        );
+        blocks.push({
+          id: newBlockId(),
+          type: 'text',
+          text: formatted.text,
+          html: formatted.html,
+        });
+      } else if (b.type === 'BUTTON' && b.label.trim()) {
+        blocks.push({
+          id: newBlockId(),
+          type: 'button',
+          label: b.label.trim(),
+          url: b.url?.trim() || fallbackTargetUrl,
+        });
+      }
+    }
+    blocks.push({ id: newBlockId(), type: 'divider' });
+    blocks.push({
+      id: newBlockId(),
+      type: 'footer',
+      text:
+        content.footer?.trim() ||
+        'Bạn nhận email này vì đã để lại thông tin liên hệ. Nếu không muốn nhận nữa, hãy hủy đăng ký.\n{{company}}',
+    });
+    return blocks;
+  }
+
+  if (content.heading?.trim()) {
     blocks.push({ id: newBlockId(), type: 'heading', text: content.heading.trim() });
   }
-  if (content.body.trim()) {
+  if (content.body?.trim()) {
     blocks.push({ id: newBlockId(), type: 'text', text: content.body.trim() });
   }
-  if (content.ctaLabel.trim()) {
+  if (content.ctaLabel?.trim()) {
     blocks.push({
       id: newBlockId(),
       type: 'button',
       label: content.ctaLabel.trim(),
-      url: content.ctaUrl.trim() || 'https://aibeego.com',
+      url: content.ctaUrl?.trim() || fallbackTargetUrl,
     });
   }
   blocks.push({ id: newBlockId(), type: 'divider' });
@@ -129,6 +194,83 @@ function escapeHtml(value: string) {
     .replace(/"/g, '&quot;');
 }
 
+export function plainTextToEmailHtml(text: string): string {
+  const normalized = String(text ?? '');
+  if (!normalized.trim()) return '';
+  return `<p>${escapeHtml(normalized).replace(/\r?\n/g, '<br />')}</p>`;
+}
+
+export function applyTextBlockHtml(html: string): { text: string; html: string } {
+  const cleanHtml = sanitizeEmailRichHtml(html);
+  const text = stripEmailHtmlToText(cleanHtml);
+  return { text, html: cleanHtml };
+}
+
+export function insertLinkIntoEmailHtml(
+  currentHtml: string,
+  linkText: string,
+  url: string,
+): { text: string; html: string } {
+  const cleanHref = safeUrl(url) || '#';
+  const label = linkText.trim() || cleanHref;
+  const anchor = `<a href="${escapeHtml(cleanHref)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;text-decoration:underline">${escapeHtml(label)}</a>`;
+  const base = sanitizeEmailRichHtml(currentHtml);
+  const nextHtml = base
+    ? base.endsWith('</p>')
+      ? base.replace(/<\/p>$/i, ` ${anchor}</p>`)
+      : `${base} ${anchor}`
+    : `<p>${anchor}</p>`;
+  return applyTextBlockHtml(nextHtml);
+}
+
+export function insertImageIntoEmailHtml(
+  currentHtml: string,
+  src: string,
+  alt: string,
+): { text: string; html: string } {
+  const cleanSrc = safeUrl(src);
+  if (!cleanSrc) return applyTextBlockHtml(currentHtml);
+  const imgTag = `<p><img src="${escapeHtml(cleanSrc)}" alt="${escapeHtml(alt.trim() || 'Hình ảnh minh họa')}" /></p>`;
+  const base = sanitizeEmailRichHtml(currentHtml);
+  return applyTextBlockHtml(`${base}${imgTag}`);
+}
+
+export function insertVariableIntoEmailHtml(
+  currentHtml: string,
+  tagKey: string,
+): { text: string; html: string } {
+  const token = `{{${tagKey}}}`;
+  const base = sanitizeEmailRichHtml(currentHtml);
+  const nextHtml = base
+    ? base.endsWith('</p>')
+      ? base.replace(/<\/p>$/i, ` ${token}</p>`)
+      : `${base} ${token}`
+    : `<p>${token}</p>`;
+  return applyTextBlockHtml(nextHtml);
+}
+
+export function formatSuggestedVariantForBlock(
+  variant: EmailTextVariant,
+  targetUrl = 'https://aibeego.com',
+): { text: string; html: string } {
+  let html = sanitizeEmailRichHtml(variant.html || plainTextToEmailHtml(variant.text));
+  const anchorText = variant.suggestedLinkText?.trim();
+  if (anchorText && !/<a\b/i.test(html)) {
+    const safe = escapeHtml(safeUrl(targetUrl) || 'https://aibeego.com');
+    const escapedAnchor = escapeHtml(anchorText).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(${escapedAnchor})`, 'i');
+    if (re.test(html)) {
+      html = html.replace(
+        re,
+        `<a href="${safe}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;text-decoration:underline">$1</a>`,
+      );
+    } else {
+      html = `${html}<p><a href="${safe}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;text-decoration:underline">${escapeHtml(anchorText)}</a></p>`;
+    }
+  }
+  return applyTextBlockHtml(html);
+}
+
 function safeUrl(url: string) {
   const trimmed = url.trim();
   if (!trimmed) return '';
@@ -142,19 +284,31 @@ function cell(inner: string, extra = '') {
   return `<tr><td style="padding:8px 28px;${extra}">${inner}</td></tr>`;
 }
 
-function compileBlock(block: EmailBlock): string {
+function compileBlock(block: EmailBlock, preview = false): string {
   switch (block.type) {
     case 'heading':
       return cell(
         `<h1 style="margin:0;font-size:22px;line-height:1.3;color:#111827;font-family:Arial,sans-serif">${escapeHtml(block.text)}</h1>`,
         'padding-top:24px',
       );
-    case 'text':
+    case 'text': {
+      const richHtml = block.html?.trim() ? sanitizeEmailRichHtml(block.html) : '';
+      if (richHtml) {
+        return cell(
+          `<div style="margin:0;font-size:16px;line-height:1.6;color:#374151;font-family:Arial,sans-serif">${richHtml}</div>`,
+        );
+      }
       return cell(
         `<p style="margin:0;font-size:16px;line-height:1.6;color:#374151;font-family:Arial,sans-serif;white-space:pre-line">${escapeHtml(block.text)}</p>`,
       );
+    }
     case 'image':
-      if (!block.src.trim()) return '';
+      if (!block.src.trim()) {
+        if (!preview || (!block.imageIdea?.trim() && !block.alt.trim())) return '';
+        return cell(
+          `<div data-email-image-placeholder style="border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;padding:18px 16px;text-align:center;font-family:Arial,sans-serif;font-size:13px;line-height:1.5;color:#475569"><div style="font-weight:bold;color:#0f172a;margin-bottom:4px">Ý tưởng ảnh banner (AI)</div><div>${escapeHtml(block.imageIdea || block.alt)}</div><div style="margin-top:4px;font-size:12px;color:#64748b">Alt: ${escapeHtml(block.alt || '')}</div></div>`,
+        );
+      }
       return cell(
         `<img src="${escapeHtml(safeUrl(block.src))}" alt="${escapeHtml(block.alt || '')}" style="display:block;max-width:100%;height:auto;border:0" />`,
       );
@@ -194,13 +348,17 @@ function compileBlock(block: EmailBlock): string {
   }
 }
 
-export function compileEmailHtml(blocks: EmailBlock[], previewText?: string): string {
+export function compileEmailHtml(
+  blocks: EmailBlock[],
+  previewText?: string,
+  options?: { preview?: boolean },
+): string {
   const doc: EmailEditorDocument = { v: 1, blocks };
   const marker = `<!--${MARKER}${encodeURIComponent(JSON.stringify(doc))}-->`;
   const preheader = previewText?.trim()
     ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(previewText.trim())}</div>`
     : '';
-  const rows = blocks.map(compileBlock).join('');
+  const rows = blocks.map((b) => compileBlock(b, options?.preview ?? false)).join('');
   const inner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5"><tr><td align="center" style="padding:24px 12px">${preheader}<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px">${rows}</table></td></tr></table>`;
   return `${marker}\n${inner}`;
 }
@@ -242,7 +400,7 @@ export function previewEmailHtml(
   previewText?: string,
   vars: Record<string, string> = SAMPLE_MERGE_VARS,
 ) {
-  return renderMerge(compileEmailHtml(blocks, previewText), vars);
+  return renderMerge(compileEmailHtml(blocks, previewText, { preview: true }), vars);
 }
 
 export function wrapEmailPreviewSrcDoc(innerHtml: string) {

@@ -1,6 +1,6 @@
 # Test design FLOW-024: Chỉnh sửa Visual Builder: Free-Drag Frame, Row Move, Color Picker & LP Chatbot
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -23,6 +23,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-024-005](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-005) | P1 | Undo và isolation browser | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
 | [TC-024-006](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-006) | P0 | QA routes và access | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
 | [TC-024-101](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-101) | P1 | Bộ chọn màu dùng được bằng bàn phím | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
+| [TC-024-102](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-102) | P0 | Khôi phục bản nháp cục bộ tạo snapshot bảo vệ và không chạm bản công khai | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
+| [TC-024-103](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-103) | P0 | Cấu hình Chatbot LP trong builder: ràng buộc org/bot/tri thức và gate trial | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
 | [TC-024-900](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001) | Không ([]) |
 
 <a id="tc-024-001"></a>
@@ -211,6 +213,66 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 **Expected / oracle**:
 
 - Focus/trường nhập sử dụng được; màu alpha được giữ sau reload; popover không chặn thao tác lưu hoặc che hoàn toàn trường đang nhập; lỗi nhập không phá spec
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-024-102"></a>
+
+## TC-024-102 — Khôi phục bản nháp cục bộ tạo snapshot bảo vệ và không chạm bản công khai
+
+- **Phụ thuộc nghiệp vụ**: [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Trang PUBLISHED có publishedSpec S, storedRevision R+2 và bản nháp máy baseRevision R; biến thể base khớp R+2
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-LP.
+- **Isolation**: `runId/workerId/TC-024-102/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), CONC (Tranh chấp đồng thời), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/landing-pages.service.ts](../../../apps/api/src/landing-pages/landing-pages.service.ts), [apps/web/src/components/landing-pages/landing-page-draft-recovery.ts](../../../apps/web/src/components/landing-pages/landing-page-draft-recovery.ts).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Gọi POST recover-draft cho từng biến thể trong namespace riêng rồi đọc versions và GET public
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Khi base lệch tạo LandingPageVersion before-local-recovery và nâng revision max+1; khi base khớp đi nhánh autosave không tạo guard version; publishedSpec giữ nguyên S
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-024-103"></a>
+
+## TC-024-103 — Cấu hình Chatbot LP trong builder: ràng buộc org/bot/tri thức và gate trial
+
+- **Phụ thuộc nghiệp vụ**: [TC-024-001](../flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md#tc-024-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Org A có bot ACTIVE đủ nguồn tri thức và bot chưa ACTIVE/thiếu tri thức; bot thuộc org B; cờ LP_CHATBOT_TRIAL_ENFORCE bật/tắt
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-LP.
+- **Isolation**: `runId/workerId/TC-024-103/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/landing-pages.service.ts](../../../apps/api/src/landing-pages/landing-pages.service.ts), [apps/web/src/components/landing-pages/landing-page-draft-recovery.ts](../../../apps/web/src/components/landing-pages/landing-page-draft-recovery.ts).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Gửi autosave và publish với chatbot.enabled=true cho từng cấu hình; sau đó clone trang/template
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Chặn bot khác org, bot chưa ACTIVE, bot thiếu tri thức và org ngoài allowlist trial (LP_CHATBOT_TRIAL_ORG_DENIED); clone template tự gỡ botId cũ (stripLandingPageChatbotOrgBindings)
 - Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.

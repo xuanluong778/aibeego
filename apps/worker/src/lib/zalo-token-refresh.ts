@@ -11,8 +11,8 @@ import { encryptConnectionCredentials, parseConnectionCredentials } from './encr
 /** Refresh trước khi hết hạn ~45 phút (trong khoảng 30–60 phút theo yêu cầu). */
 export const ZALO_OA_REFRESH_SKEW_MS = 45 * 60_000;
 
-/** Số lần fail liên tiếp trước khi đánh EXPIRED (không còn retry hữu ích). */
-const MAX_REFRESH_FAILS = 5;
+/** Cooldown after a failed refresh; a temporary outage does not revoke a valid token. */
+const REFRESH_RETRY_COOLDOWN_MS = 5 * 60_000;
 
 export type ZaloRefreshResult = {
   connectionId: string;
@@ -40,7 +40,16 @@ function readMeta(row: { metadata: unknown }): Record<string, unknown> {
  * Lưu access + refresh token mới (encrypted). Không log plaintext token.
  */
 export async function refreshZaloOaConnection(connectionId: string): Promise<ZaloRefreshResult> {
-  const row = await prisma.messagingChannelConnection.findUnique({
+  return prisma.$transaction(async db => {
+    const [claim] = await db.$queryRaw<Array<{ locked: boolean }>>`SELECT pg_try_advisory_xact_lock(hashtextextended(${`zalo-refresh:${connectionId}`}, 0)) AS locked`;
+    if (!claim?.locked) return { connectionId, organizationId: '', accountRefMasked: '••••', refreshed: false, skipped: true, reason: 'refresh_in_progress' };
+    await db.$queryRaw`SELECT id FROM messaging_channel_connections WHERE id = ${connectionId} FOR UPDATE`;
+    return refreshZaloOaConnectionLocked(connectionId, db);
+  }, { timeout: 20_000 });
+}
+
+async function refreshZaloOaConnectionLocked(connectionId: string, db: Prisma.TransactionClient): Promise<ZaloRefreshResult> {
+  const row = await db.messagingChannelConnection.findUnique({
     where: { id: connectionId },
   });
   if (
@@ -64,7 +73,7 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
     accountRefMasked: maskOa(row.accountRef),
   };
 
-  if (row.status !== MessagingChannelAccountStatus.ACTIVE) {
+  if (![MessagingChannelAccountStatus.ACTIVE, MessagingChannelAccountStatus.REFRESH_FAILED].includes(row.status as 'ACTIVE' | 'REFRESH_FAILED')) {
     return {
       ...base,
       refreshed: false,
@@ -78,11 +87,18 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
     return { ...base, refreshed: false, skipped: true, reason: 'paused' };
   }
 
+  const previousAttempt = Date.parse(String(readMeta(row).lastRefreshAt || ''));
+  if (Number(readMeta(row).refreshFailCount || 0) > 0 && Number.isFinite(previousAttempt) && Date.now() - previousAttempt < REFRESH_RETRY_COOLDOWN_MS) {
+    return { ...base, refreshed: false, skipped: true, reason: 'refresh_cooldown' };
+  }
+  if (row.tokenExpiresAt && row.tokenExpiresAt.getTime() - Date.now() >= ZALO_OA_REFRESH_SKEW_MS) {
+    return { ...base, refreshed: false, skipped: true, reason: 'not_due' };
+  }
   let credentials: Record<string, string>;
   try {
     credentials = parseConnectionCredentials(row.encryptedCredentials);
   } catch {
-    await prisma.messagingChannelConnection.update({
+    await db.messagingChannelConnection.update({
       where: { id: row.id },
       data: { status: MessagingChannelAccountStatus.REFRESH_FAILED },
     });
@@ -101,8 +117,8 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
   if (!refreshToken) {
     const status = expired
       ? MessagingChannelAccountStatus.EXPIRED
-      : MessagingChannelAccountStatus.REFRESH_FAILED;
-    await prisma.messagingChannelConnection.update({
+      : MessagingChannelAccountStatus.ACTIVE;
+    await db.messagingChannelConnection.update({
       where: { id: row.id },
       data: { status },
     });
@@ -114,16 +130,9 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
   const stub = process.env.ZALO_TOKEN_REFRESH_STUB === '1';
 
   if (!stub && (!appId || !appSecret)) {
-    await prisma.messagingChannelConnection.update({
-      where: { id: row.id },
-      data: { status: MessagingChannelAccountStatus.REFRESH_FAILED },
-    });
-    return {
-      ...base,
-      refreshed: false,
-      reason: 'missing_app_credentials',
-      status: 'REFRESH_FAILED',
-    };
+    const status = expired ? MessagingChannelAccountStatus.EXPIRED : MessagingChannelAccountStatus.ACTIVE;
+    await db.messagingChannelConnection.update({ where: { id: row.id }, data: { status } });
+    return { ...base, refreshed: false, reason: 'missing_app_credentials', status };
   }
 
   try {
@@ -164,14 +173,13 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
     meta.refreshFailCount = 0;
     delete meta.lastRefreshError;
 
-    await prisma.messagingChannelConnection.update({
+    await db.messagingChannelConnection.update({
       where: { id: row.id },
       data: {
         encryptedCredentials: encryptConnectionCredentials(next),
         tokenExpiresAt: refreshed.expiresAt,
         status: MessagingChannelAccountStatus.ACTIVE,
         lastSyncedAt: new Date(),
-        isPaused: false,
         metadata: meta as Prisma.InputJsonValue,
       },
     });
@@ -186,19 +194,14 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
     const meta = readMeta(row);
     const failCount = Number(meta.refreshFailCount || 0) + 1;
     meta.refreshFailCount = failCount;
-    meta.lastRefreshError = message.slice(0, 200);
+    meta.lastRefreshError = 'ZALO_REFRESH_FAILED';
     meta.lastRefreshAt = new Date().toISOString();
 
-    const permanent =
-      /invalid|revoked|expired refresh|unauthorized|permission|reauth/i.test(message) ||
-      failCount >= MAX_REFRESH_FAILS;
-    const status = permanent
-      ? expired || failCount >= MAX_REFRESH_FAILS
-        ? MessagingChannelAccountStatus.EXPIRED
-        : MessagingChannelAccountStatus.REFRESH_FAILED
-      : MessagingChannelAccountStatus.REFRESH_FAILED;
+    const permanent = /invalid|revoked|expired refresh|unauthorized|permission|reauth/i.test(message);
+    const status = permanent ? MessagingChannelAccountStatus.REAUTH_REQUIRED
+      : expired ? MessagingChannelAccountStatus.REFRESH_FAILED : MessagingChannelAccountStatus.ACTIVE;
 
-    await prisma.messagingChannelConnection.update({
+    await db.messagingChannelConnection.update({
       where: { id: row.id },
       data: {
         status,
@@ -211,7 +214,7 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
       `[zalo-refresh] FAIL org=${row.organizationId.slice(0, 8)}… oa=${maskOa(row.accountRef)} status=${status} fails=${failCount}`,
     );
 
-    return { ...base, refreshed: false, reason: message.slice(0, 120), status };
+    return { ...base, refreshed: false, reason: permanent ? 'reauth_required' : 'provider_unavailable', status };
   }
 }
 
@@ -219,14 +222,14 @@ export async function refreshZaloOaConnection(connectionId: string): Promise<Zal
  * Đảm bảo access token còn hạn trước khi gửi tin (lazy refresh).
  * Skew 45 phút.
  */
-export async function ensureFreshZaloAccessToken(connectionId: string): Promise<{
+export async function ensureFreshZaloAccessToken(connectionId: string, organizationId?: string): Promise<{
   accessToken: string;
   refreshed: boolean;
 }> {
   const row = await prisma.messagingChannelConnection.findUnique({
     where: { id: connectionId },
   });
-  if (!row || row.providerKind !== MessagingProviderKind.ZALO_OA) {
+  if (!row || (organizationId && row.organizationId !== organizationId) || row.isPaused || row.providerKind !== MessagingProviderKind.ZALO_OA) {
     return { accessToken: '', refreshed: false };
   }
 
@@ -234,12 +237,12 @@ export async function ensureFreshZaloAccessToken(connectionId: string): Promise<
     return { accessToken: '', refreshed: false };
   }
 
-  if (row.status !== MessagingChannelAccountStatus.ACTIVE) {
+  if (![MessagingChannelAccountStatus.ACTIVE, MessagingChannelAccountStatus.REFRESH_FAILED].includes(row.status as 'ACTIVE' | 'REFRESH_FAILED')) {
     return { accessToken: '', refreshed: false };
   }
 
   const credentials = parseConnectionCredentials(row.encryptedCredentials);
-  if (credentials._oauthDisabled === '1' || !credentials.refreshToken?.trim()) {
+  if (credentials._oauthDisabled === '1') {
     return { accessToken: '', refreshed: false };
   }
   const accessToken = (credentials.accessToken || credentials.oaAccessToken || '').trim();
@@ -255,18 +258,24 @@ export async function ensureFreshZaloAccessToken(connectionId: string): Promise<
       expiresAt.getTime() - Date.now() < ZALO_OA_REFRESH_SKEW_MS);
 
   if (!needsRefresh) {
-    return { accessToken, refreshed: false };
+    return { accessToken: expiresAt && expiresAt.getTime() <= Date.now() ? '' : accessToken, refreshed: false };
   }
 
   const result = await refreshZaloOaConnection(connectionId);
   if (!result.refreshed) {
-    return { accessToken, refreshed: false };
+    const current = await prisma.messagingChannelConnection.findUnique({ where: { id: connectionId } });
+    if (!current || current.isPaused || !['ACTIVE', 'REFRESH_FAILED'].includes(current.status) ||
+        (current.tokenExpiresAt && current.tokenExpiresAt.getTime() <= Date.now())) return { accessToken: '', refreshed: false };
+    const currentCredentials = parseConnectionCredentials(current.encryptedCredentials);
+    return { accessToken: currentCredentials.accessToken || currentCredentials.oaAccessToken || '', refreshed: false };
   }
 
   const again = await prisma.messagingChannelConnection.findUnique({
     where: { id: connectionId },
   });
   const nextCreds = parseConnectionCredentials(again?.encryptedCredentials);
+  if (!again || again.isPaused || again.status !== MessagingChannelAccountStatus.ACTIVE ||
+      (again.tokenExpiresAt && again.tokenExpiresAt.getTime() <= Date.now())) return { accessToken: '', refreshed: false };
   return {
     accessToken: (nextCreds.accessToken || '').trim(),
     refreshed: true,
@@ -284,7 +293,7 @@ export async function listZaloOaConnectionsDueForRefresh(limit = 50) {
       providerKind: MessagingProviderKind.ZALO_OA,
       isPaused: false,
       encryptedCredentials: { not: null },
-      status: MessagingChannelAccountStatus.ACTIVE,
+      status: { in: [MessagingChannelAccountStatus.ACTIVE, MessagingChannelAccountStatus.REFRESH_FAILED] },
       OR: [{ tokenExpiresAt: null }, { tokenExpiresAt: { lte: skewDeadline } }],
     },
     select: {

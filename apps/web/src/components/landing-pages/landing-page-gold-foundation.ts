@@ -55,26 +55,26 @@ const LP_AGENCY_GOLD_FOUNDATION_CSS = `
   box-sizing: border-box;
 }
 
-[data-lp-gold-standard] [data-lp-canvas-root] [data-lp-section-chrome] > section,
-[data-lp-gold-standard] [data-lp-canvas-root] [data-lp-section-chrome] > header,
-[data-lp-gold-standard] [data-lp-canvas-root] [data-lp-section-chrome] > footer {
+[data-lp-gold-standard] [data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section,
+[data-lp-gold-standard] [data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > header,
+[data-lp-gold-standard] [data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > footer {
   padding-inline: 0 !important;
   padding-block: var(--lp-section-y);
 }
-[data-lp-gold-standard] [data-lp-block-slot] + [data-lp-block-slot] [data-lp-section-chrome] > section {
+[data-lp-gold-standard] [data-lp-block-slot] + [data-lp-block-slot] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section {
   margin-top: 0;
 }
-[data-lp-gold-standard] [data-lp-canvas-root] [data-lp-section-chrome] > header {
+[data-lp-gold-standard] [data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > header {
   padding-block: calc(var(--lp-section-y) * 0.45);
 }
-[data-lp-gold-standard] [data-lp-canvas-root] [data-lp-section-chrome] > footer {
+[data-lp-gold-standard] [data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > footer {
   padding-block: calc(var(--lp-section-y) * 0.65);
 }
 
 /* Tighten same-tone adjacency — continuous story flow */
-[data-lp-gold-standard] [data-lp-block-slot]:has([data-lp-section-tone="cream"]) + [data-lp-block-slot]:has([data-lp-section-tone="cream"]) [data-lp-section-chrome] > section,
-[data-lp-gold-standard] [data-lp-block-slot]:has([data-lp-section-tone="surface"]) + [data-lp-block-slot]:has([data-lp-section-tone="surface"]) [data-lp-section-chrome] > section,
-[data-lp-gold-standard] [data-lp-block-slot]:has([data-lp-section-tone="canvas"]) + [data-lp-block-slot]:has([data-lp-section-tone="canvas"]) [data-lp-section-chrome] > section {
+[data-lp-gold-standard] [data-lp-block-slot]:has([data-lp-section-tone="cream"]) + [data-lp-block-slot]:has([data-lp-section-tone="cream"]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section,
+[data-lp-gold-standard] [data-lp-block-slot]:has([data-lp-section-tone="surface"]) + [data-lp-block-slot]:has([data-lp-section-tone="surface"]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section,
+[data-lp-gold-standard] [data-lp-block-slot]:has([data-lp-section-tone="canvas"]) + [data-lp-block-slot]:has([data-lp-section-tone="canvas"]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section {
   padding-top: calc(var(--lp-section-y) * 0.35) !important;
 }
 
@@ -93,6 +93,9 @@ const LP_AGENCY_GOLD_FOUNDATION_CSS = `
   font-weight: var(--lp-fw-heading, 800);
   line-height: 1.15;
   letter-spacing: -0.028em;
+  margin-bottom: 0.5rem;
+}
+[data-lp-gold-standard] [data-lp-section-head] > :is([data-lp-inline-wrap="heading"], [data-lp-inline-wrap="cta"]) {
   margin-bottom: 0.5rem;
 }
 [data-lp-gold-standard] [data-lp-section-head] p {
@@ -126,11 +129,13 @@ const LP_AGENCY_GOLD_FOUNDATION_CSS = `
   color: #f5f5f4;
 }
 [data-lp-gold-standard] [data-lp-section-tone="dark"] [data-lp-section-head] h2,
-[data-lp-gold-standard] [data-lp-section-tone="dark"] > [data-lp-container-inner] > h2 {
+[data-lp-gold-standard] [data-lp-section-tone="dark"] > [data-lp-container-inner] > h2,
+[data-lp-gold-standard] [data-lp-section-tone="dark"] > [data-lp-container-inner] > [data-lp-inline-wrap="heading"] > h2 {
   color: #fafaf9 !important;
 }
 [data-lp-gold-standard] [data-lp-section-tone="dark"] [data-lp-section-head] p,
 [data-lp-gold-standard] [data-lp-section-tone="dark"] > [data-lp-container-inner] > p,
+[data-lp-gold-standard] [data-lp-section-tone="dark"] > [data-lp-container-inner] > [data-lp-inline-wrap="paragraph"] > p,
 [data-lp-gold-standard] [data-lp-section-tone="dark"] li:not([data-lp-card-item] li) {
   color: #c8c8c4 !important;
 }
@@ -204,7 +209,7 @@ const LP_AGENCY_GOLD_FOUNDATION_CSS = `
   max-width: 38ch;
   color: #d4d4d0 !important;
 }
-[data-lp-gold-standard="dark-direct"] [data-lp-hero-cta] a {
+[data-lp-gold-standard="dark-direct"] [data-lp-hero-cta] :is(a, [data-lp-inline-field="ctaLabel"]) {
   min-width: 13rem;
   padding: 0.95rem 1.85rem !important;
   font-size: 0.9375rem !important;
@@ -228,7 +233,7 @@ const LP_AGENCY_GOLD_FOUNDATION_CSS = `
   line-height: 1.65;
   color: var(--lp-muted-safe, color-mix(in srgb, var(--lp-secondary) 58%, var(--lp-surface) 42%)) !important;
 }
-[data-lp-gold-standard="cream-editorial"] [data-lp-section-tone="dark"] [data-lp-hero-cta] a {
+[data-lp-gold-standard="cream-editorial"] [data-lp-section-tone="dark"] [data-lp-hero-cta] :is(a, [data-lp-inline-field="ctaLabel"]) {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
@@ -424,8 +429,8 @@ const LP_AGENCY_GOLD_FOUNDATION_CSS = `
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
-[data-lp-gold-standard] [data-lp-cta-band] a,
-[data-lp-gold-standard] [data-lp-cta-action-panel] a {
+[data-lp-gold-standard] [data-lp-cta-band] :is(a, [data-lp-inline-field="ctaLabel"]),
+[data-lp-gold-standard] [data-lp-cta-action-panel] :is(a, [data-lp-inline-field="ctaLabel"]) {
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
   min-width: 11.5rem;
   font-weight: 800;

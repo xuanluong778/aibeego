@@ -226,8 +226,8 @@ export function EmailDomainsTab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          Thêm tên miền của spa để khách thấy email gửi từ thương hiệu của bạn. Chỉ cần làm theo 3
-          bước, không cần hiểu kỹ thuật.
+          Thêm tên miền của doanh nghiệp để khách thấy email gửi từ thương hiệu của bạn. Chỉ cần làm
+          theo 3 bước, không cần hiểu kỹ thuật.
         </p>
         <Button onClick={openNew}>
           <Plus className="mr-2 h-4 w-4" /> Thêm tên miền
@@ -337,18 +337,18 @@ export function EmailDomainsTab() {
                     disabled={!!current}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Không cần gõ https://. Ví dụ: spaabc.com
+                    Không cần gõ https://. Ví dụ: thuonghieuabc.com
                   </p>
                 </div>
                 <div className="space-y-1">
                   <Label>Tên người gửi</Label>
                   <Input
-                    placeholder="Spa Hoa Sen"
+                    placeholder="VD: Công ty ABC"
                     value={fromName}
                     onChange={(e) => setFromName(e.target.value)}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Tên khách thấy trong hộp thư, ví dụ: Spa Hoa Sen
+                    Tên khách thấy trong hộp thư, ví dụ: Công ty ABC
                   </p>
                 </div>
                 <div className="space-y-1">

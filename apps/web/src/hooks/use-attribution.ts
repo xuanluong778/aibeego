@@ -36,8 +36,24 @@ export interface AttributionRow {
 }
 
 export interface AttributionDashboard {
+  contractVersion?: string;
+  timeZone?: string;
   from: string;
   to: string;
+  causalClaimBlocked?: boolean;
+  causalityNoticeVi?: string;
+  warnings?: string[];
+  completeness?: {
+    status: string;
+    totalRecords: number;
+    missingSourceCount: number;
+    warnings: string[];
+  };
+  unknownBucket?: {
+    leads: number;
+    orders: number;
+    revenue: number;
+  };
   totals: AttributionRow & { key?: string; label?: string };
   rows: AttributionRow[];
 }

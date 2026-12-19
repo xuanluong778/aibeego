@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   OnModuleInit,
+  Optional,
   forwardRef,
   ForbiddenException,
 } from '@nestjs/common';
@@ -31,6 +32,7 @@ import {
 } from './utils/chatbot-fb-errors';
 import { LeadsService } from '../leads/leads.service';
 import { decodeStoredSecret, maskExternalId } from '../common/utils/token-security.util';
+import { QuoteFollowUpService } from '../automation/quote-followup.service';
 
 type MetaMessagingEvent = {
   sender?: { id?: string };
@@ -95,12 +97,13 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
     private readonly messagingIngress: MessagingWebhookIngressService,
     private readonly leads: LeadsService,
     private readonly ragKb: RagKbService,
+    @Optional() private readonly quoteFollowUp?: QuoteFollowUpService,
   ) {}
 
   onModuleInit() {
     // Nhận chung payload khi Meta gọi /messaging/webhooks/messenger
     this.messagingIngress.registerChatbotPageHandler((payload) => {
-      this.processPayloadAsync(payload as MetaWebhookPayload);
+      return this.processPayload(payload as MetaWebhookPayload);
     });
   }
 
@@ -468,7 +471,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       const url = new URL(`https://graph.facebook.com/${this.graphVersion()}/me`);
       url.searchParams.set('fields', 'id,name');
       url.searchParams.set('access_token', pageAccessToken);
-      const res = await fetch(url.toString());
+      const res = await fetch(url.toString(), { signal: AbortSignal.timeout(8_000) });
       const data = (await res.json().catch(() => ({}))) as {
         id?: string;
         name?: string;
@@ -523,11 +526,15 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       });
       const res = await fetch(
         `https://graph.facebook.com/${this.graphVersion()}/debug_token?${params.toString()}`,
+        { signal: AbortSignal.timeout(8_000) },
       );
       const body = (await res.json().catch(() => ({}))) as {
         data?: { is_valid?: boolean; scopes?: string[]; error?: { message?: string } };
         error?: { message?: string };
       };
+      if (res.status === 429 || res.status >= 500) {
+        return { ok: true, granted: [], missing: [] };
+      }
       if (!res.ok || body.error || body.data?.error) {
         return {
           ok: false,
@@ -577,7 +584,7 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       url.searchParams.set('access_token', pageAccessToken);
       url.searchParams.set('subscribed_fields', CSKH_FB_SUBSCRIBED_FIELDS);
 
-      const res = await fetch(url.toString(), { method: 'POST' });
+      const res = await fetch(url.toString(), { method: 'POST', signal: AbortSignal.timeout(8_000) });
       const data = (await res.json().catch(() => ({}))) as {
         success?: boolean;
         error?: { message?: string; code?: number };
@@ -737,14 +744,14 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       this.logger.debug(`Dedupe webhook eventId=${eventId.slice(0, 32)}`);
       return;
     }
-    this.markMid(eventId);
-
     const { conversation, isDuplicate } = await this.persistInbound({
       fbPage,
       psid,
       eventId,
       text,
     });
+    // A failed persistence attempt must remain retryable from the durable queue.
+    this.markMid(eventId);
     if (isDuplicate) {
       this.skippedCount += 1;
       return;
@@ -858,6 +865,15 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
       }
       throw err;
     }
+
+    void this.quoteFollowUp
+      ?.handleInboundCustomerMessageStopCheck({
+        organizationId: fbPage.organizationId,
+        text: storedText,
+        conversationId: conversation.id,
+        leadId: conversation.linkedLeadId,
+      })
+      .catch(() => undefined);
 
     const pageToken =
       this.decodePageToken(fbPage.pageAccessTokenEncrypted) || this.getMessengerPageToken();
@@ -1125,8 +1141,44 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
     displayName: string;
     avatarUrl?: string | null;
   }) {
-    const scopeKey = `messenger_page:${params.pageId}`.slice(0, 191);
+    const scopeKey = `messenger:${params.pageId}`.slice(0, 191);
+    const legacyScopeKey = `messenger_page:${params.pageId}`.slice(0, 191);
     try {
+      const existingCanonical = await this.prisma.messagingContactIdentity.findUnique({
+        where: {
+          organizationId_integrationScopeKey_externalUserId: {
+            organizationId: params.organizationId,
+            integrationScopeKey: scopeKey,
+            externalUserId: params.psid,
+          },
+        },
+        select: { id: true },
+      });
+      if (!existingCanonical) {
+        const legacyRow = await this.prisma.messagingContactIdentity.findUnique({
+          where: {
+            organizationId_integrationScopeKey_externalUserId: {
+              organizationId: params.organizationId,
+              integrationScopeKey: legacyScopeKey,
+              externalUserId: params.psid,
+            },
+          },
+          select: { id: true },
+        });
+        if (legacyRow) {
+          await this.prisma.messagingContactIdentity.update({
+            where: { id: legacyRow.id },
+            data: {
+              integrationScopeKey: scopeKey,
+              chatbotConversationId: params.conversationId,
+              lastInboundAt: new Date(),
+              displayName: params.displayName,
+              ...(params.avatarUrl ? { avatarUrl: params.avatarUrl } : {}),
+            },
+          });
+          return;
+        }
+      }
       await this.prisma.messagingContactIdentity.upsert({
         where: {
           organizationId_integrationScopeKey_externalUserId: {
@@ -1360,6 +1412,17 @@ export class ChatbotFacebookWebhookService implements OnModuleInit {
 
     // Lưu state + lead SAU KHI gửi — tránh humanTakeover chặn send
     if (sent) {
+      void this.quoteFollowUp
+        ?.handleOutboundMessageForQuoteTrigger({
+          organizationId: fbPage.organizationId,
+          quoteId: processingMsg.id,
+          quoteMessageId: processingMsg.id,
+          text: aiResult.reply.slice(0, 2000),
+          channel: 'MESSENGER',
+          conversationId,
+        })
+        .catch(() => undefined);
+
       const leadSource = await this.prisma.leadSource.findFirst({
         where: { organizationId: fbPage.organizationId, code: 'CHATBOT' },
       });

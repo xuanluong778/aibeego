@@ -247,7 +247,7 @@ export function Sidebar({
 
   useEffect(() => {
     setOpenGroup(null);
-  }, [currentPathWithQuery, collapsed]);
+  }, [pathname, collapsed]);
 
   const { display: subscriptionDisplay } = useSubscriptionDisplay();
   const upgradeNav = subscriptionDisplay?.upgradeButton;
@@ -483,7 +483,7 @@ function SidebarFlyout({
     cancelClose();
     timer.current = setTimeout(() => {
       if (!content.current?.contains(document.activeElement)) onOpenChange(false);
-    }, 220);
+    }, 350);
   };
   useEffect(
     () => () => {
@@ -537,7 +537,7 @@ function SidebarFlyout({
         ref={content}
         side={mobile ? 'bottom' : 'right'}
         align="start"
-        sideOffset={mobile ? 8 : 16}
+        sideOffset={mobile ? 8 : 0}
         aria-label={label}
         data-sidebar-flyout
         onPointerEnter={cancelClose}
@@ -575,9 +575,14 @@ function SidebarFlyout({
             links[next]?.focus();
           }
         }}
-        className="w-64 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto overscroll-contain border-white/25 bg-[#124c3c] p-2 text-white shadow-xl shadow-black/15 data-[state=closed]:hidden dark:border-white/25 dark:bg-[#124c3c] dark:text-white"
+        className={cn(
+          'border-0 bg-transparent p-0 text-white shadow-none data-[state=closed]:hidden dark:bg-transparent dark:text-white',
+          mobile ? 'w-64' : 'w-[17rem] pl-3',
+        )}
       >
-        {children}
+        <div className="max-h-[var(--radix-popover-content-available-height)] overflow-y-auto overscroll-contain rounded-xl border border-white/25 bg-[#124c3c] p-2 text-white shadow-xl shadow-black/15">
+          {children}
+        </div>
       </PopoverContent>
     </Popover>
   );

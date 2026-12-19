@@ -51,7 +51,7 @@
 
 Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệp vụ và ngoại lệ nằm ở các mục trên. URL API đầy đủ có tiền tố `/api/v1`.
 
-**Màn hình / route web**: `/finance-billing`, `/pricing`.
+**Màn hình / route web**: `/finance-billing`, `/pricing`, `/payment-policy`, `/refund-policy`.
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
@@ -62,6 +62,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `POST /api/v1/billing/trial/activate` | [apps/api/src/billing/billing.controller.ts](../../apps/api/src/billing/billing.controller.ts#L89) |
 | `POST /api/v1/billing/orders` | [apps/api/src/billing/billing.controller.ts](../../apps/api/src/billing/billing.controller.ts#L100) |
 | `GET /api/v1/billing/orders` | [apps/api/src/billing/billing.controller.ts](../../apps/api/src/billing/billing.controller.ts#L112) |
+
+**Xử lý nền / điểm vào dùng chung**:
+
+- [packages/database/src/gift-entitlements.ts](../../packages/database/src/gift-entitlements.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

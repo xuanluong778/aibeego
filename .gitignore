@@ -89,3 +89,6 @@ chatbot_cskh_bundle_*/database/*_data_*.sql
 **/.next-platform-release/
 **/.next-chatbot-*/
 **/.next-*/
+
+# Private customer upload data stays outside source control
+apps/api/uploads-private/

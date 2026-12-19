@@ -64,6 +64,7 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `POST /api/v1/automation/eligibility/check` | [apps/api/src/messaging/messaging-eligibility.controller.ts](../../apps/api/src/messaging/messaging-eligibility.controller.ts#L16) |
 | `GET /api/v1/automation/messaging-policy` | [apps/api/src/messaging/messaging-org-policy.controller.ts](../../apps/api/src/messaging/messaging-org-policy.controller.ts#L16) |
 | `PATCH /api/v1/automation/messaging-policy` | [apps/api/src/messaging/messaging-org-policy.controller.ts](../../apps/api/src/messaging/messaging-org-policy.controller.ts#L22) |
+| `GET /api/v1/messaging/facebook/oauth/start` | [apps/api/src/messaging/meta-messenger-oauth.controller.ts](../../apps/api/src/messaging/meta-messenger-oauth.controller.ts#L15) |
 | `GET /api/v1/automation/messaging-campaigns` | [apps/api/src/messaging-campaign/messaging-campaign.controller.ts](../../apps/api/src/messaging-campaign/messaging-campaign.controller.ts#L35) |
 | `POST /api/v1/automation/messaging-campaigns` | [apps/api/src/messaging-campaign/messaging-campaign.controller.ts](../../apps/api/src/messaging-campaign/messaging-campaign.controller.ts#L41) |
 | `GET /api/v1/automation/messaging-campaigns/:id/dashboard` | [apps/api/src/messaging-campaign/messaging-campaign.controller.ts](../../apps/api/src/messaging-campaign/messaging-campaign.controller.ts#L47) |

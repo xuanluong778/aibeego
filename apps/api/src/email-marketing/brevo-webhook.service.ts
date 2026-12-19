@@ -16,6 +16,7 @@ import {
   type ParsedBrevoWebhookEvent,
 } from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
+import { webhookTransactionClient } from './webhook-transaction';
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -86,12 +87,22 @@ export class BrevoWebhookService {
   }
 
   private async processOne(event: ParsedBrevoWebhookEvent): Promise<{
+    duplicate: boolean; updated: number; suppressed: number;
+  }> {
+    return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`brevo:${event.eventKey}`}, 0))::text`;
+      const scoped = Object.create(this) as BrevoWebhookService;
+      Object.defineProperty(scoped, 'prisma', { value: webhookTransactionClient(tx) });
+      return scoped.applyEvent(event);
+    }, { timeout: 15_000 });
+  }
+
+  private async applyEvent(event: ParsedBrevoWebhookEvent): Promise<{
     duplicate: boolean;
     updated: number;
     suppressed: number;
   }> {
-    try {
-      await this.prisma.emailWebhookEvent.create({
+      const claim = await this.prisma.emailWebhookEvent.createMany({
         data: {
           provider: 'brevo',
           eventKey: event.eventKey,
@@ -104,16 +115,15 @@ export class BrevoWebhookService {
             hasEmail: Boolean(event.email),
             tagCount: event.tags.length,
           } as Prisma.InputJsonValue,
-        },
+        }, skipDuplicates: true,
       });
-    } catch (err) {
-      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-        return { duplicate: true, updated: 0, suppressed: 0 };
-      }
-      throw err;
-    }
+    if (!claim.count) return { duplicate: true, updated: 0, suppressed: 0 };
 
-    const recipients = await this.findRecipients(event);
+    const candidates = await this.findRecipients(event);
+    for (const id of candidates.map(r => r.id).sort()) {
+      await this.prisma.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`email-recipient:${id}`}, 0))::text`;
+    }
+    const recipients = candidates.length ? await this.findRecipients(event) : [];
     let updated = 0;
     let suppressed = 0;
     let organizationId: string | null = null;
@@ -208,26 +218,7 @@ export class BrevoWebhookService {
       });
     }
 
-    if (event.email) {
-      // Recent SENT/DELIVERED for this email (narrow window) — last resort
-      return this.prisma.emailCampaignRecipient.findMany({
-        where: {
-          email: normalizeEmail(event.email),
-          status: {
-            in: [
-              EmailRecipientStatus.SENT,
-              EmailRecipientStatus.DELIVERED,
-              EmailRecipientStatus.OPENED,
-              EmailRecipientStatus.CLICKED,
-              EmailRecipientStatus.QUEUED,
-            ],
-          },
-          sentAt: { gte: new Date(Date.now() - 7 * 24 * 3600_000) },
-        },
-        orderBy: { sentAt: 'desc' },
-        take: 3,
-      });
-    }
+    // An email address alone is shared across tenants and is not attribution evidence.
     return [];
   }
 

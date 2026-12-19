@@ -9,6 +9,7 @@ import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { PipelineService } from './pipeline.service';
 import { LeadAssignmentService } from './lead-assignment.service';
 import { Customer360Service } from './customer-360.service';
+import { CustomerClassificationService } from '../customers/customer-classification.service';
 import { CustomerJourneyService } from './customer-journey.service';
 import {
   IsArray,
@@ -155,6 +156,25 @@ class ClaimLeadDto {
   employeeId!: string;
 }
 
+class ClassificationOverrideDto {
+  @IsString()
+  dimension!: 'currentOpportunity' | 'intentAndBarrier';
+
+  @IsString()
+  value!: string;
+
+  @IsOptional()
+  @IsString()
+  barrier?: string;
+
+  @IsString()
+  reason!: string;
+
+  @IsOptional()
+  @IsString()
+  validUntil?: string;
+}
+
 @Controller('crm')
 @UseGuards(JwtAuthGuard, TenantGuard, PermissionsGuard)
 export class CrmController {
@@ -162,6 +182,7 @@ export class CrmController {
     private readonly pipeline: PipelineService,
     private readonly assignment: LeadAssignmentService,
     private readonly customer360: Customer360Service,
+    private readonly customerClassification: CustomerClassificationService,
     private readonly customerJourney: CustomerJourneyService,
   ) {}
 
@@ -234,6 +255,46 @@ export class CrmController {
       dto.secondaryId,
       user.id,
     );
+  }
+
+  @Get('customers/:id/merge-logs')
+  @RequirePermissions('customer.read')
+  customerMergeLogs(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.customer360.listMergeLogs(user.organizationId, id);
+  }
+
+  @Post('customers/merge-logs/:logId/unmerge')
+  @RequirePermissions('customer.write')
+  unmerge(@CurrentUser() user: AuthUser, @Param('logId') logId: string) {
+    return this.customer360.unmergeCustomer(user.organizationId, logId, user.id);
+  }
+
+  @Get('customers/:id/classification')
+  @RequirePermissions('customer.read')
+  customerClassificationView(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.customerClassification.classifyCustomer(user.organizationId, id);
+  }
+
+  @Post('customers/:id/classification/override')
+  @RequirePermissions('customer.write')
+  overrideCustomerClassification(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: ClassificationOverrideDto,
+  ) {
+    return this.customerClassification.overrideClassification(user.organizationId, id, user.id, {
+      dimension: dto.dimension,
+      value: dto.value as never,
+      barrier: dto.barrier as never,
+      reason: dto.reason,
+      validUntil: dto.validUntil ?? null,
+    });
+  }
+
+  @Delete('customers/:id/classification/override')
+  @RequirePermissions('customer.write')
+  clearCustomerClassificationOverride(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.customerClassification.clearClassificationOverride(user.organizationId, id, user.id);
   }
 
   @Get('leads/:leadId/journey')

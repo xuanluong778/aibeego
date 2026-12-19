@@ -53,20 +53,26 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/crm/customers/:id/360` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L216) |
-| `GET /api/v1/crm/customers/:id/duplicates` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L222) |
-| `POST /api/v1/crm/customers/merge` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L228) |
-| `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L239) |
+| `GET /api/v1/crm/customers/:id/360` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L237) |
+| `GET /api/v1/crm/customers/:id/duplicates` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L243) |
+| `POST /api/v1/crm/customers/merge` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L249) |
+| `GET /api/v1/crm/customers/:id/merge-logs` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L260) |
+| `POST /api/v1/crm/customers/merge-logs/:logId/unmerge` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L266) |
+| `GET /api/v1/crm/customers/:id/classification` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L272) |
+| `POST /api/v1/crm/customers/:id/classification/override` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L278) |
+| `DELETE /api/v1/crm/customers/:id/classification/override` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L294) |
+| `GET /api/v1/crm/leads/:leadId/journey` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L300) |
 | `GET /api/v1/customers/sources` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L27) |
-| `GET /api/v1/customers` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L33) |
-| `GET /api/v1/customers/:id/history` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L39) |
-| `POST /api/v1/customers/:id/notes` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L45) |
-| `GET /api/v1/customers/:id` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L55) |
-| `POST /api/v1/customers` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L61) |
-| `PATCH /api/v1/customers/:id` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L67) |
-| `DELETE /api/v1/customers/:id` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L73) |
-| `GET /api/v1/contacts` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L86) |
-| `POST /api/v1/contacts` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L91) |
+| `GET /api/v1/customers/classification-options` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L33) |
+| `GET /api/v1/customers` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L39) |
+| `GET /api/v1/customers/:id/history` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L45) |
+| `POST /api/v1/customers/:id/notes` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L51) |
+| `GET /api/v1/customers/:id` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L61) |
+| `POST /api/v1/customers` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L67) |
+| `PATCH /api/v1/customers/:id` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L73) |
+| `DELETE /api/v1/customers/:id` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L79) |
+| `GET /api/v1/contacts` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L92) |
+| `POST /api/v1/contacts` | [apps/api/src/customers/customers.controller.ts](../../apps/api/src/customers/customers.controller.ts#L97) |
 | `GET /api/v1/leads` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L46) |
 | `GET /api/v1/leads/kanban` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L52) |
 | `GET /api/v1/leads/kanban/:status` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L58) |
@@ -101,6 +107,8 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 **Xử lý nền / điểm vào dùng chung**:
 
 - [apps/worker/src/processors/customer-360-sync.ts](../../apps/worker/src/processors/customer-360-sync.ts)
+- [packages/database/src/customer-identity-contract.ts](../../packages/database/src/customer-identity-contract.ts)
+- [apps/api/src/customers/customer-classification.service.ts](../../apps/api/src/customers/customer-classification.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

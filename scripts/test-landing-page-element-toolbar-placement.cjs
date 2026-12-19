@@ -25,11 +25,13 @@ assert.ok(r.top + H <= B.top + B.height + 0.5, 'never below bounds');
 r = at({ left: 200, top: 150, width: 300, height: 100 }, [{ left: 510, top: 140, width: 100, height: 120 }]);
 assert.equal(r.side, 'left', 'neighbouring box on the right → next free side, never over the box');
 assert.equal(at({ left: 200, top: 150, width: 300, height: 100 }, [{ left: 200, top: 150, width: 300, height: 100 }]).side, 'right', 'the target itself is not an obstacle');
-r = at({ left: 200, top: 150, width: 300, height: 100 }, [{ left: 150, top: 120, width: 400, height: 300 }]); // text inside a card
-assert.deepEqual(r, { left: 550 + G, top: 120, side: 'right' }, 'docks to the containing card, not over it');
+r = at({ left: 200, top: 150, width: 300, height: 100 }, [{ left: 150, top: 120, width: 600, height: 300 }]); // element(s) inside a large card/box
+assert.deepEqual(r, { left: 500 + G, top: 150, side: 'right' }, 'focuses right beside the element inside the large card');
+r = at({ left: 200, top: 150, width: 300, height: 100 }, [{ left: 150, top: 120, width: 600, height: 300 }, { left: 510, top: 140, width: 100, height: 120 }]); // sibling on right inside large card
+assert.deepEqual(r, { left: 200 - G - W, top: 150, side: 'left' }, 'avoids sibling inside large card while staying focused on element');
 r = at({ left: 200, top: 150, width: 300, height: 100 }, [{ left: 180, top: 130, width: 340, height: 140 }]); // own padded shell (20px)
 assert.deepEqual(r, { left: 520 + G, top: 130, side: 'right' }, 'docks to its own padded shell edge');
 r = at({ left: 200, top: 150, width: 300, height: 100 }, [{ left: 180, top: 130, width: 340, height: 140 }, { left: 540, top: 120, width: 100, height: 200 }]);
 assert.notEqual(r.side, 'right', 'own shell docking still avoids the neighbour');
 assert.equal(f({ anchor: { left: 0, top: 0, width: 50, height: 50 }, bounds: { left: 0, top: 0, width: 30, height: 50 }, toolbarW: W, toolbarH: H }), null, 'bounds too small');
-console.log('PASS | placeToolbarTopRight unit checks (16)');
+console.log('PASS | placeToolbarTopRight unit checks (17)');

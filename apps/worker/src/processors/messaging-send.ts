@@ -1,10 +1,12 @@
 import type { Job } from 'bullmq';
-import { UnrecoverableError } from 'bullmq';
+import { UnrecoverableError, DelayedError } from 'bullmq';
 import {
   MessageChannel,
   MessagingCampaignRecipientStatus,
   MessagingCampaignStatus,
   MessagingProviderKind,
+  MessagingChannelAccountStatus,
+  PlanPolicy,
   prisma,
 } from '@marketingspa/database';
 import type Redis from 'ioredis';
@@ -30,6 +32,7 @@ import {
 } from '../lib/messaging-campaign-helpers';
 import { parseConnectionCredentials } from '../lib/encryption';
 import { acquireMessagingRateLimit } from '../lib/messaging-rate-limit';
+import { ensureFreshZaloAccessToken } from '../lib/zalo-token-refresh';
 
 const TERMINAL_STATUSES: MessagingCampaignRecipientStatus[] = [
   MessagingCampaignRecipientStatus.SENT,
@@ -107,7 +110,7 @@ export async function processMessagingSend(job: Job<MessagingSendJobData>, redis
     return { skipped: true, reason: 'campaign_cancelled' };
   }
 
-  const connection = campaign.channelConnectionId
+  let connection = campaign.channelConnectionId
     ? await prisma.messagingChannelConnection.findFirst({
         where: { id: campaign.channelConnectionId, organizationId },
       })
@@ -135,6 +138,19 @@ export async function processMessagingSend(job: Job<MessagingSendJobData>, redis
     policy.channelRateLimits[connection.providerKind] ??
     meta.rateLimit?.perSecond;
   await acquireMessagingRateLimit(redis, connection.providerKind, rateScope, channelLimit);
+
+  if (connection.providerKind === MessagingProviderKind.ZALO_OA) {
+    await ensureFreshZaloAccessToken(connection.id, organizationId);
+  }
+  // Rate limiting / token refresh can outlive a pause, disconnect or token rotation.
+  connection = await prisma.messagingChannelConnection.findFirst({
+    where: { id: connection.id, organizationId, channel: campaign.channel },
+  });
+  if (!connection || connection.isPaused || connection.status !== MessagingChannelAccountStatus.ACTIVE ||
+      (connection.tokenExpiresAt && connection.tokenExpiresAt.getTime() <= Date.now())) {
+    await markRecipientFailed(recipientId, 'CONNECTION_INACTIVE', 'Kết nối đã thay đổi hoặc token hết hạn trước lúc gửi');
+    throw new UnrecoverableError('connection_inactive');
+  }
 
   const eligibility = await checkCampaignRecipientEligibility({
     organizationId,
@@ -165,7 +181,7 @@ export async function processMessagingSend(job: Job<MessagingSendJobData>, redis
         },
       });
       await job.moveToDelayed(Math.max(delayUntil, Date.now() + 5_000));
-      throw new Error(`reschedule:${reason}`);
+      throw new DelayedError();
     }
 
     const permanent = isPermanentMessagingError({ reasonCode: reason });
@@ -225,33 +241,47 @@ export async function processMessagingSend(job: Job<MessagingSendJobData>, redis
     await prisma.messagingCampaignRecipient.update({
       where: { id: recipientId },
       data: {
-        status: MessagingCampaignRecipientStatus.SENT,
+        status: MessagingCampaignRecipientStatus.SKIPPED,
         renderedContent,
         providerMode: eligibility.providerMode,
-        providerMessageId: dryRunId,
-        sentAt: now,
+        providerMessageId: null,
+        sentAt: null,
         queuedAt: recipient.queuedAt ?? now,
         cost: 0,
-        lastError: null,
+        exclusionReason: 'DRY_RUN',
+        lastError: 'Chạy thử: không gửi tới nhà cung cấp',
       },
     });
-    await prisma.messagingContactIdentity.update({
-      where: { id: recipient.identityId },
-      data: { lastOutboundAt: now },
-    });
     await refreshCampaignAggregates(campaignId);
-    await emitRecipientRealtime(redis, organizationId, campaignId, recipientId, 'SENT');
+    await emitRecipientRealtime(redis, organizationId, campaignId, recipientId, 'SKIPPED');
     await emitCampaignRealtime(redis, organizationId, campaignId);
     await maybeCompleteCampaign(campaignId);
     return {
       recipientId,
       dryRun: true,
-      messageId: dryRunId,
+      simulationId: dryRunId,
       liveSend: false,
     };
   }
 
-  const sendResult = await executeProviderSend({
+  let sendResult: Awaited<ReturnType<typeof executeProviderSend>>;
+  const [freshRecipient, freshCampaign, freshConnection] = await Promise.all([
+    prisma.messagingCampaignRecipient.findFirst({ where: { id: recipientId, organizationId, campaignId }, include: { identity: true } }),
+    prisma.messagingCampaign.findUnique({ where: { id: campaignId }, select: { status: true } }),
+    prisma.messagingChannelConnection.findFirst({ where: { id: connection.id, organizationId, channel: campaign.channel } }),
+  ]);
+  if (!freshRecipient || freshRecipient.status !== MessagingCampaignRecipientStatus.PENDING) return { skipped: true, reason: 'recipient_changed_before_send' };
+  if (freshCampaign?.status !== MessagingCampaignStatus.RUNNING || !freshConnection || freshConnection.isPaused ||
+      freshConnection.status !== MessagingChannelAccountStatus.ACTIVE ||
+      freshConnection.encryptedCredentials !== connection.encryptedCredentials ||
+      (freshConnection.tokenExpiresAt && freshConnection.tokenExpiresAt.getTime() <= Date.now()) ||
+      freshRecipient.identity.optedOut || freshRecipient.identity.isBlocked || freshRecipient.identity.consentStatus === 'OPTED_OUT') {
+    await prisma.messagingCampaignRecipient.updateMany({ where: { id: recipientId, organizationId, campaignId, status: MessagingCampaignRecipientStatus.PENDING },
+      data: { status: MessagingCampaignRecipientStatus.SKIPPED, exclusionReason: 'PRE_SEND_STATE_CHANGED', lastError: 'Trạng thái gửi đã thay đổi; cần lập lịch lại sau khi kiểm tra' } });
+    return { skipped: true, reason: 'pre_send_state_changed' };
+  }
+  try {
+    sendResult = await executeProviderSend({
     providerKind: connection.providerKind,
     channel: campaign.channel,
     credentials,
@@ -260,17 +290,34 @@ export async function processMessagingSend(job: Job<MessagingSendJobData>, redis
     text: renderedContent ?? '',
     templateId: campaign.messageTemplate?.providerTemplateId ?? campaign.messageTemplate?.id,
     templateVariables: (campaign.variables ?? {}) as Record<string, string>,
-  });
+    });
+  } catch {
+    // The request may have reached the provider. Keep it out of the automatic retry path.
+    await markRecipientFailed(recipientId, 'RECONCILIATION_REQUIRED', 'Kết quả gửi chưa rõ; cần đối soát trước khi gửi lại');
+    throw new UnrecoverableError('RECONCILIATION_REQUIRED');
+  }
+
+  if (sendResult.reasonCode === 'RECONCILIATION_REQUIRED' || (sendResult.success && !sendResult.messageId?.trim()) || (sendResult.httpStatus ?? 0) >= 500) {
+    if (sendResult.messageId?.trim()) await prisma.messagingCampaignRecipient.updateMany({
+      where: { id: recipientId, status: MessagingCampaignRecipientStatus.PENDING }, data: { providerMessageId: sendResult.messageId.trim() },
+    });
+    await markRecipientFailed(recipientId, 'RECONCILIATION_REQUIRED', 'Nhà cung cấp chưa xác nhận mã tin nhắn; cần đối soát trước khi gửi lại');
+    throw new UnrecoverableError('RECONCILIATION_REQUIRED');
+  }
 
   if (!sendResult.success) {
     if (sendResult.httpStatus === 429 && sendResult.retryable) {
+      if (Number(recipient.attemptCount ?? 0) + 1 >= (job.opts.attempts ?? 3)) {
+        await markRecipientFailed(recipientId, 'RATE_LIMIT_RETRY_EXHAUSTED', 'Đã hết số lần thử lại sau giới hạn tốc độ');
+        throw new UnrecoverableError('RATE_LIMIT_RETRY_EXHAUSTED');
+      }
       await prisma.messagingCampaignRecipient.update({
         where: { id: recipientId },
         data: { status: MessagingCampaignRecipientStatus.QUEUED, lastError: sendResult.message },
       });
       const delayMs = (sendResult.retryAfterSeconds ?? 5) * 1000;
       await job.moveToDelayed(Date.now() + delayMs);
-      throw new Error('rate_limited');
+      throw new DelayedError();
     }
 
     const permanent = isPermanentMessagingError({
@@ -288,7 +335,7 @@ export async function processMessagingSend(job: Job<MessagingSendJobData>, redis
       await refreshCampaignAggregates(campaignId);
       await emitRecipientRealtime(redis, organizationId, campaignId, recipientId, 'FAILED');
       await maybeCompleteCampaign(campaignId);
-      if (permanent) throw new UnrecoverableError(sendResult.message);
+      throw new UnrecoverableError(sendResult.message);
     }
 
     await prisma.messagingCampaignRecipient.update({
@@ -302,8 +349,8 @@ export async function processMessagingSend(job: Job<MessagingSendJobData>, redis
   }
 
   const now = new Date();
-  await prisma.messagingCampaignRecipient.update({
-    where: { id: recipientId },
+  const persisted = await prisma.messagingCampaignRecipient.updateMany({
+    where: { id: recipientId, organizationId, campaignId, status: MessagingCampaignRecipientStatus.PENDING },
     data: {
       status: MessagingCampaignRecipientStatus.SENT,
       renderedContent,
@@ -315,6 +362,13 @@ export async function processMessagingSend(job: Job<MessagingSendJobData>, redis
       lastError: null,
     },
   });
+  if (!persisted.count) {
+    await prisma.messagingCampaignRecipient.updateMany({
+      where: { id: recipientId, organizationId, campaignId, providerMessageId: null },
+      data: { providerMessageId: sendResult.messageId, sentAt: now },
+    });
+    return { recipientId, messageId: sendResult.messageId, stateChangedAfterSend: true };
+  }
 
   await prisma.messagingContactIdentity.update({
     where: { id: recipient.identityId },
@@ -334,8 +388,8 @@ export async function processMessagingSend(job: Job<MessagingSendJobData>, redis
 }
 
 async function markRecipientFailed(recipientId: string, code: string, message: string) {
-  await prisma.messagingCampaignRecipient.update({
-    where: { id: recipientId },
+  await prisma.messagingCampaignRecipient.updateMany({
+    where: { id: recipientId, status: MessagingCampaignRecipientStatus.PENDING },
     data: {
       status: MessagingCampaignRecipientStatus.FAILED,
       lastError: message,
@@ -380,4 +434,3 @@ async function executeProviderSend(params: {
     text: params.text,
   });
 }
-import { PlanPolicy } from '@marketingspa/database';

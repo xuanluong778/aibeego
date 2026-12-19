@@ -14,25 +14,25 @@ export const FUNNEL_SIMPLE_GOALS: Array<{
     description: 'Thu khách mới qua form, voucher hoặc mini game.',
     apiGoal: 'Thu lead mới',
     prompt:
-      'Tạo phễu thu lead mới cho spa. Ưu tiên template voucher, giveaway, quiz. Form công khai lấy SĐT, chatbot hỏi nhu cầu, chuyển sale liên hệ nhanh.',
+      'Tạo phễu thu lead mới cho doanh nghiệp. Ưu tiên template voucher, giveaway, quiz. Form công khai lấy SĐT, chatbot hỏi nhu cầu, chuyển sale liên hệ nhanh.',
     slugs: ['voucher', 'giveaway', 'quiz', 'content'],
   },
   {
     id: 'booking',
     label: 'Đặt lịch',
-    description: 'Đưa khách đặt lịch tư vấn / trải nghiệm rồi đến spa.',
+    description: 'Đưa khách đặt lịch tư vấn / trải nghiệm với doanh nghiệp.',
     apiGoal: 'Đặt lịch tư vấn / booking',
     prompt:
-      'Tạo phễu đặt lịch cho spa. Ưu tiên template booking, consultation. Form đặt lịch, nhắc xác nhận, giảm no-show, sale follow-up.',
+      'Tạo phễu đặt lịch tư vấn/dịch vụ cho doanh nghiệp. Ưu tiên template booking, consultation. Form đặt lịch, nhắc xác nhận, giảm no-show, sale follow-up.',
     slugs: ['booking', 'consultation', 'quiz'],
   },
   {
     id: 'sales',
     label: 'Bán hàng',
-    description: 'Chốt voucher, flash sale hoặc gói dịch vụ.',
+    description: 'Chốt voucher, flash sale hoặc gói sản phẩm/dịch vụ.',
     apiGoal: 'Bán voucher / gói ưu đãi',
     prompt:
-      'Tạo phễu bán hàng cho spa. Ưu tiên template flash-sale, voucher, referral. Offer rõ ràng, CTA mua / giữ chỗ, follow-up chốt đơn.',
+      'Tạo phễu bán hàng cho doanh nghiệp. Ưu tiên template flash-sale, voucher, referral. Offer rõ ràng, CTA mua / giữ chỗ, follow-up chốt đơn.',
     slugs: ['flash-sale', 'voucher', 'referral'],
   },
   {

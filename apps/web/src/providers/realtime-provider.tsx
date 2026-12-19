@@ -8,6 +8,7 @@ import { apiClient } from '@/lib/api-client';
 import { authStorage } from '@/lib/auth-storage';
 import { invalidateLeadWorkspace } from '@/lib/lead-query-sync';
 import { useCurrentUser } from '@/hooks/use-auth';
+import { createRealtimeQueryInvalidator } from '@/lib/realtime-query-invalidator';
 
 function resolveApiUrl(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
@@ -66,6 +67,10 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     });
     applySocketAuth(socket);
     socketRef.current = socket;
+    const realtimeInvalidations = createRealtimeQueryInvalidator(
+      queryClient,
+      () => authStorage.isAuthenticated() && socketRef.current === socket,
+    );
 
     const onStorage = (ev: StorageEvent) => {
       if (ev.key === 'ms_auth_session_epoch') {
@@ -124,6 +129,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       void queryClient.invalidateQueries({ queryKey: ['work-inbox'] });
     });
     socket.on('auth:session-revoked', () => {
+      realtimeInvalidations.dispose();
       authStorage.clear();
       queryClient.clear();
       window.location.replace('/login');
@@ -176,21 +182,24 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     });
 
     socket.on(WS_EVENTS.CHATBOT_MESSAGE_NEW, (payload: { conversationId?: string }) => {
-      void queryClient.invalidateQueries({ queryKey: ['chatbot-cskh', 'inbox'] });
-      void queryClient.invalidateQueries({ queryKey: ['chatbot-cskh', 'inbox-unread'] });
+      realtimeInvalidations.invalidate(['chatbot-cskh', 'inbox']);
+      realtimeInvalidations.invalidate(['chatbot-cskh', 'inbox-unread']);
       if (payload.conversationId) {
-        void queryClient.invalidateQueries({
-          queryKey: ['chatbot-cskh', 'inbox', 'detail', payload.conversationId],
-        });
+        realtimeInvalidations.invalidate([
+          'chatbot-cskh',
+          'inbox',
+          'detail',
+          payload.conversationId,
+        ]);
       }
     });
 
     socket.on(WS_EVENTS.MESSAGING_CAMPAIGN_UPDATE, () => {
-      queryClient.invalidateQueries({ queryKey: ['automation'] });
+      realtimeInvalidations.invalidate(['automation']);
     });
 
     socket.on(WS_EVENTS.MESSAGING_CAMPAIGN_RECIPIENT, () => {
-      queryClient.invalidateQueries({ queryKey: ['automation'] });
+      realtimeInvalidations.invalidate(['automation']);
     });
 
     socket.on(WS_EVENTS.ADS_SYNC_PROGRESS, (payload: unknown) => {
@@ -209,6 +218,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     socket.connect();
 
     return () => {
+      realtimeInvalidations.dispose();
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('ms-auth-changed', onLocalAuth);
       channel?.close();

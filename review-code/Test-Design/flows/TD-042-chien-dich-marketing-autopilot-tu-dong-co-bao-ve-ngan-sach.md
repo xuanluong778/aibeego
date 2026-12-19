@@ -1,6 +1,6 @@
 # Test design FLOW-042: Chiến dịch Marketing Autopilot Tự động Có Bảo vệ Ngân sách (Missions & Guardrails)
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -22,6 +22,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-042-004](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-004) | P1 | Lỗi một asset và resume | [TC-042-001](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-001) | Không ([]) |
 | [TC-042-005](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-005) | P0 | Tenant/context và project CRUD | [TC-042-001](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-001) | Không ([]) |
 | [TC-042-006](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-006) | P1 | Learning không tự quyết định mới | [TC-042-001](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-001) | Không ([]) |
+| [TC-042-101](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-101) | P0 | Gói duyệt Autopilot khóa phiên bản phạm vi và chặn thực thi sau thu hồi | [TC-042-001](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-001) | Không ([]) |
+| [TC-042-102](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-102) | P0 | Thực thi Autopilot nối AutoPost thật và phân biệt bốn trạng thái kết quả | [TC-042-001](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-001) | Không ([]) |
 | [TC-042-900](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-042-001](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-001) | Không ([]) |
 
 <a id="tc-042-001"></a>
@@ -186,6 +188,66 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-042-101"></a>
+
+## TC-042-101 — Gói duyệt Autopilot khóa phiên bản phạm vi và chặn thực thi sau thu hồi
+
+- **Phụ thuộc nghiệp vụ**: [TC-042-001](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Gói chờ duyệt đủ/thiếu tồn kho-lịch trống; hai actor duyệt đồng thời hoặc thu hồi trước chạy
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-LP, FX-EMAIL, FX-MESSAGING, FX-ADS, FX-AUTOMATION.
+- **Isolation**: `runId/workerId/TC-042-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), CONC (Tranh chấp đồng thời).
+- **Nguồn đối chiếu**: [packages/shared/src/marketing-autopilot-approval.ts](../../../packages/shared/src/marketing-autopilot-approval.ts), [apps/api/src/marketing-autopilot/orchestrator/approval-package-readiness.util.ts](../../../apps/api/src/marketing-autopilot/orchestrator/approval-package-readiness.util.ts), [apps/api/src/marketing-autopilot/orchestrator/approval-snapshot-state.util.ts](../../../apps/api/src/marketing-autopilot/orchestrator/approval-snapshot-state.util.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Preview gói, duyệt theo version/scope, sửa rồi chạy lại bản duyệt cũ
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Khóa snapshot version/scope; duyệt trùng hoặc thu hồi phải từ chối nhất quán; thiếu tồn/lịch báo rõ lý do trước khi tạo job thực thi
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-042-102"></a>
+
+## TC-042-102 — Thực thi Autopilot nối AutoPost thật và phân biệt bốn trạng thái kết quả
+
+- **Phụ thuộc nghiệp vụ**: [TC-042-001](../flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md#tc-042-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Mission đã duyệt có bước phụ thuộc, cờ production guard, provider thành công/lỗi/timeout từng phần
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CRM, FX-CREDIT, FX-LP, FX-EMAIL, FX-MESSAGING, FX-ADS, FX-AUTOMATION.
+- **Isolation**: `runId/workerId/TC-042-102/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), FI (Tiêm lỗi và phục hồi).
+- **Nguồn đối chiếu**: [packages/shared/src/marketing-autopilot-approval.ts](../../../packages/shared/src/marketing-autopilot-approval.ts), [apps/api/src/marketing-autopilot/orchestrator/approval-package-readiness.util.ts](../../../apps/api/src/marketing-autopilot/orchestrator/approval-package-readiness.util.ts), [apps/api/src/marketing-autopilot/orchestrator/approval-snapshot-state.util.ts](../../../apps/api/src/marketing-autopilot/orchestrator/approval-snapshot-state.util.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Chạy mission orchestrator và đọc trạng thái cuối cùng
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Nối AutoPostService thật không giả thành công; dừng bước chưa chạy khi lỗi phụ thuộc; phân biệt COMPLETED, BLOCKED, UNKNOWN và PARTIAL_FAILURE
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-042-900"></a>
 
 ## TC-042-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -219,32 +281,35 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-c72fa416d7b1` | `GET /api/v1/marketing-autopilot/context` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 45) |
-| `OP-68b3cc9b5b87` | `POST /api/v1/marketing-autopilot/context/refresh` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 50) |
-| `OP-a979d6be5ef1` | `GET /api/v1/marketing-autopilot/status` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 55) |
-| `OP-a30ce76fb8a2` | `GET /api/v1/marketing-autopilot/form-options` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 60) |
-| `OP-a570739b9ab7` | `POST /api/v1/marketing-autopilot/autofill` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 66) |
-| `OP-bf1a8b11a98b` | `GET /api/v1/marketing-autopilot/projects/filter-options` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 71) |
-| `OP-5099cb4472ae` | `GET /api/v1/marketing-autopilot/projects` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 76) |
-| `OP-dbe184d7a2a9` | `GET /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 81) |
-| `OP-16e53ce32193` | `POST /api/v1/marketing-autopilot/projects` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 86) |
-| `OP-bb4b19dcdad1` | `PATCH /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 91) |
-| `OP-791c6ca3211f` | `DELETE /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 100) |
-| `OP-510b366efb56` | `GET /api/v1/marketing-autopilot/projects/:id/plan` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 105) |
-| `OP-c2b962680740` | `POST /api/v1/marketing-autopilot/projects/:id/content-ideas/regenerate` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 111) |
-| `OP-15ce1f8ff4c8` | `POST /api/v1/marketing-autopilot/projects/:id/content-ideas/:ideaIndex/save-studio` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 120) |
-| `OP-45306c258959` | `GET /api/v1/marketing-autopilot/projects/:id/content-ideas` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 129) |
-| `OP-3e3f91d8a42e` | `POST /api/v1/marketing-autopilot/projects/:id/confirm` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 134) |
-| `OP-f3173c1a9747` | `GET /api/v1/marketing-autopilot/projects/:id/mission` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 146) |
-| `OP-bd09fb431d48` | `GET /api/v1/marketing-autopilot/missions/:missionId` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 151) |
-| `OP-eb3fd95c8ecb` | `POST /api/v1/marketing-autopilot/missions/:missionId/resume` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 156) |
-| `OP-037548d6284a` | `POST /api/v1/marketing-autopilot/missions/:missionId/approve` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 162) |
-| `OP-dad34658acca` | `GET /api/v1/marketing-autopilot/business-learnings` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 167) |
-| `OP-70a6d5f77f1a` | `GET /api/v1/marketing-autopilot/outcome-tracks` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 172) |
-| `OP-6c4a7b558b88` | `POST /api/v1/marketing-autopilot/outcome-tracks/evaluate-due` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 177) |
-| `OP-e8a518ae032e` | `GET /api/v1/marketing-autopilot/missions/:missionId/outcome-loop` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 183) |
-| `OP-cea7db51b84d` | `GET /api/v1/marketing-autopilot/missions/:missionId/optimization-proposals` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 188) |
-| `OP-8e77ba0cb69c` | `POST /api/v1/marketing-autopilot/optimization-proposals/:proposalId/approve` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 194) |
+| `OP-c72fa416d7b1` | `GET /api/v1/marketing-autopilot/context` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 47) |
+| `OP-68b3cc9b5b87` | `POST /api/v1/marketing-autopilot/context/refresh` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 52) |
+| `OP-a979d6be5ef1` | `GET /api/v1/marketing-autopilot/status` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 57) |
+| `OP-a30ce76fb8a2` | `GET /api/v1/marketing-autopilot/form-options` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 62) |
+| `OP-a570739b9ab7` | `POST /api/v1/marketing-autopilot/autofill` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 68) |
+| `OP-bf1a8b11a98b` | `GET /api/v1/marketing-autopilot/projects/filter-options` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 73) |
+| `OP-5099cb4472ae` | `GET /api/v1/marketing-autopilot/projects` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 78) |
+| `OP-dbe184d7a2a9` | `GET /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 83) |
+| `OP-16e53ce32193` | `POST /api/v1/marketing-autopilot/projects` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 88) |
+| `OP-bb4b19dcdad1` | `PATCH /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 93) |
+| `OP-791c6ca3211f` | `DELETE /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 102) |
+| `OP-510b366efb56` | `GET /api/v1/marketing-autopilot/projects/:id/plan` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 107) |
+| `OP-c2b962680740` | `POST /api/v1/marketing-autopilot/projects/:id/content-ideas/regenerate` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 113) |
+| `OP-15ce1f8ff4c8` | `POST /api/v1/marketing-autopilot/projects/:id/content-ideas/:ideaIndex/save-studio` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 122) |
+| `OP-45306c258959` | `GET /api/v1/marketing-autopilot/projects/:id/content-ideas` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 131) |
+| `OP-3e3f91d8a42e` | `POST /api/v1/marketing-autopilot/projects/:id/confirm` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 136) |
+| `OP-f3173c1a9747` | `GET /api/v1/marketing-autopilot/projects/:id/mission` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 148) |
+| `OP-bd09fb431d48` | `GET /api/v1/marketing-autopilot/missions/:missionId` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 153) |
+| `OP-eb3fd95c8ecb` | `POST /api/v1/marketing-autopilot/missions/:missionId/resume` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 158) |
+| `OP-037548d6284a` | `POST /api/v1/marketing-autopilot/missions/:missionId/approve` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 164) |
+| `OP-691c4aed50a6` | `POST /api/v1/marketing-autopilot/missions/:missionId/revoke` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 176) |
+| `OP-337b9852d5f7` | `POST /api/v1/marketing-autopilot/missions/:missionId/stop-remaining` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 186) |
+| `OP-dad34658acca` | `GET /api/v1/marketing-autopilot/business-learnings` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 195) |
+| `OP-70a6d5f77f1a` | `GET /api/v1/marketing-autopilot/outcome-tracks` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 200) |
+| `OP-6c4a7b558b88` | `POST /api/v1/marketing-autopilot/outcome-tracks/evaluate-due` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 205) |
+| `OP-e8a518ae032e` | `GET /api/v1/marketing-autopilot/missions/:missionId/outcome-loop` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 211) |
+| `OP-cea7db51b84d` | `GET /api/v1/marketing-autopilot/missions/:missionId/optimization-proposals` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 216) |
+| `OP-8e77ba0cb69c` | `POST /api/v1/marketing-autopilot/optimization-proposals/:proposalId/approve` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts) (dòng 222) |
+| `OP-b20415c1aa09` | `GET /api/v1/organizations/readiness` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 26) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

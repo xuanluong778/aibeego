@@ -1,6 +1,6 @@
 # Test design FLOW-059: Quản lý Thu - Chi & Tổng hợp Sổ quỹ Dòng tiền (`Finance`)
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -21,6 +21,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-059-003](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-003) | P0 | Expense CRUD và quyền | [TC-059-001](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-001) | Không ([]) |
 | [TC-059-004](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-004) | P0 | Biên thời gian/currency | [TC-059-001](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-001) | Không ([]) |
 | [TC-059-005](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-005) | P1 | Không tự hạch toán chưa triển khai | [TC-059-001](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-001) | Không ([]) |
+| [TC-059-101](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-101) | P0 | Contract báo cáo tách Dòng tiền, Doanh thu và Giá trị đơn và cấm phân trang | [TC-059-001](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-001) | Không ([]) |
+| [TC-059-102](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-102) | P0 | Kiểm chứng Sales Reports và Finance bằng fixture tính trước không cắt lô tồn 50 | [TC-059-001](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-001) | Không ([]) |
 | [TC-059-900](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-059-001](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-001) | Không ([]) |
 
 <a id="tc-059-001"></a>
@@ -158,6 +160,66 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-059-101"></a>
+
+## TC-059-101 — Contract báo cáo tách Dòng tiền, Doanh thu và Giá trị đơn và cấm phân trang
+
+- **Phụ thuộc nghiệp vụ**: [TC-059-001](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Đơn thu một phần, Payment đổi trạng thái REFUNDED, đơn COD chưa thu tiền, query chứa take/pageSize
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-CATALOG, FX-CRM, FX-STOCK, FX-SERVICE-ORDER, FX-SALES, FX-FINANCE.
+- **Isolation**: `runId/workerId/TC-059-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [packages/shared/src/reporting-kpi-contract.ts](../../../packages/shared/src/reporting-kpi-contract.ts), [apps/api/src/finance/reporting-contract.service.ts](../../../apps/api/src/finance/reporting-contract.service.ts), [apps/api/src/finance/finance.service.ts](../../../apps/api/src/finance/finance.service.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Đọc contract và gọi evaluateCanonicalSnapshot với dữ liệu ranh giới 23:30 UTC+7
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Tách bạch Cash Flow, Recognized Revenue và Order Value; không trừ hai lần Payment REFUNDED; từ chối 400 nếu dùng take/pageSize cho tổng chỉ số
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-059-102"></a>
+
+## TC-059-102 — Kiểm chứng Sales Reports và Finance bằng fixture tính trước không cắt lô tồn 50
+
+- **Phụ thuộc nghiệp vụ**: [TC-059-001](../flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md#tc-059-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Fixture có 55 lô hết hạn, đơn hoàn một phần, chi phí Ads trùng AdDailyStat và đơn ngoài ranh giới múi giờ
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-CATALOG, FX-CRM, FX-STOCK, FX-SERVICE-ORDER, FX-SALES, FX-FINANCE.
+- **Isolation**: `runId/workerId/TC-059-102/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [packages/shared/src/reporting-kpi-contract.ts](../../../packages/shared/src/reporting-kpi-contract.ts), [apps/api/src/finance/reporting-contract.service.ts](../../../apps/api/src/finance/reporting-contract.service.ts), [apps/api/src/finance/finance.service.ts](../../../apps/api/src/finance/finance.service.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Chạy summary và getDashboard với expected tính tay trước khi thực thi
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- kpis.expiredBatches trả đúng 55 dù danh sách preview giữ 50; chi phí Ads không cộng trùng; tất cả tổng đối soát khớp bảng expected độc lập
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-059-900"></a>
 
 ## TC-059-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,11 +253,16 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-9c820d0d03ed` | `GET /api/v1/finance/dashboard` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 41) |
-| `OP-4915a0eb9f6b` | `GET /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 90) |
-| `OP-4ac8cfa7de9e` | `POST /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 97) |
-| `OP-11434bf8ecc0` | `PATCH /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 104) |
-| `OP-aa0a8b902585` | `DELETE /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 115) |
+| `OP-9c820d0d03ed` | `GET /api/v1/finance/dashboard` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 50) |
+| `OP-4915a0eb9f6b` | `GET /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 99) |
+| `OP-4ac8cfa7de9e` | `POST /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 106) |
+| `OP-11434bf8ecc0` | `PATCH /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 113) |
+| `OP-aa0a8b902585` | `DELETE /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 124) |
+| `OP-06a6c6ddf151` | `GET /api/v1/finance/transaction-events/contract` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 132) |
+| `OP-efeee8aa76cd` | `GET /api/v1/finance/transaction-events` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 140) |
+| `OP-671ca04ce61d` | `POST /api/v1/finance/transaction-events/normalize` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 151) |
+| `OP-2b53360dad13` | `GET /api/v1/finance/metrics-contract` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 162) |
+| `OP-832a95dda133` | `GET /api/v1/finance/metrics-contract/evaluate` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 170) |
 | `OP-9b34e2fba098` | `GET /api/v1/sales/reports/summary` | [apps/api/src/sales/sales.controller.ts](../../../apps/api/src/sales/sales.controller.ts) (dòng 85) |
 | `OP-6a2669e8e46f` | `GET /api/v1/sales/reports/export.csv` | [apps/api/src/sales/sales.controller.ts](../../../apps/api/src/sales/sales.controller.ts) (dòng 92) |
 

@@ -1,6 +1,12 @@
 'use client';
-import { protectFreeRect } from './landing-page-no-overlap';
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { createPortal } from 'react-dom';
 import type { LandingPageSpec } from '@marketingspa/shared';
 import { LandingPageColorPickerPopover } from './landing-page-color-picker-popover';
@@ -24,6 +30,7 @@ export function LandingPageGroupSelection({
   onCommit,
   onGroup,
   onUngroup,
+  onRegisterMove,
 }: {
   targets: LpSelectionTarget[];
   spec: LandingPageSpec;
@@ -32,18 +39,26 @@ export function LandingPageGroupSelection({
   onCommit: (moves: CanvasMove[]) => void;
   onGroup: () => void;
   onUngroup: () => void;
+  onRegisterMove?: (fn: ((event: ReactPointerEvent<HTMLElement>) => void) | null) => void;
 }) {
   const [rect, setRect] = useState<ReturnType<typeof selectionRect>>(null);
   const dragging = useRef(false),
     cleanup = useRef<(() => void) | null>(null);
   const keys = targets.map(targetKey).join('|');
   const locked = targets.some((t) => targetIsLocked(spec, t));
+  const movable =
+    !locked &&
+    targets.length > 1 &&
+    targets.every((t) => Boolean(findCanvasTargetNode(t)?.hasAttribute('data-lp-free-id')));
   useLayoutEffect(() => {
     const nodes = targets
       .map((t) => findCanvasTargetNode(t))
       .filter((n): n is HTMLElement => Boolean(n));
     const sync = () => {
-      if (!dragging.current) setRect(selectionRect(targets));
+      if (!dragging.current) {
+        setRect(selectionRect(targets));
+        window.dispatchEvent(new Event('lp-group-frame-change'));
+      }
     };
     for (const node of nodes)
       node.setAttribute('data-lp-group-member-selected', grouped ? 'group' : 'multiple');
@@ -60,135 +75,242 @@ export function LandingPageGroupSelection({
     };
   }, [keys, spec, grouped]);
   useLayoutEffect(() => () => cleanup.current?.(), []);
-  const beginMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || locked || !rect) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const handle = event.currentTarget,
-      pointerId = event.pointerId;
-    const snapshots = targets.map((target) => {
-      const node = findCanvasTargetNode(target)!;
-      return {
-        target,
-        node,
-        transform: node.style.transform,
-        computed: getComputedStyle(node).transform,
-        scale: readCanvasPointerScale(node),
-        limit: canvasMoveLimits(spec, target),
+  const startMoveSession = useCallback(
+    (opts: {
+      startX: number;
+      startY: number;
+      pointerId: number;
+      captureEl?: HTMLElement | null;
+      initialDx?: number;
+      initialDy?: number;
+    }) => {
+      const liveRect = rect || selectionRect(targets);
+      if (locked || !liveRect || dragging.current) return false;
+      const resolved = targets.map((target) => {
+        const node = findCanvasTargetNode(target);
+        if (!node || !node.hasAttribute('data-lp-free-id')) return null;
+        return {
+          target,
+          node,
+          transform: node.style.transform,
+          computed: getComputedStyle(node).transform,
+          scale: readCanvasPointerScale(node),
+          limit: canvasMoveLimits(spec, target),
+        };
+      });
+      if (resolved.some((s) => !s)) return false;
+      const snapshots = resolved.filter((s): s is NonNullable<typeof s> => Boolean(s));
+      const boxes = snapshots.map((s) => selectionBox(s.node));
+      const sharedBox = boxes[0] && boxes.every((b) => b === boxes[0]) ? boxes[0] : null;
+      const expandedBox =
+        sharedBox && sharedBox.matches('[data-lp-hero-copy],[data-lp-form-copy]')
+          ? sharedBox.closest<HTMLElement>(
+              '[data-lp-content-column],[data-lp-section-chrome="1"]',
+            ) || sharedBox
+          : sharedBox;
+      const container =
+        expandedBox || snapshots[0]!.node.closest<HTMLElement>('[data-lp-canvas-root]');
+      const bounds = container?.getBoundingClientRect();
+      if (!bounds) return false;
+      const { startX, startY, pointerId, captureEl } = opts;
+      const start = liveRect;
+      let dx = 0,
+        dy = 0,
+        raf: number | null = null,
+        ended = false;
+      const frame = () => {
+        raf = null;
+        for (const s of snapshots)
+          s.node.style.transform = `translate3d(${dx / s.scale}px,${dy / s.scale}px,0) ${s.computed === 'none' ? '' : s.computed}`;
+        setRect({
+          ...start,
+          left: start.left + dx,
+          right: start.right + dx,
+          top: start.top + dy,
+          bottom: start.bottom + dy,
+        });
+        window.dispatchEvent(new Event('lp-free-drag-frame'));
       };
-    });
-    const box = selectionBox(snapshots[0]?.node),
-      bounds = box?.getBoundingClientRect();
-    if (!bounds || snapshots.some((s) => selectionBox(s.node) !== box)) return;
-    const startX = event.clientX,
-      startY = event.clientY,
-      start = rect;
-    let dx = 0,
-      dy = 0,
-      raf: number | null = null,
-      ended = false;
-    const frame = () => {
-      raf = null;
-      for (const s of snapshots)
-        s.node.style.transform = `translate3d(${dx / s.scale}px,${dy / s.scale}px,0) ${s.computed === 'none' ? '' : s.computed}`;
-      setRect({
-        ...start,
-        left: start.left + dx,
-        right: start.right + dx,
-        top: start.top + dy,
-        bottom: start.bottom + dy,
-      });
-    };
-    const update = (x: number, y: number) => {
-      const previous = { ...start, left: start.left + dx, top: start.top + dy };
-      dx = Math.round(
-        Math.min(
-          Math.max(0, bounds.right - start.right),
-          Math.max(Math.min(0, bounds.left - start.left), x - startX),
-        ),
-      );
-      dy = Math.round(
-        Math.min(
-          Math.max(0, bounds.bottom - start.bottom),
-          Math.max(Math.min(0, bounds.top - start.top), y - startY),
-        ),
-      );
-      for (const s of snapshots) {
-        dx = Math.max(s.limit.minX * s.scale, Math.min(s.limit.maxX * s.scale, dx));
-        dy = Math.max(s.limit.minY * s.scale, Math.min(s.limit.maxY * s.scale, dy));
+      const update = (x: number, y: number) => {
+        dx = Math.round(
+          Math.min(
+            Math.max(0, bounds.right - start.right),
+            Math.max(Math.min(0, bounds.left - start.left), x - startX),
+          ),
+        );
+        dy = Math.round(
+          Math.min(
+            Math.max(0, bounds.bottom - start.bottom),
+            Math.max(Math.min(0, bounds.top - start.top), y - startY),
+          ),
+        );
+        for (const s of snapshots) {
+          dx = Math.max(s.limit.minX * s.scale, Math.min(s.limit.maxX * s.scale, dx));
+          dy = Math.max(s.limit.minY * s.scale, Math.min(s.limit.maxY * s.scale, dy));
+        }
+        if (raf == null) raf = requestAnimationFrame(frame);
+      };
+      const finish = (commit: boolean) => {
+        if (ended) return;
+        ended = true;
+        if (raf != null) cancelAnimationFrame(raf);
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', cancel);
+        window.removeEventListener('blur', cancel);
+        window.removeEventListener('keydown', key, true);
+        if (captureEl) {
+          try {
+            captureEl.releasePointerCapture(pointerId);
+          } catch {
+            /* capture already released */
+          }
+        }
+        snapshots.forEach((s) => {
+          s.node.style.transform = s.transform;
+        });
+        document.documentElement.removeAttribute('data-lp-group-dragging');
+        if (commit && (dx || dy)) {
+          document.documentElement.dataset.lpGroupDragEndedAt = String(Date.now());
+        }
+        dragging.current = false;
+        cleanup.current = null;
+        if (commit && (dx || dy))
+          onCommit(
+            snapshots.map((s) => ({ target: s.target, dx: dx / s.scale, dy: dy / s.scale })),
+          );
+        setRect(selectionRect(targets));
+        window.dispatchEvent(new Event('lp-free-drag-frame'));
+        window.dispatchEvent(new Event('lp-group-frame-change'));
+      };
+      const move = (e: globalThis.PointerEvent) => {
+        if (e.pointerId === pointerId) {
+          e.preventDefault();
+          update(e.clientX, e.clientY);
+        }
+      };
+      const up = (e: globalThis.PointerEvent) => {
+        if (e.pointerId === pointerId) {
+          update(e.clientX, e.clientY);
+          finish(true);
+        }
+      };
+      const cancel = () => finish(false);
+      const key = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(false);
+        }
+      };
+      document.documentElement.setAttribute('data-lp-group-dragging', '1');
+      dragging.current = true;
+      cleanup.current = cancel;
+      if (captureEl) {
+        try {
+          captureEl.setPointerCapture(pointerId);
+        } catch {
+          /* synthetic or detached handle */
+        }
       }
-      const safe = protectFreeRect(
-        snapshots[0]!.node,
-        previous,
-        { ...start, left: start.left + dx, top: start.top + dy },
-        { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height },
-        new DOMRect(0, 0, 0, 0),
-        1,
-        snapshots.map((s) => s.node),
-      );
-      dx = safe.left - start.left;
-      dy = safe.top - start.top;
-      if (raf == null) raf = requestAnimationFrame(frame);
-    };
-    const finish = (commit: boolean) => {
-      if (ended) return;
-      ended = true;
-      if (raf != null) cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', cancel);
-      window.removeEventListener('blur', cancel);
-      window.removeEventListener('keydown', key, true);
+      window.addEventListener('pointermove', move, { passive: false });
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', cancel);
+      window.addEventListener('blur', cancel);
+      window.addEventListener('keydown', key, true);
       try {
-        handle.releasePointerCapture(pointerId);
+        window.getSelection()?.removeAllRanges();
       } catch {
-        /* capture already released */
+        /* ignore */
       }
-      snapshots.forEach((s) => {
-        s.node.style.transform = s.transform;
+      if (opts.initialDx || opts.initialDy) {
+        update(startX + (opts.initialDx || 0), startY + (opts.initialDy || 0));
+      }
+      return true;
+    },
+    [keys, locked, onCommit, rect, spec, targets],
+  );
+  const beginMove = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      if (event.button !== 0 || event.shiftKey || locked) return;
+      event.preventDefault();
+      event.stopPropagation();
+      startMoveSession({
+        startX: event.clientX,
+        startY: event.clientY,
+        pointerId: event.pointerId,
+        captureEl: event.currentTarget,
       });
-      document.documentElement.removeAttribute('data-lp-group-dragging');
-      dragging.current = false;
-      cleanup.current = null;
-      if (commit && (dx || dy))
-        onCommit(snapshots.map((s) => ({ target: s.target, dx: dx / s.scale, dy: dy / s.scale })));
-      setRect(selectionRect(targets));
-    };
-    const move = (e: globalThis.PointerEvent) => {
-      if (e.pointerId === pointerId) {
-        e.preventDefault();
-        update(e.clientX, e.clientY);
+    },
+    [locked, startMoveSession],
+  );
+  useLayoutEffect(() => {
+    onRegisterMove?.(movable ? beginMove : null);
+    return () => onRegisterMove?.(null);
+  }, [beginMove, movable, onRegisterMove]);
+  // When multi-selected before clicking "Nhóm" (`grouped === false`), dragging any
+  // selected member directly (>= 4px) moves the whole selection together cleanly
+  // without interfering with normal click, Shift+click, right-click, or double-click edit.
+  useEffect(() => {
+    if (grouped || !movable || locked || typeof document === 'undefined') return;
+    let pending: {
+      pointerId: number;
+      startX: number;
+      startY: number;
+      cleanup: () => void;
+    } | null = null;
+    const onDown = (e: globalThis.PointerEvent) => {
+      if (e.button !== 0 || e.shiftKey || dragging.current) return;
+      const t = e.target as HTMLElement | null;
+      if (!t?.closest?.('[data-lp-group-member-selected="multiple"]')) return;
+      if (
+        t.closest(
+          '[data-lp-inline-editing="1"],[data-lp-resize-handle],[data-lp-heading-width-handle],[data-lp-heading-corner-handle],[data-lp-group-toolbar],[data-lp-element-vertical-toolbar]',
+        )
+      ) {
+        return;
       }
+      pending?.cleanup();
+      const pointerId = e.pointerId;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const clear = () => {
+        window.removeEventListener('pointermove', onMove, true);
+        window.removeEventListener('pointerup', clear, true);
+        window.removeEventListener('pointercancel', clear, true);
+        pending = null;
+      };
+      const onMove = (mv: globalThis.PointerEvent) => {
+        if (mv.pointerId !== pointerId) return;
+        const dx = mv.clientX - startX;
+        const dy = mv.clientY - startY;
+        if (Math.hypot(dx, dy) < 4) return;
+        clear();
+        mv.preventDefault();
+        startMoveSession({
+          startX,
+          startY,
+          pointerId,
+          initialDx: dx,
+          initialDy: dy,
+        });
+      };
+      window.addEventListener('pointermove', onMove, true);
+      window.addEventListener('pointerup', clear, true);
+      window.addEventListener('pointercancel', clear, true);
+      pending = { pointerId, startX, startY, cleanup: clear };
     };
-    const up = (e: globalThis.PointerEvent) => {
-      if (e.pointerId === pointerId) {
-        update(e.clientX, e.clientY);
-        finish(true);
-      }
+    document.addEventListener('pointerdown', onDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      pending?.cleanup();
     };
-    const cancel = () => finish(false);
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        finish(false);
-      }
-    };
-    document.documentElement.setAttribute('data-lp-group-dragging', '1');
-    dragging.current = true;
-    cleanup.current = cancel;
-    handle.setPointerCapture(pointerId);
-    window.addEventListener('pointermove', move, { passive: false });
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', cancel);
-    window.addEventListener('blur', cancel);
-    window.addEventListener('keydown', key, true);
-  };
+  }, [grouped, locked, movable, startMoveSession]);
   if (!rect || typeof document === 'undefined') return null;
   const primary = targets[0]!;
   return createPortal(
     <>
-      <style>{`[data-lp-group-member-selected="group"]{outline:none!important}[data-lp-group-member-selected] [data-lp-transform-chrome]{display:none!important}`}</style>
+      <style>{`[data-lp-group-member-selected]{user-select:none!important;-webkit-user-select:none!important}[data-lp-group-member-selected="group"]{outline:none!important}[data-lp-group-member-selected] [data-lp-transform-chrome]{display:none!important}`}</style>
       <div
         data-lp-group-frame="1"
         data-lp-grouped={grouped ? '1' : '0'}
@@ -218,6 +340,30 @@ export function LandingPageGroupSelection({
               touchAction: 'none',
             }}
           />
+        ) : movable ? (
+          <>
+            {(
+              [
+                { top: -4, left: 0, right: 0, height: 8 },
+                { bottom: -4, left: 0, right: 0, height: 8 },
+                { top: 0, bottom: 0, left: -4, width: 8 },
+                { top: 0, bottom: 0, right: -4, width: 8 },
+              ] as const
+            ).map((edge, idx) => (
+              <div
+                key={idx}
+                data-lp-group-edge-drag="1"
+                onPointerDown={beginMove}
+                style={{
+                  position: 'absolute',
+                  ...edge,
+                  pointerEvents: 'auto',
+                  cursor: 'grab',
+                  touchAction: 'none',
+                }}
+              />
+            ))}
+          </>
         ) : null}
         {[
           ['0', '0'],
@@ -255,8 +401,20 @@ export function LandingPageGroupSelection({
             fontSize: 12,
             whiteSpace: 'nowrap',
             pointerEvents: 'auto',
+            cursor: movable ? 'grab' : 'default',
+            touchAction: movable ? 'none' : undefined,
           }}
-          onPointerDown={(e) => e.stopPropagation()}
+          onPointerDown={(e) => {
+            if ((e.target as HTMLElement | null)?.closest?.('[data-lp-group-toolbar-action]')) {
+              e.stopPropagation();
+              return;
+            }
+            if (movable) {
+              beginMove(e);
+              return;
+            }
+            e.stopPropagation();
+          }}
           onClick={(e) => e.stopPropagation()}
         >
           <span>
@@ -266,6 +424,7 @@ export function LandingPageGroupSelection({
             <button
               type="button"
               data-lp-group-toolbar-action
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={grouped ? onUngroup : onGroup}
               style={{ color: '#fdba74' }}
             >

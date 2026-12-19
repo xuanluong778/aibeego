@@ -7,7 +7,7 @@ Mỗi tệp `suites/LPxx-*.test.ts` ứng với một flow; mỗi `suite(...)` �
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `suites/` | 12 tệp test, 75 suite, 647 case (mã giống tài liệu) |
+| `suites/` | 12 tệp test, 77 suite, 673 case (mã giống tài liệu) |
 | `fixtures/` | **Dữ liệu giả**: tài khoản, trang mẫu, lead, motion, tên miền, gói ZIP mẫu, dữ liệu smoke |
 | `support/` | Hạ tầng: `api.ts` (gọi HTTP), `lp.ts` (tạo/lưu/xuất bản trang, dọn dẹp), `browser.ts` (Playwright), `trace.ts` (in dữ liệu vào/ra), `harness.ts` (`suite`/`tc`/`todo`), `env.ts` |
 | `tools/show-data.ts` | In toàn bộ dữ liệu giả ra màn hình |
@@ -59,11 +59,11 @@ Bảo vệ: nếu host của `LP_API_BASE` hoặc `LP_WEB_BASE` không phải lo
 
 Mỗi case in nhật ký có nhãn `[FAKE]`, `[SYSTEM]`, `[ACTUAL]`, `[EXPECT]` (tắt bằng `LP_TRACE=0`, ghi ra tệp bằng `LP_TRACE_FILE`). Xem `DATA-CATALOG.md`.
 
-## Trạng thái thực tế (11/11/2026)
+## Trạng thái thực tế (17/12/2026)
 
-- Lớp **unit đã chạy thật**: 53 khối test PASS, 0 lỗi, 133 khối api/e2e tự bỏ qua, 468 `todo` (xem `artifacts/last-unit-run.txt`).
-- Lớp **api và e2e CHƯA được chạy**: chưa có stack test. Chúng đã qua kiểm tra kiểu (`tsc`) nhưng **chưa thực thi**. Các giả định về hình dạng phản hồi (xem bên dưới) cần xác nhận ở lần chạy đầu tiên.
-- Mới 179/647 case có code (kể cả các case chỉ chạy được khi có stack test); 468 case còn là `todo`, và 25/75 suite chưa có case nào có code: xem `CODE-COVERAGE.md`.
+- Lớp **unit đã chạy thật lần gần nhất (11/11/2026)**: 53 khối test PASS, 0 lỗi, 133 khối api/e2e tự bỏ qua, 468 `todo` (xem `artifacts/last-unit-run.txt`). Ngày 17/12/2026 đã đồng bộ thêm 26 `todo` (tổng 673 case / 77 suite) khớp với cập nhật `docs/test case/suites/LP*-test-suites.md`.
+- Lớp **api và e2e CHƯA được chạy**: chưa có stack test. Chúng đã qua kiểm tra kiểu (`tsc`) trước đây nhưng **chưa thực thi**. Các giả định về hình dạng phản hồi (xem bên dưới) cần xác nhận ở lần chạy đầu tiên.
+- Mới 179/673 case có code (kể cả các case chỉ chạy được khi có stack test); 494 case còn là `todo`, và 27/77 suite chưa có case nào có code: xem `CODE-COVERAGE.md`.
 
 ### Giả định cần xác nhận ở lần chạy API đầu tiên
 

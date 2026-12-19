@@ -460,12 +460,29 @@ export function landingPageDesignChromeStyle(
 }
 
 export function buildPageCustomCssBlocks(
-  blocks: Array<{ id: string; style?: Record<string, unknown> | object | null }>,
+  blocks: Array<{
+    id: string;
+    positionMode?: string;
+    style?: Record<string, unknown> | object | null;
+  }>,
 ): string {
   const chunks: string[] = [];
   for (const b of blocks) {
     const st = (b.style || {}) as Record<string, unknown>;
-    const sectionRaw = typeof st.customCss === 'string' ? st.customCss.trim() : '';
+    let sectionRaw = typeof st.customCss === 'string' ? st.customCss.trim() : '';
+    // Legacy registration blocks that were promoted to free positioning must not keep
+    // conflicting float/width/zoom !important overrides from customCss.
+    if (
+      sectionRaw &&
+      b.positionMode === 'free' &&
+      /--lp-registration-(?:float|width|scale)\b/.test(sectionRaw)
+    ) {
+      sectionRaw = sectionRaw
+        .split(';')
+        .map((d) => d.trim())
+        .filter((d) => d && !/^(?:float|clear|width|max-width|min-width|zoom)\s*:/i.test(d))
+        .join('; ');
+    }
     if (sectionRaw) {
       const scoped = scopeLandingPageCustomCss(`[data-lp-block-id="${b.id}"]`, sectionRaw);
       if (scoped) chunks.push(scoped);

@@ -4,7 +4,8 @@ export function normalizeCustomerEmail(email?: string | null): string | null {
   const v = String(email || '')
     .trim()
     .toLowerCase();
-  if (!v || !v.includes('@') || v.length > 320) return null;
+  if (!v || v.length > 320) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return null;
   return v;
 }
 

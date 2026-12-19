@@ -18,6 +18,9 @@ import { ContentMarketingService } from './content-marketing.service';
 import { ContentIndustryService } from './content-industry.service';
 import { OpinionVoiceProfileService } from './opinion-voice-profile.service';
 import { TeleprompterSourceService } from './teleprompter-source.service';
+import { ContentContextService } from './content-context.service';
+import { ContentDemandService } from './content-demand.service';
+import { ContentPublishTrackingService } from './content-publish-tracking.service';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { PlatformAdminGuard } from '../common/guards/platform-admin.guard';
@@ -47,6 +50,13 @@ import {
   SuggestPersonalTitlesDto,
   IndustrySuggestionsDto,
   StartAdUrlAnalyzeDto,
+  UpsertContentResourceContextDto,
+  LinkCampaignAssetsDto,
+  SuggestDemandContentDto,
+  GenerateDemandDraftDto,
+  LinkPublishTrackingDto,
+  ExecuteLinkedPublishDto,
+  RecordPublicationReceiptDto,
 } from './dto/content-marketing.dto';
 import {
   FacebookPolicyAnalyzeMediaDto,
@@ -73,6 +83,9 @@ export class ContentMarketingController {
     private readonly voiceProfiles: OpinionVoiceProfileService,
     private readonly teleprompterSources: TeleprompterSourceService,
     private readonly adUrlAnalyze: AdUrlAnalyzeService,
+    private readonly contentContext: ContentContextService,
+    private readonly contentDemand: ContentDemandService,
+    private readonly publishTracking: ContentPublishTrackingService,
   ) {}
 
   @Get('status')
@@ -332,5 +345,111 @@ export class ContentMarketingController {
     },
   ) {
     return this.service.analyzeFacebookPolicyMedia(dto, files?.file?.[0], files?.thumbnail?.[0]);
+  }
+
+  /** Prompt 9.1 — Đọc metadata ngữ cảnh tương thích ngược (product, audience, buyingStage, goal, campaign, version). */
+  @Get('context/resource/:resourceType/:resourceId')
+  getResourceContext(
+    @CurrentUser() user: AuthUser,
+    @Param('resourceType') resourceType: string,
+    @Param('resourceId') resourceId: string,
+  ) {
+    return this.contentContext.getResourceContext(user, resourceType, resourceId);
+  }
+
+  /** Prompt 9.1 — Gắn metadata ngữ cảnh cho tài nguyên nháp; chặn tự sửa/xuất bản lại nội dung đã duyệt. */
+  @Put('context/resource/:resourceType/:resourceId')
+  upsertResourceContext(
+    @CurrentUser() user: AuthUser,
+    @Param('resourceType') resourceType: string,
+    @Param('resourceId') resourceId: string,
+    @Body() dto: UpsertContentResourceContextDto,
+  ) {
+    return this.contentContext.upsertResourceContext(user, {
+      ...dto,
+      resourceType,
+      resourceId,
+    });
+  }
+
+  /** Prompt 9.1 — Liên kết bài viết, kịch bản video, email và landing page cùng chiến dịch. */
+  @Post('context/campaign-link')
+  linkCampaignAssets(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: LinkCampaignAssetsDto,
+  ) {
+    return this.contentContext.linkCampaignAssets(user, dto);
+  }
+
+  /** Prompt 9.1 — Lấy toàn bộ tài nguyên đã liên kết cùng một chiến dịch. */
+  @Get('context/campaigns/:campaignKey')
+  getCampaignLinkedResources(
+    @CurrentUser() user: AuthUser,
+    @Param('campaignKey') campaignKey: string,
+  ) {
+    return this.contentContext.getCampaignLinkedResources(user, campaignKey);
+  }
+
+  /** Prompt 9.2 — Phân tích hội thoại & tri thức cùng tổ chức (ẩn PII) để gợi ý nội dung giải đáp. */
+  @Post('demand/suggestions')
+  suggestDemandContent(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: SuggestDemandContentDto,
+  ) {
+    return this.contentDemand.suggestFromDemand(user, dto);
+  }
+
+  /** Prompt 9.2 — Sinh bản nháp từ nhu cầu thật, đánh dấu phần thiếu nguồn và lưu vào luồng duyệt nháp hiện có. */
+  @Post('demand/generate-draft')
+  generateDemandDraft(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: GenerateDemandDraftDto,
+  ) {
+    return this.contentDemand.generateAndSaveDraft(user, dto);
+  }
+
+  /** Prompt 9.3 — Liên kết tài nguyên đã duyệt với luồng đăng Facebook, video, email và gắn mã theo dõi nhất quán. */
+  @Post('publish-tracking/link')
+  linkPublishTracking(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: LinkPublishTrackingDto,
+  ) {
+    return this.publishTracking.linkApprovedResource(user, dto);
+  }
+
+  /** Prompt 9.3 — Thực thi xuất bản / đồng bộ biên nhận thực tế mà vẫn giữ nguyên nội dung đã duyệt. */
+  @Post('publish-tracking/execute')
+  executePublishTracking(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: ExecuteLinkedPublishDto,
+  ) {
+    return this.publishTracking.executeLinkedPublish(user, dto);
+  }
+
+  /** Prompt 9.3 — Lưu mã xuất bản thực tế từ Facebook, Video hoặc Email. */
+  @Post('publish-tracking/receipt')
+  recordPublishReceipt(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: RecordPublicationReceiptDto,
+  ) {
+    return this.publishTracking.recordPublicationReceipt(user, dto);
+  }
+
+  /** Prompt 9.3 — Tổng hợp đối chiếu hội thoại, lead và giao dịch theo chiến dịch (chống đếm trùng, không quy mọi doanh thu). */
+  @Get('publish-tracking/campaign/:campaignKey')
+  reconcileCampaignTracking(
+    @CurrentUser() user: AuthUser,
+    @Param('campaignKey') campaignKey: string,
+  ) {
+    return this.publishTracking.reconcileCampaignTracking(user, campaignKey);
+  }
+
+  /** Prompt 9.3 — Đối chiếu hội thoại, lead và giao dịch phát sinh theo liên kết xuất bản; loại trừ doanh thu không rõ nguồn. */
+  @Get('publish-tracking/:trackingId/reconcile')
+  reconcilePublishTracking(
+    @CurrentUser() user: AuthUser,
+    @Param('trackingId') trackingId: string,
+  ) {
+    return this.publishTracking.reconcileTrackingLink(user, trackingId);
   }
 }

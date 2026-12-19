@@ -420,17 +420,14 @@ export const LP_VARIANT_CSS = `
   box-shadow: var(--lp-shadow); padding: 1.25rem; border: 1px solid var(--lp-border);
 }
 
-[data-lp-list-variant="alternating"] [data-lp-card-item]:nth-child(even) {
-  flex-direction: row-reverse;
-}
 [data-lp-list-variant="alternating"] [data-lp-alt-row] {
-  display: flex; flex-direction: column; gap: 1rem; align-items: center;
+  width: 100%; display: flex; flex-direction: column; gap: 1rem; align-items: center;
 }
 @media (min-width: 768px) {
   [data-lp-list-variant="alternating"] [data-lp-alt-row] {
     flex-direction: row; gap: 1.75rem; text-align: left;
   }
-  [data-lp-list-variant="alternating"] [data-lp-card-item]:nth-child(even) [data-lp-alt-row] {
+  [data-lp-list-variant="alternating"] [data-lp-native-item-cell]:nth-child(even) [data-lp-alt-row] {
     flex-direction: row-reverse;
   }
 }
@@ -581,7 +578,9 @@ export const LP_VARIANT_CSS = `
 [data-lp-section-tone="studio"] [data-lp-section-head] p,
 [data-lp-category="saas"] [data-lp-section-tone="glow"] [data-lp-section-head] p,
 [data-lp-section-tone="dark"] > [data-lp-container-inner] > h1,
-[data-lp-section-tone="dark"] > [data-lp-container-inner] > h2 {
+[data-lp-section-tone="dark"] > [data-lp-container-inner] > h2,
+[data-lp-section-tone="dark"] > [data-lp-container-inner] > [data-lp-inline-wrap] > h1,
+[data-lp-section-tone="dark"] > [data-lp-container-inner] > [data-lp-inline-wrap] > h2 {
   /* !important: SectionHead/heading elements set their own inline
      color: var(--lp-text-on-light, ...) — a plain rule here is silently
      beaten by that inline style, which is exactly why this never took
@@ -603,15 +602,15 @@ export const LP_VARIANT_CSS = `
 [data-lp-section-tone="dark"] [data-lp-card-item] h3 [style*="var(--lp-secondary)"] {
   color: #f8fafc !important;
 }
-[data-lp-btn-style="outline"] [data-lp-cta-band] a,
-[data-lp-btn-style="outline"] [data-lp-hero-cta] a {
+[data-lp-btn-style="outline"] [data-lp-cta-band] :is(a, [data-lp-inline-field="ctaLabel"]),
+[data-lp-btn-style="outline"] [data-lp-hero-cta] :is(a, [data-lp-inline-field="ctaLabel"]) {
   background: transparent !important;
   color: var(--lp-primary) !important;
   border: 2px solid var(--lp-primary);
   box-shadow: none !important;
 }
-[data-lp-btn-style="pill"] [data-lp-cta-band] a,
-[data-lp-btn-style="pill"] [data-lp-hero-cta] a,
+[data-lp-btn-style="pill"] [data-lp-cta-band] :is(a, [data-lp-inline-field="ctaLabel"]),
+[data-lp-btn-style="pill"] [data-lp-hero-cta] :is(a, [data-lp-inline-field="ctaLabel"]),
 [data-lp-btn-style="pill"] [data-lp-form-card] button[type="submit"] {
   border-radius: var(--lp-radius-pill, 9999px) !important;
 }
@@ -683,8 +682,8 @@ export const LP_VARIANT_CSS = `
 /* Goal emphasis (no reorder) */
 [data-lp-goal="booking"] [data-lp-cta-band],
 [data-lp-goal="purchase"] [data-lp-cta-band] { ring: 0; outline: none; }
-[data-lp-goal="booking"] a[href="#lead-form"],
-[data-lp-goal="purchase"] a[href="#lead-form"] { min-width: 12rem; }
+[data-lp-goal="booking"] :is(a[href="#lead-form"], [data-lp-cta-body="1"] > [data-lp-inline-field="ctaLabel"]),
+[data-lp-goal="purchase"] :is(a[href="#lead-form"], [data-lp-cta-body="1"] > [data-lp-inline-field="ctaLabel"]) { min-width: 12rem; }
 
 /* —— Responsive 1440 / 768 / 390 —— */
 [data-lp-canvas-root] {
@@ -699,7 +698,8 @@ export const LP_VARIANT_CSS = `
 }
 [data-lp-hero-cta] a,
 [data-lp-cta-band] a,
-[data-lp-hero-cta] [data-lp-inline-field="ctaLabel"] {
+[data-lp-hero-cta] [data-lp-inline-field="ctaLabel"],
+[data-lp-cta-band] [data-lp-inline-field="ctaLabel"] {
   max-width: 100%;
 }
 
@@ -707,8 +707,8 @@ export const LP_VARIANT_CSS = `
   [data-lp-canvas-root] {
     --lp-section-space: 1.75rem;
   }
-  [data-lp-hero-cta] a,
-  [data-lp-cta-band] a,
+  [data-lp-hero-cta] :is(a, [data-lp-cta-body="1"], [data-lp-inline-field="ctaLabel"]),
+  [data-lp-cta-band] :is(a, [data-lp-cta-body="1"], [data-lp-inline-field="ctaLabel"]),
   [data-lp-form-card] button[type="submit"] {
     width: 100%;
     justify-content: center;
@@ -757,8 +757,8 @@ export const LP_VARIANT_CSS = `
 [data-lp-viewport="mobile"] [data-lp-pricing-grid] {
   grid-template-columns: 1fr !important;
 }
-[data-lp-viewport="mobile"] [data-lp-hero-cta] a,
-[data-lp-viewport="mobile"] [data-lp-cta-band] a {
+[data-lp-viewport="mobile"] [data-lp-hero-cta] :is(a, [data-lp-cta-body="1"], [data-lp-inline-field="ctaLabel"]),
+[data-lp-viewport="mobile"] [data-lp-cta-band] :is(a, [data-lp-cta-body="1"], [data-lp-inline-field="ctaLabel"]) {
   width: 100%; justify-content: center;
 }
 [data-lp-viewport="tablet"] [data-lp-cards-grid]:not([data-lp-process-grid]) {

@@ -57,7 +57,7 @@ export const LP_CLINIC_GOLD_FOUNDATION_CSS = `
   font-weight: 600;
   color: var(--lp-primary) !important;
 }
-[data-lp-gold-standard="trust-clinical"] [data-lp-hero-cta] a {
+[data-lp-gold-standard="trust-clinical"] [data-lp-hero-cta] :is(a, [data-lp-inline-field="ctaLabel"]) {
   min-width: 12.5rem;
   padding: 0.9rem 1.75rem !important;
   font-weight: 700 !important;
@@ -155,7 +155,7 @@ export const LP_CLINIC_GOLD_FOUNDATION_CSS = `
   max-width: 40ch;
   color: #C8D0DC !important;
 }
-[data-lp-gold-standard="premium-medical"] [data-lp-hero-cta] a {
+[data-lp-gold-standard="premium-medical"] [data-lp-hero-cta] :is(a, [data-lp-inline-field="ctaLabel"]) {
   min-width: 13rem;
   padding: 0.95rem 1.85rem !important;
   font-weight: 700 !important;

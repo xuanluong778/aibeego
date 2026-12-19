@@ -11,9 +11,10 @@ import { AttributionModule } from '../attribution/attribution.module';
 import { LeadsModule } from '../leads/leads.module';
 import { MessagingModule } from '../messaging/messaging.module';
 import { RagKbModule } from '../rag-kb/rag-kb.module';
+import { AutomationModule } from '../automation/automation.module';
 
 @Module({
-  imports: [EventsModule, AttributionModule, LeadsModule, MessagingModule, RagKbModule],
+  imports: [EventsModule, AttributionModule, LeadsModule, MessagingModule, RagKbModule, AutomationModule],
   controllers: [
     ChatbotCskhController,
     ChatbotCskhPublicController,

@@ -1,6 +1,6 @@
 # Test design FLOW-029: Phân bổ Lead Tự động (Assignment Rules) & Cơ chế Nhận Lead (Claim)
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-029-phan-bo-lead-tu-dong-co-che-nhan-lead.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -191,10 +191,10 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-8398119ca965` | `GET /api/v1/crm/assignment-rules` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 192) |
-| `OP-62a93a19f261` | `POST /api/v1/crm/assignment-rules` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 198) |
-| `OP-16294112d196` | `DELETE /api/v1/crm/assignment-rules/:id` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 204) |
-| `OP-a91bf09d2f11` | `POST /api/v1/crm/leads/:id/claim` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 210) |
+| `OP-8398119ca965` | `GET /api/v1/crm/assignment-rules` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 213) |
+| `OP-62a93a19f261` | `POST /api/v1/crm/assignment-rules` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 219) |
+| `OP-16294112d196` | `DELETE /api/v1/crm/assignment-rules/:id` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 225) |
+| `OP-a91bf09d2f11` | `POST /api/v1/crm/leads/:id/claim` | [apps/api/src/crm/crm.controller.ts](../../../apps/api/src/crm/crm.controller.ts) (dòng 231) |
 | `OP-70fedd0904e1` | `PATCH /api/v1/leads/:id/assign` | [apps/api/src/leads/leads.controller.ts](../../../apps/api/src/leads/leads.controller.ts) (dòng 160) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)

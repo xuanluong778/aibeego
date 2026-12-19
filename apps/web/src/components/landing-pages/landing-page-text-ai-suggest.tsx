@@ -271,7 +271,7 @@ export function LandingPageTextAiSuggest({
             }
             value={clarifyDraft}
             onChange={(e) => setClarifyDraft(e.target.value)}
-            placeholder="VD: Agency chạy ads cho spa"
+            placeholder="VD: Cửa hàng bán lẻ, phòng khám, trung tâm đào tạo, SME..."
             onPointerDown={(e) => e.stopPropagation()}
           />
           <div className="flex gap-1.5">

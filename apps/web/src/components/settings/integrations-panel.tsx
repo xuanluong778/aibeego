@@ -28,6 +28,8 @@ import {
   type IntegrationProvider,
 } from '@/types/automation-messaging';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
+import { useWorkspaceReadiness } from '@/hooks/use-queries';
 import { useT } from '@/i18n/i18n-provider';
 
 function statusVariant(status: IntegrationItem['status']): 'default' | 'secondary' | 'outline' {
@@ -39,6 +41,7 @@ function statusVariant(status: IntegrationItem['status']): 'default' | 'secondar
 export function IntegrationsPanel() {
   const t = useT();
   const { data, isLoading, isError, refetch } = useIntegrations();
+  const readiness = useWorkspaceReadiness();
   const connect = useConnectIntegration();
   const test = useTestIntegration();
   const disconnect = useDisconnectIntegration();
@@ -58,6 +61,36 @@ export function IntegrationsPanel() {
 
   return (
     <>
+      <div className="mb-4 space-y-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs">
+        <p className="font-medium">Kết nối kênh vận hành thật của không gian làm việc</p>
+        <p className="text-muted-foreground">
+          Các thẻ bên dưới chỉ lưu thông số cấu hình tham chiếu. Để đăng bài, gửi tin và chạy chiến
+          dịch thật, hãy kết nối từng kênh tại đúng phân hệ:
+        </p>
+        <div className="flex flex-wrap gap-3 pt-0.5 font-medium text-primary">
+          <Link href="/auto-post?tab=channels" className="underline underline-offset-2">
+            Fanpage Auto-Post
+          </Link>
+          <Link href="/automation?tab=channels" className="underline underline-offset-2">
+            Messenger &amp; Zalo OA
+          </Link>
+          <Link href="/email-marketing" className="underline underline-offset-2">
+            Email Domain
+          </Link>
+          <Link href="/ads" className="underline underline-offset-2">
+            Meta / Google Ads
+          </Link>
+          <Link href="/chatbot" className="underline underline-offset-2">
+            Tri thức Chatbot / RAG
+          </Link>
+        </div>
+        {readiness.data?.warnings.map((w) => (
+          <p key={w} className="text-amber-700 dark:text-amber-300">
+            {w}
+          </p>
+        ))}
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         {items.map((item) => (
           <Card key={item.provider}>
@@ -77,7 +110,8 @@ export function IntegrationsPanel() {
                 <p className="text-xs text-muted-foreground">Tài khoản: {item.maskedHint}</p>
               )}
               <p className="text-xs text-muted-foreground">
-                MVP placeholder — chưa kết nối API thật. Credentials được mã hóa trên server.
+                Cấu hình tham chiếu cục bộ (credentials mã hóa trên server) — hãy kết nối kênh thật
+                tại Tự động hóa, Đăng bài Fanpage, Email hoặc Quảng cáo.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => openConnect(item)}>

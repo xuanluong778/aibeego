@@ -17,18 +17,36 @@ const { RateLimitService } = require('./dist/common/services/rate-limit.service'
 const { signUploadPath } = require('./dist/common/uploads/upload-signed-url');
 const base = 'http://127.0.0.1:4000';
 const result = [];
-const runId = randomUUID().slice(0,8);
+const lab = process.env.LAB_REPORT === '1' ? require('./test-lab/events.cjs') : null;
+const runId = process.env.LAB_FIXTURE_ID || randomUUID().slice(0,8);
+let labCaseIndex = 0;
+const labTarget = Number(process.env.LAB_ONLY_CASE || 0);
 const password = 'Fixture-only-password-7!';
-async function check(name, fn) { await fn(); result.push({ name, status: 'PASS' }); console.log('PASS '+name); }
+async function check(name, fn) {
+  const number = ++labCaseIndex;
+  const preparing = labTarget && number < labTarget;
+  const execute = async () => {
+    lab?.emit({type:preparing?'setup-progress':'case-start',status:'RUNNING',id:lab.context.getStore(),title:(preparing?'Chuẩn bị điều kiện: ':'')+name,layer:'HTTP API + PostgreSQL/Redis thật trong sandbox',input:{fixtureId:runId,fixtureCode:fn.toString()}});
+    try { await fn(); result.push({name,status:'PASS'}); console.log('PASS '+name); lab?.emit({type:preparing?'setup-progress':'case-end',title:preparing?'Đã chuẩn bị điều kiện trước test':undefined,status:'PASS'}); }
+    catch(error) { lab?.emit({type:preparing?'error':'case-end',status:'FAILED',error:error.message}); throw error; }
+  };
+  if (lab) {
+    await lab.context.run((preparing?'PREP-':'API-')+String(number).padStart(3,'0'),execute);
+    if(labTarget===number){const done=new Error('Selected test finished');done.code='LAB_SELECTED_DONE';throw done;}
+    return;
+  }
+  return execute();
+}
 async function request(route, token, body, method = 'GET') {
   const headers = token ? { Authorization: 'Bearer '+token } : {};
   if (body && !(body instanceof FormData)) headers['Content-Type'] = 'application/json';
   const response = await fetch(base+route, { method, headers, body: body ? body instanceof FormData ? body : JSON.stringify(body) : undefined });
   const text = await response.text();
   let data; try { data=JSON.parse(text); } catch { data=text; }
-  return { status: response.status, data, headers: response.headers };
+  lab?.emit({type:'request',title:method+' '+route.split('?')[0],status:'OBSERVED',input:{method,path:route,authenticated:Boolean(token),body:body instanceof FormData?Object.fromEntries([...body.entries()].map(([k,v])=>[k,typeof v==='string'?v:{filename:v.name,bytes:v.size,type:v.type}])):body},actual:{status:response.status,body:data},expected:'Đối chiếu bằng các assertion tiếp theo; nhận HTTP thành công chưa có nghĩa test đạt'});
+  return { status: response.status, data, headers: response.headers, method, route };
 }
-function ok(response) { assert.ok(response.status >= 200 && response.status < 300, JSON.stringify({ status:response.status, message:response.data?.message })); }
+function ok(response) { assert.equal(response.status,response.method==='POST'?201:200,JSON.stringify({path:response.route,method:response.method,message:response.data?.message})); }
 async function login(email, secret = password) {
   const response = await request('/api/v1/auth/login', null, { email, password: secret }, 'POST'); ok(response);
   const cookie = response.headers.get('set-cookie') || '';
@@ -118,7 +136,7 @@ async function main() {
       request(`/api/v1/hrm/employees/${e.id}/account/reset-password`,auth.hr.access,{password:'Race-fixture-password-9!'},'POST'),
       request('/api/v1/auth/refresh',null,{refreshToken:session.refresh},'POST'),
     ]);
-    ok(reset);assert.ok([200,201,401].includes(refresh.status));
+    ok(reset);assert.ok([201,401].includes(refresh.status));
     assert.equal(await db.authSession.count({where:{userId:u.id,revokedAt:null}}),0);
     assert.equal((await request('/api/v1/auth/me',session.access)).status,401);
     if(refresh.data.accessToken)assert.equal((await request('/api/v1/auth/me',refresh.data.accessToken)).status,401);
@@ -128,7 +146,7 @@ async function main() {
       request(`/api/v1/admin/organizations/${a.id}/status`,auth.admin.access,{isActive:false,reason:'QA race only'},'PATCH'),
       request('/api/v1/auth/refresh',null,{refreshToken:auth.owner.refresh},'POST'),
     ]);
-    ok(locked);assert.ok([200,201,401].includes(refresh.status));
+    ok(locked);assert.ok([201,401].includes(refresh.status));
     assert.equal(await db.authSession.count({where:{organizationId:a.id,revokedAt:null}}),0);
     if(refresh.data.accessToken)assert.equal((await request('/api/v1/auth/me',refresh.data.accessToken)).status,401);
     ok(await request(`/api/v1/admin/organizations/${a.id}/status`,auth.admin.access,{isActive:true,reason:'QA race cleanup'},'PATCH'));
@@ -164,4 +182,4 @@ async function main() {
   fs.writeFileSync('/app/qa-integration-report.json',JSON.stringify({passed:result.length,results:result,fixtures:{slug,employeeId:employee.id,ownerEmail:owner.email,hrEmail:hr.email,browserDocumentId:browserDocument.data.id}},null,2));
   console.log(JSON.stringify({passed:result.length,failed:0,productionDataUsed:false}));
 }
-main().catch(error=>{console.error(error.stack);process.exitCode=1;}).finally(()=>db.$disconnect());
+main().catch(error=>{if(error.code!=='LAB_SELECTED_DONE'){console.error(error.stack);process.exitCode=1;}}).finally(()=>db.$disconnect());

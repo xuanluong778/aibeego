@@ -1,0 +1,41 @@
+{
+  "files": [
+    {
+      "path": "apps/api/src/chatbot-cskh/chatbot-cskh.service.ts",
+      "before": "cf1fbcb5cf4437fb8f5e9c9ee46907c86d4edad907661377d7ec36f46bd3f045",
+      "after": "6aaf934fb70cda96915983f1c06a7d3a294a5cf86bb2ce80fea8216e36300c41",
+      "taskHunks": 2
+    },
+    {
+      "path": "apps/worker/src/lib/messaging-campaign-helpers.ts",
+      "before": "2faf88141bd6e3930abbe021635c23cab214f43e8fe323c1d6be4159eb736e0e",
+      "after": "bf091deb50f3a13f5ba1d941fef8acda207e4f972e23b30b34e532821fd5ab3c",
+      "taskHunks": 2
+    },
+    {
+      "path": "apps/worker/src/processors/messaging-campaign-dispatch.ts",
+      "before": "d5b87dcffab11dd927d9378e186b474f2e134383d7c04a520a81f8e8050cbefe",
+      "after": "0c9a61a8c76b656250a81cb61fec0bf7f79237334f3edf9c3622f46a44543e43",
+      "taskHunks": 1
+    },
+    {
+      "path": "apps/web/src/providers/realtime-provider.tsx",
+      "before": "3ba7d60bf4622c9e7f67ecfa7a8023691c4524128108790691e532c75be28459",
+      "after": "914dd0b304777f97ab2560165d583431b1a3e0f8e980ae1ca8da5b831af5f80b",
+      "taskHunks": 5
+    },
+    {
+      "path": "apps/web/src/lib/realtime-query-invalidator.ts",
+      "before": null,
+      "after": "3cc7a9ceeeaf114ac7d4db09f952816112a18f7c49ceabfa1b92091c72a60981",
+      "taskHunks": null
+    }
+  ],
+  "uiChanged": [
+    "apps/web/src/providers/realtime-provider.tsx"
+  ],
+  "uiNew": [
+    "apps/web/src/lib/realtime-query-invalidator.ts"
+  ],
+  "schemaUnchanged": true
+}

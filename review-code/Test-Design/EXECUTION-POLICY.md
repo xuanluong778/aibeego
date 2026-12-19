@@ -1,6 +1,6 @@
 # Quy tắc phụ thuộc và cô lập kiểm thử
 
-Khởi tạo thiết kế: 03/12/2026; bổ sung ngày 10/12/2026. Áp dụng cho bộ FLOW-001–077. Đây là hợp đồng để viết/chạy test sau này, chưa phải runner thực thi ứng dụng. Dữ liệu biên/bảng quyết định ở [DESIGN-MATRICES](./DESIGN-MATRICES.md), flow thực hiện và tra cứu ở [TEST-CASE-FLOWS](../Flow/TEST-CASE-FLOWS.md).
+Khởi tạo thiết kế: 03/12/2026; bổ sung ngày 10/12 và 12/12/2026. Áp dụng cho bộ FLOW-001–086. Đây là hợp đồng để viết/chạy test sau này, chưa phải runner thực thi ứng dụng. Dữ liệu biên/bảng quyết định ở [DESIGN-MATRICES](./DESIGN-MATRICES.md), flow thực hiện và tra cứu ở [TEST-CASE-FLOWS](../Flow/TEST-CASE-FLOWS.md).
 
 ## 1. Hai loại phụ thuộc
 

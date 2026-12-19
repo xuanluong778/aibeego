@@ -93,6 +93,20 @@ export async function registerRepeatableJobs() {
     },
   );
 
+  // Customer 360 outbox — quét retry mọi event PENDING/FAILED mỗi 2 phút
+  const customer360SyncQueue = new Queue(QUEUE_NAMES.CUSTOMER_360_SYNC, {
+    connection,
+    prefix: queuePrefix,
+  });
+  await customer360SyncQueue.add(
+    'drain-pending',
+    { drain: true },
+    {
+      repeat: { pattern: '*/2 * * * *' },
+      jobId: 'customer-360-outbox-drain',
+    },
+  );
+
   console.log('[scheduler] Repeatable jobs registered');
 
   await Promise.all([
@@ -102,5 +116,6 @@ export async function registerRepeatableJobs() {
     autopilotOutcomeQueue.close(),
     emailPlanQueue.close(),
     zaloOaRefreshQueue.close(),
+    customer360SyncQueue.close(),
   ]);
 }

@@ -246,7 +246,7 @@ const DEFAULT_STAGE_META: Array<FunnelStageProposal> = [
   },
 ];
 
-/** Deterministic spa/beauty fallback when LLM unavailable */
+/** Deterministic multi-industry SME fallback when LLM unavailable */
 export function buildDefaultFunnelBlueprintDraft(
   prompt: string,
   overrides?: Partial<FunnelBlueprintDraft>,
@@ -255,8 +255,8 @@ export function buildDefaultFunnelBlueprintDraft(
   const base: FunnelBlueprintDraft = {
     name: `AI Funnel — ${trimmed}`,
     summary:
-      'Phễu chuẩn spa/beauty: tiếp nhận → liên hệ → đủ điều kiện → đặt lịch → xác nhận → đến → mua / mất lead.',
-    industryHint: 'spa',
+      'Phễu chuẩn cho doanh nghiệp SME: tiếp nhận → liên hệ → đủ điều kiện → đặt lịch / báo giá → xác nhận → hoàn tất → mua / mất lead.',
+    industryHint: 'sme',
     stages: DEFAULT_STAGE_META,
     flows: [
       {

@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { LeadPipelineStatus, MarketingFunnelEventType, Prisma } from '@marketingspa/database';
 import {
-  avgHoursBetween,
-  dropOffFromPrevious,
+  DEFAULT_SALES_REPORT_TIMEZONE,
   FUNNEL_SAAS_STAGES,
+  NON_CAUSALITY_NOTICE_VI,
+  REPORTING_CONTRACT_VERSION,
+  avgHoursBetween,
+  buildMetricCompletenessReport,
+  dropOffFromPrevious,
   pctRate,
   resolveAttributionTouch,
+  resolveSalesReportRange,
   type FunnelSaaSStageKey,
   type FunnelTouchModel,
 } from '@marketingspa/shared';
@@ -27,17 +32,22 @@ export class FunnelAnalyticsService {
 
   async getAnalytics(organizationId: string, query: FunnelAnalyticsQueryDto) {
     const touchModel: FunnelTouchModel = query.touchModel === 'first' ? 'first' : 'last';
-    const to = query.to ? new Date(query.to) : new Date();
-    to.setHours(23, 59, 59, 999);
-    const from = query.from
-      ? new Date(query.from)
-      : new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
-    from.setHours(0, 0, 0, 0);
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { salesReportTimezone: true },
+    });
+    const timeZone = org?.salesReportTimezone?.trim() || DEFAULT_SALES_REPORT_TIMEZONE;
+    const range =
+      query.from && query.to
+        ? resolveSalesReportRange({ preset: 'custom', from: query.from, to: query.to, timeZone })
+        : resolveSalesReportRange({ preset: '30d', timeZone });
+    const from = range.fromUtc;
+    const to = range.toUtc;
 
     const baseWhere = await this.buildLeadWhere(organizationId, query, from, to);
     const dateSlice = { gte: from, lte: to };
-    const fromDate = from.toISOString().slice(0, 10);
-    const toDate = to.toISOString().slice(0, 10);
+    const fromDate = range.fromDate;
+    const toDate = range.toDate;
 
     const [
       pipelineStats,
@@ -192,8 +202,16 @@ export class FunnelAnalyticsService {
 
     const revenue = attribution.totals.revenue;
     const spend = attribution.totals.spend;
+    const completeness =
+      attribution.completeness ?? buildMetricCompletenessReport({ totalRecords: totalLeads });
 
     return {
+      contractVersion: REPORTING_CONTRACT_VERSION,
+      timeZone,
+      causalClaimBlocked: true,
+      causalityNoticeVi: NON_CAUSALITY_NOTICE_VI,
+      completeness,
+      warnings: attribution.warnings ?? completeness.warnings,
       from: from.toISOString(),
       to: to.toISOString(),
       touchModel,

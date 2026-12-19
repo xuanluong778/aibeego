@@ -223,3 +223,18 @@ export class AutofillMarketingAutopilotDto {
   @IsString()
   segmentId?: string;
 }
+
+export class ApproveMarketingMissionDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(720)
+  ttlHours?: number;
+}
+
+export class RevokeMarketingMissionDto {
+  @IsOptional()
+  @IsString()
+  reason?: string;
+}

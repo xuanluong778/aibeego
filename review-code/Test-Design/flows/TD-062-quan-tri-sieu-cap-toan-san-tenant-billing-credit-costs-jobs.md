@@ -1,6 +1,6 @@
 # Test design FLOW-062: Quản trị Siêu cấp Toàn sàn (`Platform Admin`): Tenant, Billing, Credit Costs & Jobs
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -21,6 +21,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-062-003](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-003) | P0 | Gift/extend/upgrade idempotency | [TC-062-001](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-001) | Không ([]) |
 | [TC-062-004](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-004) | P1 | Retry job và trạng thái | [TC-062-001](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-001) | Không ([]) |
 | [TC-062-005](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-005) | P0 | Billing/credit costs nhạy cảm | [TC-062-001](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-001) | Không ([]) |
+| [TC-062-101](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-101) | P0 | Quà tặng Admin năm loại preview/confirm idempotent và giới hạn tháng | [TC-062-001](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-001) | Không ([]) |
+| [TC-062-102](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-102) | P0 | Cộng và thu hồi AI_CREDIT quà tặng không đụng credit khách đã mua | [TC-062-001](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-001) | Không ([]) |
 | [TC-062-900](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-062-001](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-001) | Không ([]) |
 
 <a id="tc-062-001"></a>
@@ -158,6 +160,66 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-062-101"></a>
+
+## TC-062-101 — Quà tặng Admin năm loại preview/confirm idempotent và giới hạn tháng
+
+- **Phụ thuộc nghiệp vụ**: [TC-062-001](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Super Admin, staff không quyền và org nhận quà PRO/VIP/QUOTA/EXTEND_DAYS ở mốc sát hạn mức tháng
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-CREDIT, FX-WORKSPACE, FX-WORK, FX-OUTBOX.
+- **Isolation**: `runId/workerId/TC-062-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: DT (Bảng quyết định), CONC (Tranh chấp đồng thời).
+- **Nguồn đối chiếu**: [packages/shared/src/admin-gifts.ts](../../../packages/shared/src/admin-gifts.ts), [packages/database/src/gift-credit.ts](../../../packages/database/src/gift-credit.ts), [packages/database/src/gift-entitlements.ts](../../../packages/database/src/gift-entitlements.ts), [apps/api/src/platform-admin/admin-gifts.service.ts](../../../apps/api/src/platform-admin/admin-gifts.service.ts), [apps/api/src/platform-admin/admin-gifts.controller.ts](../../../apps/api/src/platform-admin/admin-gifts.controller.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Preview, confirm hai lần cùng idempotencyKey và vượt cap tháng
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Chỉ Super Admin được cấp; không hạ gói trả phí đang dùng; idempotent theo key và chặn vượt cap tháng; UI popup đóng đúng nút X
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-062-102"></a>
+
+## TC-062-102 — Cộng và thu hồi AI_CREDIT quà tặng không đụng credit khách đã mua
+
+- **Phụ thuộc nghiệp vụ**: [TC-062-001](../flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md#tc-062-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Ví có cả credit mua trước đó và phần AI_CREDIT quà tặng theo tháng/chu kỳ
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-HRM, FX-CREDIT, FX-WORKSPACE, FX-WORK, FX-OUTBOX.
+- **Isolation**: `runId/workerId/TC-062-102/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [packages/shared/src/admin-gifts.ts](../../../packages/shared/src/admin-gifts.ts), [packages/database/src/gift-credit.ts](../../../packages/database/src/gift-credit.ts), [packages/database/src/gift-entitlements.ts](../../../packages/database/src/gift-entitlements.ts), [apps/api/src/platform-admin/admin-gifts.service.ts](../../../apps/api/src/platform-admin/admin-gifts.service.ts), [apps/api/src/platform-admin/admin-gifts.controller.ts](../../../apps/api/src/platform-admin/admin-gifts.controller.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Cấp credit quà, cho qua biên hết hạn kỳ rồi revoke qua API
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Hết hạn hoặc thu hồi chỉ trừ phần credit quà còn lại theo ledger; phần purchasedCredit giữ nguyên vẹn; audit lưu đầy đủ lý do rollback
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-062-900"></a>
 
 ## TC-062-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -198,6 +260,10 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-b934dd6d960a` | `POST /api/v1/admin/billing/orders/review` | [apps/api/src/billing/billing.controller.ts](../../../apps/api/src/billing/billing.controller.ts) (dòng 179) |
 | `OP-532fb25cbf61` | `GET /api/v1/admin/billing/trial-settings` | [apps/api/src/billing/billing.controller.ts](../../../apps/api/src/billing/billing.controller.ts) (dòng 195) |
 | `OP-6e5e3859862e` | `POST /api/v1/admin/billing/trial-settings` | [apps/api/src/billing/billing.controller.ts](../../../apps/api/src/billing/billing.controller.ts) (dòng 201) |
+| `OP-08c7f6884378` | `GET /api/v1/admin/organizations/:organizationId/gifts` | [apps/api/src/platform-admin/admin-gifts.controller.ts](../../../apps/api/src/platform-admin/admin-gifts.controller.ts) (dòng 12) |
+| `OP-bef1720e5115` | `POST /api/v1/admin/organizations/:organizationId/gifts/preview` | [apps/api/src/platform-admin/admin-gifts.controller.ts](../../../apps/api/src/platform-admin/admin-gifts.controller.ts) (dòng 15) |
+| `OP-37efa2c0a1cc` | `POST /api/v1/admin/organizations/:organizationId/gifts/confirm` | [apps/api/src/platform-admin/admin-gifts.controller.ts](../../../apps/api/src/platform-admin/admin-gifts.controller.ts) (dòng 24) |
+| `OP-19a43a143d88` | `POST /api/v1/admin/organizations/:organizationId/gifts/:giftId/revoke` | [apps/api/src/platform-admin/admin-gifts.controller.ts](../../../apps/api/src/platform-admin/admin-gifts.controller.ts) (dòng 33) |
 | `OP-8eb8c95e4bc2` | `GET /api/v1/admin/credit-costs` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../../apps/api/src/platform-admin/credit-costs-admin.controller.ts) (dòng 15) |
 | `OP-940bb334effe` | `PATCH /api/v1/admin/credit-costs/:featureCode` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../../apps/api/src/platform-admin/credit-costs-admin.controller.ts) (dòng 20) |
 | `OP-7da3a8b4dcf8` | `GET /api/v1/admin/overview` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../../apps/api/src/platform-admin/platform-admin.controller.ts) (dòng 39) |

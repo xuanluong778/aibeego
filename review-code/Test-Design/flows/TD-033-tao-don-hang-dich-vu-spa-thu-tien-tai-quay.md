@@ -1,6 +1,6 @@
 # Test design FLOW-033: Tạo Đơn hàng Dịch vụ Spa & Thu tiền tại Quầy (Service Orders)
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-033-003](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-003) | P0 | Hủy đơn đã thu tiền | [TC-033-001](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-001) | Không ([]) |
 | [TC-033-004](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-004) | P0 | Sai tiền/quyền/tenant | [TC-033-001](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-001) | Không ([]) |
 | [TC-033-005](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-005) | P1 | Payment reference lặp | [TC-033-001](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-001) | Không ([]) |
+| [TC-033-101](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-101) | P0 | Chuẩn hóa sự kiện giao dịch tách khách hàng và billing nền tảng | [TC-033-001](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-001) | Không ([]) |
 | [TC-033-900](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-033-001](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-001) | Không ([]) |
 
 <a id="tc-033-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-033-101"></a>
+
+## TC-033-101 — Chuẩn hóa sự kiện giao dịch tách khách hàng và billing nền tảng
+
+- **Phụ thuộc nghiệp vụ**: [TC-033-001](../flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md#tc-033-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Đơn Order nhiều lần thu-hoàn, SalesOrder COD chưa thu/đã thu, PaymentOrder/CreditTransaction Aibeego
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-CATALOG, FX-CRM, FX-SERVICE-ORDER.
+- **Isolation**: `runId/workerId/TC-033-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: EP (Phân vùng tương đương), RECON (Đối soát số liệu bằng oracle độc lập).
+- **Nguồn đối chiếu**: [packages/shared/src/transaction-events.ts](../../../packages/shared/src/transaction-events.ts), [apps/api/src/finance/transaction-events.service.ts](../../../apps/api/src/finance/transaction-events.service.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Chuẩn hóa sự kiện và truy vấn danh sách mặc định theo org
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Bảo toàn nguyên sổ tiền khi nhiều thanh toán/hoàn; loại hoàn toàn billing Aibeego khỏi giao dịch khách; cross-tenant 404; persist snapshot idempotent
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-033-900"></a>
 
 ## TC-033-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,12 +222,15 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-075adb577191` | `GET /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 48) |
-| `OP-749eb6092557` | `POST /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 55) |
-| `OP-6fe00b38636a` | `POST /api/v1/finance/orders/:id/cancel` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 62) |
-| `OP-f2f803dee66d` | `GET /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 69) |
-| `OP-522625d220a9` | `POST /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 76) |
-| `OP-60320b6aa361` | `POST /api/v1/finance/payments/:id/refund` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 83) |
+| `OP-075adb577191` | `GET /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 57) |
+| `OP-749eb6092557` | `POST /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 64) |
+| `OP-6fe00b38636a` | `POST /api/v1/finance/orders/:id/cancel` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 71) |
+| `OP-f2f803dee66d` | `GET /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 78) |
+| `OP-522625d220a9` | `POST /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 85) |
+| `OP-60320b6aa361` | `POST /api/v1/finance/payments/:id/refund` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 92) |
+| `OP-06a6c6ddf151` | `GET /api/v1/finance/transaction-events/contract` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 132) |
+| `OP-efeee8aa76cd` | `GET /api/v1/finance/transaction-events` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 140) |
+| `OP-671ca04ce61d` | `POST /api/v1/finance/transaction-events/normalize` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 151) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

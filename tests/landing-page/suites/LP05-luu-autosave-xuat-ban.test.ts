@@ -16,6 +16,7 @@ import {
 import { autosave, getPage, newPage, newSavedPage, publicGet, publish, revisionOf, useCleanup } from '../support/lp';
 import { as, pub } from '../support/api';
 import { makeSpec } from '../fixtures/specs';
+import { uniqSlug } from '../fixtures/run';
 import {
   decideDraftRecovery, readLocalLandingDraft, writeLocalLandingDraft, clearLocalLandingDraft,
 } from '../../../apps/web/src/components/landing-pages/landing-page-draft-recovery';
@@ -255,7 +256,25 @@ suite("LP05-S04", "Mất mạng và khôi phục bản nháp cục bộ", () => 
   });
   todo("LP05-S04-TC003", "Chọn khôi phục bản máy", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP05-S04-TC004", "recover-draft khi base khớp", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
-  todo("LP05-S04-TC005", "recover-draft không bao giờ ghi bản đã xuất bản", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP05-S04-TC005", "recover-draft không bao giờ ghi bản đã xuất bản (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newSavedPage(c, 'PUB-GOC');
+  assert.ok((await publish(c, page.id, 1)).status < 300);
+  await autosave(c, page.id, { spec: makeSpec({ headline: 'DRAFT-MỚI' }), base: 1, revision: 2, requestId: 'rec-2' });
+  const r = await c.post(`/landing-pages/${page.id}/recover-draft`, {
+    draftSpec: makeSpec({ headline: 'KHÔI-PHỤC-NHÁP' }),
+    baseRevision: 0,
+    clientRevision: 1,
+    requestId: 'recover-never-pub',
+  });
+  assert.ok(r.status < 300, `recover-draft phải thành công, nhận ${r.status}`);
+  assert.equal(r.body.recovered, true);
+  assert.equal(((await getPage(c, page.id)).draftSpec.blocks[0] as any).headline, 'KHÔI-PHỤC-NHÁP');
+  const live = await publicGet(page.slug);
+  assert.equal(live.status, 200);
+  assert.equal(JSON.stringify(live.body).includes('PUB-GOC'), true, 'bản đã xuất bản phải giữ nguyên');
+  assert.equal(JSON.stringify(live.body).includes('KHÔI-PHỤC-NHÁP'), false);
+  });
   tc("LP05-S04-TC006", "Nháp cục bộ đã được server xác nhận thì bị xóa (logic)", { prio: 'P1', layer: 'unit' }, async () => {
   const same = makeSpec({ headline: 'DA-DUOC-XAC-NHAN' }) as any;
   const local = { pageId: 'p1', spec: same, baseRevision: 3, clientRevision: 4, savedAt: '2026-11-11T10:00:00Z' };
@@ -329,7 +348,22 @@ suite("LP05-S05", "Xuất bản", () => {
   assert.equal(publishRevisionAllowed(0, 0), 'ok');
   assert.equal(publishRevisionAllowed(4.9 as number, 4), 'ok', 'làm tròn xuống');
   });
-  todo("LP05-S05-TC008", "Nội dung xuất bản sao chép từ bản nháp đã làm sạch", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP05-S05-TC008", "Nội dung xuất bản sao chép từ bản nháp đã làm sạch (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newPage(c);
+  const dirty = makeSpec({ headline: 'CLEAN <script>alert(1)</script> HERO' });
+  (dirty.blocks[0] as any).ctaUrl = 'javascript:alert(1)';
+  (dirty as any).meta = { clientRevision: 1, lastAutosaveRequestId: 'secret-req', lastAutosaveRequestHash: 'secret-hash' };
+  const saved = await autosave(c, page.id, { spec: dirty, base: 0, revision: 1, requestId: 'clean-save-1' });
+  assert.equal(saved.body.rejected, false);
+  const pubRes = await publish(c, page.id, 1);
+  assert.ok(pubRes.status < 300);
+  const live = await publicGet(page.slug);
+  const json = JSON.stringify(live.body);
+  assert.equal(json.includes('javascript:alert'), false, 'URL nguy hiểm phải bị loại');
+  assert.equal(json.includes('lastAutosaveRequestHash'), false, 'không lộ hash nội bộ');
+  assert.equal(json.includes('lastAutosaveRequestId'), false, 'không lộ requestId nội bộ');
+  });
   todo("LP05-S05-TC009", "Spec không hợp lệ không xuất bản được", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP05-S05-TC010", "Xuất bản tạo phiên bản và ghi chú", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   tc("LP05-S05-TC011", "Ghi chú xuất bản 501 ký tự (HTTP)", { prio: 'P2', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
@@ -351,8 +385,46 @@ suite("LP05-S05", "Xuất bản", () => {
   assert.equal(JSON.stringify((await publicGet(page.slug)).body).includes('V2'), true);
   });
   todo("LP05-S05-TC013", "Xuất bản trang đã lưu trữ", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
-  todo("LP05-S05-TC014", "Xuất bản trang tạm sửa mẫu (LP09)", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP05-S05-TC014", "Xuất bản trang tạm sửa mẫu (LP09) (HTTP)", { prio: 'P0', layer: 'api', accounts: ['SUPER_ADMIN'] }, async () => {
+  const admin = await as('SUPER_ADMIN');
+  const list = await admin.get('/landing-pages/templates', { query: { includeSystem: true } });
+  const items = Array.isArray(list.body) ? list.body : list.body.items;
+  const tplSlug = items[0].slug as string;
+  const session = await admin.post(`/landing-pages/templates/${tplSlug}/edit-session`, {});
+  assert.ok(session.status < 300);
+  const r = await admin.post(`/landing-pages/${session.body.pageId}/publish`, {});
+  assert.equal(r.status, 400, 'xuất bản trang tạm sửa mẫu bằng API thường phải bị chặn');
+  assert.match(JSON.stringify(r.body), /phiên sửa mẫu gốc/);
+  });
   todo("LP05-S05-TC015", "Lỗi xuất bản giữ nguyên bản công khai", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP05-S05-TC016", "Xuất bản chọn subdomain nền tảng và quay lại path (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newSavedPage(c, 'SUBDOMAIN-SWITCH');
+  const opts = await c.get(`/landing-pages/${page.id}/publication-options`);
+  assert.equal(opts.status, 200);
+  const label = uniqSlug('lpsub').slice(0, 32);
+  if (!opts.body?.enabled) {
+    const blocked = await c.post(`/landing-pages/${page.id}/publish`, {
+      clientRevision: 1,
+      publicationTarget: 'subdomain',
+      subdomainSlug: label,
+    });
+    assert.equal(blocked.status, 400, 'khi subdomain nền tảng chưa bật phải từ chối 400');
+    return;
+  }
+  const pubSub = await c.post(`/landing-pages/${page.id}/publish`, {
+    clientRevision: 1,
+    publicationTarget: 'subdomain',
+    subdomainSlug: label,
+  });
+  assert.ok(pubSub.status < 300, `publish subdomain phải thành công, nhận ${pubSub.status}`);
+  const pubPath = await c.post(`/landing-pages/${page.id}/publish`, {
+    clientRevision: 1,
+    publicationTarget: 'path',
+  });
+  assert.ok(pubPath.status < 300, `quay lại path phải thành công, nhận ${pubPath.status}`);
+  });
+  todo("LP05-S05-TC017", "Xuất bản kiểm tra hạn mức số trang của gói cước", { prio: 'P1', why: "cần stack API+DB test với dữ liệu gói cước; chưa viết code" });
 });
 
 suite("LP05-S06", "Hủy xuất bản và cache trang công khai", () => {
@@ -370,7 +442,7 @@ suite("LP05-S06", "Hủy xuất bản và cache trang công khai", () => {
   todo("LP05-S06-TC003", "Cache công khai sau khi gỡ qua API (LP05-F5)", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP05-S06-TC004", "Gỡ xuất bản một trang chưa xuất bản", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP05-S06-TC005", "Gỡ xuất bản trang đã lưu trữ", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
-  todo("LP05-S06-TC006", "Làm mới cache với slug sai", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  todo("LP05-S06-TC006", "Làm mới cache với scope sai hoặc thiếu Bearer (LP05-F5)", { prio: 'P2', why: "cần stack Web+API test; chưa viết code" });
   tc("LP05-S06-TC007", "Xuất bản lại sau khi gỡ (HTTP)", { prio: 'P1', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
   const c = await as('ORG_A_OWNER');
   const page = await newSavedPage(c, 'REPUB');
@@ -379,6 +451,38 @@ suite("LP05-S06", "Hủy xuất bản và cache trang công khai", () => {
   const r = await publish(c, page.id, 1);
   assert.ok(r.status < 300);
   assert.equal((await publicGet(page.slug)).status, 200);
+  });
+  tc("LP05-S06-TC008", "Xóa trang đã xuất bản cấp cacheRetryToken theo tổ chức (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER', 'ORG_B_OWNER'] }, async () => {
+  const a = await as('ORG_A_OWNER');
+  const b = await as('ORG_B_OWNER');
+  const page = await newSavedPage(a, 'DEL-CACHE-TOKEN');
+  assert.ok((await publish(a, page.id, 1)).status < 300);
+  const del = await a.post(`/landing-pages/${page.id}/delete`);
+  assert.ok(del.status < 300);
+  assert.equal(del.body.success, true);
+  assert.equal(typeof del.body.cacheRetryToken, 'string');
+  const crossOrg = await b.post('/landing-pages/actions/retry-public-cache', { cacheRetryToken: del.body.cacheRetryToken });
+  assert.equal(crossOrg.status, 403, 'tổ chức khác không được dùng cacheRetryToken');
+  const sameOrg = await a.post('/landing-pages/actions/retry-public-cache', { cacheRetryToken: del.body.cacheRetryToken });
+  assert.ok(sameOrg.status < 300, 'đúng tổ chức được phép retry cache');
+  assert.equal(sameOrg.body.pageId, page.id);
+  });
+  tc("LP05-S06-TC009", "Xóa hàng loạt trang đang xuất bản trả danh sách cacheRetryToken (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const a = await as('ORG_A_OWNER');
+  const p1 = await newSavedPage(a, 'BULK-DEL-1');
+  const p2 = await newSavedPage(a, 'BULK-DEL-2');
+  assert.ok((await publish(a, p1.id, 1)).status < 300);
+  assert.ok((await publish(a, p2.id, 1)).status < 300);
+  const res = await a.post('/landing-pages/bulk-delete', { ids: [p1.id, p2.id] });
+  assert.ok(res.status < 300);
+  assert.equal(res.body.deletedCount, 2);
+  assert.equal(Array.isArray(res.body.publicCacheRefreshes), true);
+  assert.equal(res.body.publicCacheRefreshes.length, 2);
+  for (const item of res.body.publicCacheRefreshes) {
+    assert.equal(typeof item.cacheRetryToken, 'string');
+  }
+  assert.equal((await publicGet(p1.slug)).status, 404);
+  assert.equal((await publicGet(p2.slug)).status, 404);
   });
 });
 
@@ -395,9 +499,50 @@ suite("LP05-S07", "Lịch sử phiên bản và khôi phục", () => {
   });
   todo("LP05-S07-TC002", "Phân loại kind theo ghi chú", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP05-S07-TC003", "Đọc một phiên bản", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
-  todo("LP05-S07-TC004", "Khôi phục phiên bản cũ", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
-  todo("LP05-S07-TC005", "Khôi phục không đổi bản đã xuất bản", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
-  todo("LP05-S07-TC006", "Revision sau khôi phục đơn điệu", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP05-S07-TC004", "Khôi phục phiên bản cũ (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newSavedPage(c, 'VER-1');
+  assert.ok((await publish(c, page.id, 1, 'ban-v1')).status < 300);
+  await autosave(c, page.id, { spec: makeSpec({ headline: 'VER-2' }), base: 1, revision: 2, requestId: 'ver-2' });
+  const versions = await c.get(`/landing-pages/${page.id}/versions`);
+  const list = Array.isArray(versions.body) ? versions.body : (versions.body?.versions ?? versions.body?.items ?? []);
+  const v1 = list.find((v: any) => v.note === 'ban-v1') ?? list[list.length - 1];
+  const r = await c.post(`/landing-pages/${page.id}/versions/${v1.version}/restore`, {});
+  assert.ok(r.status < 300);
+  const after = await getPage(c, page.id);
+  assert.equal((after.draftSpec.blocks[0] as any).headline, 'VER-1');
+  });
+  tc("LP05-S07-TC005", "Khôi phục không đổi bản đã xuất bản (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newSavedPage(c, 'LIVE-V1');
+  assert.ok((await publish(c, page.id, 1, 'live-v1')).status < 300);
+  await autosave(c, page.id, { spec: makeSpec({ headline: 'LIVE-V2' }), base: 1, revision: 2, requestId: 'live-2' });
+  assert.ok((await publish(c, page.id, 2, 'live-v2')).status < 300);
+  const list = (await c.get(`/landing-pages/${page.id}/versions`)).body;
+  const arr = Array.isArray(list) ? list : (list?.versions ?? list?.items ?? []);
+  const v1 = arr.find((v: any) => v.note === 'live-v1');
+  assert.ok(v1);
+  assert.ok((await c.post(`/landing-pages/${page.id}/versions/${v1.version}/restore`, {})).status < 300);
+  assert.equal(((await getPage(c, page.id)).draftSpec.blocks[0] as any).headline, 'LIVE-V1');
+  const live = await publicGet(page.slug);
+  assert.equal(JSON.stringify(live.body).includes('LIVE-V2'), true, 'bản công khai phải vẫn là LIVE-V2');
+  });
+  tc("LP05-S07-TC006", "Revision sau khôi phục đơn điệu (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newSavedPage(c, 'MONO-1');
+  assert.ok((await publish(c, page.id, 1, 'mono-v1')).status < 300);
+  await autosave(c, page.id, { spec: makeSpec({ headline: 'MONO-2' }), base: 1, revision: 2, requestId: 'mono-2' });
+  await autosave(c, page.id, { spec: makeSpec({ headline: 'MONO-3' }), base: 2, revision: 3, requestId: 'mono-3' });
+  const list = (await c.get(`/landing-pages/${page.id}/versions`)).body;
+  const arr = Array.isArray(list) ? list : (list?.versions ?? list?.items ?? []);
+  const v1 = arr.find((v: any) => v.note === 'mono-v1');
+  const restored = await c.post(`/landing-pages/${page.id}/versions/${v1.version}/restore`, {});
+  assert.ok(restored.status < 300);
+  const newRev = revisionOf(await getPage(c, page.id));
+  assert.ok(newRev > 3, `revision sau khôi phục phải > 3, nhận ${newRev}`);
+  const nextSave = await autosave(c, page.id, { spec: makeSpec({ headline: 'MONO-4' }), base: newRev, revision: newRev + 1, requestId: 'mono-4' });
+  assert.equal(nextSave.body.rejected, false);
+  });
   todo("LP05-S07-TC007", "Ghi chú tùy chọn khi khôi phục", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   tc("LP05-S07-TC008", "Khôi phục phiên bản không tồn tại hoặc của trang khác (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
   const c = await as('ORG_A_OWNER');

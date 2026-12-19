@@ -26,8 +26,22 @@ import {
   renderTemplate,
   TEMPLATE_VARIABLES,
 } from './template-renderer.util';
-import { previewTemplateContent } from '@marketingspa/shared';
-import type { PreviewMessageTemplateDto } from './dto/automation.dto';
+import {
+  buildDefaultQuoteFollowUpWorkflowDraft,
+  evaluateQuoteFollowUpReadiness,
+  getQuoteFollowUpContractSpec,
+  normalizeQuoteFollowUpConfig,
+  previewTemplateContent,
+  QUOTE_FOLLOWUP_SCENARIO_CODE,
+  type QuoteEventFact,
+  type QuoteFollowUpCustomerFacts,
+  type QuoteFollowUpScenarioConfig,
+} from '@marketingspa/shared';
+import type {
+  CreateQuoteFollowUpDraftDto,
+  EvaluateQuoteFollowUpPreviewDto,
+  PreviewMessageTemplateDto,
+} from './dto/automation.dto';
 
 @Injectable()
 export class AutomationService {
@@ -40,6 +54,79 @@ export class AutomationService {
 
   getVariableCatalog() {
     return TEMPLATE_VARIABLES;
+  }
+
+  getQuoteFollowUpContract() {
+    return getQuoteFollowUpContractSpec();
+  }
+
+  evaluateQuoteFollowUpPreview(dto: EvaluateQuoteFollowUpPreviewDto) {
+    const config = normalizeQuoteFollowUpConfig(dto.config);
+    return evaluateQuoteFollowUpReadiness({
+      config,
+      quote: dto.quote as unknown as QuoteEventFact,
+      facts: dto.facts as unknown as QuoteFollowUpCustomerFacts,
+      now: dto.now,
+    });
+  }
+
+  async createQuoteFollowUpDraftFlow(
+    organizationId: string,
+    dto: CreateQuoteFollowUpDraftDto,
+    userId?: string,
+  ) {
+    if (dto.messageTemplateId) {
+      await this.ensureTemplate(organizationId, dto.messageTemplateId);
+    }
+    const draft = buildDefaultQuoteFollowUpWorkflowDraft({
+      name: dto.name,
+      funnelId: dto.funnelId,
+      messageTemplateId: dto.messageTemplateId,
+      config: dto.config as Partial<QuoteFollowUpScenarioConfig>,
+    });
+
+    const flow = await new PlanPolicy(this.prisma).resource(
+      organizationId,
+      'flows',
+      (tx) => tx.automationFlow.count({ where: { organizationId } }),
+      (tx) =>
+        tx.automationFlow.create({
+          data: {
+            organizationId,
+            funnelId: draft.funnelId,
+            name: draft.name,
+            triggerType: draft.triggerType,
+            messageTemplateId: draft.messageTemplateId,
+            channel: draft.channel,
+            delayMinutes: draft.delayMinutes,
+            triggerConfig: draft.triggerConfig as unknown as Prisma.InputJsonValue,
+            actions: draft.actions as Prisma.InputJsonValue,
+            isActive: false,
+            isPaused: false,
+            quietHoursStart: draft.quietHoursStart,
+            quietHoursEnd: draft.quietHoursEnd,
+            maxSendsPerDay: draft.maxSendsPerDay,
+            cooldownMinutes: draft.cooldownMinutes,
+          },
+          include: { messageTemplate: true },
+        }),
+    );
+
+    await this.audit.log({
+      organizationId,
+      userId,
+      action: 'QUOTE_FOLLOWUP_FLOW_DRAFT_CREATED',
+      entityType: 'AUTOMATION_FLOW',
+      entityId: flow.id,
+      metadata: redactForAudit({
+        scenario: QUOTE_FOLLOWUP_SCENARIO_CODE,
+        waitMinutes: draft.delayMinutes,
+        channel: draft.channel,
+        isActive: flow.isActive,
+      }) as Prisma.InputJsonValue,
+    });
+
+    return flow;
   }
 
   async listTemplates(organizationId: string, query: TemplateQueryDto) {
@@ -185,9 +272,49 @@ export class AutomationService {
     if (dto.messageTemplateId) {
       await this.ensureTemplate(organizationId, dto.messageTemplateId);
     }
-    const isActive = dto.isActive !== undefined ? dto.isActive : canApprove;
+
+    const rawCfg = (dto.triggerConfig ?? {}) as Record<string, unknown>;
+    const isQuoteScenario =
+      dto.triggerType === 'NO_REPLY' &&
+      (rawCfg.scenario === QUOTE_FOLLOWUP_SCENARIO_CODE || Boolean(rawCfg.quoteFollowUp));
+
+    // Kịch bản hỏi giá mặc định tạo ở trạng thái bản nháp chờ duyệt (isActive = false)
+    const isActive = isQuoteScenario
+      ? dto.isActive === true && canApprove
+      : dto.isActive !== undefined
+        ? dto.isActive
+        : canApprove;
     if (isActive && !canApprove) {
       throw new BadRequestException('Cần quyền automation.campaign.approve để kích hoạt flow');
+    }
+
+    let normalizedTriggerConfig = rawCfg;
+    let delayMinutes = dto.delayMinutes ?? 0;
+    let quietHoursStart = dto.quietHoursStart;
+    let quietHoursEnd = dto.quietHoursEnd;
+    let maxSendsPerDay = dto.maxSendsPerDay;
+    let cooldownMinutes = dto.cooldownMinutes ?? 0;
+
+    if (isQuoteScenario) {
+      const qf = normalizeQuoteFollowUpConfig({
+        ...(rawCfg.quoteFollowUp && typeof rawCfg.quoteFollowUp === 'object'
+          ? (rawCfg.quoteFollowUp as Record<string, unknown>)
+          : {}),
+        ...(dto.delayMinutes !== undefined ? { waitMinutes: dto.delayMinutes } : {}),
+        ...(dto.quietHoursStart !== undefined ? { quietHoursStart: dto.quietHoursStart } : {}),
+        ...(dto.quietHoursEnd !== undefined ? { quietHoursEnd: dto.quietHoursEnd } : {}),
+      });
+      normalizedTriggerConfig = {
+        ...rawCfg,
+        scenario: QUOTE_FOLLOWUP_SCENARIO_CODE,
+        quoteFollowUp: qf,
+        ...(isActive ? { activatedAt: new Date().toISOString() } : {}),
+      };
+      delayMinutes = qf.waitMinutes;
+      quietHoursStart = qf.quietHoursStart ?? undefined;
+      quietHoursEnd = qf.quietHoursEnd ?? undefined;
+      maxSendsPerDay = maxSendsPerDay ?? qf.contactLimits.maxSendsPerDay;
+      cooldownMinutes = dto.cooldownMinutes ?? qf.contactLimits.cooldownMinutes;
     }
 
     const flow = await new PlanPolicy(this.prisma).resource(
@@ -203,15 +330,15 @@ export class AutomationService {
             triggerType: dto.triggerType,
             messageTemplateId: dto.messageTemplateId,
             channel: dto.channel,
-            delayMinutes: dto.delayMinutes ?? 0,
-            triggerConfig: (dto.triggerConfig ?? {}) as Prisma.InputJsonValue,
+            delayMinutes,
+            triggerConfig: normalizedTriggerConfig as Prisma.InputJsonValue,
             actions: (dto.actions ?? []) as Prisma.InputJsonValue,
             isActive,
             isPaused: dto.isPaused ?? false,
-            quietHoursStart: dto.quietHoursStart,
-            quietHoursEnd: dto.quietHoursEnd,
-            maxSendsPerDay: dto.maxSendsPerDay,
-            cooldownMinutes: dto.cooldownMinutes ?? 0,
+            quietHoursStart,
+            quietHoursEnd,
+            maxSendsPerDay,
+            cooldownMinutes,
           },
           include: { messageTemplate: true },
         }),
@@ -272,10 +399,30 @@ export class AutomationService {
   }
 
   async approveFlow(organizationId: string, id: string, userId?: string) {
-    await this.ensureFlow(organizationId, id);
+    const existing = await this.ensureFlow(organizationId, id);
+    const existingCfg =
+      existing.triggerConfig &&
+      typeof existing.triggerConfig === 'object' &&
+      !Array.isArray(existing.triggerConfig)
+        ? (existing.triggerConfig as Record<string, unknown>)
+        : {};
+    const isQuoteScenario =
+      existing.triggerType === 'NO_REPLY' &&
+      (existingCfg.scenario === QUOTE_FOLLOWUP_SCENARIO_CODE || Boolean(existingCfg.quoteFollowUp));
+
     const flow = await this.prisma.automationFlow.update({
       where: { id },
-      data: { isActive: true },
+      data: {
+        isActive: true,
+        ...(isQuoteScenario
+          ? {
+              triggerConfig: {
+                ...existingCfg,
+                activatedAt: existingCfg.activatedAt ?? new Date().toISOString(),
+              } as unknown as Prisma.InputJsonValue,
+            }
+          : {}),
+      },
       include: { messageTemplate: true },
     });
     await this.audit.log({

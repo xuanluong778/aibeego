@@ -40,7 +40,7 @@ export default function CustomerDetailPage() {
   if (isError) return <ErrorState onRetry={refetch} />;
   if (!data) return <EmptyState title={t('customers.notFound')} />;
 
-  const { customer, leads, appointments, orders, consultationNotes } = data;
+  const { customer, leads = [], appointments = [], orders = [], consultationNotes = [] } = data;
   const leadSources = leadSourcesData?.items ?? [];
   const branchList = Array.isArray(branches) ? branches : [];
 

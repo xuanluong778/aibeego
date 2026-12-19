@@ -1,0 +1,45 @@
+/* Editor controls own both ink and surface; page/template colors never apply here. */
+:root body button[aria-pressed]:is([data-lp-section-visibility-mode], [data-lp-text-box-visibility-mode]) {
+  background: var(--ui-field, #153d32) !important;
+  border-color: var(--ui-border, #436658) !important;
+  color: var(--ui-text, #f2f7f3) !important;
+  -webkit-text-fill-color: currentColor !important;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:root body button[aria-pressed]:is([data-lp-section-visibility-mode], [data-lp-text-box-visibility-mode])[aria-pressed='true'] {
+  background: #eff6ff !important;
+  border-color: #075985 !important;
+  color: #075985 !important;
+}
+:root body button[aria-pressed]:is([data-lp-section-visibility-mode], [data-lp-text-box-visibility-mode]) :is(svg, span) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root body button[aria-pressed]:is([data-lp-section-visibility-mode], [data-lp-text-box-visibility-mode]):focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Each inspector has one vertical scroller. Nested controls must fit its width. */
+[data-lp-inspector] {
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+  overflow-x: hidden;
+}
+:is([data-lp-inspector-scroll], [data-lp-text-box-dock], [data-lp-section-settings]) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+}
+[data-lp-inspector-scroll] :where(div, section, fieldset, label) {
+  min-width: 0;
+}
+[data-lp-inspector-scroll] :is(input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+[data-lp-inspector-scroll] :is([class~='overflow-auto'], [class~='overflow-y-auto'], [class~='overflow-x-auto']) {
+  overflow-x: hidden;
+}

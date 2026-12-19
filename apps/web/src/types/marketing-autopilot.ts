@@ -154,6 +154,89 @@ export interface MarketingAutopilotProject {
   mission?: MarketingMission | null;
 }
 
+export interface MarketingAutopilotApprovalPackageView {
+  version: number;
+  outboundActivatedOnCreate: boolean;
+  goal: { primaryGoal: string; productName: string; kpi: string };
+  audienceTargeting: {
+    include: { targetProfile: string; targetArea: string };
+    exclude: string[];
+  };
+  content: {
+    totalCount: number;
+    autoPostCount: number;
+    teleprompterCount: number;
+    adsCopyCount: number;
+    fanpageTarget: { id?: string; pageId: string; pageName: string } | null;
+  };
+  funnel: { stages: string[]; funnelAssetId: string | null; livePublishSupported: boolean };
+  schedule: {
+    timezone: string;
+    plannedPublishAt: string | null;
+    plannedCampaignStartAt: string | null;
+    quietHours: { start: string | null; end: string | null };
+  };
+  channelReadiness: Array<{
+    channel: string;
+    status: 'READY_DRAFT' | 'MISSING_CONNECTION' | 'UNSUPPORTED' | 'DRAFT_ONLY';
+    detail: string;
+  }>;
+  costBreakdown: {
+    currency: 'VND';
+    allEstimated: boolean;
+    aiCost: { amountVnd: number; creditsEstimated: number; isEstimated: boolean; note: string };
+    messagingCost: {
+      amountVnd: number;
+      estimatedRecipients: number;
+      channelUnitCostVnd: number;
+      isEstimated: boolean;
+      note: string;
+    };
+    adsCost: {
+      amountVnd: number;
+      monthlyBudgetVnd: number;
+      dailyBudgetVnd: number;
+      isEstimated: boolean;
+      note: string;
+    };
+    totalEstimatedCostVnd: number;
+  };
+  stopConditions: {
+    maxDailyAdSpend: number | null;
+    maxCampaignBudget: number | null;
+    stopLossCpl: number | null;
+    stopLossCpa: number | null;
+    emergencyStop: boolean;
+    outboundStops: string[];
+  };
+  capacityCheck: {
+    inventory: {
+      checked: boolean;
+      status: 'SUFFICIENT' | 'LOW_STOCK' | 'OUT_OF_STOCK' | 'NO_DATA';
+      matchedProductName?: string | null;
+      stockQty?: number | null;
+      message: string;
+    };
+    scheduleAvailability: {
+      checked: boolean;
+      status: 'AVAILABLE' | 'LIMITED' | 'CONFLICT_OR_FULL' | 'NO_DATA';
+      matchedServiceName?: string | null;
+      upcomingBookedCount?: number | null;
+      activeStaffCount?: number | null;
+      windowDays: number;
+      message: string;
+    };
+  };
+  gaps: Array<{
+    code: string;
+    module: string;
+    severity: 'BLOCKING' | 'WARNING' | 'UNSUPPORTED';
+    label: string;
+    reason: string;
+    unsupported?: boolean;
+  }>;
+}
+
 export interface MarketingMissionApprovalSummary {
   progressPercent: number;
   status: string;
@@ -173,6 +256,7 @@ export interface MarketingMissionApprovalSummary {
   confidence: string;
   risk: string;
   canApprove: boolean;
+  approvalPackage?: MarketingAutopilotApprovalPackageView;
   approval?: {
     id: string;
     version: number;

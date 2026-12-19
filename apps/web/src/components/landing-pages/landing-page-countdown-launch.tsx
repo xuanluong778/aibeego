@@ -4,6 +4,7 @@ import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } 
 import type { LandingPageCountdownBlock } from '@marketingspa/shared';
 import { countdownPresetById, isCountdownLaunchStyle } from '@marketingspa/shared';
 import {
+  ElementChrome,
   InlineEditable,
   mergeTextStyle,
   styleKeyForInlineField,
@@ -318,12 +319,21 @@ export function LandingPageCountdownLaunch({
               {block.subheadline}
             </CountdownStaticText>
           )}
-          <LandingPageCountdownLive
-            block={block}
-            primary={primary}
+          <ElementChrome
             blockId={block.id}
-            canvas={canvas}
-          />
+            element="countdown"
+            kind="box"
+            handlers={canvas || null}
+            className="w-full"
+            blockStyle={blockStyle}
+          >
+            <LandingPageCountdownLive
+              block={block}
+              primary={primary}
+              blockId={block.id}
+              canvas={canvas}
+            />
+          </ElementChrome>
         </div>
         {showForm ? (
           <form

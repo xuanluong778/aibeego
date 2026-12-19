@@ -53,10 +53,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/crm/pipeline` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L168) |
-| `GET /api/v1/crm/pipelines` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L174) |
-| `POST /api/v1/crm/pipeline/stages` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L180) |
-| `PATCH /api/v1/crm/pipeline/stages/:id/deactivate` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L186) |
+| `GET /api/v1/crm/pipeline` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L189) |
+| `GET /api/v1/crm/pipelines` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L195) |
+| `POST /api/v1/crm/pipeline/stages` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L201) |
+| `PATCH /api/v1/crm/pipeline/stages/:id/deactivate` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L207) |
 | `GET /api/v1/leads` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L46) |
 | `GET /api/v1/leads/kanban` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L52) |
 | `GET /api/v1/leads/kanban/:status` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L58) |
@@ -78,6 +78,11 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/leads/:id/activity` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L172) |
 | `POST /api/v1/leads/:id/notes` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L178) |
 | `DELETE /api/v1/leads/:id` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L188) |
+
+**Xử lý nền / điểm vào dùng chung**:
+
+- [packages/database/src/quote-followup-runtime.ts](../../packages/database/src/quote-followup-runtime.ts)
+- [apps/api/src/automation/quote-followup.service.ts](../../apps/api/src/automation/quote-followup.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

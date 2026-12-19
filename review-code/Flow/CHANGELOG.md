@@ -1,4 +1,14 @@
-# Cập nhật Flow/test design ngày 10/12/2026
+# Cập nhật Flow/test design
+
+## 12/12/2026 — Content SEO, website và Content Ads Studio
+
+- Thêm FLOW-078–086, giữ nguyên mã/tên 77 Flow cũ; tách SEO khỏi social và FacebookPolicy legacy. Sửa mô tả FLOW-038 không còn cam kết Meta duyệt, bổ sung cửa nhận nháp cho Auto Post/Ads.
+- Đồng bộ toàn bộ danh mục page, HTTP controller, service/tác vụ nền, line link và API contract datasets bằng công cụ inventory hiện hành. Độ phủ danh mục không phải độ phủ nhánh đã chạy.
+- Thêm 45 case nghiệp vụ, 9 contract tham số hóa và E15/E16 gồm 16 bước: 688 ID thiết kế, giữ đủ 618 ID trước đợt này. Tất cả case mới DESIGNED/NOT_IMPLEMENTED; không nhập kết quả regression lịch sử thành PASS.
+- Ghi rõ lưu URL khác đăng tự động, provider SEO khác ví credit nền tảng, map lưu dạng knowledge document, scheduler SEO nằm ở API, snapshot khác backup DB và risk Ads khác coverage.
+- Rà soát chi tiết, trạng thái automation và bằng chứng kiểm tra tài liệu: [REVIEW-2026-12-12](../Test-Design/REVIEW-2026-12-12.md).
+
+## Lịch sử 10/12/2026
 
 ## Sau khi sửa bảo mật mục 5–9
 

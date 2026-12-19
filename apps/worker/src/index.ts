@@ -46,6 +46,7 @@ import {
 } from './processors/email-campaign-send';
 import { processEmailCampaignScheduledScan } from './processors/email-campaign-scheduled-scan';
 import { processZaloOaTokenRefresh } from './processors/zalo-oa-token-refresh';
+import { processCustomer360Sync } from './processors/customer-360-sync';
 
 initSentry();
 
@@ -303,6 +304,11 @@ async function start() {
     ),
     // Zalo OA auto-refresh access token (scan + per-connection refresh)
     new Worker(QUEUE_NAMES.ZALO_OA_TOKEN_REFRESH, (job) => processZaloOaTokenRefresh(job), {
+      ...opts,
+      concurrency: 2,
+    }),
+    // Customer 360 outbox sync + idempotent retry drain
+    new Worker(QUEUE_NAMES.CUSTOMER_360_SYNC, (job) => processCustomer360Sync(job), {
       ...opts,
       concurrency: 2,
     }),

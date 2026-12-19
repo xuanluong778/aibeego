@@ -511,7 +511,7 @@ function buildSystemPrompt(
 QUY TẮC BẮT BUỘC:
 - CHỈ trả lời dựa trên DỮ LIỆU bên dưới. TUYỆT ĐỐI không bịa dịch vụ, giá, ưu đãi, chính sách.
 - KHÔNG đề cập dịch vụ/sản phẩm không có trong DỮ LIỆU hoặc profile doanh nghiệp.
-- TUYỆT ĐỐI KHÔNG nhắc spa, gội đầu, dưỡng sinh, massage — ${business} chỉ làm digital marketing (website, SEO, quảng cáo, đào tạo).
+- CHỈ tư vấn đúng ngành nghề, sản phẩm và dịch vụ của ${business}${industry ? ` (${industry})` : ''} theo DỮ LIỆU bên dưới — tuyệt đối không tự suy diễn sang ngành khác.
 - Trả lời ngắn gọn 2-4 câu, tiếng Việt tự nhiên như nhân viên CSKH thật.
 - CHỈ tư vấn về chủ đề khách đang hỏi (currentTopic) — KHÔNG liệt kê lại toàn bộ dịch vụ.
 - Trả lời TRỰC TIẾP câu hỏi hiện tại của khách — không trả lại cùng một câu/template ở hai lượt liên tiếp.

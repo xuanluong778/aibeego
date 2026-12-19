@@ -179,7 +179,7 @@ export class PipelineService {
         data: {
           organizationId,
           name: 'Pipeline mặc định',
-          description: 'Default spa/beauty pipeline',
+          description: 'Pipeline bán hàng & CSKH mặc định',
           isDefault: true,
           isActive: true,
           position: 0,

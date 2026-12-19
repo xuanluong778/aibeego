@@ -1,6 +1,6 @@
 # Test design FLOW-025: Xây dựng Phễu Chuyển đổi Đa bước & Luật Chấm điểm (Funnel Builder)
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-025-003](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-003) | P0 | Chấm điểm hành vi | [TC-025-001](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-001) | Không ([]) |
 | [TC-025-004](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-004) | P1 | Consultant và chatbot binding | [TC-025-001](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-001) | Không ([]) |
 | [TC-025-005](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-005) | P0 | Public và template/version | [TC-025-001](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-001) | Không ([]) |
+| [TC-025-101](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-101) | P0 | Gói chuyên ngành spa-appointment-v1 ở trạng thái nháp và kiểm soát quyền | [TC-025-001](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-001) | Không ([]) |
 | [TC-025-900](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-025-001](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-001) | Không ([]) |
 
 <a id="tc-025-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-025-101"></a>
+
+## TC-025-101 — Gói chuyên ngành spa-appointment-v1 ở trạng thái nháp và kiểm soát quyền
+
+- **Phụ thuộc nghiệp vụ**: [TC-025-001](../flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md#tc-025-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Tenant mới, tenant đang chạy và tenant quá tải/kênh hết hạn; actor có/không settings.manage; org B
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP, FX-FUNNEL.
+- **Isolation**: `runId/workerId/TC-025-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [packages/shared/src/vertical-template-pack.ts](../../../packages/shared/src/vertical-template-pack.ts), [apps/api/src/organizations/vertical-template-pack.service.ts](../../../apps/api/src/organizations/vertical-template-pack.service.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Cài spa-appointment-v1, chạy lại cùng request và truy xuất AuditLog
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Tạo đủ 6 chặng ở DRAFT/isActive=false; chặn actor thiếu quyền và cross-tenant; idempotent không nhân đôi; tách mô phỏng khỏi kết quả kinh doanh thật
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-025-900"></a>
 
 ## TC-025-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -237,6 +268,8 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-6b2846e23c97` | `GET /api/v1/funnel-builder/public/:id/form` | [apps/api/src/funnel-builder/funnel-public.controller.ts](../../../apps/api/src/funnel-builder/funnel-public.controller.ts) (dòng 19) |
 | `OP-befefde38e20` | `POST /api/v1/funnel-builder/public/:id/lead` | [apps/api/src/funnel-builder/funnel-public.controller.ts](../../../apps/api/src/funnel-builder/funnel-public.controller.ts) (dòng 24) |
 | `OP-553595b59ac0` | `POST /api/v1/funnel-builder/public/:id/cta` | [apps/api/src/funnel-builder/funnel-public.controller.ts](../../../apps/api/src/funnel-builder/funnel-public.controller.ts) (dòng 29) |
+| `OP-c1c9b203dc96` | `GET /api/v1/organizations/vertical-templates` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 31) |
+| `OP-200aa3ecc6a1` | `POST /api/v1/organizations/vertical-templates/apply` | [apps/api/src/organizations/organizations.controller.ts](../../../apps/api/src/organizations/organizations.controller.ts) (dòng 36) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

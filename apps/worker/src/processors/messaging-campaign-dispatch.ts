@@ -49,19 +49,19 @@ export async function processMessagingCampaignDispatch(
   }
 
   const queue = sendQueue();
-  for (const recipient of recipients) {
-    await queue.add(
-      'send-message',
-      { organizationId, campaignId, recipientId: recipient.id },
-      {
+  await queue.addBulk(
+    recipients.map((recipient) => ({
+      name: 'send-message',
+      data: { organizationId, campaignId, recipientId: recipient.id },
+      opts: {
         jobId: recipient.idempotencyKey,
         attempts: MESSAGING_SEND_MAX_ATTEMPTS,
         backoff: { type: 'exponential', delay: 2000 },
         removeOnComplete: 10_000,
         removeOnFail: 50_000,
       },
-    );
-  }
+    })),
+  );
 
   const lastId = recipients[recipients.length - 1]!.id;
   if (recipients.length === MESSAGING_DISPATCH_CHUNK_SIZE) {

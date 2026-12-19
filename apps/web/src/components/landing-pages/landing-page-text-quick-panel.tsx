@@ -1,4 +1,5 @@
 'use client';
+import './landing-page-inspector.css';
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ImagePlus, Lock, LockOpen, Monitor, Smartphone, TabletSmartphone, X } from 'lucide-react';
@@ -78,12 +79,12 @@ function Stepper({
   const set = (n: number) => onChange(Math.min(max, Math.max(min, Math.round(n))));
   return (
     <div
-      className="inline-flex items-center rounded-lg border border-slate-200 bg-white shadow-sm"
+      className="inline-flex w-full min-w-0 max-w-24 items-center rounded-lg border border-slate-200 bg-white shadow-sm"
       data-lp-text-box-stepper={label}
     >
       <button
         type="button"
-        className="h-8 w-7 text-slate-500 hover:bg-slate-50"
+        className="h-8 w-6 shrink-0 text-slate-500 hover:bg-slate-50"
         aria-label={`Giảm ${label}`}
         onClick={() => set(value - 1)}
       >
@@ -91,7 +92,7 @@ function Stepper({
       </button>
       <input
         aria-label={label}
-        className="w-9 border-0 bg-transparent text-center text-sm text-slate-800 outline-none"
+        className="w-0 min-w-0 flex-1 border-0 bg-transparent text-center text-sm text-slate-800 outline-none"
         value={Number.isFinite(value) ? String(value) : '0'}
         onChange={(e) => {
           const n = Number(e.target.value);
@@ -100,7 +101,7 @@ function Stepper({
       />
       <button
         type="button"
-        className="h-8 w-7 text-slate-500 hover:bg-slate-50"
+        className="h-8 w-6 shrink-0 text-slate-500 hover:bg-slate-50"
         aria-label={`Tăng ${label}`}
         onClick={() => set(value + 1)}
       >
@@ -125,10 +126,11 @@ function SliderNumber({
 }) {
   const set = (n: number) => onChange(Math.min(max, Math.max(min, Math.round(n * 10) / 10)));
   return (
-    <label className="grid grid-cols-[4.5rem_1fr_4.5rem] items-center gap-2 text-xs text-slate-600">
+    <label className="grid min-w-0 grid-cols-[minmax(0,4.5rem)_minmax(0,1fr)_4rem] items-center gap-2 text-xs text-slate-600">
       <span>{label}</span>
       <input
         type="range"
+        className="w-full min-w-0"
         min={min}
         max={max}
         step={1}
@@ -431,7 +433,13 @@ export function LandingPageTextQuickPanel({
           </button>
         </header>
       )}
-      <div className={embedded ? 'max-h-[70vh] overflow-y-auto' : 'min-h-0 flex-1 overflow-y-auto'}>
+      <div
+        className={
+          embedded
+            ? 'min-w-0 max-w-full'
+            : 'min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden'
+        }
+      >
         {embedded ? null : (
           <div className="space-y-2 bg-white px-3 py-3">
             <LandingPageInspectorTextContent
@@ -483,7 +491,7 @@ export function LandingPageTextQuickPanel({
             />
             {box.paddingOn ? (
               <div
-                className="grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-2"
+                className="grid min-w-0 grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] items-center justify-items-center gap-2"
                 data-lp-text-box-padding="1"
               >
                 <span />
@@ -624,7 +632,7 @@ export function LandingPageTextQuickPanel({
             />
             {box.radiusOn ? (
               <div
-                className="grid grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-2"
+                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-items-center gap-2"
                 data-lp-text-box-radius="1"
               >
                 <Stepper

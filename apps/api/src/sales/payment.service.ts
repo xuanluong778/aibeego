@@ -1,7 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Prisma, SalesPaymentKind, SalesPaymentStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { QuoteFollowUpService } from '../automation/quote-followup.service';
+import { PostPurchaseCareService } from '../automation/post-purchase-care.service';
 import {
   loadSalesIdempotentResult,
   requireIdempotencyKey,
@@ -14,6 +16,8 @@ export class SalesPaymentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Optional() private readonly quoteFollowUp?: QuoteFollowUpService,
+    @Optional() private readonly postPurchase?: PostPurchaseCareService,
   ) {}
 
   private decimal(n: number) {
@@ -189,6 +193,18 @@ export class SalesPaymentService {
         resultJson: { orderId },
       });
       return serialized;
+    }).then((res) => {
+      if (res && typeof res === 'object' && 'id' in res && res.id) {
+        void this.quoteFollowUp
+          ?.handleTransactionEventForStop({
+            organizationId,
+            sourceModel: 'SALES_ORDER',
+            entityId: String(res.id),
+            userId,
+          })
+          .catch(() => undefined);
+      }
+      return res;
     });
   }
 
@@ -313,6 +329,17 @@ export class SalesPaymentService {
         resultJson: { orderId },
       });
       return serialized;
+    }).then((res) => {
+      if (res && typeof res === 'object' && 'id' in res && res.id) {
+        void this.postPurchase
+          ?.adjustForTransactionOrComplaint(
+            organizationId,
+            { sourceModel: 'SALES_ORDER', entityId: String(res.id) },
+            userId,
+          )
+          .catch(() => undefined);
+      }
+      return res;
     });
   }
 

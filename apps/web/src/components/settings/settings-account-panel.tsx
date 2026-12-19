@@ -11,7 +11,11 @@ import { LoadingState, ErrorState } from '@/components/shared/page-state';
 import { useCurrentUser, useChangePassword, useLogoutAll, hasPermission } from '@/hooks/use-auth';
 import { useCurrentSubscription } from '@/hooks/use-billing';
 import { useSubscriptionDisplay } from '@/hooks/use-subscription-display';
-import { useOrganization } from '@/hooks/use-queries';
+import {
+  useOrganization,
+  useVerticalTemplates,
+  useApplyVerticalTemplate,
+} from '@/hooks/use-queries';
 import { formatDateTime } from '@/lib/format';
 import { useT } from '@/i18n/i18n-provider';
 import { AuthSessionDevices } from './auth-session-devices';
@@ -30,6 +34,10 @@ export function SettingsAccountPanel() {
   const { display } = useSubscriptionDisplay();
   const changePassword = useChangePassword();
   const logoutAll = useLogoutAll();
+  const canManage = hasPermission(user, 'settings.manage');
+  const verticalTemplates = useVerticalTemplates(!!user && user.accountScope !== 'WORK_ONLY');
+  const applyVerticalTemplate = useApplyVerticalTemplate();
+  const [templateMsg, setTemplateMsg] = useState<{ packId: string; text: string } | null>(null);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [pwdMsg, setPwdMsg] = useState<string | null>(null);
@@ -245,6 +253,84 @@ export function SettingsAccountPanel() {
           ) : null}
         </CardContent>
       </Card>
+
+      {verticalTemplates.data?.packs.map((packView) => (
+        <Card key={packView.pack.id}>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {packView.pack.nameVi} (v{packView.pack.version})
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <p className="text-xs text-muted-foreground">{packView.pack.targetSegmentVi}</p>
+            <div className="rounded border border-border/60 bg-muted/40 p-2.5 text-xs space-y-1">
+              <p>
+                <strong>Năng lực phục vụ hiện tại:</strong> {packView.capacityAssessmentVi}
+              </p>
+              <p>
+                <strong>Nguồn báo giá:</strong> {packView.quotationPreview.sourceNoteVi}
+              </p>
+            </div>
+            <ul className="grid gap-1 text-xs sm:grid-cols-2">
+              {packView.pack.stages.map((st) => (
+                <li key={st.key} className="rounded border border-border/50 px-2.5 py-1.5">
+                  <span className="font-medium">
+                    {st.order}. {st.titleVi}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {templateMsg && templateMsg.packId === packView.pack.id ? (
+              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                {templateMsg.text}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={
+                  !canManage ||
+                  applyVerticalTemplate.isPending ||
+                  packView.alreadyAppliedCurrentVersion
+                }
+                onClick={() => {
+                  setTemplateMsg(null);
+                  applyVerticalTemplate.mutate(packView.pack.id, {
+                    onSuccess: (res) => {
+                      setTemplateMsg({
+                        packId: packView.pack.id,
+                        text: res.alreadyApplied
+                          ? `Đã có bộ nháp v${res.version} trên không gian làm việc này.`
+                          : `Đã tạo bộ nháp v${res.version} (${res.created.flowIds.length} luồng tắt & ${res.created.templateIds.length} mẫu tin DRAFT). Cần duyệt thủ công trước khi bật.`,
+                      });
+                    },
+                    onError: (err) => {
+                      setTemplateMsg({
+                        packId: packView.pack.id,
+                        text:
+                          err instanceof Error ? err.message : 'Không tạo được bộ nháp quy trình',
+                      });
+                    },
+                  });
+                }}
+              >
+                {packView.alreadyAppliedCurrentVersion
+                  ? `Đã tạo bộ nháp v${packView.pack.version}`
+                  : applyVerticalTemplate.isPending
+                    ? 'Đang tạo bộ nháp…'
+                    : 'Tạo bộ nháp quy trình ngành'}
+              </Button>
+              <Link
+                href="/automation?tab=flows"
+                className="text-xs font-medium text-primary underline underline-offset-2"
+              >
+                Xem luồng nháp
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }

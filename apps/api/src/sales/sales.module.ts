@@ -13,8 +13,10 @@ import { ProductImportController } from './product-import.controller';
 import { ProductImportService } from './product-import.service';
 import { WooCommerceController } from './woocommerce.controller';
 import { WooCommerceService } from './woocommerce.service';
+import { AutomationModule } from '../automation/automation.module';
 
 @Module({
+  imports: [AutomationModule],
   controllers: [SalesController, ProductImportController, WooCommerceController],
   providers: [
     SalesDocumentCodeService,

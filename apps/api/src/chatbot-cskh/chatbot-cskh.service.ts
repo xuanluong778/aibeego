@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   forwardRef,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -41,6 +42,7 @@ import { ChannelConnectionsService } from '../messaging/channel-connections.serv
 import { RagKbService } from '../rag-kb/rag-kb.service';
 import { EventsGateway } from '../events/events.gateway';
 import type { RagPacket } from '../rag-kb/rag-retrieval.service';
+import { QuoteFollowUpService } from '../automation/quote-followup.service';
 
 const MAX_BOTS = 10;
 const MAX_CHANNELS = 30;
@@ -57,6 +59,7 @@ export class ChatbotCskhService {
     private readonly channelConnections: ChannelConnectionsService,
     private readonly events: EventsGateway,
     private readonly ragKb: RagKbService,
+    @Optional() private readonly quoteFollowUp?: QuoteFollowUpService,
   ) {}
 
   private appBaseUrl(): string {
@@ -88,8 +91,12 @@ export class ChatbotCskhService {
   }
 
   async getOverview(organizationId: string) {
-    const [bots, kbDocs, channels, conversations, leadsToday, usage] = await Promise.all([
-      this.prisma.chatbotBot.findMany({ where: { organizationId } }),
+    const [botCounts, kbDocs, channels, conversations, leadsToday, usage] = await Promise.all([
+      this.prisma.chatbotBot.groupBy({
+        by: ['status'],
+        where: { organizationId },
+        _count: { _all: true },
+      }),
       this.prisma.ragKbDocument.count({ where: { organizationId } }),
       this.prisma.chatbotChannel.count({ where: { organizationId } }),
       this.prisma.chatbotConversation.count({ where: { organizationId } }),
@@ -103,8 +110,8 @@ export class ChatbotCskhService {
     ]);
 
     return {
-      botsTotal: bots.length,
-      botsActive: bots.filter((b) => b.status === ChatbotBotStatus.ACTIVE).length,
+      botsTotal: botCounts.reduce((total, group) => total + group._count._all, 0),
+      botsActive: botCounts.find((group) => group.status === ChatbotBotStatus.ACTIVE)?._count._all ?? 0,
       sourcesTotal: kbDocs,
       channelsTotal: channels,
       conversationsTotal: conversations,
@@ -1096,6 +1103,16 @@ export class ChatbotCskhService {
       },
     });
 
+    void this.quoteFollowUp
+      ?.cancelPendingForStopCondition({
+        organizationId,
+        conversationId: raw.id,
+        leadId: raw.linkedLeadId,
+        reason: 'HUMAN_TAKEOVER',
+        detail: 'takeoverConversation',
+      })
+      .catch(() => undefined);
+
     return this.getConversation(organizationId, updated.id);
   }
 
@@ -1128,6 +1145,16 @@ export class ChatbotCskhService {
         data: { humanTakeover: true, status: 'NEEDS_STAFF' },
       });
     }
+
+    void this.quoteFollowUp
+      ?.cancelPendingForStopCondition({
+        organizationId,
+        conversationId: conv.id,
+        leadId: conv.linkedLeadId,
+        reason: 'HUMAN_TAKEOVER',
+        detail: 'replyInboxMessage',
+      })
+      .catch(() => undefined);
 
     const pending = await this.prisma.chatbotMessage.create({
       data: {

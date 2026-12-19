@@ -1,6 +1,6 @@
 # CODE-COVERAGE: case nào đã có code
 
-Sinh tự động từ `suites/*.test.ts`. Tổng **647 case** (mã duy nhất), **654 khối test** (một số case có hai biến thể logic + HTTP).
+Sinh từ `suites/*.test.ts`. Tổng **673 case** (mã duy nhất), **680 khối test** (một số case có hai biến thể logic + HTTP).
 
 Cột *Lớp*: `unit` = chạy ngay, không cần máy chủ; `api` = gọi HTTP tới stack test (tự bỏ qua nếu thiếu `LP_API_BASE`); `e2e` = mở trình duyệt Chromium (cần thêm `LP_WEB_BASE`). `todo` = chưa có code, giữ mã để không mất dấu.
 
@@ -10,17 +10,17 @@ Cột *Lớp*: `unit` = chạy ngay, không cần máy chủ; `api` = gọi HTTP
 | [LP02](suites/LP02-thu-vien-templates.test.ts) Thư viện Templates (xem, lọc, xem trước, dùng mẫu) | 7 | 46 | 8 | 0 | 8 | 0 | 38 | 3/7 |
 | [LP03](suites/LP03-builder-chinh-sua-phan-tu.test.ts) Builder: chỉnh sửa nội dung và phần tử | 7 | 57 | 5 | 5 | 0 | 0 | 52 | 2/7 |
 | [LP04](suites/LP04-builder-section-hang-cot.test.ts) Builder: section, hàng/cột, thư viện section, thêm thành phần | 7 | 49 | 0 | 0 | 0 | 0 | 49 | 0/7 |
-| [LP05](suites/LP05-luu-autosave-xuat-ban.test.ts) Lưu, autosave, lịch sử, khôi phục, xuất bản | 8 | 77 | 35 | 19 | 22 | 0 | 42 | 7/8 |
-| [LP06](suites/LP06-form-thu-lead.test.ts) Form thu lead trên trang công khai | 7 | 63 | 17 | 0 | 16 | 1 | 46 | 6/7 |
-| [LP07](suites/LP07-trang-cong-khai-domain-seo.test.ts) Trang công khai, preview, tên miền, SEO | 7 | 61 | 27 | 3 | 23 | 1 | 34 | 7/7 |
+| [LP05](suites/LP05-luu-autosave-xuat-ban.test.ts) Lưu, autosave, lịch sử, khôi phục, xuất bản | 8 | 81 | 44 | 19 | 31 | 0 | 37 | 7/8 |
+| [LP06](suites/LP06-form-thu-lead.test.ts) Form thu lead trên trang công khai | 8 | 73 | 23 | 2 | 20 | 1 | 50 | 8/8 |
+| [LP07](suites/LP07-trang-cong-khai-domain-seo.test.ts) Trang công khai, preview, tên miền, SEO | 7 | 65 | 31 | 3 | 27 | 1 | 34 | 7/7 |
 | [LP08](suites/LP08-trang-cua-toi-analytics.test.ts) Trang của tôi, tổng quan và analytics | 5 | 51 | 18 | 0 | 18 | 0 | 33 | 5/5 |
 | [LP09](suites/LP09-admin-quan-ly-templates.test.ts) Admin: quản lý template (sửa mẫu gốc, tải tất cả, upload hàng loạt) | 7 | 67 | 25 | 16 | 10 | 0 | 42 | 6/7 |
-| [LP10](suites/LP10-ai-trong-builder.test.ts) AI trong builder (viết lại, Page Doctor, hồ sơ doanh nghiệp) | 4 | 48 | 6 | 0 | 6 | 0 | 42 | 3/4 |
+| [LP10](suites/LP10-ai-trong-builder.test.ts) AI trong builder (viết lại, Template Content AI, Page Doctor, hồ sơ doanh nghiệp) | 5 | 56 | 11 | 2 | 9 | 0 | 45 | 4/5 |
 | [LP11](suites/LP11-hieu-ung-motion.test.ts) Hiệu ứng (motion) cho section và element | 4 | 33 | 11 | 10 | 0 | 1 | 22 | 3/4 |
 | [LP12](suites/LP12-chat-luong-giao-dien.test.ts) Chất lượng giao diện toàn cục (responsive, hình ảnh) | 5 | 31 | 3 | 0 | 0 | 3 | 28 | 1/5 |
-| **Tổng** | **75** | **647** | **179** | **53** | **127** | **6** | **468** | **50/75** |
+| **Tổng** | **77** | **673** | **203** | **57** | **147** | **6** | **470** | **53/77** |
 
-Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03-S01, LP03-S02, LP03-S04, LP03-S05, LP03-S07, LP04-S01, LP04-S02, LP04-S03, LP04-S04, LP04-S05, LP04-S06, LP04-S07, LP05-S02, LP06-S04, LP09-S07, LP10-S04, LP11-S03, LP12-S02, LP12-S03, LP12-S04, LP12-S05.
+Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03-S01, LP03-S02, LP03-S04, LP03-S05, LP03-S07, LP04-S01, LP04-S02, LP04-S03, LP04-S04, LP04-S05, LP04-S06, LP04-S07, LP05-S02, LP09-S07, LP10-S04, LP11-S03, LP12-S02, LP12-S03, LP12-S04, LP12-S05.
 
 ## Danh sách chi tiết
 
@@ -280,7 +280,7 @@ Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03
 | LP05-S04-TC002 | P0 | unit | có code | Server đã đổi so với bản nháp cục bộ (logic) |
 | LP05-S04-TC003 | P0 | - | chưa có code | Chọn khôi phục bản máy |
 | LP05-S04-TC004 | P1 | - | chưa có code | recover-draft khi base khớp |
-| LP05-S04-TC005 | P0 | - | chưa có code | recover-draft không bao giờ ghi bản đã xuất bản |
+| LP05-S04-TC005 | P0 | api | có code | recover-draft không bao giờ ghi bản đã xuất bản (HTTP) |
 | LP05-S04-TC006 | P1 | unit | có code | Nháp cục bộ đã được server xác nhận thì bị xóa (logic) |
 | LP05-S04-TC007 | P1 | - | chưa có code | Chỉnh sửa tiếp trong lúc đang chờ quyết định khôi phục |
 | LP05-S04-TC008 | P2 | unit | có code | Trình duyệt chặn localStorage (logic) |
@@ -293,27 +293,31 @@ Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03
 | LP05-S05-TC005 | P1 | api | có code | clientRevision lớn hơn server (HTTP) |
 | LP05-S05-TC006 | P1 | unit | có code | Xuất bản không gửi clientRevision (LP05-F6) (logic) |
 | LP05-S05-TC007 | P1 | unit | có code | Xuất bản không đổi revision khi không sửa gì (logic) |
-| LP05-S05-TC008 | P0 | - | chưa có code | Nội dung xuất bản sao chép từ bản nháp đã làm sạch |
+| LP05-S05-TC008 | P0 | api | có code | Nội dung xuất bản sao chép từ bản nháp đã làm sạch (HTTP) |
 | LP05-S05-TC009 | P1 | - | chưa có code | Spec không hợp lệ không xuất bản được |
 | LP05-S05-TC010 | P1 | - | chưa có code | Xuất bản tạo phiên bản và ghi chú |
 | LP05-S05-TC011 | P2 | api | có code | Ghi chú xuất bản 501 ký tự (HTTP) |
 | LP05-S05-TC012 | P0 | api | có code | Xuất bản lại sau khi sửa (HTTP) |
 | LP05-S05-TC013 | P1 | - | chưa có code | Xuất bản trang đã lưu trữ |
-| LP05-S05-TC014 | P0 | - | chưa có code | Xuất bản trang tạm sửa mẫu (LP09) |
+| LP05-S05-TC014 | P0 | api | có code | Xuất bản trang tạm sửa mẫu (LP09) (HTTP) |
 | LP05-S05-TC015 | P1 | - | chưa có code | Lỗi xuất bản giữ nguyên bản công khai |
+| LP05-S05-TC016 | P0 | api | có code | Xuất bản chọn subdomain nền tảng và quay lại path (HTTP) |
+| LP05-S05-TC017 | P1 | - | chưa có code | Xuất bản kiểm tra hạn mức số trang của gói cước |
 | LP05-S06-TC001 | P0 | - | chưa có code | Gỡ xuất bản từ danh sách trang |
 | LP05-S06-TC002 | P0 | api | có code | Gỡ xuất bản qua API (HTTP) |
 | LP05-S06-TC003 | P1 | - | chưa có code | Cache công khai sau khi gỡ qua API (LP05-F5) |
 | LP05-S06-TC004 | P1 | - | chưa có code | Gỡ xuất bản một trang chưa xuất bản |
 | LP05-S06-TC005 | P2 | - | chưa có code | Gỡ xuất bản trang đã lưu trữ |
-| LP05-S06-TC006 | P2 | - | chưa có code | Làm mới cache với slug sai |
+| LP05-S06-TC006 | P2 | - | chưa có code | Làm mới cache với scope sai hoặc thiếu Bearer (LP05-F5) |
 | LP05-S06-TC007 | P1 | api | có code | Xuất bản lại sau khi gỡ (HTTP) |
+| LP05-S06-TC008 | P0 | api | có code | Xóa trang đã xuất bản cấp cacheRetryToken theo tổ chức (HTTP) |
+| LP05-S06-TC009 | P0 | api | có code | Xóa hàng loạt trang đang xuất bản trả danh sách cacheRetryToken (HTTP) |
 | LP05-S07-TC001 | P1 | api | có code | Danh sách phiên bản (HTTP) |
 | LP05-S07-TC002 | P2 | - | chưa có code | Phân loại kind theo ghi chú |
 | LP05-S07-TC003 | P1 | - | chưa có code | Đọc một phiên bản |
-| LP05-S07-TC004 | P0 | - | chưa có code | Khôi phục phiên bản cũ |
-| LP05-S07-TC005 | P0 | - | chưa có code | Khôi phục không đổi bản đã xuất bản |
-| LP05-S07-TC006 | P0 | - | chưa có code | Revision sau khôi phục đơn điệu |
+| LP05-S07-TC004 | P0 | api | có code | Khôi phục phiên bản cũ (HTTP) |
+| LP05-S07-TC005 | P0 | api | có code | Khôi phục không đổi bản đã xuất bản (HTTP) |
+| LP05-S07-TC006 | P0 | api | có code | Revision sau khôi phục đơn điệu (HTTP) |
 | LP05-S07-TC007 | P2 | - | chưa có code | Ghi chú tùy chọn khi khôi phục |
 | LP05-S07-TC008 | P0 | api | có code | Khôi phục phiên bản không tồn tại hoặc của trang khác (HTTP) |
 | LP05-S07-TC009 | P2 | - | chưa có code | Khôi phục khi trang đã lưu trữ |
@@ -358,14 +362,16 @@ Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03
 | LP06-S03-TC007 | P2 | - | chưa có code | Giới hạn 30 lần mỗi giờ cho một IP |
 | LP06-S03-TC008 | P1 | - | chưa có code | Giả IP qua X-Forwarded-For (LP06-F7) |
 | LP06-S03-TC009 | P2 | - | chưa có code | Người dùng thật cùng mạng công ty |
-| LP06-S04-TC001 | P0 | - | chưa có code | Lead hiển thị ở /leads với nguồn Landing Page |
-| LP06-S04-TC002 | P0 | - | chưa có code | Tách dữ liệu giữa hai tổ chức |
+| LP06-S04-TC001 | P0 | api | có code | Lead hiển thị ở /leads với nguồn Landing Page (HTTP) |
+| LP06-S04-TC002 | P0 | api | có code | Tách dữ liệu giữa hai tổ chức (HTTP) |
 | LP06-S04-TC003 | P1 | - | chưa có code | Nguồn lead tự tạo khi chưa có |
 | LP06-S04-TC004 | P2 | - | chưa có code | Nguồn lead bị tắt được bật lại |
 | LP06-S04-TC005 | P1 | - | chưa có code | Cấu hình CRM của khối form |
 | LP06-S04-TC006 | P1 | - | chưa có code | Lead gắn đúng trang |
 | LP06-S04-TC007 | P2 | - | chưa có code | Điểm lead tăng khi gửi form |
 | LP06-S04-TC008 | P2 | - | chưa có code | Xuất lead cho khách agency |
+| LP06-S04-TC009 | P0 | unit | có code | Webhook form lead chặn SSRF và gắn chữ ký bí mật (logic) |
+| LP06-S04-TC010 | P1 | - | chưa có code | Phân biệt trigger Automation lần đầu và gửi lại |
 | LP06-S05-TC001 | P1 | api | có code | Ghi sự kiện xem trang (HTTP) |
 | LP06-S05-TC002 | P1 | - | chưa có code | Ghi sự kiện bấm CTA và bắt đầu form |
 | LP06-S05-TC003 | P1 | api | có code | eventType không hợp lệ (HTTP) |
@@ -378,9 +384,10 @@ Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03
 | LP06-S06-TC002 | P1 | api | có code | Trang nháp chưa từng xuất bản (HTTP) |
 | LP06-S06-TC003 | P2 | - | chưa có code | Trang đã lưu trữ |
 | LP06-S06-TC004 | P2 | api | có code | Slug không tồn tại (HTTP) |
-| LP06-S06-TC005 | P0 | - | chưa có code | Slug trùng giữa hai tổ chức (LP06-F6) |
+| LP06-S06-TC005 | P0 | api | có code | Slug trùng giữa hai tổ chức (LP06-F6) (HTTP) |
 | LP06-S06-TC006 | P1 | - | chưa có code | Form khi chuyển renderer của trang cũ |
 | LP06-S06-TC007 | P1 | - | chưa có code | Mất mạng khi gửi form |
+| LP06-S06-TC008 | P0 | api | có code | Trùng slug đa tổ chức phải từ chối 404 khi thiếu scope (LP06-F6) (HTTP) |
 | LP06-S07-TC001 | P1 | - | chưa có code | Form khóa học không có Công ty/Quy mô |
 | LP06-S07-TC002 | P2 | - | chưa có code | Form B2B có Công ty |
 | LP06-S07-TC003 | P1 | - | chưa có code | Form trong hero không nhảy vị trí |
@@ -388,6 +395,13 @@ Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03
 | LP06-S07-TC005 | P1 | - | chưa có code | Thông báo lỗi và thành công hiển thị |
 | LP06-S07-TC006 | P2 | - | chưa có code | Bàn phím và hỗ trợ truy cập |
 | LP06-S07-TC007 | P2 | - | chưa có code | Tự điền của trình duyệt |
+| LP06-S08-TC001 | P0 | unit | có code | Đọc cấu hình chatbot công khai và preview (logic) |
+| LP06-S08-TC002 | P0 | - | chưa có code | Nhắn tin chatbot khi còn hạn mức vs hết hạn mức (limit_exceeded) |
+| LP06-S08-TC003 | P0 | - | chưa có code | Chế độ nhân viên tiếp quản (humanTakeover) |
+| LP06-S08-TC004 | P0 | - | chưa có code | Thu lead qua chatbot và chống trùng trong 10 phút |
+| LP06-S08-TC005 | P0 | - | chưa có code | CORS strict trên domain tùy chỉnh đã xác minh |
+| LP06-S08-TC006 | P1 | - | chưa có code | Cổng trial rollout và giữ chatbot trên custom domain |
+| LP06-S08-TC007 | P1 | - | chưa có code | Giới hạn tần suất tin nhắn và gửi lead chatbot |
 | LP07-S01-TC001 | P0 | api | có code | Mở trang smoke trên /p/slug [SMOKE] (HTTP) |
 | LP07-S01-TC002 | P0 | - | chưa có code | Nội dung giống bản trong builder |
 | LP07-S01-TC003 | P0 | - | chưa có code | Phần tử vị trí tự do hiển thị đúng |
@@ -402,7 +416,7 @@ Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03
 | LP07-S02-TC002 | P0 | api | có code | Trang bị gỡ xuất bản trả 404 (HTTP) |
 | LP07-S02-TC003 | P1 | api | có code | Trang đã lưu trữ trả 404 (HTTP) |
 | LP07-S02-TC004 | P1 | api | có code | Trang bị xóa trả 404 (HTTP) |
-| LP07-S02-TC005 | P0 | - | chưa có code | Trang tạm sửa mẫu không công khai |
+| LP07-S02-TC005 | P0 | api | có code | Trang tạm sửa mẫu không công khai (HTTP) |
 | LP07-S02-TC006 | P2 | - | chưa có code | Lỗi API làm trang trả 404 thay vì 500 |
 | LP07-S03-TC001 | P1 | - | chưa có code | Tiêu đề và mô tả trong HTML |
 | LP07-S03-TC002 | P1 | - | chưa có code | Canonical |
@@ -429,21 +443,25 @@ Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03
 | LP07-S05-TC003 | P1 | unit | có code | Tên miền không hợp lệ (logic) |
 | LP07-S05-TC004 | P0 | api | có code | Chặn tên miền nội bộ (HTTP) |
 | LP07-S05-TC005 | P2 | - | chưa có code | Gắn lại ghi đè và đặt về PENDING |
-| LP07-S05-TC006 | P0 | api | có code | Tên miền đã dùng bởi trang khác (LP07-F3) (HTTP) |
+| LP07-S05-TC006 | P0 | api | có code | Tên miền đã xác minh cho trang khác (LP07-F3) (HTTP) |
 | LP07-S05-TC007 | P1 | api | có code | Xác minh khi chưa gắn tên miền (HTTP) |
 | LP07-S05-TC008 | P1 | unit | có code | Xác minh CNAME đúng (logic) |
 | LP07-S05-TC009 | P1 | - | chưa có code | Xác minh CNAME sai hoặc chưa trỏ |
 | LP07-S05-TC010 | P2 | - | chưa có code | CNAME dạng phụ của đích |
-| LP07-S05-TC011 | P2 | - | chưa có code | Không có cách gỡ tên miền (LP07-F2) |
+| LP07-S05-TC011 | P2 | - | chưa có code | Gỡ tên miền đã sửa qua DELETE (LP07-F2) |
 | LP07-S05-TC012 | P2 | - | chưa có code | Truy cập trang bằng tên miền riêng (LP07-F1) |
 | LP07-S05-TC013 | P0 | api | có code | Phân quyền và tách tổ chức (HTTP) |
 | LP07-S05-TC014 | P1 | - | chưa có code | Danh sách tên miền |
+| LP07-S05-TC015 | P1 | - | chưa có code | Tháo tên miền riêng qua DELETE và giao diện (LP07-F2) |
+| LP07-S05-TC016 | P1 | - | chưa có code | Xác minh TXT có dấu ngoặc kép (FastPanel/BIND), cooldown 5s & HTTPS probe |
+| LP07-S05-TC017 | P0 | api | có code | Edge resolver cho tên miền riêng và subdomain nền tảng (HTTP) |
+| LP07-S05-TC018 | P0 | api | có code | Kiểm tra khả dụng subdomain nền tảng (HTTP) |
 | LP07-S06-TC001 | P1 | api | có code | Lưu và nạp ID theo dõi (HTTP) |
 | LP07-S06-TC002 | P1 | api | có code | Lọc ký tự < và > khi lưu (HTTP) |
 | LP07-S06-TC003 | P0 | api | có code | ID chứa dấu nháy đơn (LP07-F4) (HTTP) |
 | LP07-S06-TC004 | P2 | - | chưa có code | Ép kiểu dữ liệu theo dõi |
 | LP07-S06-TC005 | P1 | - | chưa có code | Không nạp mã theo dõi khi xem trước |
-| LP07-S07-TC001 | P0 | - | chưa có code | Cache làm mới sau khi xuất bản từ builder |
+| LP07-S07-TC001 | P0 | api | có code | Cache làm mới sau khi xuất bản từ builder (HTTP) |
 | LP07-S07-TC002 | P1 | - | chưa có code | Cache sau khi xuất bản qua API (LP05-F5) |
 | LP07-S07-TC003 | P1 | - | chưa có code | Trang công khai không nạp mã builder |
 | LP07-S07-TC004 | P2 | - | chưa có code | Tải trang trong ngưỡng chấp nhận |
@@ -616,6 +634,14 @@ Suite chưa có case nào có code: LP02-S01, LP02-S04, LP02-S05, LP02-S06, LP03
 | LP10-S04-TC003 | P1 | - | chưa có code | AI trả dữ liệu sai cấu trúc |
 | LP10-S04-TC004 | P0 | - | chưa có code | Rò rỉ dữ liệu giữa tổ chức qua hồ sơ |
 | LP10-S04-TC005 | P2 | - | chưa có code | Ghi nhật ký sử dụng AI |
+| LP10-S05-TC001 | P0 | api | có code | Kiểm tra danh sách ảnh thư viện hợp lệ (validate-images) (HTTP) |
+| LP10-S05-TC002 | P0 | unit | có code | Sinh đề xuất theo slot không tự ghi draftSpec (logic) |
+| LP10-S05-TC003 | P0 | unit | có code | Bảo vệ slot giá (pricingTargetId) và block Countdown (logic) |
+| LP10-S05-TC004 | P1 | - | chưa có code | Chống trùng idempotencyKey + requestHash và giới hạn tần suất 8/24 |
+| LP10-S05-TC005 | P0 | api | có code | Đọc URL nguồn công khai và chặn SSRF (read-url) (HTTP) |
+| LP10-S05-TC006 | P0 | api | có code | Nhập ảnh từ URL nguồn đã đọc (import-url-image) (HTTP) |
+| LP10-S05-TC007 | P1 | - | chưa có code | Giao diện hộp thoại Tạo nội dung AI cho mẫu: xem trước và xung đột slot |
+| LP10-S05-TC008 | P1 | - | chưa có code | Từ chối trang trống, trang HTML import hoặc trang đã lưu trữ |
 | LP11-S01-TC001 | P0 | - | chưa có code | Bật hiệu ứng Hiện dần cho một tiêu đề |
 | LP11-S01-TC002 | P1 | unit | có code | Toàn bộ 11 kiểu hiệu ứng chọn được (logic) |
 | LP11-S01-TC003 | P1 | unit | có code | Đặt thời lượng và độ trễ (logic) |

@@ -55,12 +55,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | Method / URL | Khai báo trong source |
 | --- | --- |
 | `POST /api/v1/email-marketing/public/ses-events` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../apps/api/src/email-marketing/email-marketing-public.controller.ts#L57) |
-| `GET /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L348) |
-| `POST /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L354) |
-| `PATCH /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L360) |
-| `POST /api/v1/email-marketing/domains/:id/verify` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L370) |
-| `POST /api/v1/email-marketing/domains/:id/check` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L376) |
-| `DELETE /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L382) |
+| `GET /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L376) |
+| `POST /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L382) |
+| `PATCH /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L388) |
+| `POST /api/v1/email-marketing/domains/:id/verify` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L398) |
+| `POST /api/v1/email-marketing/domains/:id/check` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L404) |
+| `DELETE /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L410) |
 | `POST /api/v1/webhooks/brevo` | [apps/api/src/webhooks/brevo-webhook.controller.ts](../../apps/api/src/webhooks/brevo-webhook.controller.ts#L30) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).

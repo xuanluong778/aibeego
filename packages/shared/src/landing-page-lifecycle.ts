@@ -759,7 +759,8 @@ export function sanitizeLandingPageSpec(
 
 function safeElementMapKey(key: string): boolean {
   return (
-    key.length > 0 && key.length <= 160 &&
+    key.length > 0 &&
+    key.length <= 160 &&
     !/[<>;{}\u0000-\u001f\u007f]/.test(key) &&
     !['__proto__', 'constructor', 'prototype'].includes(key)
   );
@@ -768,7 +769,9 @@ function safeElementMapKey(key: string): boolean {
 /** One CSS value, never HTML or additional CSS declarations. */
 function safeInlineCssValue(value: unknown, max: number): value is string {
   return (
-    typeof value === 'string' && value.length > 0 && value.length <= max &&
+    typeof value === 'string' &&
+    value.length > 0 &&
+    value.length <= max &&
     !/[<>;{}\\\u0000-\u001f\u007f]/.test(value) &&
     !/(?:expression\s*\(|(?:java|vb)script\s*:|@import)/i.test(value)
   );
@@ -1353,6 +1356,55 @@ function sanitizeBlock(
   };
 }
 
+function remapDelimitedKey(key: string, map: Map<string, string>): string {
+  return key
+    .split(/(::|:|\.)/)
+    .map((part) => map.get(part) || part)
+    .join('');
+}
+
+function remapBlockLocalStyleIds(
+  style: LandingPageBlock['style'] | undefined,
+  localIds: Map<string, string>,
+): LandingPageBlock['style'] | undefined {
+  if (!style || !localIds.size) return style;
+  const nextStyle = { ...(style as Record<string, unknown>) };
+  let changed = false;
+  if (nextStyle.lpMotion) {
+    nextStyle.lpMotion = remapLandingPageMotion(
+      nextStyle.lpMotion as NonNullable<LandingPageBlock['style']>['lpMotion'],
+      localIds,
+    );
+    changed = true;
+  }
+  if (
+    nextStyle.lpItemBoxes &&
+    typeof nextStyle.lpItemBoxes === 'object' &&
+    !Array.isArray(nextStyle.lpItemBoxes)
+  ) {
+    nextStyle.lpItemBoxes = Object.fromEntries(
+      Object.entries(nextStyle.lpItemBoxes as Record<string, unknown>).map(([k, v]) => [
+        localIds.get(k) || k,
+        v,
+      ]),
+    );
+    changed = true;
+  }
+  for (const field of ['elementCustomCss', 'elementCustomClass'] as const) {
+    const map = nextStyle[field];
+    if (map && typeof map === 'object' && !Array.isArray(map)) {
+      nextStyle[field] = Object.fromEntries(
+        Object.entries(map as Record<string, unknown>).map(([k, v]) => [
+          remapDelimitedKey(k, localIds),
+          v,
+        ]),
+      );
+      changed = true;
+    }
+  }
+  return changed ? (nextStyle as LandingPageBlock['style']) : style;
+}
+
 export function duplicateBlock(block: LandingPageBlock): LandingPageBlock {
   const copy = JSON.parse(JSON.stringify(block)) as LandingPageBlock & Record<string, unknown>;
   copy.id = uid(block.type.toLowerCase());
@@ -1382,17 +1434,18 @@ export function duplicateBlock(block: LandingPageBlock): LandingPageBlock {
       id: uid('fld'),
     }));
   }
-  if (copy.style?.lpMotion) {
-    const ids = new Map<string, string>();
-    for (const name of ['items', 'plans', 'fields'] as const) {
-      const before = (block as unknown as Record<string, unknown>)[name];
-      const after = copy[name];
-      if (Array.isArray(before) && Array.isArray(after))
-        before.forEach((row, index) => {
-          if (row.id && after[index]?.id) ids.set(row.id, after[index].id);
-        });
+  const ids = new Map<string, string>();
+  for (const name of ['items', 'plans', 'fields'] as const) {
+    const before = (block as unknown as Record<string, unknown>)[name];
+    const after = copy[name];
+    if (Array.isArray(before) && Array.isArray(after)) {
+      before.forEach((row, index) => {
+        if (row?.id && after[index]?.id) ids.set(row.id, after[index].id);
+      });
     }
-    copy.style = { ...copy.style, lpMotion: remapLandingPageMotion(copy.style.lpMotion, ids) };
+  }
+  if (copy.style && ids.size) {
+    copy.style = remapBlockLocalStyleIds(copy.style, ids);
   }
   return sanitizeBlock(copy, 'persist', copy.style?.industryVideoPlaceholder === true)!;
 }
@@ -1421,55 +1474,55 @@ export function duplicateLandingPageNestedItem<T extends { id: string }>(item: T
 export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingPageSpec {
   const raw = JSON.parse(JSON.stringify(input)) as LandingPageSpec;
   const idMap = new Map<string, string>();
-  const hasSectionElements = raw.blocks.some((b) => Boolean(b.sectionPlacement));
+  const blockNestedIds = new Map<string, Map<string, string>>();
   const blocks = (raw.blocks || []).map((block) => {
     const id = uid(block.type.toLowerCase());
     idMap.set(block.id, id);
+    const localIds = new Map<string, string>();
     const next = { ...block, id } as LandingPageBlock & Record<string, unknown>;
     if (Array.isArray(next.items)) {
       next.items = next.items.map((row: { id?: string } & Record<string, unknown>) => {
         const nestedId = uid('item');
-        if ((isVersionedLandingPageCanvasSpec(raw) || hasSectionElements) && row.id)
+        if (row.id) {
+          localIds.set(row.id, nestedId);
           idMap.set(row.id, nestedId);
+        }
         return { ...row, id: nestedId };
       });
     }
     if (Array.isArray(next.plans)) {
       next.plans = next.plans.map((row: { id?: string } & Record<string, unknown>) => {
         const nestedId = uid('plan');
-        if ((isVersionedLandingPageCanvasSpec(raw) || hasSectionElements) && row.id)
+        if (row.id) {
+          localIds.set(row.id, nestedId);
           idMap.set(row.id, nestedId);
+        }
         return { ...row, id: nestedId };
       });
     }
     if (Array.isArray(next.fields)) {
       next.fields = next.fields.map((row: { id?: string } & Record<string, unknown>) => {
         const nestedId = uid('fld');
-        if ((isVersionedLandingPageCanvasSpec(raw) || hasSectionElements) && row.id)
+        if (row.id) {
+          localIds.set(row.id, nestedId);
           idMap.set(row.id, nestedId);
+        }
         return { ...row, id: nestedId };
       });
     }
-    if (next.style?.lpMotion) {
-      const localIds = new Map<string, string>();
-      for (const name of ['items', 'plans', 'fields'] as const) {
-        const before = (block as unknown as Record<string, unknown>)[name];
-        const after = next[name];
-        if (Array.isArray(before) && Array.isArray(after))
-          before.forEach((row, index) => {
-            if (row.id && after[index]?.id) localIds.set(row.id, after[index].id);
-          });
+    if (localIds.size) {
+      blockNestedIds.set(block.id, localIds);
+      if (next.style) {
+        next.style = remapBlockLocalStyleIds(next.style, localIds);
       }
-      next.style = {
-        ...next.style,
-        lpMotion: remapLandingPageMotion(next.style.lpMotion, localIds),
-      };
     }
     return next as LandingPageBlock;
   });
   for (const block of blocks) {
     const p = block.sectionPlacement;
     if (!p) continue;
+    const anchorBlockNested =
+      p.anchor.kind !== 'end' ? blockNestedIds.get(p.anchor.blockId) : undefined;
     block.sectionPlacement = {
       ...p,
       sectionId: idMap.get(p.sectionId) || p.sectionId,
@@ -1483,7 +1536,8 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
                 ? {
                     field: p.anchor.field.replace(
                       /:([^:]+)$/,
-                      (full, id) => ':' + (idMap.get(id) || id),
+                      (_full, nested) =>
+                        ':' + (anchorBlockNested?.get(nested) || idMap.get(nested) || nested),
                     ),
                   }
                 : {}),
@@ -1497,8 +1551,19 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
   if (meta && 'lastAutosaveRequestId' in meta) {
     delete (meta as { lastAutosaveRequestId?: string }).lastAutosaveRequestId;
   }
-  if (hasSectionElements && meta) {
+  if (meta) {
     const bag = meta as Record<string, unknown>;
+    const remapMetaKey = (key: string): string => {
+      const parts = key.split(/(::|:|\.)/);
+      const firstBlockId = parts[0] || '';
+      const local = blockNestedIds.get(firstBlockId);
+      return parts
+        .map((part, idx) => {
+          if (idx === 0) return idMap.get(part) || part;
+          return local?.get(part) || idMap.get(part) || part;
+        })
+        .join('');
+    };
     for (const name of [
       'inlineTextStyles',
       'elementFreeLayouts',
@@ -1508,16 +1573,11 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
       'fieldSources',
     ]) {
       const map = bag[name];
-      if (map && typeof map === 'object' && !Array.isArray(map))
+      if (map && typeof map === 'object' && !Array.isArray(map)) {
         bag[name] = Object.fromEntries(
-          Object.entries(map).map(([key, value]) => [
-            key
-              .split(/(::|:|\.)/)
-              .map((part) => idMap.get(part) || part)
-              .join(''),
-            value,
-          ]),
+          Object.entries(map).map(([key, value]) => [remapMetaKey(key), value]),
         );
+      }
     }
   }
   if (meta && Array.isArray(meta.htmlSections)) {

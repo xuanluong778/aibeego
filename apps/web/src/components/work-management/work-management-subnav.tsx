@@ -26,9 +26,11 @@ const TABS = [
 
 export function WorkManagementSubNav({ showHelp = true }: { showHelp?: boolean }) {
   const pathname = usePathname();
-  const currentWorkspace = workWorkspaceId(),
-    [workspace, setWorkspace] = useState('');
-  useEffect(() => setWorkspace(currentWorkspace), [currentWorkspace]);
+  const cleanPath = (pathname || '').replace(/\/+$/, '') || '/';
+  const [workspace, setWorkspace] = useState('');
+  useEffect(() => {
+    setWorkspace(workWorkspaceId());
+  }, [cleanPath]);
 
   return (
     <div className="space-y-3">
@@ -44,18 +46,18 @@ export function WorkManagementSubNav({ showHelp = true }: { showHelp?: boolean }
           </div>
         </div>
       )}
-      <nav className="flex flex-wrap gap-2" aria-label="Điều hướng quản lý công việc">
+      <nav className="relative z-10 flex flex-wrap gap-2" aria-label="Điều hướng quản lý công việc">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active =
             href === '/work-management'
-              ? pathname === '/work-management'
-              : pathname.startsWith(href);
+              ? cleanPath === '/work-management'
+              : cleanPath === href || cleanPath.startsWith(`${href}/`);
           return (
             <Link
               key={href}
               href={workspace ? href + '?workspaceId=' + encodeURIComponent(workspace) : href}
               className={cn(
-                'inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors touch-manipulation',
+                'inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors touch-manipulation',
                 active
                   ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                   : 'border-border bg-card hover:bg-muted',

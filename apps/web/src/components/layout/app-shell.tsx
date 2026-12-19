@@ -80,6 +80,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setOpen(false);
+    // Clear any stale Radix Dialog/Select pointer-events lock across route transitions.
+    if (typeof document !== 'undefined' && document.body.style.pointerEvents === 'none') {
+      const hasOpenModal = document.querySelector('[role="dialog"][data-state="open"]');
+      if (!hasOpenModal) document.body.style.pointerEvents = '';
+    }
   }, [pathname]);
 
   useEffect(() => {

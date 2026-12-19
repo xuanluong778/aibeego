@@ -61,6 +61,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/credits/pricing` | [apps/api/src/credit/credit.controller.ts](../../apps/api/src/credit/credit.controller.ts#L26) |
 | `GET /api/v1/credits/history` | [apps/api/src/credit/credit.controller.ts](../../apps/api/src/credit/credit.controller.ts#L31) |
 
+**Xử lý nền / điểm vào dùng chung**:
+
+- [packages/database/src/gift-credit.ts](../../packages/database/src/gift-credit.ts)
+
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->
 

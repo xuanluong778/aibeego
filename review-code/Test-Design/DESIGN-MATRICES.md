@@ -2,6 +2,30 @@
 
 Rà soát ngày **10/12/2026**. Dùng cùng [case từng Flow](./README.md), [chuỗi test](./SCENARIOS.md) và [fixture/isolation](./EXECUTION-POLICY.md). Các bảng dưới là thiết kế; chưa có kết quả chạy sản phẩm.
 
+## Bổ sung 12/12/2026: Content SEO và Content Ads Studio
+
+Áp dụng FLOW-078–086; [case chi tiết](./REVIEW-2026-12-12.md) vẫn DESIGNED/NOT_IMPLEMENTED.
+
+| Website / thông tin | Lưu site | Đăng tự động | Expected cần kiểm tra |
+| --- | --- | --- | --- |
+| WordPress mới, thiếu Application Password | Không qua create bằng credential | Không | Lỗi validation/service; không tạo site giả connected |
+| WordPress có credential hoặc ghép nối hợp lệ | Theo kiểm tra kết nối | Có nhánh REST/HMAC | Owner, remote ID/status và lỗi provider đúng contract |
+| Shopify/Haravan/Webcake/Wix/Webflow/Sapo/other | Có, URL hợp lệ | Chưa có connector | Không yêu cầu secret; warning/đăng thủ công, không Verified giả |
+| Site/snapshot/project thuộc user khác | Không đọc/sửa ngoài quyền | Không | Không side effect và không lộ credential/content |
+| Lịch WP chưa đến hạn hoặc đã hủy | Đã lưu schedule riêng | Không gửi tại thời điểm đó | Clock cố định, provider call count 0 |
+
+| Điều kiện handoff Ads Studio | Expected |
+| --- | --- |
+| Check hết hạn hoặc input/asset hash đổi | Chặn, yêu cầu check lại |
+| Target ads nhưng mode facebook_post | Chặn, yêu cầu kiểm ở mode meta_ads |
+| High/prohibited | Chặn dù người dùng confirmed |
+| Coverage chưa đủ | Chặn, không xem text không lỗi là media đã đạt |
+| Review + đủ coverage + chưa xác nhận | Chặn, yêu cầu xem/xác nhận cảnh báo |
+| Review + đủ coverage + xác nhận hoặc no_findings đủ coverage | Được chuyển nháp nếu các điều kiện còn lại đạt; không tự publish |
+| Apply bản sửa hoặc sửa điều kiện ưu đãi | Check cũ stale hoặc mất xác nhận offer; phải kiểm lại/xác nhận lại |
+
+Biên theo source Studio: tối đa 6 assets, chữ 20.000 ký tự, ảnh 10 MiB, file/video 25 MiB, video 180 giây, tối đa 24 frame; thử sát biên dưới/đúng/trên với namespace riêng. Redis TTL 86.400 giây: clock ngay trước/đúng/sau hạn. Không dùng mẫu video chỉ có một frame để suy ra đã kiểm thử đủ sampling/âm thanh. API Content SEO import multipart có trần 10 MiB; parser file và dữ liệu dòng cần fixture riêng.
+
 ## 1. Chuyển yêu cầu thành case kiểm chứng được
 
 1. Đọc điều kiện, tác nhân, bước và ngoại lệ của Flow; kiểm tra DTO, guard, service và worker liên quan.
@@ -173,3 +197,54 @@ Hiệu năng chưa có SLO được xác nhận trong tài liệu nguồn: khi c
 - Regression: dùng impact planner rồi đọc lại source liên quan; map chỉ là hướng dẫn bảo thủ. Mở rộng khi phát hiện dependency chưa được ánh xạ.
 - E2E: E01–E14 chỉ nối artifact trong chính scenario. Thất bại một bước chỉ block hậu duệ requiresPass; case độc lập tiếp tục với fixture riêng.
 - Báo cáo: dùng [mẫu kết quả](./TEST-RUN-TEMPLATE.md), đếm cả selected/executed/blocked/skipped/not implemented và lỗi setup/cleanup. Tài liệu design đạt validator không có nghĩa sản phẩm đã PASS.
+
+## 11. Bổ sung 16/12/2026: Giao dịch, Hỏi giá/Sau mua, Báo cáo 11.1–11.3 & Quà tặng Admin
+
+### 11.1 Tách miền giao dịch và khái niệm tài chính (Prompt 10.1–10.3 & 11.1–11.3)
+
+| Tình huống / Dữ liệu | Giá trị đơn (`ORDER_VALUE`) | Dòng tiền (`CASH_FLOW`) | Doanh thu sau hoàn (`RECOGNIZED_REVENUE`) | Dừng hỏi giá / Chăm sóc sau mua |
+| --- | --- | --- | --- | --- |
+| `Order` thanh toán một phần `1.0M` trên `3.0M` | `3.0M` | `+1.0M` | `+1.0M` | Dừng hỏi giá khớp cơ hội nếu `paidAt >= quotedAt` |
+| `Order` 2 lần thu (`1.0M` + `0.5M`), lần 2 đổi `Payment.status = REFUNDED` | `3.0M` | Thu gộp `1.5M`, hoàn `0.5M`, ròng `1.0M` | `1.0M` (tránh trừ hai lần) | Hạ/dừng chăm sóc nếu hoàn toàn phần; hoàn 1 phần hủy `REPURCHASE_TIMING` |
+| `SalesOrder` `2.0M` (`2` chiếc, `returnedQty=1`, `exportedAt` trong kỳ), thu `1.2M` hoàn `0.2M` | `2.0M` | Thu `1.2M`, hoàn `0.2M`, ròng `1.0M` | `1.0M` (từ line còn lại - `revenueReversal`) | Giữ item chưa trả; hủy `REPURCHASE_TIMING` & tạo handoff |
+| `SalesOrder` `COD` chưa thu tiền (`amountPaid = 0`, `UNPAID`) | Cộng `total` | `0` | `0` | Không dừng nhắc hỏi giá (`COD_UNCOLLECTED`) |
+| `PaymentOrder` / `CreditTransaction` (`PLATFORM_BILLING`) | Loại hoàn toàn (`0`) | Loại (`0`) | Loại (`0`) | Cấm dừng hỏi giá (`IGNORED_PLATFORM_BILLING`), chặn `403` chăm sóc sau mua |
+
+### 11.2 Ghi nhận nguồn chống tính trùng & Chi phí chung (Prompt 11.2)
+
+| Tổ hợp nguồn / điều kiện | Kết quả quy chuẩn theo Contract 11.2 |
+| --- | --- |
+| Khách chạm tuần tự Meta Ads (`fbclid`) → Content (`trackingCode`) → Email (`emailCampaignId`) trước 1 đơn | Quy `100%` doanh thu đơn vào **1 kênh chính** theo rule tổ chức (`LAST_GROUNDED_TOUCH` hoặc `FIRST_GROUNDED_TOUCH` hoặc `EXACT_ID_PRIORITY`), kênh còn lại ghi ở `assistedOrdersCount` |
+| Đơn hàng hoặc Lead không có định danh căn cứ | Đưa vào bucket riêng `UNKNOWN`, cấm ghép chỉ vì gần thời điểm đăng bài |
+| `AdDailyStat.spend` đã đồng bộ cùng chiến dịch với `Expense(category=ADVERTISING, adCampaignId)` | Bỏ phần `Expense` trùng chiến dịch; chi phí chung không gắn campaign phân bổ công khai (`NONE_KEEP_SEPARATE` mặc định hoặc tỷ trọng khớp từng đồng) |
+| Báo cáo Attribution hoặc so sánh trước–sau | Bắt buộc kèm `causalClaimBlocked: true` và `NON_CAUSALITY_NOTICE_VI`, cấm kết luận nhân quả |
+
+### 11.3 Sẵn sàng vận hành, Gói chuyên ngành & Quà tặng Admin
+
+| Phân hệ | Giới hạn / Rule bắt buộc |
+| --- | --- |
+| Sẵn sàng vận hành (`FLOW-007`) | Phân biệt *Tạo tài khoản* vs *Sẵn sàng chạy* vs *Đã thực thi*; thiếu dữ liệu ngân sách không tự điền `10.000.000đ` |
+| Gói `spa-appointment-v1` (`FLOW-025`) | Tạo đủ 6 chặng ở `DRAFT` (`isActive=false`), yêu cầu `settings.manage`, idempotent theo request |
+| Quà tặng Admin (`FLOW-062`) | Chỉ `SUPER_ADMIN`, 5 loại quà không hạ gói trả phí, giới hạn tháng + idempotency; thu hồi `AI_CREDIT` không trừ credit mua trước đó |
+
+## 12. Bổ sung 17/12/2026: Landing Page (Template Content AI, Chatbot LP, Subdomain/Domain & Cache)
+
+### 12.1 Template Content AI, Đọc URL & Bảo vệ Giá/Countdown (`FLOW-023`)
+
+| Biến thể / điều kiện | Kết quả mong đợi theo source |
+| --- | --- |
+| `validate-images` có `30` vs `31` `imageIds` hoặc ID thuộc org khác | `<= 30` ảnh thuộc thư viện org trả danh sách `{id,url,name}`; `31` ảnh hoặc ảnh không thuộc org trả `400` |
+| `read-url` với URL public vs URL nội mạng (`127.0.0.1`, `169.254.169.254`, IPv6 private) | Public trả `source` + `sourceId` (TTL 15 phút, khóa theo `org:user:pageId`); URL nội mạng chặn `SSRF_BLOCKED` |
+| `import-url-image` dùng `sourceId` hợp lệ vs hết hạn / khác user / ảnh ngoài `source.images` | Chỉ tải ảnh nằm trong `source.images` của đúng `org:user:pageId` (limit `10/min`); hết hạn trả `URL_SOURCE_EXPIRED` |
+| `ai-template-content` với `pricingTargetId` & block `Countdown` | Không tự ghi `draftSpec`; khóa slot giá/Countdown trong `protectedSlotIds`; `idempotencyKey` + `requestHash` chống gọi lặp; limit `8/min` user, `24/min` org |
+
+### 12.2 Subdomain nền tảng, Tên miền riêng & Cache ISR (`FLOW-026`, `FLOW-027`)
+
+| Tình huống / đầu vào | Trạng thái & side effect bắt buộc |
+| --- | --- |
+| Subdomain `ab` (2 ký tự), `a`.repeat(64), `xn--test`, `app`/`api` | `2`/`64` ký tự & `xn--` bị chặn `400`; `SYSTEM_LABELS` trả `available: false, reason: 'RESERVED'` (`SUBDOMAIN_RESERVED`) |
+| Hai request `publish` đồng thời cùng `subdomainSlug` hợp lệ | Khóa `pg_advisory_xact_lock(hashtext(hostname))` + ràng buộc `UNIQUE`: đúng 1 thành công, 1 nhận `409 SUBDOMAIN_TAKEN` |
+| `POST /api/landing-pages/revalidate` thiếu secret env / sai Bearer / sai UUID-slug | Lần lượt `503 not_configured`, `401 unauthorized`, `400 invalid_scope`; hợp lệ mới gọi `revalidateTag` theo scope server tự tính |
+| `POST /landing-pages/actions/retry-public-cache` với `cacheRetryToken` của org A bởi org B | Chặn `403` (`Token không thuộc tổ chức hiện tại`); token hỏng/hết hạn trả `400` |
+| Hai org cùng `PUBLISHED` 1 `slug`, gọi `/public/:slug` không có `organizationId` | `resolvePublishedPage` trả `null` -> `404` (không chọn nhầm tenant theo thời gian xuất bản) |
+| Chatbot LP: `previewToken` vs live `customDomain` + origin lạ | Preview không ghi lead/usage AI; CORS chỉ cấp cho `https://` khớp domain đã verify; gửi lead lặp `10` phút trả `deduped: true` |

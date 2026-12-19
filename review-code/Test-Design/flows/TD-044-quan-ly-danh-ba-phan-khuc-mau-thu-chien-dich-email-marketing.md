@@ -1,6 +1,6 @@
 # Test design FLOW-044: Quản lý Danh bạ, Phân khúc, Mẫu thư & Chiến dịch Email Marketing
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -284,48 +284,52 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-da49780fb877` | `GET /api/v1/email-marketing/public/unsubscribe` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 32) |
 | `OP-25faed9bbcac` | `GET /api/v1/email-marketing/public/open/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 37) |
 | `OP-e671e7c7b528` | `GET /api/v1/email-marketing/public/click/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 46) |
-| `OP-898b65670c78` | `GET /api/v1/email-marketing/overview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 55) |
-| `OP-aa503638e6fd` | `GET /api/v1/email-marketing/audience-preview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 61) |
-| `OP-e6bf0b29b365` | `GET /api/v1/email-marketing/audience-members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 67) |
-| `OP-d1a80a63bb6e` | `GET /api/v1/email-marketing/reports` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 73) |
-| `OP-311e472ead41` | `GET /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 79) |
-| `OP-92bfc5b058f1` | `POST /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 85) |
-| `OP-a81ff61734e9` | `POST /api/v1/email-marketing/generate` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 91) |
-| `OP-a329d54650ef` | `POST /api/v1/email-marketing/send-test` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 97) |
-| `OP-cf514a161a59` | `PATCH /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 103) |
-| `OP-cc327f9301af` | `DELETE /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 113) |
-| `OP-1210db130c96` | `GET /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 119) |
-| `OP-5258d3426bbe` | `GET /api/v1/email-marketing/contacts/facets` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 125) |
-| `OP-dff8a616d18c` | `POST /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 131) |
-| `OP-f23e84962287` | `POST /api/v1/email-marketing/contacts/import-customers` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 137) |
-| `OP-9a89d93434a2` | `POST /api/v1/email-marketing/contacts/sync-crm` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 143) |
-| `OP-638361d6efe9` | `POST /api/v1/email-marketing/contacts/import-file` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 149) |
-| `OP-39014af54dc1` | `PATCH /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 160) |
-| `OP-6173f008bb7c` | `DELETE /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 170) |
-| `OP-991d7fabe8e5` | `GET /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 176) |
-| `OP-6bdb7a411da8` | `POST /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 182) |
-| `OP-af9b8574d7a2` | `PATCH /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 188) |
-| `OP-37d0a3b7375a` | `DELETE /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 198) |
-| `OP-0c9102c09a72` | `GET /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 204) |
-| `OP-08c78c90f004` | `POST /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 214) |
-| `OP-23724fef1225` | `DELETE /api/v1/email-marketing/lists/:id/members/:contactId` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 220) |
-| `OP-69bacd84f81f` | `GET /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 230) |
-| `OP-efcb0840e058` | `POST /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 236) |
-| `OP-19397a66caea` | `PATCH /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 242) |
-| `OP-4b79d9210ab4` | `DELETE /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 252) |
-| `OP-167a3b0fc4f6` | `GET /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 258) |
-| `OP-e5bb7ee908b0` | `POST /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 264) |
-| `OP-01be7d6969eb` | `GET /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 270) |
-| `OP-47fa017222ac` | `PATCH /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 276) |
-| `OP-fb6ac7ae10b7` | `DELETE /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 286) |
-| `OP-3edc588c0ed4` | `POST /api/v1/email-marketing/campaigns/:id/send` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 292) |
-| `OP-32b0ce3d0352` | `POST /api/v1/email-marketing/campaigns/:id/schedule` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 298) |
-| `OP-f35ad8464a2b` | `POST /api/v1/email-marketing/campaigns/:id/pause` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 308) |
-| `OP-13c71f6d2abd` | `POST /api/v1/email-marketing/campaigns/:id/cancel` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 314) |
-| `OP-f4678f88609e` | `GET /api/v1/email-marketing/campaigns/:id/recipients` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 320) |
-| `OP-fb6b08547a40` | `GET /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 330) |
-| `OP-e7388da5ff81` | `POST /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 336) |
-| `OP-03bafdd1789d` | `DELETE /api/v1/email-marketing/suppressions/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 342) |
+| `OP-898b65670c78` | `GET /api/v1/email-marketing/overview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 59) |
+| `OP-aa503638e6fd` | `GET /api/v1/email-marketing/audience-preview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 65) |
+| `OP-e6bf0b29b365` | `GET /api/v1/email-marketing/audience-members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 71) |
+| `OP-d1a80a63bb6e` | `GET /api/v1/email-marketing/reports` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 77) |
+| `OP-311e472ead41` | `GET /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 83) |
+| `OP-92bfc5b058f1` | `POST /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 89) |
+| `OP-a81ff61734e9` | `POST /api/v1/email-marketing/generate` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 95) |
+| `OP-c3e2b354cb21` | `POST /api/v1/email-marketing/ai/suggest-text` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 101) |
+| `OP-23b2ae41b1b4` | `POST /api/v1/email-marketing/ai/rewrite-text` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 107) |
+| `OP-433aa55a0b06` | `POST /api/v1/email-marketing/ai/suggest-subject` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 113) |
+| `OP-d780af5ab4fa` | `POST /api/v1/email-marketing/ai/deliverability-check` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 119) |
+| `OP-a329d54650ef` | `POST /api/v1/email-marketing/send-test` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 125) |
+| `OP-cf514a161a59` | `PATCH /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 131) |
+| `OP-cc327f9301af` | `DELETE /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 141) |
+| `OP-1210db130c96` | `GET /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 147) |
+| `OP-5258d3426bbe` | `GET /api/v1/email-marketing/contacts/facets` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 153) |
+| `OP-dff8a616d18c` | `POST /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 159) |
+| `OP-f23e84962287` | `POST /api/v1/email-marketing/contacts/import-customers` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 165) |
+| `OP-9a89d93434a2` | `POST /api/v1/email-marketing/contacts/sync-crm` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 171) |
+| `OP-638361d6efe9` | `POST /api/v1/email-marketing/contacts/import-file` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 177) |
+| `OP-39014af54dc1` | `PATCH /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 188) |
+| `OP-6173f008bb7c` | `DELETE /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 198) |
+| `OP-991d7fabe8e5` | `GET /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 204) |
+| `OP-6bdb7a411da8` | `POST /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 210) |
+| `OP-af9b8574d7a2` | `PATCH /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 216) |
+| `OP-37d0a3b7375a` | `DELETE /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 226) |
+| `OP-0c9102c09a72` | `GET /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 232) |
+| `OP-08c78c90f004` | `POST /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 242) |
+| `OP-23724fef1225` | `DELETE /api/v1/email-marketing/lists/:id/members/:contactId` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 248) |
+| `OP-69bacd84f81f` | `GET /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 258) |
+| `OP-efcb0840e058` | `POST /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 264) |
+| `OP-19397a66caea` | `PATCH /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 270) |
+| `OP-4b79d9210ab4` | `DELETE /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 280) |
+| `OP-167a3b0fc4f6` | `GET /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 286) |
+| `OP-e5bb7ee908b0` | `POST /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 292) |
+| `OP-01be7d6969eb` | `GET /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 298) |
+| `OP-47fa017222ac` | `PATCH /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 304) |
+| `OP-fb6ac7ae10b7` | `DELETE /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 314) |
+| `OP-3edc588c0ed4` | `POST /api/v1/email-marketing/campaigns/:id/send` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 320) |
+| `OP-32b0ce3d0352` | `POST /api/v1/email-marketing/campaigns/:id/schedule` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 326) |
+| `OP-f35ad8464a2b` | `POST /api/v1/email-marketing/campaigns/:id/pause` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 336) |
+| `OP-13c71f6d2abd` | `POST /api/v1/email-marketing/campaigns/:id/cancel` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 342) |
+| `OP-f4678f88609e` | `GET /api/v1/email-marketing/campaigns/:id/recipients` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 348) |
+| `OP-fb6b08547a40` | `GET /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 358) |
+| `OP-e7388da5ff81` | `POST /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 364) |
+| `OP-03bafdd1789d` | `DELETE /api/v1/email-marketing/suppressions/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 370) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

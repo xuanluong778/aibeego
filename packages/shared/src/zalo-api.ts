@@ -1,3 +1,4 @@
+import { requestProviderJson } from './provider-request';
 export type ZaloOAuthTokenResponse = {
   access_token: string;
   refresh_token?: string;
@@ -127,15 +128,14 @@ export async function refreshZaloOaAccessToken(params: {
     refresh_token: params.refreshToken.trim(),
     grant_type: 'refresh_token',
   });
-  const res = await fetch('https://oauth.zaloapp.com/v4/oa/access_token', {
+  const { response: res, data } = await requestProviderJson('https://oauth.zaloapp.com/v4/oa/access_token', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       secret_key: params.appSecret.trim(),
     },
     body,
-  });
-  const data = (await res.json()) as ZaloOAuthTokenResponse;
+  }, 8_000);
   if (!res.ok || data.error || !data.access_token) {
     throw new Error(data.message ?? `Zalo refresh token failed (${res.status})`);
   }

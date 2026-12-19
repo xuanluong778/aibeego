@@ -1,4 +1,5 @@
 'use client';
+import './landing-page-inspector.css';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LandingPageBlock } from '@marketingspa/shared';
@@ -127,7 +128,7 @@ export function LandingPageSectionSettingsPanel({
       className={
         embedded
           ? 'space-y-4'
-          : 'min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-3'
+          : 'min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-3'
       }
     >
       <div className="space-y-1.5">
@@ -598,12 +599,8 @@ export function LandingPageSectionSettingsPanel({
               key={id}
               type="button"
               data-lp-section-visibility-mode={id}
+              aria-pressed={view.visibility === id}
               className="flex flex-col items-center gap-1 rounded-md border px-1 py-2 text-center text-[10px] leading-tight"
-              style={
-                view.visibility === id
-                  ? { borderColor: ACCENT, color: ACCENT, background: '#eff6ff' }
-                  : { borderColor: '#e2e8f0', background: '#fff' }
-              }
               onClick={() => commit(block, { visibility: id }, onUpdateBlock)}
             >
               {id === 'mobile' ? (

@@ -1,3 +1,4 @@
+import type { Prisma } from '@marketingspa/database';
 import {
   MessageChannel,
   MessagingCampaignRecipientStatus,
@@ -47,8 +48,8 @@ export const DEFAULT_ORG_POLICY: OrgPolicySnapshot = {
   optOutKeywords: ['STOP', 'DUNG', 'HUY', 'UNSUBSCRIBE', 'OPT OUT'],
 };
 
-export async function getOrgMessagingPolicy(organizationId: string): Promise<OrgPolicySnapshot> {
-  const row = await prisma.messagingOrgPolicy.findUnique({ where: { organizationId } });
+export async function getOrgMessagingPolicy(organizationId: string, db: Prisma.TransactionClient = prisma): Promise<OrgPolicySnapshot> {
+  const row = await db.messagingOrgPolicy.findUnique({ where: { organizationId } });
   if (!row) return { ...DEFAULT_ORG_POLICY };
   return {
     timezone: row.timezone || DEFAULT_ORG_POLICY.timezone,
@@ -256,7 +257,7 @@ export async function cancelPendingForIdentity(params: {
   identityId: string;
   reason: string;
   onlyCampaignId?: string;
-}) {
+}, db: Prisma.TransactionClient = prisma) {
   const where = {
     organizationId: params.organizationId,
     identityId: params.identityId,
@@ -265,7 +266,7 @@ export async function cancelPendingForIdentity(params: {
     },
     ...(params.onlyCampaignId ? { campaignId: params.onlyCampaignId } : {}),
   };
-  const result = await prisma.messagingCampaignRecipient.updateMany({
+  const result = await db.messagingCampaignRecipient.updateMany({
     where,
     data: {
       status: MessagingCampaignRecipientStatus.SKIPPED,
@@ -283,8 +284,8 @@ export async function applyOptOut(params: {
   externalUserId: string;
   phoneNormalized?: string | null;
   note?: string;
-}) {
-  await prisma.messagingContactIdentity.update({
+}, db: Prisma.TransactionClient = prisma) {
+  await db.messagingContactIdentity.update({
     where: { id: params.identityId },
     data: {
       optedOut: true,
@@ -292,7 +293,7 @@ export async function applyOptOut(params: {
     },
   });
 
-  await prisma.messagingSuppression.create({
+  await db.messagingSuppression.create({
     data: {
       organizationId: params.organizationId,
       channel: params.channel,
@@ -308,5 +309,5 @@ export async function applyOptOut(params: {
     organizationId: params.organizationId,
     identityId: params.identityId,
     reason: 'OPTED_OUT',
-  });
+  }, db);
 }

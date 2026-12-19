@@ -53,12 +53,19 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L48) |
-| `POST /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L55) |
-| `POST /api/v1/finance/orders/:id/cancel` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L62) |
-| `GET /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L69) |
-| `POST /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L76) |
-| `POST /api/v1/finance/payments/:id/refund` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L83) |
+| `GET /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L57) |
+| `POST /api/v1/finance/orders` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L64) |
+| `POST /api/v1/finance/orders/:id/cancel` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L71) |
+| `GET /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L78) |
+| `POST /api/v1/finance/payments` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L85) |
+| `POST /api/v1/finance/payments/:id/refund` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L92) |
+| `GET /api/v1/finance/transaction-events/contract` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L132) |
+| `GET /api/v1/finance/transaction-events` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L140) |
+| `POST /api/v1/finance/transaction-events/normalize` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L151) |
+
+**Xử lý nền / điểm vào dùng chung**:
+
+- [apps/api/src/finance/transaction-events.service.ts](../../apps/api/src/finance/transaction-events.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

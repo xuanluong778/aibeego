@@ -26,6 +26,7 @@ import {
   AudienceMembersQueryDto,
   CampaignQueryDto,
   CampaignRecipientQueryDto,
+  CheckEmailDeliverabilityDto,
   ContactQueryDto,
   CreateEmailAutomationDto,
   CreateEmailAutomationFromRecipeDto,
@@ -38,8 +39,11 @@ import {
   CreateSenderDomainDto,
   EmailSearchQueryDto,
   GenerateEmailContentDto,
+  RewriteEmailTextDto,
   ScheduleEmailCampaignDto,
   SendTestEmailDto,
+  SuggestEmailSubjectDto,
+  SuggestEmailTextDto,
   UpdateEmailAutomationDto,
   UpdateEmailCampaignDto,
   UpdateEmailContactDto,
@@ -91,7 +95,31 @@ export class EmailMarketingController {
   @Post('generate')
   @RequirePermissions('automation.campaign.create')
   generateContent(@CurrentUser() user: AuthUser, @Body() dto: GenerateEmailContentDto) {
-    return this.service.generateEmailContent(user.organizationId, dto.prompt);
+    return this.service.generateEmailContent(user.organizationId, dto);
+  }
+
+  @Post('ai/suggest-text')
+  @RequirePermissions('automation.campaign.create')
+  suggestText(@CurrentUser() user: AuthUser, @Body() dto: SuggestEmailTextDto) {
+    return this.service.suggestEmailTextBlock(user.organizationId, dto);
+  }
+
+  @Post('ai/rewrite-text')
+  @RequirePermissions('automation.campaign.create')
+  rewriteText(@CurrentUser() user: AuthUser, @Body() dto: RewriteEmailTextDto) {
+    return this.service.rewriteEmailText(user.organizationId, dto);
+  }
+
+  @Post('ai/suggest-subject')
+  @RequirePermissions('automation.campaign.create')
+  suggestSubject(@CurrentUser() user: AuthUser, @Body() dto: SuggestEmailSubjectDto) {
+    return this.service.suggestEmailSubjects(user.organizationId, dto);
+  }
+
+  @Post('ai/deliverability-check')
+  @RequirePermissions('automation.campaign.create')
+  checkDeliverability(@CurrentUser() user: AuthUser, @Body() dto: CheckEmailDeliverabilityDto) {
+    return this.service.checkEmailDeliverability(user.organizationId, dto);
   }
 
   @Post('send-test')

@@ -1210,3 +1210,280 @@ export class StartAdUrlAnalyzeDto {
   @MaxLength(200)
   brandName?: string;
 }
+
+export class UpsertContentResourceContextDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  productId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  productName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  audienceSegment?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  buyingStage?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  goal?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  campaignId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  campaignKey?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  campaignName?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  autoRepublish?: boolean;
+}
+
+export class CampaignLinkedAssetRefDto {
+  @IsString()
+  @MaxLength(40)
+  resourceType!: string;
+
+  @IsString()
+  @MaxLength(120)
+  resourceId!: string;
+}
+
+export class LinkCampaignAssetsDto {
+  @IsString()
+  @MaxLength(160)
+  campaignKey!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  campaignId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  campaignName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  productId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  productName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  audienceSegment?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  buyingStage?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  goal?: string;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CampaignLinkedAssetRefDto)
+  resources!: CampaignLinkedAssetRefDto[];
+}
+
+export class SuggestDemandContentDto {
+  @IsOptional()
+  @Type(() => Number)
+  days?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  limit?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  botId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  productName?: string;
+}
+
+export class GenerateDemandDraftDto {
+  @IsOptional()
+  @IsIn(['AUTO_POST', 'ARTICLE', 'VIDEO_SCRIPT', 'EMAIL'])
+  targetType?: 'AUTO_POST' | 'ARTICLE' | 'VIDEO_SCRIPT' | 'EMAIL';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  category?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  customQuestion?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  productId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  productName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  audienceSegment?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  campaignKey?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  campaignName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  goal?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  missionId?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  useAiPolish?: boolean;
+}
+
+export class LinkPublishTrackingDto {
+  @IsIn(['FACEBOOK', 'VIDEO', 'EMAIL'])
+  channel!: 'FACEBOOK' | 'VIDEO' | 'EMAIL';
+
+  @IsIn(['AUTO_POST', 'VIDEO_SCRIPT', 'EMAIL', 'ARTICLE', 'LANDING_PAGE'])
+  resourceType!: 'AUTO_POST' | 'VIDEO_SCRIPT' | 'EMAIL' | 'ARTICLE' | 'LANDING_PAGE';
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  resourceId!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  targetFlowId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  recordingId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  missionId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  campaignKey?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  campaignCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  destinationUrl?: string;
+}
+
+export class ExecuteLinkedPublishDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  trackingId!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  executePublish?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  scheduledAt?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  fanpageIds?: string[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  externalPublicationId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  publishedUrl?: string;
+}
+
+export class RecordPublicationReceiptDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  trackingId!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  actualPublishedId!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  publishedUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  publishedAt?: string;
+
+  @IsOptional()
+  @IsIn(['LINKED_READY', 'SCHEDULED', 'PUBLISHED', 'RUNNING', 'COMPLETED', 'FAILED'])
+  publicationStatus?: 'LINKED_READY' | 'SCHEDULED' | 'PUBLISHED' | 'RUNNING' | 'COMPLETED' | 'FAILED';
+}

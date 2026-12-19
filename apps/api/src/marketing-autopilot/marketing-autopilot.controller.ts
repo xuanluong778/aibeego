@@ -28,6 +28,8 @@ import {
   MarketingAutopilotConfirmDraftDto,
   MarketingAutopilotRegenerateContentDto,
   AutofillMarketingAutopilotDto,
+  ApproveMarketingMissionDto,
+  RevokeMarketingMissionDto,
 } from './dto/marketing-autopilot.dto';
 
 @Controller('marketing-autopilot')
@@ -160,8 +162,34 @@ export class MarketingAutopilotController {
 
   /** Approval-first: Duyệt & chạy — immutable snapshot, no per-draft approve. */
   @Post('missions/:missionId/approve')
-  approveMission(@CurrentUser() user: AuthUser, @Param('missionId') missionId: string) {
-    return this.missionOrchestrator.approveAndRun(user, missionId);
+  approveMission(
+    @CurrentUser() user: AuthUser,
+    @Param('missionId') missionId: string,
+    @Body() dto?: ApproveMarketingMissionDto,
+  ) {
+    return this.missionOrchestrator.approveAndRun(user, missionId, {
+      ttlHours: dto?.ttlHours,
+    });
+  }
+
+  /** Thu hồi phê duyệt hiện hành — hủy/tạm dừng tài nguyên chờ chạy, giữ nguyên audit trail. */
+  @Post('missions/:missionId/revoke')
+  revokeMissionApproval(
+    @CurrentUser() user: AuthUser,
+    @Param('missionId') missionId: string,
+    @Body() dto?: RevokeMarketingMissionDto,
+  ) {
+    return this.missionOrchestrator.revokeApproval(user, missionId, dto?.reason);
+  }
+
+  /** Dừng toàn bộ các bước chưa chạy; không hoàn tác email/tin nhắn đã gửi hay bài đã xuất bản. */
+  @Post('missions/:missionId/stop-remaining')
+  stopRemainingSteps(
+    @CurrentUser() user: AuthUser,
+    @Param('missionId') missionId: string,
+    @Body() dto?: RevokeMarketingMissionDto,
+  ) {
+    return this.missionOrchestrator.stopUnexecutedSteps(user, missionId, dto?.reason);
   }
 
   @Get('business-learnings')

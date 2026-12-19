@@ -1,6 +1,6 @@
 # Test design FLOW-023: Khởi tạo Landing Page: Template Packs, AI Generator, Crawl URL & Page Doctor
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -29,6 +29,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-023-106](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-106) | P0 | ZIP traversal và giới hạn giải nén | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
 | [TC-023-107](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-107) | P0 | Import update giữ màu cũ khi thiếu themeTokens | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
 | [TC-023-108](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-108) | P1 | UI hiển thị bulk fail/partial/success | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-109](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-109) | P0 | AI Template Content theo slot, bảo vệ giá và Countdown, không tự ghi nháp | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-110](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-110) | P0 | Đọc URL công khai và nhập ảnh nguồn trong Template Content AI | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
+| [TC-023-111](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-111) | P1 | Hộp thoại Tạo nội dung AI cho mẫu: xem trước diff, xung đột slot và áp dụng chọn lọc | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
 | [TC-023-900](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001) | Không ([]) |
 
 <a id="tc-023-001"></a>
@@ -400,6 +403,96 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 **Expected / oracle**:
 
 - Lần lượt báo thất bại, nhập một phần, hoàn tất 200; trường hợp toàn lỗi không hiện thông báo Xong; chi tiết file/lỗi đọc được và không bị che trên mobile
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-109"></a>
+
+## TC-023-109 — AI Template Content theo slot, bảo vệ giá và Countdown, không tự ghi nháp
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Trang từ mẫu hợp lệ, bộ ảnh thư viện org và ảnh của org khác; box Pricing có pricingTargetId và block Countdown; khóa idempotencyKey
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-109/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: EP (Phân vùng tương đương), SEC (Quyền, dữ liệu và đầu vào không tin cậy), CONC (Tranh chấp đồng thời).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/landing-pages.service.ts](../../../apps/api/src/landing-pages/landing-pages.service.ts), [apps/api/src/landing-pages/landing-page-ai.service.ts](../../../apps/api/src/landing-pages/landing-page-ai.service.ts), [packages/shared/src/landing-page-template-content.ts](../../../packages/shared/src/landing-page-template-content.ts).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Gọi validate-images (30/31 ảnh, ảnh chéo org) và ai-template-content ở hai requestHash giống/khác nhau
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Tối đa 30 ảnh và chỉ nhận ảnh thuộc org; khóa giá/Countdown trong protectedSlotIds; rate limit 8/min user và 24/min org; không tự ghi đè draftSpec
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-110"></a>
+
+## TC-023-110 — Đọc URL công khai và nhập ảnh nguồn trong Template Content AI
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Trang từ mẫu hợp lệ; URL public hợp lệ, URL private/localhost (SSRF); ảnh trong và ngoài source.images
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-110/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: SEC (Quyền, dữ liệu và đầu vào không tin cậy), FI (Tiêm lỗi và phục hồi).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/landing-pages.service.ts](../../../apps/api/src/landing-pages/landing-pages.service.ts), [apps/api/src/landing-pages/landing-page-ai.service.ts](../../../apps/api/src/landing-pages/landing-page-ai.service.ts), [packages/shared/src/landing-page-template-content.ts](../../../packages/shared/src/landing-page-template-content.ts).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Gọi read-url, dùng sourceId cho import-url-image của cùng user và của user/page khác hoặc sau TTL
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Chặn SSRF ở cả read-url và import-url-image; sourceId khóa theo org/user/page và hết hạn sau 15 phút (URL_SOURCE_EXPIRED); từ chối ảnh ngoài nguồn đã đọc; limit 10/min
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-023-111"></a>
+
+## TC-023-111 — Hộp thoại Tạo nội dung AI cho mẫu: xem trước diff, xung đột slot và áp dụng chọn lọc
+
+- **Phụ thuộc nghiệp vụ**: [TC-023-001](../flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md#tc-023-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / E2E; DOMAIN.
+- **Given / dữ liệu đầu vào**: Builder mở trang từ mẫu; response generateTemplateContent với slot ready/missing và trường hợp currentSpec bị sửa trong lúc AI chạy
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CREDIT, FX-LP.
+- **Isolation**: `runId/workerId/TC-023-111/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: UI (Tương tác và trạng thái giao diện), DT (Bảng quyết định).
+- **Nguồn đối chiếu**: [apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx](../../../apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Đổi viewport desktop/tablet/mobile, đổi brief sau khi đã sinh, bỏ chọn một số slot rồi áp dụng
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Đổi brief đánh dấu cần tạo lại; slot bị sửa trên canvas hiện cảnh báo conflict không ghi đè thầm lặng; chỉ các slot được chọn được cập nhật vào bản nháp
 - Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.

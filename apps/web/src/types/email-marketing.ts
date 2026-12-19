@@ -1,3 +1,15 @@
+import type {
+  EmailAiTone,
+  EmailDeliverabilityCheckItem,
+  EmailDeliverabilityResult,
+  EmailDeliverabilityStatus,
+  EmailGeneratedBlock,
+  EmailQuickAction,
+  EmailSubjectAbOption,
+  EmailTextLength,
+  EmailTextVariant,
+} from '@marketingspa/shared';
+
 export type EmailCampaignStatus =
   'DRAFT' | 'SCHEDULED' | 'RUNNING' | 'PAUSED' | 'COMPLETED' | 'CANCELLED';
 
@@ -98,14 +110,25 @@ export interface EmailAudiencePreview {
   listId: string | null;
 }
 
+export interface GenerateEmailContentPayload {
+  brandName?: string;
+  tone?: EmailAiTone;
+  description?: string;
+  targetUrl?: string;
+  prompt?: string;
+}
+
 export interface EmailGeneratedContent {
   subject: string;
+  preheader?: string;
   previewText: string;
+  blocks?: EmailGeneratedBlock[];
+  usedFallback?: boolean;
   heading: string;
   body: string;
   ctaLabel: string;
   ctaUrl: string;
-  footer: string;
+  footer?: string;
 }
 
 export interface EmailImportResult {
@@ -356,4 +379,56 @@ export const AUTOMATION_ACTION_LABELS: Record<EmailAutomationAction, string> = {
   SEND_EMAIL: 'Gửi email',
   ADD_LEAD_SCORE: 'Cộng điểm lead',
   SET_CRM_STAGE: 'Đổi giai đoạn CRM',
+};
+
+export interface EmailTextSuggestPayload {
+  brandName: string;
+  tone: EmailAiTone;
+  description: string;
+  length?: EmailTextLength;
+  ctaGoal?: string;
+  keepVariables?: boolean;
+  subject?: string;
+  preheader?: string;
+}
+
+export interface EmailTextSuggestResponse {
+  variants: EmailTextVariant[];
+  usedFallback?: boolean;
+}
+
+export interface EmailTextRewritePayload {
+  currentText: string;
+  action: EmailQuickAction;
+  tone?: EmailAiTone;
+}
+
+export interface EmailTextRewriteResponse {
+  originalText: string;
+  updatedText: string;
+  changeNote: string;
+  usedFallback?: boolean;
+}
+
+export interface EmailSubjectSuggestPayload {
+  brandName?: string;
+  tone?: EmailAiTone;
+  summary: string;
+}
+
+export interface EmailSubjectSuggestResponse {
+  options: EmailSubjectAbOption[];
+  usedFallback?: boolean;
+}
+
+export interface EmailDeliverabilityPayload {
+  subject?: string;
+  preheader?: string;
+  blocks?: Array<Record<string, unknown>>;
+  hasUnsubscribe?: boolean;
+}
+
+export type EmailDeliverabilityCheckResponse = EmailDeliverabilityResult & {
+  checks: EmailDeliverabilityCheckItem[];
+  status: EmailDeliverabilityStatus;
 };

@@ -369,8 +369,16 @@ export class MarketingAutopilotExecutorService {
       });
     }
 
-    // --- Content AutoPost drafts (visible on /content) ---
+    // --- Content AutoPost drafts (visible on /content; NEVER schedules/publishes live) ---
     await soft('CONTENT_AUTOPOST', async () => {
+      const targetPage = await this.prisma.autoPostFacebookPage.findFirst({
+        where: {
+          userId: user.id,
+          connection: { organizationId: user.organizationId, status: 'CONNECTED' },
+        },
+        select: { id: true, pageId: true, pageName: true },
+        orderBy: { updatedAt: 'desc' },
+      });
       const themes = plan.content?.themes?.length
         ? plan.content.themes.slice(0, 3)
         : [plan.offer.primaryGoal, plan.offer.productName];
@@ -386,6 +394,7 @@ export class MarketingAutopilotExecutorService {
           '[DRAFT — chưa publish Facebook]',
         ].join('\n');
         const post = await this.autoPost.saveDraft(user, {
+          ...(targetPage ? { fanpageId: targetPage.id } : {}),
           postType: AutoPostType.SPA_SALES,
           topic: `Autopilot: ${theme}`.slice(0, 500),
           caption,
@@ -404,7 +413,14 @@ export class MarketingAutopilotExecutorService {
           entityId: post.id,
           status: 'DRAFT',
           adapter: 'AutoPostService',
-          metadata: { topic: theme, missionId },
+          metadata: {
+            topic: theme,
+            missionId,
+            fanpageId: post.fanpageId ?? targetPage?.id ?? null,
+            fanpagePageId: post.fanpagePageId ?? targetPage?.pageId ?? null,
+            fanpageName: post.fanpageName ?? targetPage?.pageName ?? null,
+            plannedPublishAt: new Date(Date.now() + 24 * 3600_000).toISOString(),
+          },
         });
       }
     });

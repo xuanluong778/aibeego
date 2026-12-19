@@ -56,48 +56,52 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/email-marketing/public/unsubscribe` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../apps/api/src/email-marketing/email-marketing-public.controller.ts#L32) |
 | `GET /api/v1/email-marketing/public/open/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../apps/api/src/email-marketing/email-marketing-public.controller.ts#L37) |
 | `GET /api/v1/email-marketing/public/click/:rid` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../apps/api/src/email-marketing/email-marketing-public.controller.ts#L46) |
-| `GET /api/v1/email-marketing/overview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L55) |
-| `GET /api/v1/email-marketing/audience-preview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L61) |
-| `GET /api/v1/email-marketing/audience-members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L67) |
-| `GET /api/v1/email-marketing/reports` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L73) |
-| `GET /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L79) |
-| `POST /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L85) |
-| `POST /api/v1/email-marketing/generate` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L91) |
-| `POST /api/v1/email-marketing/send-test` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L97) |
-| `PATCH /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L103) |
-| `DELETE /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L113) |
-| `GET /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L119) |
-| `GET /api/v1/email-marketing/contacts/facets` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L125) |
-| `POST /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L131) |
-| `POST /api/v1/email-marketing/contacts/import-customers` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L137) |
-| `POST /api/v1/email-marketing/contacts/sync-crm` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L143) |
-| `POST /api/v1/email-marketing/contacts/import-file` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L149) |
-| `PATCH /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L160) |
-| `DELETE /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L170) |
-| `GET /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L176) |
-| `POST /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L182) |
-| `PATCH /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L188) |
-| `DELETE /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L198) |
-| `GET /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L204) |
-| `POST /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L214) |
-| `DELETE /api/v1/email-marketing/lists/:id/members/:contactId` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L220) |
-| `GET /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L230) |
-| `POST /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L236) |
-| `PATCH /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L242) |
-| `DELETE /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L252) |
-| `GET /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L258) |
-| `POST /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L264) |
-| `GET /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L270) |
-| `PATCH /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L276) |
-| `DELETE /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L286) |
-| `POST /api/v1/email-marketing/campaigns/:id/send` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L292) |
-| `POST /api/v1/email-marketing/campaigns/:id/schedule` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L298) |
-| `POST /api/v1/email-marketing/campaigns/:id/pause` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L308) |
-| `POST /api/v1/email-marketing/campaigns/:id/cancel` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L314) |
-| `GET /api/v1/email-marketing/campaigns/:id/recipients` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L320) |
-| `GET /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L330) |
-| `POST /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L336) |
-| `DELETE /api/v1/email-marketing/suppressions/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L342) |
+| `GET /api/v1/email-marketing/overview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L59) |
+| `GET /api/v1/email-marketing/audience-preview` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L65) |
+| `GET /api/v1/email-marketing/audience-members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L71) |
+| `GET /api/v1/email-marketing/reports` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L77) |
+| `GET /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L83) |
+| `POST /api/v1/email-marketing/templates` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L89) |
+| `POST /api/v1/email-marketing/generate` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L95) |
+| `POST /api/v1/email-marketing/ai/suggest-text` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L101) |
+| `POST /api/v1/email-marketing/ai/rewrite-text` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L107) |
+| `POST /api/v1/email-marketing/ai/suggest-subject` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L113) |
+| `POST /api/v1/email-marketing/ai/deliverability-check` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L119) |
+| `POST /api/v1/email-marketing/send-test` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L125) |
+| `PATCH /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L131) |
+| `DELETE /api/v1/email-marketing/templates/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L141) |
+| `GET /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L147) |
+| `GET /api/v1/email-marketing/contacts/facets` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L153) |
+| `POST /api/v1/email-marketing/contacts` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L159) |
+| `POST /api/v1/email-marketing/contacts/import-customers` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L165) |
+| `POST /api/v1/email-marketing/contacts/sync-crm` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L171) |
+| `POST /api/v1/email-marketing/contacts/import-file` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L177) |
+| `PATCH /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L188) |
+| `DELETE /api/v1/email-marketing/contacts/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L198) |
+| `GET /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L204) |
+| `POST /api/v1/email-marketing/lists` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L210) |
+| `PATCH /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L216) |
+| `DELETE /api/v1/email-marketing/lists/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L226) |
+| `GET /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L232) |
+| `POST /api/v1/email-marketing/lists/:id/members` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L242) |
+| `DELETE /api/v1/email-marketing/lists/:id/members/:contactId` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L248) |
+| `GET /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L258) |
+| `POST /api/v1/email-marketing/segments` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L264) |
+| `PATCH /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L270) |
+| `DELETE /api/v1/email-marketing/segments/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L280) |
+| `GET /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L286) |
+| `POST /api/v1/email-marketing/campaigns` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L292) |
+| `GET /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L298) |
+| `PATCH /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L304) |
+| `DELETE /api/v1/email-marketing/campaigns/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L314) |
+| `POST /api/v1/email-marketing/campaigns/:id/send` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L320) |
+| `POST /api/v1/email-marketing/campaigns/:id/schedule` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L326) |
+| `POST /api/v1/email-marketing/campaigns/:id/pause` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L336) |
+| `POST /api/v1/email-marketing/campaigns/:id/cancel` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L342) |
+| `GET /api/v1/email-marketing/campaigns/:id/recipients` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L348) |
+| `GET /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L358) |
+| `POST /api/v1/email-marketing/suppressions` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L364) |
+| `DELETE /api/v1/email-marketing/suppressions/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L370) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -105,6 +109,7 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 - [apps/worker/src/processors/email-campaign-scheduled-scan.ts](../../apps/worker/src/processors/email-campaign-scheduled-scan.ts)
 - [apps/worker/src/processors/email-campaign-send.ts](../../apps/worker/src/processors/email-campaign-send.ts)
 - [apps/worker/src/schedulers/register-jobs.ts](../../apps/worker/src/schedulers/register-jobs.ts)
+- [apps/api/src/content-marketing/content-publish-tracking.service.ts](../../apps/api/src/content-marketing/content-publish-tracking.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

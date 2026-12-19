@@ -168,6 +168,7 @@ function InsertedElement({
     <div
       data-lp-section-element="1"
       data-lp-block-id={block.id}
+      data-lp-block-type={block.type}
       style={{
         maxWidth: '100%',
         minWidth: 0,

@@ -1,10 +1,17 @@
+import type { Prisma } from '@marketingspa/database';
 import {
+  cancelPendingQuoteFollowUpRecords,
   MessageChannel,
   MessagingCampaignRecipientStatus,
   MessagingConsentStatus,
   prisma,
+  type QuoteFollowUpRuntimeDb,
 } from '@marketingspa/database';
-import { matchesOptOutKeyword, WS_EVENTS } from '@marketingspa/shared';
+import {
+  detectComplaintSignal,
+  matchesOptOutKeyword,
+  WS_EVENTS,
+} from '@marketingspa/shared';
 import type Redis from 'ioredis';
 import { publishRealtime } from './realtime';
 import {
@@ -26,9 +33,9 @@ export async function handleInboundCustomerMessage(params: {
   timestamp: Date;
   identityId: string;
   redis?: Redis;
-}) {
-  const policy = await getOrgMessagingPolicy(params.organizationId);
-  const identity = await prisma.messagingContactIdentity.findUnique({
+}, db: Prisma.TransactionClient = prisma) {
+  const policy = await getOrgMessagingPolicy(params.organizationId, db);
+  const identity = await db.messagingContactIdentity.findUnique({
     where: { id: params.identityId },
   });
   if (!identity) return { handled: false };
@@ -43,10 +50,10 @@ export async function handleInboundCustomerMessage(params: {
       externalUserId: params.externalUserId,
       phoneNormalized: identity.phoneNormalized,
       note: `Keyword opt-out: ${params.text?.slice(0, 80) ?? ''}`,
-    });
+    }, db);
 
     // Đánh dấu recipient gần nhất OPTED_OUT nếu có
-    await prisma.messagingCampaignRecipient.updateMany({
+    await db.messagingCampaignRecipient.updateMany({
       where: {
         organizationId: params.organizationId,
         identityId: identity.id,
@@ -77,11 +84,29 @@ export async function handleInboundCustomerMessage(params: {
         },
       );
     }
+    await cancelPendingQuoteFollowUpRecords(db as unknown as QuoteFollowUpRuntimeDb, {
+      organizationId: params.organizationId,
+      customerId: identity.customerId,
+      leadId: identity.leadId,
+      conversationId: identity.chatbotConversationId,
+      reason: 'CUSTOMER_OPTED_OUT',
+      detail: params.text?.slice(0, 120),
+    }).catch(() => undefined);
     return { handled: true, optOut: true };
   }
 
+  const complaint = detectComplaintSignal([{ text: params.text }]);
+  await cancelPendingQuoteFollowUpRecords(db as unknown as QuoteFollowUpRuntimeDb, {
+    organizationId: params.organizationId,
+    customerId: identity.customerId,
+    leadId: identity.leadId,
+    conversationId: identity.chatbotConversationId,
+    reason: complaint.isComplaint ? 'CUSTOMER_COMPLAINT' : 'CUSTOMER_REPLIED',
+    detail: params.text?.slice(0, 120),
+  }).catch(() => undefined);
+
   // Reply → REPLIED + dừng bước tiếp theo
-  const replied = await prisma.messagingCampaignRecipient.findMany({
+  const replied = await db.messagingCampaignRecipient.findMany({
     where: {
       organizationId: params.organizationId,
       repliedAt: null,
@@ -106,25 +131,25 @@ export async function handleInboundCustomerMessage(params: {
 
   if (replied.length) {
     const primary = replied[0]!;
-    await prisma.messagingCampaignRecipient.update({
+    await db.messagingCampaignRecipient.update({
       where: { id: primary.id },
       data: {
         status: MessagingCampaignRecipientStatus.REPLIED,
         repliedAt: params.timestamp,
       },
     });
-    await refreshCampaignAggregates(primary.campaignId);
+    await refreshCampaignAggregates(primary.campaignId, db);
 
     if (policy.stopOnReply) {
       await cancelPendingForIdentity({
         organizationId: params.organizationId,
         identityId: identity.id,
         reason: 'STOPPED_ON_REPLY',
-      });
+      }, db);
     }
 
     // Attribution: ghi metadata campaign
-    const campaign = await prisma.messagingCampaign.findUnique({
+    const campaign = await db.messagingCampaign.findUnique({
       where: { id: primary.campaignId },
       select: { id: true, name: true, metadata: true },
     });
@@ -137,7 +162,7 @@ export async function handleInboundCustomerMessage(params: {
         at: params.timestamp.toISOString(),
         textPreview: params.text?.slice(0, 120),
       });
-      await prisma.messagingCampaign.update({
+      await db.messagingCampaign.update({
         where: { id: campaign.id },
         data: {
           metadata: { ...meta, replyAttributions: replies.slice(-100) },
@@ -157,12 +182,12 @@ export async function handleInboundCustomerMessage(params: {
         timestamp: params.timestamp,
         campaignId: primary.campaignId,
         campaignName: campaign?.name,
-      });
+      }, db);
     }
 
     // CRM task
     if (policy.createTaskOnReply) {
-      await prisma.crmTask.create({
+      await db.crmTask.create({
         data: {
           organizationId: params.organizationId,
           leadId: primary.leadId ?? identity.leadId ?? undefined,
@@ -177,22 +202,22 @@ export async function handleInboundCustomerMessage(params: {
     // Assign employee trên lead nếu có
     if (policy.assignEmployeeOnReply && (primary.leadId || identity.leadId)) {
       const leadId = primary.leadId ?? identity.leadId!;
-      const rule = await prisma.leadAssignmentRule.findFirst({
+      const rule = await db.leadAssignmentRule.findFirst({
         where: { organizationId: params.organizationId, isActive: true },
       });
-      const pool = await prisma.employee.findMany({
+      const pool = await db.employee.findMany({
         where: { organizationId: params.organizationId, isActive: true },
         orderBy: { createdAt: 'asc' },
         take: 50,
       });
       if (pool.length) {
         const idx = rule ? (rule.lastIndex + 1) % pool.length : 0;
-        await prisma.lead.update({
+        await db.lead.update({
           where: { id: leadId },
           data: { assignedToId: pool[idx]!.id },
         });
         if (rule) {
-          await prisma.leadAssignmentRule.update({
+          await db.leadAssignmentRule.update({
             where: { id: rule.id },
             data: { lastIndex: idx },
           });
@@ -233,8 +258,8 @@ async function handoverToChatbot(params: {
   timestamp: Date;
   campaignId: string;
   campaignName?: string;
-}) {
-  const bot = await prisma.chatbotBot.findFirst({
+}, db: Prisma.TransactionClient = prisma) {
+  const bot = await db.chatbotBot.findFirst({
     where: { organizationId: params.organizationId, status: 'ACTIVE' },
     orderBy: { createdAt: 'asc' },
   });
@@ -244,15 +269,15 @@ async function handoverToChatbot(params: {
   const sessionId = `${channelKey}:${params.accountRef}:${params.externalUserId}`;
 
   let conversation = params.identity.chatbotConversationId
-    ? await prisma.chatbotConversation.findFirst({
+    ? await db.chatbotConversation.findFirst({
         where: { id: params.identity.chatbotConversationId, organizationId: params.organizationId },
       })
-    : await prisma.chatbotConversation.findFirst({
+    : await db.chatbotConversation.findFirst({
         where: { botId: bot.id, sessionId },
       });
 
   if (!conversation) {
-    conversation = await prisma.chatbotConversation.create({
+    conversation = await db.chatbotConversation.create({
       data: {
         organizationId: params.organizationId,
         botId: bot.id,
@@ -269,7 +294,7 @@ async function handoverToChatbot(params: {
       },
     });
   } else {
-    conversation = await prisma.chatbotConversation.update({
+    conversation = await db.chatbotConversation.update({
       where: { id: conversation.id },
       data: {
         status: 'NEEDS_STAFF',
@@ -281,7 +306,7 @@ async function handoverToChatbot(params: {
   }
 
   if (params.text) {
-    await prisma.chatbotMessage.create({
+    await db.chatbotMessage.create({
       data: {
         conversationId: conversation.id,
         role: 'user',
@@ -291,7 +316,7 @@ async function handoverToChatbot(params: {
   }
 
   if (!params.identity.chatbotConversationId) {
-    await prisma.messagingContactIdentity.update({
+    await db.messagingContactIdentity.update({
       where: { id: params.identity.id },
       data: { chatbotConversationId: conversation.id },
     });

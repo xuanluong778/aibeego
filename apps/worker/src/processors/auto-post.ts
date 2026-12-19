@@ -152,7 +152,7 @@ export async function processAutoPostPublish(
           status: 'success',
           facebookPostId: published.id,
         },
-      });
+      }).catch(() => undefined); // Post receipt is already durable; a log failure must not trigger resend.
 
       return { ok: true, facebookPostId: published.id };
     } catch (e) {
@@ -162,9 +162,11 @@ export async function processAutoPostPublish(
       await prisma.autoPostApiLog.create({
         data: { userId, postId, action: 'scheduled_publish', message: msg },
       });
+      const needsReconciliation = !isPermanentPublishError(msg) && !isPermanentPublishError(display);
       await prisma.autoPost.update({
         where: { id: postId },
-        data: { status: AutoPostStatus.FAILED, errorMessage: msg },
+        data: { status: needsReconciliation ? AutoPostStatus.PUBLISHING : AutoPostStatus.FAILED,
+          errorMessage: needsReconciliation ? `RECONCILIATION_REQUIRED: ${msg}` : msg },
       });
       await prisma.autoPostPublishLog.create({
         data: {

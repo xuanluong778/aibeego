@@ -1,6 +1,6 @@
 # Fixture catalog và thứ tự dựng
 
-> Thiết kế 10/12/2026; factory hợp đồng, chưa phải code seed/database.
+> Thiết kế 17/12/2026; factory hợp đồng, chưa phải code seed/database.
 
 Dựng theo DAG dưới đây cho chính case/scenario. A/B là hai tenant **riêng của context**, không phải tài khoản dùng chung toàn bộ suite. Namespace và teardown theo [EXECUTION-POLICY](./EXECUTION-POLICY.md).
 
@@ -15,10 +15,12 @@ Dựng theo DAG dưới đây cho chính case/scenario. A/B là hai tenant **ri�
 | [FX-AUTH](#fx-auth) | FX-SCHEMA, FX-CLOCK | CASE |
 | [FX-ORG](#fx-org) | FX-AUTH | CASE |
 | [FX-PUBLIC](#fx-public) | FX-AUTH, FX-PROVIDERS, FX-BROWSER | CASE |
+| [FX-SEO](#fx-seo) | FX-AUTH, FX-PROVIDERS, FX-FILES | CASE |
 | [FX-BILLING](#fx-billing) | FX-ORG, FX-CLOCK | CASE |
 | [FX-CATALOG](#fx-catalog) | FX-ORG | CASE |
 | [FX-CRM](#fx-crm) | FX-ORG, FX-CLOCK | CASE |
 | [FX-HRM](#fx-hrm) | FX-ORG, FX-FILES, FX-CLOCK | CASE |
+| [FX-WORDPRESS](#fx-wordpress) | FX-SEO, FX-CLOCK | CASE |
 | [FX-AFFILIATE](#fx-affiliate) | FX-BILLING, FX-CLOCK | CASE |
 | [FX-CREDIT](#fx-credit) | FX-BILLING | CASE |
 | [FX-LP](#fx-lp) | FX-BILLING, FX-FILES | CASE |
@@ -26,6 +28,7 @@ Dựng theo DAG dưới đây cho chính case/scenario. A/B là hai tenant **ri�
 | [FX-APPOINTMENT](#fx-appointment) | FX-CATALOG, FX-CRM, FX-CLOCK | CASE |
 | [FX-SERVICE-ORDER](#fx-service-order) | FX-CATALOG, FX-CRM | CASE |
 | [FX-WORKSPACE](#fx-workspace) | FX-BILLING, FX-HRM | CASE |
+| [FX-ADS-STUDIO](#fx-ads-studio) | FX-AUTH, FX-CLOCK, FX-PROVIDERS, FX-FILES, FX-CREDIT | CASE |
 | [FX-CONTENT](#fx-content) | FX-CREDIT, FX-PROVIDERS, FX-FILES | CASE |
 | [FX-EMAIL](#fx-email) | FX-CREDIT, FX-CRM, FX-PROVIDERS | CASE |
 | [FX-KB](#fx-kb) | FX-CREDIT, FX-PROVIDERS, FX-FILES | CASE |
@@ -53,6 +56,18 @@ Dựng theo DAG dưới đây cho chính case/scenario. A/B là hai tenant **ri�
 **assertReady**: Actor được quyền; budget/quota/guardrail/approval version và provider stub đúng.
 
 **Cleanup**: Dọn jobs/assets/stats/proposals test; không gọi API xóa quảng cáo thật.
+
+<a id="fx-ads-studio"></a>
+
+## FX-ADS-STUDIO
+
+**Phụ thuộc**: FX-AUTH, FX-CLOCK, FX-PROVIDERS, FX-FILES, FX-CREDIT.
+
+**Dữ liệu**: Redis/queue/storage private riêng theo runId, text/media/OCR/STT thật dữ liệu giả, provider fixture, owner A/B/C.
+
+**assertReady**: ffmpeg/ffprobe có thật, policyVersion/hash/pricing/consent và frame timestamps cố định; API guard test có danh tính rõ; không credit thật.
+
+**Cleanup**: Đóng/drain worker/API/browser, xóa key/file của lượt hoặc hủy sandbox tmpfs; xác nhận cổng/network/process/context/file baseline kể cả assertion lỗi.
 
 <a id="fx-affiliate"></a>
 
@@ -402,6 +417,18 @@ Dựng theo DAG dưới đây cho chính case/scenario. A/B là hai tenant **ri�
 
 **Cleanup**: Hủy DB/clone của worker; không truncate DB dùng chung.
 
+<a id="fx-seo"></a>
+
+## FX-SEO
+
+**Phụ thuộc**: FX-AUTH, FX-PROVIDERS, FX-FILES.
+
+**Dữ liệu**: User A/B, key test, SEO KB/doc, project/job/skill/map của chính namespace; HTML/score/fact ground truth cố định.
+
+**assertReady**: Schema SEO hiện hành, owner IDs chuẩn; dữ liệu seed bằng fixture builder riêng, không gọi SUT đang kiểm thử; no provider real.
+
+**Cleanup**: Dừng generation/timer; xóa đúng project/job/KB/doc/skill/key/setting theo namespace; xóa localStorage/context; kiểm chứng baseline.
+
 <a id="fx-service-order"></a>
 
 ## FX-SERVICE-ORDER
@@ -425,6 +452,18 @@ Dựng theo DAG dưới đây cho chính case/scenario. A/B là hai tenant **ri�
 **assertReady**: remainingQuantity khớp movements; expired/branch được kiểm tra; không gọi export SUT để seed tồn.
 
 **Cleanup**: Xóa returns/order allocations/movements/lots/PO test đúng FK.
+
+<a id="fx-wordpress"></a>
+
+## FX-WORDPRESS
+
+**Phụ thuộc**: FX-SEO, FX-CLOCK.
+
+**Dữ liệu**: WP REST/HMAC sink riêng có post101, revision, ảnh/danh mục, secret test và remote call log; publishing site A/B.
+
+**assertReady**: Sink chỉ lắng nghe loopback/network test, payload/hash/status oracle biết trước; không domain/credential website thật.
+
+**Cleanup**: Drain lịch/job; hủy site/snapshot/schedule và WP sink của context; đối chiếu không remote write ngoài namespace, không restore DB website.
 
 <a id="fx-work"></a>
 

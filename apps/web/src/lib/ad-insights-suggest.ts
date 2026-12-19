@@ -36,7 +36,7 @@ export function suggestAdInsightsLocal(input: {
   let painPoints =
     'Khó tìm giải pháp phù hợp, lo ngại hiệu quả không như mong đợi, thiếu thời gian tìm hiểu kỹ';
   let benefits =
-    'Giải pháp rõ ràng, quy trình minh bạch, cảm nhận khác biệt sau liệu trình, được tư vấn tận tâm';
+    'Giải pháp rõ ràng, quy trình minh bạch, cảm nhận khác biệt khi sử dụng, được tư vấn tận tâm';
   let features = `Thành phần / công nghệ nổi bật của ${product}, dễ dùng, phù hợp nhu cầu thực tế`;
   let differentiators =
     'Khác biệt rõ so với lựa chọn thông thường — quy trình minh bạch, hỗ trợ sau bán tốt';

@@ -1,6 +1,6 @@
 # LP06: Form thu lead trên trang công khai - Test suites
 
-Cập nhật: 11/11/2026. Trạng thái thực thi của mọi case: **Chưa chạy**. Tài liệu chỉ mô tả kiểm thử, không sửa code sản phẩm.
+Cập nhật: 17/12/2026 (bổ sung đối chiếu code ngày 17/12/2026). Trạng thái thực thi của mọi case: **Chưa chạy**. Tài liệu chỉ mô tả kiểm thử, không sửa code sản phẩm.
 
 Flow gốc: [../flows/LP06-form-thu-lead.md](../flows/LP06-form-thu-lead.md). Mức ưu tiên flow: P0. Route giao diện: `/p/[slug]`. Mẫu trình bày: [F01-dang-ky-test-suites.md](F01-dang-ky-test-suites.md). Mục lục: [LP-README.md](LP-README.md).
 
@@ -21,8 +21,8 @@ Flow gốc: [../flows/LP06-form-thu-lead.md](../flows/LP06-form-thu-lead.md). M�
 | LP06-F3 | Honeypot (`website` có giá trị) trả `{ok:true, skipped:true, reason:'spam'}` như thành công, không tạo lead. Việc kiểm tra trang tồn tại diễn ra **trước** honeypot nên slug sai vẫn 404. | apps/api/src/landing-pages/landing-pages.service.ts hàm `submitPublicLead` (thứ tự: tìm trang, rồi honeypot, rồi giới hạn tần suất) | Khớp thiết kế. Giao diện công khai luôn gửi `website: ''`. | LP06-S03-TC001 |
 | LP06-F4 | Làm sạch nội dung chỉ bằng cách **xóa thẻ HTML** (`<[^>]+>`) và cắt 2000 ký tự mỗi trường; không escape. Ký tự `<` đứng riêng hoặc dạng `<<` không bị xóa hết. | apps/api/src/landing-pages/landing-pages.service.ts vòng lặp tạo `fields` | Cần xác nhận nơi hiển thị lead (CRM, email, webhook) escape đúng, vì dữ liệu lưu là văn bản thô sau khi xóa thẻ. | LP06-S02-TC008, LP06-S02-TC009 |
 | LP06-F5 | Mỗi lần gửi thành công, server ghi **hai** sự kiện (`FORM_SUBMIT`, `LEAD`), còn trình duyệt khách gửi thêm một sự kiện `FORM_SUBMIT` qua `/events`. Số `formSubmits` trong analytics có thể gấp đôi số lead. | apps/api/src/landing-pages/landing-pages.service.ts hàm `submitPublicLead`; apps/web/src/components/landing-pages/public-landing-page-client.tsx dòng `await track('FORM_SUBMIT', { blockId })` | Cần xác nhận cách tính mong muốn cho số lượt gửi form (LP08). | LP06-S05-TC004 |
-| LP06-F6 | Trang công khai tìm theo `slug` và **không** gửi `organizationId`. Nếu hai tổ chức cùng có slug đã xuất bản thì lấy bản xuất bản mới nhất, lead vào tổ chức của trang đó. Khi tạo/đổi tên trang, `uniqueSlug` chặn trùng với `subdomainSlug` của tổ chức khác nên thường không xảy ra. | apps/api/src/landing-pages/landing-pages.service.ts hàm `resolvePublishedPage`, `uniqueSlug`; apps/web/src/components/landing-pages/public-landing-page-client.tsx (URL gọi API không có `organizationId`) | Cần xác nhận không còn đường nào tạo hai slug trùng giữa các tổ chức (vd. đổi `subdomainSlug` bằng PATCH rồi tạo trang trùng slug). | LP06-S06-TC005 |
-| LP06-F7 | Địa chỉ IP lấy từ phần tử đầu của header `X-Forwarded-For`. Nếu proxy phía trước không ghi đè header này, người gọi có thể giả IP để né giới hạn tần suất. | apps/api/src/landing-pages/landing-pages-public.controller.ts hàm `clientIp` | Cần xác nhận cấu hình nginx đặt lại `X-Forwarded-For`. | LP06-S03-TC008 |
+| LP06-F6 | **[ĐÃ SỬA TRONG CODE 17/12]** Trước đây `resolvePublishedPage` chọn bản xuất bản mới nhất khi trùng slug giữa nhiều tổ chức. Hiện tại `resolvePublishedPage` kiểm tra `matches.length === 1`: nếu có nhiều tổ chức cùng slug mà không có `?organizationId` hoặc custom domain host thì trả `null` (404). Trên web `/p/[slug]/page.tsx` gọi `GET /public/:slug/cache-scope` rồi truyền `organizationId` và đối chiếu `cacheScope`. | `apps/api/src/landing-pages/landing-pages.service.ts` hàm `resolvePublishedPage`, `getPublicCacheScope`; `apps/web/src/app/p/[slug]/page.tsx`; `apps/web/src/components/landing-pages/public-landing-page-client.tsx` | Đã sửa nguy cơ nhầm tổ chức: trường hợp trùng slug bắt buộc chỉ rõ scope org hoặc truy cập qua domain riêng; cần test xác nhận trả 404 khi thiếu scope. | LP06-S06-TC005, LP06-S06-TC008 |
+| LP06-F7 | **[ĐÃ CẬP NHẬT TRONG CODE 17/12]** `clientIp(req)` hiện lấy từ `req.ip \|\| req.socket?.remoteAddress \|\| 'unknown'` (phụ thuộc cấu hình `trust proxy` của Express), không đọc thô phần tử đầu của `X-Forwarded-For`. | `apps/api/src/landing-pages/landing-pages-public.controller.ts` hàm `clientIp` | Cần xác nhận cấu hình `trust proxy` và nginx `X-Forwarded-For` trên staging/production để rate limit hoạt động đúng IP thật. | LP06-S03-TC008 |
 | LP06-F8 | `test-landing-page-public-lead.ts` chỉ kiểm hàm giao diện `interpretPublicLeadResponse` (thông báo cảm ơn hoặc lỗi), **không** tạo lead trong cơ sở dữ liệu. `test-leads-ux.ts` kiểm hình dạng kanban và bộ lọc, không kiểm nguồn lead từ landing page. | `scripts/test-landing-page-public-lead.ts`, `scripts/test-leads-ux.ts` | Flow gốc ghép hai script này với "tạo lead đúng tổ chức và nguồn". Điều kiện đó hiện chưa có test tự động. | LP06-S01-TC001, LP06-S04-TC001 |
 
 ## Quy ước chung
@@ -42,11 +42,12 @@ Flow gốc: [../flows/LP06-form-thu-lead.md](../flows/LP06-form-thu-lead.md). M�
 | LP06-S01 | Gửi form thành công | 12 |
 | LP06-S02 | Kiểm tra dữ liệu và làm sạch | 12 |
 | LP06-S03 | Chống spam, chống trùng và giới hạn tần suất | 9 |
-| LP06-S04 | Lead trong CRM: đúng tổ chức, nguồn, gán và thẻ | 8 |
+| LP06-S04 | Lead trong CRM: đúng tổ chức, nguồn, gán và thẻ | 10 |
 | LP06-S05 | Theo dõi sự kiện trang công khai | 8 |
-| LP06-S06 | Trạng thái trang, bản xem trước và định danh tổ chức | 7 |
+| LP06-S06 | Trạng thái trang, bản xem trước và định danh tổ chức | 8 |
 | LP06-S07 | Hiển thị form, theo ngành và responsive | 7 |
-| | **Tổng** | **63** |
+| LP06-S08 | Chatbot widget trên trang công khai & thu lead qua chatbot | 7 |
+| | **Tổng** | **73** |
 
 ## LP06-S01. Gửi form thành công
 
@@ -124,6 +125,8 @@ Flow gốc: [../flows/LP06-form-thu-lead.md](../flows/LP06-form-thu-lead.md). M�
 | LP06-S04-TC006 | Lead gắn đúng trang | P1 | Hai trang P1 và P2 cùng tổ chức, đều có form. | 1. Gửi lead qua P1 và qua P2 (dữ liệu khác).<br>2. Lọc lead theo trang. | Lead 1 gắn `landingPageId = P1`, lead 2 gắn `P2`. Chỉ số lead theo trang trong `/landing-pages/analytics` (LP08) khớp. | Chưa có | Chưa chạy |
 | LP06-S04-TC007 | Điểm lead tăng khi gửi form | P2 | Tổ chức có luật chấm điểm cho sự kiện form. | 1. Gửi lead.<br>2. Xem điểm lead. | Điểm theo luật `FORM_SUBMITTED`. Nếu chấm điểm lỗi, lead vẫn được tạo (lỗi chỉ ghi log). | Chưa có | Chưa chạy |
 | LP06-S04-TC008 | Xuất lead cho khách agency | P2 | Mẫu agency có xuất lead cho khách. | 1. Xuất lead theo chức năng của mẫu agency. | Tệp xuất đúng định dạng, đúng tổ chức. | Một phần: `scripts/test-landing-page-agency-client-export.cjs` kiểm: renderer/client không gọi `isAgencyPortfolioStandard` từ barrel CJS gây lỗi builder (khoảng 6 dòng kiểm). Thiếu: nội dung và định dạng tệp xuất | Chưa chạy |
+| LP06-S04-TC009 | Webhook form lead chặn SSRF và gắn chữ ký bí mật | P0 | Khối LeadForm cấu hình `crm.webhookUrl` là `http://127.0.0.1:8080/hook` (biến thể 1) và URL public test kèm `webhookSecret: "sec-123"` (biến thể 2). | 1. Gửi form ở từng biến thể và theo dõi mock server nhận webhook. | Biến thể 1 bị `isSafeWebhookUrl` chặn (`unsafe_url`), không gọi nội mạng, lead vẫn tạo. Biến thể 2 gửi POST JSON kèm header `X-LP-Webhook-Secret: sec-123`. | Chưa có | Chưa chạy |
+| LP06-S04-TC010 | Phân biệt trigger Automation lần đầu và gửi lại | P1 | Tổ chức bật theo dõi `AutomationTriggerType`. SĐT mới gửi lần 1 rồi đợi >12 giây gửi lại lần 2. | 1. Gửi form lần 1 (`isUpdate=false`).<br>2. Đợi >12 giây gửi lại cùng SĐT (`isUpdate=true`). | Lần 1 kích hoạt cả `LANDING_PAGE_FORM_SUBMITTED` và `LANDING_PAGE_LEAD_CREATED`. Lần 2 chỉ kích hoạt `LANDING_PAGE_FORM_SUBMITTED`, không bắn `LANDING_PAGE_LEAD_CREATED`. | Chưa có | Chưa chạy |
 
 ## LP06-S05. Theo dõi sự kiện trang công khai
 
@@ -157,6 +160,7 @@ Flow gốc: [../flows/LP06-form-thu-lead.md](../flows/LP06-form-thu-lead.md). M�
 | LP06-S06-TC005 | Slug trùng giữa hai tổ chức (LP06-F6) | P0 | Dữ liệu thử: hai trang cùng slug `dup-slug` ở ORG-A và ORG-B, cùng PUBLISHED (tạo trực tiếp trong DB test). | 1. Gửi lead tới `/landing-pages/public/dup-slug/lead` không kèm `organizationId`.<br>2. Gửi tiếp kèm `?organizationId=<A>` rồi `?organizationId=<B>`. | Không kèm tham số: lead vào tổ chức của trang xuất bản mới nhất. Kèm tham số: vào đúng tổ chức được chỉ định. Ghi lại để xác nhận nguy cơ nhầm tổ chức (LP06-F6). | Chưa có | Chưa chạy |
 | LP06-S06-TC006 | Form khi chuyển renderer của trang cũ | P1 | Trang cũ đã xuất bản trước thay đổi renderer. | 1. Mở `/p/<slug>` của trang cũ.<br>2. Gửi form. | Form hiển thị và gửi được. Lead đúng tổ chức. Không lỗi client. | Chưa có | Chưa chạy |
 | LP06-S06-TC007 | Mất mạng khi gửi form | P1 | Trang PUBLISHED, mở `/p/<slug>`. | 1. Điền form.<br>2. Bật offline và bấm gửi.<br>3. Tắt offline và gửi lại. | Khi offline: hiện lỗi "Không gửi được. Thử lại." (hoặc thông báo tương đương), dữ liệu form còn nguyên. Sau khi có mạng: gửi thành công một lần, không tạo lead trùng. | Chưa có | Chưa chạy |
+| LP06-S06-TC008 | Trùng slug đa tổ chức phải từ chối 404 khi thiếu scope (LP06-F6) | P0 | Seed 2 trang PUBLISHED cùng slug `shared-2026` ở ORG-A và ORG-B (không dùng custom domain). | 1. Gọi `GET /landing-pages/public/shared-2026` và `POST .../lead` không kèm `organizationId`.<br>2. Gọi kèm `?organizationId=<ORG-A>`. | Không kèm scope: cả hai trả 404 (không tự lấy bản mới nhất, không lộ nhầm org). Kèm `?organizationId=<ORG-A>`: trả đúng trang và tạo lead đúng ORG-A. | Chưa có | Chưa chạy |
 
 ## LP06-S07. Hiển thị form, theo ngành và responsive
 
@@ -173,6 +177,22 @@ Flow gốc: [../flows/LP06-form-thu-lead.md](../flows/LP06-form-thu-lead.md). M�
 | LP06-S07-TC005 | Thông báo lỗi và thành công hiển thị | P1 | Trang PUBLISHED. | 1. Gửi form thiếu SĐT và email (API trả 400).<br>2. Gửi form hợp lệ. | Lỗi: hiện thông báo lỗi từ server, không hiện "Cảm ơn". Thành công: hiện "Cảm ơn bạn! Chúng tôi sẽ liên hệ sớm." (trừ mẫu agency không hiện thông báo này). | Một phần: `scripts/test-landing-page-public-lead.ts` kiểm: diễn giải phản hồi thành công/thất bại/rỗng. Thiếu: hiển thị thật trong trang | Chưa chạy |
 | LP06-S07-TC006 | Bàn phím và hỗ trợ truy cập | P2 | Trang có form. | 1. Dùng Tab để đi qua các ô.<br>2. Bấm Enter để gửi.<br>3. Dùng trình đọc màn hình đọc nhãn. | Thứ tự Tab hợp lý, Enter gửi được, mỗi ô có nhãn. | Chưa có | Chưa chạy |
 | LP06-S07-TC007 | Tự điền của trình duyệt | P2 | Trình duyệt có dữ liệu tự điền. | 1. Dùng tự điền cho tên, email, SĐT. | Giá trị tự điền được gửi đúng (sự kiện thay đổi được kích hoạt). | Chưa có | Chưa chạy |
+
+## LP06-S08. Chatbot widget trên trang công khai & thu lead qua chatbot
+
+**Mục tiêu:** Đảm bảo widget Chatbot gắn trên Landing Page tuân thủ phân tách tổ chức, CORS theo domain xác minh, giới hạn/takeover và chống trùng lead.
+
+**Căn cứ:** `apps/api/src/landing-pages/landing-page-chatbot.service.ts`, `landing-page-chatbot-cors.ts`, `landing-page-chatbot-rollout.util.ts`, `packages/shared/src/landing-page-chatbot.ts`.
+
+| Mã case | Tên case | Ưu tiên | Điều kiện trước và dữ liệu test | Các bước | Kết quả mong đợi | Mức phủ tự động hóa | Thực thi |
+|---|---|---|---|---|---|---|---|
+| LP06-S08-TC001 | Đọc cấu hình chatbot công khai và preview | P0 | Trang PUBLISHED bật chatbot gắn bot ACTIVE đủ tri thức; biến thể có `previewToken` khi trang còn DRAFT. | 1. Gọi `GET /landing-pages/public/<slug>/chatbot/config`.<br>2. Gọi với `?previewToken=<token>`.<br>3. Thử trang tắt chatbot hoặc bot bị tắt. | Trang live/preview bật đúng bot trả `enabled: true, config: {displayName, greeting, ...}` (không lộ `botId`, prompt hay secret). Trang tắt chatbot hoặc bot không ACTIVE trả `enabled: false`. | Chưa có | Chưa chạy |
+| LP06-S08-TC002 | Nhắn tin chatbot khi còn hạn mức vs hết hạn mức (limit_exceeded) | P0 | Bot ACTIVE đủ tri thức; biến thể A còn usage, biến thể B hết usage (`usage.allowed=false`), biến thể C mở bằng `previewToken`. | 1. Gửi `POST /public/<slug>/chatbot/message` cho từng biến thể. | A: trả `ok: true, reply`, lưu `ChatbotConversation` và tăng usage. B: không gọi OpenAI/lưu tin nhắn, trả `code: "limit_exceeded"` kèm `show_lead: true` khi `enableHandoff !== false`. C (preview): không tính usage vào tổ chức. | Chưa có | Chưa chạy |
+| LP06-S08-TC003 | Chế độ nhân viên tiếp quản (humanTakeover) | P0 | Hội thoại chatbot đang ở `humanTakeover: true`. | 1. Khách gửi tiếp tin nhắn qua `POST /public/<slug>/chatbot/message`. | Trả `ok: true, human_takeover: true` với thông báo "Nhân viên đang hỗ trợ bạn. Vui lòng chờ phản hồi.", không gọi OpenAI trả lời chồng lên nhân viên. | Chưa có | Chưa chạy |
+| LP06-S08-TC004 | Thu lead qua chatbot và chống trùng trong 10 phút | P0 | Trang bật `enableHandoff: true`. SĐT `0988111222`. | 1. Gửi `POST /public/<slug>/chatbot/lead` lần 1.<br>2. Gửi lại cùng SĐT và `sessionId` trong 10 phút.<br>3. Gửi qua `previewToken`. | Lần 1: tạo `ChatbotLead`, `Lead` nguồn `CHATBOT` gắn `landingPageId`, chuyển hội thoại sang `NEEDS_STAFF`, xếp thông báo (`deduped: false`). Lần 2: `deduped: true`, không tạo lead trùng. Preview: trả `skipped: true`, không ghi DB. | Chưa có | Chưa chạy |
+| LP06-S08-TC005 | CORS strict trên domain tùy chỉnh đã xác minh | P0 | Trang có `customDomain` `lp.khach.example` đã xác minh. | 1. Gửi `OPTIONS` và `GET/POST` chatbot với `Origin: https://lp.khach.example`.<br>2. Gửi với `Origin: http://lp.khach.example`, `https://evil.example`, hoặc `Origin: https://lp.khach.example` tới slug khác. | Chỉ `https://lp.khach.example` khớp đúng slug/domain mới nhận header `Access-Control-Allow-Origin` và `Content-Type`; các biến thể còn lại không cấp CORS (`createLandingPageChatbotCorsHandler`). | Chưa có | Chưa chạy |
+| LP06-S08-TC006 | Cổng trial rollout và giữ chatbot trên custom domain | P1 | Bật `LP_CHATBOT_TRIAL_ENFORCE=1` (chỉ cho org A), tắt `LP_CHATBOT_CUSTOM_DOMAIN_E2E_PASS`. | 1. Org B bật chatbot trong autosave/publish.<br>2. Trang có `customDomain` gọi `chatbot/config` công khai. | Org B bị chặn với `LP_CHATBOT_TRIAL_ORG_DENIED`. Trang có `customDomain` khi chưa bật `LP_CHATBOT_CUSTOM_DOMAIN_E2E_PASS=1` trả `enabled: false, code: "LP_CHATBOT_CUSTOM_DOMAIN_HOLD"` (form lead vẫn hoạt động bình thường). | Chưa có | Chưa chạy |
+| LP06-S08-TC007 | Giới hạn tần suất tin nhắn và gửi lead chatbot | P1 | Trang live bật chatbot. | 1. Gửi tin nhắn thứ 31 trong 1 phút cùng IP/session.<br>2. Gửi lead chatbot thứ 9 trong 1 phút cùng IP.<br>3. Gửi tin nhắn rỗng hoặc SĐT/email sai định dạng. | Tin thứ 31 trả `ok: false, code: "rate_limited"`. Lead thứ 9 trả 429 "Quá nhiều gửi lead". Tin rỗng trả `ok: false`; SĐT/email sai định dạng ở `chatbot/lead` trả 400. | Chưa có | Chưa chạy |
 
 ## Chạy lại khi nào
 

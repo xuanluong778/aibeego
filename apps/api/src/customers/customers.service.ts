@@ -1,11 +1,38 @@
-import { PlanPolicy } from '@marketingspa/database';
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { CUSTOMER_360_TEST_TAG, type Customer, type Prisma } from '@marketingspa/database';
-import { listCustomerSources, normalizeCustomerSource } from '@marketingspa/shared';
+import {
+  CUSTOMER_360_TEST_TAG,
+  CustomerEmailPhoneSplitError,
+  CustomerIdentityConflictError,
+  applyCustomerSsotUpdate,
+  createOrReuseCustomerSsot,
+  enqueueCustomerOutboxEvent,
+  resolveCustomerIdentityContract,
+  type Customer,
+  type Prisma,
+} from '@marketingspa/database';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
+import {
+  CUSTOMER_360_EVENTS,
+  customerOutboxIdempotencyKey,
+  listCustomerSources,
+  normalizeCustomerSource,
+} from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { TenantOwnershipService } from '../common/services/tenant-ownership.service';
 import { TenantKpiCacheService } from '../common/services/tenant-kpi-cache.service';
+import { CustomerOutboxService } from './customer-outbox.service';
+import {
+  CustomerClassificationService,
+  listClassificationFilterOptions,
+  matchesClassificationFilters,
+  resolveClassificationTagAlias,
+  type CustomerClassificationFilterCriteria,
+} from './customer-classification.service';
 import { CreateCustomerDto, UpdateCustomerDto, CustomerQueryDto } from './dto/customer.dto';
 import { buildPaginatedResult, getPaginationParams } from '../common/utils/pagination.util';
 
@@ -16,24 +43,20 @@ export class CustomersService {
     private readonly audit: AuditService,
     private readonly tenant: TenantOwnershipService,
     private readonly kpiCache?: TenantKpiCacheService,
+    @Optional() private readonly customerOutbox?: CustomerOutboxService,
+    @Optional() private readonly classification?: CustomerClassificationService,
   ) {}
 
   async listSources() {
     return listCustomerSources();
   }
 
+  listClassificationOptions() {
+    return listClassificationFilterOptions();
+  }
+
   async findAll(organizationId: string, query: CustomerQueryDto) {
     const { page, pageSize, skip, take } = getPaginationParams(query);
-    const cacheName = `list:cust:${page}:${pageSize}:${JSON.stringify({
-      s: query.search,
-      src: query.source,
-      br: query.branchId,
-      tag: query.tag,
-      ls: query.leadSourceId,
-      act: query.isActive,
-    })}`;
-    const cached = await this.kpiCache?.getJson<any>(organizationId, cacheName);
-    if (cached) return cached;
     const canonicalSource = query.source ? normalizeCustomerSource(query.source) : null;
     const andFilters: Prisma.CustomerWhereInput[] = [];
 
@@ -69,19 +92,69 @@ export class CustomersService {
       });
     }
 
-    const where: Prisma.CustomerWhereInput = {
+    const explicitCriteria: CustomerClassificationFilterCriteria = {
+      ...(query.purchaseHistory && { purchaseHistory: query.purchaseHistory }),
+      ...(query.currentOpportunity && { currentOpportunity: query.currentOpportunity }),
+      ...(query.intent && { intent: query.intent }),
+      ...(query.barrier && { barrier: query.barrier }),
+      ...(query.engagement && { engagement: query.engagement }),
+      ...(query.reachability && { reachability: query.reachability }),
+    };
+    const tagAlias = resolveClassificationTagAlias(query.tag);
+    const hasExplicitCriteria = Object.keys(explicitCriteria).length > 0;
+    const useClassificationFilter = Boolean(
+      this.classification && (hasExplicitCriteria || tagAlias),
+    );
+
+    const baseWhere: Prisma.CustomerWhereInput = {
       organizationId,
       isActive: query.isActive !== undefined ? query.isActive : true,
       mergedIntoId: null,
       ...(query.branchId && { branchId: query.branchId }),
       ...(query.leadSourceId && { leadSourceId: query.leadSourceId }),
-      ...(query.tag && { tags: { has: query.tag } }),
+      ...(!tagAlias && query.tag && { tags: { has: query.tag } }),
       ...(andFilters.length ? { AND: andFilters } : {}),
     };
 
+    if (useClassificationFilter && this.classification) {
+      const candidates = await this.prisma.customer.findMany({
+        where: baseWhere,
+        orderBy: { createdAt: 'desc' },
+        take: 1000,
+        include: {
+          leadSource: { select: { id: true, name: true } },
+          branch: { select: { id: true, name: true } },
+        },
+      });
+      const classMap = await this.classification.classifyCustomersBatch(
+        organizationId,
+        candidates.map((c) => c.id),
+      );
+
+      const matched = candidates
+        .map((c) => ({ ...c, classification: classMap.get(c.id) ?? null }))
+        .filter((c) => {
+          const view = c.classification;
+          if (!view) return false;
+          if (hasExplicitCriteria && !matchesClassificationFilters(view, explicitCriteria)) {
+            return false;
+          }
+          if (tagAlias && query.tag) {
+            const hasLiteralTag = c.tags.includes(query.tag);
+            if (!hasLiteralTag && !matchesClassificationFilters(view, tagAlias)) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+      const pagedItems = matched.slice(skip, skip + take);
+      return buildPaginatedResult(pagedItems, matched.length, page, pageSize);
+    }
+
     const [items, total] = await Promise.all([
       this.prisma.customer.findMany({
-        where,
+        where: baseWhere,
         skip,
         take,
         orderBy: { createdAt: 'desc' },
@@ -90,12 +163,22 @@ export class CustomersService {
           branch: { select: { id: true, name: true } },
         },
       }),
-      this.prisma.customer.count({ where }),
+      this.prisma.customer.count({ where: baseWhere }),
     ]);
 
-    const payload = buildPaginatedResult(items, total, page, pageSize);
-    await this.kpiCache?.setJson(organizationId, cacheName, payload, 8);
-    return payload;
+    const classMap = this.classification
+      ? await this.classification.classifyCustomersBatch(
+          organizationId,
+          items.map((c) => c.id),
+        )
+      : null;
+
+    const enrichedItems = items.map((c) => ({
+      ...c,
+      classification: classMap?.get(c.id) ?? null,
+    }));
+
+    return buildPaginatedResult(enrichedItems, total, page, pageSize);
   }
 
   findAllLegacy(organizationId: string): Promise<Customer[]> {
@@ -112,7 +195,10 @@ export class CustomersService {
       include: { leadSource: true, branch: true },
     });
     if (!customer) throw new NotFoundException('Khách hàng không tồn tại');
-    return customer;
+    const classification = this.classification
+      ? await this.classification.classifyCustomer(organizationId, customer.id)
+      : null;
+    return { ...customer, classification };
   }
 
   async getHistory(organizationId: string, id: string) {
@@ -153,7 +239,11 @@ export class CustomersService {
       authorName: log.user?.name ?? null,
     }));
 
-    return { customer, leads, appointments, orders, consultationNotes };
+    const classification = this.classification
+      ? await this.classification.classifyCustomer(organizationId, customer.id)
+      : null;
+
+    return { customer, classification, leads, appointments, orders, consultationNotes };
   }
 
   async addNote(organizationId: string, customerId: string, userId: string, content: string) {
@@ -179,65 +269,136 @@ export class CustomersService {
       leadSourceId: dto.leadSourceId,
     });
 
-    const phone = dto.phone?.trim() || null;
-    const email = dto.email?.trim() || null;
-    if (phone) {
-      const dup = await this.prisma.customer.findFirst({
-        where: { organizationId, phone, isActive: true },
-        include: { leadSource: true, branch: true },
+    const outboxIds: Array<string | null> = [];
+    let createdOrReused: Customer;
+
+    try {
+      createdOrReused = await this.prisma.$transaction(async (tx) => {
+        const contract = await resolveCustomerIdentityContract(tx, {
+          organizationId,
+          email: dto.email,
+          phone: dto.phone,
+          name: dto.name,
+        });
+        if (contract.status === 'AMBIGUOUS' || contract.status === 'CONFLICT') {
+          throw new ConflictException(contract.reason);
+        }
+
+        const res = await createOrReuseCustomerSsot(tx, {
+          organizationId,
+          name: dto.name,
+          phone: dto.phone,
+          email: dto.email,
+          gender: dto.gender,
+          birthday: dto.birthday ? new Date(dto.birthday) : undefined,
+          note: dto.note,
+          tags: dto.tags ?? [],
+          source: dto.source ?? 'crm',
+          leadSourceId: dto.leadSourceId,
+          branchId: dto.branchId,
+        });
+
+        if (res.outcome === 'created') {
+          outboxIds.push(
+            await enqueueCustomerOutboxEvent(tx, {
+              organizationId,
+              customerId: res.customer.id,
+              eventType: CUSTOMER_360_EVENTS.CREATED,
+              idempotencyKey: customerOutboxIdempotencyKey(CUSTOMER_360_EVENTS.CREATED, [
+                res.customer.id,
+              ]),
+              payload: { source: dto.source ?? 'crm', email: res.customer.email, phone: res.customer.phone },
+            }),
+          );
+        } else if (res.outcome === 'filled' || res.emailAdded || res.phoneAdded) {
+          outboxIds.push(
+            await enqueueCustomerOutboxEvent(tx, {
+              organizationId,
+              customerId: res.customer.id,
+              eventType: CUSTOMER_360_EVENTS.UPDATED,
+              idempotencyKey: customerOutboxIdempotencyKey(CUSTOMER_360_EVENTS.UPDATED, [
+                res.customer.id,
+                String(Date.now()),
+              ]),
+              payload: { source: dto.source ?? 'crm', email: res.customer.email, phone: res.customer.phone },
+            }),
+          );
+        }
+
+        return res.customer;
       });
-      if (dup) return dup;
-    }
-    if (email) {
-      const dup = await this.prisma.customer.findFirst({
-        where: { organizationId, email: { equals: email, mode: 'insensitive' }, isActive: true },
-        include: { leadSource: true, branch: true },
-      });
-      if (dup) return dup;
+    } catch (err) {
+      if (
+        err instanceof CustomerIdentityConflictError ||
+        err instanceof CustomerEmailPhoneSplitError
+      ) {
+        throw new ConflictException(err.message);
+      }
+      throw err;
     }
 
-    const row = await new PlanPolicy(this.prisma).resource(
-      organizationId,
-      'customers',
-      (tx) => tx.customer.count({ where: { organizationId, isActive: true } }),
-      (tx) =>
-        tx.customer.create({
-          data: {
-            organizationId,
-            name: dto.name,
-            phone: dto.phone,
-            email: dto.email,
-            gender: dto.gender,
-            birthday: dto.birthday ? new Date(dto.birthday) : undefined,
-            note: dto.note,
-            tags: dto.tags ?? [],
-            source: dto.source,
-            leadSourceId: dto.leadSourceId,
-            branchId: dto.branchId,
-          },
-          include: { leadSource: true, branch: true },
-        }),
-    );
+    await this.customerOutbox?.dispatch(outboxIds);
     await this.kpiCache?.bump(organizationId);
-    return row;
+    return this.findOne(organizationId, createdOrReused.id);
   }
 
   async update(organizationId: string, id: string, dto: UpdateCustomerDto) {
-    await this.findOne(organizationId, id);
+    const existing = await this.findOne(organizationId, id);
     await this.tenant.validateBranchBoundRelations(organizationId, {
       branchId: dto.branchId,
       leadSourceId: dto.leadSourceId,
     });
-    const row = await this.prisma.customer.update({
-      where: { id },
-      data: {
-        ...dto,
-        birthday: dto.birthday ? new Date(dto.birthday) : undefined,
-      },
-      include: { leadSource: true, branch: true },
-    });
+
+    const outboxIds: Array<string | null> = [];
+    const nextEmail = dto.email !== undefined ? dto.email : existing.email;
+    const nextPhone = dto.phone !== undefined ? dto.phone : existing.phone;
+
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const updated = await applyCustomerSsotUpdate(tx, {
+          organizationId,
+          customerId: id,
+          currentEmailNormalized: existing.emailNormalized,
+          currentPhoneNormalized: existing.phoneNormalized,
+          nextEmail,
+          nextPhone,
+          data: {
+            ...dto,
+            birthday: dto.birthday ? new Date(dto.birthday) : undefined,
+          },
+        });
+        outboxIds.push(
+          await enqueueCustomerOutboxEvent(tx, {
+            organizationId,
+            customerId: updated.id,
+            eventType: CUSTOMER_360_EVENTS.UPDATED,
+            idempotencyKey: customerOutboxIdempotencyKey(CUSTOMER_360_EVENTS.UPDATED, [
+              updated.id,
+              String(Date.now()),
+            ]),
+            payload: {
+              source: 'crm_update',
+              previousEmail: existing.email,
+              previousPhone: existing.phone,
+              email: updated.email,
+              phone: updated.phone,
+            },
+          }),
+        );
+      });
+    } catch (err) {
+      if (
+        err instanceof CustomerIdentityConflictError ||
+        err instanceof CustomerEmailPhoneSplitError
+      ) {
+        throw new ConflictException(err.message);
+      }
+      throw err;
+    }
+
+    await this.customerOutbox?.dispatch(outboxIds);
     await this.kpiCache?.bump(organizationId);
-    return row;
+    return this.findOne(organizationId, id);
   }
 
   async remove(organizationId: string, id: string) {

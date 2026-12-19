@@ -99,6 +99,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/funnel-builder/public/:id/form` | [apps/api/src/funnel-builder/funnel-public.controller.ts](../../apps/api/src/funnel-builder/funnel-public.controller.ts#L19) |
 | `POST /api/v1/funnel-builder/public/:id/lead` | [apps/api/src/funnel-builder/funnel-public.controller.ts](../../apps/api/src/funnel-builder/funnel-public.controller.ts#L24) |
 | `POST /api/v1/funnel-builder/public/:id/cta` | [apps/api/src/funnel-builder/funnel-public.controller.ts](../../apps/api/src/funnel-builder/funnel-public.controller.ts#L29) |
+| `GET /api/v1/organizations/vertical-templates` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L31) |
+| `POST /api/v1/organizations/vertical-templates/apply` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L36) |
+
+**Xử lý nền / điểm vào dùng chung**:
+
+- [apps/api/src/organizations/vertical-template-pack.service.ts](../../apps/api/src/organizations/vertical-template-pack.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

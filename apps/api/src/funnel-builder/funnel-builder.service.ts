@@ -253,7 +253,7 @@ export class FunnelBuilderService {
     industryHint: string | undefined,
     includeAutomations: boolean,
   ): Promise<FunnelBlueprintDraft> {
-    const system = `Bạn là kiến trúc sư phễu CRM cho SaaS spa/beauty multi-tenant.
+    const system = `Bạn là kiến trúc sư phễu CRM cho nền tảng Marketing Automation đa ngành (doanh nghiệp vừa và nhỏ).
 Trả về ĐÚNG 1 JSON object (không markdown) theo schema:
 {
   "name": string,
@@ -263,7 +263,7 @@ Trả về ĐÚNG 1 JSON object (không markdown) theo schema:
   "flows": [{ "name": string, "triggerType": "LEAD_CREATED"|"LEAD_UNTOUCHED"|"LEAD_BOOKED"|"APPOINTMENT_CREATED"|"APPOINTMENT_24H_BEFORE"|"APPOINTMENT_2H_BEFORE"|"NO_SHOW"|"ORDER_COMPLETED"|"MANUAL"|..., "delayMinutes"?: number, "channel"?: "SMS"|"ZALO"|"EMAIL"|"MESSENGER", "actions": [{ "type": "CREATE_TASK"|"CHANGE_STATUS"|"ADD_TAG"|"ASSIGN_EMPLOYEE"|"SEND_MESSAGE"|"SEND_EMAIL"|"CREATE_APPOINTMENT", ... }], "rationale"?: string }]
 }
 Quy tắc:
-- Stage code tự do trong pipeline; với spa nên dùng NEW/CONTACTED/QUALIFIED/BOOKED/CONFIRMED/VISITED/PURCHASED/LOST để tương thích legacy.
+- Stage code tự do trong pipeline; có thể dùng NEW/CONTACTED/QUALIFIED/BOOKED/CONFIRMED/VISITED/PURCHASED/LOST để tương thích luồng CRM chuẩn.
 - Mỗi code xuất hiện tối đa 1 lần.
 - LOST → isLost=true, category=LOST; PURCHASED → isWon=true, category=WON.
 - flows dùng action types đã liệt kê; CHANGE_STATUS có thể dùng pipelineStatus (code) hoặc stageId.

@@ -1,4 +1,6 @@
 export interface FinanceDashboard {
+  contractVersion?: string;
+  timeZone?: string;
   from: string;
   to: string;
   revenue: number;
@@ -12,6 +14,16 @@ export interface FinanceDashboard {
   paymentCount: number;
   expenseCount: number;
   margin: string;
+  financialTrio?: {
+    cashFlow: { collected: number; refunded: number; netCashFlow: number };
+    recognizedRevenue: { gross: number; returnAndRefundReversal: number; net: number };
+    orderValue: { total: number; cancelled: number; codUncollectedOrdersCount: number };
+  };
+  warnings?: string[];
+  completeness?: {
+    status: string;
+    warnings: string[];
+  };
 }
 
 export interface CampaignReport {

@@ -5,10 +5,10 @@ import {
   Logger,
   Post,
   Req,
-  Res,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import type { Request } from 'express';
 import { BrevoWebhookService } from '../email-marketing/brevo-webhook.service';
 
 type RequestWithRawBody = Request & { rawBody?: Buffer };
@@ -18,7 +18,7 @@ type RequestWithRawBody = Request & { rawBody?: Buffer };
  *   POST https://aibeego.com/api/v1/webhooks/brevo
  *
  * Auth: header `x-maz-brevo-secret` (or `x-brevo-webhook-secret`) = BREVO_WEBHOOK_SECRET.
- * Always responds quickly with 2xx after accept; processing is sync but lightweight.
+ * Fail-closed on auth and persistence errors so transient DB outages trigger safe retry.
  * Không log API key / full email.
  */
 @Controller('webhooks')
@@ -31,7 +31,6 @@ export class BrevoWebhookController {
   @HttpCode(200)
   async receiveBrevo(
     @Req() req: RequestWithRawBody,
-    @Res({ passthrough: true }) res: Response,
     @Headers('x-maz-brevo-secret') mazSecret?: string,
     @Headers('x-brevo-webhook-secret') brevoSecret?: string,
     @Headers('authorization') authorization?: string,
@@ -49,17 +48,13 @@ export class BrevoWebhookController {
     }
 
     const body = req.body;
-    // Fire processing; return 200 quickly — await still usually <100ms; keep await for reliability
     try {
-      const result = await this.brevoWebhooks.handlePayload(body);
-      return result;
+      return await this.brevoWebhooks.handlePayload(body);
     } catch (err) {
       this.logger.warn(
         `[brevo-webhook] process error: ${err instanceof Error ? err.message : 'error'}`,
       );
-      // Still 200 to avoid Brevo retry storms on poison payloads after auth passed
-      res.status(200);
-      return { ok: true, accepted: 0, error: 'process_error' };
+      throw new ServiceUnavailableException('Brevo webhook persistence unavailable');
     }
   }
 }

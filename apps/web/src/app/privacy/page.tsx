@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Shield, ChevronRight, Mail, Phone, MapPin } from 'lucide-react';
+import { Shield, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { LEGAL_ENTITY } from '@/config/legal';
+import { LegalCompanyCard } from '@/components/shared/legal-company-card';
+import { LegalFooter } from '@/components/shared/legal-footer';
 
-const SITE_URL = 'https://aibeego.com';
-const CONTACT_EMAIL = 'thegioimarketingdigi@gmail.com';
-const CONTACT_PHONE = '0934 077 360';
-const CONTACT_ADDRESS = '134/93 Lý Chính Thắng, Phường Xuân Hòa, Thành phố Hồ Chí Minh, Việt Nam';
+const SITE_URL = LEGAL_ENTITY.siteUrl;
+const CONTACT_EMAIL = LEGAL_ENTITY.email;
 
 export const metadata: Metadata = {
   title: 'Chính sách bảo mật | Ai Bee Go',
@@ -87,11 +88,15 @@ export default function PrivacyPage() {
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
             <span>
-              Đơn vị vận hành: <strong>CÔNG TY TNHH THẾ GIỚI DIGI</strong>
+              Đơn vị vận hành: <strong>{LEGAL_ENTITY.companyName}</strong>
             </span>
             <span className="hidden sm:inline">•</span>
             <span>
-              Cập nhật gần nhất: <strong>26 tháng 07, 2026</strong>
+              MST: <strong>{LEGAL_ENTITY.taxId}</strong>
+            </span>
+            <span className="hidden sm:inline">•</span>
+            <span>
+              Cập nhật gần nhất: <strong>{LEGAL_ENTITY.updatedDateLabel}</strong>
             </span>
           </div>
         </div>
@@ -133,8 +138,7 @@ export default function PrivacyPage() {
               <ul className="list-disc pl-5 space-y-2">
                 <li>
                   <strong>Thông tin đăng ký tài khoản:</strong> Họ và tên, địa chỉ email, số điện
-                  thoại, mật khẩu đăng nhập và thông tin về doanh nghiệp/tổ chức (Spa/Thẩm mỹ viện)
-                  của bạn.
+                  thoại, mật khẩu đăng nhập và thông tin về doanh nghiệp/tổ chức của bạn.
                 </li>
                 <li>
                   <strong>Mã thông báo kết nối (Tokens):</strong> Mã truy cập API (Access Tokens)
@@ -179,7 +183,7 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   Vận hành công cụ Content AI để sinh nội dung tiếp thị cá nhân hóa theo thông tin
-                  Spa và khách hàng của bạn.
+                  doanh nghiệp và khách hàng của bạn.
                 </li>
                 <li>
                   Thực hiện đăng bài viết tự động lên Facebook Fanpage hoặc gửi tin nhắn hàng loạt
@@ -258,8 +262,17 @@ export default function PrivacyPage() {
                   hiển thị biểu đồ thống kê.
                 </li>
                 <li>
-                  <strong>WordPress:</strong> Tự động đăng tải các bài viết tiếp thị từ AI lên trang
-                  blog của bạn.
+                  <strong>WordPress &amp; Haravan:</strong> Tự động đăng tải các bài viết tiếp thị
+                  từ AI lên trang blog/website của bạn bằng kết nối do bạn chủ động thiết lập.
+                </li>
+                <li>
+                  <strong>
+                    Nhà cung cấp mô hình AI &amp; Hạ tầng Cloud (bao gồm xử lý xuyên biên giới):
+                  </strong>{' '}
+                  Khi bạn chủ động kích hoạt tính năng tạo nội dung AI, phân tích nhu cầu hoặc lưu
+                  trữ trên máy chủ đám mây, dữ liệu văn bản cần thiết (sau khi đã qua bước che/ẩn
+                  thông tin nhận dạng cá nhân cơ bản ở phân tích nhu cầu) có thể được truyền tải an
+                  toàn qua HTTPS tới đối tác xử lý AI/Cloud theo phạm vi thực thi công việc của bạn.
                 </li>
               </ul>
               <p>
@@ -444,62 +457,13 @@ export default function PrivacyPage() {
                 quyền riêng tư dữ liệu, vui lòng liên hệ với CÔNG TY TNHH THẾ GIỚI DIGI theo thông
                 tin chính thức sau:
               </p>
-              <div className="rounded-lg border border-white/10 bg-card p-6 space-y-4">
-                <h3 className="font-semibold text-lg text-white">CÔNG TY TNHH THẾ GIỚI DIGI</h3>
-                <div className="space-y-2 text-muted-foreground text-xs">
-                  <div className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-[#F97316] shrink-0" />
-                    <span>
-                      Email:{' '}
-                      <a
-                        href={`mailto:${CONTACT_EMAIL}`}
-                        className="text-[#F97316] hover:underline font-medium"
-                      >
-                        {CONTACT_EMAIL}
-                      </a>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-[#F97316] shrink-0" />
-                    <span>
-                      Điện thoại:{' '}
-                      <a href={`tel:${CONTACT_PHONE.replace(/\s/g, '')}`} className="font-medium">
-                        {CONTACT_PHONE}
-                      </a>
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
-                    <span>
-                      Địa chỉ: <strong>{CONTACT_ADDRESS}</strong>
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <LegalCompanyCard />
             </section>
           </main>
         </div>
       </div>
 
-      {/* Footer */}
-      <footer className="border-t border-white/10 bg-black/20 py-8 text-xs text-muted-foreground mt-20">
-        <div className="container mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            &copy; 2026 <strong>CÔNG TY TNHH THẾ GIỚI DIGI</strong>. Bảo lưu mọi quyền lợi.
-          </div>
-          <div className="flex flex-wrap gap-4 sm:gap-6">
-            <Link href="/" className="hover:text-white transition-colors">
-              Trang chủ
-            </Link>
-            <Link href="/terms" className="hover:text-white transition-colors">
-              Điều khoản dịch vụ
-            </Link>
-            <Link href="/facebook/data-deletion" className="hover:text-white transition-colors">
-              Yêu cầu xóa dữ liệu Facebook
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

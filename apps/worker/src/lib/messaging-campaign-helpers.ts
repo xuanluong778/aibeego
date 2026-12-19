@@ -284,50 +284,37 @@ export async function buildRecipientRenderContext(
   return context;
 }
 
-export async function refreshCampaignAggregates(campaignId: string) {
-  const [total, eligible, excluded, queued, sent, delivered, read, replied, failed, optOut, cost] =
-    await Promise.all([
-      prisma.messagingCampaignRecipient.count({ where: { campaignId } }),
-      prisma.messagingCampaignRecipient.count({ where: { campaignId, eligible: true } }),
-      prisma.messagingCampaignRecipient.count({ where: { campaignId, eligible: false } }),
-      prisma.messagingCampaignRecipient.count({
-        where: { campaignId, status: MessagingCampaignRecipientStatus.QUEUED },
-      }),
-      prisma.messagingCampaignRecipient.count({
-        where: {
-          campaignId,
-          status: {
-            in: [
-              MessagingCampaignRecipientStatus.SENT,
-              MessagingCampaignRecipientStatus.DELIVERED,
-              MessagingCampaignRecipientStatus.READ,
-              MessagingCampaignRecipientStatus.REPLIED,
-            ],
-          },
-        },
-      }),
-      prisma.messagingCampaignRecipient.count({
-        where: { campaignId, status: MessagingCampaignRecipientStatus.DELIVERED },
-      }),
-      prisma.messagingCampaignRecipient.count({
-        where: { campaignId, status: MessagingCampaignRecipientStatus.READ },
-      }),
-      prisma.messagingCampaignRecipient.count({
-        where: { campaignId, status: MessagingCampaignRecipientStatus.REPLIED },
-      }),
-      prisma.messagingCampaignRecipient.count({
-        where: { campaignId, status: MessagingCampaignRecipientStatus.FAILED },
-      }),
-      prisma.messagingCampaignRecipient.count({
-        where: { campaignId, status: MessagingCampaignRecipientStatus.OPTED_OUT },
-      }),
-      prisma.messagingCampaignRecipient.aggregate({
-        where: { campaignId },
-        _sum: { cost: true },
-      }),
-    ]);
+export async function refreshCampaignAggregates(campaignId: string, db: Prisma.TransactionClient = prisma) {
+  // One database snapshot instead of eleven overlapping scans per recipient update.
+  const groups = await db.messagingCampaignRecipient.groupBy({
+    by: ['status', 'eligible'],
+    where: { campaignId },
+    _count: { _all: true },
+    _sum: { cost: true },
+  });
+  let total = 0;
+  let eligible = 0;
+  let excluded = 0;
+  let cost = new Prisma.Decimal(0);
+  const counts = new Map<MessagingCampaignRecipientStatus, number>();
+  for (const group of groups) {
+    const count = group._count._all;
+    total += count;
+    if (group.eligible) eligible += count;
+    else excluded += count;
+    counts.set(group.status, (counts.get(group.status) ?? 0) + count);
+    cost = cost.plus(group._sum.cost ?? 0);
+  }
+  const countStatus = (status: MessagingCampaignRecipientStatus) => counts.get(status) ?? 0;
+  const queued = countStatus(MessagingCampaignRecipientStatus.QUEUED);
+  const delivered = countStatus(MessagingCampaignRecipientStatus.DELIVERED);
+  const read = countStatus(MessagingCampaignRecipientStatus.READ);
+  const replied = countStatus(MessagingCampaignRecipientStatus.REPLIED);
+  const sent = countStatus(MessagingCampaignRecipientStatus.SENT) + delivered + read + replied;
+  const failed = countStatus(MessagingCampaignRecipientStatus.FAILED);
+  const optOut = countStatus(MessagingCampaignRecipientStatus.OPTED_OUT);
 
-  await prisma.messagingCampaign.update({
+  await db.messagingCampaign.update({
     where: { id: campaignId },
     data: {
       totalRecipients: total,
@@ -340,7 +327,7 @@ export async function refreshCampaignAggregates(campaignId: string) {
       repliedCount: replied,
       failedCount: failed,
       optOutCount: optOut,
-      actualCost: cost._sum.cost ?? 0,
+      actualCost: groups.length ? cost : 0,
     },
   });
 }

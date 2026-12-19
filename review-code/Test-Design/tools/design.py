@@ -21,6 +21,15 @@ sys.dont_write_bytecode = True
 from catalog import FLOW_CASES, FLOW_DEPENDENCIES
 from fixtures import FIXTURES, FLOW_FIXTURES, SCENARIOS
 from supplements import CASES as SUPPLEMENT_CASES, REVIEW_DATE, TECHNIQUES
+import content_20261212 as content_extension
+
+# Extend the catalog; keep all existing IDs and their execution status intact.
+FLOW_CASES.update(content_extension.FLOW_CASES)
+FLOW_DEPENDENCIES.update(content_extension.FLOW_DEPENDENCIES)
+FIXTURES.update(content_extension.FIXTURES)
+FLOW_FIXTURES.update(content_extension.FLOW_FIXTURES)
+SCENARIOS.update(content_extension.SCENARIOS)
+REVIEW_DATE = '17/12/2026'
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -216,13 +225,45 @@ def compile_design():
         'apps/web/src/lib/': {f'FLOW-{n:03}' for n in flows},
         'apps/web/src/components/work-management/': {f'FLOW-{n:03}' for n in [57,58,*range(64,76)]},
         'apps/web/src/components/landing-pages/': {f'FLOW-{n:03}' for n in [23,24,25,26,27,61]},
+        'apps/web/src/app/(app)/landing-pages/': {f'FLOW-{n:03}' for n in [23,24,26,61]},
+        'apps/web/src/app/p/': {'FLOW-026','FLOW-027'},
+        'apps/web/src/app/api/landing-pages/revalidate/route.ts': {'FLOW-026'},
+        'apps/web/src/lib/landing-page-public-api.ts': {'FLOW-026','FLOW-027'},
+        'apps/api/src/landing-pages/landing-page-chatbot': {'FLOW-024','FLOW-027'},
+        'apps/api/src/landing-pages/landing-page-platform-domain.ts': {'FLOW-026'},
+        'apps/api/src/landing-pages/landing-page-domain-manager.ts': {'FLOW-026','FLOW-027'},
+        'apps/api/src/landing-pages/landing-page-public-cache.service.ts': {'FLOW-026'},
+        'apps/web/src/components/finance/': {'FLOW-033','FLOW-059'},
+        'apps/web/src/components/marketing-autopilot/': {'FLOW-042'},
+        'apps/web/src/components/funnel/': {'FLOW-025','FLOW-028','FLOW-030'},
+        'apps/web/src/components/business-goals/': {'FLOW-060'},
         'packages/shared/src/credit': {'FLOW-010','FLOW-011','FLOW-012','FLOW-070'},
+        'packages/shared/src/marketing-autopilot': {'FLOW-042'},
+        'packages/shared/src/customer-classification': {'FLOW-028'},
+        'packages/shared/src/content-': {'FLOW-038','FLOW-039'},
+        'packages/shared/src/transaction-': {'FLOW-030','FLOW-033','FLOW-045','FLOW-059'},
+        'packages/shared/src/quote-followup': {'FLOW-030','FLOW-045'},
+        'packages/shared/src/post-purchase-care.ts': {'FLOW-045'},
+        'packages/shared/src/reporting-kpi-contract.ts': {'FLOW-059','FLOW-061'},
+        'packages/shared/src/source-attribution.ts': {'FLOW-043','FLOW-061'},
+        'packages/shared/src/sales-report-time.ts': {'FLOW-034','FLOW-059','FLOW-061'},
+        'packages/shared/src/workspace-readiness.ts': {'FLOW-007','FLOW-042'},
+        'packages/shared/src/vertical-template-pack.ts': {'FLOW-007','FLOW-025','FLOW-045'},
+        'packages/shared/src/admin-gifts.ts': {'FLOW-062'},
+        'packages/shared/src/landing-page-': {'FLOW-023','FLOW-024','FLOW-026','FLOW-027'},
+        'packages/shared/src/funnel-': {'FLOW-025'},
+        'packages/shared/src/google-ads-': {'FLOW-041'},
+        'packages/shared/src/business-goal-planner.ts': {'FLOW-060'},
+        'packages/shared/src/work-collaboration-policy.ts': {'FLOW-057','FLOW-065','FLOW-066'},
+        'apps/web/src/components/content-seo/': {f'FLOW-{n:03}' for n in range(80,85)},
+        'apps/web/src/components/seo-settings/': {'FLOW-078','FLOW-079','FLOW-084'},
+        'apps/web/src/components/content-marketing/content-ads-studio/': {'FLOW-085','FLOW-086'},
     })
     fixture_records = {key: {'id': key, 'requiresFixtures': value[0], 'scope': value[1],
                              'contents': value[2], 'readiness': value[3], 'cleanup': value[4]}
                        for key, value in sorted(FIXTURES.items())}
     manifest = {'version': 1, 'designDate': DATE, 'initialDesignDate': '03/12/2026',
-                'scope': '77 source Flows; design and planning only, no product test execution',
+                'scope': f'{len(flows)} source Flows; design and planning only, no product test execution',
                 'coverageClaim': 'DESIGN_TRACE_NOT_PROOF_OF_EXECUTED_BRANCH_COVERAGE',
                 'flows': list(flows.values()), 'fixtures': fixture_records,
                 'designTechniques': TECHNIQUES,
@@ -241,8 +282,8 @@ def validate(manifest):
     if len(by_id) != len(cases):
         raise ValueError('Duplicate test case ID')
     flow_ids = {f['id'] for f in manifest['flows']}
-    if len(flow_ids) != 77:
-        raise ValueError('Expected all 77 Flows')
+    if flow_ids != {f'FLOW-{n:03}' for n in FLOW_CASES}:
+        raise ValueError('Expected all catalog Flows, including the Content SEO / Ads extension')
     for case in cases:
         if case['flowId'] not in flow_ids or not case['given'] or not case['steps'] or not case['expected']:
             raise ValueError('Incomplete case: ' + case['id'])
@@ -329,7 +370,10 @@ def impact_plan(manifest, changed=(), selected_flows=()):
         if path.lower().startswith(root_prefix.lower()):
             path = path[len(root_prefix):]
         path = path.removeprefix('./')
-        matches = [v for k,v in manifest['sourceImpactMap'].items() if path == k or path.startswith(k) and (k.endswith('/') or k.endswith('credit'))]
+        matches = [
+            v for k, v in manifest['sourceImpactMap'].items()
+            if path == k or (not k.endswith(('.ts', '.tsx', '.py', '.cjs', '.js')) and path.startswith(k))
+        ]
         if matches:
             ids = set().union(*(set(m) for m in matches))
             direct.update(ids)
@@ -474,7 +518,7 @@ def render(manifest):
                       '**Nếu prerequisite FAILED/BLOCKED**: BLOCKED trước khi gọi ứng dụng; rootCauses trỏ lỗi gốc. '
                       'Không ghi một failure nghiệp vụ mới cho bước chưa chạy.']
     generated[BASE / 'SCENARIOS.md'] = '\n'.join(lines) + '\n'
-    lines = ['# Flow test case cho 77 Flow nghiệp vụ', '', f'> Rà soát {DATE}. DESIGNED / NOT_IMPLEMENTED; chưa chạy các case sản phẩm.', '',
+    lines = [f'# Flow test case cho {len(flows)} Flow nghiệp vụ', '', f'> Rà soát {DATE}. DESIGNED / NOT_IMPLEMENTED; chưa chạy các case sản phẩm.', '',
              'Đọc điều kiện Flow → chọn case độc lập hoặc scenario → dựng fixture → thực hiện → đối chiếu oracle → lưu evidence → cleanup. '
              'Số Flow không phải thứ tự bắt buộc; chỉ requiresPass trong scenario tạo quan hệ thực thi.', '',
              '```mermaid', 'flowchart TD',
@@ -523,7 +567,7 @@ def render(manifest):
         lines.append(f'| {case_link(row["caseId"])} | `{row["id"]}` | `{row["method"]} {row["path"]}` | '
                      + md_link(row['controller'], '../../' + row['controller']) + f' (dòng {row["line"]}) |')
     generated[BASE / 'API-TRACEABILITY.md'] = '\n'.join(lines) + '\n'
-    lines = ['# Test design cho 77 Flow AiBeego', '', f'> Thiết kế ngày **{DATE}**, đối chiếu bộ Flow/source hiện tại. Đây là thiết kế, chưa triển khai/chạy test ứng dụng.', '',
+    lines = [f'# Test design cho {len(flows)} Flow AiBeego', '', f'> Thiết kế ngày **{DATE}**, đối chiếu bộ Flow/source hiện tại. Đây là thiết kế, chưa triển khai/chạy test ứng dụng.', '',
              f'Bộ tài liệu có **{domain_count} case nghiệp vụ độc lập**, **{contracts} case contract API tham số hóa**, '
              f'**{scenario_steps} bước E2E trong {len(SCENARIOS)} scenario**, tổng **{len(cases)} mã case**. '
              f'Contract datasets truy vết {manifest["sourceCounts"]["httpDeclarations"]} khai báo HTTP; nhiều Flow có thể cùng tham chiếu một operation.', '',
@@ -535,7 +579,10 @@ def render(manifest):
              '- [Fixture và dữ liệu tiền điều kiện](./FIXTURES.md).',
              '- [Ma trận từng case phụ thuộc case nào](./DEPENDENCIES.md).',
              '- [Scenario E2E, sơ đồ và hard dependencies](./SCENARIOS.md).',
-             '- [Flow thực hiện test và tra cứu 77 Flow](../Flow/TEST-CASE-FLOWS.md).',
+             f'- [Flow thực hiện test và tra cứu {len(flows)} Flow](../Flow/TEST-CASE-FLOWS.md).',
+             '- [Rà soát và tối ưu Landing Page ngày 17/12/2026](./REVIEW-2026-12-17.md).',
+             '- [Rà soát và tối ưu ngày 16/12/2026 (Prompt 6–13, Admin Gifts, Báo cáo)](./REVIEW-2026-12-16.md).',
+             '- [Bổ sung Content SEO / Content Ads ngày 12/12/2026](./REVIEW-2026-12-12.md).',
              '- [Kỹ thuật thiết kế, bảng quyết định và dữ liệu biên](./DESIGN-MATRICES.md).',
              '- [Rà soát các khoảng thiếu ngày 10/12/2026](./REVIEW-2026-12-10.md).',
              '- [Mẫu ghi kết quả một lượt chạy](./TEST-RUN-TEMPLATE.md).',
@@ -623,7 +670,8 @@ def main():
         elif not path.exists() or path.read_text(encoding='utf-8-sig') != content:
             errors.append('Stale generated file: ' + path.relative_to(ROOT).as_posix())
     errors += check_links([*rendered.keys(), BASE/'EXECUTION-POLICY.md', BASE/'FAILURE-ISOLATION.md', BASE/'VALIDATION.md',
-                           BASE/'DESIGN-MATRICES.md', BASE/'REVIEW-2026-12-10.md', BASE/'TEST-RUN-TEMPLATE.md'])
+                           BASE/'DESIGN-MATRICES.md', BASE/'REVIEW-2026-12-10.md', BASE/'REVIEW-2026-12-12.md',
+                           BASE/'REVIEW-2026-12-16.md', BASE/'REVIEW-2026-12-17.md', BASE/'TEST-RUN-TEMPLATE.md'])
     if errors:
         print('\n'.join(errors))
         return 1

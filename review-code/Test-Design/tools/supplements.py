@@ -16,13 +16,13 @@ TECHNIQUES = {
 CASES = []
 
 
-def add(flow, sources, rows, layer='INTEGRATION', priority='P1'):
+def add(flow, sources, rows, layer='INTEGRATION', priority='P1', review_date=REVIEW_DATE):
     for line in rows.strip().splitlines():
         local_id, techniques, title, given, action, expected = line.split('|')
         CASES.append(dict(flow=flow, localId=local_id, title=title, given=given,
                           action=action, expected=expected, layer=layer, priority=priority,
                           designTechniques=techniques.split(','), sourceRefs=sources.split(),
-                          reviewDate=REVIEW_DATE))
+                          reviewDate=review_date))
 
 
 add(1, 'apps/api/src/health/health.controller.ts apps/api/src/health/health.service.ts', '''
@@ -208,3 +208,104 @@ add(73, 'apps/api/src/work-management/work-integration.service.ts', '''
 add(75, 'apps/api/src/work-management/work-outbox.service.ts', '''
 101|CONC,FI|Worker cũ ack sau khi lease đã chuyển chủ|Worker A claim tokenA; lease hết; B claim tokenB; handler A trả muộn|Thử A ack/fail với tokenA trong khi B xử lý; rồi B ack|A không đổi trạng thái/attempt/lease của B; B hoàn tất bằng tokenB; hiệu ứng nghiệp vụ idempotent, không kết luận exactly-once external call từ lease DB
 ''', priority='P0')
+
+# --- Bổ sung 16/12/2026: Toàn bộ cụm tính năng cập nhật mới (Prompt 6–13, Admin Gifts, Đa nền tảng & Đa ngành) ---
+REVIEW_DATE_1216 = '16/12/2026'
+
+add(7, 'packages/shared/src/workspace-readiness.ts apps/api/src/organizations/workspace-readiness.service.ts apps/api/src/marketing-autopilot/marketing-autopilot-autofill.service.ts', '''
+101|DT,RECON|Sẵn sàng vận hành tách ba trạng thái và không bịa autofill|Tenant mới, tenant có kênh placeholder và tenant có EmailSegment; thiếu dữ liệu ngân sách thực|Đọc GET readiness và gọi autofill/email segment thật|Phân biệt tài khoản/sẵn sàng/đã thực thi; không tự bật chiến dịch, tự cấp OPTED_IN hoặc điền giả 10000000đ khi thiếu dữ liệu; cô lập giữa doanh nghiệp mới và doanh nghiệp cũ
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(25, 'packages/shared/src/vertical-template-pack.ts apps/api/src/organizations/vertical-template-pack.service.ts', '''
+101|ST,SEC|Gói chuyên ngành spa-appointment-v1 ở trạng thái nháp và kiểm soát quyền|Tenant mới, tenant đang chạy và tenant quá tải/kênh hết hạn; actor có/không settings.manage; org B|Cài spa-appointment-v1, chạy lại cùng request và truy xuất AuditLog|Tạo đủ 6 chặng ở DRAFT/isActive=false; chặn actor thiếu quyền và cross-tenant; idempotent không nhân đôi; tách mô phỏng khỏi kết quả kinh doanh thật
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(28, 'packages/shared/src/customer-classification.ts packages/shared/src/customer-classification-signals.ts apps/api/src/customers/customer-classification.service.ts', '''
+102|DT,RECON|Phân loại khách hàng đa tín hiệu có bằng chứng và tách hợp nhất an toàn|Khách có Order/SalesOrder, lịch hẹn, hội thoại đa kênh và log merge cũ|Chấm classification, override, unmerge và kiểm tra lịch sử merge|Bắt buộc kèm bằng chứng thật, không bịa trạng thái khi thiếu dữ liệu; giữ nguyên tách biệt quyền OPTED_IN khi hợp nhất/tách bản ghi
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(30, 'packages/shared/src/quote-followup-workflow.ts packages/shared/src/transaction-stop-followup.ts apps/api/src/automation/quote-followup.service.ts', '''
+101|DT,CONC|Dừng nhắc hỏi giá đúng cơ hội/sản phẩm và kiểm tra trước gửi|Khách hỏi hai dịch vụ độc lập, một dịch vụ vừa mua (gồm COD thu/chưa thu), cùng task thủ công|Xử lý sự kiện giao dịch, phát lại trùng event và duyệt gửi nháp|Chỉ dừng nháp/job/task khớp cơ hội/sản phẩm đã mua sau báo giá; giữ cơ hội khác và task thủ công; loại PLATFORM_BILLING & COD chưa thu; kiểm tra lại trước outbound
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(33, 'packages/shared/src/transaction-events.ts apps/api/src/finance/transaction-events.service.ts', '''
+101|EP,RECON|Chuẩn hóa sự kiện giao dịch tách khách hàng và billing nền tảng|Đơn Order nhiều lần thu-hoàn, SalesOrder COD chưa thu/đã thu, PaymentOrder/CreditTransaction Aibeego|Chuẩn hóa sự kiện và truy vấn danh sách mặc định theo org|Bảo toàn nguyên sổ tiền khi nhiều thanh toán/hoàn; loại hoàn toàn billing Aibeego khỏi giao dịch khách; cross-tenant 404; persist snapshot idempotent
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(38, 'packages/shared/src/content-context.ts packages/shared/src/content-demand.ts apps/api/src/content-marketing/content-context.service.ts apps/api/src/content-marketing/content-demand.service.ts', '''
+102|SEC,RECON|Gắn ngữ cảnh chiến dịch tương thích cũ và gợi ý nội dung ẩn PII từ hội thoại|Tài nguyên cũ không link, chiến dịch đã khóa approvalVersion, hội thoại chứa SĐT/địa chỉ ở org A/B|Liên kết 5 loại tài nguyên và trích gợi ý nhu cầu thật|Giữ tương thích tài nguyên cũ và khóa bản đã duyệt; che PII, cô lập org và báo thiếu nguồn khi hội thoại không đủ bằng chứng
+103|ST,RECON|Nối xuất bản đo lường giữ nguyên nội dung và đa ngành không thiên vị|Bài duyệt trên Facebook/Video/Email, template trung tính nhiều ngành nghề, giao dịch phát sinh sau đăng|Xuất bản qua link tracking và đối chiếu hậu kiểm theo campaign/post|Giữ nguyên bản duyệt qua tracking; đối chiếu hội thoại/lead/đơn không khẳng định quan hệ nhân quả; không gán cứng câu chữ một ngành sang ngành khác
+''', priority='P1', review_date=REVIEW_DATE_1216)
+
+add(42, 'packages/shared/src/marketing-autopilot-approval.ts apps/api/src/marketing-autopilot/orchestrator/approval-package-readiness.util.ts apps/api/src/marketing-autopilot/orchestrator/approval-snapshot-state.util.ts', '''
+101|ST,CONC|Gói duyệt Autopilot khóa phiên bản phạm vi và chặn thực thi sau thu hồi|Gói chờ duyệt đủ/thiếu tồn kho-lịch trống; hai actor duyệt đồng thời hoặc thu hồi trước chạy|Preview gói, duyệt theo version/scope, sửa rồi chạy lại bản duyệt cũ|Khóa snapshot version/scope; duyệt trùng hoặc thu hồi phải từ chối nhất quán; thiếu tồn/lịch báo rõ lý do trước khi tạo job thực thi
+102|DT,FI|Thực thi Autopilot nối AutoPost thật và phân biệt bốn trạng thái kết quả|Mission đã duyệt có bước phụ thuộc, cờ production guard, provider thành công/lỗi/timeout từng phần|Chạy mission orchestrator và đọc trạng thái cuối cùng|Nối AutoPostService thật không giả thành công; dừng bước chưa chạy khi lỗi phụ thuộc; phân biệt COMPLETED, BLOCKED, UNKNOWN và PARTIAL_FAILURE
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(43, 'packages/shared/src/source-attribution.ts apps/api/src/attribution/source-attribution.service.ts', '''
+101|DT,RECON|Nối nguồn có căn cứ chống tính trùng đa kênh và phân bổ chi phí chung công khai|Khách chạm Ads (fbclid), Content (trackingCode) và Email tuần tự; một đơn không nguồn; Expense chung không gắn campaign|Lưu rule, link nguồn hợp lệ/lỗi chéo tenant/billing nền tảng, tính tổng theo rule LAST và FIRST|Mỗi đơn chỉ ghi nhận 100% vào một kênh chính (tổng khớp tuyệt đối); giữ riêng bucket UNKNOWN; phân bổ chi phí chung công khai theo công thức khớp từng đồng
+102|SEC,RECON|Attribution Dashboard chống nhân quả giả và bao gồm nguồn không xác định|Tập dữ liệu hỗn hợp có LeadAttribution, SalesPayment, Payment hoàn tiền và đơn thiếu nguồn|Gọi getDashboard có và không có bộ lọc nguồn|Luôn gắn causalClaimBlocked=true và cảnh báo phi nhân quả; hiển thị dòng UNKNOWN khi chưa lọc; không dùng kết quả so sánh trước-sau làm quan hệ nhân quả
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(45, 'packages/shared/src/post-purchase-care.ts apps/api/src/automation/post-purchase-care.service.ts', '''
+102|ST,SEC|Chăm sóc sau mua bốn giai đoạn an toàn theo consent, hoàn trả và khiếu nại|Đơn mua nhiều sản phẩm, khách OPTED_IN/UNKNOWN, bản mẫu chứa tự giảm giá/upsell, hoàn một phần và tin khiếu nại|Tạo nháp 4 chặng, xử lý hoàn trả/khiếu nại và thử approve gửi pre-outbound|Chặn 403 mọi cấu hình tự tạo ưu đãi/hoàn tiền/upsell/bật tự động hoặc mẫu chưa duyệt; chặn REPURCHASE_TIMING khi thiếu OPTED_IN; hủy ngay khi hoàn/khiếu nại trước gửi
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(59, 'packages/shared/src/reporting-kpi-contract.ts apps/api/src/finance/reporting-contract.service.ts apps/api/src/finance/finance.service.ts', '''
+101|DT,RECON|Contract báo cáo tách Dòng tiền, Doanh thu và Giá trị đơn và cấm phân trang|Đơn thu một phần, Payment đổi trạng thái REFUNDED, đơn COD chưa thu tiền, query chứa take/pageSize|Đọc contract và gọi evaluateCanonicalSnapshot với dữ liệu ranh giới 23:30 UTC+7|Tách bạch Cash Flow, Recognized Revenue và Order Value; không trừ hai lần Payment REFUNDED; từ chối 400 nếu dùng take/pageSize cho tổng chỉ số
+102|BVA,RECON|Kiểm chứng Sales Reports và Finance bằng fixture tính trước không cắt lô tồn 50|Fixture có 55 lô hết hạn, đơn hoàn một phần, chi phí Ads trùng AdDailyStat và đơn ngoài ranh giới múi giờ|Chạy summary và getDashboard với expected tính tay trước khi thực thi|kpis.expiredBatches trả đúng 55 dù danh sách preview giữ 50; chi phí Ads không cộng trùng; tất cả tổng đối soát khớp bảng expected độc lập
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(61, 'packages/shared/src/sales-report-time.ts apps/api/src/marketing/marketing.service.ts apps/api/src/leads/funnel-analytics.service.ts apps/api/src/leads/leads.service.ts', '''
+101|RECON,DT|Đồng nhất kỳ đo múi giờ tổ chức và đếm lịch hẹn gốc trên Marketing và Funnel|Tổ chức TZ Asia/Ho_Chi_Minh; trùng sự kiện APPOINTMENT_BOOKED; lịch đổi rescheduledFromId và NO_SHOW|Chạy getCampaignReports, getAnalytics và getFunnelStats cùng khoảng custom|Quy đổi ranh giới UTC theo salesReportTimezone thay vì setHours local; dedupe sự kiện trùng và loại lịch cha đã dời nhưng giữ NO_SHOW trong mẫu số
+''', priority='P1', review_date=REVIEW_DATE_1216)
+
+add(62, 'packages/shared/src/admin-gifts.ts packages/database/src/gift-credit.ts packages/database/src/gift-entitlements.ts apps/api/src/platform-admin/admin-gifts.service.ts apps/api/src/platform-admin/admin-gifts.controller.ts', '''
+101|DT,CONC|Quà tặng Admin năm loại preview/confirm idempotent và giới hạn tháng|Super Admin, staff không quyền và org nhận quà PRO/VIP/QUOTA/EXTEND_DAYS ở mốc sát hạn mức tháng|Preview, confirm hai lần cùng idempotencyKey và vượt cap tháng|Chỉ Super Admin được cấp; không hạ gói trả phí đang dùng; idempotent theo key và chặn vượt cap tháng; UI popup đóng đúng nút X
+102|ST,RECON|Cộng và thu hồi AI_CREDIT quà tặng không đụng credit khách đã mua|Ví có cả credit mua trước đó và phần AI_CREDIT quà tặng theo tháng/chu kỳ|Cấp credit quà, cho qua biên hết hạn kỳ rồi revoke qua API|Hết hạn hoặc thu hồi chỉ trừ phần credit quà còn lại theo ledger; phần purchasedCredit giữ nguyên vẹn; audit lưu đầy đủ lý do rollback
+''', priority='P0', review_date=REVIEW_DATE_1216)
+
+add(79, 'apps/api/src/seo-settings/seo-settings.service.ts apps/api/src/seo-settings/wp-plugin-status.ts apps/api/src/seo-settings/wordpress-plugin.controller.ts', '''
+101|EP,SEC|Cấu hình Haravan API theo trường hợp lệ và thu hồi kết nối plugin WordPress|Cửa hàng Haravan có/thiếu shopDomain-accessToken-blogId; site WordPress đang paired và request disconnect/revoke|Lưu site Haravan nhiều biến thể và thu hồi/ngắt kết nối plugin WP|Validate đủ trường bắt buộc của Haravan khi dùng API; không hiển thị ô nhập thừa lệch hàng; thu hồi/disconnect WP hủy hiệu lực ký/tương tác ngay
+''', priority='P1', review_date=REVIEW_DATE_1216)
+
+# --- Bổ sung 17/12/2026: Tối ưu Test Design cụm Landing Page (FLOW-023, 024, 026, 027) ---
+REVIEW_DATE_1217 = '17/12/2026'
+
+add(23, 'apps/api/src/landing-pages/landing-pages.service.ts apps/api/src/landing-pages/landing-page-ai.service.ts packages/shared/src/landing-page-template-content.ts', '''
+109|EP,SEC,CONC|AI Template Content theo slot, bảo vệ giá và Countdown, không tự ghi nháp|Trang từ mẫu hợp lệ, bộ ảnh thư viện org và ảnh của org khác; box Pricing có pricingTargetId và block Countdown; khóa idempotencyKey|Gọi validate-images (30/31 ảnh, ảnh chéo org) và ai-template-content ở hai requestHash giống/khác nhau|Tối đa 30 ảnh và chỉ nhận ảnh thuộc org; khóa giá/Countdown trong protectedSlotIds; rate limit 8/min user và 24/min org; không tự ghi đè draftSpec
+110|SEC,FI|Đọc URL công khai và nhập ảnh nguồn trong Template Content AI|Trang từ mẫu hợp lệ; URL public hợp lệ, URL private/localhost (SSRF); ảnh trong và ngoài source.images|Gọi read-url, dùng sourceId cho import-url-image của cùng user và của user/page khác hoặc sau TTL|Chặn SSRF ở cả read-url và import-url-image; sourceId khóa theo org/user/page và hết hạn sau 15 phút (URL_SOURCE_EXPIRED); từ chối ảnh ngoài nguồn đã đọc; limit 10/min
+''', priority='P0', review_date=REVIEW_DATE_1217)
+
+add(23, 'apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx', '''
+111|UI,DT|Hộp thoại Tạo nội dung AI cho mẫu: xem trước diff, xung đột slot và áp dụng chọn lọc|Builder mở trang từ mẫu; response generateTemplateContent với slot ready/missing và trường hợp currentSpec bị sửa trong lúc AI chạy|Đổi viewport desktop/tablet/mobile, đổi brief sau khi đã sinh, bỏ chọn một số slot rồi áp dụng|Đổi brief đánh dấu cần tạo lại; slot bị sửa trên canvas hiện cảnh báo conflict không ghi đè thầm lặng; chỉ các slot được chọn được cập nhật vào bản nháp
+''', layer='E2E', priority='P1', review_date=REVIEW_DATE_1217)
+
+add(24, 'apps/api/src/landing-pages/landing-pages.service.ts apps/web/src/components/landing-pages/landing-page-draft-recovery.ts', '''
+102|ST,CONC,RECON|Khôi phục bản nháp cục bộ tạo snapshot bảo vệ và không chạm bản công khai|Trang PUBLISHED có publishedSpec S, storedRevision R+2 và bản nháp máy baseRevision R; biến thể base khớp R+2|Gọi POST recover-draft cho từng biến thể trong namespace riêng rồi đọc versions và GET public|Khi base lệch tạo LandingPageVersion before-local-recovery và nâng revision max+1; khi base khớp đi nhánh autosave không tạo guard version; publishedSpec giữ nguyên S
+103|DT,SEC|Cấu hình Chatbot LP trong builder: ràng buộc org/bot/tri thức và gate trial|Org A có bot ACTIVE đủ nguồn tri thức và bot chưa ACTIVE/thiếu tri thức; bot thuộc org B; cờ LP_CHATBOT_TRIAL_ENFORCE bật/tắt|Gửi autosave và publish với chatbot.enabled=true cho từng cấu hình; sau đó clone trang/template|Chặn bot khác org, bot chưa ACTIVE, bot thiếu tri thức và org ngoài allowlist trial (LP_CHATBOT_TRIAL_ORG_DENIED); clone template tự gỡ botId cũ (stripLandingPageChatbotOrgBindings)
+''', priority='P0', review_date=REVIEW_DATE_1217)
+
+add(26, 'apps/api/src/landing-pages/landing-page-platform-domain.ts', '''
+102|BVA,DT,CONC|Subdomain nền tảng: chuẩn hóa, tên dành riêng, tranh chấp đồng thời và tháo binding|Flag LANDING_PAGE_PLATFORM_SUBDOMAINS_ENABLED=true; label 2/3/63/64 ký tự, xn-- punycode, tên hệ thống app/api; hai trang cùng org hoặc khác org|Kiểm tra subdomain-availability và gửi publish đồng thời với publicationTarget=subdomain rồi publish lại bằng path|Từ chối <3/>63 ký tự và xn--; SYSTEM_LABELS trả SUBDOMAIN_RESERVED; hai request trùng subdomain chỉ một thắng (SUBDOMAIN_TAKEN); chọn path tháo binding cũ
+''', priority='P0', review_date=REVIEW_DATE_1217)
+
+add(26, 'apps/web/src/app/api/landing-pages/revalidate/route.ts apps/api/src/landing-pages/landing-page-public-cache.service.ts packages/shared/src/landing-page-public-cache.ts', '''
+103|SEC,FI|Xác thực làm mới cache ISR và cacheRetryToken theo tổ chức sau xóa trang|Route revalidate có secret cấu hình và biến thể thiếu secret; trang PUBLISHED của org A bị xóa trả cacheRetryToken|Gọi /api/landing-pages/revalidate không/sai/đúng Bearer và body sai UUID/slug; dùng token A bằng actor org A và org B|Revalidate trả 503 khi thiếu cấu hình, 401 khi sai token, 400 khi scope sai, 200 kèm tags tính từ server; retry-public-cache chặn token của org A khi org B gọi (403)
+''', priority='P0', review_date=REVIEW_DATE_1217)
+
+add(26, 'apps/api/src/landing-pages/landing-page-domain-manager.ts', '''
+104|ST,SEC|Vòng đời tên miền riêng: pending claim, TXT có/không ngoặc kép, HTTPS probe và tháo domain|LP A/B; DNS stub trả TXT có ngoặc kép kiểu FastPanel/BIND, IP private và HTTPS probe header x-lp-page-id; cooldown 5 giây|Lưu domain, thử verify liên tiếp <5s, verify khi TXT/CNAME/HTTPS đủ điều kiện rồi gọi DELETE domain|Pending không chiếm custom_domain; verified của trang khác bị chặn 409; TXT có ngoặc kép khớp chuẩn hóa; IP private bị loại; DELETE domain xóa sạch binding và trạng thái
+''', priority='P1', review_date=REVIEW_DATE_1217)
+
+add(27, 'apps/api/src/landing-pages/landing-pages.service.ts apps/web/src/app/p/[slug]/page.tsx', '''
+101|SEC,DT|Trùng slug đa tổ chức phải từ chối mơ hồ thay vì trả nhầm tenant và đối chiếu cacheScope|Hai org A/B cùng có trang PUBLISHED trùng slug S (legacy/seed); không dùng host custom domain|Gọi GET public/:slug và public/:slug/cache-scope có và không có ?organizationId|Khi trùng slug mà thiếu scope org/domain thì trả 404 (không tự chọn bản mới nhất); có đúng organizationId trả đúng trang và cacheScope khớp tổ chức
+''', priority='P0', review_date=REVIEW_DATE_1217)
+
+add(27, 'apps/api/src/landing-pages/landing-page-chatbot.service.ts apps/api/src/landing-pages/landing-page-chatbot-cors.ts', '''
+102|ST,SEC,CONC|Chatbot LP công khai: preview, CORS strict, limit_exceeded, takeover và dedup handoff 10 phút|LP có chatbot ACTIVE và customDomain verified; biến thể previewToken, conversation humanTakeover=true, org hết hạn mức AI và origin HTTP/HTTPS lạ|Gọi OPTIONS/GET/POST chatbot config/message/lead từ origin hợp lệ và giả mạo; gửi 2 lead trùng trong 10 phút|CORS chỉ cấp cho HTTPS origin khớp domain đã verify và header Content-Type; preview không ghi lead/usage; takeover trả tin chờ nhân viên; limit_exceeded bật handoff; gửi lặp 10 phút trả deduped=true
+''', priority='P0', review_date=REVIEW_DATE_1217)
+
+add(27, 'apps/api/src/landing-pages/landing-pages.service.ts packages/shared/src/landing-page-webhook.ts apps/web/src/components/landing-pages/lp-tracking.ts', '''
+103|DT,SEC|Form lead công khai: định tuyến CRM, webhook SSRF/HMAC, automation trigger và tracking XSS|LP live có LeadForm cấu hình pipeline/stage/autoAssign/webhookUrl public và private (SSRF), webhookSecret; trackingConfig có dấu nháy đơn|Submit form lần đầu và lần lặp (>12s) qua public/:slug/lead; kiểm tra trackingConfig lưu và render công khai|Gán đúng pipeline/stage/tags; chặn webhook URL nội mạng (unsafe_url), gửi X-LP-Webhook-Secret cho URL an toàn; LANDING_PAGE_LEAD_CREATED chỉ bắn khi !isUpdate; ghi nhận vi phạm an toàn nếu tracking ID thoát chuỗi script
+''', priority='P0', review_date=REVIEW_DATE_1217)

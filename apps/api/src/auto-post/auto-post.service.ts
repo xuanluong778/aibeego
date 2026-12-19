@@ -520,16 +520,18 @@ export class AutoPostService {
             status: 'success',
             facebookPostId: published.id,
           },
-        });
+        }).catch(() => this.logger.warn('Auto-post đã lưu biên nhận; chưa ghi được publish log'));
         return this.serializePost(updated);
       } catch (e) {
         const raw = e instanceof Error ? e.message : 'Đăng bài thất bại';
         const msg = sanitizePublishErrorMessage(raw);
         const userMsg = friendlyPublishError(msg);
         await this.facebook.logApiError(userId, 'publish_now', msg, postId);
+        const needsReconciliation = !isPermanentPublishError(msg);
         await this.prisma.autoPost.update({
           where: { id: postId },
-          data: { status: AutoPostStatus.FAILED, errorMessage: msg },
+          data: { status: needsReconciliation ? AutoPostStatus.PUBLISHING : AutoPostStatus.FAILED,
+            errorMessage: needsReconciliation ? `RECONCILIATION_REQUIRED: ${msg}` : msg },
         });
         await this.prisma.autoPostPublishLog.create({
           data: {
@@ -804,15 +806,17 @@ export class AutoPostService {
           status: 'success',
           facebookPostId: published.id,
         },
-      });
+      }).catch(() => this.logger.warn('Auto-post đã lưu biên nhận; chưa ghi được publish log'));
       return { ok: true, facebookPostId: published.id };
     } catch (e) {
       const raw = e instanceof Error ? e.message : 'Đăng bài thất bại';
       const msg = sanitizePublishErrorMessage(raw);
       await this.facebook.logApiError(userId, 'scheduled_publish', msg, postId);
+      const needsReconciliation = !isPermanentPublishError(msg);
       await this.prisma.autoPost.update({
         where: { id: postId },
-        data: { status: AutoPostStatus.FAILED, errorMessage: msg },
+        data: { status: needsReconciliation ? AutoPostStatus.PUBLISHING : AutoPostStatus.FAILED,
+          errorMessage: needsReconciliation ? `RECONCILIATION_REQUIRED: ${msg}` : msg },
       });
       await this.prisma.autoPostPublishLog.create({
         data: {

@@ -35,6 +35,7 @@ export class SesEmailProvider implements EmailProvider {
     const secretAccessKey = (process.env.AWS_SECRET_ACCESS_KEY || '').trim();
     this.client = new SESv2Client({
       region: region(),
+      maxAttempts: 1,
       ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {}),
     });
     return this.client;
@@ -71,9 +72,12 @@ export class SesEmailProvider implements EmailProvider {
             },
           },
         }),
+        { abortSignal: AbortSignal.timeout(20_000) },
       );
-      return { provider: 'ses', messageId: result.MessageId || '' };
+      if (!result.MessageId?.trim()) throw new EmailProviderError('RECONCILIATION_REQUIRED: SES chưa xác nhận mã email', { retryable: false, code: 'RECONCILIATION_REQUIRED' });
+      return { provider: 'ses', messageId: result.MessageId.trim() };
     } catch (err) {
+      if (err instanceof EmailProviderError) throw err;
       throw new EmailProviderError(formatEmailSendError(err, 'ses'), {
         retryable: !isPermanentEmailError(err),
         code: (err as { name?: string })?.name || 'SES_SEND_FAILED',

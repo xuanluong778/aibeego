@@ -461,11 +461,11 @@ export function AdvancedPostStudio({
           </h3>
 
           <PresetOrCustomField
-            label="Tên dịch vụ / sản phẩm spa"
+            label="Tên sản phẩm / dịch vụ"
             required
             value={form.productService}
             options={PRODUCT_SERVICE_OPTIONS}
-            placeholder="VD: Liệu trình trị nám chuyên sâu"
+            placeholder="VD: Gói dịch vụ tư vấn chuyên sâu / Sản phẩm chủ lực"
             onChange={(v) => patch({ productService: v })}
           />
 
@@ -567,7 +567,7 @@ export function AdvancedPostStudio({
           />
 
           <AiSuggestTextareaField
-            label="Điểm khác biệt của spa"
+            label="Điểm khác biệt của doanh nghiệp"
             field="differentiator"
             value={form.differentiator}
             onChange={(v) => patch({ differentiator: v })}

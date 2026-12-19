@@ -23,6 +23,14 @@ import {
   EmailContactStatus,
   EmailSuppressionReason,
 } from '@marketingspa/database';
+import {
+  EMAIL_AI_TONES,
+  EMAIL_QUICK_ACTIONS,
+  EMAIL_TEXT_LENGTHS,
+  type EmailAiTone,
+  type EmailQuickAction,
+  type EmailTextLength,
+} from '@marketingspa/shared';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 
 export class EmailSearchQueryDto extends PaginationDto {
@@ -511,10 +519,118 @@ export class CreateEmailAutomationFromRecipeDto {
 }
 
 export class GenerateEmailContentDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  brandName?: string;
+
+  @IsOptional()
+  @IsIn(EMAIL_AI_TONES)
+  tone?: EmailAiTone;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(1000)
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  targetUrl?: string;
+
+  @IsOptional()
   @IsString()
   @MinLength(3)
   @MaxLength(800)
-  prompt!: string;
+  prompt?: string;
+}
+
+export class SuggestEmailTextDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  brandName!: string;
+
+  @IsIn(EMAIL_AI_TONES)
+  tone!: EmailAiTone;
+
+  @IsString()
+  @MinLength(3)
+  @MaxLength(1000)
+  description!: string;
+
+  @IsOptional()
+  @IsIn(EMAIL_TEXT_LENGTHS)
+  length?: EmailTextLength;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  ctaGoal?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  keepVariables?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  subject?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(240)
+  preheader?: string;
+}
+
+export class RewriteEmailTextDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(6000)
+  currentText!: string;
+
+  @IsIn(EMAIL_QUICK_ACTIONS)
+  action!: EmailQuickAction;
+
+  @IsOptional()
+  @IsIn(EMAIL_AI_TONES)
+  tone?: EmailAiTone;
+}
+
+export class SuggestEmailSubjectDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  brandName?: string;
+
+  @IsOptional()
+  @IsIn(EMAIL_AI_TONES)
+  tone?: EmailAiTone;
+
+  @IsString()
+  @MinLength(3)
+  @MaxLength(2000)
+  summary!: string;
+}
+
+export class CheckEmailDeliverabilityDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(240)
+  subject?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  preheader?: string;
+
+  @IsOptional()
+  blocks?: Array<Record<string, unknown>>;
+
+  @IsOptional()
+  @IsBoolean()
+  hasUnsubscribe?: boolean;
 }
 
 export class SendTestEmailDto {

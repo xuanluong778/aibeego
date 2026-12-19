@@ -1,3 +1,4 @@
+import { requestProviderJson } from '../provider-request';
 import {
   EmailProviderError,
   EmailProviderNotConfiguredError,
@@ -60,7 +61,7 @@ export class BrevoEmailProvider implements EmailProvider {
     };
 
     try {
-      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      const { response: res, data: json } = await requestProviderJson('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: {
           accept: 'application/json',
@@ -69,11 +70,6 @@ export class BrevoEmailProvider implements EmailProvider {
         },
         body: JSON.stringify(body),
       });
-      const json = (await res.json().catch(() => ({}))) as {
-        messageId?: string;
-        message?: string;
-        code?: string;
-      };
       if (!res.ok) {
         const msg = formatEmailSendError(
           new Error(json.message || `Brevo HTTP ${res.status}`),
@@ -84,7 +80,8 @@ export class BrevoEmailProvider implements EmailProvider {
           code: json.code || `BREVO_HTTP_${res.status}`,
         });
       }
-      return { provider: 'brevo', messageId: String(json.messageId || '') };
+      if (typeof json.messageId !== 'string' || !json.messageId.trim()) throw new EmailProviderError('RECONCILIATION_REQUIRED: Brevo chưa xác nhận mã email', { retryable: false, code: 'RECONCILIATION_REQUIRED' });
+      return { provider: 'brevo', messageId: json.messageId.trim() };
     } catch (err) {
       if (err instanceof EmailProviderError) throw err;
       throw new EmailProviderError(formatEmailSendError(err, 'brevo'), {

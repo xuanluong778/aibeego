@@ -315,9 +315,9 @@ export class CustomerJourneyService {
       case 'BOOKING':
         return 'Đặt lịch';
       case 'VISIT':
-        return 'Khách đến spa';
+        return 'Khách đến cửa hàng / cơ sở';
       case 'PURCHASE':
-        return metadata?.amount ? `Mua hàng (${metadata.amount})` : 'Mua dịch vụ';
+        return metadata?.amount ? `Mua hàng (${metadata.amount})` : 'Mua sản phẩm / dịch vụ';
       default:
         return journeyStepLabel(kind as never);
     }

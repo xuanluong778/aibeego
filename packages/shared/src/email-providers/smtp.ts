@@ -25,6 +25,9 @@ export class SmtpEmailProvider implements EmailProvider {
       host,
       port,
       secure: port === 465,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
       auth: { user, pass },
     });
     try {

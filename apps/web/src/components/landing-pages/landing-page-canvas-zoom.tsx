@@ -123,7 +123,8 @@ function resolveDesignWidth(scroll: HTMLElement): number {
     next =
       raw + Math.max(0, (slot?.offsetWidth || 0) - INSPECTOR_RAIL_WIDTH - INSPECTOR_SHELL_RIGHT_PX);
   }
-  if (!isDeviceViewport(scroll)) next = Math.max(1280, next);
+  const minDesktop = Math.max(1280, typeof window !== 'undefined' ? window.innerWidth : 1280);
+  if (!isDeviceViewport(scroll)) next = Math.max(minDesktop, next);
   if (store.lockedDesignW > 0 && Math.abs(next - store.lockedDesignW) < 2) {
     return store.lockedDesignW;
   }

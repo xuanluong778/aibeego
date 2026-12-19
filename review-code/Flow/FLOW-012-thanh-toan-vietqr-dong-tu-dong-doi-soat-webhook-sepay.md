@@ -49,7 +49,7 @@ Phân biệt đơn PENDING/PAID/EXPIRED/CANCELLED/REVIEW_REQUIRED, chuyển kho�
 
 Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệp vụ và ngoại lệ nằm ở các mục trên. URL API đầy đủ có tiền tố `/api/v1`.
 
-**Màn hình / route web**: `/finance-billing`, `/pricing`.
+**Màn hình / route web**: `/finance-billing`, `/pricing`, `/payment-policy`, `/refund-policy`.
 
 | Method / URL | Khai báo trong source |
 | --- | --- |

@@ -109,7 +109,7 @@ export function EmailTemplatesTab() {
       />
 
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent className="flex max-h-[92vh] max-w-5xl flex-col gap-4 overflow-hidden">
+        <DialogContent className="flex max-h-[92vh] w-[95vw] max-w-[1320px] flex-col gap-4 overflow-hidden">
           <DialogHeader>
             <DialogTitle>
               {editing ? t('emailMarketing.editTemplate') : t('emailMarketing.createTemplate')}
@@ -131,14 +131,6 @@ export function EmailTemplatesTab() {
                 else create.mutate(payload, { onSuccess: done });
               }}
             >
-              <div className="space-y-1">
-                <Label>Tên mẫu</Label>
-                <Input
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  required
-                />
-              </div>
               <EmailEditor
                 subject={form.subject}
                 previewText={form.previewText}
@@ -148,6 +140,17 @@ export function EmailTemplatesTab() {
                   setForm((f) => (f ? { ...f, previewText } : f))
                 }
                 onBlocksChange={(blocks) => setForm((f) => (f ? { ...f, blocks } : f))}
+                extraTop={
+                  <div className="space-y-1">
+                    <Label>Tên mẫu</Label>
+                    <Input
+                      value={form.name}
+                      placeholder="Marketing auto"
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      required
+                    />
+                  </div>
+                }
               />
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setForm(null)}>

@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FileText, ChevronRight, Mail, Phone, MapPin } from 'lucide-react';
+import { FileText, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { LEGAL_ENTITY } from '@/config/legal';
+import { LegalCompanyCard } from '@/components/shared/legal-company-card';
+import { LegalFooter } from '@/components/shared/legal-footer';
 
-const SITE_URL = 'https://aibeego.com';
-const CONTACT_EMAIL = 'thegioimarketingdigi@gmail.com';
-const CONTACT_PHONE = '0934 077 360';
-const CONTACT_ADDRESS = '134/93 Lý Chính Thắng, Phường Xuân Hòa, Thành phố Hồ Chí Minh, Việt Nam';
+const SITE_URL = LEGAL_ENTITY.siteUrl;
 
 export const metadata: Metadata = {
   title: 'Điều khoản dịch vụ | Ai Bee Go',
@@ -90,11 +90,15 @@ export default function TermsPage() {
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
             <span>
-              Đơn vị vận hành: <strong>CÔNG TY TNHH THẾ GIỚI DIGI</strong>
+              Đơn vị vận hành: <strong>{LEGAL_ENTITY.companyName}</strong>
             </span>
             <span className="hidden sm:inline">•</span>
             <span>
-              Cập nhật gần nhất: <strong>26 tháng 07, 2026</strong>
+              MST: <strong>{LEGAL_ENTITY.taxId}</strong>
+            </span>
+            <span className="hidden sm:inline">•</span>
+            <span>
+              Cập nhật gần nhất: <strong>{LEGAL_ENTITY.updatedDateLabel}</strong>
             </span>
           </div>
         </div>
@@ -203,8 +207,17 @@ export default function TermsPage() {
                   tổ chức và không được hoàn lại dưới bất kỳ hình thức nào.
                 </li>
                 <li>
-                  <strong>Chính sách hoàn phí:</strong> Trừ trường hợp pháp luật có quy định khác,
-                  tất cả các khoản phí đã thanh toán cho chúng tôi đều không được hoàn lại.
+                  <strong>Chính sách thanh toán &amp; hoàn phí:</strong> Quy trình thanh toán, kích
+                  hoạt gói và các trường hợp được xem xét hoàn tiền/khiếu nại được quy định chi tiết
+                  tại{' '}
+                  <Link href="/payment-policy" className="text-[#F97316] hover:underline">
+                    Chính sách thanh toán
+                  </Link>{' '}
+                  và{' '}
+                  <Link href="/refund-policy" className="text-[#F97316] hover:underline">
+                    Chính sách hoàn tiền &amp; khiếu nại
+                  </Link>
+                  .
                 </li>
               </ul>
             </section>
@@ -451,62 +464,13 @@ export default function TermsPage() {
                 trợ về mặt kỹ thuật và thanh toán, vui lòng liên hệ với đơn vị vận hành hệ thống
                 theo thông tin dưới đây:
               </p>
-              <div className="rounded-lg border border-white/10 bg-card p-6 space-y-4">
-                <h3 className="font-semibold text-lg text-white">CÔNG TY TNHH THẾ GIỚI DIGI</h3>
-                <div className="space-y-2 text-muted-foreground text-xs">
-                  <div className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-[#F97316] shrink-0" />
-                    <span>
-                      Email:{' '}
-                      <a
-                        href={`mailto:${CONTACT_EMAIL}`}
-                        className="text-[#F97316] hover:underline font-medium"
-                      >
-                        {CONTACT_EMAIL}
-                      </a>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-[#F97316] shrink-0" />
-                    <span>
-                      Điện thoại:{' '}
-                      <a href={`tel:${CONTACT_PHONE.replace(/\s/g, '')}`} className="font-medium">
-                        {CONTACT_PHONE}
-                      </a>
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-[#F97316] shrink-0 mt-0.5" />
-                    <span>
-                      Địa chỉ: <strong>{CONTACT_ADDRESS}</strong>
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <LegalCompanyCard />
             </section>
           </main>
         </div>
       </div>
 
-      {/* Footer */}
-      <footer className="border-t border-white/10 bg-black/20 py-8 text-xs text-muted-foreground mt-20">
-        <div className="container mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            &copy; 2026 <strong>CÔNG TY TNHH THẾ GIỚI DIGI</strong>. Bảo lưu mọi quyền lợi.
-          </div>
-          <div className="flex flex-wrap gap-4 sm:gap-6">
-            <Link href="/" className="hover:text-white transition-colors">
-              Trang chủ
-            </Link>
-            <Link href="/privacy" className="hover:text-white transition-colors">
-              Chính sách bảo mật
-            </Link>
-            <Link href="/facebook/data-deletion" className="hover:text-white transition-colors">
-              Yêu cầu xóa dữ liệu Facebook
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

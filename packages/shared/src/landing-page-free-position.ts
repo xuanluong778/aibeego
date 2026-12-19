@@ -207,7 +207,7 @@ export function estimateSectionContentBottomFromElementLayouts(
   const prefix = `${blockId}::`;
   let maxBottom = 0;
   for (const [key, layout] of Object.entries(elementFreeLayouts)) {
-    if (!key.startsWith(prefix) || !layout) continue;
+    if (!key.startsWith(prefix) || key === `${prefix}__section` || !layout) continue;
     const y = Number(layout.y);
     const h = Number(layout.height);
     const bottom =

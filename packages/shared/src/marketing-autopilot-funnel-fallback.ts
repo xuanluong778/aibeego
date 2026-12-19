@@ -62,25 +62,26 @@ function inferService(prompt: string): string {
   const lower = prompt.toLowerCase();
   if (lower.includes('phun môi')) return 'Phun môi thẩm mỹ';
   if (lower.includes('nail')) return 'Nail / làm móng';
-  if (lower.includes('massage')) return 'Massage / spa';
-  return 'Dịch vụ spa/beauty';
+  if (lower.includes('massage')) return 'Massage / wellness';
+  if (/\bspa\b|thẩm mỹ|làm đẹp/.test(lower)) return 'Dịch vụ spa / làm đẹp';
+  return 'Sản phẩm / dịch vụ doanh nghiệp';
 }
 
 /** Heuristic fallback when Funnel Builder is not on this baseline. */
 export function buildFallbackFunnelRecommendations(prompt: string): FunnelGeneratorResult {
   const service = inferService(prompt);
   const analysis: FunnelBriefAnalysis = {
-    industry: 'spa / thẩm mỹ',
+    industry: 'Doanh nghiệp vừa & nhỏ (SME)',
     service,
-    goal: 'Thu hút khách tiềm năng và chuyển thành lịch hẹn / mua dịch vụ',
-    targetAudience: 'Nữ 22–45, quan tâm làm đẹp, đang tìm địa chỉ uy tín gần khu vực',
+    goal: 'Thu hút khách tiềm năng và chuyển thành lịch tư vấn / đơn hàng',
+    targetAudience: 'Khách hàng mục tiêu quan tâm sản phẩm/dịch vụ phù hợp',
     painPoints: [
-      'Sợ làm hỏng / không tự nhiên',
-      'Không biết chọn cơ sở nào uy tín',
-      'Ngần ngại giá và thời gian phục hồi',
+      'Cần hiểu rõ giá trị thực tế và so sánh phương án',
+      'Chưa rõ mức độ uy tín và chính sách hỗ trợ sau mua',
+      'Ngần ngại chi phí hoặc thời gian triển khai',
     ],
-    offer: `Ưu đãi trải nghiệm ${service} lần đầu`,
-    leadMagnet: 'Checklist chọn địa chỉ + voucher trải nghiệm',
+    offer: `Ưu đãi trải nghiệm / tư vấn ${service} lần đầu`,
+    leadMagnet: 'Tài liệu hướng dẫn chọn gói + ưu đãi trải nghiệm',
     channels: ['Facebook Ads', 'TikTok', 'Zalo OA', 'Fanpage'],
     budgetHint: null,
     regionHint: null,
@@ -91,14 +92,14 @@ export function buildFallbackFunnelRecommendations(prompt: string): FunnelGenera
     {
       templateSlug: 'consultation',
       funnelName: `Tư vấn 1-1 — ${service}`,
-      strategy: 'Thu lead form nhu cầu → gọi tư vấn nhanh → đề xuất liệu trình.',
-      fitReason: 'Dịch vụ thẩm mỹ cần tư vấn trước khi book.',
-      offer: 'Tư vấn miễn phí + đánh giá tình trạng',
+      strategy: 'Thu lead form nhu cầu → gọi tư vấn nhanh → gửi báo giá / đề xuất gói.',
+      fitReason: 'Phù hợp sản phẩm/dịch vụ cần tư vấn trước khi chốt.',
+      offer: 'Tư vấn miễn phí + đánh giá nhu cầu thực tế',
       customerJourney: [
         { step: 1, label: 'Điền form' },
-        { step: 2, label: 'Được gọi tư vấn' },
-        { step: 3, label: 'Đặt lịch đến spa' },
-        { step: 4, label: 'Chốt liệu trình' },
+        { step: 2, label: 'Được liên hệ tư vấn' },
+        { step: 3, label: 'Xác nhận lịch hẹn / báo giá' },
+        { step: 4, label: 'Chốt gói / đơn hàng' },
       ],
       channels: ['Zalo', 'Phone', 'Fanpage'],
       cta: 'Đăng ký tư vấn miễn phí',

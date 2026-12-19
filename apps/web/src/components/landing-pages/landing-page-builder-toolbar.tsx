@@ -160,7 +160,7 @@ export function LandingPageBuilderToolbar({
       onWheel={blockToolbarWheel}
       onWheelCapture={blockToolbarWheel}
       className={
-        'sticky top-0 z-40 grid h-24 w-full min-w-0 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-2 items-center gap-x-1 border-b border-white/10 bg-[#0A3D30] px-1.5 sm:flex sm:h-12 sm:gap-1 sm:px-2 ' +
+        'sticky top-0 z-[60] grid h-24 w-full min-w-0 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-2 items-center gap-x-1 border-b border-white/10 bg-[#0A3D30] px-1.5 sm:flex sm:h-12 sm:gap-1 sm:px-2 ' +
         (previewOn ? 'z-[200] ' : '') +
         ''
       }

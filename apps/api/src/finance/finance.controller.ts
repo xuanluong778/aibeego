@@ -10,6 +10,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { FinanceService } from './finance.service';
+import { TransactionEventsService } from './transaction-events.service';
+import { ReportingContractService } from './reporting-contract.service';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { PermissionsGuard } from '../common/guards/permissions.guard';
@@ -31,12 +33,19 @@ import {
   UpdateExpenseDto,
   FinanceQueryDto,
   DashboardQueryDto,
+  NormalizeTransactionEventsDto,
+  TransactionEventsQueryDto,
+  MetricsContractQueryDto,
 } from './dto/finance.dto';
 
 @Controller('finance')
 @UseGuards(JwtAuthGuard, TenantGuard, PermissionsGuard)
 export class FinanceController {
-  constructor(private readonly service: FinanceService) {}
+  constructor(
+    private readonly service: FinanceService,
+    private readonly transactionEvents: TransactionEventsService,
+    private readonly reportingContract: ReportingContractService,
+  ) {}
 
   @Get('dashboard')
   @RequirePermissions(FINANCE_PERMISSIONS.read)
@@ -117,5 +126,54 @@ export class FinanceController {
   removeExpense(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     assertFinanceExpenseManage(user);
     return this.service.removeExpense(user.organizationId, id);
+  }
+
+  /** Prompt 10.1 — Contract chuẩn hóa sự kiện giao dịch & phân biệt khách hàng vs thanh toán Aibeego. */
+  @Get('transaction-events/contract')
+  @RequirePermissions(FINANCE_PERMISSIONS.read)
+  transactionEventsContract(@CurrentUser() user: AuthUser) {
+    assertFinanceRead(user);
+    return this.transactionEvents.getContractSpec();
+  }
+
+  /** Prompt 10.1 — Danh sách sự kiện giao dịch đã chuẩn hóa (mặc định tách riêng thanh toán gói/credit Aibeego). */
+  @Get('transaction-events')
+  @RequirePermissions(FINANCE_PERMISSIONS.read)
+  listTransactionEvents(
+    @CurrentUser() user: AuthUser,
+    @Query() query: TransactionEventsQueryDto,
+  ) {
+    assertFinanceRead(user);
+    return this.transactionEvents.listOrganizationTransactionEvents(user.organizationId, query);
+  }
+
+  /** Prompt 10.1 — Chuẩn hóa sự kiện từ đơn hàng / bán hàng / billing theo đúng tổ chức, giữ nguyên sổ tiền. */
+  @Post('transaction-events/normalize')
+  @RequirePermissions(FINANCE_PERMISSIONS.read)
+  normalizeTransactionEvents(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: NormalizeTransactionEventsDto,
+  ) {
+    assertFinanceRead(user);
+    return this.transactionEvents.normalizeEntityEvents(user.organizationId, dto);
+  }
+
+  /** Prompt 11.1 — Chốt định nghĩa (Contract) chỉ số báo cáo & quy ước Dòng tiền / Doanh thu / Giá trị đơn. */
+  @Get('metrics-contract')
+  @RequirePermissions(FINANCE_PERMISSIONS.read)
+  metricsContract(@CurrentUser() user: AuthUser) {
+    assertFinanceRead(user);
+    return this.reportingContract.getContractSpec();
+  }
+
+  /** Prompt 11.1 — Đối chiếu chỉ số toàn bộ dữ liệu gốc theo Contract 11.1 (cấm phân trang). */
+  @Get('metrics-contract/evaluate')
+  @RequirePermissions(FINANCE_PERMISSIONS.read)
+  evaluateMetricsContract(
+    @CurrentUser() user: AuthUser,
+    @Query() query: MetricsContractQueryDto,
+  ) {
+    assertFinanceRead(user);
+    return this.reportingContract.evaluateCanonicalSnapshot(user.organizationId, query);
   }
 }

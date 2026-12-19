@@ -3,7 +3,8 @@ const h = require('./helpers/security-regression-harness.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const cp = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
 const nest = require('@nestjs/common');
 const org = 'org-a',
   otherOrg = 'org-b',
@@ -843,14 +844,21 @@ test('9. Redis path uses shared atomic budgets and never falls back locally afte
   }
 });
 test('9. All source quota callers await the asynchronous decision; rejected OTP quota has no DB/mail side effect', async () => {
-  const files = cp
-    .execFileSync('rg', ['-l', 'assertWithinLimit', 'apps/api/src', '-g', '*.ts'], {
-      cwd: h.root,
-      encoding: 'utf8',
-    })
-    .trim()
-    .split(/\r?\n/)
-    .filter((f) => !f.includes('rate-limit.service'));
+  const collectTs = (dir) => {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...collectTs(full));
+      else if (entry.isFile() && entry.name.endsWith('.ts')) out.push(full);
+    }
+    return out;
+  };
+  const files = collectTs(path.join(h.root, 'apps/api/src'))
+    .filter((f) => fs.readFileSync(f, 'utf8').includes('assertWithinLimit'))
+    .map((f) => path.relative(h.root, f).split(path.sep).join('/'))
+    .filter((f) => !f.includes('rate-limit.service'))
+    .sort();
+  assert.ok(files.length > 0, 'Expected at least one assertWithinLimit caller');
   for (const file of files) {
     const source = h.parse(file);
     for (const call of h.nodes(

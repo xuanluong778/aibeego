@@ -59,16 +59,16 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/chatbot-cskh/public/config` | [apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts#L35) |
 | `POST /api/v1/chatbot-cskh/public/message` | [apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts#L47) |
 | `POST /api/v1/chatbot-cskh/public/lead` | [apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts#L60) |
-| `GET /api/v1/chatbot-cskh/inbox/channel-options` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L162) |
-| `GET /api/v1/chatbot-cskh/inbox` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L173) |
-| `GET /api/v1/chatbot-cskh/inbox/unread-summary` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L196) |
-| `GET /api/v1/chatbot-cskh/inbox/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L211) |
-| `POST /api/v1/chatbot-cskh/inbox/:id/read` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L216) |
-| `POST /api/v1/chatbot-cskh/inbox/:id/takeover` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L221) |
-| `POST /api/v1/chatbot-cskh/inbox/:id/reply` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L230) |
-| `GET /api/v1/chatbot-cskh/leads` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L239) |
-| `GET /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../apps/api/src/messaging/messaging-webhook.controller.ts#L25) |
-| `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../apps/api/src/messaging/messaging-webhook.controller.ts#L35) |
+| `GET /api/v1/chatbot-cskh/inbox/channel-options` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L163) |
+| `GET /api/v1/chatbot-cskh/inbox` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L174) |
+| `GET /api/v1/chatbot-cskh/inbox/unread-summary` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L197) |
+| `GET /api/v1/chatbot-cskh/inbox/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L212) |
+| `POST /api/v1/chatbot-cskh/inbox/:id/read` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L217) |
+| `POST /api/v1/chatbot-cskh/inbox/:id/takeover` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L222) |
+| `POST /api/v1/chatbot-cskh/inbox/:id/reply` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L231) |
+| `GET /api/v1/chatbot-cskh/leads` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts#L240) |
+| `GET /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../apps/api/src/messaging/messaging-webhook.controller.ts#L26) |
+| `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../apps/api/src/messaging/messaging-webhook.controller.ts#L36) |
 | `POST /api/v1/messaging/webhooks/zalo` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../apps/api/src/messaging/messaging-webhook.controller.ts#L51) |
 
 **Xử lý nền / điểm vào dùng chung**:

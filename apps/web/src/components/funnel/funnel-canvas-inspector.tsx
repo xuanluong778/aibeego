@@ -483,7 +483,7 @@ export function FunnelCanvasInspector({
         )}
         {nodeType === 'BOOKING' && (
           <p className="text-sm text-muted-foreground">
-            CRM ghi nhận lịch hẹn theo việc khách làm ở trên (đặt / xác nhận / đến spa).
+            CRM ghi nhận lịch hẹn theo việc khách làm ở trên (đặt / xác nhận / ghé cơ sở).
           </p>
         )}
         {nodeType !== 'STAGE' &&

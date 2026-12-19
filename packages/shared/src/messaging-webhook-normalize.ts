@@ -75,7 +75,7 @@ export function normalizeMessengerWebhook(
           direction: 'outbound',
           providerMessageIds: m.delivery.mids,
           timestamp: ts,
-          rawEventKey: `messenger:${pageId}:delivery:${m.delivery.mids?.[0] ?? ts.getTime()}`,
+          rawEventKey: `messenger:${pageId}:delivery:${externalUserId}:${m.delivery.mids?.join(',') ?? ts.getTime()}`,
         });
       } else if (m.read) {
         events.push({
@@ -84,8 +84,8 @@ export function normalizeMessengerWebhook(
           externalUserId,
           eventType: 'read',
           direction: 'inbound',
-          timestamp: ts,
-          rawEventKey: `messenger:${pageId}:read:${m.read.watermark ?? ts.getTime()}`,
+          timestamp: m.read.watermark ? new Date(m.read.watermark) : ts,
+          rawEventKey: `messenger:${pageId}:read:${externalUserId}:${m.read.watermark ?? ts.getTime()}`,
         });
       }
     }

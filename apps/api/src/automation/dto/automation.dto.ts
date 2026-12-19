@@ -3,6 +3,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsNumber,
   IsObject,
@@ -227,4 +228,221 @@ export class LogQueryDto extends PaginationDto {
   @IsOptional()
   @IsEnum(MessageChannel)
   channel?: MessageChannel;
+}
+
+export class CreateQuoteFollowUpDraftDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  name?: string;
+
+  @IsOptional()
+  @IsUUID()
+  funnelId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  messageTemplateId?: string;
+
+  @IsOptional()
+  @IsObject()
+  config?: Record<string, unknown>;
+}
+
+export class EvaluateQuoteFollowUpPreviewDto {
+  @IsOptional()
+  @IsObject()
+  config?: Record<string, unknown>;
+
+  @IsObject()
+  quote!: Record<string, unknown>;
+
+  @IsObject()
+  facts!: Record<string, unknown>;
+
+  @IsOptional()
+  @IsString()
+  now?: string;
+}
+
+export class TriggerQuoteFollowUpEventDto {
+  @IsString()
+  @MinLength(1)
+  quoteId!: string;
+
+  @IsString()
+  @MinLength(1)
+  text!: string;
+
+  @IsOptional()
+  @IsUUID()
+  customerId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  leadId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  conversationId?: string;
+
+  @IsOptional()
+  @IsString()
+  channel?: string;
+
+  @IsOptional()
+  @IsString()
+  productRef?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  quotedAmount?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  forceQuoteEvent?: boolean;
+}
+
+export class DismissQuoteFollowUpDraftDto {
+  @IsOptional()
+  @IsString()
+  reason?: string;
+}
+
+export class ProcessTransactionStopEventDto {
+  @IsIn(['FINANCE_ORDER', 'SALES_ORDER', 'PLATFORM_PAYMENT_ORDER', 'PLATFORM_CREDIT_TX'])
+  sourceModel!: 'FINANCE_ORDER' | 'SALES_ORDER' | 'PLATFORM_PAYMENT_ORDER' | 'PLATFORM_CREDIT_TX';
+
+  @IsUUID()
+  entityId!: string;
+
+  @IsOptional()
+  @IsIn(['ANY_PURCHASE_AFTER_QUOTE', 'MATCHING_PRODUCT_OR_UNKNOWN'])
+  purchaseStopScope?: 'ANY_PURCHASE_AFTER_QUOTE' | 'MATCHING_PRODUCT_OR_UNKNOWN';
+}
+
+export class CreatePostPurchaseFlowDraftDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsUUID()
+  funnelId?: string;
+
+  @IsUUID()
+  messageTemplateId!: string;
+
+  @IsOptional()
+  @IsEnum(MessageChannel)
+  channel?: MessageChannel;
+
+  @IsOptional()
+  @IsIn(['ORDER_COMPLETED', 'PURCHASED'])
+  triggerType?: 'ORDER_COMPLETED' | 'PURCHASED';
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(5)
+  guideDelayMinutes?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  reminderDelayDays?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(3)
+  repurchaseCycleDays?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  autoCreatePromotion?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  autoIssueRefund?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  enableUpsell?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  autoActivate?: boolean;
+}
+
+export class CreatePostPurchaseDraftsFromTxDto {
+  @IsUUID()
+  flowId!: string;
+
+  @IsIn(['FINANCE_ORDER', 'SALES_ORDER', 'PLATFORM_PAYMENT_ORDER', 'PLATFORM_CREDIT_TX'])
+  sourceModel!: 'FINANCE_ORDER' | 'SALES_ORDER' | 'PLATFORM_PAYMENT_ORDER' | 'PLATFORM_CREDIT_TX';
+
+  @IsUUID()
+  entityId!: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsIn(['ORDER_CONFIRMATION', 'USAGE_GUIDE', 'USAGE_REMINDER', 'REPURCHASE_TIMING'], {
+    each: true,
+  })
+  stages?: Array<'ORDER_CONFIRMATION' | 'USAGE_GUIDE' | 'USAGE_REMINDER' | 'REPURCHASE_TIMING'>;
+
+  @IsOptional()
+  @IsObject()
+  stageTemplateIds?: Partial<
+    Record<'ORDER_CONFIRMATION' | 'USAGE_GUIDE' | 'USAGE_REMINDER' | 'REPURCHASE_TIMING', string>
+  >;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(5)
+  guideDelayMinutes?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  reminderDelayDays?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(3)
+  repurchaseCycleDays?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  autoCreatePromotion?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  autoIssueRefund?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  enableUpsell?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  autoActivate?: boolean;
+}
+
+export class AdjustPostPurchaseCareDto {
+  @IsIn(['FINANCE_ORDER', 'SALES_ORDER', 'PLATFORM_PAYMENT_ORDER', 'PLATFORM_CREDIT_TX'])
+  sourceModel!: 'FINANCE_ORDER' | 'SALES_ORDER' | 'PLATFORM_PAYMENT_ORDER' | 'PLATFORM_CREDIT_TX';
+
+  @IsUUID()
+  entityId!: string;
+
+  @IsOptional()
+  @IsString()
+  complaintText?: string;
 }

@@ -474,7 +474,7 @@ export class FunnelGeneratorService {
     option?: FunnelRecommendationOption;
     template: (typeof DEFAULT_FUNNEL_TEMPLATES)[number];
   }): Promise<unknown> {
-    const system = `Bạn là kiến trúc sư funnel spa/beauty. Điền nội dung Funnel hoàn chỉnh.
+    const system = `Bạn là kiến trúc sư funnel marketing automation cho doanh nghiệp vừa và nhỏ (đa ngành). Điền nội dung Funnel hoàn chỉnh.
 Trả về ĐÚNG 1 JSON object (không markdown) theo schema funnel-complete.v1.
 Chỉ được dùng các field trong schema. Không invent key mới.
 templateSlug BẮT BUỘC = "${input.template.slug}".
@@ -578,7 +578,7 @@ Ngôn ngữ tiếng Việt.`;
       tags?: string[];
     }>,
   ): Promise<FunnelGeneratorResult> {
-    const system = `Bạn là chuyên gia funnel marketing spa/beauty SaaS multi-tenant.
+    const system = `Bạn là chuyên gia funnel marketing automation đa ngành cho doanh nghiệp vừa và nhỏ.
 Nhiệm vụ: phân tích brief tiếng Việt và đề xuất 3–5 funnel CHỈ từ catalog template cho trước.
 Trả về ĐÚNG 1 JSON object (không markdown) theo schema:
 {

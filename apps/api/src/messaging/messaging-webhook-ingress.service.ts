@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
-import { Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, Logger, UnauthorizedException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Queue } from 'bullmq';
+import { Queue, Worker } from 'bullmq';
 import { MessageChannel, MessagingProviderKind } from '@marketingspa/database';
 import { verifyZaloWebhookSignature, sanitizeBullJobId } from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
@@ -17,12 +17,14 @@ export type MessagingWebhookJobData = {
   connectionId: string;
   accountRef: string;
   payload: unknown;
+  receiptEventKey?: string;
 };
 
 @Injectable()
 export class MessagingWebhookIngressService {
   private readonly logger = new Logger(MessagingWebhookIngressService.name);
-  private chatbotPageHandler: ((payload: unknown) => void) | null = null;
+  private chatbotQueue: Queue | null = null;
+  private chatbotWorker: Worker | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -34,13 +36,25 @@ export class MessagingWebhookIngressService {
   ) {}
 
   /** Chatbot CSKH đăng ký để nhận chung payload Messenger (tránh miss khi Meta gọi URL messaging). */
-  registerChatbotPageHandler(handler: (payload: unknown) => void) {
-    this.chatbotPageHandler = handler;
+  registerChatbotPageHandler(handler: (payload: unknown) => Promise<void>) {
+    if (this.chatbotWorker) return;
+    const options = { connection: this.webhookQueue.opts.connection, prefix: this.webhookQueue.opts.prefix };
+    const name = `${this.webhookQueue.name}-chatbot`;
+    this.chatbotQueue = new Queue(name, options);
+    this.chatbotQueue.on('error', () => this.logger.error('Chatbot webhook queue unavailable'));
+    this.chatbotWorker = new Worker(name, async job => handler(job.data.payload), { ...options, concurrency: 4 });
+    this.chatbotWorker.on('error', () => this.logger.error('Chatbot webhook queue unavailable'));
+    this.chatbotWorker.on('failed', () => this.logger.warn('Chatbot webhook job failed; inspect queue for recovery'));
+  }
+
+  async onModuleDestroy() {
+    await this.chatbotWorker?.close();
+    await this.chatbotQueue?.close();
   }
 
   verifyMessengerChallenge(mode?: string, token?: string, challenge?: string): string {
     const expected = this.config.get<string>('CSKH_FB_WEBHOOK_VERIFY_TOKEN') ?? '';
-    if (mode === 'subscribe' && token === expected && challenge) {
+    if (expected && mode === 'subscribe' && token === expected && challenge) {
       return challenge;
     }
     return 'Forbidden';
@@ -62,7 +76,7 @@ export class MessagingWebhookIngressService {
 
     const provider = this.providers.get(MessagingProviderKind.MESSENGER);
     if (
-      !signature ||
+      !rawBody?.length || !signature ||
       !provider.verifyWebhookSignature ||
       !provider.verifyWebhookSignature(rawBody, signature, appSecret)
     ) {
@@ -77,25 +91,26 @@ export class MessagingWebhookIngressService {
   async ingestMessenger(rawBody: Buffer, payload: unknown, signature?: string): Promise<void> {
     this.assertMessengerSignature(rawBody, signature);
 
-    try {
-      this.chatbotPageHandler?.(payload);
-    } catch (err) {
-      this.logger.warn(`Chatbot page handler: ${(err as Error).message}`);
-    }
-
     const body = payload as { entry?: Array<{ id?: string }> };
-    const pageId = body.entry?.[0]?.id;
-    if (!pageId) return;
-
-    const connection = await this.channelConnections.findByAccountRef(
-      MessageChannel.MESSENGER,
-      pageId,
-    );
-    if (!connection || connection.isPaused) return;
-
-    const provider = this.providers.get(MessagingProviderKind.MESSENGER);
-    const events = provider.normalizeWebhook(payload, pageId);
-    await this.enqueueEvents(connection, events, payload);
+    const entries = Array.isArray(body.entry) ? body.entry : [];
+    for (const entry of entries) {
+      const pageId = typeof entry.id === 'string' ? entry.id.trim() : '';
+      if (!pageId) continue;
+      const connection = await this.channelConnections.findByAccountRef(MessageChannel.MESSENGER, pageId);
+      if (!connection || connection.isPaused) continue;
+      await this.enqueueEvents(connection, [], { ...body, entry: [entry] });
+    }
+    // Preserve the separate CSKH mapping, including Pages not linked to campaigns.
+    // Its heavy handler runs only from a persisted BullMQ job, never fire-and-forget in HTTP.
+    if (entries.length) {
+      const key = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+      const receipt = await this.queueEnqueue.add(this.chatbotQueue, 'chatbot-webhook', { payload }, {
+        jobId: `chatbot-${key}`, attempts: 4, backoff: { type: 'exponential', delay: 2000 },
+        removeOnComplete: 1000, removeOnFail: 5000,
+      });
+      if (!receipt?.id) throw new ServiceUnavailableException('Chatbot webhook queue unavailable');
+      if (await receipt.getState() === 'failed') await receipt.retry('failed');
+    }
   }
 
   /**
@@ -207,10 +222,9 @@ export class MessagingWebhookIngressService {
           },
         });
       } catch (err) {
-        if ((err as { code?: string }).code === 'P2002') {
-          continue;
-        }
-        throw err;
+        // A pending DB receipt can precede a failed queue write. Retrying must
+        // still enqueue with the same stable job ID, rather than dropping it.
+        if ((err as { code?: string }).code !== 'P2002') throw err;
       }
 
       const jobData: MessagingWebhookJobData = {
@@ -220,21 +234,26 @@ export class MessagingWebhookIngressService {
         connectionId: connection.id,
         accountRef: connection.accountRef,
         payload,
+        receiptEventKey: eventKey,
       };
 
-      await this.queueEnqueue.add(this.webhookQueue, 'process-webhook', jobData, {
+      const receipt = await this.queueEnqueue.add(this.webhookQueue, 'process-webhook', jobData, {
         jobId: sanitizeBullJobId(`${connection.channel}:${eventKey}`),
         removeOnComplete: 1000,
         removeOnFail: 5000,
       });
+      if (!receipt?.id) throw new ServiceUnavailableException('Messaging webhook queue unavailable');
+      // A retained failed job otherwise makes add(jobId) look accepted forever.
+      // Per-event DB transactions/deduplication make an ingress retry safe here.
+      if (await receipt.getState() === 'failed') await receipt.retry('failed');
     }
   }
 
   private fallbackEventKey(
-    connection: { channel: MessageChannel; accountRef: string },
+    connection: { organizationId: string; channel: MessageChannel; accountRef: string },
     payload: unknown,
   ) {
     const hash = createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 32);
-    return `${connection.channel}:${connection.accountRef}:${hash}`;
+    return `${connection.organizationId}:${connection.channel}:${connection.accountRef}:${hash}`;
   }
 }

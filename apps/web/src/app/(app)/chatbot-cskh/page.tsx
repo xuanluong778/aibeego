@@ -277,10 +277,10 @@ export default function ChatbotCskhPage() {
                 createBot.reset();
                 updateBot.reset();
                 setBotForm({
-                  botName: 'Chatbot Spa',
+                  botName: 'Chatbot CSKH',
                   consultationTone: 'friendly',
                   status: 'DRAFT',
-                  industry: 'Spa / Thẩm mỹ',
+                  industry: 'Doanh nghiệp SME (đa ngành)',
                 });
               }}
             >
@@ -1363,8 +1363,8 @@ export default function ChatbotCskhPage() {
                 Lưu cài đặt
               </Button>
               <p className="text-xs text-muted-foreground">
-                Áp dụng cho mọi chatbot của spa. Nếu AI chưa bật, chatbot vẫn trả lời từ tab Kiến
-                thức.
+                Áp dụng cho mọi chatbot của doanh nghiệp. Nếu AI chưa bật, chatbot vẫn trả lời từ
+                tab Kiến thức.
               </p>
             </div>
           )}

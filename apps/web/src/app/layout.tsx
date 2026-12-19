@@ -5,17 +5,19 @@ import { AppProviders } from '@/providers/app-providers';
 const inter = { className: 'font-sans' };
 
 export const metadata: Metadata = {
-  title: 'Ai Bee Go - Nền tảng Marketing Automation',
-  description: 'SaaS marketing automation dành cho spa, thẩm mỹ và doanh nghiệp dịch vụ',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://aibeego.com'),
+  title: 'Aibeego - Nền tảng Marketing Automation cho Doanh nghiệp vừa và nhỏ',
+  description:
+    'Nền tảng Marketing Automation đa ngành giúp doanh nghiệp vừa và nhỏ thu lead, chăm sóc và chốt khách tự động trên Fanpage, Zalo OA, Email và CRM.',
   icons: {
     icon: [{ url: '/favicon.png', type: 'image/png' }],
     shortcut: '/favicon.png',
     apple: '/favicon.png',
   },
   openGraph: {
-    title: 'Ai Bee Go',
-    description: 'Nền tảng marketing automation',
-    images: [{ url: '/brand/logo.png', width: 1024, height: 1024, alt: 'Ai Bee Go' }],
+    title: 'Aibeego',
+    description: 'Nền tảng theo sát khách từ lúc hỏi giá đến lúc mua và quay lại.',
+    images: [{ url: '/brand/logo.png', width: 1024, height: 1024, alt: 'Aibeego' }],
   },
 };
 

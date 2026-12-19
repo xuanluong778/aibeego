@@ -1,6 +1,6 @@
 # Test design FLOW-016: Cấu hình Tên miền Gửi Email (SPF/DKIM/DMARC) & Webhook Chuyển phát
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -223,12 +223,12 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
 | `OP-f9471c7596d7` | `POST /api/v1/email-marketing/public/ses-events` | [apps/api/src/email-marketing/email-marketing-public.controller.ts](../../../apps/api/src/email-marketing/email-marketing-public.controller.ts) (dòng 57) |
-| `OP-efd09a288a19` | `GET /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 348) |
-| `OP-67a6ac14cebf` | `POST /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 354) |
-| `OP-93a464e653c7` | `PATCH /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 360) |
-| `OP-8f3861372150` | `POST /api/v1/email-marketing/domains/:id/verify` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 370) |
-| `OP-2ff10c55f2be` | `POST /api/v1/email-marketing/domains/:id/check` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 376) |
-| `OP-fc212458f47b` | `DELETE /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 382) |
+| `OP-efd09a288a19` | `GET /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 376) |
+| `OP-67a6ac14cebf` | `POST /api/v1/email-marketing/domains` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 382) |
+| `OP-93a464e653c7` | `PATCH /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 388) |
+| `OP-8f3861372150` | `POST /api/v1/email-marketing/domains/:id/verify` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 398) |
+| `OP-2ff10c55f2be` | `POST /api/v1/email-marketing/domains/:id/check` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 404) |
+| `OP-fc212458f47b` | `DELETE /api/v1/email-marketing/domains/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../../apps/api/src/email-marketing/email-marketing.controller.ts) (dòng 410) |
 | `OP-5132b28c4300` | `POST /api/v1/webhooks/brevo` | [apps/api/src/webhooks/brevo-webhook.controller.ts](../../../apps/api/src/webhooks/brevo-webhook.controller.ts) (dòng 30) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)

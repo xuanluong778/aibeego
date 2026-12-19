@@ -1,6 +1,6 @@
 # Test design FLOW-061: Báo cáo Tổng quan Điều hành (BI Dashboard), AI Report & Nhật ký Kiểm toán
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -21,6 +21,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-061-003](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-003) | P1 | Đối chiếu nguồn KPI | [TC-061-001](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-001) | Không ([]) |
 | [TC-061-004](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-004) | P1 | AI report lỗi | [TC-061-001](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-001) | Không ([]) |
 | [TC-061-005](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-005) | P1 | Phân trang và audit thay đổi | [TC-061-001](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-001) | Không ([]) |
+| [TC-061-101](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-101) | P1 | Đồng nhất kỳ đo múi giờ tổ chức và đếm lịch hẹn gốc trên Marketing và Funnel | [TC-061-001](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-001) | Không ([]) |
 | [TC-061-900](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-061-001](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-001) | Không ([]) |
 
 <a id="tc-061-001"></a>
@@ -158,6 +159,36 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 **Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
 
+<a id="tc-061-101"></a>
+
+## TC-061-101 — Đồng nhất kỳ đo múi giờ tổ chức và đếm lịch hẹn gốc trên Marketing và Funnel
+
+- **Phụ thuộc nghiệp vụ**: [TC-061-001](../flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md#tc-061-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Tổ chức TZ Asia/Ho_Chi_Minh; trùng sự kiện APPOINTMENT_BOOKED; lịch đổi rescheduledFromId và NO_SHOW
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-CATALOG, FX-CRM, FX-HRM, FX-STOCK, FX-SERVICE-ORDER, FX-WORKSPACE, FX-SALES, FX-WORK, FX-FINANCE.
+- **Isolation**: `runId/workerId/TC-061-101/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: RECON (Đối soát số liệu bằng oracle độc lập), DT (Bảng quyết định).
+- **Nguồn đối chiếu**: [packages/shared/src/sales-report-time.ts](../../../packages/shared/src/sales-report-time.ts), [apps/api/src/marketing/marketing.service.ts](../../../apps/api/src/marketing/marketing.service.ts), [apps/api/src/leads/funnel-analytics.service.ts](../../../apps/api/src/leads/funnel-analytics.service.ts), [apps/api/src/leads/leads.service.ts](../../../apps/api/src/leads/leads.service.ts).
+- **Mốc bổ sung**: 16/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Chạy getCampaignReports, getAnalytics và getFunnelStats cùng khoảng custom
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Quy đổi ranh giới UTC theo salesReportTimezone thay vì setHours local; dedupe sự kiện trùng và loại lịch cha đã dời nhưng giữ NO_SHOW trong mẫu số
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
 <a id="tc-061-900"></a>
 
 ## TC-061-900 — Contract API theo từng operation ở Flow (tham số hóa)
@@ -191,6 +222,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
+| `OP-e7ccaacedb46` | `GET /api/v1/attribution/metrics-contract` | [apps/api/src/attribution/attribution.controller.ts](../../../apps/api/src/attribution/attribution.controller.ts) (dòng 61) |
+| `OP-2b53360dad13` | `GET /api/v1/finance/metrics-contract` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 162) |
+| `OP-832a95dda133` | `GET /api/v1/finance/metrics-contract/evaluate` | [apps/api/src/finance/finance.controller.ts](../../../apps/api/src/finance/finance.controller.ts) (dòng 170) |
 | `OP-7363bd3b83f3` | `GET /api/v1/hrm/audit` | [apps/api/src/hrm/hrm-audit.controller.ts](../../../apps/api/src/hrm/hrm-audit.controller.ts) (dòng 15) |
 | `OP-aaa03f505811` | `GET /api/v1/landing-pages/overview` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 76) |
 | `OP-5bf0c7d93446` | `GET /api/v1/landing-pages/analytics` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../../apps/api/src/landing-pages/landing-pages.controller.ts) (dòng 94) |

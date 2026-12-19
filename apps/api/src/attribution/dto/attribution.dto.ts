@@ -1,6 +1,12 @@
-import { IsBoolean, IsEnum, IsIn, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEnum, IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
 import { AdPlatform } from '@marketingspa/database';
-import type { FunnelTouchModel } from '@marketingspa/shared';
+import {
+  ATTRIBUTION_DEDUPE_MODES,
+  SHARED_COST_ALLOCATION_METHODS,
+  type AttributionDedupeMode,
+  type FunnelTouchModel,
+  type SharedCostAllocationMethod,
+} from '@marketingspa/shared';
 
 export class AttributionDashboardQueryDto {
   @IsOptional()
@@ -91,4 +97,98 @@ export class AttributionInputDto {
   @IsOptional()
   @IsString()
   utmTerm?: string;
+}
+
+export class UpdateSourceAttributionRuleDto {
+  @IsOptional()
+  @IsIn([...ATTRIBUTION_DEDUPE_MODES])
+  dedupeMode?: AttributionDedupeMode;
+
+  @IsOptional()
+  @IsIn([...SHARED_COST_ALLOCATION_METHODS])
+  sharedCostMethod?: SharedCostAllocationMethod;
+}
+
+export class LinkEntitySourceDto extends AttributionInputDto {
+  @IsIn(['LEAD', 'CUSTOMER', 'FINANCE_ORDER', 'SALES_ORDER', 'PLATFORM_PAYMENT_ORDER', 'PLATFORM_CREDIT_TX'])
+  targetEntityType!: 'LEAD' | 'CUSTOMER' | 'FINANCE_ORDER' | 'SALES_ORDER' | 'PLATFORM_PAYMENT_ORDER' | 'PLATFORM_CREDIT_TX';
+
+  @IsUUID()
+  targetEntityId!: string;
+
+  @IsOptional()
+  @IsString()
+  trackingCode?: string;
+
+  @IsOptional()
+  @IsString()
+  contentPublishLinkId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  autoPostId?: string;
+
+  @IsOptional()
+  @IsString()
+  facebookPostId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  emailCampaignId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  landingPageId?: string;
+
+  @IsOptional()
+  @IsString()
+  landingPageBlockId?: string;
+
+  @IsOptional()
+  @IsString()
+  capturedAt?: string;
+}
+
+export class SourceAttributionSummaryQueryDto {
+  @IsOptional()
+  @IsIn(['today', '7d', '30d', 'month', 'year', 'custom'])
+  preset?: string;
+
+  @IsOptional()
+  @IsString()
+  from?: string;
+
+  @IsOptional()
+  @IsString()
+  to?: string;
+
+  @IsOptional()
+  @IsString()
+  timeZone?: string;
+
+  @IsOptional()
+  @IsIn([...ATTRIBUTION_DEDUPE_MODES])
+  dedupeMode?: AttributionDedupeMode;
+
+  @IsOptional()
+  @IsIn([...SHARED_COST_ALLOCATION_METHODS])
+  sharedCostMethod?: SharedCostAllocationMethod;
+
+  @IsOptional()
+  take?: unknown;
+
+  @IsOptional()
+  skip?: unknown;
+
+  @IsOptional()
+  page?: unknown;
+
+  @IsOptional()
+  pageSize?: unknown;
+
+  @IsOptional()
+  limit?: unknown;
+
+  @IsOptional()
+  slice?: unknown;
 }

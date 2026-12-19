@@ -5,6 +5,8 @@ WORKDIR /app
 
 FROM base AS builder
 COPY . .
+# Normalize Windows CRLF checkouts inside Linux container before Prettier/ESLint check
+RUN find apps/web/src packages/shared/src -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' -o -name '*.css' -o -name '*.json' \) -exec sed -i 's/\r$//' {} +
 # Cần devDependencies khi install; Next.js build bắt buộc NODE_ENV=production
 RUN pnpm config set network-timeout 300000 && \
     pnpm config set fetch-retries 5 && \

@@ -482,12 +482,12 @@ export const DEFAULT_FUNNEL_TEMPLATES: FunnelTemplateDefinition[] = [
   parseFunnelTemplateDefinition({
     slug: 'consultation',
     name: 'Consultation Funnel',
-    description: 'Phễu tư vấn: form → qualify → tư vấn → đề xuất liệu trình.',
+    description: 'Phễu tư vấn: form → qualify → tư vấn → đề xuất gói / báo giá.',
     category: 'sales',
-    tags: ['consult', 'spa'],
+    tags: ['consult', 'sme'],
     goal: {
       code: 'CONSULT_CLOSE',
-      label: 'Hoàn tư vấn & chốt liệu trình',
+      label: 'Hoàn tư vấn & chốt đơn / hợp đồng',
       primaryMetric: 'consult_to_purchase',
     },
     requiredInputs: [
@@ -563,7 +563,7 @@ export const DEFAULT_FUNNEL_TEMPLATES: FunnelTemplateDefinition[] = [
         'c_won',
         'Chốt',
         {
-          name: 'Đã mua liệu trình',
+          name: 'Đã mua gói / đơn hàng',
           code: 'PURCHASED',
           category: 'WON',
           position: 4,
@@ -595,7 +595,7 @@ export const DEFAULT_FUNNEL_TEMPLATES: FunnelTemplateDefinition[] = [
         name: 'Follow lead sau tư vấn',
         triggerType: 'LEAD_UNTOUCHED',
         delayMinutes: 720,
-        actions: [{ type: 'CREATE_TASK', title: 'Nhắc đề xuất liệu trình', dueInMinutes: 60 }],
+        actions: [{ type: 'CREATE_TASK', title: 'Nhắc gửi đề xuất / báo giá', dueInMinutes: 60 }],
       },
     ],
   }),
@@ -603,7 +603,7 @@ export const DEFAULT_FUNNEL_TEMPLATES: FunnelTemplateDefinition[] = [
   parseFunnelTemplateDefinition({
     slug: 'booking',
     name: 'Booking Funnel',
-    description: 'Phễu đặt lịch chuẩn spa: lead → book → confirm → visit → purchase.',
+    description: 'Phễu đặt lịch tư vấn & dịch vụ: lead → book → confirm → visit → purchase.',
     category: 'operations',
     tags: ['booking', 'appointment'],
     goal: {

@@ -25,6 +25,18 @@ export * from './hrm-leave-calc';
 export * from './messaging-phone.util';
 export * from './customer-normalize.util';
 export * from './customer-source.util';
+export {
+  resolveCustomerIdentityContract,
+} from './customer-identity-contract';
+export type {
+  CustomerIdentityChannelRef,
+  CustomerZaloIdentityRef,
+  CustomerIdentityContractInput,
+  CustomerIdentityMatchKind,
+  CustomerIdentityConflict,
+  CustomerIdentityResolution,
+  CustomerIdentityContractDb,
+} from './customer-identity-contract';
 export { projectCustomer360Event } from './customer-360-projector';
 export type { CustomerOutboxPayload, Customer360Client } from './customer-360-projector';
 export {
@@ -48,7 +60,12 @@ export {
 export type { Customer360Db } from './customer-360-identities';
 export { createOrReuseCustomerSsot, applyCustomerSsotUpdate } from './customer-360-write';
 export type { CustomerSsotWriteInput, CustomerSsotWriteResult } from './customer-360-write';
-export { reassignCustomerForeignKeys, mergeCustomersSsot } from './customer-360-merge';
+export {
+  reassignCustomerForeignKeys,
+  mergeCustomersSsot,
+  unmergeCustomerSsot,
+} from './customer-360-merge';
+export type { CustomerMergeSnapshot } from './customer-360-merge';
 export {
   enqueueCustomerOutboxEvent,
   processCustomerOutboxEvent,
@@ -79,3 +96,4 @@ export * from './plan-policy';
 
 export * from './work-member-policy';
 export * from './gift-entitlements';
+export * from './quote-followup-runtime';

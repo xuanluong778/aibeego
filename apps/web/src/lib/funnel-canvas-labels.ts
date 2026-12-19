@@ -56,7 +56,7 @@ export const CANVAS_EVENT_LABEL: Record<string, string> = {
   BOOKING_CONFIRMED: 'Đã xác nhận lịch',
   BOOKING_COMPLETED: 'Đã hoàn tất lịch',
   BOOKING_CANCELLED: 'Hủy lịch',
-  VISIT: 'Khách đến spa',
+  VISIT: 'Khách đến cơ sở / cửa hàng',
   PURCHASE: 'Đã mua hàng',
   PURCHASED: 'Đã mua hàng',
   TIMEOUT: 'Hết thời gian chờ',
@@ -73,7 +73,7 @@ export const CANVAS_CONVERSION_LABEL: Record<string, string> = {
   MQL: 'Lead đủ điều kiện (MQL)',
   SQL: 'Lead sẵn sàng chốt (SQL)',
   BOOKING: 'Đã đặt lịch',
-  VISIT: 'Đã đến spa',
+  VISIT: 'Đã ghé cơ sở',
   PURCHASE: 'Đã mua hàng',
 };
 
@@ -82,7 +82,7 @@ export const CANVAS_BOOKING_LABEL: Record<string, string> = {
   BOOKING_CONFIRMED: 'Khách xác nhận lịch',
   BOOKING_COMPLETED: 'Khách hoàn tất lịch',
   BOOKING_CANCELLED: 'Khách hủy lịch',
-  VISIT: 'Khách đến spa',
+  VISIT: 'Khách đến cơ sở / cửa hàng',
 };
 
 export const CANVAS_CONDITION_FIELD_LABEL: Record<string, string> = {

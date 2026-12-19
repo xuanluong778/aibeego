@@ -31,6 +31,8 @@
 
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
 
+Bổ sung 12/12/2026: có thể nhận nội dung nháp qua bridge của [FLOW-086](./FLOW-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md). Chuyển nháp không tự chọn Fanpage, tải mọi media riêng hoặc gọi publish; điều kiện kênh/quyền/lịch của Flow này vẫn phải đủ.
+
 * **Đầu vào (Input)**: Nội dung, media, danh sách `fanpageIds`, lịch đăng.
 * **Đầu ra (Output)**: Bài viết đã xuất bản trên Fanpage kèm log và chỉ số tương tác.
 
@@ -53,25 +55,28 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/auto-post/status` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L53) |
-| `POST /api/v1/auto-post/ai/generate` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L59) |
-| `POST /api/v1/auto-post/ai/rewrite` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L65) |
-| `POST /api/v1/auto-post/drafts` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L71) |
-| `PUT /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L77) |
-| `GET /api/v1/auto-post/posts` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L87) |
-| `GET /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L96) |
-| `DELETE /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L102) |
-| `POST /api/v1/auto-post/publish` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L108) |
-| `POST /api/v1/auto-post/schedule` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L114) |
-| `POST /api/v1/auto-post/schedule/:id/cancel` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L120) |
-| `POST /api/v1/auto-post/posts/:id/retry` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L126) |
-| `GET /api/v1/auto-post/facebook/meta-metrics` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L140) |
+| `GET /api/v1/auto-post/status` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L57) |
+| `POST /api/v1/auto-post/ai/generate` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L63) |
+| `POST /api/v1/auto-post/ai/rewrite` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L69) |
+| `POST /api/v1/auto-post/media/upload` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L75) |
+| `POST /api/v1/auto-post/drafts` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L86) |
+| `PUT /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L92) |
+| `GET /api/v1/auto-post/posts` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L102) |
+| `GET /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L111) |
+| `DELETE /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L117) |
+| `POST /api/v1/auto-post/publish` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L123) |
+| `POST /api/v1/auto-post/schedule` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L129) |
+| `POST /api/v1/auto-post/schedule/:id/cancel` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L135) |
+| `POST /api/v1/auto-post/posts/:id/retry` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L141) |
+| `GET /api/v1/auto-post/facebook/meta-metrics` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L155) |
 | `GET /api/v1/meta-fanpage/status` | [apps/api/src/meta-fanpage/meta-fanpage.controller.ts](../../apps/api/src/meta-fanpage/meta-fanpage.controller.ts#L16) |
 | `POST /api/v1/meta-fanpage/posts` | [apps/api/src/meta-fanpage/meta-fanpage.controller.ts](../../apps/api/src/meta-fanpage/meta-fanpage.controller.ts#L22) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
 - [apps/worker/src/processors/auto-post.ts](../../apps/worker/src/processors/auto-post.ts)
+- [apps/api/src/content-marketing/content-publish-tracking.service.ts](../../apps/api/src/content-marketing/content-publish-tracking.service.ts)
+- [apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-execution-engine.service.ts](../../apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-execution-engine.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

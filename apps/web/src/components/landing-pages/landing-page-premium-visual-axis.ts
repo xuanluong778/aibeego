@@ -261,6 +261,7 @@ export const LP_PREMIUM_VISUAL_AXIS_CSS = `
 [data-lp-canvas-root] button[type="submit"],
 [data-lp-canvas-root] [data-lp-cta-primary],
 [data-lp-canvas-root] a[data-lp-cta-primary],
+[data-lp-canvas-root] [data-lp-cta-primary][data-lp-inline-field="ctaLabel"],
 [data-lp-canvas-root] .lp-btn-primary {
   font-family: var(--lp-body-font, inherit);
   font-weight: 700;
@@ -328,25 +329,48 @@ export const LP_PREMIUM_VISUAL_AXIS_CSS = `
   min-width: 0 !important;
   box-sizing: border-box !important;
 }
-[data-lp-canvas-root] [data-lp-text-hug="1"] [data-lp-inline-field] {
+/* Universal section-head vertical stacking & alignment parity between Demo and Builder */
+[data-lp-canvas-root] [data-lp-section-head] {
+  display: flex;
+  flex-direction: column;
+}
+[data-lp-canvas-root] [data-lp-section-head][data-lp-align="center"] {
+  align-items: center;
+  text-align: center;
+}
+[data-lp-canvas-root] [data-lp-section-head][data-lp-align="left"] {
+  align-items: flex-start;
+  text-align: left;
+}
+[data-lp-canvas-root] [data-lp-section-head][data-lp-align="center"] > [data-lp-text-hug="1"],
+[data-lp-canvas-root] .text-center > [data-lp-text-hug="1"][data-lp-block-wrap="1"],
+[data-lp-canvas-root] [data-lp-variant="centered"] [data-lp-hero-copy] > [data-lp-text-hug="1"][data-lp-block-wrap="1"] {
+  align-self: center !important;
+  justify-self: center !important;
+  margin-inline: auto;
+}
+[data-lp-canvas-root] [data-lp-section-head] > [data-lp-inline-wrap="paragraph"]:not([data-lp-heading-width-locked="1"]):not([data-lp-heading-width-live]) {
+  max-width: min(var(--lp-text-width, 40rem), 100%) !important;
+}
+[data-lp-canvas-root] [data-lp-text-hug="1"]:not([data-lp-inline-wrap="button"]) [data-lp-inline-field] {
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
   min-width: 0 !important;
   white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  word-break: break-word !important;
-  text-wrap: wrap !important;
 }
 /* Builder only: theme mt must not inflate selection chrome. Keep max-width 100%
  * so glyphs wrap inside the orange frame instead of spilling past it. */
-[data-lp-builder-root] [data-lp-text-hug="1"] [data-lp-inline-field],
-[data-lp-canvas-ux] [data-lp-text-hug="1"] [data-lp-inline-field] {
+[data-lp-builder-root] [data-lp-text-hug="1"]:not([data-lp-inline-wrap="button"]) [data-lp-inline-field],
+[data-lp-canvas-ux] [data-lp-text-hug="1"]:not([data-lp-inline-wrap="button"]) [data-lp-inline-field] {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
   max-width: 100% !important;
+}
+[data-lp-canvas-root] [data-lp-card-item] p > [data-lp-inline-wrap]:not([data-lp-heading-width-locked="1"]) > [data-lp-inline-field]:not([style*="line-height"]) {
+  line-height: max(1.625em, calc(var(--lp-fs-md, 1rem) * var(--lp-lh-body, 1.6)));
 }
 /*
  * Locked/live width: text fills the wrap (padding stays on the wrap).
@@ -357,7 +381,8 @@ export const LP_PREMIUM_VISUAL_AXIS_CSS = `
 [data-lp-canvas-ux] [data-lp-text-hug="1"][data-lp-heading-width-locked="1"] [data-lp-inline-field],
 [data-lp-canvas-root] [data-lp-text-hug="1"][data-lp-heading-width-live] [data-lp-inline-field],
 [data-lp-builder-root] [data-lp-text-hug="1"][data-lp-heading-width-live] [data-lp-inline-field],
-[data-lp-canvas-ux] [data-lp-text-hug="1"][data-lp-heading-width-live] [data-lp-inline-field] {
+[data-lp-canvas-ux] [data-lp-text-hug="1"][data-lp-heading-width-live] [data-lp-inline-field],
+[data-lp-canvas-root] [data-lp-text-hug="1"] [data-lp-inline-field][contenteditable="true"] {
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
@@ -370,9 +395,10 @@ export const LP_PREMIUM_VISUAL_AXIS_CSS = `
 }
 /* Builder: don't clip 8 square handles that sit on the text bounding box */
 [data-lp-builder-root]:not([data-lp-fullscreen-preview="1"]) [data-lp-section-chrome="1"]:has([data-lp-heading-resize="1"][data-lp-bounding-box="1"]),
-[data-lp-builder-root]:not([data-lp-fullscreen-preview="1"]) [data-lp-section-chrome="1"]:has([data-lp-heading-resize="1"][data-lp-bounding-box="1"]) > section,
-[data-lp-builder-root]:not([data-lp-fullscreen-preview="1"]) [data-lp-section-chrome="1"]:has([data-lp-heading-resize="1"][data-lp-bounding-box="1"]) > header,
-[data-lp-builder-root]:not([data-lp-fullscreen-preview="1"]) [data-lp-section-chrome="1"]:has([data-lp-heading-resize="1"][data-lp-bounding-box="1"]) > footer {
+[data-lp-builder-root]:not([data-lp-fullscreen-preview="1"]) [data-lp-section-chrome="1"]:has([data-lp-heading-resize="1"][data-lp-bounding-box="1"]) > [data-lp-section-content],
+[data-lp-builder-root]:not([data-lp-fullscreen-preview="1"]) [data-lp-section-chrome="1"]:has([data-lp-heading-resize="1"][data-lp-bounding-box="1"]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section,
+[data-lp-builder-root]:not([data-lp-fullscreen-preview="1"]) [data-lp-section-chrome="1"]:has([data-lp-heading-resize="1"][data-lp-bounding-box="1"]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > header,
+[data-lp-builder-root]:not([data-lp-fullscreen-preview="1"]) [data-lp-section-chrome="1"]:has([data-lp-heading-resize="1"][data-lp-bounding-box="1"]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > footer {
   overflow: visible !important;
 }
 /* Preview / published: never show selection frame or resize handles */
@@ -444,7 +470,8 @@ body[data-lp-preview-mode="1"] [data-lp-text-hug="1"],
   padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
   align-items: center;
 }
-[data-lp-canvas-root] [data-lp-hero-cta] a {
+[data-lp-canvas-root] [data-lp-hero-cta] > a,
+[data-lp-canvas-root] [data-lp-hero-cta] > [data-lp-cta-body="1"] > [data-lp-inline-field="ctaLabel"] {
   font-weight: 700;
   letter-spacing: 0.01em;
   min-height: 2.75rem;
@@ -474,9 +501,9 @@ body[data-lp-preview-mode="1"] [data-lp-text-hug="1"],
   background: var(--lp-surface);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
 }
-/* editorial / minimal — hairline, no box */
-[data-lp-canvas-root] [data-lp-list-variant="editorial-list"] [data-lp-card-item],
-[data-lp-canvas-root] [data-lp-list-variant="minimal-list"] [data-lp-card-item] {
+/* editorial / minimal — hairline, no box (unless item carries explicit custom card chrome) */
+[data-lp-canvas-root] [data-lp-list-variant="editorial-list"] [data-lp-card-item]:not([data-lp-item-box-custom="1"]),
+[data-lp-canvas-root] [data-lp-list-variant="minimal-list"] [data-lp-card-item]:not([data-lp-item-box-custom="1"]) {
   background: transparent !important;
   box-shadow: none !important;
   border: none !important;
@@ -501,15 +528,15 @@ body[data-lp-preview-mode="1"] [data-lp-text-hug="1"],
   box-shadow: var(--lp-card-shadow-elevated, 0 12px 32px rgba(15, 23, 42, 0.12));
 }
 [data-lp-canvas-root] [data-lp-gallery-variant] [data-lp-card-item] > div:last-child,
-[data-lp-canvas-root] [data-lp-gallery-variant] [data-lp-card-item] .min-w-0 {
+[data-lp-canvas-root] [data-lp-gallery-variant] [data-lp-card-item] > .min-w-0 {
   padding: 1rem 1.1rem 1.15rem;
 }
-/* tinted accent rotation */
-[data-lp-canvas-root] [data-lp-card-item][data-lp-card-accent="1"] {
+/* tinted accent rotation (never override explicit custom card chrome) */
+[data-lp-canvas-root] [data-lp-card-item][data-lp-card-accent="1"]:not([data-lp-item-box-custom="1"]) {
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.11);
   border-color: color-mix(in srgb, var(--lp-primary) 18%, var(--lp-border, #e2e8f0));
 }
-[data-lp-canvas-root] [data-lp-card-item][data-lp-card-accent="2"] {
+[data-lp-canvas-root] [data-lp-card-item][data-lp-card-accent="2"]:not([data-lp-item-box-custom="1"]) {
   background: color-mix(in srgb, var(--lp-primary) 4%, var(--lp-surface)) !important;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
 }
@@ -763,13 +790,13 @@ body[data-lp-preview-mode="1"] [data-lp-text-hug="1"],
   );
 }
 /* Hero mesh / atmospheric depth on every hero slot */
-[data-lp-canvas-root] [data-lp-block-slot]:has([data-lp-hero-copy]) [data-lp-section-chrome] > section,
-[data-lp-canvas-root] [data-lp-block-slot]:has([data-lp-hero-copy]) [data-lp-section-chrome] > header {
+[data-lp-canvas-root] [data-lp-block-slot]:has([data-lp-hero-copy]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section,
+[data-lp-canvas-root] [data-lp-block-slot]:has([data-lp-hero-copy]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > header {
   position: relative;
   isolation: isolate;
 }
-[data-lp-canvas-root] [data-lp-block-slot]:has([data-lp-hero-copy]) [data-lp-section-chrome] > section::before,
-[data-lp-canvas-root] [data-lp-block-slot]:has([data-lp-hero-copy]) [data-lp-section-chrome] > header::before {
+[data-lp-canvas-root] [data-lp-block-slot]:has([data-lp-hero-copy]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section::before,
+[data-lp-canvas-root] [data-lp-block-slot]:has([data-lp-hero-copy]) :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > header::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -816,8 +843,10 @@ body[data-lp-preview-mode="1"] [data-lp-text-hug="1"],
   transform: scale(1.012);
 }
 /* Primary CTA — brand gradient fill + glow */
-[data-lp-canvas-root] [data-lp-hero-cta] a:first-child,
+[data-lp-canvas-root] [data-lp-hero-cta] > a:first-child,
+[data-lp-canvas-root] [data-lp-hero-cta] > [data-lp-cta-body="1"]:first-child > [data-lp-inline-field="ctaLabel"],
 [data-lp-canvas-root] [data-lp-cta-band] a:first-of-type,
+[data-lp-canvas-root] [data-lp-cta-band] > :where([data-lp-cta-body="1"]:first-of-type) > [data-lp-inline-field="ctaLabel"],
 [data-lp-canvas-root] [data-lp-form-card] button[type="submit"] {
   background: var(--lp-cta-gradient) !important;
   border: none !important;
@@ -827,21 +856,25 @@ body[data-lp-preview-mode="1"] [data-lp-text-hug="1"],
     inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
-[data-lp-canvas-root] [data-lp-hero-cta] a:first-child:hover,
+[data-lp-canvas-root] [data-lp-hero-cta] > a:first-child:hover,
+[data-lp-canvas-root] [data-lp-hero-cta] > [data-lp-cta-body="1"]:first-child > [data-lp-inline-field="ctaLabel"]:hover,
 [data-lp-canvas-root] [data-lp-cta-band] a:first-of-type:hover,
+[data-lp-canvas-root] [data-lp-cta-band] > :where([data-lp-cta-body="1"]:first-of-type) > [data-lp-inline-field="ctaLabel"]:hover,
 [data-lp-canvas-root] [data-lp-form-card] button[type="submit"]:hover {
   transform: translateY(-2px);
   filter: brightness(1.05);
   box-shadow: 0 14px 36px color-mix(in srgb, var(--lp-primary) 45%, transparent);
 }
 /* Secondary CTA — ghost / outline hierarchy */
-[data-lp-canvas-root] [data-lp-hero-cta] a:nth-child(2) {
+[data-lp-canvas-root] [data-lp-hero-cta] > a:nth-child(2),
+[data-lp-canvas-root] [data-lp-hero-cta] > [data-lp-cta-body="1"]:nth-child(2) > [data-lp-inline-field="ctaLabel"] {
   background: transparent !important;
   border: 1.5px solid color-mix(in srgb, var(--lp-text, #0f172a) 28%, transparent) !important;
   color: var(--lp-text, #0f172a) !important;
   box-shadow: none !important;
 }
-[data-lp-canvas-root] [data-lp-hero-cta] a:nth-child(2):hover {
+[data-lp-canvas-root] [data-lp-hero-cta] > a:nth-child(2):hover,
+[data-lp-canvas-root] [data-lp-hero-cta] > [data-lp-cta-body="1"]:nth-child(2) > [data-lp-inline-field="ctaLabel"]:hover {
   border-color: var(--lp-primary) !important;
   color: var(--lp-primary) !important;
   background: color-mix(in srgb, var(--lp-primary) 6%, transparent) !important;
@@ -993,8 +1026,8 @@ body[data-lp-preview-mode="1"] [data-lp-text-hug="1"],
   }
 }
 /* Density — reduce empty wireframe whitespace on comfortable/spacious */
-[data-lp-canvas-root][data-lp-density="comfortable"] [data-lp-block-slot] > [data-lp-section-chrome] > section,
-[data-lp-canvas-root][data-lp-density="spacious"] [data-lp-block-slot] > [data-lp-section-chrome] > section {
+[data-lp-canvas-root][data-lp-density="comfortable"] [data-lp-block-slot] > :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section,
+[data-lp-canvas-root][data-lp-density="spacious"] [data-lp-block-slot] > :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section {
   padding-block: clamp(2.25rem, 4.5vw, 3.75rem);
 }
 [data-lp-canvas-root] [data-lp-variant="centered"] [data-lp-hero-visual] img,
@@ -1003,16 +1036,20 @@ body[data-lp-preview-mode="1"] [data-lp-text-hug="1"],
   width: 100%;
 }
 /* Outline button style — intentional minimal premium (not missing gradient) */
-[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-hero-cta] a:first-child,
-[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-cta-band] a:first-of-type {
+[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-hero-cta] > a:first-child,
+[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-hero-cta] > [data-lp-cta-body="1"]:first-child > [data-lp-inline-field="ctaLabel"],
+[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-cta-band] a:first-of-type,
+[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-cta-band] > [data-lp-cta-body="1"]:first-of-type > [data-lp-inline-field="ctaLabel"] {
   background: transparent !important;
   border: 2px solid var(--lp-primary) !important;
   color: var(--lp-primary) !important;
   box-shadow: 0 8px 22px color-mix(in srgb, var(--lp-primary) 14%, transparent) !important;
   font-weight: 700;
 }
-[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-hero-cta] a:first-child:hover,
-[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-cta-band] a:first-of-type:hover {
+[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-hero-cta] > a:first-child:hover,
+[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-hero-cta] > [data-lp-cta-body="1"]:first-child > [data-lp-inline-field="ctaLabel"]:hover,
+[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-cta-band] a:first-of-type:hover,
+[data-lp-canvas-root] [data-lp-btn-style="outline"] [data-lp-cta-band] > [data-lp-cta-body="1"]:first-of-type > [data-lp-inline-field="ctaLabel"]:hover {
   background: var(--lp-primary) !important;
   color: var(--lp-on-primary, #fff) !important;
   filter: none;

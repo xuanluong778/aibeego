@@ -1,6 +1,6 @@
 # Test design FLOW-049: Vận hành Hộp thư Hợp nhất, Tự động Trả lời RAG & Bàn giao Tư vấn viên (Human Handoff)
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -228,16 +228,16 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-ede7e135962b` | `GET /api/v1/chatbot-cskh/public/config` | [apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts) (dòng 35) |
 | `OP-f246bc91e978` | `POST /api/v1/chatbot-cskh/public/message` | [apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts) (dòng 47) |
 | `OP-d34ceb1a6906` | `POST /api/v1/chatbot-cskh/public/lead` | [apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh-public.controller.ts) (dòng 60) |
-| `OP-b79f3a6d23b7` | `GET /api/v1/chatbot-cskh/inbox/channel-options` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 162) |
-| `OP-75d2390cf4c4` | `GET /api/v1/chatbot-cskh/inbox` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 173) |
-| `OP-0aebc5ad5004` | `GET /api/v1/chatbot-cskh/inbox/unread-summary` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 196) |
-| `OP-89b9ebc958e7` | `GET /api/v1/chatbot-cskh/inbox/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 211) |
-| `OP-b24e6ebf5eec` | `POST /api/v1/chatbot-cskh/inbox/:id/read` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 216) |
-| `OP-2b7ce28a470b` | `POST /api/v1/chatbot-cskh/inbox/:id/takeover` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 221) |
-| `OP-03e17d5381c9` | `POST /api/v1/chatbot-cskh/inbox/:id/reply` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 230) |
-| `OP-29d94c21e774` | `GET /api/v1/chatbot-cskh/leads` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 239) |
-| `OP-0470d65e5142` | `GET /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 25) |
-| `OP-c2a14b9ea8ae` | `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 35) |
+| `OP-b79f3a6d23b7` | `GET /api/v1/chatbot-cskh/inbox/channel-options` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 163) |
+| `OP-75d2390cf4c4` | `GET /api/v1/chatbot-cskh/inbox` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 174) |
+| `OP-0aebc5ad5004` | `GET /api/v1/chatbot-cskh/inbox/unread-summary` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 197) |
+| `OP-89b9ebc958e7` | `GET /api/v1/chatbot-cskh/inbox/:id` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 212) |
+| `OP-b24e6ebf5eec` | `POST /api/v1/chatbot-cskh/inbox/:id/read` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 217) |
+| `OP-2b7ce28a470b` | `POST /api/v1/chatbot-cskh/inbox/:id/takeover` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 222) |
+| `OP-03e17d5381c9` | `POST /api/v1/chatbot-cskh/inbox/:id/reply` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 231) |
+| `OP-29d94c21e774` | `GET /api/v1/chatbot-cskh/leads` | [apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts](../../../apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts) (dòng 240) |
+| `OP-0470d65e5142` | `GET /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 26) |
+| `OP-c2a14b9ea8ae` | `POST /api/v1/messaging/webhooks/messenger` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 36) |
 | `OP-763aee5caf78` | `POST /api/v1/messaging/webhooks/zalo` | [apps/api/src/messaging/messaging-webhook.controller.ts](../../../apps/api/src/messaging/messaging-webhook.controller.ts) (dòng 51) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)

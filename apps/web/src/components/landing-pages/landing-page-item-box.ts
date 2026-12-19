@@ -10,10 +10,64 @@ import { cssColorToHex } from './landing-page-canvas-ux';
 
 export type LpItemBoxMap = Record<string, LandingPageTextBoxChrome>;
 
+function blockNestedItemIds(block: LandingPageBlock | null | undefined): string[] {
+  if (!block) return [];
+  const raw = block as unknown as Record<string, unknown>;
+  for (const key of ['items', 'plans', 'fields'] as const) {
+    const rows = raw[key];
+    if (Array.isArray(rows) && rows.length > 0) {
+      return rows
+        .map((row) =>
+          row && typeof row === 'object' && typeof (row as { id?: unknown }).id === 'string'
+            ? (row as { id: string }).id
+            : '',
+        )
+        .filter(Boolean);
+    }
+  }
+  return [];
+}
+
+/**
+ * Older cloned pages kept template item ids inside `style.lpItemBoxes` while
+ * `block.items` received fresh `item_*` ids. When zero current ids match and
+ * the orphaned key count matches the item count 1-to-1, reconcile by index.
+ */
+function reconcileOrphanedItemBoxes(
+  block: LandingPageBlock | null | undefined,
+  map: LpItemBoxMap,
+): LpItemBoxMap {
+  const keys = Object.keys(map);
+  if (!block || !keys.length) return map;
+  const ids = blockNestedItemIds(block);
+  if (!ids.length) return map;
+  const idSet = new Set(ids);
+  if (keys.some((k) => idSet.has(k))) return map;
+  if (keys.length !== ids.length) return map;
+  const reconciled: LpItemBoxMap = {};
+  ids.forEach((id, idx) => {
+    const sourceKey = keys[idx];
+    if (sourceKey && map[sourceKey]) reconciled[id] = map[sourceKey];
+  });
+  return reconciled;
+}
+
 export function readLpItemBoxes(style: Record<string, unknown> | null | undefined): LpItemBoxMap {
   const raw = style?.lpItemBoxes;
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   return raw as LpItemBoxMap;
+}
+
+export function readBlockItemBox(
+  block: LandingPageBlock | null | undefined,
+  itemId: string,
+): LandingPageTextBoxChrome | undefined {
+  if (!block) return undefined;
+  const map = reconcileOrphanedItemBoxes(
+    block,
+    readLpItemBoxes((block.style || {}) as Record<string, unknown>),
+  );
+  return map[itemId];
 }
 
 export function withLpItemBox(
@@ -22,7 +76,7 @@ export function withLpItemBox(
   box: LandingPageTextBoxChrome,
 ): { style: LandingPageBlock['style'] } {
   const style = { ...((block.style || {}) as Record<string, unknown>) };
-  const map = { ...readLpItemBoxes(style) };
+  const map = { ...reconcileOrphanedItemBoxes(block, readLpItemBoxes(style)) };
   const normalized = normalizeItemBoxChrome(box);
   if (!normalized) delete map[itemId];
   else map[itemId] = normalized;
@@ -35,8 +89,7 @@ function readItemBox(
   block: LandingPageBlock | null | undefined,
   itemId: string,
 ): LandingPageTextBoxChrome | undefined {
-  if (!block) return undefined;
-  return readLpItemBoxes((block.style || {}) as Record<string, unknown>)[itemId];
+  return readBlockItemBox(block, itemId);
 }
 
 /** Normalize stored chrome; keep explicit backgroundOn:false (transparent card). */

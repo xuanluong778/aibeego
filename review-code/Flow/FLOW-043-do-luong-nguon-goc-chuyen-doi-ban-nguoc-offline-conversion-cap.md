@@ -53,15 +53,21 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/attribution/dashboard` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L23) |
-| `GET /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L28) |
-| `POST /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L43) |
-| `GET /api/v1/attribution/offline-jobs` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L52) |
-| `POST /api/v1/attribution/offline-jobs/:id/retry` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L61) |
+| `GET /api/v1/attribution/source-rules` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L38) |
+| `PUT /api/v1/attribution/source-rules` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L43) |
+| `POST /api/v1/attribution/link-source` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L48) |
+| `GET /api/v1/attribution/source-summary` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L53) |
+| `GET /api/v1/attribution/metrics-contract` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L61) |
+| `GET /api/v1/attribution/dashboard` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L72) |
+| `GET /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L77) |
+| `POST /api/v1/attribution/leads/:leadId` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L92) |
+| `GET /api/v1/attribution/offline-jobs` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L101) |
+| `POST /api/v1/attribution/offline-jobs/:id/retry` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L110) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
 - [apps/worker/src/processors/offline-conversion.ts](../../apps/worker/src/processors/offline-conversion.ts)
+- [apps/api/src/attribution/source-attribution.service.ts](../../apps/api/src/attribution/source-attribution.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

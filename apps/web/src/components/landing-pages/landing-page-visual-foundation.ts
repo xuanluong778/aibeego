@@ -7,9 +7,11 @@
  */
 
 /** Block-level section shell — matches renderer DOM (SelectableShell wrapper). */
-const LP_SECTION = '[data-lp-canvas-root] [data-lp-section-chrome] > section';
-const LP_HEADER = '[data-lp-canvas-root] [data-lp-section-chrome] > header';
-const LP_FOOTER = '[data-lp-canvas-root] [data-lp-section-chrome] > footer';
+const LP_SECTION_HOST =
+  ':is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content])';
+const LP_SECTION = `[data-lp-canvas-root] ${LP_SECTION_HOST} > section`;
+const LP_HEADER = `[data-lp-canvas-root] ${LP_SECTION_HOST} > header`;
+const LP_FOOTER = `[data-lp-canvas-root] ${LP_SECTION_HOST} > footer`;
 const LP_SECTION_SHELL = `${LP_SECTION}, ${LP_HEADER}, ${LP_FOOTER}`;
 
 export const LP_VISUAL_FOUNDATION_CSS = `
@@ -256,6 +258,9 @@ ${LP_FOOTER}:empty {
 [data-lp-pricing-card] > *:last-child {
   margin-top: auto;
 }
+[data-lp-pricing-card] > [data-lp-cta-body="1"]:last-child > [data-lp-inline-field] {
+  margin-top: 0;
+}
 [data-lp-pricing-card][data-lp-featured="1"] {
   transform: translateY(-4px);
 }
@@ -328,7 +333,7 @@ ${LP_FOOTER}:empty {
 }
 
 /* Builder: single vertical element toolbar (editor-only) */
-[data-lp-builder-vertical-toolbars="1"] [data-lp-floating-toolbar]:not([data-lp-element-vertical-toolbar]):not([data-lp-text-toolbar]) {
+[data-lp-builder-vertical-toolbars="1"] [data-lp-floating-toolbar]:not([data-lp-element-vertical-toolbar]) {
   display: none !important;
 }
 

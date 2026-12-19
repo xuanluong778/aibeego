@@ -77,9 +77,9 @@ export class MarketingAutopilotContentDraftService {
     base: AutopilotContentDraftBundle,
   ): Promise<AutopilotContentDraftBundle | null> {
     const prompt = [
-      'Bạn là copywriter marketing spa/làm đẹp Việt Nam. Cải thiện 5 content ideas sau — giữ format JSON, index 1-5.',
+      'Bạn là copywriter marketing đa ngành cho doanh nghiệp vừa và nhỏ Việt Nam. Bám sát đúng sản phẩm/dịch vụ trong brief (chỉ dùng ngữ cảnh làm đẹp nếu brief thuộc ngành spa/thẩm mỹ). Cải thiện 5 content ideas sau — giữ format JSON, index 1-5.',
       'Yêu cầu: cụ thể theo sản phẩm/ICP/khu vực; KHÔNG dùng "Angle theo lợi ích", "Short video", "Carousel" làm title.',
-      'NGÀNH NHẠY CẢM: không cam kết 100%, không bịa số liệu, dùng "có thể hỗ trợ", "tùy cơ địa".',
+      'Nếu thuộc ngành nhạy cảm (y tế/thẩm mỹ/tài chính): không cam kết 100%, không bịa số liệu.',
       `Sản phẩm: ${input.productName}. ICP: ${input.customerProfile}. Khu vực: ${input.targetArea}. Mục tiêu: ${input.primaryGoal}.`,
       'Trả về JSON object { "ideas": [...] } cùng schema (title, hook, customerInsight, angle, fullContent, offer, cta, channel, format, formatLabel, shortVideo?, carousel?, safetyNotes?).',
       'Draft hiện tại:',

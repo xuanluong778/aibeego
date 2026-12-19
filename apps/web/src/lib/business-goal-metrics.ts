@@ -220,9 +220,9 @@ export function extendBusinessGoalCore(
 }
 
 function buildHeroMessage(status: ProfitStatus): string {
-  if (status === 'profit') return 'Spa đang có lãi, mô hình kinh doanh đang ổn.';
-  if (status === 'loss') return 'Spa đang lỗ, cần tối ưu chi phí hoặc tăng doanh thu.';
-  return 'Spa đang hòa vốn, cần tăng thêm giao dịch để có lãi.';
+  if (status === 'profit') return 'Doanh nghiệp đang có lãi, mô hình kinh doanh đang ổn.';
+  if (status === 'loss') return 'Doanh nghiệp đang lỗ, cần tối ưu chi phí hoặc tăng doanh thu.';
+  return 'Doanh nghiệp đang hòa vốn, cần tăng thêm giao dịch để có lãi.';
 }
 
 function buildInsights(
@@ -316,7 +316,7 @@ function buildWarnings(
       id: 'good-margin',
       severity: 'success',
       title: 'Biên lợi nhuận tốt',
-      message: `Tỷ lệ lợi nhuận ${metrics.profitMargin.toFixed(2)}% — trên mức trung bình ngành spa`,
+      message: `Tỷ lệ lợi nhuận ${metrics.profitMargin.toFixed(2)}% — biên lợi nhuận khả quan`,
     });
   }
 

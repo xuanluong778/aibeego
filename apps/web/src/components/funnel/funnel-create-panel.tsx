@@ -33,8 +33,8 @@ const TEMPLATE_HINT: Record<string, string> = {
   voucher: 'Thu lead bằng ưu đãi, rồi tư vấn đặt lịch.',
   giveaway: 'Mini game viral để lấy SĐT.',
   quiz: 'Quiz nhu cầu rồi CTA đặt lịch.',
-  consultation: 'Form tư vấn → gọi → chốt liệu trình.',
-  booking: 'Đặt lịch → xác nhận → đến spa.',
+  consultation: 'Form tư vấn → gọi → gửi báo giá / chốt đơn.',
+  booking: 'Đặt lịch → xác nhận → ghé cơ sở.',
   content: 'Nuôi dưỡng khách bằng nội dung rồi chuyển đổi.',
   'flash-sale': 'Deal có hạn, giữ chỗ / thanh toán nhanh.',
   retargeting: 'Nhắc khách đã xem nhưng chưa chốt.',
@@ -77,7 +77,7 @@ export function FunnelCreatePanel({
       const recs = await generate.mutateAsync({
         prompt: preferredSlug ? `${goal.prompt} Template: ${preferredSlug}.` : goal.prompt,
         goal: goal.apiGoal,
-        productService: 'Dịch vụ spa / thẩm mỹ',
+        productService: 'Sản phẩm / dịch vụ doanh nghiệp',
         notes,
       });
       if (!recs.id) throw new Error('Không tạo được phễu');

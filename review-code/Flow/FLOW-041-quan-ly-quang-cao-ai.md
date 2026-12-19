@@ -8,7 +8,8 @@
 
 ## 1. ĐIỀU KIỆN TIÊN QUYẾT ("CÓ A")
 
-* FLOW-014 (Đã kết nối Meta Ads / Google Ads) & FLOW-026 (Đã có Landing Page đích).
+* FLOW-014 khi thao tác tài khoản/provider quảng cáo. FLOW-026 chỉ khi loại chiến dịch dùng Landing Page; mở và biên tập bản nháp không mặc định cần xuất bản LP trước.
+* Bổ sung 12/12/2026: nhận bản nháp qua [FLOW-086](./FLOW-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md) bằng query `contentAdsDraft`. Đọc nháp không tự tạo/chạy campaign; các bước chọn tài khoản, ngân sách, tệp và xác nhận vẫn ở Ads Manager.
 
 ## 2. TÁC NHÂN THAM GIA (ACTORS)
 

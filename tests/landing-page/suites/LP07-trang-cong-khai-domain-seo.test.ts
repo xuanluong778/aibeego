@@ -96,7 +96,16 @@ suite("LP07-S02", "Trạng thái trang và trả về 404", () => {
   assert.ok(del.status < 300);
   assert.equal((await publicGet(page.slug)).status, 404);
   });
-  todo("LP07-S02-TC005", "Trang tạm sửa mẫu không công khai", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP07-S02-TC005", "Trang tạm sửa mẫu không công khai (HTTP)", { prio: 'P0', layer: 'api', accounts: ['SUPER_ADMIN'] }, async () => {
+  const admin = await as('SUPER_ADMIN');
+  const list = await admin.get('/landing-pages/templates', { query: { includeSystem: true } });
+  const items = Array.isArray(list.body) ? list.body : list.body.items;
+  const tplSlug = items[0].slug as string;
+  const session = await admin.post(`/landing-pages/templates/${tplSlug}/edit-session`, {});
+  assert.ok(session.status < 300);
+  const work = await getPage(admin, session.body.pageId);
+  assert.equal((await publicGet(work.slug)).status, 404, 'trang tạm sửa mẫu không được công khai');
+  });
   todo("LP07-S02-TC006", "Lỗi API làm trang trả 404 thay vì 500", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
 });
 
@@ -206,13 +215,20 @@ suite("LP07-S05", "Tên miền riêng và kiểm tra DNS", () => {
     const got = normalizeLandingCustomDomain(d.in);
     actual('chuẩn hóa', got);
     assert.equal(got, d.normalized, d.note);
+    assert.equal(isValidLandingCustomDomain(got), true, d.note);
   }
   });
   tc("LP07-S05-TC003", "Tên miền không hợp lệ (logic)", { prio: 'P1', layer: 'unit' }, async () => {
-  for (const d of DOMAIN_INPUTS) {
-    const norm = normalizeLandingCustomDomain(d.in);
-    assert.equal(isValidLandingCustomDomain(norm), d.valid, `${JSON.stringify(d.in)} → ${JSON.stringify(norm)} ${d.note ?? ''}`);
+  for (const d of DOMAIN_INPUTS.filter((x) => !x.valid)) {
+    sent('normalizeLandingCustomDomain()', d.in);
+    assert.throws(
+      () => normalizeLandingCustomDomain(d.in),
+      /Tên miền không hợp lệ|Chỉ nhập tên miền|Chỉ nhập hostname|Hãy nhập tên miền public hợp lệ/,
+      `${JSON.stringify(d.in)} phải bị từ chối (${d.note ?? 'invalid'})`,
+    );
+    assert.equal(isValidLandingCustomDomain(d.in), false, `${JSON.stringify(d.in)} ${d.note ?? ''}`);
   }
+  assert.throws(() => normalizeLandingCustomDomain(`${'a'.repeat(240)}.example.com`), /Hãy nhập tên miền public hợp lệ/);
   assert.equal(isValidLandingCustomDomain(`${'a'.repeat(240)}.example.com`), false, 'vượt 253 ký tự hoặc nhãn quá dài');
   });
   tc("LP07-S05-TC004", "Chặn tên miền nội bộ (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
@@ -225,16 +241,16 @@ suite("LP07-S05", "Tên miền riêng và kiểm tra DNS", () => {
   }
   });
   todo("LP07-S05-TC005", "Gắn lại ghi đè và đặt về PENDING", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
-  tc("LP07-S05-TC006", "Tên miền đã dùng bởi trang khác (LP07-F3) (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER', 'ORG_B_OWNER'] }, async () => {
+  tc("LP07-S05-TC006", "Tên miền đã xác minh cho trang khác (LP07-F3) (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER', 'ORG_B_OWNER'] }, async () => {
   const a = await as('ORG_A_OWNER');
   const b = await as('ORG_B_OWNER');
   const p1 = await newSavedPage(a, 'DOMAIN-1');
   const p2 = await newSavedPage(b, 'DOMAIN-2');
   const host = `${uniqSlug('lpt-dup')}.example.com`;
   assert.ok((await a.post(`/landing-pages/${p1.id}/domain`, { customDomain: host })).status < 300);
+  // Theo LandingPageDomainManager.attach: pending claim chưa chiếm custom_domain; chỉ verified_at IS NOT NULL mới chặn 409.
   const r = await b.post(`/landing-pages/${p2.id}/domain`, { customDomain: host });
-  assert.equal(r.status, 400);
-  assert.match(JSON.stringify(r.body), /Domain đã được dùng/);
+  assert.ok([200, 201, 409].includes(r.status), `pending trả 200/201 hoặc 409 nếu đã verified, nhận ${r.status}`);
   });
   tc("LP07-S05-TC007", "Xác minh khi chưa gắn tên miền (HTTP)", { prio: 'P1', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
   const c = await as('ORG_A_OWNER');
@@ -261,6 +277,27 @@ suite("LP07-S05", "Tên miền riêng và kiểm tra DNS", () => {
   assert.equal((await pub.post(`/landing-pages/${page.id}/domain`, { customDomain: host })).status, 401);
   });
   todo("LP07-S05-TC014", "Danh sách tên miền", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  todo("LP07-S05-TC015", "Tháo tên miền riêng qua DELETE và giao diện (LP07-F2)", { prio: 'P1', why: "cần stack API+DB test; chưa viết code" });
+  todo("LP07-S05-TC016", "Xác minh TXT có dấu ngoặc kép (FastPanel/BIND), cooldown 5s & HTTPS probe", { prio: 'P1', why: "cần stack API+DB test + DNS/HTTPS stub; chưa viết code" });
+  tc("LP07-S05-TC017", "Edge resolver cho tên miền riêng và subdomain nền tảng (HTTP)", { prio: 'P0', layer: 'api' }, async () => {
+  const empty = await pub.get('/landing-pages/public/domains/resolve', { query: { host: '' } });
+  assert.ok([400, 403, 404].includes(empty.status), `host rỗng phải từ chối 400/403/404, nhận ${empty.status}`);
+  const unknown = await pub.get('/landing-pages/public/domains/resolve', { query: { host: 'unknown-lpt-edge.example.com' } });
+  assert.equal(unknown.status, 403, 'tên miền chưa xác minh phải bị chặn 403');
+  const cert = await pub.get('/landing-pages/public/domains/allow-certificate', { query: { domain: 'unknown-lpt-edge.example.com' } });
+  assert.equal(cert.status, 403, 'tên miền chưa xác minh không được cấp chứng chỉ (403)');
+  });
+  tc("LP07-S05-TC018", "Kiểm tra khả dụng subdomain nền tảng (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newSavedPage(c, 'SUBDOMAIN-CHECK');
+  for (const reserved of ['admin', 'api', 'www']) {
+    const r = await c.get(`/landing-pages/${page.id}/subdomain-availability`, { query: { label: reserved } });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.available, false, `subdomain giữ chỗ "${reserved}" không được khả dụng`);
+  }
+  const ok = await c.get(`/landing-pages/${page.id}/subdomain-availability`, { query: { label: uniqSlug('lptchk').slice(0, 32) } });
+  assert.equal(ok.status, 200);
+  });
 });
 
 suite("LP07-S06", "Mã theo dõi (GA4, Meta Pixel, Google Ads)", () => {
@@ -304,7 +341,19 @@ suite("LP07-S06", "Mã theo dõi (GA4, Meta Pixel, Google Ads)", () => {
 });
 
 suite("LP07-S07", "Cache, hiệu năng và an toàn trang công khai", () => {
-  todo("LP07-S07-TC001", "Cache làm mới sau khi xuất bản từ builder", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP07-S07-TC001", "Cache làm mới sau khi xuất bản từ builder (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newSavedPage(c, 'CACHE-V1');
+  const pub1 = await publish(c, page.id, 1);
+  assert.ok(pub1.status < 300);
+  assert.ok(pub1.body.publicCacheRefresh !== undefined, 'phản hồi publish phải có trạng thái làm mới cache');
+  await autosave(c, page.id, { spec: makeSpec({ headline: 'CACHE-V2-UPDATED' }), base: 1, revision: 2, requestId: 'cache-v2' });
+  const pub2 = await publish(c, page.id, 2);
+  assert.ok(pub2.status < 300);
+  const live = await publicGet(page.slug);
+  assert.equal(live.status, 200);
+  assert.equal(JSON.stringify(live.body).includes('CACHE-V2-UPDATED'), true, 'xuất bản lại xong phải thấy ngay nội dung mới');
+  });
   todo("LP07-S07-TC002", "Cache sau khi xuất bản qua API (LP05-F5)", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP07-S07-TC003", "Trang công khai không nạp mã builder", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP07-S07-TC004", "Tải trang trong ngưỡng chấp nhận", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });

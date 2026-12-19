@@ -54,8 +54,16 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | --- | --- |
 | `GET /api/v1/landing-pages/business-profile` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L82) |
 | `PATCH /api/v1/landing-pages/business-profile` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L88) |
-| `GET /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L20) |
-| `PATCH /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L25) |
+| `GET /api/v1/organizations/readiness` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L26) |
+| `GET /api/v1/organizations/vertical-templates` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L31) |
+| `POST /api/v1/organizations/vertical-templates/apply` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L36) |
+| `GET /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L46) |
+| `PATCH /api/v1/organizations/current` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L51) |
+
+**Xử lý nền / điểm vào dùng chung**:
+
+- [apps/api/src/organizations/workspace-readiness.service.ts](../../apps/api/src/organizations/workspace-readiness.service.ts)
+- [apps/api/src/organizations/vertical-template-pack.service.ts](../../apps/api/src/organizations/vertical-template-pack.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

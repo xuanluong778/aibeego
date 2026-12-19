@@ -215,7 +215,11 @@ export function canGroupTargets(spec: LandingPageSpec, targets: LpSelectionTarge
   if (
     targets.some(
       (target) =>
-        !target.field && target.element !== 'image' && !String(target.element).startsWith('grid:'),
+        !target.field &&
+        target.element !== 'image' &&
+        target.element !== 'cta' &&
+        !String(target.element).startsWith('grid:') &&
+        !String(target.element).startsWith('item:trust-icon-'),
     )
   )
     return false;

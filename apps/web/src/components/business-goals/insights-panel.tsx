@@ -122,7 +122,10 @@ export function InsightsPanel({ metrics }: { metrics: BusinessGoalMetrics }) {
 
 export function FooterTips() {
   const tips = [
-    { title: 'Tăng giá trị đơn hàng', desc: 'Upsell combo liệu trình cho khách hiện tại' },
+    {
+      title: 'Tăng giá trị đơn hàng',
+      desc: 'Upsell combo sản phẩm / gói dịch vụ cho khách hiện tại',
+    },
     { title: 'Tối ưu marketing', desc: 'Theo dõi chi phí/lead từng kênh quảng cáo' },
     { title: 'Nâng cao chuyển đổi', desc: 'Chốt sale nhanh trong 24h sau khi nhận lead' },
   ];

@@ -64,7 +64,12 @@ export class EmailMarketingPublicController {
         ? req.headers['x-sns-test-signature']
         : undefined;
     const result = await this.service.handleSesEvent(payload, { rawBody, testSignatureHeader });
-    if (!result.ok && typeof result.statusCode === 'number' && result.statusCode !== 200) {
+    if (
+      !result.ok &&
+      'statusCode' in result &&
+      typeof result.statusCode === 'number' &&
+      result.statusCode !== 200
+    ) {
       res.status(result.statusCode);
     }
     return result;

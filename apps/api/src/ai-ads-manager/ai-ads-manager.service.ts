@@ -511,10 +511,10 @@ export class AiAdsManagerService {
 
     let content = {
       objective: dto.objective,
-      audience: dto.audience ?? 'Khách hàng tiềm năng spa/beauty 25–45 tuổi',
-      headline: `Ưu đãi ${dto.product ?? 'dịch vụ'} — đặt lịch ngay`,
-      content: `Khám phá ${dto.product ?? 'dịch vụ'} với ưu đãi hấp dẫn. Liên hệ để được tư vấn miễn phí.`,
-      cta: 'Đặt lịch ngay',
+      audience: dto.audience ?? 'Khách hàng tiềm năng quan tâm sản phẩm/dịch vụ doanh nghiệp',
+      headline: `Ưu đãi ${dto.product ?? 'dịch vụ / sản phẩm'} — liên hệ tư vấn ngay`,
+      content: `Khám phá ${dto.product ?? 'giải pháp / dịch vụ'} với ưu đãi hấp dẫn. Liên hệ để được tư vấn miễn phí.`,
+      cta: 'Đăng ký tư vấn',
       landingPage: '/dat-lich',
     };
 
@@ -525,11 +525,11 @@ export class AiAdsManagerService {
             {
               role: 'system',
               content:
-                'Bạn là chuyên gia quảng cáo Facebook/Google cho spa. Chỉ dùng số liệu evidence từ AdsMcpGateway (PostgreSQL), không giả định token/API provider. Trả về JSON: objective, audience, headline, content, cta, landingPage. Tiếng Việt.',
+                'Bạn là chuyên gia quảng cáo Facebook/Google cho doanh nghiệp vừa và nhỏ (đa ngành). Chỉ dùng số liệu evidence từ AdsMcpGateway (PostgreSQL), không giả định token/API provider. Trả về JSON: objective, audience, headline, content, cta, landingPage. Tiếng Việt.',
             },
             {
               role: 'user',
-              content: `Tạo bản nháp quảng cáo ${dto.platform}: mục tiêu ${dto.objective}, sản phẩm ${dto.product ?? 'spa'}, ngân sách ${dto.budget ?? 'chưa xác định'}. Evidence: ${evidenceNote || 'không có'}`,
+              content: `Tạo bản nháp quảng cáo ${dto.platform}: mục tiêu ${dto.objective}, sản phẩm ${dto.product ?? 'sản phẩm / dịch vụ doanh nghiệp'}, ngân sách ${dto.budget ?? 'chưa xác định'}. Evidence: ${evidenceNote || 'không có'}`,
             },
           ],
           temperature: 0.7,
@@ -567,24 +567,11 @@ export class AiAdsManagerService {
     });
     if (!draft) throw new NotFoundException('Bản nháp không tồn tại');
 
-    const updated = await this.prisma.adDraft.update({
-      where: { id: draftId },
-      data: { status: AdDraftStatus.PUBLISHED, publishedAt: new Date() },
+    // This endpoint has no provider publication adapter. A local status update is not publication.
+    throw new BadRequestException({
+      code: 'ADS_PUBLISH_UNSUPPORTED',
+      message: 'Chưa hỗ trợ xuất bản quảng cáo thật từ bản nháp; bản nháp được giữ nguyên.',
     });
-
-    await this.prisma.adAutomationLog.create({
-      data: {
-        userId: user.id,
-        organizationId: user.organizationId,
-        platform: draft.platform,
-        action: AdAutomationAction.RECOMMEND,
-        autoMode: false,
-        reason: `User duyệt & đăng quảng cáo bản nháp ${draftId}`,
-        snapshot: { draftId, headline: draft.headline },
-      },
-    });
-
-    return updated;
   }
 
   async getEmailReports(user: AuthUser) {
@@ -616,10 +603,6 @@ export class AiAdsManagerService {
   }
 
   async sendReport(user: AuthUser, dateFrom: string, dateTo: string) {
-    const dashboard = await this.getDashboard(user, dateFrom, dateTo);
-    const campaigns = await this.getCampaigns(user, dateFrom, dateTo);
-    const logs = await this.listLogs(user, 10);
-
     const report = await this.prisma.adEmailReport.findFirst({
       where: { organizationId: user.organizationId, enabled: true },
     });
@@ -628,29 +611,11 @@ export class AiAdsManagerService {
       throw new BadRequestException('Chưa cấu hình Gmail báo cáo hoặc chưa bật gửi email');
     }
 
-    const body = this.buildEmailBody(dashboard, campaigns.items, logs.items);
-    this.logger.log(
-      `Email report queued for user ${user.id} → ${report.recipientEmail} (${body.length} chars)`,
-    );
-
-    await this.prisma.adEmailReport.update({
-      where: { id: report.id },
-      data: { lastSentAt: new Date() },
+    // No queue/provider call exists here; do not claim dispatch or advance lastSentAt.
+    throw new BadRequestException({
+      code: 'ADS_EMAIL_REPORT_UNSUPPORTED',
+      message: 'Chức năng gửi email báo cáo chưa có tích hợp thực thi; chưa gửi email.',
     });
-
-    await this.prisma.adAutomationLog.create({
-      data: {
-        userId: user.id,
-        organizationId: user.organizationId,
-        platform: 'META',
-        action: AdAutomationAction.RECOMMEND,
-        autoMode: false,
-        reason: `Gửi báo cáo email tới ${report.recipientEmail}`,
-        snapshot: { dashboard, recipient: report.recipientEmail },
-      },
-    });
-
-    return { ok: true, preview: body.slice(0, 500) };
   }
 
   async optimizeCampaign(user: AuthUser, campaignId: string) {

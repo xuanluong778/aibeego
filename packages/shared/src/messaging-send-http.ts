@@ -1,4 +1,5 @@
 import { isPermanentMessagingError, parseRetryAfterSeconds } from './messaging-send-errors';
+import { requestProviderJson, safeProviderMessage } from './provider-request';
 
 export type MessagingHttpSendResult = {
   success: boolean;
@@ -9,6 +10,7 @@ export type MessagingHttpSendResult = {
   retryAfterSeconds?: number;
   retryable: boolean;
   reasonCode?: string;
+  messageIds?: string[];
 };
 
 export type MessengerAttachmentType = 'image' | 'video' | 'audio' | 'file';
@@ -34,8 +36,8 @@ function classifyHttpFailure(
       success: false,
       message,
       httpStatus,
-      retryable: true,
-      reasonCode: 'PROVIDER_ERROR',
+      retryable: false,
+      reasonCode: 'RECONCILIATION_REQUIRED',
     };
   }
   return {
@@ -68,31 +70,27 @@ async function postMessengerGraph(params: {
   }
 
   const endpoint = params.pageId?.trim()
-    ? `https://graph.facebook.com/v19.0/${encodeURIComponent(params.pageId.trim())}/messages`
-    : 'https://graph.facebook.com/v19.0/me/messages';
-  const url = `${endpoint}?access_token=${encodeURIComponent(token)}`;
-  const res = await fetch(url, {
+    ? `https://graph.facebook.com/v24.0/${encodeURIComponent(params.pageId.trim())}/messages`
+    : 'https://graph.facebook.com/v24.0/me/messages';
+  const { response: res, data } = await requestProviderJson(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(params.body),
   });
 
-  const data = (await res.json()) as {
-    message_id?: string;
-    error?: { message?: string; code?: number; error_subcode?: number; type?: string };
-  };
-
   if (!res.ok || data.error) {
-    const message = data.error?.message ?? 'Gửi Messenger thất bại';
+    const message = safeProviderMessage(data.error?.message ?? 'Gửi Messenger thất bại', [token]);
     return {
       ...classifyHttpFailure(res.status, message, res.headers.get('retry-after')),
       subcode: data.error?.error_subcode,
     };
   }
 
+  if (typeof data.message_id !== 'string' || !data.message_id.trim()) return unconfirmed(res.status);
+
   return {
     success: true,
-    messageId: data.message_id,
+    messageId: data.message_id.trim(),
     message: 'Đã gửi Messenger',
     estimatedCost: 0,
     httpStatus: res.status,
@@ -117,19 +115,9 @@ async function sendMessengerWithWindowFallback(params: {
   });
   if (first.success) return first;
 
-  if (isOutsideMessagingWindow(first.message, (first as { subcode?: number }).subcode)) {
-    const retry = await postMessengerGraph({
-      pageAccessToken: params.pageAccessToken,
-      pageId: params.pageId,
-      body: {
-        ...base,
-        messaging_type: 'MESSAGE_TAG',
-        tag: 'HUMAN_AGENT',
-      },
-    });
-    if (retry.success) return retry;
-    return retry;
-  }
+  if (isOutsideMessagingWindow(first.message, first.subcode)) return {
+    ...first, retryable: false, reasonCode: 'MESSENGER_OUTSIDE_WINDOW',
+  };
 
   return first;
 }
@@ -165,10 +153,10 @@ async function uploadMessengerAttachmentFromUrl(params: {
     }
   }
 
-  let bytes: Uint8Array;
+  let bytes: Uint8Array<ArrayBuffer>;
   let contentType = params.type === 'video' ? 'video/mp4' : 'image/jpeg';
   try {
-    const res = await fetch(mediaUrl);
+    const res = await fetch(mediaUrl, { signal: AbortSignal.timeout(20_000), redirect: 'error' });
     if (!res.ok) {
       return {
         success: false,
@@ -200,16 +188,13 @@ async function uploadMessengerAttachmentFromUrl(params: {
   form.append('filedata', new Blob([bytes], { type: contentType }), filename);
 
   const endpoint = params.pageId?.trim()
-    ? `https://graph.facebook.com/v19.0/${encodeURIComponent(params.pageId.trim())}/message_attachments`
-    : 'https://graph.facebook.com/v19.0/me/message_attachments';
-  const uploadRes = await fetch(`${endpoint}?access_token=${encodeURIComponent(token)}`, {
+    ? `https://graph.facebook.com/v24.0/${encodeURIComponent(params.pageId.trim())}/message_attachments`
+    : 'https://graph.facebook.com/v24.0/me/message_attachments';
+  const { response: uploadRes, data: uploadData } = await requestProviderJson(endpoint, {
     method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
     body: form,
   });
-  const uploadData = (await uploadRes.json()) as {
-    attachment_id?: string;
-    error?: { message?: string };
-  };
   if (!uploadRes.ok || !uploadData.attachment_id) {
     const message = uploadData.error?.message ?? 'Upload attachment Meta thất bại';
     return classifyHttpFailure(uploadRes.status, message, uploadRes.headers.get('retry-after'));
@@ -260,7 +245,8 @@ export async function sendMessengerHttp(params: {
       },
     });
 
-    if (!mediaResult.success) {
+    if (!mediaResult.success && mediaResult.httpStatus === 400 &&
+        /url|attachment|media|fetch/i.test(mediaResult.message) && mediaResult.reasonCode !== 'MESSENGER_OUTSIDE_WINDOW') {
       const uploaded = await uploadMessengerAttachmentFromUrl({
         pageAccessToken: token,
         pageId: params.pageId,
@@ -294,7 +280,7 @@ export async function sendMessengerHttp(params: {
       recipientId: params.recipientId,
       message: { text: text.slice(0, 2000) },
     });
-    if (!textResult.success) return textResult;
+    if (!textResult.success) return lastSuccess ? unconfirmed(textResult.httpStatus, lastSuccess.messageId) : textResult;
     lastSuccess = textResult;
   }
 
@@ -327,7 +313,7 @@ async function postZaloOaMessage(params: {
   const recipientId = params.recipientId.trim();
   const url = `https://openapi.zalo.me/v3.0/oa/message/${params.kind}`;
 
-  const res = await fetch(url, {
+  const { response: res, data } = await requestProviderJson(url, {
     method: 'POST',
     headers: {
       access_token: token,
@@ -339,14 +325,9 @@ async function postZaloOaMessage(params: {
     }),
   });
 
-  const data = (await res.json()) as {
-    data?: { message_id?: string };
-    message?: string;
-    error?: number;
-  };
-
   const errCode = data.error != null ? Number(data.error) : null;
   if (res.ok && (errCode == null || errCode === 0)) {
+    if (typeof data.data?.message_id !== 'string' || !data.data.message_id.trim()) return unconfirmed(res.status);
     return {
       success: true,
       messageId: data.data?.message_id,
@@ -362,7 +343,7 @@ async function postZaloOaMessage(params: {
     };
   }
 
-  const messageText = data.message ?? 'Gửi Zalo OA thất bại';
+  const messageText = safeProviderMessage(data.message ?? 'Gửi Zalo OA thất bại', [token]);
   if (errCode === -224 || /upgrade OA Tier/i.test(messageText)) {
     const kindLabel =
       params.kind === 'promotion'
@@ -441,7 +422,7 @@ async function sendZaloOaPayloads(params: {
         },
       },
     });
-    if (!fileResult.success) return fileResult;
+    if (!fileResult.success) return lastSuccess ? unconfirmed(fileResult.httpStatus, lastSuccess.messageId) : fileResult;
     lastSuccess = fileResult;
   }
 
@@ -472,14 +453,18 @@ async function sendZaloOaPayloads(params: {
         },
       });
       if (!btnResult.success) {
-        // Fallback text-only nếu OA không hỗ trợ list+CTA
+        if (btnResult.reasonCode === 'RECONCILIATION_REQUIRED' || btnResult.httpStatus === 429 ||
+            !/template|list|button|unsupported/i.test(btnResult.message)) {
+          return lastSuccess ? unconfirmed(btnResult.httpStatus, lastSuccess.messageId) : btnResult;
+        }
+        // Only a definitive unsupported payload can fall back to plain text.
         const textResult = await postZaloOaMessage({
           accessToken: token,
           recipientId,
           kind: params.kind,
           message: { text: text.slice(0, 2000) },
         });
-        if (!textResult.success) return textResult;
+        if (!textResult.success) return lastSuccess ? unconfirmed(textResult.httpStatus, lastSuccess.messageId) : textResult;
         lastSuccess = textResult;
       } else {
         lastSuccess = btnResult;
@@ -491,7 +476,7 @@ async function sendZaloOaPayloads(params: {
         kind: params.kind,
         message: { text: text.slice(0, 2000) },
       });
-      if (!textResult.success) return textResult;
+      if (!textResult.success) return lastSuccess ? unconfirmed(textResult.httpStatus, lastSuccess.messageId) : textResult;
       lastSuccess = textResult;
     }
   }
@@ -558,7 +543,7 @@ export async function sendZbsTemplateHttp(params: {
   if (phone) payload.phone = phone;
   if (userId) payload.user_id = userId;
 
-  const res = await fetch('https://business.openapi.zalo.me/message/template', {
+  const { response: res, data } = await requestProviderJson('https://business.openapi.zalo.me/message/template', {
     method: 'POST',
     headers: {
       access_token: token,
@@ -567,16 +552,12 @@ export async function sendZbsTemplateHttp(params: {
     body: JSON.stringify(payload),
   });
 
-  const data = (await res.json()) as {
-    data?: { msg_id?: string };
-    message?: string;
-    error?: number;
-  };
-
   if (!res.ok || data.error) {
-    const message = data.message ?? 'Gửi ZBS template thất bại';
+    const message = safeProviderMessage(data.message ?? 'Gửi ZBS template thất bại', [token]);
     return classifyHttpFailure(res.status, message, res.headers.get('retry-after'));
   }
+
+  if (typeof data.data?.msg_id !== 'string' || !data.data.msg_id.trim()) return unconfirmed(res.status);
 
   return {
     success: true,
@@ -586,4 +567,9 @@ export async function sendZbsTemplateHttp(params: {
     httpStatus: res.status,
     retryable: false,
   };
+}
+
+function unconfirmed(httpStatus?: number, messageId?: string): MessagingHttpSendResult {
+  return { success: false, retryable: false, reasonCode: 'RECONCILIATION_REQUIRED', httpStatus, messageId,
+    message: 'Kết quả gửi chưa đầy đủ; cần đối soát trước khi gửi lại' };
 }

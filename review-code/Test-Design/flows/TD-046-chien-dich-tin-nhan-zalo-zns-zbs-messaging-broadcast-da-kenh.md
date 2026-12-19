@@ -1,6 +1,6 @@
 # Test design FLOW-046: Chiến dịch Tin nhắn Zalo ZNS/ZBS & Messaging Broadcast Đa kênh
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -264,6 +264,7 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | `OP-c8135a0d8de3` | `POST /api/v1/automation/eligibility/check` | [apps/api/src/messaging/messaging-eligibility.controller.ts](../../../apps/api/src/messaging/messaging-eligibility.controller.ts) (dòng 16) |
 | `OP-4e4f8ac2be8b` | `GET /api/v1/automation/messaging-policy` | [apps/api/src/messaging/messaging-org-policy.controller.ts](../../../apps/api/src/messaging/messaging-org-policy.controller.ts) (dòng 16) |
 | `OP-639490a485d9` | `PATCH /api/v1/automation/messaging-policy` | [apps/api/src/messaging/messaging-org-policy.controller.ts](../../../apps/api/src/messaging/messaging-org-policy.controller.ts) (dòng 22) |
+| `OP-46194bccad6f` | `GET /api/v1/messaging/facebook/oauth/start` | [apps/api/src/messaging/meta-messenger-oauth.controller.ts](../../../apps/api/src/messaging/meta-messenger-oauth.controller.ts) (dòng 15) |
 | `OP-1f10cc27d12f` | `GET /api/v1/automation/messaging-campaigns` | [apps/api/src/messaging-campaign/messaging-campaign.controller.ts](../../../apps/api/src/messaging-campaign/messaging-campaign.controller.ts) (dòng 35) |
 | `OP-765d279914bf` | `POST /api/v1/automation/messaging-campaigns` | [apps/api/src/messaging-campaign/messaging-campaign.controller.ts](../../../apps/api/src/messaging-campaign/messaging-campaign.controller.ts) (dòng 41) |
 | `OP-a6f20854f5d8` | `GET /api/v1/automation/messaging-campaigns/:id/dashboard` | [apps/api/src/messaging-campaign/messaging-campaign.controller.ts](../../../apps/api/src/messaging-campaign/messaging-campaign.controller.ts) (dòng 47) |

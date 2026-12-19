@@ -4,6 +4,8 @@
 > **Mã định danh**: FLOW-038; cập nhật theo source ngày 01/12/2026. Số thứ tự không phải điều kiện thực thi.
 > **Nguyên tắc cốt lõi**: "CÓ A THÌ MỚI CÓ B" — Chỉ kích hoạt khi các điều kiện tiên quyết đã sẵn sàng.
 
+> Bổ sung 12/12/2026: Flow này giữ nội dung social và FacebookPolicy legacy dùng chung. Content SEO được tách ở FLOW-078–084; tab Check Content Ads mới thuộc FLOW-085/086, không thay toàn bộ drawer/helper cũ.
+
 ---
 
 ## 1. ĐIỀU KIỆN TIÊN QUYẾT ("CÓ A")
@@ -36,11 +38,13 @@
 ## 5. DỮ LIỆU ĐẦU VÀO & ĐẦU RA (INPUT / OUTPUT)
 
 * **Đầu vào (Input)**: Chủ đề, ngành hàng, giọng văn, hoặc URL/media cần kiểm duyệt.
-* **Đầu ra (Output)**: Bài viết hoàn chỉnh đạt chuẩn chính sách quảng cáo Facebook.
+* **Đầu ra (Output)**: Nội dung sinh/sửa và kết quả hỗ trợ rà soát rủi ro; không bảo đảm Facebook/Meta duyệt.
 
 ## 6. KIỂM SOÁT NGOẠI LỆ, BẢO MẬT & TÍNH TOÀN VẸN
 
 * Tiêu thụ credit qua cơ chế Reserve-Commit; bảo vệ SSRF khi fetch URL media ngoài (`facebook-policy-ssrf-fetch.ts`).
+
+* Xem [FLOW-085](./FLOW-085-content-ads-studio-kiem-tra-text-anh-video.md) cho coverage độc lập với severity và [FLOW-086](./FLOW-086-content-ads-studio-sua-ai-chuyen-doi-ban-nhap.md) cho sửa/kiểm tra lại/handoff. Không gán mặc định cùng cơ chế phí cho mọi thao tác cục bộ hay Content SEO.
 
 ## 7. MỞ KHÓA LUỒNG TIẾP THEO ("MỚI CÓ B")
 
@@ -57,47 +61,61 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/content-marketing/status` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L78) |
-| `GET /api/v1/content-marketing/industries` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L83) |
-| `POST /api/v1/content-marketing/industry-suggestions` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L88) |
-| `GET /api/v1/content-marketing/industry-preference` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L93) |
-| `PUT /api/v1/content-marketing/industry-preference` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L98) |
-| `GET /api/v1/content-marketing/admin/industries` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L106) |
-| `POST /api/v1/content-marketing/admin/industries` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L112) |
-| `PATCH /api/v1/content-marketing/admin/industries/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L118) |
-| `POST /api/v1/content-marketing/admin/industries/:id/hide` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L124) |
-| `POST /api/v1/content-marketing/generate-advanced` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L131) |
-| `POST /api/v1/content-marketing/advanced/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L137) |
-| `POST /api/v1/content-marketing/advanced/optimize-cta` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L143) |
-| `POST /api/v1/content-marketing/advanced/titles` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L149) |
-| `POST /api/v1/content-marketing/advanced/suggest-field` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L155) |
-| `POST /api/v1/content-marketing/generate` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L161) |
-| `POST /api/v1/content-marketing/check-policy` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L173) |
-| `POST /api/v1/content-marketing/score` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L179) |
-| `POST /api/v1/content-marketing/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L185) |
-| `POST /api/v1/content-marketing/suggest-insights` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L191) |
-| `POST /api/v1/content-marketing/suggest-cta` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L197) |
-| `POST /api/v1/content-marketing/ad-url-analyze` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L203) |
-| `GET /api/v1/content-marketing/ad-url-analyze/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L208) |
-| `POST /api/v1/content-marketing/ad-url-analyze/:id/cancel` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L213) |
-| `POST /api/v1/content-marketing/suggest-personal-ideas` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L219) |
-| `POST /api/v1/content-marketing/suggest-personal-titles` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L225) |
-| `POST /api/v1/content-marketing/analyze-opinion-story` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L231) |
-| `POST /api/v1/content-marketing/opinion/analyze` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L237) |
-| `POST /api/v1/content-marketing/opinion/generate` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L243) |
-| `POST /api/v1/content-marketing/opinion/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L249) |
-| `POST /api/v1/content-marketing/opinion/score-naturalness` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L254) |
-| `POST /api/v1/content-marketing/opinion/suggest-field` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L259) |
-| `GET /api/v1/content-marketing/opinion/voice-profile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L264) |
-| `PUT /api/v1/content-marketing/opinion/voice-profile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L269) |
-| `POST /api/v1/content-marketing/facebook-policy/check` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L296) |
-| `POST /api/v1/content-marketing/facebook-policy/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L302) |
-| `POST /api/v1/content-marketing/facebook-policy/import-url` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L307) |
-| `POST /api/v1/content-marketing/facebook-policy/analyze-media` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L313) |
+| `GET /api/v1/content-marketing/status` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L91) |
+| `GET /api/v1/content-marketing/industries` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L96) |
+| `POST /api/v1/content-marketing/industry-suggestions` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L101) |
+| `GET /api/v1/content-marketing/industry-preference` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L106) |
+| `PUT /api/v1/content-marketing/industry-preference` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L111) |
+| `GET /api/v1/content-marketing/admin/industries` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L119) |
+| `POST /api/v1/content-marketing/admin/industries` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L125) |
+| `PATCH /api/v1/content-marketing/admin/industries/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L131) |
+| `POST /api/v1/content-marketing/admin/industries/:id/hide` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L137) |
+| `POST /api/v1/content-marketing/generate-advanced` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L144) |
+| `POST /api/v1/content-marketing/advanced/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L150) |
+| `POST /api/v1/content-marketing/advanced/optimize-cta` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L156) |
+| `POST /api/v1/content-marketing/advanced/titles` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L162) |
+| `POST /api/v1/content-marketing/advanced/suggest-field` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L168) |
+| `POST /api/v1/content-marketing/generate` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L174) |
+| `POST /api/v1/content-marketing/check-policy` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L186) |
+| `POST /api/v1/content-marketing/score` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L192) |
+| `POST /api/v1/content-marketing/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L198) |
+| `POST /api/v1/content-marketing/suggest-insights` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L204) |
+| `POST /api/v1/content-marketing/suggest-cta` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L210) |
+| `POST /api/v1/content-marketing/ad-url-analyze` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L216) |
+| `GET /api/v1/content-marketing/ad-url-analyze/:id` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L221) |
+| `POST /api/v1/content-marketing/ad-url-analyze/:id/cancel` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L226) |
+| `POST /api/v1/content-marketing/suggest-personal-ideas` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L232) |
+| `POST /api/v1/content-marketing/suggest-personal-titles` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L238) |
+| `POST /api/v1/content-marketing/analyze-opinion-story` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L244) |
+| `POST /api/v1/content-marketing/opinion/analyze` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L250) |
+| `POST /api/v1/content-marketing/opinion/generate` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L256) |
+| `POST /api/v1/content-marketing/opinion/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L262) |
+| `POST /api/v1/content-marketing/opinion/score-naturalness` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L267) |
+| `POST /api/v1/content-marketing/opinion/suggest-field` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L272) |
+| `GET /api/v1/content-marketing/opinion/voice-profile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L277) |
+| `PUT /api/v1/content-marketing/opinion/voice-profile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L282) |
+| `POST /api/v1/content-marketing/facebook-policy/check` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L309) |
+| `POST /api/v1/content-marketing/facebook-policy/rewrite` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L315) |
+| `POST /api/v1/content-marketing/facebook-policy/import-url` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L320) |
+| `POST /api/v1/content-marketing/facebook-policy/analyze-media` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L326) |
+| `GET /api/v1/content-marketing/context/resource/:resourceType/:resourceId` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L351) |
+| `PUT /api/v1/content-marketing/context/resource/:resourceType/:resourceId` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L361) |
+| `POST /api/v1/content-marketing/context/campaign-link` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L376) |
+| `GET /api/v1/content-marketing/context/campaigns/:campaignKey` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L385) |
+| `POST /api/v1/content-marketing/demand/suggestions` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L394) |
+| `POST /api/v1/content-marketing/demand/generate-draft` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L403) |
+| `POST /api/v1/content-marketing/publish-tracking/link` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L412) |
+| `POST /api/v1/content-marketing/publish-tracking/execute` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L421) |
+| `POST /api/v1/content-marketing/publish-tracking/receipt` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L430) |
+| `GET /api/v1/content-marketing/publish-tracking/campaign/:campaignKey` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L439) |
+| `GET /api/v1/content-marketing/publish-tracking/:trackingId/reconcile` | [apps/api/src/content-marketing/content-marketing.controller.ts](../../apps/api/src/content-marketing/content-marketing.controller.ts#L448) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
 - [apps/worker/src/processors/ad-url-analyze.ts](../../apps/worker/src/processors/ad-url-analyze.ts)
+- [apps/api/src/content-marketing/content-context.service.ts](../../apps/api/src/content-marketing/content-context.service.ts)
+- [apps/api/src/content-marketing/content-demand.service.ts](../../apps/api/src/content-marketing/content-demand.service.ts)
+- [apps/api/src/content-marketing/content-publish-tracking.service.ts](../../apps/api/src/content-marketing/content-publish-tracking.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

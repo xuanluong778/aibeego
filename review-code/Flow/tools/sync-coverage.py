@@ -44,7 +44,10 @@ def api_flows(file, path, verb):
         if tail in ['login', 'google', 'refresh']: return [4]
         if tail in ['forgot-password', 'reset-password', 'verify-email', 'resend-verification']: return [5]
         return [6]
-    if module == 'organizations': return [8] if '/branches' in p else [7]
+    if module == 'organizations':
+        if 'readiness' in p: return [7, 42]
+        if 'vertical-templates' in p: return [7, 25, 45]
+        return [8] if '/branches' in p else [7]
     if module == 'billing':
         if p.startswith('admin/'): return [12, 62]
         if 'credit-orders' in p: return [11, 12]
@@ -91,7 +94,10 @@ def api_flows(file, path, verb):
     if module == 'appointments':
         if p.endswith('/services'): return [19]
         return [32] if re.search(r'/(status|reschedule|remind)$', p) or verb == 'DELETE' else [31]
-    if module == 'finance': return [59] if re.search(r'/(dashboard|expenses)(/|$)', p) else [33]
+    if module == 'finance':
+        if 'metrics-contract' in p: return [59, 61]
+        if 'transaction-events' in p: return [33, 59]
+        return [59] if re.search(r'/(dashboard|expenses)(/|$)', p) else [33]
     if module == 'crm':
         if 'assignment-rules' in p or p.endswith('/claim'): return [29]
         if '/customers' in p or p.endswith('/journey'): return [28]
@@ -100,13 +106,32 @@ def api_flows(file, path, verb):
         if p.endswith('/assign'): return [29]
         return [28, 30]
     if module in ['customers', 'messaging-identity']: return [28]
-    if module == 'content-marketing': return [39] if 'teleprompter' in p or p.endswith('/analyze-video') else [38]
+    if module == 'content-marketing':
+        if p.startswith('content-marketing/content-ads-studio/'):
+            tail = p.removeprefix('content-marketing/content-ads-studio/')
+            return [86] if tail.startswith(('optimize', 'creative', 'handoff', 'versions')) else [85]
+        return [39] if 'teleprompter' in p or p.endswith('/analyze-video') else [38]
+    if module == 'seo-settings':
+        if name == 'wordpress-plugin.controller.ts' or p.startswith('wordpress-plugin/') or '/publishing-sites' in p: return [79]
+        if '/knowledge-bases' in p: return [84]
+        return [78, 79] if p.endswith('/bootstrap') else [78]
+    if module == 'content-ai':
+        tail = p.removeprefix('content-ai/')
+        if tail.startswith(('knowledge/', 'topical-maps', 'skills')): return [84]
+        if tail.startswith('bulk/'): return [82]
+        if tail.startswith('auto-update/'): return [83]
+        if tail.startswith(('seo-score', 'seo-autofix', 'internal-links/', 'web-images/')): return [81]
+        if tail == 'publish-wordpress': return [79, 80]
+        if tail.startswith('jobs/'): return [80, 82]
+        return [80]
     if module == 'auto-post':
         if '/data-deletion' in p or p.endswith('/deauthorize'): return [77, 13]
         return [13] if '/facebook/' in p and not p.endswith('/meta-metrics') else [40]
     if module == 'meta-fanpage': return [40]
     if module == 'email-marketing':
         if '/domains' in p or p.endswith('/ses-events'): return [16]
+        if 'automations' in p or 'post-purchase' in p: return [45]
+        if 'quote-followup' in p: return [30, 45]
         return [45] if '/automations' in p else [44]
     if module == 'affiliate':
         if '/payout' in p: return [53]
@@ -125,10 +150,11 @@ def api_flows(file, path, verb):
     if module == 'messaging': return [49, 15] if 'webhooks' in p else [15, 46]
     if module == 'webhooks': return [16] if 'brevo' in name else [15]
     single = {'health': 1, 'ad-performance': 14, 'integrations': 14, 'employees': 54,
-              'automation': 45, 'business-goals': 60, 'assistant': 50, 'attribution': 43,
+              'automation': 45, 'business-goals': 60, 'assistant': 50,
               'ai-ads-manager': 41, 'ads-actions': 41, 'marketing-autopilot': 42,
               'video-transcription': 39, 'rag-kb': 47, 'funnel-builder': 25,
               'messaging-campaign': 46, 'zalo': 15, 'platform-admin': 62}
+    if module == 'attribution': return [43, 61] if 'metrics-contract' in p else [43]
     if module in single: return [single[module]]
     raise ValueError('Controller chưa phân loại: ' + str(file))
 
@@ -140,15 +166,16 @@ def pages():
         parts = file.parent.relative_to(ROOT / 'apps/web/src/app').parts
         route = '/' + '/'.join(p for p in parts if not p.startswith('('))
         top = route.split('/')[1]
-        by_top = {'': [77], 'login': [4, 63], 'register': [3, 64], 'settings': [6, 7, 8],
-                  'privacy': [77], 'terms': [77], 'facebook': [77], 'facebook-integration': [13, 77],
+        by_top = {'': [77], 'login': [4, 63], 'register': [3, 64], 'settings': [6, 7, 8, 78, 79, 84],
+                  'privacy': [77], 'privacy-policy': [77], 'terms': [77], 'facebook': [77], 'data-deletion': [77], 'facebook-integration': [13, 77],
+                  'payment-policy': [10, 12, 77], 'refund-policy': [10, 12, 77],
                   'email-unsubscribe': [44], 'lp-agency-pilot': [24], 'lp-template-shot': [23],
                   'p': [26, 27], 'f': [25, 27], 'admin': [62], 'ai': [50],
                   'work-management': [57, 65, 67, 68, 69, 70, 71, 72, 73, 75],
                   'pricing': [10, 12], 'finance-billing': [10, 12], 'credits': [11],
                   'crm': [28, 29, 30], 'leads': [28, 29, 30], 'customers': [28],
-                  'content': [38, 40], 'content-marketing': [38, 39], 'teleprompter': [39],
-                  'auto-post': [13, 40], 'ads': [14, 41], 'advertising': [14, 41, 76],
+                  'content': [38, 40, 85, 86], 'content-marketing': [38, 39, 85, 86], 'content-seo': [80, 81, 82, 83, 84], 'teleprompter': [39],
+                  'auto-post': [13, 40, 86], 'ads': [14, 41, 86], 'advertising': [14, 41, 76],
                   'marketing-autopilot': [42], 'attribution': [43], 'email-marketing': [16, 44, 45],
                   'automation': [15, 45, 46], 'messaging': [15, 46, 49], 'messages': [49, 66],
                   'zalo-marketing': [15, 46], 'knowledge-base': [47], 'chatbot-cskh': [48, 49],
@@ -228,6 +255,30 @@ def workers():
         {'source': ROOT / 'apps/api/src/work-management/work-outbox.service.ts', 'flows': [64, 69, 71, 72, 73, 74, 75]},
         {'source': ROOT / 'apps/api/src/main.ts', 'flows': [1, 9]},
         {'source': ROOT / 'apps/api/src/events/events.gateway.ts', 'flows': [9, 29, 49, 66]},
+        {'source': ROOT / 'apps/api/src/content-ai/content-ai.service.ts', 'flows': [79, 80, 81, 82, 83]},
+        {'source': ROOT / 'apps/api/src/content-ai/content-ai-llm.service.ts', 'flows': [78, 80, 81, 82, 83, 84]},
+        {'source': ROOT / 'apps/api/src/content-ai/content-ai-knowledge.service.ts', 'flows': [80, 82, 84]},
+        {'source': ROOT / 'apps/api/src/content-ai/content-ai-skills.service.ts', 'flows': [80, 82, 84]},
+        {'source': ROOT / 'apps/api/src/content-marketing/content-ads-studio/studio.service.ts', 'flows': [85, 86]},
+        {'source': ROOT / 'apps/api/src/content-marketing/content-ads-studio/studio.video.ts', 'flows': [85]},
+        {'source': ROOT / 'packages/database/src/customer-identity-contract.ts', 'flows': [28]},
+        {'source': ROOT / 'packages/database/src/gift-credit.ts', 'flows': [11, 62]},
+        {'source': ROOT / 'packages/database/src/gift-entitlements.ts', 'flows': [10, 62]},
+        {'source': ROOT / 'packages/database/src/quote-followup-runtime.ts', 'flows': [30, 45]},
+        {'source': ROOT / 'apps/api/src/platform-admin/admin-gifts.service.ts', 'flows': [62]},
+        {'source': ROOT / 'apps/api/src/organizations/workspace-readiness.service.ts', 'flows': [7, 42]},
+        {'source': ROOT / 'apps/api/src/organizations/vertical-template-pack.service.ts', 'flows': [7, 25, 45]},
+        {'source': ROOT / 'apps/api/src/customers/customer-classification.service.ts', 'flows': [28]},
+        {'source': ROOT / 'apps/api/src/automation/quote-followup.service.ts', 'flows': [30, 45]},
+        {'source': ROOT / 'apps/api/src/automation/post-purchase-care.service.ts', 'flows': [45]},
+        {'source': ROOT / 'apps/api/src/finance/transaction-events.service.ts', 'flows': [33, 59]},
+        {'source': ROOT / 'apps/api/src/finance/reporting-contract.service.ts', 'flows': [59, 61]},
+        {'source': ROOT / 'apps/api/src/attribution/source-attribution.service.ts', 'flows': [43]},
+        {'source': ROOT / 'apps/api/src/content-marketing/content-context.service.ts', 'flows': [38]},
+        {'source': ROOT / 'apps/api/src/content-marketing/content-demand.service.ts', 'flows': [38]},
+        {'source': ROOT / 'apps/api/src/content-marketing/content-publish-tracking.service.ts', 'flows': [38, 40, 44]},
+        {'source': ROOT / 'apps/api/src/marketing-autopilot/marketing-autopilot-autofill.service.ts', 'flows': [42]},
+        {'source': ROOT / 'apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-execution-engine.service.ts', 'flows': [40, 42]},
     ]
     assert all(r['source'].exists() for r in rows), 'Source nền tảng không tồn tại'
     return rows
@@ -252,7 +303,7 @@ def main():
     for row in apis + ui + background:
         assert row['flows'] and all(n in files for n in row['flows']), 'Flow đích không tồn tại'
     out = ['# Đối chiếu mã nguồn với Flow', '',
-           '> Mốc rà soát: 10/12/2026. Tạo bằng `python review-code/Flow/tools/sync-coverage.py --write`.', '',
+           '> Mốc rà soát: 16/12/2026. Tạo bằng `python review-code/Flow/tools/sync-coverage.py --write`.', '',
            f'Kiểm kê tĩnh: **{len(files)} Flow**, **{len(ui)-1} màn hình**, **1 Next API route**, '
            f'**{len(set(a["source"] for a in apis))} file controller**, **{len(apis)} khai báo HTTP**.', '',
            'Mỗi đường dẫn được gắn Flow phụ trách và vị trí code. Đây là độ phủ danh mục source; '

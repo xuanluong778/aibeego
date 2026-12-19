@@ -303,10 +303,10 @@ function buildLandingIdea(
         '2. Phác đồ cá nhân — giải thích kỳ vọng thực tế',
         '3. Theo dõi tiến triển — điều chỉnh khi cần',
       ]
-    : ['1. Tư vấn & làm rõ nhu cầu', '2. Phác đồ / báo giá minh bạch', '3. Theo dõi sau dịch vụ'];
+    : ['1. Tư vấn & làm rõ nhu cầu', '2. Phương án / báo giá minh bạch', '3. Theo dõi sau sử dụng'];
   const faq = melasma
     ? '• Một liệu trình bao lâu? — Tùy mức độ nám, thường vài tuần đến vài tháng.\n• Có cam kết hết hẳn không? — Không. Chúng tôi tập trung cải thiện có kiểm soát và theo dõi.'
-    : '• Thời gian thực hiện? — Tùy gói và tình trạng cá nhân.\n• Cam kết kết quả? — Không cam kết tuyệt đối; hiệu quả phụ thuộc cơ địa và phối hợp của khách.';
+    : '• Thời gian triển khai? — Tùy gói và nhu cầu cụ thể.\n• Cam kết kết quả? — Không cam kết vượt quá thực tế; hỗ trợ đúng phạm vi thỏa thuận dịch vụ/sản phẩm.';
   const fullContent = [
     '**Landing Page — Hero & body copy**',
     '',

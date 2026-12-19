@@ -4,9 +4,10 @@ import { AppointmentsService } from './appointments.service';
 import { EventsModule } from '../events/events.module';
 import { AttributionModule } from '../attribution/attribution.module';
 import { CrmModule } from '../crm/crm.module';
+import { AutomationModule } from '../automation/automation.module';
 
 @Module({
-  imports: [EventsModule, AttributionModule, CrmModule],
+  imports: [EventsModule, AttributionModule, CrmModule, AutomationModule],
   controllers: [AppointmentsController],
   providers: [AppointmentsService],
 })

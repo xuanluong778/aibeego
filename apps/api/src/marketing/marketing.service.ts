@@ -1,5 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { LeadPipelineStatus, OrderStatus, Prisma } from '@marketingspa/database';
+import {
+  ExpenseCategory,
+  LeadPipelineStatus,
+  OrderStatus,
+  PaymentStatus,
+  Prisma,
+} from '@marketingspa/database';
+import {
+  DEFAULT_SALES_REPORT_TIMEZONE,
+  NON_CAUSALITY_NOTICE_VI,
+  REPORTING_CONTRACT_VERSION,
+  buildMetricCompletenessReport,
+  resolveSalesReportRange,
+} from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { TenantOwnershipService } from '../common/services/tenant-ownership.service';
 import {
@@ -110,10 +123,19 @@ export class MarketingService {
     });
   }
 
-  /** CPL, cost/booking, cost/purchase, revenue/campaign */
+  /** CPL, cost/booking, cost/purchase, revenue/campaign — đối soát Contract 11.1–11.2 */
   async getCampaignReports(organizationId: string, query: MarketingReportQueryDto) {
-    const from = query.from ? new Date(query.from) : new Date(Date.now() - 30 * 86400000);
-    const to = query.to ? new Date(query.to) : new Date();
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { salesReportTimezone: true },
+    });
+    const timeZone = org?.salesReportTimezone?.trim() || DEFAULT_SALES_REPORT_TIMEZONE;
+    const range =
+      query.from && query.to
+        ? resolveSalesReportRange({ preset: 'custom', from: query.from, to: query.to, timeZone })
+        : resolveSalesReportRange({ preset: '30d', timeZone });
+    const from = range.fromUtc;
+    const to = range.toUtc;
 
     const campaigns = await this.prisma.adCampaign.findMany({
       where: {
@@ -130,11 +152,22 @@ export class MarketingService {
       },
     });
 
+    const attributedOrderIdsClaimed = new Set<string>();
+    let deduplicatedExpenseSpendSkipped = 0;
+
     const reports = await Promise.all(
       campaigns.map(async (c) => {
         const spendFromStats = c.dailyStats.reduce((s, d) => s + Number(d.spend), 0);
-        const spendFromExpenses = c.expenses.reduce((s, e) => s + Number(e.amount), 0);
-        const totalSpend = spendFromStats + spendFromExpenses;
+        // Chống cộng trùng Expense(ADVERTISING) khi AdDailyStat đã đồng bộ spend cho cùng chiến dịch
+        const spendFromExpenses = c.expenses.reduce((s, e) => {
+          const amt = Number(e.amount);
+          if (spendFromStats > 0 && e.category === ExpenseCategory.ADVERTISING) {
+            deduplicatedExpenseSpendSkipped += amt;
+            return s;
+          }
+          return s + amt;
+        }, 0);
+        const totalSpend = Math.round((spendFromStats + spendFromExpenses) * 100) / 100;
         const leadsFromStats = c.dailyStats.reduce((s, d) => s + d.leads, 0);
 
         const codes = leadSourceCodesForPlatform(c.platform);
@@ -147,14 +180,27 @@ export class MarketingService {
             : [];
         const sourceIds = sources.map((s) => s.id);
 
-        const leadWhere = {
+        const attrLeads = await this.prisma.leadAttribution.findMany({
+          where: { organizationId, adCampaignId: c.id },
+          select: { leadId: true },
+        });
+        const attrLeadIds = attrLeads.map((a) => a.leadId);
+
+        const leadWhere: Prisma.LeadWhereInput = {
           organizationId,
           createdAt: { gte: from, lte: to },
-          ...(sourceIds.length > 0 && { leadSourceId: { in: sourceIds } }),
+          ...(attrLeadIds.length > 0 || sourceIds.length > 0
+            ? {
+                OR: [
+                  ...(attrLeadIds.length > 0 ? [{ id: { in: attrLeadIds } }] : []),
+                  ...(sourceIds.length > 0 ? [{ leadSourceId: { in: sourceIds } }] : []),
+                ],
+              }
+            : { id: { in: [] } }),
         };
 
-        const [crmLeads, bookedLeads, purchasedLeads, revenue] = await Promise.all([
-          sourceIds.length > 0 ? this.prisma.lead.count({ where: leadWhere }) : Promise.resolve(0),
+        const [crmLeads, bookedLeads, purchasedLeads, paidPayments] = await Promise.all([
+          this.prisma.lead.count({ where: leadWhere }),
           this.prisma.lead.count({
             where: {
               ...leadWhere,
@@ -170,22 +216,37 @@ export class MarketingService {
           this.prisma.lead.count({
             where: { ...leadWhere, pipelineStatus: LeadPipelineStatus.PURCHASED },
           }),
-          sourceIds.length > 0
-            ? this.prisma.order.aggregate({
+          attrLeadIds.length > 0 || sourceIds.length > 0
+            ? this.prisma.payment.findMany({
                 where: {
                   organizationId,
-                  status: OrderStatus.PAID,
-                  orderedAt: { gte: from, lte: to },
-                  customer: { leadSourceId: { in: sourceIds } },
+                  status: PaymentStatus.COMPLETED,
+                  paidAt: { gte: from, lte: to },
+                  order: {
+                    status: { notIn: [OrderStatus.CANCELLED, OrderStatus.DRAFT] },
+                    OR: [
+                      ...(attrLeadIds.length > 0 ? [{ leadId: { in: attrLeadIds } }] : []),
+                      ...(sourceIds.length > 0
+                        ? [{ customer: { leadSourceId: { in: sourceIds } } }]
+                        : []),
+                    ],
+                  },
                 },
-                _sum: { total: true },
+                select: { id: true, orderId: true, amount: true },
               })
-            : Promise.resolve({ _sum: { total: null } }),
+            : Promise.resolve([]),
         ]);
 
+        let totalRevenue = 0;
+        for (const p of paidPayments) {
+          if (attributedOrderIdsClaimed.has(p.orderId) && attrLeadIds.length === 0) continue;
+          attributedOrderIdsClaimed.add(p.orderId);
+          totalRevenue += Number(p.amount);
+        }
+        totalRevenue = Math.round(totalRevenue * 100) / 100;
+
         const totalLeads = Math.max(leadsFromStats, crmLeads);
-        const totalRevenue = Number(revenue._sum.total ?? 0);
-        const profit = totalRevenue - totalSpend;
+        const profit = Math.round((totalRevenue - totalSpend) * 100) / 100;
 
         return {
           campaignId: c.id,
@@ -204,7 +265,27 @@ export class MarketingService {
       }),
     );
 
-    return { from: from.toISOString(), to: to.toISOString(), campaigns: reports };
+    const completeness = buildMetricCompletenessReport({
+      totalRecords: campaigns.length,
+    });
+    const warnings = [...completeness.warnings];
+    if (deduplicatedExpenseSpendSkipped > 0) {
+      warnings.push(
+        `Đã loại trừ ${deduplicatedExpenseSpendSkipped.toLocaleString('vi-VN')}đ chi phí quảng cáo nhập tay trùng với AdDailyStat cùng chiến dịch.`,
+      );
+    }
+
+    return {
+      contractVersion: REPORTING_CONTRACT_VERSION,
+      timeZone,
+      from: from.toISOString(),
+      to: to.toISOString(),
+      causalClaimBlocked: true,
+      causalityNoticeVi: NON_CAUSALITY_NOTICE_VI,
+      completeness,
+      warnings,
+      campaigns: reports,
+    };
   }
 
   private async ensureLeadSource(organizationId: string, id: string) {

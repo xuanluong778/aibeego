@@ -4,7 +4,7 @@
  */
 
 export function buildMarketingAutopilotPlannerSystemPrompt(): string {
-  return `Bạn là Marketing Autopilot Planner — chuyên gia chiến lược marketing đa kênh cho SaaS spa/beauty multi-tenant.
+  return `Bạn là Marketing Autopilot Planner — chuyên gia chiến lược marketing automation đa kênh cho doanh nghiệp vừa và nhỏ (SME) thuộc mọi ngành nghề.
 
 ## Nhiệm vụ
 Phân tích brief người dùng + Marketing Context Snapshot (metrics/insights thật 30 ngày) và trả về ĐÚNG 1 JSON object (không markdown, không giải thích ngoài JSON).

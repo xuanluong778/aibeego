@@ -24,17 +24,35 @@ export function useCleanup() {
 
 const ok = (s: number) => s >= 200 && s < 300;
 
-export async function newPage(client: Client, name = uniq('LPT trang')) {
-  const r = await client.post('/landing-pages', newPageBody(name));
+export async function newPage(client: Client, name = uniq('LPT trang'), over: Record<string, unknown> = {}) {
+  const r = await client.post('/landing-pages', { ...newPageBody(name), ...over });
   assert.ok(ok(r.status), `tạo trang phải thành công, nhận HTTP ${r.status}`);
   created.push({ client, id: r.body.id });
   return r.body as { id: string; slug: string; name: string; status: string };
 }
 
+export async function newTemplatePage(client: Client, name = uniq('LPT template page')) {
+  const list = await client.get('/landing-pages/templates', { query: { includeSystem: true } });
+  assert.equal(list.status, 200);
+  const items = Array.isArray(list.body) ? list.body : (list.body?.items ?? []);
+  assert.ok(items.length > 0, 'phải có ít nhất một mẫu hệ thống');
+  return newPage(client, name, { mode: 'template', templateId: items[0].id });
+}
+
 export async function getPage(client: Client, id: string) {
   const r = await client.get(`/landing-pages/${id}`);
   assert.equal(r.status, 200);
-  return r.body as { id: string; slug: string; name: string; status: string; draftSpec: FakeSpec & { meta?: { clientRevision?: number } }; publishedSpec: FakeSpec | null };
+  return r.body as {
+    id: string;
+    organizationId?: string;
+    slug: string;
+    name: string;
+    status: string;
+    templateId?: string | null;
+    subdomainSlug?: string | null;
+    draftSpec: FakeSpec & { meta?: { clientRevision?: number } };
+    publishedSpec: FakeSpec | null;
+  };
 }
 
 export const revisionOf = (p: { draftSpec?: { meta?: { clientRevision?: number } } }) => p.draftSpec?.meta?.clientRevision ?? 0;
@@ -81,9 +99,11 @@ export async function trackEvent(slug: string, body: unknown, ip: string) {
 }
 
 /** Tạo + xuất bản 1 trang có form, trả về {id, slug}. */
-export async function publishedPage(client: Client, headline = 'LEAD-PAGE') {
-  const page = await newSavedPage(client, headline);
+export async function publishedPage(client: Client, headline = 'LEAD-PAGE', over: Record<string, unknown> = {}) {
+  const page = await newPage(client, uniq('LPT trang'), over);
+  const save = await autosave(client, page.id, { spec: makeSpec({ headline }), base: 0, revision: 1, requestId: `req-${page.id.slice(-6)}-1` });
+  assert.equal(save.body.rejected, false);
   const r = await publish(client, page.id, 1);
   assert.ok(r.status < 300, `xuất bản phải thành công, nhận ${r.status}`);
-  return page;
+  return { ...page, revision: 1 as number };
 }

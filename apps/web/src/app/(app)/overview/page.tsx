@@ -19,6 +19,8 @@ import { formatCurrency, formatCredit, formatDateTime } from '@/lib/format';
 import { OverviewQuickAccessSection } from '@/components/overview/quick-access-section';
 import { useT } from '@/i18n/i18n-provider';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
+import { useWorkspaceReadiness } from '@/hooks/use-queries';
 import styles from '@/components/overview/overview.module.css';
 
 function StatCard({
@@ -54,6 +56,7 @@ export default function OverviewPage() {
     useDashboardData();
   const credit = useCreditBalance();
   const sub = useCurrentSubscription();
+  const readiness = useWorkspaceReadiness();
   const trial = sub.data?.trial;
   const isTrialing = (sub.data?.subscriptionStatus ?? sub.data?.status) === 'TRIALING';
 
@@ -74,6 +77,57 @@ export default function OverviewPage() {
           <h2 className={styles.todayTitle}>{t('overview.todayTitle')}</h2>
           <p className={styles.todaySubtitle}>{t('overview.realtimeSubtitle')}</p>
         </div>
+
+        {Array.isArray(readiness.data?.missingSteps) && readiness.data.missingSteps.length > 0 ? (
+          <Card className={cn(styles.panel, styles.warning)}>
+            <CardHeader className="pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="text-sm font-semibold">
+                  Trạng thái sẵn sàng: {readiness.data.lifecycleLabelVi ?? ''} (
+                  {readiness.data.summary?.completedSteps ?? 0}/
+                  {readiness.data.summary?.totalSteps ?? 0} bước)
+                </CardTitle>
+                <div className="flex flex-wrap gap-1.5 text-[11px]">
+                  <Badge variant={readiness.data.stages?.accountCreated ? 'default' : 'outline'}>
+                    Đã tạo tài khoản
+                  </Badge>
+                  <Badge variant={readiness.data.stages?.readyToRun ? 'default' : 'secondary'}>
+                    Sẵn sàng chạy
+                  </Badge>
+                  <Badge variant={readiness.data.stages?.hasExecuted ? 'default' : 'outline'}>
+                    Đã thực thi
+                  </Badge>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs">
+              {(readiness.data.warnings ?? []).map((w) => (
+                <p key={w} className="text-amber-700 dark:text-amber-300">
+                  {w}
+                </p>
+              ))}
+              <ul className="space-y-1.5">
+                {readiness.data.missingSteps.map((step) => (
+                  <li
+                    key={step.key}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-border/60 bg-background/70 px-2.5 py-1.5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <span className="font-medium">{step.titleVi}: </span>
+                      <span className="text-muted-foreground">{step.summaryVi}</span>
+                    </div>
+                    <Link
+                      href={step.actionHref}
+                      className="shrink-0 font-medium text-primary underline underline-offset-2"
+                    >
+                      {step.actionLabelVi}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : null}
 
         {isLoading ? (
           <LoadingState />

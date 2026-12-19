@@ -52,10 +52,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/crm/assignment-rules` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L192) |
-| `POST /api/v1/crm/assignment-rules` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L198) |
-| `DELETE /api/v1/crm/assignment-rules/:id` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L204) |
-| `POST /api/v1/crm/leads/:id/claim` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L210) |
+| `GET /api/v1/crm/assignment-rules` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L213) |
+| `POST /api/v1/crm/assignment-rules` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L219) |
+| `DELETE /api/v1/crm/assignment-rules/:id` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L225) |
+| `POST /api/v1/crm/leads/:id/claim` | [apps/api/src/crm/crm.controller.ts](../../apps/api/src/crm/crm.controller.ts#L231) |
 | `PATCH /api/v1/leads/:id/assign` | [apps/api/src/leads/leads.controller.ts](../../apps/api/src/leads/leads.controller.ts#L160) |
 
 **Xử lý nền / điểm vào dùng chung**:

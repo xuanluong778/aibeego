@@ -104,11 +104,23 @@ export default function FinancePage() {
 
       {isLoading && <LoadingState />}
       {isError && <ErrorState onRetry={refetch} />}
+      {dashboard?.warnings?.length ? (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs space-y-1">
+          {dashboard.warnings.map((w) => (
+            <p key={w}>{w}</p>
+          ))}
+        </div>
+      ) : null}
       {dashboard && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <SummaryCard
             title="Doanh thu"
             value={formatCurrency(dashboard.revenue)}
+            subtitle={
+              dashboard.financialTrio
+                ? `Dòng tiền ròng: ${formatCurrency(dashboard.financialTrio.cashFlow.netCashFlow)} · Giá trị đơn: ${formatCurrency(dashboard.financialTrio.orderValue.total)}`
+                : undefined
+            }
             icon={Wallet}
             highlight
           />

@@ -30,6 +30,7 @@ import {
 } from '@/lib/marketing-autopilot-project-query';
 import type { AutopilotContentIdeaView } from '@/types/marketing-autopilot';
 import { cn } from '@/lib/utils';
+import { useWorkspaceReadiness } from '@/hooks/use-queries';
 import { useT } from '@/i18n/i18n-provider';
 
 const AutopilotAnalysisTab = dynamic(
@@ -112,6 +113,7 @@ export default function MarketingAutopilotPage() {
   const context = useMarketingAutopilotContext(
     enabled && (activeTab === 'create' || activeTab === 'analysis'),
   );
+  const readiness = useWorkspaceReadiness();
 
   const createProject = useCreateMarketingAutopilotProject();
   const confirmDraft = useConfirmMarketingAutopilotProjectDraft();
@@ -323,6 +325,7 @@ export default function MarketingAutopilotPage() {
               defaultForm={defaultForm}
               formOptions={formOptions.data}
               snapshot={context.data?.snapshot}
+              readiness={readiness.data}
               enabled={status.data.enabled}
               createProject={createProject}
               onCreated={(projectId) => openProjectAnalysis(projectId)}

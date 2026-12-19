@@ -52,13 +52,23 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/finance/dashboard` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L41) |
-| `GET /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L90) |
-| `POST /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L97) |
-| `PATCH /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L104) |
-| `DELETE /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L115) |
+| `GET /api/v1/finance/dashboard` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L50) |
+| `GET /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L99) |
+| `POST /api/v1/finance/expenses` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L106) |
+| `PATCH /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L113) |
+| `DELETE /api/v1/finance/expenses/:id` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L124) |
+| `GET /api/v1/finance/transaction-events/contract` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L132) |
+| `GET /api/v1/finance/transaction-events` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L140) |
+| `POST /api/v1/finance/transaction-events/normalize` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L151) |
+| `GET /api/v1/finance/metrics-contract` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L162) |
+| `GET /api/v1/finance/metrics-contract/evaluate` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L170) |
 | `GET /api/v1/sales/reports/summary` | [apps/api/src/sales/sales.controller.ts](../../apps/api/src/sales/sales.controller.ts#L85) |
 | `GET /api/v1/sales/reports/export.csv` | [apps/api/src/sales/sales.controller.ts](../../apps/api/src/sales/sales.controller.ts#L92) |
+
+**Xử lý nền / điểm vào dùng chung**:
+
+- [apps/api/src/finance/transaction-events.service.ts](../../apps/api/src/finance/transaction-events.service.ts)
+- [apps/api/src/finance/reporting-contract.service.ts](../../apps/api/src/finance/reporting-contract.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

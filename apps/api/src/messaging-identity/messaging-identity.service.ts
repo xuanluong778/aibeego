@@ -1,12 +1,22 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   NotFoundException,
   forwardRef,
 } from '@nestjs/common';
-import { MessagingIdentityLinkSource, Prisma } from '@marketingspa/database';
-import { buildIntegrationScopeKey, normalizeMessagingPhone } from '@marketingspa/database';
+import {
+  CustomerIdentityKind,
+  MessageChannel,
+  MessagingIdentityLinkSource,
+  Prisma,
+  buildIntegrationScopeKey,
+  claimCustomerIdentity,
+  normalizeCustomerPhone,
+  normalizeMessagingPhone,
+  resolveCustomerIdentityContract,
+} from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { TenantOwnershipService } from '../common/services/tenant-ownership.service';
 import { AuditService } from '../audit/audit.service';
@@ -311,7 +321,7 @@ export class MessagingIdentityService {
     return identity;
   }
 
-  /** Liên kết thủ công theo Customer/Lead ID — không theo tên */
+  /** Liên kết thủ công theo Customer/Lead ID — không theo tên; giữ kiểm soát xung đột định danh */
   async linkManual(
     organizationId: string,
     identityId: string,
@@ -333,18 +343,46 @@ export class MessagingIdentityService {
       await this.tenant.assertLead(organizationId, dto.leadId);
     }
 
-    const updated = await this.prisma.messagingContactIdentity.update({
-      where: { id: identityId },
-      data: {
-        customerId: dto.customerId ?? identity.customerId,
-        leadId: dto.leadId ?? identity.leadId,
-        linkSource:
-          dto.customerId && dto.leadId
-            ? MessagingIdentityLinkSource.MANUAL
-            : dto.customerId
-              ? MessagingIdentityLinkSource.CUSTOMER_ID
-              : MessagingIdentityLinkSource.LEAD_ID,
-      },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (
+        dto.customerId &&
+        (identity.channel === MessageChannel.MESSENGER || identity.channel === MessageChannel.ZALO)
+      ) {
+        const channelAccountRef = identity.integrationScopeKey.split(':').slice(1).join(':') || '';
+        const kind =
+          identity.channel === MessageChannel.ZALO
+            ? CustomerIdentityKind.ZALO
+            : CustomerIdentityKind.FACEBOOK;
+        const claim = await claimCustomerIdentity(tx, {
+          organizationId,
+          customerId: dto.customerId,
+          kind,
+          valueNormalized: identity.externalUserId,
+          valueRaw: identity.externalUserId,
+          channelAccountRef,
+          verifiedAt: identity.phoneVerifiedAt,
+          source: 'messaging_manual_link',
+        });
+        if (claim === 'conflict') {
+          throw new ConflictException(
+            'Định danh kênh này đã gắn với hồ sơ khách hàng khác — không tự ghi đè',
+          );
+        }
+      }
+
+      return tx.messagingContactIdentity.update({
+        where: { id: identityId },
+        data: {
+          customerId: dto.customerId ?? identity.customerId,
+          leadId: dto.leadId ?? identity.leadId,
+          linkSource:
+            dto.customerId && dto.leadId
+              ? MessagingIdentityLinkSource.MANUAL
+              : dto.customerId
+                ? MessagingIdentityLinkSource.CUSTOMER_ID
+                : MessagingIdentityLinkSource.LEAD_ID,
+        },
+      });
     });
 
     await this.audit.log({
@@ -359,38 +397,92 @@ export class MessagingIdentityService {
     return updated;
   }
 
-  /** Liên kết theo SĐT đã xác minh — không auto theo tên */
+  /** Liên kết theo SĐT đã xác minh — giữ chưa xác định nếu trùng nhiều hồ sơ / mâu thuẫn */
   async linkByVerifiedPhone(organizationId: string, identityId: string, userId?: string) {
     const identity = await this.findOne(organizationId, identityId);
-    if (!identity.phoneVerifiedAt || !identity.phoneNormalized) {
+    const phone = identity.phoneNormalized || normalizeCustomerPhone(identity.phoneRaw);
+    if (!identity.phoneVerifiedAt || !phone) {
       throw new BadRequestException('SĐT chưa được xác minh trên identity này');
     }
     if (identity.mergedIntoId) {
       throw new BadRequestException('Identity đã được gộp');
     }
 
-    const phone = identity.phoneNormalized;
-    const customer = await this.prisma.customer.findFirst({
-      where: { organizationId, phone, isActive: true },
+    const channelAccountRef = identity.integrationScopeKey.split(':').slice(1).join(':') || '';
+    const resolution = await resolveCustomerIdentityContract(this.prisma, {
+      organizationId,
+      phone,
+      ...(identity.channel === MessageChannel.MESSENGER
+        ? { messenger: { pageId: channelAccountRef, psid: identity.externalUserId } }
+        : identity.channel === MessageChannel.ZALO
+          ? { zalo: { oaId: channelAccountRef, userId: identity.externalUserId } }
+          : {}),
     });
-    const lead = customer
-      ? null
-      : await this.prisma.lead.findFirst({
-          where: { organizationId, phone },
-          orderBy: { createdAt: 'desc' },
-        });
 
-    if (!customer && !lead) {
+    if (resolution.status === 'AMBIGUOUS' || resolution.status === 'CONFLICT') {
+      throw new ConflictException(
+        'Có nhiều hồ sơ trùng SĐT hoặc mâu thuẫn định danh — giữ trạng thái chưa xác định để chọn thủ công',
+      );
+    }
+
+    const matchedCustomerId = resolution.status === 'MATCHED' ? resolution.customerId : null;
+    let matchedLeadId: string | null = null;
+
+    if (!matchedCustomerId) {
+      const leadCandidates = await this.prisma.lead.findMany({
+        where: {
+          organizationId,
+          OR: [{ phone }, ...(identity.phoneRaw ? [{ phone: identity.phoneRaw }] : [])],
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      });
+      const verifiedLeads = leadCandidates.filter(
+        (l) => normalizeCustomerPhone(l.phone) === phone,
+      );
+      if (verifiedLeads.length > 1) {
+        throw new ConflictException(
+          'Có nhiều Lead trùng SĐT — giữ trạng thái chưa xác định để chọn thủ công',
+        );
+      }
+      matchedLeadId = verifiedLeads[0]?.id ?? null;
+    }
+
+    if (!matchedCustomerId && !matchedLeadId) {
       throw new NotFoundException('Không tìm thấy Customer/Lead khớp SĐT đã xác minh');
     }
 
-    const updated = await this.prisma.messagingContactIdentity.update({
-      where: { id: identityId },
-      data: {
-        customerId: customer?.id,
-        leadId: lead?.id,
-        linkSource: MessagingIdentityLinkSource.PHONE_VERIFIED,
-      },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      if (
+        matchedCustomerId &&
+        (identity.channel === MessageChannel.MESSENGER || identity.channel === MessageChannel.ZALO)
+      ) {
+        const claim = await claimCustomerIdentity(tx, {
+          organizationId,
+          customerId: matchedCustomerId,
+          kind:
+            identity.channel === MessageChannel.ZALO
+              ? CustomerIdentityKind.ZALO
+              : CustomerIdentityKind.FACEBOOK,
+          valueNormalized: identity.externalUserId,
+          valueRaw: identity.externalUserId,
+          channelAccountRef,
+          verifiedAt: identity.phoneVerifiedAt,
+          source: 'messaging_verified_phone',
+        });
+        if (claim === 'conflict') {
+          throw new ConflictException('Định danh kênh đang thuộc hồ sơ khách hàng khác');
+        }
+      }
+
+      return tx.messagingContactIdentity.update({
+        where: { id: identityId },
+        data: {
+          customerId: matchedCustomerId ?? undefined,
+          leadId: matchedLeadId ?? undefined,
+          linkSource: MessagingIdentityLinkSource.PHONE_VERIFIED,
+        },
+      });
     });
 
     await this.audit.log({
@@ -399,13 +491,13 @@ export class MessagingIdentityService {
       action: 'MESSAGING_IDENTITY_PHONE_LINKED',
       entityType: 'MESSAGING_IDENTITY',
       entityId: identityId,
-      metadata: { phone, customerId: customer?.id, leadId: lead?.id },
+      metadata: { phone, customerId: matchedCustomerId, leadId: matchedLeadId },
     });
 
     return updated;
   }
 
-  /** Gợi ý liên kết — chỉ SĐT đã xác minh hoặc ID nguồn rõ ràng */
+  /** Gợi ý liên kết — chỉ SĐT đã xác minh (đã chuẩn hóa) hoặc ID nguồn rõ ràng */
   async suggestLinks(organizationId: string, identityId: string) {
     const identity = await this.findOne(organizationId, identityId);
     const suggestions: {
@@ -416,23 +508,42 @@ export class MessagingIdentityService {
       reason: string;
     }[] = [];
 
-    if (identity.phoneVerifiedAt && identity.phoneNormalized) {
+    const phone = identity.phoneNormalized || normalizeCustomerPhone(identity.phoneRaw);
+    let customerMatches = 0;
+    let leadMatches = 0;
+
+    if (identity.phoneVerifiedAt && phone) {
       const [customers, leads] = await Promise.all([
         this.prisma.customer.findMany({
           where: {
             organizationId,
             isActive: true,
-            phone: identity.phoneNormalized,
+            mergedIntoId: null,
+            OR: [
+              { phoneNormalized: phone },
+              { phone },
+              ...(identity.phoneRaw ? [{ phone: identity.phoneRaw }] : []),
+            ],
           },
-          take: 5,
+          take: 10,
         }),
         this.prisma.lead.findMany({
-          where: { organizationId, phone: identity.phoneNormalized },
-          take: 5,
+          where: {
+            organizationId,
+            OR: [{ phone }, ...(identity.phoneRaw ? [{ phone: identity.phoneRaw }] : [])],
+          },
+          take: 10,
           orderBy: { createdAt: 'desc' },
         }),
       ]);
-      for (const c of customers) {
+      const matchedCustomers = customers.filter(
+        (c) => (c.phoneNormalized || normalizeCustomerPhone(c.phone)) === phone,
+      );
+      const matchedLeads = leads.filter((l) => normalizeCustomerPhone(l.phone) === phone);
+      customerMatches = matchedCustomers.length;
+      leadMatches = matchedLeads.length;
+
+      for (const c of matchedCustomers) {
         suggestions.push({
           type: 'customer',
           id: c.id,
@@ -441,7 +552,7 @@ export class MessagingIdentityService {
           reason: 'phone_verified_match',
         });
       }
-      for (const l of leads) {
+      for (const l of matchedLeads) {
         suggestions.push({
           type: 'lead',
           id: l.id,
@@ -468,7 +579,11 @@ export class MessagingIdentityService {
       }
     }
 
-    return { identityId, suggestions };
+    return {
+      identityId,
+      ambiguous: customerMatches > 1 || leadMatches > 1,
+      suggestions,
+    };
   }
 
   /** Gộp thủ công Messenger + Zalo identity vào một primary */

@@ -852,7 +852,7 @@ export class AuthService {
     // User mới — mirror register org bootstrap; chặn Gmail biến thể đã tồn tại
     await this.assertEmailAvailable(identity.email);
 
-    const orgName = `${identity.name}'s Spa`;
+    const orgName = identity.name?.trim() || 'Doanh nghiệp mới';
     let slug = slugify(orgName);
     const slugTaken = await this.prisma.organization.findUnique({ where: { slug } });
     if (slugTaken) {

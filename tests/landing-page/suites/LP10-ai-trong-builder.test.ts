@@ -8,7 +8,13 @@ import assert from 'node:assert/strict';
 import { suite, tc, todo } from '../support/harness';
 import { actual, expected, fake, sent } from '../support/trace';
 import { as, pub } from '../support/api';
-import { newSavedPage, useCleanup } from '../support/lp';
+import { newSavedPage, newTemplatePage, useCleanup } from '../support/lp';
+import {
+  collectTemplateContentSlots,
+  protectedTemplateSlotIds,
+  applyTemplateContent,
+} from '../../../packages/shared/src/landing-page-template-content';
+import { makeSpec } from '../fixtures/specs';
 useCleanup();
 
 suite("LP10-S01", "AI viết lại tại chỗ (inline AI)", () => {
@@ -114,4 +120,78 @@ suite("LP10-S04", "Tạo trang bằng AI và hồ sơ (liên kết với LP01)",
   todo("LP10-S04-TC003", "AI trả dữ liệu sai cấu trúc", { prio: 'P1', why: "cần stack có AI/credit; thử bằng mock nhà cung cấp AI" });
   todo("LP10-S04-TC004", "Rò rỉ dữ liệu giữa tổ chức qua hồ sơ", { prio: 'P0', why: "cần stack có AI/credit; thử bằng mock nhà cung cấp AI" });
   todo("LP10-S04-TC005", "Ghi nhật ký sử dụng AI", { prio: 'P2', why: "cần stack có AI/credit; thử bằng mock nhà cung cấp AI" });
+});
+
+suite("LP10-S05", "Tạo nội dung cho mẫu bằng AI (Template Content AI, URL & bảo vệ giá)", () => {
+  tc("LP10-S05-TC001", "Kiểm tra danh sách ảnh thư viện hợp lệ (validate-images) (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newTemplatePage(c);
+  const okEmpty = await c.post(`/landing-pages/${page.id}/ai-template-content/validate-images`, { imageIds: [] });
+  assert.ok(okEmpty.status < 300);
+  assert.deepEqual(okEmpty.body.images, []);
+  const badMissing = await c.post(`/landing-pages/${page.id}/ai-template-content/validate-images`, { imageIds: ['00000000-0000-0000-0000-000000000000'] });
+  assert.equal(badMissing.status, 400, 'ảnh không thuộc thư viện tổ chức phải trả 400');
+  const tooMany = await c.post(`/landing-pages/${page.id}/ai-template-content/validate-images`, { imageIds: Array.from({ length: 31 }, (_, i) => `img-${i}`) });
+  assert.equal(tooMany.status, 400, 'quá 30 ảnh phải trả 400');
+  });
+  tc("LP10-S05-TC002", "Sinh đề xuất theo slot không tự ghi draftSpec (logic)", { prio: 'P0', layer: 'unit' }, async () => {
+  const base = makeSpec({ headline: 'Tiêu đề gốc' }) as any;
+  const before = JSON.stringify(base);
+  const slots = collectTemplateContentSlots(base, false);
+  const heroHeadline = slots.find((s) => s.blockType === 'Hero' && s.field === 'headline');
+  assert.ok(heroHeadline, 'phải thu thập được slot Hero headline');
+  const applied = applyTemplateContent(
+    base,
+    base,
+    [{ slotId: heroHeadline.id, text: 'Tiêu đề AI gợi ý', status: 'ready', action: 'replace' } as any],
+    [heroHeadline.id],
+    [],
+  );
+  assert.equal(JSON.stringify(base), before, 'applyTemplateContent không được mutate draftSpec gốc');
+  assert.equal((applied.spec.blocks[0] as any).headline, 'Tiêu đề AI gợi ý');
+  assert.deepEqual(applied.applied, [heroHeadline.id]);
+  });
+  tc("LP10-S05-TC003", "Bảo vệ slot giá (pricingTargetId) và block Countdown (logic)", { prio: 'P0', layer: 'unit' }, async () => {
+  const tpl = makeSpec({ headline: 'Mẫu gốc' }) as any;
+  tpl.blocks.push(
+    {
+      id: 'p0_pricing', type: 'Pricing', enabled: true, hidden: true, spacing: 'md', headline: 'Bảng giá',
+      plans: [{ id: 'plan1', name: 'Gói Pro', price: '1.990.000đ', period: '/tháng', features: ['Tính năng A'] }],
+    },
+    { id: 'p0_cd', type: 'Countdown', enabled: true, hidden: false, spacing: 'sm', headline: 'Ưu đãi kết thúc sau', targetIso: '2030-01-01T00:00:00Z' },
+  );
+  const slotsDefault = collectTemplateContentSlots(tpl, false);
+  assert.equal(slotsDefault.some((s) => s.blockType === 'Pricing' && s.field === 'price'), false, 'block Pricing ẩn mặc định không lộ slot giá');
+  assert.equal(slotsDefault.some((s) => s.blockType === 'Countdown' && s.field === 'targetIso'), false, 'targetIso của Countdown không bao giờ vào AI slot');
+  const slotsWithOffers = collectTemplateContentSlots(tpl, true);
+  const priceSlot = slotsWithOffers.find((s) => s.blockType === 'Pricing' && s.field === 'price');
+  assert.ok(priceSlot, 'khi có giá mới được phép chọn đúng slot giá Pricing');
+
+  const edited = structuredClone(tpl);
+  edited.blocks[0].headline = 'Người dùng đã tự sửa tiêu đề';
+  const protectedIds = protectedTemplateSlotIds(edited, tpl, false);
+  assert.ok(protectedIds.some((id) => id.includes('p0_hero::headline')), 'trường người dùng đã sửa phải được đánh dấu bảo vệ');
+  });
+  todo("LP10-S05-TC004", "Chống trùng idempotencyKey + requestHash và giới hạn tần suất 8/24", { prio: 'P1', why: "cần stack API+DB test; chưa viết code" });
+  tc("LP10-S05-TC005", "Đọc URL nguồn công khai và chặn SSRF (read-url) (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newTemplatePage(c);
+  for (const unsafe of ['http://127.0.0.1:3000', 'http://169.254.169.254/latest/meta-data', 'http://10.0.0.1/admin', 'http://localhost/test']) {
+    fake('read-url SSRF', unsafe);
+    const r = await c.post(`/landing-pages/${page.id}/ai-template-content/read-url`, { url: unsafe });
+    assert.equal(r.status, 400, `SSRF URL ${unsafe} phải bị chặn 400`);
+  }
+  });
+  tc("LP10-S05-TC006", "Nhập ảnh từ URL nguồn đã đọc (import-url-image) (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await newTemplatePage(c);
+  const r = await c.post(`/landing-pages/${page.id}/ai-template-content/import-url-image`, {
+    sourceId: '00000000-0000-0000-0000-000000000000',
+    imageUrl: 'https://example.com/photo.jpg',
+  });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.code ?? r.body.message?.code, 'URL_SOURCE_EXPIRED');
+  });
+  todo("LP10-S05-TC007", "Giao diện hộp thoại Tạo nội dung AI cho mẫu: xem trước và xung đột slot", { prio: 'P1', why: "cần browser E2E trên stack test; chưa viết code" });
+  todo("LP10-S05-TC008", "Từ chối trang trống, trang HTML import hoặc trang đã lưu trữ", { prio: 'P1', why: "cần stack API+DB test; chưa viết code" });
 });

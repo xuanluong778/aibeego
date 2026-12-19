@@ -10,6 +10,10 @@ export type ConnectionValidationResult = {
   displayName?: string;
   permissions?: string[];
   tokenExpiresAt?: Date | null;
+  /** Reading an account does not prove permission to send. */
+  verification?: 'VERIFIED' | 'PARTIAL' | 'UNAVAILABLE';
+  reasonCode?: string;
+  retryable?: boolean;
 };
 
 export type NormalizedWebhookEvent = {

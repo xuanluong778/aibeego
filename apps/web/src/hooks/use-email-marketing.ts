@@ -11,6 +11,8 @@ import type {
   EmailCampaignRecipient,
   EmailContact,
   EmailContactFacets,
+  EmailDeliverabilityCheckResponse,
+  EmailDeliverabilityPayload,
   EmailGeneratedContent,
   EmailImportResult,
   EmailList,
@@ -18,8 +20,15 @@ import type {
   EmailReports,
   EmailSegment,
   EmailSenderDomain,
+  EmailSubjectSuggestPayload,
+  EmailSubjectSuggestResponse,
   EmailSuppression,
   EmailTemplate,
+  EmailTextRewritePayload,
+  EmailTextRewriteResponse,
+  EmailTextSuggestPayload,
+  EmailTextSuggestResponse,
+  GenerateEmailContentPayload,
 } from '@/types/email-marketing';
 import { apiClient, apiUpload } from '@/lib/api-client';
 
@@ -313,8 +322,18 @@ export function useEmailAudienceMembers(
 
 export function useGenerateEmailContent() {
   return useMutation({
-    mutationFn: (body: { prompt: string }) =>
+    mutationFn: (body: GenerateEmailContentPayload) =>
       apiClient<EmailGeneratedContent>('/email-marketing/generate', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+  });
+}
+
+export function useSuggestEmailText() {
+  return useMutation({
+    mutationFn: (body: EmailTextSuggestPayload) =>
+      apiClient<EmailTextSuggestResponse>('/email-marketing/ai/suggest-text', {
         method: 'POST',
         body: JSON.stringify(body),
       }),
@@ -470,5 +489,35 @@ export function useRunEmailAutomation() {
     mutationFn: (id: string) =>
       apiClient<{ queued: number }>(`/email-marketing/automations/${id}/run`, { method: 'POST' }),
     onSuccess: () => invalidateAll(qc),
+  });
+}
+
+export function useRewriteEmailText() {
+  return useMutation({
+    mutationFn: (data: EmailTextRewritePayload) =>
+      apiClient<EmailTextRewriteResponse>('/email-marketing/ai/rewrite-text', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+  });
+}
+
+export function useSuggestEmailSubjects() {
+  return useMutation({
+    mutationFn: (data: EmailSubjectSuggestPayload) =>
+      apiClient<EmailSubjectSuggestResponse>('/email-marketing/ai/suggest-subject', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+  });
+}
+
+export function useCheckEmailDeliverability() {
+  return useMutation({
+    mutationFn: (data: EmailDeliverabilityPayload) =>
+      apiClient<EmailDeliverabilityCheckResponse>('/email-marketing/ai/deliverability-check', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
   });
 }

@@ -1,7 +1,9 @@
+import { webhookTransactionClient } from './webhook-transaction';
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -18,7 +20,9 @@ import {
   EmailSuppressionReason,
   LeadPipelineStatus,
   Prisma,
+  enqueueCustomerOutboxEvent,
   resolveCustomerForIngress,
+  resolveCustomerIdentityContract,
   CUSTOMER_360_TEST_TAG,
   CUSTOMER_SOURCE,
   customerExcludeTestWhere,
@@ -26,16 +30,34 @@ import {
   type AutomationTriggerType,
 } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
+import { CustomerOutboxService } from '../customers/customer-outbox.service';
 import { buildPaginatedResult, getPaginationParams } from '../common/utils/pagination.util';
 import { EmailMarketingQueueService } from './email-marketing-queue.service';
 import { normalizeEmail, renderEmailMerge, type SegmentRules } from './email-marketing.util';
 import { parseContactSpreadsheet, parseTagList } from './email-spreadsheet.util';
 import { OpenAiService } from '../openai/openai.service';
+import { EmailAiHelperService } from './email-ai-helper.service';
 import { CreditService } from '../credit/credit.service';
 import {
   CREDIT_FEATURE_CODES,
+  analyzeEmailDeliverability,
+  buildDeliverabilityCheckUserPrompt,
+  buildFullEmailGenerateFallback,
+  buildFullEmailGenerateUserPrompt,
+  buildRewriteTextFallback,
+  buildRewriteTextUserPrompt,
+  buildSuggestSubjectsFallback,
+  buildSuggestSubjectsUserPrompt,
+  buildTextSuggestFallback,
+  buildTextSuggestUserPrompt,
   collectEmailTrackableDestinations,
   resolveEmailClickDestination,
+  validateDeliverabilityResponse,
+  validateFullEmailGenerateResponse,
+  validateRewriteTextResponse,
+  validateSuggestSubjectsResponse,
+  validateTextSuggestResponse,
+  type EmailDeliverabilityBlockInput,
 } from '@marketingspa/shared';
 import { createEmailProvider } from '@marketingspa/shared/dist/email-providers/create';
 import {
@@ -64,6 +86,7 @@ import type {
   AudienceMembersQueryDto,
   CampaignQueryDto,
   CampaignRecipientQueryDto,
+  CheckEmailDeliverabilityDto,
   ContactQueryDto,
   CreateEmailAutomationDto,
   CreateEmailAutomationFromRecipeDto,
@@ -75,8 +98,12 @@ import type {
   CreateEmailTemplateDto,
   CreateSenderDomainDto,
   EmailSearchQueryDto,
+  GenerateEmailContentDto,
+  RewriteEmailTextDto,
   ScheduleEmailCampaignDto,
   SendTestEmailDto,
+  SuggestEmailSubjectDto,
+  SuggestEmailTextDto,
   UpdateEmailAutomationDto,
   UpdateEmailCampaignDto,
   UpdateEmailContactDto,
@@ -137,6 +164,7 @@ type AudienceUpsert = {
   leadId?: string | null;
   listId?: string | null;
   listName?: string | null;
+  sourceUpdatedAt?: string | Date | null;
 };
 
 function mergeTags(current: string[] | undefined, incoming: string[] | undefined): string[] {
@@ -157,8 +185,10 @@ export class EmailMarketingService {
     private readonly prisma: PrismaService,
     private readonly queue: EmailMarketingQueueService,
     private readonly openAi: OpenAiService,
+    private readonly aiHelper: EmailAiHelperService,
     private readonly credit: CreditService,
     private readonly config: ConfigService,
+    @Optional() private readonly customerOutbox?: CustomerOutboxService,
   ) {}
 
   private async scopedCampaign(organizationId: string, id: string) {
@@ -728,19 +758,43 @@ export class EmailMarketingService {
     }
 
     let customerId = row.customerId || null;
+    const incomingOutboxIds: string[] = [];
+    const syncSource = row.source?.trim() || CUSTOMER_SOURCE.EMAIL_MARKETING;
+    const incomingUpdatedAt =
+      row.sourceUpdatedAt instanceof Date
+        ? row.sourceUpdatedAt
+        : typeof row.sourceUpdatedAt === 'string' && !Number.isNaN(Date.parse(row.sourceUpdatedAt))
+          ? new Date(row.sourceUpdatedAt)
+          : null;
+
     if (!customerId) {
       try {
-        const resolved = await this.prisma.$transaction(async (tx) =>
-          resolveCustomerForIngress(tx, {
-            organizationId,
-            name: row.name?.trim() || email,
-            email,
-            phone: row.phone,
-            source: row.source?.trim() || CUSTOMER_SOURCE.EMAIL_MARKETING,
-            tags: parseTagList(row.tags),
-          }),
-        );
-        if (resolved.customer) customerId = resolved.customer.id;
+        const contract = await resolveCustomerIdentityContract(this.prisma, {
+          organizationId,
+          email,
+          phone: row.phone,
+        });
+        if (contract.status === 'MATCHED') {
+          customerId = contract.customerId;
+        } else if (contract.status === 'UNRESOLVED') {
+          const resolved = await this.prisma.$transaction(async (tx) =>
+            resolveCustomerForIngress(tx, {
+              organizationId,
+              name: row.name?.trim() || email,
+              email,
+              phone: row.phone,
+              source: syncSource,
+              tags: parseTagList(row.tags),
+            }),
+          );
+          if (resolved.customer) customerId = resolved.customer.id;
+          for (const oid of resolved.outboxIds ?? []) {
+            if (oid) incomingOutboxIds.push(oid);
+          }
+        } else {
+          // AMBIGUOUS / CONFLICT — keep unlinked rather than mis-attributing
+          customerId = null;
+        }
       } catch {
         customerId = null;
       }
@@ -758,18 +812,43 @@ export class EmailMarketingService {
     let created = false;
     if (existing) {
       contactId = existing.id;
+      const isStaleUpdate =
+        Boolean(incomingUpdatedAt) && existing.updatedAt.getTime() > incomingUpdatedAt!.getTime();
+      const nextCustomerId = customerId || existing.customerId;
       await this.prisma.emailContact.update({
         where: { id: existing.id },
         data: {
-          name: row.name?.trim() || existing.name,
-          phone: row.phone?.trim() || existing.phone,
-          source: row.source?.trim() || existing.source,
-          crmStage: row.crmStage?.trim() || existing.crmStage,
+          name: isStaleUpdate
+            ? existing.name || row.name?.trim()
+            : row.name?.trim() || existing.name,
+          phone: isStaleUpdate
+            ? existing.phone || row.phone?.trim()
+            : row.phone?.trim() || existing.phone,
+          source: isStaleUpdate
+            ? existing.source || syncSource
+            : row.source?.trim() || existing.source,
+          crmStage: isStaleUpdate
+            ? existing.crmStage || row.crmStage?.trim()
+            : row.crmStage?.trim() || existing.crmStage,
           tags: mergeTags(existing.tags, tags),
-          customerId: customerId || existing.customerId,
+          customerId: nextCustomerId,
           leadId: row.leadId || existing.leadId,
         },
       });
+      if (nextCustomerId && !existing.customerId) {
+        const oid = await enqueueCustomerOutboxEvent(this.prisma, {
+          organizationId,
+          customerId: nextCustomerId,
+          eventType: 'CUSTOMER_UPDATED',
+          idempotencyKey: `email_contact_link:${existing.id}:${nextCustomerId}`,
+          payload: {
+            source: syncSource,
+            sourceUpdatedAt: (incomingUpdatedAt ?? new Date()).toISOString(),
+            email,
+          },
+        });
+        if (oid) incomingOutboxIds.push(oid);
+      }
     } else {
       created = true;
       const createdRow = await this.prisma.emailContact.create({
@@ -786,6 +865,20 @@ export class EmailMarketingService {
         },
       });
       contactId = createdRow.id;
+      if (customerId) {
+        const oid = await enqueueCustomerOutboxEvent(this.prisma, {
+          organizationId,
+          customerId,
+          eventType: 'CUSTOMER_UPDATED',
+          idempotencyKey: `email_contact_create:${createdRow.id}:${customerId}`,
+          payload: {
+            source: syncSource,
+            sourceUpdatedAt: (incomingUpdatedAt ?? createdRow.updatedAt).toISOString(),
+            email,
+          },
+        });
+        if (oid) incomingOutboxIds.push(oid);
+      }
       if (opts?.fireAutomation) {
         await this.fireAutomations(organizationId, EmailAutomationTrigger.NEW_CONTACT, contactId);
       }
@@ -815,6 +908,9 @@ export class EmailMarketingService {
           update: {},
         });
       }
+    }
+    if (incomingOutboxIds.length) {
+      await this.customerOutbox?.dispatch(incomingOutboxIds);
     }
     return { id: contactId, created };
   }
@@ -1318,7 +1414,9 @@ export class EmailMarketingService {
     const dkimVerified = dns.dkim || ses?.dkimStatus === 'SUCCESS';
     const sesVerified = ses?.verificationStatus === 'SUCCESS' || ses?.dkimStatus === 'SUCCESS';
     const allDns = dkimVerified && dns.spf && dns.dmarc;
-    const domainVerified = sesVerified || (!ses && allDns);
+    // DNS evidence alone cannot prove SES accepted this identity. An unavailable
+    // SES check must neither promote a new domain nor erase an earlier verification.
+    const domainVerified = sesVerified || (!ses && row.status === EmailDomainStatus.VERIFIED);
     const failed = ses?.verificationStatus === 'FAILED' || ses?.dkimStatus === 'FAILED';
     const status = domainVerified
       ? EmailDomainStatus.VERIFIED
@@ -1339,7 +1437,13 @@ export class EmailMarketingService {
         verifiedAt: domainVerified ? (row.verifiedAt ?? new Date()) : row.verifiedAt,
       },
     });
-    return this.presentSenderDomain(updated);
+    return {
+      ...this.presentSenderDomain(updated),
+      verification: {
+        provider: ses ? 'CHECKED' : 'UNAVAILABLE',
+        dnsReady: allDns,
+      },
+    };
   }
 
   async deleteDomain(organizationId: string, id: string) {
@@ -2196,60 +2300,150 @@ export class EmailMarketingService {
     );
   }
 
-  async generateEmailContent(organizationId: string, prompt: string) {
-    if (!this.openAi.isConfigured()) {
-      throw new ServiceUnavailableException('Chưa cấu hình AI. Liên hệ quản trị viên.');
+  async generateEmailContent(
+    organizationId: string,
+    dtoOrPrompt: GenerateEmailContentDto | string,
+  ) {
+    const rawDescription =
+      typeof dtoOrPrompt === 'string'
+        ? dtoOrPrompt.trim()
+        : dtoOrPrompt.description?.trim() || dtoOrPrompt.prompt?.trim() || '';
+    if (rawDescription.length < 3) {
+      throw new BadRequestException('Vui lòng nhập mô tả chiến dịch tối thiểu 3 ký tự.');
     }
-    return this.credit.runPaidFeature({
+
+    const input = {
+      brandName:
+        typeof dtoOrPrompt === 'string'
+          ? 'Ai Bee Go'
+          : dtoOrPrompt.brandName?.trim() || 'Ai Bee Go',
+      tone: typeof dtoOrPrompt === 'string' ? 'professional' : dtoOrPrompt.tone,
+      description: rawDescription,
+      targetUrl:
+        typeof dtoOrPrompt === 'string' ? undefined : dtoOrPrompt.targetUrl?.trim() || undefined,
+    };
+
+    const res = await this.aiHelper.callJson({
       organizationId,
-      featureCode: CREDIT_FEATURE_CODES.EMAIL_AI_SUBJECT,
-      referenceId: `email.ai:${organizationId}:${randomUUID()}`,
+      userPrompt: buildFullEmailGenerateUserPrompt(input),
       reason: 'email AI generate',
-      fn: async (_ctx) => {
-        const raw = await this.openAi.chatCompletion({
-          messages: [
-            {
-              role: 'system',
-              content: `Bạn viết email marketing spa/clinic tiếng Việt, thân thiện, ngắn.
-Chỉ trả JSON:
-{"subject":"","previewText":"","heading":"","body":"","ctaLabel":"","ctaUrl":"","footer":""}
-Quy tắc:
-- subject tối đa 70 ký tự, previewText tối đa 90 ký tự.
-- heading 1 câu, body 2-4 đoạn, có CTA rõ.
-- Dùng {{firstName}}, {{email}}, {{company}} khi hợp lý (không bịa dữ liệu khách).
-- ctaUrl luôn https://aibeego.com trừ khi mô tả nêu link khác.
-- footer 1-2 dòng, không spam.`,
-            },
-            { role: 'user', content: prompt.trim() },
-          ],
-          temperature: 0.6,
-          maxTokens: 900,
-          timeoutMs: 45_000,
-        });
-        let parsed: Record<string, unknown> = {};
-        try {
-          parsed = JSON.parse(extractJsonObject(raw)) as Record<string, unknown>;
-        } catch {
-          parsed = {};
-        }
-        const str = (key: string, fallback: string) => {
-          const value = parsed[key];
-          return typeof value === 'string' && value.trim() ? value.trim() : fallback;
-        };
-        return {
-          subject: str('subject', `Ưu đãi dành cho bạn`).slice(0, 90),
-          previewText: str('previewText', 'Mở email để xem ưu đãi trong tuần này.').slice(0, 120),
-          heading: str('heading', 'Xin chào {{firstName}},'),
-          body: str(
-            'body',
-            `Cảm ơn bạn đã quan tâm. Chúng tôi dành một ưu đãi ngắn cho {{firstName}} tại {{company}}.\n\n${prompt.trim()}`,
-          ),
-          ctaLabel: str('ctaLabel', 'Đặt lịch ngay'),
-          ctaUrl: str('ctaUrl', 'https://aibeego.com'),
-          footer: str('footer', 'Bạn nhận email này vì đã để lại thông tin liên hệ.\n{{company}}'),
-        };
-      },
+      temperature: 0.65,
+      maxTokens: 1400,
+      validate: (raw) => validateFullEmailGenerateResponse(raw, input),
+      fallback: buildFullEmailGenerateFallback(input),
     });
+
+    return {
+      ...res.data,
+      footer: 'Bạn nhận email này vì đã để lại thông tin liên hệ.\n{{company}}',
+      usedFallback: res.usedFallback,
+    };
+  }
+
+  async suggestEmailTextBlock(organizationId: string, dto: SuggestEmailTextDto) {
+    const input = {
+      brandName: dto.brandName,
+      tone: dto.tone,
+      description: dto.description,
+      length: dto.length,
+      ctaGoal: dto.ctaGoal,
+      keepVariables: dto.keepVariables ?? true,
+      subject: dto.subject,
+      preheader: dto.preheader,
+    };
+    const res = await this.aiHelper.callJson({
+      organizationId,
+      userPrompt: buildTextSuggestUserPrompt(input),
+      reason: 'email AI suggest text block',
+      temperature: 0.65,
+      maxTokens: 1200,
+      validate: (raw) => validateTextSuggestResponse(raw, input),
+      fallback: buildTextSuggestFallback(input),
+    });
+    return {
+      variants: res.data.variants,
+      usedFallback: res.usedFallback,
+    };
+  }
+
+  async rewriteEmailText(organizationId: string, dto: RewriteEmailTextDto) {
+    const input = {
+      currentText: dto.currentText,
+      action: dto.action,
+      tone: dto.tone,
+    };
+    const res = await this.aiHelper.callJson({
+      organizationId,
+      userPrompt: buildRewriteTextUserPrompt(input),
+      reason: `email AI rewrite text (${dto.action})`,
+      temperature: dto.action === 'fix_grammar' ? 0.2 : 0.5,
+      maxTokens: 1200,
+      validate: (raw) => validateRewriteTextResponse(raw, input),
+      fallback: buildRewriteTextFallback(input),
+    });
+    return {
+      ...res.data,
+      usedFallback: res.usedFallback,
+    };
+  }
+
+  async suggestEmailSubjects(organizationId: string, dto: SuggestEmailSubjectDto) {
+    const input = {
+      brandName: dto.brandName?.trim() || 'Ai Bee Go',
+      tone: dto.tone,
+      summary: dto.summary.trim(),
+    };
+    const res = await this.aiHelper.callJson({
+      organizationId,
+      userPrompt: buildSuggestSubjectsUserPrompt(input),
+      reason: 'email AI suggest subject A/B',
+      temperature: 0.7,
+      maxTokens: 1000,
+      validate: (raw) => validateSuggestSubjectsResponse(raw, input),
+      fallback: buildSuggestSubjectsFallback(input),
+    });
+    return {
+      options: res.data.options,
+      usedFallback: res.usedFallback,
+    };
+  }
+
+  async checkEmailDeliverability(organizationId: string, dto: CheckEmailDeliverabilityDto) {
+    const blocks: EmailDeliverabilityBlockInput[] = Array.isArray(dto.blocks)
+      ? dto.blocks.map((b) => ({
+          type: typeof b.type === 'string' ? b.type : 'text',
+          text: typeof b.text === 'string' ? b.text : undefined,
+          html: typeof b.html === 'string' ? b.html : undefined,
+          alt: typeof b.alt === 'string' ? b.alt : undefined,
+          altText: typeof b.altText === 'string' ? b.altText : undefined,
+          src: typeof b.src === 'string' ? b.src : undefined,
+          url: typeof b.url === 'string' ? b.url : undefined,
+          label: typeof b.label === 'string' ? b.label : undefined,
+          facebook: typeof b.facebook === 'string' ? b.facebook : undefined,
+          instagram: typeof b.instagram === 'string' ? b.instagram : undefined,
+          youtube: typeof b.youtube === 'string' ? b.youtube : undefined,
+          tiktok: typeof b.tiktok === 'string' ? b.tiktok : undefined,
+        }))
+      : [];
+    const input = {
+      subject: dto.subject || '',
+      preheader: dto.preheader || '',
+      blocks,
+      hasUnsubscribe: dto.hasUnsubscribe,
+    };
+    const res = await this.aiHelper.callJson({
+      organizationId,
+      userPrompt: buildDeliverabilityCheckUserPrompt(input),
+      reason: 'email AI deliverability check',
+      temperature: 0.2,
+      maxTokens: 900,
+      validate: (raw) => validateDeliverabilityResponse(raw, input),
+      fallback: analyzeEmailDeliverability(input),
+    });
+    return {
+      ...res.data,
+      usedFallback: res.usedFallback,
+    };
   }
 
   async sendTestEmail(dto: SendTestEmailDto, organizationId: string) {
@@ -2269,7 +2463,7 @@ Quy tắc:
       firstName: 'An',
       name: 'Nguyễn An',
       email: to,
-      company: 'Spa An Nhiên',
+      company: 'Doanh nghiệp mẫu Ai Bee Go',
     };
     const subject = renderEmailMerge(dto.subject, vars);
     const html = renderEmailMerge(dto.htmlBody, vars);
@@ -2279,8 +2473,15 @@ Quy tắc:
     const from =
       provider.name === 'ses'
         ? sesFromEmail()
-        : (process.env.SMTP_FROM || '').trim() ||
-          `Ai Bee Go <${(process.env.SMTP_USER || 'noreply@aibeego.com').trim()}>`;
+        : provider.name === 'brevo'
+          ? (
+              process.env.BREVO_FROM_EMAIL ||
+              process.env.SES_FROM_EMAIL ||
+              process.env.SMTP_FROM ||
+              ''
+            ).trim() || `Ai Bee Go <${(process.env.SMTP_USER || 'noreply@aibeego.com').trim()}>`
+          : (process.env.SMTP_FROM || '').trim() ||
+            `Ai Bee Go <${(process.env.SMTP_USER || 'noreply@aibeego.com').trim()}>`;
     try {
       await this.credit.runPaidFeature({
         organizationId,
@@ -2313,13 +2514,40 @@ Quy tắc:
     const event = auth.event;
     if (event.kind === 'sns_confirm') {
       if (event.subscribeUrl && isAllowedSnsSubscribeUrl(event.subscribeUrl)) {
-        await fetch(event.subscribeUrl, { method: 'GET' });
+        const confirmation = await fetch(event.subscribeUrl, {
+          method: 'GET',
+          signal: AbortSignal.timeout(8_000),
+          redirect: 'error',
+        });
+        if (!confirmation.ok)
+          return { ok: false, reason: 'subscribe_unavailable', statusCode: 503 };
         return { ok: true, subscribed: true };
       }
       return { ok: false, reason: 'invalid_subscribe_url', statusCode: 403 };
     }
     if (event.kind === 'ignored') return { ok: true, ignored: true, type: event.rawType };
 
+    return this.prisma.$transaction(
+      async (tx) => {
+        const scoped = Object.create(this) as EmailMarketingService;
+        Object.defineProperty(scoped, 'prisma', { value: webhookTransactionClient(tx) });
+        return scoped.applySesWebhook(event);
+      },
+      { timeout: 15_000 },
+    );
+  }
+
+  private async applySesWebhook(event: ParsedSesEvent) {
+    const candidates = await this.findRecipientsForSesEvent({
+      messageId: event.messageId,
+      recipientIds: event.recipientIds,
+      campaignIds: event.campaignIds,
+      emails: event.emails,
+    });
+    for (const id of candidates.map((r) => r.id).sort()) {
+      await this.prisma
+        .$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`email-recipient:${id}`}, 0))::text`;
+    }
     const recipients = await this.findRecipientsForSesEvent({
       messageId: event.messageId,
       recipientIds: event.recipientIds,

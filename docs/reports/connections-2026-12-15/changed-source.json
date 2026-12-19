@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-15",
+  "timezone": "Asia/Saigon",
+  "changed": [
+    {
+      "file": "apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts",
+      "before": "dd5553ef4d41dccee4bc879427bb18c7719238d594da0592308fc5ba2411e4dc",
+      "after": "dbeb3452b33fd496bd712127cd3802e0a3382ff97760078ad102bf1d38d02011"
+    },
+    {
+      "file": "apps/api/src/chatbot-cskh/chatbot-facebook-webhook.service.ts",
+      "before": "3bd29a1786df2350af60a325f21a0a0dccf1b9f2bde3322ed413fd38554caf80",
+      "after": "f170697f00e4884cbd114b83ec1b0d3e8246e02199d988e0a8213a298d84bd42"
+    },
+    {
+      "file": "apps/api/src/email-marketing/brevo-webhook.service.ts",
+      "before": "29962f34b911e45c77789db4564c01afca93c622b04ca8190300edf431ccf60f",
+      "after": "b2b5a855b227635e4c5255925890ca5d361bd5f8378eeb2dde3afdf94b10fb4b"
+    },
+    {
+      "file": "apps/api/src/email-marketing/email-marketing.service.ts",
+      "before": "fc662a57cc259f1fba462011ae534053bebbf4ad92b958fc6310f6fe2dc47633",
+      "after": "0243534d07e5003055d7c9decde7f5a54909aca7b4cd4a811fa8d3e003410c44"
+    },
+    {
+      "file": "apps/api/src/messaging/channel-connections.service.ts",
+      "before": "f783222ee5b39717c1dcdb517dc0135f3e67dbb335329adf2842fff63336721a",
+      "after": "b5a50d02904d9f1dbbefa30b0ad88feccf97951b3fc88124bab2ab39ce34b307"
+    },
+    {
+      "file": "apps/api/src/messaging/messaging-webhook-ingress.service.ts",
+      "before": "00adb19bb8ac206a03375df07186715444ef5e687478036d1e40e744fefca1bd",
+      "after": "bc030f8a8daa5e4e34fc5389e0ab1261cd83f734bef0d41164b7cbb52ce7ea67"
+    },
+    {
+      "file": "apps/api/src/messaging/messaging-webhook.controller.ts",
+      "before": "13d185d5a3d9763024388648b87e06882230f5d38d3b0942139257cbbdae04e7",
+      "after": "6dd323f995bb0f6c29f3bcbd72a04431f1ff9d80f13d99e93dd532301f00ada6"
+    },
+    {
+      "file": "apps/api/src/messaging/providers/messaging-provider.interface.ts",
+      "before": "89eeab9740af0dfd46cde5363f78d3087e115d9c65e620c44afbba16064a337a",
+      "after": "812f75bab2e78da8663b5b56806556fa09428084092f051e2d9f45f4cfaa132b"
+    },
+    {
+      "file": "apps/api/src/messaging/providers/messaging-provider.registry.ts",
+      "before": "1984b62345bfc6cfd18d774a4b3943a9b6921e680462f6f2ca7235f4e3cf7bad",
+      "after": "3b06cde088a0db6134e0b5525630be42eb78106b1ac415422d81f13d634b0b5f"
+    },
+    {
+      "file": "apps/worker/src/lib/messaging-campaign-eligibility.ts",
+      "before": "db8ee5d14896f21c77501b24dce5d43a89fd84bb688ee0c534c7fec55ae208e2",
+      "after": "fc8727f1d6bf153ea9d12bd4edc407b8162795730b08e0cf1c70ee8ff89b8029"
+    },
+    {
+      "file": "apps/worker/src/lib/messaging-campaign-helpers.ts",
+      "before": "bf091deb50f3a13f5ba1d941fef8acda207e4f972e23b30b34e532821fd5ab3c",
+      "after": "b5a3bb82ac0e2d6b37794c26293ccbbdc9546c74fef3d615141bbae320c3a45c"
+    },
+    {
+      "file": "apps/worker/src/lib/messaging-reply-handler.ts",
+      "before": "ef015b9d29c1106d1f3d4a9ad97ba26dcf1a3c2003fac1bc166eeb6feb7e16df",
+      "after": "48d5e8f83b0b1d06992e33b35fee7fcc1595a57135da37821f7ba74a1523b07b"
+    },
+    {
+      "file": "apps/worker/src/lib/zalo-token-refresh.ts",
+      "before": "eda2eac7c35e85b66177058e8d2113cae2b755f5ef444d3968891e71e2bd6de2",
+      "after": "357946e4958b75c3ea5ad831417f3d37c0131cd6a10b0e04ed3e8630c6d13a43"
+    },
+    {
+      "file": "apps/worker/src/processors/email-campaign-send.ts",
+      "before": "bcf48212f9ee69d021946dea266899239e2267f096c8b007cabd0d9210534f0d",
+      "after": "28a73eaf322f4f13a61df1eca3970e9a6c83adf4bd1f7d48d801265ec9b7606a"
+    },
+    {
+      "file": "apps/worker/src/processors/messaging-send.ts",
+      "before": "bddfb2cfb89950f8edfe99949ce5c851d2bc6cb71ede40537879b7928e2ee538",
+      "after": "14e3d85e464ded9d5c6c5510532e7f36c4067db9455c127d2fe599b3104dab8e"
+    },
+    {
+      "file": "apps/worker/src/processors/messaging-webhook.ts",
+      "before": "f00b9d7830280f0c44c918a9989e7aa53efa60eb8f299a61f197077816f44565",
+      "after": "a9c008d4eee376a75c1f6782b8edfc5239618fd04fae960b05e859072558fa9d"
+    },
+    {
+      "file": "packages/shared/src/email-providers/brevo.ts",
+      "before": "7ab71464ae2d2ae7a11c0a78e81ef031192f7816248a5cc31e36acd5c35dd5b1",
+      "after": "c02f802976b3f5386033c9b38a570c8661250c975aba389fed5dbeb7116b6108"
+    },
+    {
+      "file": "packages/shared/src/email-providers/ses.ts",
+      "before": "22de4cb0c69fa07d05b3683f1874c8161315f063565c12a7fe14fddfed6f770c",
+      "after": "e4be574cbc1639d8988ba8bf8b3cfc3d5b1441753013f0ce9628e13df2058106"
+    },
+    {
+      "file": "packages/shared/src/email-providers/smtp.ts",
+      "before": "fc2c82bfe53876785c6cbd7562a4418969eaa7183af906067a690783c7813aa1",
+      "after": "082c24e71cee80be059dbc172f419cbefe735da14f269d123774b3954e19a720"
+    },
+    {
+      "file": "packages/shared/src/messaging-send-http.ts",
+      "before": "7a766053122f28c99c52726a7c175ea3c725b89d48deb71817f2087f94e03246",
+      "after": "cf5853a1404ad26163fabad2881c3ff905ccb3fdd84aa846f08fde52f8a035f2"
+    },
+    {
+      "file": "packages/shared/src/messaging-webhook-normalize.ts",
+      "before": "9a5e1008c6fd1102ac7f0f46b51b05cfc66f00ddf46a8cbd5fb4d233ccb9a303",
+      "after": "b595afcc92903565ba181aff5ea60717a83552792ea0e3c9e01d97ef4991dd18"
+    },
+    {
+      "file": "packages/shared/src/zalo-api.ts",
+      "before": "f0125efaa1189251cbb716f5403b3c12e3e3d4aa661a13a2adf6436d7c934503",
+      "after": "03abf101086a6c91a73dacdd37f876135679e9b5008e5b7aca8fe21924d99df8"
+    }
+  ],
+  "added": [
+    {
+      "file": "apps/api/src/email-marketing/webhook-transaction.ts",
+      "after": "d220c51cf58fab281a9614c05a0edaace14059d53482cb71bfae65f676225ecf"
+    },
+    {
+      "file": "apps/api/src/messaging/providers/connection-validation.ts",
+      "after": "35dc304ee67d7e7216d0f393d162ebb305f8e889603cb496822950d0e2188510"
+    },
+    {
+      "file": "packages/shared/src/provider-request.ts",
+      "after": "431357b246ba4226c16b7f0bbdb47a3818920dc93c02bd8549cce1ce640d3cbe"
+    }
+  ],
+  "webFiles": 760,
+  "webUnchanged": true,
+  "databaseSchemaAndMigrationsUnchanged": true,
+  "runs": [
+    {
+      "id": "2b3d3916ce10",
+      "suite": "connections-health",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 16
+    },
+    {
+      "id": "7c4f07470f2c",
+      "suite": "connections-webhook",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 22
+    },
+    {
+      "id": "a4599b6489a0",
+      "suite": "connections-send",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 29
+    },
+    {
+      "id": "e6412953a5f7",
+      "suite": "performance-final",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 24
+    }
+  ]
+}

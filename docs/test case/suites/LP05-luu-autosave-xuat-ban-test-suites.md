@@ -1,6 +1,6 @@
 # LP05: Lưu, autosave, lịch sử, khôi phục, xuất bản - Test suites
 
-Cập nhật: 11/11/2026. Trạng thái thực thi của mọi case: **Chưa chạy**. Tài liệu chỉ mô tả kiểm thử, không sửa code sản phẩm.
+Cập nhật: 17/12/2026 (bổ sung đối chiếu code ngày 17/12/2026; phần lớn case nền giữ từ 11/11/2026). Trạng thái thực thi của mọi case: **Chưa chạy**. Tài liệu chỉ mô tả kiểm thử, không sửa code sản phẩm.
 
 Flow gốc: [../flows/LP05-luu-autosave-xuat-ban.md](../flows/LP05-luu-autosave-xuat-ban.md). Mức ưu tiên flow: P0. Route giao diện: `/landing-pages/builder/[id]`. Mẫu trình bày: [F01-dang-ky-test-suites.md](F01-dang-ky-test-suites.md). Mục lục: [LP-README.md](LP-README.md).
 
@@ -20,7 +20,7 @@ Flow gốc: [../flows/LP05-luu-autosave-xuat-ban.md](../flows/LP05-luu-autosave-
 | LP05-F2 | Lịch sử phiên bản **không** có một mục cho mỗi lần autosave. Phiên bản chỉ được tạo khi: xuất bản (`Publish vN`), khôi phục (`before-restore-vN\|from=M`), áp Page Doctor (`page-doctor-before-apply`), khôi phục bản nháp cục bộ (`before-local-recovery`). Danh sách trả tối đa 50 bản, mới nhất trước. | apps/api/src/landing-pages/landing-pages.service.ts hàm `listPageVersions`, `publish`, `restorePageVersion`, `recoverDraft`, `applyPageDoctor` | Cần xác nhận người dùng không kỳ vọng thấy từng lần lưu trong lịch sử. | LP05-S07-TC001, LP05-S07-TC002 |
 | LP05-F3 | Một số thao tác ghi thẳng `draftSpec` mà **không tăng `clientRevision`**: `PATCH /landing-pages/:id` (có `draftSpec`), `apply-business-profile`, `page-doctor/apply`, `generate` có `landingPageId`. Một tab builder đang mở với cùng revision vẫn được autosave chấp nhận và có thể ghi đè các thay đổi này không báo xung đột. | apps/api/src/landing-pages/landing-pages.service.ts hàm `update`, `applyBusinessProfileToPage`, `applyPageDoctor`, `generateAi` (không gọi `decideLandingPageAutosave`) | Cần xác nhận hành vi mong muốn và xem builder có tự tải lại sau các thao tác này không. | LP05-S03-TC006 |
 | LP05-F4 | Hủy xuất bản chỉ đổi `status` về `DRAFT`. `publishedSpec` vẫn còn trong database. Trang công khai trả 404 vì truy vấn lọc `status = PUBLISHED`. | apps/api/src/landing-pages/landing-pages.service.ts hàm `unpublish`, `getPublicBySlug` | Khớp mong đợi "ngừng hiển thị". Cần xác nhận việc giữ lại `publishedSpec` là chủ ý (để xuất bản lại nhanh). | LP05-S06-TC001, LP05-S06-TC004 |
-| LP05-F5 | Làm mới cache trang công khai do **trình duyệt** gọi `POST /api/landing-pages/revalidate` sau khi xuất bản hoặc gỡ xuất bản từ giao diện. Route này không yêu cầu đăng nhập. Xuất bản/gỡ qua API trực tiếp không làm mới cache, trang công khai (ISR) có thể cũ tới 60 giây. | `apps/web/src/app/api/landing-pages/revalidate/route.ts`; `apps/web/src/app/p/[slug]/page.tsx` (`revalidate = 60`) | Cần xác nhận mức chậm 60 giây khi gọi API trực tiếp là chấp nhận được. Cần đánh giá route revalidate mở không cần xác thực. | LP05-S06-TC002, LP05-S06-TC003, LP05-S06-TC006 |
+| LP05-F5 | **[ĐÃ SỬA TRONG CODE 17/12]** Trước 11/11 route `POST /api/landing-pages/revalidate` không yêu cầu xác thực. Hiện tại `revalidate/route.ts` bắt buộc `Authorization: Bearer <LANDING_PAGE_REVALIDATE_SECRET \| LP_REVALIDATE_SECRET>` (401/503), kiểm `UUID_RE` cho `organizationId`/`pageId` và `SLUG_RE` cho `slug`, đồng thời backend `LandingPagePublicCacheService` tự gọi refresh tối đa 3 lần khi `publish`/`unpublish`/`archive`/`delete`/`bulkDelete` và cấp `cacheRetryToken` có chữ ký khi xóa trang. | `apps/web/src/app/api/landing-pages/revalidate/route.ts`; `apps/api/src/landing-pages/landing-page-public-cache.service.ts`; `apps/api/src/landing-pages/landing-pages.service.ts` | Cần đảm bảo biến môi trường `LANDING_PAGE_REVALIDATE_SECRET` (hoặc `LP_REVALIDATE_SECRET`) và `WEB_URL` được cấu hình đồng bộ giữa API và Web; nếu thiếu thì trang công khai vẫn có thể chậm tối đa 60 giây (`revalidate = 60`). | LP05-S06-TC002, LP05-S06-TC003, LP05-S06-TC006, LP05-S06-TC008, LP05-S06-TC009 |
 | LP05-F6 | Xuất bản truyền `clientRevision`: nếu server lớn hơn giá trị client thì 409 `STALE_REVISION`; nếu nhỏ hơn thì 409 `REVISION_NOT_SAVED`. Nếu client không gửi `clientRevision` thì bỏ qua kiểm tra (gọi API "mù" được phép). | apps/api/src/landing-pages/landing-page-revision.ts hàm `publishRevisionAllowed` | Cần xác nhận có muốn bắt buộc `clientRevision` ở API công khai hay không. | LP05-S05-TC004, LP05-S05-TC005, LP05-S05-TC006 |
 
 ## Quy ước chung
@@ -41,11 +41,11 @@ Flow gốc: [../flows/LP05-luu-autosave-xuat-ban.md](../flows/LP05-luu-autosave-
 | LP05-S02 | Autosave phía builder | 10 |
 | LP05-S03 | Xung đột khi sửa ở nhiều tab hoặc nhiều người | 7 |
 | LP05-S04 | Mất mạng và khôi phục bản nháp cục bộ | 8 |
-| LP05-S05 | Xuất bản | 15 |
-| LP05-S06 | Hủy xuất bản và cache trang công khai | 7 |
+| LP05-S05 | Xuất bản | 17 |
+| LP05-S06 | Hủy xuất bản và cache trang công khai | 9 |
 | LP05-S07 | Lịch sử phiên bản và khôi phục | 11 |
 | LP05-S08 | Quyền, tổ chức và trạng thái trang | 6 |
-| | **Tổng** | **77** |
+| | **Tổng** | **81** |
 
 ## LP05-S01. Autosave API: quyết định theo revision
 
@@ -144,6 +144,8 @@ Flow gốc: [../flows/LP05-luu-autosave-xuat-ban.md](../flows/LP05-luu-autosave-
 | LP05-S05-TC013 | Xuất bản trang đã lưu trữ | P1 | Trang ARCHIVED. | 1. `POST /publish`. | 400 "Trang đã archive — duplicate để chỉnh sửa". | Chưa có | Chưa chạy |
 | LP05-S05-TC014 | Xuất bản trang tạm sửa mẫu (LP09) | P0 | Một trang workbench `tpl-edit-<slug>` của SUPER_ADMIN. | 1. `POST /landing-pages/<id>/publish`. | 400 "Đây là phiên sửa mẫu gốc. Dùng "Lưu vào mẫu" hoặc "Lưu & xuất bản mẫu".". Tham chiếu LP09. | Chưa có | Chưa chạy |
 | LP05-S05-TC015 | Lỗi xuất bản giữ nguyên bản công khai | P1 | Trang PUBLISHED. Giả lập `/publish` lỗi 500. | 1. Bấm Xuất bản. | Hiện "Publish thất bại — bản công khai chưa đổi" hoặc thông báo từ server. Trang công khai vẫn là bản cũ. | Chưa có | Chưa chạy |
+| LP05-S05-TC016 | Xuất bản chọn subdomain nền tảng và quay lại path | P0 | Cờ `LANDING_PAGE_PLATFORM_SUBDOMAINS_ENABLED=true`. ORG-A-OWNER. Trang T đã lưu revision R. | 1. `POST /landing-pages/<T>/publish` với `publicationTarget: "subdomain"`, `subdomainSlug: "spa-dep-2026"`.<br>2. Gửi tiếp với `subdomainSlug` không kèm `publicationTarget: "subdomain"`.<br>3. Publish lại với `publicationTarget: "path"`. | Bước 1: thành công, tạo binding `spa-dep-2026.aibeego.com`, trả `publicUrl` và `platformSubdomain`. Bước 2: trả 400 "Hãy chọn xuất bản bằng subdomain khi nhập tên miền.". Bước 3: giải phóng binding cũ (`platformSubdomain: null`). | Chưa có | Chưa chạy |
+| LP05-S05-TC017 | Xuất bản kiểm tra hạn mức số trang của gói cước | P1 | Tổ chức A đang ở trần `landingPages` theo gói (`assertPlanResource`). | 1. Tạo thêm trang nháp mới và gọi `POST /landing-pages/<id>/publish`. | Trang chưa xuất bản bị chặn theo hạn mức gói (`assertPlanResource`); trang đang `PUBLISHED` xuất bản cập nhật lại vẫn được phép. | Chưa có | Chưa chạy |
 
 ## LP05-S06. Hủy xuất bản và cache trang công khai
 
@@ -158,8 +160,10 @@ Flow gốc: [../flows/LP05-luu-autosave-xuat-ban.md](../flows/LP05-luu-autosave-
 | LP05-S06-TC003 | Cache công khai sau khi gỡ qua API (LP05-F5) | P1 | Trang PUBLISHED, đã mở `/p/<slug>` (có cache). | 1. Gỡ xuất bản bằng API (không qua giao diện).<br>2. Mở lại `/p/<slug>` trong vòng 60 giây rồi sau 70 giây. | Ghi lại: trong 60 giây có thể vẫn thấy bản cũ; sau đó 404. Cần xác nhận mức chấp nhận. | Chưa có | Chưa chạy |
 | LP05-S06-TC004 | Gỡ xuất bản một trang chưa xuất bản | P1 | Trang DRAFT. | 1. `POST /unpublish`. | 400 "Trang chưa published". | Chưa có | Chưa chạy |
 | LP05-S06-TC005 | Gỡ xuất bản trang đã lưu trữ | P2 | Trang ARCHIVED. | 1. `POST /unpublish`. | 400 "Trang chưa published" (vì trạng thái không phải PUBLISHED). | Chưa có | Chưa chạy |
-| LP05-S06-TC006 | Làm mới cache với slug sai | P2 | Không cần đăng nhập. | 1. `POST /api/landing-pages/revalidate` body `{"slug":"../x"}`.<br>2. Gửi `{"slug":""}`.<br>3. Gửi body không phải JSON. | Cả ba trả 400 `{ok:false}`. Slug hợp lệ (`^[a-z0-9][a-z0-9-]{0,79}$`, không phân biệt hoa thường) trả `{ok:true, slug}`. | Chưa có | Chưa chạy |
+| LP05-S06-TC006 | Làm mới cache với scope sai hoặc thiếu Bearer (LP05-F5) | P2 | Có hoặc không cấu hình `LANDING_PAGE_REVALIDATE_SECRET`. | 1. `POST /api/landing-pages/revalidate` không có `Authorization: Bearer ...`.<br>2. Có Bearer đúng nhưng body `{"organizationId":"bad","pageId":"bad","slug":"../x"}` hoặc body không phải JSON. | Thiếu/sai Bearer trả 401 `unauthorized` (hoặc 503 `not_configured` nếu server chưa đặt secret). Scope sai UUID/slug hoặc JSON hỏng trả 400. Chỉ khi Bearer đúng và UUID/slug hợp lệ mới trả 200 `{ok:true, tags}`. | Chưa có | Chưa chạy |
 | LP05-S06-TC007 | Xuất bản lại sau khi gỡ | P1 | Trang vừa được gỡ. | 1. Xuất bản lại.<br>2. Mở `/p/<slug>`. | Trang công khai trở lại với nội dung bản nháp hiện tại. Có thêm phiên bản `Publish`. | Chưa có | Chưa chạy |
+| LP05-S06-TC008 | Xóa trang đã xuất bản cấp cacheRetryToken theo tổ chức | P0 | Trang PUBLISHED của ORG-A. Có token ORG-A-OWNER và ORG-B-OWNER. | 1. ORG-A gọi `DELETE /landing-pages/<id>` và lưu `cacheRetryToken`.<br>2. ORG-B gọi `POST /landing-pages/actions/retry-public-cache` với token đó.<br>3. ORG-A gọi lại với token đó và với token bị sửa. | `DELETE` trả `cacheRetryToken` và `publicCacheRefresh`. ORG-B gọi bị chặn 403 "Token không thuộc tổ chức hiện tại". Token bị sửa trả 400. ORG-A dùng token hợp lệ thực hiện làm mới cache đúng scope. | Chưa có | Chưa chạy |
+| LP05-S06-TC009 | Xóa hàng loạt trang đang xuất bản trả danh sách cacheRetryToken | P0 | 2 trang PUBLISHED và 1 trang DRAFT của ORG-A. | 1. Gọi `POST /landing-pages/bulk-delete` với 3 ID trên. | Xóa đủ 3 trang (`deletedCount: 3`); `publicCacheRefreshes` chỉ gồm 2 phần tử của 2 trang từng `PUBLISHED`, mỗi mục có `cacheRetryToken` riêng. | Chưa có | Chưa chạy |
 
 ## LP05-S07. Lịch sử phiên bản và khôi phục
 

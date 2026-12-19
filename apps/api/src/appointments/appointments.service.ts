@@ -1,11 +1,14 @@
-import { PlanPolicy } from '@marketingspa/database';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
   AppointmentStatus,
   AutomationLogStatus,
   AutomationTriggerType,
   LeadPipelineStatus,
+  PlanPolicy,
   Prisma,
+  createOrReuseCustomerSsot,
+  enqueueCustomerOutboxEvent,
+  resolveCustomerIdentityContract,
 } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -27,6 +30,7 @@ import { buildPaginatedResult, getPaginationParams } from '../common/utils/pagin
 import { resolveCalendarRange } from '../common/utils/date-range.util';
 import { EventsGateway } from '../events/events.gateway';
 import { assertAppointmentTransition } from '../common/utils/status-transitions.util';
+import { QuoteFollowUpService } from '../automation/quote-followup.service';
 
 @Injectable()
 export class AppointmentsService {
@@ -39,6 +43,7 @@ export class AppointmentsService {
     private readonly conflicts: AppointmentConflictService,
     private readonly automation: AutomationEngineService,
     private readonly pipeline: PipelineService,
+    @Optional() private readonly quoteFollowUp?: QuoteFollowUpService,
   ) {}
 
   listServices(organizationId: string) {
@@ -117,47 +122,47 @@ export class AppointmentsService {
       if (lead?.customerId) {
         customerId = lead.customerId;
       } else if (lead) {
-        const phone = lead.phone?.trim() || null;
-        const email = lead.email?.trim() || null;
-        let customer =
-          (phone
-            ? await this.prisma.customer.findFirst({
-                where: { organizationId, phone, isActive: true },
-              })
-            : null) ??
-          (email
-            ? await this.prisma.customer.findFirst({
-                where: {
-                  organizationId,
-                  email: { equals: email, mode: 'insensitive' },
-                  isActive: true,
-                },
-              })
-            : null);
-        if (!customer) {
-          customer = await new PlanPolicy(this.prisma).resource(
-            organizationId,
-            'customers',
-            (tx) => tx.customer.count({ where: { organizationId, isActive: true } }),
-            (tx) =>
-              tx.customer.create({
-                data: {
-                  organizationId,
-                  branchId: dto.branchId ?? lead.branchId,
-                  name: lead.name,
-                  phone: phone ?? undefined,
-                  email: email ?? undefined,
-                  leadSourceId: lead.leadSourceId,
-                  source: 'appointment_from_lead',
-                },
-              }),
-          );
-        }
-        await this.prisma.lead.update({
-          where: { id: lead.id },
-          data: { customerId: customer.id },
+        const contract = await resolveCustomerIdentityContract(this.prisma, {
+          organizationId,
+          phone: lead.phone,
+          email: lead.email,
+          name: lead.name,
         });
-        customerId = customer.id;
+        if (contract.status === 'MATCHED' && contract.customerId) {
+          customerId = contract.customerId;
+          await this.prisma.lead.update({
+            where: { id: lead.id },
+            data: { customerId },
+          });
+        } else if (contract.status === 'UNRESOLVED') {
+          const created = await this.prisma.$transaction(async (tx) => {
+            const res = await createOrReuseCustomerSsot(tx, {
+              organizationId,
+              branchId: dto.branchId ?? lead.branchId,
+              name: lead.name,
+              phone: lead.phone,
+              email: lead.email,
+              leadSourceId: lead.leadSourceId,
+              source: 'appointment_from_lead',
+            });
+            if (res.outcome === 'created') {
+              await enqueueCustomerOutboxEvent(tx, {
+                organizationId,
+                customerId: res.customer.id,
+                eventType: 'CUSTOMER_CREATED',
+                idempotencyKey: `CUSTOMER_CREATED:${res.customer.id}`,
+                payload: { source: 'appointment_from_lead', leadId: lead.id },
+              });
+            }
+            return res.customer;
+          });
+          await this.prisma.lead.update({
+            where: { id: lead.id },
+            data: { customerId: created.id },
+          });
+          customerId = created.id;
+        }
+        // AMBIGUOUS / CONFLICT / MISSING_IDENTITY: giữ customerId chưa gắn, không tự gộp sai
       }
     }
 
@@ -237,6 +242,16 @@ export class AppointmentsService {
       appointmentId: appt.id,
       dedupeKey: `APPOINTMENT_CREATED:${appt.id}`,
     });
+
+    void this.quoteFollowUp
+      ?.cancelPendingForStopCondition({
+        organizationId,
+        customerId: appt.customerId,
+        leadId: appt.leadId,
+        reason: 'CUSTOMER_PURCHASED',
+        detail: `appointment:${appt.id}`,
+      })
+      .catch(() => undefined);
 
     return appt;
   }
@@ -464,7 +479,7 @@ export class AppointmentsService {
     const channel = flow.channel ?? flow.messageTemplate?.channel;
     const bodyTemplate =
       flow.messageTemplate?.body ??
-      'Xin chào {{customer_name}}, spa nhắc lịch hẹn {{appointment_time}} tại {{branch_name}}.';
+      'Xin chào {{customer_name}}, {{branch_name}} nhắc lịch hẹn {{appointment_time}}.';
     const renderedContent = renderTemplate(bodyTemplate, {
       customer_name: appt.customer?.name ?? appt.lead?.name ?? 'Quý khách',
       appointment_time: scheduledAt.toLocaleString('vi-VN'),

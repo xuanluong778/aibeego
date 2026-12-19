@@ -246,11 +246,11 @@ export function placeVerticalToolbar(input: {
 
 /**
  * Deterministic toolbar placement near the TOP-RIGHT corner of the visible target.
- * Candidate order (first that fits the visible bounds AND avoids other boxes wins):
+ * Candidate order (first that fits the visible bounds AND avoids sibling boxes wins):
  *   right of the dock box's top edge, above its top-right, left, below its bottom-right.
- * The dock box is the target's own padded shell when there is one (its edge is where the frame is
- * drawn), then boxes that CONTAIN the target (a text inside a card docks to the card), so the bar
- * never covers another box or the target's own resize handles.
+ * The dock box is the target's own tight padded shell (<= 32px) when there is one, otherwise the
+ * target itself. Large ancestor containers (`box lớn`) never push the toolbar to their own outer
+ * border and never block empty container space beside the selected element.
  * Last resort: inside the target's top-right corner. Never a "free lane" elsewhere.
  * Returns null when the target is entirely outside `bounds` (toolbar must hide).
  */
@@ -296,8 +296,9 @@ export function placeToolbarTopRight(input: {
     .sort((p, q) => p.width * p.height - q.width * q.height);
   const own = containing.find((o) => inset(o, anchor) <= 32) || null;
   const dock = own || anchor;
-  const others = own ? others0.filter((o) => o !== own) : others0;
-  const hosts = containing.filter((o) => o !== own);
+  // Never treat enclosing containers (e.g. a wide card around text) or descendants inside `anchor`
+  // as obstacles, and never jump out to an enclosing `box lớn` host border away from `anchor`.
+  const others = others0.filter((o) => !contains(o, anchor) && !contains(anchor, o));
   const fits = (x: number, y: number) =>
     x >= bounds.left - 0.5 &&
     x + w <= bRight + 0.5 &&
@@ -317,9 +318,7 @@ export function placeToolbarTopRight(input: {
       { left: clampLeft(eR - w), top: v.top + v.height + gap, side: 'bottom' as const },
     ];
   };
-  for (const r of [dock, ...hosts]) {
-    for (const c of ladder(r)) if (fits(c.left, c.top)) return c;
-  }
+  for (const c of ladder(dock)) if (fits(c.left, c.top)) return c;
   // Nothing free: keep it glued to the corner of the visible target (may overlay content).
   return {
     left: clampLeft(visible.left + visible.width - w),
@@ -347,6 +346,55 @@ export function readDropObstacles(root: HTMLElement): DropRect[] {
     .filter((n) => !n.closest('[data-lp-transform-chrome],[data-lp-sidebar-drop-indicator]'))
     .map((n) => rect(n.getBoundingClientRect()))
     .filter((r) => r.width > 1 && r.height > 1);
+}
+
+/** Obstacles relevant to the vertical toolbar: omits ancestors/descendants and, for inner elements, empty card wrappers & strictly-above/below sibling cards. */
+export function readToolbarObstacles(
+  root: HTMLElement,
+  anchor: HTMLElement,
+  opts?: { isInnerTarget?: boolean; members?: HTMLElement[] },
+): DropRect[] {
+  const members = opts?.members || [];
+  const isInnerTarget = opts?.isInnerTarget === true;
+  const primaryNode = members[0] || anchor;
+  const ownerCard = isInnerTarget
+    ? primaryNode.closest<HTMLElement>('[data-lp-item-id]') ||
+      primaryNode.closest<HTMLElement>('[data-lp-card-item]')
+    : null;
+  const ownerCardRect = ownerCard ? rect(ownerCard.getBoundingClientRect()) : null;
+  const selector = isInnerTarget
+    ? '[data-lp-inline-wrap],[data-lp-free-child],[data-lp-box-block],[data-lp-content-image],[data-lp-element-kind="image"],[data-lp-button-block],[data-lp-form-card]'
+    : '[data-lp-item-id],[data-lp-item-id] > *,[data-lp-section-element],[data-lp-free-child],[data-lp-box-block]';
+  const out: DropRect[] = [];
+  for (const n of Array.from(root.querySelectorAll<HTMLElement>(selector))) {
+    if (n.closest('[data-lp-transform-chrome],[data-lp-sidebar-drop-indicator]')) continue;
+    if (n === anchor || anchor.contains(n) || n.contains(anchor)) continue;
+    if (members.some((m) => n === m || n.contains(m) || m.contains(n))) continue;
+    if (
+      isInnerTarget &&
+      n.matches(
+        '[data-lp-item-id],[data-lp-card-item],[data-lp-section-element],[data-lp-element-kind="box"]',
+      ) &&
+      n.querySelector('[data-lp-inline-field],[data-lp-content-image],[data-lp-button-block]')
+    ) {
+      continue;
+    }
+    if (ownerCard && ownerCardRect) {
+      const nCard =
+        n.closest<HTMLElement>('[data-lp-item-id]') ||
+        n.closest<HTMLElement>('[data-lp-card-item]');
+      if (nCard && nCard !== ownerCard) {
+        const nc = rect(nCard.getBoundingClientRect());
+        const strictlyAboveOrBelow =
+          nc.top + nc.height <= ownerCardRect.top + 4 ||
+          nc.top >= ownerCardRect.top + ownerCardRect.height - 4;
+        if (strictlyAboveOrBelow) continue;
+      }
+    }
+    const r = rect(n.getBoundingClientRect());
+    if (r.width > 1 && r.height > 1) out.push(r);
+  }
+  return out;
 }
 
 /** Reserve the indicator only in an empty lane; the same target drives the drop. */

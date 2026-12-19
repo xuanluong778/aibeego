@@ -106,6 +106,8 @@ export async function processCustomerOutboxEvent(prisma: OutboxClient, outboxId:
     const result = await prisma.$transaction(
       async (tx) => {
         const projected = await projectCustomer360Event(tx, {
+          outboxId: event.id,
+          eventCreatedAt: event.createdAt,
           eventType: event.eventType,
           organizationId: event.organizationId,
           customerId: event.customerId,

@@ -61,7 +61,16 @@ export class MarketingAutopilotAutofillService {
         select: { id: true, name: true, price: true, category: true },
         take: 50,
       }),
-      Promise.resolve([] as Array<{ id: string; name: string }>),
+      this.safe(
+        () =>
+          this.prisma.emailSegment.findMany({
+            where: { organizationId },
+            orderBy: { updatedAt: 'desc' },
+            select: { id: true, name: true },
+            take: 20,
+          }),
+        [] as Array<{ id: string; name: string }>,
+      ),
       this.prisma.leadSavedView.findMany({
         where: { organizationId },
         orderBy: { updatedAt: 'desc' },
@@ -174,10 +183,11 @@ export class MarketingAutopilotAutofillService {
       monthlyBudget: budget.amount,
       budgetPresetId: budget.presetId,
       goals,
-      primaryGoal: labels.join(' · ') || 'Tăng Booking',
+      primaryGoal: labels.join(' · '),
     };
 
     const questions: string[] = [];
+    if (!goals.length) questions.push('Chọn mục tiêu');
     if (product.confidence === 'INSUFFICIENT_DATA') questions.push('Chọn sản phẩm');
     if (customer.confidence === 'INSUFFICIENT_DATA') questions.push('Chọn khách hàng');
     if (area.confidence === 'INSUFFICIENT_DATA') questions.push('Chọn khu vực');
@@ -233,9 +243,9 @@ export class MarketingAutopilotAutofillService {
         ),
         goals: this.field(
           labels.join(' · '),
-          'user.intent+context',
+          goals.length ? 'user.intent+context' : 'context-v2',
           `goals=${goals.join(',')}`,
-          'HIGH',
+          goals.length ? 'HIGH' : 'INSUFFICIENT_DATA',
           labels.slice(0, 2).join(' + ') || null,
         ),
       },
@@ -289,8 +299,11 @@ export class MarketingAutopilotAutofillService {
     if ((snapshot.metrics.leads.hot ?? 0) > 0) {
       return ['tang-booking'];
     }
+    if ((snapshot.metrics.bookings.total ?? 0) > 0) {
+      return ['tang-booking'];
+    }
     if (totalLeads === 0) {
-      return ['tang-lead', 'nhan-dien'];
+      return [];
     }
     return ['tang-booking'];
   }
@@ -490,21 +503,22 @@ export class MarketingAutopilotAutofillService {
     }
 
     return {
-      amount: 10_000_000,
-      presetId: '10tr',
-      source: 'autofill.default',
-      evidence:
-        'ads.spend=null cpl=null productPrice=0 — không bịa CPL, dùng preset thận trọng 10tr',
+      amount: 0,
+      presetId: '',
+      source: 'autofill.insufficient',
+      evidence: 'ads.spend=null cpl=null productPrice=0 — chưa có dữ liệu doanh nghiệp để gợi ý ngân sách',
       confidence: 'INSUFFICIENT_DATA' as const,
     };
   }
 
   private buildProjectName(goalLabelsList: string[], productName: string): string {
+    const cleanProduct = productName.trim();
+    if (!cleanProduct) return '';
     const now = new Date();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const year = now.getFullYear();
     const goalPart = (goalLabelsList.slice(0, 2).join(' + ') || 'Autopilot').slice(0, 40);
-    const productPart = (productName || 'Dịch vụ').slice(0, 40);
+    const productPart = cleanProduct.slice(0, 40);
     return `${goalPart} · ${productPart} · ${month}/${year}`;
   }
 

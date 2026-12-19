@@ -1,0 +1,56 @@
+[
+  {
+    "path": "apps/api/src/ai-ads-manager/ai-ads-manager.service.ts",
+    "before": "0900a11ff34449dfb8ff01962b426d429f6409a7cfaba194c0ffa37fd4b8651a",
+    "after": "6aa097c986421b241a14f01463051c911d8bc4c98432cdc9d34eeee4b03493a7",
+    "hunks": 3
+  },
+  {
+    "path": "apps/api/src/auto-post/auto-post.service.ts",
+    "before": "57eeaf18202b8e8222c4fca5b2033861099fa1e1525524a12bf9c1d95cf8db80",
+    "after": "a1fafb85cdf112a3754a77fca44cc8a764a761576f755655439aa05b72b49e5d",
+    "hunks": 2
+  },
+  {
+    "path": "apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-execution-engine.service.ts",
+    "before": "5885a4a780b169f0374c6ea2075afa69cc302706a0e565ae0cc756bf4fb5e420",
+    "after": "205bd911094d4421d570f00169d8b35aad8e982b4c5c97d7fb35894f8c0c9b11",
+    "hunks": 15
+  },
+  {
+    "path": "apps/api/src/marketing-autopilot/orchestrator/marketing-mission-orchestrator.service.ts",
+    "before": "276869418da4f31b517e367368231db79e0bc02ce5d9ac1d79c08e954bf859e3",
+    "after": "632b549b535d902b02d3e17a7efef350528c9db13e6571061c7ba3765f0cf1fa",
+    "hunks": 5
+  },
+  {
+    "path": "apps/worker/src/processors/auto-post.ts",
+    "before": "483a833f2ef12e9017bfbf0aaf412c65016b3fa9a9d74a50009091128c5315b6",
+    "after": "be8c9122254cd8522c0d9f1595906fcf7d78e1dd48d17da51ae9242548634613",
+    "hunks": 2
+  },
+  {
+    "path": "apps/worker/src/processors/email-campaign-send.ts",
+    "before": "af7387869f5fadc6098a5c83a2c1c1ec96d565f58c803fc5dbd037a00c82932f",
+    "after": "bcf48212f9ee69d021946dea266899239e2267f096c8b007cabd0d9210534f0d",
+    "hunks": 9
+  },
+  {
+    "path": "apps/worker/src/processors/messaging-send.ts",
+    "before": "3650167d4f1aefd523588e2e2ccdf08e7ed5073739c08b2b638f602861b11149",
+    "after": "bddfb2cfb89950f8edfe99949ce5c851d2bc6cb71ede40537879b7928e2ee538",
+    "hunks": 4
+  },
+  {
+    "path": "apps/api/src/marketing-autopilot/compat/domain-stubs.ts",
+    "before": "6c4c92caa6dd23bafbe61ef575bc087cf890c6c24211aa3b012dd9458b1770b3",
+    "after": "487829e67301718b800dc9b88e35038de29369615a6e924247c9b4c3934480fb",
+    "note": "pre-existing tracked source was clean; live capability flags added"
+  },
+  {
+    "path": "apps/api/src/marketing-autopilot/orchestrator/execution-outcome.ts",
+    "before": null,
+    "after": "0c2f559e72460f735d50f7203fe9645fcd8e0a63e2ad9fdd2b33967ede46877c",
+    "note": "new helper"
+  }
+]

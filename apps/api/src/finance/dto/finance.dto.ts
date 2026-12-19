@@ -1,7 +1,9 @@
 import {
   IsArray,
+  IsBoolean,
   IsDateString,
   IsEnum,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
@@ -180,4 +182,84 @@ export class DashboardQueryDto {
   @IsOptional()
   @IsUUID()
   branchId?: string;
+}
+
+export class NormalizeTransactionEventsDto {
+  @IsIn(['FINANCE_ORDER', 'SALES_ORDER', 'PLATFORM_PAYMENT_ORDER', 'PLATFORM_CREDIT_TX'])
+  sourceModel!: 'FINANCE_ORDER' | 'SALES_ORDER' | 'PLATFORM_PAYMENT_ORDER' | 'PLATFORM_CREDIT_TX';
+
+  @IsUUID()
+  entityId!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  persist?: boolean;
+}
+
+export class TransactionEventsQueryDto {
+  @IsOptional()
+  @IsIn(['CUSTOMER_COMMERCE', 'PLATFORM_BILLING'])
+  domain?: 'CUSTOMER_COMMERCE' | 'PLATFORM_BILLING';
+
+  @IsOptional()
+  @IsBoolean()
+  includePlatformBilling?: boolean;
+
+  @IsOptional()
+  @IsUUID()
+  customerId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  leadId?: string;
+
+  @IsOptional()
+  @IsString()
+  eventType?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isCod?: boolean;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  limit?: number;
+}
+
+export class MetricsContractQueryDto {
+  @IsOptional()
+  @IsIn(['today', '7d', '30d', 'month', 'year', 'custom'])
+  preset?: string;
+
+  @IsOptional()
+  @IsString()
+  from?: string;
+
+  @IsOptional()
+  @IsString()
+  to?: string;
+
+  @IsOptional()
+  @IsString()
+  timeZone?: string;
+
+  @IsOptional()
+  take?: unknown;
+
+  @IsOptional()
+  skip?: unknown;
+
+  @IsOptional()
+  page?: unknown;
+
+  @IsOptional()
+  pageSize?: unknown;
+
+  @IsOptional()
+  limit?: unknown;
+
+  @IsOptional()
+  slice?: unknown;
 }

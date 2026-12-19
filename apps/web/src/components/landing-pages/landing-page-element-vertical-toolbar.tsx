@@ -32,8 +32,9 @@ import {
 } from './landing-page-free-drag';
 import { beginSectionRowMove, sectionRowElementOf } from './landing-page-section-row-move';
 import {
+  intersectRects,
   placeToolbarTopRight,
-  readDropObstacles,
+  readToolbarObstacles,
   readToolbarPageBounds,
   type DropRect,
 } from './landing-page-section-insert-target';
@@ -42,9 +43,9 @@ const TOOLBAR_W = 44;
 const BTN_H = 44;
 // Clears the 8-handle resize chrome (handles straddle the edge) so the bar never steals a resize.
 const GAP = 8;
-const BAR_H = BTN_H * 4 + 3;
+const BAR_H = BTN_H * 4 + 4;
 const DRAGGING_SEL =
-  '[data-lp-free-dragging="1"],[data-lp-free-resizing="1"],[data-lp-free-rotating="1"]';
+  '[data-lp-free-dragging="1"],[data-lp-free-resizing="1"],[data-lp-free-rotating="1"],[data-lp-group-dragging="1"]';
 
 function isGestureActive(): boolean {
   return Boolean(document.querySelector(DRAGGING_SEL));
@@ -84,12 +85,16 @@ function CrossMoveIcon() {
 // NOTE: `[data-lp-canvas-context-menu]` is the trigger WRAPPER around the whole canvas — matching it
 // made every hover "ignored", so hover never produced a toolbar. Only the popup content is ignored.
 const IGNORE_HIT =
-  '[data-lp-element-vertical-toolbar],[data-lp-inspector],[data-lp-inspector-rail],[data-lp-text-toolbar],[data-lp-text-color-panel],[data-lp-text-more-menu],[data-lp-canvas-context-menu-content],[data-lp-marquee-selection]';
+  '[data-lp-element-vertical-toolbar],[data-lp-inspector],[data-lp-inspector-rail],[data-lp-text-toolbar],[data-lp-text-color-panel],[data-lp-text-more-menu],[data-lp-group-toolbar],[data-lp-canvas-context-menu-content],[data-lp-marquee-selection]';
 
 export type LandingPageElementVerticalToolbarProps = {
   enabled: boolean;
   canvasRootRef: React.RefObject<HTMLElement | null>;
   primaryTarget: LpSelectionTarget | null;
+  multiSelection?: boolean;
+  multiLocked?: boolean;
+  multiCanMove?: boolean;
+  onMultiMove?: (e: ReactPointerEvent<HTMLButtonElement>) => void;
   onSelect: (target: LpSelectionTarget) => void;
   onSave: (target: LpSelectionTarget) => void;
   onDuplicate: (target: LpSelectionTarget) => void;
@@ -282,9 +287,42 @@ function findAnchorForTarget(target: LpSelectionTarget): HTMLElement | null {
       (blockEl.querySelector('[data-lp-content-image="1"]') as HTMLElement | null)
     );
   }
-  // Form / section: always anchor to the outer free shell so the vertical toolbar
-  // sits beside the section outline — never on nested CTA/privacy text.
-  if (element === 'form' || isSectionLevelElement(element)) {
+  if (element === 'form') {
+    return (
+      (blockEl.querySelector(
+        `[data-lp-free-id="${CSS.escape(`${blockId}::__element:form`)}"]`,
+      ) as HTMLElement | null) ||
+      (blockEl.querySelector(
+        `[data-lp-element-id="${CSS.escape(`${blockId}::form`)}"]`,
+      ) as HTMLElement | null) ||
+      (blockEl.querySelector('[data-lp-form-card]') as HTMLElement | null) ||
+      (document.querySelector(
+        `[data-lp-free-id="${CSS.escape(blockId)}"]`,
+      ) as HTMLElement | null) ||
+      (blockEl.closest('[data-lp-section-chrome]') as HTMLElement | null) ||
+      blockEl
+    );
+  }
+  if (element === 'countdown') {
+    return (
+      (blockEl.querySelector(
+        `[data-lp-free-id="${CSS.escape(`${blockId}::__element:countdown`)}"]`,
+      ) as HTMLElement | null) ||
+      (blockEl.querySelector(
+        `[data-lp-element-id="${CSS.escape(`${blockId}::countdown`)}"]`,
+      ) as HTMLElement | null) ||
+      (blockEl.closest('[data-lp-section-chrome]') as HTMLElement | null) ||
+      blockEl
+    );
+  }
+  if (typeof element === 'string' && element.startsWith('countdown:')) {
+    return (
+      (blockEl.querySelector(
+        `[data-lp-element-id="${CSS.escape(`${blockId}::${element}`)}"]`,
+      ) as HTMLElement | null) || blockEl
+    );
+  }
+  if (isSectionLevelElement(element)) {
     return (
       (document.querySelector(
         `[data-lp-free-id="${CSS.escape(blockId)}"]`,
@@ -319,6 +357,10 @@ export function LandingPageElementVerticalToolbar({
   enabled,
   canvasRootRef,
   primaryTarget,
+  multiSelection = false,
+  multiLocked = false,
+  multiCanMove = true,
+  onMultiMove,
   onSelect,
   onSave,
   onDuplicate,
@@ -369,11 +411,15 @@ export function LandingPageElementVerticalToolbar({
     const measure = (): ToolbarPos | null => {
       const target = targetRef.current;
       if (!target) return null;
-      // Stable identity: re-resolve from the target each time; the hover anchor is
-      // only trusted while it is still attached and nothing is selected.
+      // Stable identity: re-resolve from the target each time; multi-selection/group docks
+      // around `[data-lp-group-frame="1"]`; the hover anchor is only trusted while nothing is selected.
+      const groupFrame = multiSelection
+        ? (document.querySelector('[data-lp-group-frame="1"]') as HTMLElement | null)
+        : null;
       const hoverAnchor = !primaryRef.current ? hoverRef.current?.anchor : null;
       const anchor =
-        hoverAnchor && hoverAnchor.isConnected ? hoverAnchor : findAnchorForTarget(target);
+        (groupFrame && groupFrame.isConnected ? groupFrame : null) ||
+        (hoverAnchor && hoverAnchor.isConnected ? hoverAnchor : findAnchorForTarget(target));
       if (!anchor || !anchor.isConnected) return null;
       if (anchor !== observed) {
         if (observed) ro.unobserve(observed);
@@ -382,19 +428,30 @@ export function LandingPageElementVerticalToolbar({
       }
       const r = anchor.getBoundingClientRect();
       if (r.width <= 0 && r.height <= 0) return null;
-      const canvas = anchor.closest('[data-lp-canvas-root]') as HTMLElement | null;
+      const canvas =
+        (anchor.closest('[data-lp-canvas-root]') as HTMLElement | null) ||
+        (document.querySelector('[data-lp-canvas-root]') as HTMLElement | null);
       if (!canvas) return null;
       const scroll = document.querySelector('[data-lp-canvas-scroll]') as HTMLElement | null;
       const inspector = document.querySelector(
         '[data-lp-inspector-shell], [data-lp-inspector]',
       ) as HTMLElement | null;
-      // Visible landing-page box only: canvas ∩ scrollport, cut before the inspector.
-      const bounds = readToolbarPageBounds({
+      // Visible landing-page box only: canvas ∩ scrollport ∩ viewport, cut before the inspector.
+      const rawBounds = readToolbarPageBounds({
         canvas: toDropRect(canvas.getBoundingClientRect()),
         scroll: scroll ? toDropRect(scroll.getBoundingClientRect()) : null,
         inspector: inspector ? toDropRect(inspector.getBoundingClientRect()) : null,
         contentSafe: null,
       });
+      const bounds =
+        typeof window !== 'undefined'
+          ? intersectRects(rawBounds, {
+              left: 4,
+              top: 4,
+              width: Math.max(0, window.innerWidth - 8),
+              height: Math.max(0, window.innerHeight - 8),
+            })
+          : rawBounds;
       const compact = window.innerHeight < 500;
       // Right beside the target (GAP clears the resize handles), top-aligned and clamped to
       // the visible page box. No room on the right -> left side -> inside the right edge.
@@ -408,14 +465,32 @@ export function LandingPageElementVerticalToolbar({
       const vTop = Math.max(r.top, bTop);
       const vBottom = Math.min(r.bottom, bBottom);
       if (vBottom <= vTop || Math.min(r.right, bRight) <= Math.max(r.left, bLeft)) return null;
-      // Preferred: beside the target on a free lane (never over another box).
+      // Preferred: beside the target on a free lane (never over another leaf box, never outside an enclosing box).
+      const groupMembers = multiSelection
+        ? Array.from(document.querySelectorAll<HTMLElement>('[data-lp-group-member-selected]'))
+        : [];
+      const isInnerTarget = anchor.matches('[data-lp-group-frame]')
+        ? !groupMembers.some((m) =>
+            m.matches('[data-lp-item-id],[data-lp-section-chrome],[data-lp-form-card]'),
+          )
+        : Boolean(
+            target.field ||
+            (!isSectionLevelElement(target.element) &&
+              target.element !== 'form' &&
+              target.element !== 'countdown' &&
+              !String(target.element).startsWith('item:') &&
+              !String(target.element).startsWith('grid:')),
+          );
       const lane = placeToolbarTopRight({
         anchor: toDropRect(r),
         bounds,
         toolbarW: tw,
         toolbarH: th,
         gap: GAP,
-        obstacles: readDropObstacles(canvas),
+        obstacles: readToolbarObstacles(canvas, anchor, {
+          isInnerTarget,
+          members: groupMembers,
+        }),
       });
       if (lane && (lane.side === 'right' || lane.side === 'left')) return lane;
       const minTop = bTop + GAP;
@@ -425,7 +500,11 @@ export function LandingPageElementVerticalToolbar({
         return { left: Math.round(r.right + GAP), top, side: 'right' };
       if (r.left - GAP - tw >= bLeft)
         return { left: Math.round(r.left - GAP - tw), top, side: 'left' };
-      return { left: Math.round(bRight - tw - GAP), top, side: 'inside' };
+      return {
+        left: Math.round(Math.min(bRight - tw - GAP, Math.max(bLeft + GAP, r.left + r.width - tw))),
+        top,
+        side: 'inside',
+      };
     };
     const run = () => {
       raf = 0;
@@ -474,6 +553,7 @@ export function LandingPageElementVerticalToolbar({
     window.addEventListener('lp-heading-box-resize-end', schedule);
     window.addEventListener('lp-canvas-zoom-change', schedule);
     window.addEventListener('lp-free-drag-frame', schedule);
+    window.addEventListener('lp-group-frame-change', schedule);
     window.addEventListener('pointerdown', schedule, true);
     window.addEventListener('pointerup', schedule, true);
     window.addEventListener('pointercancel', schedule, true);
@@ -489,11 +569,12 @@ export function LandingPageElementVerticalToolbar({
       window.removeEventListener('lp-heading-box-resize-end', schedule);
       window.removeEventListener('lp-canvas-zoom-change', schedule);
       window.removeEventListener('lp-free-drag-frame', schedule);
+      window.removeEventListener('lp-group-frame-change', schedule);
       window.removeEventListener('pointerdown', schedule, true);
       window.removeEventListener('pointerup', schedule, true);
       window.removeEventListener('pointercancel', schedule, true);
     };
-  }, [enabled, displayKey, canvasRootRef]);
+  }, [enabled, displayKey, multiSelection, canvasRootRef]);
 
   // A different hover anchor for the same key (remount) must re-measure.
   useLayoutEffect(() => {
@@ -558,19 +639,36 @@ export function LandingPageElementVerticalToolbar({
     return null;
   }
 
-  const locked = sectionLocked?.(displayTarget.blockId) ?? false;
+  const locked = multiSelection
+    ? Boolean(multiLocked)
+    : (sectionLocked?.(displayTarget.blockId) ?? false);
   // Pure section chrome: HTML5 block reorder on Move.
-  // Form uses free-drag (was wrongly lumped into isSection and never moved).
-  // LeadForm section selected as 'section' moves like the form (free-drag), not HTML5 reorder.
-  const isLeadFormSection =
-    displayTarget.element === 'section' &&
-    Boolean(
-      document.querySelector(
-        `[data-lp-block-id="${CSS.escape(displayTarget.blockId)}"][data-lp-block-type="LeadForm"]`,
-      ),
-    );
-  const isSectionReorder = isSectionLevelElement(displayTarget.element) && !isLeadFormSection;
+  // LeadForm, Countdown, registration-row blocks and row-column widgets use pointer drag,
+  // never dead HTML5 reorder.
+  const blockHostEl =
+    (document.querySelector(
+      `[data-lp-block-id="${CSS.escape(displayTarget.blockId)}"][data-lp-section-chrome="1"]`,
+    ) as HTMLElement | null) ||
+    (document.querySelector(
+      `[data-lp-block-id="${CSS.escape(displayTarget.blockId)}"]`,
+    ) as HTMLElement | null);
+  const blockType = blockHostEl?.getAttribute('data-lp-block-type') || '';
+  const isInRegistrationRow = Boolean(blockHostEl?.closest('[data-lp-registration-row="1"]'));
+  const isLeadFormSection = displayTarget.element === 'section' && blockType === 'LeadForm';
+  const isCountdownSection = displayTarget.element === 'section' && blockType === 'Countdown';
+  const rowNodeEl = document.querySelector(
+    `[data-lp-section-element][data-lp-block-id="${CSS.escape(displayTarget.blockId)}"]`,
+  ) as HTMLElement | null;
+  const isRowElement = Boolean(rowNodeEl && sectionRowElementOf(rowNodeEl));
+  const isMovableWidgetSection = isLeadFormSection || isCountdownSection || isInRegistrationRow;
+  const isSectionReorder =
+    !multiSelection &&
+    isSectionLevelElement(displayTarget.element) &&
+    !isMovableWidgetSection &&
+    !isRowElement;
+  const moveDisabled = locked || (multiSelection && !multiCanMove);
   const isForm = displayTarget.element === 'form' || isLeadFormSection;
+  const isCountdownClock = displayTarget.element === 'countdown';
 
   const run = (fn: () => void) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -591,8 +689,17 @@ export function LandingPageElementVerticalToolbar({
       findAnchorForTarget(displayTarget);
     if (!anchor) return;
 
-    // Section-level only: HTML5 DnD reorder (form is free-drag below).
+    // Section-level only: HTML5 DnD reorder (LeadForm / Countdown / registration-row / row elements use pointer drag).
     if (isSectionReorder) return;
+
+    // Row/column widgets (sectionPlacement): run live-follow row move directly before free-drag fallback.
+    if (isRowElement && isSectionLevelElement(displayTarget.element)) {
+      const rowElement = sectionRowElementOf(rowNodeEl) || sectionRowElementOf(anchor);
+      if (rowElement && rowElement.dataset.lpBlockId === displayTarget.blockId) {
+        beginSectionRowMove(e, rowElement);
+        return;
+      }
+    }
 
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -614,16 +721,38 @@ export function LandingPageElementVerticalToolbar({
     const itemId =
       typeof element === 'string' && element.startsWith('item:') ? element.slice(5) : null;
 
+    // Resolve exact freeId from DOM element-id match (handles case-sensitive keys like countdownCell:Ngày).
+    const domElementEl =
+      !field && element && !isSectionLevelElement(element)
+        ? (document.querySelector(
+            `[data-lp-element-id="${CSS.escape(`${blockId}::${String(element)}`)}"]`,
+          ) as HTMLElement | null)
+        : null;
+    const domElementFreeId = domElementEl?.getAttribute('data-lp-free-id') || null;
+
+    // Section-level LeadForm, Countdown & registration-row sections move via their section shell
+    // when a SelectableShell exists, so the orange selection frame & Resize Handles move together
+    // with the block (never leaving a frozen outer outline or trapping inside a narrow free box).
+    const hasSectionShell = blockHostEl?.getAttribute('data-lp-section-chrome') === '1';
+    const preferSectionShell =
+      hasSectionShell &&
+      isSectionLevelElement(element) &&
+      (isInRegistrationRow || isCountdownSection || isLeadFormSection);
+
     // Prefer the most specific free-id FIRST.
-    // Form: move the section shell (absolute free) so the whole LeadForm moves.
-    // Fall back to ElementChrome `__element:form` if section API is missing.
     const freeIdCandidates = [
       field ? `${blockId}::${field}` : null,
+      domElementFreeId,
+      preferSectionShell ? blockId : null,
+      isForm && !preferSectionShell ? `${blockId}::__element:form` : null,
       isForm ? blockId : null,
-      isForm ? `${blockId}::__element:form` : null,
+      isCountdownClock || (isCountdownSection && !hasSectionShell)
+        ? `${blockId}::__element:countdown`
+        : null,
       `${blockId}::__element:${String(element)}`,
       itemId && !field ? `${blockId}::${itemId}` : null,
       !field && !isForm ? `${blockId}::${String(element)}` : null,
+      isCountdownSection ? blockId : null,
     ].filter(Boolean) as string[];
 
     for (const freeId of freeIdCandidates) {
@@ -709,14 +838,20 @@ export function LandingPageElementVerticalToolbar({
         type="button"
         title="Di chuyển"
         aria-label="Di chuyển"
-        disabled={locked}
-        // Sections only: HTML5 block reorder. Form/items/elements use free-drag.
+        disabled={moveDisabled}
+        // Sections only: HTML5 block reorder. Form/items/elements/multi-selection use free-drag.
         draggable={isSectionReorder}
         data-lp-vertical-tool="move"
         data-lp-free-drag-handle={!isSectionReorder ? '1' : undefined}
         data-lp-section-drag-handle={isSectionReorder ? '1' : undefined}
         className="flex h-11 w-full cursor-grab items-center justify-center border-b border-orange-500/40 text-sm text-white hover:bg-orange-600 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
         onPointerDown={(e) => {
+          if (multiSelection) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!moveDisabled) onMultiMove?.(e);
+            return;
+          }
           if (isSectionReorder) {
             e.stopPropagation();
             return;

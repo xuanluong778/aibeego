@@ -10,10 +10,15 @@ import { actual, expected, fake, sent } from '../support/trace';
 import { after } from 'node:test';
 import { closeBrowser, horizontalOverflow, withPublicPage } from '../support/browser';
 after(closeBrowser);
-import { as } from '../support/api';
-import { findLeads, publishedPage, submitLead, trackEvent, useCleanup, newPage, newSavedPage, autosave } from '../support/lp';
+import { as, pub } from '../support/api';
+import { findLeads, getPage, publishedPage, publicGet, submitLead, trackEvent, useCleanup, newPage, newSavedPage, autosave } from '../support/lp';
 import { LEAD_CASES, VALID_LEAD, FAKE_EVENT, freshEmail, freshIp, freshPhone, leadWith } from '../fixtures/leads';
-import { SMOKE } from '../fixtures/specs';
+import { makeSpec, SMOKE } from '../fixtures/specs';
+import { uniqSlug } from '../fixtures/run';
+import { isSafeWebhookUrl } from '../../../packages/shared/src/funnel-automation';
+import { buildLandingPageLeadWebhookPayload } from '../../../packages/shared/src/landing-page-lead-crm';
+import { postLandingPageLeadWebhook } from '../../../packages/shared/src/landing-page-webhook';
+import { sanitizeLandingPageChatbotConfig, buildLandingPageChatbotPublicConfig, stripLandingPageChatbotOrgBindings } from '../../../packages/shared/src/landing-page-chatbot';
 
 useCleanup();
 
@@ -164,14 +169,75 @@ suite("LP06-S03", "Chống spam, chống trùng và giới hạn tần suất", 
 });
 
 suite("LP06-S04", "Lead trong CRM: đúng tổ chức, nguồn, gán và thẻ", () => {
-  todo("LP06-S04-TC001", "Lead hiển thị ở /leads với nguồn Landing Page", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
-  todo("LP06-S04-TC002", "Tách dữ liệu giữa hai tổ chức", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP06-S04-TC001", "Lead hiển thị ở /leads với nguồn Landing Page (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER'] }, async () => {
+  const c = await as('ORG_A_OWNER');
+  const page = await publishedPage(c, 'LEAD-SOURCE-CHECK');
+  const phone = freshPhone();
+  const r = await submitLead(page.slug, { fields: { name: 'Khách Nguồn LP', phone, email: freshEmail() } }, freshIp());
+  assert.ok(r.status < 300, `gửi lead phải thành công, nhận ${r.status}`);
+  const rows = await findLeads(c, phone);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].phone, phone);
+  const srcText = JSON.stringify(rows[0].source ?? rows[0].leadSource ?? '').toLowerCase();
+  assert.ok(srcText.includes('landing') || rows[0].landingPageId === page.id, 'lead phải gắn đúng nguồn Landing Page');
+  });
+  tc("LP06-S04-TC002", "Tách dữ liệu giữa hai tổ chức (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER', 'ORG_B_OWNER'] }, async () => {
+  const a = await as('ORG_A_OWNER');
+  const b = await as('ORG_B_OWNER');
+  const pageA = await publishedPage(a, 'LEAD-TENANT-A');
+  const phone = freshPhone();
+  const r = await submitLead(pageA.slug, { fields: { name: 'Khách Tổ Chức A', phone } }, freshIp());
+  assert.ok(r.status < 300);
+  assert.equal((await findLeads(a, phone)).length, 1);
+  assert.equal((await findLeads(b, phone)).length, 0, 'tổ chức B không được thấy lead của tổ chức A');
+  });
   todo("LP06-S04-TC003", "Nguồn lead tự tạo khi chưa có", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP06-S04-TC004", "Nguồn lead bị tắt được bật lại", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP06-S04-TC005", "Cấu hình CRM của khối form", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP06-S04-TC006", "Lead gắn đúng trang", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP06-S04-TC007", "Điểm lead tăng khi gửi form", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP06-S04-TC008", "Xuất lead cho khách agency", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP06-S04-TC009", "Webhook form lead chặn SSRF và gắn chữ ký bí mật (logic)", { prio: 'P0', layer: 'unit' }, async () => {
+  for (const unsafe of ['http://127.0.0.1:9999/hook', 'http://localhost:3000/hook', 'http://169.254.169.254/latest/meta-data', 'http://10.0.0.5/internal', 'http://192.168.1.1/hook']) {
+    fake('SSRF URL', unsafe);
+    assert.equal(isSafeWebhookUrl(unsafe), false, `phải chặn SSRF: ${unsafe}`);
+    const res = await postLandingPageLeadWebhook(unsafe, buildLandingPageLeadWebhookPayload({
+      event: 'landing_page.lead.created',
+      organizationId: 'org-1',
+      landingPageId: 'page-1',
+      landingPageSlug: 'test-slug',
+      blockId: 'p0_form',
+      leadId: 'lead-1',
+      isUpdate: false,
+      fields: { name: 'A', phone: '0900000001' },
+    }), 'secret-123');
+    assert.deepEqual(res, { ok: false, error: 'unsafe_url' });
+  }
+  assert.equal(isSafeWebhookUrl('https://hooks.example.com/lp-lead'), true);
+  const origFetch = globalThis.fetch;
+  let capturedHeaders: Record<string, string> | undefined;
+  globalThis.fetch = (async (_url: any, init: any) => {
+    capturedHeaders = init?.headers as Record<string, string>;
+    return new Response('{}', { status: 200 });
+  }) as any;
+  try {
+    const out = await postLandingPageLeadWebhook('https://hooks.example.com/lp-lead', buildLandingPageLeadWebhookPayload({
+      event: 'landing_page.lead.created',
+      organizationId: 'org-1',
+      landingPageId: 'page-1',
+      landingPageSlug: 'test-slug',
+      blockId: 'p0_form',
+      leadId: 'lead-1',
+      isUpdate: false,
+      fields: { name: 'A', phone: '0900000001' },
+    }), 'secret-xyz');
+    assert.equal(out.ok, true);
+    assert.equal(capturedHeaders?.['X-LP-Webhook-Secret'], 'secret-xyz');
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+  });
+  todo("LP06-S04-TC010", "Phân biệt trigger Automation lần đầu và gửi lại", { prio: 'P1', why: "cần stack API+DB test; chưa viết code" });
 });
 
 suite("LP06-S05", "Theo dõi sự kiện trang công khai", () => {
@@ -216,9 +282,47 @@ suite("LP06-S06", "Trạng thái trang, bản xem trước và định danh tổ
   const r = await submitLead('khong-ton-tai-lpt-xyz', { fields: { name: 'X', phone: freshPhone() } }, freshIp());
   assert.equal(r.status, 404);
   });
-  todo("LP06-S06-TC005", "Slug trùng giữa hai tổ chức (LP06-F6)", { prio: 'P0', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP06-S06-TC005", "Slug trùng giữa hai tổ chức (LP06-F6) (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER', 'ORG_B_OWNER'] }, async () => {
+  const a = await as('ORG_A_OWNER');
+  const b = await as('ORG_B_OWNER');
+  const sharedSlug = uniqSlug('shared-lead');
+  const rawA = await newPage(a, uniqSlug('shared-a'));
+  const rawB = await newPage(b, uniqSlug('shared-b'));
+  assert.ok((await a.patch(`/landing-pages/${rawA.id}`, { slug: sharedSlug })).status < 300);
+  assert.ok((await b.patch(`/landing-pages/${rawB.id}`, { slug: sharedSlug })).status < 300);
+  await autosave(a, rawA.id, { spec: makeSpec({ headline: 'SHARED-A' }), base: 0, revision: 1, requestId: `req-sa-${rawA.id.slice(-6)}` });
+  await autosave(b, rawB.id, { spec: makeSpec({ headline: 'SHARED-B' }), base: 0, revision: 1, requestId: `req-sb-${rawB.id.slice(-6)}` });
+  assert.ok((await a.post(`/landing-pages/${rawA.id}/publish`, { clientRevision: 1 })).status < 300);
+  assert.ok((await b.post(`/landing-pages/${rawB.id}/publish`, { clientRevision: 1 })).status < 300);
+  const orgAId = (await getPage(a, rawA.id)).organizationId;
+  assert.ok(orgAId, 'phải lấy được organizationId của trang A');
+  const phone = freshPhone();
+  const r = await pub.post(`/landing-pages/public/${encodeURIComponent(sharedSlug)}/lead`, { fields: { name: 'Scoped Lead', phone } }, {
+    query: { organizationId: orgAId },
+    headers: { 'X-Forwarded-For': freshIp() },
+  });
+  assert.ok(r.status < 300, `gửi form kèm organizationId phải thành công, nhận ${r.status}`);
+  assert.equal((await findLeads(a, phone)).length, 1);
+  assert.equal((await findLeads(b, phone)).length, 0);
+  });
   todo("LP06-S06-TC006", "Form khi chuyển renderer của trang cũ", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP06-S06-TC007", "Mất mạng khi gửi form", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+  tc("LP06-S06-TC008", "Trùng slug đa tổ chức phải từ chối 404 khi thiếu scope (LP06-F6) (HTTP)", { prio: 'P0', layer: 'api', accounts: ['ORG_A_OWNER', 'ORG_B_OWNER'] }, async () => {
+  const a = await as('ORG_A_OWNER');
+  const b = await as('ORG_B_OWNER');
+  const sharedSlug = uniqSlug('ambiguous-slug');
+  const rawA = await newPage(a, uniqSlug('amb-a'));
+  const rawB = await newPage(b, uniqSlug('amb-b'));
+  assert.ok((await a.patch(`/landing-pages/${rawA.id}`, { slug: sharedSlug })).status < 300);
+  assert.ok((await b.patch(`/landing-pages/${rawB.id}`, { slug: sharedSlug })).status < 300);
+  await autosave(a, rawA.id, { spec: makeSpec({ headline: 'AMB-A' }), base: 0, revision: 1, requestId: `req-aa-${rawA.id.slice(-6)}` });
+  await autosave(b, rawB.id, { spec: makeSpec({ headline: 'AMB-B' }), base: 0, revision: 1, requestId: `req-ab-${rawB.id.slice(-6)}` });
+  assert.ok((await a.post(`/landing-pages/${rawA.id}/publish`, { clientRevision: 1 })).status < 300);
+  assert.ok((await b.post(`/landing-pages/${rawB.id}/publish`, { clientRevision: 1 })).status < 300);
+  assert.equal((await publicGet(sharedSlug)).status, 404, 'trùng slug thiếu organizationId không được đoán tenant');
+  const submit = await submitLead(sharedSlug, { fields: { name: 'Ambiguous', phone: freshPhone() } }, freshIp());
+  assert.equal(submit.status, 404, 'gửi lead thiếu organizationId khi trùng slug phải 404');
+  });
 });
 
 suite("LP06-S07", "Hiển thị form, theo ngành và responsive", () => {
@@ -242,4 +346,52 @@ suite("LP06-S07", "Hiển thị form, theo ngành và responsive", () => {
   todo("LP06-S07-TC005", "Thông báo lỗi và thành công hiển thị", { prio: 'P1', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP06-S07-TC006", "Bàn phím và hỗ trợ truy cập", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
   todo("LP06-S07-TC007", "Tự điền của trình duyệt", { prio: 'P2', why: "cần stack API+DB test hoặc giao diện thật; chưa viết code" });
+});
+
+suite("LP06-S08", "Chatbot widget trên trang công khai & thu lead qua chatbot", () => {
+  tc("LP06-S08-TC001", "Đọc cấu hình chatbot công khai và preview (logic)", { prio: 'P0', layer: 'unit' }, async () => {
+  const noBot = sanitizeLandingPageChatbotConfig({ enabled: true, botId: 'not-a-uuid' });
+  assert.equal(buildLandingPageChatbotPublicConfig({
+    pageId: 'page-1', slug: 'demo-page', config: noBot, fallbackBotName: 'Bot Mặc Định',
+  }), null, 'botId không phải UUID hợp lệ phải trả null');
+
+  const valid = sanitizeLandingPageChatbotConfig({
+    enabled: true,
+    botId: '11111111-1111-4111-8111-111111111111',
+    knowledgeSourceIds: ['22222222-2222-4222-8222-222222222222', 'bad-id'],
+    displayName: `  ${'Tư vấn '.repeat(20)}  `,
+    greeting: 'Xin chào quý khách',
+    primaryColor: 'javascript:bad',
+    position: 'bottom-left',
+    enableHandoff: false,
+  });
+  assert.ok(valid && valid.enabled);
+  assert.equal(valid.displayName!.length <= 80, true, 'displayName bị giới hạn 80 ký tự');
+  assert.deepEqual(valid.knowledgeSourceIds, ['22222222-2222-4222-8222-222222222222']);
+  assert.equal(valid.position, 'bottom-left');
+
+  const stripped = stripLandingPageChatbotOrgBindings(valid);
+  assert.equal('botId' in (stripped || {}), false, 'stripLandingPageChatbotOrgBindings phải bỏ botId nội bộ');
+  assert.equal('knowledgeSourceIds' in (stripped || {}), false, 'stripLandingPageChatbotOrgBindings phải bỏ knowledgeSourceIds');
+
+  const cfg = buildLandingPageChatbotPublicConfig({
+    pageId: 'page-1',
+    slug: 'demo-page',
+    config: valid,
+    fallbackBotName: 'Bot Mặc Định',
+    fallbackGreeting: 'Chào bạn!',
+    hotline: '0909000999',
+  });
+  assert.ok(cfg, 'cấu hình chatbot công khai phải được tạo khi enabled=true và botId hợp lệ');
+  assert.equal(cfg.pageId, 'page-1');
+  assert.equal(cfg.slug, 'demo-page');
+  assert.equal(cfg.hotline, '0909000999');
+  assert.equal(cfg.primaryColor, '#0B2115', 'màu không hợp lệ phải quay về mặc định');
+  });
+  todo("LP06-S08-TC002", "Nhắn tin chatbot khi còn hạn mức vs hết hạn mức (limit_exceeded)", { prio: 'P0', why: "chạy trong Test Lab adapter cô lập (landing-page-api) với AI stub + usage quota" });
+  todo("LP06-S08-TC003", "Chế độ nhân viên tiếp quản (humanTakeover)", { prio: 'P0', why: "chạy trong Test Lab adapter cô lập (landing-page-api) để bật tắt humanTakeover" });
+  todo("LP06-S08-TC004", "Thu lead qua chatbot và chống trùng trong 10 phút", { prio: 'P0', why: "chạy trong Test Lab adapter cô lập (landing-page-api) với bot ACTIVE" });
+  todo("LP06-S08-TC005", "CORS strict trên domain tùy chỉnh đã xác minh", { prio: 'P0', why: "chạy trong Test Lab adapter cô lập (landing-page-api) với verified domain fixture" });
+  todo("LP06-S08-TC006", "Cổng trial rollout và giữ chatbot trên custom domain", { prio: 'P1', why: "cần stack API+DB test với env flags; chưa viết code" });
+  todo("LP06-S08-TC007", "Giới hạn tần suất tin nhắn và gửi lead chatbot", { prio: 'P1', why: "cần stack API+DB test; chưa viết code" });
 });

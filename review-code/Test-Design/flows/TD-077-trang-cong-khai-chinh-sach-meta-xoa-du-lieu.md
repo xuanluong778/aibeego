@@ -1,6 +1,6 @@
 # Test design FLOW-077: Trang giới thiệu, chính sách, Meta thu hồi quyền và xóa dữ liệu
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-077-trang-cong-khai-chinh-sach-meta-xoa-du-lieu.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -191,9 +191,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-bcbbc290f516` | `POST /api/v1/auto-post/facebook/deauthorize` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 268) |
-| `OP-8788a0a71cd8` | `POST /api/v1/auto-post/facebook/data-deletion` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 284) |
-| `OP-95ba4f55e6db` | `GET /api/v1/auto-post/facebook/data-deletion/status/:code` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 297) |
+| `OP-bcbbc290f516` | `POST /api/v1/auto-post/facebook/deauthorize` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 283) |
+| `OP-8788a0a71cd8` | `POST /api/v1/auto-post/facebook/data-deletion` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 299) |
+| `OP-95ba4f55e6db` | `GET /api/v1/auto-post/facebook/data-deletion/status/:code` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 312) |
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 

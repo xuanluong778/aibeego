@@ -1,11 +1,21 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import {
   ExpenseCategory,
   LeadPipelineStatus,
   OrderStatus,
   PaymentStatus,
   Prisma,
+  SalesOrderStatus,
+  SalesPaymentKind,
+  SalesReturnDocStatus,
+  resolveCustomerIdentityContract,
 } from '@marketingspa/database';
+import {
+  DEFAULT_SALES_REPORT_TIMEZONE,
+  REPORTING_CONTRACT_VERSION,
+  buildMetricCompletenessReport,
+  resolveSalesReportRange,
+} from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { TenantOwnershipService } from '../common/services/tenant-ownership.service';
 import { AttributionHooksService } from '../attribution/attribution-hooks.service';
@@ -13,6 +23,8 @@ import { AuditService } from '../audit/audit.service';
 import { PipelineService } from '../crm/pipeline.service';
 import { EventsGateway } from '../events/events.gateway';
 import { TenantKpiCacheService } from '../common/services/tenant-kpi-cache.service';
+import { QuoteFollowUpService } from '../automation/quote-followup.service';
+import { PostPurchaseCareService } from '../automation/post-purchase-care.service';
 import {
   CreateOrderDto,
   CreatePaymentDto,
@@ -38,6 +50,8 @@ export class FinanceService {
     private readonly pipeline: PipelineService,
     private readonly events: EventsGateway,
     private readonly kpiCache?: TenantKpiCacheService,
+    @Optional() private readonly quoteFollowUp?: QuoteFollowUpService,
+    @Optional() private readonly postPurchase?: PostPurchaseCareService,
   ) {}
 
   async listOrders(organizationId: string, query: FinanceQueryDto) {
@@ -72,9 +86,19 @@ export class FinanceService {
   }
 
   async createOrder(organizationId: string, dto: CreateOrderDto, userId?: string) {
+    let canonicalCustomerId = dto.customerId;
+    if (dto.customerId) {
+      const resolved = await resolveCustomerIdentityContract(this.prisma, {
+        organizationId,
+        customerId: dto.customerId,
+      });
+      if (resolved.status === 'MATCHED' && resolved.customerId) {
+        canonicalCustomerId = resolved.customerId;
+      }
+    }
     await this.tenant.validateBranchBoundRelations(organizationId, {
       branchId: dto.branchId,
-      customerId: dto.customerId,
+      customerId: canonicalCustomerId,
     });
     if (dto.leadId) {
       await this.tenant.assertLead(organizationId, dto.leadId, dto.branchId);
@@ -91,7 +115,7 @@ export class FinanceService {
     const order = await this.prisma.order.create({
       data: {
         organizationId,
-        customerId: dto.customerId,
+        customerId: canonicalCustomerId,
         branchId: dto.branchId,
         leadId: dto.leadId,
         orderNumber,
@@ -118,7 +142,13 @@ export class FinanceService {
       action: 'ORDER_CREATED',
       entityType: 'ORDER',
       entityId: order.id,
-      metadata: { leadId: dto.leadId, total, orderNumber },
+      metadata: {
+        leadId: dto.leadId,
+        customerId: canonicalCustomerId,
+        source: 'pos_order',
+        total,
+        orderNumber,
+      },
     });
 
     return order;
@@ -253,6 +283,14 @@ export class FinanceService {
     });
 
     await this.kpiCache?.bump(organizationId);
+    void this.quoteFollowUp
+      ?.handleTransactionEventForStop({
+        organizationId,
+        sourceModel: 'FINANCE_ORDER',
+        entityId: order.id,
+        userId,
+      })
+      .catch(() => undefined);
     return payment;
   }
 
@@ -308,6 +346,13 @@ export class FinanceService {
     });
 
     await this.kpiCache?.bump(organizationId);
+    void this.postPurchase
+      ?.adjustForTransactionOrComplaint(
+        organizationId,
+        { sourceModel: 'FINANCE_ORDER', entityId: payment.orderId },
+        userId,
+      )
+      .catch(() => undefined);
     return updated;
   }
 
@@ -337,6 +382,14 @@ export class FinanceService {
       entityId: orderId,
       metadata: { previousStatus: order.status },
     });
+
+    void this.postPurchase
+      ?.adjustForTransactionOrComplaint(
+        organizationId,
+        { sourceModel: 'FINANCE_ORDER', entityId: orderId },
+        userId,
+      )
+      .catch(() => undefined);
 
     return updated;
   }
@@ -443,57 +496,245 @@ export class FinanceService {
   }
 
   async getDashboard(organizationId: string, query: DashboardQueryDto) {
-    const { from, to } = this.resolveDashboardRange(query);
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { salesReportTimezone: true },
+    });
+    const timeZone = org?.salesReportTimezone?.trim() || DEFAULT_SALES_REPORT_TIMEZONE;
+    const { from, to } = this.resolveDashboardRange(query, timeZone);
     const branchFilter = query.branchId ? { branchId: query.branchId } : {};
-    const cacheName = `fin:${from.toISOString()}:${to.toISOString()}:${query.branchId || 'all'}`;
+    const cacheName = `fin:v2:${timeZone}:${from.toISOString()}:${to.toISOString()}:${query.branchId || 'all'}`;
     const cached = await this.kpiCache?.getJson<Record<string, unknown>>(organizationId, cacheName);
     if (cached) return cached;
 
-    const paymentWhere: Prisma.PaymentWhereInput = {
-      organizationId,
-      status: PaymentStatus.COMPLETED,
-      paidAt: { gte: from, lte: to },
-    };
+    const roundMoney = (v: number) => Math.round(v * 100) / 100;
 
-    const expenseWhere: Prisma.ExpenseWhereInput = {
-      organizationId,
-      expenseDate: { gte: from, lte: to },
-      ...branchFilter,
-    };
-
-    const [payments, expensesByCategory] = await Promise.all([
-      this.prisma.payment.aggregate({
-        where: paymentWhere,
-        _sum: { amount: true },
-        _count: true,
+    const [
+      finOrdersCreated,
+      finCompletedPayments,
+      finRefundedPayments,
+      salesOrdersCreated,
+      salesExportedOrders,
+      salesReturnsConfirmed,
+      salesPaymentsIn,
+      salesPaymentsRefund,
+      adStats,
+      expensesRaw,
+    ] = await Promise.all([
+      this.prisma.order.findMany({
+        where: { organizationId, orderedAt: { gte: from, lte: to }, ...branchFilter },
+        select: { id: true, status: true, total: true, customerId: true },
       }),
-      this.prisma.expense.groupBy({
-        by: ['category'],
-        where: expenseWhere,
-        _sum: { amount: true },
+      this.prisma.payment.findMany({
+        where: {
+          organizationId,
+          status: PaymentStatus.COMPLETED,
+          paidAt: { gte: from, lte: to },
+          order: { status: { notIn: [OrderStatus.CANCELLED, OrderStatus.DRAFT] }, ...branchFilter },
+        },
+        select: { id: true, amount: true },
+      }),
+      this.prisma.payment.findMany({
+        where: {
+          organizationId,
+          status: PaymentStatus.REFUNDED,
+          paidAt: { gte: from, lte: to },
+          order: { status: { notIn: [OrderStatus.DRAFT] }, ...branchFilter },
+        },
+        select: { id: true, amount: true },
+      }),
+      this.prisma.salesOrder.findMany({
+        where: {
+          organizationId,
+          createdAt: { gte: from, lte: to },
+          status: { notIn: [SalesOrderStatus.DRAFT] },
+          ...branchFilter,
+        },
+        select: { id: true, status: true, paymentMethod: true, amountPaid: true, total: true, customerId: true },
+      }),
+      this.prisma.salesOrder.findMany({
+        where: {
+          organizationId,
+          exportedAt: { gte: from, lte: to },
+          status: { notIn: [SalesOrderStatus.DRAFT, SalesOrderStatus.CANCELLED] },
+          ...branchFilter,
+        },
+        select: {
+          id: true,
+          items: { select: { quantity: true, returnedQty: true, totalPrice: true } },
+        },
+      }),
+      this.prisma.salesReturn.findMany({
+        where: {
+          organizationId,
+          status: SalesReturnDocStatus.CONFIRMED,
+          confirmedAt: { gte: from, lte: to },
+          ...(query.branchId ? { order: { branchId: query.branchId } } : {}),
+        },
+        select: { id: true, allocationSnapshot: true },
+      }),
+      this.prisma.salesPayment.findMany({
+        where: {
+          organizationId,
+          kind: SalesPaymentKind.PAYMENT,
+          paidAt: { gte: from, lte: to },
+          ...(query.branchId ? { order: { branchId: query.branchId } } : {}),
+        },
+        select: { id: true, amount: true },
+      }),
+      this.prisma.salesPayment.findMany({
+        where: {
+          organizationId,
+          kind: SalesPaymentKind.REFUND,
+          paidAt: { gte: from, lte: to },
+          ...(query.branchId ? { order: { branchId: query.branchId } } : {}),
+        },
+        select: { id: true, amount: true },
+      }),
+      query.branchId
+        ? Promise.resolve([] as Array<{ adCampaignId: string; spend: unknown }>)
+        : this.prisma.adDailyStat.findMany({
+            where: { organizationId, date: { gte: from, lte: to } },
+            select: { adCampaignId: true, spend: true },
+          }),
+      this.prisma.expense.findMany({
+        where: {
+          organizationId,
+          expenseDate: { gte: from, lte: to },
+          ...branchFilter,
+        },
+        select: { id: true, category: true, amount: true, adCampaignId: true },
       }),
     ]);
 
-    const sumCategory = (cats: ExpenseCategory[]) =>
-      expensesByCategory
-        .filter((e) => cats.includes(e.category))
-        .reduce((s, e) => s + Number(e._sum.amount ?? 0), 0);
+    const seenFinPaid = new Set<string>();
+    let finNetCash = 0;
+    for (const p of finCompletedPayments) {
+      if (seenFinPaid.has(p.id)) continue;
+      seenFinPaid.add(p.id);
+      finNetCash += Number(p.amount);
+    }
+    const seenFinRef = new Set<string>();
+    let finRefundedCash = 0;
+    for (const p of finRefundedPayments) {
+      if (seenFinRef.has(p.id)) continue;
+      seenFinRef.add(p.id);
+      finRefundedCash += Number(p.amount);
+    }
+    // On FINANCE_ORDER, Payment.status=REFUNDED is a status-flip: COMPLETED rows are already net!
+    const finCollectedGross = roundMoney(finNetCash + finRefundedCash);
 
-    const adSpend = sumCategory([ExpenseCategory.ADVERTISING]);
-    const salarySpend = sumCategory([ExpenseCategory.SALARY]);
-    const materialSpend = sumCategory([ExpenseCategory.SUPPLIES]);
-    const operatingSpend = sumCategory([
-      ExpenseCategory.RENT,
-      ExpenseCategory.UTILITIES,
-      ExpenseCategory.MAINTENANCE,
-    ]);
-    const otherSpend = sumCategory([ExpenseCategory.OTHER]);
+    let salesRecognizedGross = 0;
+    for (const s of salesExportedOrders) {
+      for (const it of s.items) {
+        const netQty = Math.max(0, it.quantity - it.returnedQty);
+        if (netQty <= 0 || it.quantity <= 0) continue;
+        salesRecognizedGross += (Number(it.totalPrice) * netQty) / it.quantity;
+      }
+    }
+    let salesReturnReversal = 0;
+    for (const r of salesReturnsConfirmed) {
+      const snap = r.allocationSnapshot as { totals?: { revenueReversal?: number } } | null;
+      salesReturnReversal += Number(snap?.totals?.revenueReversal ?? 0);
+    }
+    const salesNetRecognized = roundMoney(salesRecognizedGross - salesReturnReversal);
 
-    const expenseTotal = expensesByCategory.reduce((s, e) => s + Number(e._sum.amount ?? 0), 0);
-    const revenue = Number(payments._sum.amount ?? 0);
-    const profit = revenue - expenseTotal;
+    const salesCashIn = salesPaymentsIn.reduce((s, p) => s + Number(p.amount), 0);
+    const salesCashOut = salesPaymentsRefund.reduce((s, p) => s + Number(p.amount), 0);
+
+    let orderValueTotal = 0;
+    let cancelledOrderValue = 0;
+    let codUncollectedOrdersCount = 0;
+    for (const o of finOrdersCreated) {
+      if (o.status === OrderStatus.CANCELLED) cancelledOrderValue += Number(o.total);
+      else if (o.status !== OrderStatus.DRAFT) orderValueTotal += Number(o.total);
+    }
+    for (const s of salesOrdersCreated) {
+      if (s.status === SalesOrderStatus.CANCELLED) {
+        cancelledOrderValue += Number(s.total);
+      } else {
+        orderValueTotal += Number(s.total);
+        if (String(s.paymentMethod || '').toUpperCase() === 'COD' && Number(s.amountPaid) <= 0) {
+          codUncollectedOrdersCount += 1;
+        }
+      }
+    }
+
+    // Reconciled Trio (Cash Flow vs Recognized Revenue vs Order Value)
+    const cashCollected = roundMoney(finCollectedGross + salesCashIn);
+    const cashRefunded = roundMoney(finRefundedCash + salesCashOut);
+    const netCashFlow = roundMoney(finNetCash + salesCashIn - salesCashOut);
+
+    const recognizedRevenueNet = roundMoney(finNetCash + salesNetRecognized);
+    const returnAndRefundReversal = roundMoney(finRefundedCash + salesReturnReversal);
+
+    // Expenses + AdDailyStat anti-double-count
+    const syncedCampaignIds = new Set(adStats.map((a) => a.adCampaignId));
+    const adPlatformSpend = roundMoney(adStats.reduce((s, a) => s + Number(a.spend), 0));
+    let deduplicatedSyncedAdExpenseSkipped = 0;
+    let manualAdSpend = 0;
+    let salarySpend = 0;
+    let materialSpend = 0;
+    let operatingSpend = 0;
+    let otherSpend = 0;
+
+    for (const e of expensesRaw) {
+      const amt = Number(e.amount);
+      if (e.category === ExpenseCategory.ADVERTISING) {
+        if (e.adCampaignId && syncedCampaignIds.has(e.adCampaignId)) {
+          deduplicatedSyncedAdExpenseSkipped = roundMoney(deduplicatedSyncedAdExpenseSkipped + amt);
+          continue;
+        }
+        manualAdSpend += amt;
+      } else if (e.category === ExpenseCategory.SALARY) {
+        salarySpend += amt;
+      } else if (e.category === ExpenseCategory.SUPPLIES) {
+        materialSpend += amt;
+      } else if (
+        e.category === ExpenseCategory.RENT ||
+        e.category === ExpenseCategory.UTILITIES ||
+        e.category === ExpenseCategory.MAINTENANCE
+      ) {
+        operatingSpend += amt;
+      } else {
+        otherSpend += amt;
+      }
+    }
+
+    const adSpend = roundMoney(adPlatformSpend + manualAdSpend);
+    salarySpend = roundMoney(salarySpend);
+    materialSpend = roundMoney(materialSpend);
+    operatingSpend = roundMoney(operatingSpend);
+    otherSpend = roundMoney(otherSpend);
+    const expenseTotal = roundMoney(adSpend + salarySpend + materialSpend + operatingSpend + otherSpend);
+
+    const revenue = recognizedRevenueNet;
+    const profit = roundMoney(revenue - expenseTotal);
+
+    const completeness = buildMetricCompletenessReport({
+      totalRecords:
+        finOrdersCreated.length +
+        finCompletedPayments.length +
+        finRefundedPayments.length +
+        salesOrdersCreated.length +
+        expensesRaw.length +
+        adStats.length,
+    });
+    const warnings = [...completeness.warnings];
+    if (codUncollectedOrdersCount > 0) {
+      warnings.push(
+        `Có ${codUncollectedOrdersCount} đơn COD chưa thu tiền (tính vào Giá trị đơn, không tính vào Dòng tiền/Doanh thu).`,
+      );
+    }
+    if (deduplicatedSyncedAdExpenseSkipped > 0) {
+      warnings.push(
+        `Đã tự động loại trừ ${deduplicatedSyncedAdExpenseSkipped.toLocaleString('vi-VN')}đ chi phí Advertising trùng với AdDailyStat của cùng chiến dịch.`,
+      );
+    }
 
     const payload = {
+      contractVersion: REPORTING_CONTRACT_VERSION,
+      timeZone,
       from: from.toISOString(),
       to: to.toISOString(),
       revenue,
@@ -504,23 +745,59 @@ export class FinanceService {
       otherSpend,
       expense: expenseTotal,
       profit,
-      paymentCount: payments._count,
-      expenseCount: expensesByCategory.length,
+      paymentCount: seenFinPaid.size + salesPaymentsIn.length,
+      expenseCount: expensesRaw.length,
       margin: revenue > 0 ? ((profit / revenue) * 100).toFixed(1) : '0',
+      financialTrio: {
+        cashFlow: { collected: cashCollected, refunded: cashRefunded, netCashFlow },
+        recognizedRevenue: {
+          gross: roundMoney(recognizedRevenueNet + returnAndRefundReversal),
+          returnAndRefundReversal,
+          net: recognizedRevenueNet,
+        },
+        orderValue: {
+          total: roundMoney(orderValueTotal),
+          cancelled: roundMoney(cancelledOrderValue),
+          codUncollectedOrdersCount,
+        },
+      },
+      reconciliation: {
+        platformBillingExcluded: true,
+        paginationUsed: false,
+        adPlatformSpend,
+        manualAdSpend: roundMoney(manualAdSpend),
+        deduplicatedSyncedAdExpenseSkipped,
+      },
+      completeness,
+      warnings,
     };
     await this.kpiCache?.setJson(organizationId, cacheName, payload, 20);
     return payload;
   }
 
-  private resolveDashboardRange(query: DashboardQueryDto): { from: Date; to: Date } {
+  private resolveDashboardRange(
+    query: DashboardQueryDto,
+    timeZone = DEFAULT_SALES_REPORT_TIMEZONE,
+  ): { from: Date; to: Date } {
     if (query.from && query.to) {
-      const from = new Date(query.from);
-      from.setHours(0, 0, 0, 0);
-      const to = new Date(query.to);
-      to.setHours(23, 59, 59, 999);
-      return { from, to };
+      const zr = resolveSalesReportRange({
+        preset: 'custom',
+        from: query.from,
+        to: query.to,
+        timeZone,
+      });
+      return { from: zr.fromUtc, to: zr.toUtc };
     }
-    return resolveDateRange(query.period ?? 'month', query.date);
+    if (query.period === 'day') {
+      const zr = resolveSalesReportRange({ preset: 'today', timeZone });
+      return { from: zr.fromUtc, to: zr.toUtc };
+    }
+    if (query.period === 'week') {
+      const zr = resolveSalesReportRange({ preset: '7d', timeZone });
+      return { from: zr.fromUtc, to: zr.toUtc };
+    }
+    const zr = resolveSalesReportRange({ preset: 'month', timeZone });
+    return { from: zr.fromUtc, to: zr.toUtc };
   }
 
   private async ensureExpense(organizationId: string, id: string) {

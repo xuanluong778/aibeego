@@ -153,6 +153,16 @@ export default function AttributionPage() {
 
       {isLoading && <LoadingState />}
       {isError && <ErrorState onRetry={() => refetch()} />}
+      {!isLoading && !isError && (data?.warnings?.length || data?.causalityNoticeVi) ? (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-muted-foreground space-y-1">
+          {data.warnings?.map((w) => (
+            <p key={w} className="text-foreground">
+              {w}
+            </p>
+          ))}
+          {data.causalityNoticeVi ? <p>{data.causalityNoticeVi}</p> : null}
+        </div>
+      ) : null}
       {!isLoading && !isError && totals && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>

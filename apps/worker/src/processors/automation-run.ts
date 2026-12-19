@@ -1,13 +1,151 @@
-import type { Job } from 'bullmq';
+import { Queue, type Job } from 'bullmq';
 import {
   AutomationLogStatus,
+  executeQuoteFollowUpRun,
   LeadAssignmentMode,
   MessageChannel,
+  MessagingChannelAccountStatus,
+  MessagingProviderKind,
+  PlanPolicy,
   Prisma,
   prisma,
+  type QuoteFollowUpJobPayload,
+  type QuoteFollowUpSendResult,
 } from '@marketingspa/database';
+import {
+  QUEUE_NAMES,
+  QUOTE_FOLLOWUP_SCENARIO_CODE,
+  sanitizeBullJobId,
+  sendMessengerHttp,
+  sendZaloOaHttp,
+} from '@marketingspa/shared';
+import { bullConnection, queuePrefix } from '../config';
+import { parseConnectionCredentials } from '../lib/encryption';
 import { renderTemplate } from '../lib/template';
 import { checkMessagingEligibilityBeforeSend } from '../lib/messaging-eligibility';
+import { ensureFreshZaloAccessToken } from '../lib/zalo-token-refresh';
+
+let quoteAutomationQueue: Queue | null = null;
+
+function getQuoteAutomationQueue(): Queue {
+  if (!quoteAutomationQueue) {
+    quoteAutomationQueue = new Queue(QUEUE_NAMES.AUTOMATION_MESSAGE, {
+      connection: bullConnection,
+      prefix: queuePrefix,
+    });
+  }
+  return quoteAutomationQueue;
+}
+
+async function sendQuoteFollowUpChannel(params: {
+  organizationId: string;
+  channel: 'ZALO' | 'MESSENGER' | 'EMAIL' | 'SMS';
+  customerId?: string | null;
+  leadId?: string | null;
+  renderedContent: string;
+}): Promise<QuoteFollowUpSendResult> {
+  if (process.env.MESSAGING_LIVE_SEND !== 'true') {
+    return {
+      success: false,
+      reasonCode: 'DRY_RUN_NO_PROVIDER',
+      message: 'Chưa bật MESSAGING_LIVE_SEND=true — giữ trạng thái an toàn, không báo gửi giả.',
+      retryable: false,
+    };
+  }
+
+  const identity = await prisma.messagingContactIdentity.findFirst({
+    where: {
+      organizationId: params.organizationId,
+      channel: params.channel as MessageChannel,
+      mergedIntoId: null,
+      optedOut: false,
+      isBlocked: false,
+      OR: [
+        ...(params.customerId ? [{ customerId: params.customerId }] : []),
+        ...(params.leadId ? [{ leadId: params.leadId }] : []),
+      ],
+    },
+    orderBy: { lastInboundAt: 'desc' },
+  });
+  if (!identity) {
+    return {
+      success: false,
+      reasonCode: 'IDENTITY_NOT_FOUND',
+      message: 'Không tìm thấy định danh kênh hợp lệ',
+      retryable: false,
+    };
+  }
+
+  const connection = await prisma.messagingChannelConnection.findFirst({
+    where: {
+      organizationId: params.organizationId,
+      channel: params.channel as MessageChannel,
+      status: MessagingChannelAccountStatus.ACTIVE,
+      isPaused: false,
+    },
+    orderBy: { lastSyncedAt: 'desc' },
+  });
+  if (!connection) {
+    return {
+      success: false,
+      reasonCode: 'CONNECTION_INACTIVE',
+      message: 'Kết nối kênh không khả dụng',
+      retryable: false,
+    };
+  }
+
+  const creds = parseConnectionCredentials(connection.encryptedCredentials);
+  if (params.channel === 'MESSENGER') {
+    const out = await sendMessengerHttp({
+      pageAccessToken: creds.pageAccessToken || creds.accessToken || '',
+      recipientId: identity.externalUserId,
+      text: params.renderedContent,
+    });
+    return {
+      success: out.success,
+      messageId: out.messageId ?? null,
+      reasonCode: out.reasonCode ?? null,
+      message: out.message ?? null,
+      retryable: out.retryable,
+      providerMode: 'META_GRAPH',
+    };
+  }
+
+  if (params.channel === 'ZALO') {
+    let token = creds.accessToken || creds.oaAccessToken || '';
+    if (connection.providerKind === MessagingProviderKind.ZALO_OA) {
+      await ensureFreshZaloAccessToken(connection.id, params.organizationId).catch(() => undefined);
+      const fresh = await prisma.messagingChannelConnection.findUnique({
+        where: { id: connection.id },
+        select: { encryptedCredentials: true },
+      });
+      if (fresh) {
+        const freshCreds = parseConnectionCredentials(fresh.encryptedCredentials);
+        token = freshCreds.accessToken || freshCreds.oaAccessToken || token;
+      }
+    }
+    const out = await sendZaloOaHttp({
+      accessToken: token,
+      recipientId: identity.externalUserId,
+      text: params.renderedContent,
+    });
+    return {
+      success: out.success,
+      messageId: out.messageId ?? null,
+      reasonCode: out.reasonCode ?? null,
+      message: out.message ?? null,
+      retryable: out.retryable,
+      providerMode: 'ZALO_OA',
+    };
+  }
+
+  return {
+    success: false,
+    reasonCode: 'UNSUPPORTED_CHANNEL',
+    message: `Kênh ${params.channel} chưa nối gửi trực tiếp trong worker`,
+    retryable: false,
+  };
+}
 
 type AutomationAction =
   | { type: 'WEBHOOK'; url: string }
@@ -31,12 +169,46 @@ export async function processAutomationMessage(job: Job) {
   const data = job.data as {
     organizationId: string;
     flowId: string;
+    scenario?: string;
+    quoteEvent?: QuoteFollowUpJobPayload['quoteEvent'];
     customerId?: string | null;
     leadId?: string | null;
     appointmentId?: string | null;
     context?: Record<string, string>;
     idempotencyKey?: string;
+    attemptNumber?: number;
   };
+
+  if (data.scenario === QUOTE_FOLLOWUP_SCENARIO_CODE && data.quoteEvent) {
+    await new PlanPolicy(prisma).assertFeature(data.organizationId, 'marketing_automation');
+    const q = getQuoteAutomationQueue();
+    return executeQuoteFollowUpRun(prisma, {
+      job: data as QuoteFollowUpJobPayload,
+      checkChannelEligibility: (input) =>
+        checkMessagingEligibilityBeforeSend({
+          organizationId: input.organizationId,
+          flowId: input.flowId,
+          channel: input.channel as MessageChannel,
+          leadId: input.leadId,
+          customerId: input.customerId,
+          templateId: input.templateId,
+        }),
+      sendViaChannel: (input) => sendQuoteFollowUpChannel(input),
+      rescheduleJob: async (nextIso) => {
+        const delayMs = Math.max(5_000, Date.parse(nextIso) - Date.now());
+        const baseKey = data.idempotencyKey ?? `${data.flowId}:${data.quoteEvent!.quoteId}`;
+        await q.add('run-automation', data, {
+          jobId: sanitizeBullJobId(`qfu-defer:${baseKey}:${Date.parse(nextIso)}`),
+          delay: delayMs,
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 15_000 },
+          removeOnComplete: 200,
+          removeOnFail: 100,
+        });
+      },
+      queue: q,
+    });
+  }
 
   const { organizationId, flowId } = data;
   if (!organizationId || !flowId) throw new Error('Missing organizationId/flowId');
@@ -322,4 +494,3 @@ export async function processAutomationMessage(job: Job) {
 
   return { logId: log.id, steps: steps.length };
 }
-import { PlanPolicy } from '@marketingspa/database';

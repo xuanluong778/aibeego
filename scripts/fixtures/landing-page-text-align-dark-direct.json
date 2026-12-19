@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "theme": "PREMIUM",
+  "themeTokens": {
+    "text": "#f2f7f8",
+    "muted": "#b8c9d1",
+    "accent": "#83d1c4",
+    "border": "#3c5058",
+    "button": "#123a42",
+    "canvas": "#0c1926",
+    "radius": "18px",
+    "shadow": "0 12px 32px rgba(0,0,0,.14)",
+    "density": "comfortable",
+    "primary": "#83d1c4",
+    "surface": "#142838",
+    "gradient": "linear-gradient(120deg, #0c1926 0%, #1b3038 100%)",
+    "radiusLg": "22px",
+    "radiusMd": "14px",
+    "radiusSm": "8px",
+    "shadowLg": "0 24px 56px rgba(0,0,0,0.24)",
+    "shadowMd": "0 12px 28px rgba(0,0,0,0.18)",
+    "shadowSm": "0 4px 14px rgba(10,30,40,0.06)",
+    "iconColor": "#83d1c4",
+    "secondary": "#f2f7f8",
+    "textMuted": "#b8c9d1",
+    "textWidth": "50rem",
+    "background": "#0c1926",
+    "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+    "fontSizeLg": "1.125rem",
+    "fontSizeMd": "1rem",
+    "fontSizeSm": "0.9rem",
+    "fontSizeXl": "1.5rem",
+    "radiusPill": "999px",
+    "surfaceAlt": "#1b3038",
+    "buttonStyle": "solid",
+    "fontSize2xl": "2rem",
+    "iconSurface": "#293e41",
+    "imageAspect": "16 / 10",
+    "imageRadius": "18px",
+    "buttonRadius": "10px",
+    "fontSizeHero": "clamp(2rem, 4.2vw, 3.75rem)",
+    "containerWidth": "78rem",
+    "fontWeightBody": 400,
+    "imageTreatment": "photo-real",
+    "lineHeightBody": 1.75,
+    "sectionSpacing": "4rem",
+    "fontWeightHeading": 800,
+    "lineHeightHeading": 1.15
+  },
+  "seo": {
+    "title": "Alignment regression fixture",
+    "metaDescription": "Isolated fixture"
+  },
+  "blocks": [
+    {
+      "id": "align_benefits",
+      "type": "Benefits",
+      "items": [
+        {
+          "id": "align_card1",
+          "icon": null,
+          "title": "Chuẩn bị ra mắt",
+          "imageUrl": null,
+          "freeLayout": {
+            "x": 0,
+            "y": -1,
+            "width": 368,
+            "height": 195,
+            "rotate": 0,
+            "reserveHeight": 195
+          },
+          "description": "Tập trung vào thông điệp, tài sản cần có và kênh tiếp cận đầu tiên.",
+          "positionMode": "free"
+        },
+        {
+          "id": "align_card2",
+          "icon": null,
+          "title": "Đang phát triển chiến dịch",
+          "imageUrl": null,
+          "description": "Làm rõ phần đang vướng trước khi tăng khối lượng nội dung hoặc ngân sách."
+        },
+        {
+          "id": "align_card3",
+          "icon": null,
+          "title": "Cần một đối tác dài hạn",
+          "imageUrl": null,
+          "description": "Thống nhất vai trò, nhịp duyệt và cách báo cáo để hai đội ngũ phối hợp."
+        }
+      ],
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-cta-gradient: linear-gradient(115deg, #123a42, #123a42); --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f2f7f8; --lp-secondary: #f2f7f8; --lp-muted: #b8c9d1; color: #f2f7f8; clear: both;",
+        "minHeight": "450px",
+        "lpItemBoxes": {
+          "align_card3": {
+            "border": {
+              "color": "#3c5058",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 16,
+              "br": 16,
+              "tl": 16,
+              "tr": 16,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#142838",
+            "backgroundOn": true
+          },
+          "align_card1": {
+            "border": {
+              "color": "#3c5058",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 16,
+              "br": 16,
+              "tl": 16,
+              "tr": 16,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#142838",
+            "backgroundOn": true
+          },
+          "align_card2": {
+            "border": {
+              "color": "#3c5058",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 16,
+              "br": 16,
+              "tl": 16,
+              "tr": 16,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#142838",
+            "backgroundOn": true
+          }
+        },
+        "elementCustomCss": {
+          "headline": "text-wrap: balance; animation-name: enter; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: auto; animation-timeline: view(); animation-range: entry 0% entry 65%; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .82; --tw-enter-translate-x: -10px; color: #f2f7f8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty; color: #b8c9d1; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;"
+        },
+        "lpAcceptedLayoutFields": "[\"align_card1\",\"headline\",\"__size:headline\",\"itemDesc:align_card2\",\"__size:itemDesc:align_card2\"]"
+      },
+      "enabled": true,
+      "spacing": "lg",
+      "variant": "editorial-list",
+      "headline": "Một hướng hợp tác cho từng giai đoạn",
+      "background": "#1b3038",
+      "subheadline": "Tìm điểm bắt đầu phù hợp với sáng tạo cho sản phẩm mới.",
+      "positionMode": "flow"
+    }
+  ],
+  "meta": {
+    "layout": "classic",
+    "category": "agency",
+    "designFamily": "conversion",
+    "goldStandard": "dark-direct",
+    "catalogVersion": "gallery-v22-commercial-content",
+    "conversionGoal": "contact",
+    "rendererVersion": "agency-portfolio-v2",
+    "architectureRecipe": {
+      "flow": "dark-direct",
+      "theme": "PREMIUM",
+      "layout": "classic",
+      "purpose": "Sáng tạo cho sản phẩm mới: Ý tưởng ra mắt → Bộ hình ảnh sản phẩm → Thông điệp giới thiệu → Trao đổi dự án",
+      "flowSteps": [
+        {
+          "block": "Header",
+          "purpose": "nav_trust",
+          "variant": "default"
+        },
+        {
+          "block": "Hero",
+          "purpose": "hook_offer",
+          "variant": "editorial-overlay"
+        },
+        {
+          "block": "Benefits",
+          "purpose": "value_props",
+          "variant": "editorial-list"
+        },
+        {
+          "block": "Benefits",
+          "purpose": "value_props",
+          "variant": "editorial-list"
+        },
+        {
+          "block": "Features",
+          "purpose": "capability",
+          "variant": "numbered"
+        },
+        {
+          "block": "Gallery",
+          "purpose": "visual_proof",
+          "variant": "masonry"
+        },
+        {
+          "block": "CTA",
+          "purpose": "conversion_push",
+          "variant": "split"
+        },
+        {
+          "block": "Process",
+          "purpose": "how_it_works",
+          "variant": "timeline"
+        },
+        {
+          "block": "Pricing",
+          "purpose": "commercial",
+          "variant": "minimal"
+        },
+        {
+          "block": "Features",
+          "purpose": "capability",
+          "variant": "numbered"
+        },
+        {
+          "block": "FAQ",
+          "purpose": "objection_handling",
+          "variant": "accordion"
+        },
+        {
+          "block": "CTA",
+          "purpose": "conversion_push",
+          "variant": "split"
+        },
+        {
+          "block": "LeadForm",
+          "purpose": "capture",
+          "variant": "split"
+        },
+        {
+          "block": "Footer",
+          "purpose": "close",
+          "variant": "minimal"
+        }
+      ],
+      "proofType": "none",
+      "ctaStrategy": "consult",
+      "heroVariant": "editorial-overlay",
+      "designFamily": "conversion",
+      "blockVariants": {
+        "CTA": "split",
+        "FAQ": "accordion",
+        "Hero": "editorial-overlay",
+        "Footer": "minimal",
+        "Header": "default",
+        "Gallery": "masonry",
+        "Pricing": "minimal",
+        "Process": "timeline",
+        "Benefits": "editorial-list",
+        "Features": "numbered",
+        "LeadForm": "split"
+      },
+      "formPlacement": "late",
+      "architectureId": "agency_dark_direct",
+      "conversionGoal": "contact",
+      "sectionSequence": [
+        "Header",
+        "Hero",
+        "Benefits",
+        "Benefits",
+        "Features",
+        "Gallery",
+        "CTA",
+        "Process",
+        "Pricing",
+        "Features",
+        "FAQ",
+        "CTA",
+        "LeadForm",
+        "Footer"
+      ],
+      "visualComposition": "header_nav"
+    },
+    "inlineTextStyles": {
+      "align_benefits::headline": {
+        "color": "#f2f7f8",
+        "width": 1136,
+        "height": 47,
+        "textAlign": "center",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "align_benefits::subheadline": {
+        "color": "#b8c9d1",
+        "textAlign": "center",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "align_benefits::itemDesc:align_card2": {
+        "width": 318,
+        "height": 54
+      }
+    },
+    "elementFreeLayouts": {
+      "align_benefits::headline": {
+        "x": 0,
+        "y": 0,
+        "width": 1136
+      },
+      "align_benefits::itemDesc:align_card2": {
+        "x": 0,
+        "y": 0,
+        "width": 318
+      }
+    },
+    "responsiveInlineTextStyles": {
+      "align_benefits::headline": {
+        "desktop": {
+          "color": "#f2f7f8",
+          "width": 1136,
+          "height": 47,
+          "textAlign": "center",
+          "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+        }
+      },
+      "align_benefits::subheadline": {
+        "desktop": {
+          "color": "#b8c9d1",
+          "textAlign": "center",
+          "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+        }
+      },
+      "align_benefits::itemDesc:align_card2": {
+        "desktop": {
+          "width": 318,
+          "height": 54
+        }
+      }
+    }
+  }
+}

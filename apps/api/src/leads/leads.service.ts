@@ -20,7 +20,9 @@ import { CustomerJourneyService } from '../crm/customer-journey.service';
 import { FunnelCanvasRuntimeService } from '../crm/funnel-canvas-runtime.service';
 import { CustomersService } from '../customers/customers.service';
 import {
+  DEFAULT_SALES_REPORT_TIMEZONE,
   isFunnelPlaceholderLeadName,
+  resolveSalesReportRange,
   type FunnelScoringEventType,
   CUSTOMER_SOURCE,
 } from '@marketingspa/shared';
@@ -1273,12 +1275,17 @@ export class LeadsService {
 
   /** Phễu marketing — đếm lead theo giai đoạn + tỷ lệ chuyển đổi */
   async getFunnelStats(organizationId: string, query: FunnelQueryDto) {
-    const to = query.to ? new Date(query.to) : new Date();
-    to.setHours(23, 59, 59, 999);
-    const from = query.from
-      ? new Date(query.from)
-      : new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
-    from.setHours(0, 0, 0, 0);
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { salesReportTimezone: true },
+    });
+    const timeZone = org?.salesReportTimezone?.trim() || DEFAULT_SALES_REPORT_TIMEZONE;
+    const range =
+      query.from && query.to
+        ? resolveSalesReportRange({ preset: 'custom', from: query.from, to: query.to, timeZone })
+        : resolveSalesReportRange({ preset: '30d', timeZone });
+    const from = range.fromUtc;
+    const to = range.toUtc;
 
     const baseWhere: Prisma.LeadWhereInput = {
       organizationId,
@@ -1336,7 +1343,7 @@ export class LeadsService {
     const stages: { status: LeadPipelineStatus; label: string; color?: string | null }[] =
       mappedOrgStages.length > 0 ? mappedOrgStages : defaultStages;
 
-    const [totalLeads, bookedCount, visitedCount, purchasedCount, ...statusCounts] =
+    const [totalLeads, bookedCount, visitedCount, purchasedCount, apptsInPeriod, ...statusCounts] =
       await Promise.all([
         this.prisma.lead.count({ where: baseWhere }),
         this.prisma.lead.count({
@@ -1362,12 +1369,30 @@ export class LeadsService {
         this.prisma.lead.count({
           where: { ...baseWhere, pipelineStatus: LeadPipelineStatus.PURCHASED },
         }),
+        this.prisma.appointment.findMany({
+          where: {
+            organizationId,
+            scheduledAt: { gte: from, lte: to },
+            ...(query.branchId && { branchId: query.branchId }),
+            ...(query.assignedToId && { employeeId: query.assignedToId }),
+          },
+          select: { id: true, status: true, checkedInAt: true, rescheduledFromId: true },
+        }),
         ...stages.map((s) =>
           this.prisma.lead.count({
             where: { ...baseWhere, pipelineStatus: s.status },
           }),
         ),
       ]);
+
+    const supersededApptIds = new Set(
+      apptsInPeriod.map((a) => a.rescheduledFromId).filter((v): v is string => Boolean(v)),
+    );
+    const canonicalAppts = apptsInPeriod.filter((a) => !supersededApptIds.has(a.id));
+    const canonicalBooked = canonicalAppts.length;
+    const canonicalArrived = canonicalAppts.filter(
+      (a) => a.status === 'ARRIVED' || a.status === 'COMPLETED' || Boolean(a.checkedInAt),
+    ).length;
 
     const steps = stages.map((s, i) => ({
       status: s.status,
@@ -1386,7 +1411,7 @@ export class LeadsService {
       steps,
       conversions: {
         leadToBooking: pct(bookedCount, totalLeads),
-        bookingToVisit: pct(visitedCount, bookedCount),
+        bookingToVisit: canonicalBooked > 0 ? pct(canonicalArrived, canonicalBooked) : pct(visitedCount, bookedCount),
         visitToPurchase: pct(purchasedCount, visitedCount),
         leadToPurchase: pct(purchasedCount, totalLeads),
       },
@@ -1394,6 +1419,8 @@ export class LeadsService {
         booked: bookedCount,
         visited: visitedCount,
         purchased: purchasedCount,
+        canonicalAppointmentsBooked: canonicalBooked,
+        canonicalAppointmentsArrived: canonicalArrived,
       },
     };
   }

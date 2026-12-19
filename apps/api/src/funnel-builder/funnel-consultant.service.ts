@@ -236,7 +236,7 @@ export class FunnelConsultantService {
       messages: [
         {
           role: 'system',
-          content: `Bạn là Funnel Consultant spa. Trả về ĐÚNG 1 JSON:
+          content: `Bạn là Funnel Consultant đa ngành cho doanh nghiệp vừa và nhỏ. Trả về ĐÚNG 1 JSON:
 {"rationale":"string tiếng Việt","patch":{...optional funnel-complete fields...}}
 QUY TẮC:
 - Chỉ sửa draft qua các field schema funnel-complete.v1 (offer, cta, nodes, connections, followUp, automations, remarketing, chatbotFlow, leadForm, booking, salesHandoff, kpis, strategy, summary)

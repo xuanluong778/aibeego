@@ -42,7 +42,7 @@ export default function AdminUsagePage() {
       <div className="flex flex-wrap gap-2">
         <input
           className="h-9 rounded-md border bg-background px-3 text-sm"
-          placeholder="Tìm spa / email"
+          placeholder="Tìm doanh nghiệp / email"
           value={q}
           onChange={(e) => {
             setQ(e.target.value);

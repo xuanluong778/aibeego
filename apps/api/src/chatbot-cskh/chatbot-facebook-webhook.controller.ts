@@ -60,19 +60,18 @@ export class ChatbotFacebookWebhookController {
 
   @Post('webhook')
   @HttpCode(200)
-  receive(
+  async receive(
     @Req() req: RequestWithRawBody,
     @Body() body: Record<string, unknown>,
     @Headers('x-hub-signature-256') signature?: string,
   ) {
     if (!req.rawBody?.length) {
-      this.logger.warn(
-        'Meta webhook missing rawBody — signature verify may fail; check body parser',
-      );
+      this.logger.warn('Meta webhook missing rawBody — rejecting request (fail-closed)');
+      throw new ForbiddenException('Missing webhook raw body');
     }
     if (!this.webhook.verifySignature(req.rawBody, signature)) {
       this.logger.warn(
-        `Invalid Meta webhook signature rawBody=${req.rawBody?.length ?? 0}B sig=${signature ? 'yes' : 'no'}`,
+        `Invalid Meta webhook signature rawBody=${req.rawBody.length}B sig=${signature ? 'yes' : 'no'}`,
       );
       throw new ForbiddenException('Invalid signature');
     }
@@ -85,11 +84,8 @@ export class ChatbotFacebookWebhookController {
       } entries=${entry.length} sig=${signature ? 'yes' : 'no'}`,
     );
 
-    const raw = req.rawBody ?? Buffer.from(JSON.stringify(body));
     // ingestMessenger → chatbot handler + messaging queue (một lần, chống double-process)
-    void this.messagingIngress.ingestMessenger(raw, body, signature).catch((err) => {
-      this.logger.warn(`Messaging/chatbot ingress: ${(err as Error).message}`);
-    });
+    await this.messagingIngress.ingestMessenger(req.rawBody, body, signature);
     return { ok: true };
   }
 }

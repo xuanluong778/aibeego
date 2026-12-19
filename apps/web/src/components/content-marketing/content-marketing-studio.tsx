@@ -257,7 +257,7 @@ function ContentForm({
           <Label>Tên thương hiệu / cơ sở</Label>
           <Input
             value={form.brandName}
-            placeholder="VD: Spa Hoa Sen"
+            placeholder="VD: Thương hiệu ABC"
             onChange={(e) => onChange({ brandName: e.target.value })}
           />
         </div>
@@ -415,7 +415,7 @@ function ContentForm({
             <Label>Tên dịch vụ *</Label>
             <Input
               value={form.serviceDetails.name || form.productService}
-              placeholder="VD: Liệu trình trẻ hóa da"
+              placeholder="VD: Gói tư vấn giải pháp / Sản phẩm bán chạy"
               onChange={(e) => patchService({ name: e.target.value })}
             />
           </div>
@@ -647,7 +647,7 @@ function ContentForm({
           {ctaSuggestMsg ? <p className="text-xs text-emerald-700">{ctaSuggestMsg}</p> : null}
           <Input
             value={form.cta}
-            placeholder='VD: Inbox "SPA" để tư vấn'
+            placeholder='VD: Inbox "TUVAN" để nhận báo giá'
             onChange={(e) => onChange({ cta: e.target.value })}
           />
           {ctaAlternatives && ctaAlternatives.length > 0 && (

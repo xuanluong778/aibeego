@@ -44,13 +44,13 @@ FLOW-003/004 tạo tài khoản/đăng nhập; FLOW-013 OAuth; FLOW-040 đăng b
 
 Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệp vụ và ngoại lệ nằm ở các mục trên. URL API đầy đủ có tiền tố `/api/v1`.
 
-**Màn hình / route web**: `/facebook/data-deletion`, `/facebook/data-deletion/status/[code]`, `/facebook-integration`, `/`, `/privacy`, `/terms`.
+**Màn hình / route web**: `/data-deletion`, `/facebook/data-deletion`, `/facebook/data-deletion/status/[code]`, `/facebook-integration`, `/`, `/payment-policy`, `/privacy`, `/privacy-policy`, `/refund-policy`, `/terms`.
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `POST /api/v1/auto-post/facebook/deauthorize` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L268) |
-| `POST /api/v1/auto-post/facebook/data-deletion` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L284) |
-| `GET /api/v1/auto-post/facebook/data-deletion/status/:code` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L297) |
+| `POST /api/v1/auto-post/facebook/deauthorize` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L283) |
+| `POST /api/v1/auto-post/facebook/data-deletion` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L299) |
+| `GET /api/v1/auto-post/facebook/data-deletion/status/:code` | [apps/api/src/auto-post/auto-post.controller.ts](../../apps/api/src/auto-post/auto-post.controller.ts#L312) |
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

@@ -1,6 +1,6 @@
 # Test design FLOW-040: Lên lịch & Tự động Đăng bài lên Meta Fanpage (`Auto-Post`)
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -222,19 +222,20 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 | Dataset | Method / URL | Oracle/source |
 | --- | --- | --- |
-| `OP-a61d928b68eb` | `GET /api/v1/auto-post/status` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 53) |
-| `OP-613d0518004f` | `POST /api/v1/auto-post/ai/generate` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 59) |
-| `OP-c20e0473650d` | `POST /api/v1/auto-post/ai/rewrite` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 65) |
-| `OP-d2c7ea06073f` | `POST /api/v1/auto-post/drafts` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 71) |
-| `OP-d758be0e5c9c` | `PUT /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 77) |
-| `OP-abca267cd80d` | `GET /api/v1/auto-post/posts` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 87) |
-| `OP-4ab83a51065f` | `GET /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 96) |
-| `OP-faf00e287e10` | `DELETE /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 102) |
-| `OP-ff5ffcfb65e2` | `POST /api/v1/auto-post/publish` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 108) |
-| `OP-8a1ea22873d3` | `POST /api/v1/auto-post/schedule` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 114) |
-| `OP-f4ad4c9107a5` | `POST /api/v1/auto-post/schedule/:id/cancel` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 120) |
-| `OP-d9d20357ba0b` | `POST /api/v1/auto-post/posts/:id/retry` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 126) |
-| `OP-7304ee95c4cb` | `GET /api/v1/auto-post/facebook/meta-metrics` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 140) |
+| `OP-a61d928b68eb` | `GET /api/v1/auto-post/status` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 57) |
+| `OP-613d0518004f` | `POST /api/v1/auto-post/ai/generate` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 63) |
+| `OP-c20e0473650d` | `POST /api/v1/auto-post/ai/rewrite` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 69) |
+| `OP-3c9cb7ee17c4` | `POST /api/v1/auto-post/media/upload` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 75) |
+| `OP-d2c7ea06073f` | `POST /api/v1/auto-post/drafts` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 86) |
+| `OP-d758be0e5c9c` | `PUT /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 92) |
+| `OP-abca267cd80d` | `GET /api/v1/auto-post/posts` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 102) |
+| `OP-4ab83a51065f` | `GET /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 111) |
+| `OP-faf00e287e10` | `DELETE /api/v1/auto-post/posts/:id` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 117) |
+| `OP-ff5ffcfb65e2` | `POST /api/v1/auto-post/publish` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 123) |
+| `OP-8a1ea22873d3` | `POST /api/v1/auto-post/schedule` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 129) |
+| `OP-f4ad4c9107a5` | `POST /api/v1/auto-post/schedule/:id/cancel` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 135) |
+| `OP-d9d20357ba0b` | `POST /api/v1/auto-post/posts/:id/retry` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 141) |
+| `OP-7304ee95c4cb` | `GET /api/v1/auto-post/facebook/meta-metrics` | [apps/api/src/auto-post/auto-post.controller.ts](../../../apps/api/src/auto-post/auto-post.controller.ts) (dòng 155) |
 | `OP-fb27c6b0986f` | `GET /api/v1/meta-fanpage/status` | [apps/api/src/meta-fanpage/meta-fanpage.controller.ts](../../../apps/api/src/meta-fanpage/meta-fanpage.controller.ts) (dòng 16) |
 | `OP-ea3aa2047ce8` | `POST /api/v1/meta-fanpage/posts` | [apps/api/src/meta-fanpage/meta-fanpage.controller.ts](../../../apps/api/src/meta-fanpage/meta-fanpage.controller.ts) (dòng 22) |
 

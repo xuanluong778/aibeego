@@ -48,7 +48,7 @@ export class AuthMailService {
     if (configured && user && configured.toLowerCase().includes(user.toLowerCase())) {
       return configured;
     }
-    if (user) return `MarketingSpa <${user}>`;
+    if (user) return `Ai Bee Go <${user}>`;
     return configured || 'thegioimarketingdigi@gmail.com';
   }
 
@@ -69,14 +69,14 @@ export class AuthMailService {
     const link = `${appUrl}${path}`;
 
     const subject =
-      type === 'verify-email' ? 'Xác minh email MarketingSpa' : 'Đặt lại mật khẩu MarketingSpa';
+      type === 'verify-email' ? 'Xác minh email Ai Bee Go' : 'Đặt lại mật khẩu Ai Bee Go';
     const text = `Xin chào,\n\nMở liên kết sau (có hiệu lực giới hạn):\n${link}\n\nNếu bạn không yêu cầu, hãy bỏ qua email này.`;
 
     await this.dispatch(email, subject, text, { kind: type, html: undefined });
   }
 
   async sendRegistrationOtp(email: string, otp: string, name: string): Promise<void> {
-    const subject = 'Mã OTP đăng ký MarketingSpa';
+    const subject = 'Mã OTP đăng ký Ai Bee Go';
     const text = [
       `Xin chào ${name},`,
       '',
@@ -87,7 +87,7 @@ export class AuthMailService {
     ].join('\n');
     const html = `
       <p>Xin chào <strong>${escapeHtml(name)}</strong>,</p>
-      <p>Mã OTP đăng ký MarketingSpa của bạn:</p>
+      <p>Mã OTP đăng ký Ai Bee Go của bạn:</p>
       <p style="font-size:28px;letter-spacing:8px;font-weight:700">${escapeHtml(otp)}</p>
       <p>Mã có hiệu lực trong <strong>5 phút</strong> và chỉ dùng một lần.</p>
       <p style="color:#666">Nếu bạn không yêu cầu đăng ký, hãy bỏ qua email này.</p>

@@ -230,7 +230,7 @@ export function FunnelGeneratorPanel({ autoFocusForm = false }: { autoFocusForm?
                     id="ai-price"
                     value={form.price}
                     onChange={(e) => patch('price', e.target.value)}
-                    placeholder="VD: 1.990.000đ / liệu trình"
+                    placeholder="VD: 1.990.000đ / gói hoặc sản phẩm"
                   />
                 </Field>
                 <Field>
@@ -257,7 +257,7 @@ export function FunnelGeneratorPanel({ autoFocusForm = false }: { autoFocusForm?
                     id="ai-audience"
                     value={form.audience}
                     onChange={(e) => patch('audience', e.target.value)}
-                    placeholder="VD: Nữ 25–40, văn phòng, quan tâm thẩm mỹ"
+                    placeholder="VD: Chủ doanh nghiệp / khách hàng 25–45 tại TP.HCM"
                   />
                 </Field>
               </div>

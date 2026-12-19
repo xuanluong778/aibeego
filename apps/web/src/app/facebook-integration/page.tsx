@@ -77,7 +77,7 @@ export default function FacebookIntegrationPage() {
             Facebook Fanpage integration
           </h1>
           <p className="mt-4 max-w-3xl text-base text-muted-foreground">
-            Ai Bee Go uses Facebook Login for Business so spa / business owners can connect Fanpages
+            Ai Bee Go uses Facebook Login for Business so SME & business owners can connect Fanpages
             they manage and schedule posts from Content Studio. We request{' '}
             <code className="rounded bg-white/10 px-1.5 py-0.5 text-sm text-white">
               pages_show_list
@@ -238,8 +238,9 @@ export default function FacebookIntegrationPage() {
               </li>
             </ul>
             <p className="text-sm">
-              Operator: <strong className="text-white">CÔNG TY TNHH THẾ GIỚI DIGI</strong> ·
-              Contact:{' '}
+              Operator: <strong className="text-white">CÔNG TY TNHH THẾ GIỚI DIGI</strong> (Tax ID /
+              MST: <strong className="text-white">0319164563</strong> · Representative: LƯU XUÂN
+              LƯỢNG) · Phone: <strong className="text-white">0976 086 500</strong> · Contact:{' '}
               <a
                 className="text-[#F97316] hover:underline"
                 href="mailto:thegioimarketingdigi@gmail.com"

@@ -20,15 +20,15 @@ import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/i18n-provider';
 
 const PROMPT_EXAMPLES = [
-  'Spa thẩm mỹ: lead Facebook → tư vấn → đặt lịch liệu trình → xác nhận → đến spa → mua gói',
-  'Phễu nail salon: tin nhắn Zalo, nhắc lịch 24h, follow-up no-show',
-  'Clinic da liễu: qualify lead đủ điều kiện trước khi book bác sĩ',
+  'Dịch vụ / Tư vấn: lead Facebook → sàng lọc nhu cầu → đặt lịch tư vấn → nhắc lịch 24h → chốt gói',
+  'Bán lẻ / TMĐT: form nhận ưu đãi → tư vấn SKU & báo giá → giữ đơn → chăm sóc sau mua',
+  'Đào tạo / B2B: đăng ký tài liệu → đánh giá nhu cầu (MQL) → hẹn demo/học thử → ký hợp đồng',
 ];
 
 export function FunnelBuilderPanel() {
   const t = useT();
   const [prompt, setPrompt] = useState('');
-  const [industryHint, setIndustryHint] = useState('spa');
+  const [industryHint, setIndustryHint] = useState('');
   const [includeAutomations, setIncludeAutomations] = useState(true);
   const [activateFlows, setActivateFlows] = useState(false);
   const [draft, setDraft] = useState<FunnelBlueprintDraft | null>(null);
@@ -108,7 +108,7 @@ export function FunnelBuilderPanel() {
                 rows={5}
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                placeholder="Ví dụ: Tạo phễu spa từ lead Messenger, nhắc lịch 24h và follow-up lead chưa gọi..."
+                placeholder="Ví dụ: Tạo phễu từ lead Messenger/Form, gửi báo giá, nhắc lịch 24h và follow-up..."
               />
             </div>
             <div className="space-y-2">
@@ -117,7 +117,7 @@ export function FunnelBuilderPanel() {
                 id="industry"
                 value={industryHint}
                 onChange={(e) => setIndustryHint(e.target.value)}
-                placeholder="spa / nail / clinic"
+                placeholder="VD: bán lẻ / giáo dục / B2B / phòng khám / spa"
               />
             </div>
             <label className="flex items-center gap-2 text-sm">

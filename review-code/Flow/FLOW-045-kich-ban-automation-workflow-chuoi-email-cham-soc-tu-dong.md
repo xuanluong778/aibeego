@@ -53,29 +53,46 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/automation/variables` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L41) |
-| `GET /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L47) |
-| `POST /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L53) |
-| `PATCH /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L59) |
-| `POST /api/v1/automation/templates/:id/preview` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L69) |
-| `DELETE /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L79) |
-| `GET /api/v1/automation/funnels` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L85) |
-| `GET /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L91) |
-| `POST /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L97) |
-| `PATCH /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L103) |
-| `POST /api/v1/automation/flows/:id/approve` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L113) |
-| `DELETE /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L119) |
-| `PATCH /api/v1/automation/flows/:id/pause` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L125) |
-| `POST /api/v1/automation/flows/:id/simulate` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L135) |
-| `GET /api/v1/automation/logs` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L145) |
-| `GET /api/v1/email-marketing/automations/recipes` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L388) |
-| `GET /api/v1/email-marketing/automations/crm-stages` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L394) |
-| `GET /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L400) |
-| `POST /api/v1/email-marketing/automations/from-recipe` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L406) |
-| `POST /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L415) |
-| `PATCH /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L421) |
-| `DELETE /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L431) |
-| `POST /api/v1/email-marketing/automations/:id/run` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L437) |
+| `GET /api/v1/automation/variables` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L55) |
+| `GET /api/v1/automation/quote-followup/contract` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L61) |
+| `POST /api/v1/automation/quote-followup/draft` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L67) |
+| `POST /api/v1/automation/quote-followup/evaluate-preview` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L76) |
+| `GET /api/v1/automation/quote-followup/drafts` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L82) |
+| `POST /api/v1/automation/quote-followup/drafts/:id/approve-and-send` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L88) |
+| `POST /api/v1/automation/quote-followup/drafts/:id/dismiss` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L94) |
+| `POST /api/v1/automation/quote-followup/quote-event` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L104) |
+| `GET /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L124) |
+| `POST /api/v1/automation/templates` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L130) |
+| `PATCH /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L136) |
+| `POST /api/v1/automation/templates/:id/preview` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L146) |
+| `DELETE /api/v1/automation/templates/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L156) |
+| `GET /api/v1/automation/funnels` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L162) |
+| `GET /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L168) |
+| `POST /api/v1/automation/flows` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L174) |
+| `PATCH /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L180) |
+| `POST /api/v1/automation/flows/:id/approve` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L190) |
+| `DELETE /api/v1/automation/flows/:id` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L196) |
+| `PATCH /api/v1/automation/flows/:id/pause` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L202) |
+| `POST /api/v1/automation/flows/:id/simulate` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L212) |
+| `GET /api/v1/automation/logs` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L222) |
+| `POST /api/v1/automation/quote-followup/process-transaction-event` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L229) |
+| `GET /api/v1/automation/quote-followup/stop-reasons` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L245) |
+| `GET /api/v1/automation/post-purchase/contract` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L252) |
+| `POST /api/v1/automation/post-purchase/draft-flow` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L259) |
+| `POST /api/v1/automation/post-purchase/drafts-from-transaction` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L269) |
+| `POST /api/v1/automation/post-purchase/adjust-for-event` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L279) |
+| `GET /api/v1/automation/post-purchase/drafts` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L289) |
+| `POST /api/v1/automation/post-purchase/drafts/:id/approve-send` | [apps/api/src/automation/automation.controller.ts](../../apps/api/src/automation/automation.controller.ts#L296) |
+| `GET /api/v1/email-marketing/automations/recipes` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L416) |
+| `GET /api/v1/email-marketing/automations/crm-stages` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L422) |
+| `GET /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L428) |
+| `POST /api/v1/email-marketing/automations/from-recipe` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L434) |
+| `POST /api/v1/email-marketing/automations` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L443) |
+| `PATCH /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L449) |
+| `DELETE /api/v1/email-marketing/automations/:id` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L459) |
+| `POST /api/v1/email-marketing/automations/:id/run` | [apps/api/src/email-marketing/email-marketing.controller.ts](../../apps/api/src/email-marketing/email-marketing.controller.ts#L465) |
+| `GET /api/v1/organizations/vertical-templates` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L31) |
+| `POST /api/v1/organizations/vertical-templates/apply` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L36) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
@@ -83,6 +100,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 - [apps/worker/src/processors/jobs.ts](../../apps/worker/src/processors/jobs.ts)
 - [apps/worker/src/processors/messaging-send.ts](../../apps/worker/src/processors/messaging-send.ts)
 - [apps/worker/src/schedulers/register-jobs.ts](../../apps/worker/src/schedulers/register-jobs.ts)
+- [packages/database/src/quote-followup-runtime.ts](../../packages/database/src/quote-followup-runtime.ts)
+- [apps/api/src/organizations/vertical-template-pack.service.ts](../../apps/api/src/organizations/vertical-template-pack.service.ts)
+- [apps/api/src/automation/quote-followup.service.ts](../../apps/api/src/automation/quote-followup.service.ts)
+- [apps/api/src/automation/post-purchase-care.service.ts](../../apps/api/src/automation/post-purchase-care.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

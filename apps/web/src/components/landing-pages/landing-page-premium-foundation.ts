@@ -40,19 +40,19 @@ export const LP_PREMIUM_FOUNDATION_CSS = `
 }
 
 /* Single horizontal axis — section shell padding lives on container (all categories) */
-[data-lp-canvas-root] [data-lp-section-chrome] > section[class*="px-"],
-[data-lp-canvas-root] [data-lp-section-chrome] > header[class*="px-"],
-[data-lp-canvas-root] [data-lp-section-chrome] > footer[class*="px-"] {
+[data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section[class*="px-"],
+[data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > header[class*="px-"],
+[data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > footer[class*="px-"] {
   padding-inline: 0 !important;
 }
 
 /* Section rhythm — tighter, less dead space */
-[data-lp-canvas-root] [data-lp-section-chrome] > section,
-[data-lp-canvas-root] [data-lp-section-chrome] > header,
-[data-lp-canvas-root] [data-lp-section-chrome] > footer {
+[data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section,
+[data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > header,
+[data-lp-canvas-root] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > footer {
   padding-block: calc(var(--lp-section-y) * 0.85);
 }
-[data-lp-block-slot] + [data-lp-block-slot] [data-lp-section-chrome] > section {
+[data-lp-block-slot] + [data-lp-block-slot] :is([data-lp-section-chrome], [data-lp-section-chrome] > [data-lp-section-content], [data-lp-section-chrome] [data-lp-section-bg-content]) > section {
   margin-top: 0;
 }
 
@@ -208,13 +208,13 @@ export const LP_PREMIUM_FOUNDATION_CSS = `
 [data-lp-cta-variant="split"] [data-lp-cta-split] {
   outline: 1px solid color-mix(in srgb, #fff 18%, transparent);
 }
-[data-lp-cta-band] a,
-[data-lp-cta-action-panel] a {
+[data-lp-cta-band] :is(a, [data-lp-inline-field="ctaLabel"]),
+[data-lp-cta-action-panel] :is(a, [data-lp-inline-field="ctaLabel"]) {
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
   min-width: 10.5rem;
   justify-content: center;
 }
-[data-lp-hero-cta] a {
+[data-lp-hero-cta] :is(a, [data-lp-inline-field="ctaLabel"]) {
   box-shadow: 0 10px 28px color-mix(in srgb, var(--lp-primary) 35%, transparent);
 }
 

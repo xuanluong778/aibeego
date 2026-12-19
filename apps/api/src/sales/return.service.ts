@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Prisma, SalesOrderStatus, SalesReturnDocStatus } from '@marketingspa/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { InventoryService } from './inventory.service';
+import { PostPurchaseCareService } from '../automation/post-purchase-care.service';
 import {
   loadSalesIdempotentResult,
   requireIdempotencyKey,
@@ -19,6 +20,7 @@ export class SalesReturnService {
     private readonly audit: AuditService,
     private readonly inventory: InventoryService,
     private readonly docCodes: SalesDocumentCodeService,
+    @Optional() private readonly postPurchase?: PostPurchaseCareService,
   ) {}
 
   private decimal(n: number) {
@@ -406,6 +408,15 @@ export class SalesReturnService {
         return payload;
       },
       { timeout: 30_000 },
-    );
+    ).then((res) => {
+      void this.postPurchase
+        ?.adjustForTransactionOrComplaint(
+          organizationId,
+          { sourceModel: 'SALES_ORDER', entityId: dto.orderId },
+          userId,
+        )
+        .catch(() => undefined);
+      return res;
+    });
   }
 }

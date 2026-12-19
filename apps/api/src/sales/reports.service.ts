@@ -8,7 +8,11 @@ import {
 } from '@marketingspa/database';
 import { costWarningLines } from './sales-cost-basis.util';
 import type { ReturnAllocationResult } from './sales-return-allocation.util';
-import { resolveSalesReportRange } from '@marketingspa/shared';
+import {
+  REPORTING_CONTRACT_VERSION,
+  buildMetricCompletenessReport,
+  resolveSalesReportRange,
+} from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { InventoryService } from './inventory.service';
 import { TenantKpiCacheService } from '../common/services/tenant-kpi-cache.service';
@@ -59,7 +63,7 @@ export class SalesReportsService {
     const range = this.resolveRange(organizationId, opts, timeZone);
     const { fromUtc, toUtc, preset, fromDate, toDate } = range;
 
-    const cacheName = `sales-sum:v2:${preset}:${timeZone}:${fromDate}:${toDate}`;
+    const cacheName = `sales-sum:v3:${preset}:${timeZone}:${fromDate}:${toDate}`;
     const cached = await this.kpiCache?.getJson<unknown>(organizationId, cacheName);
     if (cached) return cached;
 
@@ -311,39 +315,61 @@ export class SalesReportsService {
 
     const todayUtc = fromUtc;
     const in30End = new Date(toUtc.getTime() + 30 * 86400000);
-    const expiredBatches = await this.prisma.salesStockBatch.findMany({
-      where: {
-        organizationId,
-        remainingQuantity: { gt: 0 },
-        expiryDate: { lt: todayUtc },
-      },
-      include: { product: { select: { id: true, name: true, sku: true } } },
-      take: 50,
-    });
-    const expiringBatches = await this.prisma.salesStockBatch.findMany({
-      where: {
-        organizationId,
-        remainingQuantity: { gt: 0 },
-        expiryDate: { gte: todayUtc, lte: in30End },
-      },
-      include: { product: { select: { id: true, name: true, sku: true } } },
-      take: 50,
-    });
+    const expiredWhere: Prisma.SalesStockBatchWhereInput = {
+      organizationId,
+      remainingQuantity: { gt: 0 },
+      expiryDate: { lt: todayUtc },
+    };
+    const expiringWhere: Prisma.SalesStockBatchWhereInput = {
+      organizationId,
+      remainingQuantity: { gt: 0 },
+      expiryDate: { gte: todayUtc, lte: in30End },
+    };
+    const [expiredBatches, expiredBatchTotal, expiringBatches, expiring30BatchTotal] =
+      await Promise.all([
+        this.prisma.salesStockBatch.findMany({
+          where: expiredWhere,
+          include: { product: { select: { id: true, name: true, sku: true } } },
+          take: 50,
+        }),
+        this.prisma.salesStockBatch.count({ where: expiredWhere }),
+        this.prisma.salesStockBatch.findMany({
+          where: expiringWhere,
+          include: { product: { select: { id: true, name: true, sku: true } } },
+          take: 50,
+        }),
+        this.prisma.salesStockBatch.count({ where: expiringWhere }),
+      ]);
 
     const topProducts = [...productAgg.values()].sort((a, b) => b.revenue - a.revenue).slice(0, 10);
     const topCustomers = [...customerAgg.values()]
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 10);
 
-    const warnings = costWarningLines({
-      unknownQty: cogsRollup.cogsUnknownQty,
-      estimatedQty: cogsRollup.cogsEstimatedQty,
-      confirmedZeroQty: cogsRollup.cogsConfirmedZeroQty,
-      inventoryUnknownQty,
-      inventoryZeroConfirmedQty,
+    const completeness = buildMetricCompletenessReport({
+      totalRecords:
+        orderCountCreated +
+        exportedOrders.length +
+        payments._count +
+        refunds._count +
+        returnsInPeriod.length,
+      cogsUnknownQty: cogsRollup.cogsUnknownQty + inventoryUnknownQty,
     });
 
+    const warnings = [
+      ...costWarningLines({
+        unknownQty: cogsRollup.cogsUnknownQty,
+        estimatedQty: cogsRollup.cogsEstimatedQty,
+        confirmedZeroQty: cogsRollup.cogsConfirmedZeroQty,
+        inventoryUnknownQty,
+        inventoryZeroConfirmedQty,
+      }),
+      ...completeness.warnings.filter((w) => !w.includes('UNKNOWN')),
+    ];
+
     const payload = {
+      contractVersion: REPORTING_CONTRACT_VERSION,
+      completeness,
       range: {
         preset,
         timeZone,
@@ -389,8 +415,10 @@ export class SalesReportsService {
         lowStock,
         paymentCount: payments._count,
         refundCount: refunds._count,
-        expiredBatches: expiredBatches.length,
-        expiring30Batches: expiringBatches.length,
+        expiredBatches: expiredBatchTotal,
+        expiring30Batches: expiring30BatchTotal,
+        expiredBatchesPreviewCount: expiredBatches.length,
+        expiring30BatchesPreviewCount: expiringBatches.length,
         discountInPeriod: Number(orderValueAgg._sum.discount ?? 0),
         shippingInPeriod: Number(orderValueAgg._sum.shippingFee ?? 0),
       },

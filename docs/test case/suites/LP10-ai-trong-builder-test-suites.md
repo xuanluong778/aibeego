@@ -1,6 +1,6 @@
 # LP10: AI trong builder (viết lại, Page Doctor, hồ sơ doanh nghiệp) - Test suites
 
-Cập nhật: 11/11/2026. Trạng thái thực thi của mọi case: **Chưa chạy**. Tài liệu chỉ mô tả kiểm thử, không sửa code sản phẩm.
+Cập nhật: 17/12/2026 (bổ sung cụm Template Content AI ngày 17/12/2026). Trạng thái thực thi của mọi case: **Chưa chạy**. Tài liệu chỉ mô tả kiểm thử, không sửa code sản phẩm.
 
 Flow gốc: [../flows/LP10-ai-trong-builder.md](../flows/LP10-ai-trong-builder.md). Mức ưu tiên flow: P2. Route giao diện: `/landing-pages/builder/[id]`. Mẫu trình bày: [F01-dang-ky-test-suites.md](F01-dang-ky-test-suites.md). Mục lục: [LP-README.md](LP-README.md).
 
@@ -40,7 +40,8 @@ Flow gốc: [../flows/LP10-ai-trong-builder.md](../flows/LP10-ai-trong-builder.m
 | LP10-S02 | Hồ sơ doanh nghiệp và áp vào trang | 13 |
 | LP10-S03 | Page Doctor | 14 |
 | LP10-S04 | Tạo trang bằng AI và hồ sơ (liên kết với LP01) | 5 |
-| | **Tổng** | **48** |
+| LP10-S05 | Tạo nội dung cho mẫu bằng AI (Template Content AI, URL & bảo vệ giá) | 8 |
+| | **Tổng** | **56** |
 
 ## LP10-S01. AI viết lại tại chỗ (inline AI)
 
@@ -125,6 +126,23 @@ Flow gốc: [../flows/LP10-ai-trong-builder.md](../flows/LP10-ai-trong-builder.m
 | LP10-S04-TC003 | AI trả dữ liệu sai cấu trúc | P1 | Giả lập AI trả JSON hỏng. | 1. Sinh bản nháp hoặc gợi ý. | Hệ thống dùng dự phòng/bỏ qua, nháp không hỏng. Dữ liệu qua kiểm tra schema. | Một phần: `scripts/test-landing-page-inline-ai.cjs` kiểm: "Schema validate". Thiếu: đường lỗi nhà cung cấp | Chưa chạy |
 | LP10-S04-TC004 | Rò rỉ dữ liệu giữa tổ chức qua hồ sơ | P0 | Hai tổ chức có hồ sơ khác nhau. | 1. ORG-A gọi gợi ý/áp hồ sơ.<br>2. Kiểm tra nội dung chứa thông tin ORG-B hay không. | Không có thông tin của tổ chức khác trong gợi ý hoặc trang. | Chưa có | Chưa chạy |
 | LP10-S04-TC005 | Ghi nhật ký sử dụng AI | P2 | Gọi gợi ý. | 1. Xem log API. | Có bản ghi `lp_inline_ai_usage` ghi tổ chức, người dùng, loại trường, thời gian, nguồn. Không ghi nội dung nhạy cảm đầy đủ. | Chưa có | Chưa chạy |
+
+## LP10-S05. Tạo nội dung cho mẫu bằng AI (Template Content AI, URL & bảo vệ giá)
+
+**Mục tiêu:** Sinh đề xuất theo từng slot cho trang tạo từ mẫu, đọc nội dung & nhập ảnh từ URL an toàn SSRF, bảo vệ giá/Countdown và không ghi đè nháp tự động.
+
+**Căn cứ:** `apps/api/src/landing-pages/landing-pages.controller.ts` (`:id/ai-template-content`, `validate-images`, `read-url`, `import-url-image`), `landing-pages.service.ts` (`generateTemplateContent`, `validateTemplateContentImages`, `readTemplateContentUrl`, `importTemplateUrlImage`), `apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx`.
+
+| Mã case | Tên case | Ưu tiên | Điều kiện trước và dữ liệu test | Các bước | Kết quả mong đợi | Mức phủ tự động hóa | Thực thi |
+|---|---|---|---|---|---|---|---|
+| LP10-S05-TC001 | Kiểm tra danh sách ảnh thư viện hợp lệ (validate-images) | P0 | Trang T tạo từ mẫu của ORG-A; 2 ảnh thuộc ORG-A, 1 ảnh thuộc ORG-B; danh sách 31 ID. | 1. `POST /landing-pages/<T>/ai-template-content/validate-images` với 2 ảnh ORG-A.<br>2. Gửi kèm ID ảnh ORG-B.<br>3. Gửi mảng 31 ID. | Bước 1: 200 trả `{images: [{id,url,name}]}`. Bước 2: 400 "Ảnh không còn tồn tại hoặc không thuộc thư viện của bạn...". Bước 3: 400 (`ArrayMaxSize(30)`). | Chưa có | Chưa chạy |
+| LP10-S05-TC002 | Sinh đề xuất theo slot không tự ghi draftSpec | P0 | Trang T từ mẫu, `brief` hợp lệ, `snapshot` hợp lệ. Ghi nhận `draftSpec` trước khi gọi. | 1. `POST /landing-pages/<T>/ai-template-content` với `brief`, `snapshot`, `idempotencyKey`.<br>2. Gọi `GET /landing-pages/<T>`. | Trả `slots`, `proposals`, `outline`, `protectedSlotIds`, `source` (`ai` hoặc `fallback` nếu chưa cấu hình AI). `draftSpec` trên DB không tự thay đổi sau endpoint này. | Chưa có | Chưa chạy |
+| LP10-S05-TC003 | Bảo vệ slot giá (pricingTargetId) và block Countdown | P0 | Trang có block `Pricing` (2 slot giá) và block `Countdown`. | 1. Gửi `brief` có `originalPrice`, `salePrice`, `pricingTargetId` trỏ đúng slot `Pricing`.<br>2. Đổi `pricingTargetId` sang ID không tồn tại hoặc không phải `Pricing/price`. | Bước 1: thành công, các slot được bảo vệ xuất hiện trong `protectedSlotIds`; đề xuất giá đánh dấu `priceControlled: true`. Bước 2: 400 "Box nhận giá đã thay đổi hoặc không còn hiển thị...". | Chưa có | Chưa chạy |
+| LP10-S05-TC004 | Chống trùng idempotencyKey + requestHash và giới hạn tần suất 8/24 | P1 | Trang T hợp lệ. | 1. Gửi 2 lần liên tiếp cùng `idempotencyKey` và cùng `brief`/`snapshot`.<br>2. Đổi `brief` nhưng giữ `idempotencyKey`.<br>3. Gửi quá 8 lần/phút (1 user) hoặc 24 lần/phút (org). | Lần 1 & 2 cùng `requestHash` dùng lại kết quả. Đổi `brief` ra `requestHash` khác nên tạo phiên mới. Lần thứ 9/user trong 1 phút trả 429 "Bạn đang tạo nội dung quá nhanh...". | Chưa có | Chưa chạy |
+| LP10-S05-TC005 | Đọc URL nguồn công khai và chặn SSRF (read-url) | P0 | Trang T từ mẫu; URL công khai test và URL nội mạng `http://127.0.0.1:4000`, `http://169.254.169.254/latest/meta-data`. | 1. `POST /landing-pages/<T>/ai-template-content/read-url` với URL công khai.<br>2. Gửi lần lượt các URL nội mạng. | URL công khai trả `{source: {sourceId, ...}, brief}`. URL nội mạng trả 400 với `code: "SSRF_BLOCKED"`. | Chưa có | Chưa chạy |
+| LP10-S05-TC006 | Nhập ảnh từ URL nguồn đã đọc (import-url-image) | P0 | `sourceId` từ TC005 có danh sách `source.images`. | 1. Gọi `POST /import-url-image` với `imageUrl` nằm trong `source.images`.<br>2. Thử `imageUrl` không nằm trong `source.images`.<br>3. Dùng `sourceId` bởi user khác, trang khác, hoặc đã hết hạn 15 phút. | Bước 1: tải ảnh qua `fetchPublicImageSafe`, lưu vào thư viện media của org và trả thông tin ảnh. Bước 2: 400 "Ảnh không thuộc trang nguồn đã đọc.". Bước 3: 400 `URL_SOURCE_EXPIRED`. Quá 10 lần/phút trả 429. | Chưa có | Chưa chạy |
+| LP10-S05-TC007 | Giao diện hộp thoại Tạo nội dung AI cho mẫu: xem trước và xung đột slot | P1 | Mở builder trang từ mẫu, mở `LandingPageTemplateContentDialog`. | 1. Điền brief, sinh nội dung, kiểm tra chuyển bước `review` và xem ở Desktop/Tablet/Mobile.<br>2. Sửa nhẹ brief sau khi đã sinh.<br>3. Giả lập `currentSpec` thay đổi slot trước khi bấm Áp dụng; bỏ chọn vài slot. | Giao diện báo cần tạo lại khi brief đổi (`briefDirty`); hiển thị cảnh báo `conflicts` cho slot đã bị sửa trên canvas; chỉ áp dụng các slot còn được chọn. | Chưa có | Chưa chạy |
+| LP10-S05-TC008 | Từ chối trang trống, trang HTML import hoặc trang đã lưu trữ | P1 | Trang trống (không có `templateId`), trang tạo từ HTML import (`meta.htmlSource`), và trang `ARCHIVED`. | 1. Gọi `POST /ai-template-content` trên cả 3 trang. | Trang trống: 400 "Chọn một mẫu trước khi tạo nội dung.". Trang HTML import: 400 "Mẫu này chưa hỗ trợ tạo nội dung theo vị trí.". Trang lưu trữ: 400 "Trang đã archive — duplicate để chỉnh sửa". | Chưa có | Chưa chạy |
 
 ## Chạy lại khi nào
 

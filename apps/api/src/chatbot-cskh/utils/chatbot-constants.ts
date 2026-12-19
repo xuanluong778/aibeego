@@ -49,9 +49,9 @@ export function defaultGreeting(botName: string, businessName: string, tone: str
 export function buildEmbedCode(botId: string, apiUrl: string): string {
   const api = (apiUrl || 'http://localhost:4000').replace(/\/$/, '');
   return (
-    `<!-- MarketingSpa Chatbot CSKH -->\n` +
+    `<!-- Ai Bee Go Chatbot CSKH -->\n` +
     `<script src="${api}/chatbot/widget.js?v=3" data-bot-id="${botId}" data-api-url="${api}" ` +
-    `onerror="console.error('[MarketingSpa Chatbot] Không tải được widget. Cài plugin proxy WordPress (mspa-chatbot-proxy.zip) và cấu hình URL API.')"></script>`
+    `onerror="console.error('[Ai Bee Go Chatbot] Không tải được widget. Cài plugin proxy WordPress (mspa-chatbot-proxy.zip) và cấu hình URL API.')"></script>`
   );
 }
 

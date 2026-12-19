@@ -20,11 +20,28 @@
 [data-lp-registration-grid] > [data-lp-block-slot] > [data-lp-block-id] {
   float: none !important;
   clear: none !important;
+  zoom: 1 !important;
+  box-sizing: border-box !important;
+}
+[data-lp-registration-grid]
+  > [data-lp-block-slot]
+  > [data-lp-block-id]:not([data-lp-free-dragging="1"]):not([data-lp-free-resizing="1"]):not(
+    [data-lp-position-mode="free"]
+  ) {
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  zoom: 1 !important;
-  box-sizing: border-box !important;
+}
+[data-lp-registration-grid]
+  > [data-lp-block-slot]
+  > [data-lp-block-id]:is(
+    [data-lp-free-dragging="1"],
+    [data-lp-free-resizing="1"],
+    [data-lp-position-mode="free"]
+  ) {
+  width: var(--lp-free-w, 100%) !important;
+  max-width: none !important;
+  min-width: 0 !important;
 }
 [data-lp-registration-grid] [data-lp-container-inner],
 [data-lp-registration-grid] .container,
@@ -39,8 +56,52 @@
   max-width: 100%;
   box-sizing: border-box;
 }
+/* Standalone free-positioned LeadForm / classic Countdown: strip outer section padding so the
+   selection frame & Resize Handles hug the visible card/clock cleanly without padding drift. */
+[data-lp-section-chrome="1"][data-lp-block-type="LeadForm"]:not([data-lp-in-registration-row="1"]):is(
+    [data-lp-free-dragging="1"],
+    [data-lp-position-mode="free"]
+  )
+  > [data-lp-section-content]
+  > section:not(:has([data-lp-form-split="1"])) {
+  padding: 0 !important;
+}
+[data-lp-section-chrome="1"][data-lp-block-type="LeadForm"]:not([data-lp-in-registration-row="1"]):is(
+    [data-lp-free-dragging="1"],
+    [data-lp-position-mode="free"]
+  )
+  > [data-lp-section-content]
+  > section.form-section
+  > .container {
+  padding: 0 !important;
+  max-width: 100% !important;
+}
+[data-lp-section-chrome="1"][data-lp-block-type="Countdown"]:not([data-lp-in-registration-row="1"]):is(
+    [data-lp-free-dragging="1"],
+    [data-lp-position-mode="free"]
+  )
+  > [data-lp-section-content]
+  > section:not(.lp-cd-launch) {
+  padding: 16px 24px !important;
+}
+
 @container (max-width: 780px) {
   [data-lp-registration-grid] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  [data-lp-registration-grid]
+    > [data-lp-block-slot]
+    > [data-lp-block-id]:not([data-lp-free-dragging="1"]):not([data-lp-free-resizing="1"]) {
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  [data-lp-registration-grid]
+    :is([data-lp-element-id$="::form"], [data-lp-element-id$="::countdown"]):not(
+      [data-lp-free-dragging="1"]
+    ):not([data-lp-free-resizing="1"]) {
+    transform: none !important;
+    max-width: 100% !important;
+  }
   [data-lp-registration-grid] > [data-lp-block-slot] section:not(.lp-cd-launch) {
     padding-block: 1.5rem !important;
   }

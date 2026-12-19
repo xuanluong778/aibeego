@@ -4,15 +4,22 @@
  */
 export function normalizeMessagingPhone(phone?: string | null): string | null {
   if (!phone?.trim()) return null;
-  let digits = phone.replace(/\D/g, '');
-  if (digits.startsWith('84') && digits.length >= 11) {
-    digits = `0${digits.slice(2)}`;
+  const trimmed = phone.trim();
+  if (/[a-zA-Z]/.test(trimmed)) return null;
+  let digits = trimmed.replace(/\D/g, '');
+  if (digits.startsWith('84')) {
+    // Valid VN international format: 84 + 9..10 digits (total 11..12 digits)
+    if (digits.length === 11 || digits.length === 12) {
+      return `0${digits.slice(2)}`;
+    }
+    return null;
   }
-  if (digits.startsWith('0') && digits.length >= 10) {
-    return digits;
+  if (digits.startsWith('0')) {
+    return digits.length >= 10 && digits.length <= 11 ? digits : null;
   }
-  if (digits.length >= 9 && digits.length <= 11) {
-    return digits.startsWith('0') ? digits : `0${digits}`;
+  // Local 9-digit number without leading zero (e.g. 901234567 -> 0901234567)
+  if (digits.length === 9) {
+    return `0${digits}`;
   }
   return null;
 }

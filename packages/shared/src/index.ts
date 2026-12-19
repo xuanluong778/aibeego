@@ -6,6 +6,7 @@ export * from './sns-test-signing';
 export * from './ses-event-loop';
 export * from './email-tracked-links';
 export * from './email-click-destination';
+export * from './email-ai-prompts';
 export * from './landing-page-public-cache';
 export * from './landing-page-cache-retry-token';
 export * from './constants';
@@ -127,6 +128,9 @@ export * from './google-ads-optimization-engine';
 export * from './google-ads-auto-apply';
 export * from './subscription-display';
 export * from './customer-360';
+export * from './customer-classification';
+export * from './customer-classification-signals';
+export * from './quote-followup-workflow';
 export * from './customer-sources';
 export * from './marketing-autopilot-planner';
 export * from './marketing-autopilot-planner-v2';
@@ -141,6 +145,16 @@ export * from './marketing-autopilot-approval';
 export * from './marketing-autopilot-guardrail';
 export * from './marketing-autopilot-outcome-loop';
 export * from './marketing-autopilot-command-center';
+export * from './content-context';
+export * from './content-demand';
+export * from './content-publish-tracking';
+export * from './transaction-events';
+export * from './transaction-stop-followup';
+export * from './post-purchase-care';
+export * from './reporting-kpi-contract';
+export * from './source-attribution';
+export * from './workspace-readiness';
+export * from './vertical-template-pack';
 // funnel-fallback overlaps funnel-* exports — import via
 // '@marketingspa/shared/dist/marketing-autopilot-funnel-fallback' if needed
 // ssrf-fetch uses Node dns/net — import '@marketingspa/shared/ssrf-fetch' (server-only)

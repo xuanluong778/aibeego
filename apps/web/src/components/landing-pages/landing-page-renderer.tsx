@@ -714,6 +714,7 @@ function LeadFormCard({
   standard = false,
   mode = 'preview',
   plain = false,
+  fillResizedContainer = false,
 }: {
   plain?: boolean;
   block: LandingPageLeadFormBlock;
@@ -726,6 +727,8 @@ function LeadFormCard({
   omitHead?: boolean;
   standard?: boolean;
   mode?: RenderMode;
+  /** Allow filling an explicitly resized LeadForm container instead of capping at max-w-lg. */
+  fillResizedContainer?: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -898,7 +901,7 @@ function LeadFormCard({
       data-lp-form-surface={plain ? 'plain' : 'card'}
       data-lp-form-hit="1"
       data-lp-transformable="1"
-      className={`${standard ? 'agency-form-card' + (success ? ' agency-is-success' : '') : 'space-y-3'} ${compact ? 'w-full max-w-full' : 'mx-auto w-full max-w-full sm:max-w-lg'}`}
+      className={`${standard ? 'agency-form-card' + (success ? ' agency-is-success' : '') : 'space-y-3'} ${compact || fillResizedContainer ? 'w-full max-w-full' : 'mx-auto w-full max-w-full sm:max-w-lg'}`}
       noValidate={standard}
       style={{
         background: theme.background || 'var(--lp-surface)',
@@ -1109,13 +1112,7 @@ function LeadFormCard({
                         ? 'name'
                         : undefined
                 }
-                pattern={
-                  f.fieldType === 'tel'
-                    ? standard
-                      ? String.raw`[0-9+\s\(\)\-]{8,20}`
-                      : '[0-9+()\\-\\s]{8,20}'
-                    : undefined
-                }
+                pattern={f.fieldType === 'tel' ? String.raw`[0-9+\s\(\)\-]{8,20}` : undefined}
                 title={
                   f.fieldType === 'tel'
                     ? 'Nhập số điện thoại hợp lệ (8–20 ký tự)'
@@ -1259,7 +1256,9 @@ function SectionHead({
   if (!showHeadline && !showSubheadline && !eyebrow) return null;
   return (
     <div
-      className={`mb-5 max-w-full md:mb-7 ${align === 'center' ? 'mx-auto max-w-2xl text-center' : ''}`}
+      className={`mb-5 flex w-full max-w-full flex-col md:mb-7 ${
+        align === 'center' ? 'mx-auto items-center text-center' : 'items-start text-left'
+      }`}
       data-lp-section-head="1"
       data-lp-align={align}
     >
@@ -1494,8 +1493,6 @@ function HeroBlock({
               handlers={canvas}
               blockStyle={(block.style || {}) as Record<string, unknown>}
               textRole="paragraph"
-              className="text-sm leading-snug md:text-base"
-              style={{ color: 'var(--lp-text)' }}
             />
           ) : (
             <span data-lp-motion-field={`trustPoint:${i}`}>{t}</span>
@@ -1554,14 +1551,23 @@ function HeroBlock({
             data-lp-hero-float="1"
             data-lp-form-variant="floating-card"
           >
-            <LeadFormCard
-              block={leadForm}
-              primary={primary}
-              onSubmit={onLeadSubmit}
-              onFormStart={onFormStart}
-              compact
-              canvas={canvas}
-            />
+            <ElementChrome
+              blockId={leadForm.id}
+              element="form"
+              handlers={canvas || null}
+              kind="box"
+              className="w-full min-w-0"
+              blockStyle={(leadForm.style || {}) as Record<string, unknown>}
+            >
+              <LeadFormCard
+                block={leadForm}
+                primary={primary}
+                onSubmit={onLeadSubmit}
+                onFormStart={onFormStart}
+                compact
+                canvas={canvas}
+              />
+            </ElementChrome>
           </div>
         </div>
       </section>
@@ -2518,7 +2524,7 @@ function ListCards({
                       element={`item:${item.id}`}
                       handlers={canvas}
                       kind="image"
-                      className="mb-4 block w-full shrink-0 md:w-40"
+                      className="mb-4 block w-full shrink-0 md:mb-0 md:w-40"
                     >
                       <LpContentImage
                         src={item.imageUrl}
@@ -2627,7 +2633,7 @@ function ListCards({
                           : 'min-w-0 p-4 md:p-5 transition hover:-translate-y-0.5'
                     }
                     data-lp-card-item="1"
-                    data-lp-card-accent={cardAccent ? String(cardAccent) : undefined}
+                    data-lp-card-accent={!minimal && cardAccent ? String(cardAccent) : undefined}
                     style={{ ...cardSurfaceStyle, ...itemChrome.style }}
                     data-lp-item-box-custom={itemChrome['data-lp-item-box-custom']}
                     data-lp-item-box-bg={itemChrome['data-lp-item-box-bg']}
@@ -2764,6 +2770,7 @@ function BlockView({
                     value={block.ctaLabel}
                     handlers={canvas}
                     blockStyle={(block.style || {}) as Record<string, unknown>}
+                    textRole="button"
                     className="inline-flex min-h-[40px] items-center px-4 py-2 text-xs font-bold text-white"
                     style={{
                       background: primary,
@@ -2788,6 +2795,7 @@ function BlockView({
                       value={block.ctaLabel}
                       handlers={null}
                       blockStyle={(block.style || {}) as Record<string, unknown>}
+                      textRole="button"
                     />
                   </a>
                 )
@@ -4260,8 +4268,20 @@ function BlockView({
       {
         const formVariant = canonicalBlockVariant('LeadForm', block.variant);
         const formCompact = formVariant === 'compact' || formVariant === 'inline';
+        const blockFreeWidth =
+          block.positionMode === 'free' ? Number(block.freeLayout?.width || 0) : 0;
+        const plausibleBlockFormWidth =
+          blockFreeWidth > 0 && (formVariant === 'inline' || blockFreeWidth < 960);
+        const formResized = Boolean(
+          plausibleBlockFormWidth ||
+          (block.responsiveFreeLayout &&
+            Object.values(block.responsiveFreeLayout).some(
+              (v) => v && v.width && (formVariant === 'inline' || v.width < 960),
+            )) ||
+          canvas?.getElementFreeLayout?.(block.id, '__element:form')?.width,
+        );
         const formCard = (
-          <div data-lp-form-card="1">
+          <div data-lp-form-card="1" className="w-full">
             {formVariant === 'booking' ? (
               <div
                 className="mb-3 flex items-center gap-2 border-b border-black/5 px-1 pb-3"
@@ -4287,6 +4307,7 @@ function BlockView({
               compact={formCompact}
               canvas={canvas}
               omitHead={formVariant === 'split'}
+              fillResizedContainer
             />
           </div>
         );
@@ -4364,7 +4385,13 @@ function BlockView({
               element="form"
               handlers={canvas || null}
               kind="box"
-              className={formVariant === 'inline' ? 'w-full max-w-3xl' : 'w-full max-w-lg'}
+              className={
+                formResized
+                  ? 'w-full'
+                  : formVariant === 'inline'
+                    ? 'w-full max-w-3xl'
+                    : 'w-full max-w-lg'
+              }
               blockStyle={(block.style || {}) as Record<string, unknown>}
             >
               {formCard}
@@ -4408,12 +4435,21 @@ function BlockView({
                 Timezone: {cd.timezone}
               </p>
             ) : null}
-            <LandingPageCountdownLive
-              block={cd}
-              primary={primary}
+            <ElementChrome
               blockId={cd.id}
-              canvas={canvas}
-            />
+              element="countdown"
+              kind="box"
+              handlers={canvas || null}
+              className="mx-auto w-full max-w-xl"
+              blockStyle={(cd.style || {}) as Record<string, unknown>}
+            >
+              <LandingPageCountdownLive
+                block={cd}
+                primary={primary}
+                blockId={cd.id}
+                canvas={canvas}
+              />
+            </ElementChrome>
           </div>
         </section>
       );
@@ -4906,6 +4942,7 @@ export function LandingPageRenderer({
         const css = buildPageCustomCssBlocks(
           spec.blocks.map((b) => ({
             id: b.id,
+            positionMode: b.positionMode,
             style: (b.style || null) as Record<string, unknown> | null,
           })),
         );
@@ -5016,8 +5053,19 @@ export function LandingPageRenderer({
               />
             ) : null}
             {(() => {
+              const registrationPairBlockIds = new Set<string>();
+              for (let i = 0; i < visibleBlocks.length; i++) {
+                const first = visibleBlocks[i]!;
+                const second = visibleBlocks[i + 1];
+                if (isRegistrationPair(first, second)) {
+                  registrationPairBlockIds.add(first.id);
+                  registrationPairBlockIds.add(second!.id);
+                  i++;
+                }
+              }
               const renderedBlocks = visibleBlocks.map((block) => {
                 if (!block.enabled) return null;
+                const inRegistrationRow = registrationPairBlockIds.has(block.id);
                 const sectionHtml = sectionById.get(block.id);
                 if (sectionHtml && isolatedPage) {
                   return (
@@ -5237,6 +5285,7 @@ export function LandingPageRenderer({
                         }
                         responsiveHide={responsiveHide}
                         surfaceBlock={block}
+                        inRegistrationRow={inRegistrationRow}
                       >
                         <BlankStarterBlock
                           block={block}
@@ -5285,6 +5334,7 @@ export function LandingPageRenderer({
                         }
                         responsiveHide={responsiveHide}
                         surfaceBlock={block}
+                        inRegistrationRow={inRegistrationRow}
                       >
                         <IndustryBlock
                           block={block}
@@ -5344,6 +5394,7 @@ export function LandingPageRenderer({
                         }
                         responsiveHide={responsiveHide}
                         surfaceBlock={block}
+                        inRegistrationRow={inRegistrationRow}
                       >
                         <AgencyPortfolioBlock
                           block={block}
@@ -5438,6 +5489,7 @@ export function LandingPageRenderer({
                       responsiveHide={responsiveHide}
                       surfaceBlock={block}
                       surfaceFallback="var(--lp-surface)"
+                      inRegistrationRow={inRegistrationRow}
                     >
                       <MemoBlockView
                         navigationBlocks={spec.blocks}

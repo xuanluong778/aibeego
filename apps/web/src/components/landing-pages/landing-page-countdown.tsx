@@ -86,6 +86,7 @@ function CountdownCellChrome({
           return;
         }
         if (e.button !== 0) return;
+        e.stopPropagation();
         // Body never arms free-drag — Move toolbar icon only.
         pointerRef.current = { x: e.clientX, y: e.clientY, moved: false };
       }}

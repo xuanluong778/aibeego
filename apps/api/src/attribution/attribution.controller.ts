@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/auth.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -6,9 +6,23 @@ import type { AuthUser } from '../common/interfaces/auth-user.interface';
 import { AttributionDashboardService } from './attribution-dashboard.service';
 import { AttributionService } from './attribution.service';
 import { OfflineConversionService } from './offline-conversion.service';
-import { AttributionDashboardQueryDto, AttributionInputDto } from './dto/attribution.dto';
+import { SourceAttributionService } from './source-attribution.service';
+import {
+  AttributionDashboardQueryDto,
+  AttributionInputDto,
+  LinkEntitySourceDto,
+  SourceAttributionSummaryQueryDto,
+  UpdateSourceAttributionRuleDto,
+} from './dto/attribution.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException } from '@nestjs/common';
+import {
+  DEFAULT_SALES_REPORT_TIMEZONE,
+  EXISTING_REPORT_GAPS_AUDIT,
+  FINANCIAL_TRIO_CONTRACT,
+  REPORTING_CONTRACT_VERSION,
+  REPORTING_KPI_CONTRACTS,
+} from '@marketingspa/shared';
 
 @Controller('attribution')
 @UseGuards(JwtAuthGuard, TenantGuard)
@@ -18,7 +32,42 @@ export class AttributionController {
     private readonly attribution: AttributionService,
     private readonly offline: OfflineConversionService,
     private readonly prisma: PrismaService,
+    private readonly sourceAttribution: SourceAttributionService,
   ) {}
+
+  @Get('source-rules')
+  getSourceRules(@CurrentUser() user: AuthUser) {
+    return this.sourceAttribution.getRuleConfig(user.organizationId);
+  }
+
+  @Put('source-rules')
+  updateSourceRules(@CurrentUser() user: AuthUser, @Body() dto: UpdateSourceAttributionRuleDto) {
+    return this.sourceAttribution.upsertRuleConfig(user.organizationId, dto, user.id);
+  }
+
+  @Post('link-source')
+  linkSource(@CurrentUser() user: AuthUser, @Body() dto: LinkEntitySourceDto) {
+    return this.sourceAttribution.linkEntitySource(user.organizationId, dto, user.id);
+  }
+
+  @Get('source-summary')
+  getSourceSummary(
+    @CurrentUser() user: AuthUser,
+    @Query() query: SourceAttributionSummaryQueryDto,
+  ) {
+    return this.sourceAttribution.getSourceSummary(user.organizationId, query);
+  }
+
+  @Get('metrics-contract')
+  getMetricsContract() {
+    return {
+      contractVersion: REPORTING_CONTRACT_VERSION,
+      defaultTimeZone: DEFAULT_SALES_REPORT_TIMEZONE,
+      financialTrio: FINANCIAL_TRIO_CONTRACT,
+      kpis: REPORTING_KPI_CONTRACTS,
+      existingGapsAudit: EXISTING_REPORT_GAPS_AUDIT,
+    };
+  }
 
   @Get('dashboard')
   getDashboard(@CurrentUser() user: AuthUser, @Query() query: AttributionDashboardQueryDto) {

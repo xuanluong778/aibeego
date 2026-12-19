@@ -73,11 +73,20 @@ export function detectDevice(): string {
   return 'desktop';
 }
 
+const SAFE_TRACKING_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{1,39}$/;
+const SAFE_GADS_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{1,39}(?:\/[A-Za-z0-9_-]{1,32})?$/;
+
+function cleanTrackingId(raw: unknown, max: number, re: RegExp): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim().slice(0, max);
+  return re.test(trimmed) ? trimmed : '';
+}
+
 export function injectTrackingPixels(config: Record<string, unknown> | null | undefined) {
   if (typeof document === 'undefined' || !config) return;
-  const ga4 = typeof config.ga4MeasurementId === 'string' ? config.ga4MeasurementId : '';
-  const meta = typeof config.metaPixelId === 'string' ? config.metaPixelId : '';
-  const gads = typeof config.googleAdsId === 'string' ? config.googleAdsId : '';
+  const ga4 = cleanTrackingId(config.ga4MeasurementId, 32, SAFE_TRACKING_ID_RE);
+  const meta = cleanTrackingId(config.metaPixelId, 40, SAFE_TRACKING_ID_RE);
+  const gads = cleanTrackingId(config.googleAdsId, 40, SAFE_GADS_ID_RE);
 
   if (ga4 && !document.getElementById('lp-ga4')) {
     const s = document.createElement('script');
@@ -87,21 +96,21 @@ export function injectTrackingPixels(config: Record<string, unknown> | null | un
     document.head.appendChild(s);
     const inline = document.createElement('script');
     inline.id = 'lp-ga4-inline';
-    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ga4}');`;
+    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(ga4)});`;
     document.head.appendChild(inline);
   }
 
   if (meta && !document.getElementById('lp-meta-pixel')) {
     const inline = document.createElement('script');
     inline.id = 'lp-meta-pixel';
-    inline.text = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${meta}');fbq('track','PageView');`;
+    inline.text = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',${JSON.stringify(meta)});fbq('track','PageView');`;
     document.head.appendChild(inline);
   }
 
   if (gads && !document.getElementById('lp-gads')) {
     const inline = document.createElement('script');
     inline.id = 'lp-gads';
-    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('config','${gads}');`;
+    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('config',${JSON.stringify(gads)});`;
     document.head.appendChild(inline);
   }
 

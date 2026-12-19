@@ -22,6 +22,16 @@ export default function ReportsPage() {
         title={t('reports.title')}
         description={`Marketing ${data?.from ? new Date(data.from).toLocaleDateString('vi-VN') : ''} — ${data?.to ? new Date(data.to).toLocaleDateString('vi-VN') : ''}`}
       />
+      {data?.warnings?.length || data?.causalityNoticeVi ? (
+        <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-muted-foreground space-y-1">
+          {data?.warnings?.map((w) => (
+            <p key={w} className="text-foreground">
+              {w}
+            </p>
+          ))}
+          {data?.causalityNoticeVi ? <p>{data.causalityNoticeVi}</p> : null}
+        </div>
+      ) : null}
       {campaigns.length === 0 ? (
         <EmptyState title={t('reports.emptyCampaigns')} />
       ) : (

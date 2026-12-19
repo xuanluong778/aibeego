@@ -159,6 +159,8 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
   let sent = 0;
   let skipped = 0;
   let failed = 0;
+  let unknown = 0;
+  let followupFailures = 0;
   let retryError: Error | null = null;
 
   for (const recipientId of recipientIds) {
@@ -171,6 +173,10 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
       continue;
     }
     if (ALREADY_SENT.includes(recipient.status)) {
+      skipped += 1;
+      continue;
+    }
+    if (recipient.lastError?.startsWith('EXECUTION_CLAIMED:') || recipient.lastError?.startsWith('RECONCILIATION_REQUIRED')) {
       skipped += 1;
       continue;
     }
@@ -188,6 +194,10 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
     const claimed = await prisma.emailCampaignRecipient.updateMany({
       where: {
         id: recipient.id,
+        organizationId,
+        campaignId,
+        attemptCount: recipient.attemptCount,
+        lastError: recipient.lastError,
         status: {
           in: [
             EmailRecipientStatus.QUEUED,
@@ -199,6 +209,7 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
       data: {
         attemptCount: { increment: 1 },
         idempotencyKey: recipient.idempotencyKey || recipient.id,
+        lastError: `EXECUTION_CLAIMED:${recipient.id}`,
       },
     });
     if (claimed.count === 0) {
@@ -262,8 +273,27 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
       continue;
     }
 
+    let providerStarted = false;
+    let persisted = false;
+    let providerReceipt: { provider: string; messageId: string } | null = null;
     try {
       await acquireEmailSendRateLimit(redis, provider.name, organizationId);
+      const [currentCampaign, currentRecipient, currentSuppression] = await Promise.all([
+        prisma.emailCampaign.findFirst({ where: { id: campaignId, organizationId }, select: { status: true } }),
+        prisma.emailCampaignRecipient.findFirst({ where: { id: recipient.id, organizationId, campaignId }, include: { contact: true } }),
+        prisma.emailSuppression.findFirst({ where: { organizationId, email: recipient.email.toLowerCase() }, select: { id: true } }),
+      ]);
+      if (!currentCampaign || currentCampaign.status !== EmailCampaignStatus.RUNNING ||
+          !currentRecipient || currentRecipient.lastError !== `EXECUTION_CLAIMED:${recipient.id}` ||
+          !([EmailRecipientStatus.PENDING, EmailRecipientStatus.QUEUED, EmailRecipientStatus.FAILED] as EmailRecipientStatus[]).includes(currentRecipient.status) ||
+          currentRecipient.contact.status !== EmailContactStatus.SUBSCRIBED || currentSuppression) {
+        await prisma.emailCampaignRecipient.updateMany({
+          where: { id: recipient.id, organizationId, campaignId, lastError: `EXECUTION_CLAIMED:${recipient.id}`, status: { in: [EmailRecipientStatus.PENDING, EmailRecipientStatus.QUEUED, EmailRecipientStatus.FAILED] } },
+          data: { status: currentCampaign?.status === EmailCampaignStatus.PAUSED ? EmailRecipientStatus.QUEUED : EmailRecipientStatus.SKIPPED, lastError: 'PRE_SEND_STATE_CHANGED' },
+        });
+        skipped += 1;
+        continue;
+      }
       try {
         await new PlanPolicy(prisma).consume(organizationId, 'emails', `email:${recipient.id}`);
       } catch (error) {
@@ -285,7 +315,10 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
           featureCode: 'email.send',
           referenceId: `email.campaign:${recipient.id}`,
           fn: async (context) => {
+            providerStarted = true;
             const sent = await provider.send(payload);
+            if (!sent.messageId?.trim()) throw new Error('RECONCILIATION_REQUIRED: missing provider receipt');
+            providerReceipt = sent;
             context.markProviderStarted();
             return sent;
           },
@@ -330,9 +363,34 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
           data: { sentCount: { increment: 1 } },
         }),
       ]);
+      persisted = true;
       sent += 1;
       await scheduleNotOpenFollowups(organizationId, recipient.id);
     } catch (err) {
+      if (persisted) {
+        // Follow-up scheduling failed after SENT was committed. Never downgrade or resend the email.
+        followupFailures += 1;
+        continue;
+      }
+      const reconciliationRequired = err && typeof err === 'object' &&
+        ('code' in err && err.code === 'RECONCILIATION_REQUIRED' || 'message' in err && String(err.message).startsWith('RECONCILIATION_REQUIRED'));
+      if (providerStarted && !providerReceipt && !reconciliationRequired && isPermanentEmailError(err)) {
+        await failRecipient(recipient.id, campaignId, organizationId, recipient.contactId, 'provider_rejected');
+        failed += 1;
+        continue;
+      }
+      if (providerStarted) {
+        // A timeout or persistence failure does not prove the provider rejected the email.
+        const receipt = providerReceipt as { provider: string; messageId: string } | null;
+        await prisma.emailCampaignRecipient.updateMany({
+          where: { id: recipient.id, organizationId, campaignId },
+          data: { status: EmailRecipientStatus.FAILED, lastError: 'RECONCILIATION_REQUIRED: kết quả gửi chưa rõ; không tự gửi lại',
+            ...(receipt ? { provider: receipt.provider, providerMessageId: receipt.messageId } : {}) },
+        });
+        await prisma.emailCampaign.updateMany({ where: { id: campaignId, organizationId }, data: { status: EmailCampaignStatus.PAUSED } });
+        unknown += 1;
+        continue;
+      }
       const message = err instanceof Error ? err.message : String(err);
       const lastAttempt = job.attemptsMade + 1 >= (job.opts.attempts ?? EMAIL_SEND_ATTEMPTS);
       if (isPermanentEmailError(err) || lastAttempt) {
@@ -341,6 +399,11 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
         if (isPermanentEmailError(err)) continue;
       }
       retryError = err instanceof Error ? err : new Error(message);
+      // Failure before provider.send is safe to retry; release the claim marker.
+      await prisma.emailCampaignRecipient.updateMany({
+        where: { id: recipient.id, organizationId, campaignId, lastError: { startsWith: 'EXECUTION_CLAIMED:' } },
+        data: { lastError: 'PRE_SEND_FAILED' },
+      });
     }
   }
 
@@ -359,7 +422,7 @@ export async function processEmailCampaignSend(job: Job<EmailSendJob>, redis: Re
   }
 
   if (retryError) throw retryError;
-  return { ok: true, sent, skipped, failed, batch: recipientIds.length };
+  return { ok: failed === 0 && unknown === 0, sent, skipped, failed, unknown, followupFailures, batch: recipientIds.length };
 }
 
 export async function processEmailNotOpenFollowup(job: Job<EmailNotOpenFollowupJob>, redis: Redis) {

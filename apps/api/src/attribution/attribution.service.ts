@@ -172,6 +172,17 @@ export class AttributionService {
     const firstTouch = (lead.attribution?.firstTouchJson as TouchSnapshot | null) ?? touch;
     const lastTouch = touch;
 
+    const existingRaw =
+      lead.attribution?.rawPayload && typeof lead.attribution.rawPayload === 'object'
+        ? (lead.attribution.rawPayload as Record<string, unknown>)
+        : {};
+    const prevHistory = Array.isArray(existingRaw.touchHistory)
+      ? (existingRaw.touchHistory as TouchSnapshot[])
+      : lead.attribution?.lastTouchJson
+        ? [lead.attribution.lastTouchJson as TouchSnapshot]
+        : [];
+    const nextHistory = [...prevHistory, touch].slice(-20);
+
     const data: Prisma.LeadAttributionUncheckedCreateInput = {
       organizationId,
       leadId,
@@ -193,7 +204,7 @@ export class AttributionService {
       referrer: input.referrer,
       firstTouchJson: firstTouch as unknown as Prisma.InputJsonValue,
       lastTouchJson: lastTouch as unknown as Prisma.InputJsonValue,
-      rawPayload: input as unknown as Prisma.InputJsonValue,
+      rawPayload: { ...input, touchHistory: nextHistory } as unknown as Prisma.InputJsonValue,
     };
 
     if (lead.attribution) {

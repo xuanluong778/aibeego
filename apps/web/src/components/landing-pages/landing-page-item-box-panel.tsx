@@ -2,7 +2,7 @@
 
 import type { LandingPageBlock, LandingPageTextBoxChrome } from '@marketingspa/shared';
 import { LandingPageTextQuickPanel } from './landing-page-text-quick-panel';
-import { readLpItemBoxes, withLpItemBox } from './landing-page-item-box';
+import { readBlockItemBox, withLpItemBox } from './landing-page-item-box';
 
 /** Cài đặt khối for the large card, stored on block.style.lpItemBoxes. */
 export function LandingPageItemBoxPanel({
@@ -20,7 +20,7 @@ export function LandingPageItemBoxPanel({
   onPickMedia?: () => void;
 }) {
   const live = resolveBlock?.() ?? block;
-  const box = readLpItemBoxes((live.style || {}) as Record<string, unknown>)[itemId];
+  const box = readBlockItemBox(live, itemId);
   return (
     <LandingPageTextQuickPanel
       embedded

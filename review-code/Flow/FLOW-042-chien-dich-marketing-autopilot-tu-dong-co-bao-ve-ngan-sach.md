@@ -54,38 +54,44 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
-| `GET /api/v1/marketing-autopilot/context` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L45) |
-| `POST /api/v1/marketing-autopilot/context/refresh` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L50) |
-| `GET /api/v1/marketing-autopilot/status` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L55) |
-| `GET /api/v1/marketing-autopilot/form-options` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L60) |
-| `POST /api/v1/marketing-autopilot/autofill` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L66) |
-| `GET /api/v1/marketing-autopilot/projects/filter-options` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L71) |
-| `GET /api/v1/marketing-autopilot/projects` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L76) |
-| `GET /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L81) |
-| `POST /api/v1/marketing-autopilot/projects` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L86) |
-| `PATCH /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L91) |
-| `DELETE /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L100) |
-| `GET /api/v1/marketing-autopilot/projects/:id/plan` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L105) |
-| `POST /api/v1/marketing-autopilot/projects/:id/content-ideas/regenerate` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L111) |
-| `POST /api/v1/marketing-autopilot/projects/:id/content-ideas/:ideaIndex/save-studio` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L120) |
-| `GET /api/v1/marketing-autopilot/projects/:id/content-ideas` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L129) |
-| `POST /api/v1/marketing-autopilot/projects/:id/confirm` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L134) |
-| `GET /api/v1/marketing-autopilot/projects/:id/mission` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L146) |
-| `GET /api/v1/marketing-autopilot/missions/:missionId` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L151) |
-| `POST /api/v1/marketing-autopilot/missions/:missionId/resume` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L156) |
-| `POST /api/v1/marketing-autopilot/missions/:missionId/approve` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L162) |
-| `GET /api/v1/marketing-autopilot/business-learnings` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L167) |
-| `GET /api/v1/marketing-autopilot/outcome-tracks` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L172) |
-| `POST /api/v1/marketing-autopilot/outcome-tracks/evaluate-due` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L177) |
-| `GET /api/v1/marketing-autopilot/missions/:missionId/outcome-loop` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L183) |
-| `GET /api/v1/marketing-autopilot/missions/:missionId/optimization-proposals` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L188) |
-| `POST /api/v1/marketing-autopilot/optimization-proposals/:proposalId/approve` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L194) |
+| `GET /api/v1/marketing-autopilot/context` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L47) |
+| `POST /api/v1/marketing-autopilot/context/refresh` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L52) |
+| `GET /api/v1/marketing-autopilot/status` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L57) |
+| `GET /api/v1/marketing-autopilot/form-options` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L62) |
+| `POST /api/v1/marketing-autopilot/autofill` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L68) |
+| `GET /api/v1/marketing-autopilot/projects/filter-options` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L73) |
+| `GET /api/v1/marketing-autopilot/projects` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L78) |
+| `GET /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L83) |
+| `POST /api/v1/marketing-autopilot/projects` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L88) |
+| `PATCH /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L93) |
+| `DELETE /api/v1/marketing-autopilot/projects/:id` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L102) |
+| `GET /api/v1/marketing-autopilot/projects/:id/plan` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L107) |
+| `POST /api/v1/marketing-autopilot/projects/:id/content-ideas/regenerate` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L113) |
+| `POST /api/v1/marketing-autopilot/projects/:id/content-ideas/:ideaIndex/save-studio` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L122) |
+| `GET /api/v1/marketing-autopilot/projects/:id/content-ideas` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L131) |
+| `POST /api/v1/marketing-autopilot/projects/:id/confirm` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L136) |
+| `GET /api/v1/marketing-autopilot/projects/:id/mission` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L148) |
+| `GET /api/v1/marketing-autopilot/missions/:missionId` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L153) |
+| `POST /api/v1/marketing-autopilot/missions/:missionId/resume` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L158) |
+| `POST /api/v1/marketing-autopilot/missions/:missionId/approve` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L164) |
+| `POST /api/v1/marketing-autopilot/missions/:missionId/revoke` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L176) |
+| `POST /api/v1/marketing-autopilot/missions/:missionId/stop-remaining` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L186) |
+| `GET /api/v1/marketing-autopilot/business-learnings` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L195) |
+| `GET /api/v1/marketing-autopilot/outcome-tracks` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L200) |
+| `POST /api/v1/marketing-autopilot/outcome-tracks/evaluate-due` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L205) |
+| `GET /api/v1/marketing-autopilot/missions/:missionId/outcome-loop` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L211) |
+| `GET /api/v1/marketing-autopilot/missions/:missionId/optimization-proposals` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L216) |
+| `POST /api/v1/marketing-autopilot/optimization-proposals/:proposalId/approve` | [apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts#L222) |
+| `GET /api/v1/organizations/readiness` | [apps/api/src/organizations/organizations.controller.ts](../../apps/api/src/organizations/organizations.controller.ts#L26) |
 
 **Xử lý nền / điểm vào dùng chung**:
 
 - [apps/worker/src/processors/marketing-autopilot-mission.ts](../../apps/worker/src/processors/marketing-autopilot-mission.ts)
 - [apps/worker/src/processors/marketing-autopilot-outcome-scan.ts](../../apps/worker/src/processors/marketing-autopilot-outcome-scan.ts)
 - [apps/worker/src/schedulers/register-jobs.ts](../../apps/worker/src/schedulers/register-jobs.ts)
+- [apps/api/src/organizations/workspace-readiness.service.ts](../../apps/api/src/organizations/workspace-readiness.service.ts)
+- [apps/api/src/marketing-autopilot/marketing-autopilot-autofill.service.ts](../../apps/api/src/marketing-autopilot/marketing-autopilot-autofill.service.ts)
+- [apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-execution-engine.service.ts](../../apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-execution-engine.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

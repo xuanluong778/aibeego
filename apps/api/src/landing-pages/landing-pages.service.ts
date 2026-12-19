@@ -1433,12 +1433,17 @@ export class LandingPagesService implements OnModuleInit {
   }
 
   private sanitizeTrackingConfig(input: Record<string, unknown>) {
-    const str = (v: unknown, max: number) =>
-      typeof v === 'string' ? v.replace(/[<>]/g, '').trim().slice(0, max) : '';
+    const cleanId = (v: unknown, max: number, pattern: RegExp) => {
+      if (typeof v !== 'string') return null;
+      const trimmed = v.trim().slice(0, max);
+      return pattern.test(trimmed) ? trimmed : null;
+    };
+    const basicRe = /^[A-Za-z0-9][A-Za-z0-9_-]{1,39}$/;
+    const googleAdsRe = /^[A-Za-z0-9][A-Za-z0-9_-]{1,39}(?:\/[A-Za-z0-9_-]{1,32})?$/;
     return {
-      ga4MeasurementId: str(input.ga4MeasurementId, 32) || null,
-      googleAdsId: str(input.googleAdsId, 40) || null,
-      metaPixelId: str(input.metaPixelId, 40) || null,
+      ga4MeasurementId: cleanId(input.ga4MeasurementId, 32, basicRe),
+      googleAdsId: cleanId(input.googleAdsId, 40, googleAdsRe),
+      metaPixelId: cleanId(input.metaPixelId, 40, basicRe),
       /** Architecture stubs — not executed server-side in Phase 2 */
       metaCapiReady: input.metaCapiReady === true,
       tiktokPixelReady: input.tiktokPixelReady === true,

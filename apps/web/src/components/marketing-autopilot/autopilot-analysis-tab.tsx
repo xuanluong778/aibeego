@@ -765,6 +765,21 @@ export function AutopilotAnalysisTab({
             </AlertDescription>
           </Alert>
         ) : null}
+
+        {currentMission?.approvalSummary?.approvalPackage?.gaps?.length ? (
+          <Alert className="mt-4 border-amber-500/30 bg-amber-500/10 text-amber-100">
+            <AlertTitle>Phần thiếu hoặc chưa hỗ trợ trước khi duyệt</AlertTitle>
+            <AlertDescription>
+              <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-amber-100/85">
+                {currentMission.approvalSummary.approvalPackage.gaps.map((g) => (
+                  <li key={g.code}>
+                    <span className="font-medium">{g.label}</span>: {g.reason}
+                  </li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        ) : null}
       </section>
 
       {/* 4 summary cards */}
@@ -928,6 +943,44 @@ export function AutopilotAnalysisTab({
 
               <p className="mb-2 text-xs text-white/50">Tiến trình triển khai</p>
               <DeploymentStepper progress={progress} statusLabel={displayStatus} />
+
+              {currentMission?.approvalSummary?.approvalPackage ? (
+                <div className="mt-4 space-y-2 rounded-xl bg-white/5 p-3 text-xs text-white/75">
+                  <p>
+                    <span className="text-white/45">Loại trừ đối tượng:</span>{' '}
+                    {currentMission.approvalSummary.approvalPackage.audienceTargeting.exclude.join(
+                      '; ',
+                    )}
+                  </p>
+                  <p>
+                    <span className="text-white/45">Lịch &amp; giờ yên tĩnh:</span>{' '}
+                    {currentMission.approvalSummary.approvalPackage.schedule.quietHours.start ??
+                      '—'}
+                    –{currentMission.approvalSummary.approvalPackage.schedule.quietHours.end ?? '—'}{' '}
+                    ({currentMission.approvalSummary.approvalPackage.schedule.timezone})
+                    {currentMission.approvalSummary.approvalPackage.content.fanpageTarget
+                      ? ` · Fanpage: ${currentMission.approvalSummary.approvalPackage.content.fanpageTarget.pageName}`
+                      : ''}
+                  </p>
+                  <p>
+                    <span className="text-white/45">Tồn kho:</span>{' '}
+                    {currentMission.approvalSummary.approvalPackage.capacityCheck.inventory.message}
+                  </p>
+                  <p>
+                    <span className="text-white/45">Lịch trống:</span>{' '}
+                    {
+                      currentMission.approvalSummary.approvalPackage.capacityCheck
+                        .scheduleAvailability.message
+                    }
+                  </p>
+                  <p>
+                    <span className="text-white/45">Điều kiện dừng:</span>{' '}
+                    {currentMission.approvalSummary.approvalPackage.stopConditions.outboundStops.join(
+                      ', ',
+                    )}
+                  </p>
+                </div>
+              ) : null}
             </Panel>
 
             <Panel title="Mô phỏng ngân sách">
@@ -960,6 +1013,41 @@ export function AutopilotAnalysisTab({
               ) : (
                 <p className="text-xs text-white/50">{t('autopilot.emptyBudgetDetail')}</p>
               )}
+
+              {currentMission?.approvalSummary?.approvalPackage?.costBreakdown ? (
+                <div className="mt-3 space-y-1.5 rounded-xl bg-white/5 p-3 text-xs text-white/75">
+                  <p className="text-[11px] font-medium text-amber-300">
+                    Tách chi phí dự kiến (Ước tính — chưa phát sinh chi phí thật)
+                  </p>
+                  <div className="flex justify-between">
+                    <span>Chi phí AI (ước tính)</span>
+                    <span className="font-medium tabular-nums">
+                      {formatVnd(
+                        currentMission.approvalSummary.approvalPackage.costBreakdown.aiCost
+                          .amountVnd,
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Chi phí gửi tin (ước tính)</span>
+                    <span className="font-medium tabular-nums">
+                      {formatVnd(
+                        currentMission.approvalSummary.approvalPackage.costBreakdown.messagingCost
+                          .amountVnd,
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Ngân sách quảng cáo (ước tính)</span>
+                    <span className="font-medium tabular-nums">
+                      {formatVnd(
+                        currentMission.approvalSummary.approvalPackage.costBreakdown.adsCost
+                          .amountVnd,
+                      )}
+                    </span>
+                  </div>
+                </div>
+              ) : null}
 
               <button
                 type="button"

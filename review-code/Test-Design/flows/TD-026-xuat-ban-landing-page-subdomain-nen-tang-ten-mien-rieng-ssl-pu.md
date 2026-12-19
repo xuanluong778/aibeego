@@ -1,6 +1,6 @@
 # Test design FLOW-026: Xuất bản Landing Page: Subdomain Nền tảng, Tên miền Riêng SSL & Public Cache
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -22,6 +22,9 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 | [TC-026-004](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-004) | P0 | Cache revalidate lỗi/retry | [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | Không ([]) |
 | [TC-026-005](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-005) | P0 | Unpublish và tenant | [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | Không ([]) |
 | [TC-026-101](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-101) | P0 | Cache public phân tách hostname | [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | Không ([]) |
+| [TC-026-102](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-102) | P0 | Subdomain nền tảng: chuẩn hóa, tên dành riêng, tranh chấp đồng thời và tháo binding | [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | Không ([]) |
+| [TC-026-103](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-103) | P0 | Xác thực làm mới cache ISR và cacheRetryToken theo tổ chức sau xóa trang | [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | Không ([]) |
+| [TC-026-104](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-104) | P1 | Vòng đời tên miền riêng: pending claim, TXT có/không ngoặc kép, HTTPS probe và tháo domain | [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | Không ([]) |
 | [TC-026-900](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-900) | P0 | Contract API theo từng operation ở Flow (tham số hóa) | [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001) | Không ([]) |
 
 <a id="tc-026-001"></a>
@@ -183,6 +186,96 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 **Expected / oracle**:
 
 - B không nhận spec/cache invalidation nhầm của A; URL không hợp lệ không rơi về draft hoặc tenant khác; kiểm tra live version thay vì chỉ status publish
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-026-102"></a>
+
+## TC-026-102 — Subdomain nền tảng: chuẩn hóa, tên dành riêng, tranh chấp đồng thời và tháo binding
+
+- **Phụ thuộc nghiệp vụ**: [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Flag LANDING_PAGE_PLATFORM_SUBDOMAINS_ENABLED=true; label 2/3/63/64 ký tự, xn-- punycode, tên hệ thống app/api; hai trang cùng org hoặc khác org
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-LP.
+- **Isolation**: `runId/workerId/TC-026-102/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: BVA (Giá trị biên), DT (Bảng quyết định), CONC (Tranh chấp đồng thời).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/landing-page-platform-domain.ts](../../../apps/api/src/landing-pages/landing-page-platform-domain.ts).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Kiểm tra subdomain-availability và gửi publish đồng thời với publicationTarget=subdomain rồi publish lại bằng path
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Từ chối <3/>63 ký tự và xn--; SYSTEM_LABELS trả SUBDOMAIN_RESERVED; hai request trùng subdomain chỉ một thắng (SUBDOMAIN_TAKEN); chọn path tháo binding cũ
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-026-103"></a>
+
+## TC-026-103 — Xác thực làm mới cache ISR và cacheRetryToken theo tổ chức sau xóa trang
+
+- **Phụ thuộc nghiệp vụ**: [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P0 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: Route revalidate có secret cấu hình và biến thể thiếu secret; trang PUBLISHED của org A bị xóa trả cacheRetryToken
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-LP.
+- **Isolation**: `runId/workerId/TC-026-103/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: SEC (Quyền, dữ liệu và đầu vào không tin cậy), FI (Tiêm lỗi và phục hồi).
+- **Nguồn đối chiếu**: [apps/web/src/app/api/landing-pages/revalidate/route.ts](../../../apps/web/src/app/api/landing-pages/revalidate/route.ts), [apps/api/src/landing-pages/landing-page-public-cache.service.ts](../../../apps/api/src/landing-pages/landing-page-public-cache.service.ts), [packages/shared/src/landing-page-public-cache.ts](../../../packages/shared/src/landing-page-public-cache.ts).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Gọi /api/landing-pages/revalidate không/sai/đúng Bearer và body sai UUID/slug; dùng token A bằng actor org A và org B
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Revalidate trả 503 khi thiếu cấu hình, 401 khi sai token, 400 khi scope sai, 200 kèm tags tính từ server; retry-public-cache chặn token của org A khi org B gọi (403)
+- Không thay đổi dữ liệu hoặc side effect của context khác.
+
+**Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.
+
+**Khi setup/prerequisite không đạt**: BLOCKED, ghi fixture/root cause; không tự đổi assertion sản phẩm sai thành BLOCKED.
+
+<a id="tc-026-104"></a>
+
+## TC-026-104 — Vòng đời tên miền riêng: pending claim, TXT có/không ngoặc kép, HTTPS probe và tháo domain
+
+- **Phụ thuộc nghiệp vụ**: [TC-026-001](../flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md#tc-026-001).
+- **Phụ thuộc thực thi (`requiresPass`)**: Không ([]).
+- **Nếu case phụ thuộc nghiệp vụ FAILED**: vẫn chạy case này với fixture riêng.
+- **Mức/lớp**: P1 / INTEGRATION; DOMAIN.
+- **Given / dữ liệu đầu vào**: LP A/B; DNS stub trả TXT có ngoặc kép kiểu FastPanel/BIND, IP private và HTTPS probe header x-lp-page-id; cooldown 5 giây
+- **Fixture đã resolve theo thứ tự dựng**: FX-CLOCK, FX-FILES, FX-INFRA, FX-PROVIDERS, FX-BROWSER, FX-SCHEMA, FX-AUTH, FX-ORG, FX-BILLING, FX-LP.
+- **Isolation**: `runId/workerId/TC-026-104/attempt`; không truyền artifact sang case khác.
+- **Kỹ thuật thiết kế**: ST (Chuyển trạng thái), SEC (Quyền, dữ liệu và đầu vào không tin cậy).
+- **Nguồn đối chiếu**: [apps/api/src/landing-pages/landing-page-domain-manager.ts](../../../apps/api/src/landing-pages/landing-page-domain-manager.ts).
+- **Mốc bổ sung**: 17/12/2026; đây là yêu cầu kiểm thử, chưa xác nhận sản phẩm đạt.
+
+**Các bước**:
+
+1. Dựng fixture riêng và snapshot response/state/side effect trước hành động.
+2. Lưu domain, thử verify liên tiếp <5s, verify khi TXT/CNAME/HTTPS đủ điều kiện rồi gọi DELETE domain
+3. Đối chiếu oracle độc lập và giữ evidence trước cleanup.
+
+**Expected / oracle**:
+
+- Pending không chiếm custom_domain; verified của trang khác bị chặn 409; TXT có ngoặc kép khớp chuẩn hóa; IP private bị loại; DELETE domain xóa sạch binding và trạng thái
 - Không thay đổi dữ liệu hoặc side effect của context khác.
 
 **Cleanup**: finally: dừng job/timer, đóng context, dọn đúng namespace theo fixture; cleanup error báo riêng.

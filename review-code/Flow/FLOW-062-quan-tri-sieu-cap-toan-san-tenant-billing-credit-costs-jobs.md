@@ -62,6 +62,10 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `POST /api/v1/admin/billing/orders/review` | [apps/api/src/billing/billing.controller.ts](../../apps/api/src/billing/billing.controller.ts#L179) |
 | `GET /api/v1/admin/billing/trial-settings` | [apps/api/src/billing/billing.controller.ts](../../apps/api/src/billing/billing.controller.ts#L195) |
 | `POST /api/v1/admin/billing/trial-settings` | [apps/api/src/billing/billing.controller.ts](../../apps/api/src/billing/billing.controller.ts#L201) |
+| `GET /api/v1/admin/organizations/:organizationId/gifts` | [apps/api/src/platform-admin/admin-gifts.controller.ts](../../apps/api/src/platform-admin/admin-gifts.controller.ts#L12) |
+| `POST /api/v1/admin/organizations/:organizationId/gifts/preview` | [apps/api/src/platform-admin/admin-gifts.controller.ts](../../apps/api/src/platform-admin/admin-gifts.controller.ts#L15) |
+| `POST /api/v1/admin/organizations/:organizationId/gifts/confirm` | [apps/api/src/platform-admin/admin-gifts.controller.ts](../../apps/api/src/platform-admin/admin-gifts.controller.ts#L24) |
+| `POST /api/v1/admin/organizations/:organizationId/gifts/:giftId/revoke` | [apps/api/src/platform-admin/admin-gifts.controller.ts](../../apps/api/src/platform-admin/admin-gifts.controller.ts#L33) |
 | `GET /api/v1/admin/credit-costs` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../apps/api/src/platform-admin/credit-costs-admin.controller.ts#L15) |
 | `PATCH /api/v1/admin/credit-costs/:featureCode` | [apps/api/src/platform-admin/credit-costs-admin.controller.ts](../../apps/api/src/platform-admin/credit-costs-admin.controller.ts#L20) |
 | `GET /api/v1/admin/overview` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../apps/api/src/platform-admin/platform-admin.controller.ts#L39) |
@@ -83,6 +87,12 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 | `GET /api/v1/admin/jobs/failed` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../apps/api/src/platform-admin/platform-admin.controller.ts#L158) |
 | `POST /api/v1/admin/jobs/:type/:id/retry` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../apps/api/src/platform-admin/platform-admin.controller.ts#L163) |
 | `GET /api/v1/admin/audit-logs` | [apps/api/src/platform-admin/platform-admin.controller.ts](../../apps/api/src/platform-admin/platform-admin.controller.ts#L174) |
+
+**Xử lý nền / điểm vào dùng chung**:
+
+- [packages/database/src/gift-credit.ts](../../packages/database/src/gift-credit.ts)
+- [packages/database/src/gift-entitlements.ts](../../packages/database/src/gift-entitlements.ts)
+- [apps/api/src/platform-admin/admin-gifts.service.ts](../../apps/api/src/platform-admin/admin-gifts.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

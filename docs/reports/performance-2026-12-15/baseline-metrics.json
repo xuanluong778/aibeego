@@ -1,0 +1,781 @@
+{
+  "runId": "c07114112fbb",
+  "stage": "baseline",
+  "node": "v24.14.0",
+  "platform": "win32",
+  "metrics": {
+    "overview": {
+      "samples": 9,
+      "p50Ms": 74.147,
+      "p95Ms": 80.112,
+      "reads": 1,
+      "rows": 1000,
+      "bytes": 4317387,
+      "result": {
+        "botsTotal": 1000,
+        "botsActive": 600,
+        "sourcesTotal": 7,
+        "channelsTotal": 2,
+        "conversationsTotal": 3,
+        "leadsToday": 4,
+        "monthlyRepliesUsed": 5,
+        "monthlyReplyLimit": 10,
+        "repliesRemaining": 5
+      }
+    },
+    "aggregate": {
+      "samples": 9,
+      "p50Ms": 4.235,
+      "p95Ms": 5.502,
+      "reads": 11,
+      "rows": 11,
+      "bytes": 52,
+      "result": {
+        "totalRecipients": 900,
+        "eligibleCount": 600,
+        "excludedCount": 300,
+        "queuedCount": 100,
+        "sentCount": 400,
+        "deliveredCount": 100,
+        "readCount": 100,
+        "repliedCount": 100,
+        "failedCount": 100,
+        "optOutCount": 100,
+        "actualCost": "90"
+      }
+    },
+    "dispatch": {
+      "elapsedMs": 66.247,
+      "calls": {
+        "add": 50,
+        "bulk": 0,
+        "next": 1
+      },
+      "jobs": [
+        {
+          "id": "recipient-job-0",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-000"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-1",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-001"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-2",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-002"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-3",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-003"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-4",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-004"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-5",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-005"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-6",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-006"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-7",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-007"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-8",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-008"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-9",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-009"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-10",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-010"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-11",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-011"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-12",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-012"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-13",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-013"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-14",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-014"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-15",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-015"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-16",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-016"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-17",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-017"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-18",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-018"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-19",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-019"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-20",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-020"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-21",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-021"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-22",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-022"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-23",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-023"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-24",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-024"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-25",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-025"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-26",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-026"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-27",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-027"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-28",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-028"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-29",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-029"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-30",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-030"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-31",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-031"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-32",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-032"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-33",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-033"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-34",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-034"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-35",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-035"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-36",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-036"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-37",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-037"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-38",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-038"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-39",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-039"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-40",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-040"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-41",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-041"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-42",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-042"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-43",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-043"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-44",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-044"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-45",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-045"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-46",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-046"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-47",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-047"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-48",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-048"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        },
+        {
+          "id": "recipient-job-49",
+          "name": "send-message",
+          "data": {
+            "organizationId": "org-a",
+            "campaignId": "campaign-a",
+            "recipientId": "recipient-049"
+          },
+          "attempts": 4,
+          "backoff": {
+            "delay": 2000,
+            "type": "exponential"
+          }
+        }
+      ],
+      "count": 50,
+      "result": {
+        "enqueued": 50,
+        "cursor": "recipient-049"
+      }
+    },
+    "realtime": {
+      "elapsedMs": 21.572,
+      "invalidations": 100,
+      "fetches": 100,
+      "tree": {
+        "type": "provider",
+        "props": {
+          "value": {
+            "connected": false
+          },
+          "children": "unchanged-child"
+        }
+      },
+      "redirect": null,
+      "data": {
+        "value": "same-data"
+      }
+    }
+  }
+}

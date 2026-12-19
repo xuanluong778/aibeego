@@ -3,12 +3,27 @@ import {
   IsString,
   IsEmail,
   IsEnum,
+  IsIn,
   IsUUID,
   IsArray,
   IsDateString,
   MinLength,
 } from 'class-validator';
 import { Gender } from '@marketingspa/database';
+import {
+  CUSTOMER_BARRIER_CODES,
+  CUSTOMER_INTENT_CODES,
+  CURRENT_OPPORTUNITY_STATES,
+  ENGAGEMENT_STATES,
+  PURCHASE_HISTORY_STATES,
+  REACHABILITY_STATES,
+  type CurrentOpportunityState,
+  type CustomerBarrierCode,
+  type CustomerIntentCode,
+  type EngagementState,
+  type PurchaseHistoryState,
+  type ReachabilityState,
+} from '@marketingspa/shared';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { Transform } from 'class-transformer';
 
@@ -128,4 +143,28 @@ export class CustomerQueryDto extends PaginationDto {
   @IsOptional()
   @Transform(({ value }) => value === 'true' || value === true)
   includeTest?: boolean;
+
+  @IsOptional()
+  @IsIn(PURCHASE_HISTORY_STATES)
+  purchaseHistory?: PurchaseHistoryState;
+
+  @IsOptional()
+  @IsIn(CURRENT_OPPORTUNITY_STATES)
+  currentOpportunity?: CurrentOpportunityState;
+
+  @IsOptional()
+  @IsIn(CUSTOMER_INTENT_CODES)
+  intent?: CustomerIntentCode;
+
+  @IsOptional()
+  @IsIn(CUSTOMER_BARRIER_CODES)
+  barrier?: CustomerBarrierCode;
+
+  @IsOptional()
+  @IsIn(ENGAGEMENT_STATES)
+  engagement?: EngagementState;
+
+  @IsOptional()
+  @IsIn(REACHABILITY_STATES)
+  reachability?: ReachabilityState;
 }

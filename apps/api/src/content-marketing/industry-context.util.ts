@@ -31,11 +31,11 @@ const REGULATED_PATTERNS: Array<{
   { kind: 'health', re: /sức khỏe|suc khoe|y tế|yte|healthcare|health\b|nha khoa|phòng khám/i },
 ];
 
-/** Nhãn ngành cho prompt AI — ưu tiên custom → name → Spa/Làm đẹp (compat). */
+/** Nhãn ngành cho prompt AI — ưu tiên custom → name → SME đa ngành. */
 export function resolveIndustryContext(input?: IndustryFields): IndustryContext {
   const custom = input?.customIndustry?.trim() || '';
   const name = input?.industryName?.trim() || '';
-  const label = custom || name || SPA_BEAUTY_INDUSTRY_NAME;
+  const label = custom || name || 'Doanh nghiệp vừa & nhỏ (SME)';
   const isCustom = Boolean(custom);
   const isSpaBeauty =
     !isCustom &&

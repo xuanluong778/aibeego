@@ -52,6 +52,9 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 
 | Method / URL | Khai báo trong source |
 | --- | --- |
+| `GET /api/v1/attribution/metrics-contract` | [apps/api/src/attribution/attribution.controller.ts](../../apps/api/src/attribution/attribution.controller.ts#L61) |
+| `GET /api/v1/finance/metrics-contract` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L162) |
+| `GET /api/v1/finance/metrics-contract/evaluate` | [apps/api/src/finance/finance.controller.ts](../../apps/api/src/finance/finance.controller.ts#L170) |
 | `GET /api/v1/hrm/audit` | [apps/api/src/hrm/hrm-audit.controller.ts](../../apps/api/src/hrm/hrm-audit.controller.ts#L15) |
 | `GET /api/v1/landing-pages/overview` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L76) |
 | `GET /api/v1/landing-pages/analytics` | [apps/api/src/landing-pages/landing-pages.controller.ts](../../apps/api/src/landing-pages/landing-pages.controller.ts#L94) |
@@ -61,6 +64,7 @@ Danh sách dưới đây được trích từ khai báo route; quy tắc nghiệ
 **Xử lý nền / điểm vào dùng chung**:
 
 - [apps/worker/src/processors/jobs.ts](../../apps/worker/src/processors/jobs.ts)
+- [apps/api/src/finance/reporting-contract.service.ts](../../apps/api/src/finance/reporting-contract.service.ts)
 
 [Bảng đối chiếu toàn ứng dụng](./MATRIX-CODE.md).
 <!-- END CODE COVERAGE -->

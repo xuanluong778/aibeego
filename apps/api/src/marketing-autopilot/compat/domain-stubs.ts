@@ -72,6 +72,7 @@ export class FunnelGeneratorService {
 
 @Injectable()
 export class FunnelLifecycleService {
+  readonly supportsLivePublish = false;
   async publish(
     _user?: unknown,
     _id?: string,
@@ -88,6 +89,7 @@ export class FunnelLifecycleService {
 
 @Injectable()
 export class EmailMarketingService {
+  readonly supportsLiveSend = false;
   constructor(private readonly prisma: PrismaService) {}
 
   async createCampaign(

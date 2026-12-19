@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { Prisma, SalesOrderStatus } from '@marketingspa/database';
 import {
@@ -13,6 +14,7 @@ import {
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { PrismaService } from '../prisma/prisma.service';
+import { QuoteFollowUpService } from '../automation/quote-followup.service';
 import { AuditService } from '../audit/audit.service';
 import { InventoryService } from './inventory.service';
 import { TenantKpiCacheService } from '../common/services/tenant-kpi-cache.service';
@@ -58,6 +60,7 @@ export class SalesService {
     private readonly inventory: InventoryService,
     private readonly docCodes: SalesDocumentCodeService,
     private readonly kpiCache?: TenantKpiCacheService,
+    @Optional() private readonly quoteFollowUp?: QuoteFollowUpService,
   ) {}
 
   private decimal(n: number) {
@@ -82,12 +85,21 @@ export class SalesService {
   }
 
   private async assertCustomer(organizationId: string, customerId: string) {
-    const customer = await this.prisma.customer.findFirst({
-      where: { id: customerId, organizationId, isActive: true },
-      select: { id: true, name: true, phone: true, note: true },
-    });
-    if (!customer) throw new BadRequestException('Khách hàng không tồn tại');
-    return customer;
+    let currentId = customerId;
+    for (let hop = 0; hop < 5; hop++) {
+      const customer = await this.prisma.customer.findFirst({
+        where: { id: currentId, organizationId },
+        select: { id: true, name: true, phone: true, note: true, isActive: true, mergedIntoId: true },
+      });
+      if (!customer) break;
+      if (customer.mergedIntoId) {
+        currentId = customer.mergedIntoId;
+        continue;
+      }
+      if (customer.isActive) return customer;
+      break;
+    }
+    throw new BadRequestException('Khách hàng không tồn tại');
   }
 
   /** Mọi productId trên đơn phải thuộc cùng organizationId */
@@ -568,6 +580,17 @@ export class SalesService {
       { timeout: 20_000 },
     );
 
+    if (order.status === SalesOrderStatus.COMPLETED && order.customerId) {
+      void this.quoteFollowUp
+        ?.handleTransactionEventForStop({
+          organizationId,
+          sourceModel: 'SALES_ORDER',
+          entityId: order.id,
+          userId,
+        })
+        .catch(() => undefined);
+    }
+
     return this.serializeOrder(order);
   }
 
@@ -662,6 +685,17 @@ export class SalesService {
       },
       { timeout: 20_000 },
     );
+
+    if (order.status === SalesOrderStatus.COMPLETED && order.customerId) {
+      void this.quoteFollowUp
+        ?.handleTransactionEventForStop({
+          organizationId,
+          sourceModel: 'SALES_ORDER',
+          entityId: order.id,
+          userId,
+        })
+        .catch(() => undefined);
+    }
 
     return this.serializeOrder(order);
   }

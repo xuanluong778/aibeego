@@ -1,6 +1,6 @@
 # Test design FLOW-041: Quản lý Quảng cáo AI (AI Ads Manager, Google Campaign Builder & Ads Actions)
 
-> Thiết kế 10/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
+> Thiết kế 17/12/2026. Trạng thái: DESIGNED / NOT_IMPLEMENTED. Chưa chạy test ứng dụng.
 
 [Flow nguồn](../../Flow/FLOW-041-quan-ly-quang-cao-ai.md) · [Quy tắc chạy](../EXECUTION-POLICY.md) · [Fixture](../FIXTURES.md) · [Kỹ thuật thiết kế](../DESIGN-MATRICES.md) · [Mục lục](../README.md)
 
@@ -251,4 +251,6 @@ Test input gồm trạng thái/actor trong given, namespace riêng và dữ li�
 
 ## Case E2E liên quan (có phụ thuộc thực thi)
 
-Không có bước E2E riêng được chọn cho Flow này; regression ở trên chạy độc lập. Không suy ra Flow không cần E2E trong các lần mở rộng sau.
+| Case | requiresPass (AND) | Nếu prerequisite thất bại |
+| --- | --- | --- |
+| [TC-E16-008](../SCENARIOS.md#tc-e16-008) | [TC-E16-007](../SCENARIOS.md#tc-e16-007) | BLOCKED theo root cause; các case độc lập ở trên tiếp tục chạy |

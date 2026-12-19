@@ -30,6 +30,12 @@ export class CustomersController {
     return this.service.listSources();
   }
 
+  @Get('classification-options')
+  @RequirePermissions('customer.read')
+  listClassificationOptions() {
+    return this.service.listClassificationOptions();
+  }
+
   @Get()
   @RequirePermissions('customer.read')
   findAll(@CurrentUser() user: AuthUser, @Query() query: CustomerQueryDto) {

@@ -1,5 +1,13 @@
 # Kết quả kiểm tra bộ Flow và test design
 
+## Bản hiện tại ngày 12/12/2026
+
+86 Flow, 688 ID thiết kế (504 DOMAIN, 84 API_CONTRACT_PARAMETERIZED, 100 bước/16 scenario). Giữ đủ 77 file Flow và 618 ID trước đợt Content SEO/Studio. Inventory hiện tại: 87 pages, 1 Next route, 81 controller, 1.030 khai báo HTTP, 1.096 liên kết operation–Flow, 39 file background/shared. Có 38 fixture, gồm ba fixture SEO/WP/Studio mới.
+
+Kiểm tra chỉ thuộc tài liệu và planner. Mọi ID vẫn DESIGNED/NOT_IMPLEMENTED; không chạy 688 case sản phẩm. Lượt Test Lab `flows-content-design-review` **c941a9e64249** đạt **4/4 nhóm PASS, cleanup PASS**, gồm coverage/link, đồng bộ design/ID, 21 unit planner và giữ ID cũ. So hash 1.639 file ứng dụng không đổi. Xem expected/actual, evidence và giới hạn trong [review 12/12](./REVIEW-2026-12-12.md).
+
+## Bằng chứng lịch sử ngày 10/12/2026
+
 Mốc cập nhật: **10/12/2026**. Kết quả thuộc tài liệu và công cụ thiết kế/planner; không phải kết quả thực thi ứng dụng.
 
 Các đợt sửa bảo mật có kết quả unit/regression riêng: [mục 1–4](../SECURITY-FIXES-1-4-2026-12-10.md) và [mục 5–9](../SECURITY-FIXES-5-9-2026-12-10.md). Đợt cuối đạt 17 nhóm mới + 4 kiểm thử Lua + 11 nhóm trước; không chuyển 618 ID thiết kế sang PASS.
