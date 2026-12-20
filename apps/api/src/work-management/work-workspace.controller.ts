@@ -115,6 +115,12 @@ export class WorkWorkspaceController {
       organizationId,
     });
   }
+  @Patch('inbox/read-all') @SkipSubscription() markAllRead(
+    @CurrentUser() user: AuthUser,
+    @Query('organizationId') organizationId?: string,
+  ) {
+    return this.inbox.markAllRead(user, organizationId);
+  }
   @Patch('inbox/:id/read') @SkipSubscription() markRead(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,

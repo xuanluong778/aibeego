@@ -1,6 +1,6 @@
 'use client';
 import { useMutation, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api-client';
+import { ApiError, apiClient } from '@/lib/api-client';
 import { authStorage } from '@/lib/auth-storage';
 import { workAccountKey } from '@/lib/work-context';
 import type { WorkNotification } from '@/types/work-management';
@@ -69,6 +69,44 @@ export function useDeclineWorkInvitation() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['work-inbox'] });
       void qc.invalidateQueries({ queryKey: ['work-capacity'] });
+    },
+  });
+}
+
+export function useMarkWorkInboxRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiClient(`/work-workspaces/inbox/${encodeURIComponent(id)}/read`, {
+        method: 'PATCH',
+      }),
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['work-inbox'] }),
+        qc.invalidateQueries({ queryKey: ['work-management'] }),
+      ]);
+    },
+  });
+}
+
+export function useMarkWorkInboxAllRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      try {
+        return await apiClient('/work-workspaces/inbox/read-all', { method: 'PATCH' });
+      } catch (err) {
+        if (err instanceof ApiError && err.statusCode === 404) {
+          return apiClient('/work-management/notifications/read-all', { method: 'POST' });
+        }
+        throw err;
+      }
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['work-inbox'] }),
+        qc.invalidateQueries({ queryKey: ['work-management'] }),
+      ]);
     },
   });
 }

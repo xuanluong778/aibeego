@@ -15,6 +15,7 @@ import {
 import { useCurrentUser, useLogout } from '@/hooks/use-auth';
 import { useT } from '@/i18n/i18n-provider';
 import { MessagesHeaderIcon } from './messages-header-icon';
+import { WorkNotificationsHeaderIcon } from './work-notifications-header-icon';
 import { HeaderCreditChip } from './header-credit-chip';
 import { HeaderSubscriptionChips } from './header-subscription-chips';
 
@@ -62,13 +63,16 @@ export function Topbar({ onMenuClick, menuOpen, menuButtonRef }: TopbarProps) {
         </span>
       </div>
 
-      {/* 1 icon tin nhắn (realtime Socket) — góc phải header, trước avatar */}
+      {/* Thông báo tin nhắn & công việc (realtime Socket) — góc phải header, trước avatar */}
       <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
         <HeaderCreditChip />
         <div className="hidden min-w-0 items-center gap-2 md:flex">
           <HeaderSubscriptionChips />
         </div>
-        <MessagesHeaderIcon tone="dark" />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <MessagesHeaderIcon tone="dark" />
+          <WorkNotificationsHeaderIcon tone="dark" />
+        </div>
         {(isSuperAdmin || user?.organization) && (
           <span className="hidden max-w-[180px] truncate text-xs text-white/70 md:inline">
             {isSuperAdmin ? 'Platform Super Admin' : user?.organization?.name}

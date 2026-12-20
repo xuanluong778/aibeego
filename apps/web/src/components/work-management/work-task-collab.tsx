@@ -1,28 +1,18 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Bell, FileText, Image as ImageIcon, Upload } from 'lucide-react';
+import { useState } from 'react';
+import { FileText, Image as ImageIcon, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   useProjectDocuments,
   useUploadProjectDocument,
   useDeleteWorkFile,
-  useMarkNotificationRead,
-  useMarkAllNotificationsRead,
 } from '@/hooks/use-work-management';
 import { formatDateTime } from '@/lib/format';
 import { apiDownload } from '@/lib/api-client';
 import { useT } from '@/i18n/i18n-provider';
-import { useWorkInbox } from '@/hooks/use-work-inbox';
-import { workWorkspaceId } from '@/lib/work-context';
+import { WorkNotificationsHeaderIcon } from '@/components/layout/work-notifications-header-icon';
 
 export { WorkTaskDetailDialog } from './work-task-detail-modal';
 
@@ -149,98 +139,5 @@ export function WorkNotificationsBell({
 }: {
   onOpenTask?: (taskId: string, projectId?: string | null) => void;
 }) {
-  const inbox = useWorkInbox(workWorkspaceId());
-  const notifQ = { data: inbox.data?.items };
-  const markRead = useMarkNotificationRead();
-  const markAll = useMarkAllNotificationsRead();
-  const [open, setOpen] = useState(false);
-  const unread = useMemo(
-    () => Math.max(0, (inbox.data?.unreadCount || 0) - (inbox.data?.invitations?.length || 0)),
-    [inbox.data],
-  );
-
-  return (
-    <>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        className="relative"
-        onClick={() => setOpen(true)}
-      >
-        <Bell className="h-4 w-4" />
-        {unread > 0 && (
-          <Badge className="absolute -right-1.5 -top-1.5 h-5 min-w-5 px-1 text-[10px]">
-            {unread > 9 ? '9+' : unread}
-          </Badge>
-        )}
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[80vh] max-w-md overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Thông báo</DialogTitle>
-          </DialogHeader>
-          <div className="flex justify-end">
-            <Button size="sm" variant="ghost" onClick={() => markAll.mutate()} disabled={!unread}>
-              Đánh dấu tất cả đã đọc
-            </Button>
-          </div>
-          <ul className="space-y-2">
-            {(notifQ.data ?? []).map((n) => (
-              <li
-                key={n.id}
-                className={`cursor-pointer rounded-lg border p-3 text-sm ${
-                  n.isRead ? 'opacity-70' : 'bg-muted/40'
-                }`}
-                onClick={() => {
-                  if (!n.isRead) markRead.mutate(n.id);
-                  if (n.reportId) {
-                    window.location.href =
-                      '/work-management/dashboard?' +
-                      new URLSearchParams({
-                        reportId: n.reportId,
-                        ...(n.organizationId ? { workspaceId: n.organizationId } : {}),
-                      });
-                    return;
-                  }
-                  if (n.taskId && onOpenTask) {
-                    onOpenTask(n.taskId, n.projectId);
-                    setOpen(false);
-                  }
-                }}
-              >
-                <p className="font-medium">{n.title}</p>
-                {n.body && <p className="mt-0.5 text-xs text-muted-foreground">{n.body}</p>}
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  {formatDateTime(n.createdAt)}
-                  {n.actor?.name ? ` · ${n.actor.name}` : ''}
-                </p>
-              </li>
-            ))}
-            {!notifQ.data?.length && (
-              <li className="text-sm text-muted-foreground">Không có thông báo.</li>
-            )}
-            {inbox.hasNextPage && (
-              <li>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={inbox.isFetchingNextPage}
-                  onClick={() => void inbox.fetchNextPage()}
-                >
-                  Tải thêm thông báo
-                </Button>
-              </li>
-            )}
-          </ul>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Đóng
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
+  return <WorkNotificationsHeaderIcon tone="light" onOpenTask={onOpenTask} />;
 }

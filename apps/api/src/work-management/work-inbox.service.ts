@@ -153,4 +153,37 @@ export class WorkInboxService {
     });
     return { ok: true };
   }
+  async markAllRead(user: AuthUser, organizationId?: string) {
+    const actors = (await this.actors(user)).filter(
+      (a) => !organizationId || a.organizationId === organizationId,
+    );
+    const recipient: Prisma.WorkNotificationWhereInput = {
+      AND: [
+        this.recipient(user, actors),
+        ...(organizationId ? [{ organizationId }] : []),
+      ],
+    };
+    const ids: string[] = [];
+    let afterId: string | undefined;
+    for (;;) {
+      const rows = await this.prisma.workNotification.findMany({
+        where: {
+          AND: [recipient, { isRead: false }, ...(afterId ? [{ id: { gt: afterId } }] : [])],
+        },
+        orderBy: { id: 'asc' },
+        take: 500,
+      });
+      const visible = await visibleWorkNotifications(this.prisma, actors, rows);
+      ids.push(...visible.map((r) => r.id));
+      if (rows.length < 500) break;
+      afterId = rows.at(-1)!.id;
+    }
+    if (ids.length) {
+      await this.prisma.workNotification.updateMany({
+        where: { id: { in: ids }, isRead: false },
+        data: { isRead: true, readAt: new Date() },
+      });
+    }
+    return { ok: true };
+  }
 }
