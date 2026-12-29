@@ -11,6 +11,8 @@ from unittest.mock import patch
 
 import render
 import release as engine
+from capacity import capacity_report, GIB
+from entrypoint import validate_release_path
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN_ID = sys.argv[1]
@@ -162,8 +164,8 @@ try:
             by["Deployment", "api"]["spec"]["template"]["spec"]["containers"][0]["startupProbe"]["failureThreshold"]])
     case(8, "Volume ảnh cũ và private media được giữ trên đúng node", {"storage": "static local PV"},
          {"policies": ["Retain", "Retain"], "paths": ["/fixture/uploads", "/fixture/private"], "node": "fixture-node"}, lambda: {
-             "policies": [i["spec"]["persistentVolumeReclaimPolicy"] for i in render.storage(linux_config) if i["kind"] == "PersistentVolume"],
-             "paths": [i["spec"]["local"]["path"] for i in render.storage(linux_config) if i["kind"] == "PersistentVolume"],
+             "policies": [i["spec"]["persistentVolumeReclaimPolicy"] for i in render.storage(linux_config) if i["kind"] == "PersistentVolume" and i['metadata']['name'] in ('aibeego-dev-uploads', 'aibeego-dev-private-media')],
+             "paths": [i["spec"]["local"]["path"] for i in render.storage(linux_config) if i["kind"] == "PersistentVolume" and i['metadata']['name'] in ('aibeego-dev-uploads', 'aibeego-dev-private-media')],
              "node": by["Deployment", "api"]["spec"]["template"]["spec"]["nodeSelector"]["kubernetes.io/hostname"]})
     case(9, "Revalidate vào FE, Socket.IO có sticky routing", {"paths": ["/api/landing-pages/revalidate", "/socket.io"]},
          {"revalidate": "web", "socket": "api", "sticky": "true"}, lambda: {
@@ -183,7 +185,7 @@ try:
         c = copy.deepcopy(linux_config); c["cutover_complete"] = mode != "cutover"
         kube = FakeKubectl(previous, mode)
         free = (3 if mode == "disk" else 50) * 1024 ** 3
-        with patch.object(Path, "is_dir", return_value=True), patch.object(engine.shutil, "disk_usage", return_value=shutil._ntuple_diskusage(100, 50, free)):
+        with patch.object(Path, "is_dir", return_value=True), patch.object(engine.shutil, "disk_usage", return_value=shutil._ntuple_diskusage(100 * GIB, 100 * GIB - free, free)):
             failed = rejected(lambda: engine.preflight(kube, c, candidate))
         return {"failed": failed, "mutations": sum(e[0] in ("apply", "run") for e in kube.events)}
     case(12, "Chưa chuyển Compose sang K3s thì dừng", {"cutover_complete": False}, {"failed": True, "mutations": 0}, lambda: preflight_failure("cutover"))
@@ -251,6 +253,47 @@ try:
         "scenarios": ["own lock/fresh", "other pod/fresh", "own lock/stale", "no lock/heartbeat"]}, [0, 1, 1, 1], worker_readiness)
     case(25, "Pipeline dev từ chối namespace production", {"namespace": "aibeego-production", "ref": "refs/heads/dev"}, True,
          lambda: rejected(lambda: render.validate({**linux_config, "namespace": "aibeego-production"}, candidate)))
+    case(26, "Push dev không chạm VPS khi chưa bật CD", {"job": "deploy", "activation": "repository variable K3S_DEV_ENABLED"},
+         "vars.K3S_DEV_ENABLED == 'true'", lambda: __import__('yaml').load(
+             (ROOT / '.github/workflows/deploy-dev-k3s.yml').read_text(), Loader=__import__('yaml').BaseLoader)['jobs']['deploy']['if'])
+    case(27, "Ngân sách gồm ngưỡng imagefs và chỗ cho image mới", {"filesystemGiB": 100, "availableGiB": 12, "releaseWorkingSetGiB": 4},
+         {"requiredGiB": 19, "bootstrapRequiredGiB": 20.5, "ready": False}, lambda: {
+             'requiredGiB': capacity_report(100 * GIB, 12 * GIB, linux_config)['required_available_bytes'] / GIB,
+             'bootstrapRequiredGiB': capacity_report(100 * GIB, 12 * GIB, linux_config, bootstrap=True)['required_available_bytes'] / GIB,
+             'ready': capacity_report(100 * GIB, 12 * GIB, linux_config)['ready']})
+    fixture_releases = folder / 'releases'
+    approved = fixture_releases / ('a' * 40 + '-12-1') / 'release.json'
+    approved.parent.mkdir(parents=True)
+    approved.write_text('{}')
+    case(28, 'Root entry point accepts a bounded manifest under the release root',
+         {'folder': 'fullSHA-run-attempt', 'bytes': 2}, True,
+         lambda: validate_release_path(approved, fixture_releases) == approved.resolve())
+    outside = folder / 'outside' / approved.parent.name / 'release.json'
+    outside.parent.mkdir(parents=True); outside.write_text('{}')
+    case(29, 'Root entry point rejects a manifest outside the release root',
+         {'location': 'outside approved root'}, True,
+         lambda: rejected(lambda: validate_release_path(outside, fixture_releases)))
+    oversized = fixture_releases / ('b' * 40 + '-13-1') / 'release.json'
+    oversized.parent.mkdir(); oversized.write_text('x' * 16385)
+    case(30, 'Root entry point rejects an oversized manifest before parsing',
+         {'bytes': 16385, 'maximum': 16384}, True,
+         lambda: rejected(lambda: validate_release_path(oversized, fixture_releases)))
+    malformed = fixture_releases / 'not-an-approved-release' / 'release.json'
+    malformed.parent.mkdir(); malformed.write_text('{}')
+    case(31, 'Root entry point rejects an arbitrary upload directory',
+         {'folder': 'not-an-approved-release'}, True,
+         lambda: rejected(lambda: validate_release_path(malformed, fixture_releases)))
+    case(32, 'Worker backup storage survives Pod replacement and uses container Node',
+         {'backupMount': '/app/backups', 'retention': 'Retain'},
+         {'mount': '/app/backups', 'node': '/usr/local/bin/node', 'retention': 'Retain'}, lambda: {
+             'mount': next(v['mountPath'] for v in by['Deployment', 'worker']['spec']['template']['spec']['containers'][0]['volumeMounts'] if v['name']=='worker-backups'),
+             'node': next(v['value'] for v in by['Deployment', 'worker']['spec']['template']['spec']['containers'][0]['env'] if v['name']=='NODE_BIN'),
+             'retention': next(i['spec']['persistentVolumeReclaimPolicy'] for i in render.storage(linux_config) if i['kind']=='PersistentVolume' and i['metadata']['name']=='aibeego-dev-worker-backups')})
+    case(33, 'Legacy media access keeps all other Linux capabilities dropped',
+         {'mediaOwner': 'legacy Linux website user', 'requirement': 'read/write existing uploads without recursive chmod/chown'},
+         {'api': ['DAC_OVERRIDE'], 'worker': ['DAC_OVERRIDE'], 'web': [], 'dropped': ['ALL']}, lambda: {
+             **{n: by['Deployment', n]['spec']['template']['spec']['containers'][0]['securityContext']['capabilities'].get('add', []) for n in ('api','worker','web')},
+             'dropped': by['Deployment','api']['spec']['template']['spec']['containers'][0]['securityContext']['capabilities']['drop']})
 except Exception as exc:
     failures += 1
     emit("error", status="FAILED", actual=str(exc))

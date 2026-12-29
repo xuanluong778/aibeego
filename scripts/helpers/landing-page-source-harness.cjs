@@ -158,6 +158,7 @@ function harness(locked = false, hidden = false) {
     crypto: require('node:crypto').webcrypto,
     autosaveTimer: { current: null },
     persistWaitersRef: { current: [] },
+    lastPersistOutcomeRef: { current: { ok: true } },
     saveConflictRef: { current: false },
     inspectorSuppressOpenRef: { current: false },
     historyNav: { undo: false, redo: false },
@@ -196,6 +197,9 @@ function harness(locked = false, hidden = false) {
     setCanvasSelection() {},
     selectCanvas() {},
     setSaving() {},
+    setSaveFailed(value) {
+      ctx.saveFailed = value;
+    },
     setPendingLocalDraft() {},
     setSaveConflict() {},
     clearLocalLandingDraft() {},

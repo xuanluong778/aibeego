@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 from render import migration, resources, validate
+from capacity import capacity_report
 
 
 class ReleaseError(RuntimeError):
@@ -74,15 +75,18 @@ def preflight(kube, config, release):
         raise ReleaseError("Compose -> K3s cutover has not been completed; auto-deployment is not enabled")
     if any(not Path(config[key]).is_dir() for key in ("uploads_path", "private_uploads_path")):
         raise ReleaseError("Existing uploads or private media directory is missing")
-    if shutil.disk_usage("/").free < config["minimum_free_gib"] * 1024 ** 3:
-        raise ReleaseError("Insufficient disk space for release and rollback images")
+    disk = shutil.disk_usage("/")
+    budget = capacity_report(disk.total, disk.free, config)
+    if not budget['ready']:
+        raise ReleaseError('Insufficient disk space: available %.2f GiB, required %.2f GiB including imagefs pressure reserve and release images' %
+                           (disk.free / 1024 ** 3, budget['required_available_bytes'] / 1024 ** 3))
     node = kube.get("node", config["node_name"])
     if not any(c["type"] == "Ready" and c["status"] == "True" for c in node.get("status", {}).get("conditions", [])):
         raise ReleaseError("Target node is not Ready")
     metrics = kube.get("apiservice", "v1beta1.metrics.k8s.io")
     if not any(c["type"] == "Available" and c["status"] == "True" for c in metrics.get("status", {}).get("conditions", [])):
         raise ReleaseError("Metrics API is not Available; HPA cannot operate")
-    for name in ("aibeego-uploads", "aibeego-private-media"):
+    for name in ("aibeego-uploads", "aibeego-private-media", "aibeego-worker-backups"):
         if kube.get("pvc", name).get("status", {}).get("phase") != "Bound":
             raise ReleaseError("Media PVC is not Bound: " + name)
     kube.get("secret", "ghcr-pull")

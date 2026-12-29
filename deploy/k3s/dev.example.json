@@ -10,6 +10,7 @@
   "postgres_container": "marketingspa-postgres",
   "backup_dir": "/opt/marketingaz/backups/k3s",
   "minimum_free_gib": 10,
+  "release_working_set_gib": 4,
   "cutover_complete": false,
   "web": {"min": 2, "max": 3, "cpu_request": "250m", "cpu_limit": "1000m", "memory_request": "256Mi", "memory_limit": "768Mi", "cpu_target": 65},
   "api": {"min": 2, "max": 3, "cpu_request": "300m", "cpu_limit": "1000m", "memory_request": "384Mi", "memory_limit": "1024Mi", "cpu_target": 65}

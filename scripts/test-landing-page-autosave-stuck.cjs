@@ -240,6 +240,12 @@ async function main() {
   const receiver = {
     assertPage: async () => row,
     assertMutable() {},
+    assertStrictDraftSpecIntegrity: require('./helpers/landing-page-source-harness.cjs').method(
+      service,
+      'assertStrictDraftSpecIntegrity',
+      serverCtx,
+    ),
+    assertValidLeadFormCrmScope: async () => {},
     prisma: {
       $transaction: (fn) =>
         fn({

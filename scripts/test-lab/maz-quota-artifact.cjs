@@ -1,13 +1,21 @@
 // Real PostgreSQL admissions/locks; identities, subscriptions and AI are fixtures only.
-const Module=require('module'),resolve=Module._resolveFilename;
-Module._resolveFilename=function(r,p,...a){if(['@marketingspa/database','@marketingspa/shared'].includes(r))return resolve.call(this,'/app/packages/'+r.split('/')[1]+'/dist/index.js',p,...a);try{return resolve.call(this,r,p,...a)}catch(e){if(!r.startsWith('.')&&!r.startsWith('/'))return resolve.call(this,r,{id:'/app/apps/api/package.json',filename:'/app/apps/api/package.json',paths:Module._nodeModulePaths('/app/apps/api')},...a);throw e;}};
+const Module=require('module'),path=require('path'),resolve=Module._resolveFilename;
+const root=process.env.QA_WORKSPACE_ROOT||'/workspace';
+Module._resolveFilename=function(r,p,...a){
+ if(['@marketingspa/database','@marketingspa/shared'].includes(r))return resolve.call(this,path.join(root,'packages',r.split('/')[1],'dist/index.js'),p,...a);
+ try{return resolve.call(this,r,p,...a)}catch(e){
+  if(r.startsWith('.')||path.isAbsolute(r))throw e;
+  for(const dir of ['apps/api','packages/database','packages/shared'])try{return resolve.call(this,r,{filename:path.join(root,dir,'package.json'),paths:Module._nodeModulePaths(path.join(root,dir))},...a)}catch{}
+  throw e;
+ }
+};
 const fs=require('fs'),assert=require('assert/strict'),{context,emit}=require('./events.cjs');
 const {PrismaClient}=require('@marketingspa/database');
 const db=new PrismaClient({datasources:{db:{url:process.env.QA_DATABASE_URL}}});
 const load=Module._load;Module._load=function(r,p,...a){if(r.endsWith('/prisma/prisma.service'))return {PrismaService:class{}};return load.call(this,r,p,...a)};
-const {SeoArticleQuota}=require('/workspace/tmp/maz-seo-hardening-20261212/build/api/seo-settings/seo-article-quota');
-const {ContentAiService}=require('/workspace/tmp/maz-seo-hardening-20261212/build/api/content-ai/content-ai.service');
-const {SeoSettingsService}=require('/workspace/tmp/maz-seo-hardening-20261212/build/api/seo-settings/seo-settings.service');
+const {SeoArticleQuota}=require(path.join(root,'apps/api/dist/seo-settings/seo-article-quota'));
+const {ContentAiService}=require(path.join(root,'apps/api/dist/content-ai/content-ai.service'));
+const {SeoSettingsService}=require(path.join(root,'apps/api/dist/seo-settings/seo-settings.service'));
 let user,sub,failed=false,jobs,projects,service;
 const facade={user:{findUnique:async()=>user},subscription:{findFirst:async()=>sub},trialSetting:{findUnique:async()=>null},planUsage:db.planUsage,
  $transaction:fn=>db.$transaction(tx=>fn({...facade,planUsage:tx.planUsage,$executeRaw:tx.$executeRaw.bind(tx)}),{maxWait:15000,timeout:15000}),

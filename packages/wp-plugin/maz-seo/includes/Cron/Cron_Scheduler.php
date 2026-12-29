@@ -150,5 +150,3 @@ final class Cron_Scheduler {
 	}
 
 }
-
-

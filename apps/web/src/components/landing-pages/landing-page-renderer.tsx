@@ -155,7 +155,7 @@ function isLightCssColor(color: string): boolean {
   return false;
 }
 
-function buildInlineTextStyleCss(spec: LandingPageSpec, instanceId: string): string | null {
+function buildInlineTextStyleCss(spec: LandingPageSpec, instanceId?: string): string | null {
   const map = (
     spec.meta as { inlineTextStyles?: Record<string, Record<string, unknown>> } | undefined
   )?.inlineTextStyles;
@@ -190,9 +190,8 @@ function buildInlineTextStyleCss(spec: LandingPageSpec, instanceId: string): str
       decl.push(`color:${style.color}!important`);
     }
     if (!decl.length) continue;
-    rules.push(
-      `[data-lp-render-instance="${escCssAttr(instanceId)}"] [data-lp-element-id="${elementId}"]{${decl.join(';')}}`,
-    );
+    const scope = instanceId ? `[data-lp-render-instance="${escCssAttr(instanceId)}"] ` : '';
+    rules.push(`${scope}[data-lp-element-id="${elementId}"]{${decl.join(';')}}`);
   }
   return rules.length ? rules.join('\n') : null;
 }

@@ -537,6 +537,21 @@ test('7. Duplicate global slugs never select a tenant for page, cache scope, lea
         LandingPageStatus: { PUBLISHED: 'PUBLISHED' },
         isPlatformDomainKey: () => false,
         sanitizeLandingPageChatbotConfig: () => null,
+        ...h.functions(
+          'apps/api/src/landing-pages/landing-page-form-contract.ts',
+          [
+            'canonical',
+            'visibleBlock',
+            'htmlForms',
+            'publishedLeadTarget',
+            'publishedFormVersion',
+            'publishedFormVersions',
+          ],
+          {
+            createHmac: require('node:crypto').createHmac,
+            resolveLeadFormBlockFromSpec: () => null,
+          },
+        ),
       },
     ),
     {

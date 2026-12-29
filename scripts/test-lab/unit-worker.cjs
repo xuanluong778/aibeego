@@ -49,7 +49,7 @@ process.on('exit', () => {
   emit({ type: 'cleanup', status: errors.length ? 'FAILED' : 'PASS', expected: 'Không còn thư mục fixture của lượt chạy', actual: { checkedDirectories: [...dirs], errors, databaseUsed: false, fixtureProcessDisposed: true } });
   if (errors.length) process.exitCode = 1;
 });
-const allowed = { 'unit-1-4': 'test-security-priority-1-4.cjs', 'unit-5-9': 'test-security-priority-5-9.cjs', 'unit-lab':'test-lab/test-lab.spec.cjs' };
+const allowed = { 'proxy-chain': 'test-trust-proxy.cjs', 'unit-1-4': 'test-security-priority-1-4.cjs', 'unit-5-9': 'test-security-priority-5-9.cjs', 'unit-lab':'test-lab/test-lab.spec.cjs' };
 if (!allowed[process.argv[2]]) throw new Error('Unknown suite');
 emit({ type: 'setup', status: 'PASS', input: { suite: process.argv[2], isolation: 'Tiến trình riêng, dữ liệu giả lập mới, thư mục tạm riêng' }, expected: 'Không dùng database website', actual: 'Chỉ nạp source regression có trong danh sách cho phép' });
 const harness=require('../helpers/security-regression-harness.cjs');
