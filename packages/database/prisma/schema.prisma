@@ -758,6 +758,8 @@ model Organization {
   isActive  Boolean  @default(true) @map("is_active")
   /// IANA timezone cho báo cáo bán hàng (khoảng ngày theo giờ địa phương)
   salesReportTimezone String @default("Asia/Ho_Chi_Minh") @map("sales_report_timezone") @db.VarChar(64)
+  /// Cờ bật trải nghiệm Spa giới hạn riêng trong Landing Page (G1/C01, mặc định tắt).
+  lpSpaExperienceEnabled Boolean @default(false) @map("lp_spa_experience_enabled")
   /// Mã affiliate đã khóa lúc đăng ký (immutable)
   referredByCode         String?   @map("referred_by_code")
   referredByAffiliateId  String?   @map("referred_by_affiliate_id")

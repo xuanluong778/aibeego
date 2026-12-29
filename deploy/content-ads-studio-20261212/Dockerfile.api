@@ -1,0 +1,7 @@
+ARG BASE_API_IMAGE
+FROM ${BASE_API_IMAGE}
+USER root
+RUN apk add --no-cache ffmpeg
+COPY api /tmp/cas-release/api
+COPY release-manifest.json patch-api.cjs /tmp/cas-release/
+RUN node /tmp/cas-release/patch-api.cjs

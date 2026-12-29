@@ -1,0 +1,6 @@
+# Pinned to the exact local images running prior to opinion-3step-20261227-local.
+services:
+  api:
+    image: aibeego-api:lp-ai-finalize-20261226-local
+  web:
+    image: aibeego-web:lp-ai-preview-viewport-20261226-local

@@ -1,0 +1,578 @@
+{
+  "documentType": "TEST_DESIGN_NOT_EXECUTION",
+  "revision": 1,
+  "count": 18,
+  "cases": [
+    {
+      "id": "SP1-FR01-01",
+      "priority": "P0",
+      "title": "Baseline source vùng bảo vệ",
+      "oracle": [
+        "P01"
+      ],
+      "cleanupProfile": "CL-READ",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đọc source hiện có",
+          "input": "Danh sách file UI/auth/sidebar/i18n/CSS/Meta/auto-post theo protected manifest",
+          "expected": "Ghi path+hash, không sửa/reset; file dirty vẫn là baseline",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Đối chiếu sau lượt",
+          "input": "Tính lại hash cùng tập file và phát hiện file thêm/xóa",
+          "expected": "Tập file và hash giữ nguyên; khác biệt có danh sách, không tự xóa diff",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR01-02",
+      "priority": "P0",
+      "title": "Baseline runtime/config",
+      "oracle": [
+        "P02"
+      ],
+      "cleanupProfile": "CL-READ",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đọc config có giới hạn",
+          "input": "Inspect local containers, chỉ lấy image/id/env digest/public identifiers",
+          "expected": "Không log secret/reviewer email/password; runtime local được gắn nhãn local",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "So sau lượt",
+          "input": "So cùng containers/config/mounts và source .env digest",
+          "expected": "Không restart/update các service website; config/gates giữ nguyên",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR01-03",
+      "priority": "P0",
+      "title": "Khóa đúng hồ sơ đang review",
+      "oracle": [
+        "P03"
+      ],
+      "cleanupProfile": "CL-READ",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Nhận manifest mục tiêu",
+          "input": "Domain HTTPS/AppId được chủ dự án xác nhận, nguồn config runtime review được phép",
+          "expected": "Không suy từ tài liệu cũ hoặc local8080; thiếu dữ liệu ghi BLOCKED",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "So config và URL public",
+          "input": "Đối chiếu current review target và các URL/callback được pin",
+          "expected": "AppId/domain/callback đúng manifest; không tự sửa config khi lệch; mismatch FAILED/BLOCKED",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR02-01",
+      "priority": "P0",
+      "title": "Reviewer đăng nhập không đổi gates",
+      "oracle": [
+        "P02",
+        "P04"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Login fixture",
+          "input": "Reviewer-QA OWNER, subscription active, không SUPER_ADMIN",
+          "expected": "Login vào đúng tổ chức, không payment/SMS OTP mới; session đúng contract auth baseline",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Kiểm route chức năng",
+          "input": "Mở Content và Connect channels với reviewer fixture",
+          "expected": "Không bị Spa flag/đổi quyền global chặn; không provision account thật",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR02-02",
+      "priority": "P0",
+      "title": "Entry menu và VI/EN",
+      "oracle": [
+        "P04"
+      ],
+      "cleanupProfile": "CL-UI",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Mở menu baseline",
+          "input": "1440/768,VI/EN; Content→Kết nối kênh",
+          "expected": "Tên/icon/thứ tự/nút và active state theo baseline; route /content?tab=channels không đổi",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Refresh/Back",
+          "input": "Reload tab channels, đổi tab rồi Back",
+          "expected": "Đúng tab/query, không nhảy về mode Spa hoặc mất điều khiển review",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR02-03",
+      "priority": "P0",
+      "title": "Reviewer mobile và keyboard",
+      "oracle": [
+        "P04"
+      ],
+      "cleanupProfile": "CL-UI",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Mở trên mobile",
+          "input": "390/320; drawer/tab Connect channels; Tab/ShiftTab/Enter/Escape",
+          "expected": "Nút connect/list/save/disconnect còn truy cập được; layout/focus như baseline",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Đổi viewport/locale",
+          "input": "390VI→1440EN rồi về390VI",
+          "expected": "Không mất quyền/Page selection, không overlay Spa che đường review",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR03-01",
+      "priority": "P0",
+      "title": "OAuth start giữ đúng contract",
+      "oracle": [
+        "P02",
+        "P03"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Start fixture",
+          "input": "Reviewer-QA start Fanpage OAuth, provider stub; manifest app/config/scopes/callback đã pin",
+          "expected": "Request đúng flow và config; không trộn Messenger/Ads; không gọi Meta thật",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Đọc redirect đã che xác thực",
+          "input": "So host/callback/app/config với manifest",
+          "expected": "Không chuyển callback sanglocalhost hoặc app khác; token không lộ URL/UI/evidence",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR03-02",
+      "priority": "P0",
+      "title": "Callback thành công fixture",
+      "oracle": [
+        "P04",
+        "P05"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Grant fixture",
+          "input": "Provider trả profile/Page fixture theo contract callback hiện có",
+          "expected": "Về đúng Content channels, session đúng tenant; không tạo workflow Spa",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Kiểm ledger/storage",
+          "input": "Đọc server fixture và DOM sau callback",
+          "expected": "Chỉ tenant reviewer fixture có dữ liệu; không log token hoặc ghi Page production",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR03-03",
+      "priority": "P0",
+      "title": "Hủy OAuth và lỗi provider",
+      "oracle": [
+        "P04",
+        "P05"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Hủy dialog",
+          "input": "Provider fixture trả access_denied trong từng phiên sạch",
+          "expected": "Có thông báo/retry đúng baseline, không ghi Connected giả",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Giả lỗi Page list",
+          "input": "Provider500 sau callback fixture",
+          "expected": "Lỗi rõ; các Page đã lưu trước đó còn nguyên, không tự disconnect hoặc đổi account",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR04-01",
+      "priority": "P0",
+      "title": "Danh sách Page do provider trả",
+      "oracle": [
+        "P04",
+        "P05"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Load Pages",
+          "input": "Stub trả P1/P2 managed với name/avatar khác biệt",
+          "expected": "UI hiện đúng P1/P2 và dữ liệu fixture, không thêm hardcoded Page vào production",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "List rỗng",
+          "input": "Iteration mới provider trả []",
+          "expected": "Empty state rõ; không lấy Page tenant khác hoặc dữ liệu cũ làm success mới",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR04-02",
+      "priority": "P0",
+      "title": "Chỉ lưu Page đã chọn",
+      "oracle": [
+        "P04",
+        "P05"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Chọn và Save",
+          "input": "P1/P2 chưa kết nối, chọn duy nhấtP1",
+          "expected": "Ledger/save và DB fixture chỉP1, không attachP2 hoặc gửi post/message",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Reload channels",
+          "input": "GET fixture sau Save, mở trạng thái từngPage",
+          "expected": "P1 connected, P2 chưa connected; tenant khác không đổi; secret không hiển thị",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR04-03",
+      "priority": "P0",
+      "title": "Ngắt riêng Page và bảo toàn tenant",
+      "oracle": [
+        "P04",
+        "P05"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Disconnect fixture",
+          "input": "Seed P1/P2 connected; ngắtP1 qua service/API thật trong sandbox",
+          "expected": "P1 disconnected, P2 vẫn connected; không xóa dữ liệu khác ngoài contract hiện có",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Thử Page tenant khác",
+          "input": "Reviewer-QA yêu cầu ngắt FOREIGN thuộcorgC",
+          "expected": "Request bị từ chối, Page FOREIGN và mọi connectionC giữ nguyên",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR05-01",
+      "priority": "P0",
+      "title": "Policy public không đổi",
+      "oracle": [
+        "P01",
+        "P04"
+      ],
+      "cleanupProfile": "CL-UI",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "GET không login",
+          "input": "/facebook-integration,/privacy,/terms,/facebook/data-deletion",
+          "expected": "200public, nội dung/links/canonical theo baseline target; không bị auth/Spa redirect",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Mobile/EN",
+          "input": "390/320 và desktop, locale theo trang baseline",
+          "expected": "Thông tin pháp lý/AppReview đọc được; không thay app/domain/route đã nộp",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR05-02",
+      "priority": "P0",
+      "title": "Data deletion/status không tác động dữ liệu thật",
+      "oracle": [
+        "P05"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Chạy status fixture",
+          "input": "Page /facebook/data-deletion/status/QA-code với API fixture trạng thái chờ/hoàn tất",
+          "expected": "Hiện đúng trạng thái như baseline; không gửi request deletion thật",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Callback deletion fixture",
+          "input": "Request đã xác thực theo contract hiện có, DB/provider giả lập trong sandbox",
+          "expected": "Chỉ dữ liệu QA trong phạm vi contract đổi; websiteDB và Page thật không bị xóa",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR05-03",
+      "priority": "P0",
+      "title": "Live hồ sơ review hiện tại",
+      "oracle": [
+        "P03",
+        "P07"
+      ],
+      "cleanupProfile": "CL-LIVE",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đối chiếu hồ sơ được phép",
+          "input": "Nguồn Meta Dashboard/notes hiện tại hoặc evidence cung cấp có quyền",
+          "expected": "Đúng app/domain/callback, account flow; không dùng hồ sơ lịch sử thay current",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Live grant có quyền",
+          "input": "Account được cho phép qua luồng Meta→Page list→select/save trong phạm vi cho phép riêng",
+          "expected": "Cần evidence live; mock/source check không được nhận PASS cho bước này; chưa được phép thì NOT_RUN/BLOCKED",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR06-01",
+      "priority": "P0",
+      "title": "Reviewer không nhận rollout Spa",
+      "oracle": [
+        "P06"
+      ],
+      "cleanupProfile": "CL-UI",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Hai org fixture",
+          "input": "Reviewer-QA và Spa-QA, chỉ Spa-QA opt-in bằng cơ chế rollout thực tế",
+          "expected": "Reviewer menu/tab/UI/gates giữ baseline; Spa thay đổi chỉ LP; chưa có cờ thật thì BLOCKED",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Đổi session",
+          "input": "Logout/login rồi đổi organization trong khi request đang chờ",
+          "expected": "Không rò mode/quyền/template/connection giữa org; không dùng stale response tenant cũ",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR06-02",
+      "priority": "P0",
+      "title": "Connections giữ nguyên sau thay đổi LP",
+      "oracle": [
+        "P01",
+        "P05",
+        "P06"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Baseline reviewer fixture",
+          "input": "P1/P2 connected và hash config/menu/auth trước thử nghiệmLP",
+          "expected": "Manifest có IDs/reference/counters và state để so",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Thử LP Spa trong org khác",
+          "input": "Create/edit/save sandbox pageA rồi kiểm org reviewer",
+          "expected": "P1/P2/config/menu/auth không đổi;0 provider write thực; LP không sửa Form/connection review",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-FR06-03",
+      "priority": "P0",
+      "title": "Rollback Spa không đổi hồ sơ review",
+      "oracle": [
+        "P02",
+        "P05",
+        "P06"
+      ],
+      "cleanupProfile": "CL-ISOLATED",
+      "preconditions": "Design P01–P07 đã khóa; manifest target được xác nhận trước case phụ thuộc; môi trường và fixture theo FACEBOOK-TEST-DESIGN.md; không login/provider/DB thật.",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_FULL_CASE",
+      "steps": [
+        {
+          "step": 1,
+          "action": "Pin hai org trước rollback",
+          "input": "Page/LeadA mới trongSpa; reviewer connections/gates trước tắtSpa",
+          "expected": "Lưu manifest alias/hash của fixture, không dữ liệu thật",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Tắt rollout compatible",
+          "input": "Rollback config UI Spa trongsandbox, đọc lại hai org",
+          "expected": "Giữ Page/Lead mớiA và connections reviewer; không restoreDB hoặc reset reviewer/subscription/OAuth",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    }
+  ]
+}

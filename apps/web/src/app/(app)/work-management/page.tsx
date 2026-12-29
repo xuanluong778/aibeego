@@ -54,7 +54,6 @@ import { formatDateTime } from '@/lib/format';
 import { useT } from '@/i18n/i18n-provider';
 import {
   WorkDocumentsPanel,
-  WorkNotificationsBell,
   WorkTaskDetailDialog,
 } from '@/components/work-management/work-task-collab';
 import { WorkManagementSubNav } from '@/components/work-management/work-management-subnav';
@@ -219,22 +218,43 @@ function WorkManagementBoard() {
     [patchBoardUrl, projects],
   );
 
+  const urlProjectIdParam = searchParams.get('projectId');
+  const prevUrlProjectIdRef = useRef<string | null>(urlProjectIdParam);
+
   useEffect(() => {
     if (!projects.length) return;
+    if (
+      urlProjectIdParam &&
+      urlProjectIdParam !== prevUrlProjectIdRef.current &&
+      urlProjectIdParam !== projectId &&
+      projects.some((p) => p.id === urlProjectIdParam)
+    ) {
+      prevUrlProjectIdRef.current = urlProjectIdParam;
+      setProjectId(urlProjectIdParam);
+      try {
+        localStorage.setItem(WORK_LAST_PROJECT_ID + workKey().join(':'), urlProjectIdParam);
+      } catch {
+        /* ignore */
+      }
+      return;
+    }
     if (projectId && projects.some((p) => p.id === projectId)) {
-      const urlPid = searchParams.get('projectId');
+      const urlPid = urlProjectIdParam;
       if (urlPid !== projectId) {
         try {
           localStorage.setItem(WORK_LAST_PROJECT_ID + workKey().join(':'), projectId);
         } catch {
           /* ignore */
         }
+        prevUrlProjectIdRef.current = projectId;
         patchBoardUrl({ projectId });
+      } else {
+        prevUrlProjectIdRef.current = urlPid;
       }
       return;
     }
     if (firstProjectId) selectProject(firstProjectId);
-  }, [projects, projectId, firstProjectId, selectProject, patchBoardUrl, searchParams]);
+  }, [projects, projectId, firstProjectId, selectProject, patchBoardUrl, urlProjectIdParam]);
 
   const setTaskIdInUrl = useCallback(
     (id: string | null) => {
@@ -265,17 +285,6 @@ function WorkManagementBoard() {
       setTaskIdInUrl(task.id);
     },
     [projectId, selectProject, setTaskIdInUrl],
-  );
-
-  const openTaskDetailById = useCallback(
-    (id: string, nextProjectId?: string | null) => {
-      setDetailTaskId(id);
-      if (nextProjectId && nextProjectId !== projectId) selectProject(nextProjectId);
-      const found = (projectQ.data?.tasks ?? []).find((t) => t.id === id);
-      setDetailSnapshot(found ?? null);
-      setTaskIdInUrl(id);
-    },
-    [projectId, projectQ.data?.tasks, selectProject, setTaskIdInUrl],
   );
 
   const closeTaskDetail = useCallback(() => {
@@ -660,7 +669,6 @@ function WorkManagementBoard() {
           />
           Hiện dự án đã lưu
         </label>
-        <WorkNotificationsBell onOpenTask={openTaskDetailById} />
         <Button
           variant="outline"
           className="min-h-[44px]"

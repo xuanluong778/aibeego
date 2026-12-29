@@ -1,0 +1,17 @@
+{
+  "documentInventoryOnly": true,
+  "functionalTestsExecuted": 0,
+  "cases": 40,
+  "steps": 80,
+  "priorities": {
+    "P0": 26,
+    "P1": 14
+  },
+  "caseStates": [
+    "NOT_RUN"
+  ],
+  "cleanupStates": [
+    "NOT_RUN"
+  ],
+  "applicationSourcesChangedSinceReadSnapshot": []
+}

@@ -62,6 +62,7 @@ export * from './landing-page-content-depth';
 export * from './landing-page-business-profile';
 export * from './landing-page-inline-ai';
 export * from './landing-page-inline-ai-context';
+export * from './landing-page-simple-edit';
 export * from './landing-page-url-crawl';
 export * from './landing-page-page-doctor';
 export * from './landing-page-ai-errors';
@@ -187,3 +188,6 @@ export * from './work-collaboration-policy';
 export * from './facebook-page-reviewer';
 export * from './bull-job-id';
 export * from './admin-gifts';
+export * from './ai-provider-config';
+
+export * from './landing-page-template-claims';

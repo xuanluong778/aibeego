@@ -1,7 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto';
-import type { StudioAsset, StudioCheck, StudioFinding, StudioInput } from './studio.types';
+import type { StudioAiDiagnostic, StudioAsset, StudioCheck, StudioFinding, StudioInput } from './studio.types';
 import { STUDIO_LIMITS } from './studio.types';
 import { policiesForMode, STUDIO_POLICY_LIMITATIONS, STUDIO_POLICY_VERSION } from './studio.policy';
+import { studioSourceCoverage } from './studio.source';
+import { routeStudioFinding } from './studio.remediation';
 export function canonicalStudioValue(value: unknown): string {
   if (Array.isArray(value)) return '[' + value.map(canonicalStudioValue).join(',') + ']';
   if (value && typeof value === 'object')
@@ -41,6 +43,7 @@ export function aggregateStudioCheck(params: {
   assets: StudioAsset[];
   findings: StudioFinding[];
   aiState: StudioCheck['coverage']['ai'];
+  aiDiagnostic?: StudioAiDiagnostic;
   warnings?: string[];
   organizationId: string;
   userId: string;
@@ -53,14 +56,14 @@ export function aggregateStudioCheck(params: {
   const findings = [...params.findings, ...assets.flatMap((a) => a.findings)].filter((f) =>
     allowed.has(f.policyId),
   );
-  const dedupe = [
-    ...new Map(
-      findings.map((f) => [
-        `${f.policyId}:${f.evidence.field}:${f.evidence.assetId || ''}:${f.evidence.startSec ?? ''}:${f.evidence.start ?? ''}:${f.evidence.quote}`,
-        f,
-      ]),
-    ).values(),
-  ];
+  const best = new Map<string, StudioFinding>();
+  const rank = { review: 1, high: 2, prohibited: 3 };
+  for (const f of findings) {
+    const key = `${f.policyId}:${f.evidence.field}:${f.evidence.assetId || ''}:${f.evidence.startSec ?? ''}:${f.evidence.start ?? ''}:${f.evidence.quote}`;
+    const previous = best.get(key);
+    if (!previous || rank[f.severity] > rank[previous.severity]) best.set(key, f);
+  }
+  const dedupe = [...best.values()].map((f) => routeStudioFinding(input, f));
   const images = assets.filter((a) => a.kind === 'image'),
     videos = assets.filter((a) => a.kind === 'video');
   const complete = (a: StudioAsset) =>
@@ -74,15 +77,22 @@ export function aggregateStudioCheck(params: {
     input.cta,
     input.productService,
   ].some((s) => s.trim());
+  const sourceCoverage = studioSourceCoverage(input.source);
+  const linkedVideoMissing =
+    sourceCoverage === 'provided_media' &&
+    ['facebook_video', 'facebook_reel'].includes(input.source!.kind) &&
+    !videos.some((a) => input.source!.mediaAssetIds.includes(a.id));
   const coverage: StudioCheck['coverage'] = {
     text: hasText ? 'complete' : 'not_provided',
     images: { done: images.filter(complete).length, total: images.length },
     videos: { done: videos.filter(complete).length, total: videos.length },
     landing: input.landingUrl ? input.landingState : input.landingText ? 'partial' : 'not_provided',
     ai: params.aiState,
+    ...(sourceCoverage ? { source: linkedVideoMissing ? 'missing_media' : sourceCoverage } : {}),
   };
   const coverageComplete =
     (hasText || assets.length > 0) &&
+    coverage.source !== 'missing_media' &&
     assets.every(complete) &&
     (!input.landingUrl || coverage.landing === 'complete') &&
     coverage.landing !== 'partial' &&
@@ -106,11 +116,25 @@ export function aggregateStudioCheck(params: {
     expiresAt: new Date(now.getTime() + STUDIO_LIMITS.retentionSeconds * 1000).toISOString(),
     status,
     coverageComplete,
+    ...(params.aiDiagnostic ? { aiDiagnostic: params.aiDiagnostic } : {}),
     coverage,
     findings: dedupe,
     policies,
     limitations: [
       ...STUDIO_POLICY_LIMITATIONS,
+      ...(coverage.source === 'missing_media'
+        ? [
+            'Đã lấy phần chữ. Chưa kiểm tra đầy đủ ảnh/video của bài gốc; thêm tệp hoặc chọn rõ chỉ kiểm tra phần chữ.',
+          ]
+        : coverage.source === 'text_only'
+          ? [
+              'Chỉ kiểm tra phần chữ. Kết quả này không đại diện cho hình ảnh hoặc lời nói trong video của bài gốc.',
+            ]
+          : coverage.source === 'provided_media'
+            ? [
+                'Đã kiểm tra các tệp bạn xác nhận thuộc bài gốc trong phạm vi được hiển thị; video được lấy mẫu khung hình.',
+              ]
+            : []),
       ...(params.warnings || []),
       ...assets.flatMap((a) => [...a.warnings, ...(a.samplingNote ? [a.samplingNote] : [])]),
     ],
@@ -142,6 +166,8 @@ export function studioHandoffDecision(
     return { ok: false, reason: 'Cần xác nhận đã xem các cảnh báo trước khi chuyển bản nháp.' };
   return {
     ok: true,
-    reason: 'Bản nháp đủ điều kiện chuyển; thao tác này không đăng bài hay chạy quảng cáo.',
+    reason:
+      (check.coverage.source === 'text_only' ? 'Chỉ kiểm tra phần chữ. ' : '') +
+      'Bản nháp đủ điều kiện chuyển; thao tác này không đăng bài hay chạy quảng cáo.',
   };
 }

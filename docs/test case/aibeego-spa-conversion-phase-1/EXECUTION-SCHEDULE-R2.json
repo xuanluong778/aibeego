@@ -1,0 +1,559 @@
+{
+  "revision": 2,
+  "changeAuthorization": "User explicitly requested correcting test execution order",
+  "issue": "G0-PLAN-001",
+  "purpose": "Execution schedule only; not test results",
+  "expectedOraclesChanged": false,
+  "caseDefinitionsChanged": false,
+  "stages": [
+    {
+      "id": "G0.1",
+      "requires": [],
+      "status": "NOT_RUN",
+      "completionCondition": "REQUIRED_TESTS_AND_CLEANUP_PASS"
+    },
+    {
+      "id": "G0.2",
+      "requires": [
+        "G0.1"
+      ],
+      "status": "NOT_RUN",
+      "completionCondition": "REQUIRED_TESTS_AND_CLEANUP_PASS"
+    },
+    {
+      "id": "G0.3",
+      "requires": [
+        "G0.2"
+      ],
+      "status": "NOT_RUN",
+      "completionCondition": "REQUIRED_TESTS_AND_CLEANUP_PASS"
+    },
+    {
+      "id": "G0.4",
+      "requires": [
+        "G0.3"
+      ],
+      "status": "NOT_RUN",
+      "completionCondition": "REQUIRED_TESTS_AND_CLEANUP_PASS"
+    },
+    {
+      "id": "G0.5",
+      "requires": [
+        "G0.4"
+      ],
+      "status": "NOT_RUN",
+      "completionCondition": "BASELINE_READY_ONLY"
+    },
+    {
+      "id": "G1",
+      "requires": [
+        "G0.5"
+      ],
+      "status": "NOT_RUN",
+      "completionCondition": "REQUIRED_TESTS_AND_CLEANUP_PASS"
+    },
+    {
+      "id": "G2",
+      "requires": [
+        "G1"
+      ],
+      "status": "NOT_RUN",
+      "completionCondition": "ROLLOUT_VERIFIED_SANDBOX_ONLY"
+    },
+    {
+      "id": "G3",
+      "requires": [
+        "G2"
+      ],
+      "status": "NOT_RUN",
+      "completionCondition": "REQUIRED_TESTS_AND_CLEANUP_PASS"
+    },
+    {
+      "id": "G4",
+      "requires": [
+        "G3"
+      ],
+      "status": "NOT_RUN",
+      "completionCondition": "REQUIRED_TESTS_AND_CLEANUP_PASS"
+    },
+    {
+      "id": "PRODUCTION_CONFIG_READONLY",
+      "requires": [],
+      "status": "NOT_RUN",
+      "completionCondition": "REQUIRED_TESTS_AND_CLEANUP_PASS"
+    },
+    {
+      "id": "LIVE_MANUAL",
+      "requires": [],
+      "status": "NOT_RUN",
+      "completionCondition": "SEPARATE_AUTHORIZATION_AND_LIVE_EVIDENCE"
+    },
+    {
+      "id": "DEFERRED_SCOPE",
+      "requires": [],
+      "status": "DEFERRED_SCOPE",
+      "completionCondition": "REQUIRED_TESTS_AND_CLEANUP_PASS"
+    }
+  ],
+  "caseMappings": [
+    {
+      "id": "SP1-SAFE01",
+      "stage": "G0.2",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": "ea0b39a918f7"
+    },
+    {
+      "id": "SP1-SAFE02",
+      "stage": "G0.2",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": "2384558585dd"
+    },
+    {
+      "id": "SP1-SAFE03",
+      "stage": "G2",
+      "baselinePreparation": "G0.3",
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-SAFE04",
+      "stage": "G2",
+      "baselinePreparation": "G0.3",
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-SAFE05",
+      "stage": "G0.2",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": "822bd4446376"
+    },
+    {
+      "id": "SP1-SAFE06",
+      "stage": "G2",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-NAV01",
+      "stage": "DEFERRED_SCOPE",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-NAV02",
+      "stage": "DEFERRED_SCOPE",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-NAV03",
+      "stage": "DEFERRED_SCOPE",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-NAV04",
+      "stage": "DEFERRED_SCOPE",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-NAV05",
+      "stage": "DEFERRED_SCOPE",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-NAV06",
+      "stage": "DEFERRED_SCOPE",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-TPL01",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-TPL02",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-TPL03",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-TPL04",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-TPL05",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-TPL06",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-EDIT01",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-EDIT02",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-EDIT03",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-EDIT04",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-EDIT05",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-EDIT06",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-EDIT07",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-EDIT08",
+      "stage": "G3",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-LEAD01",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-LEAD02",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-LEAD03",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-LEAD04",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-LEAD05",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-LEAD06",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-HOME01",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-HOME02",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-HOME03",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-UAT01",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-UAT02",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-UAT03",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-REL01",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-REL02",
+      "stage": "G4",
+      "baselinePreparation": null,
+      "expectedSource": "TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR01-01",
+      "stage": "G2",
+      "baselinePreparation": "G0.1",
+      "regressionAfterChange": [],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR01-02",
+      "stage": "G2",
+      "baselinePreparation": "G0.1",
+      "regressionAfterChange": [],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR01-03",
+      "stage": "PRODUCTION_CONFIG_READONLY",
+      "baselinePreparation": "G0.1",
+      "regressionAfterChange": [],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR02-01",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR02-02",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR02-03",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR03-01",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR03-02",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR03-03",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR04-01",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR04-02",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR04-03",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR05-01",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR05-02",
+      "stage": "G0.4",
+      "baselinePreparation": null,
+      "regressionAfterChange": [
+        "G2",
+        "G4"
+      ],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR05-03",
+      "stage": "LIVE_MANUAL",
+      "baselinePreparation": null,
+      "regressionAfterChange": [],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR06-01",
+      "stage": "G2",
+      "baselinePreparation": null,
+      "regressionAfterChange": [],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR06-02",
+      "stage": "G2",
+      "baselinePreparation": null,
+      "regressionAfterChange": [],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    },
+    {
+      "id": "SP1-FR06-03",
+      "stage": "G2",
+      "baselinePreparation": null,
+      "regressionAfterChange": [],
+      "expectedSource": "FACEBOOK-TEST-CASES.json",
+      "existingRun": null
+    }
+  ],
+  "nextCase": null,
+  "nextActivity": "G0.3 legacy baseline"
+}

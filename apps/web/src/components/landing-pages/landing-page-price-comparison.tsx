@@ -1,4 +1,4 @@
-import { templatePriceOffer } from '@marketingspa/shared';
+import { templatePriceOffer, validateSimplePricePair } from '@marketingspa/shared';
 
 /** Display-only: all money is plain text; a discount is derived from two numeric VND amounts. */
 export function LandingPagePriceComparison({
@@ -10,13 +10,46 @@ export function LandingPagePriceComparison({
   price?: string;
   center?: boolean;
 }) {
-  let offer;
+  let originalLabel: string | undefined;
+  let percentLabel: string | undefined;
+  const preferShortD =
+    typeof originalPrice === 'string' &&
+    originalPrice.trim().endsWith('đ') &&
+    !originalPrice.trim().toLowerCase().endsWith('vnđ');
   try {
-    offer = templatePriceOffer({ originalPrice, salePrice: price });
+    if (preferShortD) {
+      const pair = validateSimplePricePair(originalPrice, price);
+      if (
+        pair.originalAmount !== null &&
+        pair.saleAmount !== null &&
+        pair.originalAmount > pair.saleAmount
+      ) {
+        originalLabel = pair.originalLabel;
+        percentLabel = pair.percentLabel;
+      }
+    } else {
+      const offer = templatePriceOffer({ originalPrice, salePrice: price });
+      if (offer && offer.sale !== undefined) {
+        originalLabel = offer.originalLabel;
+        percentLabel = offer.percentLabel;
+      }
+    }
   } catch {
-    return null;
+    try {
+      const pair = validateSimplePricePair(originalPrice, price);
+      if (
+        pair.originalAmount !== null &&
+        pair.saleAmount !== null &&
+        pair.originalAmount > pair.saleAmount
+      ) {
+        originalLabel = pair.originalLabel;
+        percentLabel = pair.percentLabel;
+      }
+    } catch {
+      return null;
+    }
   }
-  if (!offer || offer.sale === undefined) return null;
+  if (!originalLabel) return null;
   return (
     <div
       data-lp-price-comparison
@@ -32,12 +65,12 @@ export function LandingPagePriceComparison({
       }}
     >
       <del
-        aria-label={`Giá gốc ${offer.originalLabel}`}
+        aria-label={`Giá gốc ${originalLabel}`}
         style={{ opacity: 0.75, textDecoration: 'line-through' }}
       >
-        {offer.originalLabel}
+        {originalLabel}
       </del>
-      {offer.percentLabel && (
+      {percentLabel && (
         <strong
           style={{
             display: 'inline-block',
@@ -49,7 +82,7 @@ export function LandingPagePriceComparison({
             fontSize: '0.85rem',
           }}
         >
-          Giảm {offer.percentLabel}
+          Giảm {percentLabel}
         </strong>
       )}
     </div>

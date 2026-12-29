@@ -1,0 +1,123 @@
+{
+  "verifiedAt": "2026-12-26T05:03:15.397Z",
+  "changedProductFiles": [
+    "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx",
+    "apps/web/src/components/landing-pages/landing-page-template-content.css",
+    "packages/shared/src/landing-page-template-content-review.ts",
+    "packages/shared/src/landing-page-template-content.ts"
+  ],
+  "outsideWhitelistDiffs": [],
+  "protectedSourceUnchanged": true,
+  "runtimeUnchanged": true,
+  "acceptedRuns": [
+    {
+      "suite": "lp-ai-p001-logic",
+      "id": "79c740c65e3c",
+      "functional": "PASS",
+      "cleanup": "PASS",
+      "cases": [
+        "P001-L01",
+        "P001-L02",
+        "P001-L03",
+        "P001-L04"
+      ],
+      "assertions": 4,
+      "sourceMatchesFinal": true
+    },
+    {
+      "suite": "lp-ai-p001-ui",
+      "id": "ca96d85cd01d",
+      "functional": "PASS",
+      "cleanup": "PASS",
+      "cases": [
+        "P001-U01",
+        "P001-U02",
+        "P001-U03"
+      ],
+      "assertions": 9,
+      "sourceMatchesFinal": true
+    },
+    {
+      "suite": "lp-ai-p002-logic",
+      "id": "cd1cebbc0e02",
+      "functional": "PASS",
+      "cleanup": "PASS",
+      "cases": [
+        "P002-L01",
+        "P002-L02",
+        "P002-L03",
+        "P002-L04",
+        "P002-L05"
+      ],
+      "assertions": 5,
+      "sourceMatchesFinal": true
+    },
+    {
+      "suite": "lp-ai-p002-ui",
+      "id": "fbb8c99e0009",
+      "functional": "PASS",
+      "cleanup": "PASS",
+      "cases": [
+        "P002-U01",
+        "P002-U02",
+        "P002-U03"
+      ],
+      "assertions": 6,
+      "sourceMatchesFinal": true
+    },
+    {
+      "suite": "lp-ai-existing-api",
+      "id": "14143247070a",
+      "functional": "PASS",
+      "cleanup": "PASS",
+      "cases": [
+        "LP-AI-UP01",
+        "LP-AI-UP02",
+        "LP-AI-UP03",
+        "LP-AI-UP04"
+      ],
+      "assertions": 4,
+      "sourceMatchesFinal": true
+    },
+    {
+      "suite": "lp-ai-existing-ui",
+      "id": "8746b58314ac",
+      "functional": "PASS",
+      "cleanup": "PASS",
+      "cases": [
+        "LP-AI-UP05"
+      ],
+      "assertions": 7,
+      "sourceMatchesFinal": true
+    },
+    {
+      "suite": "lp-ai-p0-typecheck",
+      "id": "5331ca8dfa50",
+      "functional": "PASS",
+      "cleanup": "PASS",
+      "cases": [
+        "P0-TYPE"
+      ],
+      "assertions": 1,
+      "sourceMatchesFinal": true
+    }
+  ],
+  "contractHashes": {
+    "TEST-DESIGN.md": "f677027239da3e82a4470cb49abbbb2861cbede5d3d49c5df8c02b6405fe8730",
+    "TEST-CASES.md": "d3f0522d6e9cd16a8733890ddb42aa6769f87f934accdae37b0a217aeba153d4"
+  },
+  "finalSourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx": "618377767620b9ac715b6cf9bc1dda6871ccc75e1f0f61760fed632d722be6b9",
+    "apps/web/src/components/landing-pages/landing-page-template-content.css": "e57dea1f6b635662ce6b7b69ab859710b742d1b1e91c123a197329a9a4e72a8d",
+    "packages/shared/src/landing-page-template-content.ts": "26804ee841e64daedfee7faa27aa53c842fb650430d96e6d0c7490036e5c42bf",
+    "packages/shared/src/landing-page-template-content-review.ts": "420b1da393e427ed31df4df4db41b110260c03d0d3bc7b21b4c6fabbcae04477"
+  },
+  "functionalCases": 20,
+  "technicalChecks": 1,
+  "passedAssertions": 36,
+  "allAcceptedRunsUseFinalSource": true,
+  "websiteDBWrites": false,
+  "liveMetaCalls": false,
+  "deployed8080": false,
+  "pushedGitHub": false
+}

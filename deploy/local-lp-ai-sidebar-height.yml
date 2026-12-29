@@ -1,0 +1,4 @@
+# Local8080, web only. No API/worker/DB/environment changes.
+services:
+  web:
+    image: aibeego-web:lp-ai-sidebar-height-20261228-local

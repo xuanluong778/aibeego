@@ -1,0 +1,1 @@
+module.exports={factsAliasCompatible:true,labels:['Dịch vụ quan tâm','Thời gian mong muốn'],formKeys:['name','phone','service','preferred_date'],ctas:['Gửi yêu cầu tư vấn'],countdownNeedsPurpose:true,datePreserved:true,boxes:21,distinctRoles:3,yogaMismatch:true,price:900000,duration:true,nextServicePrice:'',fullPageContext:true,multipleOutlineCalls:true};

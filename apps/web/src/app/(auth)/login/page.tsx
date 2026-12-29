@@ -13,16 +13,30 @@ import { SessionLimitChoice } from '@/components/auth/session-limit-choice';
 import { BrandLogo } from '@/components/brand/brand-logo';
 import { useT } from '@/i18n/i18n-provider';
 
+function resolveSafeNextPath(raw: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return null;
+  return trimmed;
+}
+
 export default function LoginPage() {
   const t = useT();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const router = useRouter();
-  const invitationId = useSearchParams().get('invite') || undefined;
+  const searchParams = useSearchParams();
+  const invitationId = searchParams.get('invite') || undefined;
+  const nextPath = resolveSafeNextPath(searchParams.get('next'));
   const login = useLogin();
   const googleLogin = useGoogleLogin();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('password123');
+
+  function destinationAfterAuth(user: { accountScope?: string | null }) {
+    if (invitationId || user.accountScope === 'WORK_ONLY') return '/work-management/my';
+    return nextPath ?? '/overview';
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,12 +44,7 @@ export default function LoginPage() {
     login.mutate(
       { email, password },
       {
-        onSuccess: (data) =>
-          router.replace(
-            invitationId || data.user.accountScope === 'WORK_ONLY'
-              ? '/work-management/my'
-              : '/overview',
-          ),
+        onSuccess: (data) => router.replace(destinationAfterAuth(data.user)),
       },
     );
   }
@@ -63,12 +72,7 @@ export default function LoginPage() {
             googleLogin.mutate(
               { idToken, invitationId },
               {
-                onSuccess: (data) =>
-                  router.replace(
-                    invitationId || data.user.accountScope === 'WORK_ONLY'
-                      ? '/work-management/my'
-                      : '/overview',
-                  ),
+                onSuccess: (data) => router.replace(destinationAfterAuth(data.user)),
               },
             );
           }}
@@ -113,19 +117,17 @@ export default function LoginPage() {
         </form>
         <SessionLimitChoice
           error={login.error || googleLogin.error}
-          onSuccess={(user) =>
-            router.replace(
-              invitationId || user.accountScope === 'WORK_ONLY'
-                ? '/work-management/my'
-                : '/overview',
-            )
-          }
+          onSuccess={(user) => router.replace(destinationAfterAuth(user))}
         />
         <p className="mt-4 text-center text-sm text-muted-foreground">
           {t('auth.noAccount')}{' '}
           <Link
             href={
-              invitationId ? '/register?invite=' + encodeURIComponent(invitationId) : '/register'
+              invitationId
+                ? '/register?invite=' + encodeURIComponent(invitationId)
+                : nextPath
+                  ? '/register?next=' + encodeURIComponent(nextPath)
+                  : '/register'
             }
             className="text-primary hover:underline"
           >

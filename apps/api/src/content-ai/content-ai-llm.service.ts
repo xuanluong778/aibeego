@@ -1,5 +1,12 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  getDeepSeekBaseUrl,
+  getDeepSeekDefaultModel,
+  getOpenAiBaseUrl,
+  getOpenAiDefaultModel,
+  getPreferredAiProvider,
+} from '@marketingspa/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { decryptSecret } from '../seo-settings/seo-crypto.util';
 
@@ -70,23 +77,22 @@ export class ContentAiLlmService {
       orderBy: [{ priority: 'asc' }, { createdAt: 'desc' }],
     });
 
-    const allProviders: Array<ResolvedLlmKey['provider']> = [
-      'openai',
-      'google_gemini',
-      'anthropic',
-      'deepseek',
-      'openrouter',
-    ];
+    const preferredEnv = getPreferredAiProvider(this.config);
+    const defaultProviders: Array<ResolvedLlmKey['provider']> =
+      preferredEnv === 'deepseek'
+        ? ['deepseek', 'openai', 'google_gemini', 'anthropic', 'openrouter']
+        : ['openai', 'google_gemini', 'anthropic', 'deepseek', 'openrouter'];
 
     const providerOrder: Array<ResolvedLlmKey['provider']> =
-      effectiveReq !== 'auto' && allProviders.includes(effectiveReq as ResolvedLlmKey['provider'])
+      effectiveReq !== 'auto' &&
+      defaultProviders.includes(effectiveReq as ResolvedLlmKey['provider'])
         ? allowMultiFallback
           ? [
               effectiveReq as ResolvedLlmKey['provider'],
-              ...allProviders.filter((p) => p !== effectiveReq),
+              ...defaultProviders.filter((p) => p !== effectiveReq),
             ]
           : [effectiveReq as ResolvedLlmKey['provider']]
-        : allProviders;
+        : defaultProviders;
 
     const candidates: ResolvedLlmKey[] = [];
     let skippedByDailyLimit = 0;
@@ -167,12 +173,11 @@ export class ContentAiLlmService {
   }
 
   private defaultModelFor(provider: string): string {
-    if (provider === 'openai')
-      return this.config.get<string>('OPENAI_MODEL')?.trim() || 'gpt-4o-mini';
+    if (provider === 'openai') return getOpenAiDefaultModel(this.config);
     if (provider === 'google_gemini')
       return this.config.get<string>('GEMINI_MODEL')?.trim() || 'gemini-2.5-flash';
     if (provider === 'anthropic') return 'claude-3-5-sonnet-latest';
-    if (provider === 'deepseek') return 'deepseek-chat';
+    if (provider === 'deepseek') return getDeepSeekDefaultModel(this.config);
     if (provider === 'openrouter') return 'openai/gpt-4o-mini';
     return 'gpt-4o-mini';
   }
@@ -270,10 +275,10 @@ export class ContentAiLlmService {
 
     const endpoint =
       provider === 'deepseek'
-        ? 'https://api.deepseek.com/chat/completions'
+        ? `${getDeepSeekBaseUrl(this.config)}/chat/completions`
         : provider === 'openrouter'
           ? 'https://openrouter.ai/api/v1/chat/completions'
-          : 'https://api.openai.com/v1/chat/completions';
+          : `${getOpenAiBaseUrl(this.config)}/chat/completions`;
 
     const res = await fetch(endpoint, {
       method: 'POST',

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" role="img" aria-label="Tỉ lệ dáng mày hài hòa khuôn mặt">
+  <defs>
+    <linearGradient id="cbg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f3ea"/>
+      <stop offset="100%" stop-color="#efe5d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" rx="24" fill="url(#cbg1)"/>
+  <circle cx="640" cy="130" r="150" fill="#1c4c42" fill-opacity="0.06"/>
+  <circle cx="160" cy="450" r="130" fill="#d98a4e" fill-opacity="0.08"/>
+  <rect x="56" y="56" width="688" height="448" rx="22" fill="#ffffff" fill-opacity="0.72" stroke="#d8c3a5" stroke-opacity="0.65"/>
+  <line x1="140" y1="285" x2="660" y2="285" stroke="#c49a62" stroke-opacity="0.4" stroke-dasharray="5 7" stroke-width="1.5"/>
+  <path d="M180 315 C270 238, 430 216, 548 242 C602 254, 646 282, 675 312 C628 292, 576 274, 520 268 C412 257, 286 278, 180 315 Z" fill="#3b2b22" fill-opacity="0.88"/>
+  <circle cx="196" cy="308" r="6" fill="#18453c" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="512" cy="244" r="7" fill="#d97736" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="666" cy="308" r="6" fill="#18453c" stroke="#fff" stroke-width="2.5"/>
+  <rect x="255" y="402" width="290" height="40" rx="20" fill="#18453c" fill-opacity="0.92"/>
+  <rect x="290" y="416" width="220" height="12" rx="6" fill="#f6e3c5" fill-opacity="0.9"/>
+</svg>

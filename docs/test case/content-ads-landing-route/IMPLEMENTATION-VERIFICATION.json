@@ -1,0 +1,304 @@
+{
+  "at": "2026-12-29T03:23:20.617Z",
+  "status": "PASS",
+  "candidate": {
+    "tag": "aibeego-web:content-ads-landing-route-20261229-local",
+    "id": "sha256:8ab3c69ddfd3ed3ad421f7bd78a4dba162571ca1774393fa9e60e1418f21e14d",
+    "buildId": "lpb-42361508-73c5-4fbc-bbc9-3628cf9c0184"
+  },
+  "apiCandidate": {
+    "tag": "aibeego-api:content-ads-landing-route-20261229-local",
+    "id": "sha256:c787be63cb2d122eaabdae7509869b7117e2ffc1e884ae4fabb22b1ec4076f3a"
+  },
+  "apiProof": {
+    "baseImage": "sha256:980c7d4f52381e763352a70de51fa16a2828e727968f7847ff10f6b70b7982f8",
+    "changed": [
+      "content-marketing/content-ads-studio/studio.optimize.js",
+      "content-marketing/content-ads-studio/studio.optimize.js.map",
+      "content-marketing/content-ads-studio/studio.results.js",
+      "content-marketing/content-ads-studio/studio.results.js.map",
+      "content-marketing/content-ads-studio/studio.service.js",
+      "content-marketing/content-ads-studio/studio.service.js.map",
+      "content-marketing/content-ads-studio/studio.types.js.map",
+      "content-marketing/content-ads-studio/studio.remediation.js",
+      "content-marketing/content-ads-studio/studio.remediation.js.map"
+    ],
+    "allowed": [
+      "content-marketing/content-ads-studio/studio.types.js",
+      "content-marketing/content-ads-studio/studio.types.js.map",
+      "content-marketing/content-ads-studio/studio.remediation.js",
+      "content-marketing/content-ads-studio/studio.remediation.js.map",
+      "content-marketing/content-ads-studio/studio.results.js",
+      "content-marketing/content-ads-studio/studio.results.js.map",
+      "content-marketing/content-ads-studio/studio.optimize.js",
+      "content-marketing/content-ads-studio/studio.optimize.js.map",
+      "content-marketing/content-ads-studio/studio.service.js",
+      "content-marketing/content-ads-studio/studio.service.js.map"
+    ],
+    "protectedFiles": 1321,
+    "otherApiFilesUnchanged": true
+  },
+  "gates": {
+    "ads-landing-backend": {
+      "id": "e184b197777c",
+      "cases": 9,
+      "assertions": 9,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/e184b197777c/cleanup.json"
+    },
+    "ads-landing-ui": {
+      "id": "35f2bae87b99",
+      "cases": 3,
+      "assertions": 7,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/35f2bae87b99/cleanup.json"
+    },
+    "ads-landing-regression": {
+      "id": "23fcd347f65d",
+      "cases": 21,
+      "assertions": 78,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/23fcd347f65d/cleanup.json"
+    },
+    "ads-landing-logic": {
+      "id": "eeba46d532ed",
+      "cases": 86,
+      "assertions": 87,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/eeba46d532ed/cleanup.json"
+    },
+    "ads-landing-compile": {
+      "id": "534093eed5b4",
+      "cases": 2,
+      "assertions": 2,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/534093eed5b4/cleanup.json"
+    },
+    "ads-landing-build": {
+      "id": "1c0e079e36a3",
+      "cases": 1,
+      "assertions": 1,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/1c0e079e36a3/cleanup.json"
+    },
+    "ads-landing-candidate": {
+      "id": "9ebc7d32f7fa",
+      "cases": 25,
+      "assertions": 89,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/9ebc7d32f7fa/cleanup.json"
+    },
+    "ads-landing-local": {
+      "id": "96d3e4238b8a",
+      "cases": 25,
+      "assertions": 89,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/96d3e4238b8a/cleanup.json"
+    },
+    "ads-landing-artifact": {
+      "id": "f53eda98914a",
+      "cases": 9,
+      "assertions": 9,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/f53eda98914a/cleanup.json"
+    },
+    "ads-landing-local-artifact": {
+      "id": "8115bf779a66",
+      "cases": 9,
+      "assertions": 9,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/8115bf779a66/cleanup.json"
+    }
+  },
+  "measurements": [
+    {
+      "at": "2026-12-29T03:21:34.255Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1366,
+        "height": 900,
+        "panel": 670,
+        "editor": 480,
+        "visible": 480
+      },
+      "actual": {
+        "panel": 671,
+        "editor": 519,
+        "visible": 519,
+        "top": 155,
+        "bottom": 826,
+        "dockTop": 834,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T03:21:34.569Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1366,
+        "height": 768,
+        "panel": 530,
+        "editor": 380,
+        "visible": 360
+      },
+      "actual": {
+        "panel": 539,
+        "editor": 387,
+        "visible": 387,
+        "top": 155,
+        "bottom": 694,
+        "dockTop": 702,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T03:21:34.893Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1917,
+        "height": 1080,
+        "panel": 850,
+        "editor": 650,
+        "visible": 650
+      },
+      "actual": {
+        "panel": 851,
+        "editor": 699,
+        "visible": 699,
+        "top": 155,
+        "bottom": 1006,
+        "dockTop": 1014,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T03:21:35.254Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1024,
+        "height": 768,
+        "panel": 530,
+        "editor": 380,
+        "visible": 360
+      },
+      "actual": {
+        "panel": 539,
+        "editor": 387,
+        "visible": 387,
+        "top": 155,
+        "bottom": 694,
+        "dockTop": 702,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T03:21:35.608Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1366,
+        "height": 640,
+        "panel": 400,
+        "editor": 250,
+        "visible": 240
+      },
+      "actual": {
+        "panel": 411,
+        "editor": 259,
+        "visible": 259,
+        "top": 155,
+        "bottom": 566,
+        "dockTop": 574,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T03:21:54.548Z",
+      "caseId": "REC05",
+      "type": "measurement",
+      "title": "Kích thước desktop1366x900",
+      "input": {
+        "width": 1366,
+        "height": 900
+      },
+      "expected": {
+        "panelMin": 560,
+        "editorMin": 300
+      },
+      "actual": {
+        "panelHeight": 671,
+        "editorHeight": 519
+      }
+    }
+  ],
+  "source": {
+    "changed": [
+      "apps/api/src/content-marketing/content-ads-studio/studio.optimize.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.results.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.service.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.types.ts",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+      "apps/api/src/content-marketing/content-ads-studio/studio.remediation.ts"
+    ],
+    "outsideScopeUnchanged": true,
+    "protectedContextFiles": 1655,
+    "excludedWorkspaceEdits": [
+      "apps/web/src/app/facebook-integration/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/status/[code]/page.tsx",
+      "apps/web/src/app/page.tsx",
+      "apps/web/src/app/payment-policy/page.tsx",
+      "apps/web/src/app/privacy/page.tsx",
+      "apps/web/src/app/refund-policy/page.tsx",
+      "apps/web/src/app/robots.ts",
+      "apps/web/src/app/sitemap.ts",
+      "apps/web/src/app/terms/page.tsx",
+      "apps/web/src/components/home/spa-home.tsx",
+      "apps/web/src/components/shared/legal-company-card.tsx",
+      "apps/web/src/components/shared/legal-footer.tsx",
+      "apps/web/src/config/legal.ts"
+    ]
+  },
+  "runtime": {
+    "protectedContainers": 56,
+    "apiEnvironmentUnchanged": true,
+    "apiOnlyStudioOverlay": true,
+    "protectedApiDistFiles": 1321,
+    "apiRewriteVerifierUnchanged": true,
+    "webEnvUnchanged": true,
+    "oauthAndAppReviewUnchanged": true,
+    "databaseWrites": false,
+    "databaseRestore": false
+  },
+  "cleanup": {
+    "status": "PASS",
+    "ownedBuildContainersRemaining": [],
+    "inspectedBuildContainers": 7
+  },
+  "limitations": [
+    "UI uses actual source/Next with isolated auth/API/provider/storage fixtures.",
+    "API artifact cases run compiled modules from the candidate/live image in network-none containers with provider fixtures; not a live authenticated end-to-end API request.",
+    "Timeout test advances browser clock; no live paid AI call or Facebook OAuth flow.",
+    "Browser abort does not guarantee cancellation at the AI provider.",
+    "No claim of all application functions or 618/688 design cases executed."
+  ]
+}

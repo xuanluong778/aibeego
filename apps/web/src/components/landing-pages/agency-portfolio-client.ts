@@ -20,15 +20,27 @@ export function agencyPortfolioRenderMeta(
   viewport: 'desktop' | 'tablet' | 'mobile',
 ) {
   const responsive = spec.meta?.responsiveInlineTextStyles;
-  if (!isAgencyPortfolioStandard(spec) || !responsive) return spec.meta;
+  if (!responsive) return spec.meta;
   const inlineTextStyles: Record<
     string,
     NonNullable<NonNullable<LandingPageSpec['meta']>['inlineTextStyles']>[string]
   > = { ...(spec.meta?.inlineTextStyles ?? {}) };
   for (const key of Object.keys(responsive)) {
     const base = spec.meta?.inlineTextStyles?.[key];
-    const override = responsive[key]?.[viewport];
-    const merged = override ? { ...base, ...override } : base;
+    const device = responsive[key];
+    const overrides =
+      viewport === 'mobile'
+        ? [device?.desktop, device?.tablet, device?.mobile]
+        : viewport === 'tablet'
+          ? [device?.desktop, device?.tablet]
+          : [device?.desktop];
+    const merged = Object.assign(
+      {},
+      base,
+      ...overrides.map((value) =>
+        Object.fromEntries(Object.entries(value || {}).filter(([, item]) => item !== undefined)),
+      ),
+    );
     if (merged) inlineTextStyles[key] = merged;
   }
   return { ...spec.meta, inlineTextStyles };

@@ -5,7 +5,11 @@
 
 import type { DragEvent as ReactDragEvent } from 'react';
 import type { SidebarDropTarget } from './landing-page-section-insert-target';
-import type { LandingPageSectionPlacement, LandingPageSectionRowOp } from '@marketingspa/shared';
+import type {
+  LandingPageSectionPlacement,
+  LandingPageSectionRowOp,
+  LandingPageSectionRowRef,
+} from '@marketingspa/shared';
 import { LANDING_PAGE_BLOCK_TYPES } from '@marketingspa/shared';
 import type { LandingPageBlockType } from '@marketingspa/shared';
 import type {
@@ -93,6 +97,8 @@ export type LpSidebarInsertPos =
       nativeItemIds?: string[];
       /** Opt-in row/column layout op (column / stack / new row) relative to an element. */
       rowOp?: LandingPageSectionRowOp;
+      /** Explicit target column inside an existing `lpRows` Row (supports empty columns). */
+      rowRef?: LandingPageSectionRowRef;
       clientX?: number;
       clientY?: number;
     }
@@ -169,7 +175,64 @@ export function parseSidebarPresetPayload(raw: string): LpSidebarPresetPayload |
     if (data.kind === 'media' && (typeof data.url !== 'string' || typeof data.name !== 'string'))
       return null;
     if (data.kind === 'section-preset') {
-      if (!data.presetId || !Array.isArray(data.types) || data.types.length === 0) return null;
+      if (
+        !data.presetId ||
+        !Array.isArray(data.types) ||
+        data.types.length === 0 ||
+        !data.types.every((type) => LANDING_PAGE_BLOCK_TYPES.includes(type))
+      )
+        return null;
+    }
+    // DataTransfer is an untrusted boundary, even when the MIME matches. A
+    // missing preset used to reach an insert handler and throw after the drop.
+    if (
+      ['title', 'paragraph', 'list', 'button', 'button-group', 'box', 'form'].includes(data.kind)
+    ) {
+      const isRecord = (value: unknown): value is Record<string, unknown> =>
+        !!value && typeof value === 'object' && !Array.isArray(value);
+      const strings = (value: unknown): value is string[] =>
+        Array.isArray(value) && value.every((item) => typeof item === 'string');
+      const preset = (data as { preset?: unknown }).preset;
+      if (!isRecord(preset) || typeof preset.id !== 'string') return null;
+      if (
+        ['title', 'button', 'box', 'form'].includes(data.kind) &&
+        typeof preset.label !== 'string'
+      )
+        return null;
+      if (
+        ['title', 'paragraph', 'list', 'button', 'box'].includes(data.kind) &&
+        !isRecord(preset.style)
+      )
+        return null;
+      if (data.kind === 'paragraph' && typeof preset.text !== 'string') return null;
+      if (
+        data.kind === 'list' &&
+        (!strings(preset.lines) ||
+          !['bullet', 'bullet-orange', 'check'].includes(String(preset.bullet)))
+      )
+        return null;
+      if (
+        data.kind === 'button-group' &&
+        (!strings(preset.labels) ||
+          typeof preset.variant !== 'string' ||
+          !['row', 'col'].includes(String(preset.layout)))
+      )
+        return null;
+      if (
+        data.kind === 'form' &&
+        (typeof preset.headline !== 'string' ||
+          typeof preset.submitLabel !== 'string' ||
+          !isRecord(preset.formTheme) ||
+          !Array.isArray(preset.fields) ||
+          !preset.fields.every(
+            (field) =>
+              isRecord(field) &&
+              typeof field.name === 'string' &&
+              typeof field.label === 'string' &&
+              typeof field.fieldType === 'string',
+          ))
+      )
+        return null;
     }
     if (data.kind === 'section-library-open' || data.kind === 'button-library-open') return data;
     if (data.kind === 'add-picker-open') {

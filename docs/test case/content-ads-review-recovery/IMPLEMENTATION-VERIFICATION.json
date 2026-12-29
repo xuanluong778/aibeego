@@ -1,0 +1,131 @@
+{
+  "at": "2026-12-28T16:51:07.352Z",
+  "status": "PASS",
+  "candidate": {
+    "tag": "aibeego-web:content-ads-review-recovery-20261228-local",
+    "id": "sha256:90db4748d39573731e80b0e61f9e22e9345a6e9e3181849160eda380bf20c9bc",
+    "buildId": "lpb-c1222d90-8d05-4719-9aed-311771bbe0eb"
+  },
+  "gates": {
+    "ads-recovery-ui": {
+      "id": "48d7ba0f5309",
+      "cases": 5,
+      "assertions": 19,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/48d7ba0f5309/cleanup.json"
+    },
+    "ads-recovery-regression": {
+      "id": "a3c2881b6a58",
+      "cases": 11,
+      "assertions": 44,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/a3c2881b6a58/cleanup.json"
+    },
+    "ads-recovery-logic": {
+      "id": "7141be1fdff9",
+      "cases": 86,
+      "assertions": 87,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/7141be1fdff9/cleanup.json"
+    },
+    "ads-recovery-typecheck": {
+      "id": "926e5948a8fd",
+      "cases": 1,
+      "assertions": 1,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/926e5948a8fd/cleanup.json"
+    },
+    "ads-recovery-build": {
+      "id": "6e2ec67589a6",
+      "cases": 1,
+      "assertions": 1,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/6e2ec67589a6/cleanup.json"
+    },
+    "ads-recovery-candidate": {
+      "id": "ccae2da880e7",
+      "cases": 17,
+      "assertions": 68,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/ccae2da880e7/cleanup.json"
+    },
+    "ads-recovery-local": {
+      "id": "5312c928d583",
+      "cases": 17,
+      "assertions": 68,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/5312c928d583/cleanup.json"
+    }
+  },
+  "measurements": [
+    {
+      "at": "2026-12-28T16:50:13.013Z",
+      "caseId": "REC05",
+      "type": "measurement",
+      "title": "Kích thước desktop1366x900",
+      "input": {
+        "width": 1366,
+        "height": 900
+      },
+      "expected": {
+        "panelMin": 560,
+        "editorMin": 300
+      },
+      "actual": {
+        "panelHeight": 562,
+        "editorHeight": 342
+      }
+    }
+  ],
+  "source": {
+    "changed": [
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.module.css",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+      "apps/web/src/components/content-marketing/content-ads-studio/studio-client.ts"
+    ],
+    "outsideScopeUnchanged": true,
+    "protectedContextFiles": 1657,
+    "excludedWorkspaceEdits": [
+      "apps/web/src/app/facebook-integration/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/status/[code]/page.tsx",
+      "apps/web/src/app/page.tsx",
+      "apps/web/src/app/payment-policy/page.tsx",
+      "apps/web/src/app/privacy/page.tsx",
+      "apps/web/src/app/refund-policy/page.tsx",
+      "apps/web/src/app/robots.ts",
+      "apps/web/src/app/sitemap.ts",
+      "apps/web/src/app/terms/page.tsx",
+      "apps/web/src/components/home/spa-home.tsx",
+      "apps/web/src/components/shared/legal-company-card.tsx",
+      "apps/web/src/components/shared/legal-footer.tsx",
+      "apps/web/src/config/legal.ts"
+    ]
+  },
+  "runtime": {
+    "protectedContainers": 57,
+    "apiUnchanged": true,
+    "webEnvUnchanged": true,
+    "oauthAndAppReviewUnchanged": true,
+    "databaseWrites": false,
+    "databaseRestore": false
+  },
+  "cleanup": {
+    "status": "PASS",
+    "ownedBuildContainersRemaining": [],
+    "inspectedBuildContainers": 9
+  },
+  "limitations": [
+    "UI uses actual source/Next with isolated auth/API/provider/storage fixtures.",
+    "Timeout test advances browser clock; no live paid AI call or Facebook OAuth flow.",
+    "Browser abort does not guarantee cancellation at the AI provider.",
+    "No claim of all application functions or 618/688 design cases executed."
+  ]
+}

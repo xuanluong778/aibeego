@@ -6,6 +6,8 @@ const ts = require('typescript'),
 const base = JSON.parse(
   fs.readFileSync(path.join(root, 'packages/config/tsconfig.base.json'), 'utf8'),
 ).compilerOptions;
+// Optional isolated declarations from the current Shared source; avoid stale dist in local workspaces.
+const sharedTypes = process.env.STUDIO_SHARED_TYPES_DIR || path.join(root, 'packages/shared/dist');
 const targets = process.argv.includes('--web')
   ? [
       'apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx',
@@ -28,7 +30,7 @@ const options = ts.convertCompilerOptionsFromJson(
     baseUrl: root,
     paths: {
       '@/*': ['apps/web/src/*'],
-      '@marketingspa/shared': ['packages/shared/dist/index.d.ts'],
+      '@marketingspa/shared': [path.join(sharedTypes, 'index.d.ts')],
       '@marketingspa/shared/dist/*': ['packages/shared/dist/*'],
       '@marketingspa/database': ['packages/database/dist/index.d.ts'],
       multer: [

@@ -227,9 +227,15 @@ export function LandingPageHtmlDocument({
           const submit = onLeadRef.current;
           if (!submit) return;
           busy = true;
-          void Promise.resolve(submit(readFormFields(form))).finally(() => {
-            busy = false;
-          });
+          const fields = readFormFields(form);
+          void Promise.resolve()
+            .then(() => submit(fields))
+            // The public shell owns the user-facing error message. Contain the
+            // rejected callback here and keep this Form available for retry.
+            .catch(() => undefined)
+            .finally(() => {
+              busy = false;
+            });
         });
       });
 

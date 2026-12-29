@@ -1,0 +1,215 @@
+{
+  "at": "2026-12-29T07:00:52.783Z",
+  "status": "PASS",
+  "candidate": {
+    "tag": "aibeego-api:content-ads-rewrite-repair-20261229-local",
+    "id": "sha256:da20b52c83951bcc66b2dd526cf16ac90d6a1e58d806a9cbc5e44ba36868c07c"
+  },
+  "gates": {
+    "ads-repair-backend": "9a8e754605f7",
+    "ads-repair-logic": "482facc45cf5",
+    "ads-repair-landing": "a74a16c02a3f",
+    "ads-repair-compile": "902f6733c3aa",
+    "ads-repair-build": "e6b8c1c96b9f",
+    "ads-repair-artifact": "d1434df2b902",
+    "ads-repair-live": "cb47d28b0b74",
+    "ads-repair-local-artifact": "9172c3a7f664",
+    "ads-repair-local-live": "3d0b8bbd457f",
+    "ads-repair-local-ui": "c3dabe75e0b5"
+  },
+  "verifiedGates": {
+    "ads-repair-backend": {
+      "id": "9a8e754605f7",
+      "cases": 14,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/9a8e754605f7/cleanup.json"
+    },
+    "ads-repair-logic": {
+      "id": "482facc45cf5",
+      "cases": 86,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/482facc45cf5/cleanup.json"
+    },
+    "ads-repair-landing": {
+      "id": "a74a16c02a3f",
+      "cases": 9,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/a74a16c02a3f/cleanup.json"
+    },
+    "ads-repair-compile": {
+      "id": "902f6733c3aa",
+      "cases": 1,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/902f6733c3aa/cleanup.json"
+    },
+    "ads-repair-build": {
+      "id": "e6b8c1c96b9f",
+      "cases": 1,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/e6b8c1c96b9f/cleanup.json"
+    },
+    "ads-repair-artifact": {
+      "id": "d1434df2b902",
+      "cases": 14,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/d1434df2b902/cleanup.json"
+    },
+    "ads-repair-live": {
+      "id": "cb47d28b0b74",
+      "cases": 1,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/cb47d28b0b74/cleanup.json"
+    },
+    "ads-repair-local-artifact": {
+      "id": "9172c3a7f664",
+      "cases": 14,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/9172c3a7f664/cleanup.json"
+    },
+    "ads-repair-local-live": {
+      "id": "3d0b8bbd457f",
+      "cases": 1,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/3d0b8bbd457f/cleanup.json"
+    },
+    "ads-repair-local-ui": {
+      "id": "c3dabe75e0b5",
+      "cases": 25,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/c3dabe75e0b5/cleanup.json"
+    }
+  },
+  "apiProof": {
+    "baseImage": "sha256:c787be63cb2d122eaabdae7509869b7117e2ffc1e884ae4fabb22b1ec4076f3a",
+    "changed": [
+      "content-marketing/content-ads-studio/studio.optimize.js",
+      "content-marketing/content-ads-studio/studio.optimize.js.map"
+    ],
+    "allowed": [
+      "content-marketing/content-ads-studio/studio.optimize.js",
+      "content-marketing/content-ads-studio/studio.optimize.js.map"
+    ],
+    "protectedFiles": 1329,
+    "otherApiFilesUnchanged": true
+  },
+  "sourceChangedByThisTask": [
+    "apps/api/src/content-marketing/content-ads-studio/studio.optimize.ts"
+  ],
+  "webUntouchedByThisDeployment": true,
+  "webVersion": {
+    "id": "sha256:3e5da6288086c11963a9dc882d5c03ca54abd275c897c175cdd7aaf665cc2697",
+    "buildId": "lpb-4ca4be5d-44a8-436f-b41a-551e0b83c38a"
+  },
+  "apiAuthAndOAuthDistUnchanged": true,
+  "apiRewriteVerifierUnchanged": true,
+  "concurrentWebWork": {
+    "at": "2026-12-29T06:54:40.943Z",
+    "reason": "Concurrent Web/home-only release; preserve new images and exclude Web source from API-only release",
+    "source": [
+      {
+        "file": "apps/web/src/app/facebook/data-deletion/page.tsx",
+        "before": "7ffe6c79ee7044d8fe9b1b2ca5cf6f695ad05d08884322805e4b35515d10c15b",
+        "observed": "96b8a6abbaace9782900aacebd965389287288c50c282b3df0315878631f562b"
+      },
+      {
+        "file": "apps/web/src/components/brand/brand-logo.tsx",
+        "before": "07d021c232ead32e13685e00cad4e7a79ac58f35bf461f24e1604b35854bfc1e",
+        "observed": "d6f12840714224e11aff74977fbcd8fa7be86fec6636849288404afc979dae5f"
+      },
+      {
+        "file": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "before": "bfa0a5992b8b913ff6b092bea5a0ebd22d7054922c671e32148c964927a37575",
+        "observed": "2dd7a1d8621c6485730cc510b83ac2755e832a4a65c5ed672942877f4a933ef3"
+      },
+      {
+        "file": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+        "before": "e909a8153203c88d5743816413b9f2b314f0b63f4dc0973647e5290eb065b7d4",
+        "observed": "0d449c8defa38aa1124c20a8ca940e4768c8397c32884044a6dc6d6518b0717f"
+      },
+      {
+        "file": "apps/web/src/components/landing-pages/landing-page-section-library-modal.tsx",
+        "before": "e2551a91d1fe07899596dec07f86639dcb3746c51946f2d5d17365d699b6551e",
+        "observed": "948abd0c9aedfcc577b0fb057148085c78d6debd496939c69443db678226d796"
+      },
+      {
+        "file": "apps/web/src/components/landing-pages/landing-page-section-tree-helpers.tsx",
+        "before": "dec2633b30f3133d6833778addcbe2fec889b0d073ece287cb093d75d48090fa",
+        "observed": "c2651cc8f632fdae1dc62c0aabf666477db2fa6865caba0dcb9a2b0663269147"
+      },
+      {
+        "file": "apps/web/src/components/shared/legal-footer.tsx",
+        "before": "dc678afd827c01cd18de030871c392324eaac48e575675847911bb3d3976c0cd",
+        "observed": "dbf90d482bc9813874af5084964682f92d9018fba4f39b65c052b241cc3cf8f1"
+      },
+      {
+        "file": "apps/web/src/components/shared/public-policy-header.tsx",
+        "before": "b2062d1a653d26e93cf107e3d1a0ac627e34755b6e16e82e10d9c79cf23dc498",
+        "observed": "73757d37826d80d6e0a826324e5b4a191ac3da59356a95e8c7b612262977f352"
+      }
+    ],
+    "runtimeChanges": [
+      {
+        "before": {
+          "name": "aibeego-spa-home-local",
+          "id": "4dfed56037325a9f08e1469d948e5e16eacbea427ddddc6631e77c6a6ae6a57d",
+          "image": "sha256:2f4773b2e2e9364af889319c65aef140118d9dfc3548f0403a3ffebdfc062344",
+          "envDigest": "7f3df146eaf38e2031e78f46e1ef83119cb584719c0b0b14804f65c5ed84a6ac",
+          "running": true
+        },
+        "observed": {
+          "name": "aibeego-spa-home-local",
+          "id": "8b795dbfd396d41f35a9d5259db98cf690cb525af6c2514063de9c8b4a48d5eb",
+          "image": "sha256:851f9d716ea9abc505c9e29ecf428d8daae9016ba02fffa8b03c02eeec77f27f",
+          "envDigest": "7f3df146eaf38e2031e78f46e1ef83119cb584719c0b0b14804f65c5ed84a6ac",
+          "running": true
+        }
+      },
+      {
+        "before": {
+          "name": "marketingspa-web",
+          "id": "1f2f764a394fd8b073e8640c66a6b5a4d075e62727b47e98f55e2e43e0b647d5",
+          "image": "sha256:8ab3c69ddfd3ed3ad421f7bd78a4dba162571ca1774393fa9e60e1418f21e14d",
+          "envDigest": "0f18621dbb735c32555263e0ef2da2e3607d3362ada7acd4be0aea1113c0c976",
+          "running": true
+        },
+        "observed": {
+          "name": "marketingspa-web",
+          "id": "4f9783ecf5e3f2634f41060f094d19d4aa154a921e7b8efd873f9456bdcfc6b1",
+          "image": "sha256:3e5da6288086c11963a9dc882d5c03ca54abd275c897c175cdd7aaf665cc2697",
+          "envDigest": "0f18621dbb735c32555263e0ef2da2e3607d3362ada7acd4be0aea1113c0c976",
+          "running": true
+        }
+      }
+    ],
+    "webRuntimeChanged": true,
+    "apiCandidate": {
+      "tag": "aibeego-api:content-ads-rewrite-repair-20261229-local",
+      "id": "sha256:da20b52c83951bcc66b2dd526cf16ac90d6a1e58d806a9cbc5e44ba36868c07c"
+    },
+    "apiSourceFrozen": true,
+    "webBuildPerformed": false
+  },
+  "protectedPersistentContainers": 57,
+  "apiEnvUnchanged": true,
+  "testDatabaseWrites": false,
+  "databaseRestore": false,
+  "cleanup": {
+    "status": "PASS",
+    "ownedBuildContainersRemaining": []
+  },
+  "limitations": [
+    "Backend fixtures and compiled module tests are isolated, not authenticated live API requests.",
+    "Live provider probe injects first no-op, then real generator and verifier use synthetic course input; not the entire customer article.",
+    "UI regression uses actual local Next with isolated auth/API/provider/storage fixtures."
+  ]
+}

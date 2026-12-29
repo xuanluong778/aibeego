@@ -1,0 +1,4 @@
+# Local DEV (localhost:8080); scoped Spa Home image only.
+services:
+  spa_home:
+    image: aibeego-spa-home:local-v3

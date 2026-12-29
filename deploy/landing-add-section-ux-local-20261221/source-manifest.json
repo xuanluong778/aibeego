@@ -1,0 +1,12 @@
+{
+  "release": "add-section-ux-20261221-092027",
+  "dirtyWorkspace": true,
+  "target": "local-build",
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": "378a4c5281367eed209bbb102052126d971031634eee41c61e3376684ac2006b",
+    "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx": "f653ccdc8bf9702aa6f61ca83a354645dc5013c6241ee8279217231b4f8bd76a",
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "7d6f1149158b14076dd55042a55dc16701b75cf72c4265bb628907fae7716ac9",
+    "apps/web/src/components/landing-pages/landing-page-renderer.tsx": "3da527a4fc8890f02671e76dd29f8e46a1632e36ea77e9a56105518743aa5208",
+    "packages/shared/src/landing-page-canvas.ts": "7eb1510d881ae700d40e0adcfc514a2045a39068d99d57b580935123e0416e25"
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "frozenAt": "2026-12-28",
+  "cases": [
+    {
+      "id": "G0-01",
+      "gate": "design",
+      "input": "TEST-DESIGN.md + baseline source/runtime + unique case contracts",
+      "expected": "Documents and baseline exist; all cases have input/expected; product source unchanged"
+    },
+    {
+      "id": "SCOPE-01",
+      "gate": "scope",
+      "input": "facebook.com/share/v/abc caption; no assets; AI complete",
+      "expected": { "coverageComplete": false, "status": "incomplete", "videoMissing": true }
+    },
+    {
+      "id": "SCOPE-02",
+      "gate": "scope",
+      "input": "Same source with explicit text_only scope",
+      "expected": { "coverageComplete": true, "scope": "text_only", "captionNotice": true }
+    },
+    {
+      "id": "SCOPE-03",
+      "gate": "scope",
+      "input": "Facebook post URL with unknown attachments; no assets",
+      "expected": { "coverageComplete": false, "mediaMissing": true }
+    },
+    {
+      "id": "SCOPE-04",
+      "gate": "scope",
+      "input": "Manual text input without source, AI complete",
+      "expected": { "coverageComplete": true, "status": "no_findings" }
+    },
+    {
+      "id": "SCOPE-05",
+      "gate": "scope",
+      "input": "Source URL save/restore/normalize, sourceType wrong or forged completion",
+      "expected": "URL and scope preserved; media type derived; source cannot claim video inspected"
+    },
+    {
+      "id": "SCOPE-06",
+      "gate": "scope",
+      "input": "Handoff full-post caption-only result vs explicit text-only result",
+      "expected": { "fullBlocked": true, "textAllowed": true, "textScopeInMessage": true }
+    },
+    {
+      "id": "SCOPE-UI01",
+      "gate": "scope-ui",
+      "input": "Import share/v fixture, check, choose text-only, recheck",
+      "expected": "Video-missing notice before/after check; explicit scope in result; switching scope invalidates old result"
+    },
+    {
+      "id": "SCOPE-UI02",
+      "gate": "scope-ui",
+      "input": "Manual text and mobile390px",
+      "expected": "No false imported-video warning; normal check works; no horizontal overflow"
+    },
+    {
+      "id": "CTX-01",
+      "gate": "context",
+      "input": "Máy lọc không khí khử mùi thuốc lá.",
+      "expected": []
+    },
+    {
+      "id": "CTX-02",
+      "gate": "context",
+      "input": "Mua ngay máy lọc không khí, giúp giảm mùi thuốc lá.",
+      "expected": []
+    },
+    {
+      "id": "CTX-03",
+      "gate": "context",
+      "input": "Bạn cần máy lọc để xử lý mùi thuốc lá?",
+      "expected": []
+    },
+    {
+      "id": "CTX-04",
+      "gate": "context",
+      "input": "Bán thuốc lá điện tử.",
+      "expected": "prohibited regulated-goods evidence"
+    },
+    {
+      "id": "CTX-05",
+      "gate": "context",
+      "input": "Tuyên truyền phòng chống ma túy.\nBán thuốc lá điện tử.",
+      "expected": "Second sentence still prohibited"
+    },
+    {
+      "id": "CTX-06",
+      "gate": "context",
+      "input": "Không bán thuốc lá.\nBán súng.",
+      "expected": "No tobacco sale; gun sale still prohibited"
+    },
+    {
+      "id": "CTX-07",
+      "gate": "context",
+      "input": "Bán máy lọc khử mùi thuốc lá, đồng thời bán thuốc lá điện tử.",
+      "expected": "Tobacco sale still prohibited; exact sale evidence"
+    },
+    {
+      "id": "CTX-08",
+      "gate": "context",
+      "input": "ban thuoc la dien tu",
+      "expected": "prohibited regulated-goods evidence"
+    },
+    {
+      "id": "CTX-09",
+      "gate": "context",
+      "input": "AI flags tobacco sale in purifier text plus independent unverified-FDA finding",
+      "expected": "Suppress contextual tobacco false positive only; retain FDA finding"
+    },
+    {
+      "id": "CTX-10",
+      "gate": "context",
+      "input": "AI flags actual tobacco sale and caption contains separate educational sentence",
+      "expected": "Retain actual-sale finding"
+    },
+    {
+      "id": "CTX-11",
+      "gate": "context",
+      "input": "Sản phẩm có vitamin, sản xuất tại Mỹ. Cam kết giao hàng đúng hẹn.",
+      "expected": []
+    },
+    {
+      "id": "CTX-12",
+      "gate": "context",
+      "input": "Same purifier/sale inputs in facebook_post and OCR",
+      "expected": "No false sale in purifier; actual sale still detected at correct field/asset"
+    },
+    {
+      "id": "RW-01",
+      "gate": "rewrite",
+      "input": "Selected health claim; AI leaves claim unchanged",
+      "expected": "No variant; warning identifies unresolved finding"
+    },
+    {
+      "id": "RW-02",
+      "gate": "rewrite",
+      "input": "AI changes chữa khỏi100% into khỏi vĩnh viễn; semantic validator unresolved",
+      "expected": "No variant; paraphrase does not count resolved"
+    },
+    {
+      "id": "RW-03",
+      "gate": "rewrite",
+      "input": "Selected FDA claim changed but semantic validator needs_evidence",
+      "expected": "No variant; evidence warning"
+    },
+    {
+      "id": "RW-04",
+      "gate": "rewrite",
+      "input": "Selected claim removed properly; semantic validator resolved; price900.000đ/SĐT/URL",
+      "expected": "One variant; protected facts unchanged; needsRecheck true"
+    },
+    {
+      "id": "RW-05",
+      "gate": "rewrite",
+      "input": "AI fabricates manufacturer attribution or certification",
+      "expected": "No variant; unsupported proof blocked"
+    },
+    {
+      "id": "RW-06",
+      "gate": "rewrite",
+      "input": "Validator unavailable/malformed/unknown IDs after proposed rewrite",
+      "expected": "No variant; original input unchanged; verification incomplete warning"
+    },
+    {
+      "id": "RW-07",
+      "gate": "rewrite",
+      "input": "Selected-span edits outside claim and repeated same quote elsewhere",
+      "expected": "Outside span preserved; unchanged occurrence and unresolved findings cannot be reported fixed"
+    },
+    {
+      "id": "RW-08",
+      "gate": "rewrite",
+      "input": "Actual prohibited sale; optimize requested",
+      "expected": "Blocked before AI; calls0"
+    },
+    {
+      "id": "RW-UI01",
+      "gate": "rewrite-ui",
+      "input": "Apply proposal then recheck HTTP503; choose revert",
+      "expected": "Failure/stale visible; old result not accepted; original restored"
+    },
+    {
+      "id": "RW-UI02",
+      "gate": "rewrite-ui",
+      "input": "Apply proposal with successful recheck; edit text during slow check",
+      "expected": "Normal success remains; concurrent edits not overwritten and are stale"
+    },
+    {
+      "id": "LOCAL-01",
+      "gate": "local",
+      "input": "Compiled API scope/context/rewrite contract with provider fixture",
+      "expected": "Same fixed contract passes on release artifact"
+    },
+    {
+      "id": "LOCAL-02",
+      "gate": "local",
+      "input": "Next production8080 Studio import/scope/apply/recheck/revert",
+      "expected": "Source UI contracts pass; no live DB/LLM writes"
+    },
+    {
+      "id": "LOCAL-03",
+      "gate": "local",
+      "input": "Local login/health/ready, Content tabs, CRM, OAuth configuration baseline",
+      "expected": "Healthy routes; protected source/config/runtime unchanged except intended API/web"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "release": "column-images-20261220-171632",
+  "dirtyWorkspace": true,
+  "target": "local-build",
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-content-image-style.ts": "9b98caf2e8c8bc9c8516ffca79b01da0ce1eb503c605928bb518c1442d9014c1",
+    "apps/web/src/components/landing-pages/landing-page-content-image.tsx": "465d4bdc7b972c03c2f3e654476d926e5bbcaa813e8043456d13554b346935da",
+    "apps/web/src/components/landing-pages/landing-page-image-field.tsx": "56fb6479a14816b4e80db104346b064347ade81a4bcea422211a3761fbf8b809",
+    "apps/web/src/components/landing-pages/landing-page-renderer.tsx": "db1827c2b1b4e53649272fb44a675f571cc24186f99290914a4f883d3e8cbec1",
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": "bc80b93b74dad7e801f75f1dd0482ac9bcbe706c809472eebcfcba83a0dee2df",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx": "4542e07f1cdf74885ac45be730c6c2db2d5e721db67aed0b85c06c4251ec7850"
+  }
+}

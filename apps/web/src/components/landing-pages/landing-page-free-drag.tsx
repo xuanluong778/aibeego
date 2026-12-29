@@ -857,6 +857,14 @@ type PendingArm = {
 const freeDragCancelers = new Set<() => void>();
 let lastHistoryRestoreAt = 0;
 
+/** Include structural gestures in the same cancellation boundary as free transforms. */
+export function registerCanvasGestureCanceler(cancel: () => void): () => void {
+  freeDragCancelers.add(cancel);
+  return () => {
+    freeDragCancelers.delete(cancel);
+  };
+}
+
 /** Suppress auto grow-back commits briefly right after Undo/Redo restores a section box. */
 export function markHistoryRestored() {
   lastHistoryRestoreAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -1219,12 +1227,7 @@ export function useFreeDragBox({
         !(s.kind === 'move' && !s.didMove && s.lastX === s.originX && s.lastY === s.originY);
       // Flow-section height resize: keep minHeight through clearTransform so React
       // does not flash back to content height before the history commit paints.
-      const flowResizeCommit =
-        Boolean(effectiveCommit) &&
-        s.kind === 'resize' &&
-        s.mode === 'offset' &&
-        !layoutRef.current &&
-        s.el?.getAttribute('data-lp-section-chrome') === '1';
+      const flowResizeCommit = Boolean(effectiveCommit) && s.flowHeightResize === true;
       const flowHPending = Math.round(s.lastH);
       // React already rendered the live coordinates during the gesture. When
       // the committed coordinates match, React does not rewrite those styles.
@@ -1243,17 +1246,10 @@ export function useFreeDragBox({
         if (s.mode !== 'offset') syncCanvasFreeReserve(s.el);
       }
       if (flowResizeCommit) {
-        if (s.flowHeightResize) s.el.style.cssText = s.originalStyle;
-        // Stay in document flow — only lock the author-chosen height.
-        s.el.style.position = '';
-        s.el.style.left = '';
-        s.el.style.top = '';
-        s.el.style.width = '';
-        s.el.style.height = '';
+        // Restore the flow box (including width) before keeping the new height.
+        s.el.style.cssText = s.originalStyle;
         s.el.style.minHeight = `${Math.max(56, flowHPending)}px`;
         s.el.style.setProperty('--lp-flow-section-min-height', `${Math.max(56, flowHPending)}px`);
-        s.el.style.zIndex = '';
-        s.el.style.transform = '';
       }
       sessionRef.current = null;
       setFreeDragScrollAnchorLock(false);
@@ -1442,8 +1438,9 @@ export function useFreeDragBox({
         // Snapshot geometry at pointerdown — never re-measure DOM size per frame.
         const { dx: rawDx, dy: rawDy } = surfacePointerDelta(sess, clientX, clientY, scale);
         if (sess.flowHeightResize) {
-          // Adjacent flow sections move with this box; touching edges are not
-          // collisions. Keep the top fixed and let content set its natural minimum.
+          // Adjacent flow sections move with this box. They are not obstacles:
+          // the generic collision check also rejects touching edges. Keep the
+          // top fixed for N/S and let natural content set the minimum size.
           sess.lastH = Math.max(
             56,
             Math.round(sess.height + (sess.handle === 'n' ? -rawDy : rawDy)),
@@ -1864,26 +1861,30 @@ export function useFreeDragBox({
       // Never shrink via measureTightFreeSize on move — that caused card/section collapse + reflow.
       let dragW = Math.round(box.width);
       let dragH = Math.round(box.height);
+      const queryOwn = <T extends Element = HTMLElement>(selector: string): T | null =>
+        Array.from(el.querySelectorAll<T>(selector)).find(
+          (node) => !node.closest('[data-lp-section-element],[data-lp-section-element-slot]'),
+        ) || null;
       const isButtonShell = Boolean(
         el.getAttribute('data-lp-button-shell') === '1' ||
-        el.querySelector(
+        queryOwn(
           '[data-lp-button-block],[data-lp-box-block],[data-lp-button-hit],[data-lp-box-hit]',
         ),
       );
-      const isSplitForm = Boolean(el.querySelector('[data-lp-form-split="1"]'));
+      const isSplitForm = Boolean(queryOwn('[data-lp-form-split="1"]'));
       const isFormShell =
         !isSplitForm &&
-        Boolean(el.querySelector('[data-lp-form-hit],[data-lp-form-block],[data-lp-form-card]'));
+        Boolean(queryOwn('[data-lp-form-hit],[data-lp-form-block],[data-lp-form-card]'));
       const isClassicCountdownShell =
         el.getAttribute('data-lp-block-type') === 'Countdown' &&
-        !el.querySelector('[data-lp-countdown-launch="1"]');
+        !queryOwn('[data-lp-countdown-launch="1"]');
       const isCompactShell = isButtonShell || isFormShell;
 
       // Compact shells (button / standalone LeadForm): hug the visible control when
       // detaching from full-bleed/flow layout or healing a bloated saved layout,
       // while preserving user-resized boxes on move.
       if (!useOffset && isCompactShell) {
-        const hitEl = el.querySelector<HTMLElement>(
+        const hitEl = queryOwn<HTMLElement>(
           '[data-lp-form-hit],[data-lp-form-block],[data-lp-form-card],[data-lp-button-hit],[data-lp-box-hit],[data-lp-button-block],[data-lp-box-block]',
         );
         if (hitEl) {
@@ -2292,12 +2293,12 @@ export function useFreeDragBox({
       if (!s) return;
       s.kind = 'resize';
       s.handle = handle;
-      s.flowHeightResize = flowSectionResize && (handle === 'n' || handle === 's');
+      s.flowHeightResize = flowSectionResize;
       lastUserResizeAtRef.current = performance.now();
       s.el.setAttribute('data-lp-free-resizing', '1');
       s.el.style.cursor = resizeHandleCursor(handle);
-      s.el.style.height = s.flowHeightResize ? 'auto' : `${s.height}px`;
-      if (s.flowHeightResize)
+      s.el.style.height = flowSectionResize ? 'auto' : `${s.height}px`;
+      if (flowSectionResize)
         s.el.style.setProperty('--lp-flow-section-min-height', `${s.height}px`);
       s.el.style.minHeight = `${s.height}px`;
       s.el.style.width = `${s.width}px`;

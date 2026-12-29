@@ -651,10 +651,24 @@ export class LeadsService {
 
     await this.pipeline.ensureDefaultPipeline(organizationId);
 
+    if (dtoPipelineId) {
+      const validPipeline = await this.prisma.funnelPipeline.findFirst({
+        where: { id: dtoPipelineId, organizationId },
+        select: { id: true },
+      });
+      if (!validPipeline) {
+        throw new BadRequestException('Pipeline không thuộc tổ chức hiện tại');
+      }
+    }
+
     const stage =
       (resolvedStageId
         ? await this.prisma.funnelStage.findFirst({
-            where: { id: resolvedStageId, organizationId },
+            where: {
+              id: resolvedStageId,
+              organizationId,
+              ...(dtoPipelineId ? { pipelineId: dtoPipelineId } : {}),
+            },
           })
         : null) ??
       (await this.pipeline.resolveStageForStatus(
@@ -662,6 +676,9 @@ export class LeadsService {
         LeadPipelineStatus.NEW,
         dtoPipelineId,
       ));
+    if (resolvedStageId && !stage) {
+      throw new BadRequestException('Stage không hợp lệ hoặc không thuộc pipeline/tổ chức hiện tại');
+    }
 
     const pointers = stage
       ? this.pipeline.leadPointersFromStage(stage)
@@ -681,6 +698,15 @@ export class LeadsService {
       });
 
     let assignedToId = dto.assignedToId;
+    if (assignedToId) {
+      const validEmp = await this.prisma.employee.findFirst({
+        where: { id: assignedToId, organizationId, isActive: true },
+        select: { id: true },
+      });
+      if (!validEmp) {
+        throw new BadRequestException('Nhân viên phụ trách không thuộc tổ chức hoặc không hoạt động');
+      }
+    }
     if (!assignedToId && autoAssign !== false) {
       const attrCampaignId =
         typeof attrDto?.adCampaignId === 'string' ? attrDto.adCampaignId : undefined;

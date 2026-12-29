@@ -1,0 +1,61 @@
+{
+  "capturedAt": "2026-12-25T03:42:07.222Z",
+  "purpose": "Read-only source audit; not execution evidence",
+  "head": "844028f07dea1e952d053b4305f07e00156374cc",
+  "files": {
+    "AGENTS.md": {
+      "sha256": "bcd96f07416e885ea896d1b21db8d279e815bc2b02089ac53be59fc6e049a79a"
+    },
+    "apps/web/src/app/page.tsx": {
+      "sha256": "99420fe594fe0732edb7bc7f1f4e98a82c31386517e8eb360969e2f6f6151b77"
+    },
+    "apps/web/src/components/home/spa-home.tsx": {
+      "sha256": "6ee5a377a13bbbadb8c69371ce5ae0f86e603386723e387cc3f15ec49954f56a"
+    },
+    "apps/web/src/components/home/home.module.css": {
+      "sha256": "4c11cc933a9ff91c67788c76b59b7df670156e8ca9fc602c98c98178ac50b962"
+    },
+    "apps/web/src/config/navigation.ts": {
+      "sha256": "5afb53f14bc92cd1485a09139b3e92bb2e69ef20e726b7d9c7f0acda51c4ef28"
+    },
+    "apps/web/src/components/layout/sidebar.tsx": {
+      "sha256": "063057354cf92ec45aad90a34cbe70d72a16c538030d3374901646543c4a6f5b"
+    },
+    "apps/web/src/app/(app)/landing-pages/create/page.tsx": {
+      "sha256": "b1df15ceda1638d148723ccde9846d9842854ba830bfb2969f1e2964f31d735a"
+    },
+    "apps/web/src/app/(app)/landing-pages/templates/page.tsx": {
+      "sha256": "72c8369f97026de29962cdcd66e94f9d136bd64826aaf83b0a2eb4e90bd7e08e"
+    },
+    "apps/web/src/components/landing-pages/landing-page-template-picker.tsx": {
+      "sha256": "9854db316c9e110e067675f222d997fa0daedcfc6816f7b24e0e0f9dad86e405"
+    },
+    "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx": {
+      "sha256": "f51d1f2dd64dab9c835f9fd61180341a5caf01133dfaff317affac44513610ba"
+    },
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": {
+      "sha256": "c2a814f0242c2c0bd389a2ef5b2d29d3401f4fb24cab6fde144c97731ae58e26"
+    },
+    "packages/shared/src/landing-page-category-architectures.ts": {
+      "sha256": "506561342a7fa30d0b8f11d2966afa9d45ebf2bf316dc49233bfde3a080554a3"
+    },
+    "packages/shared/src/landing-page-spa-directions.ts": {
+      "sha256": "81361866fcdf3b90ae88c9b4c10374b0fc40d4951d8859e6f890b3425e26b2b0"
+    },
+    "apps/api/src/landing-pages/landing-pages.service.ts": {
+      "sha256": "8071b3a2f81dff59a562e8bca1d14aaca71c0296e1be2fbfba265c3b4c30e338"
+    },
+    "apps/api/src/landing-pages/landing-pages.controller.ts": {
+      "sha256": "86198314583676b80d76759a1eefdca8198684e8ab75fa0b0506f0dcaf9a3e4a"
+    },
+    "apps/api/src/common/guards/permissions.guard.ts": {
+      "sha256": "78d25c28589b23efd6026109fa71a8f6ae367944b51b046d27a2619ffc8d6a2c"
+    },
+    "docs/test case/landing-page-builder-phase-2-hardening/execution-20261221/PROGRESS.json": {
+      "sha256": "b8d2c6ce811ec6ecb28e22a05eb8fe7c90be44ae652ec01c7fa0c9d89ab77397"
+    },
+    "scripts/test-crm-appointment-automation.ts": {
+      "sha256": "9ae2cea0b13b4ed46e0120c431a5b9f698897be2abc2570b8674246b00ae39fd"
+    }
+  }
+}

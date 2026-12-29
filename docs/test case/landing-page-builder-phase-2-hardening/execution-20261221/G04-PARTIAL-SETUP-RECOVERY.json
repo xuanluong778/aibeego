@@ -1,0 +1,25 @@
+{
+  "id": "2d611c601c18",
+  "previousCleanRun": "c8e1bcb06273",
+  "reason": "Docker daemon was unavailable at the first baseline read, before Docker build/browser/server were created. Use the last verified job baseline for recovery, without inventing a per-run start snapshot.",
+  "casesStarted": 0,
+  "ownedContainers": "",
+  "buildEntries": [],
+  "jobBaselineUnchanged": true,
+  "before": [
+    "7da1510cef37 marketingspa-web aibeego-web running",
+    "9087b15363fa marketingspa-redis redis:7-alpine running",
+    "bf3008e894f5 marketingspa-api aibeego-api running",
+    "e8f2f66d3737 marketingspa-worker aibeego-worker running",
+    "fd382070f46c marketingspa-nginx nginx:alpine running",
+    "ffcf2eaef52e marketingspa-postgres postgres:16-alpine running"
+  ],
+  "after": [
+    "7da1510cef37 marketingspa-web aibeego-web running",
+    "9087b15363fa marketingspa-redis redis:7-alpine running",
+    "bf3008e894f5 marketingspa-api aibeego-api running",
+    "e8f2f66d3737 marketingspa-worker aibeego-worker running",
+    "fd382070f46c marketingspa-nginx nginx:alpine running",
+    "ffcf2eaef52e marketingspa-postgres postgres:16-alpine running"
+  ]
+}

@@ -328,11 +328,17 @@ export function useContentMarketingMutations() {
 
   const generateOpinion = useMutation({
     mutationFn: (body: {
+      sourceUrl?: string;
+      sourceText?: string;
       sourceSummary?: string;
+      debateIssue?: string;
       confirmedFacts?: string[];
       unverifiedClaims?: string[];
       selectedAngle?: string;
       angle?: string;
+      stance?: string;
+      stanceCustom?: string;
+      writingStyle?: string;
       userViewpoint?: string;
       pronoun?: string;
       intensity?: string;
@@ -358,11 +364,17 @@ export function useContentMarketingMutations() {
   const rewriteOpinion = useMutation({
     mutationFn: (body: {
       rewriteMode: OpinionRewriteMode;
+      sourceUrl?: string;
+      sourceText?: string;
       sourceSummary?: string;
+      debateIssue?: string;
       confirmedFacts?: string[];
       unverifiedClaims?: string[];
       selectedAngle?: string;
       angle?: string;
+      stance?: string;
+      stanceCustom?: string;
+      writingStyle?: string;
       userViewpoint?: string;
       pronoun?: string;
       intensity?: string;

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     'Hướng dẫn xóa dữ liệu và thu hồi quyền truy cập ứng dụng Ai Bee Go trên Facebook/Meta. Quy trình xóa dữ liệu Fanpage, Messenger và token theo yêu cầu Meta.',
   alternates: {
-    canonical: 'https://aibeego.com/facebook/data-deletion',
+    canonical: `${LEGAL_ENTITY.siteUrl}/facebook/data-deletion`,
   },
   robots: {
     index: true,
@@ -22,13 +22,13 @@ export const metadata: Metadata = {
     title: 'Hướng dẫn xóa dữ liệu Facebook | Ai Bee Go',
     description:
       'Hướng dẫn xóa dữ liệu và thu hồi quyền truy cập ứng dụng Ai Bee Go trên Facebook/Meta.',
-    url: 'https://aibeego.com/facebook/data-deletion',
+    url: `${LEGAL_ENTITY.siteUrl}/facebook/data-deletion`,
     siteName: 'Ai Bee Go',
     type: 'website',
     locale: 'vi_VN',
     images: [
       {
-        url: 'https://aibeego.com/brand/logo.png',
+        url: `${LEGAL_ENTITY.siteUrl}/brand/logo.png`,
         width: 1024,
         height: 1024,
         alt: 'Ai Bee Go',
@@ -62,12 +62,13 @@ export default function FacebookDataDeletionPage() {
             >
               Chính sách bảo mật
             </Link>
-            <Link
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- DEV tách riêng container spa_home tại "/" với buildId khác */}
+            <a
               href="/"
               className="text-sm font-medium text-muted-foreground hover:text-white transition-colors"
             >
               Trang chủ
-            </Link>
+            </a>
             <Button
               variant="outline"
               className="border-white/20 bg-transparent text-white hover:bg-white/10"

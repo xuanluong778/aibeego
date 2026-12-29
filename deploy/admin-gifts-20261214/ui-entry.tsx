@@ -1,0 +1,1 @@
+import{AdminGiftsDialog}from'/workspace/apps/web/src/components/admin/admin-gifts-dialog';export function RuntimeGiftDialog(props){return <AdminGiftsDialog open={props.open} onOpenChange={props.onOpenChange} subscription={props.subscription} onComplete={()=>{}}/>}

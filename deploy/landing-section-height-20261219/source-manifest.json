@@ -1,0 +1,8 @@
+{
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-free-drag.tsx": "c4897f0fc70b039cb6342dd256e2233ec3f4c5eedd0852d55973061f72f66290",
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "de33f1300a0def3b49d44bce5a701552b333154742aed017855d5ad35cc1c83e",
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": "d32db1631e4fd415587c91446081ac1f71035d1b08db96cd8ccf4ec53d0cf4e0",
+    "apps/web/src/components/landing-pages/landing-page-section-surface.ts": "6d6ec8aff44e9ba710167c14d94e59235996c1517a47bf86276f55c8904310d4"
+  }
+}

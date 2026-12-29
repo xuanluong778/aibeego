@@ -4,7 +4,10 @@
  * Keeps one seed template; differentiates conversion copy without per-slug renderers.
  */
 
-import type { LandingPageBlock } from './landing-page-types';
+import type {
+  LandingPageBlock,
+  LandingPageTemplateDefinition,
+} from './landing-page-types';
 
 export type SpaDirectionCopy = {
   hero: { headline: string; subheadline: string; body?: string; ctaLabel: string };
@@ -537,6 +540,66 @@ export function applySpaDirectionCopy(
         return block;
     }
   });
+}
+
+const SPA_HERO_ASSET_BY_ARCH: Record<string, string> = {
+  'spa-booking-first': '/landing-page-assets/spa/spa-booking-hero.svg',
+  'spa-offer-conversion': '/landing-page-assets/spa/spa-offer-hero.svg',
+  'spa-local-business': '/landing-page-assets/spa/spa-local-hero.svg',
+};
+
+/**
+ * Re-apply curated Vietnamese Spa direction copy, local-reliable Hero artwork,
+ * #lead-form CTA links, and transparent sample-pricing notice onto the 3 Phase-1
+ * Spa templates after generic commercial-content stamping.
+ */
+export function applySpaFlagshipEnhancements(
+  def: LandingPageTemplateDefinition,
+): LandingPageTemplateDefinition {
+  const archId = def.spec.meta?.architectureRecipe?.architectureId;
+  if (!archId || !SPA_HERO_ASSET_BY_ARCH[archId]) return def;
+  const heroAsset = SPA_HERO_ASSET_BY_ARCH[archId];
+  const overlaid = applySpaDirectionCopy(archId, def.spec.blocks).map((block): LandingPageBlock => {
+    if (block.type === 'Hero') {
+      return {
+        ...block,
+        ctaUrl: '#lead-form',
+        imageUrl: heroAsset,
+        imageStyle: {
+          ...(block.imageStyle || {}),
+          alt: block.headline || def.name,
+          fit: 'cover',
+        },
+      };
+    }
+    if (block.type === 'Pricing') {
+      return {
+        ...block,
+        headline: block.headline || 'Bảng giá tham khảo',
+        subheadline:
+          'Giá mẫu tham khảo — cập nhật đúng bảng giá thực tế của Spa trước khi xuất bản.',
+        plans: block.plans.map((p) => ({
+          ...p,
+          ctaUrl: '#lead-form',
+        })),
+      };
+    }
+    if (block.type === 'CTA') {
+      return {
+        ...block,
+        ctaUrl: '#lead-form',
+      };
+    }
+    return block;
+  });
+
+  return {
+    ...def,
+    spec: {
+      ...def.spec,
+      blocks: overlaid,
+    },
+  };
 }
 
 export function listSpaDirectionIds(): string[] {

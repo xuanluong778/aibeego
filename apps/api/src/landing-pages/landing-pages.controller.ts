@@ -37,6 +37,7 @@ import {
   CreateLandingPageDto,
   GenerateLandingPageAiDto,
   GenerateTemplateContentDto,
+  GenerateTemplateOutlineDto,
   ImportTemplateUrlImageDto,
   ValidateTemplateContentImagesDto,
   SuggestLandingPageBriefDto,
@@ -51,6 +52,7 @@ import {
   ListLandingPagesQueryDto,
   PublishLandingPageDto,
   RetryLandingPageCacheDto,
+  SetLandingPageSpaExperienceDto,
   UpdateLandingPageDto,
   UpsertCustomDomainDto,
 } from './dto/landing-pages.dto';
@@ -79,10 +81,28 @@ export class LandingPagesController {
     return this.service.overview(user.organizationId);
   }
 
+  @Get('spa-experience')
+  @RequirePermissions('lead.read')
+  getSpaExperience(@CurrentUser() user: AuthUser) {
+    return this.service.getSpaExperience(user.organizationId);
+  }
+
+  @Patch('spa-experience')
+  @RequirePermissions('settings.manage')
+  setSpaExperience(@CurrentUser() user: AuthUser, @Body() dto: SetLandingPageSpaExperienceDto) {
+    return this.service.setSpaExperience(user, dto.enabled);
+  }
+
   @Get('business-profile')
   @RequirePermissions('lead.read')
   getBusinessProfile(@CurrentUser() user: AuthUser) {
     return this.service.getBusinessProfile(user.organizationId);
+  }
+
+  @Get('template-services')
+  @RequirePermissions('lead.read')
+  listTemplateServices(@CurrentUser() user: AuthUser) {
+    return this.service.listTemplateServices(user.organizationId);
   }
 
   @Patch('business-profile')
@@ -115,6 +135,17 @@ export class LandingPagesController {
   @RequirePermissions('lead.write')
   suggestBrief(@CurrentUser() user: AuthUser, @Body() dto: SuggestLandingPageBriefDto) {
     return this.service.suggestAiBrief(user, dto);
+  }
+
+  @AccountResource('landing-pages.:id.ai-template-content')
+  @Post(':id/ai-template-content/outline')
+  @RequirePermissions('lead.write')
+  templateOutline(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: GenerateTemplateOutlineDto,
+  ) {
+    return this.service.generateTemplateOutline(user, id, dto);
   }
 
   @AccountResource('landing-pages.:id.ai-template-content')

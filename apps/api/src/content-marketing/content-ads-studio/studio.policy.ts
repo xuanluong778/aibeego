@@ -1,6 +1,6 @@
 import type { StudioMode, StudioPolicy } from './studio.types';
 
-export const STUDIO_POLICY_VERSION = 'aibeego-studio-2026-12-12.1';
+export const STUDIO_POLICY_VERSION = 'aibeego-studio-2026-12-28.2';
 export const STUDIO_POLICY_SOURCES = {
   community: 'https://transparency.meta.com/vi-vn/policies/community-standards/',
   ads: 'https://transparency.meta.com/policies/ad-standards/',
@@ -25,6 +25,10 @@ const ads = (id: string, title: string): StudioPolicy => ({
   reviewedAt: '2026-12-12',
 });
 export const STUDIO_POLICIES: readonly StudioPolicy[] = Object.freeze([
+  {
+    id: 'profanity', title: 'Ngôn từ thô tục trong quảng cáo', scope: 'ads',
+    sourceUrl: STUDIO_POLICY_SOURCES.course, sourceStatus: 'verified_guidance', reviewedAt: '2026-12-28',
+  },
   community('regulated-goods', 'Hàng hóa và dịch vụ bị kiểm soát'),
   community('violence', 'Bạo lực và nội dung gây tổn hại'),
   community('sexual-content', 'Nội dung tình dục và bảo vệ trẻ em'),

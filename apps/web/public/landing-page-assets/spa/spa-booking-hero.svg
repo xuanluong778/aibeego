@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Không gian phòng trị liệu Spa Booking First">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f2f2b"/>
+      <stop offset="55%" stop-color="#19453e"/>
+      <stop offset="100%" stop-color="#2c5f55"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="72%" cy="32%" r="55%">
+      <stop offset="0%" stop-color="#f3d5a5" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#0f2f2b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <circle cx="1180" cy="300" r="240" fill="#e8c38e" fill-opacity="0.14"/>
+  <circle cx="1180" cy="300" r="155" fill="#f7e3c3" fill-opacity="0.16"/>
+  <path d="M980 650 C1060 520, 1260 490, 1380 590 C1280 680, 1080 710, 980 650 Z" fill="#8fb9a8" fill-opacity="0.22"/>
+  <path d="M180 730 C320 620, 560 640, 720 760 L180 760 Z" fill="#e8c38e" fill-opacity="0.10"/>
+  <rect x="110" y="140" width="520" height="320" rx="28" fill="#ffffff" fill-opacity="0.06" stroke="#f3d5a5" stroke-opacity="0.22"/>
+  <rect x="150" y="190" width="180" height="14" rx="7" fill="#f3d5a5" fill-opacity="0.55"/>
+  <rect x="150" y="230" width="380" height="22" rx="11" fill="#ffffff" fill-opacity="0.28"/>
+  <rect x="150" y="274" width="310" height="16" rx="8" fill="#ffffff" fill-opacity="0.18"/>
+  <rect x="150" y="340" width="190" height="48" rx="24" fill="#ea7a3d" fill-opacity="0.88"/>
+</svg>

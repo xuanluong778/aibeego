@@ -1,14 +1,6 @@
 'use client';
-import {
-  useWorkInbox,
-  useAcceptWorkInvitation,
-  useDeclineWorkInvitation,
-} from '@/hooks/use-work-inbox';
-import { apiClient } from '@/lib/api-client';
-import { workTaskHref } from '@/lib/work-context';
 
-import { useCurrentUser } from '@/hooks/use-auth';
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
@@ -20,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useCurrentUser } from '@/hooks/use-auth';
 import { useChatbotUnreadSummary, useMarkChatbotConversationRead } from '@/hooks/use-chatbot-cskh';
 import { ChatbotVisitorAvatar } from '@/components/chatbot-cskh/chatbot-visitor-avatar';
 import { cn } from '@/lib/utils';
@@ -32,7 +25,7 @@ function formatUnreadBadge(count: number): string {
 }
 
 /**
- * Icon tin nhắn + badge unread trên header.
+ * Icon tin nhắn + badge unread trên header (chỉ hiển thị tin nhắn CSKH).
  * Chỉ mở dropdown khi bấm icon — không auto-open khi có tin mới.
  */
 export function MessagesHeaderIcon({
@@ -52,13 +45,7 @@ export function MessagesHeaderIcon({
   const unreadQ = useChatbotUnreadSummary(12, { enabled: !!user && !workOnly });
   const markRead = useMarkChatbotConversationRead();
 
-  const workInbox = useWorkInbox();
-  const acceptInvitation = useAcceptWorkInvitation();
-  const declineInvitation = useDeclineWorkInvitation();
-  const workItems = (workInbox.data?.items || []).filter((n) => !n.isRead);
-  const invitations = workInbox.data?.invitations || [];
-  const unreadCount =
-    (workOnly ? 0 : (unreadQ.data?.unreadCount ?? 0)) + (workInbox.data?.unreadCount ?? 0);
+  const unreadCount = workOnly ? 0 : (unreadQ.data?.unreadCount ?? 0);
   const badge = formatUnreadBadge(unreadCount);
   const items = workOnly ? [] : (unreadQ.data?.items ?? []);
 
@@ -67,6 +54,8 @@ export function MessagesHeaderIcon({
     if (unreadQ.isError) return t('layout.loadMessagesFailed');
     return t('layout.noUnread');
   }, [unreadQ.isError, unreadQ.isLoading, t]);
+
+  if (workOnly) return null;
 
   const triggerClass =
     tone === 'dark'
@@ -78,10 +67,7 @@ export function MessagesHeaderIcon({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) {
-          if (!workOnly) void unreadQ.refetch();
-          void workInbox.refetch();
-        }
+        if (next) void unreadQ.refetch();
       }}
     >
       <DropdownMenuTrigger asChild>
@@ -120,120 +106,7 @@ export function MessagesHeaderIcon({
         </div>
 
         <div className="max-h-[min(60vh,22rem)] overflow-y-auto py-1">
-          {invitations.map((invitation) => (
-            <Fragment key={invitation.id}>
-              <DropdownMenuItem
-                key={invitation.id}
-                className="cursor-pointer gap-2 rounded-none px-3 py-2.5 focus:bg-accent"
-                disabled={acceptInvitation.isPending}
-                onSelect={(event) => {
-                  event.preventDefault();
-                  acceptInvitation.mutate(invitation.id, {
-                    onSuccess: (accepted) => {
-                      setOpen(false);
-                      router.push(
-                        accepted.taskId
-                          ? workTaskHref({
-                              id: accepted.taskId,
-                              projectId: accepted.projectId,
-                              organizationId: accepted.organizationId,
-                            })
-                          : '/work-management?' +
-                              new URLSearchParams({
-                                workspaceId: accepted.organizationId,
-                                ...(accepted.projectId ? { projectId: accepted.projectId } : {}),
-                              }),
-                      );
-                    },
-                    onError: (error) => window.alert(error.message),
-                  });
-                }}
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">Chấp nhận lời mời nhận việc</p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {invitation.invitedByUser.name} · {invitation.organization.name}
-                  </p>
-                </div>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="cursor-pointer gap-2 rounded-none px-3 py-2.5 focus:bg-accent"
-                disabled={declineInvitation.isPending}
-                onSelect={(event) => {
-                  event.preventDefault();
-                  declineInvitation.mutate(invitation.id, {
-                    onError: (error) => window.alert(error.message),
-                  });
-                }}
-              >
-                Từ chối lời mời từ {invitation.organization.name}
-              </DropdownMenuItem>
-            </Fragment>
-          ))}
-          {workItems.map((notification) => (
-            <DropdownMenuItem
-              key={notification.id}
-              className="cursor-pointer gap-2 rounded-none px-3 py-2.5 focus:bg-accent"
-              onSelect={(event) => {
-                event.preventDefault();
-                void (async () => {
-                  try {
-                    if (notification.taskId)
-                      await apiClient('/work-management/tasks/' + notification.taskId, {
-                        headers: { 'X-Work-Workspace': notification.organizationId },
-                      });
-                    await apiClient('/work-workspaces/inbox/' + notification.id + '/read', {
-                      method: 'PATCH',
-                    });
-                    void workInbox.refetch();
-                    setOpen(false);
-                    router.push(
-                      notification.reportId
-                        ? '/work-management/dashboard?' +
-                            new URLSearchParams({
-                              reportId: notification.reportId,
-                              workspaceId: notification.organizationId,
-                            })
-                        : notification.taskId
-                          ? workTaskHref({
-                              id: notification.taskId,
-                              projectId: notification.projectId,
-                              organizationId: notification.organizationId,
-                            })
-                          : '/work-management?' +
-                            new URLSearchParams({
-                              workspaceId: notification.organizationId,
-                              ...(notification.projectId
-                                ? { projectId: notification.projectId }
-                                : {}),
-                            }),
-                    );
-                  } catch (error) {
-                    window.alert(
-                      error instanceof Error ? error.message : 'Không mở được công việc',
-                    );
-                  }
-                })();
-              }}
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{notification.title}</p>
-                <p className="truncate text-xs text-muted-foreground">Thông báo công việc</p>
-              </div>
-            </DropdownMenuItem>
-          ))}
-          {workInbox.hasNextPage && (
-            <DropdownMenuItem
-              disabled={workInbox.isFetchingNextPage}
-              onSelect={(e) => {
-                e.preventDefault();
-                void workInbox.fetchNextPage();
-              }}
-            >
-              Tải thêm thông báo công việc
-            </DropdownMenuItem>
-          )}
-          {items.length === 0 && !workItems.length && !invitations.length ? (
+          {items.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">{emptyHint}</p>
           ) : (
             items.map((item) => (
@@ -284,7 +157,7 @@ export function MessagesHeaderIcon({
           onSelect={(e) => {
             e.preventDefault();
             setOpen(false);
-            router.push(workOnly ? '/work-management/my' : '/messages');
+            router.push('/messages');
           }}
         >
           {t('layout.messages')}

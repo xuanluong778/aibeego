@@ -1,0 +1,9 @@
+services:
+  spa_home:
+    image: aibeego-spa-home:local-v2
+    container_name: aibeego-spa-home-local
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_APP_URL: http://localhost:8080

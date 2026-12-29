@@ -1,0 +1,42 @@
+{
+  "verifiedAt": "2026-12-26T05:30:45.126Z",
+  "deployment": "DEPLOYED",
+  "acceptance": "BLOCKED_AT_LOCAL_02_AI_EVIDENCE",
+  "release": {
+    "buildId": "lpb-247585f5-6c60-42ce-9926-2d296b114620",
+    "markers": {
+      "scope": true,
+      "review": true
+    },
+    "image": "aibeego-web:lp-ai-p0-20261226-052135-local",
+    "imageId": "sha256:fedc6e779fd671132c536e0054cf54c3eaee9a7b830726e897fb4bd1b9113484",
+    "builtAt": "2026-12-26T05:26:24.589348603Z",
+    "releaseRecordedAt": "2026-12-26T05:27:03.623Z"
+  },
+  "productSourceDiffsDuringDeployment": [],
+  "changedRuntime": [
+    {
+      "name": "marketingspa-web",
+      "id": "785754b7639b2a74cb18eff31a14cc486415d991f632cef304039343e68c6a39",
+      "image": "sha256:fedc6e779fd671132c536e0054cf54c3eaee9a7b830726e897fb4bd1b9113484"
+    }
+  ],
+  "otherContainersUnchanged": true,
+  "testRun": {
+    "id": "b6f5c24c4c6b",
+    "status": "FAILED",
+    "cleanup": "PASS",
+    "caseIds": [
+      "LOCAL-01",
+      "LOCAL-02"
+    ],
+    "notRun": [
+      "LOCAL-03",
+      "LOCAL-04"
+    ]
+  },
+  "originalPageCheck": "PASS in test cleanup, hashes retained in run artifacts",
+  "rawSecretsStored": false,
+  "websiteDBWrites": false,
+  "metaChanges": false
+}

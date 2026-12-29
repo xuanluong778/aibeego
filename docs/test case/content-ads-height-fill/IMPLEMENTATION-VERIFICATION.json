@@ -1,0 +1,240 @@
+{
+  "at": "2026-12-29T02:05:27.533Z",
+  "status": "PASS",
+  "candidate": {
+    "tag": "aibeego-web:content-ads-height-fill-20261228-local",
+    "id": "sha256:4a332eed08798abb1097f6dbd4037be1b1e5209fc0a5965835d3db0f405ec71a",
+    "buildId": "lpb-004381e4-19f1-49e2-94e4-d55cd267aebd"
+  },
+  "gates": {
+    "ads-height-ui": {
+      "id": "868dd6cc526d",
+      "cases": 5,
+      "assertions": 14,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/868dd6cc526d/cleanup.json"
+    },
+    "ads-height-regression": {
+      "id": "a883d25a53fa",
+      "cases": 16,
+      "assertions": 64,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/a883d25a53fa/cleanup.json"
+    },
+    "ads-height-logic": {
+      "id": "d1f7fc1def7d",
+      "cases": 86,
+      "assertions": 87,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/d1f7fc1def7d/cleanup.json"
+    },
+    "ads-height-typecheck": {
+      "id": "37fdcc239747",
+      "cases": 1,
+      "assertions": 1,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/37fdcc239747/cleanup.json"
+    },
+    "ads-height-build": {
+      "id": "fc1d0594d738",
+      "cases": 1,
+      "assertions": 1,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/fc1d0594d738/cleanup.json"
+    },
+    "ads-height-candidate": {
+      "id": "cfc9b35e698e",
+      "cases": 22,
+      "assertions": 82,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/cfc9b35e698e/cleanup.json"
+    },
+    "ads-height-local": {
+      "id": "cd2cd785dfd6",
+      "cases": 22,
+      "assertions": 82,
+      "test": "PASS",
+      "cleanup": "PASS",
+      "cleanupPath": "tmp/test-lab/cd2cd785dfd6/cleanup.json"
+    }
+  },
+  "measurements": [
+    {
+      "at": "2026-12-29T02:04:02.375Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1366,
+        "height": 900,
+        "panel": 670,
+        "editor": 480,
+        "visible": 480
+      },
+      "actual": {
+        "panel": 671,
+        "editor": 519,
+        "visible": 519,
+        "top": 155,
+        "bottom": 826,
+        "dockTop": 834,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T02:04:02.700Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1366,
+        "height": 768,
+        "panel": 530,
+        "editor": 380,
+        "visible": 360
+      },
+      "actual": {
+        "panel": 539,
+        "editor": 387,
+        "visible": 387,
+        "top": 155,
+        "bottom": 694,
+        "dockTop": 702,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T02:04:03.034Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1917,
+        "height": 1080,
+        "panel": 850,
+        "editor": 650,
+        "visible": 650
+      },
+      "actual": {
+        "panel": 851,
+        "editor": 699,
+        "visible": 699,
+        "top": 155,
+        "bottom": 1006,
+        "dockTop": 1014,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T02:04:03.371Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1024,
+        "height": 768,
+        "panel": 530,
+        "editor": 380,
+        "visible": 360
+      },
+      "actual": {
+        "panel": 539,
+        "editor": 387,
+        "visible": 387,
+        "top": 155,
+        "bottom": 694,
+        "dockTop": 702,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T02:04:03.724Z",
+      "caseId": "HGT01",
+      "type": "measurement",
+      "title": "Vùng thực sự nhìn thấy",
+      "input": {
+        "width": 1366,
+        "height": 640,
+        "panel": 400,
+        "editor": 250,
+        "visible": 240
+      },
+      "actual": {
+        "panel": 411,
+        "editor": 259,
+        "visible": 259,
+        "top": 155,
+        "bottom": 566,
+        "dockTop": 574,
+        "overflow": false
+      }
+    },
+    {
+      "at": "2026-12-29T02:04:19.087Z",
+      "caseId": "REC05",
+      "type": "measurement",
+      "title": "Kích thước desktop1366x900",
+      "input": {
+        "width": 1366,
+        "height": 900
+      },
+      "expected": {
+        "panelMin": 560,
+        "editorMin": 300
+      },
+      "actual": {
+        "panelHeight": 671,
+        "editorHeight": 519
+      }
+    }
+  ],
+  "source": {
+    "changed": [
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.module.css",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx"
+    ],
+    "outsideScopeUnchanged": true,
+    "protectedContextFiles": 1658,
+    "excludedWorkspaceEdits": [
+      "apps/web/src/app/facebook-integration/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/status/[code]/page.tsx",
+      "apps/web/src/app/page.tsx",
+      "apps/web/src/app/payment-policy/page.tsx",
+      "apps/web/src/app/privacy/page.tsx",
+      "apps/web/src/app/refund-policy/page.tsx",
+      "apps/web/src/app/robots.ts",
+      "apps/web/src/app/sitemap.ts",
+      "apps/web/src/app/terms/page.tsx",
+      "apps/web/src/components/home/spa-home.tsx",
+      "apps/web/src/components/shared/legal-company-card.tsx",
+      "apps/web/src/components/shared/legal-footer.tsx",
+      "apps/web/src/config/legal.ts"
+    ]
+  },
+  "runtime": {
+    "protectedContainers": 57,
+    "apiUnchanged": true,
+    "webEnvUnchanged": true,
+    "oauthAndAppReviewUnchanged": true,
+    "databaseWrites": false,
+    "databaseRestore": false
+  },
+  "cleanup": {
+    "status": "PASS",
+    "ownedBuildContainersRemaining": [],
+    "inspectedBuildContainers": 7
+  },
+  "limitations": [
+    "UI uses actual source/Next with isolated auth/API/provider/storage fixtures.",
+    "Timeout test advances browser clock; no live paid AI call or Facebook OAuth flow.",
+    "Browser abort does not guarantee cancellation at the AI provider.",
+    "No claim of all application functions or 618/688 design cases executed."
+  ]
+}

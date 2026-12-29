@@ -73,8 +73,16 @@ export class LeadAssignmentService {
       return emp?.id ?? null;
     }
 
-    if (rule.mode === LeadAssignmentMode.EMPLOYEE && rule.employeeIds[0]) {
-      return rule.employeeIds[0];
+    if (rule.mode === LeadAssignmentMode.EMPLOYEE && rule.employeeIds.length > 0) {
+      const emp = await this.prisma.employee.findFirst({
+        where: {
+          id: { in: rule.employeeIds },
+          organizationId,
+          isActive: true,
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      return emp?.id ?? null;
     }
 
     if (rule.mode === LeadAssignmentMode.BRANCH || rule.mode === LeadAssignmentMode.ROUND_ROBIN) {

@@ -1,0 +1,7 @@
+# Created backup tags are pinned to the API/web images running before this release.
+# Apply only after docker-compose.yml + docker-compose.local-db.yml.
+services:
+  api:
+    image: aibeego-api:before-lp-ai-finalize-20261226
+  web:
+    image: aibeego-web:before-lp-ai-finalize-20261226

@@ -1,0 +1,7 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const M=require('../lp-ai-sidebar/mc-container.cjs');const gate=process.argv.at(-1);let cid,scenario;
+const emit=e=>console.log('CRO_EVENT '+JSON.stringify({caseId:cid,...e}));
+async function step(title,input,expected,fn){input={fixture:'scripts/test-lab/lp-ai-cro/spa-fixture.json',brief,scenario,stepInput:input};let actual;try{actual=await fn();assert.deepEqual(actual,expected);emit({type:'assertion',title,input,expected,actual,status:'PASS'});}catch(e){emit({type:'assertion',title,input,expected,actual:actual??e.message,status:'FAILED'});throw e;}}
+async function run(id,title,input,fn){cid=id;scenario=input;emit({type:'case-start',id,title,input:{...input,brief,fixture:'scripts/test-lab/lp-ai-cro/spa-fixture.json'},layer:'Actual current source, container network none, isolated in-memory page; no website writes'});try{await fn();emit({type:'case-end',status:'PASS'});}catch(e){emit({type:'case-end',status:'FAILED',error:e.stack});throw e;}}
+const brief={brandName:'Sương Spa',productName:'Điêu khắc chân mày 5D',description:'Dịch vụ điêu khắc chân mày tại Sương Spa.',targetCustomer:'Người quan tâm dịch vụ chân mày.',goal:'consult',imageIds:[]};
+(async()=>{await M.compileBackendBundles();const S=require('/output/shared.cjs');const spec=JSON.parse(fs.readFileSync('/workspace/scripts/test-lab/lp-ai-cro/spa-fixture.json'));await require('./'+gate+'.cjs')({S,M,spec,brief,run,step,assert});})().catch(e=>{console.error(e.stack);process.exitCode=1});

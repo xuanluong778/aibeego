@@ -1,0 +1,13 @@
+{
+  "observedAt": "2026-12-27T07:02:14.417Z",
+  "run": "75c94ed92118",
+  "functional": "PASS",
+  "cleanup": "FAILED",
+  "changedFiles": [
+    {
+      "file": "apps/api/src/content-marketing/opinion-article-extractor.util.ts",
+      "after": "bff5cc9487e18051881a96be3374a35b125172ca4e8411203f7069b56f18bdb2"
+    }
+  ],
+  "action": "Preserved external changes. No edit/revert of these paths by this task; subsequent tests take a fresh baseline. Old cleanup failure retained."
+}

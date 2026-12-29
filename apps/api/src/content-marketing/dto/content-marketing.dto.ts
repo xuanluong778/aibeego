@@ -272,6 +272,9 @@ export const OPINION_REWRITE_MODES = [
   'less_preachy',
   'more_frank',
   'more_deep',
+  'more_expert',
+  'more_emotional',
+  'more_sharp',
   'shorten',
   'shorten_1min',
   'rewrite_all',
@@ -1042,6 +1045,26 @@ export class OpinionGenerateDto {
   @IsOptional()
   @IsString()
   userViewpoint?: string;
+
+  @IsOptional()
+  @IsString()
+  stanceCustom?: string;
+
+  @IsOptional()
+  @IsString()
+  writingStyle?: string;
+
+  @IsOptional()
+  @IsString()
+  sourceText?: string;
+
+  @IsOptional()
+  @IsString()
+  sourceUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  debateIssue?: string;
 }
 
 export class OpinionRewriteDto extends OpinionGenerateDto {

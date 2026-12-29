@@ -24,6 +24,7 @@ import {
 } from '@/hooks/use-credit';
 import { useCancelPaymentOrder, useCreateCreditOrder, usePaymentOrder } from '@/hooks/use-billing';
 import { formatCredit, formatCurrency, formatDateTime } from '@/lib/format';
+import { PaymentOrderLegalLinks } from '@/components/billing/pricing-legal-sections';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/i18n-provider';
 
@@ -323,7 +324,7 @@ function CreditPaymentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-h-[min(92vh,760px)] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Thanh toán mua Credit</DialogTitle>
           <DialogDescription>
@@ -378,6 +379,23 @@ function CreditPaymentDialog({
                 {order.transferContent} <Copy className="h-3 w-3" />
               </button>
             </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-muted-foreground">Số TK</span>
+              <span className="font-medium">{order.accountNumber}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-muted-foreground">Chủ TK</span>
+              <span className="font-medium text-right">{order.accountName}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-muted-foreground">Ngân hàng</span>
+              <span className="font-medium">{order.bankCode}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-muted-foreground">Hết hạn</span>
+              <span className="font-medium text-right">{formatDateTime(order.expiresAt)}</span>
+            </div>
+            <PaymentOrderLegalLinks />
             {order.status === 'PENDING' && (
               <Button
                 variant="outline"

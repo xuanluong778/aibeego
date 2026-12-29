@@ -8,6 +8,7 @@ import { authStorage } from '@/lib/auth-storage';
 import { useCurrentUser } from '@/hooks/use-auth';
 import { useT } from '@/i18n/i18n-provider';
 import { Button } from '@/components/ui/button';
+import { useLpSpaExperience } from '@/components/landing-pages/use-lp-spa-experience';
 import {
   TemplateLiveCardPreview,
   peekTemplateCardSpec,
@@ -119,9 +120,14 @@ export default function LandingPagesTemplatesPage() {
   const t = useT();
   const router = useRouter();
   const { data: user } = useCurrentUser();
+  const spaExperience = useLpSpaExperience(user?.organizationId);
   const isAdmin = user?.role === 'SUPER_ADMIN';
   const fileRef = useRef<HTMLInputElement>(null);
   const uploadTarget = useRef<string | null>(null);
+  const orgScopeRef = useRef<string | null>(user?.organizationId ?? null);
+  orgScopeRef.current = user?.organizationId ?? null;
+  const userPickedCategoryRef = useRef(false);
+  const [categoryInitOrg, setCategoryInitOrg] = useState<string | null>(null);
   const hoverOk = usePrefersHover();
   const [items, setItems] = useState<Template[]>([]);
   const [category, setCategory] = useState('');
@@ -141,23 +147,104 @@ export default function LandingPagesTemplatesPage() {
   const [versions, setVersions] = useState<
     Array<{ version: number; note: string | null; createdAt: string }>
   >([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const previewRequestRef = useRef(0);
+  const previewAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    const orgId = user?.organizationId ?? null;
+    orgScopeRef.current = orgId;
+    userPickedCategoryRef.current = false;
+    setCategoryInitOrg(null);
+    setItems([]);
+    setCategory('');
+    setSearch('');
+    setSearchDraft('');
+    setError(null);
+    setPage(1);
+    setLoading(Boolean(orgId));
+    previewRequestRef.current += 1;
+    previewAbortRef.current?.abort();
+    previewAbortRef.current = null;
+    setPreviewSlug(null);
+    setPreviewSpec(null);
+    setPreviewLoading(false);
+  }, [user?.organizationId]);
+
+  useEffect(
+    () => () => {
+      previewRequestRef.current += 1;
+      previewAbortRef.current?.abort();
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const orgId = user?.organizationId ?? null;
+    if (!orgId || !spaExperience.ready || categoryInitOrg === orgId) return;
+    if (!userPickedCategoryRef.current) {
+      setCategory(spaExperience.defaultTemplateCategory);
+    }
+    setCategoryInitOrg(orgId);
+  }, [
+    user?.organizationId,
+    spaExperience.ready,
+    spaExperience.defaultTemplateCategory,
+    categoryInitOrg,
+  ]);
+
+  useEffect(() => {
+    const orgAtStart = user?.organizationId ?? null;
+    if (!orgAtStart || !spaExperience.ready || categoryInitOrg !== orgAtStart) {
+      return;
+    }
+    const controller = new AbortController();
     setLoading(true);
+    setError(null);
     const params = new URLSearchParams();
     if (category) params.set('category', category);
     if (search.trim()) params.set('q', search.trim());
     const q = params.toString() ? `?${params.toString()}` : '';
-    void apiClient<{ items: Template[] }>(`/landing-pages/templates${q}`)
+    void apiClient<{ items: Template[] }>(`/landing-pages/templates${q}`, {
+      signal: controller.signal,
+    })
       .then((r) => {
+        if (controller.signal.aborted || orgScopeRef.current !== orgAtStart) return;
         setItems(r.items);
         setPage(1);
       })
-      .catch((e) => setError(e instanceof Error ? e.message : 'Error'))
-      .finally(() => setLoading(false));
-  }, [category, search]);
+      .catch((e) => {
+        if (
+          controller.signal.aborted ||
+          (e instanceof DOMException && e.name === 'AbortError') ||
+          orgScopeRef.current !== orgAtStart
+        ) {
+          return;
+        }
+        setError(e instanceof Error ? e.message : 'Error');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted && orgScopeRef.current === orgAtStart) {
+          setLoading(false);
+        }
+      });
+    return () => controller.abort();
+  }, [user?.organizationId, spaExperience.ready, categoryInitOrg, category, search, reloadKey]);
+
+  const closePreview = useCallback(() => {
+    previewRequestRef.current += 1;
+    previewAbortRef.current?.abort();
+    previewAbortRef.current = null;
+    setPreviewSlug(null);
+    setPreviewSpec(null);
+    setPreviewLoading(false);
+  }, []);
 
   const openPreview = useCallback(async (slug: string) => {
+    previewAbortRef.current?.abort();
+    const controller = new AbortController();
+    previewAbortRef.current = controller;
+    const reqId = ++previewRequestRef.current;
     setPreviewSlug(slug);
     setViewport('desktop');
     const cached = peekTemplateCardSpec(slug);
@@ -166,13 +253,25 @@ export default function LandingPagesTemplatesPage() {
     try {
       const row = await apiClient<{ definition: LandingPageSpec; slug: string }>(
         `/landing-pages/templates/${encodeURIComponent(slug)}`,
+        { signal: controller.signal },
       );
+      if (previewRequestRef.current !== reqId || controller.signal.aborted) return;
       setPreviewSpec(row.definition);
     } catch (e) {
+      if (
+        previewRequestRef.current !== reqId ||
+        controller.signal.aborted ||
+        (e instanceof DOMException && e.name === 'AbortError')
+      ) {
+        return;
+      }
       setError(e instanceof Error ? e.message : 'Không tải được preview');
       setPreviewSlug(null);
+      setPreviewSpec(null);
     } finally {
-      setPreviewLoading(false);
+      if (previewRequestRef.current === reqId && !controller.signal.aborted) {
+        setPreviewLoading(false);
+      }
     }
   }, []);
 
@@ -375,6 +474,7 @@ export default function LandingPagesTemplatesPage() {
             size="sm"
             variant="ghost"
             onClick={() => {
+              userPickedCategoryRef.current = true;
               setSearch('');
               setSearchDraft('');
               setCategory('');
@@ -390,7 +490,10 @@ export default function LandingPagesTemplatesPage() {
           size="sm"
           className="w-auto flex-none whitespace-nowrap"
           variant={category === '' ? 'default' : 'outline'}
-          onClick={() => setCategory('')}
+          onClick={() => {
+            userPickedCategoryRef.current = true;
+            setCategory('');
+          }}
         >
           Tất cả
         </Button>
@@ -400,7 +503,10 @@ export default function LandingPagesTemplatesPage() {
             className="w-auto flex-none whitespace-nowrap"
             size="sm"
             variant={category === c ? 'default' : 'outline'}
-            onClick={() => setCategory(c)}
+            onClick={() => {
+              userPickedCategoryRef.current = true;
+              setCategory(c);
+            }}
           >
             {CATEGORY_LABEL[c] || c}
           </Button>
@@ -423,7 +529,23 @@ export default function LandingPagesTemplatesPage() {
         <p className="mb-3 text-xs text-amber-100/80">{t('landingPages.packDraftHint')}</p>
       ) : null}
       {notice ? <p className="mb-3 text-sm text-emerald-200">{notice}</p> : null}
-      {error ? <p className="mb-3 text-sm text-red-300">{error}</p> : null}
+      {error ? (
+        <div
+          className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-red-400/30 bg-red-950/30 p-3 text-sm text-red-200"
+          role="alert"
+          data-lp-template-load-error
+        >
+          <span>{error}</span>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={loading}
+            onClick={() => setReloadKey((k) => k + 1)}
+          >
+            Thử lại
+          </Button>
+        </div>
+      ) : null}
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -442,6 +564,28 @@ export default function LandingPagesTemplatesPage() {
               </div>
             </div>
           ))}
+        </div>
+      ) : !pageItems.length ? (
+        <div
+          className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-12 text-center text-sm opacity-75"
+          data-lp-template-empty
+        >
+          <p>Chưa có mẫu nào trong nhóm này.</p>
+          {category || search ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="mt-2"
+              onClick={() => {
+                userPickedCategoryRef.current = true;
+                setCategory('');
+                setSearch('');
+                setSearchDraft('');
+              }}
+            >
+              Xem tất cả mẫu
+            </Button>
+          ) : null}
         </div>
       ) : (
         <div className="grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -630,10 +774,7 @@ export default function LandingPagesTemplatesPage() {
         loading={previewLoading}
         viewport={viewport}
         onViewportChange={setViewport}
-        onClose={() => {
-          setPreviewSlug(null);
-          setPreviewSpec(null);
-        }}
+        onClose={closePreview}
         onUseTemplate={() => {
           if (!previewSlug) return;
           void applyTemplate(previewSlug, previewMeta?.name || previewSlug);

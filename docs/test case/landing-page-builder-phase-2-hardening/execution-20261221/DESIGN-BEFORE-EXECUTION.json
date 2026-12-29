@@ -1,0 +1,1896 @@
+{
+  "capturedAt": "2026-12-21T16:22:25.519903+00:00",
+  "wholeDesignSha256": "d2667a7b62d8b0283b0598e212bdbaf8ba4a265eb2f0f5615ac7c7f2e0b9bbfd",
+  "cases": {
+    "LPB2-S01-TC001": {
+      "action": "Mở URL Builder của page A bằng navigation mới tại 1720×1050, không click canvas",
+      "expected": "Panel Section hiển thị 2 Section gốc, không tự mở Inspector của block đầu, không mutation",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a45a6f6536ec589fec3662cbdd956bcdf8033afaf287b64d5c7d8df047b05651"
+    },
+    "LPB2-S01-TC002": {
+      "action": "Mở trang0 block rồi tìm và bấm + Section hiện có",
+      "expected": "Có entry thêm Section dùng được; không màn trắng hoặc bắt phải chọn node không tồn tại",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f0e9e28ae0285350fbc6f1d554e377c0159eed2edfbf848c23a1d0816d377f05"
+    },
+    "LPB2-S01-TC003": {
+      "action": "Mở A, chọn tA rồi đi sang B; mở picker ở B",
+      "expected": "Selection/insert target của A không được dùng để ghi B; dữ liệu A không đổi",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "38b60724125dd048c3facec18ec43925da43167453fd828a727c0e1c4c3b231a"
+    },
+    "LPB2-S01-TC004": {
+      "action": "Từ tab Section và từ Inspector Text, bấm dấu + trên rail mỗi trạng thái một lần",
+      "expected": "Mở tab Thêm đúng palette, không giữ tab Section hoặc preset con cũ ngoài ý định",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "8b2aeec45ed3e6611b5c6d551848cdca76923fe8dfcc613b1b40f289fd2533ce"
+    },
+    "LPB2-S01-TC005": {
+      "action": "Bấm X panel rồi mở lại bằng rail; lặp10 lần",
+      "expected": "Panel mở lại đúng luồng nút đã bấm; canvas không co sai, spec/revision không đổi",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "9d6a26fc726dd6395e803bb24ea4c94b860801099a3c3ebf1ae634f6a641825c"
+    },
+    "LPB2-S01-TC006": {
+      "action": "Bật floating, kéo panel tới4 góc rồi thu cửa sổ 1366×768",
+      "expected": "Panel được clamp trong viewport; handle và nút đóng luôn dùng được; không kéo canvas theo",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "bfd9ad4120682c539fa520dc39ce0907509f287832f906d42d48c6bb7fd57801"
+    },
+    "LPB2-S01-TC007": {
+      "action": "Resize cửa sổ 1279→1280→1279px, giữ device mode đang chọn",
+      "expected": "Drawer/desktop rail theo shell; không nhân đôi panel/focus trap hoặc tự ghi bố cục",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "7f792ce88ac5bedd59d2eef728302b0ac62a4a2349f4991159b4c27a1f074be6"
+    },
+    "LPB2-S01-TC008": {
+      "action": "Tại 390 px mở drawer, dùng Tab/Shift+Tab và Escape rồi mở lại",
+      "expected": "Focus giữ trong drawer khi mở và trả về trigger khi đóng; không xóa selection/nội dung bằng Escape",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6873a97670dcf397b0efc2452a902930e4898a1e8cbf56107c6258648a1e453f"
+    },
+    "LPB2-S01-TC009": {
+      "action": "GET page delay2s rồi lần khác trả 500; bấm retry/navigation lại",
+      "expected": "Có loading/error rõ, không render nháp trống rồi autosave đè; retry thành công lấy đúng5 block",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "38144c6674f749fa87fa3a9f752ae04d05140f031d8bfd275ab5e796bcc642c9"
+    },
+    "LPB2-S01-TC010": {
+      "action": "Cho GET hoặc autosave trả 401 ở context test đang có edit chưa ACK",
+      "expected": "Luồng xác thực xử lý rõ; không báo Đã lưu và không ghi page/tenant khác; nháp chưa ACK có evidence",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "fa462aab18c05e903bafa9ac8a7ceb9b51017ba57c50e53611117dd1c5c983c1"
+    },
+    "LPB2-S01-TC011": {
+      "action": "Đặt browser zoom100/125/150%, window1366×768; chọn Section/Text",
+      "expected": "Nút lưu/Undo/device/menu chính có thể bấm; không che text hoặc tràn viewport ngoài sai số1px",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b6a789d949ea35fcf7628a52f1fb21c7ce4721e46cb18ba9ff83ef9f9f97fbfd"
+    },
+    "LPB2-S01-TC012": {
+      "action": "Navigation vào/ra cùng page20 lần rồi thêm một Text",
+      "expected": "Chỉ một Element và một transaction được tạo cho một click; không lỗi unmounted/duplicate listener",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "fe4bea6307b2aa4b903d0ee7adf6084c1892e9116c6f17d219dd42ee36172fef"
+    },
+    "LPB2-S02-TC001": {
+      "action": "Trong tab Section bấm + Section rồi + Thêm phần trống một lần",
+      "expected": "Tạo đúng1 Section gốc, chọn/cuộn tới Section mới, có đường thêm nội dung",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0b0555336d196a5268bd34964ebf278fc06cb6f6ab34ccc33f9ca87d4aaf8c89"
+    },
+    "LPB2-S02-TC002": {
+      "action": "Dùng biến thể F79, chọn s00, bấm + Section rồi chọn một mẫu hợp lệ",
+      "expected": "Tạo block thứ80 ở cuối; không chèn vào s00; cuộn tới mới; các79 block cũ giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "875fbf49018095554330c6b91f2eaa68eb8b15cc4e83a0556a09da4f1697bd9f"
+    },
+    "LPB2-S02-TC003": {
+      "action": "Thêm Section mới, rê vào phần giữa trước/sau khi thêm Text rồi rê ra",
+      "expected": "Cộng giữa chỉ hiện theo cơ chế Section mới hiện có; bấm trỏ đúng Section đó; gợi ý nền không chồng chữ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "071bbdb40d501ee5b835b68935bf706ba5200b40e945d3a8d488fc85709b1a04"
+    },
+    "LPB2-S02-TC004": {
+      "action": "Reload FBASE rồi rê vào sA/sB và so với Section mới tạo trong session",
+      "expected": "Không xuất hiện cộng giữa dành cho Section mới ở Section cũ; đường Add hiện có vẫn dùng được",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "dd335238a7ca827248a41a88a44210574ed83b290b5be93c0bdcbf308cfd3368"
+    },
+    "LPB2-S02-TC005": {
+      "action": "Bấm + trong cA2 → Text → chọn preset đầu tiên",
+      "expected": "Tổng6 block; Text mới nằm cuối cA2, cA1=[tA, bA] giữ nguyên; không tạo Column",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6d422569f331fd59abd751baa889faecf0db003bc101027eeea6c8b7415ebdf3"
+    },
+    "LPB2-S02-TC006": {
+      "action": "Chọn cA1 trong cây, dùng + Thêm phần tử cuối tab rồi chọn Button",
+      "expected": "Thêm đúng vào cA1 và ghi rõ đích, không dùng tọa độ drag cũ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "7169eb5ef6e3c33d2dd6e8f846c77e218e774fb37d13fc89923bdbadd4045df9"
+    },
+    "LPB2-S02-TC007": {
+      "action": "Tìm Text/Ảnh/row và chuỗi zzz-lpb2; chọn các category rồi xóa query",
+      "expected": "Kết quả đúng nhãn/tags contract, empty có thông tin và quay lại được; không mutation khi search",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "1d379b3017f29543b8cb6726a9754e013e141b487bb6ba04510c41d350ea0b2d"
+    },
+    "LPB2-S02-TC008": {
+      "action": "Mở từng picker Text/Button/Form/Media/Section rồi đóng bằng X/Escape",
+      "expected": "Spec/revision/history giữ S0; không còn overlay chặn canvas hoặc request mutation",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "5468421344804499a71f81611fd73d928c873925461566c231f46fe0b3d33a24"
+    },
+    "LPB2-S02-TC009": {
+      "action": "Mở picker từ cA2; qua thao tác test hợp lệ xóa hoặc khóa target trước khi chọn preset",
+      "expected": "Không chèn vào đích khác; báo đích không còn hợp lệ/đã khóa; dữ liệu ngoài thao tác xóa/khóa giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "82a54a57cd89bd50203d5b6ff6e73744d23f7519b833122b61c63d4b507668fa"
+    },
+    "LPB2-S02-TC010": {
+      "action": "Mở hết/thu gọn cây; chọn headline, native item, rA, cA2, tB lần lượt",
+      "expected": "Node chọn đúng Inspector/field; Section count=2, child không tăng tổng Section; tổ tiên đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "3fa1c40ddfebd1589444940ac779dba4c81a5d299ad4f872c08a022e0406451d"
+    },
+    "LPB2-S02-TC011": {
+      "action": "Đổi sA thành Giới thiệu QA rồi kéo Section sB lên trước sA",
+      "expected": "Đổi nhãn không đổi ID; thứ tự root B, A, child của A vẫn thuộc A, form/link không lệch",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "1a3a1c45252cd83139a182ac557bf7d5976ffe1135d228f12c81587cfc01af06"
+    },
+    "LPB2-S02-TC012": {
+      "action": "Freeze VCATALOG; từng preset chèn vào fixture mới, chỉnh một field rồi save/reload/preview",
+      "expected": "Mọi entry hiển thị có insert/edit/save/render; không tile chết, ID trùng hay ảnh thumbnail khác bố cục live ngoài dữ liệu mẫu",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "103b20e50453360298ade5970185fcf83cb72f2882ee6aad5e21d25b87c45b4e"
+    },
+    "LPB2-S03-TC001": {
+      "action": "Từng VROW10 tạo Row mới trong Section sạch",
+      "expected": "Đúng mode/spans/count của preset; equal5 giữ20% sau gap, không ép về span nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "233f3fd718cb989a5689c444a1200fbbf2fce5af57c08ce2aa70d6da95654a38"
+    },
+    "LPB2-S03-TC002": {
+      "action": "Đo r66, r444, r3333, r84, rEq5 tại W1200 gap24",
+      "expected": "Lần lượt 588;384;282;792/384;220.8px theo O-G, sai số≤2px",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "e807f615103291bb7a5a4c660cb2643e81009eaf1bff97435ef9735fdf7c650c"
+    },
+    "LPB2-S03-TC003": {
+      "action": "Đặt VSPAN hợp lệ, rồi row3 cột6/6/6",
+      "expected": "Span đúng; cột thứ3 xuống dòng đúng thứ tự; không tràn/làm mất Element",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b0cf68cc44dd12babdf56f49cbd4ad4bce0c4e26e885825b67c037f17ebd9fe7"
+    },
+    "LPB2-S03-TC004": {
+      "action": "Nhập0,13, -1,2.5 và chuỗi abc qua control; thử thêm cột13 vào row12",
+      "expected": "Giữ cấu hình trước; thông báo hợp lệ rõ; không âm/NaN, không cắt cột âm thầm",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "104246ba7f9f6a37d675e193ed12aa5e95a4bdea58f82f3690db9e35f2fda5a3"
+    },
+    "LPB2-S03-TC005": {
+      "action": "Thêm2 Text liên tiếp bằng + cA2",
+      "expected": "Row vẫn2 Column6/6; cA2 có tB và2 Text xếp dọc",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a1b7886571ac1236de4bb5279a694e80a29f6e0b45eaf6e2d0d9120e545b5623"
+    },
+    "LPB2-S03-TC006": {
+      "action": "Từ + cA2 mở Row preset two-col và áp dụng",
+      "expected": "Row cha vẫn2 cột; đúng1 Row con parentColId=cA2 có2 cột bằng nhau; tA/bA/tB giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d17e4b8cc52f9d3af4d64822c98a86c25e01c256bd036664bb051017d3eba0c7"
+    },
+    "LPB2-S03-TC007": {
+      "action": "Trong cN2B tạo Row 2 cột rồi thêm Text vào cột con thứ2",
+      "expected": "Tạo đúng cấp thứ4 tại cN2B; lưới tính trên width cN2B; cha không đổi span",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "e5d631373bd403783bac88160d8990c34cd54e37d7c8c9cf865118bb63f82993"
+    },
+    "LPB2-S03-TC008": {
+      "action": "Ở rN1 đổi preset2→1, xem preview rồi Apply",
+      "expected": "Preview mô tả phần chuyển; rN2 và toàn bộ child được giữ/reparent hợp lệ; một Undo trả S0",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "1b67780a758b2c0884681d4f059db37ba97780f0fb231fc3aad4a71d2f33a444"
+    },
+    "LPB2-S03-TC009": {
+      "action": "Đổi rA2→1 nhưng Hủy ở xác nhận",
+      "expected": "Không thay span/columns/content/history; không autosave thay đổi do preview",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "437cefd0ab9ad96efe542e1e4953b2d41c23848c01ee19008581096da98f45f2"
+    },
+    "LPB2-S03-TC010": {
+      "action": "Duplicate rN1 chứa rN2, tMid, tDeep, bDeep",
+      "expected": "Bản sao có ID Row/Column/block mới, parent và anchor nội bộ được remap; bản gốc nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "8902f5a677b4b2ec6577edb8e0ffeeb2be70bcd308f49db84a559973e2fd01e3"
+    },
+    "LPB2-S03-TC011": {
+      "action": "Xóa rN1 rồi Undo",
+      "expected": "Xóa đúng subtree rN1/rN2 và child; không ảnh hưởng tL/root; Undo khôi phục đủ ID/reference",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "050693598cc5e5dc7b6e2c3430fba7ac1b94ebde67fd63624dc712fa2f28e33b"
+    },
+    "LPB2-S03-TC012": {
+      "action": "Xóa cN0R rồi Undo",
+      "expected": "Dọn Row con và các phần tử đúng nhánh; không orphan; Undo khôi phục cấu trúc nhiều cấp",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "18cbd2be301951de46fd3032357edf3c52d6b16ed2829d8297e4f101de70579c"
+    },
+    "LPB2-S03-TC013": {
+      "action": "Lưu toàn bộ41 Row rỗng, GET lại, reload",
+      "expected": "Còn đủ41 Row/Column ổn định; không bị slice40 hoặc nhập nhằng limit HTML",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "45830180699f24d2fd91e879f74056fa7310000db043e79f65610dad07d71133"
+    },
+    "LPB2-S03-TC014": {
+      "action": "Tạo Row4 cột rỗng; thêm rồi xóa Element duy nhất ở cột3; save/reload",
+      "expected": "Row vẫn4 cột, có placeholder editor; public không có nút Add",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ebc41becfe3d355cc8487542c18f5a9211ab23c345d90627a3ac727ed122b0a5"
+    },
+    "LPB2-S03-TC015": {
+      "action": "Mỗi cấp lock riêng; thử thêm Row/cột, đổi span, preset và xóa nhánh con",
+      "expected": "Tất cả mutation trong nhánh bị khóa bị chặn, spec chỉ khác flag lock chủ đích",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "149f8843cc30181d2b1a405e4d9d187df1539d50080cd5e8fa5dc5dd5fc88937"
+    },
+    "LPB2-S03-TC016": {
+      "action": "Gửi3 raw payload: parent=missing; root parent=cN2A tạo cycle; parent thuộc sB",
+      "expected": "Validation từ chối atomic; bản hợp lệ cũ giữ nguyên; không normalize thành graph khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "1cb8421d75e04a0654c8a28c2ac5ffa860bebccf05d800e61d6aa0521476ba20"
+    },
+    "LPB2-S03-TC017": {
+      "action": "Load FLEGACY row:{id, c}, thêm nội dung theo luồng hỗ trợ rồi save/reload",
+      "expected": "Layout cũ không tự đổi khi mở; thao tác mới giữ nội dung và reference tương thích",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "025805154e6f454ce02708521c838666e8380b9343de4e667d69d9dd6baf7ad0"
+    },
+    "LPB2-S03-TC018": {
+      "action": "Ở r66 khóa cột trái rồi riêng cột phải; kéo handle và dùng phím Arrow",
+      "expected": "Không thay span ở cả hai iteration; không transaction resize lọt guard",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d8ac4ecca66d8c6533fdcc766ead1f41b55573abfee826f9be404ce10447b1a2"
+    },
+    "LPB2-S04-TC001": {
+      "action": "Native drag tile Text tới tâm cA2, chọn preset",
+      "expected": "Thêm1 Text vào cA2 dạng stack; không tự thêm cột/Row/Section",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "1f45da995ce1ac578a928d10de13d372814396a199ab908b554b3fb57971eb91"
+    },
+    "LPB2-S04-TC002": {
+      "action": "Native Text drag vào cN2B cách mép dưới 3px rồi chọn preset",
+      "expected": "Text thuộc rN2/cN2B; không rơi ra Section hay cột cha; root giữ6/6",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "2651119fbc7270963b7a9434f9a6c72143131f85862ab399a027d65b3fd997ae"
+    },
+    "LPB2-S04-TC003": {
+      "action": "Khóa cN1R rồi native drag Text/Image vào vùng nhánh đó",
+      "expected": "Không mở picker/chèn phần tử ở bất kỳ đích dự phòng; model chỉ có lock change",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ea4f68ac0014d025aa13e7e04c204dfbd3efbccdcbd2b74b24a386efe9798005"
+    },
+    "LPB2-S04-TC004": {
+      "action": "Kéo Button tới khoảng giữa tA và bA trong cA1",
+      "expected": "Thứ tự tA, newButton, bA, tC; giữ cùng Row/Column; một insertion",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b9624b5e9add536f506c7b1f51418a79bff37f9df22a7c9510b980e9fe33379d"
+    },
+    "LPB2-S04-TC005": {
+      "action": "Ở template ảnh+copy native, kéo ảnh mới vào cạnh trái/phải với indicator thêm cột",
+      "expected": "Hàng2→3→4 cột chia đều sau gap; không chỉ chia cột cuối; giữ nội dung native",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f44f6b44f5890f4af106aa57cc2b50949c456f01eb4c6b1d3925c704bfe508f6"
+    },
+    "LPB2-S04-TC006": {
+      "action": "Đặt Text ở vùng indicator Row mới trên/dưới rA, từng fixture mới",
+      "expected": "Tạo đúng Row trước/sau theo indicator; cột rA và child giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "fb5444fb938a875fcd4a515b9a4627d2dd84ef9d3dd9e74ed786fcababa3cbdb"
+    },
+    "LPB2-S04-TC007": {
+      "action": "Kéo Section-library/preset ra trước sA rồi sau sB",
+      "expected": "Section mới đúng vị trí root, không sectionPlacement vào cột; các Section khác giữ thứ tự",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "9d47281a68f66976ffc0b3f290fb4c2dcba28f57a0c59603958ace02b9de1de1"
+    },
+    "LPB2-S04-TC008": {
+      "action": "Bắt đầu native drag Text, di chuột lên canvas rồi Escape trước drop",
+      "expected": "Không mutation/picker/history mới; indicator/ghost/cursor trở về idle",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "19d6dde69b093f5ed6cc661aa6b876d1b79f87de4e203c75048eacf4370384e0"
+    },
+    "LPB2-S04-TC009": {
+      "action": "Drag vào cA2 rồi di ra ngoài canvas và thả; sau đó click thêm tại cA1",
+      "expected": "Lần ngoài không chèn; click sau chỉ chèn1 vào cA1, không dùng target cA2 cũ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "141885092ba0e5df61060e729977b93a33232aa12c20d4846be6d609d7031b8b"
+    },
+    "LPB2-S04-TC010": {
+      "action": "Drag Text thành công rồi để pointerup/click tự nhiên xảy ra trên tile",
+      "expected": "Chỉ1 picker hoặc1 insert theo payload; không nhân đôi Element/undo transaction",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "49190e88fbcb8c673207978783030a627c88506800e934a50f1c575212784cce"
+    },
+    "LPB2-S04-TC011": {
+      "action": "Drag từ palette tới Section cuối, đi qua scrollport trong và window fallback",
+      "expected": "Indicator bám đúng Section dưới con trỏ sau scroll; không nhảy đích hoặc kẹt kéo",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "5e2b2e2077342640f5b5a61e4bcccef44d7b5183b7dcd782fca27ca4e034d180"
+    },
+    "LPB2-S04-TC012": {
+      "action": "Lặp drop vào cA2 tại canvas50/75/100% và browser125%",
+      "expected": "Cùng ý định cho cùng điểm visual; tọa độ quy về CSS đúng; không chèn hàng xóm",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "1aafac3c99832fc8e3b968618c7d3b95d610edfdd09bd511626738599c895395"
+    },
+    "LPB2-S04-TC013": {
+      "action": "Drag Section sB để reorder, sau đó sidebar Text, cuối cùng item native",
+      "expected": "Mỗi payload gọi đúng command; không mở picker khi reorder hoặc thêm block do item drag",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "bc4d5c52332284f0b014ffa10aa02bf0577a7bb0aa78ef4926108b4f039a10cc"
+    },
+    "LPB2-S04-TC014": {
+      "action": "Dùng handle hỗ trợ kéo tA từ cA1 sang cột con tạo trong cA2",
+      "expected": "tA giữ ID/nội dung/style; chỉ placement đổi; source không còn bản sao; Undo hồi phục",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d629edca55e73de641f68dce58827e84ff013988ad4cd08bed1766c0ab21f73a"
+    },
+    "LPB2-S04-TC015": {
+      "action": "Kéo item thứ3 lên đầu trong Features/Gallery theo từng iteration",
+      "expected": "Chỉ items order đổi; Section/root order và ID item giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6c922f13ae9218c8feed972edac1272b0510b691f2a906ce6228ae8f53e9866e"
+    },
+    "LPB2-S04-TC016": {
+      "action": "Drag Text vào cA2, trước drop khóa cA2 qua action test của cùng session",
+      "expected": "Drop bị từ chối theo trạng thái mới nhất, không mở picker/fallback",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "fad35cd428266d25a8bfe88157c9e27983c4c724bc32bdbbf3c599d89e29dac8"
+    },
+    "LPB2-S04-TC017": {
+      "action": "Bắt drag Button, xóa target Column qua action test rồi thả ở rect cũ",
+      "expected": "Không gắn vào ID mất, không tạo orphan hoặc chèn đích khác ngoài ý định",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "cdd39fb5906e1d6da6929fb802a2dd79eb1832ca420ac415a609f388eda62c4f"
+    },
+    "LPB2-S04-TC018": {
+      "action": "Drag qua toolbar Section, handle resize và mép Inspector trước khi thả vào cA2",
+      "expected": "Control chỉ xử lý đúng nhiệm vụ; drop hợp lệ một lần; indicator không nằm sau panel che khuất",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "425f9b77a41f1fee0289f6574254ecac35a8f4577d654a5832a93d7341d6db62"
+    },
+    "LPB2-S04-TC019": {
+      "action": "Gửi payload thiếu kind, JSON lỗi và một file kéo từ desktop vào canvas không phải Media upload",
+      "expected": "Không crash/mutation hoặc mở picker sai; luồng được hỗ trợ khác vẫn hoạt động sau đó",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "69549faae727a44d2eee91b9bc90b566cd5dc6e796bc3724300e1b1d012a246c"
+    },
+    "LPB2-S04-TC020": {
+      "action": "Thực hiện 20 native drag Text/Button xen kẽ, mỗi lần commit xong mới bắt đầu tiếp; xen1 lần cancel",
+      "expected": "Mỗi drop hợp lệ có đúng1 insert; cancel0; không ghost/listener/cursor tồn đọng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "00e1419250b8419d79d4e069ad966725a5ea019eb559cade5040cc3d1f6c03f1"
+    },
+    "LPB2-S05-TC001": {
+      "action": "Click tA rồi text native trong item Features và kicker của Hero từng fixture",
+      "expected": "Mở đúng field/Inspector; không chọn Section thay field hoặc sửa item khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "02d7f0b1ca84c10f3379b7becfa9782a767761a661548b740bce31a2fbddcf08"
+    },
+    "LPB2-S05-TC002": {
+      "action": "Nhập T1 bằng IME thật, kết thúc composition rồi click ngoài",
+      "expected": "Text đúng dấu, không ký tự lặp/mất hoặc ghost drag; một phiên sửa có Undo hợp lý",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "996041e4245c31bfa427e617d8c853c0554e7115d32d4c4b5973a688c0ac7048"
+    },
+    "LPB2-S05-TC003": {
+      "action": "Trong inline edit kéo chuột bôi từ AiBeeGo đến cuối T1",
+      "expected": "Có selection text; không đổi x/y/width, không reorder Element hoặc Section",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "9e7d5035348584b2b721cc287907798bd8b0c4e06c8ce2b73adcdfe2f0a2a7dc"
+    },
+    "LPB2-S05-TC004": {
+      "action": "Click giữa từ AiBeeGo rồi gõ QA; lặp ở dòng2 T2",
+      "expected": "Chèn đúng caret, không nhảy đầu/cuối hoặc đổi field",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c412527df1201fcb402cc6c449a19f4f463438678ef4e40ee9fdf6730fe20acf"
+    },
+    "LPB2-S05-TC005": {
+      "action": "Focus Inspector headline, xóa3 ký tự bằng Backspace/Delete rồi blur",
+      "expected": "Chỉ text field đổi; Section/Element count và ID không đổi",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "283141c2ad98245577f5faf091502a85a02d8e3fa1dd02a50d7268c7a8af42e0"
+    },
+    "LPB2-S05-TC006": {
+      "action": "Đang inline edit mở menu/tooltip rồi Escape theo từng tầng",
+      "expected": "Đóng đúng lớp, không xóa Section hay commit text cũ đè text mới",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "63a1aa1e6442338655d936a9b092d135df9411e4d2a51f7f09e142233528ce38"
+    },
+    "LPB2-S05-TC007": {
+      "action": "Đổi tA qua Inspector thành QA-A, sau đó inline thành QA-B",
+      "expected": "Cả hai nơi và autosave dùng QA-B; không stale blur callback đè lại QA-A",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "8b71538214f3a71f63b38503040dd50f48185be464d292595b27ac564d868112"
+    },
+    "LPB2-S05-TC008": {
+      "action": "Đặt font24px, weight700, line-height1.6, color#123456 cho tA",
+      "expected": "Chỉ tA có style đã chọn; tB và body/Section không bị đổi; text không bị cắt",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0a6cf059e85f3a22f9b5afc429a9decddd9b3e786c3f603290086a6265714ea6"
+    },
+    "LPB2-S05-TC009": {
+      "action": "Ở tA width400px lần lượt left/center/right rồi justify cho paragraph",
+      "expected": "Rect/Range khớp căn chỉnh trong khung400px, không căn theo wrapper w-fit sai",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ded8e79d33792af5bb96f69d81b10c8e4e5058c9a3569006e77595b5d682c494"
+    },
+    "LPB2-S05-TC010": {
+      "action": "Kéo tay nắm e của tA từ400→240px, giữ font24px",
+      "expected": "Width giảm đúng, chữ wrap, font vẫn 24 px; không kéo Section hoặc đổi col span",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "abb2b04ec5bf9390c836de7199a86cd2ab17c041064048a04487c29e73c01938"
+    },
+    "LPB2-S05-TC011": {
+      "action": "Khóa/đặt text box height120px, kéo s tăng 180 rồi giảm 100 px",
+      "expected": "Chiều cao theo thao tác và contract overflow; không bị observer reset sau idle/reload",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c5b580dd4c8a2214e8169fab1349e7df98b8187221e734f31362a7ccc52e9110"
+    },
+    "LPB2-S05-TC012": {
+      "action": "Từng handle n/s/e/w/ne/nw/se/sw từ baseline riêng, delta40px",
+      "expected": "Rect thay đúng hướng theo anchor, không NaN/âm; font giữ nguyên nếu không chọn scale",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "3fd20df008ec42be0d0d6550338ef355275c489218b12bb099a4d0139bc042ac"
+    },
+    "LPB2-S05-TC013": {
+      "action": "Paste T2, T3, T5 và đoạn rich text do test sở hữu qua đường hiện có",
+      "expected": "Giữ text/newline hỗ trợ, không chèn script/markup không được phép hoặc phá DOM",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c5b274e8e9f87fcb8f1a3deedaa723b4a43069515c87c90e2510824f04ca6eec"
+    },
+    "LPB2-S05-TC014": {
+      "action": "Gán link https://example.test/lpb2/info cho từ AiBeeGo rồi sửa text kế bên",
+      "expected": "Link chỉ phạm vi chọn và giữ sau save/reload; click trong editor sửa, preview điều hướng stub",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "4b726b4869599a0959f7bedb1cf8f21b9d7482e24a775a813c7e7307a45c35f1"
+    },
+    "LPB2-S05-TC015": {
+      "action": "Khóa tDeep rồi thử gõ, đổi font, resize và menu sửa",
+      "expected": "Không sửa được tDeep qua đường nào; chọn/nhìn vẫn được theo UI; không ảnh hưởng anh em",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0e0f53243b40583cf632ad1d61048c1b2ab0caca5e301e306c77a972bece38df"
+    },
+    "LPB2-S05-TC016": {
+      "action": "Nhập T5 vào body, T4 vào title, xem tại 360px và panel320px",
+      "expected": "Đọc/sửa được, textarea và toolbar không cắt nút; không kéo ngang cả editor",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "04078079e61c06c8513503d41d99a84f94798239d67617151acf10f8db6d5845"
+    },
+    "LPB2-S05-TC017": {
+      "action": "Chọn tA: padding0/8/24/48, border2px, radius16px, shadow; thử nền màu/gradient/ảnh fixture rồi tắt chrome",
+      "expected": "Chrome thuộc đúng text box; chữ/caret vẫn sửa được; tB/Section không đổi. Toggle off, Undo và reload không mất nội dung hoặc cấu hình",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d50244c659bed151ea5b98c8c45ed9658a6db62ebe53cdd0c2294051d211ded8"
+    },
+    "LPB2-S06-TC001": {
+      "action": "Bấm + cA2 → Image, dùng FMEDIA landscape1200×400",
+      "expected": "Một ảnh trong cA2; không card UUID hoặc tiêu đề mặc định che ảnh; root giữ2 cột",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "3c2814e6eca07df55f713e417cef6ef01dbc7d1cf83922b63c4a846552d62a72"
+    },
+    "LPB2-S06-TC002": {
+      "action": "Chèn landscape/square/portrait vào root6/12, nested4/12 và cột 1 track",
+      "expected": "Tỷ lệ tự nhiên sai≤3% khi không chọn crop; maxWidth không tràn vùng cột",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "fc7f437ead67326771f980cbaa50b71a119dc374222f725f8c4826ccbd9948e4"
+    },
+    "LPB2-S06-TC003": {
+      "action": "Trong frame300×200 dùng ảnh 1200×400, lần lượt cover và contain",
+      "expected": "Cover lấp khung theo crop hợp lệ; contain giữ đầy đủ ảnh và matte; control/save thống nhất",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d8d49158b1492912286011462aebaa93f0ef579423ca315d1aa787581c86dd5c"
+    },
+    "LPB2-S06-TC004": {
+      "action": "Chọn ảnh tạm trong cột sâu rồi Replace bằng portrait",
+      "expected": "Chỉ URL/style ảnh mục tiêu đổi; không thay ảnh của Section/nền/card khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "704a709ee5817cdb2ca0a2163ede6ba70e7d6d5d459b57937aedf755ab0ca6af"
+    },
+    "LPB2-S06-TC005": {
+      "action": "Native drag ảnh Media vào ảnh hiện có rồi vào Column trống ở iteration khác",
+      "expected": "Lần1 replace đúng ảnh; lần2 insert1 ảnh tại Column; không gọi cả2 command",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "284e212043e7e86bbc4759f21b969f796eaa5cfd523500b6f418885b075b2c59"
+    },
+    "LPB2-S06-TC006": {
+      "action": "Đổi3 tab, tìm anh-thu và zzz-lpb2, quay về Mine",
+      "expected": "Kết quả theo scope/query; empty rõ; không tự chọn ảnh cũ hoặc mutation",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a02445aea58a785da0a9c9438f62e151b7936f88214beb30bbac4144714a3673"
+    },
+    "LPB2-S06-TC007": {
+      "action": "Upload PNG hợp lệ rồi bấm dùng1 lần, lặp double-click ở fixture khác",
+      "expected": "Upload thuộc đúng page/tenant; một action dùng tạo1 ảnh; không duplicate do callback chậm",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0a092dfe3f6caa7d014c4a7e224ebab522caf67706343b251a6281b1dad404fd"
+    },
+    "LPB2-S06-TC008": {
+      "action": "Upload0byte, fake.jpg nội dung text, MIME không hỗ trợ và 10MiB+1 qua Media",
+      "expected": "Frontend/API từ chối theo contract; thông báo rõ, không asset/spec sai được báo thành công",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "75b14fbe0645fbf83767d864d394d7d64333b3f72642daea5b60c5ca63b95db1"
+    },
+    "LPB2-S06-TC009": {
+      "action": "Delay upload/decode2s, đóng modal rồi chọn Element khác trước response",
+      "expected": "Response không thay ảnh selection mới; loading/abort kết thúc; tài nguyên thuộc run được ghi để cleanup",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "659d36799ba7aa50065df236dc44d6ff36d423ec0dbd6de6ae790d95190f8c53"
+    },
+    "LPB2-S06-TC010": {
+      "action": "Thay URL bằng ảnh 404 rồi preview/mobile/reload",
+      "expected": "Không crash hoặc collapse toàn Section; lỗi/fallback rõ và có đường thay ảnh",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "061dc8ef711f86c7cb7205d81eb89f50e9fc8314c43883bc8af792ed5fc31751"
+    },
+    "LPB2-S06-TC011": {
+      "action": "Đặt alt=Ảnh kiểm thử, href example.test, flipx rồi radius16px",
+      "expected": "Ảnh đích giữ các giá trị sau reload; link không kích hoạt khi đang chỉnh trong canvas",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0172bb4b6343e6b4499653cb55c20eb30105b1a49e4aa52b7327a1f57997fdf0"
+    },
+    "LPB2-S06-TC012": {
+      "action": "Dùng picker Icon/Graphics chèn vào cA1; sửa icon rồi thêm ảnh vào frame có hỗ trợ",
+      "expected": "Đúng target và1 composition/preset; không biến thành Section root ngoài ý định",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "bda206713ddf5dac2fe268cc4dc3eebee1948498595b7c360cd486453ff9af31"
+    },
+    "LPB2-S06-TC013": {
+      "action": "Gallery3 ảnh, thay ảnh ô2 rồi reorder ô3 lên đầu bằng handle hiện có",
+      "expected": "Chỉ ô2 đổi URL; reorder giữ ID và thứ tự [3,1,2], không swap nội dung nhầm",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "7bde3b454abe8755aaa7339a7521d9429e99fc44b0d494c07dd7837bc1d14726"
+    },
+    "LPB2-S06-TC014": {
+      "action": "Tên ảnh UUID 64 ký tự và tên tiếng Việt dài, xem Media card và Gallery cũ",
+      "expected": "Nhãn có thể đọc/rút gọn hợp lý, không ép ảnh nhỏ thành cột chữ hoặc tràn control",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0ebe3d444d5339c88d7e98698dcb82a806b268666d901bed5829d6829b966ffa"
+    },
+    "LPB2-S06-TC015": {
+      "action": "Thử VMEDIA-LIMIT ở Media, API image và Section background theo policy tương ứng",
+      "expected": "Áp limit của đúng endpoint/plan; lỗi không ghi dữ liệu; asset luôn ở tenant/page được phép",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ba161d4341b9521f20e10406eacc40707da57e6dbbf1d8d7689eb96acce65b11"
+    },
+    "LPB2-S07-TC001": {
+      "action": "Từng variant Header trong manifest, fixture mới: Đặt brand=LPB2 QA, logo test, hai menu link tới sA/fA; mở menu Mobile, thêm Row con, kiểm fixed header chuẩn và minHeight695; save/reload và preview/public test",
+      "expected": "Brand/menu/anchor đúng; header chuẩn fixed theo contract, header mở rộng có Row/height695 không che trang; menu Mobile đóng/mở dùng được",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d2d6a5e30b645b5b0df45af8fb1f2adbca5f8aa9202d2db013b08f5ac621e517"
+    },
+    "LPB2-S07-TC002": {
+      "action": "Từng variant Hero trong manifest, fixture mới: Đổi headline=T1, subheadline=T2, CTA tới fA, ảnh landscape; chỉnh ảnh/copy qua tree; save/reload và preview/public test",
+      "expected": "Text/CTA/ảnh đúng owner; ảnh+copy không co lệch trái; chỉnh field không kéo cả Hero; save/reload/preview đồng nhất",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "9cc2500b161636c0e7e1b57c1aa95deebf6624eb42a96db659f8e76124538aa0"
+    },
+    "LPB2-S07-TC003": {
+      "action": "Từng variant Benefits trong manifest, fixture mới: Tạo3 item A/B/C, sửa mô tả B, đổi icon rồi reorder C lên đầu; save/reload và preview/public test",
+      "expected": "Item order C/A/B và ID giữ nguyên; text/icon đúng item; count3, responsive không tràn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "dcdadb24561b805cf196e0260ec8493df52b0eb86645ba7d10a753ff85b9fa24"
+    },
+    "LPB2-S07-TC004": {
+      "action": "Từng variant Features trong manifest, fixture mới: Tạo3 card, sửa headline card2, thêm ảnh rồi resize nội dung/card bằng control hiện có; save/reload và preview/public test",
+      "expected": "Chỉ card2 đổi; ảnh và text không lấn cột; nội dung còn sau reload; native item tree trỏ đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6b190ed18f516591e54efeeecf2fa19671ffe2b67473579ad4024445a8737c67"
+    },
+    "LPB2-S07-TC005": {
+      "action": "Từng variant Product trong manifest, fixture mới: Đặt tên Sản phẩm QA, mô tả T2, ảnh portrait và link test qua các field đang có; save/reload và preview/public test",
+      "expected": "Card giữ đủ text/ảnh/link và tỷ lệ theo style; không tự tạo field/giá chưa nhập; chỉnh native không sai owner",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "137f62e4dcd1989a46640c82f5ef068068b515233548a93f0c7c546d75d95cb2"
+    },
+    "LPB2-S07-TC006": {
+      "action": "Từng variant Pricing trong manifest, fixture mới: Plan tên Gói QA, price=1.234.000đ, period=tháng,3 feature, CTA tới fA; duplicate plan; save/reload và preview/public test",
+      "expected": "Format và text do người dùng nhập được giữ; CTA đúng target; plan duplicate có ID mới và nội dung đủ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "e8b7cbca9716c8603e6770e36a7708e53e8013ef7283ee2a6e4e5660977b92cb"
+    },
+    "LPB2-S07-TC007": {
+      "action": "Từng variant Testimonials trong manifest, fixture mới: Quote=Phản hồi kiểm thử, author=Người thử QA, role=Nhóm QA; thêm2 quote và ảnh fixture; save/reload và preview/public test",
+      "expected": "Đúng quote/author/avatar, không tự thay bằng số liệu/chứng thực khác;3 item render đúng trên mobile",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d637e1d2e57f2b964cf7c5ea6ff3616578398ac55ca9e401881786d95ca38f7d"
+    },
+    "LPB2-S07-TC008": {
+      "action": "Từng variant Gallery trong manifest, fixture mới: Tạo3 ảnh landscape/square/portrait có alt; sửa ảnh2 rồi reorder ảnh3; save/reload và preview/public test",
+      "expected": "Ảnh/ID/thứ tự đúng; không tên UUID ép cột quá hẹp; Gallery cũ và image composition giữ style riêng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "869b5c6fbcd9ca4817c9a8cadc5cae0334c8a8be259b529bd83c4a172a393e1f"
+    },
+    "LPB2-S07-TC009": {
+      "action": "Từng variant Video trong manifest, fixture mới: Dùng URL embed video hợp lệ qua stub, rồi URL rỗng/sai ở fixture khác; resize khung; save/reload và preview/public test",
+      "expected": "Video responsive và có fallback hợp lệ; iframe/video không chạy trong editor ngoài contract; không autoplay audio ngoài ý định; sai URL không crash",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "8206308a2c02199d93c6c7a29da7a0879970dc50fe9cbacf14202048bb31a53f"
+    },
+    "LPB2-S07-TC010": {
+      "action": "Từng variant Process trong manifest, fixture mới: Tạo3 bước Một/Hai/Ba; reorder Ba lên đầu, đổi mô tả bước Hai; save/reload và preview/public test",
+      "expected": "Đúng3 bước, đánh số/thứ tự cập nhật nhất quán, ID/nội dung không hoán đổi; save/reload đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d6b97f763b77a3c3edbd93c235678698ee15767aa8d47bceba04d41769cbcb83"
+    },
+    "LPB2-S07-TC011": {
+      "action": "Từng variant Speaker trong manifest, fixture mới: Nhập tên Người thử LPB2, role Nhóm QA, bio Thông tin kiểm thử; iteration khác giữ placeholder mặc định; save/reload và preview/public test",
+      "expected": "Nội dung QA hợp lệ hiện đúng; placeholder có thể thấy trong editor/preview theo contract nhưng bị lọc trên public, không lộ tên mẫu giả",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "17ecb26e3cc0ed71e05b87b12ab82ee655d08405fe78cde02817be6c8a5a651f"
+    },
+    "LPB2-S07-TC012": {
+      "action": "Từng variant Guarantee trong manifest, fixture mới: Sửa headline=Cam kết QA, body=T2, CTA label=Liên hệ QA và anchor fA; save/reload và preview/public test",
+      "expected": "Giữ đầy đủ headline/body/CTA sau edit/save/render; không xóa hoặc nhân bản block do sửa inline",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d2cd0a215b67ce8e74f173be47ef8b5458b6c73d13b7cad298b70ae0cfb48af4"
+    },
+    "LPB2-S07-TC013": {
+      "action": "Từng variant FAQ trong manifest, fixture mới: Tạo3 question/answer, sửa câu2, mở/đóng bằng click rồi bàn phím; save/reload và preview/public test",
+      "expected": "Đúng nội dung/thứ tự3 mục; disclosure hoạt động trong preview/public; editor chọn/sửa không kích hoạt kéo nhầm",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "31229f4b4cfd6e11d7d500cf45d98fd758e22be7a6c46449b03bc12d0dc349c8"
+    },
+    "LPB2-S07-TC014": {
+      "action": "Từng variant LeadForm trong manifest, fixture mới: Dùng FFORM, sửa label submit=Gửi QA; thêm các fieldType hiện có và đổi theme; save/reload và preview/public test",
+      "expected": "Schema/field IDs/name/required/options/theme giữ sau save; editor không tạo lead thật; submit kiểm riêng S15",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "14006e1d5ad583e423bf3c95424dcc5384d54800017a21a3e2d6274a99c9a19b"
+    },
+    "LPB2-S07-TC015": {
+      "action": "Từng variant CTA trong manifest, fixture mới: Đổi label=Nhận tư vấn, url=#lead-form; thử CTA độc lập và Button chèn trong Column; save/reload và preview/public test",
+      "expected": "Text/link đúng; CTA độc lập compact theo style, Section chứa child giữ fullwidth; edit click không điều hướng khỏi Builder",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b5a0b586e3ecced53f8f688c3bee2175ef32255418b542046aa32c49688c7475"
+    },
+    "LPB2-S07-TC016": {
+      "action": "Từng variant Footer trong manifest, fixture mới: Đặt brand=LPB2 QA, body=T2, contact/link test; xem cuối trang dài trên Mobile; save/reload và preview/public test",
+      "expected": "Footer đủ text/link, không bị reserveHeight hoặc fixed CTA che; không editor chrome trong public",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d5e8270ee838f5425604678d319ab4c2776534dff40710952b01c9a213e51892"
+    },
+    "LPB2-S07-TC017": {
+      "action": "Từng variant Countdown trong manifest, fixture mới: Freeze clock2030, endsAt+10s rồi hết hạn; thử4 expireBehavior và các style hiện có; save/reload và preview/public test",
+      "expected": "Đếm đúng mốc/timezone; zero/hide/message/cta đúng cấu hình, không negative/NaN; URL hết hạn trỏ stub đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "029d13707336a8197f1d6787cf9a5425b4919d2ad98ca81f67a3e2c0801b285a"
+    },
+    "LPB2-S08-TC001": {
+      "action": "Kéo đáy sA tăng 600→800px rồi giảm 500 px; kiểm sau idle và reload",
+      "expected": "Chiều cao theo thao tác trong giới hạn nội dung hợp lệ; không snap về800 hoặc kéo giãn nội dung khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f1324a5c3726973a9adf6e5e9946a8b7d28c79e57ae4bdfaca4d0acc996efb13"
+    },
+    "LPB2-S08-TC002": {
+      "action": "Thêm Text dài vào cột cháu rồi dùng Fit theo nội dung hiện có",
+      "expected": "Section bao trọn nội dung, không giữ khoảng trống khổng lồ hoặc cắt Row con; không đổi font/span",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "21921685ec1d2b0c66d35915738bcb9262844ccb016abc8a6ac3884e5fbd0fd8"
+    },
+    "LPB2-S08-TC003": {
+      "action": "Đặt top/right/bottom/left=0/8/24/48 rồi reset từng control đang có",
+      "expected": "Đúng các phía và đơn vị;0 không thành default; child không tràn khung",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "498479478c2fc85c03cdabcb4800f1faaeae78b0c7e605e0a3b2da7888c24b13"
+    },
+    "LPB2-S08-TC004": {
+      "action": "Từng kiểu nền hiện có; dùng color#123456, gradient2stop, image fixture và video stub",
+      "expected": "Chỉ lớp nền thay đổi; nội dung đủ tương phản và vẫn chọn/sửa; source media đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "61734f4edaf104a99823ebead8a985c87dc64479456e7b3ace6f53f1023d2282"
+    },
+    "LPB2-S08-TC005": {
+      "action": "Đặt opacity nền30% rồi0% với text tA",
+      "expected": "Nền đổi opacity tương ứng; chữ/CTA opacity giữ nguyên;0 được giữ qua save",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "4f42f8dd9317d1a5b5ddd9140bb9fb21abb504210d5e8464133765ffa83bd16a"
+    },
+    "LPB2-S08-TC006": {
+      "action": "Chọn khung chuẩn/tràn viền, center/top-right và repeat theo control",
+      "expected": "Ảnh nền bám đúng vùng, child flow không bị đổi width/parent; lựa chọn giữ sau reload",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "7314cf86595d8d1e4c7353587f53665a995a0f2f6de731fb13ad00d73e040f33"
+    },
+    "LPB2-S08-TC007": {
+      "action": "Đặt border2px dashed#123456, radius 4 góc 0/8/16/24 và shadow hiện có",
+      "expected": "Viền/góc/bóng đúng Section, toggle off không xóa nội dung hoặc style khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "dbc38d8522175b353ae783398d09bfead294f6c1d7112ada5ff4857ab746fd67"
+    },
+    "LPB2-S08-TC008": {
+      "action": "Đổi gapX0/24, gapY0/16; normal/divided/dashed/shadow",
+      "expected": "Hình học theo O-G; style cột theo Row hiện có, không áp nhầm Section khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "1d4e93656ac838604a6aa292af2371b7914921b6e0fe1ce58eb03adfdac031e9"
+    },
+    "LPB2-S08-TC009": {
+      "action": "Đổi widthMode container→full→custom maxWidth900px",
+      "expected": "Container trong safe frame; full theo lựa chọn; custom900 đúng khi cha đủ rộng; không double-gutter",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "48a7955a9a038fb54ede0ad4720855b43b4323f17705a56633cf5407c64b450e"
+    },
+    "LPB2-S08-TC010": {
+      "action": "Chọn cN1L, padding0/8/24/48, align center và vAlign end",
+      "expected": "Chỉ Column đích đổi; Row con tính trên content width mới; anh em và text khác giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "71b02392fd80ee8e7f6f628a21abb78bf5683d71c448639c5628cb652ee2aac2"
+    },
+    "LPB2-S08-TC011": {
+      "action": "Đặt cN1L bg=color#123456 rồi gradient và radius16",
+      "expected": "Nền/góc đúng Column, không giả lập bằng block riêng hoặc ghi lên Row cha",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "dd4e9715d63e9f9999054aeede3f6271a2786af554d61460429c4f314cd22e4c"
+    },
+    "LPB2-S08-TC012": {
+      "action": "Mỗi cấp riêng ẩn Desktop/Tablet/Mobile theo control đang có",
+      "expected": "Chỉ viewport chọn bị ẩn; node trong tree phản ánh trạng thái thật, editor vẫn có đường tìm/sửa",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b5199da5e19c41575a29c3b71cacca671f859821a517e888b94fe184ec4a240a"
+    },
+    "LPB2-S08-TC013": {
+      "action": "Đặt Section id=qa-section-a và class=qa-highlight, CTA tới #qa-section-a",
+      "expected": "Giữ giá trị hợp lệ sau save; anchor đến đúng Section; không đổi block.id hoặc form reference",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a2e2a960a61a8f6ab596c4a4dbc2fb1d5196d74c173c8cb27ade0190730dda43"
+    },
+    "LPB2-S08-TC014": {
+      "action": "Lặp VMOTION11, duration150/1200 delay0/400; bật reduced-motion ở iteration riêng",
+      "expected": "Hiệu ứng đúng target, không che nội dung vĩnh viễn; chế độ giảm chuyển động theo runtime contract; giá trị sanitize không vượt giới hạn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "9212b36f4ad65d573d87a7818f547c23d0cde8009775f7a532cf5fd8d5d8fffa"
+    },
+    "LPB2-S08-TC015": {
+      "action": "Đổi themeTokens font/màu/radius rồi giữ tA có override#123456",
+      "expected": "Phần kế thừa cập nhật; tA giữ override rõ ràng; page/SEO/form IDs không đổi",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "7e51d00204ae1b4d0a9df776eecbbf7ec8031412da11f671513304384ac7c9ad"
+    },
+    "LPB2-S08-TC016": {
+      "action": "Đặt opacity toàn Element tA=50% rồi100%; riêng opacity nền Section30%",
+      "expected": "Opacity Element đúng tA và khôi phục100%; opacity nền chỉ ảnh hưởng lớp nền; tB không đổi, DOM live không stale sau reload",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "15c120fd0c076584ade65fa4002740dfdf295d2f640560569b2ac09a0ca29735"
+    },
+    "LPB2-S08-TC017": {
+      "action": "Đặt class qa-highlight và CSS border:2px solid #123456 cho tA; trong450ms chuyển tB và nhập CSS khác, blur, Save rồi reload",
+      "expected": "CSS/class gắn đúng target đã chỉnh; debounce/blur không ghi nhầm tA/tB; scope không ảnh hưởng shell/Section khác, không eval JS",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "41ada90791b13257417ce9d75afcf8ee6fe2592dffe41deb81d3360463621fa6"
+    },
+    "LPB2-S09-TC001": {
+      "action": "Desktop→Tablet→Mobile→Desktop10 vòng không edit",
+      "expected": "Nội dung/style/revision S0 giữ nguyên; không autosave chỉ vì switch",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0b66816904380c4f0a467fc20cc96a07cdfdd5288b638728d88e1365d4016ea0"
+    },
+    "LPB2-S09-TC002": {
+      "action": "Đo cùng spec tại effective767/768/1023/1024px",
+      "expected": "Chuyển layout đúng biên 767 và 1023 theo O-R, không lấy ngưỡng shell1280 làm layout",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "213945bc0865e4f697e3976c128bcd1ed6daa256062385dbe7f7c23821e1b7b5"
+    },
+    "LPB2-S09-TC003": {
+      "action": "FNEST không override Mobile, chọn Mobile390px",
+      "expected": "Các Row root/con/cháu theo default mobile12/12, không tràn; cấu trúc/ID giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0a7ff1501c2ea2a429291b9638ff6e84c61bdb3a61e6af6aa1cdb443c1083d0e"
+    },
+    "LPB2-S09-TC004": {
+      "action": "Cột thử đặt Desktop6, Tablet4, Mobile12 rồi đổi thiết bị",
+      "expected": "Từng mode hiện đúng span; edit Mobile không ghi đè Desktop/Tablet",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d3c522091e45fecc56056ebf762ce0cc9497ffb9bc3b7b0f93cc43e2b1f2128e"
+    },
+    "LPB2-S09-TC005": {
+      "action": "Đặt Mobile6 rồi bấm reset về kế thừa/default hiện có",
+      "expected": "Xóa spanMobile, không sao chép Desktop vào mọi bucket; render theo default mobile contract",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "84b74f2aa306fe6e4ccc13da7a6f78001cb2d343ea3605d38849b026dc3e0f6c"
+    },
+    "LPB2-S09-TC006": {
+      "action": "Base padding top24 left16;Tablet top8;Mobile bottom0; nền transparent/hiddenfalse theo control",
+      "expected": "Mobile top8, left16, bottom0;0/false/transparent không bị fallback sang base sai",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b48db2d4096283ddc33fb77946d0d051cd92c4cf1a940c81fa8d24095357bbec"
+    },
+    "LPB2-S09-TC007": {
+      "action": "Đặt Column padding riêng Desktop/Tablet/Mobile rồi reset Mobile",
+      "expected": "Chỉ override Mobile mất; các bucket khác còn; computed Mobile kế thừa đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "2a2b3930e2b38795ce55af80e84c4b4442e064b3880bc5eb2c83d0fe068543a0"
+    },
+    "LPB2-S09-TC008": {
+      "action": "Đặt cA2 lên trước trên Mobile bằng control hiện có; quay Desktop",
+      "expected": "Mobile thứ tự thị giác B, A;Desktop A, B; ID/field/focus không mất; ghi nhận thứ tự DOM và focus để đánh giá UX",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "bb4f139caac955a85b1f0a70216671b1721e8b81afcc7518078478c0f4fc26b1"
+    },
+    "LPB2-S09-TC009": {
+      "action": "Ẩn cA2 chỉ Mobile, lưu rồi mở Desktop",
+      "expected": "Mobile không render phần bị ẩn theo contract;Desktop còn tB; metadata không bị xóa",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "1abf1f4ae65d5d3cc5e42d8969d8ee4ee314d8a69bd23d9e773ba73544a3ca7a"
+    },
+    "LPB2-S09-TC010": {
+      "action": "Dùng ENV-DB publish fixture, so Desktop1200/Tablet768/Mobile390 giữa3 chế độ",
+      "expected": "Nội dung/style/geometry tương đương trong sai số; chỉ editor chrome bị bỏ khỏi preview/public",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "4b5e6eb4b9696f43afa8ab73c2a6f11a3dd63ad5093dac9a71feb57e306567b8"
+    },
+    "LPB2-S09-TC011": {
+      "action": "Đo root và Row con2 cấp tại Desktop; thêm ảnh/Form vào cột cháu",
+      "expected": "Mọi Row trong safe content frame; padding không cộng hai lần; ảnh/Form không vượt cột",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f4d22be109343c18b0ea565def2800f3216719bf438c16c3f31377f0b1d8355c"
+    },
+    "LPB2-S09-TC012": {
+      "action": "Header chứa Form/Gallery trong Row và Benefits chứa Button con",
+      "expected": "Section chiếm 100%canvas theo mode; không bị button-shell w-fit làm co trái",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c518971be3929db28aa07b945d813e050e1f732f2106d682c763edea868a2be3"
+    },
+    "LPB2-S09-TC013": {
+      "action": "CTA Button độc lập cấp trang theo composition hiện có, rồi Section có child",
+      "expected": "Button compact đúng thiết kế; thay đổi fullwidth Section không ép Button chiếm toàn canvas",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f072bef91b5bbf01c1780e69057daa5568db55424548cf45358ef14abb7da8ca"
+    },
+    "LPB2-S09-TC014": {
+      "action": "Từng rendererfamily, header chuẩn và header minHeight695 có child, scroll Desktop/Mobile",
+      "expected": "Header chuẩn theo fixed contract; header mở rộng không che phần còn lại; menuMobile dùng được",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b8381314afe8fd9a4d682096e8940fc46af9cdff294bfa1efe3ac423d9508ebb"
+    },
+    "LPB2-S10-TC001": {
+      "action": "Shift-click hai text free cùng owner rồi click thường một text",
+      "expected": "Multi-select đúng2, primary đúng; click thường trở1; không chọn ancestor dư",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "687505f6f09b269c767d57595a88f9794922d53dc3b63f0bd124841ab7b1d459"
+    },
+    "LPB2-S10-TC002": {
+      "action": "Chọn2 text cùng box→Group→Ungroup",
+      "expected": "Group metadata đúng members/owner; ungroup chỉ bỏ nhóm; text/style/layout/ID giữ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "e8df571f648b18b3d7f1685260efd00bc2c5e2347252bdd0015edb8869da28fc"
+    },
+    "LPB2-S10-TC003": {
+      "action": "Chọn Element ở 2 Section/2box không tương thích rồi mở menu Group",
+      "expected": "Tùy chọn bị chặn hoặc thông báo; không tạo group có owner sai",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "dcceb74d3ceacb68852e589091ab3daad8a25a7b213940a61690330999f03498"
+    },
+    "LPB2-S10-TC004": {
+      "action": "Group2 text rồi drag dx120, dy60",
+      "expected": "Cả2 dịch đúng vector theo scale; khoảng cách tương đối giữ; một Undo khôi phục cả2",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "9a7bfd1f3c86a6754e93bda1baac6a21cdb08cf48b8e57e6a4fdda3715f13f42"
+    },
+    "LPB2-S10-TC005": {
+      "action": "Tạo selection có tDeep trong nhánh cN1R locked, thử Group/Move/Align/Delete/Paste style",
+      "expected": "Mọi mutation tác động tDeep bị chặn; không chỉ guard block.locked; phần không khóa không bị sửa ngoài hợp đồng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "4faf55f39b1c4ced49ec20197c67c54f71ab04ce4519f4281320b40af6f0fc3c"
+    },
+    "LPB2-S10-TC006": {
+      "action": "Copy2 Element hỗ trợ qua menu rồi Paste cùng box",
+      "expected": "Có 2 bản mới ID khác, style/nội dung đúng, reference hợp lệ; bản gốc còn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "86454273ffe7f83d069e52230eff31bfd2e52f9896c8f1163127948f7af412fe"
+    },
+    "LPB2-S10-TC007": {
+      "action": "Copy bundle tại boxA rồi Paste vào context/owner khác không hỗ trợ",
+      "expected": "Chặn rõ hoặc dùng luồng hợp lệ đãcó; không dính owner A hay orphan",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "420956e13b406c61e900e15d7415726fecae97079cdf39d6e5774de101f88836"
+    },
+    "LPB2-S10-TC008": {
+      "action": "Nhân bản sA chứa Row/cột/tA/bA/tB",
+      "expected": "Đủ subtree tương ứng, IDmới cho mỗi node; anchor/Form nội bộ remap, link ngoài giữ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "3ba494e0895822f5b76c0bff706bd1c4642c1a90a4f4a7a179b779c5a1dc7843"
+    },
+    "LPB2-S10-TC009": {
+      "action": "Copy style tA rồi Paste style tB bằng menu hiện có",
+      "expected": "Chỉ thuộc tính thiết kế tương thích đổi; text/ID/placement/link/Form không bị copy nhầm",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "5f1e622182d806c2b6c66136eca05d15b706b32227c12ff32d5417589efc2df4"
+    },
+    "LPB2-S10-TC010": {
+      "action": "Hai freeElement chồng nhau, lần lượt lên/xuống lớp bằng menu",
+      "expected": "Đúng thứ tự vẽ và hit target; không reorder rootSection hoặc phá flow",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "55c49f27cac44d2bc3d903a232436f950a596df739dee8fe21f3023d3945be50"
+    },
+    "LPB2-S10-TC011": {
+      "action": "Lock nhóm/Element hỗ trợ rồi thử drag/resize/delete/inline; Unlock qua menu",
+      "expected": "Lock chặn mọi mutation nêu trên; unlock khôi phục khả năng sửa; không mất selection/content",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b019fbb63b37271390fd2cf7a590bf80939ed6fe952448613b69a2e932be73d6"
+    },
+    "LPB2-S10-TC012": {
+      "action": "Ẩn tB rồi hiện lại qua cây/Inspector hiện có",
+      "expected": "ColumncA2 tồn tại; public ẩn đúng phần tử; hiện lại giữ text/ID",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0f67df1e8085f48044c2356eeef3da881b74e43001a26156be264205c5729e26"
+    },
+    "LPB2-S10-TC013": {
+      "action": "Chọn kicker/icon/text native rồi Delete; iteration riêng xóa Section",
+      "expected": "Nested chỉ hide/delete phần chọn theo contract; Sectiondelete mới xóa cả nhánh",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "310f5136fb5e6bde3ec3620897467daa45e893c8b2ea6be31f1d95d17eec07e5"
+    },
+    "LPB2-S10-TC014": {
+      "action": "Chọn tA, xóa nó bằng menu rồi nh ấn Delete một lần nữa",
+      "expected": "Không escalatesang sA do ref cũ; dữ liệu còn lại giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "11d7e2a12f2f29bc6b00e5332a1dabd8c48ce5f49f9c33c0ae284260f6920e10"
+    },
+    "LPB2-S10-TC015": {
+      "action": "Mở right-clickmenu tại 4 góc canvas trên 1366×768 và 390 px",
+      "expected": "Menu nằm trong viewport/scroll được, có focus/đóng được; không che toàn bộ đường quay lại",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "8eb70f3e46a811c1da533ded20119493ff6206fdef97e4ecff8e574841b29a95"
+    },
+    "LPB2-S10-TC016": {
+      "action": "Bôi đen từ trong text rồi copy/paste bằng thao tác text; sau đó dùng menuCopyElement",
+      "expected": "Copytext chỉ đổi text theo caret; menuCopyElement tạo bundle khi được chọn; hai luồng không tranh nhau",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "96318dedd5105f23874d06ba03c5cda1ae0b0776fc425327fc03b3c4a8d4880d"
+    },
+    "LPB2-S10-TC017": {
+      "action": "Text free280×90px scale100%: kéo rotate handle tới30 độ, nhập0 độ trong Inspector rồi Undo/Redo",
+      "expected": "Rotate commit đúng; không đổi font/content hoặc x/y ngoài pivot. Tại30 độ visual bounds≈287.5×217.9px khi transform-origin giữa, không có scale bổ sung",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "50cfcdbf61a103354da6c2b9a5851b490a93ff688e54856372ef969db357a5d6"
+    },
+    "LPB2-S10-TC018": {
+      "action": "Node absolute được hỗ trợ: nhập x240,y120,width320,height180,rotate30; xóa width/height/rotate tùy chọn, thử số ngoài bounds",
+      "expected": "Model/DOM nhất quán, không NaN/size âm; numeric clamp/validate theo absolute bounds source. Clear optional trả auto/undefined; không tự chuyển flow/mất nội dung",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b4c0ef9cd8c9883dac4367e3cd7aa74f8b36b728f2d01dcd3bc3f998e8406aad"
+    },
+    "LPB2-S10-TC019": {
+      "action": "Chọn2 Element cùng box; Align Left/Center/Right ở baseline riêng tại canvas scale50/100%",
+      "expected": "Cạnh trái/tâm/cạnh phải trùng union tương ứng trong sai số2px; y/content/ID/owner giữ nguyên; một Undo khôi phục",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "da4b032f6570e10eef591a59f57aa17d1c13234453de1716e5d6bfd7a7baae05"
+    },
+    "LPB2-S11-TC001": {
+      "action": "Thêm một Text vào cA2, bấm Undo rồi Redo",
+      "expected": "Undo trả đúng5 block/S0;Redo khôi phục đúng Text mới cùng ID/style/placement",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "e9d5a6d56317fc0a56160778dd1a30445ff0cd62ff81ecfa40c57694ea1ddced"
+    },
+    "LPB2-S11-TC002": {
+      "action": "Kéo r66 từ6/6→8/4 qua nhiều pointermove, Undo/Redo",
+      "expected": "Một Undo về6/6, một Redo về8/4; không cần Undo từng frame",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "033d489c39135a7f29230123a070f1b322bcbe560572868ba2fca1d6ba93dcc0"
+    },
+    "LPB2-S11-TC003": {
+      "action": "Kéo chiều cao500→800 trong2s rồi Undo",
+      "expected": "Chỉ 1 gesture mutation; Undo trả chiều cao500 và layout cũ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "533d16e7e404cdeeca5cf5fd1c02f693bf3646817e4557d663f456be0147aabf"
+    },
+    "LPB2-S11-TC004": {
+      "action": "Gõ QA mới chưa blur rồi Ctrl+Z, sau đó Redo",
+      "expected": "Không mất transaction cuối hoặc khôi phục nhầm field; text/spec/Inspector nhất quán",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "bff6f412a035cd1a8f25a52a4d7f05a6f51d5d59dc41d845c7ae525aeae8f1cc"
+    },
+    "LPB2-S11-TC005": {
+      "action": "Trong inputfont/text thay 2 giá trị rồi Ctrl+Z/Shift+Z/Ctrl+Y theo tổ hợp được hỗ trợ",
+      "expected": "Lịch sử Builder và canvas đồng bộ; không native undo input làm spec stale",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0acca2a5b411f71c1d14407f782ed1d7f7154ad54fc9eee6f30faeb7955d390f"
+    },
+    "LPB2-S11-TC006": {
+      "action": "Delete cN0R có2 Row con và 3 Element rồi Undo/Redo",
+      "expected": "Khôi phục/xóa đúng toàn subtree, ID/Form/anchor đầy đủ; không orphan",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0f77b87eda53350dcfad6341fa530452358157dfd3c8abc04a3039561af6e9d1"
+    },
+    "LPB2-S11-TC007": {
+      "action": "Duplicate sA hoặc rA rồi Undo/Redo",
+      "expected": "Clone không đổi ID qua Redo; chỉ bản clone bị xóa/khôi phục; không đổi bản gốc",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "5f081504a95a1ce9049261fa5ae5f026603c5766c4b2fefb04edc1a0aa21932c"
+    },
+    "LPB2-S11-TC008": {
+      "action": "Movegroup2 phần tử dx80dy40 rồi Undo",
+      "expected": "Cả2 về tọa độ cũ cùng lúc; group metadata và tương quan giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f6b0885f733590fc94740568ddf66cf6cc7b58a000e2b0d5159044c12eb5dfca"
+    },
+    "LPB2-S11-TC009": {
+      "action": "Bắt splitter rồi Escape; clickpreset hiện tại; blur input không đổi giá trị",
+      "expected": "Không thêm transaction làm mất Redo hoặc dirty nháp; S0 giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b66d642902bdbe54fb45aeb4d7325c1a2a922ff155d86f8300dd0c616dcdc520"
+    },
+    "LPB2-S11-TC010": {
+      "action": "Đổi tA=A1→A2, Undo vềA1, rồi đổi tB=B2 và bấm Redo",
+      "expected": "Không áp A2 cũ sau nhánh mới; tB=B2 và cấu trúc đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "3206e3f02943afd2b0245c655ca1ab5ffce3cc6c7b25b327b1852ed63a61a41e"
+    },
+    "LPB2-S11-TC011": {
+      "action": "NET2: edit tA rồi Undo trước ACK, đợi save queue xong và reload",
+      "expected": "Bản cuối trên server theo trạng thái sau Undo, ACK cũ không khôi phục edit đã Undo",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d7491ddd654b53364cdf31a8c9ca43becaf27ebfda3bbc32fea2f0ccea395f32"
+    },
+    "LPB2-S11-TC012": {
+      "action": "Publish snapshotP, editdraftD rồi Undo",
+      "expected": "Undo chỉ khôi phục draft; public vẫnP cho tới publish mới; version không bị xóa",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "63bd1aa2a97a6750a7bcafadb7a3dda1afaaee1ed4ed79eec75553fb1a3c8970"
+    },
+    "LPB2-S12-TC001": {
+      "action": "Sửa tA=T1 và padding Column, bấm Lưu, GET lại rồi reload",
+      "expected": "Mọi field/layout/ID tương ứng bản đã ACK; không chỉ lưu field cuối",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c796ceab5c66b7b5f7eea70b544c95169382ca808047f7eff710fcdfc3391240"
+    },
+    "LPB2-S12-TC002": {
+      "action": "Gõ A1, A2, A3 cách 100ms, chờ queue idle",
+      "expected": "Bản cuối A3 được lưu, không treo Đang lưu hoặc responseA1 đèA3",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "aa10bc9bfe1beff08c55b8ae0e6ae9153974056e207201830de620b121da207d"
+    },
+    "LPB2-S12-TC003": {
+      "action": "Hai lần gửi đầu trả 500, giữ edit, sau đó cho retry hợp lệ",
+      "expected": "UI giữ dirty/nháp và thông báo lỗi thật; khi ACK hợp lệ mới báo đã lưu",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "8dd1cafcc25e037904e38d5663c2161ab951a2f7ca06f0a9430fa7997630db83"
+    },
+    "LPB2-S12-TC004": {
+      "action": "NET20 giữ response>20s, thêm edit khác rồi reconnect",
+      "expected": "Timeout thoát trạng thái bận, chưa báo đã lưu; dữ liệu chưa ACK còn để retry/recovery",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "fd8e6ba75c65ecf4ca55bce9dfedd0e0d0dcdecbaf56b2b4872e7237d4986d40"
+    },
+    "LPB2-S12-TC005": {
+      "action": "Server commit requestA nhưng proxy cắt ACK; retry trước khi gửi edit mới",
+      "expected": "Cùng requestId/body/revision được retry; server không tạo mutation/version trùng; UI nhận đúng receipt",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b14d42ca8870388f057857769feffcb0004e04f0df93ebc1d940270c13d8a202"
+    },
+    "LPB2-S12-TC006": {
+      "action": "Trong NET-ACKLOST nhập A2 khi requestA1 chưa rõ; sau đó trả ACK A1",
+      "expected": "RetryA1 byte-identical, sau ACK mới gửiA2 dựa base mới; cuối cùng A2 được giữ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "9753b6c15fd9483e72f2759c20771b155bbe7aeb2083b662625d5062c2af816f"
+    },
+    "LPB2-S12-TC007": {
+      "action": "Điều khiển proxy trả response cũ sau state mới hoặc ACK mới của tác vụ khác",
+      "expected": "Response không khớp requestId/revision không được coi là save thành công cho state hiện tại",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "05ee76d9aa4f787db028d03dacdc27b84dd270b75908b6630a17e5cbe51da87b"
+    },
+    "LPB2-S12-TC008": {
+      "action": "TabA vàB cùng loadrev10;A lưu A11, B gửi B11 dựa base 10",
+      "expected": "B bị rejected/STALE_REVISION, không tự bump đèA; UIB báo conflict; DB giữ A11",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "da63d6d57ec8330a4c899fa8a17415c4bf317e03d4e0e375977d77fc65020aa6"
+    },
+    "LPB2-S12-TC009": {
+      "action": "Stub hoặc API thật trả 200 với rejectedtrue, reasonSTALE_REVISION",
+      "expected": "Client pause autosave, không Đã lưu, không publish stale; nháp local còn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d021873a595afb5d85bf4b1f4e2a834e0d9782ddff080e51b247a18a0f5b8313"
+    },
+    "LPB2-S12-TC010": {
+      "action": "Sau conflictB, chọn Tải bản mới nhất, đợi GET thành công rồi editB12",
+      "expected": "Lấy đúng A11, reset receipt/base theo server; edit mới B12 lưu được; không tự discard trước GET thành công",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "16ba3078b1607fa0807e454903670bdffdd7ff3d189165ea3601654d28e73caa"
+    },
+    "LPB2-S12-TC011": {
+      "action": "ConflictB rồi GET latest500; sau đó retry GET thành công",
+      "expected": "Giữ conflict/nháp khi GET lỗi, không xóa local để rồi mất dữ liệu; recovery thành công có evidence",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ec54ffe7ab1fd275a0517afe08c5839c7332cc2dc7545174cc6e3f8f27dbba5e"
+    },
+    "LPB2-S12-TC012": {
+      "action": "Local base 10/client 11 nội dungLOCAL-11;server rev10; đóng/mở lại context giữ storage",
+      "expected": "Khôi phục local theo cơ chế hiện có, không mất edit; autosave tiếp từ base 10 hợp lệ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "586c665c9713ccacc95b4b639e36e980753ba8d5b9753c063ef51743e700738f"
+    },
+    "LPB2-S12-TC013": {
+      "action": "Serverrev11 nội dungLOCAL-11;local base 10/client 11 nội dung y hệt",
+      "expected": "Dùng server đã commit, không tạo conflict giả hoặc viết lặp không cần thiết",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "03b207ca2326b2acd7049fdc71b6f7f8a8c16fa54acee01cc02f348b2040c338"
+    },
+    "LPB2-S12-TC014": {
+      "action": "Serverrev11=SERVER-11, local base 10/client 12=LOCAL-12",
+      "expected": "Không tự overwrite; hiển thị lựa chọn recovery/conflict theo UI; phục hồi rõ ràng giữ snapshot server",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "541200d45f8cf1e7eeeec16f1963580e808381c07b3fd6ad00047c80252fcb8c"
+    },
+    "LPB2-S12-TC015": {
+      "action": "Local JSON lỗi, pageId khác, quota exceeded và private-mode từng iteration",
+      "expected": "Bỏ qua local không hợp lệ an toàn; server save còn hoạt động; không đưa nháp page khác vào page này",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f28516df40a44e6bafa84e20db41cb2f1d8191685b44269a4565864fba3bc5a5"
+    },
+    "LPB2-S12-TC016": {
+      "action": "Lưu FNEST có một cột cháu rỗng rồi hard reload",
+      "expected": "Toàn graph, emptyColumn và owner/reference giữ nguyên; không remap ID khi chỉ load",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f3163ef83827b9424daf7995c6a18c4bd845560119a51c937653c1d335f6a35c"
+    },
+    "LPB2-S12-TC017": {
+      "action": "Delay GETpage2s rồi gây lỗi tải, ghi request mutation; sau đó tải lại",
+      "expected": "Không autosave spec khởi tạo rỗng đè 5 block server; GET thành công mới cho edit đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "8ab4e6cb5110d7c3f1890646e8f92c4b38cd4e5b9468eb3f01b72c2ecf024c4f"
+    },
+    "LPB2-S12-TC018": {
+      "action": "Đang NET-OFF chỉnh LOCAL-11 rồi navigation/đóng mở theo browser hỗ trợ",
+      "expected": "Có cơ chế giữ nháp/cảnh báo hiện hành; lần mở lại nhận ra edit chưa ACK; không tuyên bố save nếu chưa có receipt",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0f09558a16d89ea37de1c12a7fe6e11be525e6384adecfcef3db08f30dd1e824"
+    },
+    "LPB2-S13-TC001": {
+      "action": "Lưu làm mẫu sA có rA và tA/bA/tB, rồi chèn lại từ Khối đã lưu ở fixture mới",
+      "expected": "Luồng công bố lưu Section phải giữ cả nội dung con/refs; nếu không hỗ trợ phải chặn và thông báo rõ trước success, không chèn mẫu thiếu con âm thầm",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a39dcab399fc5656d0d5e6bff512b3c4079babc7d0ada2fef86f8d4ae7632de1"
+    },
+    "LPB2-S13-TC002": {
+      "action": "Lưu nA có rN0/rN1/rN2 rồi dùng lại2 lần",
+      "expected": "Các bản dùng lại có đủ nội dung và cấu trúc nếu được hỗ trợ, ID mới không đụng nhau; không orphan hoặc ghi đè bản gốc",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d9a30b085c4301c5cf0d9bf608ad923d91576751af3b1ac6497b3d9b3567307c"
+    },
+    "LPB2-S13-TC003": {
+      "action": "Lưu tA có T1 và font24px rồi chèn asset vào cA2",
+      "expected": "Giữ nội dung/style được công bố hỗ trợ, đúng cột và ID mới; không lấy nhầm field cũ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "951da5e98a31533788fd5696c88095002e1612cf69a03718e7dad665d0374ebd"
+    },
+    "LPB2-S13-TC004": {
+      "action": "Trong storage test tạo40 entry hợp lệ rồi lưu entry41 theo UI",
+      "expected": "Danh sách giữ40 entry mới nhất theo contract hiện có; không sửa/xóa nội dung page; UI không crash",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "1920d3d8175954c061cab23c6f35266a2dede4c709e5c9da8f9e37e99b53dcb0"
+    },
+    "LPB2-S13-TC005": {
+      "action": "Cho JSON Khối đã lưu lỗi và quota exceeded rồi bấm Lưu làm mẫu",
+      "expected": "Thông báo thất bại/empty an toàn; không báo đã lưu giả hoặc phá bản nháp",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "189ad8f6cd3ff77ca647d09eb44c7b801313bebaf048703acca57777950c7bff"
+    },
+    "LPB2-S13-TC006": {
+      "action": "Lưu mẫu ở profileA, mở profileB không copy storage; quay lạiA",
+      "expected": "Không giả định đã đồng bộ cloud; A đọc được dữ liệu đã lưu khi storage còn; không lộ dữ liệu tenant qua import không được phép",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0956f2ec43b636c03219daeb5dd33b2dd52cddc6c99a0f03402bb1c3aaa9c758"
+    },
+    "LPB2-S13-TC007": {
+      "action": "Tạo page từ template có Row con/Form/CTA rồi duplicate page",
+      "expected": "ID/ref nội bộ được remap, liên kết Form/anchor đúng bản mới; template/page gốc không đổi",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "789718697dc40e1c3711bedfd818748a103d6bc4f1489e5032a1e4e27fba4b55"
+    },
+    "LPB2-S13-TC008": {
+      "action": "Mở edit session mẫu bằng admin; sửa text khi autosave delay2s rồi Lưu vào mẫu",
+      "expected": "Đợi draft ACK mới copy vào template; template draft mới, mẫu public chưa đổi nếu không chọn publish",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "baefa55bfff290852b715b65ef05776780ffa2203d2cfb42d87b0dde5f5426cf"
+    },
+    "LPB2-S13-TC009": {
+      "action": "Admin sửa và Lưu & xuất bản mẫu; user thường thử cùng endpoint",
+      "expected": "Admin cập nhật đúng mẫu; user không có quyền nhận 403 theo service, mẫu không đổi",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "32f89621d91f99815689dbcf2ff2cd290e29838b5ce97d89b669ab0dbee22121"
+    },
+    "LPB2-S13-TC010": {
+      "action": "Import pack manifest/template/assets có Row con bằng admin test",
+      "expected": "Đủ layout/content/assets, URL asset được ánh xạ đúng; không duplicate ID; không dùng file website",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "562023ba758352de71f01aac654810955ad40672b647fe994f9522d3f5568d2e"
+    },
+    "LPB2-S13-TC011": {
+      "action": "ZIP thiếu manifest/template, vượt 20MiB, unpacked40MiB, filecount40 hoặc asset8MiB ở từng iteration",
+      "expected": "Từ chối theo contract trước ghi thành công; không partial record/assets bỏ quên và không ảnh hưởng template khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "04924848d88567a7cd5ad7d2fd59822dc1585106202605b471d0f020781b28c6"
+    },
+    "LPB2-S13-TC012": {
+      "action": "Gửi một pack hợp lệ và một pack lỗi trong bulk hiện có",
+      "expected": "Kết quả từng file và tổng đúng; thành công/thất bại theo contract partial của API, không báo tất cả PASS; không đụng mẫu ngoài run",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "95219b2ffd4046786f5c675f923c8ed37ced19f9515538a38dc48db10eaf4259"
+    },
+    "LPB2-S13-TC013": {
+      "action": "Export template có Row con/Form/CTA rồi import lại trong tenant/template test riêng",
+      "expected": "Content/layout/assets và reference tương đương sau remap hợp lệ; export có manifest/template, HTML khi source có HTML",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "2d4a357b753381295754ba9706f739860a1acc524f06a83c6f72a3ee1601f552"
+    },
+    "LPB2-S13-TC014": {
+      "action": "Import-update mẫu đang có version, xem version cũ rồi Restore bằng admin",
+      "expected": "Version được xác định đúng; restore không mất assets tham chiếu; không sửa page đã tạo nếu contract là copy",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "34f2130590f44a892832435848f2b71e418fe70db03c7333cec671b2f6c9fe84"
+    },
+    "LPB2-S13-TC015": {
+      "action": "Import HTML2 Section có CSS màu riêng, mở Inspector và sửa text node thứ2",
+      "expected": "Nội dung được hỗ trợ sửa/lưu/render đúng; CSS trong phạm vi HTML, không đổi shell/toolbar/Section khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "00be516d9aeb63f87ff0f1947712103d4771e8b527f71be8f9c69fbf12bda839"
+    },
+    "LPB2-S13-TC016": {
+      "action": "Import file có script marker harmless và iframe test, đọc ghi chú import rồi preview/public",
+      "expected": "Script marker không chạy, thành phần cấm bị loại theo sanitizer, notes phản ánh giới hạn; không hứa JS tùy ý hoạt động",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0dc7433a9efd4f73f908865abe148db9c92920721aec9e5129b1cb43297c03e9"
+    },
+    "LPB2-S13-TC017": {
+      "action": "Chọn node text/ảnh ở SectionHTML2, sửa rồi Undo/save/reload",
+      "expected": "Chỉ SectionHTML2 đổi; htmlSource/htmlSections nhất quán; không observer ghi đè hoặc mất node khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6ff1aaebc134fb8d9d82ca528b514d846fc092790befa40ec6692e9c822723f8"
+    },
+    "LPB2-S13-TC018": {
+      "action": "HTML có41 section hoặc CSS>20000 ký tự, so với FROWS41 native",
+      "expected": "Import theo giới hạn HTML có notes/diagnostic phù hợp; native41 Row không bị cắt theo limit HTML; không coi hai đường dữ liệu giống nhau",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6282d0b0968e4f47229ad0b8d4e9a04c7c11f5bc92823f78bddcc9c26fcc1081"
+    },
+    "LPB2-S14-TC001": {
+      "action": "Đang sửa tA=DRAFT-11 chưa blur, bấm Publish path test",
+      "expected": "Inline flush và autosave ACK trước publish; public mới là DRAFT-11, không PUBLIC-10 hoặc nội dung trước caret",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a8361cfd146b258df32a5242222c33036791aba7af3e910e3af451785160bb13"
+    },
+    "LPB2-S14-TC002": {
+      "action": "NET2 autosaveA đang chạy, sửaB rồi bấm Publish",
+      "expected": "ĐợiA và flushB tới ACK rồi publish đúngB; không mở trang public cũ như thể mới",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "12914f06001449c338f8bb1e3fcebfd0943fb99c263e8e132499347f4b1f0abe"
+    },
+    "LPB2-S14-TC003": {
+      "action": "Autosave trả 500/timeout hoặc conflict rồi bấm Publish",
+      "expected": "Không gọi publish stale; thông báo hành động được; public cũ giữ PUBLIC-10",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b7b6e5d788d0df7f52ed062293256c5b987deefa564b761c675768d8e69c568f"
+    },
+    "LPB2-S14-TC004": {
+      "action": "Bấm Publish 2 lần nhanh khi endpoint delay2s",
+      "expected": "Một luồng xuất bản có kết quả rõ; không version/request trùng do UI busy bị bỏ qua",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "09119f582ba7747b06cec8416565662431b326d724170f3cd4400d184298bedf"
+    },
+    "LPB2-S14-TC005": {
+      "action": "Sửa/lưu tA=DRAFT-11, mở public ở context mới trước publish",
+      "expected": "Draft là DRAFT-11, public vẫn PUBLIC-10; public không đọc lẫn draftSpec",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6604ee170dccc8b5104f0d138c00d1e6b2b3807575bced002892071847fd2911"
+    },
+    "LPB2-S14-TC006": {
+      "action": "Bấm Xem live, chọn path, để publish hoàn tất; iteration khác block popup",
+      "expected": "Khi mở được đi đúng publicPath/URL và bản mới; popupblocked có thông tin/đường truy cập, không mất dữ liệu",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "92871c231e7bc0cbe0992d70648a09be5896b0298e4d1c5d4b947b98f7e6d5a6"
+    },
+    "LPB2-S14-TC007": {
+      "action": "Chọn path rồi iteration riêng chọn subdomainqa-lpb2 theo optionssandbox",
+      "expected": "Body publicationTarget đúng, label normalized đúng; URL trả về ứng với lựa chọn và tenant",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "83652e8cdc11b28a1e754da46b5d2ec9efad536afaeca77195dd0094cecd225c"
+    },
+    "LPB2-S14-TC008": {
+      "action": "Nhập qa-one rồi qa-two trong 350ms; trả response qa-one sau qa-two",
+      "expected": "Chỉ kết quả khớp label hiện tại được dùng; không enabled Publish dựa availability cũ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0b34b563d3b12d3ecff10a0448b796b14d7c53c9fb53f4aef7299548ff014347"
+    },
+    "LPB2-S14-TC009": {
+      "action": "Nhập 2 ký tự,64 ký tự, xn--qa, labelreserved và qa taken; sandbox race đã taken sauavailabilitytrue",
+      "expected": "Chặn hoặc báo lỗi theoAPI; không báo thành công hay đổi URL public cũ khi server từ chối",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "987f4accc8a2e86c77f48c9737bf328dd2248ad54e846e2619c71112d63ffb2a"
+    },
+    "LPB2-S14-TC010": {
+      "action": "Cho publish transaction thành công, cache revalidate thất bại rồi retry hợp lệ",
+      "expected": "UI nói đã publish nhưng cache chưa mới; retry không tạo versionpublish lặp hoặc sửa draft; public cuối cập nhật",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6472bf7544eca83d7e029d473c51869c744748668d60b84888927b1eff8f8925"
+    },
+    "LPB2-S14-TC011": {
+      "action": "Mở history version1/2, preview lần lượt rồi đóng",
+      "expected": "Đúng snapshot từng version; chỉ đọc, không mutation draft hoặc public; không mất selection/editorstate ngoài ý định",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "03349d4ee9529f9d3ce1cf26b832d0ab0843f9bdb9b038ec6e2041e07ad44d29"
+    },
+    "LPB2-S14-TC012": {
+      "action": "Khôi phục version1 qua xác nhận hiện có",
+      "expected": "Tạo guardversion chứa draft trước restore; revision tăng max(current, snapshot)+1; published/domain/status/tracking giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "fda346cb41f619390cbd2cc60349547cd71890843b01f4db4dd61938f583e67f"
+    },
+    "LPB2-S14-TC013": {
+      "action": "Tạo link preview 1 giờ trongsandbox, mở trước hạn rồi clock+2giờ",
+      "expected": "Trước hạn thấy draft/noindex; sau hạn bị từ chối theo contract; không phát sinh lead/analytics",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f6c89e8c6450dd61bd84ba67499addd82a8104b3c866ca94bca7ff28ebb25178"
+    },
+    "LPB2-S14-TC014": {
+      "action": "Tạo link, mở thành công, rồi Revoke và mởlại ở context mới",
+      "expected": "Link đãthu hồi không truy cập được; draft/public/history giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "de6f50eb0f26ce3bcebef8711ecb9910f6dd27eca9a84229f7e18fd72db780ee"
+    },
+    "LPB2-S14-TC015": {
+      "action": "Unpublish pagePublished trongENV-DB rồi vào Builder",
+      "expected": "Public không tiếp tục phục vụ như page Published; draft/nội dung/IDs còn để chỉnh; UIstatus đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "05e8242130d31353622eeb204b4e61859a0e179a55142f3e185c146e30d49247"
+    },
+    "LPB2-S14-TC016": {
+      "action": "Publish fixture có cột rỗng/free/group, mở context public mới",
+      "expected": "Không dấu+, handle, tree, outline editor; nội dung/flow/reserve/visibility đúng bố cục đã publish",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "caea4c9d31fe9ef03a0f02313b5f4e8f40281038d47b228203a03ed0a185f0a4"
+    },
+    "LPB2-S14-TC017": {
+      "action": "Đặt SEOtitle=LPB2 QA SEO, description=T1, canonicalexample.test, ogimagefixture, robotsfalse rồi publish",
+      "expected": "Head metadata theo cấu hình hỗ trợ, robotsnoindex; sửa draft chưa publish không đổi publicSEO ngoài contract",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "df4fae473293da3f372573f80b41343033bf663e49acfafa95e750c2bebc9377"
+    },
+    "LPB2-S14-TC018": {
+      "action": "Hai tenant có slug test giống nhau, requestqua path/scope/domain sandbox đãgán từng tenant",
+      "expected": "Nội dung và cachekey đúng tenant; domain/scope không trỏ nhầm page hoặc lộ draft",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "28d80bb7dc1fdd43f36aa2f869b5f52e50422665bc3656117ee54991dc472dbe"
+    },
+    "LPB2-S15-TC001": {
+      "action": "Từng text/email/tel/textarea/select/checkbox/radio, đặt label QA, requiredtrue và optionsA/B khi áp dụng",
+      "expected": "Đúng schema/fieldId/name/order; value và required render đúng; không bị đổi fieldType khi reload",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a60dba9530ce3723536d9865932f8fa3f60e5af69d50214f2b207498de74d659"
+    },
+    "LPB2-S15-TC002": {
+      "action": "Từng select/buttons/checkboxes/emoji/scale/stars trên field tương thích, chọn giá trịB",
+      "expected": "UI và giá trị submit tương ứng, keyboard/focus dùng được; không gửi nhãn hiển thị khác value ngoài contract",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0e79b8005cca718edb66b07d2ca6e04342a50e0ee9d1dd445e78645acf6a9e26"
+    },
+    "LPB2-S15-TC003": {
+      "action": "Public test: để trống name/phone rồi email=sai-email; submit từng bước",
+      "expected": "Báo đúng field, focus/lỗi dễ hiểu; không gửi lead khi clientvalidation chưa hợp lệ; text người dùng đã nhập còn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b15827c307cbc189c86d292cbbce0b9822818f27be3ac84023b218299db4b3d1"
+    },
+    "LPB2-S15-TC004": {
+      "action": "Publish FFORM, điền dữ liệu QA, UTMqa-source/qa-campaign rồi Submit",
+      "expected": "Đúng 1 lead tenantA với landingPageId/blockId/fieldvalues/source/UTM/device; kết quả thành công hiển thị khi server xác nhận",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "eb74725f7eb4ff7f23576ede455c998822ac7e7fc3e4788db4f22cd52022d536"
+    },
+    "LPB2-S15-TC005": {
+      "action": "Double-click Gửi khi response delay2s; lặp submit cùng contact trong12s theo policy",
+      "expected": "Client in-flight và server dedupe/rate limit ngăn duplicate; lỗi/trạng thái không khiến người dùng gửi lặp mù",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f96c003d80093387aa6a185a7391684988649c47ba533f95023251f6c49bb775"
+    },
+    "LPB2-S15-TC006": {
+      "action": "Trả 500,2xx bodyokfalse, body không JSON hoặc mất mạng ở từng iteration",
+      "expected": "Không hiện thành công giả; giữ dữ liệu form để thử lại; không gửi lại vô hạn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "57cd6ba32be84e860c792ffa8bc79c8241bbef5d72bc33f2392386ab4c333138"
+    },
+    "LPB2-S15-TC007": {
+      "action": "Chọn pipeline A/stageA rồi đổi sangpipelineB trongInspector",
+      "expected": "stageA được bỏ, chỉ chọn stage thuộc B; lưu/mởlại không chứa quan hệ sai",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ae2f981680eef7ab06a5dd5671198c924884a8d7064cdf321072b5650f1af0fc"
+    },
+    "LPB2-S15-TC008": {
+      "action": "Đặt ownerQA, tagqa-lpb2; iteration khác bỏ owner và autoAssign false; submit sandbox",
+      "expected": "Lead đúng owner/tags; autoAssignfalse không tựgán khi không chọn; không dùng owner tenant khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "5828fee6f7d61ab67844253608846ca1771e3b759abf3f39eca28c36903604ac"
+    },
+    "LPB2-S15-TC009": {
+      "action": "Move fA sangColumncon rồi Duplicate Section chứa Form/CTA và publish bản sao",
+      "expected": "CTA/Form target trong bản sao remap đúng; submit ghi đúng page/block, không form gốc",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ef2c2aaa24b0a9c1e9b9b20cbb60618e5be2bf4473470ef38872065d8cf62c2b"
+    },
+    "LPB2-S15-TC010": {
+      "action": "Trong DBtest gửi config pipeline/stage/owner thuộc tenantB trên pageA rồi submit theo luồng được phép",
+      "expected": "Không tạo/assignlead vào tenantB; validation hoặc fallback an toàn có evidence theo contract; không rò list CRM B",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a22c10fb09249e5535282877b03b55a8b2db6794fc72b8ccefa92fa39de79fcb"
+    },
+    "LPB2-S15-TC011": {
+      "action": "Webhook tới endpointtestdo run sởhữu, trả 200 rồi 500 ở iteration riêng",
+      "expected": "Lead đã commit không mất; báo/log webhook theo contract, không nhân đôi lead vì retry; secret không xuất public",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "7581dbaefb768daa91c2051790dbacaf178a86f53de9665e9d2eada755fbe505"
+    },
+    "LPB2-S15-TC012": {
+      "action": "Mở public test một lần, clickCTA một lần; sauđó draftpreview và submitpreview",
+      "expected": "Public ghiPAGE_VIEW/CTA_CLICK đúng scope;preview0analytics/lead/pixel side effect, có thông báo preview",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "9bd0b07ab87937851c73c93dc9799083759bfd2d6a0b7a59105d5e83ab3bb79d"
+    },
+    "LPB2-S15-TC013": {
+      "action": "Đặt webhookSecret và config quản trị rồi đọc publicJSON/HTML và console",
+      "expected": "Không lộ secret/quyền nội bộ không được công bố; form vẫn submit qua server đúng config",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "9d189d410058e896d8ac388b92647362b45d045f937e8857388f0128567ad0a7"
+    },
+    "LPB2-S15-TC014": {
+      "action": "Trên DBtest honeypot website filled, rồi test ngưỡng 8 lead/10 phút từng page với clock/Redis riêng",
+      "expected": "Honeypot trả skipped không tạo lead; rate limit đúng policy, không ảnh hưởng sentinel hay người dùng khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "07369acc9b2655296f11f55d7151a63e92a49b188b2963f6ad1045528b31a054"
+    },
+    "LPB2-S15-TC015": {
+      "action": "TrongInspector bật bot QA có knowledge ready, rồi iteration bot không knowledge/khác quyền",
+      "expected": "Config hợplệ giữ save/reload; cấu hình thiếu/khác quyền bị báo/chặn theo gate hiện có; không xóa nội dungpage",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ee6fd0c88629620e47da6ba99670c4b6b411dc345c2508dd38bd9be27482e732"
+    },
+    "LPB2-S15-TC016": {
+      "action": "Với provider stub, mở bot preview và public, gửi tinQA, thử contact ở hai mode và lỗi 500",
+      "expected": "Phiên preview/pub tách scope; preview không create lead; public xử lý receipt đúng, lỗi có thể retry không lộ secret",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "035b39fab33b3be94547b598af05f7b18d2ffd9571b5509a5af582207af294a6"
+    },
+    "LPB2-S16-TC001": {
+      "action": "Request ba gợiý A-QA/B-QA/C-QA cho tA, chọnB rồi Apply",
+      "expected": "Chỉ field tA đổiB-QA; chưa Apply không mutation; một Undo trả text cũ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "43568d7936a5ccb07b84d6f3720ea923355398344b7cce002ef0ff9177cc43ad"
+    },
+    "LPB2-S16-TC002": {
+      "action": "Delay2s, gõtA=MANUAL trước response rồi chọn Apply",
+      "expected": "Đánh dấu stale/cảnh báo theo UI hiện có, không âm thầm đè MANUAL; quyết định Apply rõ ràng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "17b70f37b3cf3e5cb250406d114369a28c76f414c32c8a8343aa456dc242a230"
+    },
+    "LPB2-S16-TC003": {
+      "action": "Request tA rồi chuyển chọn tB trước response, hoặc request mới thay request cũ",
+      "expected": "Response cũ không ghi tB/field khác; chỉ request còn hiệu lực được áp dụng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f23ac915daaee26e56adb663fe0804d66ed227d6b7d1be5d1d7a83f74625131c"
+    },
+    "LPB2-S16-TC004": {
+      "action": "Providerstub timeout/429/500 và credit test không đủ, thử request",
+      "expected": "Thông báo cóthể hiểu/retry, nút th ô i busy; không đổi draft hoặc charge trùng do callback",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "7ad76bb35f2ee4906effb519564f7885e56e1c1ef22c41a71d4081a5fbd1f95c"
+    },
+    "LPB2-S16-TC005": {
+      "action": "Mở AI, requestdelay2s, double-clickGenerate rồi đóng trước response",
+      "expected": "Không apply tự động/sai context; busyguard ngăn yêu cầu lặp ngoài contract; counters và chi phí test được ghi",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ffc4a7fdacb3650eb3cef3f2db1b37ecaf5e24e4cbe67d1cdd3df724d808aa77"
+    },
+    "LPB2-S16-TC006": {
+      "action": "Tạo proposal cho fixtureFNEST, chọn 2 slot text/SEO và Apply",
+      "expected": "Chỉ slot chọn đổi;Row/Column/ElementID/Form/media giữ trừ đề xuất ảnh được chọn;1Undo khôi phục",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6a3d4c9a65377c68e4dee27e7d30f743085d99e4adc309edc7b03d4e06e19a91"
+    },
+    "LPB2-S16-TC007": {
+      "action": "Tạo proposal, sauđó sửa thủ công 1 slot trước Apply và giữ 1 slot không đổi",
+      "expected": "Slot stale được báo conflict/xác nhận theo contract, không đè im lặng; slot hợp lệ áp dụng đúng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b06cdfbaea09683ed73e6c7202ff0fe2a0135e4a7fc55615a930fb7ed2a1a547"
+    },
+    "LPB2-S16-TC008": {
+      "action": "Chọn imageIds tenantA trongdialog; iteration gửi id B hoặc asset đã xóa",
+      "expected": "Không dùng ảnh trái tenant/không tồn tại; lỗi không xóa ảnh hiện có; preview/apply khớp selection",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "33cb49405296e9d10b17c15fbb37a1117c65ff649e4171bb9e827eca4893e262"
+    },
+    "LPB2-S16-TC009": {
+      "action": "Dùng HTTPstub thuộc run trả nội dung hợp lệ,404 và timeout; Generate từ brief QA",
+      "expected": "Thông tin nguồn/ảnh được giải thích, fallback dùng brief không bịa đã đọc thành công; không đổi layout khi chỉ đọc",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "5f457c08ef420d1b0d1d27d397698bbf3ba556e9371052de101f37549084ae8a"
+    },
+    "LPB2-S16-TC010": {
+      "action": "Chạy Doctor với stub findings rồi chỉ xem/đóng",
+      "expected": "Không apply patch khi chưa chọn Apply;spec/revision/history giữS0",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "de47337abc897ed523442c77414ef6f3f1db7e5a19fde456006429b9c83eda36"
+    },
+    "LPB2-S16-TC011": {
+      "action": "Chọn patch được UI hỗ trợ, từ báo cáo baseline, Apply rồi Undo",
+      "expected": "Chỉ field/patch được chọn thay đổi, không đổi Form/tenant/ID;Undo trả bản trước Apply",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "2f6c2ce0cb34973139aa50ceb4226bee48c4ef4c4931e164cde116149f0b9c5a"
+    },
+    "LPB2-S16-TC012": {
+      "action": "Chạy Doctor ở revision 10; sửa draft thành revision 11 rồi Apply findings cũ qua luồng hiện có",
+      "expected": "Không đè nháp mới; báo conflict/retry/review theo contract, không loop request vô hạn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "8593d211124334a5991c12fc9597c8830822d7424edd4f9cb2391e4158511a1a"
+    },
+    "LPB2-S17-TC001": {
+      "action": "Từng Title/Paragraph/List/Button/Group/Box/Form/Media/Block/Section/Paste/Duplicate; thêm1 ở79 rồi thử81 ở80",
+      "expected": "Lần hợp lệ đến80 giữ toàn bộ ID cũ; vượt 80 từ chối atomic, không slice mất nội dung phía cuối",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c0682d915afbf0ecd64734d5885820ee5af17f31ebf4f853dd1c4ea8972d4484"
+    },
+    "LPB2-S17-TC002": {
+      "action": "Ở79 thử duplicate/import/paste bundle có2 hoặc 3 block",
+      "expected": "Từ chối toàn transaction, vẫn79; không chèn một phần hoặc cắt block cũ để đủ80",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "4956f840087add386cae50790a15a107ff3213d547bcc827509123fc476d825d"
+    },
+    "LPB2-S17-TC003": {
+      "action": "Raw draft chứa duplicate block ID, Row ID, Column ID; iteration trùng sau sanitize",
+      "expected": "INVALID_LAYOUT_SPEC/validation rõ trước ghi; không đổi ID âm thầm làm sai reference",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "0e19f7893e420c8383014ab8f6644e3f9ade5c976bd84a76b1740fd2ba5c9eb8"
+    },
+    "LPB2-S17-TC004": {
+      "action": "Unit/HTTP thử Row ID40/41, Column ID60/61 và ký tự không hợp lệ",
+      "expected": "Trong biên hợp lệ và refs đúng được giữ; vượt biên bị validation từ chối trước ghi, không tạo collision bằng truncate",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "5abf3f7eefd64a07db2bfe09814aae272ee96c4d8160830daf55f2d0ceea6589"
+    },
+    "LPB2-S17-TC005": {
+      "action": "Gửi sectionId, rowId, colId thiếu hoặc thuộc Section khác với fixture hợp lệ giữ ở server",
+      "expected": "Không chấp nhận orphan/cross-owner; bản gốc giữ nguyên và có lỗi định vị field",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "59665748a10a71cb9bd6fec277cc71752894a2ad63704358b573e1ce87497e2c"
+    },
+    "LPB2-S17-TC006": {
+      "action": "Unitfixture parentColId tạo vòng2/3 Row; thử load/API theo lớp phù hợp",
+      "expected": "API từ chối graph lỗi; renderer có guard không stackoverflow/treo nếu fixture lỗi lọt tới UI",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d9ec1ef6656b3b70524bdd65b7d2b205a64fecaa9ef698db908117ee34dfd8c1"
+    },
+    "LPB2-S17-TC007": {
+      "action": "POST autosave draftSpec={} trên page có 5 block, và payload thiếu draftSpec",
+      "expected": "400DRAFT_SPEC_INCOMPLETE hoặc DTOvalidation tương ứng;5 block cũ còn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "35fb84d46b09868ef22cd00404a46b4500f68fc936d5d63628d04053725b799a"
+    },
+    "LPB2-S17-TC008": {
+      "action": "GET/UPDATE/AUTOSAVE/PUBLISH/VERSION/MEDIA không có session trong ENV-DB",
+      "expected": "401 từ auth guard; không dữ liệu hoặc mutation được thực hiện",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "db7bf8a36adab03521bf805197eaf83b574272ef94dca9271bf701db4e17ec47"
+    },
+    "LPB2-S17-TC009": {
+      "action": "UserB gọi pageA qua các route Builder với ID thật của A trong DBtest",
+      "expected": "404 theo assertPage/owner contract, không lộ spec/media/history hoặc ghi vàoA",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "212e8076516cdbda9ecf7027cb097c45e8632b7dc3181c0670b0609a8047bb28"
+    },
+    "LPB2-S17-TC010": {
+      "action": "User thiếu quyền sửa thử mutation; user thường thử upload/publish/restore template hệ thống",
+      "expected": "Bị từ chối theo guard/service; admin hợp lệ vẫn làm được trên fixtures của run",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "aeaa8a32cdb6ef1c547129b812e458a7d10331a96e0d7bbd17f410b424c6a8a6"
+    },
+    "LPB2-S17-TC011": {
+      "action": "Mở page Archived rồi directupdate/autosave/publish",
+      "expected": "Mutation400 theo assertMutable; duplicate hợp lệ tạo bản độc lập nếu UI cho phép, bản archived giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "debed261c552a3caf325dc1acc54d283cb99c1f8cce1f4d4ecd5b531c37e2f7c"
+    },
+    "LPB2-S17-TC012": {
+      "action": "DirectAPI upload bytes/MIME sai,10MiB+1 image và 25 MiB+1background khi quota đủ",
+      "expected": "Validation từ chối đúng profile; không URL thành công hoặc file/job/quota thất thoát",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a73cd5c6b5c7ab26520293c01ad2a8d357cdbd1bd9a72c699a035fe1f55ee9ea"
+    },
+    "LPB2-S17-TC013": {
+      "action": "Dùng script marker, URL scheme bị cấm, CSS gây tràn trongfixture test qua import/control hiện có",
+      "expected": "Sanitizer/scope hiện hành giữ an toàn, không code tùyý chạy trong dashboard; text hợp lệ còn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "e14a5abe11df555224232a97dd04cd6f28512ae3ef41a61392758e2dd3f4c457"
+    },
+    "LPB2-S17-TC014": {
+      "action": "Round-trip spec có Row con, responsive, group, TextBox, FormCRM, chatbot, motion, SEO và HTML tương ứng",
+      "expected": "Các trường được contract hiện tại hỗ trợ giữ đúng; không strip layout/IDs vì editor/API dùng version khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c6ff8071e972f4df030cb46340518e9a1fd3b5f228d37fcb8bbb9cba66186281"
+    },
+    "LPB2-S18-TC001": {
+      "action": "Theo O-PERF tại TEST-DESIGN:30 gesture×2s, máy chuẩn, nativepointer",
+      "expected": "p95≤50ms và không freeze >200ms; rect/model cuối đúng đích",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "44e3d5f8ad61dd35935687fad1ced88ec5da753e29351e01659c37b338754a80"
+    },
+    "LPB2-S18-TC002": {
+      "action": "Sauwarmup đo 30 drag tại F80, giữ tải nền theo profile đã chốt",
+      "expected": "p95 frame≤50ms, không stall>200ms hoặc missdrop; không gọi ảnh tĩnh là smooth evidence",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b59f9475e835b7fc3bfd8edf077a0651fac28c2e126650b34f0a990c546195df"
+    },
+    "LPB2-S18-TC003": {
+      "action": "Đo 30 lần move/resize/splitter từ pointerup đến DOM/spec ổn định",
+      "expected": "p95≤200ms, mỗi gesture1commit mutation và đúng endpoint",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "60235714136f5b86fcf105d10208737e2a12e02e95b6fa0228105d8346fdb56c"
+    },
+    "LPB2-S18-TC004": {
+      "action": "Sauwarmup chọn 30 node ở đầu/giữa/cuối page80 block",
+      "expected": "p95≤300ms, không mẫu>1500ms; Inspector chọn đúng field",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c563ed19dbeb10882ccda0fd067fd628bb0d7808d177a7e6b867830ca1ab3a14"
+    },
+    "LPB2-S18-TC005": {
+      "action": "10 lần cold,10 lần warm với API≤200ms, media/fonts localfixture",
+      "expected": "Warm≤3s;coldF80≤15s theo mục tiêu; không trao đổi dữ liệu cũ giữa lầnmở",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "a1dd871eb918b7e816f69603be32a36541baed59fb8cd96e2bc829cde7035bb6"
+    },
+    "LPB2-S18-TC006": {
+      "action": "CPUthrottle×4 cùng dataset/profile,30 gesture",
+      "expected": "p95 pointer→visual≤100ms; không crash hoặc sai cấu trúc; ghi rõ mô phỏng không phải máy vật lý",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "2a75cdf32a8789aed915b3166ee9515add6975c2e594213f28992168d5b94979"
+    },
+    "LPB2-S18-TC007": {
+      "action": "Ledger200add/edit/move/resize/undo/delete theo chuỗi xác định, giữ dưới 80 block",
+      "expected": "Mỗi checkpoint khớp expected ledger;0 mất ID/orphan/consoleerror/crash, cleanup được xác minh",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "863b0ea36985969a5eecc9bff1485d346361b3f6a56e9e473a1e61642d570e7a"
+    },
+    "LPB2-S18-TC008": {
+      "action": "Vào/ra 20 lần, mở/đóng panel/modal 50 lần rồi thực hiện 1 drag+1click",
+      "expected": "Không duplicatehandler/action; listener/observer/DOM tạm về baseline phù hợp sau idle",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6cf1ae9d7f5b87cdc249cb71c9e9aa035b6e32860fc398d437139b20e173a7f8"
+    },
+    "LPB2-S18-TC009": {
+      "action": "Lặp 200 mutation, idle vàGC theo công cụ hỗ trợ; soheap sauwarmup",
+      "expected": "Delta≤max20%/20MiB theo thiết kế; nếu không đo được thì BLOCKED_METRIC, không PASS suy đoán",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f18ac6d775628f061b13db69e8fa11ce2b4c1ba669df936a4beaf827e20b9172"
+    },
+    "LPB2-S18-TC010": {
+      "action": "Tạo 50 edit xenNET2/NET-OFF rồi reconnect, chờ queue ACK",
+      "expected": "UIcòn dùng được; bản cuối lưu đúng ledger, không treo vô hạn/ghiđè; không backlog request không giới hạn",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "4d3d0b3d5df4d97ba1f7226e2801ab450c0b218ec60785f018a0a0c7f71f75ff"
+    },
+    "LPB2-S18-TC011": {
+      "action": "Scroll 10 vòng trang dài, xen đổi device/panelmode theo luồng hợp lệ",
+      "expected": "Không observerloop/forcedlayoutstorm gây freeze; spec chỉ đổi ở mutation chủ đích",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "5edb647e70e0ee65562bfe8911c1e5235ca30ef973a70898eb2f1024fd344ae2"
+    },
+    "LPB2-S18-TC012": {
+      "action": "Trongfree drag/splitter/resize, phát pointercancel/lostcapture hoặc rời trang có kiểm soát",
+      "expected": "Không kẹt global drag/cursor; không latecommit vào page khác; listeners/capture được giải phóng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f043cc3fb1cc3f14e0c5c887fbeb30b4c0a476af5fe4f80de2a31405194dac98"
+    },
+    "LPB2-S18-TC013": {
+      "action": "Ảnh decode 2s trongRow con; bắt drag trước decode rồi thả saudecode",
+      "expected": "Geometry/target cập nhật hợp lệ hoặc cancel rõ; không drop sang Column khác vì rect cache cũ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "daa92d3badf97e3fcb0652b1cf001c723ae64792fdcb467adfffc53b989cfd7e"
+    },
+    "LPB2-S18-TC014": {
+      "action": "Bật motion 11 theo manifest, cuộn/replay rồi sửa text/drag ở phần vừa hiện",
+      "expected": "Không lớp tương tác vô hình hoặc transformscale sai target; metrics đạt profile đã chốt; mode giảm chuyển động đọc được",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "890717df3d40056b73b3b69bc6b3597a3ad860306657d9661bc58a6734e4f7be"
+    },
+    "LPB2-S19-TC001": {
+      "action": "5 người P01..P05 làm U01, chỉ đọc mục tiêu Chọn phần Giới thiệu để sửa",
+      "expected": "Ít nhất4/5 tự hoàn thành đúng Section không trợ giúp; không click nhầm gây mất dữ liệu",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "b16db9a12b63547065309cd5b6b4988c01d70e7f2b5c6fe94f7757ed7b59aba4"
+    },
+    "LPB2-S19-TC002": {
+      "action": "U02: Tạo một phần mới có2 cột bằng nhau từ trang trống",
+      "expected": "Ít nhất4/5 tự hoàn thành; không phải hiểu CSS/JSON; tổng thời gian và số bước được đo theo mục tiêu UX",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c237195e9248de7013bb3052508eb0da52c9723805340f3c359faa77266ab4ca"
+    },
+    "LPB2-S19-TC003": {
+      "action": "U03: Đặt T1 bên trái và ảnh fixture bên phải, không đọc hộ đường bấm",
+      "expected": "Ít nhất4/5 chèn đúng cột bằng controls hiện có; không phải kéo chính xác mới làm được",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f2633240b265ce40f39aeb6207e16e536cbc38f49c99334e7f1ee00d1b409879"
+    },
+    "LPB2-S19-TC004": {
+      "action": "U04: Chia cột phải thành 2 ô nhỏ rồi thêm Text vào ô thứ 2",
+      "expected": "Ít nhất4/5 hiểu đúng chia trong cột, không phá 2 cột cha; không mất ảnh/nội dung",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "6a11827fadbdff2bc01a048e4b900d2cdd80742362d92e1965c7ca4e9e1ca7a3"
+    },
+    "LPB2-S19-TC005": {
+      "action": "U05: Đổi T1 thành QA, thay ảnh đích thành portrait bằng click/menu",
+      "expected": "Ít nhất4/5 chọn đúng field/ảnh; không kéo Element vì muốn sửa chữ; target khác giữ nguyên",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "60250f7e098a46962e569c75d021b116ea569fb28cfcc95ac133b086bab24f17"
+    },
+    "LPB2-S19-TC006": {
+      "action": "U06: Xóa một Element được chỉ định rồi tìm cách phục hồi bằng Undo",
+      "expected": "100% không mất dữ liệu sau phục hồi; ghi số người tự tìm được và thời gian; không nhờ restore DB",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "4e7378cafc6b2abe00c18676c839aef01964fe4bfd963031974007a62c51ad0b"
+    },
+    "LPB2-S19-TC007": {
+      "action": "U07: XemMobile, chỉnh thuộc tính override được hỗtrợ, quayDesktop",
+      "expected": "Ít nhất4/5 tự làm được; Desktop không bị đổi ngoài ý định; biết mode đang xem",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "e6993721a401a0843eb9a71f7b3e1f110dfbc744d842dc00c68363a469facdc2"
+    },
+    "LPB2-S19-TC008": {
+      "action": "U08: Lưu, mởlại, Publishpath sandbox rồi mở trang công khai",
+      "expected": "100% không đánh đồng lỗi lưu với thành công; dữ liệu khớp; ít nhất4/5 tự hoàn thành luồng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "631ac1324bd5b03a6f3fd8ba2a3ca7a60701d566d5adf5e01de2dffbceb32071"
+    },
+    "LPB2-S19-TC009": {
+      "action": "Panel320px, window1366×768, browserzoom100/125/150%; kiểm nhãn, nút Lưu/Add/đóng",
+      "expected": "Không horizontaloverflow>1px hoặc nút chính bị che; hitarea mục tiêu≥44×44px hoặc ghiUXissue",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "68b28ea5b945e33703438257e5ba6f3db1c4ab7c2533bdaa3c878fda95677fe9"
+    },
+    "LPB2-S19-TC010": {
+      "action": "Tab/ShiftTab/Enter/Space/Escape qua rail, treebuttons, picker, Inspector và dialog",
+      "expected": "Mọi control tương tác hiện có có focus/nhãn và kích hoạt được; không trap mất đường thoát; không yêu cầu tính năng mới",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "7f896089f69610c00d53acf56cd43f6928b56f945c6f8bed525de948c5324fc0"
+    },
+    "LPB2-S19-TC011": {
+      "action": "Cho401/500/offline/conflict/target khóa, hỏi5 người bước tiếp theo",
+      "expected": "Ít nhất4/5 nhận ra lưu chưa thành công và chọn đúng retry/tải bản mới/đổi đích; không raw stack trace cheUI",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "d5de4b326a2473584d8ee6b438bfefe68a0dd34a0c262996d9454d02c06f256f"
+    },
+    "LPB2-S19-TC012": {
+      "action": "Trên điện thoại/drawer, U03 bằng + và picker; thử pointer gesture đã hỗ trợ",
+      "expected": "Hoàn thành được bằng click/menu hiện có; không bắt HTML5 drag desktop trên mobile nếu chưa hỗtrợ; không cuộn trang vô ý khi bấm",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ab5336526b1808138efa3f4446741fcbaea1958c45e4e2c1059b41c1e231df1a"
+    },
+    "LPB2-S19-TC013": {
+      "action": "Không hướng dẫn, yêu cầu 5 người nói đích của +Section, +Row, +Column và các icon đang hiện",
+      "expected": "Ít nhất4/5 hiểu đúng mỗi hành động chính; tooltip/focus giúp nhận biết, menu kỹ thuật không bắt buộc cho task cơ bản",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "f9b24ed0e79d711c682599b7388afed3137d2c01335f520cf94c7d425f1de590"
+    },
+    "LPB2-S19-TC014": {
+      "action": "Hiện DRAFT-11trongBuilder/preview, PUBLIC-10 ở live, hỏi người dùng bản khách đang thấy",
+      "expected": "Ít nhất4/5 phân biệt đúng trước Publish; chỉ thao tác Publish mới đổi bản công khai; không false-success",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "8f73eb81adf8b09038d99435ace4c5f395ce05e0a89f468cf396823547acec15"
+    },
+    "LPB2-S20-TC001": {
+      "action": "Pointerdown vào text để đặt caret, di3px, gõIME, rồi chọn handle kéo trong lần riêng",
+      "expected": "Click/gõ không move; chỉ handle/gesture hợp lệ khởi động drag; mỗi event chain một ý định",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "fba5669f7b675f34913849f1d86f33c21acc0e4b03eef0d9f0d410c4491b629e"
+    },
+    "LPB2-S20-TC002": {
+      "action": "Text nằm sát đáy Section, kéo Text s-handle40px rồi Section đáy 60 px",
+      "expected": "Mỗi gesture chỉ đổi đúng height target, không doublecommit/tăng font hoặc kéo ancestor",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "14cd694a0ca98f977a07ad0ec77101223bc1ef27475a88e1a888eb2d46837b14"
+    },
+    "LPB2-S20-TC003": {
+      "action": "FreeElement sát đường splitter, thử drag từng handle từ rect riêng",
+      "expected": "Splitter sửa spanpair; freehandle sửa tọađộ free; không đồng thời sửa cả2",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "5d269dd49e5c7a8496009a70cc281023ce14edfcba14189e35bd90c75adffbe5"
+    },
+    "LPB2-S20-TC004": {
+      "action": "Đang drag qua cA2, mở/đóng panel hoặc resizewindow làm canvasrefit rồi tiếp tục thả",
+      "expected": "Recompute tọađộ theo scale hiện tại hoặc cancel rõ; không silent drop sang Column khác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "3b597e410436f99551924eac4e10c1c735851b381c5f25a4e645f496238cf424"
+    },
+    "LPB2-S20-TC005": {
+      "action": "Drag Text/Form từ drawer, mở picker sauDrop rồi nh ấn Escape/chọn preset",
+      "expected": "Đúng 1 picker, drawerreleasefocus đúng; không ghost click/nhiều overlay hoặc chặn canvas sauclose",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "60e0cc2f87e0fef2f72099df50f638c40ddcd91ac98423aa74976a6a3c498c28"
+    },
+    "LPB2-S20-TC006": {
+      "action": "Bắt Replace Image upload2s, xóa ảnh đích rồi chọn ảnh khác trước response",
+      "expected": "Response cũ không thay ảnh mới/khôi phụ cảnh đã xóa; cleanup assetpending theoownership",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "308d840f8b4433f8017fbad1488801f7fded90793588c07e1c87f822de3a5d88"
+    },
+    "LPB2-S20-TC007": {
+      "action": "Bắt move group chứa tDeep, trước commit khóa cN1R bằng actiontest rồi pointerup",
+      "expected": "Guard trạng thái mới nhất chặn mutation ở nhánh khóa; không bypass qua group path",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ea02660f26f22c141324a36a43861fe844f80f815e85de735f33f82a39f652f8"
+    },
+    "LPB2-S20-TC008": {
+      "action": "NET2 request AI cho tA trong sA, autosave đang bay rồi Delete sA; trả response cũ",
+      "expected": "Không res ur rect sA hoặc applyAI vào phần khác; bản cuối đã ACK phản ánh Delete; refs không orphan",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "df37b594bdd07792a2e691a45789afa5f711d21689514bbd4529a2416d5147fa"
+    },
+    "LPB2-S20-TC009": {
+      "action": "Bắt free drag/resize/splitter, nh ấn Ctrl Z trước pointerup rồi nhả chuột",
+      "expected": "Cancel/flush theo transaction contract một cách nhất quán; latepointerup không áp lại state đã Undo",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "c179c57c66070ed0b8492c521e56ac1d26b5af9911060bfdfb8d607281ec7dfe"
+    },
+    "LPB2-S20-TC010": {
+      "action": "Có history local, remote A11 gây conflict; tải bản mới rồi Redo/các phím cũ",
+      "expected": "Không dùng base/receipt cũ ghi đè A11; history/dirty theo load mới; mutation kế tiếp hợp lệ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "df7fd9bd4145a279e55108e574bf455b02a6f1c83d0793a561bb4f94b54f8987"
+    },
+    "LPB2-S20-TC011": {
+      "action": "Mở Form picker từcột sắp bị loại, rồi Apply giảm Row, picker chọn mẫu cũ",
+      "expected": "Không insert vào ID đã mất; chặn/review đích lại rõ ràng; nội dung đã reparent giữ đủ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "486ed1df8ac118de3f00aba3832fca9823e3e2adc90088d73edbace194a0c709"
+    },
+    "LPB2-S20-TC012": {
+      "action": "Bắt kéo6/6→8/4, rồi trigger preview qua luồng test trước pointerup",
+      "expected": "Preview không có gesture/handle active; state commit/cancel rõ một transaction; thoát preview không nhả muộn đè state",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ad992cc1ede42e5a05a8156d52c47f9759e680400ea38c2d58171abce8f1c32c"
+    },
+    "LPB2-S20-TC013": {
+      "action": "TabArestoreversion hoặc Publish ởbase mới trongkhiTabB giữ autosave cũ; trả response B muộn",
+      "expected": "Revision/lock đảm bảoB không đè nháp đã restore; public chỉ theo publish hợp lệ; lỗi/conflict rõ",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "cd5d24a319500abaa43b57980ac70f518e244fd2775051f3511a81341781639f"
+    },
+    "LPB2-S20-TC014": {
+      "action": "Mở public Form version P1, Publish P2 đổi/xóa Form rồi Submit DOMP1 trên DBtest",
+      "expected": "O-I/O-X bắt buộc: không sai tenant, không lead thành công giả. Quy tắc chấp nhận/từ chối và routeCRM cho Form version cũ cần chốt D05 trước assertion chính",
+      "oracleStatus": "OPEN_CONTRACT",
+      "expectedSha256": "dad7db43e5e6e850c04ee5972912498c1748b7afdbf2af03ac7853874fbb7f08"
+    },
+    "LPB2-S20-TC015": {
+      "action": "Sử aT1 chưa blur, rightclickCopy/Paste style, rồi Escape và Undo",
+      "expected": "Blur giữ text mới theo ýđịnh, menu action không dán nội dung cũ hoặc xóa Section; focus/Undo đúng tầng",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "ec0bc1a4c4b56c9072a751fc93bed1d79468e7a2a96fd7349618db8b409da989"
+    },
+    "LPB2-S20-TC016": {
+      "action": "Bật rowLayoutDisabled với Row hiện có, thử Add Column/Resize và gapX 24→40",
+      "expected": "Cấu trúc bị chặn; expected gap/style theo D01 còn OPEN_CONTRACT, không coi hành vi code hiện tại là oracle PASS",
+      "oracleStatus": "OPEN_CONTRACT",
+      "expectedSha256": "c4103bc8dd915b62b215cf5189303580109916612e3f59e02d2308b04830b75c"
+    },
+    "LPB2-S20-TC017": {
+      "action": "Trên node hỗ trợ toggleflow/free, kéo/resize một lần rồi Undo và save/reload",
+      "expected": "Không mất vịtrí/size/reserve/nội dung; không vừa absolute vừa tạo Row/Column ngoài ý định",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "2d43a07ebcb80cd5cda91ce7062d6e410ce49b61bf8efbf6d3d6b5f9356d51b4"
+    },
+    "LPB2-S20-TC018": {
+      "action": "Từ F0: tạo Section, Row hai cột; chia cột phải thành hai cột con. Thêm Text và Button bên trái; ảnh ở cột con 1, Form ở cột con 2. Duplicate Section, xóa clone rồi Undo; xem Mobile, Save, Publish và reload",
+      "expected": "Sau duplicate đầy đủ: 10 block/2 Section; sau xóa clone: 5 block; sau Undo: 10 block. Mọi reference Form/anchor hợp lệ, public khớp bản đã ACK; không mất nội dung hoặc xung đột thao tác",
+      "oracleStatus": "DEFINED",
+      "expectedSha256": "92ed466c171cd3d8924c49538d50dd500ed5f925eb88ff887b511e43120ad20d"
+    }
+  }
+}

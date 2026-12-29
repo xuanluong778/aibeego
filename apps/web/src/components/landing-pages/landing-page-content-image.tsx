@@ -15,6 +15,7 @@ export type LpContentImageProps = {
   fetchPriority?: 'high' | 'low' | 'auto';
   decoding?: 'async' | 'auto' | 'sync';
   'data-lp-img-motion'?: string;
+  'data-lp-responsive-img'?: string;
 };
 
 function brandedFallbackStyle(style?: CSSProperties): CSSProperties {
@@ -48,6 +49,7 @@ export function LpContentImage({
   fetchPriority,
   decoding = 'async',
   'data-lp-img-motion': imgMotion,
+  'data-lp-responsive-img': responsiveImg,
 }: LpContentImageProps) {
   const [failed, setFailed] = useState(false);
   const trimmed = (src || '').trim();
@@ -59,6 +61,7 @@ export function LpContentImage({
       <div
         data-lp-img-fallback="1"
         data-lp-content-image="1"
+        data-lp-responsive-img={responsiveImg}
         aria-hidden={decorative ? true : undefined}
         role={decorative ? undefined : 'img'}
         aria-label={decorative ? undefined : label}
@@ -84,6 +87,7 @@ export function LpContentImage({
       style={style}
       data-lp-content-image="1"
       data-lp-img-motion={imgMotion}
+      data-lp-responsive-img={responsiveImg}
       onError={() => setFailed(true)}
     />
   );

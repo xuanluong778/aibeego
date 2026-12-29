@@ -1,6 +1,14 @@
 import { sanitizeLandingPageChatbotConfig } from './landing-page-chatbot';
+import { isTemplateScheduleIso } from './landing-page-template-controls';
 import { sanitizeLandingPageMotionStyle, remapLandingPageMotion } from './landing-page-motion';
 import { sanitizeSectionPlacement } from './landing-page-section-elements';
+import {
+  LP_ROW_MAX_COLUMNS,
+  remapLpRowsForClone,
+  sanitizeLpRows,
+  validateLpRowsStrict,
+  type LpRowConfig,
+} from './landing-page-section-rows';
 import {
   isVersionedLandingPageCanvasSpec,
   remapAgencyPortfolioCloneIds,
@@ -460,6 +468,218 @@ export function isLandingPageBlockType(v: unknown): v is LandingPageBlockType {
   return typeof v === 'string' && BLOCK_TYPE_SET.has(v);
 }
 
+export const LP_MAX_BLOCKS = 80;
+
+export function isRowLayoutEditingDisabled(spec?: Partial<LandingPageSpec> | null): boolean {
+  return Boolean(
+    spec?.meta && (spec.meta as { rowLayoutDisabled?: unknown }).rowLayoutDisabled === true,
+  );
+}
+
+export function validateLandingPageBlocksLimit(
+  input: unknown,
+  nextDelta = 0,
+): { ok: boolean; count: number; limit: number; error?: string } {
+  const arr = Array.isArray(input)
+    ? input
+    : input && typeof input === 'object' && Array.isArray((input as { blocks?: unknown }).blocks)
+      ? (input as { blocks: unknown[] }).blocks
+      : [];
+  const count = arr.length + Math.max(0, Math.round(nextDelta));
+  if (count > LP_MAX_BLOCKS) {
+    return {
+      ok: false,
+      count,
+      limit: LP_MAX_BLOCKS,
+      error: `Trang vượt quá giới hạn tối đa ${LP_MAX_BLOCKS} block (hiện tại/dự kiến: ${count}). Hãy xóa bớt phần tử trước khi thêm.`,
+    };
+  }
+  return { ok: true, count, limit: LP_MAX_BLOCKS };
+}
+
+/**
+ * Strict layout & hierarchy validation before persisting spec mutations (API update / autosave / pack import).
+ * Rejects >80 blocks, malformed `lpRows`, invalid spans (`1..12`), duplicate row/column IDs,
+ * orphan/cross-section `sectionPlacement`, and structural cycles without truncating or corrupting saved data.
+ */
+export function validateLandingPageLayoutIntegrity(input: unknown): {
+  ok: boolean;
+  errors: string[];
+} {
+  const errors: string[] = [];
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return { ok: false, errors: ['Spec landing page không hợp lệ.'] };
+  }
+  const raw = input as { blocks?: unknown; meta?: unknown };
+  const limitRes = validateLandingPageBlocksLimit(raw);
+  if (!limitRes.ok && limitRes.error) errors.push(limitRes.error);
+
+  const blocks = Array.isArray(raw.blocks) ? raw.blocks : [];
+  const blockIds = new Set<string>();
+  const sectionIds = new Set<string>();
+  const childMap = new Map<string, Record<string, unknown>>();
+  const rowOwnerByRowId = new Map<string, { sectionId: string; colIds: Set<string> }>();
+  const globalColIds = new Set<string>();
+
+  blocks.forEach((rawBlock, idx) => {
+    if (!rawBlock || typeof rawBlock !== 'object' || Array.isArray(rawBlock)) {
+      errors.push(`blocks[${idx}]: block không hợp lệ.`);
+      return;
+    }
+    const b = rawBlock as Record<string, unknown>;
+    const id = typeof b.id === 'string' ? b.id : '';
+    // Compare persisted identities too: trimming/stripping/truncating IDs during
+    // sanitization must not turn two distinct raw strings into the same block.
+    const persistedId = clampText(id, 64, 'persist');
+    if (persistedId) {
+      if (blockIds.has(persistedId)) {
+        errors.push(`blocks[${idx}].id: Trùng mã block "${persistedId}" trong cùng trang.`);
+      }
+      blockIds.add(persistedId);
+    }
+    const sp = b.sectionPlacement;
+    if (sp && typeof sp === 'object' && !Array.isArray(sp)) {
+      if (id) childMap.set(id, sp as Record<string, unknown>);
+      return;
+    }
+    if (id) sectionIds.add(id);
+
+    const style = b.style;
+    if (style && typeof style === 'object' && !Array.isArray(style) && 'lpRows' in style) {
+      const rawRows = (style as Record<string, unknown>).lpRows;
+      const check = validateLpRowsStrict(rawRows, `blocks[${idx}].style.lpRows`);
+      if (!check.ok) errors.push(...check.errors);
+      if (Array.isArray(rawRows)) {
+        for (const rawRow of rawRows) {
+          if (!rawRow || typeof rawRow !== 'object') continue;
+          const r = rawRow as { id?: unknown; columns?: unknown };
+          if (typeof r.id === 'string') {
+            if (rowOwnerByRowId.has(r.id)) {
+              errors.push(`Trùng mã hàng "${r.id}" giữa các section.`);
+            } else {
+              const colIds = new Set<string>();
+              if (Array.isArray(r.columns)) {
+                for (const rawCol of r.columns) {
+                  if (
+                    rawCol &&
+                    typeof rawCol === 'object' &&
+                    typeof (rawCol as { id?: unknown }).id === 'string'
+                  ) {
+                    const colId = (rawCol as { id: string }).id;
+                    if (globalColIds.has(colId)) {
+                      errors.push(`Trùng mã cột "${colId}" trong cùng trang.`);
+                    }
+                    globalColIds.add(colId);
+                    colIds.add(colId);
+                  }
+                }
+              }
+              if (id) rowOwnerByRowId.set(r.id, { sectionId: id, colIds });
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // Check sectionPlacement integrity, cross-section ownership, raw column bounds (0..11), and anchor cycles
+  blocks.forEach((rawBlock, idx) => {
+    if (!rawBlock || typeof rawBlock !== 'object' || Array.isArray(rawBlock)) return;
+    const b = rawBlock as Record<string, unknown>;
+    const spRaw = b.sectionPlacement;
+    if (spRaw === undefined) return;
+    if (!spRaw || typeof spRaw !== 'object' || Array.isArray(spRaw)) {
+      errors.push(`blocks[${idx}].sectionPlacement: không hợp lệ.`);
+      return;
+    }
+    const sp = spRaw as Record<string, unknown>;
+    const sectionId = typeof sp.sectionId === 'string' ? sp.sectionId : '';
+    const blockId = typeof b.id === 'string' ? b.id : '';
+    if (!sectionId || sectionId === blockId) {
+      errors.push(
+        `blocks[${idx}].sectionPlacement.sectionId: tham chiếu section không hợp lệ hoặc tự trỏ chính nó.`,
+      );
+      return;
+    }
+    if (childMap.has(sectionId)) {
+      errors.push(
+        `blocks[${idx}]: phát hiện lồng cấp section/element không hợp lệ (sectionId="${sectionId}" không phải Section gốc).`,
+      );
+      return;
+    }
+    if (!sectionIds.has(sectionId)) {
+      errors.push(
+        `blocks[${idx}].sectionPlacement.sectionId: section "${sectionId}" không tồn tại.`,
+      );
+      return;
+    }
+    if (sp.row !== undefined) {
+      if (!sp.row || typeof sp.row !== 'object' || Array.isArray(sp.row)) {
+        errors.push(`blocks[${idx}].sectionPlacement.row: cấu trúc không hợp lệ.`);
+      } else {
+        const rowRef = sp.row as Record<string, unknown>;
+        const c = rowRef.c;
+        if (typeof c !== 'number' || !Number.isInteger(c) || c < 0 || c >= LP_ROW_MAX_COLUMNS) {
+          errors.push(
+            `blocks[${idx}].sectionPlacement.row.c: chỉ số cột phải là số nguyên 0..${LP_ROW_MAX_COLUMNS - 1}.`,
+          );
+        }
+        const explicitColumn = rowRef.colId !== undefined;
+        if (
+          explicitColumn &&
+          (typeof rowRef.colId !== 'string' || !/^[\w-]{1,60}$/.test(rowRef.colId))
+        ) {
+          errors.push(`blocks[${idx}].sectionPlacement.row.colId: mã cột không hợp lệ.`);
+        }
+        if (typeof rowRef.id !== 'string' || !/^[\w-]{1,40}$/.test(rowRef.id)) {
+          errors.push(`blocks[${idx}].sectionPlacement.row.id: mã hàng không hợp lệ.`);
+        } else {
+          const owner = rowOwnerByRowId.get(rowRef.id);
+          // Positional {id,c} rows remain valid for legacy layouts. An explicit
+          // colId belongs to persisted Row metadata and must have a real owner.
+          if (!owner && explicitColumn) {
+            errors.push(`blocks[${idx}]: row "${rowRef.id}" không tồn tại cho colId explicit.`);
+          }
+          if (owner) {
+            if (owner.sectionId !== sectionId) {
+              errors.push(
+                `blocks[${idx}]: cross-section row ownership — row "${rowRef.id}" thuộc section "${owner.sectionId}", không thuộc "${sectionId}".`,
+              );
+            }
+            if (typeof rowRef.colId === 'string' && !owner.colIds.has(rowRef.colId)) {
+              errors.push(
+                `blocks[${idx}]: colId "${rowRef.colId}" không tồn tại trong row "${rowRef.id}".`,
+              );
+            }
+            if (explicitColumn && typeof c === 'number' && c >= owner.colIds.size) {
+              errors.push(
+                `blocks[${idx}].sectionPlacement.row.c: chỉ số cột nằm ngoài Row "${rowRef.id}".`,
+              );
+            }
+          }
+        }
+      }
+    }
+    // Check anchor reference cycle (child -> anchor.blockId -> ... -> child)
+    const visited = new Set<string>(blockId ? [blockId] : []);
+    let curAnchor = sp.anchor as Record<string, unknown> | undefined;
+    while (curAnchor && typeof curAnchor === 'object' && curAnchor.kind !== 'end') {
+      const targetId = typeof curAnchor.blockId === 'string' ? curAnchor.blockId : '';
+      if (!targetId) break;
+      if (visited.has(targetId)) {
+        errors.push(`blocks[${idx}]: phát hiện vòng lặp anchor (cycle) tại "${targetId}".`);
+        break;
+      }
+      visited.add(targetId);
+      const nextSp = childMap.get(targetId);
+      if (!nextSp) break;
+      curAnchor = nextSp.anchor as Record<string, unknown> | undefined;
+    }
+  });
+
+  return { ok: errors.length === 0, errors };
+}
+
 export function sanitizeLandingPageSpec(
   input: unknown,
   options?: SanitizeLandingPageOptions,
@@ -476,7 +696,7 @@ export function sanitizeLandingPageSpec(
   const blocksIn = Array.isArray(raw.blocks) ? raw.blocks : [];
 
   const blocks: LandingPageBlock[] = [];
-  for (const b of blocksIn.slice(0, 80)) {
+  for (const b of blocksIn.slice(0, LP_MAX_BLOCKS)) {
     const industryVideoContract =
       raw.meta?.rendererVersion === 'restaurant-menu-v2' ||
       raw.meta?.rendererVersion === 'local-service-v2';
@@ -730,6 +950,14 @@ export function sanitizeLandingPageSpec(
             ...(typeof metaIn.catalogVersion === 'string' && metaIn.catalogVersion.trim()
               ? { catalogVersion: metaIn.catalogVersion.trim().slice(0, 80) }
               : {}),
+            ...(typeof metaIn.templateSlug === 'string' && metaIn.templateSlug.trim()
+              ? { templateSlug: metaIn.templateSlug.trim().slice(0, 120) }
+              : {}),
+            ...(typeof metaIn.templateVersion === 'number' &&
+            Number.isFinite(metaIn.templateVersion) &&
+            metaIn.templateVersion >= 1
+              ? { templateVersion: Math.floor(metaIn.templateVersion) }
+              : {}),
             ...(htmlSource ? { htmlSource } : {}),
             ...(htmlSections.length ? { htmlSections } : {}),
             ...(htmlImportNotes.length ? { htmlImportNotes } : {}),
@@ -751,6 +979,7 @@ export function sanitizeLandingPageSpec(
             ...(elementHidden ? { elementHidden } : {}),
             ...(elementLocked ? { elementLocked } : {}),
             ...(responsiveInlineTextStyles ? { responsiveInlineTextStyles } : {}),
+            ...(metaIn.rowLayoutDisabled === true ? { rowLayoutDisabled: true } : {}),
           },
         }
       : {}),
@@ -991,6 +1220,31 @@ export function sanitizeLandingPagePersistSpec(input: unknown): LandingPageSpec 
   return sanitizeLandingPageSpec(input, { mode: 'persist' });
 }
 
+/** Remove only metadata owned by deleted blocks, retaining page and surviving-field data. */
+export function removeLandingPageBlockMetadata(
+  spec: LandingPageSpec,
+  removedIds: ReadonlySet<string>,
+): LandingPageSpec {
+  if (!spec.meta || !removedIds.size) return spec;
+  const meta = { ...spec.meta };
+  const bag = meta as Record<string, unknown>;
+  for (const name of [
+    'inlineTextStyles',
+    'elementFreeLayouts',
+    'elementHidden',
+    'elementLocked',
+    'responsiveInlineTextStyles',
+    'fieldSources',
+  ]) {
+    const map = bag[name];
+    if (!map || typeof map !== 'object' || Array.isArray(map)) continue;
+    bag[name] = Object.fromEntries(
+      Object.entries(map).filter(([key]) => !removedIds.has(key.split(/::|\./)[0]!)),
+    );
+  }
+  return { ...spec, meta };
+}
+
 function sanitizeBlock(
   input: unknown,
   mode: LandingPageSanitizeMode = 'persist',
@@ -1019,6 +1273,11 @@ function sanitizeBlock(
     const motion = sanitizeLandingPageMotionStyle(style.lpMotion);
     if (motion) style.lpMotion = motion;
     else delete style.lpMotion;
+  }
+  if (style && 'lpRows' in style) {
+    const rows = sanitizeLpRows(style.lpRows);
+    if (rows) style.lpRows = rows;
+    else delete style.lpRows;
   }
   const responsiveStyle =
     b.responsiveStyle && typeof b.responsiveStyle === 'object'
@@ -1104,9 +1363,7 @@ function sanitizeBlock(
     const launch =
       styleVariant !== 'boxes' && styleVariant !== 'inline' && styleVariant !== 'minimal';
     let endsAt = clampText(b.endsAt ?? '', 64, mode);
-    if (!endsAt || Number.isNaN(Date.parse(endsAt))) {
-      endsAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
-    }
+    if (!isTemplateScheduleIso(endsAt)) endsAt = '';
     return {
       ...base,
       type: 'Countdown',
@@ -1447,7 +1704,39 @@ export function duplicateBlock(block: LandingPageBlock): LandingPageBlock {
   if (copy.style && ids.size) {
     copy.style = remapBlockLocalStyleIds(copy.style, ids);
   }
+  if (copy.style && 'lpRows' in copy.style) {
+    const { lpRows } = remapLpRowsForClone((copy.style as { lpRows?: unknown }).lpRows);
+    const localIdsMap = new Map<string, Map<string, string>>([[block.id, ids]]);
+    const selfIdMap = new Map<string, string>([[block.id, copy.id]]);
+    const nextRows = lpRows?.map((r) =>
+      r.anchor ? { ...r, anchor: remapSectionAnchor(r.anchor, selfIdMap, localIdsMap) } : r,
+    );
+    copy.style = { ...copy.style, ...(nextRows ? { lpRows: nextRows } : {}) };
+    if (!nextRows) delete (copy.style as Record<string, unknown>).lpRows;
+  }
   return sanitizeBlock(copy, 'persist', copy.style?.industryVideoPlaceholder === true)!;
+}
+
+function remapSectionAnchor(
+  anchor: NonNullable<LandingPageBlock['sectionPlacement']>['anchor'],
+  idMap: Map<string, string>,
+  blockNestedIds: Map<string, Map<string, string>>,
+): NonNullable<LandingPageBlock['sectionPlacement']>['anchor'] {
+  if (anchor.kind === 'end') return anchor;
+  const anchorBlockNested = blockNestedIds.get(anchor.blockId);
+  return {
+    ...anchor,
+    blockId: idMap.get(anchor.blockId) || anchor.blockId,
+    ...(anchor.kind === 'field'
+      ? {
+          field: anchor.field.replace(
+            /:([^:]+)$/,
+            (_full, nested) =>
+              ':' + (anchorBlockNested?.get(nested) || idMap.get(nested) || nested),
+          ),
+        }
+      : {}),
+  };
 }
 
 /** Clone one nested card/item/plan row with a new stable id. */
@@ -1466,20 +1755,145 @@ export function duplicateLandingPageNestedItem<T extends { id: string }>(item: T
   return copy as T;
 }
 
-/**
- * Deep-clone a landing page spec and regenerate every stable id
- * (blocks + nested items/plans/fields). Used when cloning a template
- * into a new draft so the master template definition is never mutated.
- */
+/** Retarget serialized canvas groups/layers without changing user text or CSS. */
+export function remapLandingPageCanvasReferences<T>(value: T, ids: ReadonlyMap<string, string>): T {
+  const groupIds = new Map<string, string>();
+  const remapKey = (key: string): string => {
+    const split = key.indexOf('::');
+    if (split < 0) return ids.get(key) || key;
+    const owner = key.slice(0, split),
+      suffix = key.slice(split + 2);
+    const fieldPrefix = suffix.startsWith('field:') ? 'field:' : '';
+    const field = fieldPrefix ? suffix.slice(6) : suffix;
+    // Plain field names are not IDs. Nested item/plan/field IDs follow ':'/'.'.
+    const remapped = field
+      .split(/(:|\.)/)
+      .map((part, index) => (index > 0 ? ids.get(part) || part : part))
+      .join('');
+    return `${ids.get(owner) || owner}::${fieldPrefix}${remapped}`;
+  };
+  const visit = (input: unknown, canvasStyle = false): unknown => {
+    if (Array.isArray(input)) return input.map((item) => visit(item));
+    if (!input || typeof input !== 'object') return input;
+    return Object.fromEntries(
+      Object.entries(input).map(([key, item]) => {
+        if (canvasStyle && typeof item === 'string' && key === 'lpElementGroups') {
+          try {
+            const rows: unknown = JSON.parse(item);
+            if (Array.isArray(rows))
+              return [
+                key,
+                JSON.stringify(
+                  rows.map((row) => {
+                    if (
+                      !row ||
+                      typeof row.id !== 'string' ||
+                      typeof row.boxKey !== 'string' ||
+                      !Array.isArray(row.members)
+                    )
+                      return row;
+                    if (!groupIds.has(row.id))
+                      groupIds.set(row.id, 'group_' + Math.random().toString(36).slice(2, 12));
+                    const slash = row.boxKey.indexOf('/'),
+                      owner = slash < 0 ? row.boxKey : row.boxKey.slice(0, slash);
+                    return {
+                      ...row,
+                      id: groupIds.get(row.id),
+                      boxKey:
+                        (ids.get(owner) || owner) + (slash < 0 ? '' : row.boxKey.slice(slash)),
+                      ...(typeof row.ownerId === 'string'
+                        ? { ownerId: ids.get(row.ownerId) || row.ownerId }
+                        : {}),
+                      members: row.members.map((member: unknown) =>
+                        typeof member === 'string' ? remapKey(member) : member,
+                      ),
+                    };
+                  }),
+                ),
+              ];
+          } catch {
+            /* Malformed legacy metadata remains ignored by the group reader. */
+          }
+        }
+        if (canvasStyle && typeof item === 'string' && key === 'lpElementLayers') {
+          try {
+            const layers = JSON.parse(item);
+            if (layers && typeof layers === 'object' && !Array.isArray(layers))
+              return [
+                key,
+                JSON.stringify(
+                  Object.fromEntries(
+                    Object.entries(layers).map(([name, layer]) => [remapKey(name), layer]),
+                  ),
+                ),
+              ];
+          } catch {
+            /* Preserve malformed legacy metadata for existing fallback behavior. */
+          }
+        }
+        return [key, visit(item, key === 'style')];
+      }),
+    );
+  };
+  return visit(value) as T;
+}
+
+/** Retarget local fragment links to cloned nodes; absolute/external URLs stay intact. */
+export function remapLandingPageLocalLinks<T>(value: T, ids: ReadonlyMap<string, string>): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => remapLandingPageLocalLinks(item, ids)) as T;
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, item]) => {
+        if (
+          (key === 'ctaUrl' || key === 'href' || key === 'url') &&
+          typeof item === 'string' &&
+          item.startsWith('#')
+        ) {
+          const target = ids.get(item.slice(1));
+          if (target) return [key, `#${target}`];
+        }
+        return [key, remapLandingPageLocalLinks(item, ids)];
+      }),
+    ) as T;
+  }
+  return value;
+}
+
+/** Deep-clone a spec and regenerate block, item, form-field, Row and Column IDs. */
 export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingPageSpec {
   const raw = JSON.parse(JSON.stringify(input)) as LandingPageSpec;
   const idMap = new Map<string, string>();
+  const rowIdMap = new Map<string, string>();
+  const colIdMap = new Map<string, string>();
+  const usedRowIds = new Set<string>();
+  const usedColIds = new Set<string>();
   const blockNestedIds = new Map<string, Map<string, string>>();
   const blocks = (raw.blocks || []).map((block) => {
     const id = uid(block.type.toLowerCase());
     idMap.set(block.id, id);
     const localIds = new Map<string, string>();
     const next = { ...block, id } as LandingPageBlock & Record<string, unknown>;
+    if (next.style && typeof next.style === 'object' && 'lpRows' in next.style) {
+      const remapped = remapLpRowsForClone(
+        (next.style as { lpRows?: unknown }).lpRows,
+        usedRowIds,
+        usedColIds,
+      );
+      for (const [oldR, newR] of remapped.rowIdMap) {
+        rowIdMap.set(oldR, newR);
+        usedRowIds.add(newR);
+      }
+      for (const [oldC, newC] of remapped.colIdMap) {
+        colIdMap.set(oldC, newC);
+        usedColIds.add(newC);
+      }
+      const nextStyleObj = { ...(next.style as Record<string, unknown>) };
+      if (remapped.lpRows) nextStyleObj.lpRows = remapped.lpRows as LpRowConfig[];
+      else delete nextStyleObj.lpRows;
+      next.style = nextStyleObj as LandingPageBlock['style'];
+    }
     if (Array.isArray(next.items)) {
       next.items = next.items.map((row: { id?: string } & Record<string, unknown>) => {
         const nestedId = uid('item');
@@ -1519,29 +1933,37 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
     return next as LandingPageBlock;
   });
   for (const block of blocks) {
+    if (block.style && Array.isArray((block.style as { lpRows?: unknown }).lpRows)) {
+      const lpRows = (block.style as { lpRows: LpRowConfig[] }).lpRows.map((r) =>
+        r.anchor ? { ...r, anchor: remapSectionAnchor(r.anchor, idMap, blockNestedIds) } : r,
+      );
+      block.style = { ...block.style, lpRows };
+    }
     const p = block.sectionPlacement;
     if (!p) continue;
-    const anchorBlockNested =
-      p.anchor.kind !== 'end' ? blockNestedIds.get(p.anchor.blockId) : undefined;
+    let nextRow = p.row;
+    if (p.row) {
+      let mappedRowId = rowIdMap.get(p.row.id);
+      if (!mappedRowId) {
+        mappedRowId = 'row_' + Math.random().toString(36).slice(2, 10);
+        while (usedRowIds.has(mappedRowId)) {
+          mappedRowId = 'row_' + Math.random().toString(36).slice(2, 10);
+        }
+        usedRowIds.add(mappedRowId);
+        rowIdMap.set(p.row.id, mappedRowId);
+      }
+      const mappedColId = p.row.colId ? colIdMap.get(p.row.colId) || p.row.colId : undefined;
+      nextRow = {
+        id: mappedRowId,
+        c: p.row.c,
+        ...(mappedColId ? { colId: mappedColId } : {}),
+      };
+    }
     block.sectionPlacement = {
       ...p,
       sectionId: idMap.get(p.sectionId) || p.sectionId,
-      anchor:
-        p.anchor.kind === 'end'
-          ? p.anchor
-          : {
-              ...p.anchor,
-              blockId: idMap.get(p.anchor.blockId) || p.anchor.blockId,
-              ...(p.anchor.kind === 'field'
-                ? {
-                    field: p.anchor.field.replace(
-                      /:([^:]+)$/,
-                      (_full, nested) =>
-                        ':' + (anchorBlockNested?.get(nested) || idMap.get(nested) || nested),
-                    ),
-                  }
-                : {}),
-            },
+      ...(nextRow ? { row: nextRow } : {}),
+      anchor: remapSectionAnchor(p.anchor, idMap, blockNestedIds),
     };
   }
   const meta = raw.meta ? { ...raw.meta } : undefined;
@@ -1586,13 +2008,18 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
       blockId: idMap.get(row.blockId) || row.blockId,
     }));
   }
+  const referenceIds = new Map(idMap);
+  for (const nested of blockNestedIds.values())
+    for (const [source, target] of nested) referenceIds.set(source, target);
   return sanitizeLandingPagePersistSpec(
     remapAgencyPortfolioCloneIds(
-      {
-        ...raw,
-        blocks,
-        ...(meta ? { meta } : {}),
-      },
+      remapLandingPageLocalLinks(
+        remapLandingPageCanvasReferences(
+          { ...raw, blocks, ...(meta ? { meta } : {}) },
+          referenceIds,
+        ),
+        referenceIds,
+      ),
       idMap,
     ),
   );

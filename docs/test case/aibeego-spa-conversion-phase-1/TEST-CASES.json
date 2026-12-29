@@ -1,0 +1,1525 @@
+{
+  "documentType": "TEST_DESIGN_NOT_EXECUTION",
+  "count": 40,
+  "caseStatus": "NOT_RUN",
+  "cleanupStatus": "NOT_RUN",
+  "cases": [
+    {
+      "id": "SP1-SAFE01",
+      "group": "SAFE",
+      "priority": "P0",
+      "title": "Không rò tenant khi mở/sửa trang",
+      "fixtures": [
+        "ORG-A",
+        "ORG-C",
+        "EDITOR-A",
+        "LP-C-DUP"
+      ],
+      "contracts": [
+        "C07"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "GET page củaC",
+          "input": "EDITOR-A gọi GET /api/v1/landing-pages/LP-C-DUP",
+          "expected": "HTTP404; không trả spec/CRM/asset riêng củaC",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "PATCH trực tiếp",
+          "input": "EDITOR-A gửi title=Chiếm trang C tới LP-C-DUP",
+          "expected": "HTTP404; hashes và owner của pageC giữ baseline; không ghiA/C",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-SAFE02",
+      "group": "SAFE",
+      "priority": "P0",
+      "title": "API thực thi quyền, không chỉ ẩn menu",
+      "fixtures": [
+        "VIEWER-A",
+        "NONE-A",
+        "LP-A-OLD"
+      ],
+      "contracts": [
+        "C07"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Kiểm cấu hình",
+          "input": "Đọc cờ enforce sandbox và permission manifest trước request",
+          "expected": "Enforce không false; Viewer có lead.read, không lead.write; None không có cả hai",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Gọi API thiếu quyền",
+          "input": "NONE-A GET LP-A-OLD; VIEWER-A PATCH giá399000 và gọi publish",
+          "expected": "Từng request HTTP403; không đổi draft/published/lead; không chỉ redirect UI",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-SAFE03",
+      "group": "SAFE",
+      "priority": "P0",
+      "title": "Giữ trang native cũ và bản public",
+      "fixtures": [
+        "LP-A-OLD"
+      ],
+      "contracts": [
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Chụp baseline",
+          "input": "Lấy draft D1 và published P1 khác nhau, Form F1, Grid12/cột con, URL/asset",
+          "expected": "Manifest tách D1/P1, ID và references đủ để so semantic",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Bật trải nghiệm Spa rồi tải lại",
+          "input": "Mở Builder và public LP-A-OLD, chưa sửa hoặc publish",
+          "expected": "D1 vẫn D1; public vẫn P1; Form/grid/CTA/CRM/URL không đổi; không tự áp mẫu Spa",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-SAFE04",
+      "group": "SAFE",
+      "priority": "P0",
+      "title": "Giữ HTML nhập và domain cũ",
+      "fixtures": [
+        "ORG-B",
+        "LP-B-HTML"
+      ],
+      "contracts": [
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đọc baseline HTML",
+          "input": "Mở LP-B-HTML trên public path và custom-domain fixture với CSS/ảnh riêng",
+          "expected": "Ghi nội dung, Form, style và asset references trước rollout",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Thử rollout một tổ chức khác",
+          "input": "Bật Spa choA, mở lại HTML/pageB bằng quyềnB",
+          "expected": "Nội dung/CSS/domain/Form củaB giữ nguyên; không bị màu website hay Spa preset ghi đè",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-SAFE05",
+      "group": "SAFE",
+      "priority": "P0",
+      "title": "Slug trùng không chọn nhầm tổ chức",
+      "fixtures": [
+        "LP-A-DUP",
+        "LP-C-DUP"
+      ],
+      "contracts": [
+        "C07"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Mở thiếu scope",
+          "input": "Public slug qa-spa-duplicate với cảA/C published, không truyền scope tin cậy",
+          "expected": "HTTP404; không chọn trang gần publish nhất hoặc tenant ngẫu nhiên",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Mở có scope",
+          "input": "Resolve qua domain/scope fixture riêngA, gửi LEAD-1 vào F1 củaA",
+          "expected": "Hiển thị trangA; lead/attribution chỉA; không ghiC",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-SAFE06",
+      "group": "SAFE",
+      "priority": "P0",
+      "title": "Đổi tổ chức trong khi dữ liệu cũ đang tải",
+      "fixtures": [
+        "ORG-A",
+        "ORG-B",
+        "T-A"
+      ],
+      "contracts": [
+        "C01",
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Tạo race",
+          "input": "ỞA bật Spa, trì hoãn response pickerA2s rồi chuyển sangB legacy",
+          "expected": "UI hiệnB và permissionB; hủy/ignore responseA đến sau",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Tiếp tục tạo trang",
+          "input": "Sau responseA về, chọn tạo trang ởB",
+          "expected": "Không dùng template/quyền/CRM mặc địnhA; không tạo bản ghi trongA từ thao tácB",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-NAV01",
+      "group": "NAV",
+      "priority": "P1",
+      "title": "Nhóm menu Spa dẫn route đang có",
+      "fixtures": [
+        "OWNER-A",
+        "ORG-A"
+      ],
+      "contracts": [
+        "C01"
+      ],
+      "preconditions": "Sandbox/profile CL-UI đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UI",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đăng nhập A Spa",
+          "input": "Mở sidebar desktop1440 và từng nhóm trong bảng menu phạm vi",
+          "expected": "Có nhóm công việc Spa; không xuất hiện số liệu hoặc dashboard mới giả",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Bấm từng mục",
+          "input": "Tổng quan→/overview; khách→/leads; lịch→/appointments; trang→/landing-pages; cài đặt→/settings",
+          "expected": "URL/query và active item đúng; mỗi mục mở module hiện có, không404 hoặc vòng redirect",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-NAV02",
+      "group": "NAV",
+      "priority": "P0",
+      "title": "Menu và deep-link theo capability",
+      "fixtures": [
+        "VIEWER-A",
+        "NONE-A"
+      ],
+      "contracts": [
+        "C07"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "So hai permission sets",
+          "input": "Mở menu bằng Viewer rồi None, giữ cùng tenantA",
+          "expected": "Viewer có lối xem LP nhưng không thao tác ghi; None không có mục LP được bảo vệ",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Bypass UI",
+          "input": "None gõ URL LP trực tiếp; Viewer gửi create/publish bằng HTTP",
+          "expected": "Không lộ nội dung LP cho None; request ghi của Viewer403; dữ liệu unchanged",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-NAV03",
+      "group": "NAV",
+      "priority": "P0",
+      "title": "Giữ mục admin riêng",
+      "fixtures": [
+        "EDITOR-A",
+        "SUPER_ADMIN"
+      ],
+      "contracts": [
+        "C07"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đăng nhập Editor",
+          "input": "Tìm quản lý template trong menu Spa/Chức năng khác và gọi API admin",
+          "expected": "Không thấy mục admin; API admin từ chối; không dựa vào chữ Owner trong tên user",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Đăng nhập SuperAdmin sandbox",
+          "input": "Mở cùng route quản lý template",
+          "expected": "Mục admin giữ truy cập theo contract hiện có; không cấp capability admin choA1",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-NAV04",
+      "group": "NAV",
+      "priority": "P1",
+      "title": "Không mất module cũ và tab/query",
+      "fixtures": [
+        "OWNER-A",
+        "ORG-B"
+      ],
+      "contracts": [
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-UI đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UI",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Mở chức năng khác",
+          "input": "Vào HRM/kho/finance qua entry đang có khi quyền/gói cho phép",
+          "expected": "Có đường truy cập; không xóa route hay nút vì đổi nhãn Spa",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Điều hướng automation",
+          "input": "Mở /automation?tab=flows rồi ?tab=campaigns, Back/Forward",
+          "expected": "Tab, URL, active menu đúng; không bật flow hoặc gửi campaign",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-NAV05",
+      "group": "NAV",
+      "priority": "P1",
+      "title": "Menu mobile và i18n",
+      "fixtures": [
+        "EDITOR-A"
+      ],
+      "contracts": [
+        "C01"
+      ],
+      "preconditions": "Sandbox/profile CL-UI đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UI",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Thao tác touch",
+          "input": "320 và390px: mở drawer, chọn Trang dịch vụ, đóng bằng Escape khi có bàn phím",
+          "expected": "Mục không bị cắt; tới đúng route; drawer đóng và focus về trigger hợp lệ",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Đổi ngôn ngữ",
+          "input": "VI→locale đã hỗ trợ→VI; thu gọn rồi mở sidebar",
+          "expected": "Không lộ i18n key; href/quyền không đổi; không có hai active item sai",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-NAV06",
+      "group": "NAV",
+      "priority": "P0",
+      "title": "Rollout chỉ tổ chức đã chọn",
+      "fixtures": [
+        "ORG-A",
+        "ORG-B"
+      ],
+      "contracts": [
+        "C01",
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Bật A, không bật B",
+          "input": "Hai browser session riêngA/B cùng phiên bản code",
+          "expected": "A thấy menu Spa; B giữ trải nghiệm legacy và các route cũ",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Refresh và chuyển session",
+          "input": "Tải lại cả hai, logout/login đổiA/B",
+          "expected": "Không rò flag/menu/cache giữa user/organization; không tự đổi ngànhB",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-TPL01",
+      "group": "TPL",
+      "priority": "P1",
+      "title": "Hai entry mặc định ưu tiên mẫu Spa",
+      "fixtures": [
+        "ORG-A",
+        "T-A",
+        "T-B",
+        "T-C"
+      ],
+      "contracts": [
+        "C02",
+        "C03"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Mở thư viện mới",
+          "input": "Session sạch củaA → /landing-pages/templates",
+          "expected": "Nhóm Spa được chọn; chỉ mẫu published/được phép; slug/version khớp manifest3 mẫu",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Mở tạo mới",
+          "input": "Đi /landing-pages/create không mode/query đã chọn",
+          "expected": "Mặc định tạo từ mẫu Spa, không tự chạy AI hay mất credit; chưa tạo page trước xác nhận",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-TPL02",
+      "group": "TPL",
+      "priority": "P1",
+      "title": "Giữ lựa chọn chủ động và Tất cả mẫu",
+      "fixtures": [
+        "ORG-A",
+        "T-OTHER"
+      ],
+      "contracts": [
+        "C02",
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-UI đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UI",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đổi filter",
+          "input": "Spa→Tất cả mẫu→tìm tên chính xác T-OTHER",
+          "expected": "T-OTHER vẫn truy cập được theo quyền; không xóa/ngầm đổi category",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Chọn mode khác",
+          "input": "Chọn URL/AI/Blank qua nâng cao hoặc query contract rồi quay lại bước trong session",
+          "expected": "Không bị default Spa tự ghi đè lựa chọn; AI chỉ chạy khi người dùng yêu cầu rõ",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-TPL03",
+      "group": "TPL",
+      "priority": "P0",
+      "title": "Tạo nháp từ3 mẫu đã duyệt",
+      "fixtures": [
+        "ORG-A",
+        "T-A",
+        "T-B",
+        "T-C"
+      ],
+      "contracts": [
+        "C03",
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Lặp từng mẫu",
+          "input": "Xem trước rồi tạo nháp mỗi T-A/T-B/T-C; title=SP1_<runId>_<alias>",
+          "expected": "Mỗi thao tác xác nhận có đúng1 pageA, ID mới; spec/asset/Form hợp lệ; chưa public",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Mở và tải lại",
+          "input": "GET page mới và đối chiếu version nguồn",
+          "expected": "Dữ liệu khớp mẫu đã chọn; không mutate template gốc hoặc clone CRM owner của tenant khác",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-TPL04",
+      "group": "TPL",
+      "priority": "P1",
+      "title": "Empty/error/preview không làm người mới lạc",
+      "fixtures": [
+        "ORG-A",
+        "T-A"
+      ],
+      "contracts": [
+        "C02"
+      ],
+      "preconditions": "Sandbox/profile CL-UI đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UI",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Giả lỗi tải",
+          "input": "Templates API500 rồi retry200; iteration khác nhóm Spa rỗng",
+          "expected": "Có lỗi và Thử lại hoặc thông báo chưa có mẫu; không giả đã tải/đã tạo, không tự chọn ngành khác",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Preview race",
+          "input": "Bấm xem T-A, trì hoãn response2s; bấmT-B rồi đóng preview",
+          "expected": "Chỉ template đang chọn được render nếu còn mở; response cũ không mở lại modal hoặc đổi lựa chọn",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-TPL05",
+      "group": "TPL",
+      "priority": "P1",
+      "title": "Preview mẫu đủ responsive và không gửi lead",
+      "fixtures": [
+        "T-A",
+        "T-B",
+        "T-C"
+      ],
+      "contracts": [
+        "C03",
+        "C06"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Xem từng mẫu",
+          "input": "Desktop1440/tablet768/mobile390; kiểm ảnh, giá mẫu, CTA/Form",
+          "expected": "Không tràn hoặc chồng; ảnh tải đủ; giá chưa điền thật không bị giả là offer đã xác nhận",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Gửi trong preview",
+          "input": "Điền LEAD-1 và submit từ preview của từng mẫu",
+          "expected": "Thông báo preview rõ;0 lead/appointment/provider writes, không thành công giả",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-TPL06",
+      "group": "TPL",
+      "priority": "P0",
+      "title": "Mẫu thay phiên bản không ghi đè trang đã tạo",
+      "fixtures": [
+        "T-A versionV1",
+        "pageA từV1"
+      ],
+      "contracts": [
+        "C03",
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Sửa mẫu trong sandbox",
+          "input": "Admin publishT-A V2 sau khi pageA đã được sửa giá399000",
+          "expected": "PageA không bị cập nhật tự động; draft/published/CRM/page IDs giữ baseline",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Tạo mới từ template cập nhật",
+          "input": "Tạo pageA2 từ manifestV2 và mở lạiA1",
+          "expected": "A2 theoV2; A1 giữ nội dung riêng; metadata version phân biệt được",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-EDIT01",
+      "group": "EDIT",
+      "priority": "P0",
+      "title": "Sửa giá hợp lệ và giữ cấu trúc/Form",
+      "fixtures": [
+        "pageA từT-B",
+        "SERVICE-1"
+      ],
+      "contracts": [
+        "C04",
+        "C05"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Sửa đơn giản",
+          "input": "Đặt giá gốc599000, giá ưu đãi399000 và tên Chăm sóc da QA; lưu",
+          "expected": "Hiển thị599.000đ/399.000đ theo format đã khóa; giá raw chính xác, không dùng giá mẫu cũ",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Reload và so diff",
+          "input": "Đọc server snapshot và public sau publish có chủ đích",
+          "expected": "Chỉ slot đã chọn đổi; Form ID/CRM/row spans/section/metadata khác giữ nguyên; public đúng revision",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-EDIT02",
+      "group": "EDIT",
+      "priority": "P1",
+      "title": "Biên và lỗi giá không lưu âm/sai",
+      "fixtures": [
+        "pageA",
+        "SERVICE-1"
+      ],
+      "contracts": [
+        "C05"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Lặp dữ liệu sai",
+          "input": "Giá gốc599000; sale lần lượt-1,abc,599001",
+          "expected": "Từng iteration có lỗi rõ; không ghi giá sai vào draft/server/public, không báo lưu xong",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Lặp dữ liệu hợp lệ",
+          "input": "sale0 rồi599000; mỗi lượt lưu/reload",
+          "expected": "0 không biến thành rỗng/fallback;599000 được giữ; không lỗi precision hoặc ký tự VNĐ làm lệch số",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-EDIT03",
+      "group": "EDIT",
+      "priority": "P0",
+      "title": "Thay ảnh đúng tenant và lỗi upload",
+      "fixtures": [
+        "pageA",
+        "IMAGE-1/2",
+        "objectC"
+      ],
+      "contracts": [
+        "C04",
+        "C07"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Upload hợp lệ",
+          "input": "Thay ảnh dịch vụ bằngIMAGE-2 và alt=Ảnh dịch vụ QA; lưu/reload",
+          "expected": "Preview và snapshot dùng đúng assetA, giữ tỷ lệ hợp lệ; không xóa file đang được page khác dùng",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Thử lỗi và tenant khác",
+          "input": "Lặp file jpg hỏng, upload503, chọn objectC",
+          "expected": "Từng lượt báo lỗi; ảnh cũ còn nguyên; không attach assetC hoặc báo upload thành công giả",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-EDIT04",
+      "group": "EDIT",
+      "priority": "P1",
+      "title": "Sửa text tiếng Việt/CTA không chèn markup thực thi",
+      "fixtures": [
+        "pageA"
+      ],
+      "contracts": [
+        "C04"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Nhập có dấu bằng IME",
+          "input": "Tên=An Nhiên Spa QA; mô tả=Liệu trình chăm sóc da dịu nhẹ; hotline0900000001; CTA=Nhận tư vấn",
+          "expected": "IME không commit kép/mất chữ; preview đúng slot; CTA trỏ đúng Form/đích đã chọn",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Kiểm chuỗi và reload",
+          "input": "Nhập chuỗi literal <img src=x onerror=alert(1)> trong text đơn giản; lưu/reload",
+          "expected": "Không thực thi script hoặc tạo ảnh không chủ đích; xử lý text/sanitize theo contract slot, không hỏng layout",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-EDIT05",
+      "group": "EDIT",
+      "priority": "P0",
+      "title": "Lỗi lưu/retry không mất dữ liệu",
+      "fixtures": [
+        "pageA",
+        "draftD1"
+      ],
+      "contracts": [
+        "C04",
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Chặn save ACK",
+          "input": "Sửa tên thành An Nhiên QA2; trả save503/timeout trong hai iteration",
+          "expected": "Hiện lỗi/chưa lưu, nội dung nhập còn; server vẫnD1, không nhãn Đã lưu sai",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Khôi phục và reload",
+          "input": "Retry một lần khi API hoạt động; đợi ACK revision hợp lệ",
+          "expected": "Server và UI cùngQA2, không tạo page phụ; refresh không quay vềD1 sau khi đã xác nhận lưu",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-EDIT06",
+      "group": "EDIT",
+      "priority": "P0",
+      "title": "Publish không vượt qua nháp đang save hoặc tab mới",
+      "fixtures": [
+        "pageA",
+        "draftD1",
+        "publishedP1"
+      ],
+      "contracts": [
+        "C04",
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Publish khi save đang chờ",
+          "input": "Sửa giá399000, trì hoãn ACK2s rồi bấm Publish",
+          "expected": "Không publish giá cũ dưới nhãn bản mới; chờ save/ACK đúng revision hoặc báo chưa sẵn sàng",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Tab khác cập nhật",
+          "input": "Tab2 đổi draft trước request tab1; tab1 retry publish",
+          "expected": "Conflict rõ, không ghi đè âm thầm; public chỉ bản revision đã xác nhận, không publish dữ liệu tab cũ",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-EDIT07",
+      "group": "EDIT",
+      "priority": "P0",
+      "title": "Simple mode không lách khóa hoặc sửa CRM",
+      "fixtures": [
+        "pageA",
+        "ancestor locked",
+        "crmF1"
+      ],
+      "contracts": [
+        "C04",
+        "C07"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Mở slot dưới khóa",
+          "input": "Ancestor locked=true; mở sửa đơn giản rồi thử sửa giá/text/ảnh con",
+          "expected": "Không thay nội dung nhánh bị khóa; giữ cùng policy khóa với editor cũ",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Kiểm điều khiển cấu trúc",
+          "input": "rowLayoutDisabled=true; tìm chia cột/spacing/design Row/CRM trong panel đơn giản",
+          "expected": "Không có đường sửa Row/Column kể cả spacing/design hoặc CRM; đổi mode không tự tắt flag/lock; server quyền vẫn áp dụng",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-EDIT08",
+      "group": "EDIT",
+      "priority": "P1",
+      "title": "Chuyển simple/advanced và Hủy bảo toàn draft",
+      "fixtures": [
+        "pageA",
+        "EDITOR-A"
+      ],
+      "contracts": [
+        "C04"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đổi mode",
+          "input": "Sửa mô tảQA2 trong simple, sang nâng cao rồi trở về",
+          "expected": "Không mất nháp hoặc reset cấu trúc; không tự publish/áp AI; chuyển mode không cấp thêm quyền",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Hủy thay đổi đang xét",
+          "input": "Mở lượt sửaQA3 chưa commit; bấm Hủy theo UI contract",
+          "expected": "Không applyQA3; snapshot đã lưuQA2 giữ; không báo Đã lưu cho thay đổi bị hủy",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-LEAD01",
+      "group": "LEAD",
+      "priority": "P0",
+      "title": "Lead từ trang Spa vào đúng CRM/người phụ trách",
+      "fixtures": [
+        "pageA",
+        "F1",
+        "PIPE-A",
+        "STAGE-A",
+        "USER-A1",
+        "LEAD-1"
+      ],
+      "contracts": [
+        "C06",
+        "C07"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Cấu hình và publish fixture",
+          "input": "F1 manual assignedTo=USER-A1, pipelinePIPE-A/stageSTAGE-A; publish và mở publicA",
+          "expected": "Form config lấy từ published revision; không dùng draft hoặc CRM công khai do client tự truyền",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Submit và kiểm DB/API",
+          "input": "Gửi LEAD-1 + UTM qa_spa/test/SP1_<runId>",
+          "expected": "Có đúng1 leadA mới với page/F1/pipeline/stage/A1/UTM đúng; CRM userA1 nhìn thấy theo quyền;0 leadC và0 lịch xác nhận tự tạo",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-LEAD02",
+      "group": "LEAD",
+      "priority": "P0",
+      "title": "Chặn CRM/assignee khác tenant",
+      "fixtures": [
+        "pageA",
+        "PIPE-C",
+        "STAGE-C",
+        "USER-C1"
+      ],
+      "contracts": [
+        "C06",
+        "C07"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Thử cấu hình sai",
+          "input": "EDITOR-A lưu F1 với pipelineC/stageC/assigneeC qua UI và request trực tiếp",
+          "expected": "API từ chối theo validation contract400; không lưu liên kếtC, không publish Form định tuyến sangC",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Gửi sau lỗi cấu hình",
+          "input": "Mở bản public cũ đã hợp lệ và gửi LEAD-2",
+          "expected": "Routing cũA vẫn đúng; không fallback sangC hoặc đổi owner ngầm vì cấu hình bị từ chối",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-LEAD03",
+      "group": "LEAD",
+      "priority": "P0",
+      "title": "AutoAssign dùng policy cùng tenant",
+      "fixtures": [
+        "pageA",
+        "F1",
+        "USER-A2 eligible duy nhất",
+        "LEAD-2"
+      ],
+      "contracts": [
+        "C06"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Khóa policy trước test",
+          "input": "Seed autoAssign=true, chỉA2 active/eligible, publishF1",
+          "expected": "Manifest ghi rõ eligible set={A2}; không dùng trạng thái user website thật",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Submit lead mới",
+          "input": "Gửi LEAD-2 chưa trùng phone/email trong sandbox",
+          "expected": "LeadA có assignedTo=A2 theo policy; không chọnA1 không eligible/C1; không gửi provider thật",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-LEAD04",
+      "group": "LEAD",
+      "priority": "P0",
+      "title": "Form stale khác với sửa text ngoài Form",
+      "fixtures": [
+        "pageA",
+        "F1",
+        "LEAD-1"
+      ],
+      "contracts": [
+        "C06"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đổi CRM sau khi khách mở",
+          "input": "Mở public và giữ formVersion; tab2 publishF1 với CRM/fields khác rồi submit bản đang mở",
+          "expected": "HTTP409 LANDING_PAGE_FORM_CHANGED; yêu cầu reload;0 lead/appointment cho submit stale",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Đổi text ngoài Form trong iteration độc lập",
+          "input": "Reset; chỉ đổi title ngoàiF1 và publish, gửi Form cũ mà contractF1 không đổi",
+          "expected": "Không từ chối chỉ vì page revision đổi; lead đi đúng CRM của F1 không đổi",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-LEAD05",
+      "group": "LEAD",
+      "priority": "P0",
+      "title": "Double-submit không nhân đôi khách và phản hồi trung thực",
+      "fixtures": [
+        "pageA",
+        "F1",
+        "LEAD-1"
+      ],
+      "contracts": [
+        "C06"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Gửi hai lần sát nhau",
+          "input": "LEAD-1 cùng phone/email, hai request trong12s, published formVersion hợp lệ",
+          "expected": "Chỉ1 lead mới của lượt; lượt lặp bị chặn theo rate-limit429; không tạo2 lịch hoặc gửi2 tin",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Kiểm UI khi CRM lỗi",
+          "input": "Iteration sạch: CRM trả500 trước khi tạo lead",
+          "expected": "UI hiện lỗi/thử lại; không Cảm ơn/đã nhận sai; dữ liệu fixture xác minh không có lead mới",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-LEAD06",
+      "group": "LEAD",
+      "priority": "P0",
+      "title": "Preview và yêu cầu hẹn không giả lịch xác nhận",
+      "fixtures": [
+        "pageA",
+        "LEAD-2"
+      ],
+      "contracts": [
+        "C06"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Gửi trong draft preview",
+          "input": "Điền LEAD-2, nhu cầu15:00 ngày fixture, submitpreview",
+          "expected": "Hiện đang xem thử;0 lead/analytics production/provider/appointment được ghi ngoài fixture preview",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Gửi yêu cầu trên public sandbox",
+          "input": "Gửi cùng nhu cầu vào F1 published",
+          "expected": "Ghi nhu cầu liên hệ/lịch mong muốn đúng; không nhãn lịch đã xác nhận hoặc appointment CONFIRMED nếu nhân viên chưa thực hiện bước xác nhận",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-HOME01",
+      "group": "HOME",
+      "priority": "P1",
+      "title": "Giữ website AiBeeGo chuyên Spa và màu cũ",
+      "fixtures": [
+        "guest"
+      ],
+      "contracts": [
+        "C01"
+      ],
+      "preconditions": "Sandbox/profile CL-UI đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UI",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Mở trang chủ",
+          "input": "/ ở1440,768,390,320; OS light/dark",
+          "expected": "Nội dung nói cho chủSpa, palette #072c23/#f97316, header login hiện; không quay về thông điệp đa ngành cũ",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Bấm các CTA",
+          "input": "Xem demo, chọn gói, FAQ, Đăng nhập",
+          "expected": "Đúng view/plan hoặc /login; không404; thao tác mẫu có nhãn minh họa",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-HOME02",
+      "group": "HOME",
+      "priority": "P1",
+      "title": "Website không làm hỏng route app và trang khách",
+      "fixtures": [
+        "guest",
+        "LP-A-OLD"
+      ],
+      "contracts": [
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-DATA đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-DATA",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Mở app qua login",
+          "input": "/login,/register và liên kết chính sách hiện có",
+          "expected": "Route cũ hoạt động, không vòngredirect hoặc trộn chunk homepage/app",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Mở page/domain Spa củaA",
+          "input": "Truy cập public LP-A-OLD, so nội dung/ảnh/theme trước thay menu",
+          "expected": "Không lấy CSS xanh/cam của website AiBeeGo để ghi đè thiết kế trang khách; URL vẫn đúng",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-HOME03",
+      "group": "HOME",
+      "priority": "P0",
+      "title": "Form tư vấn website không giả backend Lead",
+      "fixtures": [
+        "guest"
+      ],
+      "contracts": [
+        "C06"
+      ],
+      "preconditions": "Sandbox/profile CL-UI đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UI",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Điền tư vấn website",
+          "input": "Spa=An Nhiên QA, phone0900000001, chọn Spa Khởi động rồi Enter",
+          "expected": "Bước kiểm thông tin ghi chưa gửi; mailto/tel hỗ trợ đúng; không gọi endpointLead của một tenant Spa",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Kiểm lưu thông tin",
+          "input": "Reload và quan sát storage/query/network",
+          "expected": "Không lưu tên/phone vào URL/localStorage hoặc gửi lead/tin nhắn thật; không tự đặt lịch hướng dẫn",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-UAT01",
+      "group": "UAT",
+      "priority": "P1",
+      "title": "Người ít quen công nghệ tạo/sửa được trang",
+      "fixtures": [
+        "5 người mới",
+        " mỗi người org sandbox riêng"
+      ],
+      "contracts": [
+        "C02",
+        "C04"
+      ],
+      "preconditions": "Sandbox/profile CL-UAT đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UAT",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Giao cùng nhiệm vụ",
+          "input": "Không hướng dẫn vị trí nút: chọn mẫuSpa, tênAn NhiênQA, giá399000, ảnhIMAGE-2, lưu/reload; giới hạn10phút/người",
+          "expected": "Ít nhất4/5 tự hoàn thành đủ tác vụ; ghi thời gian/lần trợ giúp thực tế, không giả số đo",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Kiểm hiểu trạng thái",
+          "input": "Mỗi người chỉ ra bản draft/public và ai nhận Lead",
+          "expected": "5/5 không đánh đồng đã lưu với đã publish hoặc lịch xác nhận; phần sai ghi lỗi UAT, không che bằng hướng dẫn trước",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-UAT02",
+      "group": "UAT",
+      "priority": "P1",
+      "title": "Keyboard/mobile dùng được lối sửa đơn giản",
+      "fixtures": [
+        "EDITOR-A",
+        "pageA"
+      ],
+      "contracts": [
+        "C04"
+      ],
+      "preconditions": "Sandbox/profile CL-UI đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UI",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Đi chỉ bằng bàn phím",
+          "input": "Tab/ShiftTab/Enter/Escape mở panel, sửa text/giá, lưu",
+          "expected": "Focus thấy được, không trap sai lớp hoặc mất IME; lỗi gắn trường; đóng trả focus hợp lệ",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Touch ở320/390",
+          "input": "Mở panel, chọn ảnh, đổi giá và xem preview",
+          "expected": "Trường/nút chính không bị bàn phím hoặc drawer che không thể truy cập; không tràn; vùng bấm chính44px",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-UAT03",
+      "group": "UAT",
+      "priority": "P0",
+      "title": "Người mới nhận biết lỗi lưu/gửi",
+      "fixtures": [
+        "5 người mới",
+        " sandbox lỗi có kiểm soát"
+      ],
+      "contracts": [
+        "C04",
+        "C06"
+      ],
+      "preconditions": "Sandbox/profile CL-UAT đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-UAT",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Gây lỗi hợp lệ",
+          "input": "Save503 hoặc CRM500 trong từng session riêng sau khi người dùng sửa/gửi",
+          "expected": "5/5 nhận biết chưa hoàn tất, không thấy thông báo thành công giả; dữ liệu nhập không mất âm thầm",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Cho phục hồi",
+          "input": "Bật lại fixture API, người dùng thử lại và tải lại kết quả",
+          "expected": "Tác vụ thành công được đối chiếu server; không cần người thử sửa code, restoreDB hoặc tạo dữ liệu trùng",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-REL01",
+      "group": "REL",
+      "priority": "P0",
+      "title": "Bật thử có giới hạn và không provider write",
+      "fixtures": [
+        "ORG-A bật",
+        "ORG-B tắt"
+      ],
+      "contracts": [
+        "C01",
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-RELEASE đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-RELEASE",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Pin release/config",
+          "input": "Ghi image/source/feature/permission manifest; bậtA duy nhất; giữB legacy",
+          "expected": "Phạm vi rollout đúng; DB schema/role/slug của cảA/B không bị migration ngoài phạm vi",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Chạy hành trình đầu-cuối",
+          "input": "T-A→sửaSERVICE-1→save/reload→publish→Form→LeadA1; quan sátB",
+          "expected": "A hoàn thành, B không đổi;0 ghi provider quảng cáo/tin nhắn thật; chỉ qua gate khi test/cleanup đềuPASS",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "SP1-REL02",
+      "group": "REL",
+      "priority": "P0",
+      "title": "Rollback trải nghiệm giữ page/lead đã tạo",
+      "fixtures": [
+        "ORG-A",
+        "releaseSpa",
+        "LP-A-NEW",
+        "LeadA-NEW"
+      ],
+      "contracts": [
+        "C01",
+        "C08"
+      ],
+      "preconditions": "Sandbox/profile CL-RELEASE đã setup theo TEST-DATA.md; contract và permission/template manifest đã khóa; các thao tác là fixture, không website DB.",
+      "cleanupProfile": "CL-RELEASE",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "automationStatus": "NOT_MAPPED_OR_NOT_AUTOMATED",
+      "evidence": [],
+      "steps": [
+        {
+          "step": 1,
+          "action": "Tạo dữ liệu trước rollback",
+          "input": "Seed A có page/lead hợp lệ mới trong trải nghiệmSpa; lưu semantic snapshot",
+          "expected": "Manifest đủpage/spec/lead/assignee/asset refs và ID trước khi tắt cờ",
+          "actual": null,
+          "status": "NOT_RUN"
+        },
+        {
+          "step": 2,
+          "action": "Tắt rollout/rollback UI",
+          "input": "Trở về config/menu legacy tương thích rồi mở URL/page/Lead mới",
+          "expected": "Giữ mọi dữ liệu mới và trạng thái đã lưu/publish;0 DB restore/xóalead; permission/API đúng; có đường sửa bằng editor tương thích",
+          "actual": null,
+          "status": "NOT_RUN"
+        }
+      ]
+    }
+  ]
+}

@@ -59,20 +59,31 @@ export function ContentPreviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] w-[80vw] max-w-[80vw] flex-col gap-0 overflow-hidden p-0 sm:max-w-[80vw]">
-        <DialogHeader className="shrink-0 border-b border-emerald-200 bg-emerald-700 px-6 py-4 pr-14 text-left">
-          <DialogTitle className="text-lg font-bold text-white">{displayTitle}</DialogTitle>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-emerald-100">
+      <DialogContent
+        data-testid="content-preview-dialog"
+        className="flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:w-[80vw] sm:max-w-[80vw] sm:p-0"
+      >
+        <DialogHeader
+          data-testid="content-preview-header"
+          className="max-h-[30%] shrink-0 overflow-y-auto border-b border-emerald-200 bg-emerald-700 px-4 py-3 pr-12 text-left sm:px-6 sm:pr-14"
+        >
+          <DialogTitle className="break-words text-lg font-bold text-white">
+            {displayTitle}
+          </DialogTitle>
+          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-emerald-100">
             <span>{category}</span>
             {scoreDisplay != null ? <span>Điểm: {scoreDisplay}/100</span> : null}
             {createdLabel ? <span>Tạo lúc: {createdLabel}</span> : null}
           </div>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto bg-white px-6 py-4">
+        <div
+          data-testid="content-preview-scroll"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto break-words bg-white px-4 py-3 [overflow-wrap:anywhere] sm:px-6"
+        >
           {editing && onContentChange ? (
             <Textarea
-              className="min-h-[min(480px,50vh)] resize-y border-slate-200 text-base leading-relaxed focus-visible:ring-emerald-500"
+              className="h-full min-h-0 flex-1 resize-none border-slate-200 text-base leading-relaxed focus-visible:ring-emerald-500"
               value={content}
               onChange={(e) => onContentChange(e.target.value)}
             />
@@ -81,7 +92,10 @@ export function ContentPreviewDialog({
           )}
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-emerald-200 bg-emerald-50 px-6 py-4">
+        <div
+          data-testid="content-preview-footer"
+          className="flex shrink-0 flex-wrap items-center gap-2 border-t border-emerald-200 bg-emerald-50 px-4 py-3 sm:px-6"
+        >
           <Button
             type="button"
             size="sm"

@@ -94,12 +94,19 @@ export type PersonalCreationMode = 'topic' | 'opinion';
 /** Quan điểm với sự việc */
 export type OpinionStance = 'agree' | 'disagree' | 'neutral' | 'multi' | 'custom';
 
+/** Chế độ nguồn đầu vào Góc nhìn & Chính kiến */
+export type OpinionSourceMode = 'paste' | 'url';
+
+/** Phong cách văn phong Góc nhìn & Chính kiến */
+export type OpinionWritingStyle = 'expert' | 'emotional' | 'sharp' | 'casual' | 'inspirational';
+
 /** Góc nhìn bài viết */
 export type OpinionAngle =
   'life' | 'ethics' | 'community' | 'business' | 'celebrity' | 'personal_lesson';
 
 /** Xưng hô cho Góc nhìn & Chính kiến */
-export type OpinionPronoun = 'toi_cac_ban' | 'minh_moi_nguoi' | 'anh_em' | 'co_chu_anh_chi';
+export type OpinionPronoun =
+  'toi_cac_ban' | 'minh_moi_nguoi' | 'anh_em' | 'chi_em' | 'co_chu_anh_chi' | 'tao_may';
 
 /** Mức độ giọng */
 export type OpinionIntensity =
@@ -143,12 +150,21 @@ export interface PersonalFormState {
   videoUrl: string;
   transcript: string;
   /** --- Góc nhìn & Chính kiến --- */
+  opinionSourceMode: OpinionSourceMode;
   opinionSourceUrl: string;
   opinionSourceText: string;
+  opinionExtractedTitle: string;
+  opinionSourceType?: string;
+  opinionSuggestedViewpoints?: {
+    agree: string;
+    disagree: string;
+    neutral: string;
+  };
   opinionSummary: string;
   opinionDebateIssue: string;
   opinionStance: OpinionStance;
   opinionStanceCustom: string;
+  opinionWritingStyle: OpinionWritingStyle;
   opinionAngle: OpinionAngle;
   opinionPronoun: OpinionPronoun;
   opinionIntensity: OpinionIntensity;
@@ -207,10 +223,19 @@ export interface OpinionAnalyzeResult {
   unverifiedClaims: string[];
   mainControversy: string;
   suggestedAngles: string[];
+  suggestedViewpoints?: {
+    agree: string;
+    disagree: string;
+    neutral: string;
+  };
   missingInformation: string[];
   warnings: string[];
   extractedText?: string;
+  sourceTitle?: string;
+  storyArchetype?: 'humanistic' | 'controversial' | 'general';
+  anchorDetails?: string[];
   sourceType?: string;
+  videoAnalyzed?: boolean;
   insufficientData?: boolean;
   message?: string;
   analysisSource?: 'ai' | 'template';
@@ -223,6 +248,9 @@ export type OpinionRewriteMode =
   | 'less_preachy'
   | 'more_frank'
   | 'more_deep'
+  | 'more_expert'
+  | 'more_emotional'
+  | 'more_sharp'
   | 'shorten'
   | 'shorten_1min'
   | 'rewrite_all';
@@ -241,16 +269,37 @@ export interface OpinionGenerateResult {
     subtopic?: string;
     selectedAngle?: string;
     length?: string;
+    stance?: string;
+    writingStyle?: string;
+    pronoun?: string;
+    sourceTitle?: string;
+    extractedText?: string;
+    sourceSummary?: string;
+    sourceType?: string;
+    videoAnalyzed?: boolean;
+    suggestedViewpoints?: {
+      agree: string;
+      disagree: string;
+      neutral: string;
+    };
+    originality?: {
+      score: number;
+      shingleOverlapPct: number;
+      maxVerbatimSyllables: number;
+      copiedPhrases: string[];
+      isCopyrightSafe: boolean;
+      autoRewritten?: boolean;
+    };
   };
 }
 
 export const OPINION_REWRITE_BUTTONS: { mode: OpinionRewriteMode; label: string }[] = [
-  { mode: 'more_natural', label: 'Tự nhiên hơn' },
-  { mode: 'more_casual', label: 'Dân dã hơn' },
-  { mode: 'more_spoken', label: 'Giống lời nói hơn' },
+  { mode: 'more_expert', label: 'Chuyên sâu hơn' },
+  { mode: 'more_emotional', label: 'Chạm cảm xúc hơn' },
+  { mode: 'more_sharp', label: 'Sắc sảo hơn' },
+  { mode: 'more_casual', label: 'Đời thường dễ đọc' },
   { mode: 'less_preachy', label: 'Bớt giảng đạo' },
-  { mode: 'more_deep', label: 'Sâu sắc hơn' },
-  { mode: 'shorten', label: 'Rút ngắn' },
+  { mode: 'shorten', label: 'Rút gọn' },
   { mode: 'rewrite_all', label: 'Viết lại toàn bộ' },
 ];
 
@@ -306,11 +355,75 @@ export interface OpinionVoiceProfileResponse {
 }
 
 export const OPINION_STANCE_OPTIONS: { value: OpinionStance; label: string }[] = [
-  { value: 'agree', label: 'Đồng tình' },
-  { value: 'disagree', label: 'Không đồng tình' },
-  { value: 'neutral', label: 'Trung lập' },
+  { value: 'agree', label: 'Đồng ý quan điểm' },
+  { value: 'disagree', label: 'Không đồng ý quan điểm' },
+  { value: 'neutral', label: 'Trung lập / Đa chiều' },
   { value: 'multi', label: 'Nhiều chiều' },
   { value: 'custom', label: 'Nhập riêng' },
+];
+
+export const OPINION_SIMPLE_STANCE_CARDS: {
+  value: OpinionStance;
+  icon: string;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: 'agree',
+    icon: '👍',
+    label: 'Đồng ý quan điểm',
+    description: 'Đồng cảm, ủng hộ giá trị & thông điệp câu chuyện',
+  },
+  {
+    value: 'disagree',
+    icon: '👎',
+    label: 'Không đồng ý',
+    description: 'Phản biện chiều sâu, nhìn ngược góc đám đông',
+  },
+  {
+    value: 'neutral',
+    icon: '⚖️',
+    label: 'Trung lập',
+    description: 'Phân tích khách quan cả hai phía, điềm tĩnh',
+  },
+];
+
+export const OPINION_WRITING_STYLE_OPTIONS: {
+  value: OpinionWritingStyle;
+  icon: string;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: 'expert',
+    icon: '🎯',
+    label: 'Phân tích chuyên sâu',
+    hint: 'Lập luận sắc bén, tầm nhìn chuyên gia',
+  },
+  {
+    value: 'emotional',
+    icon: '❤️',
+    label: 'Sâu lắng cảm xúc',
+    hint: 'Giàu tính nhân văn, chạm trái tim',
+  },
+  {
+    value: 'sharp',
+    icon: '⚡',
+    label: 'Thẳng thắn sắc sảo',
+    hint: 'Đi thẳng bản chất, có câu đinh mạnh mẽ',
+  },
+  {
+    value: 'casual',
+    icon: '☕',
+    label: 'Đời thường gần gũi',
+    hint: 'Giản dị như lời tâm sự, dễ đọc quay video',
+  },
+  {
+    value: 'inspirational',
+    icon: '🔥',
+    label: 'Truyền cảm hứng',
+    hint: 'Đúc kết bài học vươn lên từ câu chuyện',
+  },
 ];
 
 export const OPINION_ANGLE_OPTIONS: { value: OpinionAngle; label: string }[] = [
@@ -325,8 +438,10 @@ export const OPINION_ANGLE_OPTIONS: { value: OpinionAngle; label: string }[] = [
 export const OPINION_PRONOUN_OPTIONS: { value: OpinionPronoun; label: string }[] = [
   { value: 'toi_cac_ban', label: 'Tôi – các bạn' },
   { value: 'minh_moi_nguoi', label: 'Mình – mọi người' },
-  { value: 'anh_em', label: 'Anh em' },
-  { value: 'co_chu_anh_chi', label: 'Cô chú, anh chị' },
+  { value: 'anh_em', label: 'Anh – anh em' },
+  { value: 'chi_em', label: 'Chị – các em' },
+  { value: 'co_chu_anh_chi', label: 'Em – cô chú, anh chị' },
+  { value: 'tao_may', label: 'Tao – mày' },
 ];
 
 export const OPINION_INTENSITY_OPTIONS: { value: OpinionIntensity; label: string }[] = [

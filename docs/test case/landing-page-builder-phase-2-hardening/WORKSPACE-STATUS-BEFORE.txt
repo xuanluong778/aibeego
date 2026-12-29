@@ -1,0 +1,1155 @@
+ M .dockerignore
+ D .htaccess
+ M apps/api/Dockerfile
+ M apps/api/package.json
+ M apps/api/src/ai-ads-manager/ai-ads-manager.service.ts
+ M apps/api/src/app.module.ts
+ M apps/api/src/appointments/appointments.module.ts
+ M apps/api/src/appointments/appointments.service.ts
+ M apps/api/src/attribution/attribution-dashboard.service.ts
+ M apps/api/src/attribution/attribution.controller.ts
+ M apps/api/src/attribution/attribution.module.ts
+ M apps/api/src/attribution/attribution.service.ts
+ M apps/api/src/attribution/dto/attribution.dto.ts
+ M apps/api/src/auth/auth-mail.service.ts
+ M apps/api/src/auth/auth.service.ts
+MM apps/api/src/auto-post/assert-auto-post-meta-oauth.ts
+MM apps/api/src/auto-post/auto-post-ai.logic.ts
+MM apps/api/src/auto-post/auto-post-config.ts
+MM apps/api/src/auto-post/auto-post-facebook-page-details.logic.ts
+MM apps/api/src/auto-post/auto-post-facebook-page-details.service.ts
+MM apps/api/src/auto-post/auto-post-facebook-page-details.types.ts
+MM apps/api/src/auto-post/auto-post-facebook.service.ts
+MM apps/api/src/auto-post/auto-post-media.util.ts
+MM apps/api/src/auto-post/auto-post-meta-compliance.service.ts
+MM apps/api/src/auto-post/auto-post-meta-pages.util.ts
+MM apps/api/src/auto-post/auto-post-meta.service.ts
+AM apps/api/src/auto-post/auto-post-oauth-errors.ts
+MM apps/api/src/auto-post/auto-post-oauth-login-for-business.ts
+MM apps/api/src/auto-post/auto-post-publish-errors.ts
+MM apps/api/src/auto-post/auto-post-signed-request.ts
+MM apps/api/src/auto-post/auto-post-user-facing-errors.ts
+MM apps/api/src/auto-post/auto-post.controller.ts
+MM apps/api/src/auto-post/auto-post.service.ts
+MM apps/api/src/auto-post/dto/auto-post.dto.ts
+AM apps/api/src/auto-post/facebook-display-name.util.ts
+AM apps/api/src/auto-post/facebook-session-state.ts
+MM apps/api/src/auto-post/meta-graph-http.ts
+AM apps/api/src/auto-post/meta-reviewer-access.util.ts
+ M apps/api/src/automation/automation.controller.ts
+ M apps/api/src/automation/automation.module.ts
+ M apps/api/src/automation/automation.service.ts
+ M apps/api/src/automation/dto/automation.dto.ts
+ M apps/api/src/billing/billing-mail.service.ts
+ M apps/api/src/billing/billing.service.ts
+MM apps/api/src/chatbot-cskh/chatbot-cskh-public.service.ts
+MM apps/api/src/chatbot-cskh/chatbot-cskh.controller.ts
+MM apps/api/src/chatbot-cskh/chatbot-cskh.module.ts
+MM apps/api/src/chatbot-cskh/chatbot-cskh.service.ts
+MM apps/api/src/chatbot-cskh/chatbot-facebook-webhook.controller.ts
+MM apps/api/src/chatbot-cskh/chatbot-facebook-webhook.service.ts
+MM apps/api/src/chatbot-cskh/chatbot-suggest.service.ts
+D  apps/api/src/chatbot-cskh/chatbot-zalo-knowledge.service.ts
+MM apps/api/src/chatbot-cskh/dto/chatbot-cskh.dto.ts
+MM apps/api/src/chatbot-cskh/utils/chatbot-ai.util.ts
+MM apps/api/src/chatbot-cskh/utils/chatbot-constants.ts
+AM apps/api/src/chatbot-cskh/utils/chatbot-conversation-context.util.ts
+AM apps/api/src/chatbot-cskh/utils/chatbot-conversation-persist.util.ts
+AM apps/api/src/chatbot-cskh/utils/chatbot-dialogue-intent.util.ts
+AM apps/api/src/chatbot-cskh/utils/chatbot-fanpage-bot.util.ts
+AM apps/api/src/chatbot-cskh/utils/chatbot-kb-content.util.ts
+AM apps/api/src/chatbot-cskh/utils/chatbot-kb.util.ts
+AM apps/api/src/chatbot-cskh/utils/chatbot-output-guard.util.ts
+AM apps/api/src/chatbot-cskh/utils/chatbot-rag-pipeline.util.ts
+AM apps/api/src/chatbot-cskh/utils/chatbot-repetition-guard.util.ts
+MM apps/api/src/chatbot-cskh/utils/knowledge-diagram.util.ts
+MM apps/api/src/chatbot-cskh/utils/plan-billed-chat.ts
+MM apps/api/src/chatbot-cskh/utils/website-crawl.util.ts
+ M apps/api/src/common/uploads/plan-storage.ts
+ M apps/api/src/content-marketing/content-marketing.controller.ts
+ M apps/api/src/content-marketing/content-marketing.module.ts
+ M apps/api/src/content-marketing/dto/content-marketing.dto.ts
+ M apps/api/src/content-marketing/industry-context.util.ts
+ M apps/api/src/crm/crm.controller.ts
+ M apps/api/src/crm/customer-360.service.ts
+ M apps/api/src/crm/customer-journey.service.ts
+ M apps/api/src/crm/pipeline.service.ts
+ M apps/api/src/customers/customers.controller.ts
+ M apps/api/src/customers/customers.module.ts
+ M apps/api/src/customers/customers.service.ts
+ M apps/api/src/customers/dto/customer.dto.ts
+ M apps/api/src/email-marketing/brevo-webhook.service.ts
+ M apps/api/src/email-marketing/dto/email-marketing.dto.ts
+ M apps/api/src/email-marketing/email-marketing-public.controller.ts
+ M apps/api/src/email-marketing/email-marketing.controller.ts
+ M apps/api/src/email-marketing/email-marketing.module.ts
+ M apps/api/src/email-marketing/email-marketing.service.ts
+ M apps/api/src/email-marketing/email-preset-templates.ts
+ M apps/api/src/events/events.gateway.ts
+ M apps/api/src/finance/dto/finance.dto.ts
+ M apps/api/src/finance/finance.controller.ts
+ M apps/api/src/finance/finance.module.ts
+ M apps/api/src/finance/finance.service.ts
+ M apps/api/src/funnel-builder/funnel-builder.service.ts
+ M apps/api/src/funnel-builder/funnel-consultant.service.ts
+ M apps/api/src/funnel-builder/funnel-generator.service.ts
+ M apps/api/src/landing-pages/landing-page-chatbot-replies.ts
+ M apps/api/src/landing-pages/landing-page-template-pack.service.ts
+ M apps/api/src/landing-pages/landing-pages.service.ts
+ M apps/api/src/leads/funnel-analytics.service.ts
+ M apps/api/src/leads/leads.service.ts
+ M apps/api/src/marketing-autopilot/compat/domain-stubs.ts
+ M apps/api/src/marketing-autopilot/dto/marketing-autopilot.dto.ts
+ M apps/api/src/marketing-autopilot/marketing-autopilot-autofill.service.ts
+ M apps/api/src/marketing-autopilot/marketing-autopilot-content-draft.service.ts
+ M apps/api/src/marketing-autopilot/marketing-autopilot-planner.prompt.ts
+ M apps/api/src/marketing-autopilot/marketing-autopilot.controller.ts
+ M apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-execution-engine.service.ts
+ M apps/api/src/marketing-autopilot/orchestrator/marketing-autopilot-executor.service.ts
+ M apps/api/src/marketing-autopilot/orchestrator/marketing-mission-orchestrator.service.ts
+ M apps/api/src/marketing/marketing.service.ts
+ M apps/api/src/messaging-identity/messaging-identity.service.ts
+MM apps/api/src/messaging/channel-connections.controller.ts
+MM apps/api/src/messaging/channel-connections.service.ts
+MM apps/api/src/messaging/dto/channel-connection.dto.ts
+MM apps/api/src/messaging/dto/eligibility.dto.ts
+MM apps/api/src/messaging/messaging-eligibility.service.ts
+MM apps/api/src/messaging/messaging-webhook-ingress.service.ts
+ M apps/api/src/messaging/messaging-webhook.controller.ts
+MM apps/api/src/messaging/messaging.module.ts
+AM apps/api/src/messaging/meta-messenger-oauth.controller.ts
+AM apps/api/src/messaging/meta-messenger-oauth.service.ts
+ M apps/api/src/messaging/providers/messaging-provider.interface.ts
+MM apps/api/src/messaging/providers/messaging-provider.registry.ts
+MM apps/api/src/messaging/providers/messaging-providers.ts
+MM apps/api/src/meta-fanpage/meta-fanpage-access.ts
+MM apps/api/src/meta-fanpage/meta-fanpage.service.ts
+AM apps/api/src/meta/meta-enforcement-gate.ts
+AM apps/api/src/meta/meta-oauth-config.ts
+AM apps/api/src/meta/meta-oauth-url.util.ts
+ M apps/api/src/organizations/organizations.controller.ts
+ M apps/api/src/organizations/organizations.module.ts
+ M apps/api/src/platform-admin/platform-admin.module.ts
+MM apps/api/src/rag-kb/dto/rag-kb.dto.ts
+AM apps/api/src/rag-kb/knowledge-chunk.types.ts
+MM apps/api/src/rag-kb/rag-kb.controller.ts
+MM apps/api/src/rag-kb/rag-kb.service.ts
+MM apps/api/src/rag-kb/rag-prompt.util.ts
+MM apps/api/src/rag-kb/rag-source.service.ts
+ M apps/api/src/sales/payment.service.ts
+ M apps/api/src/sales/reports.service.ts
+ M apps/api/src/sales/return.service.ts
+ M apps/api/src/sales/sales.module.ts
+ M apps/api/src/sales/sales.service.ts
+ M apps/api/src/webhooks/brevo-webhook.controller.ts
+ M apps/api/src/webhooks/zalo-webhook.controller.ts
+ M apps/api/src/work-management/work-inbox.service.ts
+ M apps/api/src/work-management/work-workspace.controller.ts
+ M apps/web/Dockerfile
+ M apps/web/public/landing-page-builder-version.json
+ M apps/web/src/app/(app)/admin/page.tsx
+ M apps/web/src/app/(app)/admin/subscriptions/page.tsx
+ M apps/web/src/app/(app)/admin/usage/page.tsx
+ M apps/web/src/app/(app)/ads/page.tsx
+ M apps/web/src/app/(app)/attribution/page.tsx
+MM apps/web/src/app/(app)/chatbot-cskh/page.tsx
+ M apps/web/src/app/(app)/customers/[id]/page.tsx
+ M apps/web/src/app/(app)/finance/page.tsx
+ M apps/web/src/app/(app)/marketing-autopilot/page.tsx
+ M apps/web/src/app/(app)/overview/page.tsx
+ M apps/web/src/app/(app)/reports/page.tsx
+ M apps/web/src/app/(app)/settings/page.tsx
+ M apps/web/src/app/(app)/work-management/page.tsx
+ M apps/web/src/app/facebook-integration/page.tsx
+ M apps/web/src/app/facebook/data-deletion/page.tsx
+ M apps/web/src/app/globals.css
+ M apps/web/src/app/layout.tsx
+ M apps/web/src/app/p/[slug]/page.tsx
+ M apps/web/src/app/page.tsx
+ M apps/web/src/app/privacy/page.tsx
+ M apps/web/src/app/sitemap.ts
+ M apps/web/src/app/terms/page.tsx
+MM apps/web/src/components/auto-post/ai-marketing-post-picker.tsx
+MM apps/web/src/components/auto-post/auto-post-history-table.tsx
+MM apps/web/src/components/auto-post/auto-post-studio.tsx
+MM apps/web/src/components/auto-post/send-to-auto-post-button.tsx
+ M apps/web/src/components/billing/pricing-plan-overview.tsx
+ M apps/web/src/components/business-goals/insights-panel.tsx
+MM apps/web/src/components/chatbot-cskh/bot-form-panel.tsx
+MM apps/web/src/components/chatbot-cskh/chatbot-embed-list.tsx
+MM apps/web/src/components/chatbot-cskh/chatbot-inbox-filters.tsx
+MM apps/web/src/components/chatbot-cskh/chatbot-visitor-avatar.tsx
+AM apps/web/src/components/content-auto-post/auto-post-channels-panel-normal.tsx
+AM apps/web/src/components/content-auto-post/auto-post-channels-panel-reviewer.tsx
+MM apps/web/src/components/content-auto-post/auto-post-channels-panel.tsx
+MM apps/web/src/components/content-auto-post/auto-post-from-library-panel.tsx
+MM apps/web/src/components/content-auto-post/auto-post-manual-panel.tsx
+AM apps/web/src/components/content-auto-post/auto-post-media-picker.tsx
+AM apps/web/src/components/content-auto-post/auto-post-publish-confirm-dialog.tsx
+MM apps/web/src/components/content-auto-post/auto-post-publish-panel.tsx
+AM apps/web/src/components/content-auto-post/auto-post-publish-result.tsx
+AM apps/web/src/components/content-auto-post/auto-post-schedule-datetime-input.tsx
+MM apps/web/src/components/content-auto-post/auto-post-schedule-panel.tsx
+AM apps/web/src/components/content-auto-post/auto-post-success-toast.tsx
+MM apps/web/src/components/content-auto-post/content-auto-post-shell.tsx
+MM apps/web/src/components/content-auto-post/content-create-panel.tsx
+MM apps/web/src/components/content-auto-post/content-library-panel.tsx
+MM apps/web/src/components/content-auto-post/fanpage-details-drawer.tsx
+MM apps/web/src/components/content-auto-post/fanpage-details-sheet.tsx
+AM apps/web/src/components/content-auto-post/fanpage-sync-toast.tsx
+MM apps/web/src/components/content-auto-post/meta-fanpage-auto-post-panel.tsx
+AM apps/web/src/components/content-auto-post/use-auto-post-channels-logic.ts
+ M apps/web/src/components/content-marketing/ads-policy-check-studio.tsx
+ M apps/web/src/components/content-marketing/advanced-post-studio.tsx
+ M apps/web/src/components/content-marketing/content-marketing-studio.tsx
+ M apps/web/src/components/email-marketing/domains-tab.tsx
+ M apps/web/src/components/email-marketing/email-editor.tsx
+ M apps/web/src/components/email-marketing/templates-tab.tsx
+ M apps/web/src/components/funnel/funnel-builder-panel.tsx
+ M apps/web/src/components/funnel/funnel-canvas-inspector.tsx
+ M apps/web/src/components/funnel/funnel-create-panel.tsx
+ M apps/web/src/components/funnel/funnel-generator-panel.tsx
+ M apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx
+ M apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx
+ M apps/web/src/components/landing-pages/landing-page-block-design-style.ts
+ M apps/web/src/components/landing-pages/landing-page-builder-toolbar.tsx
+ M apps/web/src/components/landing-pages/landing-page-builder.tsx
+ M apps/web/src/components/landing-pages/landing-page-canvas-groups.ts
+ M apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx
+ M apps/web/src/components/landing-pages/landing-page-canvas-zoom.tsx
+ M apps/web/src/components/landing-pages/landing-page-clinic-gold-foundation.ts
+ M apps/web/src/components/landing-pages/landing-page-content-image-style.ts
+ M apps/web/src/components/landing-pages/landing-page-content-image.tsx
+ M apps/web/src/components/landing-pages/landing-page-countdown-launch.tsx
+ M apps/web/src/components/landing-pages/landing-page-countdown.css
+ M apps/web/src/components/landing-pages/landing-page-countdown.tsx
+ M apps/web/src/components/landing-pages/landing-page-element-vertical-toolbar.tsx
+ M apps/web/src/components/landing-pages/landing-page-fixed-header.tsx
+ M apps/web/src/components/landing-pages/landing-page-free-drag.tsx
+ M apps/web/src/components/landing-pages/landing-page-gold-foundation.ts
+ M apps/web/src/components/landing-pages/landing-page-group-selection.tsx
+ M apps/web/src/components/landing-pages/landing-page-image-field.tsx
+ M apps/web/src/components/landing-pages/landing-page-inspector-context.ts
+ M apps/web/src/components/landing-pages/landing-page-inspector-ui.tsx
+ M apps/web/src/components/landing-pages/landing-page-item-box-panel.tsx
+ M apps/web/src/components/landing-pages/landing-page-item-box.ts
+ M apps/web/src/components/landing-pages/landing-page-local-service-blocks.tsx
+ M apps/web/src/components/landing-pages/landing-page-mobile.css
+ M apps/web/src/components/landing-pages/landing-page-native-catalog-polish.ts
+ M apps/web/src/components/landing-pages/landing-page-premium-foundation.ts
+ M apps/web/src/components/landing-pages/landing-page-premium-visual-axis.ts
+ M apps/web/src/components/landing-pages/landing-page-registration-layout.css
+ M apps/web/src/components/landing-pages/landing-page-renderer.tsx
+ M apps/web/src/components/landing-pages/landing-page-responsive-foundation.ts
+ M apps/web/src/components/landing-pages/landing-page-restaurant-blocks.tsx
+ M apps/web/src/components/landing-pages/landing-page-saas-gold-foundation.ts
+ M apps/web/src/components/landing-pages/landing-page-section-elements.tsx
+ M apps/web/src/components/landing-pages/landing-page-section-insert-target.ts
+ M apps/web/src/components/landing-pages/landing-page-section-settings-panel.tsx
+ M apps/web/src/components/landing-pages/landing-page-section-surface.ts
+ M apps/web/src/components/landing-pages/landing-page-sidebar-dnd.ts
+ M apps/web/src/components/landing-pages/landing-page-text-ai-suggest.tsx
+ M apps/web/src/components/landing-pages/landing-page-text-quick-panel.tsx
+ M apps/web/src/components/landing-pages/landing-page-variant-render.ts
+ M apps/web/src/components/landing-pages/landing-page-visual-foundation.ts
+ M apps/web/src/components/landing-pages/landing-page-website-blocks.tsx
+ M apps/web/src/components/landing-pages/lp-tracking.ts
+ M apps/web/src/components/layout/app-shell.tsx
+ M apps/web/src/components/layout/messages-header-icon.tsx
+ M apps/web/src/components/layout/sidebar.tsx
+ M apps/web/src/components/layout/topbar.tsx
+ M apps/web/src/components/marketing-autopilot/autopilot-analysis-tab.tsx
+ M apps/web/src/components/marketing-autopilot/autopilot-create-tab.tsx
+ M apps/web/src/components/module-hub/module-feature-card.tsx
+ M apps/web/src/components/module-hub/module-hub-page.tsx
+ M apps/web/src/components/module-hub/module-kpi-card.tsx
+ M apps/web/src/components/overview/quick-access-section.tsx
+ M apps/web/src/components/settings/integrations-panel.tsx
+ M apps/web/src/components/settings/settings-account-panel.tsx
+AM apps/web/src/components/shared/mobile-overflow-actions.tsx
+ M apps/web/src/components/ui/card.tsx
+ M apps/web/src/components/work-management/work-checklist-item-row.tsx
+ M apps/web/src/components/work-management/work-management-subnav.tsx
+ M apps/web/src/components/work-management/work-task-collab.tsx
+ M apps/web/src/config/module-hubs.ts
+ M apps/web/src/config/navigation.ts
+ M apps/web/src/hooks/use-attribution.ts
+MM apps/web/src/hooks/use-auto-post.ts
+MM apps/web/src/hooks/use-chatbot-cskh.ts
+ M apps/web/src/hooks/use-email-marketing.ts
+ M apps/web/src/hooks/use-queries.ts
+MM apps/web/src/hooks/use-rag-kb.ts
+ M apps/web/src/hooks/use-work-inbox.ts
+ M apps/web/src/i18n/dictionaries/en.ts
+ M apps/web/src/i18n/dictionaries/vi.ts
+ M apps/web/src/lib/ad-insights-suggest.ts
+MM apps/web/src/lib/auto-post-ai-marketing-bridge.ts
+ M apps/web/src/lib/business-goal-metrics.ts
+ M apps/web/src/lib/card-design-system.ts
+MM apps/web/src/lib/chatbot-bot-payload.ts
+MM apps/web/src/lib/content-auto-post-routes.ts
+ M apps/web/src/lib/content-marketing-form.ts
+ M apps/web/src/lib/email-editor.ts
+AM apps/web/src/lib/facebook-page-reviewer-ui.ts
+AM apps/web/src/lib/facebook-review-copy.ts
+MM apps/web/src/lib/facebook-review-locale.ts
+AM apps/web/src/lib/facebook-session-ui.ts
+AM apps/web/src/lib/fanpage-connect-normal-copy.ts
+AM apps/web/src/lib/format-facebook-mutation-error.ts
+ M apps/web/src/lib/funnel-canvas-labels.ts
+ M apps/web/src/lib/funnel-create-goals.ts
+MM apps/web/src/lib/humanize-facebook-channel-error.ts
+AM apps/web/src/lib/messages-inbox-url.ts
+MM apps/web/src/lib/meta-reviewer-ui-locale.ts
+AM apps/web/src/lib/resolve-facebook-post-url.ts
+AM apps/web/src/lib/sanitize-facebook-display-name.ts
+AM apps/web/src/lib/use-facebook-copy.ts
+ M apps/web/src/providers/realtime-provider.tsx
+ M apps/web/src/styles/dark-theme-utilities.css
+ M apps/web/src/types/api.ts
+MM apps/web/src/types/auto-post.ts
+MM apps/web/src/types/chatbot-cskh.ts
+ M apps/web/src/types/email-marketing.ts
+ M apps/web/src/types/finance.ts
+ M apps/web/src/types/marketing-autopilot.ts
+ D apps/web/teleprompter-ui-restore.png
+ M apps/worker/Dockerfile
+ M apps/worker/src/index.ts
+ M apps/worker/src/lib/messaging-campaign-eligibility.ts
+ M apps/worker/src/lib/messaging-campaign-helpers.ts
+ M apps/worker/src/lib/messaging-reply-handler.ts
+AM apps/worker/src/lib/meta-enforcement-gate.ts
+ M apps/worker/src/lib/zalo-token-refresh.ts
+MM apps/worker/src/processors/auto-post.ts
+ M apps/worker/src/processors/automation-run.ts
+ M apps/worker/src/processors/email-campaign-send.ts
+ M apps/worker/src/processors/messaging-campaign-dispatch.ts
+ M apps/worker/src/processors/messaging-send.ts
+ M apps/worker/src/processors/messaging-webhook.ts
+ M apps/worker/src/schedulers/register-jobs.ts
+ D chatbot_cskh_bundle_20260702_132020/MANIFEST.txt
+ D chatbot_cskh_bundle_20260702_132020/README.md
+ D chatbot_cskh_bundle_20260702_132020/code/app/middleware/chatbot_public_cors.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/migrations/ensure_chatbot_cskh_allowed_domains.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/migrations/ensure_chatbot_cskh_credit_columns.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/migrations/ensure_chatbot_cskh_facebook.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/migrations/ensure_chatbot_cskh_tables.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/migrations/ensure_chatbot_cskh_widget_columns.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/migrations/ensure_chatbot_kb_tables.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/migrations/ensure_chatbot_knowledge_columns.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/models/chatbot_cskh.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/models/chatbot_cskh_credit_log.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/models/chatbot_cskh_kb.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/routers/chatbot_cskh.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/routers/chatbot_cskh_facebook.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/routers/chatbot_cskh_inbox.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/routers/chatbot_cskh_kb.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/routers/chatbot_cskh_knowledge.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/routers/chatbot_cskh_platform.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/routers/chatbot_cskh_public.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_ai_service.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_credits.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_db_service.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_entitlement.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_facebook_service.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_inbox_service.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_kb_service.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_knowledge_service.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_lead_detect.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_logging.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_page_crawler.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_security.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_store.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_cskh_widget_service.py
+ D chatbot_cskh_bundle_20260702_132020/code/app/services/chatbot_kb_service.py
+ D chatbot_cskh_bundle_20260702_132020/code/main_chatbot_cskh_routes.txt
+ D chatbot_cskh_bundle_20260702_132020/code/scripts/deploy_chatbot_facebook_beta.sh
+ D chatbot_cskh_bundle_20260702_132020/code/static/chatbot/widget.js
+ D chatbot_cskh_bundle_20260702_132020/code/static/css/chatbot-cskh.css
+ D chatbot_cskh_bundle_20260702_132020/code/static/css/chatbot-kb-sync.css
+ D chatbot_cskh_bundle_20260702_132020/code/static/js/chatbot-cskh.js
+ D chatbot_cskh_bundle_20260702_132020/code/static/js/chatbot-kb-shared.js
+ D chatbot_cskh_bundle_20260702_132020/code/static/js/digiseo-chatbot-cskh-nav.js
+ D chatbot_cskh_bundle_20260702_132020/code/static/js/settings-chatbot-kb.js
+ D chatbot_cskh_bundle_20260702_132020/code/templates/chatbot_cskh.html
+ D chatbot_cskh_bundle_20260702_132020/database/SOURCE.txt
+ D chatbot_cskh_bundle_20260702_132020/database/chatbot_cskh_schema_postgresql.sql
+ D chatbot_cskh_bundle_20260702_132020/database/chatbot_cskh_sqlite_dev.sql
+ D deploy/business-goals-20261208/.gitignore
+ D deploy/business-goals-20261208/README.md
+ D deploy/business-goals-20261208/api.Dockerfile
+ D deploy/business-goals-20261208/apply-readable.py
+ D deploy/business-goals-20261208/apply-runtime.py
+ D deploy/business-goals-20261208/audit-readable.cjs
+ D deploy/business-goals-20261208/audit-runtime.cjs
+ D deploy/business-goals-20261208/db-ops.py
+ D deploy/business-goals-20261208/live-smoke.cjs
+ D deploy/business-goals-20261208/patch-api.cjs
+ D deploy/business-goals-20261208/patch-web.cjs
+ D deploy/business-goals-20261208/prepare-schema.cjs
+ D deploy/business-goals-20261208/prepare.cjs
+ D deploy/business-goals-20261208/source-manifest.json
+ D deploy/business-goals-20261208/verify-readable.cjs
+ D deploy/business-goals-20261208/web.Dockerfile
+ M deploy/security-20261210/acceptance.cjs
+ D docs/reports/cleanup-audit-2026-11-28/AIBEEGO_CLEANUP_AUDIT_2026-11-28.zip
+ D docs/reports/cleanup-audit-2026-11-28/A_CACHE_FILES.txt
+ D docs/reports/cleanup-audit-2026-11-28/BAO_CAO_DON_DEP.html
+ D docs/reports/cleanup-audit-2026-11-28/BAO_CAO_DON_DEP.txt
+ D docs/reports/cleanup-audit-2026-11-28/B_BUILD_FILES.txt
+ D docs/reports/cleanup-audit-2026-11-28/B_DUPLICATE_FILES.txt
+ D docs/reports/cleanup-audit-2026-11-28/B_REINSTALL_FILES.txt
+ D docs/reports/cleanup-audit-2026-11-28/CLEANUP_MANIFEST.json
+ D docs/reports/cleanup-audit-2026-11-28/COPY_EXCEPTIONS_KEEP.txt
+ D docs/reports/cleanup-audit-2026-11-28/C_REVIEW_FILES.txt
+ D docs/reports/cleanup-audit-2026-11-28/DUPLICATES_CAN_REVIEW.txt
+ D docs/reports/cleanup-audit-2026-11-28/DUPLICATE_ANALYSIS.json
+ D docs/reports/cleanup-audit-2026-11-28/D_KEEP_FILES.txt
+ D docs/reports/cleanup-audit-2026-11-28/HTML_CHECK.json
+ D docs/reports/cleanup-audit-2026-11-28/INVENTORY.json
+ D docs/reports/cleanup-audit-2026-11-28/PACKAGE_INFO.json
+ D docs/reports/cleanup-audit-2026-11-28/README.txt
+ D docs/reports/cleanup-audit-2026-11-28/REFERENCES.json
+ D docs/reports/cleanup-audit-2026-11-28/SHA256SUMS.txt
+ D docs/reports/cleanup-audit-2026-11-28/VERIFICATION.json
+ D docs/reports/cleanup-execution-2026-11-28/AIBEEGO_CLEANUP_RESULT_2026-11-28.zip
+ D docs/reports/cleanup-execution-2026-11-28/BAO_CAO_SAU_DON_DEP.html
+ D docs/reports/cleanup-execution-2026-11-28/BAO_CAO_SAU_DON_DEP.txt
+ D docs/reports/cleanup-execution-2026-11-28/DELETED.jsonl
+ D docs/reports/cleanup-execution-2026-11-28/DELETE_PLAN.json
+ D docs/reports/cleanup-execution-2026-11-28/EXECUTION_SUMMARY.json
+ D docs/reports/cleanup-execution-2026-11-28/EXTRA_CLEANUP.json
+ D docs/reports/cleanup-execution-2026-11-28/FAILED_TESTS.txt
+ D docs/reports/cleanup-execution-2026-11-28/FILE_DIFF_METADATA.json
+ D docs/reports/cleanup-execution-2026-11-28/FINAL_VERIFICATION.json
+ D docs/reports/cleanup-execution-2026-11-28/HTTP_AFTER.json
+ D docs/reports/cleanup-execution-2026-11-28/HTTP_BEFORE.json
+ D docs/reports/cleanup-execution-2026-11-28/ORGANIZATION_PLAN.json
+ D docs/reports/cleanup-execution-2026-11-28/PACKAGE_INFO.json
+ D docs/reports/cleanup-execution-2026-11-28/PROTECTED_AFTER.json
+ D docs/reports/cleanup-execution-2026-11-28/PROTECTED_BEFORE.json
+ D docs/reports/cleanup-execution-2026-11-28/README.txt
+ D docs/reports/cleanup-execution-2026-11-28/REPORT_RENDER_CHECK.json
+ D docs/reports/cleanup-execution-2026-11-28/ROLLBACK_ORGANIZATION.zip
+ D docs/reports/cleanup-execution-2026-11-28/RUNTIME_AFTER.json
+ D docs/reports/cleanup-execution-2026-11-28/SHA256SUMS.txt
+ D docs/reports/cleanup-execution-2026-11-28/SOURCE_VERIFICATION.json
+ D docs/reports/cleanup-execution-2026-11-28/SPACE_AFTER.json
+ D docs/reports/cleanup-execution-2026-11-28/TEST_COMPARISON.json
+ D docs/reports/cleanup-execution-2026-11-28/TEST_DISCOVERY.json
+ D docs/reports/cleanup-execution-2026-11-28/TOOL_SYNTAX.json
+ D docs/reports/cleanup-execution-2026-11-28/TRACKED_BEFORE.json
+ D docs/reports/cleanup-execution-2026-11-28/after/results.json
+ D docs/reports/cleanup-execution-2026-11-28/baseline/results.json
+ D docs/reports/cleanup-execution-2026-11-28/browser/login-1440.png
+ D docs/reports/cleanup-execution-2026-11-28/browser/login-390.png
+ D docs/reports/cleanup-execution-2026-11-28/browser/results.json
+ D docs/reports/cleanup-execution-2026-11-28/build-after-prisma/prisma-generate.json
+ D docs/reports/cleanup-execution-2026-11-28/build-after-prisma/results.json
+ D docs/reports/cleanup-execution-2026-11-28/build-validation/results.json
+ D docs/reports/cleanup-execution-2026-11-28/report-preview-desktop.png
+ D docs/reports/cleanup-execution-2026-11-28/report-preview-mobile.png
+ D docs/reports/cleanup-execution-2026-11-28/tools/README.txt
+ D docs/reports/cleanup-execution-2026-11-28/tools/browser-smoke.cjs
+ D docs/reports/cleanup-execution-2026-11-28/tools/build-check.cjs
+ D docs/reports/cleanup-execution-2026-11-28/tools/build-check.sh
+ D docs/reports/cleanup-execution-2026-11-28/tools/create-build-snapshot.py
+ D docs/reports/cleanup-execution-2026-11-28/tools/plan.json
+ D docs/reports/cleanup-execution-2026-11-28/tools/prisma-build-check.sh
+ D docs/reports/cleanup-execution-2026-11-28/tools/prisma-generate.cjs
+ D docs/reports/cleanup-execution-2026-11-28/tools/run-offline.cjs
+ M "docs/test case/suites/LP-README.md"
+ M "docs/test case/suites/LP05-luu-autosave-xuat-ban-test-suites.md"
+ M "docs/test case/suites/LP06-form-thu-lead-test-suites.md"
+ M "docs/test case/suites/LP07-trang-cong-khai-domain-seo-test-suites.md"
+ M "docs/test case/suites/LP10-ai-trong-builder-test-suites.md"
+ D index.html
+ D inspect_db.mjs
+ D output/mockups/work-management-saas/ai-planning.png
+ D output/mockups/work-management-saas/aibeego-work-saas.html
+ D output/mockups/work-management-saas/automation.png
+ D output/mockups/work-management-saas/board-desktop.png
+ D output/mockups/work-management-saas/board-mobile.png
+ D output/mockups/work-management-saas/preview-check.json
+ D output/mockups/work-management-saas/task-detail.png
+ M package.json
+ M packages/database/prisma/schema.prisma
+ M packages/database/src/credit-ledger.ts
+ M packages/database/src/customer-360-merge.ts
+ M packages/database/src/customer-360-outbox.ts
+ M packages/database/src/customer-360-projector.ts
+ M packages/database/src/customer-normalize.util.ts
+ M packages/database/src/index.ts
+ M packages/database/src/messaging-phone.util.ts
+ M packages/database/src/plan-policy.ts
+ M packages/database/src/work-member-policy.ts
+AM packages/shared/src/bull-job-id.ts
+ M packages/shared/src/email-providers/brevo.ts
+ M packages/shared/src/email-providers/ses.ts
+ M packages/shared/src/email-providers/smtp.ts
+AM packages/shared/src/facebook-page-reviewer.ts
+ M packages/shared/src/funnel-blueprint.ts
+ M packages/shared/src/funnel-templates.ts
+ M packages/shared/src/index.ts
+ M packages/shared/src/landing-page-canvas.ts
+ M packages/shared/src/landing-page-free-position.ts
+ M packages/shared/src/landing-page-lifecycle.ts
+ M packages/shared/src/landing-page-section-rows.ts
+ M packages/shared/src/landing-page-types.ts
+ M packages/shared/src/marketing-autopilot-approval.ts
+ M packages/shared/src/marketing-autopilot-content-draft.ts
+ M packages/shared/src/marketing-autopilot-funnel-fallback.ts
+ M packages/shared/src/messaging-send-http.ts
+ M packages/shared/src/messaging-webhook-normalize.ts
+ M packages/shared/src/zalo-api.ts
+ M pnpm-lock.yaml
+ M review-code/Flow/CHANGELOG.md
+ M review-code/Flow/FLOW-007-thiet-lap-to-chuc-ho-so-thuong-hieu-doanh-nghiep.md
+ M review-code/Flow/FLOW-008-quan-ly-chi-nhanh-co-so-kinh-doanh.md
+ M review-code/Flow/FLOW-010-kich-hoat-dung-thu-dang-ky-goi-cuoc-kiem-soat-han-ngach.md
+ M review-code/Flow/FLOW-011-vi-credit-ai-nap-credit-co-che-giu-cho-khau-tru.md
+ M review-code/Flow/FLOW-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md
+ M review-code/Flow/FLOW-013-ket-noi-meta-fanpage-facebook-oauth-webhook-tin-nhan.md
+ M review-code/Flow/FLOW-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md
+ M review-code/Flow/FLOW-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md
+ M review-code/Flow/FLOW-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md
+ M review-code/Flow/FLOW-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md
+ M review-code/Flow/FLOW-029-phan-bo-lead-tu-dong-co-che-nhan-lead.md
+ M review-code/Flow/FLOW-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md
+ M review-code/Flow/FLOW-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md
+ M review-code/Flow/FLOW-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md
+ M review-code/Flow/FLOW-039-quay-video-voi-teleprompter-boc-bang-giong-noi-ai.md
+ M review-code/Flow/FLOW-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md
+ M review-code/Flow/FLOW-041-quan-ly-quang-cao-ai.md
+ M review-code/Flow/FLOW-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md
+ M review-code/Flow/FLOW-043-do-luong-nguon-goc-chuyen-doi-ban-nguoc-offline-conversion-cap.md
+ M review-code/Flow/FLOW-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md
+ M review-code/Flow/FLOW-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md
+ M review-code/Flow/FLOW-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md
+ M review-code/Flow/FLOW-048-cau-hinh-chatbot-cskh-da-kenh-tich-hop-fanpage-zalo-oa-website.md
+ M review-code/Flow/FLOW-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md
+ M review-code/Flow/FLOW-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md
+ M review-code/Flow/FLOW-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md
+ M review-code/Flow/FLOW-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md
+ M review-code/Flow/FLOW-077-trang-cong-khai-chinh-sach-meta-xoa-du-lieu.md
+ M review-code/Flow/MATRIX-CODE.md
+ M review-code/Flow/README.md
+ M review-code/Flow/TEST-CASE-FLOWS.md
+ M review-code/Flow/tools/sync-coverage.py
+ M review-code/README.md
+ M review-code/Test-Design/API-TRACEABILITY.md
+ M review-code/Test-Design/DEPENDENCIES.md
+ M review-code/Test-Design/DESIGN-MATRICES.md
+ M review-code/Test-Design/EXECUTION-POLICY.md
+ M review-code/Test-Design/FIXTURES.md
+ M review-code/Test-Design/README.md
+ M review-code/Test-Design/SCENARIOS.md
+ M review-code/Test-Design/VALIDATION.md
+ M review-code/Test-Design/flows/TD-001-khoi-dong-ha-tang-docker-cau-hinh-moi-truong-microservices.md
+ M review-code/Test-Design/flows/TD-002-migration-database-schema-seed-du-lieu-he-thong-goc.md
+ M review-code/Test-Design/flows/TD-003-dang-ky-tai-khoan-moi-xac-thuc-email-otp.md
+ M review-code/Test-Design/flows/TD-004-dang-nhap-he-thong-google-oauth-co-che-refresh-token-rotation.md
+ M review-code/Test-Design/flows/TD-005-quen-mat-khau-xac-minh-email-dat-lai-mat-khau.md
+ M review-code/Test-Design/flows/TD-006-quan-ly-ho-so-ca-nhan-ngon-ngu-ui-kiem-soat-phien-dang-nhap.md
+ M review-code/Test-Design/flows/TD-007-thiet-lap-to-chuc-ho-so-thuong-hieu-doanh-nghiep.md
+ M review-code/Test-Design/flows/TD-008-quan-ly-chi-nhanh-co-so-kinh-doanh.md
+ M review-code/Test-Design/flows/TD-009-phan-quyen-rbac-bao-ve-tai-nguyen-he-thong.md
+ M review-code/Test-Design/flows/TD-010-kich-hoat-dung-thu-dang-ky-goi-cuoc-kiem-soat-han-ngach.md
+ M review-code/Test-Design/flows/TD-011-vi-credit-ai-nap-credit-co-che-giu-cho-khau-tru.md
+ M review-code/Test-Design/flows/TD-012-thanh-toan-vietqr-dong-tu-dong-doi-soat-webhook-sepay.md
+ M review-code/Test-Design/flows/TD-013-ket-noi-meta-fanpage-facebook-oauth-webhook-tin-nhan.md
+ M review-code/Test-Design/flows/TD-014-ket-noi-tai-khoan-quang-cao-meta-ads-google-ads.md
+ M review-code/Test-Design/flows/TD-015-ket-noi-zalo-official-account-chinh-sach-nhan-tin.md
+ M review-code/Test-Design/flows/TD-016-cau-hinh-ten-mien-gui-email-webhook-chuyen-phat.md
+ M review-code/Test-Design/flows/TD-017-quan-ly-danh-muc-san-pham-ban-le.md
+ M review-code/Test-Design/flows/TD-018-nhap-san-pham-hang-loat-tu-excel-dong-bo-cua-hang-woocommerce.md
+ M review-code/Test-Design/flows/TD-019-quan-ly-dich-vu-spa-phong-giuong-thiet-bi.md
+ M review-code/Test-Design/flows/TD-020-quan-ly-nha-cung-cap-don-dat-mua-hang.md
+ M review-code/Test-Design/flows/TD-021-nhap-kho-theo-lo-hsd-xuat-dieu-chinh-canh-bao-ton-kho.md
+ M review-code/Test-Design/flows/TD-022-kiem-ke-kho-doi-soat-sai-lech-ton-kho.md
+ M review-code/Test-Design/flows/TD-023-khoi-tao-landing-page-template-packs-ai-generator-crawl-url-pa.md
+ M review-code/Test-Design/flows/TD-024-chinh-sua-visual-builder-free-drag-frame-row-move-color-picker.md
+ M review-code/Test-Design/flows/TD-025-xay-dung-pheu-chuyen-doi-da-buoc-luat-cham-diem.md
+ M review-code/Test-Design/flows/TD-026-xuat-ban-landing-page-subdomain-nen-tang-ten-mien-rieng-ssl-pu.md
+ M review-code/Test-Design/flows/TD-027-khach-truy-cap-cong-khai-tuong-tac-chatbot-lp-gui-form-thu-lea.md
+ M review-code/Test-Design/flows/TD-028-tiep-nhan-lead-khu-trung-lap-hop-nhat-dinh-danh-khach-hang-360.md
+ M review-code/Test-Design/flows/TD-029-phan-bo-lead-tu-dong-co-che-nhan-lead.md
+ M review-code/Test-Design/flows/TD-030-quan-ly-pipeline-kanban-cham-diem-cham-soc-chuyen-doi-khach-ha.md
+ M review-code/Test-Design/flows/TD-031-dat-lich-hen-dich-vu-spa-kiem-tra-xung-dot-phong-giuong-ky-thu.md
+ M review-code/Test-Design/flows/TD-032-xac-nhan-doi-lich-nhac-lich-tu-dong-hoan-tat-dich-vu.md
+ M review-code/Test-Design/flows/TD-033-tao-don-hang-dich-vu-spa-thu-tien-tai-quay.md
+ M review-code/Test-Design/flows/TD-034-tao-don-hang-ban-le-pos-online-voi-chiet-khau-dong-chiet-khau-.md
+ M review-code/Test-Design/flows/TD-035-xu-ly-thanh-toan-don-ban-le-hoan-tien-truc-tiep.md
+ M review-code/Test-Design/flows/TD-036-xac-nhan-trang-thai-xuat-kho-giao-hang-tru-ton-fifo.md
+ M review-code/Test-Design/flows/TD-037-doi-tra-hang-phan-bo-hoan-tra-doanh-thu-nhap-lai-kho.md
+ M review-code/Test-Design/flows/TD-038-sang-tao-noi-dung-ai-giong-van-ca-nhan-kiem-duyet-chinh-sach-f.md
+ M review-code/Test-Design/flows/TD-039-quay-video-voi-teleprompter-boc-bang-giong-noi-ai.md
+ M review-code/Test-Design/flows/TD-040-len-lich-tu-dong-dang-bai-len-meta-fanpage.md
+ M review-code/Test-Design/flows/TD-041-quan-ly-quang-cao-ai.md
+ M review-code/Test-Design/flows/TD-042-chien-dich-marketing-autopilot-tu-dong-co-bao-ve-ngan-sach.md
+ M review-code/Test-Design/flows/TD-043-do-luong-nguon-goc-chuyen-doi-ban-nguoc-offline-conversion-cap.md
+ M review-code/Test-Design/flows/TD-044-quan-ly-danh-ba-phan-khuc-mau-thu-chien-dich-email-marketing.md
+ M review-code/Test-Design/flows/TD-045-kich-ban-automation-workflow-chuoi-email-cham-soc-tu-dong.md
+ M review-code/Test-Design/flows/TD-046-chien-dich-tin-nhan-zalo-zns-zbs-messaging-broadcast-da-kenh.md
+ M review-code/Test-Design/flows/TD-047-xay-dung-co-so-tri-thuc-doanh-nghiep-rag.md
+ M review-code/Test-Design/flows/TD-048-cau-hinh-chatbot-cskh-da-kenh-tich-hop-fanpage-zalo-oa-website.md
+ M review-code/Test-Design/flows/TD-049-van-hanh-hop-thu-hop-nhat-tu-dong-tra-loi-rag-ban-giao-tu-van-.md
+ M review-code/Test-Design/flows/TD-050-tro-ly-dieu-hanh-ai-noi-bo-voi-tool-calling-xac-nhan-hanh-dong.md
+ M review-code/Test-Design/flows/TD-051-dang-ky-doi-tac-affiliate-cau-hinh-hoa-hong-cap-link-gioi-thie.md
+ M review-code/Test-Design/flows/TD-052-theo-doi-click-referral-tinh-hoa-hong-kiem-duyet-gian-lan.md
+ M review-code/Test-Design/flows/TD-053-cau-hinh-tai-khoan-nhan-tien-yeu-cau-rut-chi-tra-hoa-hong.md
+ M review-code/Test-Design/flows/TD-054-quan-ly-nhan-su-phong-ban-hop-dong-ho-so-cap-tai-khoan-he-thon.md
+ M review-code/Test-Design/flows/TD-055-chinh-sach-ca-lam-viec-lich-phan-ca.md
+ M review-code/Test-Design/flows/TD-056-cham-cong-qr-dong-quan-ly-nghi-phep-tang-ca-chot-bang-cong-tha.md
+ M review-code/Test-Design/flows/TD-057-khoi-tao-du-an-bang-kanban-giao-viec-hien-thi-thanh-vien.md
+ M review-code/Test-Design/flows/TD-058-thuc-thi-checklist-giao-rieng-theo-hang-muc-log-thoi-gian-duye.md
+ M review-code/Test-Design/flows/TD-059-quan-ly-thu-chi-tong-hop-so-quy-dong-tien.md
+ M review-code/Test-Design/flows/TD-060-thiet-lap-muc-tieu-kinh-doanh-mo-phong-kich-ban-tang-truong.md
+ M review-code/Test-Design/flows/TD-061-bao-cao-tong-quan-dieu-hanh-ai-report-nhat-ky-kiem-toan.md
+ M review-code/Test-Design/flows/TD-062-quan-tri-sieu-cap-toan-san-tenant-billing-credit-costs-jobs.md
+ M review-code/Test-Design/flows/TD-063-gioi-han-phien-dang-nhap-thu-hoi-thiet-bi.md
+ M review-code/Test-Design/flows/TD-064-workspace-loi-moi-thanh-vien-work-only.md
+ M review-code/Test-Design/flows/TD-065-phan-quyen-task-trach-nhiem-chuyen-chu-so-huu.md
+ M review-code/Test-Design/flows/TD-066-viec-cua-toi-lich-dashboard-inbox-da-workspace.md
+ M review-code/Test-Design/flows/TD-067-vong-doi-task-tiep-nhan-vuong-mac-phu-thuoc-nghiem-thu.md
+ M review-code/Test-Design/flows/TD-068-mau-cong-viec-lich-lap-sinh-task-chong-trung.md
+ M review-code/Test-Design/flows/TD-069-tu-dong-hoa-cong-viec-dry-run-outbox.md
+ M review-code/Test-Design/flows/TD-070-ai-cong-viec-chinh-sach-ngan-sach-ban-nhap.md
+ M review-code/Test-Design/flows/TD-071-ke-hoach-ai-duyet-ban-nhap-tao-nhieu-task.md
+ M review-code/Test-Design/flows/TD-072-phan-cong-theo-ky-nang-tai-viec-lich-san-sang.md
+ M review-code/Test-Design/flows/TD-073-su-kien-crm-ban-hang-tao-cong-viec-tu-mau.md
+ M review-code/Test-Design/flows/TD-074-bao-cao-cong-viec-ai-lich-gui-pham-vi-nguoi-nhan.md
+ M review-code/Test-Design/flows/TD-075-van-hanh-workspace-outbox-cong-tac-phuc-hoi-chu.md
+ M review-code/Test-Design/flows/TD-076-nguon-lead-chi-so-quang-cao-thu-cong-campaign-legacy.md
+ M review-code/Test-Design/flows/TD-077-trang-cong-khai-chinh-sach-meta-xoa-du-lieu.md
+ M review-code/Test-Design/manifest.json
+ M review-code/Test-Design/tools/design.py
+ M review-code/Test-Design/tools/supplements.py
+ M review-code/Test-Design/tools/test_design.py
+ M scripts/test-landing-page-element-toolbar-placement.cjs
+ M scripts/test-security-priority-5-9.cjs
+ M scripts/test-sidebar-flyout-ui.cjs
+ M tests/landing-page/CODE-COVERAGE.md
+ M tests/landing-page/README.md
+ M tests/landing-page/fixtures/domains.ts
+ M tests/landing-page/suites/LP05-luu-autosave-xuat-ban.test.ts
+ M tests/landing-page/suites/LP06-form-thu-lead.test.ts
+ M tests/landing-page/suites/LP07-trang-cong-khai-domain-seo.test.ts
+ M tests/landing-page/suites/LP10-ai-trong-builder.test.ts
+ M tests/landing-page/support/lp.ts
+ D tmp-credit-economy-build/ad-performance/ad-connection.facade.js
+ D tmp-credit-economy-build/ad-performance/ad-performance.module.js
+ D tmp-credit-economy-build/ad-performance/ads-normalized.service.js
+ D tmp-credit-economy-build/ad-performance/ads-sync-queue.service.js
+ D tmp-credit-economy-build/ad-performance/facebook-ads/assert-meta-ads-oauth.js
+ D tmp-credit-economy-build/ad-performance/facebook-ads/dto/facebook-ads.dto.js
+ D tmp-credit-economy-build/ad-performance/facebook-ads/facebook-ads.controller.js
+ D tmp-credit-economy-build/ad-performance/facebook-ads/facebook-ads.mapper.js
+ D tmp-credit-economy-build/ad-performance/facebook-ads/facebook-ads.module.js
+ D tmp-credit-economy-build/ad-performance/facebook-ads/facebook-ads.service.js
+ D tmp-credit-economy-build/ad-performance/facebook-ads/meta-graph-api.service.js
+ D tmp-credit-economy-build/ad-performance/google-ads/assert-google-ads-oauth.js
+ D tmp-credit-economy-build/ad-performance/google-ads/dto/google-ads.dto.js
+ D tmp-credit-economy-build/ad-performance/google-ads/google-ads-api.service.js
+ D tmp-credit-economy-build/ad-performance/google-ads/google-ads.controller.js
+ D tmp-credit-economy-build/ad-performance/google-ads/google-ads.module.js
+ D tmp-credit-economy-build/ad-performance/google-ads/google-ads.service.js
+ D tmp-credit-economy-build/ads-actions/ads-action.controller.js
+ D tmp-credit-economy-build/ads-actions/ads-action.service.js
+ D tmp-credit-economy-build/ads-actions/ads-actions.module.js
+ D tmp-credit-economy-build/ads-actions/dto/ads-action.dto.js
+ D tmp-credit-economy-build/ads-mcp/ads-mcp.context.js
+ D tmp-credit-economy-build/ads-mcp/ads-mcp.gateway.js
+ D tmp-credit-economy-build/ads-mcp/ads-mcp.limits.js
+ D tmp-credit-economy-build/ads-mcp/ads-mcp.module.js
+ D tmp-credit-economy-build/affiliate/affiliate-admin.controller.js
+ D tmp-credit-economy-build/affiliate/affiliate-admin.service.js
+ D tmp-credit-economy-build/affiliate/affiliate.controller.js
+ D tmp-credit-economy-build/affiliate/affiliate.module.js
+ D tmp-credit-economy-build/affiliate/affiliate.service.js
+ D tmp-credit-economy-build/affiliate/dto/affiliate.dto.js
+ D tmp-credit-economy-build/ai-ads-manager/ads-automation.engine.js
+ D tmp-credit-economy-build/ai-ads-manager/ads-efficiency.util.js
+ D tmp-credit-economy-build/ai-ads-manager/ai-ads-manager.controller.js
+ D tmp-credit-economy-build/ai-ads-manager/ai-ads-manager.module.js
+ D tmp-credit-economy-build/ai-ads-manager/ai-ads-manager.service.js
+ D tmp-credit-economy-build/ai-ads-manager/dto/ai-ads-manager.dto.js
+ D tmp-credit-economy-build/ai-ads-manager/dto/google-ads-autopilot.dto.js
+ D tmp-credit-economy-build/ai-ads-manager/dto/google-ads-campaign-builder.dto.js
+ D tmp-credit-economy-build/ai-ads-manager/dto/google-ads-optimization.dto.js
+ D tmp-credit-economy-build/ai-ads-manager/google-ads-autopilot.service.js
+ D tmp-credit-economy-build/ai-ads-manager/google-ads-campaign-builder.service.js
+ D tmp-credit-economy-build/ai-ads-manager/google-ads-optimization.service.js
+ D tmp-credit-economy-build/app.module.js
+ D tmp-credit-economy-build/appointments/appointments.controller.js
+ D tmp-credit-economy-build/appointments/appointments.module.js
+ D tmp-credit-economy-build/appointments/appointments.service.js
+ D tmp-credit-economy-build/appointments/dto/appointment.dto.js
+ D tmp-credit-economy-build/assistant/assistant.audit.service.js
+ D tmp-credit-economy-build/assistant/assistant.controller.js
+ D tmp-credit-economy-build/assistant/assistant.module.js
+ D tmp-credit-economy-build/assistant/assistant.orchestrator.service.js
+ D tmp-credit-economy-build/assistant/assistant.prompt.js
+ D tmp-credit-economy-build/assistant/assistant.session.service.js
+ D tmp-credit-economy-build/assistant/tool-registry/context.js
+ D tmp-credit-economy-build/assistant/tool-registry/pii.js
+ D tmp-credit-economy-build/assistant/tool-registry/tool-registry.js
+ D tmp-credit-economy-build/assistant/tool-registry/tool-runtime.js
+ D tmp-credit-economy-build/assistant/tools/auth-bridge.js
+ D tmp-credit-economy-build/assistant/tools/date-range.js
+ D tmp-credit-economy-build/assistant/tools/domain-tools.service.js
+ D tmp-credit-economy-build/assistant/tools/report-executive.logic.js
+ D tmp-credit-economy-build/assistant/tools/result-helpers.js
+ D tmp-credit-economy-build/assistant/write/confirmation.logic.js
+ D tmp-credit-economy-build/assistant/write/pending-action.service.js
+ D tmp-credit-economy-build/assistant/write/write-execute.service.js
+ D tmp-credit-economy-build/assistant/write/write-tools.service.js
+ D tmp-credit-economy-build/attribution/attribution-dashboard.service.js
+ D tmp-credit-economy-build/attribution/attribution-hooks.service.js
+ D tmp-credit-economy-build/attribution/attribution.controller.js
+ D tmp-credit-economy-build/attribution/attribution.module.js
+ D tmp-credit-economy-build/attribution/attribution.service.js
+ D tmp-credit-economy-build/attribution/dto/attribution.dto.js
+ D tmp-credit-economy-build/attribution/offline-conversion.service.js
+ D tmp-credit-economy-build/audit/audit.module.js
+ D tmp-credit-economy-build/audit/audit.service.js
+ D tmp-credit-economy-build/auth/auth-cookie.util.js
+ D tmp-credit-economy-build/auth/auth-mail.service.js
+ D tmp-credit-economy-build/auth/auth.controller.js
+ D tmp-credit-economy-build/auth/auth.module.js
+ D tmp-credit-economy-build/auth/auth.service.js
+ D tmp-credit-economy-build/auth/dto/auth-security.dto.js
+ D tmp-credit-economy-build/auth/dto/google-auth.dto.js
+ D tmp-credit-economy-build/auth/dto/login.dto.js
+ D tmp-credit-economy-build/auth/dto/refresh-token.dto.js
+ D tmp-credit-economy-build/auth/dto/register.dto.js
+ D tmp-credit-economy-build/auth/dto/registration-otp.dto.js
+ D tmp-credit-economy-build/auth/dto/update-locale.dto.js
+ D tmp-credit-economy-build/auth/google-token.verifier.js
+ D tmp-credit-economy-build/auth/jwt.strategy.js
+ D tmp-credit-economy-build/auto-post/assert-auto-post-meta-oauth.js
+ D tmp-credit-economy-build/auto-post/auto-post-ai.logic.js
+ D tmp-credit-economy-build/auto-post/auto-post-config.js
+ D tmp-credit-economy-build/auto-post/auto-post-facebook-page-details.cache.js
+ D tmp-credit-economy-build/auto-post/auto-post-facebook-page-details.logic.js
+ D tmp-credit-economy-build/auto-post/auto-post-facebook-page-details.service.js
+ D tmp-credit-economy-build/auto-post/auto-post-facebook-page-details.types.js
+ D tmp-credit-economy-build/auto-post/auto-post-facebook.service.js
+ D tmp-credit-economy-build/auto-post/auto-post-media.util.js
+ D tmp-credit-economy-build/auto-post/auto-post-meta-compliance.service.js
+ D tmp-credit-economy-build/auto-post/auto-post-meta-pages.util.js
+ D tmp-credit-economy-build/auto-post/auto-post-meta.service.js
+ D tmp-credit-economy-build/auto-post/auto-post-oauth-login-for-business.js
+ D tmp-credit-economy-build/auto-post/auto-post-publish-errors.js
+ D tmp-credit-economy-build/auto-post/auto-post-publish-lock.js
+ D tmp-credit-economy-build/auto-post/auto-post-signed-request.js
+ D tmp-credit-economy-build/auto-post/auto-post-user-facing-errors.js
+ D tmp-credit-economy-build/auto-post/auto-post.controller.js
+ D tmp-credit-economy-build/auto-post/auto-post.module.js
+ D tmp-credit-economy-build/auto-post/auto-post.service.js
+ D tmp-credit-economy-build/auto-post/dto/auto-post.dto.js
+ D tmp-credit-economy-build/auto-post/meta-graph-http.js
+ D tmp-credit-economy-build/auto-post/meta-graph-metrics.service.js
+ D tmp-credit-economy-build/auto-post/meta-graph-usage.service.js
+ D tmp-credit-economy-build/auto-post/meta-redis-cache.js
+ D tmp-credit-economy-build/automation/automation.controller.js
+ D tmp-credit-economy-build/automation/automation.module.js
+ D tmp-credit-economy-build/automation/automation.service.js
+ D tmp-credit-economy-build/automation/dto/automation.dto.js
+ D tmp-credit-economy-build/automation/template-renderer.util.js
+ D tmp-credit-economy-build/billing/billing-mail.service.js
+ D tmp-credit-economy-build/billing/billing.controller.js
+ D tmp-credit-economy-build/billing/billing.module.js
+ D tmp-credit-economy-build/billing/billing.service.js
+ D tmp-credit-economy-build/billing/dto/billing.dto.js
+ D tmp-credit-economy-build/billing/subscription-entitlement.interceptor.js
+ D tmp-credit-economy-build/business-goals/business-goals.controller.js
+ D tmp-credit-economy-build/business-goals/business-goals.module.js
+ D tmp-credit-economy-build/business-goals/business-goals.service.js
+ D tmp-credit-economy-build/business-goals/dto/business-goal.dto.js
+ D tmp-credit-economy-build/business-goals/utils/calculate.util.js
+ D tmp-credit-economy-build/campaigns/campaigns.controller.js
+ D tmp-credit-economy-build/campaigns/campaigns.module.js
+ D tmp-credit-economy-build/campaigns/campaigns.service.js
+ D tmp-credit-economy-build/campaigns/dto/create-campaign.dto.js
+ D tmp-credit-economy-build/chatbot-cskh/chatbot-cskh-public.controller.js
+ D tmp-credit-economy-build/chatbot-cskh/chatbot-cskh-public.service.js
+ D tmp-credit-economy-build/chatbot-cskh/chatbot-cskh.controller.js
+ D tmp-credit-economy-build/chatbot-cskh/chatbot-cskh.module.js
+ D tmp-credit-economy-build/chatbot-cskh/chatbot-cskh.service.js
+ D tmp-credit-economy-build/chatbot-cskh/chatbot-facebook-webhook.controller.js
+ D tmp-credit-economy-build/chatbot-cskh/chatbot-facebook-webhook.service.js
+ D tmp-credit-economy-build/chatbot-cskh/chatbot-suggest.service.js
+ D tmp-credit-economy-build/chatbot-cskh/chatbot-zalo-knowledge.service.js
+ D tmp-credit-economy-build/chatbot-cskh/dto/chatbot-cskh.dto.js
+ D tmp-credit-economy-build/chatbot-cskh/dto/chatbot-suggest.dto.js
+ D tmp-credit-economy-build/chatbot-cskh/utils/chatbot-ai.util.js
+ D tmp-credit-economy-build/chatbot-cskh/utils/chatbot-constants.js
+ D tmp-credit-economy-build/chatbot-cskh/utils/chatbot-fb-errors.js
+ D tmp-credit-economy-build/chatbot-cskh/utils/chatbot-suggest-options.js
+ D tmp-credit-economy-build/chatbot-cskh/utils/chatbot-widget.js
+ D tmp-credit-economy-build/chatbot-cskh/utils/knowledge-diagram.util.js
+ D tmp-credit-economy-build/chatbot-cskh/utils/plan-billed-chat.js
+ D tmp-credit-economy-build/chatbot-cskh/utils/website-crawl.util.js
+ D tmp-credit-economy-build/common/common.module.js
+ D tmp-credit-economy-build/common/constants/roles.js
+ D tmp-credit-economy-build/common/decorators/client-ip.decorator.js
+ D tmp-credit-economy-build/common/decorators/current-user.decorator.js
+ D tmp-credit-economy-build/common/decorators/require-permissions.decorator.js
+ D tmp-credit-economy-build/common/decorators/skip-subscription.decorator.js
+ D tmp-credit-economy-build/common/dto/pagination.dto.js
+ D tmp-credit-economy-build/common/filters/http-exception.filter.js
+ D tmp-credit-economy-build/common/guards/auth.guard.js
+ D tmp-credit-economy-build/common/guards/permissions.guard.js
+ D tmp-credit-economy-build/common/guards/platform-admin.guard.js
+ D tmp-credit-economy-build/common/guards/tenant.guard.js
+ D tmp-credit-economy-build/common/interfaces/auth-user.interface.js
+ D tmp-credit-economy-build/common/middleware/authenticated-uploads.middleware.js
+ D tmp-credit-economy-build/common/middleware/request-id.middleware.js
+ D tmp-credit-economy-build/common/services/queue-enqueue.service.js
+ D tmp-credit-economy-build/common/services/rate-limit.service.js
+ D tmp-credit-economy-build/common/services/tenant-kpi-cache.service.js
+ D tmp-credit-economy-build/common/services/tenant-ownership.service.js
+ D tmp-credit-economy-build/common/uploads/plan-storage.js
+ D tmp-credit-economy-build/common/uploads/upload-policy.js
+ D tmp-credit-economy-build/common/uploads/upload-signed-url.js
+ D tmp-credit-economy-build/common/utils/assert-encryption-key.js
+ D tmp-credit-economy-build/common/utils/cors-origins.js
+ D tmp-credit-economy-build/common/utils/date-range.util.js
+ D tmp-credit-economy-build/common/utils/email-normalize.util.js
+ D tmp-credit-economy-build/common/utils/encryption.util.js
+ D tmp-credit-economy-build/common/utils/hash-signal.util.js
+ D tmp-credit-economy-build/common/utils/pagination.util.js
+ D tmp-credit-economy-build/common/utils/platform-lead-source.util.js
+ D tmp-credit-economy-build/common/utils/redact-log.util.js
+ D tmp-credit-economy-build/common/utils/slug.util.js
+ D tmp-credit-economy-build/common/utils/status-transitions.util.js
+ D tmp-credit-economy-build/common/utils/token-security.util.js
+ D tmp-credit-economy-build/config/env-paths.js
+ D tmp-credit-economy-build/content-marketing/ad-objective-config.js
+ D tmp-credit-economy-build/content-marketing/ad-product-service.logic.js
+ D tmp-credit-economy-build/content-marketing/ad-url-analyze.service.js
+ D tmp-credit-economy-build/content-marketing/advanced-article-config.js
+ D tmp-credit-economy-build/content-marketing/advanced-article-format.util.js
+ D tmp-credit-economy-build/content-marketing/advanced-article-logic.js
+ D tmp-credit-economy-build/content-marketing/advanced-article-quality.js
+ D tmp-credit-economy-build/content-marketing/advanced-field-suggest.logic.js
+ D tmp-credit-economy-build/content-marketing/brand-post-config.js
+ D tmp-credit-economy-build/content-marketing/brand-post-template.js
+ D tmp-credit-economy-build/content-marketing/brand-topic-themes.js
+ D tmp-credit-economy-build/content-marketing/content-industry.constants.js
+ D tmp-credit-economy-build/content-marketing/content-industry.service.js
+ D tmp-credit-economy-build/content-marketing/content-marketing-logic.js
+ D tmp-credit-economy-build/content-marketing/content-marketing.controller.js
+ D tmp-credit-economy-build/content-marketing/content-marketing.module.js
+ D tmp-credit-economy-build/content-marketing/content-marketing.service.js
+ D tmp-credit-economy-build/content-marketing/dto/content-industry.dto.js
+ D tmp-credit-economy-build/content-marketing/dto/content-marketing.dto.js
+ D tmp-credit-economy-build/content-marketing/dto/facebook-policy.dto.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy-import.logic.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy-media.logic.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy-merge.logic.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy-ssrf-fetch.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy-url-parse.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy.config.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy.engine.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy.logic.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy.rules.js
+ D tmp-credit-economy-build/content-marketing/facebook-policy/facebook-policy.types.js
+ D tmp-credit-economy-build/content-marketing/industry-adaptive.smoke.js
+ D tmp-credit-economy-build/content-marketing/industry-context.util.js
+ D tmp-credit-economy-build/content-marketing/industry-suggestions.logic.js
+ D tmp-credit-economy-build/content-marketing/opinion-analyze.logic.js
+ D tmp-credit-economy-build/content-marketing/opinion-generate.logic.js
+ D tmp-credit-economy-build/content-marketing/opinion-safety.logic.js
+ D tmp-credit-economy-build/content-marketing/opinion-score-naturalness.logic.js
+ D tmp-credit-economy-build/content-marketing/opinion-story.logic.js
+ D tmp-credit-economy-build/content-marketing/opinion-suggest-field.logic.js
+ D tmp-credit-economy-build/content-marketing/opinion-topic-themes.js
+ D tmp-credit-economy-build/content-marketing/opinion-voice-profile.service.js
+ D tmp-credit-economy-build/content-marketing/personal-tone-prompts.js
+ D tmp-credit-economy-build/content-marketing/teleprompter-recording-files.js
+ D tmp-credit-economy-build/content-marketing/teleprompter-recording.service.js
+ D tmp-credit-economy-build/content-marketing/teleprompter-script.logic.js
+ D tmp-credit-economy-build/content-marketing/teleprompter-signed-download.controller.js
+ D tmp-credit-economy-build/content-marketing/teleprompter-source.service.js
+ D tmp-credit-economy-build/credit/credit.controller.js
+ D tmp-credit-economy-build/credit/credit.module.js
+ D tmp-credit-economy-build/credit/credit.service.js
+ D tmp-credit-economy-build/credit/dto/credit.dto.js
+ D tmp-credit-economy-build/crm/appointment-conflict.service.js
+ D tmp-credit-economy-build/crm/automation-engine.service.js
+ D tmp-credit-economy-build/crm/crm.controller.js
+ D tmp-credit-economy-build/crm/crm.module.js
+ D tmp-credit-economy-build/crm/customer-360.service.js
+ D tmp-credit-economy-build/crm/customer-journey.service.js
+ D tmp-credit-economy-build/crm/funnel-canvas-runtime.service.js
+ D tmp-credit-economy-build/crm/lead-assignment.service.js
+ D tmp-credit-economy-build/crm/lead-scoring.service.js
+ D tmp-credit-economy-build/crm/pipeline.service.js
+ D tmp-credit-economy-build/customers/customer-outbox.service.js
+ D tmp-credit-economy-build/customers/customers.controller.js
+ D tmp-credit-economy-build/customers/customers.module.js
+ D tmp-credit-economy-build/customers/customers.service.js
+ D tmp-credit-economy-build/customers/dto/customer-note.dto.js
+ D tmp-credit-economy-build/customers/dto/customer.dto.js
+ D tmp-credit-economy-build/email-marketing/brevo-webhook.service.js
+ D tmp-credit-economy-build/email-marketing/dto/email-marketing.dto.js
+ D tmp-credit-economy-build/email-marketing/email-automation-recipes.js
+ D tmp-credit-economy-build/email-marketing/email-domain-dns.util.js
+ D tmp-credit-economy-build/email-marketing/email-marketing-public.controller.js
+ D tmp-credit-economy-build/email-marketing/email-marketing-queue.service.js
+ D tmp-credit-economy-build/email-marketing/email-marketing.controller.js
+ D tmp-credit-economy-build/email-marketing/email-marketing.module.js
+ D tmp-credit-economy-build/email-marketing/email-marketing.service.js
+ D tmp-credit-economy-build/email-marketing/email-marketing.util.js
+ D tmp-credit-economy-build/email-marketing/email-preset-templates.js
+ D tmp-credit-economy-build/email-marketing/email-spreadsheet.util.js
+ D tmp-credit-economy-build/email-marketing/ses-webhook-security.js
+ D tmp-credit-economy-build/email-marketing/ses-webhook.util.js
+ D tmp-credit-economy-build/email/email-router.service.js
+ D tmp-credit-economy-build/employees/dto/employee.dto.js
+ D tmp-credit-economy-build/employees/dto/performance.dto.js
+ D tmp-credit-economy-build/employees/employees.controller.js
+ D tmp-credit-economy-build/employees/employees.module.js
+ D tmp-credit-economy-build/employees/employees.service.js
+ D tmp-credit-economy-build/events/events.gateway.js
+ D tmp-credit-economy-build/events/events.module.js
+ D tmp-credit-economy-build/events/realtime-bridge.service.js
+ D tmp-credit-economy-build/events/redis-io.adapter.js
+ D tmp-credit-economy-build/finance/dto/finance.dto.js
+ D tmp-credit-economy-build/finance/finance.controller.js
+ D tmp-credit-economy-build/finance/finance.module.js
+ D tmp-credit-economy-build/finance/finance.service.js
+ D tmp-credit-economy-build/funnel-builder/dto/customer-journey.dto.js
+ D tmp-credit-economy-build/funnel-builder/dto/funnel-builder.dto.js
+ D tmp-credit-economy-build/funnel-builder/dto/funnel-capture.dto.js
+ D tmp-credit-economy-build/funnel-builder/dto/funnel-consultant.dto.js
+ D tmp-credit-economy-build/funnel-builder/dto/funnel-generator.dto.js
+ D tmp-credit-economy-build/funnel-builder/dto/funnel-inline-edit.dto.js
+ D tmp-credit-economy-build/funnel-builder/dto/funnel-lifecycle.dto.js
+ D tmp-credit-economy-build/funnel-builder/dto/funnel-scoring.dto.js
+ D tmp-credit-economy-build/funnel-builder/dto/funnel-template.dto.js
+ D tmp-credit-economy-build/funnel-builder/funnel-builder.controller.js
+ D tmp-credit-economy-build/funnel-builder/funnel-builder.module.js
+ D tmp-credit-economy-build/funnel-builder/funnel-builder.service.js
+ D tmp-credit-economy-build/funnel-builder/funnel-consultant.service.js
+ D tmp-credit-economy-build/funnel-builder/funnel-generator.service.js
+ D tmp-credit-economy-build/funnel-builder/funnel-inline-edit.service.js
+ D tmp-credit-economy-build/funnel-builder/funnel-lead-capture.service.js
+ D tmp-credit-economy-build/funnel-builder/funnel-lifecycle.service.js
+ D tmp-credit-economy-build/funnel-builder/funnel-public.controller.js
+ D tmp-credit-economy-build/funnel-builder/funnel-template.service.js
+ D tmp-credit-economy-build/funnel-builder/funnel-validator.service.js
+ D tmp-credit-economy-build/health/health.controller.js
+ D tmp-credit-economy-build/health/health.module.js
+ D tmp-credit-economy-build/health/health.service.js
+ D tmp-credit-economy-build/health/http-metrics.interceptor.js
+ D tmp-credit-economy-build/hrm/dto/account.dto.js
+ D tmp-credit-economy-build/hrm/dto/attendance.dto.js
+ D tmp-credit-economy-build/hrm/dto/contract.dto.js
+ D tmp-credit-economy-build/hrm/dto/department.dto.js
+ D tmp-credit-economy-build/hrm/dto/document.dto.js
+ D tmp-credit-economy-build/hrm/dto/employee.dto.js
+ D tmp-credit-economy-build/hrm/dto/leave.dto.js
+ D tmp-credit-economy-build/hrm/dto/shift.dto.js
+ D tmp-credit-economy-build/hrm/hrm-attendance-scope.js
+ D tmp-credit-economy-build/hrm/hrm-attendance.controller.js
+ D tmp-credit-economy-build/hrm/hrm-attendance.service.js
+ D tmp-credit-economy-build/hrm/hrm-audit.controller.js
+ D tmp-credit-economy-build/hrm/hrm-audit.service.js
+ D tmp-credit-economy-build/hrm/hrm-contracts.controller.js
+ D tmp-credit-economy-build/hrm/hrm-contracts.service.js
+ D tmp-credit-economy-build/hrm/hrm-departments.controller.js
+ D tmp-credit-economy-build/hrm/hrm-departments.service.js
+ D tmp-credit-economy-build/hrm/hrm-documents.controller.js
+ D tmp-credit-economy-build/hrm/hrm-documents.service.js
+ D tmp-credit-economy-build/hrm/hrm-employees.controller.js
+ D tmp-credit-economy-build/hrm/hrm-employees.service.js
+ D tmp-credit-economy-build/hrm/hrm-leave.controller.js
+ D tmp-credit-economy-build/hrm/hrm-leave.service.js
+ D tmp-credit-economy-build/hrm/hrm-shift-assignments.controller.js
+ D tmp-credit-economy-build/hrm/hrm-shift-assignments.service.js
+ D tmp-credit-economy-build/hrm/hrm-shift-policies.controller.js
+ D tmp-credit-economy-build/hrm/hrm-shift-policies.service.js
+ D tmp-credit-economy-build/hrm/hrm-timesheet.controller.js
+ D tmp-credit-economy-build/hrm/hrm-timesheet.service.js
+ D tmp-credit-economy-build/hrm/hrm.module.js
+ D tmp-credit-economy-build/integrations/dto/integration.dto.js
+ D tmp-credit-economy-build/integrations/integrations.controller.js
+ D tmp-credit-economy-build/integrations/integrations.module.js
+ D tmp-credit-economy-build/integrations/integrations.service.js
+ D tmp-credit-economy-build/landing-pages/dto/landing-pages.dto.js
+ D tmp-credit-economy-build/landing-pages/landing-page-ai.service.js
+ D tmp-credit-economy-build/landing-pages/landing-page-autosave-receipt.js
+ D tmp-credit-economy-build/landing-pages/landing-page-chatbot-context.js
+ D tmp-credit-economy-build/landing-pages/landing-page-chatbot-cors.js
+ D tmp-credit-economy-build/landing-pages/landing-page-chatbot-notification.service.js
+ D tmp-credit-economy-build/landing-pages/landing-page-chatbot-replies.js
+ D tmp-credit-economy-build/landing-pages/landing-page-chatbot-rollout.util.js
+ D tmp-credit-economy-build/landing-pages/landing-page-chatbot.service.js
+ D tmp-credit-economy-build/landing-pages/landing-page-domain-dns.util.js
+ D tmp-credit-economy-build/landing-pages/landing-page-domain-manager.js
+ D tmp-credit-economy-build/landing-pages/landing-page-knowledge-retrieval.js
+ D tmp-credit-economy-build/landing-pages/landing-page-platform-domain.js
+ D tmp-credit-economy-build/landing-pages/landing-page-revision.js
+ D tmp-credit-economy-build/landing-pages/landing-page-template-pack.service.js
+ D tmp-credit-economy-build/landing-pages/landing-pages-public.controller.js
+ D tmp-credit-economy-build/landing-pages/landing-pages.controller.js
+ D tmp-credit-economy-build/landing-pages/landing-pages.module.js
+ D tmp-credit-economy-build/landing-pages/landing-pages.service.js
+ D tmp-credit-economy-build/landing-pages/template-pack-bulk.js
+ D tmp-credit-economy-build/landing-pages/template-pack.js
+ D tmp-credit-economy-build/leads/dto/funnel.dto.js
+ D tmp-credit-economy-build/leads/dto/lead.dto.js
+ D tmp-credit-economy-build/leads/funnel-analytics.service.js
+ D tmp-credit-economy-build/leads/leads.controller.js
+ D tmp-credit-economy-build/leads/leads.module.js
+ D tmp-credit-economy-build/leads/leads.service.js
+ D tmp-credit-economy-build/main.js
+ D tmp-credit-economy-build/marketing-autopilot/command-center/marketing-autopilot-command-center.service.js
+ D tmp-credit-economy-build/marketing-autopilot/compat/domain-stubs.js
+ D tmp-credit-economy-build/marketing-autopilot/context/marketing-context-cache.service.js
+ D tmp-credit-economy-build/marketing-autopilot/context/marketing-context-datasources.service.js
+ D tmp-credit-economy-build/marketing-autopilot/context/marketing-context-engine.service.js
+ D tmp-credit-economy-build/marketing-autopilot/context/marketing-context-redaction.util.js
+ D tmp-credit-economy-build/marketing-autopilot/context/marketing-context.types.js
+ D tmp-credit-economy-build/marketing-autopilot/dto/marketing-autopilot.dto.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-autofill.service.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-content-draft.service.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-draft.adapter.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-form.constants.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-guardrail.service.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-planner-v2.prompt.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-planner-v3.prompt.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-planner.prompt.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-planner.service.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot-project-list.util.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot.controller.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot.module.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot.service.js
+ D tmp-credit-economy-build/marketing-autopilot/marketing-autopilot.types.js
+ D tmp-credit-economy-build/marketing-autopilot/orchestrator/marketing-autopilot-execution-engine.service.js
+ D tmp-credit-economy-build/marketing-autopilot/orchestrator/marketing-autopilot-executor.service.js
+ D tmp-credit-economy-build/marketing-autopilot/orchestrator/marketing-mission-orchestrator.service.js
+ D tmp-credit-economy-build/marketing-autopilot/orchestrator/mission-pipeline.runner.js
+ D tmp-credit-economy-build/marketing-autopilot/outcome/marketing-autopilot-outcome-learning.service.js
+ D tmp-credit-economy-build/marketing-autopilot/outcome/marketing-autopilot-outcome-loop.service.js
+ D tmp-credit-economy-build/marketing/connectors/connector.registry.js
+ D tmp-credit-economy-build/marketing/connectors/index.js
+ D tmp-credit-economy-build/marketing/connectors/marketing-connector.interface.js
+ D tmp-credit-economy-build/marketing/connectors/mock-connectors.js
+ D tmp-credit-economy-build/marketing/dto/ad-campaign.dto.js
+ D tmp-credit-economy-build/marketing/dto/lead-source.dto.js
+ D tmp-credit-economy-build/marketing/marketing.controller.js
+ D tmp-credit-economy-build/marketing/marketing.module.js
+ D tmp-credit-economy-build/marketing/marketing.service.js
+ D tmp-credit-economy-build/messaging-campaign/dto/messaging-campaign.dto.js
+ D tmp-credit-economy-build/messaging-campaign/messaging-campaign-queue.service.js
+ D tmp-credit-economy-build/messaging-campaign/messaging-campaign-segment.service.js
+ D tmp-credit-economy-build/messaging-campaign/messaging-campaign.controller.js
+ D tmp-credit-economy-build/messaging-campaign/messaging-campaign.module.js
+ D tmp-credit-economy-build/messaging-campaign/messaging-campaign.service.js
+ D tmp-credit-economy-build/messaging-campaign/messaging-campaign.types.js
+ D tmp-credit-economy-build/messaging-identity/dto/messaging-identity.dto.js
+ D tmp-credit-economy-build/messaging-identity/messaging-identity.controller.js
+ D tmp-credit-economy-build/messaging-identity/messaging-identity.module.js
+ D tmp-credit-economy-build/messaging-identity/messaging-identity.service.js
+ D tmp-credit-economy-build/messaging/channel-connections.controller.js
+ D tmp-credit-economy-build/messaging/channel-connections.service.js
+ D tmp-credit-economy-build/messaging/dto/channel-connection.dto.js
+ D tmp-credit-economy-build/messaging/dto/eligibility.dto.js
+ D tmp-credit-economy-build/messaging/dto/messaging-org-policy.dto.js
+ D tmp-credit-economy-build/messaging/messaging-eligibility.controller.js
+ D tmp-credit-economy-build/messaging/messaging-eligibility.service.js
+ D tmp-credit-economy-build/messaging/messaging-org-policy.controller.js
+ D tmp-credit-economy-build/messaging/messaging-org-policy.service.js
+ D tmp-credit-economy-build/messaging/messaging-webhook-ingress.service.js
+ D tmp-credit-economy-build/messaging/messaging-webhook.controller.js
+ D tmp-credit-economy-build/messaging/messaging.module.js
+ D tmp-credit-economy-build/messaging/providers/messaging-provider.interface.js
+ D tmp-credit-economy-build/messaging/providers/messaging-provider.registry.js
+ D tmp-credit-economy-build/messaging/providers/messaging-providers.js
+ D tmp-credit-economy-build/meta-fanpage/dto/meta-fanpage.dto.js
+ D tmp-credit-economy-build/meta-fanpage/meta-fanpage-access.js
+ D tmp-credit-economy-build/meta-fanpage/meta-fanpage.controller.js
+ D tmp-credit-economy-build/meta-fanpage/meta-fanpage.module.js
+ D tmp-credit-economy-build/meta-fanpage/meta-fanpage.queue.js
+ D tmp-credit-economy-build/meta-fanpage/meta-fanpage.service.js
+ D tmp-credit-economy-build/openai/credit-context.interceptor.js
+ D tmp-credit-economy-build/openai/openai.module.js
+ D tmp-credit-economy-build/openai/openai.service.js
+ D tmp-credit-economy-build/organizations/dto/branch.dto.js
+ D tmp-credit-economy-build/organizations/dto/update-organization.dto.js
+ D tmp-credit-economy-build/organizations/organizations.controller.js
+ D tmp-credit-economy-build/organizations/organizations.module.js
+ D tmp-credit-economy-build/organizations/organizations.service.js
+ D tmp-credit-economy-build/platform-admin/dto/platform-admin.dto.js
+ D tmp-credit-economy-build/platform-admin/platform-admin-ops.service.js
+ D tmp-credit-economy-build/platform-admin/platform-admin.controller.js
+ D tmp-credit-economy-build/platform-admin/platform-admin.module.js
+ D tmp-credit-economy-build/platform-admin/platform-admin.service.js
+ D tmp-credit-economy-build/prisma/prisma.module.js
+ D tmp-credit-economy-build/prisma/prisma.service.js
+ D tmp-credit-economy-build/queue/queue.constants.js
+ D tmp-credit-economy-build/queue/queue.module.js
+ D tmp-credit-economy-build/rag-kb/dto/rag-kb.dto.js
+ D tmp-credit-economy-build/rag-kb/rag-grounded-reply.js
+ D tmp-credit-economy-build/rag-kb/rag-kb.controller.js
+ D tmp-credit-economy-build/rag-kb/rag-kb.module.js
+ D tmp-credit-economy-build/rag-kb/rag-kb.service.js
+ D tmp-credit-economy-build/rag-kb/rag-markdown-export.js
+ D tmp-credit-economy-build/rag-kb/rag-prompt.util.js
+ D tmp-credit-economy-build/rag-kb/rag-retrieval.service.js
+ D tmp-credit-economy-build/rag-kb/rag-source.service.js
+ D tmp-credit-economy-build/redis/redis.constants.js
+ D tmp-credit-economy-build/redis/redis.module.js
+ D tmp-credit-economy-build/sales/dto/product-import.dto.js
+ D tmp-credit-economy-build/sales/dto/sales.dto.js
+ D tmp-credit-economy-build/sales/dto/woocommerce.dto.js
+ D tmp-credit-economy-build/sales/inventory.service.js
+ D tmp-credit-economy-build/sales/payment.service.js
+ D tmp-credit-economy-build/sales/product-import.controller.js
+ D tmp-credit-economy-build/sales/product-import.service.js
+ D tmp-credit-economy-build/sales/product-spreadsheet.util.js
+ D tmp-credit-economy-build/sales/purchase.service.js
+ D tmp-credit-economy-build/sales/reports.service.js
+ D tmp-credit-economy-build/sales/return.service.js
+ D tmp-credit-economy-build/sales/sales.controller.js
+ D tmp-credit-economy-build/sales/sales.module.js
+ D tmp-credit-economy-build/sales/sales.rbac.js
+ D tmp-credit-economy-build/sales/sales.service.js
+ D tmp-credit-economy-build/sales/stocktake.service.js
+ D tmp-credit-economy-build/sales/woocommerce.controller.js
+ D tmp-credit-economy-build/sales/woocommerce.service.js
+ D tmp-credit-economy-build/sentry.js
+ D tmp-credit-economy-build/video-transcription/dto/video-transcription.dto.js
+ D tmp-credit-economy-build/video-transcription/video-transcription-files.js
+ D tmp-credit-economy-build/video-transcription/video-transcription-remote.js
+ D tmp-credit-economy-build/video-transcription/video-transcription.controller.js
+ D tmp-credit-economy-build/video-transcription/video-transcription.module.js
+ D tmp-credit-economy-build/video-transcription/video-transcription.service.js
+ D tmp-credit-economy-build/webhooks/brevo-webhook.controller.js
+ D tmp-credit-economy-build/webhooks/zalo-webhook.controller.js
+ D tmp-credit-economy-build/work-management/dto/work-management.dto.js
+ D tmp-credit-economy-build/work-management/work-collab.service.js
+ D tmp-credit-economy-build/work-management/work-file-policy.js
+ D tmp-credit-economy-build/work-management/work-insights.service.js
+ D tmp-credit-economy-build/work-management/work-management-schema.service.js
+ D tmp-credit-economy-build/work-management/work-management.constants.js
+ D tmp-credit-economy-build/work-management/work-management.controller.js
+ D tmp-credit-economy-build/work-management/work-management.module.js
+ D tmp-credit-economy-build/work-management/work-management.scope.js
+ D tmp-credit-economy-build/work-management/work-management.service.js
+ D tmp-credit-economy-build/work-management/work-metrics.js
+ D tmp-credit-economy-build/zalo-marketing/dto/zalo-marketing.dto.js
+ D tmp-credit-economy-build/zalo-marketing/zalo-marketing-public.controller.js
+ D tmp-credit-economy-build/zalo-marketing/zalo-marketing.controller.js
+ D tmp-credit-economy-build/zalo-marketing/zalo-marketing.module.js
+ D tmp-credit-economy-build/zalo-marketing/zalo-marketing.service.js
+ D tmp-credit-economy-build/zalo-marketing/zalo-oauth.service.js
+ D tmp-credit-economy-build/zalo/dto/zalo-connection.dto.js
+ D tmp-credit-economy-build/zalo/zalo-connections.controller.js
+ D tmp-credit-economy-build/zalo/zalo-connections.service.js
+ D tmp-credit-economy-build/zalo/zalo-health.controller.js
+ D tmp-credit-economy-build/zalo/zalo.module.js

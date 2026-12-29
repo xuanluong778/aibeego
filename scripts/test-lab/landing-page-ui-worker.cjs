@@ -39,6 +39,12 @@ let browser;
 let origin;
 let failed = false;
 const contexts = new Set();
+let websiteBaseline;
+function readWebsiteBaseline() {
+  return execFileSync('docker', ['ps', '--filter', 'label=com.docker.compose.project=aibeego', '--format', '{{.ID}} {{.Names}} {{.Image}} {{.State}}'], {
+    encoding: 'utf8', windowsHide: true,
+  }).trim().split(/\r?\n/).filter(Boolean).sort();
+}
 
 function findChrome() {
   const cache = path.join(process.env.LOCALAPPDATA, 'ms-playwright');
@@ -878,6 +884,7 @@ async function runCase(caseId, title, input, fn) {
 
 (async () => {
   if (process.argv.includes('--cleanup-only')) {
+    websiteBaseline = JSON.parse(fs.readFileSync(path.join(outDir, 'website-baseline.json'), 'utf8'));
     const ids = execFileSync('docker', ['ps', '-aq', '--filter', 'label=' + label], {
       encoding: 'utf8',
       windowsHide: true,
@@ -888,16 +895,13 @@ async function runCase(caseId, title, input, fn) {
     if (ids.length)
       execFileSync('docker', ['rm', '-f', ...ids], { windowsHide: true, stdio: 'pipe' });
     if (fs.existsSync(buildDir)) fs.rmSync(buildDir, { recursive: true, force: true });
-    emit({
-      type: 'cleanup',
-      status: 'PASS',
-      expected: { containers: '', websiteWrites: false },
-      actual: { containers: '', websiteWrites: false },
-    });
+    // The finally block verifies the baseline and emits the cleanup result.
     return;
   }
 
   fs.mkdirSync(buildDir, { recursive: true });
+  websiteBaseline = readWebsiteBaseline();
+  fs.writeFileSync(path.join(outDir, 'website-baseline.json'), JSON.stringify(websiteBaseline, null, 2));
   const buildLog = execFileSync(
     'docker',
     [
@@ -956,8 +960,15 @@ async function runCase(caseId, title, input, fn) {
     actual: { websiteWrites: false },
   });
 
-  await require('./landing-page-text-resize-cases.cjs')({ runCase, step, openHarness, outDir });
+  if (process.env.LP_UI_GROUP === 'phase1') {
+    await require('./landing-page-phase1-ui-cases.cjs')({ runCase, step, openHarness, outDir });
+  } else {
+    await require('./landing-page-text-resize-cases.cjs')({ runCase, step, openHarness, outDir });
+    await require('./landing-page-section-height-cases.cjs')({ runCase, step, openHarness, outDir });
+    await require('./landing-page-equal-columns-cases.cjs')({ runCase, step, openHarness, outDir });
+  }
 
+  if (process.env.LP_UI_GROUP !== 'phase1') {
   await runCase(
     'LP-UI-01',
     'LP07/LP12 Trang công khai render đúng nội dung & không tràn ngang tại 1440px và 375px',
@@ -2807,6 +2818,7 @@ async function runCase(caseId, title, input, fn) {
       );
     },
   );
+  }
 })()
   .catch((e) => {
     failed = true;
@@ -2814,6 +2826,7 @@ async function runCase(caseId, title, input, fn) {
   })
   .finally(async () => {
     const errors = [];
+    let websiteBaselineUnchanged = false;
     let portClosed = true;
     let containers = 'UNKNOWN';
     try {
@@ -2843,6 +2856,7 @@ async function runCase(caseId, title, input, fn) {
       }).trim();
       assert.equal(path.dirname(buildDir), outDir);
       if (fs.existsSync(buildDir)) fs.rmSync(buildDir, { recursive: true, force: true });
+      websiteBaselineUnchanged = JSON.stringify(readWebsiteBaseline()) === JSON.stringify(websiteBaseline);
     } catch (e) {
       errors.push(e.message);
     }
@@ -2852,10 +2866,11 @@ async function runCase(caseId, title, input, fn) {
       containers,
       buildDirectory: fs.existsSync(buildDir),
       websiteWrites: false,
+      websiteBaselineUnchanged,
       errors,
     };
     const clean =
-      actual.browserClosed && portClosed && !containers && !actual.buildDirectory && !errors.length;
+      actual.browserClosed && portClosed && !containers && !actual.buildDirectory && websiteBaselineUnchanged && !errors.length;
     emit({
       type: 'cleanup',
       status: clean ? 'PASS' : 'FAILED',
@@ -2865,6 +2880,7 @@ async function runCase(caseId, title, input, fn) {
         containers: '',
         buildDirectory: false,
         websiteWrites: false,
+        websiteBaselineUnchanged: true,
         errors: [],
       },
       actual,

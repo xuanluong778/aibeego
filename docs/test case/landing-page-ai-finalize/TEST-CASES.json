@@ -1,0 +1,266 @@
+{
+  "revision": 1,
+  "status": "PASS",
+  "cases": [
+    {
+      "id": "DESIGN01",
+      "gate": "G1",
+      "input": "Test Design và 20 case được chốt trước sửa",
+      "expected": "ID unique, mỗi case có input/expected/gate, quy tắc no renewal/confirmed CRO/page outline có trong contract",
+      "setup": "Đọc tài liệu",
+      "cleanup": "Không sửa source/runtime",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "9df455fe333d"
+      }
+    },
+    {
+      "id": "DESIGN02",
+      "gate": "G1",
+      "input": "Baseline source/config/runtime và backup file trước sửa",
+      "expected": "Baseline đủ source/runtime, source hiện tại khớp khi gate1 chưa sửa, bảo vệ Auth/Meta/config",
+      "setup": "Capture readonly",
+      "cleanup": "Bảo toàn website",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "9df455fe333d"
+      }
+    },
+    {
+      "id": "DATE01",
+      "gate": "G2A",
+      "input": "Countdown2040,2020 và thiếu lịch; keepCountdown=true, không schedule mới",
+      "expected": "Không tự đổi/gia hạn endsAt, không tự ẩn Countdown; thiếu lịch có hướng dẫn chọn",
+      "setup": "Spec trong bộ nhớ",
+      "cleanup": "Hủy fixture",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "6b7a99aa4a00"
+      }
+    },
+    {
+      "id": "DATE02",
+      "gate": "G2A",
+      "input": "Sanitize lịch rỗng, câu văn, ngày không tồn tại; Apply lịch sai và chọn20:00giờVN",
+      "expected": "Không now+3days; Apply sai không partial commit; lịch mới đã chọn lưu đúngUTC, offer không tự gia hạn",
+      "setup": "Source sanitizer/control/apply thật",
+      "cleanup": "Không ghi website",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "6b7a99aa4a00"
+      }
+    },
+    {
+      "id": "DATE03",
+      "gate": "G2A",
+      "input": "Service tạo proposal với lịch đã hết hạn và explicit schedule2040",
+      "expected": "Không tạo mốc thay khi không xác nhận; explicit mới đúng giá trị; giữ ID/khóa/hidden/CRM",
+      "setup": "Service thật, Prisma/providerfixture",
+      "cleanup": "Không DB/provider thật",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "6b7a99aa4a00"
+      }
+    },
+    {
+      "id": "CRO01",
+      "gate": "G2A",
+      "input": "Brief Spa chỉ tên/dịch vụ/đối tượng, không cam kết; planner/fallback/prompt",
+      "expected": "Không tự thêm1:1/phác thảo/quy trình/bảo mật/không phụ phí/phản hồi nhanh/Zalo; vẫn đủ đề xuất chung dùng được",
+      "setup": "Source shared/API thật",
+      "cleanup": "Hủy fixtures",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "6b7a99aa4a00"
+      }
+    },
+    {
+      "id": "CRO02",
+      "gate": "G2A",
+      "input": "Offer/description/commitments xác nhận tư vấn1:1, Zalo, không phụ phí; negative phủ định",
+      "expected": "Dữ kiện đã xác nhận được giữ, không suy ra giá/thời gian khác, không đảo phủ định",
+      "setup": "Positive/negative control",
+      "cleanup": "Không trừ credit",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "6b7a99aa4a00"
+      }
+    },
+    {
+      "id": "CRO03",
+      "gate": "G2A",
+      "input": "AI thêm100%,10suất,FDA,không đau; đối chứng khóa học/CTA/giá",
+      "expected": "Từ chối claim chưa có chứng cứ; giữ đúng CTA target, giá từ parser và quyền khóa",
+      "setup": "Provider giả",
+      "cleanup": "Không gọi mô hình thật",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "6b7a99aa4a00"
+      }
+    },
+    {
+      "id": "P0UI01",
+      "gate": "G2B",
+      "input": "CopyCountdown2020, mở calendar chọnngày2040 hoặc chọnoffer, Apply",
+      "expected": "Ban đầu không gia hạn, lựa chọn mới đúng giờVN, footer rõ lỗi, chưa chọn không ghi dữ liệu",
+      "setup": "Chromium context riêng",
+      "cleanup": "Đóng browser/server; baseline",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "bd3f330f0c7d"
+      }
+    },
+    {
+      "id": "P0UI02",
+      "gate": "G2B",
+      "input": "Tạo proposal thiếu cam kết rồi bổ sung offer thực và tạo lại",
+      "expected": "Không còn lời hứa ngầm; offer đã chọn xuất hiện, dirty/stale và xác nhận bảo vệ vẫn đúng",
+      "setup": "UI source thật và APIfixture",
+      "cleanup": "Không ghi DBweb",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "bd3f330f0c7d"
+      }
+    },
+    {
+      "id": "OUT01",
+      "gate": "G3A",
+      "input": "Nhiều Section/Hero/Benefits2/Features3/Process4/FAQ, brand+service",
+      "expected": "Provider nhận mọi Section phù hợp và đúng số ý writable; ID/order/khóa/ẩn giữ, nguồn phản ánh AI/mixed/fallback",
+      "setup": "LLMfixture theo request",
+      "cleanup": "Không network",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "58297fdcedf1"
+      }
+    },
+    {
+      "id": "OUT02",
+      "gate": "G3A",
+      "input": "Response thiếu/thừa/trùng/IDlạ; timeout một batch",
+      "expected": "Không rơi Section/hộp; fallback phần lỗi, không ghi kết quả sai và không kéo call vô hạn",
+      "setup": "Negative provider cases",
+      "cleanup": "Hủy fixtures",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "58297fdcedf1"
+      }
+    },
+    {
+      "id": "OUT03",
+      "gate": "G3A",
+      "input": "Approved outline sửa Section phụ; sửa structure và truyền boxIDlạ/heading trống",
+      "expected": "Dùng đúng ý đã duyệt và không sửa hộp khóa/ẩn; reject ID/count/heading/stale không bypass API",
+      "setup": "Manifest thật",
+      "cleanup": "Không DB",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "58297fdcedf1"
+      }
+    },
+    {
+      "id": "OUT04",
+      "gate": "G3A",
+      "input": "Sinh nội dung từ outline nhiều Section vừa sửa, providerunavailable",
+      "expected": "Heading/ý đúng từng Section, bảo toàn cấu trúc, fallback nói rõ nguồn, không hứa dữ kiện",
+      "setup": "Actual shared/service",
+      "cleanup": "Baseline",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "58297fdcedf1"
+      }
+    },
+    {
+      "id": "OUTUI01",
+      "gate": "G3B",
+      "input": "Mở Section phụ, sửa heading và ý, đóng/mở, duyệt rồi tạo nội dung",
+      "expected": "Giữ giá trị, số hộp và ID, dùng đúng outline đã sửa, chưa Apply thì draft/public giữ nguyên",
+      "setup": "Chromium/source UI thật",
+      "cleanup": "Browser/server/port",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "c037008e99ec"
+      }
+    },
+    {
+      "id": "OUTUI02",
+      "gate": "G3B",
+      "input": "Đổi dịch vụ/cấu trúc khi request, ý thiếu/trùng; keyboard/mobile320",
+      "expected": "Abort/stale không ghi đè, validation rõ, khóa/ẩn disabled, không tràn và footer tiếp cận được",
+      "setup": "Context riêng",
+      "cleanup": "Source/runtime khớp",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "c037008e99ec"
+      }
+    },
+    {
+      "id": "COPY01",
+      "gate": "G4",
+      "input": "SELECT bản nháp/published SươngSpa vào bản sao trong bộ nhớ",
+      "expected": "Tạo/duyệt đủ outline/hộp, ảnh và lịch đúng; trang gốc không đổi",
+      "setup": "READ ONLY; APIfixture",
+      "cleanup": "Hash gốc giữ nguyên",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "86aae8601249"
+      }
+    },
+    {
+      "id": "COPY02",
+      "gate": "G4",
+      "input": "Apply/Undo/Redo/save/reload bản sao",
+      "expected": "Bảo toàn public/CRM/ID/khóa và ngày không tự gia hạn; không partial commit",
+      "setup": "Storage hoặc DBtest cô lập",
+      "cleanup": "Hủy copy, không restore DBweb",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "86aae8601249"
+      }
+    },
+    {
+      "id": "LOCAL01",
+      "gate": "G4",
+      "input": "Build API/web mới và cập nhật localhost8080",
+      "expected": "Build thành công; chỉ đổi API/web được phép; env và protectedsource giữ; có rollback",
+      "setup": "Image riêng, baseline trước deploy",
+      "cleanup": "Giữ deployment đúng; không xóa DB",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "96e52223d073"
+      }
+    },
+    {
+      "id": "LOCAL02",
+      "gate": "G4",
+      "input": "HTTP/UI nguồn deployed sau cập nhật, routes/auth/assets & bản sao trang",
+      "expected": "BuildID/marker/image đúng; các kiểm được tự động hóa PASS; không gửi Meta/lead thật, bản gốc không đổi",
+      "setup": "Test Lab postdeploy",
+      "cleanup": "Browser/copy giải phóng, deployment và DBweb giữ",
+      "execution": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "runId": "96e52223d073"
+      }
+    }
+  ]
+}

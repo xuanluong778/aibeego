@@ -1,0 +1,106 @@
+{
+  "status": "PASS",
+  "verifiedAt": "2026-12-27T08:32:35.378Z",
+  "expected": {
+    "workspaceProtectedSourceUnchanged": true,
+    "isolatedCandidateOnly10CROFiles": true,
+    "isolatedCandidateExcluded11ForeignEdits": true,
+    "liveCombinedReleasePreserved": true,
+    "liveCROAPISourceMatches": true,
+    "apiImage": true,
+    "webImage": true,
+    "environmentUnchanged": true,
+    "other56ContainersUnchanged": true,
+    "pageUnchanged": true,
+    "buildMatches": true,
+    "productionCases": 4,
+    "productionStatus": "PASS",
+    "cleanup": "PASS"
+  },
+  "actual": {
+    "workspaceProtectedSourceUnchanged": true,
+    "isolatedCandidateOnly10CROFiles": true,
+    "isolatedCandidateExcluded11ForeignEdits": true,
+    "liveCombinedReleasePreserved": true,
+    "liveCROAPISourceMatches": true,
+    "apiImage": true,
+    "webImage": true,
+    "environmentUnchanged": true,
+    "other56ContainersUnchanged": true,
+    "pageUnchanged": true,
+    "buildMatches": true,
+    "productionCases": 4,
+    "productionStatus": "PASS",
+    "cleanup": "PASS"
+  },
+  "buildId": "lpb-a985c370-cc8a-4876-a812-38ff4950a0a8",
+  "images": {
+    "api": "sha256:d2d645fddad03462b520a2e685dc8b0d4a13c7c29609a8689c5ed7d0d93f1835",
+    "web": "sha256:407c8eb9c001ddf607afdbcebf7b01775da3e28336338b3867ff68a90642c78d"
+  },
+  "testRun": "3cb7c569987a",
+  "page": {
+    "id": "c82acea0-a113-46a7-a42e-f46b96625ce7",
+    "before": "0b0a0672065b3bd8bd4745f9d92384f919c5df17c01420c896b555188f042d5b",
+    "after": "0b0a0672065b3bd8bd4745f9d92384f919c5df17c01420c896b555188f042d5b",
+    "transaction": "READ ONLY/ROLLBACK"
+  },
+  "externalSourceChangesNotOwned": [
+    {
+      "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+      "before": "68e7cf9cb481865afdb57e41df9335921e8485018c084926dc25be0f65fb9936",
+      "after": "aef60b8d722735538926469e00fe5025e6a4a2eb4128403ce98cb32e4a2bdf42"
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-marketing.service.ts",
+      "before": "3a645ffadffa0a211527a359fe7cbeee6702cccbe65a97e8e5834cd18fbbee92",
+      "after": "2dcdfdcd711dab3ed68241ab8af24e9fbb63b4ea2b948a1c5bbfa92bc730b367"
+    },
+    {
+      "file": "apps/api/src/content-marketing/dto/content-marketing.dto.ts",
+      "before": "a18ba3170d9a6d88714b090d45290a29e12a9012466012c5d75397ce8511e6ba",
+      "after": "5e29c46d319eacfd617548432304965b9b0d2ecc9c7c791a24303be54bfaac84"
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-analyze.logic.ts",
+      "before": "a35b3d4d78e9e7249852472bace828ebf9d7182fc3ead3edbacafbe1c2cee0bd",
+      "after": "05f14fd17ebe26cdee1e11b98bff3c4356c08985c01f2f5dc9a990eed1201b4b"
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-article-extractor.util.ts",
+      "before": "bff5cc9487e18051881a96be3374a35b125172ca4e8411203f7069b56f18bdb2",
+      "after": "85cd1675abc8498e88765f647f6be28c637377424d0bffd523cfe0e642ef8d12"
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-generate.logic.ts",
+      "before": "2aba33872ae751fbe6e7b0e7db64b36223b05f5a42142a58d7e3803d3ade7602",
+      "after": "94dc491938bbbc0f426295e626f256e049f59667e91f57cacd0cca291dff37c0"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/personal-opinion-form.tsx",
+      "before": "9ebcae29db0b6370ff7e497dc8b14a9fdafd0bd4a5027fd3a8aec04e5c13e069",
+      "after": "d2a97b40dbb0e6263f22730ed1bf7bf714f3af1f6dcb10f552dc546b9b121c69"
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+      "before": "1a26688979c07ae172d78a22d29c67904bc8181e279800c3f0cf45801d6e9437",
+      "after": "f5b5e576cfd0c0cbb4b59c3b86423fc5522545af28c5a763fed8aa29d50e8beb"
+    },
+    {
+      "file": "apps/web/src/hooks/use-content-marketing.ts",
+      "before": "0fff8be3f75703ed8ef984ece4bc976429a3fdfca074c27ab07b50cd516f9ee0",
+      "after": "8153d4bb500f5bc5e50229525aeff859e4ab9d2be5db63ab967b669060c0ff1b"
+    },
+    {
+      "file": "apps/web/src/types/content-marketing.ts",
+      "before": "660c9d26a7af2b2c17189ff5bc5ddac3bb748adb668e2272f03dcc2ed5348341",
+      "after": "284bc4e231b0e17d31f75889b3bee266b2191c36e205222a7b5953874e9e7141"
+    }
+  ],
+  "externalTestResources": [],
+  "limitations": [
+    "Production UI uses isolated auth/provider/save fixtures.",
+    "No paid LLM, live Meta/OAuth, novice UAT or A/B conversion test.",
+    "No GitHub push or external-domain deployment."
+  ]
+}

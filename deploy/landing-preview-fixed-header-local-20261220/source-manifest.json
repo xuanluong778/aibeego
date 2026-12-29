@@ -1,0 +1,13 @@
+{
+  "release": "preview-fixed-header-20261220-164246",
+  "dirtyWorkspace": true,
+  "target": "local-build",
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-fixed-header.tsx": "c0add241625df6b90ef6b64fbb03d12de83313c231d4d98a7c4e44b599f6baa5",
+    "apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx": "ce55098ea6b359df8cf3997a21dba88f04f920185735ec504c01258d85b9084e",
+    "apps/web/src/components/landing-pages/landing-page-renderer.tsx": "62d78f5dc981fe4920c99503daeeb8bb5f155dcb698f4c7bb0d23bb001caf260",
+    "apps/web/src/components/landing-pages/landing-page-local-service-blocks.tsx": "60089ff65ce816cbd88c73d4abdbbe8087127d3f92625a02557cbb31332c5fe5",
+    "apps/web/src/components/landing-pages/landing-page-restaurant-blocks.tsx": "09997b8866bcaf39bc642bf8c0f309d941c58f086fb9f5cdd826d2ccb0d732f6",
+    "apps/web/src/components/landing-pages/landing-page-website-blocks.tsx": "e6db8c36d2cbe1d5cc9d7b27ada2a9997b184f359a9cee240862f14d3674b6c7"
+  }
+}

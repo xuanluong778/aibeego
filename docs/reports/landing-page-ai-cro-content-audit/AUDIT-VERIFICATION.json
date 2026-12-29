@@ -1,0 +1,51 @@
+{
+  "kind": "READ_ONLY_AUDIT_SCOPE_VERIFICATION",
+  "checkedAt": "2026-12-27T05:21:38.755Z",
+  "auditArtifacts": "tmp/lp-ai-cro-audit-20261227T051207Z",
+  "applicationSourceAndSelectedConfig": {
+    "baselineFiles": 1652,
+    "currentFiles": 1652,
+    "unchanged": true,
+    "changedFiles": []
+  },
+  "runtime": {
+    "baselineContainers": 58,
+    "currentContainers": 58,
+    "unchanged": true,
+    "changedContainerNames": [],
+    "comparison": [
+      "container id",
+      "image id",
+      "environment digest",
+      "running"
+    ]
+  },
+  "landingPage": {
+    "id": "c82acea0-a113-46a7-a42e-f46b96625ce7",
+    "readOnlyTransaction": true,
+    "transactionCompleted": true,
+    "unchanged": true,
+    "baselineDigest": "0b0a0672065b3bd8bd4745f9d92384f919c5df17c01420c896b555188f042d5b",
+    "currentDigest": "0b0a0672065b3bd8bd4745f9d92384f919c5df17c01420c896b555188f042d5b"
+  },
+  "functionalTesting": {
+    "status": "NOT_RUN",
+    "llmCalls": 0,
+    "formSubmissions": 0,
+    "abTests": 0,
+    "builds": 0,
+    "deployments": 0
+  },
+  "cleanup": {
+    "createdApplicationResources": 0,
+    "applicationWrites": 0,
+    "requiredApplicationCleanup": false,
+    "dbReadOnlyTransactionClosed": true,
+    "temporaryArtifactsRetainedForEvidence": true
+  },
+  "limitations": [
+    "Source/runtime/page comparison is not a functional regression test.",
+    "Baseline covers app source trees and selected config/env files, not every data table or external domain.",
+    "Facebook OAuth and App Review were not exercised."
+  ]
+}

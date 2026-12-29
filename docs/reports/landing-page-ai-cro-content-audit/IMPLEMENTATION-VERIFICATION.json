@@ -1,0 +1,186 @@
+{
+  "kind": "IMPLEMENTATION_SCOPE_VERIFICATION",
+  "checkedAt": "2026-12-27T07:40:29.007Z",
+  "status": "PASS",
+  "expected": {
+    "ownChangedFiles": [
+      "apps/api/src/landing-pages/landing-page-ai.service.ts",
+      "apps/api/src/landing-pages/landing-pages.service.ts",
+      "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+      "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx",
+      "packages/shared/src/landing-page-template-content-plan.ts",
+      "packages/shared/src/landing-page-template-content-review.ts",
+      "packages/shared/src/landing-page-template-content.ts",
+      "packages/shared/src/landing-page-template-form-semantics.ts",
+      "packages/shared/src/landing-page-template-media-quality.ts",
+      "packages/shared/src/landing-page-template-service-brief.ts"
+    ],
+    "unexpectedFiles": [],
+    "externalEditsPreserved": true,
+    "resumeSourceUnchanged": true,
+    "runtimeUnchanged": true,
+    "readOnlyTransactionCompleted": true,
+    "originalPageUnchanged": true
+  },
+  "actual": {
+    "ownChangedFiles": [
+      "apps/api/src/landing-pages/landing-page-ai.service.ts",
+      "apps/api/src/landing-pages/landing-pages.service.ts",
+      "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+      "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx",
+      "packages/shared/src/landing-page-template-content-plan.ts",
+      "packages/shared/src/landing-page-template-content-review.ts",
+      "packages/shared/src/landing-page-template-content.ts",
+      "packages/shared/src/landing-page-template-form-semantics.ts",
+      "packages/shared/src/landing-page-template-media-quality.ts",
+      "packages/shared/src/landing-page-template-service-brief.ts"
+    ],
+    "unexpectedFiles": [],
+    "externalEditsPreserved": true,
+    "resumeSourceUnchanged": true,
+    "runtimeUnchanged": true,
+    "readOnlyTransactionCompleted": true,
+    "originalPageUnchanged": true
+  },
+  "applicationFiles": [
+    {
+      "file": "apps/api/src/landing-pages/landing-page-ai.service.ts",
+      "before": "d73ada33d4bc1de45cd8d4d9c25c136eadae3d78b181970439547d616386c516",
+      "after": "340d3c14b5e90c446e32b4b1dab4803ca74eca95da618ccb56db769fec778153"
+    },
+    {
+      "file": "apps/api/src/landing-pages/landing-pages.service.ts",
+      "before": "0f5952495b46e5beeeacf1e687bc82b64950ed33c5590b086de81b0164c260ed",
+      "after": "d8583008cbf487f128b1f3fe5e42aac31c8973060e09d558133313c2da267d9c"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+      "before": "a44bddc6bc1e0cfbb6b061868cf5a5366eb4fac27270370ce21747fd3d0f6d28",
+      "after": "a70ac639d6f3e8e0eab973bd51013153a997a98d1cb43cee1c8eb4b2b3c646ac"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx",
+      "before": "9d5f0222997e778b7bd40a5fb8e0022ca5974899a4fdbff5af212198d328574e",
+      "after": "ac371cc5deb70cc6b5e8ae76a3205f7cb4cff87af3d780bf4027483fe68f2ef6"
+    },
+    {
+      "file": "packages/shared/src/landing-page-template-content-plan.ts",
+      "before": "1858c30017656d886d84c60b4ff014395a39e02723abe1363f29abf4aef50cf4",
+      "after": "b0a024ae3a6e55253433d6963b01cb69d8af662ad8f6184fd8e27c2e7e641ef6"
+    },
+    {
+      "file": "packages/shared/src/landing-page-template-content-review.ts",
+      "before": "420b1da393e427ed31df4df4db41b110260c03d0d3bc7b21b4c6fabbcae04477",
+      "after": "d0fed360f5abbc40ce938603dca75ee84df62416272da89e2aa81c42984458db"
+    },
+    {
+      "file": "packages/shared/src/landing-page-template-content.ts",
+      "before": "b8fe30fcbe180d715def1f4947eba42b520a4eba95479a4921b3940f539447e6",
+      "after": "81a9d2623583588d77fae9f210f739cee24d4186a2dca936e17efc13d74864e4"
+    },
+    {
+      "file": "packages/shared/src/landing-page-template-form-semantics.ts",
+      "after": "86de61288631b3a49e3b9252b88d099f4985951a978e35c70b629260fbb4fd06"
+    },
+    {
+      "file": "packages/shared/src/landing-page-template-media-quality.ts",
+      "after": "f7d2eef38006dd09b9e53e7d64c06062cf2fb04907c6a81c50e1a3d63f86d22c"
+    },
+    {
+      "file": "packages/shared/src/landing-page-template-service-brief.ts",
+      "after": "70f9a35a90d4ff1ec94c24f7aae1cdf248536b6111f1694aa23d2754db8232f3"
+    }
+  ],
+  "externalEdits": [
+    {
+      "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+      "before": "442766038439d576735f0a5df1a833ba187b17fe5e7a06335625656d914d5b9c",
+      "after": "68e7cf9cb481865afdb57e41df9335921e8485018c084926dc25be0f65fb9936",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-marketing.service.ts",
+      "before": "00165b0776c3b43bf77618abf1675534c61ff442e52f5ba5ad9315fc14aca1c6",
+      "after": "3a645ffadffa0a211527a359fe7cbeee6702cccbe65a97e8e5834cd18fbbee92",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/dto/content-marketing.dto.ts",
+      "before": "a19341c77c1c82d50983b4447bc57b87d6ecb1d4b3a5080f7c52f07d9d015788",
+      "after": "a18ba3170d9a6d88714b090d45290a29e12a9012466012c5d75397ce8511e6ba",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-analyze.logic.ts",
+      "before": "61b0a2ced4f79a0be9b9eb54b0d9c690a9aea0ade4d9124ca0eec49cee317851",
+      "after": "a35b3d4d78e9e7249852472bace828ebf9d7182fc3ead3edbacafbe1c2cee0bd",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-article-extractor.util.ts",
+      "after": "bff5cc9487e18051881a96be3374a35b125172ca4e8411203f7069b56f18bdb2",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-generate.logic.ts",
+      "before": "66483a7ec17fd0511fc74bc50a581eed0e8b4fdb54a54787dbb93da2079ccdce",
+      "after": "2aba33872ae751fbe6e7b0e7db64b36223b05f5a42142a58d7e3803d3ade7602",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/personal-opinion-form.tsx",
+      "before": "23c2d201e64c97db4fe8e4c23424a308895f475b7c3e9a0c8b314217602b56f5",
+      "after": "9ebcae29db0b6370ff7e497dc8b14a9fdafd0bd4a5027fd3a8aec04e5c13e069",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+      "before": "630086bbe298f8fc51df63e074c5915bb5fdb724b1389214d4ceac2af4f72253",
+      "after": "1a26688979c07ae172d78a22d29c67904bc8181e279800c3f0cf45801d6e9437",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/hooks/use-content-marketing.ts",
+      "before": "9722f54e84b5adbd71a9911b6c04f0b703be846deb63e06b4a2d95fccb6a1f45",
+      "after": "0fff8be3f75703ed8ef984ece4bc976429a3fdfca074c27ab07b50cd516f9ee0",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/lib/content-marketing-form.ts",
+      "before": "b964eced79330672ca1c4a3b97eadc0ab648889f4a818ea70428a91ea7919f69",
+      "after": "08933424b1609d6f4add89ab687aada2da3f130a07656fea4710f9dd05060b36",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/types/content-marketing.ts",
+      "before": "e5009103a676ff3333ec995637053c6ab4b43ed5e788f44a517e2e9ba4db58d3",
+      "after": "660c9d26a7af2b2c17189ff5bc5ddac3bb748adb668e2272f03dcc2ed5348341",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    }
+  ],
+  "sourceFiles": {
+    "before": 1652,
+    "current": 1656
+  },
+  "runtime": {
+    "before": 58,
+    "current": 58,
+    "comparison": [
+      "container id",
+      "image id",
+      "environment digest",
+      "running"
+    ]
+  },
+  "landingPage": {
+    "id": "c82acea0-a113-46a7-a42e-f46b96625ce7",
+    "baselineDigest": "0b0a0672065b3bd8bd4745f9d92384f919c5df17c01420c896b555188f042d5b",
+    "currentDigest": "0b0a0672065b3bd8bd4745f9d92384f919c5df17c01420c896b555188f042d5b",
+    "readOnly": true
+  },
+  "limits": [
+    "Source/config/runtime comparison is not live Facebook OAuth/App Review testing.",
+    "Only the named landing page row is compared; no claim for every database table.",
+    "No local8080 deployment, provider/Meta calls or website data writes in this implementation."
+  ]
+}

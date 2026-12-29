@@ -1,0 +1,7 @@
+# Local 8080 only. Updates ONLY api and web containers for Góc nhìn & Chính kiến 3-step upgrade.
+# Does NOT touch postgres, redis, worker, nginx config, or external domains.
+services:
+  api:
+    image: aibeego-api:opinion-3step-20261227-local
+  web:
+    image: aibeego-web:opinion-3step-20261227-local

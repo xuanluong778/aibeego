@@ -14,10 +14,35 @@ import {
   protectFreeRect,
 } from './landing-page-no-overlap';
 import {
-  sectionElementDeletionIds,
+  LP_MAX_BLOCKS,
+  addColumnToLpRow,
+  appendRowToSectionBlocks,
+  applyRowPresetToSectionBlocks,
+  cloneLandingPageSpecWithNewIds,
+  remapLandingPageLocalLinks,
+  remapLandingPageCanvasReferences,
+  removeLandingPageBlockMetadata,
+  validateLandingPageLayoutIntegrity,
+  isLandingPageBlockPathLocked,
+  getLpColumnSubtreeRows,
+  getLpRowSubtree,
+  isLpRowPathLocked,
+  isRowLayoutEditingDisabled,
+  previewReduceRowPreset,
+  readSectionLpRows,
+  remapLpRowsForClone,
   removeSectionElements,
+  resizeRowColumnPair,
+  resolveChildColumnIndex,
+  sectionElementDeletionIds,
+  setRowColumnSpan,
   moveIntoSectionRow,
+  validateLandingPageBlocksLimit,
+  writeSectionLpRows,
   type LandingPageSectionRowOp,
+  type LpRowColumnConfig,
+  type LpRowConfig,
+  type LpRowPresetId,
 } from '@marketingspa/shared';
 import {
   LandingPageElementLibraryModal,
@@ -52,6 +77,8 @@ import {
   markLandingPageUserEdits,
   reorderBlocks,
   resolveFreeLayoutForViewport,
+  resolveContentSafeArea,
+  clampBoxToContentSafeArea,
   ensureSectionFreeLayoutHeight,
   reflowFreeSectionsAfterChange,
   expandBlocksToFitElementLayouts,
@@ -91,6 +118,7 @@ import { LandingPagePreviewViewport } from './landing-page-preview-viewport';
 import {
   LandingPageCanvasZoomLayer,
   handleCanvasZoomWheel,
+  remeasureCanvasZoomNatural,
   syncCanvasZoomToInspectorDock,
 } from './landing-page-canvas-zoom';
 import { LandingPageInlineAiField } from './landing-page-inline-ai-field';
@@ -103,7 +131,6 @@ import {
   LandingPageInspectorTextBoxSizePanel,
 } from './landing-page-inspector-design-tab';
 import { resolveInspectorContext } from './landing-page-inspector-context';
-import { LandingPageInspectorElementActions } from './landing-page-inspector-element-actions';
 import { LandingPageInspectorTextContent } from './landing-page-inspector-text-content';
 import { LandingPageItemBoxPanel } from './landing-page-item-box-panel';
 import { normalizeItemBoxChrome, readBlockItemBox, withLpItemBox } from './landing-page-item-box';
@@ -120,20 +147,37 @@ import { revalidatePublicLandingPage } from './revalidate-public-landing-page';
 import { createLandingPageAutosaveRequestId } from './landing-page-autosave-request';
 import { htmlNodeLabel, type HtmlNodeSnapshot, type HtmlPatchFn } from './landing-page-html-nodes';
 import { InspectorAccordion, InspectorEmptyHint } from './landing-page-inspector-ui';
+import { ArrowLeft } from 'lucide-react';
 import {
   LandingPageInspectorRail,
   inspectorDockReservePx,
   INSPECTOR_PANEL_WIDTH,
+  INSPECTOR_ROOT_NAV_ENTRY,
+  canInspectorNavGoBack,
+  inspectorNavKey,
+  pushInspectorNavHistory,
+  resolveInspectorBackTarget,
+  type InspectorAddRootMode,
+  type InspectorAddSubView,
+  type InspectorNavEntry,
   type InspectorRailId,
 } from './landing-page-inspector-rail';
 import { LandingPageInspectorGlobalDesign } from './landing-page-inspector-global-design';
-import { LandingPageAddComponentsPanel } from './landing-page-add-components-panel';
+import {
+  LandingPageAddComponentsPanel,
+  type LpInsertTargetHint,
+} from './landing-page-add-components-panel';
+import { LandingPageRowColInspector } from './landing-page-row-inspector';
 import { LandingPageHeaderMenuInspector } from './landing-page-header-menu-inspector';
 import { LandingPageChatbotInspector } from './landing-page-chatbot-inspector';
 import { LandingPageButtonInspector } from './landing-page-button-inspector';
 import { LandingPageIconInspector } from './landing-page-icon-inspector';
 import { LandingPageLeadFormFieldsInspector } from './landing-page-lead-form-fields-inspector';
-import { LandingPageInspectorResponsiveVisibility } from './landing-page-inspector-responsive';
+import {
+  LandingPageInspectorResponsiveVisibility,
+  isViewportHidden,
+  patchResponsiveViewportDisplay,
+} from './landing-page-inspector-responsive';
 import { LandingPageElementVerticalToolbar } from './landing-page-element-vertical-toolbar';
 import { LandingPageSectionLibraryModal } from './landing-page-section-library-modal';
 import { LandingPageButtonLibraryModal } from './landing-page-button-library-modal';
@@ -340,18 +384,33 @@ function isLpTextLayerBlock(block: LandingPageBlock): boolean {
   return !block.sectionPlacement && isFloatingTextLayerBlock(block);
 }
 
+function readCanvasContentSafeArea(viewport?: Viewport) {
+  const root =
+    typeof document !== 'undefined'
+      ? (document.querySelector('[data-lp-canvas-root]') as HTMLElement | null)
+      : null;
+  const fallbackW = viewport === 'mobile' ? 390 : viewport === 'tablet' ? 768 : 1440;
+  const w = root && root.offsetWidth > 0 ? root.offsetWidth : fallbackW;
+  return resolveContentSafeArea(w, viewport);
+}
+
 /**
  * Place a text-layer section at the drop pointer (canvas-local absolute free).
  * Cascade when no pointer so sequential inserts never share the same x/y.
- * Coordinates are canvas-root local (same space as freeLayoutStyle left/top).
+ * Coordinates are clamped inside the landing page content safe-area frame.
  */
 function resolveTextLayerFreeLayout(
   blocks: LandingPageBlock[],
   pos?: LpSidebarInsertPos,
+  viewport?: Viewport,
+  size?: { width?: number; height?: number },
 ): LandingPageFreeLayout {
   const freeText = blocks.filter(
     (b) => isLpTextLayerBlock(b) && b.positionMode === 'free' && b.freeLayout,
   );
+  const safe = readCanvasContentSafeArea(viewport);
+  const rawW = size?.width ?? 420;
+  const rawH = size?.height ?? 72;
   if (
     pos &&
     typeof (pos as { clientX?: number }).clientX === 'number' &&
@@ -363,21 +422,23 @@ function resolveTextLayerFreeLayout(
       (pos as { clientX: number }).clientX,
       (pos as { clientY: number }).clientY,
     );
-    return {
-      x: Math.max(0, local.x - 8),
-      y: Math.max(0, local.y - 16),
-      width: 420,
-      height: 72,
-    };
+    return clampBoxToContentSafeArea(
+      Math.max(0, local.x - 8),
+      Math.max(0, local.y - 16),
+      rawW,
+      rawH,
+      safe,
+    );
   }
-  // Click-insert cascade — unique canvas-local defaults (never shared x/y).
+  // Click-insert cascade — unique canvas-local defaults strictly inside the safe-area frame.
   const existing = freeText.length;
-  return {
-    x: 48 + (existing % 6) * 36,
-    y: 96 + existing * 80,
-    width: 420,
-    height: 72,
-  };
+  return clampBoxToContentSafeArea(
+    safe.left + (existing % 6) * 36,
+    96 + existing * 80,
+    rawW,
+    rawH,
+    safe,
+  );
 }
 
 /**
@@ -571,6 +632,11 @@ function defaultBlock(type: LandingPageBlockType): LandingPageBlock {
 
 export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const templateContentUser = useCurrentUser();
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [savedBlocks, setSavedBlocks] = useState<
+    Array<{ id: string; label: string; spec: LandingPageSpec }>
+  >([]);
+  const [savedBlocksError, setSavedBlocksError] = useState('');
   const [templateContentOpen, setTemplateContentOpen] = useState(false);
   const [page, setPage] = useState<PagePayload | null>(null);
   const [spec, setSpec] = useState<LandingPageSpec>(createEmptyLandingPageSpec());
@@ -627,27 +693,204 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
   }, [primarySelectedId]);
   const selectedId = primaryTarget?.blockId ?? null;
+  /** Active explicit Row/Column selection (`LPB1` Grid Inspector + Tree Sync). */
+  const [rowSelection, setRowSelection] = useState<{
+    sectionId: string;
+    rowId: string;
+    colId?: string;
+  } | null>(null);
+  /** Contextual insert destination (`+ Thêm phần tử` from Column / Row / Section). */
+  const [insertTarget, setInsertTarget] = useState<LpInsertTargetHint | null>(null);
+  /** Offer "+ Tạo Row mới" when column #13 limit blocks an action (`LPB1-S02-TC006`). */
+  const [limitNewRowOffer, setLimitNewRowOffer] = useState<{
+    sectionId: string;
+    rowId: string;
+    message: string;
+  } | null>(null);
+  const rowDragBaseSpecRef = useRef<LandingPageSpec | null>(null);
+
   /** Alias — selection by stable block id (not index). */
   const selectedBlockId = selectedId;
   const selectedElement = (primaryTarget?.element ?? 'section') as LandingPageCanvasElementKey;
 
   /** Layers list click: select + scroll, do not steal the add-components panel. */
   const keepAddPanelOnSelectRef = useRef(false);
-
-  function scrollCanvasToSection(blockId: string) {
-    const el = document.querySelector(
-      `[data-lp-canvas-root] [data-lp-block-id="${CSS.escape(blockId)}"]:is([data-lp-section-chrome="1"],[data-lp-section-element="1"])`,
-    ) as HTMLElement | null;
-    if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+  /** Sections newly created during this builder session (display centered hover "+" button). */
+  const [newlyCreatedSectionIds, setNewlyCreatedSectionIds] = useState<string[]>([]);
+  const newlyCreatedSectionIdsRef = useRef<Set<string>>(new Set());
+  function markNewlyCreatedSection(blockId: string) {
+    if (!blockId) return;
+    newlyCreatedSectionIdsRef.current.add(blockId);
+    setNewlyCreatedSectionIds((prev) => (prev.includes(blockId) ? prev : [...prev, blockId]));
   }
+  const [pendingSectionScroll, setPendingSectionScroll] = useState<{
+    blockId: string;
+    align: 'center' | 'end';
+    nonce: number;
+  } | null>(null);
+  const sectionScrollNonceRef = useRef(0);
+  function scheduleScrollToSection(blockId: string, align: 'center' | 'end' = 'end') {
+    sectionScrollNonceRef.current += 1;
+    setPendingSectionScroll({ blockId, align, nonce: sectionScrollNonceRef.current });
+  }
+
+  function isScrollableY(el: HTMLElement | null): boolean {
+    if (!el) return false;
+    const oy = getComputedStyle(el).overflowY;
+    return (
+      (oy === 'auto' || oy === 'scroll' || oy === 'overlay') &&
+      el.scrollHeight > el.clientHeight + 2
+    );
+  }
+
+  function findEffectiveScroller(el: HTMLElement): HTMLElement | Window {
+    const primary = canvasScrollRef.current;
+    if (primary && isScrollableY(primary)) return primary;
+    let cur: HTMLElement | null = el.parentElement;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (isScrollableY(cur)) return cur;
+      cur = cur.parentElement;
+    }
+    return window;
+  }
+
+  function scrollCanvasToSection(
+    blockId: string,
+    opts?: { behavior?: ScrollBehavior; align?: 'center' | 'end' },
+  ): boolean {
+    const scroll = canvasScrollRef.current;
+    const selector = `[data-lp-canvas-root] [data-lp-block-id="${CSS.escape(blockId)}"]:is([data-lp-section-chrome="1"],[data-lp-section-element="1"])`;
+    const el = (scroll?.querySelector(selector) ??
+      document.querySelector(selector)) as HTMLElement | null;
+    if (!el) return false;
+    const behavior = opts?.behavior ?? 'smooth';
+    remeasureCanvasZoomNatural();
+    const scroller = findEffectiveScroller(el);
+    const elRect = el.getBoundingClientRect();
+    if (scroller instanceof HTMLElement) {
+      const scrollRect = scroller.getBoundingClientRect();
+      const elTopInScroll = scroller.scrollTop + (elRect.top - scrollRect.top);
+      const elBottomInScroll = elTopInScroll + elRect.height;
+      const maxTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      const targetTop =
+        opts?.align === 'end'
+          ? elRect.height >= scrollRect.height - 24
+            ? Math.max(0, Math.min(maxTop, elTopInScroll - 12))
+            : Math.max(0, Math.min(maxTop, elBottomInScroll - scrollRect.height + 24))
+          : elRect.height >= scrollRect.height - 32
+            ? Math.max(0, Math.min(maxTop, elTopInScroll - 16))
+            : Math.max(
+                0,
+                Math.min(
+                  maxTop,
+                  elTopInScroll - Math.max(16, (scrollRect.height - elRect.height) / 2),
+                ),
+              );
+      scroller.scrollTo({ top: targetTop, behavior });
+      return true;
+    }
+    const winH = window.innerHeight || document.documentElement.clientHeight;
+    const docScroll = document.scrollingElement || document.documentElement;
+    const elTopInDoc = window.scrollY + elRect.top;
+    const elBottomInDoc = elTopInDoc + elRect.height;
+    const maxTop = Math.max(0, docScroll.scrollHeight - winH);
+    const targetTop =
+      opts?.align === 'end'
+        ? elRect.height >= winH - 24
+          ? Math.max(0, Math.min(maxTop, elTopInDoc - 12))
+          : Math.max(0, Math.min(maxTop, elBottomInDoc - winH + 24))
+        : elRect.height >= winH - 32
+          ? Math.max(0, Math.min(maxTop, elTopInDoc - 16))
+          : Math.max(0, Math.min(maxTop, elTopInDoc - Math.max(16, (winH - elRect.height) / 2)));
+    window.scrollTo({ top: targetTop, behavior });
+    return true;
+  }
+
+  useEffect(() => {
+    if (!pendingSectionScroll) return;
+    const { blockId, align } = pendingSectionScroll;
+    let cancelled = false;
+    let raf1 = 0;
+    let raf2 = 0;
+    let settleTimer = 0;
+    const scrollEl = canvasScrollRef.current;
+    const onUserScroll = () => {
+      cancelled = true;
+      if (settleTimer) window.clearTimeout(settleTimer);
+    };
+    window.addEventListener('wheel', onUserScroll, { passive: true, once: true });
+    window.addEventListener('touchstart', onUserScroll, { passive: true, once: true });
+    if (scrollEl) {
+      scrollEl.addEventListener('wheel', onUserScroll, { passive: true, once: true });
+      scrollEl.addEventListener('touchstart', onUserScroll, { passive: true, once: true });
+    }
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        if (cancelled) return;
+        scrollCanvasToSection(blockId, { behavior: 'smooth', align });
+        settleTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          const scroll = canvasScrollRef.current;
+          const selector = `[data-lp-canvas-root] [data-lp-block-id="${CSS.escape(blockId)}"]:is([data-lp-section-chrome="1"],[data-lp-section-element="1"])`;
+          const el = (scroll?.querySelector(selector) ??
+            document.querySelector(selector)) as HTMLElement | null;
+          if (!el) return;
+          remeasureCanvasZoomNatural();
+          const scroller = findEffectiveScroller(el);
+          const sr =
+            scroller instanceof HTMLElement
+              ? scroller.getBoundingClientRect()
+              : {
+                  top: 0,
+                  bottom: window.innerHeight || document.documentElement.clientHeight,
+                  height: window.innerHeight || document.documentElement.clientHeight,
+                };
+          const er = el.getBoundingClientRect();
+          const visibleH = Math.min(er.bottom, sr.bottom) - Math.max(er.top, sr.top);
+          const fullyInView = er.top >= sr.top - 4 && er.bottom <= sr.bottom + 4;
+          const topComfortablyVisible =
+            er.height >= sr.height - 24 && er.top >= sr.top - 24 && er.top <= sr.top + 80;
+          if (
+            !fullyInView &&
+            !topComfortablyVisible &&
+            visibleH < Math.min(er.height * 0.85, sr.height * 0.6)
+          ) {
+            scrollCanvasToSection(blockId, { behavior: 'smooth', align });
+          }
+        }, 360);
+      });
+    });
+    return () => {
+      cancelled = true;
+      if (raf1) cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+      if (settleTimer) window.clearTimeout(settleTimer);
+      window.removeEventListener('wheel', onUserScroll);
+      window.removeEventListener('touchstart', onUserScroll);
+      if (scrollEl) {
+        scrollEl.removeEventListener('wheel', onUserScroll);
+        scrollEl.removeEventListener('touchstart', onUserScroll);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingSectionScroll]);
 
   function selectCanvas(
     next: LandingPageCanvasSelection,
-    opts?: LpSelectOptions & { keepAddPanel?: boolean },
+    opts?: LpSelectOptions & { keepAddPanel?: boolean; skipScroll?: boolean },
   ) {
     const keepAddPanel = opts?.keepAddPanel === true;
     keepAddPanelOnSelectRef.current = keepAddPanel;
+    setInsertTarget(null);
+    if (next.rowId) {
+      setRowSelection({
+        sectionId: next.blockId,
+        rowId: next.rowId,
+        ...(next.colId ? { colId: next.colId } : {}),
+      });
+    } else {
+      setRowSelection(null);
+    }
     const element = (parseElementKey(next.element) ||
       next.element ||
       'section') as LandingPageCanvasElementKey;
@@ -665,7 +908,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         : applySelectionClick(prev.ids, prev.primaryId, target, opts),
     );
     if (keepAddPanel) {
-      requestAnimationFrame(() => scrollCanvasToSection(target.blockId));
+      if (!opts?.skipScroll) {
+        requestAnimationFrame(() => scrollCanvasToSection(target.blockId));
+      }
       return;
     }
     openInspectorOnSelectRef.current?.();
@@ -761,14 +1006,14 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const [actionBarMounted, setActionBarMounted] = useState(false);
   const [fullscreenPreview, setFullscreenPreview] = useState(false);
   const router = useRouter();
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('content');
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('add');
   /** Right inspector stays open until the user clicks X. Width is fixed per element. */
   const [inspectorPanelOpen, setInspectorPanelOpen] = useState(false);
   const [htmlNode, setHtmlNode] = useState<HtmlNodeSnapshot | null>(null);
   const htmlPatchRef = useRef<HtmlPatchFn | null>(null);
   const [inspectorRailSurface, setInspectorRailSurface] = useState<
     'element' | 'page-theme' | 'add-components'
-  >('element');
+  >('add-components');
   /** Desktop inspector layout: docked (right column) | floating (detach + drag). */
   const [inspectorMode, setInspectorMode] = useState<'docked' | 'floating'>('docked');
   const [floatingPosition, setFloatingPosition] = useState<{ x: number; y: number }>({
@@ -810,10 +1055,28 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   } | null>(null);
   const [addPanelNonce, setAddPanelNonce] = useState(0);
   const [addPanelInitial, setAddPanelInitial] = useState<{
-    rootMode?: 'add' | 'layers';
+    rootMode?: InspectorAddRootMode;
     addTab?: 'elements' | 'presets';
-    subView?: 'root' | 'text' | 'button' | 'graphics' | 'icon' | 'forms' | 'social';
-  }>({});
+    subView?: InspectorAddSubView;
+  }>({ rootMode: 'layers', subView: 'root' });
+  const [addViewState, setAddViewState] = useState<{
+    rootMode: InspectorAddRootMode;
+    subView: InspectorAddSubView;
+  }>({ rootMode: 'layers', subView: 'root' });
+  const [addNavCommand, setAddNavCommand] = useState<{
+    nonce: number;
+    rootMode: InspectorAddRootMode;
+    subView: InspectorAddSubView;
+  } | null>(null);
+  const [inspectorNavHistory, setInspectorNavHistory] = useState<InspectorNavEntry[]>([]);
+  const handleAddPanelViewChange = useCallback(
+    (next: { rootMode: InspectorAddRootMode; subView: InspectorAddSubView }) => {
+      setAddViewState((prev) =>
+        prev.rootMode === next.rootMode && prev.subView === next.subView ? prev : next,
+      );
+    },
+    [],
+  );
   const [mediaOpen, setMediaOpen] = useState(false);
   const textBoxMediaRef = useRef<((url: string) => void) | null>(null);
   const sectionMediaRef = useRef<((url: string) => void) | null>(null);
@@ -828,20 +1091,25 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   const openRightAddComponents = useCallback(
     (opts?: {
-      rootMode?: 'add' | 'layers';
+      rootMode?: InspectorAddRootMode;
       addTab?: 'elements' | 'presets';
-      subView?: 'root' | 'text' | 'button' | 'graphics' | 'icon' | 'forms' | 'social';
+      subView?: InspectorAddSubView;
     }) => {
+      const nextRootMode: InspectorAddRootMode = opts?.rootMode || 'add';
+      const nextSubView: InspectorAddSubView = opts?.subView || 'root';
       setAddPanelInitial({
-        rootMode: opts?.rootMode || 'add',
+        rootMode: nextRootMode,
         addTab: opts?.addTab || 'elements',
-        subView: opts?.subView || 'root',
+        subView: nextSubView,
       });
+      setAddViewState({ rootMode: nextRootMode, subView: nextSubView });
+      setAddNavCommand(null);
       setAddPanelNonce((n) => n + 1);
       if (inspectorDesktop && inspectorMode === 'docked') {
         setInspectorRailSurface('add-components');
         setInspectorPanelOpen(true);
       } else {
+        setInspectorRailSurface('add-components');
         setInspectorTab('add');
         setInspectorPanelOpen(true);
       }
@@ -849,9 +1117,43 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     [inspectorDesktop, inspectorMode],
   );
 
+  function insertPosFromTarget(
+    target: LpInsertTargetHint | null | undefined,
+    blocks: LandingPageBlock[],
+  ): LpSidebarInsertPos | undefined {
+    if (!target) return undefined;
+    const host = blocks.find((b) => b.id === target.sectionId && !b.sectionPlacement);
+    if (!host) return undefined;
+    if (target.rowId) {
+      const row = readSectionLpRows(host).find((r) => r.id === target.rowId);
+      if (!row) return undefined;
+      const colIdx = target.colId
+        ? row.columns.findIndex((c) => c.id === target.colId)
+        : (target.colIndex ?? 0);
+      if (colIdx < 0 || !row.columns[colIdx]) return undefined;
+      return {
+        mode: 'section-element',
+        blockId: host.id,
+        anchor: row.anchor || { kind: 'end' },
+        edge: row.edge || 'after',
+        rowRef: {
+          id: row.id,
+          c: colIdx,
+          colId: row.columns[colIdx]!.id,
+        },
+      };
+    }
+    return {
+      mode: 'section-element',
+      blockId: host.id,
+      anchor: { kind: 'end' },
+      edge: 'after',
+    };
+  }
+
   function consumeDropChoice(
     pos: LpSidebarInsertPos | null | undefined,
-    action: () => void,
+    action: () => boolean | void,
   ): boolean {
     try {
       if (
@@ -862,8 +1164,29 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         const host = specRef.current.blocks.find(
           (b) => b.id === id && (pos.mode === 'image-target' || !b.sectionPlacement),
         );
-        if (!host || host.locked)
-          throw Error('Section đích không còn tồn tại hoặc đang khóa. Chưa chèn element.');
+        const requiresUnlockedHost =
+          pos.mode === 'section-element' || pos.mode === 'inside' || pos.mode === 'image-target';
+        if (!host || (requiresUnlockedHost && host.locked))
+          throw Error(
+            requiresUnlockedHost
+              ? 'Section đích không còn tồn tại hoặc đang khóa. Chưa chèn element.'
+              : 'Section đích không còn tồn tại. Chưa chèn section.',
+          );
+        if (pos.mode === 'section-element' && pos.rowRef) {
+          const targetRow = readSectionLpRows(host).find((r) => r.id === pos.rowRef!.id);
+          if (!targetRow) {
+            throw Error('Hàng (Row) đích không còn tồn tại. Hãy chọn vị trí khác.');
+          }
+          const targetCol = pos.rowRef.colId
+            ? targetRow.columns.find((c) => c.id === pos.rowRef!.colId)
+            : targetRow.columns[pos.rowRef.c];
+          if (!targetCol) {
+            throw Error('Cột (Column) đích không còn tồn tại. Hãy chọn vị trí khác.');
+          }
+          if (isLpRowPathLocked(host, targetRow.id, targetCol.id)) {
+            throw Error('Row hoặc Cột đích đang bị khóa. Chưa chèn element.');
+          }
+        }
         const placement = sectionPlacementFromInsertPos(pos);
         if (placement) {
           const root = canvasScrollRef.current?.querySelector<HTMLElement>('[data-lp-canvas-root]');
@@ -877,13 +1200,21 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         }
       }
       sectionInsertCommitRef.current = pos?.mode === 'section-element' ? pos : null;
-      action();
+      if (action() === false) return false;
       setElementLibraryError('');
+      setLimitNewRowOffer(null);
       return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Chưa chèn được element.';
       setElementLibraryError(message);
       setSaveMsg(message);
+      if (message.includes('12 cột') && pos?.mode === 'section-element') {
+        const refBlock = pos.rowOp
+          ? specRef.current.blocks.find((b) => b.id === pos.rowOp!.refId)
+          : undefined;
+        const rId = pos.rowRef?.id || refBlock?.sectionPlacement?.row?.id;
+        if (rId) setLimitNewRowOffer({ sectionId: pos.blockId, rowId: rId, message });
+      }
       return false;
     } finally {
       sectionInsertCommitRef.current = null;
@@ -893,6 +1224,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setElementLibraryPicker(null);
     setElementLibraryError('');
     pickerInsertPosRef.current = null;
+    setInsertTarget(null);
   }
   function chooseElementPreset(action: (pos: LpSidebarInsertPos) => void) {
     const pos = pickerInsertPosRef.current;
@@ -942,6 +1274,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     });
   }, [sidebarOpenRequest, openRightAddComponents]);
   const sectionLibraryPosRef = useRef<LpSidebarInsertPos | null>(null);
+  const [sectionLibraryPosState, setSectionLibraryPosState] = useState<LpSidebarInsertPos | null>(
+    null,
+  );
   const [buttonLibraryOpen, setButtonLibraryOpen] = useState(false);
   const buttonLibraryPosRef = useRef<LpSidebarInsertPos | null>(null);
   const [formLibraryOpen, setFormLibraryOpen] = useState(false);
@@ -1011,6 +1346,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   } | null>(null);
   /** Resolvers waiting for in-flight autosave to finish (publish / manual flush). */
   const persistWaitersRef = useRef<Array<() => void>>([]);
+  const lastPersistOutcomeRef = useRef<{ ok: boolean; error?: string; conflict?: boolean }>({
+    ok: true,
+  });
   /** Set when server rejects our revision as stale — someone else saved a newer version.
    * Autosave stays paused (never force-overwrites) until resolveSaveConflict() runs. */
   const saveConflictRef = useRef(false);
@@ -1069,19 +1407,180 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const isIconInspector =
     resolveInspectorContext(selected, selectedElement, primaryTarget?.field).kind === 'icon';
 
-  const handleInspectorRailSelect = useCallback((id: InspectorRailId) => {
-    setInspectorPanelOpen(true);
-    if (id === 'add-components') {
-      setInspectorRailSurface('add-components');
+  const handleInspectorRailSelect = useCallback(
+    (id: InspectorRailId) => {
+      setInspectorPanelOpen(true);
+      if (id === 'add-components') {
+        openRightAddComponents();
+        return;
+      }
+      if (id === 'page-theme') {
+        setInspectorRailSurface('page-theme');
+        return;
+      }
+      setInspectorRailSurface('element');
+      setInspectorTab(id);
+    },
+    [openRightAddComponents],
+  );
+
+  const isAddSurface =
+    inspectorRailSurface === 'page-theme'
+      ? false
+      : useInspectorRail
+        ? inspectorRailSurface === 'add-components'
+        : inspectorTab === 'add';
+
+  const currentInspectorNav: InspectorNavEntry = useMemo(() => {
+    if (!multiSelection && isAddSurface) {
+      return {
+        kind: 'add-components',
+        rootMode: addViewState.rootMode,
+        subView: addViewState.subView,
+      };
+    }
+    if (!multiSelection && inspectorRailSurface === 'page-theme') {
+      return { kind: 'page-theme' };
+    }
+    return {
+      kind: 'element',
+      tab: inspectorTab === 'add' ? 'content' : inspectorTab,
+      rowSelection: rowSelection
+        ? {
+            sectionId: rowSelection.sectionId,
+            rowId: rowSelection.rowId,
+            ...(rowSelection.colId ? { colId: rowSelection.colId } : {}),
+          }
+        : null,
+    };
+  }, [
+    multiSelection,
+    isAddSurface,
+    addViewState.rootMode,
+    addViewState.subView,
+    inspectorRailSurface,
+    inspectorTab,
+    rowSelection,
+  ]);
+
+  const prevInspectorNavRef = useRef<InspectorNavEntry>(currentInspectorNav);
+  const skipNextInspectorHistoryKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const prev = prevInspectorNavRef.current;
+    const nextKey = inspectorNavKey(currentInspectorNav);
+    prevInspectorNavRef.current = currentInspectorNav;
+    if (skipNextInspectorHistoryKeyRef.current === nextKey) {
+      skipNextInspectorHistoryKeyRef.current = null;
       return;
     }
-    if (id === 'page-theme') {
+    skipNextInspectorHistoryKeyRef.current = null;
+    if (inspectorNavKey(prev) === nextKey) return;
+    setInspectorNavHistory((hist) => pushInspectorNavHistory(hist, prev, currentInspectorNav));
+  }, [currentInspectorNav]);
+
+  const canInspectorGoBack = useMemo(
+    () => canInspectorNavGoBack(inspectorNavHistory, currentInspectorNav),
+    [inspectorNavHistory, currentInspectorNav],
+  );
+
+  const isInspectorNavEntryValid = useCallback(
+    (entry: InspectorNavEntry): boolean => {
+      if (entry.kind !== 'element') return true;
+      if (entry.rowSelection) {
+        const host = specRef.current.blocks.find(
+          (b) => b.id === entry.rowSelection!.sectionId && !b.sectionPlacement,
+        );
+        if (!host) return false;
+        const row = readSectionLpRows(host).find((r) => r.id === entry.rowSelection!.rowId);
+        if (!row) return false;
+        if (
+          entry.rowSelection.colId &&
+          !row.columns.some((c) => c.id === entry.rowSelection!.colId)
+        ) {
+          return false;
+        }
+        return true;
+      }
+      return Boolean(selectedIdRef.current || (specRef.current.meta?.htmlSource && htmlNode));
+    },
+    [htmlNode],
+  );
+
+  const handleInspectorBack = useCallback(() => {
+    let workingHistory = inspectorNavHistory;
+    let resolved = resolveInspectorBackTarget(workingHistory, currentInspectorNav);
+    while (resolved && !isInspectorNavEntryValid(resolved.target)) {
+      if (workingHistory.length === 0) {
+        resolved =
+          inspectorNavKey(currentInspectorNav) === inspectorNavKey(INSPECTOR_ROOT_NAV_ENTRY)
+            ? null
+            : { target: INSPECTOR_ROOT_NAV_ENTRY, nextHistory: [] };
+        break;
+      }
+      workingHistory = resolved.nextHistory;
+      resolved = resolveInspectorBackTarget(workingHistory, currentInspectorNav);
+    }
+    if (!resolved) return;
+
+    const { target, nextHistory } = resolved;
+    skipNextInspectorHistoryKeyRef.current = inspectorNavKey(target);
+    setInspectorNavHistory(nextHistory);
+
+    if (target.kind === 'add-components') {
+      if (multiSelection) {
+        setCanvasSelection((prev) => ({
+          ids: prev.primaryId ? [prev.primaryId] : [],
+          primaryId: prev.primaryId,
+        }));
+      }
+      if (target.rootMode === 'layers') {
+        setInsertTarget(null);
+      }
+      setAddViewState({ rootMode: target.rootMode, subView: target.subView });
+      setAddPanelInitial({
+        rootMode: target.rootMode,
+        addTab: 'elements',
+        subView: target.subView,
+      });
+      if (isAddSurface && !multiSelection) {
+        setAddNavCommand((prev) => ({
+          nonce: (prev?.nonce ?? 0) + 1,
+          rootMode: target.rootMode,
+          subView: target.subView,
+        }));
+      } else {
+        setAddNavCommand(null);
+        setInspectorRailSurface('add-components');
+        if (!useInspectorRail) setInspectorTab('add');
+      }
+      return;
+    }
+
+    if (target.kind === 'page-theme') {
+      if (multiSelection) {
+        setCanvasSelection((prev) => ({
+          ids: prev.primaryId ? [prev.primaryId] : [],
+          primaryId: prev.primaryId,
+        }));
+      }
+      setInsertTarget(null);
       setInspectorRailSurface('page-theme');
       return;
     }
+
+    setInsertTarget(null);
     setInspectorRailSurface('element');
-    setInspectorTab(id);
-  }, []);
+    setInspectorTab(target.tab);
+    setRowSelection(target.rowSelection ? { ...target.rowSelection } : null);
+  }, [
+    inspectorNavHistory,
+    currentInspectorNav,
+    isInspectorNavEntryValid,
+    multiSelection,
+    isAddSurface,
+    useInspectorRail,
+  ]);
 
   openInspectorOnSelectRef.current = () => {
     if (!useInspectorRail) return;
@@ -1096,6 +1595,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const prev = specRef.current;
     if (sectionInsertCommitRef.current)
       next = attachNewSectionElement(prev, next, sectionInsertCommitRef.current);
+    // Atomic 80-block limit (`D05`, `LPB1-S07-TC001..TC003`): reject before pushing history or dirtying draft.
+    if (next.blocks.length > LP_MAX_BLOCKS && next.blocks.length > prev.blocks.length) {
+      sectionInsertCommitRef.current = null;
+      inlineHistStarted.current = false;
+      gestureHistStarted.current = false;
+      const limitErr = `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block (dự kiến ${next.blocks.length}). Hãy xóa bớt phần tử trước khi thêm.`;
+      setSaveMsg(limitErr);
+      setElementLibraryError(limitErr);
+      return;
+    }
     // Skip no-op pushes (e.g. color onChange + onBlur committing the same value).
     // Duplicate snapshots make Undo look broken — first pop restores an identical draft.
     try {
@@ -1179,9 +1688,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       specRef.current = loaded;
       setSpec(loaded);
       setHtmlNode(null);
-      const firstBlockId = loaded.blocks?.[0]?.id;
-      if (firstBlockId) selectCanvas({ blockId: firstBlockId, element: 'section' });
-      else setCanvasSelection({ ids: [], primaryId: null });
+      // Start with the Section tree. Selecting the first block here opens its
+      // inspector and replaces the default tree before the user can see it.
+      setCanvasSelection({ ids: [], primaryId: null });
       historyRef.current = [];
       futureRef.current = [];
       inlineHistStarted.current = false;
@@ -1654,33 +2163,55 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       nextSpec?: LandingPageSpec,
       name?: string,
       opts?: { manual?: boolean; wait?: boolean; _flushDepth?: number },
-    ) => {
+    ): Promise<{ ok: boolean; error?: string; conflict?: boolean }> => {
       const manual = opts?.manual === true;
       const wait = opts?.wait === true || manual;
       const flushDepth = opts?._flushDepth ?? 0;
       if (wait && flushDepth > 12) {
-        setSaveMsg('Không lưu kịp trước thao tác — thử Lưu lại');
-        return;
+        const msg = 'Không lưu kịp trước thao tác — thử Lưu lại';
+        setSaveFailed(true);
+        setSaveMsg(msg);
+        const failOutcome = { ok: false, error: msg };
+        lastPersistOutcomeRef.current = failOutcome;
+        persistWaitersRef.current.splice(0).forEach((w) => w());
+        return failOutcome;
       }
       // Unresolved version conflict — never auto-retry a write while paused, that is
       // exactly the "out-bid the server revision" behavior that used to silently
       // overwrite a newer save. User must call resolveSaveConflict() first.
       if (saveConflictRef.current) {
         dirtyRef.current = true;
-        setSaveMsg('Có bản mới hơn ở nơi khác — bấm "Tải bản mới nhất" để tiếp tục');
-        return;
+        const msg = 'Có bản mới hơn ở nơi khác — bấm "Tải bản mới nhất" để tiếp tục';
+        setSaveMsg(msg);
+        const conflictOutcome = { ok: false, conflict: true, error: msg };
+        lastPersistOutcomeRef.current = conflictOutcome;
+        persistWaitersRef.current.splice(0).forEach((w) => w());
+        return conflictOutcome;
       }
-      // Serial mutex — concurrent callers queue a follow-up with latest specRef.
-      // Publish/manual with wait must not return early — await in-flight then flush.
+      // Serial mutex — concurrent callers wait for in-flight save, and only request a
+      // follow-up flush when local edits advanced past the in-flight clientRevision.
       if (autosaveInflightRef.current) {
-        autosaveQueuedRef.current = true;
-        dirtyRef.current = true;
+        if (!wait) {
+          autosaveQueuedRef.current = true;
+          dirtyRef.current = true;
+          return { ok: true };
+        }
+        const startedRev = pendingAutosaveRef.current?.clientRevision ?? revisionRef.current;
+        if (dirtyRef.current && revisionRef.current > startedRev) {
+          autosaveQueuedRef.current = true;
+        }
         if (manual) setSaveMsg('Đang chờ lưu…');
-        if (!wait) return;
         await new Promise<void>((resolve) => {
           persistWaitersRef.current.push(resolve);
         });
-        // After prior save finishes, flush latest canvas state.
+        if (
+          !dirtyRef.current &&
+          !autosaveInflightRef.current &&
+          !saveConflictRef.current &&
+          !pendingAutosaveRef.current
+        ) {
+          return lastPersistOutcomeRef.current;
+        }
         return persist(specRef.current, name ?? page?.name, {
           ...opts,
           wait: true,
@@ -1694,6 +2225,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       // Only manual "Lưu" toggles button saving state — background autosave must not
       // lock the UI on "Đang lưu…" during typing (reflush storms looked like a hang).
       if (manual) setSaving(true);
+      setSaveFailed(false);
       const ac = new AbortController();
       const timeoutId = window.setTimeout(() => ac.abort(), 20_000);
       const queueFollowUp = (delayMs: number) => {
@@ -1703,6 +2235,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         }, delayMs);
       };
       let needsImmediateFlush = false;
+      let requestFailed = false;
+      let willSelfFlush = false;
+      let outcome: { ok: boolean; error?: string; conflict?: boolean } = { ok: true };
       try {
         // Keep uncertain writes byte-identical across retries/callers. New edits
         // wait for this receipt before they can use the acknowledged base.
@@ -1777,7 +2312,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           saveConflictRef.current = true;
           setSaveConflict(true);
           dirtyRef.current = true;
-          setSaveMsg('Có người khác vừa lưu bản mới hơn — bấm "Tải bản mới nhất" để tiếp tục');
+          const conflictMsg =
+            'Có người khác vừa lưu bản mới hơn — bấm "Tải bản mới nhất" để tiếp tục';
+          setSaveMsg(conflictMsg);
+          outcome = { ok: false, conflict: true, error: conflictMsg };
         } else if (staleLocal || hadQueue || autosaveQueuedRef.current) {
           dirtyRef.current = true;
           autosaveQueuedRef.current = false;
@@ -1820,16 +2358,18 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           }
         }
       } catch (e) {
+        requestFailed = true;
+        setSaveFailed(true);
         const aborted =
           (e instanceof DOMException && e.name === 'AbortError') ||
           (e instanceof Error && e.name === 'AbortError');
-        setSaveMsg(
-          aborted
-            ? 'Lưu quá lâu — bấm Lưu để thử lại'
-            : e instanceof Error
-              ? e.message
-              : 'Lưu thất bại',
-        );
+        const msg = aborted
+          ? 'Lưu quá lâu — bấm Lưu để thử lại'
+          : e instanceof Error
+            ? e.message
+            : 'Lưu thất bại';
+        setSaveMsg(msg);
+        outcome = { ok: false, error: msg };
         dirtyRef.current = true;
         writeLocalLandingDraft({
           pageId,
@@ -1845,21 +2385,33 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         if (autosaveQueuedRef.current) {
           autosaveQueuedRef.current = false;
           dirtyRef.current = true;
-          if (wait || persistWaitersRef.current.length) needsImmediateFlush = true;
-          else queueFollowUp(500);
+          if (!requestFailed && !saveConflictRef.current && wait) {
+            needsImmediateFlush = true;
+          } else if (!requestFailed && !saveConflictRef.current) {
+            queueFollowUp(500);
+          }
         }
-        const waiters = persistWaitersRef.current.splice(0);
-        waiters.forEach((w) => w());
+        willSelfFlush =
+          !requestFailed &&
+          !saveConflictRef.current &&
+          wait &&
+          (needsImmediateFlush || dirtyRef.current);
+        lastPersistOutcomeRef.current = outcome;
+        if (!willSelfFlush) {
+          const waiters = persistWaitersRef.current.splice(0);
+          waiters.forEach((w) => w());
+        }
       }
-      // Publish/manual flush: keep saving until canvas is clean.
-      if (wait && (needsImmediateFlush || dirtyRef.current)) {
-        await persist(specRef.current, name ?? page?.name, {
+      // Publish/manual flush: keep saving until canvas is clean. Stop on failure/conflict so caller retries intentionally.
+      if (willSelfFlush) {
+        return await persist(specRef.current, name ?? page?.name, {
           ...opts,
           wait: true,
           manual,
           _flushDepth: flushDepth + 1,
         });
       }
+      return outcome;
     },
     [pageId, page?.name],
   );
@@ -1894,15 +2446,21 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }, [spec, pageId, pendingLocalDraft]);
 
   useEffect(() => {
-    const flush = () => {
-      if (!dirtyRef.current || pendingLocalDraft) return;
-      writeLocalLandingDraft({
-        pageId,
-        spec: specRef.current,
-        baseRevision: ackedRevisionRef.current,
-        clientRevision: revisionRef.current,
-        savedAt: new Date().toISOString(),
-      });
+    const flush = (ev?: Event) => {
+      if (!dirtyRef.current && !autosaveInflightRef.current && !saveConflictRef.current) return;
+      if (dirtyRef.current && !pendingLocalDraft) {
+        writeLocalLandingDraft({
+          pageId,
+          spec: specRef.current,
+          baseRevision: ackedRevisionRef.current,
+          clientRevision: revisionRef.current,
+          savedAt: new Date().toISOString(),
+        });
+      }
+      if (ev && ev.type === 'beforeunload') {
+        ev.preventDefault();
+        (ev as BeforeUnloadEvent).returnValue = '';
+      }
     };
     window.addEventListener('pagehide', flush);
     window.addEventListener('beforeunload', flush);
@@ -1917,20 +2475,48 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const onRowMove = (e: Event) => {
       const d = (e as CustomEvent<{ id: string; op: LandingPageSectionRowOp }>).detail;
       const current = specRef.current;
-      const lockedHost = (b?: LandingPageBlock) =>
-        Boolean(
-          b?.sectionPlacement &&
-          current.blocks.find((h) => h.id === b.sectionPlacement!.sectionId)?.locked,
-        );
+      const lockedHost = (b?: LandingPageBlock) => {
+        if (!b?.sectionPlacement) return false;
+        const host = current.blocks.find((h) => h.id === b.sectionPlacement!.sectionId);
+        if (!host) return false;
+        if (host.locked) return true;
+        if (b.sectionPlacement.row) {
+          const row = readSectionLpRows(host).find((r) => r.id === b.sectionPlacement!.row!.id);
+          if (row) {
+            const col = row.columns.find((c, idx) =>
+              b.sectionPlacement!.row!.colId
+                ? c.id === b.sectionPlacement!.row!.colId
+                : idx === b.sectionPlacement!.row!.c,
+            );
+            if (isLpRowPathLocked(host, row.id, col?.id)) return true;
+          }
+        }
+        return false;
+      };
       const el = current.blocks.find((b) => b.id === d?.id);
       const ref = current.blocks.find((b) => b.id === d?.op?.refId);
-      if (!el || !ref || el.locked || lockedHost(el) || lockedHost(ref)) return;
+      if (!el || !ref || el.locked || lockedHost(el) || lockedHost(ref)) {
+        setSaveMsg('Phần tử hoặc cột đích đang bị khóa.');
+        return;
+      }
       try {
         const blocks = moveIntoSectionRow(current.blocks, d.id, d.op);
         if (blocks !== current.blocks)
           pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
       } catch (error) {
-        setSaveMsg(error instanceof Error ? error.message : 'Chưa di chuyển được element.');
+        const msg = error instanceof Error ? error.message : 'Chưa di chuyển được element.';
+        setSaveMsg(msg);
+        if (
+          msg.includes('12 cột') &&
+          ref.sectionPlacement?.sectionId &&
+          ref.sectionPlacement?.row?.id
+        ) {
+          setLimitNewRowOffer({
+            sectionId: ref.sectionPlacement.sectionId,
+            rowId: ref.sectionPlacement.row.id,
+            message: msg,
+          });
+        }
       }
     };
     window.addEventListener('lp-section-row-move', onRowMove);
@@ -2079,7 +2665,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       if (
         e.key === 'Escape' &&
         document.querySelector(
-          '[data-lp-element-library-modal], [data-lp-form-library-modal], [data-lp-media-modal], [data-lp-section-library-modal], [data-lp-button-library-modal], [role="menu"][data-state="open"]',
+          '[data-lp-element-library-modal], [data-lp-form-library-modal], [data-lp-media-modal], [data-lp-section-library-modal], [data-lp-button-library-modal], [data-lp-publish-dialog], [role="dialog"][data-state="open"], [role="menu"][data-state="open"]',
         )
       )
         return;
@@ -2135,7 +2721,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }, [fullscreenPreview]);
 
   function isSectionLocked(blockId: string): boolean {
-    return specRef.current.blocks.find((b) => b.id === blockId)?.locked === true;
+    return isLandingPageBlockPathLocked(specRef.current, blockId);
   }
 
   /** Section lock — structural + content edits no-op with toast (unlock via toggleBlockLock). */
@@ -2292,6 +2878,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     if (!types.length) return;
     // Use live canvas — never stale React closure (edit → immediate preset insert).
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, types.length);
+    if (!limit.ok) {
+      setSaveMsg(limit.error || 'Đã đạt giới hạn 80 block.');
+      setElementLibraryError(limit.error || 'Đã đạt giới hạn 80 block.');
+      return;
+    }
     const blocks = [...current.blocks];
     let insertAt = resolveInsertIndex(blocks, opts?.pos);
     const created: LandingPageBlock[] = [];
@@ -2305,11 +2897,24 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const select = opts?.select ?? 'last';
     const focus = select === 'first' ? created[0] : created[created.length - 1];
     if (focus) {
+      if (!focus.sectionPlacement) {
+        markNewlyCreatedSection(focus.id);
+        scheduleScrollToSection(focus.id, opts?.pos?.mode === 'end' ? 'end' : 'center');
+      }
       selectCanvas({ blockId: focus.id, element: 'section' });
     }
   }
 
   function addBlock(type: LandingPageBlockType) {
+    const pos =
+      pickerInsertPosRef.current ?? insertPosFromTarget(insertTarget, specRef.current.blocks);
+    pickerInsertPosRef.current = null;
+    if (pos) {
+      if (consumeDropChoice(pos, () => insertBlockTypeAt(type, pos))) {
+        setInsertTarget(null);
+      }
+      return;
+    }
     addBlocks([type]);
   }
 
@@ -2326,22 +2931,48 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       if (matching.length)
         return pos.edge === 'after' ? matching[0]!.i : matching[matching.length - 1]!.i + 1;
       const host = blocks.findIndex((b) => b.id === pos.blockId);
-      return host + 1;
+      return host >= 0 ? host + 1 : blocks.length;
     }
     if (pos?.mode === 'end') return blocks.length;
     if (pos?.mode === 'start') return 0;
     if (pos?.mode === 'before') {
-      const idx = blocks.findIndex((b) => b.id === pos.blockId);
+      const target = blocks.find((b) => b.id === pos.blockId);
+      const hostId = target?.sectionPlacement?.sectionId || pos.blockId;
+      const idx = blocks.findIndex((b) => b.id === hostId);
       return idx >= 0 ? idx : blocks.length;
     }
     if (pos?.mode === 'after' || pos?.mode === 'inside') {
       // inside: keep near host section in the list; freeLayout owns visual place.
-      const idx = blocks.findIndex((b) => b.id === pos.blockId);
-      return idx >= 0 ? idx + 1 : blocks.length;
+      const target = blocks.find((b) => b.id === pos.blockId);
+      const hostId = target?.sectionPlacement?.sectionId || pos.blockId;
+      const idx = blocks.findIndex((b) => b.id === hostId);
+      if (idx < 0) return blocks.length;
+      if (pos.mode === 'after') {
+        let insertAt = idx + 1;
+        while (
+          insertAt < blocks.length &&
+          blocks[insertAt]?.sectionPlacement?.sectionId === hostId
+        ) {
+          insertAt += 1;
+        }
+        return insertAt;
+      }
+      return idx + 1;
     }
     if (selectedId) {
-      const idx = blocks.findIndex((b) => b.id === selectedId);
-      if (idx >= 0) return idx + 1;
+      const sel = blocks.find((b) => b.id === selectedId);
+      const hostId = sel?.sectionPlacement?.sectionId || selectedId;
+      const idx = blocks.findIndex((b) => b.id === hostId);
+      if (idx >= 0) {
+        let insertAt = idx + 1;
+        while (
+          insertAt < blocks.length &&
+          blocks[insertAt]?.sectionPlacement?.sectionId === hostId
+        ) {
+          insertAt += 1;
+        }
+        return insertAt;
+      }
     }
     return blocks.length;
   }
@@ -2369,21 +3000,23 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     pos?: LpSidebarInsertPos,
     size?: { width?: number; height?: number },
   ): LandingPageFreeLayout {
-    const base = resolveTextLayerFreeLayout(blocks, pos);
-    return {
-      ...base,
-      ...(size?.width ? { width: size.width } : null),
-      ...(size?.height ? { height: size.height } : null),
-    };
+    return resolveTextLayerFreeLayout(blocks, pos, viewport, size);
   }
 
   /** Insert a title text layer — free section at drop pointer (canvas-local). */
   function insertTitlePreset(preset: LandingPageTitlePreset, pos?: LpSidebarInsertPos) {
-    ensureLandingPageTitleFonts();
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
+    ensureLandingPageTitleFonts();
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
-    const freeLayout = resolveTextLayerFreeLayout(blocks, pos);
+    const freeLayout = resolveTextLayerFreeLayout(blocks, pos, viewport);
     const block = {
       ...defaultBlock('Benefits'),
       type: 'Benefits' as const,
@@ -2432,12 +3065,22 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   /** Insert paragraph text layer — free section at drop pointer. */
   function insertParagraphPreset(preset: LandingPageParagraphPreset, pos?: LpSidebarInsertPos) {
-    ensureLandingPageTitleFonts();
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
+    ensureLandingPageTitleFonts();
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
-    const freeLayout = resolveTextLayerFreeLayout(blocks, pos);
     const paraWidth = viewport === 'mobile' ? 320 : viewport === 'tablet' ? 460 : 520;
+    const freeLayout = resolveTextLayerFreeLayout(blocks, pos, viewport, {
+      width: paraWidth,
+      height: 96,
+    });
     const block = {
       ...defaultBlock('Benefits'),
       type: 'Benefits' as const,
@@ -2446,7 +3089,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       items: [] as Array<{ id: string; title: string; description: string }>,
       spacing: 'none' as const,
       positionMode: 'free' as const,
-      freeLayout: { ...freeLayout, width: paraWidth, height: 96 },
+      freeLayout,
     };
     blocks.splice(insertAt, 0, block);
     const styleKey = `${block.id}::subheadline`;
@@ -2485,8 +3128,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   /** Insert plain bullet/checklist Benefits (items + icon markers). */
   function insertListPreset(preset: LandingPageListPreset, pos?: LpSidebarInsertPos) {
-    ensureLandingPageTitleFonts();
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
+    ensureLandingPageTitleFonts();
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
     const asFree = shouldInsertAsFreeLayer(pos);
@@ -2543,6 +3193,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   /** Insert styled single button as CTA (button-only render). */
   function insertButtonPreset(preset: LandingPageButtonPreset, pos?: LpSidebarInsertPos) {
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
     const asFree = shouldInsertAsFreeLayer(pos);
@@ -2609,6 +3266,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   /** Insert shape-only CTA («Đồ họa») — empty text + style.lpBox. */
   function insertBoxPreset(preset: LandingPageBoxPreset, pos?: LpSidebarInsertPos) {
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
     const asFree = shouldInsertAsFreeLayer(pos);
@@ -2645,6 +3309,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   /** Insert themed LeadForm card from «Biểu mẫu» presets. */
   function insertFormPreset(preset: LandingPageFormPreset, pos?: LpSidebarInsertPos) {
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
     const asFree = shouldInsertAsFreeLayer(pos);
@@ -2683,6 +3354,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   /** Insert button group as Benefits nav:* items. */
   function insertButtonGroupPreset(preset: LandingPageButtonGroupPreset, pos?: LpSidebarInsertPos) {
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
     const asFree = shouldInsertAsFreeLayer(pos);
@@ -2724,6 +3402,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const preset = countdownPresetById(presetId);
     if (!preset) return;
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
     const base = defaultBlock('Countdown') as LandingPageCountdownBlock;
@@ -2766,6 +3451,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   function insertBlockTypeAt(type: LandingPageBlockType, pos?: LpSidebarInsertPos) {
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
     const block = defaultBlock(type);
@@ -2779,19 +3471,36 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const url = item.url;
     const alt = item.name.replace(/\.[^.]+$/, '').slice(0, 80);
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
+    const isColumnImageInsert = pos?.mode === 'section-element';
     const gallery = defaultBlock('Gallery') as LandingPageBlock & {
+      headline?: string;
+      subheadline?: string;
       items: Array<Record<string, unknown>>;
       positionMode?: 'free' | 'flow';
       freeLayout?: LandingPageFreeLayout;
       spacing?: string;
     };
+    let insertedItemId: string | null = null;
+    if (isColumnImageInsert) {
+      gallery.headline = '';
+      gallery.subheadline = '';
+    }
     if (Array.isArray(gallery.items) && gallery.items[0]) {
+      insertedItemId = String(gallery.items[0].id || '');
       gallery.items = [
         {
           ...gallery.items[0],
           imageUrl: url,
-          imageStyle: { alt },
-          title: alt || 'Hình ảnh',
+          imageStyle: isColumnImageInsert ? { alt, fit: 'contain' } : { alt },
+          title: isColumnImageInsert ? '' : alt || 'Hình ảnh',
+          description: isColumnImageInsert ? '' : gallery.items[0].description,
         },
       ];
     }
@@ -2809,9 +3518,19 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const insertAt = resolveInsertIndex(blocks, pos);
     blocks.splice(insertAt, 0, gallery);
     pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
-    selectCanvas({ blockId: gallery.id, element: 'section' });
+    if (isColumnImageInsert && insertedItemId) {
+      selectCanvas({
+        blockId: gallery.id,
+        element: `item:${insertedItemId}`,
+        field: `itemImage:${insertedItemId}`,
+      });
+    } else {
+      selectCanvas({ blockId: gallery.id, element: 'section' });
+    }
     setMediaOpen(false);
-    setSaveMsg('Đã thêm Gallery với ảnh đã chọn');
+    setSaveMsg(
+      isColumnImageInsert ? 'Đã chèn ảnh tự cân đối theo cột' : 'Đã thêm Gallery với ảnh đã chọn',
+    );
   }
 
   function openFormLibrary(pos?: LpSidebarInsertPos | null) {
@@ -2821,6 +3540,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   function insertLibraryFormTemplate(template: LpFormLibraryTemplate) {
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, formLibraryPosRef.current ?? undefined);
     const block = {
@@ -2854,9 +3580,122 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setSaveMsg(`Đã chèn biểu mẫu «${template.label}»`);
   }
 
+  function resolveActiveSectionInsertPos(): LpSidebarInsertPos {
+    const blocks = specRef.current.blocks;
+    if (
+      insertTarget?.sectionId &&
+      blocks.some((b) => b.id === insertTarget.sectionId && !b.sectionPlacement)
+    ) {
+      return { mode: 'after', blockId: insertTarget.sectionId };
+    }
+    if (
+      rowSelection?.sectionId &&
+      blocks.some((b) => b.id === rowSelection.sectionId && !b.sectionPlacement)
+    ) {
+      return { mode: 'after', blockId: rowSelection.sectionId };
+    }
+    if (selectedId) {
+      const sel = blocks.find((b) => b.id === selectedId);
+      if (sel) {
+        const hostId = sel.sectionPlacement?.sectionId || sel.id;
+        if (blocks.some((b) => b.id === hostId && !b.sectionPlacement)) {
+          return { mode: 'after', blockId: hostId };
+        }
+      }
+    }
+    return { mode: 'end' };
+  }
+
+  function formatSectionInsertPositionLabel(pos: LpSidebarInsertPos | null): string | null {
+    if (!pos || pos.mode === 'end') return 'Cuối trang';
+    if (pos.mode === 'start') return 'Đầu trang';
+    if (pos.mode === 'before' || pos.mode === 'after') {
+      const host = spec.blocks.find((b) => b.id === pos.blockId && !b.sectionPlacement);
+      if (!host) return null;
+      const name =
+        host.layerName?.trim() ||
+        (host as { headline?: string }).headline?.trim()?.slice(0, 32) ||
+        host.type;
+      return pos.mode === 'before' ? `Phía trên «${name}»` : `Kế dưới «${name}»`;
+    }
+    return null;
+  }
+
   function openSectionLibrary(pos?: LpSidebarInsertPos | null) {
-    sectionLibraryPosRef.current = pos ?? null;
+    const resolvedPos = pos ?? null;
+    sectionLibraryPosRef.current = resolvedPos;
+    setSectionLibraryPosState(resolvedPos);
+    try {
+      if (!LP_SAVED_BLOCKS_LS) throw new Error('Đang tải tài khoản, vui lòng thử lại.');
+      const raw = localStorage.getItem(LP_SAVED_BLOCKS_LS);
+      const entries: unknown = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(entries)) throw new Error('Dữ liệu Khối đã lưu không hợp lệ.');
+      setSavedBlocks(entries.filter((entry) => entry?.id && entry?.spec?.blocks?.length));
+      setSavedBlocksError('');
+    } catch (error) {
+      setSavedBlocks([]);
+      setSavedBlocksError(error instanceof Error ? error.message : 'Không đọc được Khối đã lưu.');
+    }
     setSectionLibraryOpen(true);
+  }
+
+  function insertSavedSection(id: string) {
+    try {
+      // Re-read the scoped record, rather than trusting a stale modal entry.
+      if (!LP_SAVED_BLOCKS_LS) throw new Error('Đang tải tài khoản, vui lòng thử lại.');
+      const entries: unknown = JSON.parse(localStorage.getItem(LP_SAVED_BLOCKS_LS) || '[]');
+      if (!Array.isArray(entries)) throw new Error('Dữ liệu Khối đã lưu không hợp lệ.');
+      const entry = entries.find((value) => value?.id === id);
+      if (!entry?.spec || !validateLandingPageLayoutIntegrity(entry.spec).ok)
+        throw new Error('Khối đã lưu không hợp lệ, chưa chèn vào trang.');
+      if (entry.spec.meta?.htmlSource || entry.spec.meta?.htmlSections?.length)
+        throw new Error('Khối HTML chưa hỗ trợ dùng lại trong thư viện cục bộ.');
+      const current = specRef.current;
+      const effectivePos: LpSidebarInsertPos = sectionLibraryPosRef.current ?? { mode: 'end' };
+      if (
+        (effectivePos.mode === 'before' || effectivePos.mode === 'after') &&
+        !current.blocks.some((b) => b.id === effectivePos.blockId && !b.sectionPlacement)
+      ) {
+        throw new Error('Section đích không còn tồn tại. Chưa chèn section.');
+      }
+      const isEndInsert = effectivePos.mode === 'end';
+      const cloned = cloneLandingPageSpecWithNewIds(entry.spec);
+      const limit = validateLandingPageBlocksLimit(current.blocks, cloned.blocks.length);
+      if (!limit.ok) throw new Error(limit.error || 'Trang đã đạt giới hạn 80 block.');
+      const meta = { ...current.meta };
+      for (const name of [
+        'inlineTextStyles',
+        'elementFreeLayouts',
+        'elementHidden',
+        'elementLocked',
+        'responsiveInlineTextStyles',
+        'fieldSources',
+      ] as const) {
+        Object.assign(meta, { [name]: { ...meta[name], ...cloned.meta?.[name] } });
+      }
+      const blocks = [...current.blocks];
+      blocks.splice(resolveInsertIndex(blocks, effectivePos), 0, ...cloned.blocks);
+      pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks, meta }));
+      const root = cloned.blocks[0]!;
+      markNewlyCreatedSection(root.id);
+      setInsertTarget(null);
+      selectCanvas(
+        { blockId: root.id, element: 'section' },
+        { keepAddPanel: true, skipScroll: true },
+      );
+      scheduleScrollToSection(root.id, isEndInsert ? 'end' : 'center');
+      sectionLibraryPosRef.current = null;
+      setSectionLibraryPosState(null);
+      setSectionLibraryOpen(false);
+      setSavedBlocksError('');
+      setSaveMsg('Đã chèn Khối đã lưu');
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Chèn khối thất bại.';
+      setSavedBlocksError(message);
+      setSaveMsg(message);
+      return false;
+    }
   }
 
   function openButtonLibrary(pos?: LpSidebarInsertPos | null) {
@@ -2877,32 +3716,72 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const tpl = getSectionLibraryTemplate(templateId);
     if (!tpl) return;
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
+    const requestedPos = sectionLibraryPosRef.current;
+    const effectivePos: LpSidebarInsertPos = requestedPos ?? { mode: 'end' };
+    const isEndInsert = effectivePos.mode === 'end';
     const blocks = [...current.blocks];
-    const insertAt = resolveInsertIndex(blocks, sectionLibraryPosRef.current ?? undefined);
+    const insertAt = resolveInsertIndex(blocks, effectivePos);
     const block = materializeSectionLibraryTemplate(tpl, uid);
     blocks.splice(insertAt, 0, block);
     pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
-    selectCanvas({ blockId: block.id, element: 'section' });
+    markNewlyCreatedSection(block.id);
+    setInsertTarget(null);
+    selectCanvas(
+      { blockId: block.id, element: 'section' },
+      { keepAddPanel: true, skipScroll: true },
+    );
+    scheduleScrollToSection(block.id, isEndInsert ? 'end' : 'center');
     sectionLibraryPosRef.current = null;
+    setSectionLibraryPosState(null);
     setSaveMsg(`Đã thêm section «${tpl.label}»`);
   }
 
   function insertBlankSection() {
     const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
+    const requestedPos = sectionLibraryPosRef.current;
+    const effectivePos: LpSidebarInsertPos = requestedPos ?? { mode: 'end' };
+    const isEndInsert = effectivePos.mode === 'end';
     const blocks = [...current.blocks];
-    const insertAt = resolveInsertIndex(blocks, sectionLibraryPosRef.current ?? undefined);
+    const insertAt = resolveInsertIndex(blocks, effectivePos);
+    const base = defaultBlock('Benefits') as LandingPageListBlock;
     const block: LandingPageListBlock = {
-      ...(defaultBlock('Benefits') as LandingPageListBlock),
-      headline: 'Section mới',
+      ...base,
+      layerName: 'Section mới',
+      headline: '',
       subheadline: '',
       items: [],
       spacing: 'md',
       variant: 'minimal-list',
+      style: {
+        ...(base.style || {}),
+        lpBlankSection: '1',
+      },
     };
     blocks.splice(insertAt, 0, block);
     pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
-    selectCanvas({ blockId: block.id, element: 'section' });
+    markNewlyCreatedSection(block.id);
+    setInsertTarget(null);
+    selectCanvas(
+      { blockId: block.id, element: 'section' },
+      { keepAddPanel: true, skipScroll: true },
+    );
+    scheduleScrollToSection(block.id, isEndInsert ? 'end' : 'center');
     sectionLibraryPosRef.current = null;
+    setSectionLibraryPosState(null);
     setSaveMsg('Đã thêm phần trống');
   }
 
@@ -3152,6 +4031,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
 
     // No suitable selection — add Gallery with this image (honor drop insert pos).
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      const message = limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`;
+      setSaveMsg(message);
+      setElementLibraryError(message);
+      return false;
+    }
     const dropPos = pickerInsertPosRef.current;
     pickerInsertPosRef.current = null;
     if (dropPos) {
@@ -3448,7 +4334,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     if (!unique.length) return;
     const current = specRef.current;
     const lockedIds = new Set(
-      current.blocks.filter((b) => (b as { locked?: boolean }).locked === true).map((b) => b.id),
+      current.blocks.filter((b) => isLandingPageBlockPathLocked(current, b.id)).map((b) => b.id),
     );
     const toRemove = unique.filter((id) => !lockedIds.has(id));
     if (!toRemove.length) {
@@ -3457,11 +4343,19 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
     const removeSet = sectionElementDeletionIds(current.blocks, toRemove);
     pushHistory(
-      sanitizeLandingPageDraftSpec({
-        ...current,
-        blocks: removeSectionElements(current.blocks, toRemove),
-      }),
+      sanitizeLandingPageDraftSpec(
+        removeLandingPageBlockMetadata(
+          { ...current, blocks: removeSectionElements(current.blocks, toRemove) },
+          removeSet,
+        ),
+      ),
     );
+    if (rowSelection && removeSet.has(rowSelection.sectionId)) {
+      setRowSelection(null);
+    }
+    if (insertTarget && removeSet.has(insertTarget.sectionId)) {
+      setInsertTarget(null);
+    }
     if (
       (selectedIdRef.current && removeSet.has(selectedIdRef.current)) ||
       canvasSelectionRef.current.ids.some((key) => {
@@ -3477,18 +4371,30 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }
 
   function dupBlock(id: string, preferElement?: LandingPageCanvasElementKey) {
+    if (isLandingPageBlockPathLocked(specRef.current, id)) {
+      setSaveMsg('Phần tử hoặc Row/Column tổ tiên đang khóa — mở khóa trước khi nhân bản.');
+      return;
+    }
     const block = specRef.current.blocks.find((b) => b.id === id);
     if (!block) return;
+    const children = specRef.current.blocks.filter((b) => b.sectionPlacement?.sectionId === id);
+    const limit = validateLandingPageBlocksLimit(specRef.current.blocks, 1 + children.length);
+    if (!limit.ok) {
+      setSaveMsg(limit.error || 'Vượt giới hạn 80 block — không thể nhân bản.');
+      return;
+    }
     const copy = duplicateBlock(block);
     const idx = specRef.current.blocks.findIndex((b) => b.id === id);
     const blocks = [...specRef.current.blocks];
-    const children = specRef.current.blocks.filter((b) => b.sectionPlacement?.sectionId === id);
     const childrenCopies = children.map((b) => duplicateBlock(b));
+    const origRows = readSectionLpRows(block);
+    const copyRows = readSectionLpRows(copy);
     const copies = new Map([
       [id, copy.id],
       ...children.map((b, i) => [b.id, childrenCopies[i]!.id] as [string, string]),
     ]);
-    if (children.length || block.sectionPlacement) {
+    // Native item/plan/field IDs also need remapping when there are no inserted children.
+    {
       const originals = [block, ...children],
         duplicates = [copy, ...childrenCopies];
       originals.forEach((source, index) => {
@@ -3509,11 +4415,42 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         .split(/(::|:|\.)/)
         .map((part) => copies.get(part) || part)
         .join('');
+    // Also remap any field-anchored rows in duplicated Section so anchors point inside the copy.
+    if (copyRows.length && copy.style) {
+      const nextCopyRows = copyRows.map((r) =>
+        r.anchor && r.anchor.kind !== 'end'
+          ? {
+              ...r,
+              anchor: {
+                ...r.anchor,
+                blockId: copies.get(r.anchor.blockId) || r.anchor.blockId,
+                ...(r.anchor.kind === 'field' ? { field: remapCopyKey(r.anchor.field) } : {}),
+              },
+            }
+          : r,
+      );
+      copy.style = { ...copy.style, lpRows: nextCopyRows };
+    }
     for (const child of childrenCopies) {
       const p = child.sectionPlacement!;
+      let nextRow = p.row;
+      if (p.row) {
+        const oldRowIdx = origRows.findIndex((r) => r.id === p.row!.id);
+        if (oldRowIdx >= 0 && copyRows[oldRowIdx]) {
+          const newRow = copyRows[oldRowIdx]!;
+          const oldColIdx = resolveChildColumnIndex(child, origRows[oldRowIdx]);
+          const boundedIdx = Math.min(newRow.columns.length - 1, Math.max(0, oldColIdx));
+          nextRow = {
+            id: newRow.id,
+            c: boundedIdx,
+            colId: newRow.columns[boundedIdx]?.id,
+          };
+        }
+      }
       child.sectionPlacement = {
         ...p,
         sectionId: copy.id,
+        ...(nextRow ? { row: nextRow } : {}),
         anchor:
           p.anchor.kind === 'end'
             ? p.anchor
@@ -3524,11 +4461,19 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               },
       };
     }
+    const duplicates = [copy, ...childrenCopies];
+    const remapped = remapLandingPageCanvasReferences(
+      remapLandingPageLocalLinks(duplicates, copies),
+      copies,
+    );
+    duplicates.forEach((candidate, index) => Object.assign(candidate, remapped[index]));
     blocks.splice(idx + 1, 0, copy, ...childrenCopies);
 
     // Copy per-field inline text styles / hide / lock keys for the duplicated block.
     const meta = { ...(specRef.current.meta || {}) } as {
       inlineTextStyles?: Record<string, LandingPageInlineTextStyle>;
+      elementFreeLayouts?: Record<string, LandingPageFreeLayout>;
+      fieldSources?: Record<string, 'profile' | 'ai' | 'user'>;
       elementHidden?: Record<string, boolean>;
       elementLocked?: Record<string, boolean>;
       responsiveInlineTextStyles?: Record<
@@ -3540,16 +4485,18 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const remapKeyed = <T,>(map?: Record<string, T>) => {
       if (!map) return map;
       const next = { ...map };
-      for (const [sourceId, targetId] of copies) {
+      for (const [sourceId] of copies) {
         const prefix = `${sourceId}::`;
         for (const [key, val] of Object.entries(map)) {
-          if (key.startsWith(prefix))
-            next[`${targetId}::${remapCopyKey(key.slice(prefix.length))}`] = val;
+          if (key.startsWith(prefix) || key.startsWith(`${sourceId}.`))
+            next[remapCopyKey(key)] = structuredClone(val);
         }
       }
       return next;
     };
     meta.inlineTextStyles = remapKeyed(meta.inlineTextStyles);
+    meta.elementFreeLayouts = remapKeyed(meta.elementFreeLayouts);
+    meta.fieldSources = remapKeyed(meta.fieldSources);
     meta.elementHidden = remapKeyed(meta.elementHidden);
     meta.elementLocked = remapKeyed(meta.elementLocked);
     meta.responsiveInlineTextStyles = remapKeyed(meta.responsiveInlineTextStyles);
@@ -3856,7 +4803,650 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     } catch {
       /* ignore */
     }
+    setInsertTarget(null);
+    setRowSelection(null);
     setCanvasSelection({ ids: [], primaryId: null });
+  }
+
+  const runtimeRowLayoutDisabled =
+    isRowLayoutEditingDisabled(spec) ||
+    (typeof window !== 'undefined' &&
+      Boolean((window as { __LP_ROW_LAYOUT_DISABLED__?: boolean }).__LP_ROW_LAYOUT_DISABLED__));
+
+  function openContextualElementPicker(
+    target: LpInsertTargetHint,
+    subView: 'root' | 'row-presets' = 'root',
+  ) {
+    setInsertTarget(target);
+    setAddPanelInitial({ rootMode: 'add', subView });
+    setAddViewState({ rootMode: 'add', subView });
+    setAddNavCommand(null);
+    setAddPanelNonce((n) => n + 1);
+    if (inspectorDesktop && inspectorMode === 'docked') {
+      setInspectorRailSurface('add-components');
+      setInspectorPanelOpen(true);
+    } else {
+      setInspectorRailSurface('add-components');
+      setInspectorTab('add');
+      setInspectorPanelOpen(true);
+    }
+  }
+  const openContextualElementPickerRef = useRef(openContextualElementPicker);
+  openContextualElementPickerRef.current = openContextualElementPicker;
+
+  function appendRowToSection(
+    sectionId: string,
+    presetId: LpRowPresetId,
+    afterRowId?: string,
+    parentColId?: string,
+  ) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chế độ lưới mới đang tạm tắt.');
+      return;
+    }
+    try {
+      const current = specRef.current;
+      const host = current.blocks.find((b) => b.id === sectionId && !b.sectionPlacement);
+      const afterRow =
+        host && afterRowId ? readSectionLpRows(host).find((r) => r.id === afterRowId) : undefined;
+      const effectiveParentColId = parentColId ?? afterRow?.parentColId;
+      const { blocks, row } = appendRowToSectionBlocks(current.blocks, sectionId, presetId, {
+        ...(afterRowId ? { afterRowId } : {}),
+        ...(effectiveParentColId ? { parentColId: effectiveParentColId } : {}),
+      });
+      pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+      selectCanvas({ blockId: sectionId, element: 'section', rowId: row.id });
+      setRowSelection({ sectionId, rowId: row.id });
+      setInsertTarget(null);
+      setSaveMsg(
+        effectiveParentColId
+          ? `Đã chia cột con (${row.columns.map((c) => c.spanDesktop).join('/')})`
+          : `Đã thêm Row (${row.columns.map((c) => c.spanDesktop).join('/')})`,
+      );
+    } catch (err) {
+      setSaveMsg(err instanceof Error ? err.message : 'Chưa tạo được Row.');
+    }
+  }
+
+  function applyRowPreset(
+    sectionId: string,
+    rowId: string,
+    presetId: LpRowPresetId,
+    confirmReduce = false,
+  ) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chế độ lưới mới đang tạm tắt.');
+      return;
+    }
+    try {
+      const current = specRef.current;
+      const blocks = applyRowPresetToSectionBlocks(current.blocks, sectionId, rowId, presetId, {
+        confirmReduce,
+      });
+      pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+      setSaveMsg('Đã cập nhật bố cục Row');
+    } catch (err) {
+      setSaveMsg(err instanceof Error ? err.message : 'Chưa cập nhật được preset.');
+    }
+  }
+
+  function updateRowConfig(
+    sectionId: string,
+    rowId: string,
+    updater: (row: LpRowConfig) => LpRowConfig,
+  ) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chỉnh sửa Row/Column đang tạm khóa, gồm cả khoảng cách và thiết kế.');
+      return;
+    }
+    const current = specRef.current;
+    const hostIdx = current.blocks.findIndex((b) => b.id === sectionId && !b.sectionPlacement);
+    if (hostIdx < 0) return;
+    const host = current.blocks[hostIdx]!;
+    if (host.locked) {
+      setSaveMsg('Section đang bị khóa.');
+      return;
+    }
+    const rows = readSectionLpRows(host);
+    const rIdx = rows.findIndex((r) => r.id === rowId);
+    if (rIdx < 0) return;
+    const targetRow = rows[rIdx]!;
+    if (targetRow.parentColId) {
+      const parentRow = rows.find((r) => r.columns.some((c) => c.id === targetRow.parentColId));
+      if (parentRow && isLpRowPathLocked(host, parentRow.id, targetRow.parentColId)) {
+        setSaveMsg('Cột hoặc hàng tổ tiên đang bị khóa.');
+        return;
+      }
+    }
+    const nextRows = rows.slice();
+    nextRows[rIdx] = updater(targetRow);
+    const nextBlocks = current.blocks.slice();
+    nextBlocks[hostIdx] = writeSectionLpRows(host, nextRows);
+    pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks: nextBlocks }));
+  }
+
+  function updateColumnConfig(
+    sectionId: string,
+    rowId: string,
+    colId: string,
+    updater: (col: LpRowColumnConfig) => LpRowColumnConfig,
+  ) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chỉnh sửa Row/Column đang tạm khóa, gồm cả khoảng cách và thiết kế.');
+      return;
+    }
+    const current = specRef.current;
+    const host = current.blocks.find((b) => b.id === sectionId && !b.sectionPlacement);
+    if (!host) return;
+    if (isLpRowPathLocked(host, rowId)) {
+      setSaveMsg('Row hoặc cột tổ tiên đang bị khóa.');
+      return;
+    }
+    updateRowConfig(sectionId, rowId, (row) => ({
+      ...row,
+      columns: row.columns.map((c) => (c.id === colId ? updater(c) : c)),
+    }));
+  }
+
+  function handleSetColumnSpan(
+    sectionId: string,
+    rowId: string,
+    colId: string,
+    span: number | undefined,
+    vp: Viewport,
+  ) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chế độ lưới mới đang tạm tắt.');
+      return;
+    }
+    try {
+      const current = specRef.current;
+      const blocks = setRowColumnSpan(current.blocks, sectionId, rowId, colId, span, vp);
+      pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+    } catch (err) {
+      setSaveMsg(err instanceof Error ? err.message : 'Span cột không hợp lệ.');
+    }
+  }
+
+  function handleAddColumnToRow(sectionId: string, rowId: string, afterIndex?: number) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chế độ lưới mới đang tạm tắt.');
+      return;
+    }
+    try {
+      const current = specRef.current;
+      const { blocks, colId } = addColumnToLpRow(current.blocks, sectionId, rowId, afterIndex);
+      pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+      setRowSelection({ sectionId, rowId, colId });
+      setLimitNewRowOffer(null);
+      setSaveMsg('Đã thêm cột mới');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Không thể thêm cột.';
+      setSaveMsg(msg);
+      if (msg.includes('12 cột')) {
+        setLimitNewRowOffer({ sectionId, rowId, message: msg });
+      }
+    }
+  }
+
+  function handleResizeRowColumns(
+    sectionId: string,
+    rowId: string,
+    leftIdx: number,
+    rightIdx: number,
+    deltaSpan: number,
+    commit: boolean,
+  ) {
+    if (runtimeRowLayoutDisabled) return;
+    if (!commit) {
+      if (!rowDragBaseSpecRef.current) {
+        rowDragBaseSpecRef.current = JSON.parse(JSON.stringify(specRef.current)) as LandingPageSpec;
+      }
+      const base = rowDragBaseSpecRef.current;
+      try {
+        const blocks = resizeRowColumnPair(
+          base.blocks,
+          sectionId,
+          rowId,
+          leftIdx,
+          rightIdx,
+          deltaSpan,
+          viewport,
+        );
+        const preview = { ...base, blocks };
+        specRef.current = preview;
+        setSpec(preview);
+      } catch {
+        /* ignore locked preview */
+      }
+      return;
+    }
+    const baseSpec = rowDragBaseSpecRef.current || specRef.current;
+    rowDragBaseSpecRef.current = null;
+    specRef.current = baseSpec;
+    try {
+      const blocks = resizeRowColumnPair(
+        baseSpec.blocks,
+        sectionId,
+        rowId,
+        leftIdx,
+        rightIdx,
+        deltaSpan,
+        viewport,
+      );
+      pushHistory(sanitizeLandingPageDraftSpec({ ...baseSpec, blocks }));
+    } catch (err) {
+      setSaveMsg(err instanceof Error ? err.message : 'Không đổi được độ rộng cột.');
+    }
+  }
+
+  function handleResizeRowColumnsCancel() {
+    if (!rowDragBaseSpecRef.current) return;
+    const base = rowDragBaseSpecRef.current;
+    rowDragBaseSpecRef.current = null;
+    specRef.current = base;
+    setSpec(base);
+  }
+
+  function handleDuplicateRow(sectionId: string, rowId: string) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chỉnh sửa Row/Column đang tạm khóa.');
+      return;
+    }
+    const current = specRef.current;
+    const hostIdx = current.blocks.findIndex((b) => b.id === sectionId && !b.sectionPlacement);
+    if (hostIdx < 0) return;
+    const host = current.blocks[hostIdx]!;
+    if (host.locked) {
+      setSaveMsg('Section đang bị khóa.');
+      return;
+    }
+    const rows = readSectionLpRows(host);
+    const rIdx = rows.findIndex((r) => r.id === rowId);
+    if (rIdx < 0) return;
+    const srcRow = rows[rIdx]!;
+    if (srcRow.parentColId) {
+      const parentRow = rows.find((r) => r.columns.some((c) => c.id === srcRow.parentColId));
+      if (parentRow && isLpRowPathLocked(host, parentRow.id, srcRow.parentColId)) {
+        setSaveMsg('Cột hoặc hàng tổ tiên đang bị khóa.');
+        return;
+      }
+    }
+    const subtreeRows = getLpRowSubtree(rows, rowId);
+    const subtreeRowIdSet = new Set(subtreeRows.map((r) => r.id));
+    const subtreeRowById = new Map(subtreeRows.map((r) => [r.id, r]));
+    const rowChildren = current.blocks.filter(
+      (b) =>
+        b.sectionPlacement?.sectionId === sectionId &&
+        Boolean(b.sectionPlacement.row?.id && subtreeRowIdSet.has(b.sectionPlacement.row.id)),
+    );
+    const limit = validateLandingPageBlocksLimit(current.blocks, rowChildren.length);
+    if (!limit.ok) {
+      setSaveMsg(limit.error || 'Vượt giới hạn 80 block.');
+      return;
+    }
+    const usedRowIds = new Set<string>();
+    const usedColIds = new Set<string>();
+    for (const b of current.blocks) {
+      if (b.sectionPlacement?.row?.id) usedRowIds.add(b.sectionPlacement.row.id);
+      if (b.sectionPlacement?.row?.colId) usedColIds.add(b.sectionPlacement.row.colId);
+      for (const r of readSectionLpRows(b)) {
+        usedRowIds.add(r.id);
+        for (const c of r.columns) usedColIds.add(c.id);
+      }
+    }
+    const {
+      lpRows: remappedRows,
+      rowIdMap,
+      colIdMap,
+    } = remapLpRowsForClone(subtreeRows, usedRowIds, usedColIds);
+    const clonedRow = remappedRows?.[0];
+    if (!remappedRows?.length || !clonedRow) return;
+    const clonedRowByOldId = new Map(subtreeRows.map((r, i) => [r.id, remappedRows[i]!]));
+    // Clone siblings together so anchors (including nested form-field IDs)
+    // resolve to their copies. External targets remain unchanged.
+    const clonedSpec = rowChildren.length
+      ? cloneLandingPageSpecWithNewIds({ ...current, blocks: rowChildren })
+      : null;
+    const clonedChildren = clonedSpec?.blocks || [];
+    const childIdMap = new Map(rowChildren.map((child, i) => [child.id, clonedChildren[i]!.id]));
+    for (const [index, child] of rowChildren.entries()) {
+      for (const key of ['items', 'plans', 'fields']) {
+        const originals = (child as unknown as Record<string, Array<{ id: string }>>)[key];
+        const copies = (clonedChildren[index] as unknown as Record<string, Array<{ id: string }>>)[
+          key
+        ];
+        if (Array.isArray(originals) && Array.isArray(copies))
+          originals.forEach((item, i) => {
+            if (copies[i]) childIdMap.set(item.id, copies[i]!.id);
+          });
+      }
+    }
+    for (const row of remappedRows) {
+      if (row.anchor && row.anchor.kind !== 'end')
+        row.anchor = {
+          ...row.anchor,
+          blockId: childIdMap.get(row.anchor.blockId) || row.anchor.blockId,
+          ...(row.anchor.kind === 'field'
+            ? {
+                field: row.anchor.field
+                  .split(/(:|\.)/)
+                  .map((part, i) => (i > 0 ? childIdMap.get(part) || part : part))
+                  .join(''),
+              }
+            : {}),
+        };
+    }
+    const childCopies = clonedChildren.map((cCopy, i) => {
+      const origChild = rowChildren[i]!;
+      const origRowId = origChild.sectionPlacement!.row!.id;
+      const origRow = subtreeRowById.get(origRowId) || srcRow;
+      const mappedRow = clonedRowByOldId.get(origRowId) || clonedRow;
+      const newRowId = rowIdMap.get(origRowId) || mappedRow.id;
+      const oldP = cCopy.sectionPlacement!;
+      const colIdx = resolveChildColumnIndex(origChild, origRow);
+      const origColId = origChild.sectionPlacement?.row?.colId;
+      const nextColId =
+        (origColId ? colIdMap.get(origColId) : undefined) || mappedRow.columns[colIdx]?.id;
+      cCopy.sectionPlacement = {
+        ...oldP,
+        row: { id: newRowId, c: colIdx, ...(nextColId ? { colId: nextColId } : {}) },
+      };
+      if ('ctaUrl' in cCopy && typeof cCopy.ctaUrl === 'string' && cCopy.ctaUrl.startsWith('#')) {
+        const targetId = childIdMap.get(cCopy.ctaUrl.slice(1));
+        if (targetId) cCopy.ctaUrl = `#${targetId}`;
+      }
+      return cCopy;
+    });
+    const lastSubtreeRowIdx = rows.reduce(
+      (acc, r, i) => (subtreeRowIdSet.has(r.id) ? i : acc),
+      rIdx,
+    );
+    const nextRows = rows.slice();
+    nextRows.splice(lastSubtreeRowIdx + 1, 0, ...remappedRows);
+    const nextBlocks = current.blocks.slice();
+    nextBlocks[hostIdx] = writeSectionLpRows(host, nextRows);
+    const newChildIds = new Set(childCopies.map((child) => child.id));
+    const meta = { ...current.meta };
+    for (const name of [
+      'inlineTextStyles',
+      'elementFreeLayouts',
+      'elementHidden',
+      'elementLocked',
+      'responsiveInlineTextStyles',
+      'fieldSources',
+    ] as const) {
+      const copied = Object.fromEntries(
+        Object.entries(clonedSpec?.meta?.[name] || {}).filter(([key]) =>
+          newChildIds.has(key.split(/::|\./)[0]!),
+        ),
+      );
+      if (Object.keys(copied).length) Object.assign(meta, { [name]: { ...meta[name], ...copied } });
+    }
+    try {
+      const groups = JSON.parse(String(host.style?.lpElementGroups || '[]'));
+      const ownedGroups = Array.isArray(groups)
+        ? groups.filter(
+            (group) =>
+              Array.isArray(group?.members) &&
+              group.members.length > 1 &&
+              group.members.every(
+                (key: unknown) => typeof key === 'string' && childIdMap.has(key.split('::')[0]!),
+              ),
+          )
+        : [];
+      if (ownedGroups.length) {
+        const clonedGroups = remapLandingPageCanvasReferences(
+          { style: { lpElementGroups: JSON.stringify(ownedGroups) } },
+          childIdMap,
+        );
+        nextBlocks[hostIdx] = {
+          ...nextBlocks[hostIdx]!,
+          style: {
+            ...nextBlocks[hostIdx]!.style,
+            lpElementGroups: JSON.stringify([
+              ...groups,
+              ...JSON.parse(clonedGroups.style.lpElementGroups),
+            ]),
+          },
+        };
+      }
+    } catch {
+      /* Malformed legacy groups remain ignored; content cloning still succeeds. */
+    }
+    const lastChildIdx = nextBlocks.reduce(
+      (acc, b, i) =>
+        b.sectionPlacement?.sectionId === sectionId &&
+        Boolean(b.sectionPlacement.row?.id && subtreeRowIdSet.has(b.sectionPlacement.row.id))
+          ? i
+          : acc,
+      hostIdx,
+    );
+    nextBlocks.splice(lastChildIdx + 1, 0, ...childCopies);
+    pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks: nextBlocks, meta }));
+    setRowSelection({ sectionId, rowId: clonedRow.id });
+    setSaveMsg('Đã nhân bản Row');
+  }
+
+  function handleDeleteRow(sectionId: string, rowId: string) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chỉnh sửa Row/Column đang tạm khóa.');
+      return;
+    }
+    const current = specRef.current;
+    const hostIdx = current.blocks.findIndex((b) => b.id === sectionId && !b.sectionPlacement);
+    if (hostIdx < 0) return;
+    const host = current.blocks[hostIdx]!;
+    const rows = readSectionLpRows(host);
+    const row = rows.find((r) => r.id === rowId);
+    if (!row) return;
+    if (isLpRowPathLocked(host, rowId)) {
+      setSaveMsg('Row hoặc cột tổ tiên đang bị khóa.');
+      return;
+    }
+    const subtreeRows = getLpRowSubtree(rows, rowId);
+    const removeRowIds = new Set(subtreeRows.map((r) => r.id));
+    const removeColIds = new Set(subtreeRows.flatMap((r) => r.columns.map((c) => c.id)));
+    const nextRows = rows.filter((r) => !removeRowIds.has(r.id));
+    const nextHost = writeSectionLpRows(host, nextRows);
+    const withUpdatedHost = current.blocks.map((b, i) => (i === hostIdx ? nextHost : b));
+    const orphanChildIds = withUpdatedHost
+      .filter(
+        (b) =>
+          b.sectionPlacement?.sectionId === sectionId &&
+          Boolean(b.sectionPlacement.row?.id && removeRowIds.has(b.sectionPlacement.row.id)),
+      )
+      .map((b) => b.id);
+    const nextBlocks = orphanChildIds.length
+      ? removeSectionElements(withUpdatedHost, orphanChildIds)
+      : withUpdatedHost;
+    pushHistory(
+      sanitizeLandingPageDraftSpec(
+        removeLandingPageBlockMetadata(
+          { ...current, blocks: nextBlocks },
+          sectionElementDeletionIds(current.blocks, orphanChildIds),
+        ),
+      ),
+    );
+    if (rowSelection && removeRowIds.has(rowSelection.rowId)) {
+      const parentRow = row.parentColId
+        ? nextRows.find((r) => r.columns.some((c) => c.id === row.parentColId))
+        : undefined;
+      if (parentRow && row.parentColId) {
+        setRowSelection({ sectionId, rowId: parentRow.id, colId: row.parentColId });
+      } else {
+        setRowSelection(null);
+        selectCanvas({ blockId: sectionId, element: 'section' });
+      }
+    }
+    if (
+      insertTarget &&
+      ((insertTarget.rowId && removeRowIds.has(insertTarget.rowId)) ||
+        (insertTarget.colId && removeColIds.has(insertTarget.colId)))
+    ) {
+      setInsertTarget(null);
+    }
+    setSaveMsg('Đã xóa Row');
+  }
+
+  function handleDeleteColumn(sectionId: string, rowId: string, colId: string) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chỉnh sửa Row/Column đang tạm khóa.');
+      return;
+    }
+    const current = specRef.current;
+    const hostIdx = current.blocks.findIndex((b) => b.id === sectionId && !b.sectionPlacement);
+    if (hostIdx < 0) return;
+    const host = current.blocks[hostIdx]!;
+    const rows = readSectionLpRows(host);
+    const rIdx = rows.findIndex((r) => r.id === rowId);
+    if (rIdx < 0) return;
+    const row = rows[rIdx]!;
+    const colIdx = row.columns.findIndex((c) => c.id === colId);
+    if (colIdx < 0) return;
+    if (isLpRowPathLocked(host, rowId, colId)) {
+      setSaveMsg('Cột hoặc hàng tổ tiên đang bị khóa.');
+      return;
+    }
+    if (row.columns.length <= 1) {
+      setSaveMsg('Không thể xóa cột cuối cùng của Row.');
+      return;
+    }
+    const descendantRows = getLpColumnSubtreeRows(rows, colId);
+    const removeRowIds = new Set(descendantRows.map((r) => r.id));
+    const removeColIds = new Set([
+      colId,
+      ...descendantRows.flatMap((r) => r.columns.map((c) => c.id)),
+    ]);
+    const nextCols = row.columns.filter((c) => c.id !== colId);
+    const nextRow: LpRowConfig = {
+      ...row,
+      ...(row.mode === 'equal' ? { equalCount: nextCols.length } : {}),
+      columns: nextCols,
+    };
+    const nextRows = rows
+      .map((r, i) => (i === rIdx ? nextRow : r))
+      .filter((r) => !removeRowIds.has(r.id));
+    const removingIds = current.blocks
+      .filter((b) => {
+        if (b.sectionPlacement?.sectionId !== sectionId) return false;
+        const bRowId = b.sectionPlacement.row?.id;
+        if (!bRowId) return false;
+        if (removeRowIds.has(bRowId)) return true;
+        if (bRowId !== rowId) return false;
+        return resolveChildColumnIndex(b, row) === colIdx;
+      })
+      .map((b) => b.id);
+    const shifted = current.blocks.map((b, i) => {
+      if (i === hostIdx) return writeSectionLpRows(host, nextRows);
+      const p = b.sectionPlacement;
+      if (!p || p.sectionId !== sectionId || p.row?.id !== rowId) return b;
+      const curIdx = resolveChildColumnIndex(b, row);
+      if (curIdx > colIdx) {
+        return {
+          ...b,
+          sectionPlacement: {
+            ...p,
+            row: { id: rowId, c: curIdx - 1, ...(p.row!.colId ? { colId: p.row!.colId } : {}) },
+          },
+        };
+      }
+      return b;
+    });
+    const nextBlocks = removingIds.length ? removeSectionElements(shifted, removingIds) : shifted;
+    pushHistory(
+      sanitizeLandingPageDraftSpec(
+        removeLandingPageBlockMetadata(
+          { ...current, blocks: nextBlocks },
+          sectionElementDeletionIds(current.blocks, removingIds),
+        ),
+      ),
+    );
+    if (
+      rowSelection &&
+      (rowSelection.colId === colId || (rowSelection.rowId && removeRowIds.has(rowSelection.rowId)))
+    ) {
+      setRowSelection({ sectionId, rowId });
+    }
+    if (
+      insertTarget &&
+      ((insertTarget.colId && removeColIds.has(insertTarget.colId)) ||
+        (insertTarget.rowId && removeRowIds.has(insertTarget.rowId)))
+    ) {
+      setInsertTarget(null);
+    }
+    setSaveMsg('Đã xóa cột');
+  }
+
+  function handleMoveElementToTarget(
+    elementId: string,
+    target: { sectionId: string; rowId?: string; colId?: string; colIndex?: number },
+  ) {
+    const current = specRef.current;
+    const el = current.blocks.find((b) => b.id === elementId);
+    const targetHost = current.blocks.find((b) => b.id === target.sectionId && !b.sectionPlacement);
+    if (!el || !targetHost || target.sectionId === elementId) return;
+    // Re-read source ancestors from the live draft; a previously opened menu
+    // must not bypass a lock applied after selection.
+    const sourceHost = el.sectionPlacement
+      ? current.blocks.find((b) => b.id === el.sectionPlacement!.sectionId && !b.sectionPlacement)
+      : undefined;
+    const sourceRow =
+      sourceHost && el.sectionPlacement?.row
+        ? readSectionLpRows(sourceHost).find((r) => r.id === el.sectionPlacement!.row!.id)
+        : undefined;
+    const sourceCol = sourceRow
+      ? sourceRow.columns[resolveChildColumnIndex(el, sourceRow)]
+      : undefined;
+    if (
+      sourceHost?.locked ||
+      (sourceHost && sourceRow && isLpRowPathLocked(sourceHost, sourceRow.id, sourceCol?.id))
+    ) {
+      setSaveMsg('Section, Row hoặc Cột nguồn đang bị khóa.');
+      return;
+    }
+    if (el.locked || targetHost.locked) {
+      setSaveMsg('Element hoặc Section đích đang bị khóa.');
+      return;
+    }
+    let rowRef: { id: string; c: number; colId?: string } | undefined;
+    let anchor: NonNullable<LandingPageBlock['sectionPlacement']>['anchor'] = { kind: 'end' };
+    let edge: 'before' | 'after' = 'after';
+    if (target.rowId) {
+      const targetRow = readSectionLpRows(targetHost).find((r) => r.id === target.rowId);
+      if (!targetRow) {
+        setSaveMsg('Row đích đang bị khóa hoặc không tồn tại.');
+        return;
+      }
+      const cIdx = target.colId
+        ? targetRow.columns.findIndex((c) => c.id === target.colId)
+        : (target.colIndex ?? 0);
+      if (cIdx < 0 || !targetRow.columns[cIdx]) return;
+      if (isLpRowPathLocked(targetHost, targetRow.id, targetRow.columns[cIdx]!.id)) {
+        setSaveMsg('Row hoặc Cột đích đang bị khóa.');
+        return;
+      }
+      anchor = targetRow.anchor || { kind: 'end' };
+      edge = targetRow.edge || 'after';
+      rowRef = { id: targetRow.id, c: cIdx, colId: targetRow.columns[cIdx]!.id };
+    }
+    const cleanEl = { ...el } as Partial<LandingPageBlock>;
+    delete cleanEl.freeLayout;
+    delete cleanEl.responsiveFreeLayout;
+    delete cleanEl.positionMode;
+    const nextEl: LandingPageBlock = {
+      ...(cleanEl as LandingPageBlock),
+      spacing: 'none',
+      sectionPlacement: {
+        sectionId: targetHost.id,
+        anchor,
+        edge,
+        ...(rowRef ? { row: rowRef } : {}),
+      },
+    };
+    const nextBlocks = current.blocks.map((b) => (b.id === elementId ? nextEl : b));
+    pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks: nextBlocks }));
+    setSaveMsg('Đã di chuyển phần tử');
   }
 
   function applyNestedBlockField(
@@ -4149,7 +5739,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setSaveMsg(nextLocked ? 'Đã khóa phần tử' : 'Đã mở khóa phần tử');
   }
 
-  const LP_SAVED_BLOCKS_LS = 'mkspa.lpSavedBlocks.v1';
+  // Legacy v1 had no owner. Keep it untouched; never expose it to another tenant.
+  const LP_SAVED_BLOCKS_LS = templateContentUser.data?.organizationId
+    ? `mkspa.lpSavedBlocks.v2:${templateContentUser.data.organizationId}`
+    : null;
 
   function saveTargetToSavedLibrary(target: LpSelectionTarget) {
     const blockId = target.blockId;
@@ -4157,7 +5750,79 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     if (!block) return;
     if (isSectionLevelElement(target.element) || target.element === 'form') {
       try {
-        const clone = cloneSpec({ blocks: [block] } as LandingPageSpec).blocks[0];
+        if (!LP_SAVED_BLOCKS_LS) throw new Error('Tài khoản chưa sẵn sàng.');
+        const selectedIds = new Set([blockId]);
+        // A Section owns inserted content even when that content sits several
+        // Rows/Columns deep. Save the complete ownership closure, not only its shell.
+        let changed = true;
+        while (changed) {
+          changed = false;
+          for (const candidate of specRef.current.blocks) {
+            if (
+              candidate.sectionPlacement &&
+              selectedIds.has(candidate.sectionPlacement.sectionId) &&
+              !selectedIds.has(candidate.id)
+            ) {
+              selectedIds.add(candidate.id);
+              changed = true;
+            }
+          }
+        }
+        if (
+          specRef.current.meta?.htmlSource &&
+          (!specRef.current.meta.htmlSections?.length ||
+            specRef.current.meta.htmlSections.some((section) => selectedIds.has(section.blockId)))
+        ) {
+          setSaveMsg('Khối HTML chưa hỗ trợ lưu và dùng lại trong thư viện cục bộ.');
+          return;
+        }
+        const snapshot = cloneSpec(specRef.current);
+        snapshot.blocks = [
+          snapshot.blocks.find((candidate) => candidate.id === blockId)!,
+          ...snapshot.blocks.filter(
+            (candidate) => candidate.id !== blockId && selectedIds.has(candidate.id),
+          ),
+        ];
+        const clone = snapshot.blocks[0]!;
+        // A saved nested block becomes an independent reusable root.
+        delete clone.sectionPlacement;
+        delete snapshot.chatbot;
+        if (snapshot.meta) {
+          const meta = snapshot.meta as Record<string, unknown>;
+          for (const name of [
+            'inlineTextStyles',
+            'elementFreeLayouts',
+            'elementHidden',
+            'elementLocked',
+            'responsiveInlineTextStyles',
+            'fieldSources',
+          ]) {
+            const values = meta[name];
+            if (values && typeof values === 'object' && !Array.isArray(values)) {
+              meta[name] = Object.fromEntries(
+                Object.entries(values).filter(([key]) => selectedIds.has(key.split(/::|\./)[0]!)),
+              );
+            }
+          }
+          delete meta.clientRevision;
+          delete meta.lastAutosaveRequestId;
+          delete meta.lastAutosaveRequestHash;
+          delete meta.rowLayoutDisabled;
+          if (Array.isArray(snapshot.meta.htmlSections)) {
+            snapshot.meta.htmlSections = snapshot.meta.htmlSections.filter((section) =>
+              selectedIds.has(section.blockId),
+            );
+            if (snapshot.meta.htmlSections.length && snapshot.meta.htmlSource) {
+              snapshot.meta.htmlSource = replaceHtmlBody(
+                snapshot.meta.htmlSource,
+                snapshot.meta.htmlSections.map((section) => section.html).join('\n'),
+              );
+            } else {
+              delete snapshot.meta.htmlSections;
+              delete snapshot.meta.htmlSource;
+            }
+          }
+        }
         const raw = localStorage.getItem(LP_SAVED_BLOCKS_LS);
         const list = raw ? (JSON.parse(raw) as unknown[]) : [];
         const rec = block as Record<string, unknown>;
@@ -4171,12 +5836,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
             id: `sb-${Date.now()}`,
             label: String(label).slice(0, 64),
             block: clone,
+            spec: snapshot,
             savedAt: new Date().toISOString(),
           },
           ...(Array.isArray(list) ? list : []),
         ].slice(0, 40);
         localStorage.setItem(LP_SAVED_BLOCKS_LS, JSON.stringify(next));
-        setSaveMsg('Đã lưu vào Khối đã lưu');
+        setSaveMsg('Đã lưu cục bộ. Mở Thư viện Section → Khối đã lưu để dùng lại.');
       } catch {
         setSaveMsg('Lưu khối thất bại');
       }
@@ -4306,6 +5972,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }
 
   function saveTextAsset(blockId: string, field: string) {
+    const current = specRef.current;
     const key = elementStyleKey(blockId, field);
     const map =
       (
@@ -4318,26 +5985,60 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       setSaveMsg('Không có thiết kế để lưu');
       return;
     }
-    const rec = block as unknown as Record<string, unknown>;
-    const text = typeof rec[field] === 'string' ? String(rec[field]) : field;
-    const LS_KEY = 'mkspa.lpSavedTextAssets.v1';
+    const text = readContextFieldValue(block, field);
+    if (!text.trim()) {
+      setSaveMsg('Chọn văn bản có nội dung để lưu.');
+      return;
+    }
+    // Reuse the existing native text-layer schema; never truncate an asset
+    // silently to fit its headline/subheadline field.
+    if (text.length > 400) {
+      setSaveMsg('Lưu văn bản thất bại: tài sản văn bản hiện hỗ trợ tối đa 400 ký tự.');
+      return;
+    }
     try {
-      const raw = localStorage.getItem(LS_KEY);
-      const list = raw ? (JSON.parse(raw) as unknown[]) : [];
+      if (!LP_SAVED_BLOCKS_LS) throw new Error('Tài khoản chưa sẵn sàng.');
+      const raw = localStorage.getItem(LP_SAVED_BLOCKS_LS);
+      const list: unknown = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) throw new Error('Dữ liệu thư viện không hợp lệ.');
+      const id = uid('txt');
+      const assetField = field === 'headline' && text.length <= 200 ? 'headline' : 'subheadline';
+      const assetKey = `${id}::${assetField}`;
+      const asset: LandingPageBlock = {
+        id,
+        type: 'Benefits',
+        enabled: true,
+        spacing: 'none',
+        headline: assetField === 'headline' ? text : '',
+        subheadline: assetField === 'subheadline' ? text : '',
+        items: [],
+      };
+      const responsive = current.meta?.responsiveInlineTextStyles?.[key];
+      const snapshot = sanitizeLandingPageDraftSpec({
+        ...createEmptyLandingPageSpec(current.theme),
+        blocks: [asset],
+        meta: {
+          inlineTextStyles: { [assetKey]: structuredClone(style) },
+          ...(responsive
+            ? { responsiveInlineTextStyles: { [assetKey]: structuredClone(responsive) } }
+            : {}),
+        },
+      });
       const next = [
         {
-          id: `${key}-${Date.now()}`,
-          key,
-          label: text.slice(0, 48) || field,
-          style,
+          id: `text-${id}`,
+          kind: 'text',
+          label: text.slice(0, 64),
+          block: snapshot.blocks[0],
+          spec: snapshot,
           savedAt: new Date().toISOString(),
         },
-        ...(Array.isArray(list) ? list : []),
-      ].slice(0, 50);
-      localStorage.setItem(LS_KEY, JSON.stringify(next));
-      setSaveMsg('Đã lưu Assets');
+        ...list,
+      ].slice(0, 40);
+      localStorage.setItem(LP_SAVED_BLOCKS_LS, JSON.stringify(next));
+      setSaveMsg('Đã lưu văn bản cục bộ. Mở Thư viện Section → Khối đã lưu để dùng lại.');
     } catch {
-      setSaveMsg('Lưu Assets thất bại');
+      setSaveMsg('Lưu văn bản thất bại. Kiểm tra bộ nhớ trình duyệt và thử lại.');
     }
   }
 
@@ -5173,14 +6874,29 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }
 
   function insertSectionRelative(blockId: string, where: 'above' | 'below') {
-    const blocks = [...specRef.current.blocks];
-    const idx = blocks.findIndex((b) => b.id === blockId);
+    const current = specRef.current;
+    const limit = validateLandingPageBlocksLimit(current.blocks, 1);
+    if (!limit.ok) {
+      setSaveMsg(limit.error || `Trang đã đạt giới hạn tối đa ${LP_MAX_BLOCKS} block.`);
+      return;
+    }
+    const blocks = [...current.blocks];
+    const target = blocks.find((b) => b.id === blockId);
+    const hostId = target?.sectionPlacement?.sectionId || blockId;
+    const idx = blocks.findIndex((b) => b.id === hostId);
     if (idx < 0) return;
     const created = defaultBlock('Benefits');
-    const insertAt = where === 'above' ? idx : idx + 1;
+    let insertAt = where === 'above' ? idx : idx + 1;
+    if (where === 'below') {
+      while (insertAt < blocks.length && blocks[insertAt]?.sectionPlacement?.sectionId === hostId) {
+        insertAt += 1;
+      }
+    }
     blocks.splice(insertAt, 0, created);
-    pushHistory(sanitizeLandingPageDraftSpec({ ...specRef.current, blocks }));
+    pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+    markNewlyCreatedSection(created.id);
     selectCanvas({ blockId: created.id, element: 'section' });
+    scheduleScrollToSection(created.id, 'center');
     setSaveMsg(where === 'above' ? 'Đã thêm section phía trên' : 'Đã thêm section phía dưới');
   }
 
@@ -6298,8 +8014,26 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
             blockId: primaryTarget.blockId,
             element: primaryTarget.element,
             field: primaryTarget.field,
+            ...(rowSelection ? { rowId: rowSelection.rowId, colId: rowSelection.colId } : {}),
           }
         : null,
+      isRowLayoutDisabled: runtimeRowLayoutDisabled,
+      onRequestAddElement: (target) => openContextualElementPickerRef.current(target),
+      onResizeRowColumns: handleResizeRowColumns,
+      onResizeRowColumnsCancel: handleResizeRowColumnsCancel,
+      onAddColumnToRow: handleAddColumnToRow,
+      onSelectRow: (sectionId, rowId) => {
+        setRowSelection({ sectionId, rowId });
+        selectCanvas({ blockId: sectionId, element: 'section', rowId });
+        if (inspectorDesktop) setInspectorPanelOpen(true);
+        setInspectorRailSurface('element');
+      },
+      onSelectColumn: (sectionId, rowId, colId) => {
+        setRowSelection({ sectionId, rowId, colId });
+        selectCanvas({ blockId: sectionId, element: 'section', rowId, colId });
+        if (inspectorDesktop) setInspectorPanelOpen(true);
+        setInspectorRailSurface('element');
+      },
       selectedElementIds,
       primarySelectedId,
       onSelect: (next: LandingPageCanvasSelection, opts?: LpSelectOptions) => {
@@ -6610,8 +8344,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         );
       },
       isBlockLocked: (blockId) => isSectionLocked(blockId),
+      isNewlyCreatedSection: (blockId) => newlyCreatedSectionIdsRef.current.has(blockId),
     }),
-    [primaryTarget, selectedElementIds, primarySelectedId, selectedElement, viewport],
+    [
+      primaryTarget,
+      selectedElementIds,
+      primarySelectedId,
+      selectedElement,
+      viewport,
+      newlyCreatedSectionIds,
+    ],
   );
 
   async function publish(selection?: LandingPagePublishSelection): Promise<string | null> {
@@ -7058,9 +8800,15 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       {actionBarMounted && saveMsg && !saveConflict && !pendingLocalDraft && !fullscreenPreview
         ? createPortal(
             <div
-              className="fixed bottom-4 left-1/2 z-[58] flex max-w-[min(92vw,32rem)] -translate-x-1/2 items-center gap-2 rounded-xl border border-emerald-500/35 bg-zinc-950 px-3 py-2 text-xs text-emerald-100 shadow-lg"
+              className={
+                'fixed bottom-4 left-1/2 z-[58] flex max-w-[min(92vw,32rem)] -translate-x-1/2 items-center gap-2 rounded-xl border px-3 py-2 text-xs shadow-lg ' +
+                (saveFailed
+                  ? 'border-red-400/50 bg-red-950 text-red-100'
+                  : 'border-emerald-500/35 bg-zinc-950 text-emerald-100')
+              }
               data-lp-status-toast
-              role="status"
+              data-lp-save-error-toast={saveFailed ? '1' : undefined}
+              role={saveFailed ? 'alert' : 'status'}
             >
               <span className="min-w-0 flex-1 leading-snug">{saveMsg}</span>
               {publishPublicPath ? (
@@ -7357,17 +9105,26 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               textBoxMediaRef.current = null;
               sectionMediaRef.current = null;
               pickerInsertPosRef.current = null;
+              setInsertTarget(null);
               setElementLibraryError('');
               setMediaOpen(false);
             }}
-            onUse={(item) => applyMediaToSelection(item)}
+            onUse={(item) => {
+              applyMediaToSelection(item);
+              setInsertTarget(null);
+            }}
           />
 
           <LandingPageSectionLibraryModal
             open={sectionLibraryOpen}
+            savedBlocks={savedBlocks}
+            savedBlocksError={savedBlocksError}
+            insertPositionLabel={formatSectionInsertPositionLabel(sectionLibraryPosState)}
+            onInsertSaved={insertSavedSection}
             onClose={() => {
               setSectionLibraryOpen(false);
               sectionLibraryPosRef.current = null;
+              setSectionLibraryPosState(null);
               pickerInsertPosRef.current = null;
               setElementLibraryError('');
             }}
@@ -7389,11 +9146,18 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               setButtonLibraryOpen(false);
               buttonLibraryPosRef.current = null;
               pickerInsertPosRef.current = null;
+              setInsertTarget(null);
               setElementLibraryError('');
             }}
-            onInsertTemplate={(id) =>
-              consumeDropChoice(buttonLibraryPosRef.current, () => insertLibraryButtonTemplate(id))
-            }
+            onInsertTemplate={(id) => {
+              if (
+                consumeDropChoice(buttonLibraryPosRef.current, () =>
+                  insertLibraryButtonTemplate(id),
+                )
+              ) {
+                setInsertTarget(null);
+              }
+            }}
           />
 
           <LandingPageFormLibraryModal
@@ -7402,13 +9166,18 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               setFormLibraryOpen(false);
               formLibraryPosRef.current = null;
               pickerInsertPosRef.current = null;
+              setInsertTarget(null);
               setElementLibraryError('');
             }}
-            onInsertTemplate={(template) =>
-              consumeDropChoice(formLibraryPosRef.current, () =>
-                insertLibraryFormTemplate(template),
-              )
-            }
+            onInsertTemplate={(template) => {
+              if (
+                consumeDropChoice(formLibraryPosRef.current, () =>
+                  insertLibraryFormTemplate(template),
+                )
+              ) {
+                setInsertTarget(null);
+              }
+            }}
           />
 
           {textAiPopover ? (
@@ -7766,8 +9535,23 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                       >
                         {useInspectorRail || !inspectorDesktop ? (
                           <>
+                            <button
+                              type="button"
+                              data-lp-inspector-back
+                              title={canInspectorGoBack ? 'Quay lại' : 'Đang ở danh sách Section'}
+                              aria-label="Quay lại"
+                              disabled={!canInspectorGoBack}
+                              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 text-white/80 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-white/80"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleInspectorBack();
+                              }}
+                            >
+                              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+                            </button>
                             <div
-                              className="min-w-0 flex-1 truncate text-sm font-semibold text-white"
+                              className="min-w-0 flex-1 truncate text-center text-sm font-semibold text-white"
                               data-lp-inspector-title
                               title={inspectorPanelTitle}
                             >
@@ -7955,69 +9739,312 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                             )}
 
                           {(useInspectorRail && inspectorRailSurface === 'add-components') ||
-                          (!useInspectorRail && inspectorTab === 'add') ? (
+                          (!useInspectorRail &&
+                            inspectorRailSurface !== 'page-theme' &&
+                            inspectorTab === 'add') ? (
                             <LandingPageAddComponentsPanel
                               key={addPanelNonce}
                               initialRootMode={addPanelInitial.rootMode}
                               initialAddTab={addPanelInitial.addTab}
                               initialSubView={addPanelInitial.subView}
+                              navCommand={addNavCommand}
+                              onViewChange={handleAddPanelViewChange}
+                              insertTarget={insertTarget}
+                              onChangeInsertTarget={setInsertTarget}
+                              isRowLayoutDisabled={runtimeRowLayoutDisabled}
+                              selectedRowId={rowSelection?.rowId ?? null}
+                              selectedColId={rowSelection?.colId ?? null}
                               onAddBlock={addBlock}
                               onAddBlocks={addBlocks}
-                              onOpenMediaLibrary={() => setMediaOpen(true)}
-                              onOpenSectionLibrary={() => openSectionLibrary(null)}
-                              onOpenButtonLibrary={() => openButtonLibrary(null)}
-                              onOpenFormLibrary={() => openFormLibrary(null)}
-                              onOpenCountdownLibrary={() => openCountdownLibrary(null)}
+                              onOpenMediaLibrary={() => {
+                                pickerInsertPosRef.current =
+                                  insertPosFromTarget(insertTarget, specRef.current.blocks) ?? null;
+                                setMediaOpen(true);
+                              }}
+                              onOpenSectionLibrary={(pos) =>
+                                openSectionLibrary(pos ?? resolveActiveSectionInsertPos())
+                              }
+                              onOpenButtonLibrary={() => {
+                                const pos = insertPosFromTarget(
+                                  insertTarget,
+                                  specRef.current.blocks,
+                                );
+                                openButtonLibrary(pos ?? null);
+                              }}
+                              onOpenFormLibrary={() => {
+                                const pos = insertPosFromTarget(
+                                  insertTarget,
+                                  specRef.current.blocks,
+                                );
+                                openFormLibrary(pos ?? null);
+                              }}
+                              onOpenCountdownLibrary={() => {
+                                const pos = insertPosFromTarget(
+                                  insertTarget,
+                                  specRef.current.blocks,
+                                );
+                                openCountdownLibrary(pos ?? null);
+                              }}
                               onInsertTitlePreset={(preset) => {
-                                const pos = pickerInsertPosRef.current ?? undefined;
+                                const pos =
+                                  pickerInsertPosRef.current ??
+                                  insertPosFromTarget(insertTarget, specRef.current.blocks);
                                 pickerInsertPosRef.current = null;
                                 setElementLibraryError('');
-                                insertTitlePreset(preset, pos);
+                                if (pos) {
+                                  if (consumeDropChoice(pos, () => insertTitlePreset(preset, pos)))
+                                    setInsertTarget(null);
+                                  return;
+                                }
+                                insertTitlePreset(preset, undefined);
                               }}
                               onInsertParagraphPreset={(preset) => {
-                                const pos = pickerInsertPosRef.current ?? undefined;
+                                const pos =
+                                  pickerInsertPosRef.current ??
+                                  insertPosFromTarget(insertTarget, specRef.current.blocks);
                                 pickerInsertPosRef.current = null;
                                 setElementLibraryError('');
-                                insertParagraphPreset(preset, pos);
+                                if (pos) {
+                                  if (
+                                    consumeDropChoice(pos, () => insertParagraphPreset(preset, pos))
+                                  )
+                                    setInsertTarget(null);
+                                  return;
+                                }
+                                insertParagraphPreset(preset, undefined);
                               }}
                               onInsertListPreset={(preset) => {
-                                const pos = pickerInsertPosRef.current ?? undefined;
+                                const pos =
+                                  pickerInsertPosRef.current ??
+                                  insertPosFromTarget(insertTarget, specRef.current.blocks);
                                 pickerInsertPosRef.current = null;
                                 setElementLibraryError('');
-                                insertListPreset(preset, pos);
+                                if (pos) {
+                                  if (consumeDropChoice(pos, () => insertListPreset(preset, pos)))
+                                    setInsertTarget(null);
+                                  return;
+                                }
+                                insertListPreset(preset, undefined);
                               }}
                               onInsertButtonPreset={(preset) => {
-                                const pos = pickerInsertPosRef.current ?? undefined;
+                                const pos =
+                                  pickerInsertPosRef.current ??
+                                  insertPosFromTarget(insertTarget, specRef.current.blocks);
                                 pickerInsertPosRef.current = null;
                                 setElementLibraryError('');
-                                insertButtonPreset(preset, pos);
+                                if (pos) {
+                                  if (consumeDropChoice(pos, () => insertButtonPreset(preset, pos)))
+                                    setInsertTarget(null);
+                                  return;
+                                }
+                                insertButtonPreset(preset, undefined);
                               }}
                               onInsertButtonGroupPreset={(preset) => {
-                                const pos = pickerInsertPosRef.current ?? undefined;
+                                const pos =
+                                  pickerInsertPosRef.current ??
+                                  insertPosFromTarget(insertTarget, specRef.current.blocks);
                                 pickerInsertPosRef.current = null;
                                 setElementLibraryError('');
-                                insertButtonGroupPreset(preset, pos);
+                                if (pos) {
+                                  if (
+                                    consumeDropChoice(pos, () =>
+                                      insertButtonGroupPreset(preset, pos),
+                                    )
+                                  )
+                                    setInsertTarget(null);
+                                  return;
+                                }
+                                insertButtonGroupPreset(preset, undefined);
                               }}
                               onInsertBoxPreset={(preset) => {
-                                const pos = pickerInsertPosRef.current ?? undefined;
+                                const pos =
+                                  pickerInsertPosRef.current ??
+                                  insertPosFromTarget(insertTarget, specRef.current.blocks);
                                 pickerInsertPosRef.current = null;
                                 setElementLibraryError('');
-                                insertBoxPreset(preset, pos);
+                                if (pos) {
+                                  if (consumeDropChoice(pos, () => insertBoxPreset(preset, pos)))
+                                    setInsertTarget(null);
+                                  return;
+                                }
+                                insertBoxPreset(preset, undefined);
                               }}
                               onInsertFormPreset={(preset) => {
-                                const pos = pickerInsertPosRef.current ?? undefined;
+                                const pos =
+                                  pickerInsertPosRef.current ??
+                                  insertPosFromTarget(insertTarget, specRef.current.blocks);
                                 pickerInsertPosRef.current = null;
                                 setElementLibraryError('');
-                                insertFormPreset(preset, pos);
+                                if (pos) {
+                                  if (consumeDropChoice(pos, () => insertFormPreset(preset, pos)))
+                                    setInsertTarget(null);
+                                  return;
+                                }
+                                insertFormPreset(preset, undefined);
                               }}
                               blocks={spec.blocks}
                               selectedBlockId={selectedId}
-                              onSelectBlock={(id) => {
+                              selectedElementKey={primarySelectedId}
+                              htmlSectionBlockIds={
+                                new Set((spec.meta?.htmlSections || []).map((s) => s.blockId))
+                              }
+                              onSelectBlock={(id, openInspector) => {
+                                setRowSelection(null);
                                 selectCanvas(
                                   { blockId: id, element: 'section' },
-                                  { keepAddPanel: true },
+                                  openInspector ? undefined : { keepAddPanel: true },
                                 );
+                                if (openInspector) setInspectorRailSurface('element');
                               }}
+                              onSelectNativeElement={(target, openInspector) => {
+                                setRowSelection(null);
+                                selectCanvas(
+                                  target,
+                                  openInspector ? undefined : { keepAddPanel: true },
+                                );
+                                if (openInspector) setInspectorRailSurface('element');
+                              }}
+                              onOpenSectionSettings={(sectionId) => {
+                                setRowSelection(null);
+                                selectCanvas({ blockId: sectionId, element: 'section' });
+                                setInspectorRailSurface('element');
+                              }}
+                              onSelectRow={(sectionId, rowId, openInspector) => {
+                                setRowSelection({ sectionId, rowId });
+                                selectCanvas(
+                                  { blockId: sectionId, element: 'section', rowId },
+                                  openInspector ? undefined : { keepAddPanel: true },
+                                );
+                                if (openInspector) setInspectorRailSurface('element');
+                              }}
+                              onSelectColumn={(sectionId, rowId, colId, openInspector) => {
+                                setRowSelection({ sectionId, rowId, colId });
+                                selectCanvas(
+                                  { blockId: sectionId, element: 'section', rowId, colId },
+                                  openInspector ? undefined : { keepAddPanel: true },
+                                );
+                                if (openInspector) setInspectorRailSurface('element');
+                              }}
+                              onAppendRow={(sectionId, presetId, opts) =>
+                                appendRowToSection(
+                                  sectionId,
+                                  presetId,
+                                  opts?.afterRowId,
+                                  opts?.parentColId,
+                                )
+                              }
+                              onAddColumnToRow={(secId, rId) => handleAddColumnToRow(secId, rId)}
+                              onDeleteColumn={handleDeleteColumn}
+                              onPreviewApplyRowPreset={(sectionId, rowId, presetId) =>
+                                previewReduceRowPreset(
+                                  specRef.current.blocks,
+                                  sectionId,
+                                  rowId,
+                                  presetId,
+                                )
+                              }
+                              onApplyRowPreset={(sectionId, rowId, presetId, confirmReduce) =>
+                                applyRowPreset(sectionId, rowId, presetId, confirmReduce)
+                              }
+                              onDuplicateRow={handleDuplicateRow}
+                              onDeleteRow={handleDeleteRow}
+                              onCopyStyle={(id) => copyStyleToClipboard(id)}
+                              onPasteStyle={(id) => pasteStyleFromClipboard(id)}
+                              canPasteStyle={Boolean(styleClipboardRef.current)}
+                              onSaveBlockToLibrary={(id) =>
+                                saveTargetToSavedLibrary({ blockId: id, element: 'section' })
+                              }
+                              onToggleBlockHidden={(id) => {
+                                const b = specRef.current.blocks.find((row) => row.id === id);
+                                if (b) updateBlock(id, { hidden: !(b.hidden === true) });
+                              }}
+                              onToggleBlockViewportHidden={(id, vp) => {
+                                const b = specRef.current.blocks.find((row) => row.id === id);
+                                if (!b) return;
+                                const nextHidden = !isViewportHidden(b, vp);
+                                updateBlock(id, patchResponsiveViewportDisplay(b, vp, nextHidden));
+                              }}
+                              onToggleBlockLocked={(id) => {
+                                const b = specRef.current.blocks.find((row) => row.id === id);
+                                if (b) updateBlock(id, { locked: !(b.locked === true) });
+                              }}
+                              onToggleRowHidden={(secId, rId) =>
+                                updateRowConfig(secId, rId, (prev) => ({
+                                  ...prev,
+                                  hidden: !(prev.hidden === true),
+                                }))
+                              }
+                              onToggleRowViewportHidden={(secId, rId, vp) =>
+                                updateRowConfig(secId, rId, (prev) => {
+                                  if (vp === 'desktop') {
+                                    return {
+                                      ...prev,
+                                      hiddenDesktop: !(prev.hiddenDesktop ?? prev.hidden === true),
+                                    };
+                                  }
+                                  const curHidden =
+                                    prev.responsive?.[vp]?.hidden ?? prev.hidden === true;
+                                  return {
+                                    ...prev,
+                                    responsive: {
+                                      ...(prev.responsive || {}),
+                                      [vp]: {
+                                        ...(prev.responsive?.[vp] || {}),
+                                        hidden: !curHidden,
+                                      },
+                                    },
+                                  };
+                                })
+                              }
+                              onToggleRowLocked={(secId, rId) =>
+                                updateRowConfig(secId, rId, (prev) => ({
+                                  ...prev,
+                                  locked: !(prev.locked === true),
+                                }))
+                              }
+                              onToggleColHidden={(secId, rId, cId) =>
+                                updateColumnConfig(secId, rId, cId, (prev) => ({
+                                  ...prev,
+                                  hidden: !(prev.hidden === true),
+                                }))
+                              }
+                              onToggleColViewportHidden={(secId, rId, cId, vp) =>
+                                updateColumnConfig(secId, rId, cId, (prev) => {
+                                  if (vp === 'mobile') {
+                                    return {
+                                      ...prev,
+                                      hiddenMobile: !(prev.hiddenMobile ?? prev.hidden === true),
+                                    };
+                                  }
+                                  if (vp === 'tablet') {
+                                    return {
+                                      ...prev,
+                                      hiddenTablet: !(prev.hiddenTablet ?? prev.hidden === true),
+                                    };
+                                  }
+                                  return {
+                                    ...prev,
+                                    hiddenDesktop: !(prev.hiddenDesktop ?? prev.hidden === true),
+                                  };
+                                })
+                              }
+                              onToggleColLocked={(secId, rId, cId) =>
+                                updateColumnConfig(secId, rId, cId, (prev) => ({
+                                  ...prev,
+                                  locked: !(prev.locked === true),
+                                }))
+                              }
+                              onRenameBlock={(id, layerName) => updateBlock(id, { layerName })}
+                              onRenameRow={(secId, rId, label) =>
+                                updateRowConfig(secId, rId, (prev) => ({ ...prev, label }))
+                              }
+                              onRenameCol={(secId, rId, cId, label) =>
+                                updateColumnConfig(secId, rId, cId, (prev) => ({
+                                  ...prev,
+                                  label,
+                                }))
+                              }
+                              onMoveElementToTarget={handleMoveElementToTarget}
                               onReorderBlocks={(fromIndex, toIndex) => {
                                 // Indices belong to the rendered list; resolve its stable IDs,
                                 // then let the shared handler reorder the latest live draft.
@@ -8030,6 +10057,107 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                               onRemoveBlock={removeBlock}
                             />
                           ) : null}
+
+                          {limitNewRowOffer ? (
+                            <div
+                              data-lp-limit-new-row-offer="1"
+                              className="space-y-1.5 rounded border border-amber-400/50 bg-amber-500/15 p-2 text-xs text-amber-100"
+                            >
+                              <div>{limitNewRowOffer.message}</div>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  data-lp-limit-create-row-btn="1"
+                                  onClick={() => {
+                                    const offer = limitNewRowOffer;
+                                    setLimitNewRowOffer(null);
+                                    appendRowToSection(offer.sectionId, 'two-col', offer.rowId);
+                                  }}
+                                  className="rounded bg-amber-500 px-2 py-1 text-[11px] font-semibold text-slate-950 hover:bg-amber-400"
+                                >
+                                  + Tạo Row mới
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setLimitNewRowOffer(null)}
+                                  className="text-[11px] text-white/70 hover:underline"
+                                >
+                                  Đóng
+                                </button>
+                              </div>
+                            </div>
+                          ) : null}
+
+                          {rowSelection &&
+                          inspectorRailSurface !== 'page-theme' &&
+                          inspectorRailSurface !== 'add-components' &&
+                          (useInspectorRail || inspectorTab !== 'add')
+                            ? (() => {
+                                const host = spec.blocks.find(
+                                  (b) => b.id === rowSelection.sectionId && !b.sectionPlacement,
+                                );
+                                const activeRow = host
+                                  ? readSectionLpRows(host).find((r) => r.id === rowSelection.rowId)
+                                  : undefined;
+                                if (!host || !activeRow) return null;
+                                const colIdx = rowSelection.colId
+                                  ? activeRow.columns.findIndex((c) => c.id === rowSelection.colId)
+                                  : -1;
+                                const activeCol = colIdx >= 0 ? activeRow.columns[colIdx] : null;
+                                return (
+                                  <LandingPageRowColInspector
+                                    hostBlock={host}
+                                    row={activeRow}
+                                    column={activeCol}
+                                    colIndex={colIdx >= 0 ? colIdx : 0}
+                                    viewport={viewport}
+                                    isRowLayoutDisabled={runtimeRowLayoutDisabled}
+                                    blocksById={new Map(spec.blocks.map((b) => [b.id, b]))}
+                                    onSelectSection={(secId) => {
+                                      setRowSelection(null);
+                                      selectCanvas({ blockId: secId, element: 'section' });
+                                    }}
+                                    onSelectRow={(secId, rId) => {
+                                      setRowSelection({ sectionId: secId, rowId: rId });
+                                    }}
+                                    onSelectColumn={(secId, rId, cId) => {
+                                      setRowSelection({
+                                        sectionId: secId,
+                                        rowId: rId,
+                                        colId: cId,
+                                      });
+                                    }}
+                                    onSubdivideColumn={(target) =>
+                                      openContextualElementPicker(target, 'row-presets')
+                                    }
+                                    onUpdateRow={updateRowConfig}
+                                    onUpdateColumn={updateColumnConfig}
+                                    onSetColumnSpan={handleSetColumnSpan}
+                                    onPreviewPreset={(secId, rId, presetId) =>
+                                      previewReduceRowPreset(
+                                        specRef.current.blocks,
+                                        secId,
+                                        rId,
+                                        presetId,
+                                      )
+                                    }
+                                    onApplyPreset={(secId, rId, presetId, confirmReduce) =>
+                                      applyRowPreset(secId, rId, presetId, confirmReduce)
+                                    }
+                                    onAddColumn={(secId, rId) => handleAddColumnToRow(secId, rId)}
+                                    onCreateRowAfter={(secId, afterRowId, presetId) =>
+                                      appendRowToSection(secId, presetId, afterRowId)
+                                    }
+                                    onDuplicateRow={handleDuplicateRow}
+                                    onDeleteRow={handleDeleteRow}
+                                    onDeleteColumn={handleDeleteColumn}
+                                    onRequestAddElement={(target) =>
+                                      openContextualElementPicker(target)
+                                    }
+                                  />
+                                );
+                              })()
+                            : null}
 
                           {inspectorRailSurface === 'page-theme' ? (
                             <LandingPageInspectorGlobalDesign
@@ -8090,7 +10218,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                             />
                           ) : null}
 
-                          {!htmlInspectorActive &&
+                          {!rowSelection &&
+                          !htmlInspectorActive &&
                           selected &&
                           inspectorRailSurface !== 'page-theme' &&
                           inspectorRailSurface !== 'add-components' &&
@@ -8098,7 +10227,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                             ? motionPanel()
                             : null}
 
-                          {!htmlInspectorActive &&
+                          {!rowSelection &&
+                          !htmlInspectorActive &&
                           isButtonInspector &&
                           selected &&
                           (!useInspectorRail ||
@@ -8199,7 +10329,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                             />
                           ) : null}
 
-                          {!htmlInspectorActive &&
+                          {!rowSelection &&
+                          !htmlInspectorActive &&
                           isIconInspector &&
                           selected &&
                           (!useInspectorRail ||
@@ -8224,7 +10355,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                             />
                           ) : null}
 
-                          {!htmlInspectorActive &&
+                          {!rowSelection &&
+                          !htmlInspectorActive &&
                           !isButtonInspector &&
                           !isIconInspector &&
                           (!useInspectorRail ||
@@ -8281,187 +10413,6 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                             ) : null}
                                           </div>
                                         ) : null}
-
-                                        <LandingPageInspectorElementActions
-                                          hideVisibilityControls={useInspectorRail}
-                                          contextKind={ctx.kind}
-                                          sectionLocked={isSectionLocked(selected.id)}
-                                          allowSectionReorder={
-                                            ctx.kind === 'section' ||
-                                            ctx.kind === 'form' ||
-                                            ctx.kind === 'video' ||
-                                            ctx.kind === 'countdown'
-                                          }
-                                          canReplaceImage={(() => {
-                                            const b = selected;
-                                            if ('imageUrl' in b) return true;
-                                            if (
-                                              b.type === 'Gallery' ||
-                                              b.type === 'Product' ||
-                                              b.type === 'Hero'
-                                            )
-                                              return true;
-                                            if (
-                                              b.type === 'CTA' &&
-                                              isLandingPageBoxStyle(
-                                                b.style as Record<string, unknown> | undefined,
-                                              )
-                                            ) {
-                                              return true;
-                                            }
-                                            return false;
-                                          })()}
-                                          isTextHidden={(() => {
-                                            const field = inspectorTextFieldKey(
-                                              selectedElement,
-                                              primaryTarget?.field,
-                                            );
-                                            if (selected.type === 'Header' && field === 'body')
-                                              return false;
-                                            if (!field) return false;
-                                            const key = elementStyleKey(selected.id, field);
-                                            return Boolean(
-                                              (
-                                                spec.meta as
-                                                  | { elementHidden?: Record<string, boolean> }
-                                                  | undefined
-                                              )?.elementHidden?.[key],
-                                            );
-                                          })()}
-                                          isTextLocked={(() => {
-                                            const field = inspectorTextFieldKey(
-                                              selectedElement,
-                                              primaryTarget?.field,
-                                            );
-                                            if (!field) return false;
-                                            if (isSectionLocked(selected.id)) return true;
-                                            const key = elementStyleKey(selected.id, field);
-                                            return Boolean(
-                                              (
-                                                spec.meta as
-                                                  | { elementLocked?: Record<string, boolean> }
-                                                  | undefined
-                                              )?.elementLocked?.[key],
-                                            );
-                                          })()}
-                                          onMoveUp={() =>
-                                            canvasActionRef.current.moveBlock(selected.id, 'up')
-                                          }
-                                          onMoveDown={() =>
-                                            canvasActionRef.current.moveBlock(selected.id, 'down')
-                                          }
-                                          onDuplicate={() => {
-                                            const field = inspectorTextFieldKey(
-                                              selectedElement,
-                                              primaryTarget?.field,
-                                            );
-                                            const itemM =
-                                              field &&
-                                              /^(?:itemTitle|itemDesc|itemQuestion|itemAnswer|itemQuote|itemAuthor|planName|planPrice|planCta|fieldLabel):(.+)$/.exec(
-                                                field,
-                                              );
-                                            if (itemM?.[1]) {
-                                              canvasActionRef.current.dupItem(
-                                                selected.id,
-                                                itemM[1],
-                                              );
-                                              return;
-                                            }
-                                            const el = selectedElement;
-                                            const prefer =
-                                              el === 'headline' ||
-                                              el === 'subheadline' ||
-                                              el === 'body' ||
-                                              el === 'cta' ||
-                                              (typeof el === 'string' && el.startsWith('item:'))
-                                                ? el
-                                                : undefined;
-                                            canvasActionRef.current.dupBlock(selected.id, prefer);
-                                          }}
-                                          onDelete={() =>
-                                            canvasActionRef.current.removeBlock(selected.id)
-                                          }
-                                          onAi={
-                                            ctx.kind === 'section' || ctx.kind === 'form'
-                                              ? () =>
-                                                  canvasActionRef.current.focusInspectorAi(
-                                                    selected.id,
-                                                  )
-                                              : undefined
-                                          }
-                                          onReplaceImage={() =>
-                                            canvasActionRef.current.triggerReplaceImage(selected.id)
-                                          }
-                                          onCopy={() =>
-                                            canvasActionRef.current.copyBlockToClipboard(
-                                              selected.id,
-                                            )
-                                          }
-                                          onCopyStyle={() =>
-                                            canvasActionRef.current.copyStyleToClipboard(
-                                              selected.id,
-                                            )
-                                          }
-                                          onSaveAsset={() => {
-                                            const field = inspectorTextFieldKey(
-                                              selectedElement,
-                                              primaryTarget?.field,
-                                            );
-                                            if (field)
-                                              canvasActionRef.current.saveTextAsset(
-                                                selected.id,
-                                                field,
-                                              );
-                                          }}
-                                          onSyncFromMobile={() => {
-                                            const field = inspectorTextFieldKey(
-                                              selectedElement,
-                                              primaryTarget?.field,
-                                            );
-                                            if (field)
-                                              canvasActionRef.current.syncDesignFromMobile(
-                                                selected.id,
-                                                field,
-                                              );
-                                          }}
-                                          onToggleHidden={() => {
-                                            const field = inspectorTextFieldKey(
-                                              selectedElement,
-                                              primaryTarget?.field,
-                                            );
-                                            if (field)
-                                              canvasActionRef.current.toggleElementHidden(
-                                                selected.id,
-                                                field,
-                                              );
-                                          }}
-                                          onToggleLock={() => {
-                                            const field = inspectorTextFieldKey(
-                                              selectedElement,
-                                              primaryTarget?.field,
-                                            );
-                                            if (field)
-                                              canvasActionRef.current.toggleElementLock(
-                                                selected.id,
-                                                field,
-                                              );
-                                          }}
-                                          onAiPrompt={() => {
-                                            const field = inspectorTextFieldKey(
-                                              selectedElement,
-                                              primaryTarget?.field,
-                                            );
-                                            if (!field) return;
-                                            const rect =
-                                              inspectorPanelRef.current?.getBoundingClientRect() ??
-                                              new DOMRect(0, 0, 320, 48);
-                                            canvasActionRef.current.openTextAiPrompt(
-                                              selected.id,
-                                              field,
-                                              rect,
-                                            );
-                                          }}
-                                        />
 
                                         {ctx.kind === 'card' &&
                                         typeof selectedElement === 'string' &&
@@ -8805,6 +10756,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                           <LandingPageImageField
                                             pageId={pageId}
                                             label="Đổi ảnh"
+                                            defaultFit={
+                                              selected.sectionPlacement ? 'contain' : 'cover'
+                                            }
                                             imageUrl={
                                               (selected as { imageUrl?: string | null }).imageUrl
                                             }
@@ -8853,6 +10807,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                                 <LandingPageImageField
                                                   pageId={pageId}
                                                   label="Đổi ảnh"
+                                                  defaultFit={
+                                                    selected.sectionPlacement ? 'contain' : 'cover'
+                                                  }
                                                   imageUrl={item.imageUrl}
                                                   imageStyle={item.imageStyle}
                                                   onChange={({ imageUrl, imageStyle }) => {
@@ -9194,7 +11151,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                             </div>
                           ) : null}
 
-                          {!htmlInspectorActive &&
+                          {!rowSelection &&
+                          !htmlInspectorActive &&
                           !isButtonInspector &&
                           !isIconInspector &&
                           (!useInspectorRail ||
@@ -9332,7 +11290,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                             />
                           ) : null}
 
-                          {!htmlInspectorActive &&
+                          {!rowSelection &&
+                          !htmlInspectorActive &&
                           !isButtonInspector &&
                           !isIconInspector &&
                           (!useInspectorRail ||

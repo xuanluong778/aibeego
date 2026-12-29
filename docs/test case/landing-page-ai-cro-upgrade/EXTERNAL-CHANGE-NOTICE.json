@@ -1,0 +1,84 @@
+{
+  "revision": 2,
+  "recordedAt": "2026-12-27T07:13:11.971Z",
+  "userConfirmation": "User stopped the other coding task before recovery. Preserve all Content Marketing edits.",
+  "externalFiles": [
+    {
+      "file": "apps/api/src/content-marketing/content-marketing.controller.ts",
+      "before": "442766038439d576735f0a5df1a833ba187b17fe5e7a06335625656d914d5b9c",
+      "after": "68e7cf9cb481865afdb57e41df9335921e8485018c084926dc25be0f65fb9936",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/content-marketing.service.ts",
+      "before": "00165b0776c3b43bf77618abf1675534c61ff442e52f5ba5ad9315fc14aca1c6",
+      "after": "3a645ffadffa0a211527a359fe7cbeee6702cccbe65a97e8e5834cd18fbbee92",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/dto/content-marketing.dto.ts",
+      "before": "a19341c77c1c82d50983b4447bc57b87d6ecb1d4b3a5080f7c52f07d9d015788",
+      "after": "a18ba3170d9a6d88714b090d45290a29e12a9012466012c5d75397ce8511e6ba",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-analyze.logic.ts",
+      "before": "61b0a2ced4f79a0be9b9eb54b0d9c690a9aea0ade4d9124ca0eec49cee317851",
+      "after": "a35b3d4d78e9e7249852472bace828ebf9d7182fc3ead3edbacafbe1c2cee0bd",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-article-extractor.util.ts",
+      "after": "bff5cc9487e18051881a96be3374a35b125172ca4e8411203f7069b56f18bdb2",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/api/src/content-marketing/opinion-generate.logic.ts",
+      "before": "66483a7ec17fd0511fc74bc50a581eed0e8b4fdb54a54787dbb93da2079ccdce",
+      "after": "2aba33872ae751fbe6e7b0e7db64b36223b05f5a42142a58d7e3803d3ade7602",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/personal-opinion-form.tsx",
+      "before": "23c2d201e64c97db4fe8e4c23424a308895f475b7c3e9a0c8b314217602b56f5",
+      "after": "9ebcae29db0b6370ff7e497dc8b14a9fdafd0bd4a5027fd3a8aec04e5c13e069",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+      "before": "630086bbe298f8fc51df63e074c5915bb5fdb724b1389214d4ceac2af4f72253",
+      "after": "1a26688979c07ae172d78a22d29c67904bc8181e279800c3f0cf45801d6e9437",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/hooks/use-content-marketing.ts",
+      "before": "9722f54e84b5adbd71a9911b6c04f0b703be846deb63e06b4a2d95fccb6a1f45",
+      "after": "0fff8be3f75703ed8ef984ece4bc976429a3fdfca074c27ab07b50cd516f9ee0",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/lib/content-marketing-form.ts",
+      "before": "b964eced79330672ca1c4a3b97eadc0ab648889f4a818ea70428a91ea7919f69",
+      "after": "08933424b1609d6f4add89ab687aada2da3f130a07656fea4710f9dd05060b36",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    },
+    {
+      "file": "apps/web/src/types/content-marketing.ts",
+      "before": "e5009103a676ff3333ec995637053c6ab4b43ed5e788f44a517e2e9ba4db58d3",
+      "after": "660c9d26a7af2b2c17189ff5bc5ddac3bb748adb668e2272f03dcc2ed5348341",
+      "reason": "Concurrent Content Marketing work, preserved without edits by this task."
+    }
+  ],
+  "authorizedRendererChangeAfterOriginalRun": [
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+      "before": "a44bddc6bc1e0cfbb6b061868cf5a5366eb4fac27270370ce21747fd3d0f6d28",
+      "after": "a70ac639d6f3e8e0eab973bd51013153a997a98d1cb43cee1c8eb4b2b3c646ac",
+      "reason": "Authorized Landing Page display edit after original run finished."
+    }
+  ],
+  "originalNotice": "EXTERNAL-CHANGE-NOTICE.initial.json",
+  "exactRecoveryProof": "tmp/test-lab/75c94ed92118/documented-source-drift.json",
+  "originalRunStillFailed": true,
+  "sourceNotRestored": true
+}

@@ -1,7 +1,14 @@
 import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { creditCallContext, type CreditCallContext } from '@marketingspa/database';
-import { aiCreditUnits } from '@marketingspa/shared';
+import {
+  aiCreditUnits,
+  resolveAiOpenAiOnlyEndpoint,
+  resolveAiTextEndpoint,
+  resolveAiTextModel,
+  type AiTextProvider,
+  type ResolvedAiEndpoint,
+} from '@marketingspa/shared';
 import { randomUUID } from 'node:crypto';
 import { CreditService } from '../credit/credit.service';
 
@@ -52,6 +59,7 @@ export type OpenAiChatWithToolsResult = {
 
 export interface OpenAiStatus {
   configured: boolean;
+  provider?: AiTextProvider;
   model: string;
   baseUrl: string;
   ok: boolean;
@@ -179,20 +187,35 @@ export class OpenAiService {
     }
   }
 
+  private getTextEndpoint(): ResolvedAiEndpoint | null {
+    return resolveAiTextEndpoint(this.config);
+  }
+
+  private getOpenAiOnlyEndpoint(): ResolvedAiEndpoint | null {
+    return resolveAiOpenAiOnlyEndpoint(this.config);
+  }
+
   isConfigured(): boolean {
-    return !!this.getApiKey();
+    return !!this.getTextEndpoint();
+  }
+
+  getProvider(): AiTextProvider | undefined {
+    return this.getTextEndpoint()?.provider;
   }
 
   getApiKey(): string | undefined {
-    const key = this.config.get<string>('OPENAI_API_KEY')?.trim();
-    return key || undefined;
+    return this.getTextEndpoint()?.apiKey;
   }
 
   getDefaultModel(): string {
+    const endpoint = this.getTextEndpoint();
+    if (endpoint) return endpoint.defaultModel;
     return this.config.get<string>('OPENAI_MODEL')?.trim() || 'gpt-4o-mini';
   }
 
   getBaseUrl(): string {
+    const endpoint = this.getTextEndpoint();
+    if (endpoint) return endpoint.baseUrl;
     return (this.config.get<string>('OPENAI_BASE_URL') || 'https://api.openai.com/v1').replace(
       /\/$/,
       '',
@@ -200,24 +223,25 @@ export class OpenAiService {
   }
 
   async chatCompletion(params: OpenAiChatParams): Promise<string> {
-    const apiKey = this.getApiKey();
-    if (!apiKey) {
-      throw new Error('OPENAI_API_KEY chưa được cấu hình');
+    const endpoint = this.getTextEndpoint();
+    if (!endpoint) {
+      throw new Error('DEEPSEEK_API_KEY / OPENAI_API_KEY chưa được cấu hình');
     }
 
+    const model = resolveAiTextModel(endpoint, params.model);
     const timeoutMs = params.timeoutMs ?? 20_000;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
-      const res = await this.meteredFetch(`${this.getBaseUrl()}/chat/completions`, {
+      const res = await this.meteredFetch(`${endpoint.baseUrl}/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${endpoint.apiKey}`,
         },
         body: JSON.stringify({
-          model: params.model || this.getDefaultModel(),
+          model,
           messages: params.messages,
           max_tokens: params.maxTokens ?? 500,
           temperature: params.temperature ?? 0.4,
@@ -235,13 +259,13 @@ export class OpenAiService {
           detail = await res.text().catch(() => '');
         }
         if (controller.signal.aborted) throw new Error('OPENAI_BODY_ABORTED');
-        throw new Error(`OpenAI ${res.status}${detail ? `: ${detail}` : ''}`);
+        throw new Error(`${endpoint.label} ${res.status}${detail ? `: ${detail}` : ''}`);
       }
       const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
       return (data.choices?.[0]?.message?.content ?? '').trim();
     } catch (err) {
       if (controller.signal.aborted || (err as Error).name === 'AbortError') {
-        throw new Error(`OpenAI timeout after ${timeoutMs}ms`);
+        throw new Error(`${endpoint.label} timeout after ${timeoutMs}ms`);
       }
       throw err;
     } finally {
@@ -252,17 +276,18 @@ export class OpenAiService {
   async chatCompletionWithTools(
     params: OpenAiChatWithToolsParams,
   ): Promise<OpenAiChatWithToolsResult> {
-    const apiKey = this.getApiKey();
-    if (!apiKey) {
-      throw new Error('OPENAI_API_KEY chưa được cấu hình');
+    const endpoint = this.getTextEndpoint();
+    if (!endpoint) {
+      throw new Error('DEEPSEEK_API_KEY / OPENAI_API_KEY chưa được cấu hình');
     }
 
+    const model = resolveAiTextModel(endpoint, params.model);
     const timeoutMs = params.timeoutMs ?? 20_000;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     const body: Record<string, unknown> = {
-      model: params.model || this.getDefaultModel(),
+      model,
       messages: params.messages,
       max_tokens: params.maxTokens ?? 500,
       temperature: params.temperature ?? 0.4,
@@ -277,11 +302,11 @@ export class OpenAiService {
 
     let res: Response;
     try {
-      res = await this.meteredFetch(`${this.getBaseUrl()}/chat/completions`, {
+      res = await this.meteredFetch(`${endpoint.baseUrl}/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${endpoint.apiKey}`,
         },
         body: JSON.stringify(body),
         signal: controller.signal,
@@ -289,7 +314,7 @@ export class OpenAiService {
     } catch (err) {
       clearTimeout(timer);
       if ((err as Error).name === 'AbortError') {
-        throw new Error(`OpenAI timeout after ${timeoutMs}ms`);
+        throw new Error(`${endpoint.label} timeout after ${timeoutMs}ms`);
       }
       throw err;
     }
@@ -303,7 +328,7 @@ export class OpenAiService {
       } catch {
         detail = await res.text().catch(() => '');
       }
-      throw new Error(`OpenAI ${res.status}${detail ? `: ${detail}` : ''}`);
+      throw new Error(`${endpoint.label} ${res.status}${detail ? `: ${detail}` : ''}`);
     }
 
     const data = (await res.json()) as {
@@ -341,21 +366,23 @@ export class OpenAiService {
           >;
     }>;
   }): Promise<string> {
-    const apiKey = this.getApiKey();
-    if (!apiKey) {
-      throw new Error('OPENAI_API_KEY chưa được cấu hình');
+    const endpoint = this.getOpenAiOnlyEndpoint();
+    if (!endpoint) {
+      throw new Error(
+        'OPENAI_API_KEY chưa được cấu hình cho phân tích hình ảnh (DeepSeek hiện chỉ hỗ trợ văn bản)',
+      );
     }
 
     const res = await this.meteredFetch(
-      `${this.getBaseUrl()}/chat/completions`,
+      `${endpoint.baseUrl}/chat/completions`,
       {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: `Bearer ${endpoint.apiKey}`,
         },
         body: JSON.stringify({
-          model: params.model || this.getDefaultModel(),
+          model: resolveAiTextModel(endpoint, params.model),
           messages: params.messages,
           max_tokens: params.maxTokens ?? 800,
           temperature: params.temperature ?? 0.2,
@@ -387,9 +414,9 @@ export class OpenAiService {
     language?: string;
     model?: string;
   }): Promise<{ text: string; language?: string }> {
-    const apiKey = this.getApiKey();
-    if (!apiKey) {
-      throw new Error('OPENAI_API_KEY chưa được cấu hình');
+    const endpoint = this.getOpenAiOnlyEndpoint();
+    if (!endpoint) {
+      throw new Error('OPENAI_API_KEY chưa được cấu hình cho phiên âm audio');
     }
 
     const model =
@@ -408,13 +435,13 @@ export class OpenAiService {
       form.append('language', lang);
     }
 
-    // API audio has no production callers; the worker meters known-duration chunks.
-    // Require an explicit paid scope instead of silently billing an unknown duration.
-    if (!creditCallContext.getStore()?.prepaid)
+    // API audio requires either an explicit prepaid scope or Content Studio flat/editor context.
+    const creditCtx = creditCallContext.getStore();
+    if (!creditCtx?.prepaid && !creditCtx?.contentEditorFree)
       throw new BadRequestException('Phiên âm cần tác vụ có thời lượng để tính credit');
-    const res = await fetch(`${this.getBaseUrl()}/audio/transcriptions`, {
+    const res = await fetch(`${endpoint.baseUrl}/audio/transcriptions`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}` },
+      headers: { Authorization: `Bearer ${endpoint.apiKey}` },
       body: form,
     });
 
@@ -437,15 +464,17 @@ export class OpenAiService {
   }
 
   async getStatus(testConnection = false): Promise<OpenAiStatus> {
+    const endpoint = this.getTextEndpoint();
     const base: OpenAiStatus = {
-      configured: this.isConfigured(),
+      configured: Boolean(endpoint),
+      provider: endpoint?.provider,
       model: this.getDefaultModel(),
       baseUrl: this.getBaseUrl(),
       ok: false,
     };
 
-    if (!base.configured) {
-      return { ...base, error: 'OPENAI_API_KEY chưa được cấu hình trong .env' };
+    if (!base.configured || !endpoint) {
+      return { ...base, error: 'DEEPSEEK_API_KEY / OPENAI_API_KEY chưa được cấu hình trong .env' };
     }
 
     if (!testConnection) {
@@ -463,7 +492,7 @@ export class OpenAiService {
       return {
         ...base,
         ok: false,
-        error: err instanceof Error ? err.message : 'Không kết nối được OpenAI',
+        error: err instanceof Error ? err.message : `Không kết nối được ${endpoint.label}`,
       };
     }
   }

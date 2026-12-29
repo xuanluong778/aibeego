@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-24T10:45:42.9027141Z",
+  "sources": [
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+      "sha256": "BCE45A7C5B49D96F72C53C79E9BA49A2FEAACD76AAA7347A0206C4F950AA0B24"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+      "sha256": "4C553D9050F044A3B4A511B575A7A2D883D0779CB74BA024E19B4D89C320C376"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-html-isolate.ts",
+      "sha256": "383DEA3528DDB1127E30FBAD2ACBCB009597D441D50D546FDC6A751238B386CF"
+    }
+  ],
+  "status": "BEFORE_EXECUTION",
+  "adapterSha256": "15FF7F6889717DF9E2F971644FA3BFE793B776ABC2A46A8BD1BA37D0916BC267",
+  "expected": "O-R: Desktop24/Tablet20/Mobile16; 1023/1024 and 767/768; gap0,padding0 retained; preview/public parity; isolated HTML40/20; shell1279/1280 does not mutate device"
+}

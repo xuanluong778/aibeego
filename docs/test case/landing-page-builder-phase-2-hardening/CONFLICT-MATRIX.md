@@ -1,0 +1,66 @@
+# Ma trận xung đột — Builder hiện có
+
+Trạng thái: thiết kế, chưa thực thi. Bảng này mô tả thứ tự sự kiện và các case cần ghép để tái hiện; không phải36 kết quả PASS. Không thêm tính năng mới.
+
+## 1. Các tình huống có timing cụ thể
+
+| Mã | Xung đột | Thứ tự/input | Invariant/expected | Case |
+| --- | --- | --- | --- | --- |
+| C01 | C01 Inline-edit đối đầu drag-armed | Pointerdown vào text để đặt caret, di3px, gõIME, rồi chọn handle kéo trong lần riêng | Click/gõ không move; chỉ handle/gesture hợp lệ khởi động drag; mỗi event chain một ý định | [LPB2-S20-TC001](TEST-CASES.md#lpb2-s20-tc001) |
+| C02 | C02 Resize text đối đầu Section resize | Text nằm sát đáy Section, kéo Text s-handle40px rồi Section đáy 60 px | Mỗi gesture chỉ đổi đúng height target, không doublecommit/tăng font hoặc kéo ancestor | [LPB2-S20-TC002](TEST-CASES.md#lpb2-s20-tc002) |
+| C03 | C03 Splitter đối đầu free transform | FreeElement sát đường splitter, thử drag từng handle từ rect riêng | Splitter sửa spanpair; freehandle sửa tọađộ free; không đồng thời sửa cả2 | [LPB2-S20-TC003](TEST-CASES.md#lpb2-s20-tc003) |
+| C04 | C04 Đổi panel và scale giữa drag | Đang drag qua cA2, mở/đóng panel hoặc resizewindow làm canvasrefit rồi tiếp tục thả | Recompute tọađộ theo scale hiện tại hoặc cancel rõ; không silent drop sang Column khác | [LPB2-S20-TC004](TEST-CASES.md#lpb2-s20-tc004) |
+| C05 | C05 Drop mở picker đối đầu focus trap | Drag Text/Form từ drawer, mở picker sauDrop rồi nh ấn Escape/chọn preset | Đúng 1 picker, drawerreleasefocus đúng; không ghost click/nhiều overlay hoặc chặn canvas sauclose | [LPB2-S20-TC005](TEST-CASES.md#lpb2-s20-tc005) |
+| C06 | C06 Upload response sau khi xóa target | Bắt Replace Image upload2s, xóa ảnh đích rồi chọn ảnh khác trước response | Response cũ không thay ảnh mới/khôi phụ cảnh đã xóa; cleanup assetpending theoownership | [LPB2-S20-TC006](TEST-CASES.md#lpb2-s20-tc006) |
+| C07 | C07 Khóa tổ tiên khi group đang di chuyển | Bắt move group chứa tDeep, trước commit khóa cN1R bằng actiontest rồi pointerup | Guard trạng thái mới nhất chặn mutation ở nhánh khóa; không bypass qua group path | [LPB2-S20-TC007](TEST-CASES.md#lpb2-s20-tc007) |
+| C08 | C08 Xóa Section khi AI và autosave pending | NET2 request AI cho tA trong sA, autosave đang bay rồi Delete sA; trả response cũ | Không res ur rect sA hoặc applyAI vào phần khác; bản cuối đã ACK phản ánh Delete; refs không orphan | [LPB2-S20-TC008](TEST-CASES.md#lpb2-s20-tc008) |
+| C09 | C09 Undo khi gesture chưa kết thúc | Bắt free drag/resize/splitter, nh ấn Ctrl Z trước pointerup rồi nhả chuột | Cancel/flush theo transaction contract một cách nhất quán; latepointerup không áp lại state đã Undo | [LPB2-S20-TC009](TEST-CASES.md#lpb2-s20-tc009) |
+| C10 | C10 Redo sau xử lý conflict không đè server | Có history local, remote A11 gây conflict; tải bản mới rồi Redo/các phím cũ | Không dùng base/receipt cũ ghi đè A11; history/dirty theo load mới; mutation kế tiếp hợp lệ | [LPB2-S20-TC010](TEST-CASES.md#lpb2-s20-tc010) |
+| C11 | C11 Giảm preset khi Form picker mở | Mở Form picker từcột sắp bị loại, rồi Apply giảm Row, picker chọn mẫu cũ | Không insert vào ID đã mất; chặn/review đích lại rõ ràng; nội dung đã reparent giữ đủ | [LPB2-S20-TC011](TEST-CASES.md#lpb2-s20-tc011) |
+| C12 | C12 Bật preview khi splitter đang kéo | Bắt kéo6/6→8/4, rồi trigger preview qua luồng test trước pointerup | Preview không có gesture/handle active; state commit/cancel rõ một transaction; thoát preview không nhả muộn đè state | [LPB2-S20-TC012](TEST-CASES.md#lpb2-s20-tc012) |
+| C13 | C13 Autosave cũ gặp restore/publish tab khác | TabArestoreversion hoặc Publish ởbase mới trongkhiTabB giữ autosave cũ; trả response B muộn | Revision/lock đảm bảoB không đè nháp đã restore; public chỉ theo publish hợp lệ; lỗi/conflict rõ | [LPB2-S20-TC013](TEST-CASES.md#lpb2-s20-tc013) |
+| C14 | C14 Submit Form DOM cũ khi public vừa đổi | Mở public Form version P1, Publish P2 đổi/xóa Form rồi Submit DOMP1 trên DBtest | O-I/O-X bắt buộc: không sai tenant, không lead thành công giả. Quy tắc chấp nhận/từ chối và routeCRM cho Form version cũ cần chốt D05 trước assertion chính | [LPB2-S20-TC014](TEST-CASES.md#lpb2-s20-tc014) |
+| C15 | C15 Context menu và blur cùng text mới | Sử aT1 chưa blur, rightclickCopy/Paste style, rồi Escape và Undo | Blur giữ text mới theo ýđịnh, menu action không dán nội dung cũ hoặc xóa Section; focus/Undo đúng tầng | [LPB2-S20-TC015](TEST-CASES.md#lpb2-s20-tc015) |
+| C16 | C16 Feature flag và gap contract chưa thống nhất | Bật rowLayoutDisabled với Row hiện có, thử Add Column/Resize và gapX 24→40 | Cấu trúc bị chặn; expected gap/style theo D01 còn OPEN_CONTRACT, không coi hành vi code hiện tại là oracle PASS | [LPB2-S20-TC016](TEST-CASES.md#lpb2-s20-tc016) |
+| C17 | C17 Đổi flow/free sau resize và Undo | Trên node hỗ trợ toggleflow/free, kéo/resize một lần rồi Undo và save/reload | Không mất vịtrí/size/reserve/nội dung; không vừa absolute vừa tạo Row/Column ngoài ý định | [LPB2-S20-TC017](TEST-CASES.md#lpb2-s20-tc017) |
+| C18 | C18 Chuỗi công việc đầy đủ người mới | Từ F0: tạo Section, Row hai cột; chia cột phải thành hai cột con. Thêm Text và Button bên trái; ảnh ở cột con 1, Form ở cột con 2. Duplicate Section, xóa clone rồi Undo; xem Mobile, Save, Publish và reload | Sau duplicate đầy đủ: 10 block/2 Section; sau xóa clone: 5 block; sau Undo: 10 block. Mọi reference Form/anchor hợp lệ, public khớp bản đã ACK; không mất nội dung hoặc xung đột thao tác | [LPB2-S20-TC018](TEST-CASES.md#lpb2-s20-tc018) |
+| C19 | Ghost click sau native drag | Drag Text thành công rồi để pointerup/click tự nhiên xảy ra trên tile | Chỉ1 picker hoặc1 insert theo payload; không nhân đôi Element/undo transaction | [LPB2-S04-TC010](TEST-CASES.md#lpb2-s04-tc010) |
+| C20 | Item reorder vs Section reorder | Drag Section sB để reorder, sau đó sidebar Text, cuối cùng item native | Mỗi payload gọi đúng command; không mở picker khi reorder hoặc thêm block do item drag | [LPB2-S04-TC013](TEST-CASES.md#lpb2-s04-tc013); [LPB2-S04-TC015](TEST-CASES.md#lpb2-s04-tc015) |
+| C21 | Clone/move Form vs CTA anchor | Nhân bản sA chứa Row/cột/tA/bA/tB | Đủ subtree tương ứng, IDmới cho mỗi node; anchor/Form nội bộ remap, link ngoài giữ | [LPB2-S10-TC008](TEST-CASES.md#lpb2-s10-tc008); [LPB2-S15-TC009](TEST-CASES.md#lpb2-s15-tc009) |
+| C22 | Ẩn/khóa tổ tiên vs group actions | Mỗi cấp lock riêng; thử thêm Row/cột, đổi span, preset và xóa nhánh con | Tất cả mutation trong nhánh bị khóa bị chặn, spec chỉ khác flag lock chủ đích | [LPB2-S03-TC015](TEST-CASES.md#lpb2-s03-tc015); [LPB2-S10-TC005](TEST-CASES.md#lpb2-s10-tc005) |
+| C23 | Lưu mẫu vs subtree nhiều cấp | Lưu làm mẫu sA có rA và tA/bA/tB, rồi chèn lại từ Khối đã lưu ở fixture mới | Luồng công bố lưu Section phải giữ cả nội dung con/refs; nếu không hỗ trợ phải chặn và thông báo rõ trước success, không chèn mẫu thiếu con âm thầm | [LPB2-S13-TC001](TEST-CASES.md#lpb2-s13-tc001); [LPB2-S13-TC002](TEST-CASES.md#lpb2-s13-tc002) |
+| C24 | Responsive reset vs giá trị0 | Base padding top24 left16;Tablet top8;Mobile bottom0; nền transparent/hiddenfalse theo control | Mobile top8, left16, bottom0;0/false/transparent không bị fallback sang base sai | [LPB2-S09-TC006](TEST-CASES.md#lpb2-s09-tc006); [LPB2-S09-TC007](TEST-CASES.md#lpb2-s09-tc007) |
+| C25 | HTML CSS vs dashboard/native | Import HTML2 Section có CSS màu riêng, mở Inspector và sửa text node thứ2 | Nội dung được hỗ trợ sửa/lưu/render đúng; CSS trong phạm vi HTML, không đổi shell/toolbar/Section khác | [LPB2-S13-TC015](TEST-CASES.md#lpb2-s13-tc015); [LPB2-S13-TC016](TEST-CASES.md#lpb2-s13-tc016); [LPB2-S13-TC017](TEST-CASES.md#lpb2-s13-tc017) |
+| C26 | Escape vs drawer/modal/inline | Tại 390 px mở drawer, dùng Tab/Shift+Tab và Escape rồi mở lại | Focus giữ trong drawer khi mở và trả về trigger khi đóng; không xóa selection/nội dung bằng Escape | [LPB2-S01-TC008](TEST-CASES.md#lpb2-s01-tc008); [LPB2-S02-TC008](TEST-CASES.md#lpb2-s02-tc008); [LPB2-S05-TC006](TEST-CASES.md#lpb2-s05-tc006) |
+| C27 | Decode ảnh vs drop rect | Ảnh decode 2s trongRow con; bắt drag trước decode rồi thả saudecode | Geometry/target cập nhật hợp lệ hoặc cancel rõ; không drop sang Column khác vì rect cache cũ | [LPB2-S18-TC013](TEST-CASES.md#lpb2-s18-tc013); [LPB2-S06-TC009](TEST-CASES.md#lpb2-s06-tc009) |
+| C28 | Resize text vs typography | Kéo tay nắm e của tA từ400→240px, giữ font24px | Width giảm đúng, chữ wrap, font vẫn 24 px; không kéo Section hoặc đổi col span | [LPB2-S05-TC010](TEST-CASES.md#lpb2-s05-tc010); [LPB2-S05-TC011](TEST-CASES.md#lpb2-s05-tc011); [LPB2-S05-TC012](TEST-CASES.md#lpb2-s05-tc012) |
+| C29 | Opacity nền vs text opacity | Đặt opacity nền30% rồi0% với text tA | Nền đổi opacity tương ứng; chữ/CTA opacity giữ nguyên;0 được giữ qua save | [LPB2-S08-TC005](TEST-CASES.md#lpb2-s08-tc005) |
+| C30 | Section width vs compact Button | Header chứa Form/Gallery trong Row và Benefits chứa Button con | Section chiếm 100%canvas theo mode; không bị button-shell w-fit làm co trái | [LPB2-S09-TC012](TEST-CASES.md#lpb2-s09-tc012); [LPB2-S09-TC013](TEST-CASES.md#lpb2-s09-tc013) |
+| C31 | Preview vs tracking/lead/provider | Mở public test một lần, clickCTA một lần; sauđó draftpreview và submitpreview | Public ghiPAGE_VIEW/CTA_CLICK đúng scope;preview0analytics/lead/pixel side effect, có thông báo preview | [LPB2-S15-TC012](TEST-CASES.md#lpb2-s15-tc012); [LPB2-S15-TC016](TEST-CASES.md#lpb2-s15-tc016) |
+| C32 | Người mới vs trạng thái lưu | U08: Lưu, mởlại, Publishpath sandbox rồi mở trang công khai | 100% không đánh đồng lỗi lưu với thành công; dữ liệu khớp; ít nhất4/5 tự hoàn thành luồng | [LPB2-S19-TC008](TEST-CASES.md#lpb2-s19-tc008); [LPB2-S19-TC011](TEST-CASES.md#lpb2-s19-tc011); [LPB2-S19-TC014](TEST-CASES.md#lpb2-s19-tc014) |
+| C33 | Upload vs quota/tenant | Thử VMEDIA-LIMIT ở Media, API image và Section background theo policy tương ứng | Áp limit của đúng endpoint/plan; lỗi không ghi dữ liệu; asset luôn ở tenant/page được phép | [LPB2-S06-TC015](TEST-CASES.md#lpb2-s06-tc015); [LPB2-S17-TC012](TEST-CASES.md#lpb2-s17-tc012) |
+| C34 | Publish vs cache refresh/popup | Bấm Xem live, chọn path, để publish hoàn tất; iteration khác block popup | Khi mở được đi đúng publicPath/URL và bản mới; popupblocked có thông tin/đường truy cập, không mất dữ liệu | [LPB2-S14-TC006](TEST-CASES.md#lpb2-s14-tc006); [LPB2-S14-TC010](TEST-CASES.md#lpb2-s14-tc010) |
+| C35 | Availability vs label mới | Nhập qa-one rồi qa-two trong 350ms; trả response qa-one sau qa-two | Chỉ kết quả khớp label hiện tại được dùng; không enabled Publish dựa availability cũ | [LPB2-S14-TC008](TEST-CASES.md#lpb2-s14-tc008); [LPB2-S14-TC009](TEST-CASES.md#lpb2-s14-tc009) |
+| C36 | Restore vs local recovery | Local JSON lỗi, pageId khác, quota exceeded và private-mode từng iteration | Bỏ qua local không hợp lệ an toàn; server save còn hoạt động; không đưa nháp page khác vào page này | [LPB2-S12-TC015](TEST-CASES.md#lpb2-s12-tc015); [LPB2-S14-TC012](TEST-CASES.md#lpb2-s14-tc012) |
+
+## 2. Trục dữ liệu và mức phủ
+
+| Trục | Giá trị bắt buộc | Quy tắc lựa chọn |
+| --- | --- | --- |
+| Gesture/payload | click insert; native sidebar drag Text/Image/Button/Form/Icon/Box/Social; block reorder; item reorder; free pointer; splitter; text resize | Không trộn dispatchEvent vào nhóm bằng chứng native; mỗi họ MIME có iteration riêng |
+| Target | native Section, root Column, cột rỗng/có nội dung, nested depth2/3/4, text/item/image target | Edge/tâm/between được đo từ rect hiện tại, lưu tọa độ thật |
+| Lock | none, Section, Row, Column, Element, ancestorColumn | Các command mutation nhạy cảm kiểm mọi cấp phù hợp, không chỉ lock trực tiếp |
+| View | Desktop/Tablet/Mobile; shell1279/1280; browser100/125/150%; canvas50/75/100% | Phân biệt scale với effective layout viewport |
+| Timing | trước gesture, giữa drag, trước pointerup, picker đang mở, trước/sau ACK, late response sau delete/unmount | Điểm dừng phải điều khiển bằng event/barrier, không sleep may rủi |
+| Network | bình thường,2s,20s timeout,offline,ACKlost,reordered responses,401/429/500 | Chỉ fault proxy/stub thuộc môi trường test; không phá kết nối website |
+| State | clean/dirty/conflict/recovery/preview/publishing/archived | Chọn cặp có tác động chung lên data/DOM/history |
+
+Không tuyên bố phủ toàn bộ tích Descartes hoặc pairwise đã được chứng minh. Bộ này định nghĩa các tương tác rủi ro và tập tham số; khi execution phải xuất iteration manifest và coverage thực. Chỉ đánh dấu một ô đã phủ nếu có case+iteration+runId+actual/evidence.
+
+## 3. Ma trận guard khóa cần thực thi
+
+Command cần thử với các cấp khóa áp dụng: add Element, add Row, add Column, đổi preset/span, move, free resize, splitter, duplicate, delete, paste style, group/align/layer. Dùng S03-TC015/018, S04-TC003/016, S05-TC015, S10-TC005/011 và C07. Lock UI không được tự nâng thành contract API authorization mới; tenant/permission kiểm riêng ở S17.
+
+## 4. Quy tắc kết luận
+
+Ghi target/event owner, command count, spec diff, history transaction, request receipt và cleanup. Không chỉ ghi “kéo được”. Có xung đột không tái hiện được phải giữ NOT_RUN/BLOCKED hoặc cần thêm evidence, không cho PASS vì source có guard. Hai case OPEN_CONTRACT ở C14 và C16 chỉ hoàn thành khi D05/D01 được chốt trước khi chạy assertion chính.

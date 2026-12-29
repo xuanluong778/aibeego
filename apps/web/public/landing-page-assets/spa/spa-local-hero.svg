@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Spa địa phương thân thiện gần bạn">
+  <defs>
+    <linearGradient id="bgLocal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#133a35"/>
+      <stop offset="60%" stop-color="#1e4e47"/>
+      <stop offset="100%" stop-color="#316b62"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="28%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#133a35" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bgLocal)"/>
+  <rect width="1600" height="900" fill="url(#sun)"/>
+  <circle cx="420" cy="260" r="190" fill="#fde68a" fill-opacity="0.12"/>
+  <path d="M880 760 C960 560, 1240 500, 1460 660 L1460 760 Z" fill="#a7f3d0" fill-opacity="0.14"/>
+  <rect x="860" y="180" width="560" height="390" rx="30" fill="#ffffff" fill-opacity="0.08" stroke="#a7f3d0" stroke-opacity="0.24"/>
+  <circle cx="1140" cy="340" r="72" fill="#f97316" fill-opacity="0.82"/>
+  <circle cx="1140" cy="340" r="26" fill="#ffffff" fill-opacity="0.9"/>
+</svg>

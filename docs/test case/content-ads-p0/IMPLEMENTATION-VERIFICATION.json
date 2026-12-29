@@ -1,0 +1,227 @@
+{
+  "at": "2026-12-28T08:10:26.897Z",
+  "buildId": "lpb-834ecab8-4fc0-45a3-a758-e1888ba758a0",
+  "tests": [
+    {
+      "suite": "ads-p0-design",
+      "id": "c842269905dd",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 1,
+      "assertions": 1
+    },
+    {
+      "suite": "ads-p0-scope",
+      "id": "41ac45fff8ea",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 6,
+      "assertions": 6
+    },
+    {
+      "suite": "ads-p0-scope-ui",
+      "id": "e22898ffdc20",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 2,
+      "assertions": 4
+    },
+    {
+      "suite": "ads-p0-context",
+      "id": "5c2359eabaef",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 12,
+      "assertions": 13
+    },
+    {
+      "suite": "ads-p0-rewrite",
+      "id": "8ca0fc09be0e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 8,
+      "assertions": 8
+    },
+    {
+      "suite": "ads-p0-rewrite-ui",
+      "id": "982038803e90",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 2,
+      "assertions": 4
+    },
+    {
+      "suite": "studio-final-regression",
+      "id": "586ae072c66f",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 60,
+      "assertions": 60
+    },
+    {
+      "suite": "ads-p0-compile",
+      "id": "aebbf2611a63",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 2,
+      "assertions": 2
+    },
+    {
+      "suite": "ads-p0-build",
+      "id": "c78109e12075",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 2,
+      "assertions": 2
+    },
+    {
+      "suite": "ads-p0-artifact",
+      "id": "f463051eec58",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 26,
+      "assertions": 27
+    },
+    {
+      "suite": "ads-p0-candidate-ui",
+      "id": "189c16a25374",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 3,
+      "assertions": 6
+    },
+    {
+      "suite": "ads-p0-local-artifact",
+      "id": "fc06926b386f",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 26,
+      "assertions": 27
+    },
+    {
+      "suite": "ads-p0-local-ui",
+      "id": "5d06dc75d3ac",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 3,
+      "assertions": 10
+    }
+  ],
+  "sourceFilesChangedByThisTask": [
+    "apps/api/src/content-marketing/content-ads-studio/studio.contract.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.optimize.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.policy.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.results.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.text.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.types.ts",
+    "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+    "apps/api/src/content-marketing/content-ads-studio/studio.context.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.rewrite-verification.ts",
+    "apps/api/src/content-marketing/content-ads-studio/studio.source.ts"
+  ],
+  "unrelatedWorkspaceEdits": [
+    {
+      "file": "apps/web/src/app/facebook-integration/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/facebook/data-deletion/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/facebook/data-deletion/status/[code]/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/payment-policy/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/privacy/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/refund-policy/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/robots.ts",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/sitemap.ts",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/terms/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/components/home/spa-home.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-template-content.css",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/components/shared/legal-company-card.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/components/shared/legal-footer.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/config/legal.ts",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/complaint-policy/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/service-delivery-policy/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/app/terms-of-use/page.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/components/shared/ecommerce-notice-badge.tsx",
+      "preserved": true
+    },
+    {
+      "file": "apps/web/src/components/shared/public-policy-header.tsx",
+      "preserved": true
+    }
+  ],
+  "protectedRuntimeUnchanged": true,
+  "protectedContainers": 56,
+  "apiEnvironmentUnchanged": true,
+  "webEnvironmentUnchanged": true,
+  "liveApiMatchesCandidate": true,
+  "liveWebMatchesCandidate": true,
+  "compiledApiOutsideStudioUnchanged": {
+    "original": {
+      "files": 1296,
+      "digest": "9a94873d68466c180102d0b547526cc05320384114d049b93e9ce0ae45715717"
+    },
+    "candidate": {
+      "files": 1296,
+      "digest": "9a94873d68466c180102d0b547526cc05320384114d049b93e9ce0ae45715717"
+    }
+  },
+  "buildIntermediateContainersRemaining": [],
+  "websiteDatabaseUsedByTests": false,
+  "liveLlmOrMetaUsedByTests": false
+}

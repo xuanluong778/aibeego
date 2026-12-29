@@ -1,0 +1,16 @@
+{
+  "revision": 1,
+  "domain": "marketingautoaz.com",
+  "approvalStatus": "APPROVED_REPORTED_BY_PROJECT_OWNER",
+  "approvalEvidence": "User explicitly confirmed marketingautoaz.com has been approved; no Meta Dashboard action performed",
+  "appId": "1045516051171576",
+  "appIdProvenance": "Current source apps/api/src/meta/meta-enforcement-gate.ts MARKETINGAUTOAZ_META_APP_ID, consistent with reviewer instructions and local runtime; not a new user confirmation of App ID",
+  "expectedCallback": "https://marketingautoaz.com/api/v1/auto-post/facebook/oauth/callback",
+  "callbackProvenance": "Pinned from existing MarketingAutoAZ reviewer instructions; production runtime comparison NOT_RUN",
+  "historicalLoginConfigurationId": "2006772376877449",
+  "loginConfigurationProvenance": "Existing reviewer instructions only; current production configuration NOT_VERIFIED",
+  "localOrigin": "http://localhost:8080",
+  "productionRuntimeVerification": "NOT_RUN",
+  "liveOAuthVerification": "NOT_RUN",
+  "policy": "Preserve approved app, reviewer UI and config; no account provisioning, Meta Dashboard change, real connect/disconnect, post/message or deletion"
+}

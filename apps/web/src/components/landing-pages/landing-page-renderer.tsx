@@ -1,5 +1,5 @@
 'use client';
-import { LandingPageFixedHeader } from './landing-page-fixed-header';
+import { LandingPageFixedHeader, shouldDisableFixedHeader } from './landing-page-fixed-header';
 import './landing-page-header-logo.css';
 import { LandingPageHeaderNavigation } from './landing-page-header-navigation';
 import { isRegistrationPair } from './landing-page-registration-layout';
@@ -41,6 +41,7 @@ import { LandingPageSectionLibraryBlockV2 } from './landing-page-section-library
 import {
   memo,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -62,6 +63,7 @@ import {
   filterPublishableTestimonials,
   isCountdownLaunchStyle,
   normalizeLandingPageThemeTokens,
+  readSectionLpRows,
   resolveLandingPageLayout,
   resolveSectionEyebrow,
   type LandingPageLayout,
@@ -103,10 +105,15 @@ function buildElementHiddenCss(spec: LandingPageSpec): string | null {
       rules.push(
         `[data-lp-block-id="${blockId}"] [data-lp-inline-field="${field}"][data-lp-element-id^="${blockId}::"]{display:none!important}`,
       );
-      // Element chrome (Hero trust icons, boxes keyed by data-lp-element-id)
+      // Element chrome (Hero trust icons, boxes keyed by data-lp-element-id, or nested card images keyed by data-lp-element-field)
       rules.push(
         `[data-lp-block-id="${blockId}"] [data-lp-element-id="${elementId}"]{display:none!important}`,
       );
+      if (key.slice(sep + 2).startsWith('itemImage:')) {
+        rules.push(
+          `[data-lp-block-id="${blockId}"] [data-lp-element-field="${field}"][data-lp-element-kind="image"]{display:none!important}`,
+        );
+      }
       // Preview/public blocks without an outer shell (e.g. countdown launch section).
       rules.push(`[data-lp-element-id="${elementId}"]{display:none!important}`);
       if (/^(?:item|plan):/.test(key.slice(sep + 2))) {
@@ -148,7 +155,7 @@ function isLightCssColor(color: string): boolean {
   return false;
 }
 
-function buildInlineTextStyleCss(spec: LandingPageSpec): string | null {
+function buildInlineTextStyleCss(spec: LandingPageSpec, instanceId: string): string | null {
   const map = (
     spec.meta as { inlineTextStyles?: Record<string, Record<string, unknown>> } | undefined
   )?.inlineTextStyles;
@@ -183,7 +190,9 @@ function buildInlineTextStyleCss(spec: LandingPageSpec): string | null {
       decl.push(`color:${style.color}!important`);
     }
     if (!decl.length) continue;
-    rules.push(`[data-lp-element-id="${elementId}"]{${decl.join(';')}}`);
+    rules.push(
+      `[data-lp-render-instance="${escCssAttr(instanceId)}"] [data-lp-element-id="${elementId}"]{${decl.join(';')}}`,
+    );
   }
   return rules.length ? rules.join('\n') : null;
 }
@@ -952,7 +961,8 @@ function LeadFormCard({
           return;
         }
         if (pending) return;
-        if (!onSubmit && !standard) return;
+        const isPreviewSimulation = mode === 'preview' && !onSubmit;
+        if (!onSubmit && !standard && !isPreviewSimulation) return;
         if (standard && mode === 'public' && !onSubmit) {
           setFormError('Chưa thể gửi yêu cầu. Vui lòng thử lại sau.');
           return;
@@ -970,12 +980,14 @@ function LeadFormCard({
         setFormError(null);
         void Promise.resolve()
           .then(() =>
-            standard && mode === 'preview'
-              ? new Promise<void>((resolve) => setTimeout(resolve, 500))
-              : onSubmit?.(fields, block.id),
+            isPreviewSimulation
+              ? undefined
+              : standard && mode === 'preview'
+                ? new Promise<void>((resolve) => setTimeout(resolve, 500))
+                : onSubmit?.(fields, block.id),
           )
           .then(() => {
-            if (standard) setSuccess(true);
+            if (standard || isPreviewSimulation) setSuccess(true);
           })
           .catch((err: unknown) => {
             setFormError(err instanceof Error ? err.message : 'Không gửi được. Thử lại.');
@@ -997,6 +1009,25 @@ function LeadFormCard({
           ) : null}
           <button type="button" className="btn btn-outline" onClick={() => setSuccess(false)}>
             Gửi yêu cầu khác
+          </button>
+        </div>
+      ) : null}
+      {!standard && mode === 'preview' && success ? (
+        <div
+          className="rounded-xl border border-amber-400/50 bg-amber-50 p-3 text-sm text-amber-950"
+          role="status"
+          data-lp-preview-form-notice="1"
+        >
+          <p className="font-semibold">Bản xem trước — chưa gửi thông tin thật</p>
+          <p className="mt-0.5 text-xs">
+            Đây là trạng thái mô phỏng trong xem trước. Không có lead hay lịch hẹn nào được tạo.
+          </p>
+          <button
+            type="button"
+            className="mt-2 text-xs font-medium underline"
+            onClick={() => setSuccess(false)}
+          >
+            Thử lại biểu mẫu
           </button>
         </div>
       ) : null}
@@ -2018,6 +2049,7 @@ function ListCards({
   canvas?: LandingPageCanvasHandlers | null;
 }) {
   const isProcess = block.type === 'Process';
+  const isInSectionElement = Boolean(block.sectionPlacement);
   const listVariant = resolveListComposition(block.type, block.variant);
   const galleryVariant =
     block.type === 'Gallery' ? canonicalBlockVariant('Gallery', block.variant) : null;
@@ -2025,6 +2057,66 @@ function ListCards({
     listVariant === 'minimal-list' || listVariant === 'editorial-list' || listVariant === 'numbered'
       ? 'grid-cols-1'
       : itemCountGridClass(block.items.length);
+
+  // Standalone responsive image element (1 Gallery item with no section/card text):
+  // fills column width cleanly at its natural aspect ratio without card chrome or cropping.
+  const standaloneImageItem =
+    block.type === 'Gallery' &&
+    block.items.length === 1 &&
+    Boolean(block.items[0]?.imageUrl) &&
+    !(block.headline || '').trim() &&
+    !(block.subheadline || '').trim() &&
+    !(block.items[0]?.title || '').trim() &&
+    !(block.items[0]?.description || '').trim()
+      ? block.items[0]!
+      : null;
+
+  if (standaloneImageItem) {
+    return (
+      <section
+        className={
+          isInSectionElement ? 'm-0 w-full p-0' : `${spacingClass(block.spacing)} px-4 sm:px-6`
+        }
+        style={sectionBgStyle(block)}
+        data-lp-section-tone={sectionToneAttr(block)}
+        data-lp-bg-motion={sectionBgMotionAttr(block)}
+        data-lp-standalone-image="1"
+      >
+        <div
+          className={isInSectionElement ? 'w-full min-w-0' : 'mx-auto max-w-6xl'}
+          data-lp-container-inner={isInSectionElement ? undefined : '1'}
+          data-lp-free-surface="1"
+        >
+          <ElementChrome
+            blockId={block.id}
+            element={`item:${standaloneImageItem.id}`}
+            handlers={canvas}
+            kind="image"
+            className="block w-full"
+            blockStyle={(block.style || {}) as Record<string, unknown>}
+          >
+            <LpContentImage
+              src={standaloneImageItem.imageUrl!}
+              alt={standaloneImageItem.imageStyle?.alt || ''}
+              fallbackLabel={standaloneImageItem.imageStyle?.alt || 'Hình ảnh'}
+              loading="lazy"
+              decoding="async"
+              data-lp-img-motion={lpImgMotionAttr(standaloneImageItem.imageStyle)}
+              data-lp-responsive-img="1"
+              className="block h-auto w-full"
+              style={{
+                width: '100%',
+                height: 'auto',
+                display: 'block',
+                borderRadius: standaloneImageItem.imageStyle?.borderRadius || undefined,
+                ...lpImgStyle(standaloneImageItem.imageStyle, 'contain'),
+              }}
+            />
+          </ElementChrome>
+        </div>
+      </section>
+    );
+  }
 
   // Title / paragraph-only insert (empty items): headline or subheadline as text block.
   if (!block.items.length) {
@@ -2375,7 +2467,11 @@ function ListCards({
 
   return (
     <section
-      className={`${spacingClass(block.spacing)} px-4 sm:px-6`}
+      className={
+        isInSectionElement
+          ? `${spacingClass(block.spacing)} px-0`
+          : `${spacingClass(block.spacing)} px-4 sm:px-6`
+      }
       style={sectionBgStyle(block)}
       data-lp-section-tone={sectionToneAttr(block)}
       data-lp-bg-motion={sectionBgMotionAttr(block)}
@@ -2383,7 +2479,10 @@ function ListCards({
       data-lp-list-variant={listVariant}
       data-lp-gallery-variant={galleryVariant || undefined}
     >
-      <div className="mx-auto max-w-6xl" data-lp-container-inner="1">
+      <div
+        className={isInSectionElement ? 'w-full min-w-0' : 'mx-auto max-w-6xl'}
+        data-lp-container-inner={isInSectionElement ? undefined : '1'}
+      >
         <SectionHead
           headline={block.headline}
           subheadline={block.subheadline}
@@ -2412,18 +2511,24 @@ function ListCards({
                     src={featuredItem.imageUrl}
                     alt={featuredItem.imageStyle?.alt || featuredItem.title || ''}
                     fallbackLabel={featuredItem.title || 'Featured work'}
-                    width={960}
-                    height={540}
+                    width={isInSectionElement ? undefined : 960}
+                    height={isInSectionElement ? undefined : 540}
                     loading="lazy"
                     decoding="async"
                     data-lp-img-motion={lpImgMotionAttr(featuredItem.imageStyle)}
-                    className="w-full object-cover"
+                    data-lp-responsive-img={isInSectionElement ? '1' : undefined}
+                    className={isInSectionElement ? 'block h-auto w-full' : 'w-full object-cover'}
                     style={{
                       borderRadius:
                         featuredItem.imageStyle?.borderRadius ||
                         'var(--lp-image-radius, calc(var(--lp-radius) - 4px))',
-                      aspectRatio: '16 / 9',
-                      ...lpImgStyle(featuredItem.imageStyle),
+                      ...(isInSectionElement
+                        ? { width: '100%', height: 'auto', display: 'block' }
+                        : { aspectRatio: '16 / 9' }),
+                      ...lpImgStyle(
+                        featuredItem.imageStyle,
+                        isInSectionElement ? 'contain' : 'cover',
+                      ),
                     }}
                   />
                 </ElementChrome>
@@ -2480,30 +2585,42 @@ function ListCards({
                       element={`item:${item.id}`}
                       handlers={canvas}
                       kind="image"
-                      className="mb-4 block w-full"
+                      className={isInSectionElement ? 'mb-3 block w-full' : 'mb-4 block w-full'}
                     >
                       <LpContentImage
                         src={item.imageUrl}
                         alt={item.imageStyle?.alt || item.title || ''}
                         fallbackLabel={item.title || `Visual ${i + 1}`}
-                        width={400}
-                        height={225}
+                        width={isInSectionElement || block.items.length === 1 ? undefined : 400}
+                        height={isInSectionElement || block.items.length === 1 ? undefined : 225}
                         loading="lazy"
                         decoding="async"
                         data-lp-img-motion={lpImgMotionAttr(item.imageStyle)}
-                        className="h-36 w-full object-cover"
+                        data-lp-responsive-img={
+                          isInSectionElement || block.items.length === 1 ? '1' : undefined
+                        }
+                        className={
+                          isInSectionElement || block.items.length === 1
+                            ? 'block h-auto w-full'
+                            : 'block h-auto w-full object-cover'
+                        }
                         style={{
                           borderRadius:
                             item.imageStyle?.borderRadius ||
                             'var(--lp-image-radius, calc(var(--lp-radius) - 4px))',
-                          aspectRatio: '16 / 9',
-                          ...lpImgStyle(item.imageStyle),
+                          ...(isInSectionElement || block.items.length === 1
+                            ? { width: '100%', height: 'auto', display: 'block' }
+                            : { aspectRatio: '16 / 9' }),
+                          ...lpImgStyle(
+                            item.imageStyle,
+                            isInSectionElement || block.items.length === 1 ? 'contain' : 'cover',
+                          ),
                         }}
                       />
                     </ElementChrome>
                   ) : preferImage && !item.imageUrl ? (
                     <div
-                      className="mb-4 flex h-36 w-full items-end p-3 text-xs font-semibold"
+                      className="mb-4 flex aspect-video w-full items-end p-3 text-xs font-semibold"
                       data-lp-gallery-fallback="1"
                       style={{
                         borderRadius: 'var(--lp-image-radius, calc(var(--lp-radius) - 4px))',
@@ -2524,23 +2641,34 @@ function ListCards({
                       element={`item:${item.id}`}
                       handlers={canvas}
                       kind="image"
-                      className="mb-4 block w-full shrink-0 md:mb-0 md:w-40"
+                      className={
+                        isInSectionElement
+                          ? 'mb-3 block w-full'
+                          : 'mb-4 block w-full shrink-0 md:mb-0 md:w-40'
+                      }
                     >
                       <LpContentImage
                         src={item.imageUrl}
                         alt={item.imageStyle?.alt || item.title || ''}
                         fallbackLabel={item.title || `Visual ${i + 1}`}
-                        width={400}
-                        height={225}
+                        width={isInSectionElement ? undefined : 400}
+                        height={isInSectionElement ? undefined : 225}
                         loading="lazy"
                         decoding="async"
-                        className="h-36 w-full object-cover md:h-28"
+                        data-lp-responsive-img={isInSectionElement ? '1' : undefined}
+                        className={
+                          isInSectionElement
+                            ? 'block h-auto w-full'
+                            : 'block h-auto w-full object-cover'
+                        }
                         style={{
                           borderRadius:
                             item.imageStyle?.borderRadius ||
                             'var(--lp-image-radius, calc(var(--lp-radius) - 4px))',
-                          aspectRatio: '16 / 9',
-                          ...lpImgStyle(item.imageStyle),
+                          ...(isInSectionElement
+                            ? { width: '100%', height: 'auto', display: 'block' }
+                            : { aspectRatio: '16 / 9' }),
+                          ...lpImgStyle(item.imageStyle, isInSectionElement ? 'contain' : 'cover'),
                         }}
                       />
                     </ElementChrome>
@@ -2633,6 +2761,7 @@ function ListCards({
                           : 'min-w-0 p-4 md:p-5 transition hover:-translate-y-0.5'
                     }
                     data-lp-card-item="1"
+                    data-lp-column-card={isInSectionElement ? '1' : undefined}
                     data-lp-card-accent={!minimal && cardAccent ? String(cardAccent) : undefined}
                     style={{ ...cardSurfaceStyle, ...itemChrome.style }}
                     data-lp-item-box-custom={itemChrome['data-lp-item-box-custom']}
@@ -2699,7 +2828,7 @@ function BlockView({
       return (
         <LandingPageFixedHeader
           blockId={block.id}
-          disabled={Boolean(canvas)}
+          disabled={Boolean(canvas) || shouldDisableFixedHeader(block, navigationBlocks)}
           background={block.background}
         >
           <header
@@ -3071,13 +3200,31 @@ function BlockView({
         const flip = String(imgSt?.flip || '');
         const sx = flip.includes('x') ? -1 : 1;
         const sy = flip.includes('y') ? -1 : 1;
+        const isInSectionEl = Boolean(block.sectionPlacement);
+        const rawW = Number.parseFloat(String(boxStyle.width || ''));
+        const rawH = Number.parseFloat(String(boxStyle.height || ''));
+        const adaptiveFrameAspect =
+          isInSectionEl &&
+          !freeH &&
+          Number.isFinite(rawW) &&
+          rawW > 0 &&
+          Number.isFinite(rawH) &&
+          rawH > 0
+            ? `${rawW} / ${rawH}`
+            : undefined;
         const shapeChrome: CSSProperties = {
-          width: freeW ? '100%' : (boxStyle.width as string) || '88px',
-          height: freeH ? '100%' : (boxStyle.height as string) || '56px',
+          width: freeW ? '100%' : isInSectionEl ? '100%' : (boxStyle.width as string) || '88px',
+          height: freeH
+            ? '100%'
+            : adaptiveFrameAspect
+              ? 'auto'
+              : (boxStyle.height as string) || '56px',
+          ...(adaptiveFrameAspect ? { aspectRatio: adaptiveFrameAspect } : null),
+          maxWidth: '100%',
           background: imgUrl ? imgSt?.bgColor || fillBg : fillBg,
           backgroundImage: imgUrl ? `url(${imgUrl})` : styleBgImage,
           backgroundSize: imgUrl
-            ? imgSt?.fit === 'contain'
+            ? imgSt?.fit === 'contain' || (isInSectionEl && imgSt?.fit !== 'cover')
               ? 'contain'
               : 'cover'
             : (boxStyle.backgroundSize as string) || (styleBgImage ? 'contain' : undefined),
@@ -3110,9 +3257,12 @@ function BlockView({
             data-lp-transformable="1"
             data-lp-box-id={String(boxStyle.lpBox || '')}
             style={{
-              width: freeW ? '100%' : 'fit-content',
+              width: freeW || isInSectionEl ? '100%' : 'fit-content',
               height: freeH ? '100%' : 'fit-content',
-              maxWidth: '100%',
+              maxWidth:
+                isInSectionEl && !freeW && typeof boxStyle.width === 'string'
+                  ? `min(100%, ${boxStyle.width})`
+                  : '100%',
             }}
           >
             <span
@@ -3480,6 +3630,56 @@ function BlockView({
       ).length;
       const pVariant = canonicalBlockVariant('Pricing', block.variant);
       const pricingAttr = pVariant === 'default' ? 'cards' : pVariant;
+
+      if (visiblePlanCount === 0 && !canvas) {
+        return (
+          <section
+            className={`${spacingClass(block.spacing)} px-4 sm:px-6`}
+            style={sectionBgStyle(block)}
+            data-lp-section-tone={sectionToneAttr(block)}
+            data-lp-bg-motion={sectionBgMotionAttr(block)}
+            data-lp-pricing-variant={pricingAttr}
+            data-lp-variant={pVariant}
+          >
+            <div className="mx-auto max-w-4xl" data-lp-container-inner="1">
+              <SectionHead
+                headline={block.headline}
+                subheadline={block.subheadline}
+                eyebrow={sectionEyebrowFor(block.type, category, block.eyebrow)}
+                blockId={block.id}
+                canvas={null}
+                blockStyle={(block.style || {}) as Record<string, unknown>}
+              />
+              <div
+                data-lp-pricing-consult-callout="1"
+                className="mx-auto mt-6 flex max-w-2xl flex-col items-center gap-4 rounded-2xl border p-6 text-center shadow-sm sm:p-8"
+                style={{
+                  background: 'var(--lp-surface)',
+                  borderColor: 'color-mix(in srgb, var(--lp-primary, #18453c) 18%, transparent)',
+                }}
+              >
+                <p
+                  className="text-sm leading-relaxed sm:text-base"
+                  style={{ color: 'var(--lp-muted)' }}
+                >
+                  Bạn muốn tìm hiểu chi phí? Gửi câu hỏi về hạng mục bao gồm và điều kiện áp dụng.
+                </p>
+                <a
+                  href="#lead-form"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 px-6 py-3 text-sm font-bold shadow-sm transition hover:brightness-105"
+                  style={{
+                    background: primary,
+                    color: 'var(--lp-on-primary, #fff)',
+                    borderRadius: 'var(--lp-button-radius, calc(var(--lp-radius) - 2px))',
+                  }}
+                >
+                  Nhận báo giá chi tiết theo nhu cầu →
+                </a>
+              </div>
+            </div>
+          </section>
+        );
+      }
 
       if (pVariant === 'comparison') {
         const featureUnion: string[] = [];
@@ -4427,14 +4627,6 @@ function BlockView({
               canvas={canvas}
               blockStyle={(cd.style || {}) as Record<string, unknown>}
             />
-            {cd.timezone && cd.clockMode !== 'offer' ? (
-              <p
-                className="mb-4 text-center text-[11px]"
-                style={{ color: 'var(--lp-canvas-muted, var(--lp-muted))' }}
-              >
-                Timezone: {cd.timezone}
-              </p>
-            ) : null}
             <ElementChrome
               blockId={cd.id}
               element="countdown"
@@ -4500,6 +4692,7 @@ export function LandingPageRenderer({
   onHtmlSelectNode?: (node: import('./landing-page-html-nodes').HtmlNodeSnapshot) => void;
   onHtmlBindPatch?: (patch: import('./landing-page-html-nodes').HtmlPatchFn | null) => void;
 }) {
+  const inlineStyleScope = useId();
   const motionRoot = useRef<HTMLDivElement>(null);
   useLandingPageActionReadability(motionRoot, spec);
   const motionPlayed = useRef(new Set<string>());
@@ -4511,6 +4704,7 @@ export function LandingPageRenderer({
   }, [spec, motionEditing, motionHtmlImport]);
   const sourceSpec = spec;
   spec = useMemo(() => projectLandingFlow(sourceSpec), [sourceSpec]);
+  const renderMeta = useMemo(() => agencyPortfolioRenderMeta(spec, viewport), [spec, viewport]);
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (document.getElementById('lp-section-bg-motion-css')) return;
@@ -4879,6 +5073,7 @@ export function LandingPageRenderer({
     <div
       className={className}
       ref={motionRoot}
+      data-lp-render-instance={inlineStyleScope}
       data-lp-style-scope={
         blankStarter
           ? 'blank-starter-v1'
@@ -4933,6 +5128,27 @@ export function LandingPageRenderer({
       {!motionHtmlImport && spec.blocks.some((block) => block.style?.lpMotion) ? (
         <style data-lp-motion-css>{LP_MOTION_CSS}</style>
       ) : null}
+      {canvasHandlers &&
+      spec.blocks.some(
+        (block) => (block.style as Record<string, unknown> | undefined)?.lpBlankSection === '1',
+      ) ? (
+        <style data-lp-blank-section-css="1">{`
+          [data-lp-blank-section-placeholder="1"] {
+            border: 2px dashed #38bdf8;
+            background: #eef9fe;
+            border-radius: 4px;
+            transition: border-color 150ms ease, background-color 150ms ease;
+          }
+          [data-lp-section-chrome="1"][data-lp-section-hovered="1"] [data-lp-blank-section-placeholder="1"] {
+            border-style: solid !important;
+            border-color: #0369a1 !important;
+            background: #e0f2fe !important;
+          }
+          [data-lp-section-chrome="1"][data-lp-section-hovered="1"] [data-lp-blank-section-hint="1"] {
+            opacity: 0 !important;
+          }
+        `}</style>
+      ) : null}
       {spec.blocks.some((block) => readSectionLibraryContext(block)) ? (
         <style data-lp-section-library-details="1">{`
           [data-lp-section-library-scope] [data-lp-canvas-ux="1"]  :is([data-lp-hero-cta], [data-lp-cta-band], [data-lp-cta-action-panel]) a[data-lp-inline-field="ctaLabel"]::after { content: "→"; }
@@ -4942,7 +5158,11 @@ export function LandingPageRenderer({
         const css = buildPageCustomCssBlocks(
           spec.blocks.map((b) => ({
             id: b.id,
+            type: b.type,
+            enabled: b.enabled,
+            hidden: b.hidden,
             positionMode: b.positionMode,
+            sectionPlacement: b.sectionPlacement,
             style: (b.style || null) as Record<string, unknown> | null,
           })),
         );
@@ -4951,7 +5171,7 @@ export function LandingPageRenderer({
       })()}
       {(() => {
         const hiddenCss = buildElementHiddenCss(spec);
-        const inlineCss = buildInlineTextStyleCss(spec);
+        const inlineCss = buildInlineTextStyleCss({ ...spec, meta: renderMeta }, inlineStyleScope);
         const css = [hiddenCss, inlineCss].filter(Boolean).join('\n');
         if (!css) return null;
         return <style data-lp-element-hidden-css="1">{css}</style>;
@@ -4961,11 +5181,7 @@ export function LandingPageRenderer({
         viewport={viewport}
       >
         <LandingPagePublicMetaProvider
-          meta={
-            (agencyStandard || restaurantPilot || servicePilot || websitePilot
-              ? agencyPortfolioRenderMeta(spec, viewport) || null
-              : spec.meta || null) as Record<string, unknown> | null
-          }
+          meta={(renderMeta || null) as Record<string, unknown> | null}
         >
           <article
             data-lp-canvas-root="1"
@@ -5259,6 +5475,87 @@ export function LandingPageRenderer({
                           </SelectableShell>
                         </div>
                       </div>
+                    </div>
+                  );
+                }
+                const isBlankSection =
+                  (block.style as Record<string, unknown> | undefined)?.lpBlankSection === '1';
+                if (isBlankSection) {
+                  const hasChildElements = spec.blocks.some(
+                    (child) =>
+                      child.enabled &&
+                      !child.hidden &&
+                      child.sectionPlacement?.sectionId === block.id,
+                  );
+                  const hasExplicitRows = readSectionLpRows(block).length > 0;
+                  const hasOwnContent =
+                    Boolean((block as { headline?: string }).headline?.trim()) ||
+                    Boolean((block as { subheadline?: string }).subheadline?.trim()) ||
+                    (Array.isArray((block as { items?: unknown[] }).items) &&
+                      (block as { items?: unknown[] }).items!.length > 0);
+                  const isEmptyBlank = !hasChildElements && !hasExplicitRows && !hasOwnContent;
+                  return (
+                    <div key={block.id} data-lp-block-slot={block.id}>
+                      <SelectableShell
+                        blockId={block.id}
+                        label={block.layerName?.trim() || 'Section mới'}
+                        selected={Boolean(
+                          canvasHandlers?.isSelected?.({ blockId: block.id, element: 'section' }) ||
+                          canvasHandlers?.isSelected?.({
+                            blockId: block.id,
+                            element: 'section-background',
+                          }) ||
+                          canvasHandlers?.isSectionPrimary?.(block.id),
+                        )}
+                        selectedElement={
+                          primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
+                        }
+                        handlers={canvasHandlers}
+                        allowReorder
+                        designClassName={safeCustomClassName(
+                          ((block.style || {}) as Record<string, unknown>).className,
+                        )}
+                        publicFreeLayout={
+                          canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
+                        }
+                        responsiveHide={responsiveHide}
+                        surfaceBlock={block}
+                        surfaceFallback="var(--lp-surface)"
+                        inRegistrationRow={inRegistrationRow}
+                        isEmptySection={isEmptyBlank}
+                      >
+                        <section
+                          className={`${spacingClass(block.spacing)} px-4 sm:px-6`}
+                          style={{
+                            ...sectionBgStyle(block),
+                            ...(canvasHandlers && isEmptyBlank ? { minHeight: '160px' } : null),
+                          }}
+                          data-lp-blank-section="1"
+                          data-lp-blank-section-empty={isEmptyBlank ? '1' : '0'}
+                          data-lp-section-tone={sectionToneAttr(block)}
+                          data-lp-bg-motion={sectionBgMotionAttr(block)}
+                        >
+                          <div
+                            className="mx-auto max-w-6xl"
+                            data-lp-container-inner="1"
+                            data-lp-free-surface="1"
+                          >
+                            {canvasHandlers && isEmptyBlank ? (
+                              <div
+                                data-lp-blank-section-placeholder="1"
+                                className="flex min-h-[120px] w-full flex-col items-center justify-center px-4 py-8 text-center"
+                              >
+                                <span
+                                  data-lp-blank-section-hint="1"
+                                  className="text-[15px] font-semibold tracking-tight text-[#0284c7] transition-opacity duration-150"
+                                >
+                                  Add elements
+                                </span>
+                              </div>
+                            ) : null}
+                          </div>
+                        </section>
+                      </SelectableShell>
                     </div>
                   );
                 }

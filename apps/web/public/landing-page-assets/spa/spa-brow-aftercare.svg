@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" role="img" aria-label="Chăm sóc nhẹ nhàng và đồng hành sau thực hiện">
+  <defs>
+    <linearGradient id="cbg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef5f1"/>
+      <stop offset="100%" stop-color="#dcebe3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" rx="24" fill="url(#cbg3)"/>
+  <rect x="60" y="60" width="680" height="440" rx="24" fill="#ffffff" fill-opacity="0.86" stroke="#bfd6ca"/>
+  <!-- Botanical Spa Care Emblem -->
+  <circle cx="400" cy="245" r="112" fill="#1b4a40" fill-opacity="0.08" stroke="#1b4a40" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M400 165 C438 205, 444 264, 400 315 C356 264, 362 205, 400 165 Z" fill="#235c4f" fill-opacity="0.82"/>
+  <path d="M328 232 C372 230, 402 262, 400 312 C352 296, 330 266, 328 232 Z" fill="#6aa392" fill-opacity="0.72"/>
+  <path d="M472 232 C428 230, 398 262, 400 312 C448 296, 470 266, 472 232 Z" fill="#d99b5e" fill-opacity="0.72"/>
+  <rect x="230" y="395" width="340" height="44" rx="22" fill="#18453c"/>
+  <circle cx="264" cy="417" r="7" fill="#f3d29e"/>
+  <rect x="286" y="410" width="248" height="14" rx="7" fill="#f9ecda" fill-opacity="0.92"/>
+</svg>

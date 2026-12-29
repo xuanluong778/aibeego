@@ -1,0 +1,4 @@
+# API only; preserve Web and all other services.
+services:
+  api:
+    image: aibeego-api:content-ads-rewrite-repair-20261229-local

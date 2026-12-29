@@ -1,0 +1,160 @@
+{
+  "deployedAt": "2026-12-21T08:20:32.507Z",
+  "release": "builder-ux-final-20261221-081047",
+  "buildId": "lpb-d0a8f93d-d6e7-44b8-8d31-f1bb6ff1d117",
+  "containers": [
+    {
+      "name": "marketingspa-api",
+      "id": "bf3008e894f5e0771936adbb16886e3a102b482e42b6bbd31aa4cc094b5e8db0",
+      "image": "sha256:e3458b92cff07c728ed8262274e7f88929554283fe0ea11b656e3b4d4596b9f1",
+      "envHash": "83c9f30b1dbce4e2c381ad01464482e99e1366588c6c33035f721f77b7c2fc93",
+      "ports": {
+        "4000/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "4000"
+          }
+        ]
+      },
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\api\\uploads",
+          "Destination": "/app/uploads",
+          "RW": true
+        }
+      ],
+      "networks": {
+        "aibeego_default": [
+          "api",
+          "marketingspa-api"
+        ]
+      }
+    },
+    {
+      "name": "marketingspa-nginx",
+      "id": "fd382070f46cfe74d4e49dafd1fa5bb7629621bcb208f5dcc7f86c3f42a5b2ab",
+      "image": "sha256:df221db836e1754089190208cee7eeda94f233197056426eda74a43ab1abeac2",
+      "envHash": "c75acb6f335d9e4400eff42b85eeed34857af9556128f167ca35a0d7958d9d35",
+      "ports": {
+        "80/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "8080"
+          }
+        ]
+      },
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "D:\\Backup VPS\\Backup new\\aibeego\\docker\\nginx\\nginx.local.conf",
+          "Destination": "/etc/nginx/conf.d/default.conf",
+          "RW": false
+        }
+      ],
+      "networks": {
+        "aibeego_default": [
+          "marketingspa-nginx",
+          "nginx"
+        ]
+      }
+    },
+    {
+      "name": "marketingspa-postgres",
+      "id": "ffcf2eaef52e9c9629ca8a38f320844484468cb58b5a6aa6d40643d73ec85434",
+      "image": "sha256:16bc17c64a573ef34162af9298258d1aec548232985b33ed7b1eac33ba35c229",
+      "envHash": "0c4f427e9ff8adf72aad8b253f863183935aea3bb683659c3fb08cc8b497f02b",
+      "ports": {},
+      "mounts": [
+        {
+          "Type": "volume",
+          "Source": "/var/lib/docker/volumes/aibeego_postgres_data/_data",
+          "Destination": "/var/lib/postgresql/data",
+          "RW": true
+        }
+      ],
+      "networks": {
+        "aibeego_default": [
+          "marketingspa-postgres",
+          "postgres"
+        ]
+      }
+    },
+    {
+      "name": "marketingspa-redis",
+      "id": "9087b15363fad165c595f718942c397b7fec6b2034c73b46b7de93e529318bbd",
+      "image": "sha256:119c9edaa6389b4c141f7faa74dae3f3b91ac50c3376d39596044ef07c2592e2",
+      "envHash": "98e14bbd9619531fb0ef3599672a671a24199dfb68840656511f3ecd112f1758",
+      "ports": {},
+      "mounts": [
+        {
+          "Type": "volume",
+          "Source": "/var/lib/docker/volumes/aibeego_redis_data/_data",
+          "Destination": "/data",
+          "RW": true
+        }
+      ],
+      "networks": {
+        "aibeego_default": [
+          "marketingspa-redis",
+          "redis"
+        ]
+      }
+    },
+    {
+      "name": "marketingspa-web",
+      "id": "c711626369931cb02607bd04a58810d15f42565e507ea5e7b56c422c478647f4",
+      "image": "sha256:6f97288e9b1469b4e22eb181502c25799a53b14d910145ccb62853259992f01e",
+      "envHash": "c00e9b9044df4a75ad15022ec18a376d149fb8e0ff044a9999fc1f48e7c178b5",
+      "ports": {
+        "3000/tcp": [
+          {
+            "HostIp": "",
+            "HostPort": "3000"
+          }
+        ]
+      },
+      "mounts": [
+        {
+          "Type": "bind",
+          "Source": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\web\\public",
+          "Destination": "/app/apps/web/public",
+          "RW": false
+        },
+        {
+          "Type": "bind",
+          "Source": "D:\\Backup VPS\\Backup new\\aibeego\\apps\\web\\public",
+          "Destination": "/app/public",
+          "RW": false
+        }
+      ],
+      "networks": {
+        "aibeego_default": [
+          "marketingspa-web",
+          "web"
+        ]
+      }
+    },
+    {
+      "name": "marketingspa-worker",
+      "id": "e8f2f66d3737e5e456175533fbafc249a978b0984eebcd783511ac4da7414077",
+      "image": "sha256:6960269ee7dc29ca89ef587731f83ce9df1090505ea6a2633d0501b6a267f564",
+      "envHash": "abd0e9cb05ad36800987f3e4bbe72d9e38662cf3d23c4f133d11abda59e55f19",
+      "ports": {},
+      "mounts": [],
+      "networks": {
+        "aibeego_default": [
+          "marketingspa-worker",
+          "worker"
+        ]
+      }
+    }
+  ],
+  "readiness": {
+    "login": 200,
+    "apiHealth": 200,
+    "versionMatches": true
+  },
+  "otherContainersUnchanged": true,
+  "databaseRestore": false
+}

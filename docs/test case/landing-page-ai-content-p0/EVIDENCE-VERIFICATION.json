@@ -1,0 +1,86 @@
+{
+  "verifiedAt": "2026-12-26T07:42:10.651Z",
+  "changedProductSource": [
+    "apps/api/src/landing-pages/landing-page-ai.service.ts",
+    "packages/shared/src/landing-page-template-content-plan.ts",
+    "packages/shared/src/landing-page-template-content.ts"
+  ],
+  "outsideWhitelist": [],
+  "protectedSourceUnchanged": true,
+  "onlyApiRuntimeChanged": true,
+  "apiEnvironmentUnchanged": true,
+  "apiImagePinned": true,
+  "runs": [
+    {
+      "id": "911018300f55",
+      "suite": "lp-ai-evidence-logic",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "caseIds": [
+        "EVD-01",
+        "EVD-02",
+        "EVD-03",
+        "EVD-04",
+        "EVD-05",
+        "EVD-06",
+        "EVD-07"
+      ],
+      "assertions": 9,
+      "sourceMatchesFinal": true
+    },
+    {
+      "id": "e0425d82dd3f",
+      "suite": "lp-ai-evidence-regression",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "caseIds": [
+        "LP-AI-UP01",
+        "LP-AI-UP02",
+        "LP-AI-UP03",
+        "LP-AI-UP04"
+      ],
+      "assertions": 4,
+      "sourceMatchesFinal": true
+    },
+    {
+      "id": "a4b202f66414",
+      "suite": "lp-ai-p0-local",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "caseIds": [
+        "LOCAL-01",
+        "LOCAL-02",
+        "LOCAL-03",
+        "LOCAL-04"
+      ],
+      "assertions": 10,
+      "sourceMatchesFinal": true
+    }
+  ],
+  "provider": {
+    "configured": true,
+    "calls": 7,
+    "successfulCalls": 7,
+    "aiSlots": 83,
+    "provider": "deepseek",
+    "model": "deepseek-chat",
+    "creditFixtureOperations": 7,
+    "ledger": "isolated-memory-fixture-no-account-mutation"
+  },
+  "validationSummary": {
+    "AI_UNSUPPORTED_ASSERTION": 1
+  },
+  "originalPageUnchanged": true,
+  "caseCount": 15,
+  "assertions": 23,
+  "release": {
+    "image": "aibeego-api:lp-ai-evidence-20261226-v2-local",
+    "imageId": "sha256:9f2cdeed18a9cf38aec9a0ed64a5d11fff85b847d275f3b884bef7d20c972bf9",
+    "created": "2026-12-26T07:38:42.892190802Z",
+    "markers": {
+      "facts": true,
+      "latestDiagnostic": true
+    }
+  },
+  "contractSha256": "1b2069871abd7bda17a5fd85e1d1573353bccc824a52549de29760cd2308ba35"
+}

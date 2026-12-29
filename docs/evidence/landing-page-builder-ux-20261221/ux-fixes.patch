@@ -1,0 +1,114 @@
+--- a/apps/web/src/components/landing-pages/landing-page-builder.tsx
++++ b/apps/web/src/components/landing-pages/landing-page-builder.tsx
+@@ -833,14 +833,14 @@
+   const [actionBarMounted, setActionBarMounted] = useState(false);
+   const [fullscreenPreview, setFullscreenPreview] = useState(false);
+   const router = useRouter();
+-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('content');
++  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('add');
+   /** Right inspector stays open until the user clicks X. Width is fixed per element. */
+   const [inspectorPanelOpen, setInspectorPanelOpen] = useState(false);
+   const [htmlNode, setHtmlNode] = useState<HtmlNodeSnapshot | null>(null);
+   const htmlPatchRef = useRef<HtmlPatchFn | null>(null);
+   const [inspectorRailSurface, setInspectorRailSurface] = useState<
+     'element' | 'page-theme' | 'add-components'
+-  >('element');
++  >('add-components');
+   /** Desktop inspector layout: docked (right column) | floating (detach + drag). */
+   const [inspectorMode, setInspectorMode] = useState<'docked' | 'floating'>('docked');
+   const [floatingPosition, setFloatingPosition] = useState<{ x: number; y: number }>({
+@@ -885,7 +885,7 @@
+     rootMode?: 'add' | 'layers';
+     addTab?: 'elements' | 'presets';
+     subView?: 'root' | 'row-presets' | 'text' | 'button' | 'graphics' | 'icon' | 'forms' | 'social';
+-  }>({});
++  }>({ rootMode: 'layers', subView: 'root' });
+   const [mediaOpen, setMediaOpen] = useState(false);
+   const textBoxMediaRef = useRef<((url: string) => void) | null>(null);
+   const sectionMediaRef = useRef<((url: string) => void) | null>(null);
+@@ -1200,19 +1200,22 @@
+   const isIconInspector =
+     resolveInspectorContext(selected, selectedElement, primaryTarget?.field).kind === 'icon';
+ 
+-  const handleInspectorRailSelect = useCallback((id: InspectorRailId) => {
+-    setInspectorPanelOpen(true);
+-    if (id === 'add-components') {
+-      setInspectorRailSurface('add-components');
+-      return;
+-    }
+-    if (id === 'page-theme') {
+-      setInspectorRailSurface('page-theme');
+-      return;
+-    }
+-    setInspectorRailSurface('element');
+-    setInspectorTab(id);
+-  }, []);
++  const handleInspectorRailSelect = useCallback(
++    (id: InspectorRailId) => {
++      setInspectorPanelOpen(true);
++      if (id === 'add-components') {
++        openRightAddComponents();
++        return;
++      }
++      if (id === 'page-theme') {
++        setInspectorRailSurface('page-theme');
++        return;
++      }
++      setInspectorRailSurface('element');
++      setInspectorTab(id);
++    },
++    [openRightAddComponents],
++  );
+ 
+   openInspectorOnSelectRef.current = () => {
+     if (!useInspectorRail) return;
+@@ -1320,9 +1323,9 @@
+       specRef.current = loaded;
+       setSpec(loaded);
+       setHtmlNode(null);
+-      const firstBlockId = loaded.blocks?.[0]?.id;
+-      if (firstBlockId) selectCanvas({ blockId: firstBlockId, element: 'section' });
+-      else setCanvasSelection({ ids: [], primaryId: null });
++      // Start with the Section tree. Selecting the first block here opens its
++      // inspector and replaces the default tree before the user can see it.
++      setCanvasSelection({ ids: [], primaryId: null });
+       historyRef.current = [];
+       futureRef.current = [];
+       inlineHistStarted.current = false;
+--- a/apps/web/src/components/landing-pages/landing-page-section-insert-target.ts
++++ b/apps/web/src/components/landing-pages/landing-page-section-insert-target.ts
+@@ -649,6 +649,17 @@
+   payload: LpSidebarPresetPayload,
+   point: { clientX: number; clientY: number; target?: EventTarget | null },
+ ): SidebarDropTarget | null {
++  // A rejected Column must not fall through to a Section/free-layer insertion.
++  const hit =
++    point.target instanceof Element && root.contains(point.target)
++      ? point.target
++      : document.elementFromPoint(point.clientX, point.clientY);
++  if (
++    hit &&
++    root.contains(hit) &&
++    hit.closest('[data-lp-col-locked="1"], [data-lp-row-locked="1"]')
++  )
++    return null;
+   const target = resolveSidebarDropTargetRaw(root, host, payload, point);
+   if (!target?.line) return target;
+   if (target.position.mode === 'section-element' && target.position.rowOp) return target;
+@@ -1165,8 +1176,14 @@
+     if (!ref && cell?.dataset.lpColId && rowOfHit.dataset.lpSectionRow) {
+       const cb = rect(cell.getBoundingClientRect());
+       const rb = rect(rowOfHit.getBoundingClientRect());
+-      if (y > rb.top + rb.height - 10) return newRow(rowOfHit, 'after');
+-      if (y < rb.top + 10) return newRow(rowOfHit, 'before');
++      if (y > rb.top + rb.height - 10) {
++        const sibling = newRow(rowOfHit, 'after');
++        if (sibling) return sibling;
++      }
++      if (y < rb.top + 10) {
++        const sibling = newRow(rowOfHit, 'before');
++        if (sibling) return sibling;
++      }
+       return {
+         ...base,
+         position: {

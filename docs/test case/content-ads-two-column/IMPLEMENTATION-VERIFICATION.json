@@ -1,0 +1,129 @@
+{
+  "verifiedAt": "2026-12-28T16:02:43.939Z",
+  "status": "PASS",
+  "candidate": {
+    "tag": "aibeego-web:content-ads-two-column-20261228-local",
+    "id": "sha256:f28febf46fcbfd01428f31d471b808d638b67df94e2d86b8750b8a39f312607d",
+    "buildId": "lpb-6559f080-d57d-4313-ac99-d973b0a0f1f4"
+  },
+  "localUrl": "http://localhost:8080/content?tab=create&section=facebook-check",
+  "acceptedAt": "2026-12-28T16:00:10.903Z",
+  "gates": {
+    "ads-columns-layout": {
+      "id": "2fd155f7e19e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 3,
+      "assertions": 17,
+      "report": "tmp/test-lab-content-ads-two-column/2fd155f7e19e.json",
+      "cleanupReport": "tmp/test-lab/2fd155f7e19e/cleanup.json"
+    },
+    "ads-columns-workflow": {
+      "id": "055a2513f6fd",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 5,
+      "assertions": 15,
+      "report": "tmp/test-lab-content-ads-two-column/055a2513f6fd.json",
+      "cleanupReport": "tmp/test-lab/055a2513f6fd/cleanup.json"
+    },
+    "ads-columns-media": {
+      "id": "ed896d6cc842",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 3,
+      "assertions": 12,
+      "report": "tmp/test-lab-content-ads-two-column/ed896d6cc842.json",
+      "cleanupReport": "tmp/test-lab/ed896d6cc842/cleanup.json"
+    },
+    "ads-columns-regression": {
+      "id": "d92c274badcd",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 86,
+      "assertions": 87,
+      "report": "tmp/test-lab-content-ads-two-column/d92c274badcd.json",
+      "cleanupReport": "tmp/test-lab/d92c274badcd/cleanup.json"
+    },
+    "ads-columns-typecheck": {
+      "id": "006394d725b7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 1,
+      "assertions": 1,
+      "report": "tmp/test-lab-content-ads-two-column/006394d725b7.json",
+      "cleanupReport": "tmp/test-lab/006394d725b7/cleanup.json"
+    },
+    "ads-columns-build": {
+      "id": "db16f0b9f27f",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 1,
+      "assertions": 1,
+      "report": "tmp/test-lab-content-ads-two-column/db16f0b9f27f.json",
+      "cleanupReport": "tmp/test-lab/db16f0b9f27f/cleanup.json"
+    },
+    "ads-columns-candidate": {
+      "id": "2a2838a715d1",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 12,
+      "assertions": 48,
+      "report": "tmp/test-lab-content-ads-two-column/2a2838a715d1.json",
+      "cleanupReport": "tmp/test-lab/2a2838a715d1/cleanup.json"
+    },
+    "ads-columns-local": {
+      "id": "0efaf127d54e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 12,
+      "assertions": 48,
+      "report": "tmp/test-lab-content-ads-two-column/0efaf127d54e.json",
+      "cleanupReport": "tmp/test-lab/0efaf127d54e/cleanup.json"
+    }
+  },
+  "scope": {
+    "changedProductFiles": [
+      "apps/web/src/components/content-auto-post/content-auto-post-shell.tsx",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.module.css",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx"
+    ],
+    "sourceOutsideScopeUnchanged": true,
+    "frozenContextProtectedFiles": 1657,
+    "excludedUnreleasedWorkspaceEdits": [
+      "apps/web/src/app/facebook-integration/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/status/[code]/page.tsx",
+      "apps/web/src/app/page.tsx",
+      "apps/web/src/app/payment-policy/page.tsx",
+      "apps/web/src/app/privacy/page.tsx",
+      "apps/web/src/app/refund-policy/page.tsx",
+      "apps/web/src/app/robots.ts",
+      "apps/web/src/app/sitemap.ts",
+      "apps/web/src/app/terms/page.tsx",
+      "apps/web/src/components/home/spa-home.tsx",
+      "apps/web/src/components/shared/legal-company-card.tsx",
+      "apps/web/src/components/shared/legal-footer.tsx",
+      "apps/web/src/config/legal.ts"
+    ],
+    "protectedContainersUnchanged": 57,
+    "apiImageUnchanged": true,
+    "webEnvironmentUnchanged": true,
+    "oauthAndFacebookAppReviewSourceUnchanged": true,
+    "databaseMigration": false,
+    "websiteDatabaseUsed": false,
+    "databaseRestore": false,
+    "externalPublish": false
+  },
+  "buildCleanup": {
+    "intermediateContainers": 7,
+    "remaining": [],
+    "status": "PASS"
+  },
+  "limitations": [
+    "UI uses actual component/Next production with isolated auth/API/provider/storage fixtures.",
+    "No live Meta OAuth or paid AI call in this UI release.",
+    "HTTP health/public/version and Docker baseline checked on real local runtime.",
+    "Does not claim full application regression or 618/688 design cases executed."
+  ]
+}

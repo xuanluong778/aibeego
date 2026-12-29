@@ -1,0 +1,1658 @@
+{
+  "updatedAt": "2026-12-27T07:40:34.348Z",
+  "runs": [
+    {
+      "id": "d7c12b14dad3",
+      "suite": "lp-ai-cro-form",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T05:56:31.130Z",
+      "finishedAt": "2026-12-27T05:57:07.009Z",
+      "cases": [
+        {
+          "id": "CRO-FORM01",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "d11ba44064de",
+      "suite": "lp-ai-cro-form",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T05:58:02.521Z",
+      "finishedAt": "2026-12-27T05:58:34.988Z",
+      "cases": [
+        {
+          "id": "CRO-FORM01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FORM02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FORM03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "d51654718216",
+      "suite": "lp-ai-cro-cta",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T05:59:12.899Z",
+      "finishedAt": "2026-12-27T05:59:45.594Z",
+      "cases": [
+        {
+          "id": "CRO-CTA01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-CTA02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-CTA03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "c512e3ff6c39",
+      "suite": "lp-ai-cro-countdown",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:00:41.835Z",
+      "finishedAt": "2026-12-27T06:01:17.155Z",
+      "cases": [
+        {
+          "id": "CRO-DATE01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "43defc636d7c",
+      "suite": "lp-ai-sidebar-typecheck",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:01:51.912Z",
+      "finishedAt": "2026-12-27T06:03:40.012Z",
+      "cases": [
+        {
+          "id": "P0-TYPE",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "9bf59b829962",
+      "suite": "lp-ai-sidebar-complete-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:04:08.941Z",
+      "finishedAt": "2026-12-27T06:05:50.562Z",
+      "cases": [
+        {
+          "id": "SB-01",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-02",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03-B",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03-C",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-04-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-06-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-07-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-08",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-09",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-08-M",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-10",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-11",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-12",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-13",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-14",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-15",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "48c31a659909",
+      "suite": "lp-ai-cro-countdown-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:06:01.975Z",
+      "finishedAt": "2026-12-27T06:06:58.565Z",
+      "cases": [
+        {
+          "id": "CRO-DATE-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "8b3b704ad821",
+      "suite": "lp-ai-cro-outline",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:07:31.721Z",
+      "finishedAt": "2026-12-27T06:08:06.402Z",
+      "cases": [
+        {
+          "id": "CRO-OUT01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-OUT02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-OUT03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "b755054660ae",
+      "suite": "lp-ai-cro-media",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:10:37.998Z",
+      "finishedAt": "2026-12-27T06:11:12.685Z",
+      "cases": [
+        {
+          "id": "CRO-MEDIA01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-MEDIA02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-MEDIA03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "bc2cf28f45b6",
+      "suite": "lp-ai-cro-facts",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:13:35.837Z",
+      "finishedAt": "2026-12-27T06:14:08.823Z",
+      "cases": [
+        {
+          "id": "CRO-FACT01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "350ba07087ef",
+      "suite": "lp-ai-cro-facts-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:16:15.121Z",
+      "finishedAt": "2026-12-27T06:17:06.605Z",
+      "cases": [
+        {
+          "id": "CRO-FACT-UI01",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "11af2dc28eb4",
+      "suite": "lp-ai-cro-facts-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:17:20.736Z",
+      "finishedAt": "2026-12-27T06:18:14.674Z",
+      "cases": [
+        {
+          "id": "CRO-FACT-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "5f12269d07fb",
+      "suite": "lp-ai-cro-facts",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:19:05.449Z",
+      "finishedAt": "2026-12-27T06:19:37.934Z",
+      "cases": [
+        {
+          "id": "CRO-FACT01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "0374e9bf0d31",
+      "suite": "lp-ai-cro-facts-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:20:31.941Z",
+      "finishedAt": "2026-12-27T06:21:25.524Z",
+      "cases": [
+        {
+          "id": "CRO-FACT-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "48446238028d",
+      "suite": "lp-ai-cro-facts",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:21:57.187Z",
+      "finishedAt": "2026-12-27T06:22:29.279Z",
+      "cases": [
+        {
+          "id": "CRO-FACT01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "34db27a048c3",
+      "suite": "lp-ai-cro-facts-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:22:30.019Z",
+      "finishedAt": "2026-12-27T06:23:23.964Z",
+      "cases": [
+        {
+          "id": "CRO-FACT-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "202bd5d1dedd",
+      "suite": "lp-ai-cro-typecheck",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:23:24.656Z",
+      "finishedAt": "2026-12-27T06:26:36.240Z",
+      "cases": [
+        {
+          "id": "P0-TYPE",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "3cab885b165c",
+      "suite": "lp-ai-cro-typecheck",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:27:47.637Z",
+      "finishedAt": "2026-12-27T06:31:02.841Z",
+      "cases": [
+        {
+          "id": "P0-TYPE",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "045c280ff7e2",
+      "suite": "lp-ai-finalize-p0",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:31:03.815Z",
+      "finishedAt": "2026-12-27T06:31:36.290Z",
+      "cases": [
+        {
+          "id": "DATE01",
+          "status": "PASS"
+        },
+        {
+          "id": "DATE02",
+          "status": "PASS"
+        },
+        {
+          "id": "DATE03",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "796935dfabd2",
+      "suite": "lp-ai-finalize-outline",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:31:36.699Z",
+      "finishedAt": "2026-12-27T06:32:10.316Z",
+      "cases": [
+        {
+          "id": "OUT01",
+          "status": "PASS"
+        },
+        {
+          "id": "OUT02",
+          "status": "PASS"
+        },
+        {
+          "id": "OUT03",
+          "status": "PASS"
+        },
+        {
+          "id": "OUT04",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "d7dd08b7590f",
+      "suite": "lp-ai-p001-logic",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:32:10.802Z",
+      "finishedAt": "2026-12-27T06:32:33.926Z",
+      "cases": [
+        {
+          "id": "P001-L01",
+          "status": "PASS"
+        },
+        {
+          "id": "P001-L02",
+          "status": "PASS"
+        },
+        {
+          "id": "P001-L03",
+          "status": "PASS"
+        },
+        {
+          "id": "P001-L04",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "762b2eae8872",
+      "suite": "lp-ai-p002-logic",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:32:35.196Z",
+      "finishedAt": "2026-12-27T06:32:58.644Z",
+      "cases": [
+        {
+          "id": "P002-L01",
+          "status": "PASS"
+        },
+        {
+          "id": "P002-L02",
+          "status": "PASS"
+        },
+        {
+          "id": "P002-L03",
+          "status": "PASS"
+        },
+        {
+          "id": "P002-L04",
+          "status": "PASS"
+        },
+        {
+          "id": "P002-L05",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "5cd80d9cf589",
+      "suite": "lp-ai-evidence-logic",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:32:59.634Z",
+      "finishedAt": "2026-12-27T06:33:27.274Z",
+      "cases": [
+        {
+          "id": "EVD-01",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-02",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-03",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-04",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-05",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-06",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-07",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "4d2ee2f8b461",
+      "suite": "lp-ai-existing-api",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:33:27.652Z",
+      "finishedAt": "2026-12-27T06:34:00.436Z",
+      "cases": [
+        {
+          "id": "LP-AI-UP01",
+          "status": "PASS"
+        },
+        {
+          "id": "LP-AI-UP02",
+          "status": "PASS"
+        },
+        {
+          "id": "LP-AI-UP03",
+          "status": "PASS"
+        },
+        {
+          "id": "LP-AI-UP04",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "4e3a69babec1",
+      "suite": "lp-ai-sidebar-complete-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:34:01.676Z",
+      "finishedAt": "2026-12-27T06:35:24.399Z",
+      "cases": [
+        {
+          "id": "SB-01",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-02",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03-B",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03-C",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-04-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-06-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-07-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-08",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-09",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-08-M",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-10",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-11",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-12",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-13",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-14",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-15",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "a4a0bda5d2a0",
+      "suite": "lp-ai-cro-form",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:35:25.314Z",
+      "finishedAt": "2026-12-27T06:35:58.005Z",
+      "cases": [
+        {
+          "id": "CRO-FORM01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FORM02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FORM03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "505e523ddcf9",
+      "suite": "lp-ai-cro-cta",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:35:58.169Z",
+      "finishedAt": "2026-12-27T06:36:30.134Z",
+      "cases": [
+        {
+          "id": "CRO-CTA01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-CTA02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-CTA03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "4f7e01603106",
+      "suite": "lp-ai-cro-countdown",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:36:31.105Z",
+      "finishedAt": "2026-12-27T06:37:03.966Z",
+      "cases": [
+        {
+          "id": "CRO-DATE01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "ba8bcb6d7d51",
+      "suite": "lp-ai-cro-outline",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:37:05.143Z",
+      "finishedAt": "2026-12-27T06:37:37.471Z",
+      "cases": [
+        {
+          "id": "CRO-OUT01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-OUT02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-OUT03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "e2c77d0112d0",
+      "suite": "lp-ai-cro-media",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:37:38.002Z",
+      "finishedAt": "2026-12-27T06:38:10.751Z",
+      "cases": [
+        {
+          "id": "CRO-MEDIA01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-MEDIA02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-MEDIA03",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "61b5669ab8a7",
+      "suite": "lp-ai-cro-media",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:38:36.052Z",
+      "finishedAt": "2026-12-27T06:39:10.421Z",
+      "cases": [
+        {
+          "id": "CRO-MEDIA01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-MEDIA02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-MEDIA03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "4764572c2def",
+      "suite": "lp-ai-cro-facts",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:39:11.420Z",
+      "finishedAt": "2026-12-27T06:39:43.617Z",
+      "cases": [
+        {
+          "id": "CRO-FACT01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "d5df7c3086fb",
+      "suite": "lp-ai-cro-countdown-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:39:44.236Z",
+      "finishedAt": "2026-12-27T06:40:38.255Z",
+      "cases": [
+        {
+          "id": "CRO-DATE-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "2c4bef0301bf",
+      "suite": "lp-ai-cro-facts-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:40:38.922Z",
+      "finishedAt": "2026-12-27T06:41:32.790Z",
+      "cases": [
+        {
+          "id": "CRO-FACT-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "271947c010f5",
+      "suite": "lp-ai-sidebar-complete-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:41:33.581Z",
+      "finishedAt": "2026-12-27T06:42:56.677Z",
+      "cases": [
+        {
+          "id": "SB-01",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-02",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03-B",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03-C",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-04-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-06-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-07-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-08",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-09",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-08-M",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-10",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-11",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-12",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-13",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-14",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-15",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "a9d44cb88ea6",
+      "suite": "lp-ai-cro-builder-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:42:57.210Z",
+      "finishedAt": "2026-12-27T06:44:30.364Z",
+      "cases": [
+        {
+          "id": "CRO-BUILDER01",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "b78efcb37ba1",
+      "suite": "lp-ai-cro-builder-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:50:55.851Z",
+      "finishedAt": "2026-12-27T06:52:30.265Z",
+      "cases": [
+        {
+          "id": "CRO-BUILDER01",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "a742987a9f2e",
+      "suite": "lp-ai-cro-builder-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:53:15.145Z",
+      "finishedAt": "2026-12-27T06:54:29.932Z",
+      "cases": [
+        {
+          "id": "CRO-BUILDER01",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "20610ad546a2",
+      "suite": "lp-ai-cro-builder-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:55:53.915Z",
+      "finishedAt": "2026-12-27T06:57:16.029Z",
+      "cases": [
+        {
+          "id": "CRO-BUILDER01",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "75c94ed92118",
+      "suite": "lp-ai-cro-typecheck",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T06:57:16.350Z",
+      "finishedAt": "2026-12-27T07:00:38.215Z",
+      "cases": [
+        {
+          "id": "P0-TYPE",
+          "status": "PASS"
+        }
+      ],
+      "recoveryAttempts": [
+        {
+          "exitCode": 1,
+          "startedAt": "2026-12-27T07:04:19.315Z",
+          "finishedAt": "2026-12-27T07:04:24.423Z"
+        },
+        {
+          "exitCode": 0,
+          "startedAt": "2026-12-27T07:13:16.444Z",
+          "finishedAt": "2026-12-27T07:13:21.280Z"
+        }
+      ],
+      "originalCleanupPreserved": true
+    },
+    {
+      "id": "88d66666ebdc",
+      "suite": "lp-ai-cro-typecheck",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:13:38.798Z",
+      "finishedAt": "2026-12-27T07:16:57.470Z",
+      "cases": [
+        {
+          "id": "P0-TYPE",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "8401b6ef9cd7",
+      "suite": "lp-ai-cro-form",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:17:13.737Z",
+      "finishedAt": "2026-12-27T07:17:47.294Z",
+      "cases": [
+        {
+          "id": "CRO-FORM01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FORM02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FORM03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "0a71982b6dba",
+      "suite": "lp-ai-cro-cta",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:17:47.836Z",
+      "finishedAt": "2026-12-27T07:18:20.718Z",
+      "cases": [
+        {
+          "id": "CRO-CTA01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-CTA02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-CTA03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "99174678424e",
+      "suite": "lp-ai-cro-countdown",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:18:21.896Z",
+      "finishedAt": "2026-12-27T07:18:55.004Z",
+      "cases": [
+        {
+          "id": "CRO-DATE01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "6cff813111ef",
+      "suite": "lp-ai-cro-countdown-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:18:55.970Z",
+      "finishedAt": "2026-12-27T07:19:50.720Z",
+      "cases": [
+        {
+          "id": "CRO-DATE-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "3610a8bf7cbf",
+      "suite": "lp-ai-cro-outline",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:19:51.754Z",
+      "finishedAt": "2026-12-27T07:20:24.326Z",
+      "cases": [
+        {
+          "id": "CRO-OUT01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-OUT02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-OUT03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "e2a0f2878f44",
+      "suite": "lp-ai-cro-media",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:20:24.629Z",
+      "finishedAt": "2026-12-27T07:20:57.712Z",
+      "cases": [
+        {
+          "id": "CRO-MEDIA01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-MEDIA02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-MEDIA03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "6d9c96dce136",
+      "suite": "lp-ai-cro-facts",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:20:58.699Z",
+      "finishedAt": "2026-12-27T07:21:31.062Z",
+      "cases": [
+        {
+          "id": "CRO-FACT01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "f239eec9977a",
+      "suite": "lp-ai-cro-facts-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:21:31.557Z",
+      "finishedAt": "2026-12-27T07:22:26.000Z",
+      "cases": [
+        {
+          "id": "CRO-FACT-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "be42760113e6",
+      "suite": "lp-ai-cro-builder-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:22:26.255Z",
+      "finishedAt": "2026-12-27T07:23:38.155Z",
+      "cases": [
+        {
+          "id": "CRO-BUILDER01",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "ef8b67e675eb",
+      "suite": "lp-ai-cro-builder-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:24:36.684Z",
+      "finishedAt": "2026-12-27T07:25:49.777Z",
+      "cases": [
+        {
+          "id": "CRO-BUILDER01",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "a36e8dff697d",
+      "suite": "lp-ai-cro-builder-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:27:43.574Z",
+      "finishedAt": "2026-12-27T07:28:55.648Z",
+      "cases": [
+        {
+          "id": "CRO-BUILDER01",
+          "status": "FAILED"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "2eca0f1eb430",
+      "suite": "lp-ai-cro-builder-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:30:37.038Z",
+      "finishedAt": "2026-12-27T07:31:51.791Z",
+      "cases": [
+        {
+          "id": "CRO-BUILDER01",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "a954ca561874",
+      "suite": "lp-ai-cro-builder-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:32:25.734Z",
+      "finishedAt": "2026-12-27T07:33:38.831Z",
+      "cases": [
+        {
+          "id": "CRO-BUILDER01",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "5efbbf2894cc",
+      "suite": "lp-ai-finalize-p0",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:33:39.689Z",
+      "finishedAt": "2026-12-27T07:34:12.985Z",
+      "cases": [
+        {
+          "id": "DATE01",
+          "status": "PASS"
+        },
+        {
+          "id": "DATE02",
+          "status": "PASS"
+        },
+        {
+          "id": "DATE03",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "b5c6e044c8fd",
+      "suite": "lp-ai-finalize-outline",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:34:13.754Z",
+      "finishedAt": "2026-12-27T07:34:47.143Z",
+      "cases": [
+        {
+          "id": "OUT01",
+          "status": "PASS"
+        },
+        {
+          "id": "OUT02",
+          "status": "PASS"
+        },
+        {
+          "id": "OUT03",
+          "status": "PASS"
+        },
+        {
+          "id": "OUT04",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "200f4e04463b",
+      "suite": "lp-ai-p001-logic",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:34:47.804Z",
+      "finishedAt": "2026-12-27T07:35:11.741Z",
+      "cases": [
+        {
+          "id": "P001-L01",
+          "status": "PASS"
+        },
+        {
+          "id": "P001-L02",
+          "status": "PASS"
+        },
+        {
+          "id": "P001-L03",
+          "status": "PASS"
+        },
+        {
+          "id": "P001-L04",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "bbcbb595e5e7",
+      "suite": "lp-ai-p002-logic",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:35:12.187Z",
+      "finishedAt": "2026-12-27T07:35:35.066Z",
+      "cases": [
+        {
+          "id": "P002-L01",
+          "status": "PASS"
+        },
+        {
+          "id": "P002-L02",
+          "status": "PASS"
+        },
+        {
+          "id": "P002-L03",
+          "status": "PASS"
+        },
+        {
+          "id": "P002-L04",
+          "status": "PASS"
+        },
+        {
+          "id": "P002-L05",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "94684688ccc1",
+      "suite": "lp-ai-evidence-logic",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:35:35.393Z",
+      "finishedAt": "2026-12-27T07:36:04.220Z",
+      "cases": [
+        {
+          "id": "EVD-01",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-02",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-03",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-04",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-05",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-06",
+          "status": "PASS"
+        },
+        {
+          "id": "EVD-07",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "23684748d1a4",
+      "suite": "lp-ai-existing-api",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:36:04.647Z",
+      "finishedAt": "2026-12-27T07:36:36.979Z",
+      "cases": [
+        {
+          "id": "LP-AI-UP01",
+          "status": "PASS"
+        },
+        {
+          "id": "LP-AI-UP02",
+          "status": "PASS"
+        },
+        {
+          "id": "LP-AI-UP03",
+          "status": "PASS"
+        },
+        {
+          "id": "LP-AI-UP04",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "b62cdc244b2e",
+      "suite": "lp-ai-sidebar-complete-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:36:37.503Z",
+      "finishedAt": "2026-12-27T07:38:02.229Z",
+      "cases": [
+        {
+          "id": "SB-01",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-02",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03-B",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-03-C",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-04-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-06-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-07-U",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-08",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-09",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-08-M",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-10",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-11",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-12",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-13",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-14",
+          "status": "PASS"
+        },
+        {
+          "id": "SB-15",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "fb7600954e87",
+      "suite": "lp-ai-cro-countdown-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:38:14.557Z",
+      "finishedAt": "2026-12-27T07:39:09.059Z",
+      "cases": [
+        {
+          "id": "CRO-DATE-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-DATE-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    },
+    {
+      "id": "dab3b2e5a7f3",
+      "suite": "lp-ai-cro-facts-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "startedAt": "2026-12-27T07:39:10.367Z",
+      "finishedAt": "2026-12-27T07:40:03.182Z",
+      "cases": [
+        {
+          "id": "CRO-FACT-UI01",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI02",
+          "status": "PASS"
+        },
+        {
+          "id": "CRO-FACT-UI03",
+          "status": "PASS"
+        }
+      ],
+      "originalCleanupPreserved": false
+    }
+  ]
+}

@@ -67,6 +67,7 @@ function evaluate(code, globals = {}) {
     require,
     exports: {},
     Buffer,
+    structuredClone,
     URL,
     Date,
     console,

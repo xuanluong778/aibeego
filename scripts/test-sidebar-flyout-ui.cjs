@@ -42,7 +42,7 @@ async function main() {
   write('subscription.ts', `export const useSubscriptionDisplay=()=>({display:null});`);
   write(
     'empty.tsx',
-    `export const AssistantWidget=()=>null;export const MessagesHeaderIcon=()=>null;export const HeaderCreditChip=()=>null;export const HeaderSubscriptionChips=()=>null;`,
+    `export const AssistantWidget=()=>null;export const MessagesHeaderIcon=()=>null;export const WorkNotificationsHeaderIcon=()=>null;export const HeaderCreditChip=()=>null;export const HeaderSubscriptionChips=()=>null;`,
   );
   write(
     'entry.tsx',
@@ -70,7 +70,10 @@ async function main() {
         name: 'header-fixtures',
         setup(build) {
           build.onResolve(
-            { filter: /^\.\/(messages-header-icon|header-credit-chip|header-subscription-chips)$/ },
+            {
+              filter:
+                /^\.\/(messages-header-icon|work-notifications-header-icon|header-credit-chip|header-subscription-chips)$/,
+            },
             () => ({ path: path.join(dir, 'empty.tsx') }),
           );
         },

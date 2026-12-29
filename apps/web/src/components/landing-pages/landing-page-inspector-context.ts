@@ -7,6 +7,8 @@ import { isLandingPageBoxStyle } from './landing-page-box-presets';
 
 export type InspectorContextKind =
   | 'section'
+  | 'row'
+  | 'column'
   | 'text'
   | 'card'
   | 'image'
@@ -43,9 +45,17 @@ export function resolveInspectorContext(
   selectedElement?: LandingPageCanvasElementKey | null,
   /** Canvas selection field — authoritative when element is stale (e.g. section + field:headline). */
   selectedField?: string | null,
+  rowId?: string | null,
+  colId?: string | null,
 ): InspectorContext {
   if (!selected) {
     return { kind: 'none', label: 'Chưa chọn', dataAttr: 'none' };
+  }
+  if (rowId && colId) {
+    return { kind: 'column', label: 'Column · Cột', dataAttr: 'column' };
+  }
+  if (rowId) {
+    return { kind: 'row', label: 'Row · Hàng', dataAttr: 'row' };
   }
 
   const fieldKey = typeof selectedField === 'string' ? selectedField.trim() : '';

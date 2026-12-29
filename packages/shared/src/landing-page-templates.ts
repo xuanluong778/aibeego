@@ -1288,6 +1288,30 @@ const LANDING_PAGE_TEMPLATE_SEEDS: LandingPageTemplateDefinition[] = [
   }),
 ];
 
+/** Three curated Spa directions prioritized in Phase 1 (C03 / SP1-TPL01). */
+export const SPA_FLAGSHIP_TEMPLATE_SLUGS = [
+  'spa-wellness-booking-first',
+  'spa-wellness-offer-conversion',
+  'spa-wellness-local-business',
+] as const;
+
+const SPA_FLAGSHIP_RANK = new Map<string, number>(
+  SPA_FLAGSHIP_TEMPLATE_SLUGS.map((slug, index) => [slug, index]),
+);
+
+/** Place the 3 curated Spa directions first when browsing Spa templates; keeps all others intact. */
+export function sortLandingPageTemplatesForCategory<
+  T extends { slug: string; category: string },
+>(items: T[], category?: string): T[] {
+  if (category && category !== 'spa') return items;
+  return [...items].sort((a, b) => {
+    const ra = a.category === 'spa' ? (SPA_FLAGSHIP_RANK.get(a.slug) ?? 999) : 1000;
+    const rb = b.category === 'spa' ? (SPA_FLAGSHIP_RANK.get(b.slug) ?? 999) : 1000;
+    if (ra !== rb) return ra - rb;
+    return 0;
+  });
+}
+
 /** Full catalog: 20 categories × 10 flows = 200 templates. */
 export const LANDING_PAGE_SYSTEM_TEMPLATES: LandingPageTemplateDefinition[] =
   expandLandingPageTemplateCatalog(LANDING_PAGE_TEMPLATE_SEEDS);

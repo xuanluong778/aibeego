@@ -1,0 +1,3 @@
+services:
+  spa_home:
+    image: aibeego-spa-home:before-ecommerce-compliance-2026

@@ -254,8 +254,8 @@ export class ContentMarketingController {
 
   @AccountResource('content-marketing.opinion.generate')
   @Post('opinion/generate')
-  generateOpinion(@Body() dto: OpinionGenerateDto) {
-    return this.service.generateOpinion(dto);
+  generateOpinion(@CurrentUser() user: AuthUser, @Body() dto: OpinionGenerateDto) {
+    return this.service.generateOpinion(dto, user?.id, user?.organizationId);
   }
 
   @AccountResource('content-marketing.opinion.rewrite')

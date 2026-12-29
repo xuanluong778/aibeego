@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "testLab": "http://127.0.0.1:4406",
+  "website": "http://localhost:8080",
+  "buildId": "lpb-a985c370-cc8a-4876-a812-38ff4950a0a8",
+  "images": {
+    "api": "sha256:d2d645fddad03462b520a2e685dc8b0d4a13c7c29609a8689c5ed7d0d93f1835",
+    "web": "sha256:407c8eb9c001ddf607afdbcebf7b01775da3e28336338b3867ff68a90642c78d"
+  },
+  "runId": "3cb7c569987a",
+  "cases": [
+    {
+      "id": "CRO-LOCAL01",
+      "status": "PASS"
+    },
+    {
+      "id": "CRO-LOCAL02",
+      "status": "PASS"
+    },
+    {
+      "id": "CRO-LOCAL03",
+      "status": "PASS"
+    },
+    {
+      "id": "CRO-LOCAL04",
+      "status": "PASS"
+    }
+  ],
+  "assertions": 19,
+  "cleanup": "PASS",
+  "provenance": "Adopted concurrent combined Opinion/CRO release after8 source checks; did not overwrite with CRO-only candidate",
+  "verification": "docs/reports/landing-page-ai-cro-content-audit/LOCAL-DEPLOYMENT-VERIFICATION.json",
+  "source73RunsAreHistorical": true,
+  "paidLLM": "NOT_RUN",
+  "liveMeta": "NOT_RUN"
+}

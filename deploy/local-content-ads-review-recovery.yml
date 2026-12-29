@@ -1,0 +1,4 @@
+# Local8080; only Web.
+services:
+  web:
+    image: aibeego-web:content-ads-review-recovery-20261228-local

@@ -1,0 +1,201 @@
+{
+  "type": "DOCUMENT_REVIEW_NOT_APPLICATION_TEST",
+  "createdAt": "2026-12-21T09:43:17.017652+00:00",
+  "applicationTestsExecuted": false,
+  "runtimePass": 0,
+  "runtimeFailed": 0,
+  "runtimeNotRun": 315,
+  "cleanupStatus": "NOT_RUN",
+  "newRuntimeAdapters": false,
+  "build": false,
+  "deploy": false,
+  "push": false,
+  "writeScope": "docs/test case/landing-page-builder-phase-2-hardening only",
+  "sourceBaselineStatus": "CHANGED_DURING_REVIEW_RECHECKED",
+  "sourceFilesInitiallyProtected": 644,
+  "sourceChangesDuringReview": [
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+      "before": {
+        "sha256": "43797a8406e15e86200fb5aaa509895a9a84a595723789c8fd066c6c77652aaa",
+        "bytes": 133714,
+        "lines": 3070
+      },
+      "after": {
+        "sha256": "f653ccdc8bf9702aa6f61ca83a354645dc5013c6241ee8279217231b4f8bd76a",
+        "bytes": 133704,
+        "lines": 3069
+      }
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+      "before": {
+        "sha256": "0f3b097de29bba72fb846a75e0799b9fcb357e22e474ddce71fbbeea5c2f4a0a",
+        "bytes": 490948,
+        "lines": 11357
+      },
+      "after": {
+        "sha256": "378a4c5281367eed209bbb102052126d971031634eee41c61e3376684ac2006b",
+        "bytes": 490987,
+        "lines": 11363
+      }
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+      "before": {
+        "sha256": "64d3ca8003a81106da8bd558537fba0f2dff5c4bf76badbaa9b388c8f6b0534f",
+        "bytes": 145087,
+        "lines": 3888
+      },
+      "after": {
+        "sha256": "7d6f1149158b14076dd55042a55dc16701b75cf72c4265bb628907fae7716ac9",
+        "bytes": 145051,
+        "lines": 3886
+      }
+    },
+    {
+      "file": "packages/shared/src/landing-page-canvas.ts",
+      "before": {
+        "sha256": "358b4fc7db53eef03ff7d3fbeb8f17a47b6b8a0555f63d3a41ea5ca3a3645ed5",
+        "bytes": 11933,
+        "lines": 370
+      },
+      "after": {
+        "sha256": "7bb5d3e998439dd6f23f366cc0b4f0ae6588c27a3395674d4dee442a7aaf743d",
+        "bytes": 12034,
+        "lines": 372
+      }
+    },
+    {
+      "file": "scripts/test-lab/README.md",
+      "before": {
+        "sha256": "5eef3118d61c0121ab5ae4a8ac6087f75ae514a210664bf79c2ab67644e3a1f8",
+        "bytes": 48027,
+        "lines": 500
+      },
+      "after": {
+        "sha256": "14a0cb31aada0ca5b7a09db1215e2308693f478667fbc51a6cda2bd785a921c0",
+        "bytes": 48665,
+        "lines": 507
+      }
+    }
+  ],
+  "sourceDriftNote": "These changes were observed while documentation was authored; this turn issued no source/test-harness writes and did not revert them. Relevant handlers/source anchors were reread against final files.",
+  "trackedStatusBeforeAfterSame": true,
+  "documentReviewStatus": "PASS",
+  "checkedAt": "2026-12-21T09:44:01.970088+00:00",
+  "documentCounts": {
+    "cases": 315,
+    "suites": 20,
+    "steps": 945,
+    "priorities": {
+      "P1": 126,
+      "P0": 189
+    },
+    "openContracts": 2,
+    "conflicts": 36,
+    "sourceAnchors": 46
+  },
+  "checks": [
+    {
+      "name": "Unique315 case IDs",
+      "status": "PASS",
+      "detail": 315
+    },
+    {
+      "name": "20 nonempty suites",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Statuses are NOT_RUN; actual/evidence empty",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Every case has3 concrete steps and cleanup",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Step2 matches case input/expected",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Two explicit OPEN_CONTRACT cases",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "P0/P1 priorities",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "46 valid source anchors",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Case source refs resolve",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Markdown case headings/anchors match JSON",
+      "status": "PASS",
+      "detail": {
+        "headings": 315,
+        "anchors": 315
+      }
+    },
+    {
+      "name": "CASE-INDEX.csv IDs/count",
+      "status": "PASS",
+      "detail": 315
+    },
+    {
+      "name": "EXECUTION-RESULTS.csv IDs/count",
+      "status": "PASS",
+      "detail": 315
+    },
+    {
+      "name": "Execution CSV no fabricated result",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Feature mapping20groups sum315",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "36 conflict rows",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Conflict case refs resolve",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Markdown local links resolve",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "name": "No stale309 total in final prose",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Source stable since final review snapshot",
+      "status": "PASS",
+      "detail": []
+    }
+  ],
+  "runtimeExecutionStatus": "NOT_RUN",
+  "note": "PASS here applies only to document structure/links/status integrity. It is not a Builder functional test or cleanup result."
+}

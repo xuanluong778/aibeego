@@ -1,0 +1,1362 @@
+{
+  "seo": {
+    "title": "Điêu khắc chân mày 5D tự nhiên, hài hòa cùng Sương Spa",
+    "ogImage": "/api/v1/landing-pages/public/template-assets/697e56e5-8257-4c6c-b1a2-d7d68f264821/spa-01.webp",
+    "canonical": null,
+    "robotsIndex": true,
+    "metaDescription": "Sương Spa mang đến dịch vụ điêu khắc chân mày 5D, tạo dáng mày hài hòa với khuôn mặt. Để lại thông tin để được tư vấn chi tiết về quy trình và lựa chọn phù hợp."
+  },
+  "meta": {
+    "layout": "classic",
+    "gallery": {
+      "badges": [],
+      "flowId": "booking-first",
+      "thumbnail": "/api/v1/landing-pages/public/template-assets/697e56e5-8257-4c6c-b1a2-d7d68f264821/spa-01.webp",
+      "architecture": {
+        "id": "spa-booking-first",
+        "purpose": "Lịch thư giãn cá nhân: Thời gian riêng → Cảm nhận thư giãn → Lưu ý trải nghiệm → Đặt lịch trải nghiệm",
+        "proofType": "none",
+        "ctaStrategy": "booking",
+        "heroVariant": "split-left",
+        "designFamily": "luxury",
+        "formPlacement": "early_after_hero",
+        "conversionGoal": "booking",
+        "sectionSequence": [
+          "Header",
+          "Hero",
+          "Benefits",
+          "Features",
+          "Process",
+          "Gallery",
+          "CTA",
+          "LeadForm",
+          "Features",
+          "Guarantee",
+          "FAQ",
+          "CTA",
+          "Footer"
+        ],
+        "visualComposition": "minimal"
+      }
+    },
+    "category": "spa",
+    "lastAiAt": null,
+    "designFamily": "luxury",
+    "fieldSources": {
+      "seo.title": "ai",
+      "cta_zjtdf6dp.body": "ai",
+      "cta_zmrsc7qo.body": "ai",
+      "hero_2nnonutp.body": "ai",
+      "seo.metaDescription": "ai",
+      "cta_zjtdf6dp.eyebrow": "ai",
+      "cta_zmrsc7qo.eyebrow": "ai",
+      "faq_roiixksw.eyebrow": "ai",
+      "footer_73g5atn8.body": "ai",
+      "cta_zjtdf6dp.ctaLabel": "ai",
+      "cta_zjtdf6dp.headline": "ai",
+      "cta_zmrsc7qo.ctaLabel": "ai",
+      "cta_zmrsc7qo.headline": "ai",
+      "faq_roiixksw.headline": "ai",
+      "hero_2nnonutp.ctaLabel": "ai",
+      "hero_2nnonutp.headline": "ai",
+      "cta_zjtdf6dp.subheadline": "ai",
+      "cta_zmrsc7qo.subheadline": "ai",
+      "footer_73g5atn8.ctaLabel": "ai",
+      "footer_73g5atn8.headline": "ai",
+      "gallery_lqmm0vp2.eyebrow": "ai",
+      "header_px9mbzih.ctaLabel": "ai",
+      "header_px9mbzih.headline": "ai",
+      "process_yp633499.eyebrow": "ai",
+      "benefits_rchlcdyj.eyebrow": "ai",
+      "countdown_q15khbbq.kicker": "ai",
+      "features_6101t2rf.eyebrow": "ai",
+      "features_cs99xmwv.eyebrow": "ai",
+      "gallery_lqmm0vp2.headline": "ai",
+      "hero_2nnonutp.subheadline": "ai",
+      "process_yp633499.headline": "ai",
+      "benefits_rchlcdyj.headline": "ai",
+      "features_6101t2rf.headline": "ai",
+      "features_cs99xmwv.headline": "ai",
+      "guarantee_bgajddjc.eyebrow": "ai",
+      "leadform_48btekfj.headline": "ai",
+      "countdown_q15khbbq.ctaLabel": "ai",
+      "countdown_q15khbbq.headline": "ai",
+      "footer_73g5atn8.subheadline": "ai",
+      "guarantee_bgajddjc.ctaLabel": "ai",
+      "guarantee_bgajddjc.headline": "ai",
+      "hero_2nnonutp.trustPoints.0": "ai",
+      "hero_2nnonutp.trustPoints.1": "ai",
+      "hero_2nnonutp.trustPoints.2": "ai",
+      "gallery_lqmm0vp2.subheadline": "ai",
+      "hero_2nnonutp.imageStyle.alt": "ai",
+      "leadform_48btekfj.footerText": "ai",
+      "process_yp633499.subheadline": "ai",
+      "benefits_rchlcdyj.subheadline": "ai",
+      "features_6101t2rf.subheadline": "ai",
+      "features_cs99xmwv.subheadline": "ai",
+      "leadform_48btekfj.subheadline": "ai",
+      "leadform_48btekfj.submitLabel": "ai",
+      "countdown_q15khbbq.subheadline": "ai",
+      "guarantee_bgajddjc.subheadline": "ai",
+      "countdown_q15khbbq.expireMessage": "ai",
+      "leadform_48btekfj.successMessage": "ai",
+      "faq_roiixksw.items.item_aniusg24.answer": "ai",
+      "faq_roiixksw.items.item_fx3w3zko.answer": "ai",
+      "faq_roiixksw.items.item_hvmw7cm0.answer": "ai",
+      "faq_roiixksw.items.item_tprdr4hn.answer": "ai",
+      "faq_roiixksw.items.item_wjfadkmh.answer": "ai",
+      "faq_roiixksw.items.item_aniusg24.question": "ai",
+      "faq_roiixksw.items.item_fx3w3zko.question": "ai",
+      "faq_roiixksw.items.item_hvmw7cm0.question": "ai",
+      "faq_roiixksw.items.item_tprdr4hn.question": "ai",
+      "faq_roiixksw.items.item_wjfadkmh.question": "ai",
+      "gallery_lqmm0vp2.items.item_9zh5e351.title": "ai",
+      "gallery_lqmm0vp2.items.item_fzotkbn1.title": "ai",
+      "gallery_lqmm0vp2.items.item_uomjnca5.title": "ai",
+      "process_yp633499.items.item_1xkm74er.title": "ai",
+      "process_yp633499.items.item_87dp9fue.title": "ai",
+      "process_yp633499.items.item_plg4qbai.title": "ai",
+      "process_yp633499.items.item_qcivsmk8.title": "ai",
+      "benefits_rchlcdyj.items.item_dtnr4epu.title": "ai",
+      "benefits_rchlcdyj.items.item_guaj0lip.title": "ai",
+      "benefits_rchlcdyj.items.item_zlapdqf8.title": "ai",
+      "features_6101t2rf.items.item_7ex4tsw0.title": "ai",
+      "features_6101t2rf.items.item_aztbajmz.title": "ai",
+      "features_6101t2rf.items.item_x26r1luf.title": "ai",
+      "features_cs99xmwv.items.item_42sowbmv.title": "ai",
+      "features_cs99xmwv.items.item_d9yszcai.title": "ai",
+      "features_cs99xmwv.items.item_uzmvy0vc.title": "ai",
+      "leadform_48btekfj.fields.fld_gojji13v.label": "ai",
+      "leadform_48btekfj.fields.fld_rifpsee8.label": "ai",
+      "leadform_48btekfj.fields.fld_rq00ajky.label": "ai",
+      "leadform_48btekfj.fields.fld_xm4kbzir.label": "ai",
+      "gallery_lqmm0vp2.items.item_9zh5e351.description": "ai",
+      "gallery_lqmm0vp2.items.item_fzotkbn1.description": "ai",
+      "gallery_lqmm0vp2.items.item_uomjnca5.description": "ai",
+      "process_yp633499.items.item_1xkm74er.description": "ai",
+      "process_yp633499.items.item_87dp9fue.description": "ai",
+      "process_yp633499.items.item_plg4qbai.description": "ai",
+      "process_yp633499.items.item_qcivsmk8.description": "ai",
+      "benefits_rchlcdyj.items.item_dtnr4epu.description": "ai",
+      "benefits_rchlcdyj.items.item_guaj0lip.description": "ai",
+      "benefits_rchlcdyj.items.item_zlapdqf8.description": "ai",
+      "features_6101t2rf.items.item_7ex4tsw0.description": "ai",
+      "features_6101t2rf.items.item_aztbajmz.description": "ai",
+      "features_6101t2rf.items.item_x26r1luf.description": "ai",
+      "features_cs99xmwv.items.item_42sowbmv.description": "ai",
+      "features_cs99xmwv.items.item_d9yszcai.description": "ai",
+      "features_cs99xmwv.items.item_uzmvy0vc.description": "ai",
+      "leadform_48btekfj.fields.fld_gojji13v.placeholder": "ai",
+      "leadform_48btekfj.fields.fld_rifpsee8.placeholder": "ai",
+      "leadform_48btekfj.fields.fld_rq00ajky.placeholder": "ai",
+      "leadform_48btekfj.fields.fld_xm4kbzir.placeholder": "ai",
+      "gallery_lqmm0vp2.items.item_9zh5e351.imageStyle.alt": "ai",
+      "gallery_lqmm0vp2.items.item_fzotkbn1.imageStyle.alt": "ai",
+      "gallery_lqmm0vp2.items.item_uomjnca5.imageStyle.alt": "ai"
+    },
+    "templateSlug": "spa-wellness-booking-first",
+    "catalogVersion": "gallery-v22-commercial-content",
+    "clientRevision": 1,
+    "conversionGoal": "booking",
+    "templateVersion": 1,
+    "inlineTextStyles": {
+      "cta_zjtdf6dp::ctaLabel": {
+        "color": "#211827",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+        "fontWeight": 700
+      },
+      "cta_zjtdf6dp::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+        "fontWeight": 700
+      },
+      "cta_zmrsc7qo::ctaLabel": {
+        "color": "#211827",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+        "fontWeight": 700
+      },
+      "cta_zmrsc7qo::headline": {
+        "color": "#FFFFFF",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+        "fontWeight": 700
+      },
+      "faq_roiixksw::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "hero_2nnonutp::ctaLabel": {
+        "color": "#FFFFFF",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+        "fontWeight": 700
+      },
+      "hero_2nnonutp::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+        "fontWeight": 600,
+        "lineHeight": 1.15
+      },
+      "cta_zjtdf6dp::subheadline": {
+        "color": "#c6c9b7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "cta_zmrsc7qo::subheadline": {
+        "color": "#FFFFFF",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "footer_73g5atn8::ctaLabel": {
+        "color": "#FFFFFF",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+        "fontWeight": 700
+      },
+      "footer_73g5atn8::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "header_px9mbzih::ctaLabel": {
+        "color": "#FFFFFF",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+        "fontWeight": 700
+      },
+      "header_px9mbzih::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "gallery_lqmm0vp2::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "hero_2nnonutp::subheadline": {
+        "color": "#c6c9b7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+        "lineHeight": 1.75
+      },
+      "process_yp633499::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "benefits_rchlcdyj::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "features_6101t2rf::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "features_cs99xmwv::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "leadform_48btekfj::headline": {
+        "color": "#F7F3E8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "countdown_q15khbbq::headline": {
+        "color": "#F7F3E8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "guarantee_bgajddjc::headline": {
+        "color": "#f7f3e8",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "gallery_lqmm0vp2::subheadline": {
+        "color": "#c6c9b7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "leadform_48btekfj::footerText": {
+        "color": "#C6C9B7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "process_yp633499::subheadline": {
+        "color": "#c6c9b7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "benefits_rchlcdyj::subheadline": {
+        "color": "#c6c9b7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "features_6101t2rf::subheadline": {
+        "color": "#c6c9b7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "features_cs99xmwv::subheadline": {
+        "color": "#c6c9b7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "leadform_48btekfj::subheadline": {
+        "color": "#C6C9B7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "leadform_48btekfj::submitLabel": {
+        "color": "#11151A",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      },
+      "countdown_q15khbbq::subheadline": {
+        "color": "#C6C9B7",
+        "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif"
+      }
+    },
+    "profileAppliedAt": null,
+    "architectureRecipe": {
+      "flow": "booking-first",
+      "theme": "MODERN",
+      "layout": "classic",
+      "purpose": "Lịch thư giãn cá nhân: Thời gian riêng → Cảm nhận thư giãn → Lưu ý trải nghiệm → Đặt lịch trải nghiệm",
+      "flowSteps": [
+        {
+          "block": "Header",
+          "purpose": "nav_trust",
+          "variant": "default"
+        },
+        {
+          "block": "Hero",
+          "purpose": "hook_offer",
+          "variant": "split-left"
+        },
+        {
+          "block": "Benefits",
+          "purpose": "value_props",
+          "variant": "numbered"
+        },
+        {
+          "block": "Features",
+          "purpose": "capability",
+          "variant": "numbered"
+        },
+        {
+          "block": "Process",
+          "purpose": "how_it_works",
+          "variant": "timeline"
+        },
+        {
+          "block": "Gallery",
+          "purpose": "visual_proof",
+          "variant": "editorial-mosaic"
+        },
+        {
+          "block": "CTA",
+          "purpose": "conversion_push",
+          "variant": "minimal"
+        },
+        {
+          "block": "LeadForm",
+          "purpose": "capture",
+          "variant": "booking"
+        },
+        {
+          "block": "Features",
+          "purpose": "capability",
+          "variant": "numbered"
+        },
+        {
+          "block": "Guarantee",
+          "purpose": "risk_reversal",
+          "variant": "minimal"
+        },
+        {
+          "block": "FAQ",
+          "purpose": "objection_handling",
+          "variant": "accordion"
+        },
+        {
+          "block": "CTA",
+          "purpose": "conversion_push",
+          "variant": "minimal"
+        },
+        {
+          "block": "Footer",
+          "purpose": "close",
+          "variant": "default"
+        }
+      ],
+      "proofType": "none",
+      "ctaStrategy": "booking",
+      "heroVariant": "split-left",
+      "designFamily": "luxury",
+      "blockVariants": {
+        "CTA": "minimal",
+        "FAQ": "accordion",
+        "Hero": "split-left",
+        "Footer": "default",
+        "Header": "default",
+        "Gallery": "editorial-mosaic",
+        "Process": "timeline",
+        "Benefits": "numbered",
+        "Features": "numbered",
+        "LeadForm": "booking",
+        "Guarantee": "minimal"
+      },
+      "formPlacement": "early_after_hero",
+      "architectureId": "spa-booking-first",
+      "conversionGoal": "booking",
+      "sectionSequence": [
+        "Header",
+        "Hero",
+        "Benefits",
+        "Features",
+        "Process",
+        "Gallery",
+        "CTA",
+        "LeadForm",
+        "Features",
+        "Guarantee",
+        "FAQ",
+        "CTA",
+        "Footer"
+      ],
+      "visualComposition": "minimal"
+    },
+    "lastAutosaveRequestId": "lp-as-47557c69-1a79-4bce-a691-141a05d3297c"
+  },
+  "theme": "MODERN",
+  "blocks": [
+    {
+      "id": "header_px9mbzih",
+      "body": "",
+      "type": "Header",
+      "style": {
+        "padding": "18px 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); --lp-primary: #40583c; font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8; --lp-button: #40583c; --lp-cta-gradient: linear-gradient(#40583c,#40583c);",
+        "elementCustomCss": {
+          "ctaLabel": "color: #FFFFFF; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "headline": "text-wrap: balance; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty;"
+        }
+      },
+      "ctaUrl": "#lead-form",
+      "enabled": true,
+      "spacing": "sm",
+      "variant": "default",
+      "ctaLabel": "Nhận tư vấn riêng ngay",
+      "headline": "Sương Spa – Điêu khắc chân mày 5D hài hòa",
+      "imageUrl": null,
+      "videoUrl": null,
+      "background": "#142721",
+      "subheadline": "",
+      "positionMode": "flow"
+    },
+    {
+      "id": "hero_2nnonutp",
+      "body": "Nếu bạn đang cân nhắc dịch vụ điêu khắc chân mày 5D, hãy để lại thông tin để được tư vấn chi tiết về quy trình và lựa chọn phù hợp với dáng mặt của mình.",
+      "type": "Hero",
+      "style": {
+        "padding": "clamp(30px, 5vw, 72px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); padding-top: clamp(24px, 3vw, 48px); background: #142721; font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8; --lp-button: #40583c; --lp-cta-gradient: linear-gradient(#40583c,#40583c);",
+        "elementCustomCss": {
+          "image": "width: 100%; min-width: 0; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: 520ms; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .90; --tw-enter-scale: .96;",
+          "ctaLabel": "color: #FFFFFF; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "headline": "max-width: 22ch; text-wrap: balance; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: 520ms; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .90; --tw-enter-translate-y: -10px; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "max-width: 38rem; text-wrap: pretty; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: 520ms; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .90; --tw-enter-scale: .96; color: #c6c9b7; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;"
+        }
+      },
+      "ctaUrl": "#lead-form",
+      "enabled": true,
+      "spacing": "lg",
+      "variant": "split-left",
+      "ctaLabel": "Nhận tư vấn dáng mày",
+      "headline": "Chân mày 5D tự nhiên, hài hòa cùng khuôn mặt bạn",
+      "imageUrl": "/api/v1/landing-pages/public/template-assets/697e56e5-8257-4c6c-b1a2-d7d68f264821/spa-01.webp",
+      "videoUrl": null,
+      "layerName": "Spa · Hero",
+      "background": "linear-gradient(120deg, #142721 0%, #294337 100%)",
+      "imageStyle": {
+        "alt": "Dịch vụ điêu khắc chân mày 5D — Sương Spa",
+        "fit": "cover",
+        "borderRadius": "10px"
+      },
+      "subheadline": "Sương Spa tập trung tạo dáng chân mày hài hòa với khuôn mặt, giúp bạn tự tin với đường nét tự nhiên và phù hợp với chính mình.",
+      "trustPoints": [
+        "Dáng mày hài hòa với khuôn mặt, tập trung vào đường nét tự nhiên và phù hợp với chính bạn.",
+        "Tư vấn và phác thảo dáng mày 1:1 theo khuôn mặt để bạn hình dung rõ lựa chọn phù hợp.",
+        "Để lại thông tin để được tư vấn chi tiết về quy trình và lựa chọn phù hợp với dáng mặt."
+      ],
+      "positionMode": "flow"
+    },
+    {
+      "id": "countdown_q15khbbq",
+      "type": "Countdown",
+      "style": {
+        "className": "lp-countdown-rose-glass",
+        "customCss": "font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-countdown-radius: 13px; float: var(--lp-registration-float, left); width: var(--lp-registration-width, max(50%, min(100%, 18.25rem))); box-sizing: border-box; max-width: 100%; zoom: var(--lp-registration-scale, 1.34); --lp-registration-original-button: #40583c; --lp-radius: 13px; --lp-text: #F7F3E8; --lp-secondary: #F7F3E8; --lp-muted: #C6C9B7; --lp-countdown-panel: #142721; --lp-countdown-accent: #B3BCB1; --lp-countdown-muted: #C6C9B7; --lp-countdown-border: #5D6C63; --lp-surface: #F8F9F8; --lp-countdown-tile: #1C3026; --lp-countdown-number: #B3BCB1; --lp-shadow: none; --lp-countdown-shadow: none; color: #000000; --lp-registration-template-palette: 1;",
+        "elementCustomCss": {
+          "headline": "font-family: \"Be Vietnam Pro\", system-ui, sans-serif; color: #F7F3E8;",
+          "subheadline": "font-family: \"Be Vietnam Pro\", system-ui, sans-serif; color: #C6C9B7;"
+        }
+      },
+      "endsAt": "2027-01-01T00:00:00+07:00",
+      "kicker": "Để lại thông tin ngay để được tư vấn và phác thảo dáng mày 1:1 theo khuôn mặt, c",
+      "enabled": true,
+      "spacing": "md",
+      "variant": "inline",
+      "ctaLabel": "Giữ lịch tư vấn riêng",
+      "headline": "Tư vấn & phác thảo dáng mày 1:1 theo khuôn mặt",
+      "showDays": true,
+      "timezone": "Asia/Ho_Chi_Minh",
+      "layerName": "Đồng hồ đếm ngược",
+      "showHours": true,
+      "background": "transparent",
+      "showSignup": false,
+      "showMinutes": true,
+      "showSeconds": true,
+      "subheadline": "Chia sẻ mong muốn và câu hỏi của bạn để được tư vấn, phác thảo dáng mày 1:1 theo khuôn mặt cùng Sương Spa.",
+      "expireCtaUrl": "#lead-form",
+      "positionMode": "flow",
+      "styleVariant": "boxes",
+      "expireMessage": "Đừng ngần ngại để lại thông tin, Sương Spa sẽ tư vấn chi tiết về quy trình và lựa chọn phù hợp với dáng mặt của bạn.",
+      "expireBehavior": "message",
+      "expireCtaLabel": ""
+    },
+    {
+      "id": "leadform_48btekfj",
+      "type": "LeadForm",
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-countdown-number: #FFBCD9; --lp-countdown-radius: 13px; --lp-countdown-shadow: 0 5px 18px #6D274B; float: var(--lp-registration-float, left); width: var(--lp-registration-width, max(50%, min(100%, 22rem))); box-sizing: border-box; max-width: 100%; --lp-text: #F7F3E8; --lp-secondary: #F7F3E8; --lp-muted: #C6C9B7; --lp-countdown-panel: #142721; --lp-countdown-accent: #B3BCB1; --lp-countdown-muted: #C6C9B7; --lp-countdown-border: #5D6C63; --lp-surface: #1C3026; --lp-countdown-tile: #1C3026; color: #F7F3E8; --lp-cta-gradient: linear-gradient(#B3BCB1,#B3BCB1); --lp-registration-cta-fill: linear-gradient(#B3BCB1,#B3BCB1);",
+        "elementCustomCss": {
+          "headline": "text-wrap: balance; font-family: \"Be Vietnam Pro\", system-ui, sans-serif; color: #F7F3E8;",
+          "footerText": "font-family: \"Be Vietnam Pro\", system-ui, sans-serif; color: #C6C9B7;",
+          "subheadline": "text-wrap: pretty; font-family: \"Be Vietnam Pro\", system-ui, sans-serif; color: #C6C9B7;",
+          "submitLabel": "font-family: \"Be Vietnam Pro\", system-ui, sans-serif; color: #11151A;"
+        }
+      },
+      "fields": [
+        {
+          "id": "fld_xm4kbzir",
+          "name": "name",
+          "label": "Họ và tên",
+          "required": true,
+          "fieldType": "text",
+          "placeholder": "Nhập tên của bạn"
+        },
+        {
+          "id": "fld_rifpsee8",
+          "name": "phone",
+          "label": "Số điện thoại",
+          "required": true,
+          "fieldType": "tel",
+          "placeholder": "Số điện thoại liên hệ"
+        },
+        {
+          "id": "fld_gojji13v",
+          "name": "service",
+          "label": "Mong muốn riêng của bạn",
+          "required": false,
+          "fieldType": "text",
+          "placeholder": "Ví dụ: Mình muốn tư vấn dịch vụ điêu khắc chân mày 5d tự nhiên, hợp gương mặt…"
+        },
+        {
+          "id": "fld_rq00ajky",
+          "name": "preferred_date",
+          "label": "Mong muốn riêng của bạn",
+          "required": false,
+          "fieldType": "text",
+          "placeholder": "Ví dụ: Mình muốn tư vấn dịch vụ điêu khắc chân mày 5d tự nhiên, hợp gương mặt…"
+        }
+      ],
+      "enabled": true,
+      "spacing": "sm",
+      "variant": "card",
+      "headline": "Gửi nhu cầu tư vấn đến Sương Spa",
+      "formTheme": {
+        "border": "1px solid #5D6C63",
+        "radius": "13px",
+        "inputBg": "#10201B",
+        "buttonBg": "#B3BCB1",
+        "titleFont": "sans",
+        "background": "#1C3026",
+        "inputColor": "#F7F3E8",
+        "labelColor": "#F7F3E8",
+        "mutedColor": "#C6C9B7",
+        "buttonColor": "#11151A",
+        "inputBorder": "1px solid #5D6C63",
+        "headlineColor": "#F7F3E8"
+      },
+      "layerName": "Spa · LeadForm",
+      "background": "transparent",
+      "footerText": "Để lại thông tin để được tư vấn và phác thảo dáng mày 1:1 theo khuôn mặt, cùng Sương Spa tìm lựa chọn phù hợp với bạn.",
+      "subheadline": "Hãy chia sẻ mong muốn về dáng mày và câu hỏi của bạn, để được tư vấn chi tiết về quy trình và lựa chọn phù hợp.",
+      "submitLabel": "Nhận tư vấn & báo giá ngay",
+      "positionMode": "flow",
+      "successMessage": "Cảm ơn bạn đã gửi thông tin đến Sương Spa. Chuyên viên sẽ liên hệ để tư vấn chi tiết về quy trình và lựa chọn phù hợp với dáng mặt của bạn."
+    },
+    {
+      "id": "benefits_rchlcdyj",
+      "type": "Benefits",
+      "items": [
+        {
+          "id": "item_dtnr4epu",
+          "icon": null,
+          "title": "Dáng mày đúng mong muốn",
+          "imageUrl": null,
+          "description": "Bạn luôn có một dáng mày yêu thích trong đầu? Hãy chia sẻ để Sương Spa cùng bạn tìm ra phương án phù hợp, giúp đôi mày thể hiện đúng cá tính và nét riêng của bạn."
+        },
+        {
+          "id": "item_zlapdqf8",
+          "icon": null,
+          "title": "Đường nét hài hòa khuôn mặt",
+          "imageUrl": null,
+          "description": "Mỗi khuôn mặt có tỷ lệ riêng, nên chân mày cần được tạo dáng hài hòa với tổng thể. Sương Spa tập trung vào sự cân đối để đôi mày trở thành điểm nhấn tự nhiên, không gò bó."
+        },
+        {
+          "id": "item_guaj0lip",
+          "icon": null,
+          "title": "Màu sắc bạn yêu thích",
+          "imageUrl": null,
+          "description": "Từ tông nâu tự nhiên đến sắc đậm cá tính, bạn có thể chia sẻ màu sắc mình yêu thích. Sương Spa sẽ tư vấn để lựa chọn phù hợp với dáng mặt và phong cách của bạn."
+        }
+      ],
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-cta-gradient: linear-gradient(115deg, #40583c, #40583c); --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8; clear: both;",
+        "lpItemBoxes": {
+          "item_dtnr4epu": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          },
+          "item_guaj0lip": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          },
+          "item_zlapdqf8": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          }
+        },
+        "elementCustomCss": {
+          "headline": "text-wrap: balance; animation-name: enter; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: auto; animation-timeline: view(); animation-range: entry 0% entry 65%; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .82; --tw-enter-translate-x: -10px; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty; color: #c6c9b7; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;"
+        }
+      },
+      "enabled": true,
+      "eyebrow": "Dịch vụ điêu khắc chân mày 5D tại Sương Spa",
+      "spacing": "lg",
+      "variant": "numbered",
+      "headline": "Dáng mày hài hòa, tôn lên nét riêng bạn",
+      "background": "#294337",
+      "subheadline": "Sương Spa lắng nghe mong muốn của bạn để tạo dáng chân mày hài hòa với khuôn mặt, giúp bạn tự tin hơn mỗi ngày.",
+      "positionMode": "flow"
+    },
+    {
+      "id": "features_cs99xmwv",
+      "type": "Features",
+      "items": [
+        {
+          "id": "item_uzmvy0vc",
+          "icon": null,
+          "title": "Lắng nghe dáng mày bạn muốn",
+          "imageUrl": null,
+          "description": "Trước khi bắt đầu, Sương Spa luôn dành thời gian lắng nghe mong muốn của bạn về dáng mày. Từ đó, chuyên viên tư vấn phương án phù hợp với khuôn mặt và phong cách riêng."
+        },
+        {
+          "id": "item_42sowbmv",
+          "icon": null,
+          "title": "Đường nét hài hòa tổng thể",
+          "imageUrl": null,
+          "description": "Sương Spa chú trọng tạo dáng chân mày hài hòa với khuôn mặt, giúp đường nét trở nên cân đối và tự nhiên. Mỗi chi tiết đều được cân nhắc để tôn lên vẻ đẹp vốn có của bạn."
+        },
+        {
+          "id": "item_d9yszcai",
+          "icon": null,
+          "title": "Chọn màu sắc hợp phong cách",
+          "imageUrl": null,
+          "description": "Bạn yêu thích tông màu nào? Hãy chia sẻ để Sương Spa tư vấn lựa chọn màu sắc phù hợp với dáng mặt và phong cách, giúp đôi mày thêm phần ấn tượng."
+        }
+      ],
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-cta-gradient: linear-gradient(115deg, #40583c, #40583c); --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8;",
+        "lpItemBoxes": {
+          "item_42sowbmv": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          },
+          "item_d9yszcai": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          },
+          "item_uzmvy0vc": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          }
+        },
+        "elementCustomCss": {
+          "headline": "text-wrap: balance; animation-name: enter; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: auto; animation-timeline: view(); animation-range: entry 0% entry 65%; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .82; --tw-enter-translate-x: 10px; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty; color: #c6c9b7; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;"
+        }
+      },
+      "enabled": true,
+      "eyebrow": "Trải nghiệm điêu khắc chân mày 5D",
+      "spacing": "lg",
+      "variant": "editorial-list",
+      "headline": "Chỉn chu từng đường nét, trọn vẹn niềm tin",
+      "background": "#142721",
+      "subheadline": "Sương Spa đồng hành cùng bạn từ mong muốn đến lựa chọn phù hợp, để hành trình làm đẹp thêm nhẹ nhàng và trọn vẹn.",
+      "positionMode": "flow"
+    },
+    {
+      "id": "process_yp633499",
+      "type": "Process",
+      "items": [
+        {
+          "id": "item_plg4qbai",
+          "icon": null,
+          "title": "Chia sẻ mong muốn riêng",
+          "imageUrl": null,
+          "description": "Hãy kể Sương Spa nghe dáng mày bạn đang hướng tới và điều bạn băn khoăn. Mỗi mong muốn riêng đều là điểm khởi đầu để tìm lựa chọn phù hợp với gương mặt bạn."
+        },
+        {
+          "id": "item_87dp9fue",
+          "icon": null,
+          "title": "Nêu câu hỏi của bạn",
+          "imageUrl": null,
+          "description": "Bạn muốn biết quy trình điêu khắc chân mày 5D ra sao hay còn phân vân điều gì? Cứ thoải mái đặt câu hỏi để được tư vấn chi tiết và rõ ràng hơn."
+        },
+        {
+          "id": "item_1xkm74er",
+          "icon": null,
+          "title": "Gửi nhu cầu tìm hiểu",
+          "imageUrl": null,
+          "description": "Để lại thông tin liên hệ cùng vài dòng về nhu cầu của bạn. Sương Spa sẽ dựa trên chia sẻ đó để tư vấn chi tiết về quy trình và lựa chọn phù hợp."
+        },
+        {
+          "id": "item_qcivsmk8",
+          "icon": null,
+          "title": "Xác nhận lựa chọn phù hợp",
+          "imageUrl": null,
+          "description": "Cùng Sương Spa xem lại phương án dáng mày hài hòa với khuôn mặt bạn. Khi đã thấy hợp lý, bạn có thể yên tâm xác nhận lựa chọn của mình."
+        }
+      ],
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-cta-gradient: linear-gradient(115deg, #40583c, #40583c); --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); --lp-grid-gap: 24px; font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8;",
+        "lpItemBoxes": {
+          "item_1xkm74er": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          },
+          "item_87dp9fue": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          },
+          "item_plg4qbai": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          },
+          "item_qcivsmk8": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          }
+        },
+        "elementCustomCss": {
+          "headline": "text-wrap: balance; animation-name: enter; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: auto; animation-timeline: view(); animation-range: entry 0% entry 65%; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .82; --tw-enter-translate-y: 14px; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty; color: #c6c9b7; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;"
+        }
+      },
+      "enabled": true,
+      "eyebrow": "Bắt đầu từ mong muốn của bạn",
+      "spacing": "lg",
+      "variant": "timeline",
+      "headline": "Bắt đầu từ mong muốn của bạn",
+      "background": "#142721",
+      "subheadline": "Chỉ vài bước chia sẻ điều bạn mong muốn, Sương Spa sẽ cùng bạn tìm phương án điêu khắc chân mày 5D hài hòa với khuôn mặt.",
+      "positionMode": "flow"
+    },
+    {
+      "id": "gallery_lqmm0vp2",
+      "type": "Gallery",
+      "items": [
+        {
+          "id": "item_fzotkbn1",
+          "icon": null,
+          "title": "Đường nét hài hòa khuôn mặt",
+          "imageUrl": "/api/v1/landing-pages/public/template-assets/697e56e5-8257-4c6c-b1a2-d7d68f264821/spa-01.webp",
+          "imageStyle": {
+            "alt": "Dịch vụ điêu khắc chân mày 5D — ảnh minh họa",
+            "fit": "cover"
+          },
+          "description": "Dáng chân mày được chăm chút để hòa cùng tỷ lệ gương mặt, tạo nét cân đối mà vẫn mềm mại. Đó là tinh thần mà dịch vụ điêu khắc chân mày 5D tại Sương Spa hướng tới."
+        },
+        {
+          "id": "item_9zh5e351",
+          "icon": null,
+          "title": "Phong cách bạn yêu thích",
+          "imageUrl": "/api/v1/landing-pages/public/template-assets/697e56e5-8257-4c6c-b1a2-d7d68f264821/spa-02.webp",
+          "imageStyle": {
+            "alt": "Dịch vụ điêu khắc chân mày 5D — ảnh minh họa",
+            "fit": "cover"
+          },
+          "description": "Bạn thích nét mày thanh thoát hay đậm nét cá tính hơn? Hãy lưu lại phong cách mình yêu thích để Sương Spa cùng bạn tìm lựa chọn hợp với dáng mặt."
+        },
+        {
+          "id": "item_uomjnca5",
+          "icon": null,
+          "title": "Cảm hứng đường nét tự nhiên",
+          "imageUrl": "/api/v1/landing-pages/public/template-assets/697e56e5-8257-4c6c-b1a2-d7d68f264821/spa-03.webp",
+          "imageStyle": {
+            "alt": "Dịch vụ điêu khắc chân mày 5D — ảnh minh họa",
+            "fit": "cover"
+          },
+          "description": "Một dáng mày đẹp là dáng mày hòa vào gương mặt bạn thật tự nhiên. Cùng chiêm ngưỡng những đường nét mềm mại để thêm cảm hứng cho lựa chọn của mình."
+        }
+      ],
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-cta-gradient: linear-gradient(115deg, #40583c, #40583c); --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8;",
+        "elementCustomCss": {
+          "headline": "text-wrap: balance; animation-name: enter; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: auto; animation-timeline: view(); animation-range: entry 0% entry 65%; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .82; --tw-enter-scale: 1.025; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty; color: #c6c9b7; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;"
+        }
+      },
+      "enabled": true,
+      "eyebrow": "Góc nhìn thẩm mỹ & trải nghiệm",
+      "spacing": "lg",
+      "variant": "editorial-mosaic",
+      "headline": "Vẻ đẹp hài hòa từ đường nét chân mày",
+      "background": "#142721",
+      "subheadline": "Mỗi gương mặt có một đường nét riêng. Cùng Sương Spa ngắm những góc nhìn thẩm mỹ của dịch vụ điêu khắc chân mày 5D để tìm cảm hứng cho dáng mày của bạn.",
+      "positionMode": "flow"
+    },
+    {
+      "id": "cta_zmrsc7qo",
+      "body": "Chỉ cần chia sẻ mong muốn và câu hỏi của bạn, Sương Spa sẽ cùng bạn tìm dáng mày hài hòa với khuôn mặt. Đừng ngần ngại để lại thông tin ngay hôm nay.",
+      "type": "CTA",
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); --lp-primary: #40583c; max-width: 84rem; margin-inline: auto; padding-inline: clamp(16px, 3vw, 36px); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8; --lp-cta-band-bg: #40583c; --lp-cta-gradient: linear-gradient(#FFFFFF,#FFFFFF);",
+        "elementCustomCss": {
+          "ctaLabel": "color: #211827; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "headline": "text-wrap: balance; color: #FFFFFF; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty; color: #FFFFFF; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;"
+        }
+      },
+      "ctaUrl": "#lead-form",
+      "enabled": true,
+      "eyebrow": "Sương Spa đồng hành cùng bạn",
+      "spacing": "lg",
+      "variant": "banner",
+      "ctaLabel": "Nhận tư vấn riêng ngay",
+      "headline": "Sẵn sàng làm mới diện mạo cùng Sương Spa?",
+      "imageUrl": null,
+      "videoUrl": null,
+      "background": "#294337",
+      "subheadline": "Để lại thông tin để được tư vấn chi tiết về quy trình điêu khắc chân mày 5D và lựa chọn phù hợp với dáng mặt của bạn.",
+      "positionMode": "flow"
+    },
+    {
+      "id": "features_6101t2rf",
+      "type": "Features",
+      "items": [
+        {
+          "id": "item_aztbajmz",
+          "icon": "lightbulb",
+          "title": "Thấu hiểu nỗi lo của bạn",
+          "imageUrl": null,
+          "description": "Bạn lo dáng mày không hợp gương mặt hay sợ nét vẽ quá đậm? Cứ thoải mái nêu điều mình quan tâm, để buổi tư vấn bắt đầu từ chính mong muốn của bạn."
+        },
+        {
+          "id": "item_7ex4tsw0",
+          "icon": "target",
+          "title": "Phong cách hợp đường nét",
+          "imageUrl": null,
+          "description": "Dáng mày được cân nhắc theo đường nét khuôn mặt, giúp tổng thể hài hòa và tự nhiên. Bạn có thể trao đổi phong cách mình yêu thích để chọn hướng phù hợp."
+        },
+        {
+          "id": "item_x26r1luf",
+          "icon": "chart",
+          "title": "Câu hỏi về chi phí",
+          "imageUrl": null,
+          "description": "Bạn muốn biết chi phí và thời gian thực hiện trước khi quyết định? Hãy để lại thông tin, Sương Spa sẽ trao đổi cụ thể để bạn nắm rõ trước khi lựa chọn."
+        }
+      ],
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-cta-gradient: linear-gradient(115deg, #40583c, #40583c); --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8;",
+        "lpItemBoxes": {
+          "item_7ex4tsw0": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          },
+          "item_aztbajmz": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          },
+          "item_x26r1luf": {
+            "border": {
+              "color": "#5b5b49",
+              "style": "solid",
+              "width": 1
+            },
+            "radius": {
+              "bl": 10,
+              "br": 10,
+              "tl": 10,
+              "tr": 10,
+              "linked": true
+            },
+            "padding": {
+              "b": 24,
+              "l": 24,
+              "r": 24,
+              "t": 24,
+              "linked": true
+            },
+            "borderOn": true,
+            "radiusOn": true,
+            "paddingOn": true,
+            "background": "#203830",
+            "backgroundOn": true
+          }
+        },
+        "elementCustomCss": {
+          "headline": "text-wrap: balance; animation-name: enter; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: auto; animation-timeline: view(); animation-range: entry 0% entry 65%; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .82; --tw-enter-translate-x: 10px; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty; color: #c6c9b7; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;"
+        }
+      },
+      "enabled": true,
+      "eyebrow": "Lắng nghe mong muốn của bạn",
+      "spacing": "md",
+      "variant": "numbered",
+      "headline": "Phương án nào hợp với mong muốn của bạn?",
+      "layerName": "Spa · Features",
+      "background": "#142721",
+      "subheadline": "Mỗi gương mặt một nét riêng. Hãy chia sẻ điều bạn băn khoăn, Sương Spa sẽ cùng bạn tìm phương án điêu khắc chân mày 5D hài hòa và phù hợp.",
+      "positionMode": "flow"
+    },
+    {
+      "id": "guarantee_bgajddjc",
+      "body": "Các thông tin cụ thể được trao đổi trước khi bạn xác nhận dịch vụ.",
+      "type": "Guarantee",
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); --lp-primary: #40583c; font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8; --lp-button: #40583c; --lp-cta-gradient: linear-gradient(#40583c,#40583c);",
+        "elementCustomCss": {
+          "headline": "text-wrap: balance; animation-name: enter; animation-name: if(media(prefers-reduced-motion: no-preference): enter); animation-duration: auto; animation-timeline: view(); animation-range: entry 0% entry 65%; animation-timing-function: cubic-bezier(.22, .61, .36, 1); --tw-enter-opacity: .82; --tw-enter-translate-y: 14px; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty;"
+        }
+      },
+      "ctaUrl": "",
+      "enabled": true,
+      "eyebrow": "Điều bạn có thể yên tâm",
+      "spacing": "sm",
+      "variant": "minimal",
+      "ctaLabel": "Nhận tư vấn riêng ngay",
+      "headline": "Tư vấn và phác thảo dáng mày theo khuôn mặt",
+      "imageUrl": null,
+      "videoUrl": null,
+      "layerName": "Spa · Guarantee",
+      "background": "#142721",
+      "subheadline": "Trước khi điêu khắc chân mày 5D, bạn được tư vấn và phác thảo dáng mày 1:1 theo khuôn mặt để cùng trao đổi, xem xét phương án phù hợp với mong muốn của mình.",
+      "positionMode": "flow"
+    },
+    {
+      "id": "faq_roiixksw",
+      "type": "FAQ",
+      "items": [
+        {
+          "id": "item_hvmw7cm0",
+          "answer": "Dịch vụ điêu khắc chân mày 5D hướng đến khách hàng nữ muốn tìm hiểu quy trình và lựa chọn dáng mày phù hợp với dáng mặt của mình. Nếu bạn đang cân nhắc, hãy để lại thông tin để được tư vấn chi tiết.",
+          "question": "Dịch vụ điêu khắc chân mày 5D phù hợp với ai?"
+        },
+        {
+          "id": "item_wjfadkmh",
+          "answer": "Bạn được tư vấn và phác thảo dáng mày 1:1 theo khuôn mặt, tập trung tạo dáng chân mày hài hòa với gương mặt. Từ mong muốn của bạn, chuyên viên sẽ cùng trao đổi để chọn phương án phù hợp.",
+          "question": "Chuyên viên tư vấn phương án hợp gương mặt thế nào?"
+        },
+        {
+          "id": "item_fx3w3zko",
+          "answer": "Chi phí và thời gian thực hiện phụ thuộc vào phương án bạn lựa chọn. Hãy để lại thông tin để Sương Spa tư vấn chi tiết về quy trình và lựa chọn phù hợp với mong muốn của bạn.",
+          "question": "Chi phí và thời gian thực hiện được tính ra sao?"
+        },
+        {
+          "id": "item_tprdr4hn",
+          "answer": "Bạn chỉ cần để lại thông tin liên hệ trên trang, Sương Spa sẽ liên hệ để trao đổi về nhu cầu và sắp xếp buổi tư vấn, phác thảo dáng mày 1:1 theo khuôn mặt.",
+          "question": "Tôi đặt lịch hẹn tư vấn riêng bằng cách nào?"
+        },
+        {
+          "id": "item_aniusg24",
+          "answer": "Bạn nên hỏi rõ quy trình thực hiện, dáng mày dự kiến và lựa chọn phù hợp với dáng mặt. Cứ ghi lại câu hỏi khi để lại thông tin, Sương Spa sẽ tư vấn chi tiết để bạn cân nhắc.",
+          "question": "Cần hỏi những lưu ý gì trước khi lựa chọn?"
+        }
+      ],
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-cta-gradient: linear-gradient(115deg, #40583c, #40583c); --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8;",
+        "elementCustomCss": {
+          "headline": "text-wrap: balance; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty;"
+        }
+      },
+      "enabled": true,
+      "eyebrow": "Giải đáp trước khi đặt hẹn",
+      "spacing": "md",
+      "variant": "accordion",
+      "headline": "Giải đáp thắc mắc thường gặp trước khi đặt hẹn",
+      "layerName": "Spa · FAQ",
+      "background": "#294337",
+      "positionMode": "flow"
+    },
+    {
+      "id": "cta_zjtdf6dp",
+      "body": "Hãy để lại thông tin, chia sẻ dáng mày bạn đang nghĩ tới và điều còn phân vân. Sương Spa sẽ tư vấn chi tiết về quy trình điêu khắc chân mày 5D cùng lựa chọn phù hợp với dáng mặt của bạn.",
+      "type": "CTA",
+      "style": {
+        "padding": "clamp(40px, 5.5vw, 80px) 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); --lp-primary: #40583c; max-width: 84rem; margin-inline: auto; padding-inline: clamp(16px, 3vw, 36px); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8; --lp-cta-gradient: linear-gradient(#FFFFFF,#FFFFFF);",
+        "elementCustomCss": {
+          "ctaLabel": "color: #211827; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "headline": "text-wrap: balance; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty; color: #c6c9b7; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;"
+        }
+      },
+      "ctaUrl": "#lead-form",
+      "enabled": true,
+      "eyebrow": "Sương Spa lắng nghe bạn",
+      "spacing": "md",
+      "variant": "minimal",
+      "ctaLabel": "Đặt hẹn tư vấn ngay",
+      "headline": "Còn băn khoăn? Cứ để Sương Spa đồng hành",
+      "imageUrl": null,
+      "videoUrl": null,
+      "layerName": "Spa · CTA",
+      "background": "#142721",
+      "subheadline": "Dáng mày hài hòa với khuôn mặt bắt đầu từ một cuộc trò chuyện cởi mở, nơi mọi mong muốn và câu hỏi của bạn đều được lắng nghe.",
+      "positionMode": "flow"
+    },
+    {
+      "id": "footer_73g5atn8",
+      "body": "Bạn đang cân nhắc dịch vụ điêu khắc chân mày 5D? Hãy để lại thông tin để Sương Spa tư vấn chi tiết về quy trình và lựa chọn phù hợp với dáng mặt của bạn.",
+      "type": "Footer",
+      "style": {
+        "padding": "36px 0",
+        "customCss": "--lp-container: 78rem; --lp-grid-gap: 28px; --lp-text-width: 50rem; --lp-shadow-lg: 0 12px 32px rgba(0,0,0,.14); font-family: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-heading-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-body-font: \"Be Vietnam Pro\", system-ui, sans-serif; --lp-text: #f7f3e8; --lp-secondary: #f7f3e8; --lp-muted: #c6c9b7; color: #f7f3e8; --lp-button: #40583c; --lp-cta-gradient: linear-gradient(#40583c,#40583c);",
+        "elementCustomCss": {
+          "ctaLabel": "color: #FFFFFF; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "headline": "text-wrap: balance; color: #f7f3e8; font-family: \"Be Vietnam Pro\", system-ui, sans-serif;",
+          "subheadline": "text-wrap: pretty;"
+        }
+      },
+      "ctaUrl": "#lead-form",
+      "enabled": true,
+      "spacing": "sm",
+      "variant": "default",
+      "ctaLabel": "Nhận tư vấn riêng ngay",
+      "headline": "Sương Spa – nét mày hài hòa, tự tin mỗi ngày",
+      "imageUrl": null,
+      "videoUrl": null,
+      "layerName": "Spa · Footer",
+      "background": "#142721",
+      "subheadline": "Dịch vụ điêu khắc chân mày 5D tại Sương Spa hướng đến dáng mày hài hòa với khuôn mặt, được tư vấn theo mong muốn riêng của bạn.",
+      "positionMode": "flow"
+    }
+  ],
+  "version": 1,
+  "themeTokens": {
+    "text": "#f7f3e8",
+    "muted": "#c6c9b7",
+    "accent": "#b9c994",
+    "border": "#5b5b49",
+    "button": "#40583c",
+    "canvas": "#142721",
+    "radius": "12px",
+    "shadow": "0 12px 32px rgba(0,0,0,.14)",
+    "density": "comfortable",
+    "primary": "#b9c994",
+    "surface": "#203830",
+    "gradient": "linear-gradient(120deg, #142721 0%, #294337 100%)",
+    "radiusLg": "22px",
+    "radiusMd": "14px",
+    "radiusSm": "8px",
+    "shadowLg": "0 24px 56px rgba(0,0,0,0.24)",
+    "shadowMd": "0 12px 28px rgba(0,0,0,0.18)",
+    "shadowSm": "0 4px 14px rgba(10,30,40,0.06)",
+    "iconColor": "#b9c994",
+    "secondary": "#f7f3e8",
+    "textMuted": "#c6c9b7",
+    "textWidth": "50rem",
+    "background": "#142721",
+    "fontFamily": "\"Be Vietnam Pro\", system-ui, sans-serif",
+    "fontSizeLg": "1.125rem",
+    "fontSizeMd": "1rem",
+    "fontSizeSm": "0.9rem",
+    "fontSizeXl": "1.5rem",
+    "radiusPill": "999px",
+    "surfaceAlt": "#294337",
+    "buttonStyle": "solid",
+    "fontSize2xl": "2rem",
+    "iconSurface": "#294337",
+    "imageAspect": "16 / 10",
+    "imageRadius": "10px",
+    "buttonRadius": "6px",
+    "fontSizeHero": "clamp(2rem, 4.2vw, 3.75rem)",
+    "containerWidth": "78rem",
+    "fontWeightBody": 400,
+    "imageTreatment": "photo-real",
+    "lineHeightBody": 1.75,
+    "sectionSpacing": "4rem",
+    "fontWeightHeading": 800,
+    "lineHeightHeading": 1.15
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "documentOnly": true,
+  "functionalTestsExecuted": 0,
+  "caseDocumentsUnchanged": true,
+  "facebookOraclesUnchanged": true,
+  "mappingCount": 58,
+  "caseMappingComplete": true,
+  "uniqueCaseMappings": 58,
+  "dependencyGraphAcyclic": true,
+  "reviewBaselineCaseCount": 11,
+  "nextCase": "SP1-SAFE05",
+  "acceptedResultsUnchanged": true,
+  "postRolloutCasesRemainNotRun": true,
+  "protectedSourceUnchanged": true,
+  "runtimeUnchanged": true
+}

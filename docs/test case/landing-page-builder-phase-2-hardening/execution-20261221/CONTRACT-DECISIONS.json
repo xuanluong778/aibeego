@@ -1,0 +1,16 @@
+{
+  "decidedBeforeExecution": true,
+  "at": "2026-12-21T16:22:25.527387+00:00",
+  "decisions": {
+    "D01": {
+      "decision": "rowLayoutDisabled locks all Row/Column editing including spacing/design",
+      "source": "Explicit user reply in this session",
+      "caseId": "LPB2-S20-TC016"
+    },
+    "D05": {
+      "decision": "Reject submissions from stale published Form/CRM configuration; require reload before submitting",
+      "source": "Explicit user reply in this session",
+      "caseId": "LPB2-S20-TC014"
+    }
+  }
+}

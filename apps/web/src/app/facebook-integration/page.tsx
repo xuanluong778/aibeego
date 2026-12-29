@@ -3,8 +3,10 @@ import Link from 'next/link';
 import { ChevronRight, Facebook, Link2, ListChecks, Lock, Shield, Unplug } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { LEGAL_ENTITY } from '@/config/legal';
+import { LegalFooter } from '@/components/shared/legal-footer';
 
-const SITE_URL = 'https://aibeego.com';
+const SITE_URL = LEGAL_ENTITY.siteUrl;
 
 export const metadata: Metadata = {
   title: 'Facebook Fanpage Integration | Ai Bee Go',
@@ -238,14 +240,12 @@ export default function FacebookIntegrationPage() {
               </li>
             </ul>
             <p className="text-sm">
-              Operator: <strong className="text-white">CÔNG TY TNHH THẾ GIỚI DIGI</strong> (Tax ID /
-              MST: <strong className="text-white">0319164563</strong> · Representative: LƯU XUÂN
-              LƯỢNG) · Phone: <strong className="text-white">0976 086 500</strong> · Contact:{' '}
-              <a
-                className="text-[#F97316] hover:underline"
-                href="mailto:thegioimarketingdigi@gmail.com"
-              >
-                thegioimarketingdigi@gmail.com
+              Operator: <strong className="text-white">{LEGAL_ENTITY.companyName}</strong> (Tax ID /
+              MST: <strong className="text-white">{LEGAL_ENTITY.taxId}</strong> · Representative:{' '}
+              {LEGAL_ENTITY.representative}) · Address: {LEGAL_ENTITY.address} · Phone:{' '}
+              <strong className="text-white">{LEGAL_ENTITY.phone}</strong> · Contact:{' '}
+              <a className="text-[#F97316] hover:underline" href={`mailto:${LEGAL_ENTITY.email}`}>
+                {LEGAL_ENTITY.email}
               </a>
             </p>
           </section>
@@ -273,6 +273,8 @@ export default function FacebookIntegrationPage() {
           </section>
         </article>
       </div>
+
+      <LegalFooter />
     </div>
   );
 }

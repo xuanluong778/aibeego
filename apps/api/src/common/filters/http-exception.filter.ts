@@ -154,7 +154,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     } else if (isPrismaSchemaMismatch(exception)) {
       status = HttpStatus.SERVICE_UNAVAILABLE;
       message =
-        'Cơ sở dữ liệu chưa đồng bộ với phiên bản ứng dụng (thiếu bảng/cột). Trên VPS chạy: pnpm db:migrate:deploy — hoặc migration 20261113100000_work_management_custom_fields.';
+        'Cơ sở dữ liệu chưa đồng bộ với phiên bản ứng dụng (thiếu bảng/cột). Hãy chạy: pnpm --filter @marketingspa/database exec prisma migrate deploy.';
       code = 'DB_SCHEMA_OUT_OF_DATE';
       this.logger.error(
         redactLogText(exception instanceof Error ? exception.message : String(exception)),

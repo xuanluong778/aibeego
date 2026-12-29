@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { WP_PLUGIN_SLUG, WP_PLUGIN_VERSION, WP_PLUGIN_FILENAME } from './seo-settings.constants';
 import { ConfigService } from '@nestjs/config';
+import { getDeepSeekBaseUrl } from '@marketingspa/shared';
 import { Prisma } from '@marketingspa/database';
 import Redis from 'ioredis';
 import * as crypto from 'crypto';
@@ -375,7 +376,7 @@ export class SeoSettingsService implements OnModuleDestroy {
       }
 
       if (prov === 'deepseek') {
-        const res = await fetch('https://api.deepseek.com/models', {
+        const res = await fetch(`${getDeepSeekBaseUrl(this.config)}/models`, {
           headers: { Authorization: `Bearer ${key}` },
           signal: controller.signal,
         });

@@ -1,0 +1,29 @@
+{
+  "issue": "G0-LEGACY-001",
+  "failedRun": "4eeddb8ee573",
+  "reason": "Native CTA #FormBlockId has no DOM fragment destination",
+  "scope": "LP-only DOM anchor IDs; no Meta/auth/sidebar/global CSS/config or runtime changes",
+  "whitelist": [
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx"
+  ],
+  "before": {
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "4c553d9050f044a3b4a511b575a7a2d883d0779cb74ba024e19b4d89c320c376",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx": "4a2bb1ca72adb7da773c91d38d9b045b489b33586b33557f681d93123ee77fbc"
+  },
+  "status": "FIXED_VERIFIED_SANDBOX",
+  "testOracleUnchanged": true,
+  "after": {
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "61055049d8896f9fad5486daf15b6708d817032bf3b2d1fffe648045627804ae",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx": "c2a4e1d5fb92806f2b6dd6431adebc383132ad3e51941b6c5533d0b86b68f891"
+  },
+  "actualSourceChangesSinceOriginalBaseline": [
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx"
+  ],
+  "passingRuns": [
+    "fcf3b5246c2d",
+    "9813598a395b"
+  ],
+  "productionDeploy": "NOT_DEPLOYED"
+}

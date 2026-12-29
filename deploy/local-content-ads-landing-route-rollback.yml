@@ -1,0 +1,5 @@
+services:
+  api:
+    image: aibeego-api:before-content-ads-landing-route-20261229
+  web:
+    image: aibeego-web:before-content-ads-landing-route-20261229

@@ -75,6 +75,8 @@ import {
 export type LandingPageCanvasElementKey =
   | 'section'
   | 'section-background'
+  | 'row'
+  | 'column'
   | 'headline'
   | 'subheadline'
   | 'body'
@@ -84,13 +86,19 @@ export type LandingPageCanvasElementKey =
   | 'image'
   | `item:${string}`
   | `grid:${number}`
-  | `countdown:${string}`;
+  | `countdown:${string}`
+  | `row:${string}`
+  | `col:${string}`;
 
 export type LandingPageCanvasSelection = {
   blockId: string;
   element?: LandingPageCanvasElementKey;
   /** Disambiguates nested text fields (itemTitle vs itemDesc). */
   field?: string;
+  /** Selected explicit Row id (Phase 1+ grid layout). */
+  rowId?: string;
+  /** Selected explicit Column id inside `rowId`. */
+  colId?: string;
 };
 
 export type LandingPageCanvasHandlers = {
@@ -250,6 +258,33 @@ export type LandingPageCanvasHandlers = {
   isTextElementLocked?: (blockId: string, field: string) => boolean;
   /** Section-level lock (right-click Khóa) — blocks move/edit/free-drag. */
   isBlockLocked?: (blockId: string) => boolean;
+  /** True for sections newly created in this builder session (shows centered hover "+" add button). */
+  isNewlyCreatedSection?: (blockId: string) => boolean;
+  /** Phase 1 Row/Column Rollback flag (`D06`): when true, locks grid mutation while preserving data. */
+  isRowLayoutDisabled?: boolean;
+  /** Open contextual "+ Thêm phần tử" targeted at a specific Section / Row / Column. */
+  onRequestAddElement?: (target: {
+    sectionId: string;
+    rowId?: string;
+    colId?: string;
+    colIndex?: number;
+  }) => void;
+  /** Live (`commit=false`) or committed (`commit=true`) boundary resize between adjacent columns (`D07`). */
+  onResizeRowColumns?: (
+    sectionId: string,
+    rowId: string,
+    leftIndex: number,
+    rightIndex: number,
+    deltaSpan: number,
+    commit: boolean,
+  ) => void;
+  /** Cancel in-progress pointer splitter drag on Escape (`D07`). */
+  onResizeRowColumnsCancel?: () => void;
+  /** Add a column into an explicit Row (handles max 12 check / prompt new row). */
+  onAddColumnToRow?: (sectionId: string, rowId: string, afterIndex?: number) => void;
+  /** Select explicit Row / Column from canvas or tree. */
+  onSelectRow?: (sectionId: string, rowId: string) => void;
+  onSelectColumn?: (sectionId: string, rowId: string, colId: string) => void;
 };
 
 /** Text inline fields that show the horizontal quick toolbar (not section/image). */
@@ -352,6 +387,7 @@ function isInteractiveCanvasChild(t: HTMLElement | null): boolean {
     t.closest('[data-lp-element-vertical-toolbar]') ||
     t.closest('[data-lp-free-drag-handle]') ||
     t.closest('[data-lp-section-handle]') ||
+    t.closest('[data-lp-section-center-add]') ||
     t.closest('[data-lp-resize-handle]') ||
     t.closest('[data-lp-rotate-handle]') ||
     t.closest('[data-lp-inline-editing="1"]') ||
@@ -668,6 +704,7 @@ export function SelectableShell({
   surfaceBlock = null,
   surfaceFallback,
   inRegistrationRow = false,
+  isEmptySection = false,
 }: {
   blockId: string;
   label?: string;
@@ -683,6 +720,8 @@ export function SelectableShell({
   surfaceFallback?: string;
   /** True when block renders inside a 2-column Countdown+LeadForm registration row. */
   inRegistrationRow?: boolean;
+  /** True when a blank section currently has no child elements or rows. */
+  isEmptySection?: boolean;
   /**
    * Public/Preview free-position (no handlers). Absolute section layout from
    * block.positionMode/freeLayout — render-only, no edit chrome.
@@ -712,6 +751,8 @@ export function SelectableShell({
       : freeLayoutStyle(publicFreeLayout ?? null, false);
     return (
       <div
+        // Published CTA links reference block IDs; retain the legacy Form anchor.
+        id={blockId === 'lead-form' ? undefined : blockId}
         data-lp-block-id={blockId}
         data-lp-design-shell="1"
         data-lp-section-chrome="1"
@@ -749,6 +790,7 @@ export function SelectableShell({
       surfaceBlock={surfaceBlock}
       surfaceFallback={surfaceFallback}
       inRegistrationRow={inRegistrationRow}
+      isEmptySection={isEmptySection}
     >
       {children}
     </SelectableShellInteractive>
@@ -768,6 +810,7 @@ function SelectableShellInteractive({
   surfaceBlock = null,
   surfaceFallback,
   inRegistrationRow = false,
+  isEmptySection = false,
 }: {
   blockId: string;
   label?: string;
@@ -785,6 +828,7 @@ function SelectableShellInteractive({
   surfaceBlock?: Partial<import('@marketingspa/shared').LandingPageBlock> | null;
   surfaceFallback?: string;
   inRegistrationRow?: boolean;
+  isEmptySection?: boolean;
 }) {
   const sectionPrimary = handlers.isSectionPrimary?.(blockId) ?? false;
   const sectionInSelection = Boolean(
@@ -848,6 +892,9 @@ function SelectableShellInteractive({
   };
 
   const [buttonLike, setButtonLike] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const [isInlineEditing, setIsInlineEditing] = useState(false);
 
   const freeDrag = useFreeDragBox({
     enabled: freeEnabled,
@@ -876,17 +923,34 @@ function SelectableShellInteractive({
   const combinedRef = (node: HTMLDivElement | null) => {
     freeDrag.shellRef.current = node;
     if (node) {
-      const isLeadFormBlock =
-        (surfaceBlock as { type?: string } | null)?.type === 'LeadForm' ||
-        node.getAttribute('data-lp-block-type') === 'LeadForm';
-      setButtonLike(
-        !isLeadFormBlock &&
-          Boolean(
-            node.querySelector(
-              '[data-lp-button-block],[data-lp-button-group-block],[data-lp-box-block],[data-lp-transformable]',
-            ),
+      const blockType =
+        (surfaceBlock as { type?: string } | null)?.type ||
+        node.getAttribute('data-lp-block-type') ||
+        '';
+      const isFullWidthSection =
+        blockType === 'Header' ||
+        blockType === 'Hero' ||
+        blockType === 'Footer' ||
+        blockType === 'LeadForm' ||
+        blockType === 'Gallery' ||
+        blockType === 'Pricing' ||
+        blockType === 'FAQ' ||
+        blockType === 'Process' ||
+        blockType === 'Features' ||
+        blockType === 'Countdown' ||
+        blockType === 'Video';
+      // Only treat the shell as compact/w-fit when the section ITSELF is a button/box/nav-group,
+      // never because of an inserted child element (e.g. Form/Button/Box placed inside a Row/Column).
+      const hasOwnCompactTarget =
+        !isFullWidthSection &&
+        Array.from(
+          node.querySelectorAll(
+            '[data-lp-button-block],[data-lp-button-group-block],[data-lp-box-block],[data-lp-transformable]',
           ),
-      );
+        ).some(
+          (child) => !child.closest('[data-lp-section-element],[data-lp-section-element-slot]'),
+        );
+      setButtonLike(hasOwnCompactTarget);
     } else {
       setButtonLike(false);
     }
@@ -1061,6 +1125,21 @@ function SelectableShellInteractive({
     return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
   })();
 
+  const isBlankSection =
+    (surfaceBlock?.style as Record<string, unknown> | undefined)?.lpBlankSection === '1';
+  const canShowCenterAdd =
+    Boolean(handlers.onRequestAddElement) &&
+    !sectionLocked &&
+    !buttonLike &&
+    (Boolean(handlers.isNewlyCreatedSection?.(blockId)) || isBlankSection);
+  const showCenterAdd =
+    canShowCenterAdd &&
+    isHovered &&
+    !freeDrag.dragging &&
+    !marqueeRect &&
+    !isDraggingOver &&
+    !isInlineEditing;
+
   return (
     <div
       ref={combinedRef}
@@ -1072,6 +1151,8 @@ function SelectableShellInteractive({
       data-lp-position-mode={layout ? 'free' : 'flow'}
       data-lp-selected={sectionPrimary || sectionInSelection ? '1' : '0'}
       data-lp-section-chrome="1"
+      data-lp-section-hovered={isHovered ? '1' : '0'}
+      data-lp-section-newly-created={handlers.isNewlyCreatedSection?.(blockId) ? '1' : undefined}
       data-lp-floating-text-section={
         surfaceBlock?.positionMode === 'free' &&
         !surfaceBlock.sectionPlacement &&
@@ -1103,6 +1184,24 @@ function SelectableShellInteractive({
             }
           : undefined)
       }
+      onMouseEnter={() => {
+        setIsHovered(true);
+      }}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        setIsDraggingOver(false);
+      }}
+      onFocusCapture={(e) => {
+        if ((e.target as HTMLElement | null)?.closest?.('[data-lp-inline-editing="1"]')) {
+          setIsInlineEditing(true);
+        }
+      }}
+      onBlurCapture={(e) => {
+        const nextFocus = e.relatedTarget as HTMLElement | null;
+        if (!nextFocus?.closest?.('[data-lp-inline-editing="1"]')) {
+          setIsInlineEditing(false);
+        }
+      }}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         if (isLpMarqueeSelecting()) return;
@@ -1154,6 +1253,7 @@ function SelectableShellInteractive({
               const types = Array.from(e.dataTransfer.types);
               if (types.includes(LP_ITEM_MIME)) return;
               if (isSidebarPresetDrag(types)) {
+                setIsDraggingOver(true);
                 e.stopPropagation();
                 const payload = readSidebarDragPayload(e.dataTransfer);
                 const root = e.currentTarget.closest<HTMLElement>('[data-lp-canvas-root]');
@@ -1180,6 +1280,7 @@ function SelectableShellInteractive({
         const hit = document.elementFromPoint(e.clientX, e.clientY);
         if (hit && e.currentTarget.contains(hit)) return;
         e.currentTarget.removeAttribute('data-lp-drop-over');
+        setIsDraggingOver(false);
         if (getSidebarDropTarget()?.sectionId === blockId) showSidebarDropTarget(null);
       }}
       onDrop={
@@ -1188,6 +1289,7 @@ function SelectableShellInteractive({
               const types = Array.from(e.dataTransfer.types);
               if (types.includes(LP_ITEM_MIME)) return;
               e.currentTarget.removeAttribute('data-lp-drop-over');
+              setIsDraggingOver(false);
               if (isSidebarPresetDrag(types)) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -1427,6 +1529,66 @@ function SelectableShellInteractive({
           {children}
         </SectionSettingsStack>
       </div>
+      {canShowCenterAdd ? (
+        <div
+          data-lp-section-center-add-overlay={blockId}
+          data-lp-section-center-add-visible={showCenterAdd ? '1' : '0'}
+          className={
+            'pointer-events-none absolute inset-0 z-[18] flex items-center justify-center transition-opacity duration-150 ' +
+            (showCenterAdd ? 'opacity-100' : 'opacity-0')
+          }
+          aria-hidden={!showCenterAdd}
+        >
+          <div className="group/lpadd relative flex flex-col items-center">
+            <button
+              type="button"
+              data-lp-section-center-add={blockId}
+              tabIndex={showCenterAdd ? 0 : -1}
+              aria-label="Thêm phần tử vào Section"
+              title="Thêm phần tử vào Section này"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+              }}
+              onPointerUp={(e) => {
+                e.stopPropagation();
+              }}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handlers.onRequestAddElement?.({ sectionId: blockId });
+              }}
+              className={
+                'inline-flex items-center justify-center rounded-full border-2 border-white bg-[#0284C7] text-white shadow-[0_6px_20px_rgba(2,132,199,0.48)] transition-all duration-150 hover:scale-110 hover:bg-[#0369A1] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ' +
+                (isEmptySection ? 'h-11 w-11 ' : 'h-10 w-10 ') +
+                (showCenterAdd ? 'pointer-events-auto scale-100' : 'pointer-events-none scale-90')
+              }
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className={isEmptySection ? 'h-6 w-6' : 'h-5 w-5'}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14" />
+                <path d="M5 12h14" />
+              </svg>
+            </button>
+            <span
+              className={
+                isEmptySection
+                  ? 'pointer-events-none mt-1.5 whitespace-nowrap text-xs font-semibold text-[#0369a1] opacity-100 transition-opacity duration-150'
+                  : 'pointer-events-none mt-1.5 whitespace-nowrap rounded-full bg-slate-900/90 px-2.5 py-0.5 text-[11px] font-semibold text-white opacity-0 shadow-sm ring-1 ring-white/20 transition-opacity duration-150 group-hover/lpadd:opacity-100'
+              }
+            >
+              {isEmptySection ? 'Add elements' : 'Thêm phần tử'}
+            </span>
+          </div>
+        </div>
+      ) : null}
       {marqueeRect && typeof document !== 'undefined'
         ? createPortal(
             <div
@@ -2578,7 +2740,10 @@ export function InlineEditable({
     if ((el.innerText || '') !== next) {
       el.textContent = next;
     }
-  }, [value]);
+    // Undo can restore the same prop value as the last committed render while
+    // a transition still holds the live edit. Leaving edit mode must reseed DOM
+    // even when that prop did not change; keep the caret untouched while editing.
+  }, [value, editing]);
 
   // Changing H1–H6 remounts the semantic tag — reseed DOM from draft/value so text is never lost.
   const headingLevelKey = textStyle?.headingLevel ?? 0;

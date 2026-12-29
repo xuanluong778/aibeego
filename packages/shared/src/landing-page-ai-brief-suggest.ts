@@ -1,7 +1,9 @@
 /** Pre-draft field assistance: suggestions never create or modify a landing page. */
 import { z } from 'zod';
 import { LP_INTERNAL_COPY_PATTERN, LP_PLACEHOLDER_PATTERN } from './landing-page-ai-draft';
+import { hasUnconfirmedTemplateServiceClaim } from './landing-page-template-claims';
 export const LANDING_PAGE_BRIEF_SUGGEST_FIELDS = [
+  'description',
   'targetCustomer',
   'painPoint',
   'uspBenefits',
@@ -12,10 +14,14 @@ export const landingPageBriefSuggestInputSchema = z.object({
   businessType: z.string().max(80).optional().default(''),
   brandName: z.string().max(120).optional().default(''),
   productService: z.string().max(200).optional().default(''),
+  description: z.string().max(2400).optional(),
   targetCustomer: z.string().max(400).optional().default(''),
   painPoint: z.string().max(400).optional().default(''),
   uspBenefits: z.string().max(800).optional().default(''),
-  pageGoal: z.enum(['lead', 'sales', 'signup', 'consult', 'event']).optional().default('lead'),
+  pageGoal: z
+    .enum(['lead', 'sales', 'signup', 'consult', 'event', 'booking'])
+    .optional()
+    .default('lead'),
 });
 export type LandingPageBriefSuggestInput = z.infer<typeof landingPageBriefSuggestInputSchema>;
 export type LandingPageBriefSuggestResponse = {
@@ -25,6 +31,7 @@ export type LandingPageBriefSuggestResponse = {
   warning?: string;
 };
 export const LANDING_PAGE_BRIEF_SUGGEST_LABELS: Record<LandingPageBriefSuggestField, string> = {
+  description: 'Mô tả dịch vụ / sản phẩm',
   targetCustomer: 'Khách hàng mục tiêu',
   painPoint: 'Vấn đề khách hàng cần giải quyết',
   uspBenefits: 'Điểm khác biệt / lợi ích thực tế',
@@ -32,14 +39,17 @@ export const LANDING_PAGE_BRIEF_SUGGEST_LABELS: Record<LandingPageBriefSuggestFi
 export function normalizeLandingPageBriefSuggestInput(raw: unknown): LandingPageBriefSuggestInput {
   const value = landingPageBriefSuggestInputSchema.parse(raw);
   return Object.fromEntries(
-    Object.entries(value).map(([key, entry]) => [key, entry.trim()]),
+    Object.entries(value).map(([key, entry]) => [
+      key,
+      typeof entry === 'string' ? entry.trim() : '',
+    ]),
   ) as LandingPageBriefSuggestInput;
 }
 export function validateLandingPageBriefSuggestions(
   raw: unknown,
   input: LandingPageBriefSuggestInput,
 ): [string, string, string] {
-  const maximum = input.field === 'uspBenefits' ? 800 : 400;
+  const maximum = input.field === 'description' ? 1200 : input.field === 'uspBenefits' ? 800 : 400;
   const result = z
     .object({ options: z.array(z.string().trim().min(8).max(maximum)).length(3) })
     .strict()
@@ -50,6 +60,7 @@ export function validateLandingPageBriefSuggestions(
     input.businessType,
     input.brandName,
     input.productService,
+    input.description || '',
     input.targetCustomer,
     input.painPoint,
     input.uspBenefits,
@@ -57,6 +68,8 @@ export function validateLandingPageBriefSuggestions(
     .join(' ')
     .toLowerCase();
   for (const option of result.options) {
+    if (hasUnconfirmedTemplateServiceClaim(option, facts))
+      throw new Error('BRIEF_SUGGEST_UNSUPPORTED_CLAIM');
     if (
       LP_INTERNAL_COPY_PATTERN.test(option) ||
       LP_PLACEHOLDER_PATTERN.test(option) ||
@@ -70,7 +83,7 @@ export function validateLandingPageBriefSuggestions(
         throw new Error('BRIEF_SUGGEST_UNSUPPORTED_NUMBER');
     }
     for (const claim of option.matchAll(
-      /miễn phí|cam kết|đảm bảo|bảo hành|hoàn tiền|chứng nhận|chứng chỉ|hàng đầu|tốt nhất|duy nhất|ISO|FDA/gi,
+      /miễn phí|cam kết|đảm bảo|bảo hành|hoàn tiền|chứng nhận|chứng chỉ|hàng đầu|tốt nhất|duy nhất|không đau 100%|đẹp vĩnh viễn|trị dứt điểm|chuẩn y khoa|ISO|FDA/gi,
     )) {
       if (!facts.includes(claim[0].toLowerCase()))
         throw new Error('BRIEF_SUGGEST_UNSUPPORTED_CLAIM');
@@ -90,18 +103,40 @@ export function fallbackLandingPageBriefSuggestions(
   input: LandingPageBriefSuggestInput,
 ): [string, string, string] {
   const product = input.productService.slice(0, 120) || 'dịch vụ đang quan tâm';
+  const brand = input.brandName.trim().slice(0, 80);
   const audience = input.targetCustomer.slice(0, 140) || 'khách hàng đang tìm giải pháp phù hợp';
-  const digital = /saas|website|agency|seo|phần mềm|website|online|công nghệ|tự động/i.test(
+  const digital = /saas|website|agency|seo|phần mềm|online|công nghệ|tự động/i.test(
     `${input.businessType} ${product}`,
   );
-  const care = /spa|clinic|cosmetics|chăm sóc|sắc đẹp|nha khoa/i.test(
-    `${input.businessType} ${product}`,
-  );
+  const care =
+    /spa|clinic|cosmetics|chăm sóc|sắc đẹp|nha khoa|chân mày|gội đầu|massage|thẩm mỹ|da liễu|triệt lông|phun xăm/i.test(
+      `${input.businessType} ${brand} ${product}`,
+    );
   const education = /course|coaching|webinar|khóa học|đào tạo/i.test(
     `${input.businessType} ${product}`,
   );
   let options: string[];
-  if (input.field === 'targetCustomer') {
+  if (input.field === 'description') {
+    const place = brand ? ` tại ${brand}` : '';
+    const brandHead = brand ? `${brand} giới thiệu` : 'Giới thiệu';
+    options = care
+      ? [
+          `${product}${place} dành cho người yêu vẻ đẹp tự nhiên. Chia sẻ phong cách yêu thích và điều bạn mong muốn thay đổi.`,
+          `${brandHead} dịch vụ ${product.toLowerCase()}. Cùng tìm hiểu lựa chọn hài hòa với đường nét và sở thích của bạn.`,
+          `Tìm hiểu ${product.toLowerCase()}${place} từ nhu cầu của bạn. Gửi câu hỏi về phương án, chi phí và các lưu ý trước khi lựa chọn.`,
+        ]
+      : education
+        ? [
+            `${product}${place}. Gửi nhu cầu để trao đổi về nội dung chương trình, hình thức tham gia và lịch dự kiến.`,
+            `${brandHead} ${product.toLowerCase()} dành cho ${audience.toLowerCase()}. Chia sẻ mục tiêu của bạn trước khi đăng ký.`,
+            `Tìm hiểu thông tin về ${product.toLowerCase()}${place} và các câu hỏi cần xác nhận trước khi tham gia.`,
+          ]
+        : [
+            `${product}${place} dành cho ${audience.toLowerCase()}. Trao đổi nhu cầu thực tế và các thông tin cần biết trước khi lựa chọn.`,
+            `${brandHead} ${product.toLowerCase()}. Gửi yêu cầu để làm rõ phạm vi, chi phí và phương án phù hợp.`,
+            `Tìm hiểu chi tiết về ${product.toLowerCase()}${place} và gửi câu hỏi cần trao đổi trước khi quyết định.`,
+          ];
+  } else if (input.field === 'targetCustomer') {
     options = digital
       ? [
           `Chủ doanh nghiệp nhỏ cần tìm ${product.toLowerCase()} phù hợp với hoạt động kinh doanh.`,
@@ -110,9 +145,9 @@ export function fallbackLandingPageBriefSuggestions(
         ]
       : care
         ? [
-            `Khách hàng đang tìm hiểu ${product.toLowerCase()} phù hợp với nhu cầu cá nhân.`,
-            'Người muốn được trao đổi kỹ về lựa chọn dịch vụ trước khi đặt lịch.',
-            'Khách hàng quan tâm đến nội dung dịch vụ và chi phí trước khi quyết định.',
+            `Chị em mong muốn sở hữu vẻ đẹp tự nhiên, hài hòa đường nét riêng khi chọn ${product.toLowerCase()}.`,
+            `Khách hàng muốn tìm hiểu phương án ${product.toLowerCase()} hài hòa với phong cách và mong muốn riêng.`,
+            `Người bận rộn cần tìm hiểu thời gian và chi phí của ${product.toLowerCase()} trước khi lựa chọn.`,
           ]
         : education
           ? [
@@ -141,6 +176,6 @@ export function fallbackLandingPageBriefSuggestions(
       `Định hướng ${product.toLowerCase()} theo những điều ${audience} đang quan tâm.`,
     ];
   }
-  const maximum = input.field === 'uspBenefits' ? 800 : 400;
+  const maximum = input.field === 'description' ? 1200 : input.field === 'uspBenefits' ? 800 : 400;
   return options.map((option) => option.slice(0, maximum)) as [string, string, string];
 }

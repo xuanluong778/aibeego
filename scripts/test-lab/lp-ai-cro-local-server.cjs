@@ -1,0 +1,2 @@
+const path=require('node:path'),{createLab}=require('./lab-server.cjs'),root=path.resolve(__dirname,'../..');
+createLab({root,port:4406,output:path.join(root,'tmp/test-lab-lp-ai-cro-local'),suites:[{id:'lp-ai-cro-candidate',title:'Candidate compiled API ·LOCAL02 preflight',count:1,kind:'ui',worker:'lp-ai-cro-candidate-worker.cjs'},{id:'lp-ai-cro-local',title:'CRO deployed local8080 ·4 groups',count:4,kind:'ui',worker:'lp-ai-cro-local-worker.cjs'}]}).listen().then(console.log).catch(e=>{console.error(e.message);process.exitCode=1});

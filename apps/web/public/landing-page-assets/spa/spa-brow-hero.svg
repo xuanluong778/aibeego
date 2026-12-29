@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Thiết kế dáng chân mày hài hòa đường nét khuôn mặt">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#133830"/>
+      <stop offset="52%" stop-color="#1f4f45"/>
+      <stop offset="100%" stop-color="#2e685b"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="65%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#f5d9ad" stop-opacity="0.42"/>
+      <stop offset="60%" stop-color="#e3b87a" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#133830" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f7dfb9"/>
+      <stop offset="50%" stop-color="#e5b879"/>
+      <stop offset="100%" stop-color="#f9e7ca"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbf7f0"/>
+      <stop offset="100%" stop-color="#f2eadc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <rect width="1200" height="800" fill="url(#halo)"/>
+  <circle cx="810" cy="370" r="275" fill="#f5d9ad" fill-opacity="0.08" stroke="#f5d9ad" stroke-opacity="0.22" stroke-width="1.5"/>
+  <circle cx="810" cy="370" r="215" fill="none" stroke="#f5d9ad" stroke-opacity="0.16" stroke-dasharray="6 8" stroke-width="1.5"/>
+  <!-- Editorial Studio Frame -->
+  <rect x="135" y="115" width="930" height="570" rx="34" fill="url(#card)" fill-opacity="0.96"/>
+  <rect x="162" y="142" width="876" height="516" rx="24" fill="none" stroke="#d5be9c" stroke-opacity="0.65" stroke-width="1.5"/>
+  <!-- Golden Ratio Guidelines -->
+  <line x1="250" y1="365" x2="950" y2="365" stroke="#c59c63" stroke-opacity="0.35" stroke-dasharray="5 7" stroke-width="1.5"/>
+  <line x1="350" y1="245" x2="480" y2="540" stroke="#c59c63" stroke-opacity="0.3" stroke-dasharray="4 6" stroke-width="1.4"/>
+  <line x1="600" y1="225" x2="540" y2="540" stroke="#c59c63" stroke-opacity="0.3" stroke-dasharray="4 6" stroke-width="1.4"/>
+  <line x1="835" y1="255" x2="595" y2="540" stroke="#c59c63" stroke-opacity="0.3" stroke-dasharray="4 6" stroke-width="1.4"/>
+  <!-- Graceful Natural Hair-Stroke Eyebrow Arch -->
+  <path d="M295 405 C395 318, 575 292, 718 318 C792 332, 858 364, 902 404 C842 378, 772 356, 696 349 C565 337, 418 362, 295 405 Z" fill="#3a2a21" fill-opacity="0.88"/>
+  <g stroke="#2a1d16" stroke-linecap="round" stroke-opacity="0.72" stroke-width="2.4" fill="none">
+    <path d="M322 396 C340 374, 362 356, 386 346"/>
+    <path d="M352 387 C374 362, 398 344, 424 335"/>
+    <path d="M386 377 C410 351, 438 334, 466 326"/>
+    <path d="M424 368 C450 342, 480 326, 510 320"/>
+    <path d="M464 360 C492 335, 524 321, 556 317"/>
+    <path d="M506 353 C536 331, 570 319, 604 317"/>
+    <path d="M550 349 C582 329, 616 320, 650 321"/>
+    <path d="M596 347 C628 330, 662 324, 696 328"/>
+    <path d="M644 348 C676 335, 710 332, 742 338"/>
+    <path d="M694 352 C726 342, 758 343, 788 352"/>
+    <path d="M744 360 C774 353, 804 357, 832 368"/>
+  </g>
+  <!-- Golden Proportion Anchor Points -->
+  <circle cx="320" cy="398" r="7" fill="#18453c" stroke="#f7dfb9" stroke-width="3"/>
+  <circle cx="675" cy="322" r="8" fill="#d97736" stroke="#fff8ee" stroke-width="3"/>
+  <circle cx="892" cy="400" r="7" fill="#18453c" stroke="#f7dfb9" stroke-width="3"/>
+  <!-- Soft Botanical & Aesthetic Accents -->
+  <g fill="#2b6356" fill-opacity="0.16">
+    <path d="M210 585 C235 535, 285 520, 320 550 C285 585, 238 598, 210 585 Z"/>
+    <path d="M250 605 C290 568, 342 566, 370 598 C328 620, 278 622, 250 605 Z"/>
+  </g>
+  <!-- Minimalist Aesthetic Caption Pill -->
+  <rect x="415" y="545" width="370" height="52" rx="26" fill="#163e35"/>
+  <circle cx="448" cy="571" r="6" fill="url(#gold)"/>
+  <rect x="468" y="564" width="175" height="14" rx="7" fill="#f7e6c9" fill-opacity="0.9"/>
+  <rect x="658" y="564" width="96" height="14" rx="7" fill="#e59a59" fill-opacity="0.88"/>
+</svg>

@@ -43,6 +43,7 @@ export function sectionPlacementFromInsertPos(
         anchor: pos.anchor,
         edge: pos.edge,
         ...(typeof pos.columnIndex === 'number' ? { columnIndex: pos.columnIndex } : {}),
+        ...(pos.rowRef ? { row: pos.rowRef } : {}),
       }
     : undefined;
 }
@@ -648,6 +649,17 @@ export function resolveSidebarDropTarget(
   payload: LpSidebarPresetPayload,
   point: { clientX: number; clientY: number; target?: EventTarget | null },
 ): SidebarDropTarget | null {
+  // A rejected Column must not fall through to a Section/free-layer insertion.
+  const hit =
+    point.target instanceof Element && root.contains(point.target)
+      ? point.target
+      : document.elementFromPoint(point.clientX, point.clientY);
+  if (
+    hit &&
+    root.contains(hit) &&
+    hit.closest('[data-lp-col-locked="1"], [data-lp-row-locked="1"]')
+  )
+    return null;
   const target = resolveSidebarDropTargetRaw(root, host, payload, point);
   if (!target?.line) return target;
   if (target.position.mode === 'section-element' && target.position.rowOp) return target;
@@ -1157,9 +1169,38 @@ export function resolveSectionRowDrop(
       const b = c.getBoundingClientRect();
       return x >= b.left && x <= b.right;
     });
+    if (cell?.dataset.lpColLocked === '1' || rowOfHit.dataset.lpRowLocked === '1') return null;
     const members = cell ? memberOf(rowOfHit).filter((n) => cell.contains(n)) : [];
     const below = members.filter((n) => n.getBoundingClientRect().top <= y);
     const ref = below[below.length - 1] || members[0];
+    if (!ref && cell?.dataset.lpColId && rowOfHit.dataset.lpSectionRow) {
+      const cb = rect(cell.getBoundingClientRect());
+      const rb = rect(rowOfHit.getBoundingClientRect());
+      if (y > rb.top + rb.height - 10) {
+        const sibling = newRow(rowOfHit, 'after');
+        if (sibling) return sibling;
+      }
+      if (y < rb.top + 10) {
+        const sibling = newRow(rowOfHit, 'before');
+        if (sibling) return sibling;
+      }
+      return {
+        ...base,
+        position: {
+          mode: 'section-element',
+          blockId: sectionId,
+          anchor: { kind: 'end' },
+          edge: 'after',
+          rowRef: {
+            id: rowOfHit.dataset.lpSectionRow,
+            c: Number(cell.dataset.lpRowColumn || 0),
+            colId: cell.dataset.lpColId,
+          },
+        },
+        region: cb,
+        line: slotBar(cb.left, cb.width, cb.top + cb.height / 2, 'after'),
+      };
+    }
     if (ref) {
       const rb = rect(rowOfHit.getBoundingClientRect());
       if (y > rb.top + rb.height - 14) return newRow(rowOfHit, 'after');
@@ -1205,7 +1246,19 @@ export function resolveSectionRowDrop(
   const cols = row ? Number(row.dataset.lpRowColumns) || 1 : 1;
   const band = Math.max(16, Math.min(64, b.width * 0.22));
   const side = x < b.left + band ? 'left' : x > b.left + b.width - band ? 'right' : null;
-  if (side && cols < LP_ROW_MAX_COLUMNS) {
+  // A sidebar drop beside an element already occupying a section column adds
+  // a sibling column to that section. Creating a row here would subdivide only
+  // this cell (e.g. 1/3 + 1/3 + two 1/6 cells) instead of rebalancing the row.
+  // Existing row moves still use their explicit row model.
+  const sectionColumn = el.closest<HTMLElement>('[data-lp-content-column]');
+  if (
+    !excludeId &&
+    side &&
+    sectionColumn?.parentElement?.matches('[data-lp-content-columns]') &&
+    sectionColumn.closest('[data-lp-section-chrome="1"]') === host
+  )
+    return null;
+  if (side && (cols < LP_ROW_MAX_COLUMNS || row?.dataset.lpRowConfig === '1')) {
     const cellEl = el.closest<HTMLElement>('[data-lp-row-column]');
     const cell = rect((cellEl || el).getBoundingClientRect());
     const span = row ? rect(row.getBoundingClientRect()) : b;

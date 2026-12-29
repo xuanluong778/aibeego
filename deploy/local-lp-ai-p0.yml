@@ -1,0 +1,5 @@
+# Local web-only release, built 2026-12-26. Keep API/worker/nginx/DB/Meta config unchanged.
+# Apply after docker-compose.yml + docker-compose.local-db.yml with --no-deps --no-build web.
+services:
+  web:
+    image: aibeego-web:lp-ai-p0-20261226-052135-local

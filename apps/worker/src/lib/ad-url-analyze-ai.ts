@@ -2,15 +2,13 @@
  * Map crawled public page text → ad form suggestion (product/service).
  * Never invent price/offer/warranty/proof/results when absent from source.
  */
-import type {
-  AdUrlAnalyzeProductFields,
-  AdUrlAnalyzeServiceFields,
-  AdUrlAnalyzeSuggestion,
+import {
+  resolveAiTextEndpoint,
+  resolveAiTextModel,
+  type AdUrlAnalyzeProductFields,
+  type AdUrlAnalyzeServiceFields,
+  type AdUrlAnalyzeSuggestion,
 } from '@marketingspa/shared';
-
-function openaiBaseUrl(): string {
-  return (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
-}
 
 function nonempty(v: unknown): string | undefined {
   if (typeof v !== 'string') return undefined;
@@ -149,8 +147,8 @@ export async function analyzeAdUrlContent(input: {
   finalUrl: string;
   brandName?: string;
 }): Promise<AdUrlAnalyzeSuggestion> {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) return templateMap(input);
+  const endpoint = resolveAiTextEndpoint(process.env);
+  if (!endpoint) return templateMap(input);
 
   const kind = input.adPostKind;
   const prompt =
@@ -230,14 +228,14 @@ Trả JSON thuần:
 
   try {
     // Content editor analysis and suggestions are free.
-    const res = await fetch(`${openaiBaseUrl()}/chat/completions`, {
+    const res = await fetch(`${endpoint.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${endpoint.apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+        model: resolveAiTextModel(endpoint),
         temperature: 0.2,
         max_tokens: 1200,
         messages: [{ role: 'user', content: prompt }],

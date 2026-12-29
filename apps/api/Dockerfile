@@ -23,7 +23,7 @@ RUN set -e; \
     cp -a "$(dirname "$src")" "$dest"
 
 FROM node:20-alpine AS runner
-RUN apk add --no-cache openssl libc6-compat ffmpeg
+RUN apk add --no-cache openssl libc6-compat ffmpeg yt-dlp python3
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=builder /prod/api/ ./

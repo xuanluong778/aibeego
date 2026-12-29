@@ -2,7 +2,95 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { readContentColumns, readSectionLpRows, type LandingPageBlock } from '@marketingspa/shared';
 import './landing-page-fixed-header.css';
+
+export const LP_FIXED_HEADER_MAX_STATIC_HEIGHT_PX = 220;
+export const LP_FIXED_HEADER_MAX_RUNTIME_HEIGHT_PX = 260;
+export const LP_FIXED_HEADER_MAX_VIEWPORT_RATIO = 0.4;
+
+function parseFixedHeaderCssHeightPx(raw: unknown): number | null {
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const pxMatch = /^([0-9]+(?:\.[0-9]+)?)px$/i.exec(trimmed);
+  if (pxMatch) {
+    const value = Number.parseFloat(pxMatch[1]!);
+    return Number.isFinite(value) ? value : null;
+  }
+  const remMatch = /^([0-9]+(?:\.[0-9]+)?)(?:rem|em)$/i.exec(trimmed);
+  if (remMatch) {
+    const value = Number.parseFloat(remMatch[1]!) * 16;
+    return Number.isFinite(value) ? value : null;
+  }
+  const vhMatch = /^([0-9]+(?:\.[0-9]+)?)(?:d|s|l)?vh$/i.exec(trimmed);
+  if (vhMatch) {
+    const value = Number.parseFloat(vhMatch[1]!);
+    if (!Number.isFinite(value)) return null;
+    return value > LP_FIXED_HEADER_MAX_VIEWPORT_RATIO * 100
+      ? Number.POSITIVE_INFINITY
+      : (value / 100) * 900;
+  }
+  return null;
+}
+
+/**
+ * Viewport-fixed header pinning is only safe for compact navigation bars.
+ * When a user adds rows/columns/elements inside a Header section or resizes it
+ * into a tall section, keeping it in normal document flow preserves edit/preview
+ * parity and prevents a tall fixed header from covering the entire viewport.
+ */
+export function shouldDisableFixedHeader(
+  block: Pick<LandingPageBlock, 'id' | 'style'>,
+  allBlocks?: readonly LandingPageBlock[] | null,
+): boolean {
+  if (readSectionLpRows(block as LandingPageBlock).length > 0) return true;
+  if (readContentColumns(block.style) > 1) return true;
+  if (
+    Array.isArray(allBlocks) &&
+    allBlocks.some((b) => b.enabled && !b.hidden && b.sectionPlacement?.sectionId === block.id)
+  ) {
+    return true;
+  }
+  const style = (block.style || {}) as Record<string, unknown>;
+  const minHeightPx = parseFixedHeaderCssHeightPx(style.minHeight);
+  if (minHeightPx !== null && minHeightPx > LP_FIXED_HEADER_MAX_STATIC_HEIGHT_PX) return true;
+  const heightPx = parseFixedHeaderCssHeightPx(style.height);
+  if (heightPx !== null && heightPx > LP_FIXED_HEADER_MAX_STATIC_HEIGHT_PX) return true;
+  return false;
+}
+
+function findScrollParent(root: HTMLElement): HTMLElement | null {
+  let scrollParent: HTMLElement | null = root.parentElement;
+  while (
+    scrollParent &&
+    scrollParent !== document.body &&
+    scrollParent !== document.documentElement
+  ) {
+    if (/(auto|scroll)/.test(getComputedStyle(scrollParent).overflowY)) return scrollParent;
+    scrollParent = scrollParent.parentElement;
+  }
+  return null;
+}
+
+function resolveMaxFixedHeaderHeight(inFrame: HTMLElement | null): number {
+  const viewportHeight =
+    (inFrame && inFrame.clientHeight > 0 ? inFrame.clientHeight : 0) ||
+    (typeof window !== 'undefined' && window.innerHeight > 0 ? window.innerHeight : 900);
+  return Math.min(
+    LP_FIXED_HEADER_MAX_RUNTIME_HEIGHT_PX,
+    Math.max(160, Math.round(viewportHeight * LP_FIXED_HEADER_MAX_VIEWPORT_RATIO)),
+  );
+}
+
+function isHeaderMenuExpanded(header: HTMLElement): boolean {
+  return Boolean(
+    header.querySelector(
+      '[aria-expanded="true"], .mobile-nav.open, .local-nav.open, .dining-nav.open, .webstudio-nav.open',
+    ),
+  );
+}
 
 type HeaderPortal = HTMLDivElement & { __lpHeaderOwner?: HTMLElement };
 type ThemeContext = {
@@ -38,7 +126,10 @@ export function LandingPageFixedHeader({
   const [height, setHeight] = useState(0);
 
   useLayoutEffect(() => {
-    if (disabled || !placeholder.current) return;
+    if (disabled || !placeholder.current) {
+      setTheme(null);
+      return;
+    }
     const root = placeholder.current.closest<HTMLElement>('[data-lp-renderer]');
     const header =
       portal.current?.querySelector<HTMLElement>('header') ||
@@ -56,6 +147,12 @@ export function LandingPageFixedHeader({
           '[data-lp-preview-full-canvas], [data-lp-preview-canvas], [data-lp-template-shot]',
         ))
     ) {
+      setTheme(null);
+      return;
+    }
+    const inFrame = findScrollParent(root);
+    const maxFixedHeight = resolveMaxFixedHeaderHeight(inFrame);
+    if (!isHeaderMenuExpanded(header) && header.offsetHeight > maxFixedHeight) {
       setTheme(null);
       return;
     }
@@ -95,19 +192,7 @@ export function LandingPageFixedHeader({
     surface.__lpHeaderOwner = root;
     let frame = 0;
     let disposed = false;
-    let scrollParent: HTMLElement | null = root.parentElement;
-    while (
-      scrollParent &&
-      scrollParent !== document.body &&
-      scrollParent !== document.documentElement
-    ) {
-      if (/(auto|scroll)/.test(getComputedStyle(scrollParent).overflowY)) break;
-      scrollParent = scrollParent.parentElement;
-    }
-    const inFrame =
-      scrollParent && scrollParent !== document.body && scrollParent !== document.documentElement
-        ? scrollParent
-        : null;
+    const inFrame = findScrollParent(root);
     const banner =
       root
         .closest('[data-lp-public-root]')
@@ -115,6 +200,14 @@ export function LandingPageFixedHeader({
     const update = () => {
       frame = 0;
       if (disposed) return;
+      const headerHeight = header.offsetHeight;
+      const maxFixedHeight = resolveMaxFixedHeaderHeight(inFrame);
+      if (!isHeaderMenuExpanded(header) && headerHeight > maxFixedHeight) {
+        if (root.dataset.lpFixedHeaderBlock === blockId) delete root.dataset.lpFixedHeaderBlock;
+        root.style.removeProperty('--lp-fixed-header-height');
+        setTheme(null);
+        return;
+      }
       const rect = root.getBoundingClientRect();
       for (const name of [
         'data-lp-viewport',
@@ -127,7 +220,6 @@ export function LandingPageFixedHeader({
           surface.setAttribute(name, value);
       }
       const scale = root.offsetWidth ? rect.width / root.offsetWidth : 1;
-      const headerHeight = header.offsetHeight;
       surface.style.height = `${headerHeight}px`;
       const frameTop = Math.max(
         0,
@@ -178,7 +270,7 @@ export function LandingPageFixedHeader({
       window.removeEventListener('scroll', schedule, true);
       window.removeEventListener('resize', schedule);
     };
-  }, [theme]);
+  }, [theme, blockId]);
 
   if (disabled) return <>{children}</>;
   return (

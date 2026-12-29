@@ -1,24 +1,5 @@
 # Nén ảnh upload bằng Sharp — khảo sát và triển khai
 
-> Báo cáo dưới đây ghi kết quả nghiệm thu local trước phát hành. Các dòng
-> "chưa push/deploy" mô tả thời điểm nghiệm thu đó. Commit phát hành đưa tính năng
-> lên nhánh dev; trạng thái build/rollout cần đối chiếu SHA tại GitHub Actions,
-> không suy ra đã deploy chỉ từ tài liệu này.
-
-## Chuẩn bị push nhánh dev
-
-Checkout phát hành dựa trên origin/dev f87102a8, chỉ gồm thay đổi nén ảnh và các
-adapter/tài liệu liên quan. Không đưa thay đổi web/worker/schema hoặc upload/backup
-vào commit. Chạy lại48 kiểm tra tại Test Lab4339: stage2 (4e7376977bda), stage3
-(6fa7a68c7dc6), stage4 (af7341924bbf), unit1–4 (5034387c84f7), unit5–9
-(bf70ac44cef2), tất cả PASS và cleanup PASS.
-
-CI thêm20 contract Sharp portable (stage2–4) vào gate nguồn trước build. Smoke của
-API image đã publish kiểm native Sharp, đọc ảnh đã tối ưu và APNG giữ nguyên byte
-trước deploy. Baseline task local stage1/7 không bị dùng làm gate CI khi checkout
-mới không có baseline. Preflight VPS dev trước push:34,18GiB trống, API2/Web2/Worker1
-Ready, node không DiskPressure/MemoryPressure. Chưa phải bằng chứng rollout commit này.
-
 **Kết quả cuối: đã hoàn thiện code local; chưa commit, push hoặc deploy.** Bảy gate
 theo phạm vi Aibeego có46 lượt kiểm tra PASS, cleanup PASS; thêm88 lượt hồi quy
 bảo mật/Ads Studio PASS. Không phải toàn bộ688 case thiết kế hoặc kiểm thử tải SaaS.

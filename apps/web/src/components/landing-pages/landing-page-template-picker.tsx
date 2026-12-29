@@ -34,6 +34,8 @@ type Props = {
   actionError: string | null;
   selectedSlug: string;
   busy: boolean;
+  defaultCategory?: string;
+  organizationId?: string | null;
   onSelect: (slug: string) => void;
   onUse: (slug: string) => void;
   onRetry: () => void;
@@ -117,28 +119,51 @@ export function LandingPageTemplatePicker({
   actionError,
   selectedSlug,
   busy,
+  defaultCategory = '',
+  organizationId,
   onSelect,
   onUse,
   onRetry,
 }: Props) {
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState(defaultCategory);
+  const userPickedCatRef = useRef(false);
+  const lastOrgRef = useRef<string | null | undefined>(organizationId);
   const [preview, setPreview] = useState<LandingPagePickerTemplate | null>(null);
   const [previewSpec, setPreviewSpec] = useState<LandingPageSpec | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [viewport, setViewport] = useState<TemplateViewport>('desktop');
   const previewRequest = useRef(0);
+
+  useEffect(() => {
+    if (lastOrgRef.current !== organizationId) {
+      lastOrgRef.current = organizationId;
+      userPickedCatRef.current = false;
+      setSearch('');
+      setCategoryFilter(defaultCategory);
+      previewRequest.current += 1;
+      setPreview(null);
+      setPreviewSpec(null);
+      return;
+    }
+    if (!userPickedCatRef.current) {
+      setCategoryFilter(defaultCategory);
+    }
+  }, [organizationId, defaultCategory]);
+
   const selected = templates.find((template) => template.slug === selectedSlug);
   const filtered = useMemo(() => {
     const query = normalizeSearch(search);
     return templates.filter(
       (template) =>
-        !query ||
-        normalizeSearch(
-          `${template.name} ${template.category} ${template.theme} ${template.description}`,
-        ).includes(query),
+        (!categoryFilter || template.category === categoryFilter) &&
+        (!query ||
+          normalizeSearch(
+            `${template.name} ${template.category} ${template.theme} ${template.description}`,
+          ).includes(query)),
     );
-  }, [search, templates]);
+  }, [search, categoryFilter, templates]);
 
   useEffect(
     () => () => {
@@ -210,6 +235,35 @@ export function LandingPageTemplatePicker({
           />
         </div>
       </div>
+
+      {defaultCategory === 'spa' || categoryFilter ? (
+        <div className="mb-3 flex flex-wrap gap-2" data-lp-picker-categories>
+          <Button
+            type="button"
+            size="sm"
+            variant={categoryFilter === '' ? 'default' : 'outline'}
+            disabled={busy}
+            onClick={() => {
+              userPickedCatRef.current = true;
+              setCategoryFilter('');
+            }}
+          >
+            Tất cả mẫu
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={categoryFilter === 'spa' ? 'default' : 'outline'}
+            disabled={busy}
+            onClick={() => {
+              userPickedCatRef.current = true;
+              setCategoryFilter('spa');
+            }}
+          >
+            Spa
+          </Button>
+        </div>
+      ) : null}
 
       <p className="mb-5 text-xs opacity-60" role="status">
         {loading
@@ -294,10 +348,20 @@ export function LandingPageTemplatePicker({
       {!loading && !loadError && !filtered.length ? (
         <div className="py-14 text-center text-sm opacity-70">
           <p>
-            {search.trim() ? 'Không có template khớp bộ lọc.' : 'Chưa có template trong thư viện.'}
+            {search.trim() || categoryFilter
+              ? 'Không có template khớp bộ lọc.'
+              : 'Chưa có template trong thư viện.'}
           </p>
-          {search.trim() ? (
-            <Button variant="ghost" className="mt-2" onClick={() => setSearch('')}>
+          {search.trim() || categoryFilter ? (
+            <Button
+              variant="ghost"
+              className="mt-2"
+              onClick={() => {
+                userPickedCatRef.current = true;
+                setSearch('');
+                setCategoryFilter('');
+              }}
+            >
               Xóa bộ lọc
             </Button>
           ) : null}

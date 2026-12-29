@@ -17,14 +17,24 @@ import { GoogleSignInButton } from '@/components/auth/google-sign-in-button';
 import { OtpVerifyForm } from '@/components/auth/otp-verify-form';
 import { SessionLimitChoice } from '@/components/auth/session-limit-choice';
 import { BrandLogo } from '@/components/brand/brand-logo';
+import { LEGAL_ENTITY } from '@/config/legal';
 import { useT } from '@/i18n/i18n-provider';
+
+function resolveSafeNextPath(raw: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return null;
+  return trimmed;
+}
 
 export default function RegisterPage() {
   const t = useT();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const router = useRouter();
-  const invitationId = useSearchParams().get('invite') || undefined;
+  const searchParams = useSearchParams();
+  const invitationId = searchParams.get('invite') || undefined;
+  const nextPath = resolveSafeNextPath(searchParams.get('next'));
   const sendOtp = useSendRegistrationOtp();
   const resendOtp = useResendRegistrationOtp();
   const verifyOtp = useVerifyRegistrationOtp();
@@ -42,6 +52,11 @@ export default function RegisterPage() {
 
   function update(field: string, value: string) {
     setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  function destinationAfterAuth(user: { accountScope?: string | null }) {
+    if (invitationId || user.accountScope === 'WORK_ONLY') return '/work-management/my';
+    return nextPath ?? '/overview';
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -100,12 +115,7 @@ export default function RegisterPage() {
                 googleLogin.mutate(
                   { idToken, invitationId },
                   {
-                    onSuccess: (data) =>
-                      router.replace(
-                        invitationId || data.user.accountScope === 'WORK_ONLY'
-                          ? '/work-management/my'
-                          : '/overview',
-                      ),
+                    onSuccess: (data) => router.replace(destinationAfterAuth(data.user)),
                   },
                 );
               }}
@@ -162,6 +172,29 @@ export default function RegisterPage() {
                   />
                 </div>
                 {formError && <p className="text-sm text-destructive">{formError}</p>}
+                <p
+                  data-register-legal-notice="1"
+                  className="rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground"
+                >
+                  Bằng việc đăng ký tài khoản (qua Email hoặc Google), bạn xác nhận đã đọc và đồng ý
+                  với{' '}
+                  <Link href="/terms" className="text-[#F97316] underline underline-offset-2">
+                    Điều khoản sử dụng
+                  </Link>
+                  ,{' '}
+                  <Link href="/privacy" className="text-[#F97316] underline underline-offset-2">
+                    Chính sách bảo mật
+                  </Link>{' '}
+                  và{' '}
+                  <Link
+                    href="/service-delivery-policy"
+                    className="text-[#F97316] underline underline-offset-2"
+                  >
+                    Chính sách cung cấp dịch vụ
+                  </Link>{' '}
+                  của <strong className="text-white">{LEGAL_ENTITY.companyName}</strong> (MST:{' '}
+                  {LEGAL_ENTITY.taxId}).
+                </p>
                 <Button type="submit" className="w-full" disabled={formPending}>
                   {sendOtp.isPending ? t('auth.sendingOtp') : t('auth.register')}
                 </Button>
@@ -180,12 +213,7 @@ export default function RegisterPage() {
                 verifyOtp.mutate(
                   { registrationId, otp },
                   {
-                    onSuccess: (data) =>
-                      router.replace(
-                        invitationId || data.user.accountScope === 'WORK_ONLY'
-                          ? '/work-management/my'
-                          : '/overview',
-                      ),
+                    onSuccess: (data) => router.replace(destinationAfterAuth(data.user)),
                   },
                 );
               }}
@@ -213,18 +241,18 @@ export default function RegisterPage() {
         )}
         <SessionLimitChoice
           error={googleLogin.error}
-          onSuccess={(user) =>
-            router.replace(
-              invitationId || user.accountScope === 'WORK_ONLY'
-                ? '/work-management/my'
-                : '/overview',
-            )
-          }
+          onSuccess={(user) => router.replace(destinationAfterAuth(user))}
         />
         <p className="mt-4 text-center text-sm text-muted-foreground">
           {t('auth.hasAccount')}{' '}
           <Link
-            href={invitationId ? '/login?invite=' + encodeURIComponent(invitationId) : '/login'}
+            href={
+              invitationId
+                ? '/login?invite=' + encodeURIComponent(invitationId)
+                : nextPath
+                  ? '/login?next=' + encodeURIComponent(nextPath)
+                  : '/login'
+            }
             className="text-primary hover:underline"
           >
             {t('auth.login')}

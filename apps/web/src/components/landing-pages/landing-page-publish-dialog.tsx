@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Globe, Link as LinkIcon, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
@@ -46,6 +46,7 @@ export function LandingPagePublishDialog({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [checkError, setCheckError] = useState('');
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const busy = publishing || submitting;
   const normalized = label.trim().toLowerCase();
   const formatOk =
@@ -158,6 +159,22 @@ export function LandingPagePublishDialog({
       <DialogContent
         data-lp-publish-dialog
         className="z-[100] w-[92vw] max-w-lg transition-none border-white/20 bg-[#0A3D30] text-white"
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          if (active instanceof HTMLElement && !active.closest('[data-lp-publish-dialog]')) {
+            returnFocusRef.current = active;
+          }
+        }}
+        onCloseAutoFocus={(e) => {
+          const target = returnFocusRef.current;
+          returnFocusRef.current = null;
+          if (target && target.isConnected) {
+            e.preventDefault();
+            requestAnimationFrame(() => {
+              target.focus({ preventScroll: true });
+            });
+          }
+        }}
       >
         <DialogHeader>
           <DialogTitle>Xuất bản Landing Page</DialogTitle>

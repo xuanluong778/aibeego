@@ -58,13 +58,18 @@ export function enforceTemplatePricingOffer(
   const course = /đào tạo|khóa học|khoá học|course|training/i.test(
     `${brief.productName} ${brief.description}`,
   );
-  // One confirmed price is not evidence for every sample launch/countdown in a template.
-  const offerBlock = slots.find(
-    (s) =>
-      s.blockType === 'Countdown' &&
-      s.field === 'headline' &&
-      !/ra mắt|launch|coming soon/i.test(s.current),
-  )?.blockId;
+  // One confirmed price is not evidence for an unrelated third-party launch block,
+  // but an offer/promo countdown belonging to the template itself must remain eligible.
+  const countdownHeadlines = slots.filter(
+    (s) => s.blockType === 'Countdown' && s.field === 'headline',
+  );
+  const offerBlock =
+    countdownHeadlines.find((s) => !/ra mắt|launch|coming soon/i.test(s.current))?.blockId ||
+    countdownHeadlines.find(
+      (s) =>
+        /ưu đãi|khuyến mãi|khuyến mại|giảm|đăng ký|đặt lịch|tư vấn/i.test(s.current) &&
+        !/aibeego/i.test(s.current),
+    )?.blockId;
   const prices = slots.filter((s) => s.blockType === 'Pricing' && s.field === 'price');
   const target =
     prices.find((s) => s.id === brief.pricingTargetId) ||

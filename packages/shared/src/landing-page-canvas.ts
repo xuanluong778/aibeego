@@ -30,6 +30,8 @@ export type LandingPageCanvasStyle = {
   clipPath?: string;
   /** Marker id for shape-only «Đồ họa» CTA blocks. */
   lpBox?: string;
+  /** Marker for blank sections inserted from "+ Thêm phần trống". */
+  lpBlankSection?: '1';
   /** Photo frame flag — fill via block.imageUrl. */
   lpFrame?: boolean | string;
   /** Grid layout token e.g. "2x2". */
@@ -38,6 +40,8 @@ export type LandingPageCanvasStyle = {
   lpGridImages?: string;
   /** Equal-width content columns inside a section (2–12). */
   lpContentColumns?: number;
+  /** Explicit 12-track or equal-mode Row/Column layouts owned by a Section (`Phase 1+`). */
+  lpRows?: import('./landing-page-section-rows').LpRowConfig[];
   /** Serialized canvas groups; stable member selection keys, stored with their box owner. */
   lpElementGroups?: string;
   /** Serialized per-element layer ranks, independent of page/section order. */

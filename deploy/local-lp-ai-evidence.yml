@@ -1,0 +1,5 @@
+# Local API evidence fix. Apply after base + local-db + local-lp-ai-p0.yml.
+# API only; preserve local env/mounts/ports, web P0, worker/nginx/DB/Meta configuration.
+services:
+  api:
+    image: aibeego-api:lp-ai-evidence-20261226-v2-local

@@ -1,0 +1,12 @@
+# Chuyển Góc nhìn & Chính kiến lên hàng tab
+
+Expected chốt trước sửa. Giới hạn3file UI: content-create-panel.tsx,personal-post-studio.tsx,personal-opinion-form.tsx. Không đổi API/schema/storage key/auth/Facebook/global CSS/form fields hoặc callback hành động. Một PersonalPostStudio đang mounted cho hai chế độ; dữ liệu đang sửa vẫn giữ khi đổi Brand/Opinion như trước. Không tạo hai instance cùng ghi một bản nháp. Chế độ lưu trong form.creationMode như contract cũ; khi F5/header phải khớp mode đã lưu. Tab quảng cáo/nâng cao giữ component gốc.
+
+1. TOP01: draft cũ có creationMode=opinion; auth fixture trì hoãn. Header bốn tab đúng thứ tự ad/advanced/personal/opinion,Opinion được chọn sau hydrate; bên trong không còn cụm hai nút xanh. Không có box AI-ready/model; cảnh báo AI chưa cấu hình vẫn giữ.
+2. TOP02: gõ bài và script cụ thể,đổi Brand rồi Opinion trước400ms. Cùng node textarea (không unmount),text vàform cũ được giữ. Form Brand/Opinion tương ứngmode đúng,không dùng nhầmgenerator. Lưu nháp xong F5 cả hai mode,header vàform khớp vàtext còn nguyên. Không reset bản nháp bằng dữ liệu test để đạt PASS.
+3. TOP03:320/390/768/1024/1440/1917px,post/video. Nhãn Bài viết chuyên sâu một dòng,không cắt chữ/tràn;bg nút bằng nútCopy vàchữ đọc được. Bốn thao tác chính+chevron,không toolbar cuộn ngang;mobile được bố trí hai hàng để giữ đủ nội dung. Giao diện form còn giữ ba bước cũ.
+4. TOP04: nútOpinion có nhãn Tạo bài viết & Kịch bản;helper khớp. Click gửi tới opinion/generate với stance/form đúng vànhận cả article/script fixture. Brand vẫn gọi personal/generate. Không gọi LLM/Meta thật. Cảnh báo provider lỗi giữ nguyên.
+5. TOP05: Copy activearticle/script,preview,dropdown hover/touch/keyboard,AutoPost/teleprompter/CheckAds giữ contract OTB02–05 cũ; toolbar Brand giữ năm action cũ. Không JS error/request ghi ngoài fixture. Source ngoài3file giữ hash;runtime giữ nguyên saucleanup.
+6. TOP06: keyboard bốn tab/mode,history personal hiện tại không ép đổi sai mode;Ads/Advanced/CheckAds/VideoTranscription dùngcomponent cũ;kiểm typecheck noEmit3file. Test source harness thật; full build và production chỉ nhận PASS nếu thực chạy.
+
+Test Lab riêng4409,adapter mới (không sửa expected OTB cũ). Mỗi bước input/expected/actual/status. Fixture API/auth/browser storage cô lập,setup/teardown finally vàbaseline source/runtime riêng. Không DB writes/restore. Cleanup không PASS thì dừng,không nhận thành công. Không quy đổi các case này thành618/688case toàn bộ app. Chưa UAT/người thật hoặc provider live.

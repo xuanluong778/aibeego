@@ -1,0 +1,308 @@
+{
+  "startedAt": "2026-12-21T23:22:25.878214+07:00",
+  "policy": "Sequential; advance only after tests PASS and cleanup PASS; no 315-case coverage inflation",
+  "currentGate": "G08",
+  "designCases": 315,
+  "gates": [
+    {
+      "id": "G01",
+      "title": "Môi trường và contract",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        "81a37de65779",
+        "516952f39bb7"
+      ],
+      "note": "First preflight failed due to tmpfs metadata measurement; fixed adapter measurement, unchanged expected; rerun4/4PASS and cleanupPASS. No LPB2 functional case credited."
+    },
+    {
+      "id": "G02",
+      "title": "Bảo toàn dữ liệu",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        "723ed0a92fe9",
+        "4521b4742555",
+        "520821d74178",
+        "0d854bc249a1",
+        "89f0b8175a69",
+        "7b9c4028fab1",
+        "382723da6109",
+        "ea6c30744175",
+        "f29862556bb1",
+        "5edb0cb7b7b7",
+        "5817cbe5b892",
+        "bf3ff8874acd",
+        "5f244a00f2d6",
+        "0b1512a68d31",
+        "577f6deed37f",
+        "c47119b9317b",
+        "288937ea204e",
+        "b8d5435f7a4e",
+        "b7a178ca8972",
+        "eed47af5b8aa",
+        "50502d9620ee",
+        "7559622ef2d2",
+        "b1acbdfd36d5",
+        "606080707c6e",
+        "22adc705d0d8",
+        "df6963f6542b",
+        "20f7da7f11a9",
+        "fcc36dc475d5"
+      ],
+      "substeps": [
+        {
+          "id": "G02.1",
+          "title": "P0 regression",
+          "status": "PASS",
+          "cleanup": "PASS"
+        },
+        {
+          "id": "G02.2",
+          "title": "Subtree/clone/move/delete and saved data",
+          "status": "PASS",
+          "sourceStatus": "PASS",
+          "sourceCleanup": "PASS",
+          "sourceRun": "20f7da7f11a9",
+          "uiStatus": "PASS",
+          "uiRun": "22adc705d0d8",
+          "note": "3 source + 3 Chromium probes PASS, cleanup PASS. Native Section subtree preservation/reuse/clone/delete verified; not all S13 cases or HTTP persistence.",
+          "cleanup": "PASS"
+        },
+        {
+          "id": "G02.3",
+          "title": "Ancestor lock across commands",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "sourceRun": "fcc36dc475d5",
+          "uiRun": "df6963f6542b"
+        },
+        {
+          "id": "G02.4",
+          "title": "Serialization/HTML/template/HTTP validation coverage",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "nativeHttpRun": "eed47af5b8aa",
+          "templateHttpRun": "b1acbdfd36d5",
+          "note": "2 adapters each 1 isolation + 3 HTTP/PG cases. Native roundtrip, ZIP/HTML, strict invalid raw rejection and 80/41 limits. CSS/browser parity remains G07."
+        }
+      ],
+      "note": "Scoped 26 checks/groups complete; full 315-case execution remains NOT_RUN. Other feature paths follow their gates."
+    },
+    {
+      "id": "G03",
+      "title": "Lưu nháp và phục hồi",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        "9ab540ae9778",
+        "6d4f8e57caf8",
+        "7057d7336b5b",
+        "61c546f65c3a"
+      ],
+      "substeps": [
+        {
+          "id": "G03.1",
+          "title": "Receipt, race and recovery HTTP/PG",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "run": "6d4f8e57caf8"
+        },
+        {
+          "id": "G03.2",
+          "title": "Debounce, retry, timeout, conflict and local recovery Chromium",
+          "status": "PASS",
+          "run": "7057d7336b5b",
+          "cleanup": "PASS"
+        },
+        {
+          "id": "G03.3",
+          "title": "Mismatched ACK/storage quota/offline and native hard reload",
+          "status": "PASS",
+          "run": "61c546f65c3a",
+          "cleanup": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "title": "Xung đột thao tác",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        "f459dc0bba4f",
+        "618a61bb8cca",
+        "d01bd3d95396",
+        "6afd35a95242",
+        "c3d30891ac45",
+        "7b88d68e8a42",
+        "c8e1bcb06273",
+        "2d611c601c18",
+        "b31ad26bff81"
+      ],
+      "substeps": [
+        {
+          "id": "G04.1",
+          "title": "Stale targets, callbacks and malformed sidebar payload",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "run": "d01bd3d95396"
+        },
+        {
+          "id": "G04.2",
+          "title": "Chromium drag/IME/splitter/free handles and resize regression",
+          "status": "PASS",
+          "detailRun": "c8e1bcb06273",
+          "detailStatus": "PASS",
+          "detailCleanup": "PASS",
+          "cleanup": "PASS",
+          "run": "b31ad26bff81"
+        }
+      ],
+      "note": "Full 10-case UI suite PASS/cleanup PASS after app restart and Docker recovery; not all 36 designed conflicts."
+    },
+    {
+      "id": "G05",
+      "title": "Undo/Redo",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        "617a6588ccf8",
+        "b7b2ba26b0fa",
+        "da772352ea3b",
+        "0f625bf9edb6",
+        "a542cf582767",
+        "90394e08b217",
+        "1013007ad95f",
+        "63752b9160bb",
+        "07ed0aff0890",
+        "b9eb61f9432a"
+      ],
+      "substeps": [
+        {
+          "id": "G05.1",
+          "title": "Source clone/delete/no-op/group references",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "run": "63752b9160bb"
+        },
+        {
+          "id": "G05.2",
+          "title": "Chromium Undo/Redo transactions",
+          "status": "PASS",
+          "note": "6/6 Chromium PASS after group clone, splitter cancel, inline DOM sync and Row metadata copy fixes",
+          "cleanup": "PASS",
+          "run": "07ed0aff0890"
+        },
+        {
+          "id": "G05.3",
+          "title": "Group movement and Undo regression",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "run": "b9eb61f9432a"
+        }
+      ]
+    },
+    {
+      "id": "G06",
+      "title": "Xuất bản, version và Form/CRM",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        "ad713aaa33a0",
+        "5eb3b3d093dd",
+        "8194973f4753",
+        "d96c0c30e469",
+        "c8a1dc4ae8c3",
+        "1c8b06811012",
+        "b8f4515a8c23",
+        "8414781a0151",
+        "cce1d0409d03"
+      ],
+      "substeps": [
+        {
+          "run": "1c8b06811012",
+          "cleanup": "PASS",
+          "status": "PASS",
+          "id": "G06.1",
+          "title": "Nest HTTP/PG publication and Form/CRM including imported HTML"
+        },
+        {
+          "run": "8414781a0151",
+          "cleanup": "PASS",
+          "status": "PASS",
+          "id": "G06.2",
+          "title": "Public native/HTML Form and draft preview Chromium"
+        },
+        {
+          "run": "cce1d0409d03",
+          "cleanup": "PASS",
+          "status": "PASS",
+          "id": "G06.3",
+          "title": "Builder publish flush/ACK/cache failure"
+        }
+      ]
+    },
+    {
+      "id": "G07",
+      "title": "Responsive và parity",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        "956ac9e0713c",
+        "ba513a1b8185",
+        "8b0dfbfc2047",
+        "e3d38b0ffe26",
+        "fe1944f9e087",
+        "3f6954ce398e",
+        "9cefb26d1451",
+        "6e1500a5b562"
+      ]
+    },
+    {
+      "id": "G08",
+      "title": "Độ mượt, ổn định và regression tính năng còn lại",
+      "status": "RUNNING",
+      "cleanup": "NOT_RUN",
+      "runs": [
+        "70e72e50d2b2",
+        "9f50c48d3d54",
+        "498c5ee36c12",
+        "1e059e10eaa7",
+        "50def4d757c7"
+      ],
+      "substeps": [
+        {
+          "title": "Saved-library source/storage contracts",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "id": "G08.1",
+          "run": "50def4d757c7"
+        },
+        {
+          "title": "Text reuse into Column and HTML editing Chromium",
+          "status": "NOT_RUN",
+          "note": "Adapter added before user changed scope; not executed",
+          "cleanup": "NOT_RUN",
+          "id": "G08.2"
+        },
+        {
+          "title": "Remaining feature inventory and performance/soak",
+          "status": "NOT_RUN",
+          "cleanup": "NOT_RUN",
+          "id": "G08.3"
+        }
+      ]
+    },
+    {
+      "id": "G09",
+      "title": "Nghiệm thu với người ít quen công nghệ",
+      "status": "NOT_RUN",
+      "cleanup": "NOT_RUN",
+      "runs": []
+    }
+  ],
+  "executionState": "PAUSED_BY_USER",
+  "pausedAt": "2026-12-24T15:26:51.0463792Z",
+  "pauseReason": "User explicitly requested Spa specialization consultation/report only; no code implementation for the new proposal."
+}

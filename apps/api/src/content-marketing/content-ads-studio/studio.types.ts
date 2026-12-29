@@ -2,6 +2,14 @@
 export type StudioMode = 'meta_ads' | 'facebook_post';
 export type StudioSeverity = 'review' | 'high' | 'prohibited';
 export type StudioCoverageState = 'complete' | 'partial' | 'unavailable' | 'not_provided';
+export type StudioAiDiagnostic = {
+  code: 'complete' | 'not_configured' | 'timeout' | 'provider_auth' | 'provider_rate_limit'
+    | 'provider_unavailable' | 'billing_rejected' | 'invalid_response' | 'invalid_evidence' | 'partial_response';
+  message: string;
+  retryable: boolean;
+  attempts: number;
+  invalidFindings: number;
+};
 export type StudioSourceField =
   | 'headline'
   | 'primaryText'
@@ -12,6 +20,14 @@ export type StudioSourceField =
   | 'transcript'
   | 'landing';
 export type StudioGoal = 'messages' | 'appointments' | 'leads' | 'sales';
+export type StudioContentSource = {
+  url: string;
+  finalUrl: string;
+  kind: 'facebook_post' | 'facebook_video' | 'facebook_reel' | 'website';
+  scope: 'full_post' | 'text_only';
+  /** User explicitly associates uploaded files with the imported post. */
+  mediaAssetIds: string[];
+};
 export type StudioOffer = {
   type: 'none' | 'discount' | 'coupon' | 'gift' | 'combo' | 'shipping';
   description: string;
@@ -41,6 +57,7 @@ export type StudioInput = {
   landingText: string;
   landingState: StudioCoverageState;
   assetIds: string[];
+  source?: StudioContentSource;
   offer: StudioOffer;
 };
 export type StudioEvidence = {
@@ -62,6 +79,8 @@ export type StudioFinding = {
   suggestion: string;
   evidence: StudioEvidence;
   source: 'rule' | 'ai' | 'vision';
+  /** Requires destination review; replacing the quoted ad text cannot verify a website. */
+  remediation?: { kind: 'landing'; message: string };
 };
 export type StudioPolicy = {
   id: string;
@@ -103,12 +122,14 @@ export type StudioCheck = {
   expiresAt: string;
   status: 'no_findings' | 'review' | 'high' | 'prohibited' | 'incomplete';
   coverageComplete: boolean;
+  aiDiagnostic?: StudioAiDiagnostic;
   coverage: {
     text: StudioCoverageState;
     images: { done: number; total: number };
     videos: { done: number; total: number };
     landing: StudioCoverageState;
     ai: StudioCoverageState;
+    source?: 'text_only' | 'missing_media' | 'provided_media';
   };
   findings: StudioFinding[];
   policies: StudioPolicy[];

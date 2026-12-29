@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
@@ -18,6 +18,14 @@ export class GenerateTemplateContentDto {
   /** Current unsaved canvas, used for suggestions only; never persisted by this endpoint. */
   @IsObject() snapshot!: Record<string, unknown>;
   @IsOptional() @IsString() @MaxLength(180) blockId?: string;
+  @IsOptional() @IsString() @MaxLength(80) sourceId?: string;
+  @IsString() @MinLength(1) @MaxLength(120) idempotencyKey!: string;
+}
+
+export class GenerateTemplateOutlineDto {
+  @IsObject() brief!: Record<string, unknown>;
+  /** Current unsaved canvas, used to detect real box counts & IDs; never persisted. */
+  @IsObject() snapshot!: Record<string, unknown>;
   @IsOptional() @IsString() @MaxLength(80) sourceId?: string;
   @IsString() @MinLength(1) @MaxLength(120) idempotencyKey!: string;
 }
@@ -244,15 +252,16 @@ export class UpsertCustomDomainDto {
 }
 
 export class SuggestLandingPageBriefDto {
-  @IsIn(['targetCustomer', 'painPoint', 'uspBenefits']) field!:
-    'targetCustomer' | 'painPoint' | 'uspBenefits';
+  @IsIn(['description', 'targetCustomer', 'painPoint', 'uspBenefits']) field!:
+    'description' | 'targetCustomer' | 'painPoint' | 'uspBenefits';
   @IsOptional() @IsString() @MaxLength(80) businessType?: string;
   @IsOptional() @IsString() @MaxLength(120) brandName?: string;
   @IsOptional() @IsString() @MaxLength(200) productService?: string;
+  @IsOptional() @IsString() @MaxLength(2400) description?: string;
   @IsOptional() @IsString() @MaxLength(400) targetCustomer?: string;
   @IsOptional() @IsString() @MaxLength(400) painPoint?: string;
   @IsOptional() @IsString() @MaxLength(800) uspBenefits?: string;
-  @IsOptional() @IsIn(['lead', 'sales', 'signup', 'consult', 'event']) pageGoal?: string;
+  @IsOptional() @IsIn(['lead', 'sales', 'signup', 'consult', 'event', 'booking']) pageGoal?: string;
   @IsString() @MinLength(1) @MaxLength(120) idempotencyKey!: string;
 }
 
@@ -535,6 +544,12 @@ export class SubmitLandingPageLeadDto {
   @MaxLength(64)
   blockId?: string;
 
+  /** Receipt from the public payload rendered by this visitor. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  formVersion?: string;
+
   /** Honeypot — must be empty */
   @IsOptional()
   @IsString()
@@ -690,4 +705,11 @@ export class LandingPageChatbotLeadDto {
   @IsString()
   @MaxLength(64)
   previewToken?: string;
+}
+
+export class SetLandingPageSpaExperienceDto {
+  // Preserve raw JSON type so ValidationPipe enableImplicitConversion never coerces "false"/"yes" to true.
+  @Transform(({ obj, key }) => obj?.[key])
+  @IsBoolean()
+  enabled!: boolean;
 }

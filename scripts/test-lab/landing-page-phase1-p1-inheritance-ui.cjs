@@ -1,0 +1,22 @@
+const path = require('node:path');
+module.exports = async ({ openHarness, step, outDir }) => {
+  const ctx = await openHarness({ width: 1720, height: 1000 }), page = ctx.page;
+  ctx.setCreamParitySpec({ version: 1, theme: 'MODERN', themeTokens: { primary: '#0A3D30', background: '#fff', surface: '#fff', text: '#0F172A', fontFamily: 'Arial', radius: '8px' }, seo: { title: 'Inheritance', metaDescription: 'Fixture' }, meta: { clientRevision: 1 }, blocks: [{ id: 'inherit_host', type: 'Benefits', enabled: true, spacing: 'none', background: '#fff', variant: 'list', headline: 'Inheritance fixture', items: [], style: { lpRows: [{ id: 'inherit_row', mode: 'grid12', padding: { bottom: 8 }, responsive: { tablet: { padding: { top: 12 } } }, columns: [{ id: 'inherit_c0', spanDesktop: 6, padding: { bottom: 8 }, paddingTablet: { top: 12 }, paddingMobile: { left: 0 } }, { id: 'inherit_c1', spanDesktop: 6 }] }] } }] });
+  await page.getByRole('button', { name: 'View Builder Cream Parity', exact: true }).click();
+  await page.locator('[data-lp-row-config="1"]').waitFor();
+  await page.locator('[data-lp-toolbar-btn="mobile"]').click();
+  await page.locator('[data-lp-col-id="inherit_c0"]').click({ position: { x: 10, y: 20 } });
+  await page.locator('[data-lp-col-padding="top"]').waitFor();
+  await step('Column Inspector displays effective inherited padding', { baseBottom: 8, tabletTop: 12, mobileLeft: 0 }, { top: '12', bottom: '8', left: '0' }, async () => ({ top: await page.locator('[data-lp-col-padding="top"]').inputValue(), bottom: await page.locator('[data-lp-col-padding="bottom"]').inputValue(), left: await page.locator('[data-lp-col-padding="left"]').inputValue() }));
+  await page.locator('[data-lp-row-select-btn="inherit_row"]').click();
+  const top = page.locator('[data-lp-row-padding="top"]');
+  await step('Row Inspector displays inherited Tablet padding on Mobile', { tabletTop: 12, mobileOverride: false }, '12', () => top.inputValue());
+  await top.fill('20'); await page.waitForTimeout(150);
+  await page.locator('[data-lp-toolbar-btn="desktop"]').click();
+  await step('Mobile padding edit does not overwrite Desktop base', { mobileTop: 20 }, '', () => top.inputValue());
+  await page.locator('[data-lp-toolbar-btn="mobile"]').click();
+  await step('Mobile override survives viewport change', { mobileTop: 20 }, '20', () => top.inputValue());
+  await top.fill(''); await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(outDir, 'p1-inherited-padding-inspector.png') });
+  await step('Clearing Mobile side restores Tablet inheritance', { clear: 'mobile.padding.top' }, '12', () => top.inputValue());
+};

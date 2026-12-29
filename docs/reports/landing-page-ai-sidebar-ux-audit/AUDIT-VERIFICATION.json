@@ -1,0 +1,20 @@
+{
+  "verifiedAt": "2026-12-26T08:18:52.312Z",
+  "kind": "REPORT_ONLY_NO_FUNCTIONAL_TEST",
+  "sourceFilesCompared": 1645,
+  "sourceDiffs": [],
+  "runtimeUnchanged": true,
+  "applicationCodeChanged": false,
+  "applicationDataWritten": false,
+  "aiCalls": false,
+  "build": false,
+  "deploy": false,
+  "testCases": "18 proposed; all NOT_RUN",
+  "cleanup": "NOT_APPLICABLE: no test fixture/browser/server created",
+  "limits": [
+    "Static source and user-image analysis only",
+    "No browser reproduction of screenshot session",
+    "No date save test",
+    "No new functional PASS claim"
+  ]
+}

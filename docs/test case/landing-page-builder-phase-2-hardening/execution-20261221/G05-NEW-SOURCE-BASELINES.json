@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-24T10:10:12.720955+00:00",
+  "files": [
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-free-drag.tsx",
+      "sha256": "d6cafaa6f9617c5e511c5e7943498fc9aa061093494b68bc76f5ee04040ecaa7",
+      "backup": "tmp\\landing-phase2-20261221\\before-g05\\apps\\web\\src\\components\\landing-pages\\landing-page-free-drag.tsx"
+    },
+    {
+      "file": "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+      "sha256": "c8fae37622e3d1fe99b5f80903ec4f39cd030c8b01a203b7c0f938521268dbea",
+      "backup": "tmp\\landing-phase2-20261221\\before-g05\\apps\\web\\src\\components\\landing-pages\\landing-page-section-elements.tsx"
+    }
+  ]
+}

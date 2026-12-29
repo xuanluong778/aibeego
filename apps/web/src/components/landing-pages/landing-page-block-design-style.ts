@@ -462,26 +462,88 @@ export function landingPageDesignChromeStyle(
 export function buildPageCustomCssBlocks(
   blocks: Array<{
     id: string;
+    type?: string;
+    enabled?: boolean;
+    hidden?: boolean;
     positionMode?: string;
+    sectionPlacement?: unknown;
     style?: Record<string, unknown> | object | null;
   }>,
 ): string {
+  const isRegCandidate = (blk?: {
+    type?: string;
+    enabled?: boolean;
+    hidden?: boolean;
+    positionMode?: string;
+    sectionPlacement?: unknown;
+    style?: Record<string, unknown> | object | null;
+  }) =>
+    Boolean(
+      blk &&
+      blk.enabled !== false &&
+      !blk.hidden &&
+      blk.positionMode !== 'free' &&
+      !blk.sectionPlacement &&
+      /--lp-registration-(?:float|width|scale)\b/.test(
+        String(((blk.style || {}) as Record<string, unknown>).customCss || ''),
+      ),
+    );
+  const visible = blocks.filter(
+    (blk) => blk.enabled !== false && !blk.hidden && !blk.sectionPlacement,
+  );
+  const pairedRegIds = new Set<string>();
+  for (let i = 0; i < visible.length - 1; i++) {
+    const first = visible[i];
+    const second = visible[i + 1];
+    if (
+      first?.type === 'Countdown' &&
+      second?.type === 'LeadForm' &&
+      isRegCandidate(first) &&
+      isRegCandidate(second)
+    ) {
+      pairedRegIds.add(first.id);
+      pairedRegIds.add(second.id);
+      i++;
+    }
+  }
   const chunks: string[] = [];
   for (const b of blocks) {
     const st = (b.style || {}) as Record<string, unknown>;
     let sectionRaw = typeof st.customCss === 'string' ? st.customCss.trim() : '';
-    // Legacy registration blocks that were promoted to free positioning must not keep
-    // conflicting float/width/zoom !important overrides from customCss.
+    const hasLegacyRegVars = Boolean(
+      sectionRaw && /--lp-registration-(?:float|width|scale)\b/.test(sectionRaw),
+    );
+    const hasTypeMetadata = typeof b.type === 'string';
+    // Legacy registration blocks that were promoted to free positioning OR lost their paired
+    // Countdown/LeadForm partner must not keep float/40%-width overrides leaving an empty column.
     if (
-      sectionRaw &&
-      b.positionMode === 'free' &&
-      /--lp-registration-(?:float|width|scale)\b/.test(sectionRaw)
+      hasLegacyRegVars &&
+      (b.positionMode === 'free' || (hasTypeMetadata && !pairedRegIds.has(b.id)))
     ) {
       sectionRaw = sectionRaw
         .split(';')
         .map((d) => d.trim())
-        .filter((d) => d && !/^(?:float|clear|width|max-width|min-width|zoom)\s*:/i.test(d))
+        .filter(
+          (d) =>
+            d &&
+            !/^(?:float|clear|width|max-width|min-width|zoom|--lp-registration-(?:float|width|scale))\s*:/i.test(
+              d,
+            ),
+        )
         .join('; ');
+      if (b.positionMode !== 'free' && b.enabled !== false && !b.hidden) {
+        sectionRaw = [
+          sectionRaw,
+          'float: none !important',
+          'clear: both !important',
+          'zoom: 1 !important',
+          'width: 100% !important',
+          'max-width: 720px !important',
+          'margin-inline: auto !important',
+        ]
+          .filter(Boolean)
+          .join('; ');
+      }
     }
     if (sectionRaw) {
       const scoped = scopeLandingPageCustomCss(`[data-lp-block-id="${b.id}"]`, sectionRaw);

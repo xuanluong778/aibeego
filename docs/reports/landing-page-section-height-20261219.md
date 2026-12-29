@@ -3,42 +3,6 @@
 Đã sửa source và triển khai production image lên website local tại
 http://localhost:8080 theo yêu cầu tiếp theo của chủ dự án.
 
-## Patch GitHub được tách riêng
-
-Nhánh `codex/landing-section-height` dựa trên `origin/main` tại `1683da9f`.
-Chỉ port các hunk xử lý chiều cao ở bốn file sản phẩm, kèm regression/adapter
-và tài liệu; không chép các sửa UI/resize/nhóm phần tử khác từ workspace local.
-Giữ hành vi resize ngang hiện có của main, bổ sung hủy Escape riêng cho thao tác
-chiều cao section. Không thay staging của checkout đang phục vụ website.
-
-Kiểm lại chính source của nhánh qua Test Lab http://127.0.0.1:4358:
-
-| Run nhánh riêng | Kết quả | Cleanup |
-| --- | --- | --- |
-| `b97d1603708f` | FAILED trước case: chưa tìm được Playwright trong worktree | PASS |
-| `ac9485ab8d70` | FAILED trước case: thiếu đường dẫn dependency zod trong image fixture | PASS |
-| `f61d418008d8` | FAILED: main chưa hủy thao tác chiều cao bằng Escape | PASS |
-| `0964c3ee5abc` | PASS 1 case LP-UI-20, đủ 38 assertion trên hai renderer | PASS |
-
-Giữ nguyên input/expected của 38 assertion. Hai lỗi đầu được sửa trong thiết lập
-harness/dependency resolution; lỗi Escape được sửa trong implementation riêng
-cho chiều cao. Không đổi oracle để đạt PASS. Adapter và lệnh chạy của nhánh nằm
-trong `scripts/test-lab/README.md`. Các lượt build/deploy production phía dưới
-là lịch sử workspace local; không coi chúng là full production build mới của
-nhánh đã tách. Nhánh này chưa chạy lại toàn application build hoặc toàn bộ test.
-
-## Tích hợp vào dev
-
-Theo yêu cầu tiếp theo, cherry-pick riêng patch vào `origin/dev` tại `8004c51b`.
-Giải quyết xung đột ở live geometry: giữ `--lp-free-w` của dev cho resize offset
-và dùng nhánh riêng cho chiều cao flow. Dev đã có Escape handler nên giữ handler
-đó thay vì thêm listener trùng. Không merge toàn bộ main vào dev.
-
-Kiểm chính source đã tích hợp: run `3f40fcf3c3b3` trên Test Lab 4358 PASS 1 case,
-đủ 38 assertion, cleanup PASS; baseline website local không thay đổi.
-Chưa chạy lại full application build của bản tích hợp; các gate CI/CD dev
-sẽ chạy theo workflow hiện hành sau push.
-
 ## Nguyên nhân và thay đổi
 
 - Section kế tiếp có lớp nội dung ở cùng stacking level với section được chọn,

@@ -60,6 +60,8 @@ import {
 } from './facebook-policy/facebook-policy.logic';
 import { analyzeOpinionStory, generateOpinionContent } from './opinion-story.logic';
 import { analyzeOpinionSource } from './opinion-analyze.logic';
+import { detectSingleUrlInText } from './opinion-article-extractor.util';
+import { isLikelyVideoStoryUrl } from './opinion-video-story.util';
 import { generateOpinionPair, rewriteOpinionPair } from './opinion-generate.logic';
 import { scoreOpinionNaturalness } from './opinion-score-naturalness.logic';
 import { suggestOpinionField } from './opinion-suggest-field.logic';
@@ -164,8 +166,155 @@ export class ContentMarketingService {
     });
   }
 
-  generateOpinion(dto: OpinionGenerateDto) {
-    return generateOpinionPair(dto, this.openai);
+  async generateOpinion(dto: OpinionGenerateDto, userId?: string, organizationId?: string) {
+    const enrichedDto: OpinionGenerateDto = { ...dto };
+    let autoExtractedTitle: string | undefined;
+    let autoExtractedText: string | undefined;
+    let autoSourceSummary: string | undefined;
+    let autoSourceType: string | undefined;
+    let autoVideoAnalyzed: boolean | undefined;
+    let autoSuggestedViewpoints: { agree: string; disagree: string; neutral: string } | undefined;
+
+    const inlineUrl = !enrichedDto.sourceUrl?.trim()
+      ? detectSingleUrlInText(enrichedDto.sourceText)
+      : null;
+    const effectiveUrl = (enrichedDto.sourceUrl || inlineUrl || '').trim();
+    const existingBody = !inlineUrl
+      ? enrichedDto.sourceText?.trim() || enrichedDto.story?.trim() || ''
+      : '';
+    const existingWords = existingBody.split(/\s+/).filter(Boolean).length;
+    const alreadyHasVideoNarrative =
+      /Lời kể & nội dung nói trong video:|Nội dung chữ\/tiêu đề xuất hiện trong video:/i.test(
+        existingBody,
+      );
+    const hasStoryBody = Boolean(existingBody);
+    const needsFreshVideoAnalyze =
+      Boolean(effectiveUrl) &&
+      isLikelyVideoStoryUrl(effectiveUrl) &&
+      !alreadyHasVideoNarrative &&
+      existingWords < 45;
+
+    // 1-Click UX: auto-extract full story (including video Audio STT + Vision OCR) when user only pasted a URL
+    // or when existing text is just a short un-transcribed video caption (<45 words).
+    if (effectiveUrl && (!hasStoryBody || needsFreshVideoAnalyze) && userId && organizationId) {
+      const analyzed = await this.analyzeOpinion(
+        { sourceUrl: effectiveUrl },
+        userId,
+        organizationId,
+      );
+      if (analyzed.insufficientData && !(analyzed.extractedText || '').trim()) {
+        throw new BadRequestException(
+          analyzed.message ||
+            'Không đọc tự động được nội dung từ đường link này (trang khóa riêng tư hoặc chặn truy cập). Bạn hãy copy nội dung câu chuyện và dán vào ô bên dưới nhé!',
+        );
+      }
+      autoExtractedText = analyzed.extractedText || analyzed.sourceSummary;
+      autoExtractedTitle = analyzed.sourceTitle;
+      autoSourceSummary = analyzed.sourceSummary;
+      autoSourceType = analyzed.sourceType;
+      autoVideoAnalyzed = analyzed.videoAnalyzed;
+      autoSuggestedViewpoints = analyzed.suggestedViewpoints;
+
+      enrichedDto.sourceUrl = effectiveUrl;
+      enrichedDto.sourceText = autoExtractedText;
+      enrichedDto.sourceSummary = analyzed.sourceSummary || enrichedDto.sourceSummary?.trim();
+      enrichedDto.debateIssue = analyzed.mainControversy || undefined;
+      if (analyzed.confirmedFacts?.length) {
+        enrichedDto.confirmedFacts = analyzed.confirmedFacts;
+      }
+      if (analyzed.storyArchetype === 'humanistic') {
+        enrichedDto.unverifiedClaims = [];
+      } else if (
+        analyzed.storyArchetype === 'controversial' &&
+        !enrichedDto.unverifiedClaims?.length &&
+        analyzed.unverifiedClaims?.length
+      ) {
+        enrichedDto.unverifiedClaims = analyzed.unverifiedClaims;
+      }
+
+      // If user didn't type a custom thesis, guide generation with the story-specific stance thesis
+      const hasCustomThesis = Boolean(
+        enrichedDto.userViewpoint?.trim() || enrichedDto.stanceCustom?.trim(),
+      );
+      if (!hasCustomThesis && analyzed.suggestedViewpoints) {
+        const st = enrichedDto.stance || 'agree';
+        const suggestedThesis =
+          st === 'disagree'
+            ? analyzed.suggestedViewpoints.disagree
+            : st === 'neutral' || st === 'multi'
+              ? analyzed.suggestedViewpoints.neutral
+              : analyzed.suggestedViewpoints.agree;
+        if (suggestedThesis) {
+          enrichedDto.debateIssue = [
+            analyzed.mainControversy,
+            `Luận điểm gợi mở: ${suggestedThesis}`,
+          ]
+            .filter(Boolean)
+            .join(' — ');
+        }
+      }
+    } else if (
+      !effectiveUrl &&
+      existingWords >= 80 &&
+      userId &&
+      organizationId &&
+      this.openai.isConfigured()
+    ) {
+      // Pasted long content ("và nội dung của content nếu có"): distill into a fresh editorial summary first
+      // when sourceSummary is missing or is merely a verbatim prefix of sourceText, so the writer never copies it.
+      const curSum = (enrichedDto.sourceSummary || '').trim();
+      const isVerbatimPrefix =
+        !curSum || existingBody.startsWith(curSum.slice(0, Math.min(60, curSum.length)));
+      if (isVerbatimPrefix) {
+        const distilled = await this.analyzeOpinion(
+          { sourceText: existingBody },
+          userId,
+          organizationId,
+        ).catch(() => null);
+        if (distilled && distilled.sourceSummary?.trim()) {
+          autoSourceSummary = distilled.sourceSummary;
+          autoSuggestedViewpoints = distilled.suggestedViewpoints;
+          enrichedDto.sourceSummary = distilled.sourceSummary;
+          if (!enrichedDto.debateIssue?.trim() && distilled.mainControversy) {
+            const st = enrichedDto.stance || 'agree';
+            const suggestedThesis =
+              st === 'disagree'
+                ? distilled.suggestedViewpoints?.disagree
+                : st === 'neutral' || st === 'multi'
+                  ? distilled.suggestedViewpoints?.neutral
+                  : distilled.suggestedViewpoints?.agree;
+            enrichedDto.debateIssue = [
+              distilled.mainControversy,
+              !enrichedDto.userViewpoint?.trim() && suggestedThesis
+                ? `Luận điểm gợi mở: ${suggestedThesis}`
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' — ');
+          }
+        }
+      }
+    }
+
+    const result = await generateOpinionPair(enrichedDto, this.openai);
+    if (
+      autoExtractedTitle ||
+      autoExtractedText ||
+      autoSourceSummary ||
+      autoSourceType ||
+      autoSuggestedViewpoints
+    ) {
+      result.meta = {
+        ...(result.meta || {}),
+        ...(autoExtractedTitle ? { sourceTitle: autoExtractedTitle } : {}),
+        ...(autoExtractedText ? { extractedText: autoExtractedText } : {}),
+        ...(autoSourceSummary ? { sourceSummary: autoSourceSummary } : {}),
+        ...(autoSourceType ? { sourceType: autoSourceType } : {}),
+        ...(autoVideoAnalyzed !== undefined ? { videoAnalyzed: autoVideoAnalyzed } : {}),
+        ...(autoSuggestedViewpoints ? { suggestedViewpoints: autoSuggestedViewpoints } : {}),
+      };
+    }
+    return result;
   }
 
   rewriteOpinion(dto: OpinionRewriteDto) {

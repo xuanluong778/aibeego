@@ -1,0 +1,6 @@
+ARG BASE_WEB_IMAGE
+FROM ${BASE_WEB_IMAGE}
+USER root
+COPY web-studio.cjs web-studio.css web-inbox.cjs web-inbox.css release-manifest.json patch-web.cjs /tmp/cas-release/
+RUN node /tmp/cas-release/patch-web.cjs
+USER nextjs

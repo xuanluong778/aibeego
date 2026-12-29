@@ -1,6 +1,14 @@
 # Test Cases — Landing Page Builder: đợt nâng cấp 1
 
+**Kết quả mới nhất:** [sáu lỗi P1 đã kiểm riêng và regression P0](P1-FIX-RESULTS.md). Các probe/nhóm PASS không được tự đổi thành PASS cho case chưa chạy đủ bước.
+
+**Bản sửa P0:** xem [bằng chứng trước/sau và các nhóm đã chạy](P0-FIX-RESULTS.md). Giữ Actual/NOT_RUN của những case chưa được chạy đủ bước.
+
+**Kiểm chứng sau thay đổi code:** xem [PHASE1-RECHECK.md](PHASE1-RECHECK.md). Bằng chứng mới là kiểm tra từng phần; không thay các ô NOT_RUN của case đầy đủ bằng kết quả PASS của một nhóm/probe.
+
 Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DESIGN.md) · [Báo cáo nguồn](../../reports/landing-page-builder-upgrade-analysis-20261219.md).
+
+**Cập nhật rà soát 20/12/2026:** xem [11vấnđề cần xử lý, các điểm thiếu và test cần bổ sung](PHASE1-REVIEW.md), [độ phủ của từng case và mã lỗi liên quan](COVERAGE-REVIEW.csv). Đã có adapter Phase1 phủ một phần; chưa chạy đầy đủ toàn bộ bước của72case. Các ô Actual/NOT_RUN gốc được giữ để tránh chuyển kết quả nhóm test thành PASS từngcase. Những mô tả “chưa có adapter mới” trong snapshot19/12 cần đọc cùng mapping cập nhật này.
 
 **72 case duy nhất, 9 suite: 62 P0 và10 P1. Tất cả CHƯA CHẠY (NOT_RUN); chưa có adapter mới cho bộ case này.** Mọi Actual/Result/cleanup dưới đây là ô chờ thực thi, không phải bằng chứng PASS. Chỉ viết tài liệu; không sửa code, build/deploy/push hay dữ liệu website.
 
@@ -99,7 +107,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Thêm Section đầu tiên từ tab Section**
 
 - Ưu tiên: **P0**. Truy vết: `ADD-01;QA-N01`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **F0**. Setup riêng: Mở trang trống, chưa có Section do người dùng thêm.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -124,7 +132,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Nút Add cuối danh sách dài**
 
 - Ưu tiên: **P1**. Truy vết: `ADD-01;QA-N01`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FLONG**. Setup riêng: Mở trang dài với 20 Section hợp lệ.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -149,7 +157,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Chèn Text vào đúng Column bằng click**
 
 - Ưu tiên: **P0**. Truy vết: `ADD-02;QA-N02`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Section B có Row RB1 6/6; cột B2 đang rỗng.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -174,7 +182,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Thêm Section phía dưới khác với thêm vào Section**
 
 - Ưu tiên: **P0**. Truy vết: `ADD-02;QA-N02`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Chọn Section B.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -199,7 +207,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Chèn ảnh qua Media đúng target**
 
 - Ưu tiên: **P0**. Truy vết: `ADD-02;QA-N03`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: B2 rỗng; Media fixture media-a.svg tồn tại tại test origin.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -224,7 +232,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Hủy picker không sửa dữ liệu**
 
 - Ưu tiên: **P0**. Truy vết: `ADD-03;QA-N03`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Ghi snapshot trước mở picker và số request save.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -249,7 +257,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Target bị xóa/khóa khi picker đang mở**
 
 - Ưu tiên: **P0**. Truy vết: `ADD-03;QA-N12`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Dùng hook fixture cập nhật draft hợp lệ qua command, không sửa DOM giả.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -274,7 +282,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Nút Add khi chưa chọn và khi đang chọn Element**
 
 - Ưu tiên: **P1**. Truy vết: `ADD-02;QA-N02`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Có A,B,C; chưa chọn node.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -301,7 +309,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Các preset 1/2/3/4 cột bằng nhau**
 
 - Ưu tiên: **P0**. Truy vết: `GRID-01;QA-N04`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Row content box W=1200 CSS px, gap ngang 24px; bỏ padding/border khỏi vùng đo.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -326,7 +334,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Preset trái lớn và phải lớn**
 
 - Ưu tiên: **P0**. Truy vết: `GRID-01;QA-N05`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: W=1200, gap=24; dùng lưới 12 track theo O-GRID.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -351,7 +359,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Span từ 1 đến 12 và wrap**
 
 - Ưu tiên: **P0**. Truy vết: `GRID-02;QA-N05`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Dùng 12 bản fixture độc lập, mỗi Row có C1,C2; C2 span1; có nhãn C1/C2.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -376,7 +384,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Span không hợp lệ bị chặn rõ ràng**
 
 - Ưu tiên: **P0**. Truy vết: `GRID-02;QA-N05`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Row6/6, ghi snapshot trước thử.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -401,7 +409,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Chia đều 2→3→4→5 giữ tương thích**
 
 - Ưu tiên: **P0**. Truy vết: `GRID-03;QA-N06`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FEQUAL**. Setup riêng: Row Chia đều có hai cột, W1200,g24.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -426,7 +434,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Row có đủ 12 Column và thêm Column thứ13**
 
 - Ưu tiên: **P0**. Truy vết: `GRID-02;QA-N05`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Row có 12 Column span1, mỗi cột chứa nhãn C01..C12.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -451,7 +459,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Kéo ranh giới 6/6 thành 8/4 và hủy**
 
 - Ưu tiên: **P0**. Truy vết: `GRID-04;QA-N10`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Row6/6, gap24; snap ranh giới theo track; ghi rect/model.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -476,7 +484,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Giảm preset 3 cột có nội dung thành2**
 
 - Ưu tiên: **P0**. Truy vết: `GRID-05;QA-N09`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FREDUCE**. Setup riêng: C1=[T1],C2=[IMG1],C3=[FORM1]; Row4/4/4.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -503,7 +511,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Tree phản ánh quan hệ và số Section**
 
 - Ưu tiên: **P0**. Truy vết: `TREE-01;QA-N11`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Có A,B,C, mỗi Row/Column/Element logical theo fixture.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -528,7 +536,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Tree chọn đúng text field trong native item**
 
 - Ưu tiên: **P0**. Truy vết: `TREE-02;QA-N11`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FLEGACY**. Setup riêng: Features có card đầu gồm tiêu đề CARD-TITLE và mô tả CARD-BODY.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -553,7 +561,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Canvas đồng bộ tree và mở tổ tiên**
 
 - Ưu tiên: **P0**. Truy vết: `TREE-02;QA-N11`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Gập Section B; mở tree.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -578,7 +586,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Giữ trạng thái mở/đóng và vị trí cuộn**
 
 - Ưu tiên: **P1**. Truy vết: `TREE-03;QA-N11`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FLONG**. Setup riêng: 20 Section; mở S15/S16, gập S01..S14; cuộn tới S15.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -603,7 +611,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Đổi tên node không đổi ID và nội dung**
 
 - Ưu tiên: **P1**. Truy vết: `TREE-03;QA-N11`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Chọn Row RB1 và Column B2.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -628,7 +636,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Trạng thái ẩn và khóa theo node thật**
 
 - Ưu tiên: **P0**. Truy vết: `TREE-04;QA-N12`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: B hiện và chưa khóa.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -653,7 +661,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Di chuyển bằng menu và giữ ID**
 
 - Ưu tiên: **P0**. Truy vết: `TREE-05;QA-N07`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: B1 có T-B1; B2 có IMG-B2.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -678,7 +686,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Chặn container vào chính hậu duệ**
 
 - Ưu tiên: **P0**. Truy vết: `TREE-05;QA-N12`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: B chứa RB1 chứa B1.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -705,7 +713,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Drop giữa Column tạo stack**
 
 - Ưu tiên: **P0**. Truy vết: `DND-01;QA-N07`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: B1 có T-B1; ghi span/count trước kéo.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -730,7 +738,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Drop giữa hai Element giữ vị trí chính xác**
 
 - Ưu tiên: **P0**. Truy vết: `DND-01;QA-N07`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FSTACK**. Setup riêng: B1=[T1,T2], cả hai có nội dung phân biệt.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -755,7 +763,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Side drop tạo cột sibling, không chia lồng**
 
 - Ưu tiên: **P0**. Truy vết: `DND-02;QA-N06`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FNATIVE**. Setup riêng: Hero imgc-04 có copy+ảnh; Row equal W1200.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -780,7 +788,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Drop trên/dưới Row tạo hàng mới**
 
 - Ưu tiên: **P0**. Truy vết: `DND-02;QA-N07`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: B có RB1 chứa Text/ảnh.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -805,7 +813,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Drop ngoài Section tạo Section trước/sau**
 
 - Ưu tiên: **P0**. Truy vết: `DND-02;QA-N07`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: A,B,C hiển thị liên tiếp.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -830,7 +838,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Hủy drag và ghost click**
 
 - Ưu tiên: **P0**. Truy vết: `DND-03;QA-N03`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Ghi snapshot, dirty và request count.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -855,7 +863,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Zoom/scroll không làm lệch drop target**
 
 - Ưu tiên: **P1**. Truy vết: `DND-04;QA-N07`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FLONG**. Setup riêng: Desktop, S15 có Row2 cột; các asset local.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -880,7 +888,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Flow/free và khóa tổ tiên**
 
 - Ưu tiên: **P0**. Truy vết: `DND-03;QA-N12`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FFREE**. Setup riêng: Có free Text ở A và flow Row ở B; B bị khóa.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -907,7 +915,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Chèn Row/Element là một bước Undo**
 
 - Ưu tiên: **P0**. Truy vết: `SAVE-01;QA-N09`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Không có edit pending; ghi snapshot S0.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -932,7 +940,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Typing/resize gom giao dịch và flush trước Undo**
 
 - Ưu tiên: **P0**. Truy vết: `SAVE-01;QA-N10`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Một Text EDIT-OLD và Row6/6.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -957,7 +965,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Save/reload giữ empty Column và IDs**
 
 - Ưu tiên: **P0**. Truy vết: `SAVE-02;QA-N08;QA-N17`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Row6/6, C1 có Text PERSIST, C2 rỗng.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -982,7 +990,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Xóa Element cuối giữ Column và placeholder**
 
 - Ưu tiên: **P0**. Truy vết: `GRID-06;QA-N08`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: C1=[T1],C2=[IMG1] của Row6/6.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1007,7 +1015,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Offline, save lỗi và retry không mất bản nháp**
 
 - Ưu tiên: **P0**. Truy vết: `SAVE-03;QA-N17`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Intercept API fixture lỗi mạng, local storage riêng context.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1032,7 +1040,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Hai tab revision conflict không ghi đè**
 
 - Ưu tiên: **P0**. Truy vết: `SAVE-03;QA-N17`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Hai context A/B cùng page revision R0; dùng API test thật.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1057,7 +1065,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Publish flush bản mới nhất, sửa draft không đổi public**
 
 - Ưu tiên: **P0**. Truy vết: `SAVE-04;QA-N16`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Page test riêng; draft Row6/6; public version V0.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1082,7 +1090,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Lỗi publish không báo thành công và không phá version**
 
 - Ưu tiên: **P0**. Truy vết: `SAVE-04;QA-N16`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: V0 đã publish; fault injection fail bước ghi version trong stack test.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1109,7 +1117,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Responsive preset4 cột**
 
 - Ưu tiên: **P0**. Truy vết: `RESP-01;QA-N13`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FRESP**. Setup riêng: Dùng device switcher thật Desktop/Tablet768/Mobile390; O-RESP.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1134,7 +1142,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Sát breakpoint và viewport public thật**
 
 - Ưu tiên: **P0**. Truy vết: `RESP-01;QA-N13`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FRESP**. Setup riêng: Ghi breakpoint production thực B_mobile=767 và ngưỡng tablet đã chốt trong D04.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1159,7 +1167,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Responsive override và reset inheritance**
 
 - Ưu tiên: **P0**. Truy vết: `RESP-02;QA-N13`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Base6/6; tablet/mobile chưa override.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1184,7 +1192,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Giữ giá trị 0/false/transparent**
 
 - Ưu tiên: **P0**. Truy vết: `RESP-02;QA-N13`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Chỉ áp dụng các thuộc tính cơ bản được triển khai trong đợt1.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1209,7 +1217,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Text dài/ảnh lớn trong cột hẹp**
 
 - Ưu tiên: **P0**. Truy vết: `RESP-03;QA-N13`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FOVERFLOW**. Setup riêng: C1span1 có token80 ký tự A; C2span11 có ảnh1600×900, form input.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1234,7 +1242,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Inspector/theme hiện tại và Column control cơ bản**
 
 - Ưu tiên: **P1**. Truy vết: `UI-01;QA-N11`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Host1440; chọn Row rồi Column.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1259,7 +1267,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Panel không tràn ở màn nhỏ và nhãn Việt**
 
 - Ưu tiên: **P1**. Truy vết: `UI-01;QA-N11`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Host1280×800 rồi390×844; canvas chọn B2.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1284,7 +1292,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Thứ tự đọc/focus sau responsive wrap**
 
 - Ưu tiên: **P0**. Truy vết: `RESP-03;QA-N13`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FREDUCE**. Setup riêng: C1Text/link1,C2Image/link2,C3Form với label; Row theo fixture.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1311,7 +1319,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Biên79→80 và từ chối81 block**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-01;QA-N14`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **F79**. Setup riêng: 79 block hợp lệ gồm Element; chụp manifest ID/content của cả79.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1336,7 +1344,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Thêm nhiều block/preset vượt hạn mức là atomic**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-01;QA-N14`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **F79**. Setup riêng: Có79 block; thao tác preset tạo2 block nội dung theo factory thực.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1361,7 +1369,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Nhân bản Section nhiều con vượt hạn mức**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-01;QA-N14`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **F79**. Setup riêng: Section B có1 host+3 Element; tổng79 block.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1386,7 +1394,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Xóa Section và Undo không orphan**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-02;QA-N18`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: B có Row/Columns/Element/Form thuộc B; A,C độc lập.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1411,7 +1419,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Duplicate Row/Section remap đúng references**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-02;QA-N18`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FREDUCE**. Setup riêng: Có Form,Image,CTA anchor, Row/Column và custom DOM ID test.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1436,7 +1444,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Xóa target đang được chọn và stale action**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-02;QA-N12`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Đang chọn B2 và mở Column Inspector.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1461,7 +1469,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Layout malformed và cross-section reference**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-03;QA-N17`.
-- Lớp dự kiến: **API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: API test riêng; lưu snapshot hợp lệ trước mỗi payload.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1486,7 +1494,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Ẩn không xóa; khóa áp dụng mọi entry point**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-03;QA-N12`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Lần lượt lock Section B, Row RB1, Column B2 trên fixtures mới.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1513,7 +1521,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Legacy/template/native không đổi khi chưa opt-in**
 
 - Ưu tiên: **P0**. Truy vết: `COMP-01;QA-N15`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FLEGACY**. Setup riêng: Chụp baseline cùng source trước nâng cấp từ các bản copy độc lập Agency, Blank Starter, imgc-04, Features cards, libraryv1/v2 và legacy row{id,c}.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1538,7 +1546,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Flow/free và resize regression đã có**
 
 - Ưu tiên: **P0**. Truy vết: `COMP-01;QA-N15`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FFREE**. Setup riêng: Có Section sát nhau, Text chạm cạnh, free layer và Row mới.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1563,7 +1571,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **HTML import legacy tiếp tục cách ly**
 
 - Ưu tiên: **P0**. Truy vết: `COMP-02;QA-N19`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FHTML**. Setup riêng: Template HTML local có2section, style nền, text HTML-ORIGINAL; script marker không gây side effect bên ngoài.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1588,7 +1596,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Clone template có layout mới độc lập**
 
 - Ưu tiên: **P0**. Truy vết: `COMP-02;QA-N18`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FREDUCE**. Setup riêng: Lưu template test TPL-B1 trong tenant test với Row/Column/Form.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1613,7 +1621,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Export/import pack round trip layout**
 
 - Ưu tiên: **P0**. Truy vết: `COMP-02;QA-N19`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FREDUCE**. Setup riêng: Template pack có native layout mới, ảnh local, Form/action; môi trường assets riêng.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1638,7 +1646,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Rollback hoặc flag off không phá cột5..12**
 
 - Ưu tiên: **P0**. Truy vết: `COMP-03;QA-N20`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Saved draft Row có5 rồi12 Column; mỗi cột có marker khác nhau; hai bản fixture độc lập.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1663,7 +1671,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Tenant isolation với draft/layout/template**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-04;QA-N21`.
-- Lớp dự kiến: **API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FTENANT**. Setup riêng: Tenant QA-A và QA-B trong DBtest; Page P-A/TPL-A thuộc QA-A.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1688,7 +1696,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Form/lead/tracking sau move và duplicate**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-04;QA-N21`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FFORM**. Setup riêng: Form test fields name/email; CRM/sink local; nhận diện runId; chặn toàn bộ provider outbound.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1715,7 +1723,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Tạo bố cục bằng bàn phím, không cần drag**
 
 - Ưu tiên: **P0**. Truy vết: `ACCESS-01;QA-N22`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **F0**. Setup riêng: Dùng bàn phím từ điểm focus đầu editor, chưa có người dùng tương tác chuột.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1740,7 +1748,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Resize Column bằng bàn phím và numeric input**
 
 - Ưu tiên: **P0**. Truy vết: `ACCESS-01;QA-N10`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FGRID**. Setup riêng: Chọn ranh giới Row6/6; ghi cặp span.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1765,7 +1773,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Search tiếng Việt/alias và không có tile giả**
 
 - Ưu tiên: **P1**. Truy vết: `ACCESS-02;QA-N03`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Catalog fixture từ danh mục thật, gồm Văn bản/Text,Ảnh/Image,Row/Hàng.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1790,7 +1798,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Không rò editor chrome và style ra public/shell**
 
 - Ưu tiên: **P0**. Truy vết: `UI-02;QA-N16`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Có Column rỗng được chọn, menu/indicator đang mở trong editor.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1815,7 +1823,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Không thực thi mã qua nhãn/layout input mới**
 
 - Ưu tiên: **P0**. Truy vết: `SAFE-03;QA-N17`.
-- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E+API**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Fixture attack marker chỉ tăng window.__qaMarker trong context test, không mạng hoặc đọc bí mật.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1840,7 +1848,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Hiệu năng tree/select/drag so với baseline**
 
 - Ưu tiên: **P1**. Truy vết: `OPS-01;QA-N22`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FLONG**. Setup riêng: Cùng máy/browser,fixture20Section/60Element với80 block,5warmup+20samples; ngưỡng D08 được đóng băng trước chạy.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1865,7 +1873,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Listener/observer cleanup khi mở/đóng editor**
 
 - Ưu tiên: **P1**. Truy vết: `OPS-02;QA-N22`.
-- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **E2E**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FBASE**. Setup riêng: Instrument counters test-only, không chỉnh source sản phẩm để bỏ assertion.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.
@@ -1890,7 +1898,7 @@ Phiên bản1.0 · 19/12/2026 · [Test Design/contract/fixture/cleanup](TEST-DES
 **Lỗi assertion vẫn cleanup; báo cáo tách test và cleanup**
 
 - Ưu tiên: **P0**. Truy vết: `OPS-02;QA-N22`.
-- Lớp dự kiến: **HARNESS**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; chưa tạo adapter mới.
+- Lớp dự kiến: **HARNESS**. Automation: **CHƯA TỰ ĐỘNG HÓA ĐẦY ĐỦ**; xem COVERAGE-REVIEW.csv để biết phần đã có adapter.
 - Fixture: **FHARNESS**. Setup riêng: Fault-injection mode của harness/test stack riêng, không can thiệp test website đang chạy khác.
 - Setup chung: tạo run/case/iteration, resource ownership và website baseline; seed fixture cô lập, ghi S0/IDs/content/geometry và contract version trước bước1 theo Test Design mục6.
 - Trạng thái case: **NOT_RUN — CHƯA CHẠY**. Run ID/source/build/evidence: **CHƯA CÓ**.

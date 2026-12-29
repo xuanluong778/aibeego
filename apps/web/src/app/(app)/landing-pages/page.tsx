@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/shared/page-header';
 import { apiClient } from '@/lib/api-client';
+import { useCurrentUser } from '@/hooks/use-auth';
 import { useT } from '@/i18n/i18n-provider';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useLpSpaExperience } from '@/components/landing-pages/use-lp-spa-experience';
 
 type Overview = {
   total: number;
@@ -35,12 +37,24 @@ type StatCard = {
 
 export default function LandingPagesOverviewPage() {
   const t = useT();
+  const { data: user } = useCurrentUser();
+  const spaExperience = useLpSpaExperience(user?.organizationId);
+  const canManageSpa = Boolean(
+    user &&
+    (user.role === 'OWNER' ||
+      user.role === 'SUPER_ADMIN' ||
+      user.permissions?.includes('settings.manage')),
+  );
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    void apiClient<Overview>('/landing-pages/overview')
+    const controller = new AbortController();
+    setData(null);
+    setError(null);
+    void apiClient<Overview>('/landing-pages/overview', { signal: controller.signal })
       .then((res) => {
+        if (controller.signal.aborted) return;
         setData({
           total: Number(res?.total) || 0,
           published: Number(res?.published) || 0,
@@ -51,8 +65,12 @@ export default function LandingPagesOverviewPage() {
           defaultSubdomainHint: res?.defaultSubdomainHint || '',
         });
       })
-      .catch((e) => setError(e instanceof Error ? e.message : 'Error'));
-  }, []);
+      .catch((e) => {
+        if (controller.signal.aborted) return;
+        setError(e instanceof Error ? e.message : 'Error');
+      });
+    return () => controller.abort();
+  }, [user?.organizationId]);
 
   const stats: StatCard[] = data
     ? [
@@ -101,6 +119,50 @@ export default function LandingPagesOverviewPage() {
           <Link href="/landing-pages/templates">{t('landingPages.templates')}</Link>
         </Button>
       </div>
+      {user?.organizationId ? (
+        <div
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm"
+          data-lp-spa-experience-panel
+        >
+          <div>
+            <div className="font-medium">
+              Trải nghiệm Spa (riêng Landing Page):{' '}
+              <span className={spaExperience.enabled ? 'text-emerald-300' : 'text-white/75'}>
+                {spaExperience.loading
+                  ? 'Đang kiểm tra…'
+                  : spaExperience.enabled
+                    ? 'Đang bật'
+                    : 'Mặc định chuẩn'}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs opacity-65">
+              Chỉ áp dụng mặc định cho Tạo mới &amp; Thư viện mẫu Landing Page trong tổ chức hiện
+              tại; không đổi menu chung hay trang đã lưu.
+            </p>
+            {spaExperience.error ? (
+              <p className="mt-1 text-xs text-red-300" role="alert">
+                {spaExperience.error}
+              </p>
+            ) : null}
+          </div>
+          {canManageSpa ? (
+            <Button
+              type="button"
+              size="sm"
+              variant={spaExperience.enabled ? 'outline' : 'default'}
+              disabled={spaExperience.loading || spaExperience.saving}
+              data-lp-spa-experience-toggle
+              onClick={() => void spaExperience.setEnabled(!spaExperience.enabled).catch(() => {})}
+            >
+              {spaExperience.saving
+                ? 'Đang lưu…'
+                : spaExperience.enabled
+                  ? 'Tắt trải nghiệm Spa'
+                  : 'Bật trải nghiệm Spa'}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       {error ? <p className="text-sm text-red-300">{error}</p> : null}
       {!data && !error ? (
         <div

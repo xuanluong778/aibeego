@@ -1,0 +1,9 @@
+{
+  "release": "section-width-20261221-031407",
+  "dirtyWorkspace": true,
+  "target": "local-build",
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "1fc3c189d3d52ba800324ef397b062dc189aa6bd03e0f9e630f6d9e77272fe7d",
+    "apps/web/src/components/landing-pages/landing-page-free-drag.tsx": "d6cafaa6f9617c5e511c5e7943498fc9aa061093494b68bc76f5ee04040ecaa7"
+  }
+}

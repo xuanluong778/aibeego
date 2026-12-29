@@ -33,6 +33,7 @@ import {
   LandingPageTemplatePicker,
   type LandingPagePickerTemplate,
 } from '@/components/landing-pages/landing-page-template-picker';
+import { useLpSpaExperience } from '@/components/landing-pages/use-lp-spa-experience';
 import {
   LandingPageAiBriefFields,
   EMPTY_LANDING_PAGE_AI_FIELDS,
@@ -108,10 +109,17 @@ export default function LandingPagesCreatePage() {
   const t = useT();
   const router = useRouter();
   const { data: user } = useCurrentUser();
+  const spaExperience = useLpSpaExperience(user?.organizationId);
   const storageKey =
     user?.organizationId && user?.id
       ? landingPageCreateStorageKey(user.organizationId, user.id)
       : null;
+  const activeScopeRef = useRef<string | null>(storageKey);
+  activeScopeRef.current = storageKey;
+  const templatesAbortRef = useRef<AbortController | null>(null);
+  const hasSavedSetupRef = useRef(false);
+  const userPickedModeRef = useRef(false);
+  const appliedSpaDefaultScopeRef = useRef<string | null>(null);
   const [readyScope, setReadyScope] = useState<string | null>(null);
   const setupReady = Boolean(storageKey && readyScope === storageKey);
   const allowProfileAutofill = useRef(false);
@@ -206,7 +214,13 @@ export default function LandingPagesCreatePage() {
   }
   useEffect(() => {
     if (!storageKey) return;
+    activeScopeRef.current = storageKey;
+    userPickedModeRef.current = false;
+    appliedSpaDefaultScopeRef.current = null;
+    hasSavedSetupRef.current = false;
     setBizProfile(null);
+    setTemplates([]);
+    setTemplatesError(null);
     let setup = emptyLandingPageCreateSetup();
     allowProfileAutofill.current = true;
     try {
@@ -214,6 +228,7 @@ export default function LandingPagesCreatePage() {
       if (saved) {
         setup = parseLandingPageCreateSetup(saved);
         allowProfileAutofill.current = false;
+        hasSavedSetupRef.current = true;
       }
     } catch {
       setStorageWarning('Không đọc được thiết lập đã lưu. Trình duyệt có thể đang chặn lưu trữ.');
@@ -280,28 +295,65 @@ export default function LandingPagesCreatePage() {
   }
 
   async function loadTemplates() {
+    const scopeAtStart = activeScopeRef.current;
+    templatesAbortRef.current?.abort();
+    const controller = new AbortController();
+    templatesAbortRef.current = controller;
     setTemplatesLoading(true);
     setTemplatesError(null);
     try {
       const result = await apiClient<{ items: LandingPagePickerTemplate[] }>(
         '/landing-pages/templates',
+        { signal: controller.signal },
       );
+      if (controller.signal.aborted || activeScopeRef.current !== scopeAtStart) return;
       setTemplates(result.items);
-    } catch {
+    } catch (failure) {
+      if (
+        controller.signal.aborted ||
+        (failure instanceof DOMException && failure.name === 'AbortError') ||
+        activeScopeRef.current !== scopeAtStart
+      ) {
+        return;
+      }
       setTemplatesError('Không tải được thư viện template. Vui lòng thử lại.');
     } finally {
-      setTemplatesLoading(false);
+      if (!controller.signal.aborted && activeScopeRef.current === scopeAtStart) {
+        setTemplatesLoading(false);
+      }
     }
   }
   useEffect(() => {
+    if (!storageKey) return;
     void loadTemplates();
-  }, []);
+    return () => {
+      templatesAbortRef.current?.abort();
+    };
+  }, [storageKey]);
+  useEffect(() => {
+    if (!setupReady || !storageKey || !spaExperience.ready) return;
+    if (appliedSpaDefaultScopeRef.current === storageKey) return;
+    appliedSpaDefaultScopeRef.current = storageKey;
+    if (!hasSavedSetupRef.current && !userPickedModeRef.current && spaExperience.enabled) {
+      setMode(spaExperience.defaultCreateMode);
+    }
+  }, [
+    setupReady,
+    storageKey,
+    spaExperience.ready,
+    spaExperience.enabled,
+    spaExperience.defaultCreateMode,
+  ]);
   useEffect(() => {
     if (!setupReady) return;
+    const scopeAtStart = storageKey;
+    const controller = new AbortController();
     let active = true;
-    void apiClient<BusinessProfileData & { isEmpty?: boolean }>('/landing-pages/business-profile')
+    void apiClient<BusinessProfileData & { isEmpty?: boolean }>('/landing-pages/business-profile', {
+      signal: controller.signal,
+    })
       .then((profile) => {
-        if (!active) return;
+        if (!active || controller.signal.aborted || activeScopeRef.current !== scopeAtStart) return;
         setBizProfile(profile);
         if (profile.isEmpty || !allowProfileAutofill.current) return;
         allowProfileAutofill.current = false;
@@ -320,6 +372,7 @@ export default function LandingPagesCreatePage() {
       .catch(() => {});
     return () => {
       active = false;
+      controller.abort();
     };
   }, [setupReady, storageKey]);
 
@@ -555,6 +608,7 @@ export default function LandingPagesCreatePage() {
               type="button"
               disabled={busy || crawling || !setupReady}
               onClick={() => {
+                userPickedModeRef.current = true;
                 setMode(item.id);
                 setError(null);
                 setNote(null);
@@ -832,6 +886,8 @@ export default function LandingPagesCreatePage() {
           actionError={error}
           selectedSlug={templateSlug}
           busy={busy}
+          defaultCategory={spaExperience.enabled ? 'spa' : ''}
+          organizationId={user?.organizationId}
           onSelect={setTemplateSlug}
           onUse={(slug) => void createSimpleDraft(slug)}
           onRetry={() => void loadTemplates()}

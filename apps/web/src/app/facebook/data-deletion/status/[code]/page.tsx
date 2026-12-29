@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CheckCircle2, Clock3, HelpCircle, Trash2 } from 'lucide-react';
 import { BrandLogo } from '@/components/brand/brand-logo';
 import { Button } from '@/components/ui/button';
+import { LegalFooter } from '@/components/shared/legal-footer';
 
 type StatusPayload = {
   confirmation_code: string;
@@ -136,6 +137,8 @@ export default async function FacebookDataDeletionStatusPage({
           </Button>
         </div>
       </main>
+
+      <LegalFooter />
     </div>
   );
 }

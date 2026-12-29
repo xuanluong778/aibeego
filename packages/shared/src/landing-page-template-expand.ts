@@ -29,8 +29,9 @@ import { resolveWebsitePremiumStandard } from './landing-page-website-gold-syste
 import { resolveProductPremiumStandard } from './landing-page-product-gold-system';
 import { resolveFashionPremiumStandard } from './landing-page-fashion-gold-system';
 import { resolveCosmeticsPremiumStandard } from './landing-page-cosmetics-gold-system';
+import { applySpaFlagshipEnhancements } from './landing-page-spa-directions';
 
-export const LANDING_PAGE_TEMPLATE_CATALOG_VERSION = 'gallery-v22-commercial-content';
+export const LANDING_PAGE_TEMPLATE_CATALOG_VERSION = 'gallery-v23-spa-phase1';
 
 function slugFor(seedSlug: string, flowSlugSuffix: string, variantIndex = 0): string {
   if (variantIndex === 0 || !flowSlugSuffix) return seedSlug;
@@ -136,6 +137,8 @@ export function expandLandingPageTemplateCatalog(
           blocks,
           meta: {
             catalogVersion: LANDING_PAGE_TEMPLATE_CATALOG_VERSION,
+            templateSlug: slug,
+            templateVersion: 1,
             layout: resolvedLayout,
             category,
             designFamily: recipe.designFamily,
@@ -175,7 +178,11 @@ export function expandLandingPageTemplateCatalog(
           },
         },
       };
-      out.push(applyAgencyPortfolioStandard(applyCommercialContent(def, arch.variantIndex)));
+      out.push(
+        applyAgencyPortfolioStandard(
+          applySpaFlagshipEnhancements(applyCommercialContent(def, arch.variantIndex)),
+        ),
+      );
     }
   }
 

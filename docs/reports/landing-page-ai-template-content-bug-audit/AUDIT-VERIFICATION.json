@@ -1,0 +1,42 @@
+{
+  "verifiedAt": "2026-12-26T04:30:16.537Z",
+  "kind": "READ_ONLY_AUDIT_BASELINE_COMPARISON_NOT_FUNCTIONAL_TEST",
+  "sourceFilesCompared": 1645,
+  "sourceDiffs": [],
+  "draft": {
+    "same": true,
+    "hash": "c748a090770e390695e8c9fbd44f03a412c66f6b58c31bca640b187c930abbe8"
+  },
+  "published": {
+    "same": true,
+    "hash": "104d4f988ca4b82c6b776bb42712628777132c908ff14a1e72a359d4d10a7253"
+  },
+  "pageUpdatedAt": "2026-12-26T04:15:45.705",
+  "report": {
+    "exists": true,
+    "numberedSections": 15,
+    "plannedCases": 15,
+    "utf8ReplacementCharacters": false
+  },
+  "functionalTest": {
+    "status": "NOT_RUN",
+    "testLabRunId": null
+  },
+  "cleanup": {
+    "status": "NOT_APPLICABLE",
+    "reason": "No test fixture/browser/server/container was created; database access used read-only transactions with ROLLBACK."
+  },
+  "mutationsByAgent": {
+    "applicationSource": false,
+    "pageData": false,
+    "build": false,
+    "deploy": false,
+    "push": false,
+    "reportFilesOnly": true
+  },
+  "limits": [
+    "No live Facebook regression was run",
+    "No end-to-end AI generation was run",
+    "Baseline equality covers the inspection/report interval after evidence capture"
+  ]
+}

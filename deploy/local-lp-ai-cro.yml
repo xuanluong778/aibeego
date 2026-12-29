@@ -1,0 +1,6 @@
+# Local8080 only; API/web artifacts, no migrations or worker update.
+services:
+  api:
+    image: aibeego-api:lp-ai-cro-20261227-local
+  web:
+    image: aibeego-web:lp-ai-cro-20261227-local

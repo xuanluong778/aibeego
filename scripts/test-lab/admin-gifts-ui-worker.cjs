@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),{execFileSync}=require('child_process'),{context,emit}=require('./events.cjs');
 require('./studio/load-source.cjs');
 const root=path.resolve(__dirname,'../..'),id=process.argv[2],out=path.join(root,'tmp/test-lab',id),build=path.join(out,'ui-build');assert.match(id,/^[a-f0-9]{12}$/);
-const pw=require('playwright'),label='aibeego.gift-ui-build='+id;
+const pw=require(path.join(root,'tmp/overview-qa-tools/node_modules/playwright')),label='aibeego.gift-ui-build='+id;
 const catalog=require('../../packages/shared/src/admin-gifts.ts');
 const runtimeMode=process.argv[3]||'',runtime=!!runtimeMode;let runtimeHandle;process.env.BG_PLAYWRIGHT_MODULE=path.join(root,'tmp/overview-qa-tools/node_modules/playwright');const legacy=runtime?require('../audit-dark-theme-ui.cjs'):null;
 let server,browser,origin,failed=false;const contexts=new Set();

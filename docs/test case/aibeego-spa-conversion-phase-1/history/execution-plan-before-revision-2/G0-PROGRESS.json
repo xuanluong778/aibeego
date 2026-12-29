@@ -1,0 +1,116 @@
+{
+  "updatedAt": "2026-12-25T04:28:19.214Z",
+  "policy": "Sequential; advance only after test PASS and cleanup PASS",
+  "applicationCodeChanged": false,
+  "gates": [
+    {
+      "id": "D1",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "run": "f837c1d3d0d6",
+      "scope": "Document structure/contract checks only"
+    },
+    {
+      "id": "D2a",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "run": "bb2ab3ed58f5",
+      "scope": "Read-only local protected source/runtime capture"
+    },
+    {
+      "id": "D2b",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "run": "dc868e752bbd",
+      "scope": "Target declaration/source consistency only; production config NOT_RUN"
+    },
+    {
+      "id": "G0_SANDBOX",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "run": "d1f55a305a02",
+      "scope": "Isolated PG/Redis/Nest preflight, not reviewer auth/live Meta"
+    },
+    {
+      "id": "G0_SAFETY",
+      "status": "BLOCKED_DEPENDENCY",
+      "cleanup": "PASS_FOR_EXECUTED_CASES",
+      "cases": "SAFE01-06; requires isolated adapters/real rollout mechanism",
+      "sourcePolicy": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "run": "ddcab18cd79d",
+        "checks": 2,
+        "scope": "Direct actual source PermissionsGuard/reviewer canary with fixtures; not HTTP/JWT/UI and not full SAFE01-06"
+      },
+      "functionalResults": [
+        {
+          "id": "SP1-SAFE01",
+          "run": "ea0b39a918f7",
+          "status": "PASS",
+          "cleanup": "PASS"
+        },
+        {
+          "id": "SP1-SAFE02",
+          "run": "2384558585dd",
+          "status": "PASS",
+          "cleanup": "PASS"
+        },
+        {
+          "id": "SP1-SAFE03",
+          "status": "BLOCKED_PRECONDITION",
+          "cleanup": "NOT_RUN"
+        },
+        {
+          "id": "SP1-SAFE04",
+          "status": "NOT_RUN",
+          "cleanup": "NOT_RUN"
+        },
+        {
+          "id": "SP1-SAFE05",
+          "status": "NOT_RUN",
+          "cleanup": "NOT_RUN"
+        },
+        {
+          "id": "SP1-SAFE06",
+          "status": "NOT_RUN",
+          "cleanup": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "FR_REGRESSION",
+      "status": "NOT_RUN",
+      "cleanup": "NOT_RUN",
+      "functionalCases": 18
+    },
+    {
+      "id": "SP1_UPGRADE",
+      "status": "NOT_STARTED"
+    }
+  ],
+  "overallG0": "BLOCKED_DEPENDENCY",
+  "functionalFacebookCasesExecuted": 0,
+  "SP1CasesExecuted": 2,
+  "deferredScope": [
+    "SP1-NAV01",
+    "SP1-NAV02",
+    "SP1-NAV03",
+    "SP1-NAV04",
+    "SP1-NAV05",
+    "SP1-NAV06"
+  ],
+  "protectedDomain": "marketingautoaz.com",
+  "approvalStatus": "APPROVED_REPORTED_BY_PROJECT_OWNER",
+  "nextGate": "SP1-SAFE03 prerequisites / G0-PLAN-001",
+  "SP1CasesPassed": 2,
+  "blocker": {
+    "id": "G0-PLAN-001",
+    "caseId": "SP1-SAFE03",
+    "type": "EXECUTION_PLAN_CIRCULAR_DEPENDENCY",
+    "status": "OPEN",
+    "reason": "SAFE03 requires C01 rollout action not implemented/mapped before the gate that blocks implementation",
+    "codeFixApplied": false,
+    "proposal": "Separate pre-change baseline checks from post-rollout acceptance; retain original oracles and not-run coverage"
+  }
+}

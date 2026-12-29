@@ -1,9 +1,157 @@
 'use client';
 
-import { Paintbrush, FileText, LayoutTemplate, SlidersHorizontal, Plus } from 'lucide-react';
+import {
+  ArrowLeft,
+  Paintbrush,
+  FileText,
+  LayoutTemplate,
+  SlidersHorizontal,
+  Plus,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export type InspectorRailId = 'design' | 'content' | 'page-theme' | 'advanced' | 'add-components';
+
+export type InspectorAddRootMode = 'add' | 'layers';
+export type InspectorAddSubView =
+  'root' | 'row-presets' | 'text' | 'button' | 'graphics' | 'icon' | 'forms' | 'social';
+
+export type InspectorRowSelectionSnapshot = {
+  sectionId: string;
+  rowId: string;
+  colId?: string;
+};
+
+export type InspectorNavEntry =
+  | {
+      kind: 'add-components';
+      rootMode: InspectorAddRootMode;
+      subView: InspectorAddSubView;
+    }
+  | {
+      kind: 'page-theme';
+    }
+  | {
+      kind: 'element';
+      tab: 'design' | 'content' | 'advanced';
+      rowSelection?: InspectorRowSelectionSnapshot | null;
+    };
+
+export const INSPECTOR_ROOT_NAV_ENTRY: InspectorNavEntry = {
+  kind: 'add-components',
+  rootMode: 'layers',
+  subView: 'root',
+};
+
+export function inspectorNavKey(entry: InspectorNavEntry): string {
+  if (entry.kind === 'add-components') {
+    return `add:${entry.rootMode}:${entry.subView}`;
+  }
+  if (entry.kind === 'page-theme') {
+    return 'page-theme';
+  }
+  if (entry.rowSelection) {
+    return `element:row:${entry.rowSelection.sectionId}:${entry.rowSelection.rowId}:${entry.rowSelection.colId || ''}`;
+  }
+  return 'element';
+}
+
+export function isInspectorNavRoot(entry: InspectorNavEntry): boolean {
+  return entry.kind === 'add-components' && entry.rootMode === 'layers' && entry.subView === 'root';
+}
+
+export function pushInspectorNavHistory(
+  history: InspectorNavEntry[],
+  prev: InspectorNavEntry,
+  next: InspectorNavEntry,
+  maxDepth = 20,
+): InspectorNavEntry[] {
+  const prevKey = inspectorNavKey(prev);
+  const nextKey = inspectorNavKey(next);
+  if (prevKey === nextKey) return history;
+
+  // Leaving a sub-view back to Add/Layers root unwinds rather than pushing the sub-view.
+  if (
+    prev.kind === 'add-components' &&
+    prev.subView !== 'root' &&
+    next.kind === 'add-components' &&
+    next.subView === 'root'
+  ) {
+    if (history.length > 0 && inspectorNavKey(history[history.length - 1]!) === nextKey) {
+      return history.slice(0, -1);
+    }
+    return history;
+  }
+
+  // Returning directly to the immediately previous view unwinds 1 step to avoid A↔B loops.
+  if (history.length > 0 && inspectorNavKey(history[history.length - 1]!) === nextKey) {
+    return history.slice(0, -1);
+  }
+
+  const trimmed =
+    history.length > 0 && inspectorNavKey(history[history.length - 1]!) === prevKey
+      ? [...history.slice(0, -1), prev]
+      : [...history, prev];
+
+  return trimmed.length > maxDepth ? trimmed.slice(trimmed.length - maxDepth) : trimmed;
+}
+
+export function resolveInspectorBackTarget(
+  history: InspectorNavEntry[],
+  current: InspectorNavEntry,
+): { target: InspectorNavEntry; nextHistory: InspectorNavEntry[] } | null {
+  const currentKey = inspectorNavKey(current);
+  let idx = history.length - 1;
+  while (idx >= 0 && inspectorNavKey(history[idx]!) === currentKey) {
+    idx -= 1;
+  }
+  if (idx >= 0) {
+    return {
+      target: history[idx]!,
+      nextHistory: history.slice(0, idx),
+    };
+  }
+
+  if (current.kind === 'add-components' && current.subView !== 'root') {
+    return {
+      target: { kind: 'add-components', rootMode: 'add', subView: 'root' },
+      nextHistory: [],
+    };
+  }
+  if (current.kind === 'add-components' && current.rootMode === 'add') {
+    return {
+      target: INSPECTOR_ROOT_NAV_ENTRY,
+      nextHistory: [],
+    };
+  }
+  if (current.kind === 'element' && current.rowSelection?.colId) {
+    return {
+      target: {
+        kind: 'element',
+        tab: current.tab,
+        rowSelection: {
+          sectionId: current.rowSelection.sectionId,
+          rowId: current.rowSelection.rowId,
+        },
+      },
+      nextHistory: [],
+    };
+  }
+  if (current.kind === 'element' || current.kind === 'page-theme') {
+    return {
+      target: INSPECTOR_ROOT_NAV_ENTRY,
+      nextHistory: [],
+    };
+  }
+  return null;
+}
+
+export function canInspectorNavGoBack(
+  history: InspectorNavEntry[],
+  current: InspectorNavEntry,
+): boolean {
+  return resolveInspectorBackTarget(history, current) !== null;
+}
 
 export const INSPECTOR_PANEL_WIDTH = 320;
 /** Same as the inspector dock — width must not change per element / rail surface. */
@@ -75,6 +223,8 @@ type ChromeProps = {
   panelTitle: string;
   activeRail: InspectorRailId;
   onRailSelect: (id: InspectorRailId) => void;
+  onBackPanel?: () => void;
+  canGoBack?: boolean;
   onClosePanel: () => void;
   headerExtra?: ReactNode;
   onHeaderPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
@@ -87,6 +237,8 @@ export function LandingPageInspectorRailChrome({
   panelTitle,
   activeRail,
   onRailSelect,
+  onBackPanel,
+  canGoBack = true,
   onClosePanel,
   headerExtra,
   onHeaderPointerDown,
@@ -119,8 +271,28 @@ export function LandingPageInspectorRailChrome({
               }
               onPointerDown={onHeaderPointerDown}
             >
+              {onBackPanel ? (
+                <button
+                  type="button"
+                  data-lp-inspector-back
+                  title={canGoBack ? 'Quay lại' : 'Đang ở danh sách Section'}
+                  aria-label="Quay lại"
+                  disabled={!canGoBack}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 text-white/80 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-white/80"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onBackPanel();
+                  }}
+                >
+                  <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+                </button>
+              ) : null}
               <div
-                className="min-w-0 flex-1 truncate text-sm font-semibold text-white"
+                className={
+                  'min-w-0 flex-1 truncate text-sm font-semibold text-white ' +
+                  (onBackPanel ? 'text-center' : '')
+                }
                 data-lp-inspector-title
                 title={panelTitle}
               >
@@ -132,7 +304,7 @@ export function LandingPageInspectorRailChrome({
                 data-lp-inspector-close
                 title="Đóng panel"
                 aria-label="Đóng panel"
-                className="shrink-0 rounded-md border border-white/15 px-2 py-1 text-xs text-white/80 hover:bg-white/10"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 text-xs text-white/80 hover:bg-white/10"
                 onClick={(e) => {
                   e.stopPropagation();
                   onClosePanel();

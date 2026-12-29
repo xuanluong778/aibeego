@@ -5,7 +5,7 @@ import type {
   LandingPageFreeLayout,
 } from '@marketingspa/shared';
 import { FREE_LAYOUT_OFFSET_BOUNDS } from './landing-page-free-drag';
-import { isFloatingTextLayerBlock } from '@marketingspa/shared';
+import { isFloatingTextLayerBlock, isLandingPageBlockPathLocked } from '@marketingspa/shared';
 import {
   elementFromField,
   lpSelectionKey,
@@ -25,11 +25,8 @@ export function targetField(target: LpSelectionTarget) {
   return normalizeLpSelectionTarget(target).field;
 }
 export function targetIsLocked(spec: LandingPageSpec, target: LpSelectionTarget): boolean {
-  const block = spec.blocks.find((b) => b.id === target.blockId);
   return Boolean(
-    block?.locked ||
-    (block?.sectionPlacement &&
-      spec.blocks.find((b) => b.id === block.sectionPlacement!.sectionId)?.locked) ||
+    isLandingPageBlockPathLocked(spec, target.blockId) ||
     spec.meta?.elementLocked?.[`${target.blockId}::${targetField(target) || target.element}`],
   );
 }

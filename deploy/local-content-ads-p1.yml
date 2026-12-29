@@ -1,0 +1,6 @@
+# Local8080 only; no migrations, OAuth or worker changes.
+services:
+  api:
+    image: aibeego-api:content-ads-p1-20261228-local
+  web:
+    image: aibeego-web:content-ads-p1-20261228-local

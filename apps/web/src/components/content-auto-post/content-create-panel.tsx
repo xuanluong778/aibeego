@@ -10,7 +10,7 @@ import { VideoTranscriptionStudio } from '@/components/content-marketing/video-t
 import type { ContentCreateSectionParam } from '@/lib/content-auto-post-routes';
 import type { ContentHistoryItem } from '@/types/content-marketing';
 
-type StudioInnerTab = 'ad' | 'advanced' | 'personal';
+type StudioInnerTab = 'ad' | 'advanced' | 'personal' | 'opinion';
 
 function toStudioInnerTab(
   section: ContentCreateSectionParam,
@@ -38,6 +38,25 @@ export function ContentCreatePanel({
   const [innerTab, setInnerTab] = useState<StudioInnerTab>(
     resolved === 'facebook-check' || resolved === 'video-transcript' ? 'ad' : resolved,
   );
+  const [personalMode, setPersonalMode] = useState<'topic' | 'opinion'>();
+  const handlePersonalModeChange = useCallback((mode: 'topic' | 'opinion') => {
+    setPersonalMode(mode);
+    setInnerTab((current) =>
+      current === 'personal' || current === 'opinion'
+        ? mode === 'opinion'
+          ? 'opinion'
+          : 'personal'
+        : current,
+    );
+  }, []);
+
+  const handleTabChange = (value: string) => {
+    const tab = value as StudioInnerTab;
+    if (tab === 'personal' || tab === 'opinion') {
+      setPersonalMode(tab === 'opinion' ? 'opinion' : 'topic');
+    }
+    setInnerTab(tab);
+  };
 
   useEffect(() => {
     if (resolved === 'facebook-check' || resolved === 'video-transcript') return;
@@ -47,7 +66,9 @@ export function ContentCreatePanel({
   useEffect(() => {
     if (historyEditItem?.tab === 'advanced') setInnerTab('advanced');
     if (historyEditItem?.tab === 'ad') setInnerTab('ad');
-    if (historyEditItem?.tab === 'personal') setInnerTab('personal');
+    if (historyEditItem?.tab === 'personal') {
+      setInnerTab((current) => (current === 'opinion' ? 'opinion' : 'personal'));
+    }
   }, [historyEditItem?.id, historyEditItem?.tab]);
 
   const handleHistoryChange = useCallback(() => {
@@ -72,29 +93,31 @@ export function ContentCreatePanel({
 
   return (
     <div className="content-create-tab space-y-6">
-      <Tabs
-        value={innerTab}
-        onValueChange={(v) => setInnerTab(v as StudioInnerTab)}
-        className="space-y-6"
-      >
-        <TabsList className="flex h-auto w-full max-w-2xl flex-nowrap justify-start gap-1 overflow-x-auto overscroll-x-contain bg-white/15 text-white [scrollbar-width:thin] sm:grid sm:grid-cols-3 sm:overflow-visible">
+      <Tabs value={innerTab} onValueChange={handleTabChange} className="space-y-6">
+        <TabsList className="grid h-auto w-full max-w-4xl grid-cols-2 gap-1 bg-white/15 text-white sm:grid-cols-4">
           <TabsTrigger
             value="ad"
-            className="shrink-0 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
+            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
           >
             Quảng cáo bán hàng
           </TabsTrigger>
           <TabsTrigger
             value="advanced"
-            className="shrink-0 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
+            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
           >
             Viết bài nâng cao
           </TabsTrigger>
           <TabsTrigger
             value="personal"
-            className="shrink-0 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
+            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
           >
             Xây dựng thương hiệu
+          </TabsTrigger>
+          <TabsTrigger
+            value="opinion"
+            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
+          >
+            Góc nhìn &amp; Chính kiến
           </TabsTrigger>
         </TabsList>
         <TabsContent value="ad" className="mt-0 text-slate-900">
@@ -111,8 +134,13 @@ export function ContentCreatePanel({
             onHistoryChange={handleHistoryChange}
           />
         </TabsContent>
-        <TabsContent value="personal" className="mt-0 text-slate-900">
+        <TabsContent
+          value={innerTab === 'opinion' ? 'opinion' : 'personal'}
+          className="mt-0 text-slate-900"
+        >
           <PersonalPostStudio
+            creationMode={personalMode}
+            onCreationModeChange={handlePersonalModeChange}
             historyEditItem={historyEditItem?.tab === 'personal' ? historyEditItem : null}
             onHistoryEditApplied={onHistoryEditApplied}
             onHistoryChange={handleHistoryChange}

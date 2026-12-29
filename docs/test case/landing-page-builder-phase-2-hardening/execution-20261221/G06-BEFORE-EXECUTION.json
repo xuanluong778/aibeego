@@ -1,0 +1,21 @@
+{
+  "expected": "D05 reject changed Form/CRM before side effects; unchanged Form remains valid; no fallback",
+  "status": "BEFORE_EXECUTION",
+  "at": "2026-12-24T10:27:25.5331673Z",
+  "adapterSha256": "584C3350E73212988823E923232C5BC7256C4C3098B230AD72E5379053DF5FC9",
+  "sources": [
+    {
+      "sha256": "6BF1FBA8CACA9C232D9E0D83822D7887B3D1737CB8100C8224CAB20B82B6B703",
+      "path": "apps/api/src/landing-pages/landing-pages.service.ts"
+    },
+    {
+      "sha256": "A109BECE80CDF4BED49B5A7C7856DB15605F6E04A87C92384FE524F998C70662",
+      "path": "apps/api/src/landing-pages/dto/landing-pages.dto.ts"
+    },
+    {
+      "sha256": "46A2157FE8FE82AB675E4AFFFAFDEC9C219F11DE0ED3DD75548F0616AF045E92",
+      "path": "apps/web/src/components/landing-pages/public-landing-page-client.tsx"
+    }
+  ],
+  "adapter": "scripts/test-lab/landing-page-phase2-publish-http-cases.cjs"
+}

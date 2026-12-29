@@ -1,0 +1,10 @@
+{
+  "release": "inspector-back-20261221-173308",
+  "dirtyWorkspace": true,
+  "target": "local-build",
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": "b7e7da88255492c82a52237fc49686fbfdd8964cbb0067475e55480ea6631591",
+    "apps/web/src/components/landing-pages/landing-page-inspector-rail.tsx": "1bf418271e81ac531f6a9f0289749913a01d5ae19f9bf624eeabd5319f41fad1",
+    "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx": "61ee7e284ab99aa67ea01f465736f92ca2627ad9afda90ccfaba398a6016b42d"
+  }
+}

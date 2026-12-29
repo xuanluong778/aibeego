@@ -1,0 +1,14 @@
+{
+  "release": "nested-columns-20261220-155927",
+  "dirtyWorkspace": true,
+  "target": "local-build",
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": "ffe4ab6188067b56289b72e3ee69d8d6e8154c4313f2ab01ad06771a63cc20bc",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx": "397d53838fe464d023dc5b5869d12e04381769a0394002bd988b377bccd2b9c7",
+    "apps/web/src/components/landing-pages/landing-page-row-inspector.tsx": "1bf183102c227e51830c81f2a3f65c3ce8c65a66cf6b892af723787b79d895d1",
+    "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx": "5a02b68048050ad792f4c30706d2252351fbdf20c07679a332eae3f7df45df43",
+    "packages/shared/src/landing-page-lifecycle.ts": "95370adc33daf70b7c742c8edcba6bdd1795790cdf97bfd54786629006b134da",
+    "packages/shared/src/landing-page-section-rows.ts": "162e53044af97048cd7c488668e3dd7e998313b8cbff170825aff33c273dc2a7",
+    "apps/api/src/landing-pages/landing-pages.service.ts": "3767ef45d31aad2bc3f12e0bf6691e625240c7d81514460a9145e3b5c95bcabd"
+  }
+}

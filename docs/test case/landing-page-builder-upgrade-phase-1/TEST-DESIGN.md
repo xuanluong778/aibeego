@@ -1,6 +1,14 @@
 # Test Design — Landing Page Builder: đợt nâng cấp 1
 
+**Kết quả mới nhất:** [sửa P1 theo sáu gate và regression](P1-FIX-RESULTS.md); giữ expected gốc và trạng thái case đầy đủ chưa thực thi.
+
+**Bản sửa P0:** [kết quả và test hồi quy bổ sung](P0-FIX-RESULTS.md). Contract/expected gốc được giữ nguyên; không suy các nhóm PASS thành nghiệm thu đủ 72 case.
+
+**Kiểm chứng sau thay đổi code:** xem [báo cáo tái kiểm tra](PHASE1-RECHECK.md) để biết các lỗi còn tồn tại, native selection đã bổ sung và các lượt chạy mới. Chưa nghiệm thu đủ 72 case; expected thiết kế được giữ nguyên.
+
 Phiên bản thiết kế: 1.0 · Ngày: 19/12/2026.
+
+**Cập nhật rà soát 20/12/2026:** đã có adapter kiểm một phần Phase1 và kiểm tra độc lập ghi nhận11vấnđề (10nhóm lỗi tái hiện, 1điểm featureflag cần chốt contract). Xem [lỗi cần sửa và bằng chứng](PHASE1-REVIEW.md), [mapping từng case](COVERAGE-REVIEW.csv). Các con số NOT_RUN/PASS=0 ở snapshot thiết kế ban đầu dưới đây không phải tổng kết các nhóm test đã chạy sau đó; chưa có bằng chứng chạy đủ từng case trong toàn bộ72case.
 
 **Chỉ lập tài liệu. Chưa triển khai tính năng, chưa viết adapter mới, chưa chạy test, chưa build/deploy/push.** Tổng thiết kế: **72 case duy nhất / 9 suite**, gồm **62 P0, 10 P1**. Số trường hợp chạy khi mở rộng dữ liệu tham số có thể nhiều hơn 72; không cộng số assertion thành số case. PASS=0; FAILED=0; NOT_RUN=72; cleanup=NOT_RUN. Đây là số trạng thái trong bộ tài liệu mới, không phải kết quả chạy.
 
@@ -182,7 +190,7 @@ Baseline S0 dùng để so hành vi. Website baseline dùng để kiểm không 
 
 ## 8. Automation và Test Lab
 
-Bộ72 case mới **chưa có adapter riêng** và **chưa tự động hóa đầy đủ**. Tên suite LPB1 trong tài liệu chưa phải tên suite có thể gọi bằng runner. Chưa sửa catalog/test worker trong lượt này.
+Bộ72 case **chưa tự động hóa đầy đủ**. Hiện đã có `landing-page-phase1-contract` (9 nhóm) và `landing-page-phase1-ui` (4 nhóm), cùng bộ audit tách riêng trong PHASE1-REVIEW.md. Chúng chỉ phủ một phần kịch bản; mã case LPB1 trong tài liệu không tự trở thành tên suite có thể gọi bằng runner. Mapping và các lỗi cần sửa được ghi tại COVERAGE-REVIEW.csv; không gán PASS cho đủ72case từ các nhóm test này.
 
 | Adapter hiện có | Khả năng reuse | Khoảng trống |
 |---|---|---|

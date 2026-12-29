@@ -1,0 +1,3 @@
+const path=require('node:path'),{createLab}=require('./lab-server.cjs');
+const root=path.resolve(__dirname,'../..');
+createLab({root,port:4399,output:path.join(root,'tmp/test-lab-ai-sidebar-demo'),suites:[{id:'landing-page-ai-sidebar-demo',title:'AI Sidebar · Bản vẽ tương tác đơn giản',count:7,kind:'ui',worker:'landing-page-ai-sidebar-demo-worker.cjs',description:'7 nhóm prototype: Outline7 phần, preview theo focus, lịch/giá, AI mô phỏng, Apply/consent/Undo, SEO/Form và responsive. Không kiểm tính năng app thật, không AI/DB/Meta. Cleanup và baseline riêng.'}]}).listen().then(console.log).catch(e=>{console.error(e.message);process.exitCode=1});

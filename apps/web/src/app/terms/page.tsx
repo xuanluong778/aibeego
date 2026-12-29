@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FileText, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { BrandLogo } from '@/components/brand/brand-logo';
 import { LEGAL_ENTITY } from '@/config/legal';
 import { LegalCompanyCard } from '@/components/shared/legal-company-card';
 import { LegalFooter } from '@/components/shared/legal-footer';
+import { PublicPolicyHeader } from '@/components/shared/public-policy-header';
 
 const SITE_URL = LEGAL_ENTITY.siteUrl;
 
 export const metadata: Metadata = {
-  title: 'Điều khoản dịch vụ | Ai Bee Go',
+  title: 'Điều khoản dịch vụ & Điều kiện giao dịch chung | Ai Bee Go',
   description:
-    'Điều khoản dịch vụ và quy định sử dụng nền tảng Ai Bee Go - Vận hành bởi CÔNG TY TNHH THẾ GIỚI DIGI. Xem chi tiết quyền lợi và nghĩa vụ của người dùng.',
+    'Điều khoản sử dụng, điều kiện giao dịch chung và quy trình giao kết hợp đồng trực tuyến trên nền tảng Ai Bee Go / MarketingAutoAZ - Vận hành bởi CÔNG TY TNHH THẾ GIỚI DIGI.',
   alternates: {
     canonical: `${SITE_URL}/terms`,
   },
@@ -23,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Điều khoản dịch vụ | Ai Bee Go',
     description:
-      'Điều khoản dịch vụ và quy định sử dụng nền tảng Ai Bee Go - Vận hành bởi CÔNG TY TNHH THẾ GIỚI DIGI.',
+      'Điều khoản dịch vụ và điều kiện giao dịch chung trên nền tảng Ai Bee Go - Vận hành bởi CÔNG TY TNHH THẾ GIỚI DIGI.',
     url: `${SITE_URL}/terms`,
     siteName: 'Ai Bee Go',
     type: 'website',
@@ -33,15 +32,15 @@ export const metadata: Metadata = {
 };
 
 const sections = [
-  { id: '1-chap-nhan-dieu-khoan', title: '1. Chấp nhận điều khoản' },
+  { id: '1-chap-nhan-dieu-khoan', title: '1. Phạm vi & Chấp nhận điều khoản' },
   { id: '2-tai-khoan-bao-mat', title: '2. Tài khoản & Bảo mật' },
-  { id: '3-goi-dich-vu-thanh-toan', title: '3. Dịch vụ & Thanh toán' },
+  { id: '3-goi-dich-vu-thanh-toan', title: '3. Gói dịch vụ, Giao kết & Thanh toán' },
   { id: '4-trach-nhiem-content-ai', title: '4. Trách nhiệm nội dung AI' },
   { id: '5-ket-noi-ben-thu-ba', title: '5. Kết nối bên thứ ba' },
   { id: '6-dang-bai-chong-spam', title: '6. Đăng bài & Chống Spam' },
   { id: '7-hanh-vi-bi-cam-lam-dung', title: '7. Hành vi bị cấm & Lạm dụng' },
   { id: '8-so-huu-tri-tue', title: '8. Quyền sở hữu trí tuệ' },
-  { id: '9-du-lieu-quyen-rieng-tu', title: '9. Dữ liệu & Quyền riêng tư' },
+  { id: '9-du-lieu-quyen-rieng-tu', title: '9. Dữ liệu & Lưu trữ giao dịch' },
   { id: '10-tam-khoa-cham-dut', title: '10. Tạm khóa & Chấm dứt' },
   { id: '11-gioi-han-trach-nhiem', title: '11. Giới hạn trách nhiệm' },
   { id: '12-thay-doi-dieu-khoan', title: '12. Thay đổi điều khoản' },
@@ -52,63 +51,64 @@ const sections = [
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-background text-foreground scroll-smooth">
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-background/80 backdrop-blur-md">
-        <div className="container mx-auto flex items-center justify-between py-4 px-4 sm:px-6">
-          <BrandLogo size={32} wordmark="Ai Bee Go" wordmarkClassName="text-xl" />
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="text-sm font-medium text-muted-foreground hover:text-white transition-colors"
-            >
-              Trang chủ
-            </Link>
-            <Button
-              variant="outline"
-              className="border-white/20 bg-transparent text-white hover:bg-white/10"
-              asChild
-            >
-              <Link href="/login">Đăng nhập</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <PublicPolicyHeader />
 
       {/* Main Hero Section */}
-      <div className="border-b border-white/5 bg-gradient-to-b from-[#1A6B52]/30 to-transparent py-12 md:py-16">
+      <div className="border-b border-white/5 bg-gradient-to-b from-[#1A6B52]/30 to-transparent py-10 md:py-16">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F97316] mb-3">
             <FileText className="h-4 w-4" />
-            Văn bản pháp lý
+            Văn bản pháp lý &amp; Điều kiện giao dịch chung
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
             Điều khoản dịch vụ
           </h1>
-          <p className="mt-4 text-base text-muted-foreground max-w-2xl">
-            Chào mừng bạn đến với Ai Bee Go. Vui lòng đọc kỹ các điều khoản sử dụng dưới đây trước
-            khi bắt đầu sử dụng các tính năng trên hệ thống của chúng tôi.
+          <p className="mt-4 text-base text-muted-foreground max-w-3xl">
+            Văn bản này quy định điều khoản sử dụng và điều kiện giao dịch chung áp dụng cho khách
+            hàng truy cập, đăng ký tài khoản và đặt mua gói phần mềm trực tuyến trên nền tảng{' '}
+            <strong className="text-white">{LEGAL_ENTITY.ecommerceDomain}</strong> (sản phẩm{' '}
+            <strong className="text-white">{LEGAL_ENTITY.brandName}</strong>).
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
             <span>
-              Đơn vị vận hành: <strong>{LEGAL_ENTITY.companyName}</strong>
+              Đơn vị chủ quản: <strong className="text-white">{LEGAL_ENTITY.companyName}</strong>
             </span>
             <span className="hidden sm:inline">•</span>
             <span>
-              MST: <strong>{LEGAL_ENTITY.taxId}</strong>
+              MSDN / MST: <strong className="text-white">{LEGAL_ENTITY.taxId}</strong>
             </span>
             <span className="hidden sm:inline">•</span>
             <span>
-              Cập nhật gần nhất: <strong>{LEGAL_ENTITY.updatedDateLabel}</strong>
+              Cập nhật gần nhất:{' '}
+              <strong className="text-white">{LEGAL_ENTITY.updatedDateLabel}</strong>
             </span>
           </div>
         </div>
       </div>
 
       {/* Content Section */}
-      <div className="container mx-auto px-4 py-12 sm:px-6">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-4">
+      <div className="container mx-auto px-4 py-10 sm:px-6 md:py-12">
+        <details className="mb-8 rounded-lg border border-white/10 bg-card p-4 lg:hidden">
+          <summary className="cursor-pointer text-sm font-bold uppercase tracking-wider text-white">
+            Mục lục điều hướng ({sections.length} mục)
+          </summary>
+          <nav className="mt-3 space-y-1">
+            {sections.map((sec) => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-white/5 hover:text-white"
+              >
+                <span>{sec.title}</span>
+                <ChevronRight className="h-3 w-3 shrink-0 text-[#F97316]" />
+              </a>
+            ))}
+          </nav>
+        </details>
+
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-4 lg:gap-12">
           {/* Sidebar - Sticky Table of Contents */}
-          <aside className="lg:col-span-1 lg:sticky lg:top-24 lg:h-[fit-content] max-h-[80vh] overflow-y-auto pr-2 scrollbar-thin">
+          <aside className="hidden lg:block lg:col-span-1 lg:sticky lg:top-24 lg:h-[fit-content] max-h-[80vh] overflow-y-auto pr-2 scrollbar-thin">
             <h2 className="text-sm font-bold uppercase tracking-wider text-white mb-4">
               Mục lục điều hướng
             </h2>
@@ -127,26 +127,52 @@ export default function TermsPage() {
           </aside>
 
           {/* Document Content */}
-          <main className="lg:col-span-3 space-y-12 text-sm leading-relaxed text-white/90">
+          <main className="lg:col-span-3 space-y-12 text-sm leading-relaxed text-white/90 min-w-0">
             {/* Section 1 */}
             <section id="1-chap-nhan-dieu-khoan" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                1. Chấp nhận điều khoản và điều kiện sử dụng
+                1. Mô hình nền tảng, phạm vi áp dụng và chấp nhận điều khoản
               </h2>
               <p>
-                Bằng việc đăng ký tài khoản, truy cập hoặc sử dụng bất kỳ dịch vụ nào do nền tảng{' '}
-                <strong>Ai Bee Go</strong> cung cấp, bạn xác nhận rằng bạn đã đọc, hiểu và đồng ý
-                chịu sự ràng buộc bởi các Điều khoản dịch vụ này, cùng với{' '}
+                Website <strong>{LEGAL_ENTITY.ecommerceDomain}</strong> (cùng hệ thống ứng dụng sản
+                phẩm <strong>{LEGAL_ENTITY.brandName}</strong> tại{' '}
+                <strong>{LEGAL_ENTITY.productDomain}</strong>) là{' '}
+                <strong>nền tảng thương mại điện tử kinh doanh trực tiếp</strong> thuộc sở hữu và
+                vận hành trực tiếp bởi <strong>{LEGAL_ENTITY.companyName}</strong> (Mã số doanh
+                nghiệp / MST: <strong>{LEGAL_ENTITY.taxId}</strong>). Nền tảng chỉ cung ứng trực
+                tiếp các gói phần mềm SaaS và gói hạn mức AI Credit của chính{' '}
+                {LEGAL_ENTITY.companyName}, không phải sàn giao dịch thương mại điện tử trung gian
+                và không cho phép thương nhân, tổ chức, cá nhân thứ ba mở gian hàng kinh doanh trên
+                hệ thống.
+              </p>
+              <p>
+                Bằng việc đăng ký tài khoản, truy cập hoặc đặt mua bất kỳ gói dịch vụ nào trên nền
+                tảng, bạn xác nhận đã đọc, hiểu và đồng ý chịu sự ràng buộc bởi Điều khoản dịch vụ
+                này cùng bộ chính sách giao dịch công khai gồm:{' '}
                 <Link href="/privacy" className="text-[#F97316] hover:underline">
                   Chính sách bảo mật
+                </Link>
+                ,{' '}
+                <Link href="/service-delivery-policy" className="text-[#F97316] hover:underline">
+                  Chính sách cung cấp dịch vụ, gia hạn &amp; hủy gói
+                </Link>
+                ,{' '}
+                <Link href="/payment-policy" className="text-[#F97316] hover:underline">
+                  Chính sách thanh toán
+                </Link>
+                ,{' '}
+                <Link href="/refund-policy" className="text-[#F97316] hover:underline">
+                  Chính sách hoàn tiền
                 </Link>{' '}
-                của chúng tôi.
+                và{' '}
+                <Link href="/complaint-policy" className="text-[#F97316] hover:underline">
+                  Chính sách giải quyết khiếu nại
+                </Link>
+                .
               </p>
               <p>
                 Nếu bạn không đồng ý với bất kỳ phần nào trong các điều khoản này, vui lòng không
-                đăng ký hoặc ngừng sử dụng toàn bộ dịch vụ của Ai Bee Go ngay lập tức. Việc bạn tiếp
-                tục sử dụng dịch vụ sau khi các điều khoản có sự thay đổi sẽ được coi là bạn đã chấp
-                nhận các sửa đổi đó.
+                đăng ký hoặc ngừng sử dụng dịch vụ ngay lập tức.
               </p>
             </section>
 
@@ -156,25 +182,28 @@ export default function TermsPage() {
                 2. Tài khoản, tổ chức (organization) và bảo mật đăng nhập
               </h2>
               <p>
-                Để sử dụng các tính năng nâng cao, bạn cần tạo tài khoản cá nhân và liên kết với một
-                Tổ chức (Organization) cụ thể. Mỗi Organization đóng vai trò là một không gian làm
-                việc độc lập và dữ liệu sẽ được cô lập tuyệt đối dựa trên mã định danh tổ chức đó.
+                Khách hàng đăng ký sử dụng dịch vụ là tổ chức, doanh nghiệp, hộ kinh doanh hoặc cá
+                nhân có đầy đủ năng lực hành vi dân sự theo quy định của pháp luật Việt Nam. Mỗi tài
+                khoản quản trị được gắn với một Tổ chức (Organization) đóng vai trò là không gian
+                làm việc độc lập, được cách ly dữ liệu theo mã định danh tổ chức.
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  Bạn cam kết cung cấp thông tin đăng ký chính xác, đầy đủ và cập nhật thường xuyên.
+                  Bạn cam kết cung cấp thông tin đăng ký trung thực, chính xác, đầy đủ (họ tên,
+                  email xác thực OTP, tên doanh nghiệp/tổ chức) và cập nhật kịp thời khi thay đổi.
                 </li>
                 <li>
-                  Bạn tự chịu trách nhiệm bảo mật thông tin đăng nhập của mình, bao gồm mật khẩu, mã
-                  API Key, và các mã thông báo kết nối hệ thống (tokens).
+                  Bạn tự chịu trách nhiệm bảo mật thông tin đăng nhập, mật khẩu, phiên thiết bị và
+                  các mã kết nối tích hợp trong phạm vi Tổ chức của mình.
                 </li>
                 <li>
                   Bạn chịu hoàn toàn trách nhiệm pháp lý đối với tất cả các hoạt động diễn ra dưới
-                  tài khoản hoặc trong phạm vi Tổ chức (Organization) của bạn.
+                  tài khoản hoặc trong không gian Tổ chức của bạn.
                 </li>
                 <li>
-                  Trường hợp phát hiện tài khoản bị truy cập trái phép, bạn phải thông báo ngay lập
-                  tức cho bộ phận kỹ thuật hỗ trợ của chúng tôi để kịp thời xử lý.
+                  Trường hợp phát hiện dấu hiệu truy cập trái phép, bạn có thể thu hồi phiên đăng
+                  nhập trong mục <strong>Cài đặt → Bảo mật &amp; phiên đăng nhập</strong> và thông
+                  báo ngay cho bộ phận hỗ trợ của chúng tôi.
                 </li>
               </ul>
             </section>
@@ -182,40 +211,64 @@ export default function TermsPage() {
             {/* Section 3 */}
             <section id="3-goi-dich-vu-thanh-toan" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                3. Gói dịch vụ, thanh toán, thời hạn, dùng thử và credit
+                3. Gói dịch vụ, quy trình giao kết hợp đồng trực tuyến, dùng thử và AI Credit
               </h2>
               <p>
-                Ai Bee Go cung cấp các gói dịch vụ trả phí định kỳ (theo tháng hoặc theo năm) và các
-                dịch vụ phụ trợ đi kèm.
+                Ai Bee Go cung cấp các gói phần mềm trả phí theo kỳ hạn cố định (1 tháng, 6 tháng,
+                12 tháng) và các gói bổ sung hạn mức AI Credit, được công khai giá bằng Đồng Việt
+                Nam (VNĐ) tại trang{' '}
+                <Link href="/pricing" className="text-[#F97316] hover:underline">
+                  Bảng giá dịch vụ
+                </Link>
+                .
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <strong>Gói cước và thời hạn:</strong> Phí dịch vụ được thanh toán trước khi bắt
-                  đầu chu kỳ sử dụng. Gói dịch vụ sẽ tự động hết hạn nếu việc thanh toán gia hạn
-                  không được hoàn tất đúng hạn.
+                  <strong>Minh bạch hiển thị dịch vụ:</strong> Các gói dịch vụ trên nền tảng luôn
+                  được hiển thị cố định, đầy đủ theo thứ tự hạng gói (Basic → Pro → VIP) và kỳ hạn
+                  thanh toán (1 / 6 / 12 tháng). Nền tảng không sử dụng thuật toán cá nhân hóa ẩn để
+                  hạn chế hiển thị hoặc phân biệt mức giá niêm yết giữa các khách hàng.
                 </li>
                 <li>
-                  <strong>Chương trình dùng thử (Trial):</strong> Chúng tôi có thể cung cấp các gói
-                  dùng thử miễn phí với các tính năng bị giới hạn. CÔNG TY TNHH THẾ GIỚI DIGI có
-                  toàn quyền sửa đổi, tạm ngưng hoặc chấm dứt chương trình dùng thử bất cứ lúc nào
-                  mà không cần báo trước.
+                  <strong>Quy trình giao kết hợp đồng điện tử trực tuyến:</strong> (1) Khách hàng
+                  xem công khai tính năng, hạn mức, giá niêm yết và điều kiện giao dịch tại{' '}
+                  <Link href="/pricing" className="text-[#F97316] hover:underline">
+                    /pricing
+                  </Link>
+                  ; (2) Đăng nhập tài khoản Tổ chức và chọn gói/kỳ hạn mong muốn; (3) Hệ thống hiển
+                  thị hộp thoại chi tiết đơn hàng chờ thanh toán (<code>PENDING</code>) để khách
+                  hàng kiểm tra lại tên gói, số tiền, mã đơn, thông tin thụ hưởng hoặc bấm{' '}
+                  <strong>Hủy đơn</strong> nếu muốn thay đổi trước khi thanh toán; (4) Khách hàng
+                  chủ động quét mã VietQR chuyển khoản đúng nội dung đơn hàng; (5) Hệ thống đối soát
+                  tự động, kích hoạt quyền sử dụng gói ngay trên tài khoản và gửi thông báo xác nhận
+                  thanh toán.
                 </li>
                 <li>
-                  <strong>Hệ thống Credit:</strong> Một số tính năng như tạo Content AI hoặc gửi tin
-                  nhắn có thể yêu cầu thanh toán bằng đơn vị Credit trong tài khoản. Credit không có
-                  giá trị quy đổi thành tiền mặt, không được chuyển nhượng giữa các tài khoản khác
-                  tổ chức và không được hoàn lại dưới bất kỳ hình thức nào.
+                  <strong>Chương trình dùng thử (Trial):</strong> Chúng tôi có thể cung cấp gói dùng
+                  thử miễn phí 3 ngày với phạm vi tính năng giới hạn (mỗi email/thiết bị/tổ chức
+                  được kích hoạt 01 lần). {LEGAL_ENTITY.companyName} có quyền điều chỉnh hoặc tạm
+                  ngưng chương trình dùng thử theo chính sách vận hành từng thời kỳ mà không ảnh
+                  hưởng tới các gói trả phí đang còn hiệu lực.
                 </li>
                 <li>
-                  <strong>Chính sách thanh toán &amp; hoàn phí:</strong> Quy trình thanh toán, kích
-                  hoạt gói và các trường hợp được xem xét hoàn tiền/khiếu nại được quy định chi tiết
+                  <strong>Bản chất đơn vị AI Credit:</strong> AI Credit là đơn vị định mức kỹ thuật
+                  nội bộ dùng để đo lường lượt sử dụng các tác vụ trí tuệ nhân tạo/gửi chiến dịch
+                  trên hệ thống. AI Credit không phải là tiền điện tử, không phải ví thanh toán,
+                  không có giá trị quy đổi thành tiền mặt và không chuyển nhượng giữa các Tổ chức.
+                </li>
+                <li>
+                  <strong>Chi tiết thanh toán, gia hạn, hủy gói &amp; hoàn tiền:</strong> Xem cụ thể
                   tại{' '}
                   <Link href="/payment-policy" className="text-[#F97316] hover:underline">
                     Chính sách thanh toán
+                  </Link>
+                  ,{' '}
+                  <Link href="/service-delivery-policy" className="text-[#F97316] hover:underline">
+                    Chính sách cung cấp dịch vụ, gia hạn &amp; hủy gói
                   </Link>{' '}
                   và{' '}
                   <Link href="/refund-policy" className="text-[#F97316] hover:underline">
-                    Chính sách hoàn tiền &amp; khiếu nại
+                    Chính sách hoàn tiền
                   </Link>
                   .
                 </li>
@@ -322,9 +375,9 @@ export default function TermsPage() {
                   thủ thuật quảng cáo sai sự thật hoặc phát tán spam liên kết để lôi kéo người dùng.
                 </li>
                 <li>
-                  Sử dụng dịch vụ để truyền tải các tài liệu vi phạm pháp luật, đe dọa, xúc phạm
-                  danh dự người khác, nội dung khiêu dâm, bạo lực hoặc trái với chuẩn mực đạo đức xã
-                  hội.
+                  Sử dụng dịch vụ để truyền tải các tài liệu vi phạm pháp luật, hàng hóa/dịch vụ cấm
+                  kinh doanh theo quy định pháp luật thương mại điện tử, đe dọa, xúc phạm danh dự
+                  người khác, nội dung khiêu dâm, bạo lực hoặc trái chuẩn mực đạo đức xã hội.
                 </li>
                 <li>
                   Thực hiện các hành vi phá hoại kỹ thuật như: đảo ngược mã nguồn (reverse
@@ -357,21 +410,23 @@ export default function TermsPage() {
             {/* Section 9 */}
             <section id="9-du-lieu-quyen-rieng-tu" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                9. Dữ liệu người dùng và chính sách quyền riêng tư
+                9. Bảo vệ dữ liệu cá nhân và lưu trữ, tra cứu thông tin giao dịch
               </h2>
               <p>
-                Quyền riêng tư của bạn là ưu tiên hàng đầu của chúng tôi. Việc thu thập, lưu trữ, sử
-                dụng và bảo mật các thông tin cá nhân và dữ liệu doanh nghiệp của bạn được điều
-                chỉnh chi tiết bởi{' '}
+                Việc thu thập, lưu trữ, xử lý và bảo mật thông tin cá nhân, dữ liệu doanh nghiệp
+                được thực hiện theo{' '}
                 <Link href="/privacy" className="text-[#F97316] hover:underline">
-                  Chính sách quyền riêng tư
+                  Chính sách bảo mật
                 </Link>{' '}
-                của chúng tôi.
+                của chúng tôi và quy định pháp luật hiện hành về bảo vệ dữ liệu cá nhân, thương mại
+                điện tử.
               </p>
               <p>
-                Mọi thông tin nhạy cảm liên quan đến token truy cập tài khoản bên thứ ba đều được mã
-                hóa ở mức cơ sở dữ liệu nhằm ngăn chặn rò rỉ thông tin ngay cả trong trường hợp bị
-                tấn công.
+                Theo Điều 16 Luật Thương mại điện tử số 122/2025/QH15, hệ thống lưu trữ đầy đủ thông
+                tin đơn hàng, thời điểm thanh toán, gói dịch vụ đã kích hoạt và nhật ký giao dịch AI
+                Credit theo thời hạn pháp luật quy định. Khách hàng có thể đăng nhập tài khoản để
+                tra cứu trực tuyến trạng thái gói cước, lịch sử đơn hàng và số dư Credit bất kỳ lúc
+                nào.
               </p>
             </section>
 
@@ -383,18 +438,20 @@ export default function TermsPage() {
               <p>
                 CÔNG TY TNHH THẾ GIỚI DIGI có toàn quyền đơn phương đình chỉ tạm thời hoặc chấm dứt
                 vĩnh viễn tài khoản và quyền truy cập hệ thống của người dùng hoặc Tổ chức
-                (Organization) mà không cần báo trước trong các trường hợp:
+                (Organization) trong các trường hợp:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>Vi phạm bất kỳ điều khoản nào quy định trong văn bản này.</li>
-                <li>Không hoàn tất thanh toán chi phí gia hạn gói dịch vụ đúng hạn.</li>
+                <li>
+                  Không hoàn tất thanh toán chi phí gia hạn gói dịch vụ khi hết kỳ hạn sử dụng.
+                </li>
                 <li>Có dấu hiệu thực hiện hành vi lừa đảo, trục lợi hoặc phá hoại hệ thống.</li>
                 <li>Theo yêu cầu bằng văn bản từ cơ quan nhà nước có thẩm quyền.</li>
               </ul>
               <p>
-                Khi tài khoản bị chấm dứt, toàn bộ quyền truy cập dịch vụ sẽ ngay lập tức bị vô hiệu
-                và các dữ liệu liên quan có thể bị xóa vĩnh viễn sau một khoảng thời gian chờ xử lý
-                theo quy định của hệ thống.
+                Khi gói dịch vụ hết hạn mà chưa gia hạn, các tính năng nghiệp vụ sẽ tạm khóa nhưng
+                khách hàng vẫn có thể đăng nhập khu vực tài khoản, trang Bảng giá và Cài đặt để tra
+                cứu hoặc gia hạn lại.
               </p>
             </section>
 
@@ -405,16 +462,20 @@ export default function TermsPage() {
               </h2>
               <p>
                 Dịch vụ Ai Bee Go được cung cấp trên cơ sở nguyên trạng &ldquo;như hiện có&rdquo; và
-                &ldquo;sẵn có&rdquo;. Chúng tôi không đưa ra bất kỳ bảo đảm nào rằng dịch vụ sẽ liên
-                tục không bị gián đoạn, hoàn hảo không có lỗi kỹ thuật, hoặc mọi kết quả tiếp thị từ
-                việc sử dụng công cụ đều đạt được doanh thu mong muốn.
+                &ldquo;sẵn có&rdquo;. Chúng tôi không đưa ra bảo đảm rằng mọi kết quả tiếp thị từ
+                việc sử dụng phần mềm đều đạt mức doanh thu kỳ vọng cụ thể của từng khách hàng.
               </p>
               <p>
-                Trong mọi trường hợp được pháp luật cho phép, tổng trách nhiệm bồi thường thiệt hại
-                của CÔNG TY TNHH THẾ GIỚI DIGI đối với tất cả các khiếu nại phát sinh từ việc sử
+                Trong phạm vi pháp luật Việt Nam cho phép, tổng trách nhiệm bồi thường thiệt hại
+                trực tiếp của CÔNG TY TNHH THẾ GIỚI DIGI đối với các khiếu nại phát sinh từ việc sử
                 dụng dịch vụ sẽ không vượt quá tổng số tiền mà bạn đã thực tế thanh toán cho chúng
                 tôi để mua gói dịch vụ trong vòng <strong>01 tháng gần nhất</strong> trước thời điểm
-                phát sinh sự việc khiếu nại.
+                phát sinh sự việc khiếu nại (không làm giảm trừ quyền được hoàn tiền giao dịch
+                chuyển trùng/dư hoặc lỗi kích hoạt quy định tại{' '}
+                <Link href="/refund-policy" className="text-[#F97316] hover:underline">
+                  Chính sách hoàn tiền
+                </Link>
+                ).
               </p>
             </section>
 
@@ -424,15 +485,14 @@ export default function TermsPage() {
                 12. Thay đổi dịch vụ và điều khoản dịch vụ
               </h2>
               <p>
-                Chúng tôi liên tục cải tiến hệ thống và có quyền nâng cấp, thay đổi tính năng, cơ
-                cấu gói cước hoặc ngừng cung cấp một phần dịch vụ bất kỳ lúc nào để phù hợp với thị
-                trường và công nghệ mới.
+                Chúng tôi liên tục cải tiến hệ thống và có quyền nâng cấp tính năng, cập nhật điều
+                kiện giao dịch chung để phù hợp với quy định pháp luật mới và sự phát triển công
+                nghệ.
               </p>
               <p>
-                Các thay đổi đối với Điều khoản dịch vụ này sẽ được đăng tải trực tiếp trên trang
-                web này kèm theo ngày cập nhật mới nhất. Bạn có trách nhiệm truy cập trang web này
-                thường xuyên để cập nhật các quy định mới. Việc tiếp tục sử dụng dịch vụ đồng nghĩa
-                với việc đồng ý chịu sự ràng buộc bởi các điều khoản sửa đổi đó.
+                Các thay đổi đối với Điều khoản dịch vụ sẽ được công bố công khai trên trang này kèm
+                ngày cập nhật hiệu lực mới nhất và không áp dụng hồi tố làm giảm quyền lợi gói dịch
+                vụ mà khách hàng đã thanh toán trong kỳ hạn đang còn hiệu lực.
               </p>
             </section>
 
@@ -443,13 +503,17 @@ export default function TermsPage() {
               </h2>
               <p>
                 Các Điều khoản dịch vụ này được giải thích và điều chỉnh theo quy định của pháp luật
-                nước Cộng hòa Xã hội Chủ nghĩa Việt Nam.
+                nước Cộng hòa Xã hội Chủ nghĩa Việt Nam (bao gồm Luật Thương mại điện tử số
+                122/2025/QH15, Nghị định số 248/2026/NĐ-CP và pháp luật có liên quan).
               </p>
               <p>
-                Mọi tranh chấp phát sinh từ hoặc liên quan đến việc sử dụng dịch vụ trước hết sẽ
-                được giải quyết thông qua thương lượng hòa giải giữa các bên trên tinh thần tôn
-                trọng quyền lợi của nhau. Trong trường hợp không thể tự thương lượng giải quyết
-                trong vòng 30 ngày, tranh chấp sẽ được đưa ra phân xử tại Tòa án nhân dân có thẩm
+                Mọi phản ánh, khiếu nại hoặc tranh chấp phát sinh trước hết được tiếp nhận và xử lý
+                theo quy trình công khai tại{' '}
+                <Link href="/complaint-policy" className="text-[#F97316] hover:underline">
+                  Chính sách giải quyết khiếu nại
+                </Link>
+                . Trường hợp các bên không thể thương lượng hòa giải trong vòng 30 ngày kể từ ngày
+                phát sinh tranh chấp, vụ việc sẽ được đưa ra giải quyết tại Tòa án nhân dân có thẩm
                 quyền tại Thành phố Hồ Chí Minh.
               </p>
             </section>
@@ -457,12 +521,11 @@ export default function TermsPage() {
             {/* Section 14 */}
             <section id="14-thong-tin-lien-he" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                14. Thông tin liên hệ
+                14. Thông tin liên hệ chủ quản nền tảng
               </h2>
               <p>
-                Nếu bạn có bất kỳ câu hỏi nào liên quan đến các Điều khoản dịch vụ này, hoặc cần hỗ
-                trợ về mặt kỹ thuật và thanh toán, vui lòng liên hệ với đơn vị vận hành hệ thống
-                theo thông tin dưới đây:
+                Mọi câu hỏi liên quan đến Điều khoản dịch vụ, hỗ trợ kỹ thuật hoặc giao dịch thanh
+                toán, vui lòng liên hệ đơn vị chủ quản nền tảng theo thông tin chính thức dưới đây:
               </p>
               <LegalCompanyCard />
             </section>

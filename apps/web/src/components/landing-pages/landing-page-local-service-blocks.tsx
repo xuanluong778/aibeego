@@ -1,5 +1,5 @@
 'use client';
-import { LandingPageFixedHeader } from './landing-page-fixed-header';
+import { LandingPageFixedHeader, shouldDisableFixedHeader } from './landing-page-fixed-header';
 import {
   readHeaderMenu,
   resolveHeaderLinks,
@@ -93,7 +93,7 @@ export function LocalServiceBlock({
       return (
         <LandingPageFixedHeader
           blockId={block.id}
-          disabled={Boolean(canvas)}
+          disabled={Boolean(canvas) || shouldDisableFixedHeader(block, spec.blocks)}
           background={block.background}
         >
           <header

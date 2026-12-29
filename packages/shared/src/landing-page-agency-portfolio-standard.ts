@@ -450,16 +450,20 @@ export function agencyPortfolioInlineStyle(
   viewport: 'desktop' | 'tablet' | 'mobile',
 ) {
   const base = spec.meta?.inlineTextStyles?.[key];
-  const override = isVersionedLandingPageCanvasSpec(spec)
-    ? spec.meta?.responsiveInlineTextStyles?.[key]?.[viewport]
-    : undefined;
-  return override ? { ...base, ...override } : base;
+  const responsive = spec.meta?.responsiveInlineTextStyles?.[key];
+  if (!responsive) return base;
+  const overrides = viewport === 'mobile'
+    ? [responsive.desktop, responsive.tablet, responsive.mobile]
+    : viewport === 'tablet' ? [responsive.desktop, responsive.tablet] : [responsive.desktop];
+  return Object.assign({}, base, ...overrides.map((value) =>
+    Object.fromEntries(Object.entries(value || {}).filter(([, item]) => item !== undefined)),
+  ));
 }
 export function agencyPortfolioRenderMeta(
   spec: LandingPageSpec,
   viewport: 'desktop' | 'tablet' | 'mobile',
 ) {
-  if (!isVersionedLandingPageCanvasSpec(spec) || !spec.meta?.responsiveInlineTextStyles)
+  if (!spec.meta?.responsiveInlineTextStyles)
     return spec.meta;
   const styles = { ...spec.meta.inlineTextStyles };
   for (const key of Object.keys(spec.meta.responsiveInlineTextStyles))

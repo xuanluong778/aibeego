@@ -27,8 +27,15 @@ import {
 } from '@marketingspa/database';
 import { LandingPagePublicCacheService } from './landing-page-public-cache.service';
 import {
+  matchesPublishedFormVersion,
+  publishedFormVersion,
+  publishedFormVersions,
+  publishedLeadTarget,
+} from './landing-page-form-contract';
+import {
   LANDING_PAGE_SYSTEM_TEMPLATES,
   LANDING_PAGE_TEMPLATE_CATALOG_VERSION,
+  sortLandingPageTemplatesForCategory,
   applyBusinessProfileToSpec,
   buildLandingPageChatbotPublicConfig,
   createEmptyLandingPageSpec,
@@ -44,13 +51,20 @@ import {
   normalizeLandingPageBriefSuggestInput,
   normalizeTemplateContentBrief,
   collectTemplateContentSlots,
+  buildTemplateContentManifest,
+  validateOutlineDirection,
+  validateApprovedOutline,
   planTemplateContent,
   protectedTemplateSlotIds,
+  resolveTemplateCatalogImage,
+  stabilizeTemplateVisualAndCountdownProposals,
+  summarizeTemplateBoxCoverage,
   extractTemplateUrlSource,
   templateUrlBrief,
   buildEditorialContext,
   type TemplateUrlSource,
   type TemplateContentBrief,
+  type TemplateContentOutlineResult,
   type TemplateContentResult,
   protectLandingPageAiUserContent,
   type LandingPageDoctorReport,
@@ -62,6 +76,7 @@ import {
   sanitizeLandingPageSpec,
   shouldSkipOpenAiInlineSuggest,
   slugifyLandingPage,
+  validateLandingPageLayoutIntegrity,
   validateLandingPageSpec,
   type BusinessProfileData,
   type LandingPageInlineAiRequest,
@@ -69,7 +84,6 @@ import {
   isSafeWebhookUrl,
   mergeLeadFormTags,
   postLandingPageLeadWebhook,
-  resolveLeadFormBlockFromSpec,
   type LandingPageSpec,
   type LandingPageTheme as SharedTheme,
 } from '@marketingspa/shared';
@@ -102,6 +116,7 @@ import type {
   CreateLandingPageDto,
   GenerateLandingPageAiDto,
   GenerateTemplateContentDto,
+  GenerateTemplateOutlineDto,
   ImportTemplateUrlImageDto,
   SuggestLandingPageBriefDto,
   ApplyBusinessProfileDto,
@@ -163,6 +178,7 @@ export class LandingPagesService implements OnModuleInit {
     IdemEntry<Awaited<ReturnType<LandingPageAiService['generate']>>>
   >();
   private readonly templateContentIdem = new Map<string, IdemEntry<TemplateContentResult>>();
+  private readonly templateOutlineIdem = new Map<string, IdemEntry<TemplateContentOutlineResult>>();
   private readonly templateUrlSources = new Map<
     string,
     { expiresAt: number; source: TemplateUrlSource }
@@ -425,6 +441,17 @@ export class LandingPagesService implements OnModuleInit {
    * Shared by getPublicBySlug + getPublicByPreviewToken to avoid drift.
    */
   private toPublicSpec(parsed: LandingPageSpec): LandingPageSpec {
+    // CRM routing and webhook credentials belong only on the server, including
+    // on draft-preview routes. The renderer needs the Form fields, not its CRM.
+    parsed = {
+      ...parsed,
+      blocks: parsed.blocks.map((block) => {
+        if (block.type !== 'LeadForm') return block;
+        const { crm: _crm, ...publicForm } = block;
+        void _crm;
+        return publicForm;
+      }),
+    };
     const metaIn = parsed.meta;
     if (!metaIn || typeof metaIn !== 'object') {
       const { meta: _drop, ...rest } = parsed as LandingPageSpec & { meta?: unknown };
@@ -464,6 +491,84 @@ export class LandingPagesService implements OnModuleInit {
     });
     if (!row) throw new NotFoundException('Landing page không tồn tại');
     return row;
+  }
+
+  /** Reject cross-tenant or inactive CRM routing links configured on LeadForm blocks. */
+  private async assertValidLeadFormCrmScope(
+    organizationId: string,
+    spec: LandingPageSpec,
+    db: Prisma.TransactionClient | PrismaService = this.prisma,
+  ): Promise<void> {
+    const crms = spec.blocks
+      .filter(
+        (b): b is Extract<LandingPageSpec['blocks'][number], { type: 'LeadForm' }> =>
+          b.type === 'LeadForm',
+      )
+      .map((b) => b.crm)
+      .filter((c): c is NonNullable<typeof c> => Boolean(c));
+    if (!crms.length) return;
+
+    const pipelineIds = Array.from(
+      new Set(crms.map((c) => c.pipelineId?.trim()).filter((v): v is string => Boolean(v))),
+    );
+    const stageIds = Array.from(
+      new Set(crms.map((c) => c.stageId?.trim()).filter((v): v is string => Boolean(v))),
+    );
+    const assignedToIds = Array.from(
+      new Set(crms.map((c) => c.assignedToId?.trim()).filter((v): v is string => Boolean(v))),
+    );
+
+    const [pipelines, stages, employees] = await Promise.all([
+      pipelineIds.length
+        ? db.funnelPipeline.findMany({
+            where: { id: { in: pipelineIds }, organizationId },
+            select: { id: true },
+          })
+        : Promise.resolve([]),
+      stageIds.length
+        ? db.funnelStage.findMany({
+            where: { id: { in: stageIds }, organizationId },
+            select: { id: true, pipelineId: true },
+          })
+        : Promise.resolve([]),
+      assignedToIds.length
+        ? db.employee.findMany({
+            where: { id: { in: assignedToIds }, organizationId, isActive: true },
+            select: { id: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const pipelineSet = new Set(pipelines.map((p) => p.id));
+    const stageMap = new Map(stages.map((s) => [s.id, s.pipelineId]));
+    const employeeSet = new Set(employees.map((e) => e.id));
+
+    for (const crm of crms) {
+      const pid = crm.pipelineId?.trim();
+      const sid = crm.stageId?.trim();
+      const eid = crm.assignedToId?.trim();
+      if (pid && !pipelineSet.has(pid)) {
+        throw new BadRequestException({
+          code: 'INVALID_LEAD_FORM_CRM',
+          message: 'Pipeline CRM không hợp lệ hoặc không thuộc tổ chức hiện tại.',
+        });
+      }
+      if (sid) {
+        const ownerPipeline = stageMap.get(sid);
+        if (!ownerPipeline || (pid && ownerPipeline !== pid)) {
+          throw new BadRequestException({
+            code: 'INVALID_LEAD_FORM_CRM',
+            message: 'Giai đoạn CRM không hợp lệ hoặc không thuộc pipeline/tổ chức hiện tại.',
+          });
+        }
+      }
+      if (eid && !employeeSet.has(eid)) {
+        throw new BadRequestException({
+          code: 'INVALID_LEAD_FORM_CRM',
+          message: 'Nhân viên phụ trách CRM không hợp lệ hoặc không thuộc tổ chức hiện tại.',
+        });
+      }
+    }
   }
 
   private assertMutable(status: LandingPageStatus) {
@@ -529,9 +634,46 @@ export class LandingPagesService implements OnModuleInit {
     };
   }
 
+  async getSpaExperience(organizationId: string) {
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true, lpSpaExperienceEnabled: true },
+    });
+    if (!org) {
+      throw new NotFoundException('Organization không tồn tại');
+    }
+    const spaExperienceEnabled = Boolean(org.lpSpaExperienceEnabled);
+    return {
+      organizationId: org.id,
+      spaExperienceEnabled,
+      defaultCreateMode: spaExperienceEnabled ? ('template' as const) : ('ai' as const),
+      defaultTemplateCategory: spaExperienceEnabled ? ('spa' as const) : ('' as const),
+      scope: 'landing-pages' as const,
+    };
+  }
+
+  async setSpaExperience(user: AuthUser, enabled: boolean) {
+    if (typeof enabled !== 'boolean') {
+      throw new BadRequestException('enabled phải là giá trị boolean (true hoặc false)');
+    }
+    const organizationId = user.organizationId;
+    const existing = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('Organization không tồn tại');
+    }
+    await this.prisma.organization.update({
+      where: { id: organizationId },
+      data: { lpSpaExperienceEnabled: Boolean(enabled) },
+    });
+    return this.getSpaExperience(organizationId);
+  }
+
   async overview(organizationId: string) {
     await this.ensureSystemTemplates();
-    const [total, published, draft, archived, templates] = await Promise.all([
+    const [total, published, draft, archived, templates, org] = await Promise.all([
       this.prisma.landingPage.count({
         where: { organizationId, status: { not: LandingPageStatus.ARCHIVED } },
       }),
@@ -559,6 +701,10 @@ export class LandingPagesService implements OnModuleInit {
           ],
         },
       }),
+      this.prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: { lpSpaExperienceEnabled: true },
+      }),
     ]);
     const recent = await this.prisma.landingPage.findMany({
       where: { organizationId },
@@ -581,6 +727,7 @@ export class LandingPagesService implements OnModuleInit {
       archived,
       templates,
       recent,
+      spaExperienceEnabled: Boolean(org?.lpSpaExperienceEnabled),
       defaultSubdomainHint: '{slug}.lp.aibeego.com',
     };
   }
@@ -653,6 +800,12 @@ export class LandingPagesService implements OnModuleInit {
         theme: t.theme,
         description: t.description,
         tags: t.tags,
+        version:
+          typeof def.meta?.templateVersion === 'number' &&
+          Number.isFinite(def.meta.templateVersion) &&
+          def.meta.templateVersion >= 1
+            ? Math.floor(def.meta.templateVersion)
+            : 1,
         thumbnailUrl: def.meta?.htmlConverted
           ? gallery?.thumbnail || null
           : t.thumbnailUrl || gallery?.thumbnail || null,
@@ -673,7 +826,7 @@ export class LandingPagesService implements OnModuleInit {
           : {}),
       };
     });
-    let filtered = mapped;
+    let filtered = sortLandingPageTemplatesForCategory(mapped, query.category);
     if (designFamilyQ) {
       filtered = filtered.filter((t) => (t.designFamily || '').toLowerCase() === designFamilyQ);
     }
@@ -712,6 +865,13 @@ export class LandingPagesService implements OnModuleInit {
       throw new NotFoundException('Template không tồn tại');
     }
     const visibleRaw = admin ? row.definition : (row.publishedDefinition ?? row.definition);
+    const parsedDef = this.parseSpec(visibleRaw);
+    const templateVersion =
+      typeof parsedDef.meta?.templateVersion === 'number' &&
+      Number.isFinite(parsedDef.meta.templateVersion) &&
+      parsedDef.meta.templateVersion >= 1
+        ? Math.floor(parsedDef.meta.templateVersion)
+        : 1;
     return {
       id: row.id,
       slug: row.slug,
@@ -720,6 +880,7 @@ export class LandingPagesService implements OnModuleInit {
       theme: row.theme,
       description: row.description,
       tags: row.tags,
+      version: templateVersion,
       thumbnailUrl: row.thumbnailUrl,
       isSystem: row.isSystem,
       ...(admin
@@ -728,7 +889,7 @@ export class LandingPagesService implements OnModuleInit {
             hasPublishedVersion: row.publishedDefinition != null,
           }
         : {}),
-      definition: this.parseSpec(visibleRaw),
+      definition: parsedDef,
     };
   }
 
@@ -827,14 +988,30 @@ export class LandingPagesService implements OnModuleInit {
         theme = tpl.theme;
         // Clone a copy with fresh ids. User pages never share the template row's JSON.
         const source = admin ? tpl.definition : (tpl.publishedDefinition ?? tpl.definition);
-        spec = this.editableCopyFromImportedHtml(
-          cloneLandingPageSpecWithNewIds(this.parseSpec(source)),
+        const parsedSource = this.parseSpec(source);
+        const sourceVersion =
+          typeof parsedSource.meta?.templateVersion === 'number' &&
+          Number.isFinite(parsedSource.meta.templateVersion) &&
+          parsedSource.meta.templateVersion >= 1
+            ? Math.floor(parsedSource.meta.templateVersion)
+            : 1;
+        const cloned = this.editableCopyFromImportedHtml(
+          cloneLandingPageSpecWithNewIds(parsedSource),
         );
+        spec = {
+          ...cloned,
+          meta: {
+            ...(cloned.meta || {}),
+            templateSlug: tpl.slug,
+            templateVersion: sourceVersion,
+          },
+        };
       }
 
       if (dto.draftSpec) {
         if (dto.templateId || dto.templateSlug)
           throw new BadRequestException('Chỉ chọn một nguồn bản nháp.');
+        this.assertStrictDraftSpecIntegrity(dto.draftSpec);
         const candidate = sanitizeLandingPageSpec(dto.draftSpec);
         const validation = validateLandingPageSpec(candidate);
         if (!validation.ok)
@@ -858,6 +1035,8 @@ export class LandingPagesService implements OnModuleInit {
         spec = candidate;
         theme = THEME_MAP[spec.theme] || LandingPageTheme.MODERN;
       }
+
+      await this.assertValidLeadFormCrmScope(user.organizationId, spec);
 
       const seo = spec.seo;
       const insert = (slug: string) =>
@@ -900,12 +1079,24 @@ export class LandingPagesService implements OnModuleInit {
     return this.serializePage(row);
   }
 
+  private assertStrictDraftSpecIntegrity(rawSpec: unknown): void {
+    const integrity = validateLandingPageLayoutIntegrity(rawSpec);
+    if (!integrity.ok) {
+      throw new BadRequestException({
+        code: 'INVALID_LAYOUT_SPEC',
+        message: integrity.errors.join('; '),
+        errors: integrity.errors,
+      });
+    }
+  }
+
   async update(user: AuthUser, id: string, dto: UpdateLandingPageDto) {
     const row = await this.assertPage(user.organizationId, id);
     this.assertMutable(row.status);
 
     let draftSpec: Prisma.InputJsonValue | undefined;
     if (dto.draftSpec) {
+      this.assertStrictDraftSpecIntegrity(dto.draftSpec);
       const sanitized = sanitizeLandingPageSpec(dto.draftSpec);
       const validation = validateLandingPageSpec(sanitized);
       if (!validation.ok) {
@@ -915,6 +1106,7 @@ export class LandingPagesService implements OnModuleInit {
           errors: validation.errors,
         });
       }
+      await this.assertValidLeadFormCrmScope(user.organizationId, sanitized);
       draftSpec = sanitized as unknown as Prisma.InputJsonValue;
     }
 
@@ -975,7 +1167,9 @@ export class LandingPagesService implements OnModuleInit {
         : null;
 
     // Sanitize outside the row lock — large specs were exceeding Prisma interactive tx timeout (5s).
+    this.assertStrictDraftSpecIntegrity(dto.draftSpec);
     const sanitizedIncoming = sanitizeLandingPageSpec(dto.draftSpec);
+    await this.assertValidLeadFormCrmScope(user.organizationId, sanitizedIncoming);
     const incomingChatbot = sanitizeLandingPageChatbotConfig(sanitizedIncoming.chatbot);
     if (incomingChatbot?.enabled) {
       assertLpChatbotOrgTrialAllowed(user.organizationId);
@@ -1087,8 +1281,16 @@ export class LandingPagesService implements OnModuleInit {
       if (!fresh) throw new NotFoundException('Landing page not found');
       const freshRevision = readLandingPageRevision(fresh.draftSpec);
       const currentDraft = this.parseSpec(fresh.draftSpec);
+      this.assertStrictDraftSpecIntegrity(dto.draftSpec);
       const incoming = sanitizeLandingPageSpec(dto.draftSpec);
-      const nextRevision = Math.max(freshRevision, readLandingPageRevision(incoming)) + 1;
+      // Local recovery snapshots can carry older meta than the client's live
+      // revision counter. Never move that counter backwards after recovery.
+      const incomingClientRevision =
+        typeof dto.clientRevision === 'number' && Number.isSafeInteger(dto.clientRevision)
+          ? Math.max(0, dto.clientRevision)
+          : 0;
+      const nextRevision =
+        Math.max(freshRevision, readLandingPageRevision(incoming), incomingClientRevision) + 1;
       incoming.meta = {
         ...(incoming.meta || {}),
         clientRevision: nextRevision,
@@ -1194,6 +1396,7 @@ export class LandingPagesService implements OnModuleInit {
             errors: validation.errors,
           });
         }
+        await this.assertValidLeadFormCrmScope(user.organizationId, sanitized, tx);
         await this.landingChatbot.assertChatbotReadyForPublish(user.organizationId, sanitized);
         const lastVersion = await tx.landingPageVersion.findFirst({
           where: { landingPageId: row.id },
@@ -1530,6 +1733,33 @@ export class LandingPagesService implements OnModuleInit {
       });
     }
     return this.serializeBusinessProfile(row);
+  }
+
+  /** Tenant-scoped active Spa/business services catalog for Landing Page template AI prefill. */
+  async listTemplateServices(organizationId: string) {
+    const rows = await this.prisma.service.findMany({
+      where: { organizationId, isActive: true },
+      orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }],
+      take: 100,
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        category: true,
+        price: true,
+        durationMinutes: true,
+      },
+    });
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        description: row.description || '',
+        category: row.category || '',
+        price: Number(row.price || 0),
+        durationMinutes: row.durationMinutes,
+      })),
+    };
   }
 
   async upsertBusinessProfile(user: AuthUser, dto: UpsertBusinessProfileDto) {
@@ -2400,7 +2630,9 @@ export class LandingPagesService implements OnModuleInit {
     )
       throw new BadRequestException('Danh sách ảnh không hợp lệ.');
     const library = await this.listMedia(user, pageId, { scope: 'org' });
-    const images = imageIds.map((id) => library.items.find((image) => image.id === id));
+    const images = imageIds.map(
+      (id) => resolveTemplateCatalogImage(id) || library.items.find((image) => image.id === id),
+    );
     if (images.some((image) => !image))
       throw new BadRequestException(
         'Ảnh không còn tồn tại hoặc không thuộc thư viện của bạn. Vui lòng chọn lại.',
@@ -2408,6 +2640,84 @@ export class LandingPagesService implements OnModuleInit {
     return {
       images: images.map((image) => ({ id: image!.id, url: image!.url, name: image!.name })),
     };
+  }
+
+  async generateTemplateOutline(user: AuthUser, pageId: string, dto: GenerateTemplateOutlineDto) {
+    await this.templateContentPage(user, pageId);
+    const urlSource = dto.sourceId
+      ? await this.templateUrlSource(user, pageId, dto.sourceId)
+      : undefined;
+    let brief: TemplateContentBrief;
+    try {
+      brief = normalizeTemplateContentBrief(
+        {
+          ...(dto.brief as Record<string, unknown>),
+          imageIds: Array.isArray((dto.brief as Record<string, unknown>)?.imageIds)
+            ? (dto.brief as Record<string, unknown>).imageIds
+            : [],
+          sourceText: urlSource?.text,
+        } as unknown as TemplateContentBrief,
+        true,
+      );
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error ? error.message : 'Thông tin dịch vụ không hợp lệ.',
+      );
+    }
+    if (!brief.brandName.trim()) {
+      throw new BadRequestException('Nhập thương hiệu trước để dàn ý đúng Spa của bạn.');
+    }
+    if (urlSource) {
+      brief.sourceContext = buildEditorialContext(urlSource);
+    }
+    const snapshot = sanitizeLandingPageSpec(dto.snapshot);
+    if (!validateLandingPageSpec(snapshot).ok || snapshot.meta?.htmlSource) {
+      throw new BadRequestException('Mẫu này chưa hỗ trợ tạo dàn ý theo vị trí.');
+    }
+    const allSlots = collectTemplateContentSlots(snapshot, !!brief.originalPrice);
+    if (!allSlots.length || allSlots.length > 400) {
+      throw new BadRequestException('Không tìm thấy vị trí nội dung phù hợp trong mẫu.');
+    }
+    const manifest = buildTemplateContentManifest(snapshot, !!brief.originalPrice);
+    const directionCheck = validateOutlineDirection(
+      brief.outlineDirection,
+      manifest.primaryBoxCount,
+    );
+    if (!directionCheck.ok) {
+      throw new BadRequestException(directionCheck.error);
+    }
+    const key = this.normalizeIdemKey(dto.idempotencyKey);
+    if (!key) throw new BadRequestException('Thiếu mã yêu cầu.');
+    const requestHash = hashInlineAiFieldContent(
+      JSON.stringify({
+        brandName: brief.brandName,
+        productName: brief.productName,
+        description: brief.description,
+        targetCustomer: brief.targetCustomer,
+        goal: brief.goal,
+        outlineDirection: brief.outlineDirection || '',
+        structureFingerprint: manifest.structureFingerprint,
+      }),
+    );
+    return this.withIdempotency(
+      this.templateOutlineIdem,
+      `lp:template-outline:${user.organizationId}:${user.id}:${pageId}:${key}:${requestHash}`,
+      async () => {
+        await this.assertTemplateContentLimit(
+          `lp:template-outline:${user.organizationId}:${user.id}`,
+          12,
+          60_000,
+          'Bạn đang tạo dàn ý quá nhanh. Vui lòng thử lại sau một phút.',
+        );
+        await this.assertTemplateContentLimit(
+          `lp:template-outline:org:${user.organizationId}`,
+          36,
+          60_000,
+          'Tổ chức đang tạo dàn ý quá nhanh. Vui lòng thử lại sau.',
+        );
+        return this.ai.generateTemplateOutline(allSlots, brief, manifest);
+      },
+    );
   }
 
   async generateTemplateContent(user: AuthUser, pageId: string, dto: GenerateTemplateContentDto) {
@@ -2435,6 +2745,14 @@ export class LandingPagesService implements OnModuleInit {
     if (!validateLandingPageSpec(snapshot).ok || snapshot.meta?.htmlSource)
       throw new BadRequestException('Mẫu này chưa hỗ trợ tạo nội dung theo vị trí.');
     const allSlots = collectTemplateContentSlots(snapshot, !!brief.originalPrice);
+    const manifest = buildTemplateContentManifest(snapshot, !!brief.originalPrice);
+    if (brief.approvedOutline?.length) {
+      const check = validateApprovedOutline(brief.approvedOutline, manifest);
+      if (!check.ok) throw new BadRequestException(check.error);
+    } else if (brief.outlineDirection) {
+      const dirCheck = validateOutlineDirection(brief.outlineDirection, manifest.primaryBoxCount);
+      if (!dirCheck.ok) throw new BadRequestException(dirCheck.error);
+    }
     if (
       brief.originalPrice &&
       brief.pricingTargetId &&
@@ -2472,17 +2790,42 @@ export class LandingPagesService implements OnModuleInit {
           60_000,
           'Tổ chức đang tạo nội dung quá nhanh. Vui lòng thử lại sau một phút.',
         );
+        const plannedOutline = planTemplateContent(allSlots, brief, manifest);
         const generated = await this.ai.generateTemplateContent(
           slots,
           brief,
-          planTemplateContent(allSlots, brief),
+          plannedOutline,
+          manifest,
         );
+        const stabilized = stabilizeTemplateVisualAndCountdownProposals(
+          snapshot,
+          slots,
+          generated.proposals,
+          brief,
+          Date.now(),
+          images,
+        );
+        const mergedImages = [
+          ...images,
+          ...stabilized.extraImages.filter((extra) => !images.some((img) => img.id === extra.id)),
+        ];
         const original = this.creationTemplateSpec(
           template,
           template.publishedDefinition ?? template.definition,
         );
         return {
           ...generated,
+          proposals: stabilized.proposals,
+          ...('boxCoverage' in generated && generated.boxCoverage
+            ? {
+                boxCoverage: summarizeTemplateBoxCoverage(
+                  slots,
+                  stabilized.proposals,
+                  manifest,
+                  generated.outline,
+                ),
+              }
+            : {}),
           ...(urlSource
             ? {
                 urlSource: {
@@ -2493,11 +2836,12 @@ export class LandingPagesService implements OnModuleInit {
               }
             : {}),
           slots,
-          images,
+          images: mergedImages,
           protectedSlotIds: protectedTemplateSlotIds(
             snapshot,
             original,
             !!brief.originalPrice,
+            brief,
           ).filter((id) => slots.some((slot) => slot.id === id)),
         };
       },
@@ -2830,6 +3174,7 @@ export class LandingPagesService implements OnModuleInit {
       customDomain: row.customDomain,
       customDomainStatus: row.customDomainStatus,
       publishedAt: row.publishedAt,
+      formVersions: publishedFormVersions(row.id, parsed),
       cacheScope: {
         organizationId: row.organizationId,
         pageId: row.id,
@@ -2983,6 +3328,23 @@ export class LandingPagesService implements OnModuleInit {
       return { ok: true, skipped: true, reason: 'spam' };
     }
 
+    const publishedSpec = this.parseSpec(page.publishedSpec);
+    const formTarget = publishedLeadTarget(publishedSpec, dto.blockId);
+    if (
+      !formTarget ||
+      !matchesPublishedFormVersion(
+        publishedFormVersion(page.id, formTarget.contract),
+        dto.formVersion,
+      )
+    ) {
+      throw new ConflictException({
+        code: 'LANDING_PAGE_FORM_CHANGED',
+        message: 'Trang đã thay đổi. Vui lòng tải lại trang trước khi gửi thông tin.',
+      });
+    }
+    const crm = formTarget.crm;
+    const blockId = formTarget.blockId;
+
     await this.rateLimit.assertWithinLimit(
       `lp:lead:global:${ip || 'na'}`,
       40,
@@ -3040,10 +3402,6 @@ export class LandingPagesService implements OnModuleInit {
     );
 
     const source = await this.ensureLeadSource(page.organizationId);
-    const publishedSpec = this.parseSpec(page.publishedSpec);
-    const formBlock = resolveLeadFormBlockFromSpec(publishedSpec, dto.blockId);
-    const crm = formBlock?.crm;
-    const blockId = dto.blockId || formBlock?.id || null;
 
     const attribution = {
       ...(dto.attribution ?? {}),

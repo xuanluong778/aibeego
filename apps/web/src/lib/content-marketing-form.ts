@@ -127,12 +127,17 @@ export const defaultPersonalFormState: PersonalFormState = {
   storyIdea: '',
   videoUrl: '',
   transcript: '',
+  opinionSourceMode: 'paste',
   opinionSourceUrl: '',
   opinionSourceText: '',
+  opinionExtractedTitle: '',
+  opinionSourceType: '',
+  opinionSuggestedViewpoints: undefined,
   opinionSummary: '',
   opinionDebateIssue: '',
-  opinionStance: 'multi',
+  opinionStance: 'agree',
   opinionStanceCustom: '',
+  opinionWritingStyle: 'expert',
   opinionAngle: 'life',
   opinionPronoun: 'toi_cac_ban',
   opinionIntensity: 'frank',
@@ -185,6 +190,20 @@ export const samplePersonalFormState: PersonalFormState = {
   personalAngle: 'Thất bại không định nghĩa bạn — cách bạn đứng dậy mới định nghĩa',
   storyIdea:
     'Kể một lần kế hoạch thất bại cụ thể, khó khăn gặp phải, cách xử lý, bài học và thông điệp truyền động lực — không bịa số liệu',
+};
+
+export const sampleOpinionFormState: PersonalFormState = {
+  ...defaultPersonalFormState,
+  creationMode: 'opinion',
+  opinionSourceMode: 'paste',
+  opinionSourceText:
+    'Ba mẹ mất sớm, người anh nghỉ học gồng gánh nuôi em ăn học suốt nhiều năm. Đến ngày em đậu đại học và tốt nghiệp Học viện Kỹ thuật Quân sự trong màu áo lính, người anh đứng dưới sân trường nhìn em rồi bật khóc nức nở.',
+  opinionStance: 'agree',
+  opinionPronoun: 'toi_cac_ban',
+  opinionWritingStyle: 'expert',
+  opinionLength: 'facebook',
+  opinionThemeId: 'sibling_bond',
+  opinionUseCustomStory: true,
 };
 
 export const defaultAdvancedFormState: AdvancedFormState = {
@@ -326,14 +345,26 @@ function normalizePersonalFormFromRaw(
       : 5,
     isGeneratingTitles: false,
     creationMode: rest.creationMode === 'opinion' ? 'opinion' : 'topic',
+    opinionSourceMode: rest.opinionSourceMode === 'url' ? 'url' : 'paste',
     opinionSourceUrl: rest.opinionSourceUrl ?? '',
     opinionSourceText: rest.opinionSourceText ?? '',
+    opinionExtractedTitle:
+      typeof rest.opinionExtractedTitle === 'string' ? rest.opinionExtractedTitle : '',
     opinionSummary: rest.opinionSummary ?? '',
     opinionDebateIssue: rest.opinionDebateIssue ?? '',
-    opinionStance: rest.opinionStance ?? 'multi',
+    opinionStance: rest.opinionStance ?? 'agree',
     opinionStanceCustom: rest.opinionStanceCustom ?? '',
+    opinionWritingStyle: (
+      ['expert', 'emotional', 'sharp', 'casual', 'inspirational'] as const
+    ).includes(rest.opinionWritingStyle as PersonalFormState['opinionWritingStyle'])
+      ? (rest.opinionWritingStyle as PersonalFormState['opinionWritingStyle'])
+      : 'expert',
     opinionAngle: rest.opinionAngle ?? 'life',
-    opinionPronoun: rest.opinionPronoun ?? 'toi_cac_ban',
+    opinionPronoun: (
+      ['toi_cac_ban', 'minh_moi_nguoi', 'anh_em', 'chi_em', 'co_chu_anh_chi', 'tao_may'] as const
+    ).includes(rest.opinionPronoun as PersonalFormState['opinionPronoun'])
+      ? (rest.opinionPronoun as PersonalFormState['opinionPronoun'])
+      : 'toi_cac_ban',
     opinionIntensity: (
       ['gentle', 'deep', 'frank', 'emotional', 'motivational', 'strong'] as const
     ).includes(rest.opinionIntensity as PersonalFormState['opinionIntensity'])

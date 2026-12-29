@@ -76,6 +76,11 @@ import { LandingPageBuilder } from '/workspace/apps/web/src/components/landing-p
 import { LandingPagePublishDialog } from '/workspace/apps/web/src/components/landing-pages/landing-page-publish-dialog';
 import { LandingPageTemplateContentDialog } from '/workspace/apps/web/src/components/landing-pages/landing-page-template-content-dialog';
 import { applyTemplateContent, cloneLandingPageSpecWithNewIds } from '@marketingspa/shared';
+import { getSectionLibraryTemplate } from '/workspace/apps/web/src/components/landing-pages/landing-page-section-library-catalog';
+import { buildSectionLibraryPreviewSpec } from '/workspace/apps/web/src/components/landing-pages/landing-page-section-library-preview';
+import { beginSidebarPresetDrag } from '/workspace/apps/web/src/components/landing-pages/landing-page-sidebar-dnd';
+
+(window as any).__lpEqualColumnsFixture = buildSectionLibraryPreviewSpec(getSectionLibraryTemplate('imgc-04')!);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 60000 } },
@@ -440,7 +445,7 @@ const CREAM_PARITY_SPEC: any = {
 (window as any).__lpCreamParitySpec = CREAM_PARITY_SPEC;
 
 function App() {
-  const [view, setView] = useState<'public' | 'builder' | 'builder-reg' | 'builder-standalone' | 'demo-cream' | 'builder-cream' | 'demo-cream-parity' | 'builder-cream-parity' | 'publish' | 'ai'>('public');
+  const [view, setView] = useState<'public' | 'preview' | 'dual-responsive' | 'builder' | 'builder-reg' | 'builder-standalone' | 'demo-cream' | 'builder-cream' | 'demo-cream-parity' | 'builder-cream-parity' | 'publish' | 'ai'>('public');
   const [spec, setSpec] = useState<any>(BASE_SPEC);
   const [pubResult, setPubResult] = useState<string>('');
   const [applyResult, setApplyResult] = useState<string>('');
@@ -451,6 +456,7 @@ function App() {
     name: 'QA Landing Page',
     spec,
     seo: spec.seo,
+    formVersions: { p0_form: 'a'.repeat(64) },
     chatbotConfig: {
       enabled: true,
       displayName: 'Trợ lý QA',
@@ -462,6 +468,7 @@ function App() {
       pageId: 'qa-page-1',
       slug: 'qa-landing-page',
     },
+    ...((window as any).__lpPublicPayload || {}),
   };
 
   return (
@@ -469,6 +476,8 @@ function App() {
       <div>
         <div className="flex gap-2 border-b bg-slate-100 p-2" data-qa-nav>
           <button type="button" onClick={() => setView('public')}>View Public</button>
+          <button type="button" onClick={() => setView('preview')}>View Draft Preview</button>
+          <button type="button" onClick={() => setView('dual-responsive')}>View Dual Responsive</button>
           <button type="button" onClick={() => setView('builder')}>View Builder</button>
           <button type="button" onClick={() => setView('builder-reg')}>View Builder RegPair</button>
           <button type="button" onClick={() => setView('builder-standalone')}>View Builder Standalone</button>
@@ -478,10 +487,16 @@ function App() {
           <button type="button" onClick={() => setView('builder-cream-parity')}>View Builder Cream Parity</button>
           <button type="button" onClick={() => setView('publish')}>View Publish</button>
           <button type="button" onClick={() => setView('ai')}>View Template AI</button>
+          {view === 'builder-cream-parity' && (window as any).__lpEqualColumnsTesting && <button type="button" draggable data-qa-column-drag="1" onDragStart={e => beginSidebarPresetDrag(e, {kind:'media',url:'/qa-thumb.svg',name:'equal-column-image.png'}, 'Hình ảnh')}>Drag column image</button>}
           {pubResult && <span data-qa-pub-result>{pubResult}</span>}
           {applyResult && <span data-qa-apply-result>{applyResult}</span>}
         </div>
         {view === 'public' && <PublicLandingPageClient initial={initial} />}
+        {view === 'preview' && <PublicLandingPageClient initial={{...initial, isPreview: true}} />}
+        {view === 'dual-responsive' && <>
+          <div data-qa-dual-desktop><LandingPageRenderer spec={initial.spec} viewport="desktop" mode="preview" /></div>
+          <div data-qa-dual-tablet><LandingPageRenderer spec={initial.spec} viewport="tablet" mode="preview" /></div>
+        </>}
         {view === 'builder' && (
           <div className="h-[calc(100vh-44px)] w-full overflow-hidden">
             <LandingPageBuilder pageId="qa-page-1" />

@@ -108,7 +108,9 @@ export function ContentAutoPostShell() {
   }, []);
 
   return (
-    <div className="pb-10">
+    <div
+      className={activeTab === 'create' && resolvedSection === 'facebook-check' ? 'pb-0' : 'pb-10'}
+    >
       <Tabs value={activeTab} onValueChange={(v) => setTab(v as ContentAutoPostTab)}>
         {/*
           fixed ngay dưới Topbar (h-14) theo viewport — không phụ thuộc sticky/main padding.
@@ -135,11 +137,13 @@ export function ContentAutoPostShell() {
         <div style={{ height: tabBarHeight }} aria-hidden />
 
         <div className="mt-4 space-y-6">
-          <PageHeader
-            title="Content Studio"
-            description={getContentAutoPostMenuDescription(fbLocale)}
-            titleClassName="text-2xl font-bold tracking-tight text-[#F97316] sm:text-3xl"
-          />
+          {!(activeTab === 'create' && resolvedSection === 'facebook-check') && (
+            <PageHeader
+              title="Content Studio"
+              description={getContentAutoPostMenuDescription(fbLocale)}
+              titleClassName="text-2xl font-bold tracking-tight text-[#F97316] sm:text-3xl"
+            />
+          )}
 
           <TabsContent value="create" className="mt-0">
             <ContentCreatePanel

@@ -1,0 +1,6 @@
+# Local8080 only. No worker, migration, database or external domain changes.
+services:
+  api:
+    image: aibeego-api:lp-ai-finalize-20261226-local
+  web:
+    image: aibeego-web:lp-ai-finalize-20261226-local

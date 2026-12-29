@@ -1,0 +1,82 @@
+[
+  {
+    "id": "d112a831c348",
+    "suite": "landing-page-builder-ux",
+    "status": "FAILED",
+    "cleanup": "PASS",
+    "caseCount": 4,
+    "assertionCount": 7
+  },
+  {
+    "id": "7a49ef20f375",
+    "suite": "landing-page-builder-ux",
+    "status": "FAILED",
+    "cleanup": "PASS",
+    "caseCount": 4,
+    "assertionCount": 8
+  },
+  {
+    "id": "a9d8c72e92b4",
+    "suite": "landing-page-builder-ux",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "caseCount": 4,
+    "assertionCount": 8
+  },
+  {
+    "id": "6a506c513e3c",
+    "suite": "landing-page-builder-ux",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "caseCount": 4,
+    "assertionCount": 8
+  },
+  {
+    "id": "30f2a0746d91",
+    "suite": "landing-page-nested-columns",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "caseCount": 6,
+    "assertionCount": 14
+  },
+  {
+    "id": "898d93ba73af",
+    "suite": "landing-page-nested-columns-ui",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "caseCount": 4,
+    "assertionCount": 10
+  },
+  {
+    "id": "ed26d1e086dc",
+    "suite": "landing-page-phase1-p1",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "caseCount": 6,
+    "assertionCount": 34
+  },
+  {
+    "id": "92f93d8c8026",
+    "suite": "landing-page-equal-columns",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "caseCount": 1,
+    "assertionCount": 32
+  },
+  {
+    "id": "08feafb4dda0",
+    "suite": "landing-page-phase1-ui",
+    "status": "FAILED",
+    "cleanup": "PASS",
+    "caseCount": 4,
+    "assertionCount": 18
+  },
+  {
+    "id": "cf203eecbb4a",
+    "suite": "landing-page-phase1-ui",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "caseCount": 4,
+    "assertionCount": 20
+  }
+]

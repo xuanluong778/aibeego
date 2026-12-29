@@ -135,7 +135,11 @@ export function aiCreditUnits(params: {
   vision?: boolean;
 }): number {
   const model = params.model.toLowerCase();
-  const multiplier = /mini|nano/.test(model) ? 1 : /gpt-4o|gpt-4\.1/.test(model) ? 15 : 30;
+  const multiplier = /mini|nano|deepseek-chat|deepseek-v3/.test(model)
+    ? 1
+    : /gpt-4o|gpt-4\.1|deepseek-reasoner|deepseek-r1/.test(model)
+      ? 15
+      : 30;
   const tokens = Math.ceil(Math.max(0, params.inputChars) / 3) + Math.max(1, params.maxTokens);
   return multiplier * Math.max(1, Math.ceil(tokens / 6000));
 }

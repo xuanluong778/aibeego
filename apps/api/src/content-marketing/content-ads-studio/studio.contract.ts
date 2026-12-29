@@ -1,4 +1,5 @@
 import { STUDIO_LIMITS, type StudioInput } from './studio.types';
+import { normalizeStudioSource } from './studio.source';
 export function normalizeStudioInput(raw: unknown): StudioInput {
   const p = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const str = (key: string, max: number = STUDIO_LIMITS.text) =>
@@ -40,6 +41,7 @@ export function normalizeStudioInput(raw: unknown): StudioInput {
     offer.quantity === undefined || offer.quantity === '' ? undefined : Number(offer.quantity);
   if (quantity !== undefined && (!Number.isInteger(quantity) || quantity < 1))
     throw new Error('Số lượng ưu đãi phải là số nguyên dương');
+  const source = normalizeStudioSource(p.source, ids as string[]);
   return {
     mode: p.mode === 'facebook_post' ? 'facebook_post' : 'meta_ads',
     headline: str('headline', 1000),
@@ -62,6 +64,7 @@ export function normalizeStudioInput(raw: unknown): StudioInput {
     // A caller cannot assert that a remote page was fetched; server sets this after import.
     landingState: str('landingUrl') ? 'unavailable' : 'not_provided',
     assetIds: [...new Set(ids as string[])],
+    ...(source ? { source } : {}),
     offer: {
       type,
       description:

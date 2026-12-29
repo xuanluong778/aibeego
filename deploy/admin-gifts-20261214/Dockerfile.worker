@@ -1,0 +1,5 @@
+FROM aibeego-worker:before-admin-gifts-20261214
+USER root
+COPY . /tmp/admin-gifts-release
+RUN node /tmp/admin-gifts-release/patch.cjs worker
+USER root

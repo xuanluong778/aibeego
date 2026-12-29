@@ -1,0 +1,2 @@
+const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process'),B=require('../spa-review-g0/baseline.cjs');
+module.exports=[{id:'BUILD01',title:'API overlay chỉ optimize.js và map',input:'Compiled API module; no Web build/change',expected:0,run({out}){const r=spawnSync(process.execPath,['scripts/test-lab/content-ads-rewrite-repair/release.cjs','build'],{cwd:B.root,encoding:'utf8',windowsHide:true,timeout:300000,maxBuffer:1e6});fs.writeFileSync(path.join(out,'build.log'),(r.stdout||'')+(r.stderr||''));return r.status;}}];

@@ -1,0 +1,5 @@
+services:
+  api:
+    image: aibeego-api:before-lp-ai-cro-20261227
+  web:
+    image: aibeego-web:before-lp-ai-cro-20261227

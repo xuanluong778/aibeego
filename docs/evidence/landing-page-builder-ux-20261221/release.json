@@ -1,0 +1,35 @@
+{
+  "release": "builder-ux-final-20261221-081047",
+  "dirtyWorkspace": true,
+  "target": "local-build",
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": "ada72a63ff3bcc7cb4ecde119f0e25c2896065e676e869d476e5ed7072305c67",
+    "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx": "5a02b68048050ad792f4c30706d2252351fbdf20c07679a332eae3f7df45df43",
+    "apps/web/src/components/landing-pages/landing-page-section-insert-target.ts": "6085789e1aeaad045c60826df5d4a8902311e042ec499c04362ab2b6fd354094",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx": "c8fae37622e3d1fe99b5f80903ec4f39cd030c8b01a203b7c0f938521268dbea",
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "1fc3c189d3d52ba800324ef397b062dc189aa6bd03e0f9e630f6d9e77272fe7d",
+    "apps/web/src/components/landing-pages/landing-page-free-drag.tsx": "d6cafaa6f9617c5e511c5e7943498fc9aa061093494b68bc76f5ee04040ecaa7",
+    "packages/shared/src/landing-page-section-rows.ts": "162e53044af97048cd7c488668e3dd7e998313b8cbff170825aff33c273dc2a7",
+    "packages/shared/src/landing-page-lifecycle.ts": "95370adc33daf70b7c742c8edcba6bdd1795790cdf97bfd54786629006b134da"
+  },
+  "startedAt": "2026-12-21T08:10:48.052Z",
+  "websiteBaseline": [
+    "9087b15363fa|marketingspa-redis|redis:7-alpine|running",
+    "b7ad08e60479|marketingspa-web|aibeego-web|running",
+    "bf3008e894f5|marketingspa-api|aibeego-api|running",
+    "e8f2f66d3737|marketingspa-worker|aibeego-worker|running",
+    "fd382070f46c|marketingspa-nginx|nginx:alpine|running",
+    "ffcf2eaef52e|marketingspa-postgres|postgres:16-alpine|running"
+  ],
+  "builds": {
+    "web": {
+      "image": "aibeego-web:builder-ux-final-20261221-081047-local",
+      "exitCode": 0,
+      "log": "tmp\\landing-builder-ux-local-20261221-v2\\build-web.log",
+      "finishedAt": "2026-12-21T08:20:13.150Z",
+      "imageId": "sha256:6f97288e9b1469b4e22eb181502c25799a53b14d910145ccb62853259992f01e"
+    }
+  },
+  "buildId": "lpb-d0a8f93d-d6e7-44b8-8d31-f1bb6ff1d117",
+  "finishedAt": "2026-12-21T08:20:15.045Z"
+}

@@ -1,0 +1,324 @@
+{
+  "E01": {
+    "file": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+    "line": 620,
+    "needle": "export function LandingPageBuilder",
+    "note": "Điều phối selection, command, history, save/publish và lifecycle",
+    "anchorFound": true
+  },
+  "E02": {
+    "file": "apps/web/src/components/landing-pages/landing-page-builder-toolbar.tsx",
+    "line": 114,
+    "needle": "export function",
+    "note": "Toolbar/device/preview/save; kết hợp inspector rail hiện có",
+    "anchorFound": true
+  },
+  "E03": {
+    "file": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+    "line": 384,
+    "needle": "export function",
+    "note": "Tab Thêm/Section, click/picker, tree/context và catalog",
+    "anchorFound": true
+  },
+  "E04": {
+    "file": "apps/web/src/components/landing-pages/landing-page-section-tree-helpers.tsx",
+    "line": 61,
+    "needle": "export function",
+    "note": "Projection native field/item và nhãn node cây",
+    "anchorFound": true
+  },
+  "E05": {
+    "file": "packages/shared/src/landing-page-section-rows.ts",
+    "line": 45,
+    "needle": "export type LpRowColumnConfig",
+    "note": "Grid12/equal, parentColId, subtree, lock path và remap",
+    "anchorFound": true
+  },
+  "E06": {
+    "file": "apps/web/src/components/landing-pages/landing-page-row-inspector.tsx",
+    "line": 105,
+    "needle": "export function",
+    "note": "Control Row/Column hiện hữu, override/reset và preset",
+    "anchorFound": true
+  },
+  "E07": {
+    "file": "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+    "line": 197,
+    "needle": "ExplicitSectionRow",
+    "note": "Renderer Row nhiều cấp/Column/Element và native projection",
+    "anchorFound": true
+  },
+  "E08": {
+    "file": "apps/web/src/components/landing-pages/landing-page-section-insert-target.ts",
+    "line": 646,
+    "needle": "export function resolveSidebarDropTarget",
+    "note": "Đích drop, geometry, cạnh/tâm Row/Column và guard khóa",
+    "anchorFound": true
+  },
+  "E09": {
+    "file": "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+    "line": 369,
+    "needle": "export const LP_BLOCK_MIME",
+    "note": "Selection/edit/drag/resize/item reorder và event ownership",
+    "anchorFound": true
+  },
+  "E10": {
+    "file": "apps/web/src/components/landing-pages/landing-page-free-drag.tsx",
+    "line": 1086,
+    "needle": "export function useFreeDragBox",
+    "note": "Coordinate/scale, pointer capture/cancel, guides, reserve và resize",
+    "anchorFound": true
+  },
+  "E11": {
+    "file": "apps/web/src/components/landing-pages/landing-page-title-presets.tsx",
+    "line": 51,
+    "needle": "export const LP_TITLE_PRESETS",
+    "note": "Text/paragraph/list composition và preset typography",
+    "anchorFound": true
+  },
+  "E12": {
+    "file": "packages/shared/src/landing-page-text-box.ts",
+    "line": 183,
+    "needle": "export function sanitizeTextBoxChrome",
+    "note": "Text box nền, viền, radius, shadow và CSS normalize",
+    "anchorFound": true
+  },
+  "E13": {
+    "file": "apps/web/src/components/landing-pages/landing-page-media-modal.tsx",
+    "line": 16,
+    "needle": "const ALLOWED",
+    "note": "Media mine/free/illustration, MIME10MiB, upload/select/drag",
+    "anchorFound": true
+  },
+  "E14": {
+    "file": "apps/web/src/components/landing-pages/landing-page-photo-presets.tsx",
+    "line": 164,
+    "needle": "export const LP_PHOTO_PRESETS",
+    "note": "Photo/frame composition; reuse Box/Icon/Graphics cùng pipeline",
+    "anchorFound": true
+  },
+  "E15": {
+    "file": "packages/shared/src/landing-page-types.ts",
+    "line": 12,
+    "needle": "export const LANDING_PAGE_BLOCK_TYPES",
+    "note": "17 block types, style, Form field và cấu hình hiện hành",
+    "anchorFound": true
+  },
+  "E16": {
+    "file": "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+    "line": 2907,
+    "needle": "case 'Speaker'",
+    "note": "Render family/type, native fields, public/preview và placeholder rules",
+    "anchorFound": true
+  },
+  "E17": {
+    "file": "apps/web/src/components/landing-pages/landing-page-section-settings.ts",
+    "line": 201,
+    "needle": "export type SectionSettingsView",
+    "note": "Section height/nền/opacity/viền/radius/shadow/visibility hiện có",
+    "anchorFound": true
+  },
+  "E18": {
+    "file": "packages/shared/src/landing-page-motion.ts",
+    "line": 2,
+    "needle": "export const LP_MOTION_PRESETS",
+    "note": "11 entrance preset, duration150..1200,delay0..400, trigger normalization",
+    "anchorFound": true
+  },
+  "E19": {
+    "file": "apps/web/src/components/landing-pages/landing-page-preview-viewport.tsx",
+    "line": 162,
+    "needle": "export function",
+    "note": "Khung preview; kết hợp safe-frame và fixed header renderer",
+    "anchorFound": true
+  },
+  "E20": {
+    "file": "apps/web/src/components/landing-pages/landing-page-canvas-groups.ts",
+    "line": 27,
+    "needle": "export function targetIsLocked",
+    "note": "Group/member/context lock và move/clipboard compatibility",
+    "anchorFound": true
+  },
+  "E21": {
+    "file": "apps/web/src/components/landing-pages/landing-page-canvas-context-menu.tsx",
+    "line": 57,
+    "needle": "export type LandingPageCanvasContextMenuActions",
+    "note": "Menu chọn/copy/paste/group/layer/lock và hành động hiện hữu",
+    "anchorFound": true
+  },
+  "E22": {
+    "file": "apps/web/src/components/landing-pages/landing-page-canvas-selection.ts",
+    "line": 16,
+    "needle": "export function",
+    "note": "Selection key/field normalization và multi-select",
+    "anchorFound": true
+  },
+  "E23": {
+    "file": "apps/web/src/components/landing-pages/landing-page-draft-recovery.ts",
+    "line": 73,
+    "needle": "export function decideDraftRecovery",
+    "note": "Server/local content+revision recovery; storage lỗi/quota",
+    "anchorFound": true
+  },
+  "E24": {
+    "file": "apps/web/src/components/landing-pages/landing-page-autosave-request.ts",
+    "line": 2,
+    "needle": "export function",
+    "note": "Identity của một operation autosave; kiểm chức năng receipt, không phân tích mật mã",
+    "anchorFound": true
+  },
+  "E25": {
+    "file": "apps/api/src/landing-pages/landing-pages.service.ts",
+    "line": 963,
+    "needle": "async autosave",
+    "note": "Tenant/strict validation, transaction/revision, recovery, publish, version, lead/media",
+    "anchorFound": true
+  },
+  "E26": {
+    "file": "apps/api/src/landing-pages/dto/landing-pages.dto.ts",
+    "line": 182,
+    "needle": "export class Autosave",
+    "note": "DTO các route Builder; optional fields và mutation payload",
+    "anchorFound": true
+  },
+  "E27": {
+    "file": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+    "line": 5216,
+    "needle": "function saveTargetToSavedLibrary",
+    "note": "Khối đã lưu localStorage: nhánh hiện tại clone block được chọn",
+    "anchorFound": true
+  },
+  "E28": {
+    "file": "apps/api/src/landing-pages/landing-page-template-pack.service.ts",
+    "line": 207,
+    "needle": "async importNew",
+    "note": "Admin import/export/update/session/save/publish/restore template, bulk partial results",
+    "anchorFound": true
+  },
+  "E29": {
+    "file": "packages/shared/src/landing-page-html-import.ts",
+    "line": 110,
+    "needle": "export function sanitizeHtmlFragment",
+    "note": "Import HTML sanitizer, notes, max section/CSS và conversion",
+    "anchorFound": true
+  },
+  "E30": {
+    "file": "apps/web/src/components/landing-pages/landing-page-html-document.tsx",
+    "line": 162,
+    "needle": "attachShadow",
+    "note": "HTML ShadowRoot, node selection/edit, scoped CSS và cleanup",
+    "anchorFound": true
+  },
+  "E31": {
+    "file": "apps/web/src/components/landing-pages/landing-page-publish-dialog.tsx",
+    "line": 28,
+    "needle": "export function",
+    "note": "Path/subdomain, availability debounce350ms, busy/errors",
+    "anchorFound": true
+  },
+  "E32": {
+    "file": "apps/web/src/components/landing-pages/landing-page-version-history.tsx",
+    "line": 83,
+    "needle": "async function restore",
+    "note": "Version preview/restore và issue/revoke draft preview",
+    "anchorFound": true
+  },
+  "E33": {
+    "file": "apps/web/src/components/landing-pages/public-landing-page-client.tsx",
+    "line": 86,
+    "needle": "const isPreview",
+    "note": "Public vs draft preview; analytics/lead guard; thêm metadata route /p/[slug]",
+    "anchorFound": true
+  },
+  "E34": {
+    "file": "apps/web/src/components/landing-pages/landing-page-lead-form-fields-inspector.tsx",
+    "line": 36,
+    "needle": "export function",
+    "note": "Form field schema/editor/option layouts hiện hữu",
+    "anchorFound": true
+  },
+  "E35": {
+    "file": "apps/web/src/components/landing-pages/lead-form-crm-inspector.tsx",
+    "line": 17,
+    "needle": "export function",
+    "note": "Pipeline/stage/owner/tags/autoAssign/webhook config",
+    "anchorFound": true
+  },
+  "E36": {
+    "file": "apps/web/src/components/landing-pages/landing-page-public-lead.ts",
+    "line": 2,
+    "needle": "export function interpretPublicLeadResponse",
+    "note": "Success banner theo HTTP/body; API submitPublicLead là nguồn persistence/routing",
+    "anchorFound": true
+  },
+  "E37": {
+    "file": "apps/web/src/components/landing-pages/landing-page-chatbot-widget.tsx",
+    "line": 22,
+    "needle": "function sessionKey",
+    "note": "Chatbot preview/public session và message/lead boundary; inspector có knowledge gate",
+    "anchorFound": true
+  },
+  "E38": {
+    "file": "apps/web/src/components/landing-pages/landing-page-inline-ai-field.tsx",
+    "line": 94,
+    "needle": "requestSnapshotRef",
+    "note": "Inline AI stale snapshot, apply và target lifecycle",
+    "anchorFound": true
+  },
+  "E39": {
+    "file": "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx",
+    "line": 76,
+    "needle": "export function",
+    "note": "Template AI brief/media/URL/proposal/select/apply/conflict hiện hữu",
+    "anchorFound": true
+  },
+  "E40": {
+    "file": "packages/shared/src/landing-page-page-doctor.ts",
+    "line": 90,
+    "needle": "export function",
+    "note": "Page Doctor findings/patches; Builder có apply/retry/Undo",
+    "anchorFound": true
+  },
+  "E41": {
+    "file": "packages/shared/src/landing-page-lifecycle.ts",
+    "line": 470,
+    "needle": "export const LP_MAX_BLOCKS",
+    "note": "Hạn80, strict integrity, sanitize/persist, clone ID/ref và legacy",
+    "anchorFound": true
+  },
+  "E42": {
+    "file": "apps/api/src/common/uploads/upload-policy.ts",
+    "line": 129,
+    "needle": "const PROFILE_MAX",
+    "note": "Image10MiB, background25MiB; template-pack.ts có policy ZIP riêng",
+    "anchorFound": true
+  },
+  "E43": {
+    "file": "scripts/test-lab/landing-page-phase1-ui-cases.cjs",
+    "line": 634,
+    "needle": "'LP-UI-LPB1-S09-PERF'",
+    "note": "Adapter cũ có phép đo chọn/mởF80 một phần; không chứng minh chỉ tiêu smooth LPB2",
+    "anchorFound": true
+  },
+  "E44": {
+    "file": "apps/web/src/components/landing-pages/landing-page-inspector-rail.tsx",
+    "line": 18,
+    "needle": "export function",
+    "note": "Control rail/label/focus; kết hợp inspector CSS và shell",
+    "anchorFound": true
+  },
+  "E45": {
+    "file": "apps/web/src/components/landing-pages/landing-page-inspector-design-tab.tsx",
+    "needle": "export function LandingPageInspectorDesignTab",
+    "note": "Text box chrome, opacity/rotate/numeric input và Custom CSS debounce/blur theo target",
+    "line": 1453,
+    "anchorFound": true
+  },
+  "E46": {
+    "file": "apps/web/src/components/landing-pages/landing-page-block-design-style.ts",
+    "needle": "export function scopeLandingPageCustomCss",
+    "note": "Custom class/CSS được gắn và scope theo Section/Element",
+    "line": 406,
+    "anchorFound": true
+  }
+}

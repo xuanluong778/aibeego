@@ -1,0 +1,9 @@
+{
+  "release": "safe-frame-20261221-033854",
+  "dirtyWorkspace": true,
+  "target": "local-build",
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx": "c8fae37622e3d1fe99b5f80903ec4f39cd030c8b01a203b7c0f938521268dbea",
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": "1a64f48d81cb573accd7a6f274c571b25578ed9ce3fb126e27ee7c3a89843a3b"
+  }
+}

@@ -15,6 +15,7 @@ type Props = {
   label?: string;
   imageUrl?: string | null;
   imageStyle?: LandingPageImageStyle;
+  defaultFit?: 'cover' | 'contain';
   onChange: (next: { imageUrl: string | null; imageStyle?: LandingPageImageStyle }) => void;
   disabled?: boolean;
 };
@@ -24,6 +25,7 @@ export function LandingPageImageField({
   label = 'Ảnh',
   imageUrl,
   imageStyle,
+  defaultFit = 'cover',
   onChange,
   disabled,
 }: Props) {
@@ -84,7 +86,7 @@ export function LandingPageImageField({
           alt={imageStyle?.alt || ''}
           className="h-28 w-full rounded object-cover"
           style={{
-            objectFit: imageStyle?.fit || 'cover',
+            objectFit: imageStyle?.fit || defaultFit,
             objectPosition: imageStyle?.position || 'center',
             borderRadius: imageStyle?.borderRadius || undefined,
           }}
@@ -126,7 +128,11 @@ export function LandingPageImageField({
           </Button>
         ) : null}
       </div>
-      {err ? <p className="text-[10px] text-amber-300">{err}</p> : null}
+      {err ? (
+        <p className="text-[10px] text-amber-300" role="alert" data-lp-image-error="1">
+          {err}
+        </p>
+      ) : null}
       <Label className="text-[10px]">Alt text</Label>
       <Input
         className="h-8 text-xs"
@@ -150,7 +156,7 @@ export function LandingPageImageField({
           <span className="mb-0.5 block opacity-60">Fit</span>
           <select
             className="lp-dark-select w-full rounded border border-white/10 bg-zinc-900 px-2 py-1.5 text-xs text-white"
-            value={imageStyle?.fit || 'cover'}
+            value={imageStyle?.fit || defaultFit}
             disabled={disabled}
             onChange={(e) =>
               patchStyle({ fit: e.target.value === 'contain' ? 'contain' : 'cover' })

@@ -1,0 +1,29 @@
+{
+  "reason": "Existing visibleStoredLayout projects unaccepted legacy inline offsets to zero. The original probe incorrectly added pointer delta to inactive stored offsets. No product fixture or 315-case oracle changed.",
+  "retainedFailedRuns": [
+    "6afd35a95242",
+    "c3d30891ac45",
+    "7b88d68e8a42"
+  ],
+  "originalAdapterSha256": "51e503fb9906d8d8b04979f50f1272780bd486165d41fdae9fca3eb645f258ea",
+  "newMeasurementBeforeExecution": {
+    "inputCssDelta": {
+      "x": 50,
+      "y": 25
+    },
+    "baseline": "DOM free shell before pointerdown",
+    "allowedSnapOrNudgeCssPx": 8,
+    "expected": [
+      "Rendered displacement matches intended delta within established snapping/nudge tolerance",
+      "Saved x/y match final painted transform",
+      "Row spans remain 7/5; blocks and text unchanged",
+      "Box width is preserved"
+    ]
+  },
+  "contractSources": [
+    "landing-page-no-overlap.ts visibleStoredLayout: unaccepted legacy offsets projected to flow",
+    "landing-page-free-drag.tsx computeFreeSnap and resolveDropOverlap: gentle nudge <=8px"
+  ],
+  "changesToFixture": false,
+  "changesTo315Oracles": false
+}

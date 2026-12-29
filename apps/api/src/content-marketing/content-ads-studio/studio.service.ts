@@ -347,6 +347,7 @@ export class ContentAdsStudioService implements OnModuleInit, OnModuleDestroy {
         assets,
         findings: [...review.findings, ...studioOfferFindings(input)],
         aiState: review.aiState,
+        aiDiagnostic: review.diagnostic,
         warnings: review.warnings,
         organizationId: user.organizationId,
         userId: user.id,
@@ -362,21 +363,13 @@ export class ContentAdsStudioService implements OnModuleInit, OnModuleDestroy {
   }
   async optimize(user: AuthUser, raw: unknown, options: StudioOptimizeOptions, checkId?: string) {
     return this.guarded(async () => {
-      const input = normalizeStudioInput(raw),
-        assets = await Promise.all(
-          input.assetIds.map((id) =>
-            this.repository.get<StudioAsset>(user.organizationId, user.id, 'asset', id),
-          ),
-        );
+      const previous = checkId
+        ? await this.repository.get<StudioCheck>(user.organizationId, user.id, 'check', checkId)
+        : undefined;
+      const { input, assets } = await this.prepare(user, raw);
       let findings = assets.flatMap((a) => a.findings);
-      if (checkId) {
-        const previous = await this.repository.get<StudioCheck>(
-          user.organizationId,
-          user.id,
-          'check',
-          checkId,
-        );
-        if (previous.inputHash !== studioInputHash((await this.prepare(user, raw)).input, assets))
+      if (previous) {
+        if (previous.inputHash !== studioInputHash(input, assets))
           throw new Error('Nội dung đã đổi sau lần kiểm tra; hãy kiểm tra lại.');
         findings = [...findings, ...previous.findings];
       }

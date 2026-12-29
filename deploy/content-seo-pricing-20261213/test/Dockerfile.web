@@ -1,0 +1,7 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+USER root
+COPY . /tmp/pricing-release/
+RUN node /tmp/pricing-release/patch.cjs
+ARG RUNTIME_USER=0
+USER ${RUNTIME_USER}

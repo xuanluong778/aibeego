@@ -36,6 +36,7 @@ import {
   createHistoryId,
   defaultPersonalFormState,
   loadPersonalWorkspaceDraft,
+  sampleOpinionFormState,
   samplePersonalFormState,
   saveContentHistoryItem,
   savePersonalDraft,
@@ -58,6 +59,7 @@ import { buildContentAutoPostHref } from '@/lib/content-auto-post-routes';
 import { PresetOrCustomField } from '@/components/content-marketing/preset-or-custom-field';
 import { ContentPreviewDialog } from '@/components/content-marketing/content-preview-dialog';
 import { PersonalOpinionForm } from '@/components/content-marketing/personal-opinion-form';
+import { OpinionResultMoreActions } from './opinion-result-more-actions';
 import { MakeVideoButton } from '@/components/content-marketing/make-video-button';
 import { CheckContentAdsButton } from '@/components/content-marketing/facebook-policy/check-content-ads-button';
 import { SendToAutoPostButton } from '@/components/auto-post/send-to-auto-post-button';
@@ -78,7 +80,10 @@ import {
   POST_LENGTH_OPTIONS,
   MAY_TAO_INSPIRATION_CTAS,
   SOFT_INTERACTION_CTAS,
+  OPINION_PRONOUN_OPTIONS,
   OPINION_REWRITE_BUTTONS,
+  OPINION_SIMPLE_STANCE_CARDS,
+  OPINION_WRITING_STYLE_OPTIONS,
 } from '@/types/content-marketing';
 import { useT } from '@/i18n/i18n-provider';
 
@@ -662,16 +667,22 @@ const PERSONAL_REWRITE_BUTTONS: { mode: PersonalRewriteMode; label: string }[] =
 ];
 
 export function PersonalPostStudio({
+  creationMode,
+  onCreationModeChange,
   historyEditItem,
   onHistoryEditApplied,
   onHistoryChange,
 }: {
+  creationMode?: 'topic' | 'opinion';
+  onCreationModeChange?: (mode: 'topic' | 'opinion') => void;
   historyEditItem?: ContentHistoryItem | null;
   onHistoryEditApplied?: () => void;
   onHistoryChange?: () => void;
 } = {}) {
   const t = useT();
-  const { data: user } = useCurrentUser();
+  const { data: user, isLoading: userLoading } = useCurrentUser();
+  const creationModeRef = useRef(creationMode);
+  creationModeRef.current = creationMode;
   const userId = user?.id;
   const {
     data: aiStatus,
@@ -709,6 +720,10 @@ export function PersonalPostStudio({
   const [scriptCopyMsg, setScriptCopyMsg] = useState('');
   const [suggestMsg, setSuggestMsg] = useState('');
   const [analyzeMsg, setAnalyzeMsg] = useState('');
+  const [analyzeError, setAnalyzeError] = useState('');
+  const [opinionOutputTab, setOpinionOutputTab] = useState<'post' | 'video'>('post');
+  const [opinionWarnings, setOpinionWarnings] = useState<string[]>([]);
+  const [opinionOriginalityScore, setOpinionOriginalityScore] = useState<number | null>(null);
   const [voiceMsg, setVoiceMsg] = useState('');
   const [suggestingField, setSuggestingField] = useState<'summary' | 'debateIssue' | null>(null);
   const [angleAlternatives, setAngleAlternatives] = useState<string[]>([]);
@@ -722,12 +737,14 @@ export function PersonalPostStudio({
   const scrollToResultLockRef = useRef(false);
 
   useEffect(() => {
+    if (userLoading) return;
     const draft = loadPersonalWorkspaceDraft(userId);
     if (draft) {
-      setForm(draft.form);
+      setForm({ ...draft.form, creationMode: creationModeRef.current ?? draft.form.creationMode });
       setContent(draft.content);
       setVideoScript(draft.videoScript);
       setVideoHook(draft.videoHook);
+      setOpinionWarnings(Array.isArray(draft.opinionWarnings) ? draft.opinionWarnings : []);
       setSavedContentId(draft.savedContentId);
       setScoreResult((draft.scoreResult as PersonalScoreResult | null) ?? null);
       setVideoAnalysis((draft.videoAnalysis as VideoAnalysisResult | null) ?? null);
@@ -740,10 +757,21 @@ export function PersonalPostStudio({
       setStoryAlternatives(draft.storyAlternatives);
       setLastGeneratedAt(draft.lastGeneratedAt);
     } else {
-      setForm(defaultPersonalFormState);
+      setForm({ ...defaultPersonalFormState, creationMode: creationModeRef.current ?? 'topic' });
     }
     setDraftLoaded(true);
-  }, [userId]);
+  }, [userId, userLoading]);
+
+  useEffect(() => {
+    if (!draftLoaded || !creationMode) return;
+    setForm((current) =>
+      current.creationMode === creationMode ? current : { ...current, creationMode },
+    );
+  }, [creationMode, draftLoaded]);
+
+  useEffect(() => {
+    if (draftLoaded) onCreationModeChange?.(form.creationMode);
+  }, [draftLoaded, form.creationMode, onCreationModeChange]);
 
   useEffect(() => {
     if (!draftLoaded || isCreatingLoading) return;
@@ -756,7 +784,7 @@ export function PersonalPostStudio({
           videoHook,
           originalContent: content,
           originalScript: videoScript,
-          opinionWarnings: [],
+          opinionWarnings,
           showCompare: false,
           savedContentId,
           variants,
@@ -782,6 +810,7 @@ export function PersonalPostStudio({
     content,
     videoScript,
     videoHook,
+    opinionWarnings,
     savedContentId,
     variants,
     hooks,
@@ -851,6 +880,8 @@ export function PersonalPostStudio({
   const topicReady = !!(form.selectedTitle || form.postTopic || form.selectedSubtopic).trim();
   const canGenerate = isOpinion
     ? !!(
+        form.opinionSourceText.trim() ||
+        form.opinionSourceUrl.trim() ||
         form.opinionThesis.trim() ||
         form.opinionSummary.trim() ||
         form.opinionSubtopic.trim() ||
@@ -945,16 +976,60 @@ export function PersonalPostStudio({
       form.opinionSubtopic ||
       theme?.label ||
       '';
+    const isUrlMode = form.opinionSourceMode === 'url' && Boolean(form.opinionSourceUrl.trim());
+    const rawUrl = form.opinionSourceUrl.trim();
+    const isVideoUrl =
+      isUrlMode &&
+      /\/reel\/|\/reels\/|\/watch|\/videos\/|\/share\/[rv]\/|fb\.watch|tiktok\.com|youtube\.com\/(?:shorts|watch)|youtu\.be\//i.test(
+        rawUrl,
+      );
+    const existingText = form.opinionSourceText.trim();
+    const existingWords = existingText.split(/\s+/).filter(Boolean).length;
+    const hasAnalyzedVideoMarkers =
+      /Lời kể & nội dung nói trong video:|Nội dung chữ\/tiêu đề xuất hiện trong video:/i.test(
+        existingText,
+      );
+    const dropStaleShortVideoCaption = isVideoUrl && !hasAnalyzedVideoMarkers && existingWords < 45;
+
+    const activeStance = form.opinionStance || 'agree';
+    const suggestedVpForStance =
+      activeStance === 'disagree'
+        ? form.opinionSuggestedViewpoints?.disagree
+        : activeStance === 'neutral' || activeStance === 'multi'
+          ? form.opinionSuggestedViewpoints?.neutral
+          : form.opinionSuggestedViewpoints?.agree;
+
+    const effectiveDebateIssue = dropStaleShortVideoCaption
+      ? undefined
+      : [
+          form.opinionDebateIssue.trim(),
+          !form.opinionThesis.trim() && suggestedVpForStance
+            ? `Luận điểm gợi mở: ${suggestedVpForStance}`
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' — ') || undefined;
+
     return {
-      sourceSummary:
-        form.opinionSummary || form.opinionSourceText || form.opinionSubtopic || undefined,
+      sourceUrl: rawUrl || undefined,
+      sourceText: dropStaleShortVideoCaption ? undefined : existingText || undefined,
+      sourceSummary: dropStaleShortVideoCaption
+        ? undefined
+        : form.opinionSummary.trim() ||
+          existingText.slice(0, 600) ||
+          form.opinionSubtopic.trim() ||
+          undefined,
+      debateIssue: effectiveDebateIssue,
       confirmedFacts: form.opinionConfirmedFacts,
       unverifiedClaims: form.opinionUnverifiedClaims,
       selectedAngle,
       angle: form.opinionAngle,
+      stance: form.opinionStance || 'agree',
+      stanceCustom: form.opinionStanceCustom.trim() || undefined,
+      writingStyle: form.opinionWritingStyle || 'expert',
       userViewpoint:
         form.opinionStance === 'custom'
-          ? form.opinionStanceCustom || form.opinionThesis
+          ? form.opinionStanceCustom || form.opinionThesis || undefined
           : form.opinionThesis || form.opinionStanceCustom || undefined,
       pronoun: form.opinionPronoun,
       intensity: form.opinionIntensity,
@@ -974,10 +1049,14 @@ export function PersonalPostStudio({
 
   const handleAnalyzeOpinion = useCallback(async () => {
     setAnalyzeMsg('');
+    setAnalyzeError('');
+    const isUrlMode = form.opinionSourceMode === 'url' && Boolean(form.opinionSourceUrl.trim());
     try {
       const result = await analyzeOpinionStory.mutateAsync({
-        sourceUrl: form.opinionSourceUrl.trim() || undefined,
-        sourceText: form.opinionSourceText.trim() || undefined,
+        sourceUrl: isUrlMode
+          ? form.opinionSourceUrl.trim()
+          : form.opinionSourceUrl.trim() || undefined,
+        sourceText: isUrlMode ? undefined : form.opinionSourceText.trim() || undefined,
         transcript: form.transcript.trim() || undefined,
       });
       const full = (
@@ -986,32 +1065,72 @@ export function PersonalPostStudio({
             confirmedFacts?: string[];
             unverifiedClaims?: string[];
             extractedText?: string;
+            sourceTitle?: string;
+            sourceType?: string;
+            videoAnalyzed?: boolean;
+            suggestedViewpoints?: {
+              agree: string;
+              disagree: string;
+              neutral: string;
+            };
+            storyArchetype?: string;
+            insufficientData?: boolean;
+            message?: string;
           };
         }
       )._full;
+
+      if (full?.insufficientData && !(full?.extractedText || '').trim()) {
+        setAnalyzeError(
+          full.message ||
+            'Trang này đang khóa quyền riêng tư hoặc không cho đọc tự động. Bạn hãy copy nội dung câu chuyện dán vào ô bên dưới nhé!',
+        );
+        return;
+      }
+
+      const cleanTitle =
+        full?.sourceTitle && full.sourceTitle.trim().toLowerCase() !== 'facebook'
+          ? full.sourceTitle.trim()
+          : '';
+
       updateForm({
-        opinionSummary: result.summary || form.opinionSummary,
-        opinionDebateIssue: result.debateIssue || form.opinionDebateIssue,
+        opinionExtractedTitle: isUrlMode ? cleanTitle : cleanTitle || form.opinionExtractedTitle,
+        opinionSourceType: full?.sourceType || (isUrlMode ? 'website' : 'paste'),
+        opinionSuggestedViewpoints: full?.suggestedViewpoints,
+        opinionSummary: result.summary || (isUrlMode ? '' : form.opinionSummary),
+        opinionDebateIssue: result.debateIssue || '',
         opinionSuggestedAngles: result.suggestedAngles?.length
           ? result.suggestedAngles.slice(0, 5)
           : form.opinionSuggestedAngles,
         opinionPickedSuggestedAngle: '',
-        opinionConfirmedFacts: full?.confirmedFacts?.length
-          ? full.confirmedFacts
-          : form.opinionConfirmedFacts,
-        opinionUnverifiedClaims: full?.unverifiedClaims?.length
-          ? full.unverifiedClaims
-          : form.opinionUnverifiedClaims,
+        opinionConfirmedFacts: full?.confirmedFacts?.length ? full.confirmedFacts : [],
+        opinionUnverifiedClaims:
+          full?.storyArchetype === 'humanistic'
+            ? []
+            : full?.unverifiedClaims?.length
+              ? full.unverifiedClaims
+              : [],
         opinionSourceText:
-          full?.extractedText && !form.opinionSourceText.trim()
+          full?.extractedText && (isUrlMode || !form.opinionSourceText.trim())
             ? full.extractedText
             : form.opinionSourceText,
         postTopic:
-          result.debateIssue?.slice(0, 120) || result.summary?.slice(0, 120) || form.postTopic,
+          cleanTitle.slice(0, 120) ||
+          result.summary?.slice(0, 120) ||
+          result.debateIssue?.slice(0, 120) ||
+          form.postTopic,
       });
-      setAnalyzeMsg(result.source === 'ai' ? 'Đã phân tích bằng AI' : 'Đã phân tích (template)');
+      setAnalyzeMsg(
+        full?.videoAnalyzed
+          ? '🎬 Đã nghe lời kể, đọc chữ trong video & phân tích góc nhìn thành công!'
+          : result.source === 'ai'
+            ? 'Đã đọc & phân tích nội dung từ đường link thành công!'
+            : 'Đã trích xuất nội dung từ đường link!',
+      );
     } catch {
-      setAnalyzeMsg('Không phân tích được — thử dán caption/transcript thủ công');
+      setAnalyzeError(
+        'Không đọc tự động được đường link này — bạn hãy copy chữ của câu chuyện rồi dán vào ô bên dưới nhé!',
+      );
     }
   }, [analyzeOpinionStory, form, updateForm]);
 
@@ -1061,6 +1180,7 @@ export function PersonalPostStudio({
     setContent('');
     setVideoScript('');
     setVideoHook('');
+    setOpinionOriginalityScore(null);
     setScoreResult(null);
     setHooks([]);
     setOpeners([]);
@@ -1076,15 +1196,50 @@ export function PersonalPostStudio({
         setContent(result.facebookPost);
         setVideoScript(result.videoScript);
         setVideoHook(result.videoHook);
+        setOpinionWarnings(result.warnings ?? []);
+        setOpinionOriginalityScore(
+          typeof result.meta?.originality?.score === 'number'
+            ? result.meta.originality.score
+            : null,
+        );
+        setOpinionOutputTab('post');
+        setAnalyzeError('');
         setHooks(result.videoHook ? [result.videoHook] : []);
+        const patch: Partial<PersonalFormState> = {};
+        if (
+          result.meta?.extractedText &&
+          (form.opinionSourceMode === 'url' || !form.opinionSourceText.trim())
+        ) {
+          patch.opinionSourceText = result.meta.extractedText;
+          patch.opinionSummary =
+            result.meta.sourceSummary || result.meta.extractedText.slice(0, 600);
+          patch.opinionDebateIssue = '';
+        }
+        if (result.meta?.sourceType) {
+          patch.opinionSourceType = result.meta.sourceType;
+        }
+        if (result.meta?.suggestedViewpoints) {
+          patch.opinionSuggestedViewpoints = result.meta.suggestedViewpoints;
+        }
+        if (
+          result.meta?.sourceTitle &&
+          result.meta.sourceTitle.trim().toLowerCase() !== 'facebook' &&
+          (form.opinionSourceMode === 'url' || !form.opinionExtractedTitle.trim())
+        ) {
+          patch.opinionExtractedTitle = result.meta.sourceTitle;
+        }
         if (!form.postTopic.trim()) {
-          updateForm({
-            postTopic:
-              form.opinionSelectedTitle ||
-              form.opinionSubtopic ||
-              form.opinionSummary.slice(0, 80) ||
-              'Góc nhìn & chính kiến',
-          });
+          patch.postTopic =
+            result.meta?.sourceTitle?.slice(0, 100) ||
+            form.opinionExtractedTitle ||
+            form.opinionSelectedTitle ||
+            form.opinionSubtopic ||
+            form.opinionSourceText.slice(0, 80) ||
+            form.opinionSummary.slice(0, 80) ||
+            'Góc nhìn & chính kiến';
+        }
+        if (Object.keys(patch).length > 0) {
+          updateForm(patch);
         }
         return;
       }
@@ -1201,6 +1356,10 @@ export function PersonalPostStudio({
         setContent(result.facebookPost);
         setVideoScript(result.videoScript);
         setVideoHook(result.videoHook);
+        setOpinionWarnings(result.warnings ?? []);
+        if (typeof result.meta?.originality?.score === 'number') {
+          setOpinionOriginalityScore(result.meta.originality.score);
+        }
         requestAnimationFrame(() => {
           resultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
@@ -1268,6 +1427,12 @@ export function PersonalPostStudio({
   ]);
 
   const handleSample = useCallback(() => {
+    if (form.creationMode === 'opinion') {
+      setForm({ ...sampleOpinionFormState, creationMode: 'opinion' });
+      setAnalyzeError('');
+      setAnalyzeMsg('');
+      return;
+    }
     setForm({ ...samplePersonalFormState, creationMode: form.creationMode });
   }, [form.creationMode]);
 
@@ -1282,6 +1447,8 @@ export function PersonalPostStudio({
       form.generatedTitles.length ||
       form.personalAngle.trim() ||
       form.storyIdea.trim() ||
+      form.opinionSourceText.trim() ||
+      form.opinionSourceUrl.trim() ||
       form.opinionSummary.trim() ||
       form.opinionThesis.trim() ||
       form.opinionSubtopic.trim()
@@ -1292,6 +1459,11 @@ export function PersonalPostStudio({
     setContent('');
     setVideoScript('');
     setVideoHook('');
+    setOpinionWarnings([]);
+    setOpinionOriginalityScore(null);
+    setOpinionOutputTab('post');
+    setAnalyzeError('');
+    setAnalyzeMsg('');
     setSavedContentId(null);
     setScoreResult(null);
     setVariants([]);
@@ -1371,12 +1543,6 @@ export function PersonalPostStudio({
         góc nhìn đời thường. Không phải nơi chốt sale hay bán hàng.
       </div>
 
-      {aiStatus?.aiConfigured && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          AI đã sẵn sàng — model <strong>{aiStatus.model}</strong>
-        </div>
-      )}
-
       {!aiStatusLoading && !aiStatusError && aiStatus && !aiStatus.aiConfigured && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           OPENAI_API_KEY chưa được API đọc — thêm vào <code>.env</code> ở thư mục gốc project rồi{' '}
@@ -1395,48 +1561,25 @@ export function PersonalPostStudio({
               <h3 className="font-semibold text-slate-900">Form ý tưởng bài viết</h3>
               <p className="mt-0.5 text-xs text-slate-600">
                 {isOpinion
-                  ? 'Nguồn → Tóm tắt → Tranh luận → Góc nhìn → Chính kiến → Bài viết'
+                  ? 'Dán câu chuyện hoặc đường link → Chọn quan điểm → AI tự phân tích & viết bài chuyên sâu'
                   : 'Hook → Câu chuyện → Góc nhìn → Bài học → CTA tương tác nhẹ'}
               </p>
-            </div>
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Chế độ viết bài">
-              {(
-                [
-                  { value: 'topic' as const, label: 'Chủ đề thương hiệu' },
-                  { value: 'opinion' as const, label: 'Góc nhìn & Chính kiến' },
-                ] as const
-              ).map((mode) => {
-                const active = form.creationMode === mode.value;
-                return (
-                  <button
-                    key={mode.value}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => updateForm({ creationMode: mode.value })}
-                    className={cn(
-                      'inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold text-black',
-                      'bg-[#00E073] transition-shadow duration-150',
-                      'hover:brightness-[1.03] focus-visible:outline-none',
-                      active
-                        ? 'border-2 border-white shadow-[0_0_0_2px_#00E073,0_0_14px_rgba(0,224,115,0.95),0_0_28px_rgba(255,255,255,0.35)]'
-                        : 'border-2 border-transparent hover:border-white/80 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.7),0_0_10px_rgba(0,224,115,0.55)]',
-                    )}
-                  >
-                    {mode.label}
-                  </button>
-                );
-              })}
             </div>
           </div>
           <div className="p-4">
             {isOpinion ? (
               <PersonalOpinionForm
                 form={form}
-                onChange={updateForm}
+                onChange={(patch) => {
+                  if ('opinionSourceUrl' in patch || 'opinionSourceText' in patch) {
+                    setAnalyzeError('');
+                  }
+                  updateForm(patch);
+                }}
                 onAnalyze={() => void handleAnalyzeOpinion()}
                 analyzing={analyzeOpinionStory.isPending}
                 analyzeMsg={analyzeMsg}
+                analyzeError={analyzeError}
                 onSaveVoice={() => void handleSaveVoice()}
                 savingVoice={saveOpinionVoiceProfile.isPending}
                 voiceMsg={voiceMsg}
@@ -1464,7 +1607,7 @@ export function PersonalPostStudio({
               ) : (
                 <Sparkles className="mr-2 h-4 w-4" />
               )}
-              {isOpinion ? 'Viết theo quan điểm của tôi' : 'Tạo bài viết'}
+              {isOpinion ? 'Tạo bài viết & Kịch bản' : 'Tạo bài viết'}
             </Button>
             <Button
               variant="outline"
@@ -1516,69 +1659,191 @@ export function PersonalPostStudio({
           {hasResult && !isGeneratingResult && (
             <>
               <div className="content-result-box rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm">
-                <div className="overflow-x-auto border-b border-slate-200 px-4 py-3">
-                  <div className="flex flex-nowrap items-center gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      className="h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
-                      onClick={() => setContentPreviewOpen(true)}
-                      disabled={!content.trim()}
-                    >
-                      <Maximize2 className="h-4 w-4 shrink-0" />
-                      Xem lớn
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      className="h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
-                      onClick={() => void handleCopy()}
-                    >
-                      <Copy className="h-4 w-4 shrink-0" />
-                      {copyMsg || 'Copy'}
-                    </Button>
-                    <SendToAutoPostButton
-                      tab="personal"
-                      title={resultTitle}
-                      content={content}
-                      contentScore={scoreResult?.total}
-                      variant="secondary"
-                      className="h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
-                    />
-                    <MakeVideoButton
-                      title={resultTitle}
-                      content={content}
-                      facebookPost={content}
-                      videoScript={videoScript || content}
-                      videoHook={videoHook || undefined}
-                      sourceType={isOpinion ? 'opinion' : 'personal_brand'}
-                      sourceContentId={savedContentId || undefined}
-                      sourceRoute={sourceRoute}
-                      originalScript={videoScript || content}
-                      editedScript={videoScript || content}
-                      variant="secondary"
-                      className="h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
-                    />
-                    <CheckContentAdsButton
-                      title={resultTitle}
-                      content={content}
-                      mode="facebook_post"
-                      snapshot={policySnapshot}
-                      onSnapshotChange={(snap) => setPolicySnapshot(snap)}
-                      variant="secondary"
-                      showBadge={false}
-                      label="Check Ads"
-                      className="h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
-                    />
+                <div
+                  data-testid={isOpinion ? 'opinion-result-toolbar' : undefined}
+                  className={
+                    isOpinion
+                      ? 'min-w-0 border-b border-slate-200 px-3 py-3'
+                      : 'overflow-x-auto border-b border-slate-200 px-4 py-3'
+                  }
+                >
+                  <div
+                    className={
+                      isOpinion
+                        ? 'grid min-w-0 grid-cols-[repeat(3,minmax(0,1fr))_2.25rem] items-stretch gap-1.5 sm:grid-cols-[max-content_repeat(3,minmax(0,1fr))_2.25rem]'
+                        : 'flex flex-nowrap items-center justify-between gap-2'
+                    }
+                  >
+                    {isOpinion ? (
+                      <div className="contents" role="group" aria-label="Chế độ xem kết quả">
+                        <button
+                          type="button"
+                          data-testid="opinion-out-tab-post"
+                          aria-pressed={opinionOutputTab === 'post'}
+                          onClick={() => setOpinionOutputTab('post')}
+                          className={cn(
+                            'col-span-4 inline-flex min-h-10 min-w-0 items-center justify-center whitespace-nowrap rounded-md border border-[#0A3D30] bg-[#0A3D30] px-1 text-[11px] font-bold leading-snug text-white transition hover:bg-[#0c4a3a] sm:col-span-1 sm:px-2 sm:text-xs',
+                            opinionOutputTab === 'post' ? 'ring-1 ring-inset ring-white/40' : '',
+                          )}
+                        >
+                          📝 Bài viết chuyên sâu
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="opinion-out-tab-video"
+                          aria-pressed={opinionOutputTab === 'video'}
+                          onClick={() => setOpinionOutputTab('video')}
+                          className={cn(
+                            'inline-flex min-h-10 min-w-0 items-center justify-center whitespace-normal break-words rounded-md px-1 text-[11px] font-bold leading-snug transition sm:px-2 sm:text-xs',
+                            opinionOutputTab === 'video'
+                              ? 'bg-[#00E073] text-black shadow-sm'
+                              : 'border border-[#0A3D30] bg-[#0A3D30] text-white hover:bg-[#0c4a3a]',
+                          )}
+                        >
+                          🎬 Kịch bản Video
+                        </button>
+                      </div>
+                    ) : null}
+                    <div className={isOpinion ? 'contents' : 'flex flex-nowrap items-center gap-2'}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className={cn(
+                          'h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]',
+                          isOpinion &&
+                            'h-auto min-h-10 min-w-0 flex-col gap-1 whitespace-normal break-words px-1 text-[11px] leading-snug sm:px-1 sm:text-xs xl:flex-row xl:px-2',
+                        )}
+                        onClick={() => setContentPreviewOpen(true)}
+                        disabled={!content.trim()}
+                      >
+                        <Maximize2 className="h-4 w-4 shrink-0" />
+                        Xem lớn
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className={cn(
+                          'h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]',
+                          isOpinion &&
+                            'h-auto min-h-10 min-w-0 flex-col gap-1 whitespace-normal break-words px-1 text-[11px] leading-snug sm:px-1 sm:text-xs xl:flex-row xl:px-2',
+                        )}
+                        onClick={() =>
+                          void (isOpinion && opinionOutputTab === 'video'
+                            ? handleCopyScript()
+                            : handleCopy())
+                        }
+                      >
+                        <Copy className="h-4 w-4 shrink-0" />
+                        {isOpinion && opinionOutputTab === 'video'
+                          ? scriptCopyMsg || 'Copy kịch bản'
+                          : copyMsg || 'Copy'}
+                      </Button>
+                      <OpinionResultMoreActions enabled={isOpinion}>
+                        <SendToAutoPostButton
+                          tab="personal"
+                          title={resultTitle}
+                          content={content}
+                          contentScore={scoreResult?.total}
+                          variant="secondary"
+                          className="h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
+                        />
+                        <MakeVideoButton
+                          title={resultTitle}
+                          content={content}
+                          facebookPost={content}
+                          videoScript={videoScript || content}
+                          videoHook={videoHook || undefined}
+                          sourceType={isOpinion ? 'opinion' : 'personal_brand'}
+                          sourceContentId={savedContentId || undefined}
+                          sourceRoute={sourceRoute}
+                          originalScript={videoScript || content}
+                          editedScript={videoScript || content}
+                          variant="secondary"
+                          className="h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
+                        />
+                        <CheckContentAdsButton
+                          title={resultTitle}
+                          content={content}
+                          mode="facebook_post"
+                          snapshot={policySnapshot}
+                          onSnapshotChange={(snap) => setPolicySnapshot(snap)}
+                          variant="secondary"
+                          showBadge={false}
+                          label="Check Ads"
+                          className="h-8 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#0A3D30] bg-[#0A3D30] px-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#0c4a3a] hover:text-[#F97316] [&_svg]:shrink-0 [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
+                        />
+                      </OpinionResultMoreActions>
+                    </div>
                   </div>
                 </div>
-                <Textarea
-                  className="min-h-[280px] rounded-none border-0 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-0"
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                />
+
+                {isOpinion ? (
+                  <div
+                    data-testid="opinion-result-meta-strip"
+                    className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#285244] bg-[#0F2D23] px-4 py-2 text-xs font-semibold text-emerald-300"
+                  >
+                    <span>
+                      ✓ AI{' '}
+                      {OPINION_WRITING_STYLE_OPTIONS.find(
+                        (s) => s.value === (form.opinionWritingStyle || 'expert'),
+                      )?.label || 'Phân tích chuyên sâu'}
+                    </span>
+                    <span>·</span>
+                    <span>
+                      Quan điểm:{' '}
+                      {OPINION_SIMPLE_STANCE_CARDS.find(
+                        (c) =>
+                          c.value ===
+                          (form.opinionStance === 'disagree'
+                            ? 'disagree'
+                            : form.opinionStance === 'neutral' || form.opinionStance === 'multi'
+                              ? 'neutral'
+                              : 'agree'),
+                      )?.label || 'Đồng ý quan điểm'}
+                    </span>
+                    <span>·</span>
+                    <span>
+                      Xưng hô:{' '}
+                      {OPINION_PRONOUN_OPTIONS.find((p) => p.value === form.opinionPronoun)
+                        ?.label || 'Tôi – các bạn'}
+                    </span>
+                    <span>·</span>
+                    <span
+                      data-testid="opinion-originality-badge"
+                      className="rounded-full border border-emerald-400/40 bg-emerald-950/60 px-2 py-0.5 text-[11px] font-bold text-emerald-200"
+                    >
+                      🛡️{' '}
+                      {opinionOriginalityScore != null
+                        ? `Độc bản ${opinionOriginalityScore}% · Chống bản quyền`
+                        : 'Góc nhìn độc bản · Chống bản quyền'}
+                    </span>
+                  </div>
+                ) : null}
+
+                {isOpinion && opinionOutputTab === 'video' ? (
+                  <div>
+                    {videoHook ? (
+                      <p className="border-b px-4 py-2 text-xs font-medium text-amber-200">
+                        🎬 Hook 5–10s mở đầu: {videoHook}
+                      </p>
+                    ) : null}
+                    <Textarea
+                      data-testid="opinion-video-script-textarea"
+                      className="min-h-[320px] rounded-none border-0 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-0"
+                      value={videoScript || content}
+                      onChange={(e) => setVideoScript(e.target.value)}
+                    />
+                  </div>
+                ) : (
+                  <Textarea
+                    data-testid="opinion-article-textarea"
+                    className="min-h-[320px] rounded-none border-0 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:ring-0"
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                  />
+                )}
                 <div className="flex flex-wrap gap-2 border-t p-3">
                   {!isOpinion ? (
                     <>
@@ -1653,27 +1918,14 @@ export function PersonalPostStudio({
                 </div>
               )}
 
-              {isOpinion && videoScript.trim() ? (
-                <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-                  <div className="flex items-center justify-between border-b px-4 py-3">
-                    <h3 className="font-semibold text-slate-900">Kịch bản nói trước camera</h3>
-                    <Button variant="ghost" size="sm" onClick={() => void handleCopyScript()}>
-                      <Copy className="mr-1 h-4 w-4" />
-                      {scriptCopyMsg || 'Copy kịch bản'}
-                    </Button>
+              {isOpinion &&
+                opinionWarnings.some((w) => /công kích|cáo buộc|ẩn tên|kiểm chứng/i.test(w)) && (
+                  <div className="rounded-lg border border-amber-400/40 bg-amber-950/30 px-3.5 py-2.5 text-xs text-amber-200">
+                    {opinionWarnings
+                      .filter((w) => /công kích|cáo buộc|ẩn tên|kiểm chứng/i.test(w))
+                      .join(' · ')}
                   </div>
-                  {videoHook ? (
-                    <p className="border-b px-4 py-2 text-sm text-slate-600">
-                      Hook 5–10s: {videoHook}
-                    </p>
-                  ) : null}
-                  <Textarea
-                    className="min-h-[180px] rounded-none border-0"
-                    value={videoScript}
-                    onChange={(e) => setVideoScript(e.target.value)}
-                  />
-                </div>
-              ) : null}
+                )}
 
               {scoreResult && !isOpinion && (
                 <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

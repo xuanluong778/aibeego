@@ -18,6 +18,7 @@ import {
 import {
   LANDING_PAGE_CATEGORIES,
   sanitizeLandingPageSpec,
+  validateLandingPageLayoutIntegrity,
   type LandingPageSpec,
 } from '@marketingspa/shared';
 import type { AuthUser } from '../common/interfaces/auth-user.interface';
@@ -93,6 +94,10 @@ export class LandingPageTemplatePackService {
   }
 
   private acceptSpec(raw: Record<string, unknown>): LandingPageSpec {
+    const integrity = validateLandingPageLayoutIntegrity(raw);
+    if (!integrity.ok) {
+      throw new BadRequestException(integrity.errors.join('; '));
+    }
     const inputBlocks = Array.isArray(raw.blocks) ? raw.blocks : [];
     const inputIds = new Set(
       inputBlocks
@@ -269,6 +274,23 @@ export class LandingPageTemplatePackService {
     const assetKey = row.assetKey || randomBytes(18).toString('base64url');
     const spec = await this.applyAssets(row.id, assetKey, pack);
     const published = stripAssetKeys(spec) as LandingPageSpec;
+    const snapCount = await this.prisma.landingPageTemplateVersion.count({
+      where: { templateId: row.id },
+    });
+    const prevRaw = (row.publishedDefinition ?? row.definition) as {
+      meta?: { templateVersion?: unknown };
+    } | null;
+    const prevVer =
+      typeof prevRaw?.meta?.templateVersion === 'number' &&
+      Number.isFinite(prevRaw.meta.templateVersion)
+        ? Math.floor(prevRaw.meta.templateVersion)
+        : 1;
+    const nextVersion = Math.max(prevVer + 1, snapCount + 1);
+    published.meta = {
+      ...(published.meta || {}),
+      templateSlug: row.slug,
+      templateVersion: nextVersion,
+    };
     const tags = uniqueTags([
       ...(row.tags || []),
       ...pack.manifest.tags,
@@ -463,7 +485,27 @@ export class LandingPageTemplatePackService {
   async publish(user: AuthUser, idOrSlug: string) {
     this.assertAdmin(user);
     const row = await this.findAdminTemplate(idOrSlug);
-    const published = stripAssetKeys(row.definition);
+    const published = stripAssetKeys(row.definition) as LandingPageSpec;
+    const snapCount = await this.prisma.landingPageTemplateVersion.count({
+      where: { templateId: row.id },
+    });
+    const prevRaw = (row.publishedDefinition ?? row.definition) as {
+      meta?: { templateVersion?: unknown };
+    } | null;
+    const prevVer =
+      typeof prevRaw?.meta?.templateVersion === 'number' &&
+      Number.isFinite(prevRaw.meta.templateVersion)
+        ? Math.floor(prevRaw.meta.templateVersion)
+        : 1;
+    const nextVersion =
+      row.publishedDefinition == null && snapCount === 0
+        ? Math.max(1, prevVer)
+        : Math.max(prevVer + 1, snapCount + 1);
+    published.meta = {
+      ...(published.meta || {}),
+      templateSlug: row.slug,
+      templateVersion: nextVersion,
+    };
     const updated = await this.prisma.landingPageTemplate.update({
       where: { id: row.id },
       data: {
@@ -627,11 +669,21 @@ export class LandingPageTemplatePackService {
     name: string;
     publishStatus: LandingPageTemplatePublishStatus;
     publishedDefinition: Prisma.JsonValue | null;
+    definition?: Prisma.JsonValue | null;
   }) {
+    const verSource = (row.publishedDefinition ?? row.definition) as {
+      meta?: { templateVersion?: unknown };
+    } | null;
+    const version =
+      typeof verSource?.meta?.templateVersion === 'number' &&
+      Number.isFinite(verSource.meta.templateVersion)
+        ? Math.floor(verSource.meta.templateVersion)
+        : 1;
     return {
       id: row.id,
       slug: row.slug,
       name: row.name,
+      version,
       publishStatus: row.publishStatus,
       hasPublishedVersion: row.publishedDefinition != null,
       draft: row.publishStatus === LandingPageTemplatePublishStatus.DRAFT,

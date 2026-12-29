@@ -1,0 +1,5 @@
+services:
+  api:
+    image: aibeego-api:before-content-ads-p1-20261228
+  web:
+    image: aibeego-web:before-content-ads-p1-20261228

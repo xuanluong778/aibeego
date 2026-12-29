@@ -1,0 +1,245 @@
+{
+  "purpose": "Execution results separate from frozen design",
+  "results": [
+    {
+      "id": "SP1-SAFE01",
+      "status": "PASS",
+      "cleanupStatus": "PASS",
+      "runId": "ea0b39a918f7"
+    },
+    {
+      "id": "SP1-SAFE02",
+      "status": "PASS",
+      "cleanupStatus": "PASS",
+      "runId": "2384558585dd"
+    },
+    {
+      "id": "SP1-SAFE03",
+      "status": "BLOCKED_PRECONDITION",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-SAFE04",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-SAFE05",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-SAFE06",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-NAV01",
+      "status": "DEFERRED_SCOPE",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-NAV02",
+      "status": "DEFERRED_SCOPE",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-NAV03",
+      "status": "DEFERRED_SCOPE",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-NAV04",
+      "status": "DEFERRED_SCOPE",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-NAV05",
+      "status": "DEFERRED_SCOPE",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-NAV06",
+      "status": "DEFERRED_SCOPE",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-TPL01",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-TPL02",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-TPL03",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-TPL04",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-TPL05",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-TPL06",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-EDIT01",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-EDIT02",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-EDIT03",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-EDIT04",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-EDIT05",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-EDIT06",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-EDIT07",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-EDIT08",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-LEAD01",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-LEAD02",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-LEAD03",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-LEAD04",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-LEAD05",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-LEAD06",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-HOME01",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-HOME02",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-HOME03",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-UAT01",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-UAT02",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-UAT03",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-REL01",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    },
+    {
+      "id": "SP1-REL02",
+      "status": "NOT_RUN",
+      "cleanupStatus": "NOT_RUN",
+      "runId": null
+    }
+  ]
+}

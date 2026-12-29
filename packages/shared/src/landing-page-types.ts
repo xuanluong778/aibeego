@@ -415,6 +415,10 @@ export type LandingPageSpec = {
   meta?: {
     /** Stamped catalog generation id — drives ensureSystemTemplates DB sync. */
     catalogVersion?: string;
+    /** Source system/custom template slug cloned into this page (optional provenance). */
+    templateSlug?: string;
+    /** Monotonic published template version cloned into this page (SP1-TPL06). */
+    templateVersion?: number;
     /** Creation-only Vietnamese copy edition; absent on existing saved pages. */
     templateCopyVersion?: 'vi-VN-v1';
     /** Persisted rendering contract; missing/unknown values use legacy. */
@@ -571,6 +575,8 @@ export type LandingPageSpec = {
         >
       >
     >;
+    /** Rollback/feature-flag safety (`D06`): when true, locks grid editing while preserving `lpRows` and columns 5..12. */
+    rowLayoutDisabled?: boolean;
   };
 };
 

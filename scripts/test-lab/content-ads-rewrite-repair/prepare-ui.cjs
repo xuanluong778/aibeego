@@ -1,0 +1,3 @@
+const fs=require('fs'),path=require('path'),source=path.join(__dirname,'../content-ads-landing-route');
+for(const f of ['ui-cases.cjs','height-ui-cases.cjs','recovery-ui-cases.cjs','legacy-ui-cases.cjs']){let s=fs.readFileSync(path.join(source,f),'utf8');if(f==='legacy-ui-cases.cjs')s=s.replaceAll('tmp/content-ads-landing-route-20261229/web-candidate.json','tmp/content-ads-rewrite-repair-20261229/web-baseline.json');fs.writeFileSync(path.join(__dirname,f),s);}
+const f=path.join(__dirname,'ui-worker.cjs'),s=fs.readFileSync(f,'utf8').replace("require('../content-ads-landing-route/ui-cases.cjs')","require('./ui-cases.cjs')");fs.writeFileSync(f,s);

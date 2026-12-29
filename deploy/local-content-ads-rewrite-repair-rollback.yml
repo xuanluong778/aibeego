@@ -1,0 +1,3 @@
+services:
+  api:
+    image: aibeego-api:before-content-ads-rewrite-repair-20261229

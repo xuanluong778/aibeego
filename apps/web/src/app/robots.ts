@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { LEGAL_ENTITY } from '@/config/legal';
 
-const SITE_URL = 'https://aibeego.com';
+const SITE_URL = LEGAL_ENTITY.siteUrl;
 
 export default function robots(): MetadataRoute.Robots {
   return {

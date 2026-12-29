@@ -1,0 +1,34 @@
+{
+  "acceptedAt": "2026-12-26T04:46:45.833Z",
+  "gate": "P0-01",
+  "functional": "PASS",
+  "cleanup": "PASS",
+  "runs": [
+    {
+      "id": "9d1c88ed56db",
+      "suite": "lp-ai-p001-logic",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "caseIds": [
+        "P001-L01",
+        "P001-L02",
+        "P001-L03",
+        "P001-L04"
+      ],
+      "assertions": 4
+    },
+    {
+      "id": "91499522ae52",
+      "suite": "lp-ai-p001-ui",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "caseIds": [
+        "P001-U01",
+        "P001-U02",
+        "P001-U03"
+      ],
+      "assertions": 8
+    }
+  ],
+  "next": "P0-02 authorized by user after sequential gate"
+}

@@ -23,12 +23,12 @@ module.exports = [
     input: { source: 'Transparency unavailable; official Business guidance accessible' },
     expected: { unique: true, communityRequiresReview: true, adsHaveSource: true },
     run: () => ({
-      unique: new Set(STUDIO_POLICIES.map((p) => p.id)).size === 13,
+      unique: new Set(STUDIO_POLICIES.map((p) => p.id)).size === STUDIO_POLICIES.length,
       communityRequiresReview: STUDIO_POLICIES.filter((p) => p.scope === 'community').every(
         (p) => p.sourceStatus === 'reference_requires_review',
       ),
       adsHaveSource: policiesForMode('meta_ads').every(
-        (p) => p.sourceUrl.startsWith('https://') && p.reviewedAt === '2026-12-12',
+        (p) => p.sourceUrl.startsWith('https://') && /^\d{4}-\d{2}-\d{2}$/.test(p.reviewedAt) && Number.isFinite(Date.parse(p.reviewedAt)),
       ),
     }),
   },

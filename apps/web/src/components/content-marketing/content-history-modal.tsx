@@ -55,27 +55,39 @@ export function ContentHistoryModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] w-[80vw] max-w-[80vw] flex-col gap-0 overflow-hidden p-0 sm:max-w-[80vw]">
-        <DialogHeader className="shrink-0 border-b border-emerald-200 bg-emerald-700 px-6 py-4 pr-14 text-left">
-          <DialogTitle className="text-lg font-bold text-white">{title}</DialogTitle>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-emerald-100">
+      <DialogContent
+        data-testid="content-history-dialog"
+        className="flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:w-[80vw] sm:max-w-[80vw] sm:p-0"
+      >
+        <DialogHeader
+          data-testid="content-history-header"
+          className="max-h-[30%] shrink-0 overflow-y-auto border-b border-emerald-200 bg-emerald-700 px-4 py-3 pr-12 text-left sm:px-6 sm:pr-14"
+        >
+          <DialogTitle className="break-words text-lg font-bold text-white">{title}</DialogTitle>
+          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-emerald-100">
             <span>{tabLabel(item.tab)}</span>
             {score != null ? <span>Điểm: {score}/100</span> : null}
             {createdAt ? <span>Tạo lúc: {createdAt}</span> : null}
           </div>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto bg-white px-6 py-4">
+        <div
+          data-testid="content-history-scroll"
+          className="min-h-0 flex-1 overflow-y-auto break-words bg-white px-4 py-3 [overflow-wrap:anywhere] sm:px-6"
+        >
           <p className="whitespace-pre-wrap text-base leading-relaxed text-slate-800">
             {item.content?.trim() || '—'}
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-emerald-200 bg-emerald-50 px-6 py-4">
+        <div
+          data-testid="content-history-footer"
+          className="grid shrink-0 grid-cols-2 items-center gap-2 border-t border-emerald-200 bg-emerald-50 px-4 py-3 sm:flex sm:flex-wrap sm:px-6"
+        >
           <Button
             type="button"
             size="sm"
-            className="rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 hover:text-[#F97316] [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
+            className="min-w-0 whitespace-normal rounded-lg bg-emerald-600 px-2 text-xs text-white hover:bg-emerald-700 hover:text-[#F97316] sm:px-3 sm:text-sm [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
             onClick={handleCopy}
           >
             <Copy className="mr-1.5 h-4 w-4" />
@@ -84,7 +96,7 @@ export function ContentHistoryModal({
           <Button
             type="button"
             size="sm"
-            className="rounded-lg border-[#0A3D30] bg-[#0A3D30] text-white hover:border-[#0A3D30] hover:bg-[#0A3D30] hover:text-[#F97316] [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
+            className="min-w-0 whitespace-normal rounded-lg border-[#0A3D30] bg-[#0A3D30] px-2 text-xs text-white hover:border-[#0A3D30] hover:bg-[#0A3D30] hover:text-[#F97316] sm:px-3 sm:text-sm [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
             onClick={() => {
               sendToAutoPost(router, contentHistoryItemToPayload(item));
               onOpenChange(false);
@@ -96,7 +108,7 @@ export function ContentHistoryModal({
           <Button
             type="button"
             size="sm"
-            className="rounded-lg border-[#0A3D30] bg-[#0A3D30] text-white hover:border-[#0A3D30] hover:bg-[#0A3D30] hover:text-[#F97316] [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
+            className="min-w-0 whitespace-normal rounded-lg border-[#0A3D30] bg-[#0A3D30] px-2 text-xs text-white hover:border-[#0A3D30] hover:bg-[#0A3D30] hover:text-[#F97316] sm:px-3 sm:text-sm [&_svg]:text-white hover:[&_svg]:text-[#F97316]"
             onClick={() => {
               onEdit(item);
               onOpenChange(false);
@@ -109,7 +121,7 @@ export function ContentHistoryModal({
             type="button"
             size="sm"
             variant="ghost"
-            className="ml-auto rounded-lg text-slate-600 hover:bg-slate-100 hover:text-[#F97316] hover:[&_svg]:text-[#F97316]"
+            className="min-w-0 whitespace-normal rounded-lg px-2 text-xs text-slate-600 hover:bg-slate-100 hover:text-[#F97316] sm:ml-auto sm:px-3 sm:text-sm hover:[&_svg]:text-[#F97316]"
             onClick={() => onOpenChange(false)}
           >
             <X className="mr-1.5 h-4 w-4" />

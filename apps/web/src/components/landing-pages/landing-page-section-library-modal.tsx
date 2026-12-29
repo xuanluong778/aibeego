@@ -24,6 +24,11 @@ export type LandingPageSectionLibraryModalProps = {
   onClose: () => void;
   onInsertTemplate: (templateId: string) => void;
   onInsertBlank: () => void;
+  savedBlocks?: Array<{ id: string; label: string }>;
+  savedBlocksError?: string;
+  onInsertSaved?: (id: string) => boolean;
+  /** Optional human-readable target placement label shown in the modal header. */
+  insertPositionLabel?: string | null;
   /** Page theme is retained for compatibility; library sections keep their own design. */
   pageTheme?: LandingPageTheme | null;
   pageThemeTokens?: LandingPageThemeTokens | null;
@@ -36,6 +41,10 @@ export function LandingPageSectionLibraryModal({
   onClose,
   onInsertTemplate,
   onInsertBlank,
+  savedBlocks = [],
+  savedBlocksError,
+  onInsertSaved,
+  insertPositionLabel,
 }: LandingPageSectionLibraryModalProps) {
   const [mounted, setMounted] = useState(false);
   const [category, setCategory] = useState<LpSectionLibraryCategoryId | 'all'>('all');
@@ -148,6 +157,18 @@ export function LandingPageSectionLibraryModal({
             <p className="text-[11px] text-zinc-500">
               {LP_SECTION_LIBRARY_TEMPLATES.length} mẫu thiết kế · {filtered.length} đang lọc ·
               preview thật (lazy)
+              {insertPositionLabel ? (
+                <>
+                  {' '}
+                  ·{' '}
+                  <span
+                    className="font-semibold text-emerald-700"
+                    data-lp-section-library-position="1"
+                  >
+                    Vị trí: {insertPositionLabel}
+                  </span>
+                </>
+              ) : null}
             </p>
           </div>
           <div className="relative hidden min-w-[220px] flex-1 max-w-sm sm:block">
@@ -197,6 +218,41 @@ export function LandingPageSectionLibraryModal({
           </div>
         </div>
 
+        {onInsertSaved ? (
+          <details
+            className="shrink-0 border-b border-zinc-200 bg-zinc-50 px-4 py-2"
+            data-lp-saved-blocks
+          >
+            <summary className="cursor-pointer text-sm font-semibold text-zinc-800">
+              Khối đã lưu ({savedBlocks.length})
+            </summary>
+            <p className="py-1 text-xs text-zinc-500">
+              Chỉ lưu trên trình duyệt này, theo tài khoản doanh nghiệp.
+            </p>
+            {savedBlocksError ? (
+              <p role="alert" className="text-sm text-red-700">
+                {savedBlocksError}
+              </p>
+            ) : null}
+            <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto py-2">
+              {savedBlocks.map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  data-lp-saved-block-insert={entry.id}
+                  onClick={() => onInsertSaved(entry.id)}
+                  className="max-w-64 truncate rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-800 hover:border-orange-400"
+                  title={`Chèn ${entry.label}`}
+                >
+                  + {entry.label}
+                </button>
+              ))}
+              {!savedBlocks.length && !savedBlocksError ? (
+                <p className="text-xs text-zinc-500">Chọn menu Section → Lưu làm mẫu dùng lại.</p>
+              ) : null}
+            </div>
+          </details>
+        ) : null}
         <div className="flex min-h-0 flex-1">
           <aside
             className="hidden w-48 shrink-0 overflow-y-auto border-r border-zinc-100 bg-zinc-50/80 p-2 md:block"

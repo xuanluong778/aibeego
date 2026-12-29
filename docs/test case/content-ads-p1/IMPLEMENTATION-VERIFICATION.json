@@ -1,0 +1,180 @@
+{
+  "at": "2026-12-28T09:30:48.146Z",
+  "accepted": true,
+  "buildId": "lpb-609c7c57-0ef1-4705-aee1-921862b58a35",
+  "gates": [
+    {
+      "suite": "ads-p1-ai",
+      "run": "d39b1584c05e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 9,
+      "assertions": 9
+    },
+    {
+      "suite": "ads-p1-ai-live",
+      "run": "482cf3a7abec",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 1,
+      "assertions": 1
+    },
+    {
+      "suite": "ads-p1-rules",
+      "run": "d8d9d66e2848",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 15,
+      "assertions": 19
+    },
+    {
+      "suite": "ads-p1-regression",
+      "run": "c18debe49401",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 86,
+      "assertions": 87
+    },
+    {
+      "suite": "ads-p1-ui",
+      "run": "cd476788726c",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 7,
+      "assertions": 29
+    },
+    {
+      "suite": "ads-p1-compile",
+      "run": "3c614ba72775",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 2,
+      "assertions": 2
+    },
+    {
+      "suite": "ads-p1-build",
+      "run": "456d6302cd89",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 2,
+      "assertions": 2
+    },
+    {
+      "suite": "ads-p1-artifact",
+      "run": "2785ffb0949b",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 50,
+      "assertions": 55
+    },
+    {
+      "suite": "ads-p1-candidate-ui",
+      "run": "39186db274fc",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 8,
+      "assertions": 35
+    },
+    {
+      "suite": "ads-p1-local-artifact",
+      "run": "512ea5543d00",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 50,
+      "assertions": 55
+    },
+    {
+      "suite": "ads-p1-local-ui",
+      "run": "a678d0d1d7b2",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 8,
+      "assertions": 35
+    },
+    {
+      "suite": "ads-p1-local-live",
+      "run": "f9d660ed9f15",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": 1,
+      "assertions": 1
+    }
+  ],
+  "scope": {
+    "changed": [
+      "apps/api/src/content-marketing/content-ads-studio/studio.policy.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.results.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.rewrite-verification.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.service.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.text.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.types.ts",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.module.css",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+      "apps/api/src/content-marketing/content-ads-studio/studio.ai-review.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.language.ts"
+    ],
+    "protectedSourceFiles": 164,
+    "protectedSourceUnchanged": true,
+    "protectedContainers": 56,
+    "runtimeEnvironmentsUnchanged": true,
+    "apiOutsideStudio": {
+      "original": {
+        "files": 1296,
+        "digest": "9a94873d68466c180102d0b547526cc05320384114d049b93e9ce0ae45715717"
+      },
+      "candidate": {
+        "files": 1296,
+        "digest": "9a94873d68466c180102d0b547526cc05320384114d049b93e9ce0ae45715717"
+      }
+    }
+  },
+  "buildContainersRemoved": [
+    "86438bda5a9d",
+    "02c9362b5a85",
+    "9e6dc8184f66",
+    "f51d14203383",
+    "7210de2a411d",
+    "4e8e82d409f6",
+    "7a418b26b2fd"
+  ],
+  "context": {
+    "baseRelease": "sha256:9456e8a4d1edf69c86edbe8addd17891aa751dc939f16099c5ebbf414c5070e3",
+    "baseBuildId": "lpb-36e0cf51-fd3a-414d-a901-e575f2f5ddf7",
+    "inheritedFiles": 1658,
+    "overlaid": [
+      "apps/api/src/content-marketing/content-ads-studio/studio.types.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.ai-review.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.text.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.language.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.policy.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.results.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.service.ts",
+      "apps/api/src/content-marketing/content-ads-studio/studio.rewrite-verification.ts",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.module.css"
+    ],
+    "excludedWorkspaceEdits": [
+      "apps/web/src/app/facebook-integration/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/page.tsx",
+      "apps/web/src/app/facebook/data-deletion/status/[code]/page.tsx",
+      "apps/web/src/app/page.tsx",
+      "apps/web/src/app/payment-policy/page.tsx",
+      "apps/web/src/app/privacy/page.tsx",
+      "apps/web/src/app/refund-policy/page.tsx",
+      "apps/web/src/app/robots.ts",
+      "apps/web/src/app/sitemap.ts",
+      "apps/web/src/app/terms/page.tsx",
+      "apps/web/src/components/home/spa-home.tsx",
+      "apps/web/src/components/shared/legal-company-card.tsx",
+      "apps/web/src/components/shared/legal-footer.tsx",
+      "apps/web/src/config/legal.ts"
+    ]
+  },
+  "noDatabaseRestore": true,
+  "noOAuthOrAppReviewChanges": true,
+  "limits": [
+    "Browser UI uses API/auth fixtures.",
+    "One synthetic real-provider call validates compiled checker; not application billing end-to-end.",
+    "No real Meta/OAuth/publishing/UAT or618/688cases claimed."
+  ]
+}

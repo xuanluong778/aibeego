@@ -127,7 +127,7 @@ export class AssistantOrchestratorService {
 
     if (!this.openai.isConfigured()) {
       throw new ServiceUnavailableException(
-        'AI chưa được cấu hình (OPENAI_API_KEY). Liên hệ quản trị.',
+        'AI chưa được cấu hình (DEEPSEEK_API_KEY / OPENAI_API_KEY). Liên hệ quản trị.',
       );
     }
 

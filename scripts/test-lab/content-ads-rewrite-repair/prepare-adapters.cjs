@@ -1,0 +1,6 @@
+const fs=require('fs'),path=require('path'),from=path.join(__dirname,'../content-ads-landing-route');
+for(const file of ['api-overlay.cjs','compile.cjs','artifact.cjs']){let s=fs.readFileSync(path.join(from,file),'utf8').replaceAll('content-ads-landing-route','content-ads-rewrite-repair').replaceAll('ads-landing-','ads-repair-');if(file==='api-overlay.cjs')s=s.replace("['studio.types','studio.remediation','studio.results','studio.optimize','studio.service']","['studio.optimize']");if(file==='compile.cjs')s=s.replace("['api','web']","['api']");fs.writeFileSync(path.join(__dirname,file),s);}
+fs.writeFileSync(path.join(__dirname,'local-artifact.cjs'),"module.exports=require('./artifact.cjs');\n");
+let p=path.join(__dirname,'unit-worker.cjs'),s=fs.readFileSync(p,'utf8');s=s.replace("require('../spa-review-g0/baseline.cjs')","require('./baseline.cjs')");fs.writeFileSync(p,s);
+s=fs.readFileSync(path.join(from,'ui-worker.cjs'),'utf8').replace("require('../spa-review-g0/baseline.cjs')","require('./baseline.cjs')").replaceAll('tmp/content-ads-landing-route-20261229/web-candidate.json','tmp/content-ads-rewrite-repair-20261229/web-baseline.json').replace("require('./ui-cases.cjs')","require('../content-ads-landing-route/ui-cases.cjs')");fs.writeFileSync(path.join(__dirname,'ui-worker.cjs'),s);
+require('./prepare-ui.cjs');

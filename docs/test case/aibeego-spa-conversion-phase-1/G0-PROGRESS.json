@@ -1,0 +1,272 @@
+{
+  "updatedAt": "2026-12-25T07:45:00.000Z",
+  "policy": "Sequential; advance only after test PASS and cleanup PASS",
+  "applicationCodeChanged": true,
+  "gates": [
+    {
+      "id": "D1",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "run": "f837c1d3d0d6",
+      "scope": "Document structure/contract checks only"
+    },
+    {
+      "id": "D2a",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "run": "bb2ab3ed58f5",
+      "scope": "Read-only local protected source/runtime capture"
+    },
+    {
+      "id": "D2b",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "run": "dc868e752bbd",
+      "scope": "Target declaration/source consistency only; production config NOT_RUN"
+    },
+    {
+      "id": "G0_SANDBOX",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "run": "d1f55a305a02",
+      "scope": "Isolated PG/Redis/Nest preflight, not reviewer auth/live Meta"
+    },
+    {
+      "id": "G0_SAFETY",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "cases": "SP1-SAFE01, SP1-SAFE02, SP1-SAFE05 (revision2 pre-change scope)",
+      "sourcePolicy": {
+        "status": "PASS",
+        "cleanup": "PASS",
+        "run": "ddcab18cd79d",
+        "checks": 2,
+        "scope": "Direct actual source PermissionsGuard/reviewer canary with fixtures; not HTTP/JWT/UI and not full SAFE01-06"
+      },
+      "functionalResults": [
+        {
+          "id": "SP1-SAFE01",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "run": "ea0b39a918f7"
+        },
+        {
+          "id": "SP1-SAFE02",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "run": "2384558585dd"
+        },
+        {
+          "id": "SP1-SAFE05",
+          "status": "PASS",
+          "cleanup": "PASS",
+          "run": "822bd4446376"
+        }
+      ],
+      "scope": "Revision2 G0.2 only: SAFE01/02/05; no full SAFE03/04/06 credit"
+    },
+    {
+      "id": "G0_LEGACY_BASELINE",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "scope": "Pre-change native/HTML baseline and LP-only CTA anchor remediation; not full SAFE03/04",
+      "runs": {
+        "native": "29e972291e81",
+        "html": "083ebfdc9c78",
+        "renderer": "9813598a395b"
+      },
+      "evidence": "G0-LEGACY-RESULT.md"
+    },
+    {
+      "id": "G0_REVIEW_BASELINE",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "caseIds": [
+        "SP1-FR02-01",
+        "SP1-FR02-02",
+        "SP1-FR02-03",
+        "SP1-FR03-01",
+        "SP1-FR03-02",
+        "SP1-FR03-03",
+        "SP1-FR04-01",
+        "SP1-FR04-02",
+        "SP1-FR04-03",
+        "SP1-FR05-01",
+        "SP1-FR05-02"
+      ],
+      "runs": {
+        "authApi": "e637cbb1332d",
+        "loginUi": "4ca902d730b1",
+        "menuUi": "4f22fc5bec38",
+        "mobileUi": "23ab860bcea7",
+        "oauthApi": "509d96bbf073",
+        "oauthUi": "b8fa205ddd8d",
+        "policyUi": "82cd45e6b96d",
+        "dataDeletionApi": "64335596f773"
+      },
+      "scope": "11 existing-behavior sandbox FR cases (API+PG16+Redis7 and Chromium React UI) with Graph/mail/delivery fixtures; live Meta SP1-FR05-03 and prod runtime verification remain NOT_RUN; rerun affected scope after G1/G3 changes"
+    },
+    {
+      "id": "G0_BASELINE_READY",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "run": "53ed1bbc3b61",
+      "evidence": "G0-BASELINE-READY-REPORT.md",
+      "scope": "Pre-change readiness only (G0.1-G0.5 PASS + cleanup PASS, appReviewCodeChanged=false, blockedRuns=[]); not all SP1/FR accepted"
+    },
+    {
+      "id": "G1_ORG_LP_OPT_IN",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": {
+        "api": "9a193ee072be",
+        "ui": "f4172c8f8fe2",
+        "baselineDiff": "46eef42e5a38"
+      },
+      "evidence": "G1-RESULTS.md",
+      "scope": "Organization.lpSpaExperienceEnabled (default false), GET/PATCH /landing-pages/spa-experience (settings.manage + TenantGuard), race-safe /landing-pages, /create, /templates opt-in UI; zero changes to App Review/Auth/Sidebar/Meta; not yet G2 acceptance"
+    },
+    {
+      "id": "G2_POST_ROLLOUT",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "caseIds": [
+        "SP1-SAFE03",
+        "SP1-SAFE04",
+        "SP1-SAFE06",
+        "SP1-FR01-01",
+        "SP1-FR01-02",
+        "SP1-FR06-01",
+        "SP1-FR06-02",
+        "SP1-FR06-03"
+      ],
+      "runs": {
+        "safe03_04": "abfbdee7bf6e",
+        "safe06": "3be816db1aa4",
+        "fr06Api": "f21e6d3df9c0",
+        "fr06Ui": "c43e27b2f01a",
+        "baselineDiff": "012f80ae77f4",
+        "oauthApiRegression": "cfb306ee82a3",
+        "loginUiRegression": "d70a62c232f1"
+      },
+      "evidence": "G2-RESULTS.md",
+      "scope": "ROLLOUT_VERIFIED_SANDBOX: SP1-SAFE03/04/06 + SP1-FR06-01..03 (PG16/Redis7 API & Chromium UI) + SP1-FR01-01/02 protected source/runtime hash diff vs bb2ab3ed58f5 & OAuth/Login regression; zero external calls and nonLpDiffs=[]; SP1-FR01-03, SP1-FR05-03 and G3-G4 SP1 cases remain NOT_RUN; SP1-NAV01..06 remain DEFERRED_SCOPE"
+    },
+    {
+      "id": "G3_SPA_TEMPLATES_AND_SIMPLE_EDIT",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "caseIds": [
+        "SP1-TPL01",
+        "SP1-TPL02",
+        "SP1-TPL03",
+        "SP1-TPL04",
+        "SP1-TPL05",
+        "SP1-TPL06",
+        "SP1-EDIT01",
+        "SP1-EDIT02",
+        "SP1-EDIT03",
+        "SP1-EDIT04",
+        "SP1-EDIT05",
+        "SP1-EDIT06",
+        "SP1-EDIT07",
+        "SP1-EDIT08"
+      ],
+      "runs": {
+        "tplApi": "c03540e79fbe",
+        "tplUi": "d8138ffd6f15",
+        "editApi": "fbdfb5f549a2",
+        "editUi": "f3f10d67b3e0",
+        "baselineDiff": "358499761546",
+        "oauthApiRegression": "207abcb939b5",
+        "loginUiRegression": "f80ba7a06a67"
+      },
+      "evidence": "G3-RESULTS.md",
+      "scope": "G3_VERIFIED_SANDBOX: Upgraded 3 flagship Spa templates + race-safe preview/empty-state + simple edit mode (VND validation, image upload error retention, IME/XSS safety, 503 retry + queued publish flush + STALE warning, locked-section isolation + mode/cancel retention, viewer read-only lock) + SP1-FR01-01/02 protected source/runtime diff vs bb2ab3ed58f5 & OAuth/Login regression; nonLpDiffs=[]; blockedRuns=[]; G4 SP1 cases (SP1-LEAD01..06, SP1-HOME01..03, SP1-UAT01..03, SP1-REL01..02) & SP1-FR01-03/FR05-03 remain NOT_RUN; SP1-NAV01..06 remain DEFERRED_SCOPE"
+    },
+    {
+      "id": "G4_LEAD_CRM_HOME_UAT_RELEASE",
+      "status": "SANDBOX_VERIFIED_PENDING_HUMAN_UAT",
+      "cleanup": "PASS",
+      "caseIds": [
+        "SP1-LEAD01",
+        "SP1-LEAD02",
+        "SP1-LEAD03",
+        "SP1-LEAD04",
+        "SP1-LEAD05",
+        "SP1-LEAD06",
+        "SP1-HOME01",
+        "SP1-HOME02",
+        "SP1-HOME03",
+        "SP1-UAT02",
+        "SP1-REL01",
+        "SP1-REL02"
+      ],
+      "pendingHumanCaseIds": [
+        "SP1-UAT01",
+        "SP1-UAT03"
+      ],
+      "runs": {
+        "leadApi": "6af027625e24",
+        "leadUi": "b7c9d23f0b24",
+        "homeUi": "b456d319f513",
+        "uatUi": "498548c5c9c3",
+        "relApi": "9b37d09a0d3b",
+        "baselineDiff": "44fb54a9c551",
+        "oauthApiRegression": "cf6f46b3a912",
+        "loginUiRegression": "6099706fce4e"
+      },
+      "evidence": "G4-RESULTS.md",
+      "scope": "SANDBOX_VERIFIED_PENDING_HUMAN_UAT: All automated G4 technical checks (SP1-LEAD01..06, SP1-HOME01..03, SP1-UAT02, SP1-REL01..02) + SP1-UAT01/03 sandbox tech prep & App Review regression (appReviewDiffs=[]; blockedRuns=[]) passed with cleanup PASS. SP1-UAT01 & SP1-UAT03 human 5-user sessions remain PENDING_HUMAN_UAT; SP1-FR01-03 & SP1-FR05-03 remain NOT_RUN; SP1-NAV01..06 remain DEFERRED_SCOPE."
+    },
+    {
+      "id": "FR_REGRESSION",
+      "status": "NOT_RUN",
+      "cleanup": "NOT_RUN",
+      "functionalCases": 18
+    },
+    {
+      "id": "SP1_UPGRADE",
+      "status": "IN_PROGRESS"
+    }
+  ],
+  "overallG0": "BASELINE_READY",
+  "overallG2": "ROLLOUT_VERIFIED_SANDBOX",
+  "overallG3": "G3_VERIFIED_SANDBOX",
+  "overallG4": "SANDBOX_VERIFIED_PENDING_HUMAN_UAT",
+  "functionalFacebookCasesExecuted": 16,
+  "SP1CasesExecuted": 32,
+  "deferredScope": [
+    "SP1-NAV01",
+    "SP1-NAV02",
+    "SP1-NAV03",
+    "SP1-NAV04",
+    "SP1-NAV05",
+    "SP1-NAV06"
+  ],
+  "protectedDomain": "marketingautoaz.com",
+  "approvalStatus": "APPROVED_REPORTED_BY_PROJECT_OWNER",
+  "nextGate": "HUMAN_UAT_AND_PRODUCTION_RELEASE",
+  "SP1CasesPassed": 32,
+  "uatHumanPending": [
+    "SP1-UAT01",
+    "SP1-UAT03"
+  ],
+  "blocker": {
+    "id": "G0-PLAN-001",
+    "caseId": "SP1-SAFE03",
+    "type": "EXECUTION_PLAN_CIRCULAR_DEPENDENCY",
+    "status": "RESOLVED_EXECUTION_PLAN_ONLY",
+    "reason": "SAFE03 requires C01 rollout action not implemented/mapped before the gate that blocks implementation",
+    "codeFixApplied": false,
+    "proposal": "Separate pre-change baseline checks from post-rollout acceptance; retain original oracles and not-run coverage",
+    "resolvedBy": "User-authorized execution revision2",
+    "resolution": "G0 checks existing behavior; post-rollout SAFE03/04/06 and FR06 scheduled G2. Original case oracles and blocked history preserved.",
+    "remainingPrerequisite": "All technical sandbox gates G0..G4 passed with cleanup PASS; SP1-UAT01/03 5-human-user UAT, DB migration (organizations.lp_spa_experience_enabled), and production release gate remain before live rollout"
+  },
+  "executionPlanRevision": 2,
+  "executionPlan": "G0-EXECUTION-PLAN.md",
+  "schedule": "EXECUTION-SCHEDULE-R2.json",
+  "planChangeStatus": "EXECUTION_IN_PROGRESS",
+  "appReviewCodeChanged": false
+}

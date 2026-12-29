@@ -1,0 +1,2 @@
+const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process'),B=require('../spa-review-g0/baseline.cjs');
+module.exports=[{id:'BUILD01',title:'Full Next production build từ context cô lập',input:{scope:'3file Web',apiChanges:false,skipLint:false},expected:0,run({out}){const r=spawnSync(process.execPath,['scripts/test-lab/content-ads-two-column/release.cjs','build'],{cwd:B.root,windowsHide:true,encoding:'utf8',timeout:1600000,maxBuffer:4e6});fs.writeFileSync(path.join(out,'build.log'),(r.stdout||'')+(r.stderr||''));return r.status;}}];

@@ -3,6 +3,11 @@
  * glossary-driven ASR repair, stuck-syllable fixes, CER/WER, suspicious segments.
  * No hard-coded brand→phrase maps — glossary terms drive variants.
  */
+import {
+  normalizeAiBaseUrl,
+  resolveAiTextEndpoint,
+  resolveAiTextModel,
+} from './ai-provider-config';
 import type { TranscriptSegment } from './video-transcription';
 
 export type GlossaryTerm = string;
@@ -488,19 +493,20 @@ export async function polishVietnameseTranscriptWithAi(
 ): Promise<{ text: string; applied: boolean; reason?: string }> {
   const input = (raw || '').trim();
   if (!input || input.length < 20) return { text: input, applied: false, reason: 'too_short' };
-  const apiKey = opts?.apiKey?.trim() || process.env.OPENAI_API_KEY?.trim();
+  const resolved = resolveAiTextEndpoint(process.env);
+  const explicitKey = opts?.apiKey?.trim();
+  const apiKey = explicitKey || resolved?.apiKey;
   if (!apiKey) return { text: input, applied: false, reason: 'no_api_key' };
 
-  const baseUrl = (
-    opts?.baseUrl ||
-    process.env.OPENAI_BASE_URL ||
-    'https://api.openai.com/v1'
-  ).replace(/\/$/, '');
-  const model =
+  const baseUrl = normalizeAiBaseUrl(
+    opts?.baseUrl,
+    explicitKey ? 'https://api.openai.com/v1' : resolved!.baseUrl,
+  );
+  const fallbackModel =
     opts?.model?.trim() ||
     process.env.OPENAI_TRANSCRIPT_POLISH_MODEL?.trim() ||
-    process.env.OPENAI_MODEL?.trim() ||
-    'gpt-4o-mini';
+    (resolved ? resolved.defaultModel : 'gpt-4o-mini');
+  const model = resolved && !explicitKey ? resolveAiTextModel(resolved, fallbackModel) : fallbackModel;
 
   try {
     const controller = new AbortController();

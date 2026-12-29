@@ -1,0 +1,6 @@
+# Local8080; scoped Studio API and Web, no migrations.
+services:
+  api:
+    image: aibeego-api:content-ads-landing-route-20261229-local
+  web:
+    image: aibeego-web:content-ads-landing-route-20261229-local

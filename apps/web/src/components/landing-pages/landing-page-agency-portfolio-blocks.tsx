@@ -1,5 +1,5 @@
 'use client';
-import { LandingPageFixedHeader } from './landing-page-fixed-header';
+import { LandingPageFixedHeader, shouldDisableFixedHeader } from './landing-page-fixed-header';
 import { LandingPagePriceComparison } from './landing-page-price-comparison';
 
 import './landing-page-header-logo.css';
@@ -279,7 +279,7 @@ export function AgencyPortfolioBlock({
       return (
         <LandingPageFixedHeader
           blockId={block.id}
-          disabled={Boolean(canvas)}
+          disabled={Boolean(canvas) || shouldDisableFixedHeader(block, spec.blocks)}
           background={block.background}
         >
           <header
@@ -497,75 +497,104 @@ export function AgencyPortfolioBlock({
         </div>,
       );
     }
-    case 'Pricing':
+    case 'Pricing': {
+      const visiblePlans = block.plans.filter(
+        (plan) => !spec.meta?.elementHidden?.[`${block.id}::item:${plan.id}`],
+      );
       return section(
         'pricing',
         <div className="container">
           {head('CÁCH HỢP TÁC', true)}
-          <div
-            className="pricing-grid"
-            data-lp-free-surface="1"
-            style={
-              block.plans.filter(
-                (plan) => !spec.meta?.elementHidden?.[`${block.id}::item:${plan.id}`],
-              ).length === 1
-                ? { gridTemplateColumns: 'minmax(0, 1fr)', maxWidth: '36rem', marginInline: 'auto' }
-                : undefined
-            }
-          >
-            {block.plans.map((p, i) => (
-              <ItemReorderChrome
-                blockId={block.id}
-                index={i}
-                itemId={p.id}
-                handlers={canvas}
-                key={p.id}
-              >
-                <ElementChrome
+          {visiblePlans.length === 0 && !canvas ? (
+            <div
+              data-lp-pricing-consult-callout="1"
+              style={{
+                maxWidth: '40rem',
+                marginInline: 'auto',
+                marginTop: '1.5rem',
+                padding: '1.75rem 1.5rem',
+                borderRadius: '1rem',
+                background: 'var(--lp-surface, #fff)',
+                border: '1px solid rgba(24, 69, 60, 0.16)',
+                textAlign: 'center',
+              }}
+            >
+              <p style={{ margin: '0 0 1.15rem', lineHeight: 1.65, opacity: 0.85 }}>
+                Bạn muốn tìm hiểu chi phí? Gửi câu hỏi về hạng mục bao gồm và điều kiện áp dụng.
+              </p>
+              <a href="#lead-form" className="btn-primary">
+                Nhận báo giá chi tiết theo nhu cầu →
+              </a>
+            </div>
+          ) : (
+            <div
+              className="pricing-grid"
+              data-lp-free-surface="1"
+              style={
+                visiblePlans.length === 1
+                  ? {
+                      gridTemplateColumns: 'minmax(0, 1fr)',
+                      maxWidth: '36rem',
+                      marginInline: 'auto',
+                    }
+                  : undefined
+              }
+            >
+              {block.plans.map((p, i) => (
+                <ItemReorderChrome
                   blockId={block.id}
-                  element={`item:${p.id}`}
-                  kind="box"
+                  index={i}
+                  itemId={p.id}
                   handlers={canvas}
-                  blockStyle={block.style as Record<string, unknown>}
+                  key={p.id}
                 >
-                  <article
-                    className={'price-card' + (p.highlighted ? ' dark' : '')}
-                    {...itemProps(p.id)}
-                    {...itemBoxHideAttrs(block, p.id)}
+                  <ElementChrome
+                    blockId={block.id}
+                    element={`item:${p.id}`}
+                    kind="box"
+                    handlers={canvas}
+                    blockStyle={block.style as Record<string, unknown>}
                   >
-                    <span className="overline">{p.period}</span>
-                    {text(`planName:${p.id}`, p.name, 'h3')}
-                    <LandingPagePriceComparison originalPrice={p.originalPrice} price={p.price} />
-                    {text(`planPrice:${p.id}`, p.price, 'p', 'price-intro')}
-                    <ul>
-                      {p.features.filter(Boolean).map((f, n) => (
-                        <li key={n}>
-                          <Icon name="check" />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {link(
-                      p.ctaLabel || 'Trao đổi',
-                      p.ctaUrl || '#lead-form',
-                      p.highlighted ? 'btn-primary' : 'btn-outline',
-                      `planCta:${p.id}`,
-                      () => {
-                        const form = document.querySelector(
-                          `[data-lp-block-id="${targetFor('LeadForm')}"] form`,
-                        );
-                        form?.dispatchEvent(
-                          new CustomEvent('agency-plan', { detail: p.name, bubbles: true }),
-                        );
-                      },
-                    )}
-                  </article>
-                </ElementChrome>
-              </ItemReorderChrome>
-            ))}
-          </div>
+                    <article
+                      className={'price-card' + (p.highlighted ? ' dark' : '')}
+                      {...itemProps(p.id)}
+                      {...itemBoxHideAttrs(block, p.id)}
+                    >
+                      <span className="overline">{p.period}</span>
+                      {text(`planName:${p.id}`, p.name, 'h3')}
+                      <LandingPagePriceComparison originalPrice={p.originalPrice} price={p.price} />
+                      {text(`planPrice:${p.id}`, p.price, 'p', 'price-intro')}
+                      <ul>
+                        {p.features.filter(Boolean).map((f, n) => (
+                          <li key={n}>
+                            <Icon name="check" />
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {link(
+                        p.ctaLabel || 'Trao đổi',
+                        p.ctaUrl || '#lead-form',
+                        p.highlighted ? 'btn-primary' : 'btn-outline',
+                        `planCta:${p.id}`,
+                        () => {
+                          const form = document.querySelector(
+                            `[data-lp-block-id="${targetFor('LeadForm')}"] form`,
+                          );
+                          form?.dispatchEvent(
+                            new CustomEvent('agency-plan', { detail: p.name, bubbles: true }),
+                          );
+                        },
+                      )}
+                    </article>
+                  </ElementChrome>
+                </ItemReorderChrome>
+              ))}
+            </div>
+          )}
         </div>,
       );
+    }
     case 'FAQ':
       return section(
         'faq',

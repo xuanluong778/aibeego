@@ -1,0 +1,3 @@
+const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');
+const suites=process.argv.slice(2);const log=path.resolve(__dirname,'../../../tmp/lp-ai-finalize-20261226/regression.log');
+for(const suite of suites){console.log('RUN '+suite);const r=spawnSync(process.execPath,[path.resolve(__dirname,'../run.cjs'),suite],{env:{...process.env,TEST_LAB_PORT:'4402'},encoding:'utf8',windowsHide:true,timeout:360000,maxBuffer:8e6});fs.appendFileSync(log,JSON.stringify({suite,status:r.status,stdout:r.stdout,stderr:r.stderr})+'\n');process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');if(r.status!==0){process.exitCode=1;break}}

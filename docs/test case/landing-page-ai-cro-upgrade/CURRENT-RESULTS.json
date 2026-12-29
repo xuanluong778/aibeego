@@ -1,0 +1,314 @@
+{
+  "status": "PASS",
+  "updatedAt": "2026-12-27T07:40:34.348Z",
+  "testLab": "http://127.0.0.1:4404",
+  "acceptedCases": 73,
+  "expectedCases": 73,
+  "newCases": 26,
+  "regressionCases": 47,
+  "typecheckTargets": 16,
+  "suites": [
+    {
+      "suite": "lp-ai-cro-form",
+      "id": "8401b6ef9cd7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "passed": 3,
+      "assertions": 5,
+      "startedAt": "2026-12-27T07:17:13.737Z",
+      "afterResume": true,
+      "caseIds": [
+        "CRO-FORM01",
+        "CRO-FORM02",
+        "CRO-FORM03"
+      ]
+    },
+    {
+      "suite": "lp-ai-cro-cta",
+      "id": "0a71982b6dba",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "passed": 3,
+      "assertions": 8,
+      "startedAt": "2026-12-27T07:17:47.836Z",
+      "afterResume": true,
+      "caseIds": [
+        "CRO-CTA01",
+        "CRO-CTA02",
+        "CRO-CTA03"
+      ]
+    },
+    {
+      "suite": "lp-ai-cro-countdown",
+      "id": "99174678424e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "passed": 3,
+      "assertions": 9,
+      "startedAt": "2026-12-27T07:18:21.896Z",
+      "afterResume": true,
+      "caseIds": [
+        "CRO-DATE01",
+        "CRO-DATE02",
+        "CRO-DATE03"
+      ]
+    },
+    {
+      "suite": "lp-ai-cro-countdown-ui",
+      "id": "fb7600954e87",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "passed": 3,
+      "assertions": 5,
+      "startedAt": "2026-12-27T07:38:14.557Z",
+      "afterResume": true,
+      "caseIds": [
+        "CRO-DATE-UI01",
+        "CRO-DATE-UI02",
+        "CRO-DATE-UI03"
+      ]
+    },
+    {
+      "suite": "lp-ai-cro-outline",
+      "id": "3610a8bf7cbf",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "passed": 3,
+      "assertions": 5,
+      "startedAt": "2026-12-27T07:19:51.754Z",
+      "afterResume": true,
+      "caseIds": [
+        "CRO-OUT01",
+        "CRO-OUT02",
+        "CRO-OUT03"
+      ]
+    },
+    {
+      "suite": "lp-ai-cro-media",
+      "id": "e2a0f2878f44",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "passed": 3,
+      "assertions": 6,
+      "startedAt": "2026-12-27T07:20:24.629Z",
+      "afterResume": true,
+      "caseIds": [
+        "CRO-MEDIA01",
+        "CRO-MEDIA02",
+        "CRO-MEDIA03"
+      ]
+    },
+    {
+      "suite": "lp-ai-cro-facts",
+      "id": "6d9c96dce136",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "passed": 3,
+      "assertions": 8,
+      "startedAt": "2026-12-27T07:20:58.699Z",
+      "afterResume": true,
+      "caseIds": [
+        "CRO-FACT01",
+        "CRO-FACT02",
+        "CRO-FACT03"
+      ]
+    },
+    {
+      "suite": "lp-ai-cro-facts-ui",
+      "id": "dab3b2e5a7f3",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "passed": 3,
+      "assertions": 8,
+      "startedAt": "2026-12-27T07:39:10.367Z",
+      "afterResume": true,
+      "caseIds": [
+        "CRO-FACT-UI01",
+        "CRO-FACT-UI02",
+        "CRO-FACT-UI03"
+      ]
+    },
+    {
+      "suite": "lp-ai-cro-builder-ui",
+      "id": "a954ca561874",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 1,
+      "passed": 1,
+      "assertions": 8,
+      "startedAt": "2026-12-27T07:32:25.734Z",
+      "afterResume": true,
+      "caseIds": [
+        "CRO-BUILDER01"
+      ]
+    },
+    {
+      "suite": "lp-ai-cro-typecheck",
+      "id": "88d66666ebdc",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 1,
+      "passed": 1,
+      "assertions": 1,
+      "startedAt": "2026-12-27T07:13:38.798Z",
+      "afterResume": true,
+      "caseIds": [
+        "P0-TYPE"
+      ]
+    },
+    {
+      "suite": "lp-ai-finalize-p0",
+      "id": "5efbbf2894cc",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 6,
+      "passed": 6,
+      "assertions": 18,
+      "startedAt": "2026-12-27T07:33:39.689Z",
+      "afterResume": true,
+      "caseIds": [
+        "DATE01",
+        "DATE02",
+        "DATE03",
+        "CRO01",
+        "CRO02",
+        "CRO03"
+      ]
+    },
+    {
+      "suite": "lp-ai-finalize-outline",
+      "id": "b5c6e044c8fd",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 4,
+      "passed": 4,
+      "assertions": 8,
+      "startedAt": "2026-12-27T07:34:13.754Z",
+      "afterResume": true,
+      "caseIds": [
+        "OUT01",
+        "OUT02",
+        "OUT03",
+        "OUT04"
+      ]
+    },
+    {
+      "suite": "lp-ai-p001-logic",
+      "id": "200f4e04463b",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 4,
+      "passed": 4,
+      "assertions": 4,
+      "startedAt": "2026-12-27T07:34:47.804Z",
+      "afterResume": true,
+      "caseIds": [
+        "P001-L01",
+        "P001-L02",
+        "P001-L03",
+        "P001-L04"
+      ]
+    },
+    {
+      "suite": "lp-ai-p002-logic",
+      "id": "bbcbb595e5e7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 5,
+      "passed": 5,
+      "assertions": 5,
+      "startedAt": "2026-12-27T07:35:12.187Z",
+      "afterResume": true,
+      "caseIds": [
+        "P002-L01",
+        "P002-L02",
+        "P002-L03",
+        "P002-L04",
+        "P002-L05"
+      ]
+    },
+    {
+      "suite": "lp-ai-evidence-logic",
+      "id": "94684688ccc1",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 7,
+      "passed": 7,
+      "assertions": 9,
+      "startedAt": "2026-12-27T07:35:35.393Z",
+      "afterResume": true,
+      "caseIds": [
+        "EVD-01",
+        "EVD-02",
+        "EVD-03",
+        "EVD-04",
+        "EVD-05",
+        "EVD-06",
+        "EVD-07"
+      ]
+    },
+    {
+      "suite": "lp-ai-existing-api",
+      "id": "23684748d1a4",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 4,
+      "passed": 4,
+      "assertions": 4,
+      "startedAt": "2026-12-27T07:36:04.647Z",
+      "afterResume": true,
+      "caseIds": [
+        "LP-AI-UP01",
+        "LP-AI-UP02",
+        "LP-AI-UP03",
+        "LP-AI-UP04"
+      ]
+    },
+    {
+      "suite": "lp-ai-sidebar-complete-ui",
+      "id": "b62cdc244b2e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 17,
+      "passed": 17,
+      "assertions": 51,
+      "startedAt": "2026-12-27T07:36:37.503Z",
+      "afterResume": true,
+      "caseIds": [
+        "SB-01",
+        "SB-02",
+        "SB-03",
+        "SB-03-B",
+        "SB-03-C",
+        "SB-04-U",
+        "SB-06-U",
+        "SB-07-U",
+        "SB-08",
+        "SB-09",
+        "SB-08-M",
+        "SB-10",
+        "SB-11",
+        "SB-12",
+        "SB-13",
+        "SB-14",
+        "SB-15"
+      ]
+    }
+  ],
+  "scopeVerification": "PASS",
+  "websiteLocal8080Updated": false,
+  "limitations": [
+    "Source and isolated fixtures; not paid LLM or live Meta/OAuth.",
+    "73 case/groups is not all 618/688 Builder design cases.",
+    "No production build/deploy/push or original landing page write.",
+    "One non-target sharp dependency diagnostic remains in the older build image; not a full monorepo typecheck PASS."
+  ]
+}

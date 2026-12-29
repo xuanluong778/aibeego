@@ -45,8 +45,17 @@ export function BrandLogo({
   );
 
   if (href === null) return inner;
+  const targetHref = href || '/';
+  if (targetHref === '/') {
+    return (
+      /* eslint-disable-next-line @next/next/no-html-link-for-pages -- DEV tách riêng container spa_home tại "/" với buildId khác */
+      <a href="/" className="inline-flex items-center gap-2 no-underline">
+        {inner}
+      </a>
+    );
+  }
   return (
-    <Link href={href || '/'} className="inline-flex items-center gap-2 no-underline">
+    <Link href={targetHref} className="inline-flex items-center gap-2 no-underline">
       {inner}
     </Link>
   );

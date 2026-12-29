@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Shield, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { BrandLogo } from '@/components/brand/brand-logo';
 import { LEGAL_ENTITY } from '@/config/legal';
 import { LegalCompanyCard } from '@/components/shared/legal-company-card';
 import { LegalFooter } from '@/components/shared/legal-footer';
+import { PublicPolicyHeader } from '@/components/shared/public-policy-header';
 
 const SITE_URL = LEGAL_ENTITY.siteUrl;
 const CONTACT_EMAIL = LEGAL_ENTITY.email;
@@ -13,7 +12,7 @@ const CONTACT_EMAIL = LEGAL_ENTITY.email;
 export const metadata: Metadata = {
   title: 'Chính sách bảo mật | Ai Bee Go',
   description:
-    'Chính sách bảo mật thông tin khách hàng và dữ liệu liên kết trên hệ thống Ai Bee Go - Vận hành bởi CÔNG TY TNHH THẾ GIỚI DIGI. Cam kết an toàn và minh bạch dữ liệu.',
+    'Chính sách bảo mật thông tin cá nhân khách hàng và dữ liệu liên kết trên hệ thống Ai Bee Go - Vận hành bởi CÔNG TY TNHH THẾ GIỚI DIGI. Cam kết an toàn và minh bạch dữ liệu.',
   alternates: {
     canonical: `${SITE_URL}/privacy`,
   },
@@ -34,79 +33,82 @@ export const metadata: Metadata = {
 };
 
 const sections = [
-  { id: '1-thu-thap-du-lieu', title: '1. Dữ liệu chúng tôi thu thập' },
-  { id: '2-su-dung-thong-tin', title: '2. Cách thức sử dụng thông tin' },
-  { id: '3-bao-mat-ma-hoa', title: '3. Bảo mật & Mã hóa dữ liệu' },
+  { id: '1-thu-thap-du-lieu', title: '1. Đơn vị thu thập & Dữ liệu thu thập' },
+  { id: '2-su-dung-thong-tin', title: '2. Mục đích & Phạm vi sử dụng' },
+  { id: '3-bao-mat-ma-hoa', title: '3. Bảo mật, Mã hóa & Thời gian lưu trữ' },
   { id: '4-tich-hop-ben-thu-ba', title: '4. Tích hợp bên thứ ba' },
-  { id: '5-chia-se-du-lieu', title: '5. Chia sẻ dữ liệu' },
+  { id: '5-chia-se-du-lieu', title: '5. Phạm vi chia sẻ dữ liệu' },
   { id: '6-chinh-sach-cookie', title: '6. Chính sách Cookie' },
-  { id: '7-quyen-nguoi-dung', title: '7. Quyền của người dùng' },
-  { id: '8-yeu-cau-xoa-du-lieu', title: '8. Yêu cầu xóa dữ liệu' },
+  { id: '7-quyen-nguoi-dung', title: '7. Quyền của chủ thể dữ liệu' },
+  { id: '8-yeu-cau-xoa-du-lieu', title: '8. Yêu cầu xóa dữ liệu & Khiếu nại' },
   { id: '9-thay-doi-chinh-sach', title: '9. Thay đổi chính sách' },
-  { id: '10-thong-tin-lien-he', title: '10. Thông tin liên hệ' },
+  { id: '10-thong-tin-lien-he', title: '10. Đơn vị quản lý & Liên hệ' },
 ];
 
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background text-foreground scroll-smooth">
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-background/80 backdrop-blur-md">
-        <div className="container mx-auto flex items-center justify-between py-4 px-4 sm:px-6">
-          <BrandLogo size={32} wordmark="Ai Bee Go" wordmarkClassName="text-xl" />
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="text-sm font-medium text-muted-foreground hover:text-white transition-colors"
-            >
-              Trang chủ
-            </Link>
-            <Button
-              variant="outline"
-              className="border-white/20 bg-transparent text-white hover:bg-white/10"
-              asChild
-            >
-              <Link href="/login">Đăng nhập</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <PublicPolicyHeader />
 
       {/* Main Hero Section */}
-      <div className="border-b border-white/5 bg-gradient-to-b from-[#1A6B52]/30 to-transparent py-12 md:py-16">
+      <div className="border-b border-white/5 bg-gradient-to-b from-[#1A6B52]/30 to-transparent py-10 md:py-16">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#F97316] mb-3">
             <Shield className="h-4 w-4" />
-            An toàn dữ liệu
+            Bảo vệ thông tin cá nhân người tiêu dùng
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">
             Chính sách bảo mật
           </h1>
-          <p className="mt-4 text-base text-muted-foreground max-w-2xl">
-            Sự riêng tư và an toàn dữ liệu của bạn là trách nhiệm hàng đầu của chúng tôi. Hãy đọc kỹ
-            Chính sách bảo mật này để biết cách chúng tôi thu thập, sử dụng và bảo mật thông tin của
-            bạn.
+          <p className="mt-4 text-base text-muted-foreground max-w-3xl">
+            Chính sách bảo vệ thông tin cá nhân này công bố minh bạch mục đích thu thập, phạm vi sử
+            dụng, thời gian lưu trữ, biện pháp bảo vệ và quyền của khách hàng trên nền tảng{' '}
+            <strong className="text-white">{LEGAL_ENTITY.ecommerceDomain}</strong> (sản phẩm{' '}
+            <strong className="text-white">{LEGAL_ENTITY.brandName}</strong>) theo Luật Thương mại
+            điện tử số 122/2025/QH15, Nghị định số 248/2026/NĐ-CP và pháp luật bảo vệ dữ liệu cá
+            nhân.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
             <span>
-              Đơn vị vận hành: <strong>{LEGAL_ENTITY.companyName}</strong>
+              Đơn vị kiểm soát dữ liệu:{' '}
+              <strong className="text-white">{LEGAL_ENTITY.companyName}</strong>
             </span>
             <span className="hidden sm:inline">•</span>
             <span>
-              MST: <strong>{LEGAL_ENTITY.taxId}</strong>
+              MSDN / MST: <strong className="text-white">{LEGAL_ENTITY.taxId}</strong>
             </span>
             <span className="hidden sm:inline">•</span>
             <span>
-              Cập nhật gần nhất: <strong>{LEGAL_ENTITY.updatedDateLabel}</strong>
+              Cập nhật gần nhất:{' '}
+              <strong className="text-white">{LEGAL_ENTITY.updatedDateLabel}</strong>
             </span>
           </div>
         </div>
       </div>
 
       {/* Content Section */}
-      <div className="container mx-auto px-4 py-12 sm:px-6">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-4">
+      <div className="container mx-auto px-4 py-10 sm:px-6 md:py-12">
+        <details className="mb-8 rounded-lg border border-white/10 bg-card p-4 lg:hidden">
+          <summary className="cursor-pointer text-sm font-bold uppercase tracking-wider text-white">
+            Mục lục điều hướng ({sections.length} mục)
+          </summary>
+          <nav className="mt-3 space-y-1">
+            {sections.map((sec) => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-white/5 hover:text-white"
+              >
+                <span>{sec.title}</span>
+                <ChevronRight className="h-3 w-3 shrink-0 text-[#F97316]" />
+              </a>
+            ))}
+          </nav>
+        </details>
+
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-4 lg:gap-12">
           {/* Sidebar - Sticky Table of Contents */}
-          <aside className="lg:col-span-1 lg:sticky lg:top-24 lg:h-[fit-content] max-h-[80vh] overflow-y-auto pr-2 scrollbar-thin">
+          <aside className="hidden lg:block lg:col-span-1 lg:sticky lg:top-24 lg:h-[fit-content] max-h-[80vh] overflow-y-auto pr-2 scrollbar-thin">
             <h2 className="text-sm font-bold uppercase tracking-wider text-white mb-4">
               Mục lục điều hướng
             </h2>
@@ -125,20 +127,24 @@ export default function PrivacyPage() {
           </aside>
 
           {/* Document Content */}
-          <main className="lg:col-span-3 space-y-12 text-sm leading-relaxed text-white/90">
+          <main className="lg:col-span-3 space-y-12 text-sm leading-relaxed text-white/90 min-w-0">
             {/* Section 1 */}
             <section id="1-thu-thap-du-lieu" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                1. Dữ liệu chúng tôi thu thập
+                1. Đơn vị thu thập và các nhóm dữ liệu chúng tôi thu thập
               </h2>
               <p>
-                Để cung cấp dịch vụ quản lý và tự động hóa marketing tốt nhất, Ai Bee Go thu thập
-                các loại dữ liệu sau đây:
+                Đơn vị trực tiếp thu thập và quản lý dữ liệu là{' '}
+                <strong>{LEGAL_ENTITY.companyName}</strong> (MST:{' '}
+                <strong>{LEGAL_ENTITY.taxId}</strong>, trụ sở tại{' '}
+                <strong>{LEGAL_ENTITY.address}</strong>). Để cung cấp dịch vụ quản lý và tự động hóa
+                marketing trực tuyến, hệ thống thu thập các nhóm dữ liệu sau:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <strong>Thông tin đăng ký tài khoản:</strong> Họ và tên, địa chỉ email, số điện
-                  thoại, mật khẩu đăng nhập và thông tin về doanh nghiệp/tổ chức của bạn.
+                  <strong>Thông tin đăng ký tài khoản &amp; giao dịch:</strong> Họ và tên, địa chỉ
+                  email, số điện thoại (nếu cung cấp), mật khẩu đã băm bảo mật, tên doanh nghiệp/tổ
+                  chức, thông tin xuất hóa đơn điện tử và lịch sử đơn hàng thanh toán gói cước.
                 </li>
                 <li>
                   <strong>Mã thông báo kết nối (Tokens):</strong> Mã truy cập API (Access Tokens)
@@ -155,15 +161,14 @@ export default function PrivacyPage() {
                   không dùng để tìm hoặc gắn Page bạn không quản trị.
                 </li>
                 <li>
-                  <strong>Thông tin khách hàng & Lead:</strong> Dữ liệu về thông tin liên hệ của
-                  khách hàng, lịch hẹn, trạng thái chăm sóc (CRM) do người dùng tải lên hoặc đồng bộ
-                  tự động từ các chiến dịch quảng cáo nhằm quản lý trong phạm vi Tổ chức
-                  (Organization) của bạn.
+                  <strong>Thông tin khách hàng &amp; Lead nghiệp vụ:</strong> Dữ liệu liên hệ khách
+                  hàng, lịch hẹn, trạng thái chăm sóc (CRM) do Tổ chức của bạn tải lên hoặc đồng bộ
+                  từ kênh tiếp thị thuộc quyền quản trị của Tổ chức bạn.
                 </li>
                 <li>
-                  <strong>Dữ liệu thiết bị & Sử dụng:</strong> Địa chỉ IP, loại trình duyệt, hệ điều
-                  hành, dấu vân tay thiết bị (device fingerprint) và nhật ký thao tác trên hệ thống
-                  để phục vụ mục đích bảo mật và tối ưu trải nghiệm.
+                  <strong>Dữ liệu thiết bị &amp; nhật ký an toàn:</strong> Địa chỉ IP, trình duyệt,
+                  hệ điều hành, dấu vân tay thiết bị (device fingerprint) và nhật ký thao tác hệ
+                  thống phục vụ bảo mật phiên đăng nhập và phòng chống gian lận.
                 </li>
               </ul>
             </section>
@@ -171,10 +176,11 @@ export default function PrivacyPage() {
             {/* Section 2 */}
             <section id="2-su-dung-thong-tin" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                2. Cách thức sử dụng thông tin thu thập
+                2. Mục đích và phạm vi sử dụng thông tin
               </h2>
               <p>
-                Dữ liệu thu thập được sử dụng duy nhất cho các mục đích vận hành dịch vụ, bao gồm:
+                Thông tin thu thập chỉ được sử dụng trong phạm vi nội bộ hệ thống nhằm thực hiện hợp
+                đồng cung ứng dịch vụ phần mềm cho chính khách hàng, cụ thể:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
@@ -182,21 +188,21 @@ export default function PrivacyPage() {
                   chức (Organization).
                 </li>
                 <li>
+                  Đối soát đơn hàng thanh toán VietQR/SePay, kích hoạt gói dịch vụ/AI Credit, gửi
+                  email xác nhận giao dịch, xuất hóa đơn điện tử và hỗ trợ giải quyết khiếu nại.
+                </li>
+                <li>
                   Vận hành công cụ Content AI để sinh nội dung tiếp thị cá nhân hóa theo thông tin
                   doanh nghiệp và khách hàng của bạn.
                 </li>
                 <li>
-                  Thực hiện đăng bài viết tự động lên Facebook Fanpage hoặc gửi tin nhắn hàng loạt
-                  theo lịch hẹn và kịch bản tự động hóa (qua Messenger, Zalo OA, ZBS) theo đúng yêu
-                  cầu từ bạn.
+                  Thực hiện đăng bài viết tự động lên Facebook Fanpage hoặc gửi tin nhắn chăm sóc
+                  theo lịch hẹn và kịch bản tự động hóa (qua Messenger, Zalo OA, ZBS, Email) theo
+                  đúng cấu hình của bạn.
                 </li>
                 <li>
-                  Gửi thông báo về biến động số dư tài khoản, giao dịch thanh toán và thông tin bảo
-                  trì hệ thống.
-                </li>
-                <li>
-                  Phát hiện, ngăn chặn các hành vi gian lận tài khoản, lạm dụng chương trình dùng
-                  thử (Trial abuse) hoặc các cuộc tấn công kỹ thuật phá hoại hệ thống.
+                  Phát hiện, ngăn chặn hành vi truy cập trái phép, lạm dụng chương trình dùng thử
+                  (Trial abuse) hoặc tấn công kỹ thuật phá hoại hệ thống.
                 </li>
               </ul>
             </section>
@@ -204,27 +210,47 @@ export default function PrivacyPage() {
             {/* Section 3 */}
             <section id="3-bao-mat-ma-hoa" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                3. Bảo mật và mã hóa dữ liệu nhạy cảm
+                3. Biện pháp bảo mật, mã hóa và thời gian lưu trữ dữ liệu
               </h2>
               <p>
-                Chúng tôi áp dụng các tiêu chuẩn an ninh thông tin nghiêm ngặt để bảo vệ dữ liệu của
-                bạn trước các nguy cơ truy cập trái phép, sửa đổi hoặc tiêu hủy trái phép:
+                Chúng tôi áp dụng các biện pháp kỹ thuật và quản trị nghiêm ngặt để bảo vệ dữ liệu
+                khỏi truy cập, sửa đổi hoặc tiêu hủy trái phép:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <strong>Mã hóa lưu trữ:</strong> Toàn bộ các mã thông báo kết nối API nhạy cảm của
-                  bên thứ ba (Meta Access Tokens, Zalo Tokens) được mã hóa bằng thuật toán đối xứng
-                  mạnh <strong>AES-256-GCM</strong> trước khi lưu vào cơ sở dữ liệu. Khóa mật mã
-                  được lưu trữ độc lập và bảo mật nghiêm ngặt.
+                  <strong>Mã hóa lưu trữ:</strong> Toàn bộ mã thông báo kết nối API nhạy cảm của bên
+                  thứ ba (Meta Access Tokens, Zalo Tokens) được mã hóa đối xứng{' '}
+                  <strong>AES-256-GCM</strong> trước khi lưu vào cơ sở dữ liệu; mật khẩu tài khoản
+                  được băm một chiều (bcrypt).
                 </li>
                 <li>
-                  <strong>Mã hóa truyền tải:</strong> Mọi thông tin truyền đi giữa trình duyệt của
-                  bạn và hệ thống đều được bắt buộc mã hóa qua giao thức an toàn HTTPS (SSL/TLS).
+                  <strong>Mã hóa truyền tải:</strong> Mọi dữ liệu trao đổi giữa trình duyệt và máy
+                  chủ bắt buộc truyền qua giao thức an toàn HTTPS (SSL/TLS).
                 </li>
                 <li>
-                  <strong>Cô lập dữ liệu:</strong> Toàn bộ cơ sở dữ liệu nghiệp vụ đều được gắn nhãn
-                  mã tổ chức (Organization ID) để cách ly hoàn toàn dữ liệu giữa các doanh nghiệp sử
-                  dụng chung hệ thống.
+                  <strong>Cô lập dữ liệu đa thuê bao:</strong> Toàn bộ bản ghi nghiệp vụ gắn mã Tổ
+                  chức (Organization ID) để cách ly dữ liệu giữa các doanh nghiệp trên hệ thống.
+                </li>
+                <li>
+                  <strong>Thời gian lưu trữ dữ liệu:</strong>
+                  <ul className="list-circle pl-5 mt-1.5 space-y-1 text-white/85">
+                    <li>
+                      <em>Dữ liệu tài khoản &amp; không gian làm việc:</em> Lưu trữ trong suốt thời
+                      gian tài khoản Tổ chức đang hoạt động để duy trì dịch vụ và cho phép khách
+                      hàng tra cứu, gia hạn lại sau khi hết kỳ gói, cho đến khi khách hàng gửi yêu
+                      cầu xóa tài khoản hợp lệ.
+                    </li>
+                    <li>
+                      <em>Dữ liệu đơn hàng &amp; chứng từ thanh toán:</em> Lưu trữ tối thiểu theo
+                      thời hạn quy định của pháp luật về thương mại điện tử, kế toán và thuế để phục
+                      vụ tra cứu giao dịch, đối soát và nghĩa vụ pháp lý.
+                    </li>
+                    <li>
+                      <em>Dữ liệu liên kết kênh bên thứ ba:</em> Lưu trữ trong thời gian kênh còn
+                      được kết nối và xóa/vô hiệu hóa ngay khi khách hàng ngắt kết nối hoặc gửi yêu
+                      cầu xóa (xử lý tối đa trong 72 giờ làm việc đối với yêu cầu thủ công).
+                    </li>
+                  </ul>
                 </li>
               </ul>
             </section>
@@ -267,12 +293,11 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>
-                    Nhà cung cấp mô hình AI &amp; Hạ tầng Cloud (bao gồm xử lý xuyên biên giới):
+                    Nhà cung cấp mô hình AI, Hạ tầng Cloud &amp; Đối soát thanh toán (SePay/VietQR):
                   </strong>{' '}
-                  Khi bạn chủ động kích hoạt tính năng tạo nội dung AI, phân tích nhu cầu hoặc lưu
-                  trữ trên máy chủ đám mây, dữ liệu văn bản cần thiết (sau khi đã qua bước che/ẩn
-                  thông tin nhận dạng cá nhân cơ bản ở phân tích nhu cầu) có thể được truyền tải an
-                  toàn qua HTTPS tới đối tác xử lý AI/Cloud theo phạm vi thực thi công việc của bạn.
+                  Khi bạn kích hoạt tính năng tạo nội dung AI hoặc thực hiện thanh toán đơn hàng qua
+                  mã VietQR, dữ liệu cần thiết để thực thi yêu cầu được truyền tải an toàn qua HTTPS
+                  tới đối tác xử lý kỹ thuật tương ứng theo đúng phạm vi công việc của bạn.
                 </li>
               </ul>
               <p>
@@ -285,7 +310,7 @@ export default function PrivacyPage() {
             {/* Section 5 */}
             <section id="5-chia-se-du-lieu" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                5. Nguyên tắc chia sẻ dữ liệu
+                5. Những người hoặc tổ chức có thể được tiếp cận thông tin
               </h2>
               <p>
                 Chúng tôi cam kết <strong>không bán, cho thuê hoặc chia sẻ</strong> thông tin cá
@@ -293,24 +318,25 @@ export default function PrivacyPage() {
                 nghiệp bạn cho bất kỳ bên thứ ba nào vì mục đích quảng cáo hoặc thương mại riêng của
                 họ.
               </p>
-              <p>
-                Dữ liệu chỉ được cung cấp hạn chế cho đơn vị xử lý cần thiết để vận hành dịch vụ,
-                hoặc theo yêu cầu pháp luật — cụ thể:
-              </p>
+              <p>Dữ liệu chỉ được tiếp cận giới hạn trong các trường hợp sau:</p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  Khi có yêu cầu từ chính bạn để liên kết dữ liệu với các đối tác dịch vụ bên thứ
-                  ba.
+                  Chính khách hàng và các thành viên được chủ Tổ chức phân quyền hợp lệ trong cùng
+                  không gian làm việc.
                 </li>
                 <li>
-                  Cung cấp hạn chế cho các đơn vị xử lý / đối tác hạ tầng kỹ thuật cần thiết hỗ trợ
-                  vận hành hệ thống (ví dụ: dịch vụ gửi email, máy chủ đám mây, cổng thanh toán).
-                  Các bên này chỉ xử lý dữ liệu theo chỉ định của chúng tôi và cam kết bảo mật bằng
-                  văn bản.
+                  Bộ phận kỹ thuật, hỗ trợ khách hàng và kế toán có thẩm quyền của{' '}
+                  {LEGAL_ENTITY.companyName} trong phạm vi cần thiết để vận hành hệ thống, đối soát
+                  thanh toán, xuất hóa đơn và xử lý yêu cầu hỗ trợ.
                 </li>
                 <li>
-                  Khi có yêu cầu bằng văn bản từ cơ quan nhà nước có thẩm quyền hoặc tòa án theo quy
-                  định pháp luật Việt Nam.
+                  Các đối tác hạ tầng kỹ thuật phục vụ trực tiếp cho giao dịch (máy chủ đám mây, gửi
+                  email giao dịch/OTP, cổng đối soát giao dịch ngân hàng SePay) theo thỏa thuận bảo
+                  mật dữ liệu, hoặc các kênh bên thứ ba do chính bạn chủ động kết nối.
+                </li>
+                <li>
+                  Cơ quan nhà nước có thẩm quyền hoặc Tòa án khi có yêu cầu hợp pháp bằng văn bản
+                  theo quy định của pháp luật Việt Nam.
                 </li>
               </ul>
             </section>
@@ -322,18 +348,18 @@ export default function PrivacyPage() {
               </h2>
               <p>
                 Hệ thống sử dụng cookie và các công nghệ lưu trữ tương tự (LocalStorage) để duy trì
-                trạng thái đăng nhập, ghi nhớ tùy chọn cá nhân và phục vụ hoạt động đo lường hiệu
-                suất trang web:
+                trạng thái đăng nhập, ghi nhớ tùy chọn cá nhân và phục vụ hoạt động vận hành trang
+                web:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <strong>Cookie bắt buộc:</strong> Dùng để xác thực phiên hoạt động và giữ cho tài
-                  khoản của bạn được đăng nhập an toàn trong suốt quá trình làm việc.
+                  <strong>Cookie &amp; phiên bắt buộc:</strong> Dùng để xác thực phiên hoạt động và
+                  giữ cho tài khoản của bạn được đăng nhập an toàn trong suốt quá trình làm việc.
                 </li>
                 <li>
                   <strong>Cookie giới thiệu (Affiliate Cookie):</strong> Chúng tôi lưu trữ mã giới
-                  thiệu (`msa_ref` và `msa_ref_js`) trong vòng 30 ngày để ghi nhận nguồn đăng ký tài
-                  khoản từ các Cộng tác viên liên kết (Affiliate program) của bạn.
+                  thiệu (<code>msa_ref</code> và <code>msa_ref_js</code>) trong vòng 30 ngày để ghi
+                  nhận nguồn đăng ký tài khoản từ các Cộng tác viên liên kết (Affiliate program).
                 </li>
               </ul>
               <p>
@@ -346,16 +372,24 @@ export default function PrivacyPage() {
             {/* Section 7 */}
             <section id="7-quyen-nguoi-dung" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                7. Quyền của người dùng đối với dữ liệu cá nhân
+                7. Phương thức để người dùng tiếp cận, chỉnh sửa và kiểm soát dữ liệu cá nhân
               </h2>
               <p>
-                Khách hàng của Ai Bee Go được bảo đảm đầy đủ các quyền lợi đối với thông tin cá nhân
-                của mình:
+                Theo Điều 5 Nghị định 248/2026/NĐ-CP và pháp luật bảo vệ dữ liệu cá nhân, khách hàng
+                được bảo đảm đầy đủ các quyền và công cụ trực tuyến sau:
               </p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
-                  <strong>Quyền truy cập và cập nhật:</strong> Xem và sửa đổi thông tin cá nhân của
-                  bạn trực tiếp trong phần Cài đặt tài khoản.
+                  <strong>Quyền truy cập, kiểm tra và cập nhật:</strong> Đăng nhập vào mục{' '}
+                  <Link href="/settings" className="text-[#F97316] hover:underline">
+                    Cài đặt tài khoản
+                  </Link>{' '}
+                  để tự xem, kiểm tra thông tin tài khoản, tổ chức, mật khẩu và quản lý các thiết bị
+                  đang đăng nhập, hoặc gửi yêu cầu tới email{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#F97316] hover:underline">
+                    {CONTACT_EMAIL}
+                  </a>{' '}
+                  để được hỗ trợ cập nhật.
                 </li>
                 <li>
                   <strong>Quyền thu hồi liên kết:</strong> Ngắt kết nối Fanpage tại{' '}
@@ -368,11 +402,12 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Quyền xuất dữ liệu:</strong> Xuất báo cáo dữ liệu khách hàng hoặc lịch sử
-                  chiến dịch dưới dạng file Excel/CSV.
+                  chiến dịch trong phạm vi Tổ chức dưới dạng file Excel/CSV.
                 </li>
                 <li>
-                  <strong>Quyền yêu cầu xóa:</strong> Yêu cầu chúng tôi xóa hoàn toàn tài khoản và
-                  toàn bộ thông tin cá nhân lưu trữ trên hệ thống.
+                  <strong>Quyền yêu cầu hạn chế xử lý hoặc xóa dữ liệu:</strong> Yêu cầu xóa liên
+                  kết kênh hoặc đóng tài khoản, xóa thông tin cá nhân lưu trữ trên hệ thống (trừ
+                  phần chứng từ kế toán/giao dịch bắt buộc lưu theo luật định).
                 </li>
               </ul>
             </section>
@@ -380,12 +415,12 @@ export default function PrivacyPage() {
             {/* Section 8 */}
             <section id="8-yeu-cau-xoa-du-lieu" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                8. Quy trình và Hướng dẫn yêu cầu xóa dữ liệu liên kết Facebook
+                8. Quy trình yêu cầu xóa dữ liệu &amp; Khiếu nại về sử dụng thông tin cá nhân
               </h2>
               <p>
-                Để tuân thủ các quy định bảo vệ dữ liệu của nhà phát triển Meta, chúng tôi cung cấp
-                quy trình xóa dữ liệu rõ ràng. Nếu bạn muốn xóa các dữ liệu liên kết Facebook
-                Fanpage/Messenger mà hệ thống đang lưu giữ tạm thời:
+                Để tuân thủ quy định bảo vệ dữ liệu cá nhân tại Việt Nam và chính sách nhà phát
+                triển Meta, chúng tôi cung cấp quy trình xóa dữ liệu và giải quyết khiếu nại rõ
+                ràng:
               </p>
               <div className="rounded-lg border border-white/10 bg-card p-5 space-y-3">
                 <p className="font-semibold text-white">Quy trình yêu cầu xóa dữ liệu:</p>
@@ -428,6 +463,27 @@ export default function PrivacyPage() {
                   hiệu hóa theo quy trình trên (SLA xóa yêu cầu thủ công: 72 giờ làm việc).
                 </p>
               </div>
+              <div className="rounded-lg border border-white/10 bg-card p-5 space-y-2">
+                <p className="font-semibold text-white">
+                  Cơ chế tiếp nhận và giải quyết khiếu nại liên quan đến dữ liệu cá nhân:
+                </p>
+                <p>
+                  Trường hợp bạn phát hiện hoặc nghi ngờ thông tin cá nhân của mình bị thu thập, sử
+                  dụng sai mục đích hoặc vượt quá phạm vi đã thông báo tại Chính sách này, vui lòng
+                  gửi phản ánh ngay qua email{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#F97316] hover:underline">
+                    {CONTACT_EMAIL}
+                  </a>{' '}
+                  hoặc hotline <strong>{LEGAL_ENTITY.phone}</strong>. Chúng tôi xác nhận tiếp nhận
+                  trong vòng <strong>24 giờ làm việc</strong>, tiến hành kiểm tra nhật ký truy cập
+                  hệ thống, ngăn chặn ngay hành vi sai phạm (nếu có) và phản hồi kết quả xử lý trong
+                  vòng <strong>3–7 ngày làm việc</strong> theo đúng{' '}
+                  <Link href="/complaint-policy" className="text-[#F97316] hover:underline">
+                    Chính sách giải quyết khiếu nại
+                  </Link>
+                  .
+                </p>
+              </div>
             </section>
 
             {/* Section 9 */}
@@ -436,26 +492,24 @@ export default function PrivacyPage() {
                 9. Thay đổi chính sách bảo mật
               </h2>
               <p>
-                Chính sách bảo mật này có thể được điều chỉnh và nâng cấp định kỳ để đảm bảo tuân
-                thủ tốt nhất các quy định mới nhất của pháp luật và sự phát triển của công nghệ bảo
-                mật.
+                Chính sách bảo mật này có thể được điều chỉnh định kỳ để tuân thủ các quy định mới
+                nhất của pháp luật Việt Nam và nâng cao tiêu chuẩn an toàn thông tin.
               </p>
               <p>
-                Mọi thay đổi sẽ được cập nhật trực tiếp trên trang này kèm theo ngày cập nhật mới
-                nhất ở đầu trang. Việc bạn tiếp tục sử dụng dịch vụ sau khi chính sách thay đổi đồng
-                nghĩa với việc bạn đã đồng ý và chấp thuận với toàn bộ nội dung sửa đổi đó.
+                Mọi thay đổi sẽ được cập nhật công khai trên trang này kèm ngày cập nhật mới nhất ở
+                đầu trang. Nếu có thay đổi về mục đích thu thập hoặc phạm vi sử dụng thông tin cá
+                nhân, chúng tôi sẽ thông báo rõ ràng trước khi áp dụng theo quy định pháp luật.
               </p>
             </section>
 
             {/* Section 10 */}
             <section id="10-thong-tin-lien-he" className="scroll-mt-24 space-y-4">
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
-                10. Thông tin liên hệ giải đáp thắc mắc
+                10. Địa chỉ đơn vị thu thập, quản lý thông tin và liên hệ hỗ trợ
               </h2>
               <p>
-                Mọi ý kiến đóng góp, thắc mắc hoặc yêu cầu hỗ trợ kỹ thuật liên quan đến bảo mật và
-                quyền riêng tư dữ liệu, vui lòng liên hệ với CÔNG TY TNHH THẾ GIỚI DIGI theo thông
-                tin chính thức sau:
+                Mọi ý kiến đóng góp, thắc mắc hoặc yêu cầu thực hiện quyền đối với dữ liệu cá nhân,
+                vui lòng liên hệ với CÔNG TY TNHH THẾ GIỚI DIGI theo thông tin chính thức sau:
               </p>
               <LegalCompanyCard />
             </section>

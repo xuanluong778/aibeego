@@ -60,6 +60,8 @@ export type PublicLandingPayload = {
   trackingConfig?: Record<string, unknown> | null;
   chatbotConfig?: LandingPageChatbotPublicConfig | null;
   cacheScope?: LandingPageCacheScope;
+  /** Per-Form receipt for the publication this visitor actually opened. */
+  formVersions?: Record<string, string>;
   /** Draft preview — no analytics write / noindex. */
   isPreview?: boolean;
 };
@@ -179,7 +181,9 @@ export function PublicLandingPageClient({
         onLeadSubmit={
           isPreview
             ? async () => {
-                setSuccess('Preview: form không gửi lead thật.');
+                setSuccess(
+                  'Đang xem thử — Preview: form không gửi lead thật (0 lead, 0 lịch hẹn được tạo).',
+                );
               }
             : async (fields, blockId) => {
                 if (leadInflight.current) return leadInflight.current;
@@ -195,6 +199,7 @@ export function PublicLandingPageClient({
                         body: JSON.stringify({
                           fields,
                           blockId,
+                          formVersion: blockId ? data.formVersions?.[blockId] : undefined,
                           website: '',
                           attribution: utm,
                           referrer: document.referrer || undefined,
