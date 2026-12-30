@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { authStorage } from '@/lib/auth-storage';
+import { clearAllWorkspaceDockData } from '@/lib/workspace-draft-dock';
 import type { AuthResponse, AuthUser } from '@/types/api';
 
 export function useCurrentUser() {
@@ -155,6 +156,7 @@ export function useLogout() {
         // ignore
       }
       authStorage.clear();
+      clearAllWorkspaceDockData();
     },
     onSuccess: () => {
       qc.clear();
@@ -165,6 +167,7 @@ export function useLogout() {
 /** Đăng xuất + chuyển /login bằng location.replace (chặn Back vào trang đã auth) */
 export function logoutAndRedirect() {
   authStorage.clear();
+  clearAllWorkspaceDockData();
   if (typeof window !== 'undefined') {
     window.location.replace('/login');
   }
@@ -176,6 +179,7 @@ export function useLogoutAll() {
     mutationFn: async () => {
       await apiClient('/auth/logout-all', { method: 'POST' });
       authStorage.clear();
+      clearAllWorkspaceDockData();
     },
     onSuccess: () => {
       qc.clear();

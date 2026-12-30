@@ -26,6 +26,10 @@ import {
   type MessageChannel,
 } from '@/types/automation-messaging';
 import type { TemplateInput } from '@/hooks/use-automation';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { clampPreviewText, readScopedDraft, writeScopedDraft } from '@/lib/workspace-draft-dock';
+
+const TEMPLATE_DIALOG_DRAFT_ID = 'automation-template-dialog';
 
 interface TemplateFormDialogProps {
   open: boolean;
@@ -42,6 +46,9 @@ export function TemplateFormDialog({
   onSubmit,
   isPending,
 }: TemplateFormDialogProps) {
+  const dock = useWorkspaceDock();
+  const scopeKey = dock?.scopeKey ?? null;
+  const [edited, setEdited] = useState(false);
   const [form, setForm] = useState<TemplateInput>({
     name: '',
     channel: 'ZALO',
@@ -50,20 +57,57 @@ export function TemplateFormDialog({
   });
 
   useEffect(() => {
-    if (open) {
-      setForm({
-        name: initial?.name ?? '',
-        channel: (initial?.channel as MessageChannel) ?? 'ZALO',
-        subject: initial?.subject ?? '',
-        body: initial?.body ?? '',
-        isActive: initial?.isActive ?? true,
-      });
+    if (!open) {
+      setEdited(false);
+      return;
     }
-  }, [open, initial]);
+    const saved = !initial
+      ? readScopedDraft<{ form?: TemplateInput; edited?: boolean }>(
+          scopeKey,
+          TEMPLATE_DIALOG_DRAFT_ID,
+        )
+      : null;
+    if (saved?.form) {
+      setForm(saved.form);
+      setEdited(Boolean(saved.edited));
+      return;
+    }
+    setEdited(false);
+    setForm({
+      name: initial?.name ?? '',
+      channel: (initial?.channel as MessageChannel) ?? 'ZALO',
+      subject: initial?.subject ?? '',
+      body: initial?.body ?? '',
+      isActive: initial?.isActive ?? true,
+    });
+  }, [open, initial, scopeKey]);
+
+  const patchForm = (updater: (prev: TemplateInput) => TemplateInput) => {
+    setEdited(true);
+    setForm((prev) => {
+      const next = updater(prev);
+      if (scopeKey && !initial) {
+        writeScopedDraft(scopeKey, TEMPLATE_DIALOG_DRAFT_ID, { form: next, edited: true });
+      }
+      return next;
+    });
+  };
 
   function insertVariable(placeholder: string) {
-    setForm((f) => ({ ...f, body: `${f.body}${placeholder}` }));
+    patchForm((f) => ({ ...f, body: `${f.body}${placeholder}` }));
   }
+
+  useWorkspaceDockTracker({
+    tabKey: 'messaging',
+    subLabel: 'Mẫu tin nhắn',
+    resumeHref: '/automation?tab=templates&compose=template',
+    previewTitle: form.name.trim() || (initial ? 'Sửa mẫu tin' : 'Tạo mẫu tin'),
+    previewSummary: clampPreviewText(form.body, 220),
+    previewFields: [{ label: 'Kênh', value: form.channel || 'ZALO' }],
+    progressLabel: 'Đang soạn mẫu tin',
+    dirty: Boolean(open && edited && (form.name.trim() || form.body.trim())),
+    suppressAutoClear: true,
+  });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -82,7 +126,7 @@ export function TemplateFormDialog({
             <Label>Tên mẫu *</Label>
             <Input
               value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              onChange={(e) => patchForm((f) => ({ ...f, name: e.target.value }))}
               required
             />
           </div>
@@ -90,7 +134,7 @@ export function TemplateFormDialog({
             <Label>Kênh *</Label>
             <Select
               value={form.channel}
-              onValueChange={(v) => setForm((f) => ({ ...f, channel: v as MessageChannel }))}
+              onValueChange={(v) => patchForm((f) => ({ ...f, channel: v as MessageChannel }))}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -109,7 +153,7 @@ export function TemplateFormDialog({
               <Label>Tiêu đề</Label>
               <Input
                 value={form.subject ?? ''}
-                onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
+                onChange={(e) => patchForm((f) => ({ ...f, subject: e.target.value }))}
               />
             </div>
           )}
@@ -135,7 +179,7 @@ export function TemplateFormDialog({
             <Textarea
               rows={5}
               value={form.body}
-              onChange={(e) => setForm((f) => ({ ...f, body: e.target.value }))}
+              onChange={(e) => patchForm((f) => ({ ...f, body: e.target.value }))}
               required
             />
           </div>
@@ -143,7 +187,7 @@ export function TemplateFormDialog({
             <input
               type="checkbox"
               checked={form.isActive ?? true}
-              onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
+              onChange={(e) => patchForm((f) => ({ ...f, isActive: e.target.checked }))}
             />
             Đang hoạt động
           </label>

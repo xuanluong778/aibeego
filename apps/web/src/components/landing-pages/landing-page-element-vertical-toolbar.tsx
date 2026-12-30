@@ -85,7 +85,7 @@ function CrossMoveIcon() {
 // NOTE: `[data-lp-canvas-context-menu]` is the trigger WRAPPER around the whole canvas — matching it
 // made every hover "ignored", so hover never produced a toolbar. Only the popup content is ignored.
 const IGNORE_HIT =
-  '[data-lp-element-vertical-toolbar],[data-lp-inspector],[data-lp-inspector-rail],[data-lp-text-toolbar],[data-lp-text-color-panel],[data-lp-text-more-menu],[data-lp-group-toolbar],[data-lp-canvas-context-menu-content],[data-lp-marquee-selection]';
+  '[data-lp-element-vertical-toolbar],[data-lp-inspector],[data-lp-inspector-rail],[data-lp-text-toolbar],[data-lp-text-color-panel],[data-lp-text-more-menu],[data-lp-group-toolbar],[data-lp-canvas-context-menu-content],[data-lp-marquee-selection],[data-lp-section-edge-wrap]';
 
 export type LandingPageElementVerticalToolbarProps = {
   enabled: boolean;
@@ -210,6 +210,20 @@ export function resolveHit(
       anchor: gridCell,
       target: { blockId, element: `grid:${idx}` as LandingPageCanvasElementKey },
     };
+  }
+
+  const cardItem = from.closest('[data-lp-item-id]') as HTMLElement | null;
+  if (cardItem && blockHost.contains(cardItem)) {
+    const itemId = cardItem.getAttribute('data-lp-item-id');
+    if (itemId) {
+      return {
+        anchor: cardItem,
+        target: normalizeLpSelectionTarget({
+          blockId,
+          element: `item:${itemId}` as LandingPageCanvasElementKey,
+        }),
+      };
+    }
   }
 
   if (

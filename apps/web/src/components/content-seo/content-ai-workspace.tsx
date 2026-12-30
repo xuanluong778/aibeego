@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/content-seo-api';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { clampPreviewText } from '@/lib/workspace-draft-dock';
 import { AutoUpdatePanel } from './auto-update-panel';
 import { BulkWriterPanel } from './bulk-writer-panel';
 import { ContentEditor } from './content-editor';
@@ -147,6 +149,8 @@ const SINGLE_STEPS = [
 ] as const;
 
 export function ContentAiWorkspace() {
+  const dock = useWorkspaceDock();
+  const [sessionEdited, setSessionEdited] = useState(false);
   const [mainTab, setMainTab] = useState<MainTab>('single');
   const [activeStep, setActiveStep] = useState<string>('brief');
   const [bootstrap, setBootstrap] = useState<ContentAiBootstrap | null>(null);
@@ -539,6 +543,8 @@ export function ContentAiWorkspace() {
     });
     syncProjectUrl(null);
     clearPersistedDraft();
+    setSessionEdited(false);
+    dock?.dismissSession('content-marketing');
   }
 
   const applyFormFields = useCallback(
@@ -975,7 +981,11 @@ export function ContentAiWorkspace() {
   );
 
   async function handleSaveDraft() {
-    await saveProjectSnapshot({ silent: false });
+    const saved = await saveProjectSnapshot({ silent: false });
+    if (saved) {
+      setSessionEdited(false);
+      dock?.dismissSession('content-marketing');
+    }
   }
 
   // Hydrate workspace state across F5 reload (URL ?p=... + localStorage + running AI job).
@@ -1112,6 +1122,9 @@ export function ContentAiWorkspace() {
       writingSkillId,
     });
     const dirty = sig !== lastSyncedSigRef.current;
+    if (dirty || isWriting) {
+      setSessionEdited(true);
+    }
 
     writePersistedDraft({
       projectId,
@@ -1188,6 +1201,7 @@ export function ContentAiWorkspace() {
       return;
     }
     setIsWriting(true);
+    setSessionEdited(true);
     setWriteProgress(5);
     setWriteMessage('Đang gửi yêu cầu AI viết bài...');
     setNotice(null);
@@ -1395,6 +1409,45 @@ export function ContentAiWorkspace() {
       window.removeEventListener('transitionend', syncRailPositions);
     };
   }, []);
+
+  const seoPlainSummary = useMemo(
+    () =>
+      clampPreviewText(
+        content.replace(/<[^>]+>/g, ' ') || outlineContent || metaDescription || secondaryKeywords,
+        220,
+      ),
+    [content, outlineContent, metaDescription, secondaryKeywords],
+  );
+  const seoDockFields = useMemo(
+    () => [
+      { label: 'Từ khóa', value: primaryKeyword.trim() || 'Chưa nhập' },
+      { label: 'Website', value: targetWebsite.trim() || 'Chưa chọn' },
+    ],
+    [primaryKeyword, targetWebsite],
+  );
+  useWorkspaceDockTracker({
+    tabKey: 'content-marketing',
+    subLabel: 'Content SEO AI',
+    resumeHref: projectId ? `/content-seo?p=${encodeURIComponent(projectId)}` : '/content-seo',
+    previewTitle: title.trim() || primaryKeyword.trim() || 'Bài viết Content SEO',
+    previewSummary: seoPlainSummary,
+    previewFields: seoDockFields,
+    progressLabel: isWriting
+      ? 'AI đang viết bài…'
+      : autosaveLabel.includes('Đã lưu')
+        ? autosaveLabel
+        : 'Đang viết nháp',
+    dirty: Boolean(
+      sessionEdited &&
+      (isWriting ||
+        primaryKeyword.trim() ||
+        title.trim() ||
+        outlineContent.trim() ||
+        content.trim()),
+    ),
+    enabled: hydratedRef.current,
+    suppressAutoClear: true,
+  });
 
   return (
     <div className="text-slate-100">
@@ -2521,7 +2574,11 @@ export function ContentAiWorkspace() {
         featuredImageUrl={featuredImageUrl}
         wpCategoryId={wpCategoryId}
         seoScore={seo.score}
-        onPublished={loadData}
+        onPublished={async () => {
+          setSessionEdited(false);
+          dock?.dismissSession('content-marketing');
+          await loadData();
+        }}
       />
 
       <SeoScoreModal

@@ -1,0 +1,963 @@
+{
+  "at": "2026-12-30T09:41:11.799Z",
+  "status": "PASS_WITH_CONCURRENT_WORK_RECORDED",
+  "gates": [
+    {
+      "stage": 1,
+      "at": "2026-12-30T09:22:15.064Z",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        {
+          "suite": "lp-fix1-source",
+          "id": "053f61a9a518",
+          "status": "PASS",
+          "cleanup": "PASS"
+        },
+        {
+          "suite": "lp-fix1-ui",
+          "id": "0c69dcb7da49",
+          "status": "PASS",
+          "cleanup": "PASS"
+        }
+      ],
+      "changedProductFiles": [
+        "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "packages/shared/src/landing-page-section-rows.ts"
+      ],
+      "concurrentChangesPreserved": [
+        "apps/web/src/components/layout/app-shell.tsx",
+        "apps/web/src/components/layout/topbar.tsx",
+        "apps/web/src/hooks/use-auth.ts",
+        "apps/web/src/components/layout/header-editing-dock.tsx",
+        "apps/web/src/lib/workspace-draft-dock.ts",
+        "apps/web/src/providers/workspace-dock-provider.tsx"
+      ],
+      "persistentServicesUnchanged": true,
+      "deployed": false
+    },
+    {
+      "stage": 2,
+      "at": "2026-12-30T09:27:44.175Z",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        {
+          "suite": "lp-fix2-source",
+          "id": "43499f2873ac",
+          "status": "PASS",
+          "cleanup": "PASS"
+        },
+        {
+          "suite": "lp-fix2-ui",
+          "id": "db15fe0aa4f1",
+          "status": "PASS",
+          "cleanup": "PASS"
+        }
+      ],
+      "changedProductFiles": [
+        "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "packages/shared/src/landing-page-section-rows.ts"
+      ],
+      "concurrentChangesPreserved": [
+        "apps/web/src/app/(app)/automation/page.tsx",
+        "apps/web/src/app/(app)/marketing-autopilot/page.tsx",
+        "apps/web/src/components/automation/flow-form-dialog.tsx",
+        "apps/web/src/components/automation/template-form-dialog.tsx",
+        "apps/web/src/components/content-auto-post/auto-post-manual-panel.tsx",
+        "apps/web/src/components/content-auto-post/auto-post-publish-panel.tsx",
+        "apps/web/src/components/content-marketing/advanced-post-studio.tsx",
+        "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+        "apps/web/src/components/content-marketing/content-marketing-studio.tsx",
+        "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+        "apps/web/src/components/content-marketing/video-transcription/video-transcription-studio.tsx",
+        "apps/web/src/components/content-seo/content-ai-workspace.tsx",
+        "apps/web/src/components/email-marketing/campaign-wizard.tsx",
+        "apps/web/src/components/email-marketing/campaigns-tab.tsx",
+        "apps/web/src/components/funnel/funnel-create-panel.tsx",
+        "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+        "apps/web/src/components/layout/app-shell.tsx",
+        "apps/web/src/components/layout/topbar.tsx",
+        "apps/web/src/components/teleprompter/teleprompter-studio.tsx",
+        "apps/web/src/hooks/use-auth.ts",
+        "apps/web/src/components/layout/header-editing-dock.tsx",
+        "apps/web/src/lib/workspace-draft-dock.ts",
+        "apps/web/src/providers/workspace-dock-provider.tsx"
+      ],
+      "persistentServicesUnchanged": true,
+      "deployed": false
+    },
+    {
+      "stage": 3,
+      "at": "2026-12-30T09:33:43.819Z",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "runs": [
+        {
+          "suite": "lp-fix3-ui",
+          "id": "42e5aee455ab",
+          "status": "PASS",
+          "cleanup": "PASS"
+        },
+        {
+          "suite": "lp-repair-flatsome-ui",
+          "id": "0e0c1c5b10f7",
+          "status": "PASS",
+          "cleanup": "PASS"
+        }
+      ],
+      "changedProductFiles": [
+        "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+        "packages/shared/src/landing-page-section-rows.ts"
+      ],
+      "concurrentChangesPreserved": [
+        "apps/web/src/app/(app)/automation/page.tsx",
+        "apps/web/src/app/(app)/marketing-autopilot/page.tsx",
+        "apps/web/src/components/automation/flow-form-dialog.tsx",
+        "apps/web/src/components/automation/template-form-dialog.tsx",
+        "apps/web/src/components/content-auto-post/auto-post-manual-panel.tsx",
+        "apps/web/src/components/content-auto-post/auto-post-publish-panel.tsx",
+        "apps/web/src/components/content-marketing/advanced-post-studio.tsx",
+        "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+        "apps/web/src/components/content-marketing/content-marketing-studio.tsx",
+        "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+        "apps/web/src/components/content-marketing/video-transcription/video-transcription-studio.tsx",
+        "apps/web/src/components/content-seo/content-ai-workspace.tsx",
+        "apps/web/src/components/email-marketing/campaign-wizard.tsx",
+        "apps/web/src/components/email-marketing/campaigns-tab.tsx",
+        "apps/web/src/components/funnel/funnel-create-panel.tsx",
+        "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+        "apps/web/src/components/layout/app-shell.tsx",
+        "apps/web/src/components/layout/topbar.tsx",
+        "apps/web/src/components/teleprompter/teleprompter-studio.tsx",
+        "apps/web/src/hooks/use-auth.ts",
+        "apps/web/src/components/layout/header-editing-dock.tsx",
+        "apps/web/src/lib/workspace-draft-dock.ts",
+        "apps/web/src/providers/workspace-dock-provider.tsx"
+      ],
+      "persistentServicesUnchanged": true,
+      "deployed": false
+    }
+  ],
+  "latest": [
+    {
+      "suite": "lp-fix1-source",
+      "id": "68a1337c3fce",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 4,
+      "pass": 4,
+      "fail": 0,
+      "assertions": 4
+    },
+    {
+      "suite": "lp-fix1-ui",
+      "id": "96db233a83dd",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 2,
+      "pass": 2,
+      "fail": 0,
+      "assertions": 5
+    },
+    {
+      "suite": "lp-fix2-source",
+      "id": "2d03356c1755",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 3,
+      "pass": 3,
+      "fail": 0,
+      "assertions": 3
+    },
+    {
+      "suite": "lp-fix2-ui",
+      "id": "db15fe0aa4f1",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "pass": 1,
+      "fail": 0,
+      "assertions": 4
+    },
+    {
+      "suite": "lp-fix3-ui",
+      "id": "42e5aee455ab",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "pass": 1,
+      "fail": 0,
+      "assertions": 29
+    },
+    {
+      "suite": "lp-flatsome-typecheck",
+      "id": "a13d4b741ea3",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "pass": 1,
+      "fail": 0,
+      "assertions": 1
+    },
+    {
+      "suite": "lp-rows-compile",
+      "id": "e6197b739b4a",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "pass": 1,
+      "fail": 0,
+      "assertions": 1
+    },
+    {
+      "suite": "lp-rows-directional",
+      "id": "dc6cc7690a94",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 8,
+      "pass": 8,
+      "fail": 0,
+      "assertions": 8
+    },
+    {
+      "suite": "lp-repair-flatsome-ui",
+      "id": "0e0c1c5b10f7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 8,
+      "pass": 8,
+      "fail": 0,
+      "assertions": 33
+    },
+    {
+      "suite": "lp-repair-layout-ui",
+      "id": "8122a246e848",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 7,
+      "pass": 7,
+      "fail": 0,
+      "assertions": 13
+    },
+    {
+      "suite": "lp-repair-native-ui",
+      "id": "5f1cc773aa91",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 4,
+      "pass": 4,
+      "fail": 0,
+      "assertions": 30
+    },
+    {
+      "suite": "lp-rows-catalog",
+      "id": "5dfe1982bc38",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 4,
+      "pass": 4,
+      "fail": 0,
+      "assertions": 4
+    }
+  ],
+  "history": [
+    {
+      "suite": "lp-rows-catalog",
+      "id": "5dfe1982bc38",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 4,
+      "pass": 4,
+      "fail": 0,
+      "assertions": 4
+    },
+    {
+      "suite": "lp-repair-native-ui",
+      "id": "5f1cc773aa91",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 4,
+      "pass": 4,
+      "fail": 0,
+      "assertions": 30
+    },
+    {
+      "suite": "lp-repair-layout-ui",
+      "id": "8122a246e848",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 7,
+      "pass": 7,
+      "fail": 0,
+      "assertions": 13
+    },
+    {
+      "suite": "lp-rows-directional",
+      "id": "dc6cc7690a94",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 8,
+      "pass": 8,
+      "fail": 0,
+      "assertions": 8
+    },
+    {
+      "suite": "lp-fix2-source",
+      "id": "2d03356c1755",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 3,
+      "pass": 3,
+      "fail": 0,
+      "assertions": 3
+    },
+    {
+      "suite": "lp-fix1-ui",
+      "id": "96db233a83dd",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 2,
+      "pass": 2,
+      "fail": 0,
+      "assertions": 5
+    },
+    {
+      "suite": "lp-fix1-source",
+      "id": "68a1337c3fce",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 4,
+      "pass": 4,
+      "fail": 0,
+      "assertions": 4
+    },
+    {
+      "suite": "lp-flatsome-typecheck",
+      "id": "a13d4b741ea3",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "pass": 1,
+      "fail": 0,
+      "assertions": 1
+    },
+    {
+      "suite": "lp-rows-compile",
+      "id": "e6197b739b4a",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "pass": 1,
+      "fail": 0,
+      "assertions": 1
+    },
+    {
+      "suite": "lp-repair-flatsome-ui",
+      "id": "0e0c1c5b10f7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 8,
+      "pass": 8,
+      "fail": 0,
+      "assertions": 33
+    },
+    {
+      "suite": "lp-fix3-ui",
+      "id": "42e5aee455ab",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "pass": 1,
+      "fail": 0,
+      "assertions": 29
+    },
+    {
+      "suite": "lp-repair-flatsome-ui",
+      "id": "528e03ea8452",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "started": 8,
+      "pass": 7,
+      "fail": 1,
+      "assertions": 32
+    },
+    {
+      "suite": "lp-fix3-ui",
+      "id": "67eea276a60a",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "pass": 1,
+      "fail": 0,
+      "assertions": 29
+    },
+    {
+      "suite": "lp-fix2-ui",
+      "id": "db15fe0aa4f1",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "pass": 1,
+      "fail": 0,
+      "assertions": 4
+    },
+    {
+      "suite": "lp-fix2-source",
+      "id": "43499f2873ac",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 3,
+      "pass": 3,
+      "fail": 0,
+      "assertions": 3
+    },
+    {
+      "suite": "lp-fix2-source",
+      "id": "367e4d609ea8",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "started": 3,
+      "pass": 3,
+      "fail": 0,
+      "assertions": 3,
+      "recovery": [
+        {
+          "exitCode": 0,
+          "finishedAt": "2026-12-30T09:25:28.862Z"
+        }
+      ]
+    },
+    {
+      "suite": "lp-fix1-ui",
+      "id": "0c69dcb7da49",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 2,
+      "pass": 2,
+      "fail": 0,
+      "assertions": 5
+    },
+    {
+      "suite": "lp-fix1-source",
+      "id": "053f61a9a518",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 4,
+      "pass": 4,
+      "fail": 0,
+      "assertions": 4
+    }
+  ],
+  "ownedProductFiles": [
+    {
+      "path": "packages/shared/src/landing-page-section-rows.ts",
+      "before": "a7008e7afc8f1c2fcf7e2ce3524bf3bbd74d4defe920a4367c50dba890be64b0",
+      "after": "bdeea4faa75fc5da43d845b6d3778a6f553296bc29f7816d94874c3538d77b18"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+      "before": "b618277df98a9f8c367ed80de9ea3fe8ce9484b0cd1f0c034949819ef1fd1946",
+      "after": "fb3599d95a2dbbb633772f95ec1f1794f27e8ebb3cc8aa3011fd43a82b3b562c"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+      "before": "fc8f8e101d43d85e01b014f0d53c944e83c4aa1b314a324c226efbf988b16145",
+      "after": "0725a3375d1758ee484e182e3e87a0acc68a150d1e5c20e498c85afd8abad75d"
+    }
+  ],
+  "concurrentChanges": {
+    "at": "2026-12-30T09:41:06.459Z",
+    "classification": "Concurrent out-of-scope changes not made by this task; preserved; not certified by Builder tests",
+    "files": [
+      {
+        "path": "apps/web/src/app/(app)/automation/page.tsx",
+        "before": "8229ed6feb90cb21d6d01bb7dbf931d875ce4270946189d9ed5d8888e793fa37",
+        "observed": "ed9c6fa354cd898d0095b7686c975587cc74bc3cc1cc50f3e96b6caab5f280db"
+      },
+      {
+        "path": "apps/web/src/app/(app)/marketing-autopilot/page.tsx",
+        "before": "6d2aa68bc1b81a91f41c37a3953df8ebc44623e9ddcede39115c78d7893686bf",
+        "observed": "52930f4dbae9188ef7f26063aa2c6067801d0c658a5e960eb737d2853801eb28"
+      },
+      {
+        "path": "apps/web/src/components/automation/flow-form-dialog.tsx",
+        "before": "f33d92f53ff8c45b799297243f0c00c738beefef4d986cce0d93f533e922b8d1",
+        "observed": "bd4605e45cc0d4903630488b7542713c2080261eb7574785601b710fb5f9a2cf"
+      },
+      {
+        "path": "apps/web/src/components/automation/template-form-dialog.tsx",
+        "before": "9badb79d8bc87f0c5ad4c09afdc021cfedd851ee89cb0dfdff5c4edfc54762e9",
+        "observed": "395596fb3658815baba49fb3a471071d3839eea1eab263b594433555e2f80268"
+      },
+      {
+        "path": "apps/web/src/components/content-auto-post/auto-post-manual-panel.tsx",
+        "before": "263dc65546f10ae4227c463dd1b694c1e426aefa0d094d0e35ee0949da2f7dcc",
+        "observed": "64796972b1e7c15b0b274b207840617dd2977ab5f849cd13e865251a36b114f6"
+      },
+      {
+        "path": "apps/web/src/components/content-auto-post/auto-post-publish-panel.tsx",
+        "before": "7851e30c46e20b9969f4b28d1bc51c2d9dcc4f3d7db18367ee65b0d3f72d669e",
+        "observed": "d6730a218d9642f97c6dc64e2c023ab1f07a94c74a5d1b907fcf9588f7ce049e"
+      },
+      {
+        "path": "apps/web/src/components/content-marketing/advanced-post-studio.tsx",
+        "before": "9254597fef822339424b9b2dd75768290a3f4d79f5ad170c8e6aca371d45a014",
+        "observed": "45d727f1519c7b69337e7a6a0fedef0775a0ad6a245a7395220458169156ff1b"
+      },
+      {
+        "path": "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+        "before": "1791df51554dd34ca7ad52f98cba9a1e039e0e642572ed453ae8f478aa543407",
+        "observed": "d1b23629ec0012865d075c1a14c6a0342ae9ac03f4d6e4dd3957ae07a21aebcd"
+      },
+      {
+        "path": "apps/web/src/components/content-marketing/content-marketing-studio.tsx",
+        "before": "8e5060a5dbebfb630380ebedde3d79c89e43827d0cc1f804f4487f95e78f08b1",
+        "observed": "f86dda6952340385c1a36273c12a80758b6c318d63b85bdd3add1cd8f9f477ee"
+      },
+      {
+        "path": "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+        "before": "0327d9c2fe4e0c5e137ba7c1e2adf41c412e4cb2e8e89506d3b3f351122aaa1b",
+        "observed": "8f3b228ada4407a9990b0585d4add423c0ade5ada64ff36261602855cfa804b2"
+      },
+      {
+        "path": "apps/web/src/components/content-marketing/video-transcription/video-transcription-studio.tsx",
+        "before": "f3993626a7bb76ddf53e24fae07595bbdfd637cf723ed148f9b98e6367b280d8",
+        "observed": "4c3eabf9d22bc7a90a9cdaa50f84d75848cddd79fccd82db0d61265fa764e536"
+      },
+      {
+        "path": "apps/web/src/components/content-seo/content-ai-workspace.tsx",
+        "before": "448c9091ae571c317dceb08e4bfbab636dbe0365185b10cd8834295a5c3aa3b1",
+        "observed": "8c2654d0cd614769da097ea2e2369842f845716043868e7cc1b2ebd458351470"
+      },
+      {
+        "path": "apps/web/src/components/email-marketing/campaign-wizard.tsx",
+        "before": "2953e0e89b12a1d424eb674f047871d624594d111cf4b53e883184fb94b7264c",
+        "observed": "0420c9ebffd41eb06c2c519455590cf9f158ba53424fef0bc80e15e8fc228d47"
+      },
+      {
+        "path": "apps/web/src/components/email-marketing/campaigns-tab.tsx",
+        "before": "8de7ae6e617abafe0a696aa20426b3fb1d8348c29fd370e3e272bd6d6a826e21",
+        "observed": "c436b3c6bef93d128bdfbe0e47d71decc01eebeb836026eaf668c194bb0c6ec4"
+      },
+      {
+        "path": "apps/web/src/components/funnel/funnel-create-panel.tsx",
+        "before": "9e57f358e11b428792dfc80d3370ced4bdc485e66e3c6d7c52af2ade675e22e4",
+        "observed": "065b9a15082d69ad6b014c4f1bc9a769aad750bab6fb708e0cccc24b4701190f"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+        "before": "af1af7b6af3c91417af855ebf7af27f9633d5ca5f9bbbcce745d1f3d1c3c3acb",
+        "observed": "42603491ca3b4ebe98bfebdca626d77c7cc6eca3f66db42e14bd36e6dafb0ea8"
+      },
+      {
+        "path": "apps/web/src/components/layout/app-shell.tsx",
+        "before": "5341b673b8c351264d472f3057f8d4071b2e5e4f4bdda66c4c8ceef9156ac397",
+        "observed": "1866127b3c8ba6c9da653b57e200421382c2c00a5424bc2e88921e3ea818c295"
+      },
+      {
+        "path": "apps/web/src/components/layout/topbar.tsx",
+        "before": "faf42cf1637e61f30fbfa5f9736d5d0f0b5fd682c64ebad561ebb3bc609dc65f",
+        "observed": "1112f6afea52739f783feaf3f2cafb9340168731a0ddd28c2a03e253b90f1c16"
+      },
+      {
+        "path": "apps/web/src/components/teleprompter/teleprompter-studio.tsx",
+        "before": "49f803a359800fc4620baad20158ec3b32c4c5e9f5626cdbb192ea1217c4aae9",
+        "observed": "f0555dbe2854eaee1fb8b4b691ad1f9e673b0ccc2f380d0e68b4a47c6758ad0d"
+      },
+      {
+        "path": "apps/web/src/hooks/use-auth.ts",
+        "before": "098647a69218741c2fe1f632ee2b9a760b323b3d32e917eca74832fa12764a5f",
+        "observed": "ba9befae27235f0ea1d98ad2bcf688d71ffecc18416821c7dabfb5e5ee1b7523"
+      },
+      {
+        "path": "apps/web/src/components/layout/header-editing-dock.tsx",
+        "before": null,
+        "observed": "6d8cc43a89a9cc8931e1540b2785e9eaedb1eb836a675a01783f4bde01dbc973"
+      },
+      {
+        "path": "apps/web/src/lib/workspace-draft-dock.ts",
+        "before": null,
+        "observed": "81db7d3e134a7040b1f749afe2309e2cc1ab7b9fe3310667734bd70b46dc2bf7"
+      },
+      {
+        "path": "apps/web/src/providers/workspace-dock-provider.tsx",
+        "before": null,
+        "observed": "bdcbb196c8ec4a785b7a17b2ab7529e7bb7e858674bb69bdfe6eee37db8c1d13"
+      }
+    ],
+    "history": [
+      {
+        "at": "2026-12-30T09:22:09.412Z",
+        "files": [
+          {
+            "path": "apps/web/src/components/layout/app-shell.tsx",
+            "before": "5341b673b8c351264d472f3057f8d4071b2e5e4f4bdda66c4c8ceef9156ac397",
+            "observed": "1866127b3c8ba6c9da653b57e200421382c2c00a5424bc2e88921e3ea818c295"
+          },
+          {
+            "path": "apps/web/src/components/layout/topbar.tsx",
+            "before": "faf42cf1637e61f30fbfa5f9736d5d0f0b5fd682c64ebad561ebb3bc609dc65f",
+            "observed": "1112f6afea52739f783feaf3f2cafb9340168731a0ddd28c2a03e253b90f1c16"
+          },
+          {
+            "path": "apps/web/src/hooks/use-auth.ts",
+            "before": "098647a69218741c2fe1f632ee2b9a760b323b3d32e917eca74832fa12764a5f",
+            "observed": "ba9befae27235f0ea1d98ad2bcf688d71ffecc18416821c7dabfb5e5ee1b7523"
+          },
+          {
+            "path": "apps/web/src/components/layout/header-editing-dock.tsx",
+            "before": null,
+            "observed": "6bfae2f1bec1b5283e4d9242c204e6c5e1cca6259bab7ee65e864d3cac5d6e17"
+          },
+          {
+            "path": "apps/web/src/lib/workspace-draft-dock.ts",
+            "before": null,
+            "observed": "272da54f6b95d6a568ecba58ec651938431944c2fe4adbbf0818ab5057dc5160"
+          },
+          {
+            "path": "apps/web/src/providers/workspace-dock-provider.tsx",
+            "before": null,
+            "observed": "bdcbb196c8ec4a785b7a17b2ab7529e7bb7e858674bb69bdfe6eee37db8c1d13"
+          }
+        ]
+      },
+      {
+        "at": "2026-12-30T09:25:10.615Z",
+        "files": [
+          {
+            "path": "apps/web/src/components/content-auto-post/auto-post-manual-panel.tsx",
+            "before": "263dc65546f10ae4227c463dd1b694c1e426aefa0d094d0e35ee0949da2f7dcc",
+            "observed": "64796972b1e7c15b0b274b207840617dd2977ab5f849cd13e865251a36b114f6"
+          },
+          {
+            "path": "apps/web/src/components/content-auto-post/auto-post-publish-panel.tsx",
+            "before": "7851e30c46e20b9969f4b28d1bc51c2d9dcc4f3d7db18367ee65b0d3f72d669e",
+            "observed": "d6730a218d9642f97c6dc64e2c023ab1f07a94c74a5d1b907fcf9588f7ce049e"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/advanced-post-studio.tsx",
+            "before": "9254597fef822339424b9b2dd75768290a3f4d79f5ad170c8e6aca371d45a014",
+            "observed": "45d727f1519c7b69337e7a6a0fedef0775a0ad6a245a7395220458169156ff1b"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+            "before": "1791df51554dd34ca7ad52f98cba9a1e039e0e642572ed453ae8f478aa543407",
+            "observed": "0f53806ad9b88e24dbf28b401d393a2aaacff157b923898a7dff615bccd4f835"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/content-marketing-studio.tsx",
+            "before": "8e5060a5dbebfb630380ebedde3d79c89e43827d0cc1f804f4487f95e78f08b1",
+            "observed": "f86dda6952340385c1a36273c12a80758b6c318d63b85bdd3add1cd8f9f477ee"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+            "before": "0327d9c2fe4e0c5e137ba7c1e2adf41c412e4cb2e8e89506d3b3f351122aaa1b",
+            "observed": "8f3b228ada4407a9990b0585d4add423c0ade5ada64ff36261602855cfa804b2"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/video-transcription/video-transcription-studio.tsx",
+            "before": "f3993626a7bb76ddf53e24fae07595bbdfd637cf723ed148f9b98e6367b280d8",
+            "observed": "5bd9db5338edeb497846cbabe3ad852638e57318cb9547a1c052751462b31016"
+          },
+          {
+            "path": "apps/web/src/components/content-seo/content-ai-workspace.tsx",
+            "before": "448c9091ae571c317dceb08e4bfbab636dbe0365185b10cd8834295a5c3aa3b1",
+            "observed": "7dafb6ac74254355ec83751c9f0179cec1e88eae8911008304e58a0985f57749"
+          },
+          {
+            "path": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+            "before": "af1af7b6af3c91417af855ebf7af27f9633d5ca5f9bbbcce745d1f3d1c3c3acb",
+            "observed": "61df52fe6351f7c4a5809637068b2cbbea34cd94afde9c1a9f1464654126a714"
+          },
+          {
+            "path": "apps/web/src/components/layout/app-shell.tsx",
+            "before": "5341b673b8c351264d472f3057f8d4071b2e5e4f4bdda66c4c8ceef9156ac397",
+            "observed": "1866127b3c8ba6c9da653b57e200421382c2c00a5424bc2e88921e3ea818c295"
+          },
+          {
+            "path": "apps/web/src/components/layout/topbar.tsx",
+            "before": "faf42cf1637e61f30fbfa5f9736d5d0f0b5fd682c64ebad561ebb3bc609dc65f",
+            "observed": "1112f6afea52739f783feaf3f2cafb9340168731a0ddd28c2a03e253b90f1c16"
+          },
+          {
+            "path": "apps/web/src/components/teleprompter/teleprompter-studio.tsx",
+            "before": "49f803a359800fc4620baad20158ec3b32c4c5e9f5626cdbb192ea1217c4aae9",
+            "observed": "4de4ca1c581d1d33e1acbb961664d1a10921e493ecc3a320950c034c1b75d987"
+          },
+          {
+            "path": "apps/web/src/hooks/use-auth.ts",
+            "before": "098647a69218741c2fe1f632ee2b9a760b323b3d32e917eca74832fa12764a5f",
+            "observed": "ba9befae27235f0ea1d98ad2bcf688d71ffecc18416821c7dabfb5e5ee1b7523"
+          },
+          {
+            "path": "apps/web/src/components/layout/header-editing-dock.tsx",
+            "before": null,
+            "observed": "6bfae2f1bec1b5283e4d9242c204e6c5e1cca6259bab7ee65e864d3cac5d6e17"
+          },
+          {
+            "path": "apps/web/src/lib/workspace-draft-dock.ts",
+            "before": null,
+            "observed": "272da54f6b95d6a568ecba58ec651938431944c2fe4adbbf0818ab5057dc5160"
+          },
+          {
+            "path": "apps/web/src/providers/workspace-dock-provider.tsx",
+            "before": null,
+            "observed": "bdcbb196c8ec4a785b7a17b2ab7529e7bb7e858674bb69bdfe6eee37db8c1d13"
+          }
+        ]
+      },
+      {
+        "at": "2026-12-30T09:27:39.174Z",
+        "files": [
+          {
+            "path": "apps/web/src/app/(app)/automation/page.tsx",
+            "before": "8229ed6feb90cb21d6d01bb7dbf931d875ce4270946189d9ed5d8888e793fa37",
+            "observed": "ed9c6fa354cd898d0095b7686c975587cc74bc3cc1cc50f3e96b6caab5f280db"
+          },
+          {
+            "path": "apps/web/src/app/(app)/marketing-autopilot/page.tsx",
+            "before": "6d2aa68bc1b81a91f41c37a3953df8ebc44623e9ddcede39115c78d7893686bf",
+            "observed": "52930f4dbae9188ef7f26063aa2c6067801d0c658a5e960eb737d2853801eb28"
+          },
+          {
+            "path": "apps/web/src/components/automation/flow-form-dialog.tsx",
+            "before": "f33d92f53ff8c45b799297243f0c00c738beefef4d986cce0d93f533e922b8d1",
+            "observed": "bd4605e45cc0d4903630488b7542713c2080261eb7574785601b710fb5f9a2cf"
+          },
+          {
+            "path": "apps/web/src/components/automation/template-form-dialog.tsx",
+            "before": "9badb79d8bc87f0c5ad4c09afdc021cfedd851ee89cb0dfdff5c4edfc54762e9",
+            "observed": "395596fb3658815baba49fb3a471071d3839eea1eab263b594433555e2f80268"
+          },
+          {
+            "path": "apps/web/src/components/content-auto-post/auto-post-manual-panel.tsx",
+            "before": "263dc65546f10ae4227c463dd1b694c1e426aefa0d094d0e35ee0949da2f7dcc",
+            "observed": "64796972b1e7c15b0b274b207840617dd2977ab5f849cd13e865251a36b114f6"
+          },
+          {
+            "path": "apps/web/src/components/content-auto-post/auto-post-publish-panel.tsx",
+            "before": "7851e30c46e20b9969f4b28d1bc51c2d9dcc4f3d7db18367ee65b0d3f72d669e",
+            "observed": "d6730a218d9642f97c6dc64e2c023ab1f07a94c74a5d1b907fcf9588f7ce049e"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/advanced-post-studio.tsx",
+            "before": "9254597fef822339424b9b2dd75768290a3f4d79f5ad170c8e6aca371d45a014",
+            "observed": "45d727f1519c7b69337e7a6a0fedef0775a0ad6a245a7395220458169156ff1b"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+            "before": "1791df51554dd34ca7ad52f98cba9a1e039e0e642572ed453ae8f478aa543407",
+            "observed": "e8c445c27a4fee9799923c1f2de09628589306eeb2f662e7d3f1dced4281d577"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/content-marketing-studio.tsx",
+            "before": "8e5060a5dbebfb630380ebedde3d79c89e43827d0cc1f804f4487f95e78f08b1",
+            "observed": "f86dda6952340385c1a36273c12a80758b6c318d63b85bdd3add1cd8f9f477ee"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+            "before": "0327d9c2fe4e0c5e137ba7c1e2adf41c412e4cb2e8e89506d3b3f351122aaa1b",
+            "observed": "8f3b228ada4407a9990b0585d4add423c0ade5ada64ff36261602855cfa804b2"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/video-transcription/video-transcription-studio.tsx",
+            "before": "f3993626a7bb76ddf53e24fae07595bbdfd637cf723ed148f9b98e6367b280d8",
+            "observed": "4c3eabf9d22bc7a90a9cdaa50f84d75848cddd79fccd82db0d61265fa764e536"
+          },
+          {
+            "path": "apps/web/src/components/content-seo/content-ai-workspace.tsx",
+            "before": "448c9091ae571c317dceb08e4bfbab636dbe0365185b10cd8834295a5c3aa3b1",
+            "observed": "e258eb0f9b54d23becb61411bc2534f8ac47f0c16de07aedcd0562f4ce161eb0"
+          },
+          {
+            "path": "apps/web/src/components/email-marketing/campaign-wizard.tsx",
+            "before": "2953e0e89b12a1d424eb674f047871d624594d111cf4b53e883184fb94b7264c",
+            "observed": "0420c9ebffd41eb06c2c519455590cf9f158ba53424fef0bc80e15e8fc228d47"
+          },
+          {
+            "path": "apps/web/src/components/email-marketing/campaigns-tab.tsx",
+            "before": "8de7ae6e617abafe0a696aa20426b3fb1d8348c29fd370e3e272bd6d6a826e21",
+            "observed": "c436b3c6bef93d128bdfbe0e47d71decc01eebeb836026eaf668c194bb0c6ec4"
+          },
+          {
+            "path": "apps/web/src/components/funnel/funnel-create-panel.tsx",
+            "before": "9e57f358e11b428792dfc80d3370ced4bdc485e66e3c6d7c52af2ade675e22e4",
+            "observed": "065b9a15082d69ad6b014c4f1bc9a769aad750bab6fb708e0cccc24b4701190f"
+          },
+          {
+            "path": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+            "before": "af1af7b6af3c91417af855ebf7af27f9633d5ca5f9bbbcce745d1f3d1c3c3acb",
+            "observed": "42603491ca3b4ebe98bfebdca626d77c7cc6eca3f66db42e14bd36e6dafb0ea8"
+          },
+          {
+            "path": "apps/web/src/components/layout/app-shell.tsx",
+            "before": "5341b673b8c351264d472f3057f8d4071b2e5e4f4bdda66c4c8ceef9156ac397",
+            "observed": "1866127b3c8ba6c9da653b57e200421382c2c00a5424bc2e88921e3ea818c295"
+          },
+          {
+            "path": "apps/web/src/components/layout/topbar.tsx",
+            "before": "faf42cf1637e61f30fbfa5f9736d5d0f0b5fd682c64ebad561ebb3bc609dc65f",
+            "observed": "1112f6afea52739f783feaf3f2cafb9340168731a0ddd28c2a03e253b90f1c16"
+          },
+          {
+            "path": "apps/web/src/components/teleprompter/teleprompter-studio.tsx",
+            "before": "49f803a359800fc4620baad20158ec3b32c4c5e9f5626cdbb192ea1217c4aae9",
+            "observed": "f0555dbe2854eaee1fb8b4b691ad1f9e673b0ccc2f380d0e68b4a47c6758ad0d"
+          },
+          {
+            "path": "apps/web/src/hooks/use-auth.ts",
+            "before": "098647a69218741c2fe1f632ee2b9a760b323b3d32e917eca74832fa12764a5f",
+            "observed": "ba9befae27235f0ea1d98ad2bcf688d71ffecc18416821c7dabfb5e5ee1b7523"
+          },
+          {
+            "path": "apps/web/src/components/layout/header-editing-dock.tsx",
+            "before": null,
+            "observed": "6d8cc43a89a9cc8931e1540b2785e9eaedb1eb836a675a01783f4bde01dbc973"
+          },
+          {
+            "path": "apps/web/src/lib/workspace-draft-dock.ts",
+            "before": null,
+            "observed": "81db7d3e134a7040b1f749afe2309e2cc1ab7b9fe3310667734bd70b46dc2bf7"
+          },
+          {
+            "path": "apps/web/src/providers/workspace-dock-provider.tsx",
+            "before": null,
+            "observed": "bdcbb196c8ec4a785b7a17b2ab7529e7bb7e858674bb69bdfe6eee37db8c1d13"
+          }
+        ]
+      },
+      {
+        "at": "2026-12-30T09:33:38.236Z",
+        "files": [
+          {
+            "path": "apps/web/src/app/(app)/automation/page.tsx",
+            "before": "8229ed6feb90cb21d6d01bb7dbf931d875ce4270946189d9ed5d8888e793fa37",
+            "observed": "ed9c6fa354cd898d0095b7686c975587cc74bc3cc1cc50f3e96b6caab5f280db"
+          },
+          {
+            "path": "apps/web/src/app/(app)/marketing-autopilot/page.tsx",
+            "before": "6d2aa68bc1b81a91f41c37a3953df8ebc44623e9ddcede39115c78d7893686bf",
+            "observed": "52930f4dbae9188ef7f26063aa2c6067801d0c658a5e960eb737d2853801eb28"
+          },
+          {
+            "path": "apps/web/src/components/automation/flow-form-dialog.tsx",
+            "before": "f33d92f53ff8c45b799297243f0c00c738beefef4d986cce0d93f533e922b8d1",
+            "observed": "bd4605e45cc0d4903630488b7542713c2080261eb7574785601b710fb5f9a2cf"
+          },
+          {
+            "path": "apps/web/src/components/automation/template-form-dialog.tsx",
+            "before": "9badb79d8bc87f0c5ad4c09afdc021cfedd851ee89cb0dfdff5c4edfc54762e9",
+            "observed": "395596fb3658815baba49fb3a471071d3839eea1eab263b594433555e2f80268"
+          },
+          {
+            "path": "apps/web/src/components/content-auto-post/auto-post-manual-panel.tsx",
+            "before": "263dc65546f10ae4227c463dd1b694c1e426aefa0d094d0e35ee0949da2f7dcc",
+            "observed": "64796972b1e7c15b0b274b207840617dd2977ab5f849cd13e865251a36b114f6"
+          },
+          {
+            "path": "apps/web/src/components/content-auto-post/auto-post-publish-panel.tsx",
+            "before": "7851e30c46e20b9969f4b28d1bc51c2d9dcc4f3d7db18367ee65b0d3f72d669e",
+            "observed": "d6730a218d9642f97c6dc64e2c023ab1f07a94c74a5d1b907fcf9588f7ce049e"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/advanced-post-studio.tsx",
+            "before": "9254597fef822339424b9b2dd75768290a3f4d79f5ad170c8e6aca371d45a014",
+            "observed": "45d727f1519c7b69337e7a6a0fedef0775a0ad6a245a7395220458169156ff1b"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+            "before": "1791df51554dd34ca7ad52f98cba9a1e039e0e642572ed453ae8f478aa543407",
+            "observed": "e8c445c27a4fee9799923c1f2de09628589306eeb2f662e7d3f1dced4281d577"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/content-marketing-studio.tsx",
+            "before": "8e5060a5dbebfb630380ebedde3d79c89e43827d0cc1f804f4487f95e78f08b1",
+            "observed": "f86dda6952340385c1a36273c12a80758b6c318d63b85bdd3add1cd8f9f477ee"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+            "before": "0327d9c2fe4e0c5e137ba7c1e2adf41c412e4cb2e8e89506d3b3f351122aaa1b",
+            "observed": "8f3b228ada4407a9990b0585d4add423c0ade5ada64ff36261602855cfa804b2"
+          },
+          {
+            "path": "apps/web/src/components/content-marketing/video-transcription/video-transcription-studio.tsx",
+            "before": "f3993626a7bb76ddf53e24fae07595bbdfd637cf723ed148f9b98e6367b280d8",
+            "observed": "4c3eabf9d22bc7a90a9cdaa50f84d75848cddd79fccd82db0d61265fa764e536"
+          },
+          {
+            "path": "apps/web/src/components/content-seo/content-ai-workspace.tsx",
+            "before": "448c9091ae571c317dceb08e4bfbab636dbe0365185b10cd8834295a5c3aa3b1",
+            "observed": "e258eb0f9b54d23becb61411bc2534f8ac47f0c16de07aedcd0562f4ce161eb0"
+          },
+          {
+            "path": "apps/web/src/components/email-marketing/campaign-wizard.tsx",
+            "before": "2953e0e89b12a1d424eb674f047871d624594d111cf4b53e883184fb94b7264c",
+            "observed": "0420c9ebffd41eb06c2c519455590cf9f158ba53424fef0bc80e15e8fc228d47"
+          },
+          {
+            "path": "apps/web/src/components/email-marketing/campaigns-tab.tsx",
+            "before": "8de7ae6e617abafe0a696aa20426b3fb1d8348c29fd370e3e272bd6d6a826e21",
+            "observed": "c436b3c6bef93d128bdfbe0e47d71decc01eebeb836026eaf668c194bb0c6ec4"
+          },
+          {
+            "path": "apps/web/src/components/funnel/funnel-create-panel.tsx",
+            "before": "9e57f358e11b428792dfc80d3370ced4bdc485e66e3c6d7c52af2ade675e22e4",
+            "observed": "065b9a15082d69ad6b014c4f1bc9a769aad750bab6fb708e0cccc24b4701190f"
+          },
+          {
+            "path": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+            "before": "af1af7b6af3c91417af855ebf7af27f9633d5ca5f9bbbcce745d1f3d1c3c3acb",
+            "observed": "42603491ca3b4ebe98bfebdca626d77c7cc6eca3f66db42e14bd36e6dafb0ea8"
+          },
+          {
+            "path": "apps/web/src/components/layout/app-shell.tsx",
+            "before": "5341b673b8c351264d472f3057f8d4071b2e5e4f4bdda66c4c8ceef9156ac397",
+            "observed": "1866127b3c8ba6c9da653b57e200421382c2c00a5424bc2e88921e3ea818c295"
+          },
+          {
+            "path": "apps/web/src/components/layout/topbar.tsx",
+            "before": "faf42cf1637e61f30fbfa5f9736d5d0f0b5fd682c64ebad561ebb3bc609dc65f",
+            "observed": "1112f6afea52739f783feaf3f2cafb9340168731a0ddd28c2a03e253b90f1c16"
+          },
+          {
+            "path": "apps/web/src/components/teleprompter/teleprompter-studio.tsx",
+            "before": "49f803a359800fc4620baad20158ec3b32c4c5e9f5626cdbb192ea1217c4aae9",
+            "observed": "f0555dbe2854eaee1fb8b4b691ad1f9e673b0ccc2f380d0e68b4a47c6758ad0d"
+          },
+          {
+            "path": "apps/web/src/hooks/use-auth.ts",
+            "before": "098647a69218741c2fe1f632ee2b9a760b323b3d32e917eca74832fa12764a5f",
+            "observed": "ba9befae27235f0ea1d98ad2bcf688d71ffecc18416821c7dabfb5e5ee1b7523"
+          },
+          {
+            "path": "apps/web/src/components/layout/header-editing-dock.tsx",
+            "before": null,
+            "observed": "6d8cc43a89a9cc8931e1540b2785e9eaedb1eb836a675a01783f4bde01dbc973"
+          },
+          {
+            "path": "apps/web/src/lib/workspace-draft-dock.ts",
+            "before": null,
+            "observed": "81db7d3e134a7040b1f749afe2309e2cc1ab7b9fe3310667734bd70b46dc2bf7"
+          },
+          {
+            "path": "apps/web/src/providers/workspace-dock-provider.tsx",
+            "before": null,
+            "observed": "bdcbb196c8ec4a785b7a17b2ab7529e7bb7e858674bb69bdfe6eee37db8c1d13"
+          }
+        ]
+      }
+    ]
+  },
+  "persistentServicesUnchanged": true,
+  "deployed": false,
+  "websiteDBWrites": false,
+  "limitations": [
+    "UI source Chromium/API fixtures, not deployed Next local8080",
+    "No full717/315 design coverage claim",
+    "Other concurrent edits preserved, not certified by this task",
+    "No OAuth/App Review/provider/real CRM execution",
+    "Issues4..7 in audit not fixed by this task"
+  ]
+}

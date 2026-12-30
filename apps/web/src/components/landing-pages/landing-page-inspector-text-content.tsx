@@ -19,6 +19,7 @@ import {
 import { InspectorAccordion, InspectorFieldLabel } from './landing-page-inspector-ui';
 import { isButtonLikeTextField } from './landing-page-canvas-ux';
 import { LandingPageTextAiSuggest } from './landing-page-text-ai-suggest';
+import { LP_DEFAULT_SAMPLE_TEXT } from './landing-page-title-presets';
 
 /** Read editable string for a canvas inline field key (same paths as builder applyNestedBlockField). */
 export function readBlockFieldString(block: LandingPageBlock, field: string): string {
@@ -113,7 +114,8 @@ export function LandingPageInspectorTextContent({
     setDraft(external);
   }, [external]);
 
-  const label = isButtonLikeTextField(field) ? 'Nhãn nút' : 'Nội dung chữ';
+  const buttonField = isButtonLikeTextField(field);
+  const label = buttonField ? 'Nhãn nút' : 'Nội dung chữ';
 
   const aiCtx = useMemo(() => {
     const meta: LandingPageInlineAiPageMeta = {
@@ -138,16 +140,34 @@ export function LandingPageInspectorTextContent({
 
   const fields = (
     <>
-      <label className={tone === 'light' ? 'text-xs font-medium text-slate-600' : undefined}>
-        {tone === 'light' ? label : null}
-      </label>
-      {tone === 'dark' ? <InspectorFieldLabel>{label}</InspectorFieldLabel> : null}
+      <div className="mb-1 flex items-center justify-between gap-2">
+        {tone === 'light' ? (
+          <label className="text-xs font-medium text-slate-600">{label}</label>
+        ) : (
+          <InspectorFieldLabel>{label}</InspectorFieldLabel>
+        )}
+        {!buttonField ? (
+          <button
+            type="button"
+            data-lp-insert-sample-text="1"
+            onClick={() => applyAi(LP_DEFAULT_SAMPLE_TEXT)}
+            className={
+              tone === 'light'
+                ? 'rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 hover:bg-sky-100'
+                : 'rounded border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300 hover:bg-sky-500/20'
+            }
+          >
+            Chèn đoạn mẫu
+          </button>
+        ) : null}
+      </div>
       <textarea
         className={
           tone === 'light'
-            ? 'min-h-[88px] w-full resize-y rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-800 shadow-sm outline-none focus:border-sky-400'
-            : 'min-h-[72px] w-full resize-y rounded-md border border-white/10 bg-zinc-900/80 px-2 py-1.5 text-xs text-white'
+            ? 'min-h-[104px] w-full resize-y rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-800 shadow-sm outline-none focus:border-sky-400'
+            : 'min-h-[96px] w-full resize-y rounded-md border border-white/10 bg-zinc-900/80 px-2 py-1.5 text-xs leading-relaxed text-white'
         }
+        placeholder={buttonField ? 'Nhập nhãn nút...' : 'Nhập nội dung văn bản tại đây...'}
         value={draft}
         data-lp-inspector-text-content
         onFocus={() => {

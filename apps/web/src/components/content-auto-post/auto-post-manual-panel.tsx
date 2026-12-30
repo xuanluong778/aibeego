@@ -45,10 +45,21 @@ import { useAutoPostSuccessToast } from '@/components/content-auto-post/auto-pos
 import { useAutoPostPublishConfirm } from '@/components/content-auto-post/auto-post-publish-confirm-dialog';
 import { normalizePublishResponse } from '@/lib/resolve-facebook-post-url';
 import type { AutoPostItem } from '@/types/auto-post';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import {
+  clampPreviewText,
+  clearScopedDraft,
+  readScopedDraft,
+  writeScopedDraft,
+} from '@/lib/workspace-draft-dock';
+
+const AUTOPOST_MANUAL_DRAFT_ID = 'auto-post-manual';
 
 /** Manual post tab — compose content directly without a library item. */
 export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void }) {
   const { locale, autoPost: fb } = useFacebookCopy();
+  const dock = useWorkspaceDock();
+  const draftScope = dock?.scopeKey ?? null;
   const { data: fbStatus, isLoading: fbLoading } = useAutoPostFacebookStatus();
   const mutations = useAutoPostMutations();
   const scheduleInputRef = useRef<AutoPostScheduleDatetimeInputHandle>(null);
@@ -59,11 +70,36 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
   const [linkUrl, setLinkUrl] = useState('');
   const [scheduledAt, setScheduledAt] = useState(() => suggestScheduleDatetimeLocal(60));
   const [draftId, setDraftId] = useState<string | undefined>();
+  const [draftHydrated, setDraftHydrated] = useState(false);
+  const [sessionEdited, setSessionEdited] = useState(false);
   const [msg, setMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [publishResult, setPublishResult] = useState<AutoPostItem | null>(null);
   const { show: showPublishToast, Toast: PublishToast } = useAutoPostSuccessToast('publish');
   const { confirmPublish, PublishConfirmDialog } = useAutoPostPublishConfirm();
+
+  useMemo(() => undefined, []);
+
+  // Khôi phục bài soạn thủ công khi chuyển tab quay lại
+  const hydratedRef = useRef(false);
+  if (!hydratedRef.current && draftScope) {
+    hydratedRef.current = true;
+    const saved = readScopedDraft<{
+      caption?: string;
+      fanpageId?: string;
+      imageUrl?: string;
+      linkUrl?: string;
+      edited?: boolean;
+    }>(draftScope, AUTOPOST_MANUAL_DRAFT_ID);
+    if (saved) {
+      if (saved.caption && !caption) setCaption(saved.caption);
+      if (saved.fanpageId && !fanpageId) setFanpageId(saved.fanpageId);
+      if (saved.imageUrl && !imageUrl) setImageUrl(saved.imageUrl);
+      if (saved.linkUrl && !linkUrl) setLinkUrl(saved.linkUrl);
+      if (saved.edited) setSessionEdited(true);
+    }
+    if (!draftHydrated) setDraftHydrated(true);
+  }
 
   const selectedPage = useMemo(
     () => fbStatus?.pages.find((p) => p.id === fanpageId),
@@ -105,6 +141,9 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
     try {
       const saved = await mutations.saveDraft.mutateAsync(buildDraftPayload());
       setDraftId(saved.id);
+      clearScopedDraft(draftScope, AUTOPOST_MANUAL_DRAFT_ID);
+      setSessionEdited(false);
+      dock?.dismissSession('content-marketing');
       setMsg(fb.draftSaved);
       setTimeout(() => setMsg(''), 3000);
     } catch (e) {
@@ -129,6 +168,9 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
       const saved = await mutations.saveDraft.mutateAsync(buildDraftPayload());
       setDraftId(saved.id);
       const raw = await mutations.publishNow.mutateAsync(saved.id);
+      clearScopedDraft(draftScope, AUTOPOST_MANUAL_DRAFT_ID);
+      setSessionEdited(false);
+      dock?.dismissSession('content-marketing');
       const item = normalizePublishResponse(raw);
       if (item?.facebookPostId) {
         setPublishResult(item);
@@ -186,6 +228,9 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
         postId: saved.id,
         scheduledAt: iso,
       });
+      clearScopedDraft(draftScope, AUTOPOST_MANUAL_DRAFT_ID);
+      setSessionEdited(false);
+      dock?.dismissSession('content-marketing');
       setMsg(fb.scheduleSuccess);
       onScheduled?.();
       setTimeout(() => setMsg(''), 4000);
@@ -193,6 +238,18 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
       setErrorMsg(formatMutationError(e));
     }
   };
+
+  useWorkspaceDockTracker({
+    tabKey: 'content-marketing',
+    subLabel: 'Auto Post Fanpage',
+    resumeHref: '/content?tab=auto-post&sub=manual',
+    previewTitle: selectedPage?.pageName || 'Soạn bài Auto Post',
+    previewSummary: clampPreviewText(caption || linkUrl || imageUrl, 220),
+    previewFields: [{ label: 'Chế độ', value: 'Soạn thủ công' }],
+    progressLabel: 'Chưa đăng / chưa lưu',
+    dirty: sessionEdited && Boolean(caption.trim() || imageUrl.trim() || linkUrl.trim()),
+    suppressAutoClear: true,
+  });
 
   return (
     <div className="space-y-6 pb-20">
@@ -248,7 +305,18 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
             <Textarea
               id="auto-post-manual-content"
               value={caption}
-              onChange={(e) => setCaption(e.target.value)}
+              onChange={(e) => {
+                const v = e.target.value;
+                setCaption(v);
+                setSessionEdited(true);
+                writeScopedDraft(draftScope, AUTOPOST_MANUAL_DRAFT_ID, {
+                  caption: v,
+                  fanpageId,
+                  imageUrl,
+                  linkUrl,
+                  edited: true,
+                });
+              }}
               rows={12}
               placeholder={fb.contentPlaceholder}
               autoComplete="off"
@@ -258,7 +326,17 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
           <AutoPostMediaPicker
             inputId="auto-post-manual-image"
             value={imageUrl}
-            onChange={setImageUrl}
+            onChange={(v) => {
+              setImageUrl(v);
+              setSessionEdited(true);
+              writeScopedDraft(draftScope, AUTOPOST_MANUAL_DRAFT_ID, {
+                caption,
+                fanpageId,
+                imageUrl: v,
+                linkUrl,
+                edited: true,
+              });
+            }}
             disabled={isBusy}
             locale={locale}
           />
@@ -267,7 +345,18 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
             <Input
               id="auto-post-manual-link"
               value={linkUrl}
-              onChange={(e) => setLinkUrl(e.target.value)}
+              onChange={(e) => {
+                const v = e.target.value;
+                setLinkUrl(v);
+                setSessionEdited(true);
+                writeScopedDraft(draftScope, AUTOPOST_MANUAL_DRAFT_ID, {
+                  caption,
+                  fanpageId,
+                  imageUrl,
+                  linkUrl: v,
+                  edited: true,
+                });
+              }}
               placeholder="https://..."
             />
           </div>

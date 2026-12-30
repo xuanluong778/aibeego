@@ -66,6 +66,11 @@ export function LandingPageSectionSettingsPanel({
   const [advanced, setAdvanced] = useState(false);
   const [colorOpen, setColorOpen] = useState(false);
   const [urlDraft, setUrlDraft] = useState('');
+  const [heightDraft, setHeightDraft] = useState(view.minHeight > 0 ? String(view.minHeight) : '');
+
+  useEffect(() => {
+    setHeightDraft(view.minHeight > 0 ? String(view.minHeight) : '');
+  }, [block.id, view.minHeight]);
   const [urlOpen, setUrlOpen] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -396,6 +401,132 @@ export function LandingPageSectionSettingsPanel({
           >
             <FrameWidthIcon />
           </IconChoice>
+        </div>
+        <div className="space-y-1 pt-1" data-lp-section-height-control="1">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor={`lp-sec-min-height-${block.id}`}
+              className="text-xs font-medium text-slate-600"
+            >
+              Chiều cao Section (px)
+            </label>
+            {view.minHeight > 0 ? (
+              <button
+                type="button"
+                data-lp-section-height-reset="1"
+                onClick={() => {
+                  setHeightDraft('');
+                  commit(block, { minHeight: null }, onUpdateBlock);
+                }}
+                className="text-[11px] font-medium text-sky-600 hover:text-sky-700"
+              >
+                Tự động
+              </button>
+            ) : (
+              <span className="text-[11px] text-slate-400">Tự động</span>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-lp-section-height-dec="1"
+              aria-label="Giảm chiều cao Section"
+              onClick={() => {
+                const measured =
+                  typeof document !== 'undefined'
+                    ? Math.round(
+                        document
+                          .querySelector(
+                            `[data-lp-block-id="${CSS.escape(block.id)}"][data-lp-section-chrome="1"]`,
+                          )
+                          ?.getBoundingClientRect().height || 0,
+                      )
+                    : 0;
+                const base = view.minHeight > 0 ? view.minHeight : Math.max(160, measured || 320);
+                const nextVal = Math.max(56, base - 20);
+                setHeightDraft(String(nextVal));
+                commit(block, { minHeight: nextVal }, onUpdateBlock);
+              }}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-sky-400 hover:bg-sky-50"
+            >
+              −
+            </button>
+            <div className="relative flex-1">
+              <input
+                id={`lp-sec-min-height-${block.id}`}
+                type="number"
+                inputMode="numeric"
+                min={56}
+                max={4000}
+                step={10}
+                data-lp-section-height-input="1"
+                placeholder="Tự động (vd: 480)"
+                value={heightDraft}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setHeightDraft(raw);
+                  if (raw.trim() === '') {
+                    commit(block, { minHeight: null }, onUpdateBlock, { coalesce: true });
+                    return;
+                  }
+                  const parsed = Number(raw);
+                  if (Number.isFinite(parsed) && parsed >= 56) {
+                    commit(
+                      block,
+                      { minHeight: Math.min(4000, Math.round(parsed)) },
+                      onUpdateBlock,
+                      { coalesce: true },
+                    );
+                  }
+                }}
+                onBlur={() => {
+                  onEndGesture?.();
+                  const trimmed = heightDraft.trim();
+                  if (!trimmed) {
+                    commit(block, { minHeight: null }, onUpdateBlock);
+                    return;
+                  }
+                  const parsed = Number(trimmed);
+                  if (!Number.isFinite(parsed) || parsed <= 0) {
+                    setHeightDraft('');
+                    commit(block, { minHeight: null }, onUpdateBlock);
+                    return;
+                  }
+                  const clamped = Math.max(56, Math.min(4000, Math.round(parsed)));
+                  setHeightDraft(String(clamped));
+                  commit(block, { minHeight: clamped }, onUpdateBlock);
+                }}
+                className="h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 pr-8 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+              />
+              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+                px
+              </span>
+            </div>
+            <button
+              type="button"
+              data-lp-section-height-inc="1"
+              aria-label="Tăng chiều cao Section"
+              onClick={() => {
+                const measured =
+                  typeof document !== 'undefined'
+                    ? Math.round(
+                        document
+                          .querySelector(
+                            `[data-lp-block-id="${CSS.escape(block.id)}"][data-lp-section-chrome="1"]`,
+                          )
+                          ?.getBoundingClientRect().height || 0,
+                      )
+                    : 0;
+                const base = view.minHeight > 0 ? view.minHeight : Math.max(160, measured || 320);
+                const nextVal = Math.min(4000, base + 20);
+                setHeightDraft(String(nextVal));
+                commit(block, { minHeight: nextVal }, onUpdateBlock);
+              }}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-sky-400 hover:bg-sky-50"
+            >
+              +
+            </button>
+          </div>
         </div>
         <SliderNumber
           label="Trên và dưới"

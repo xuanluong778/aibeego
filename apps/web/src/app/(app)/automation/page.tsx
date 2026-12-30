@@ -41,6 +41,8 @@ import {
 } from '@/types/automation-messaging';
 import { formatDateTime } from '@/lib/format';
 import { useT } from '@/i18n/i18n-provider';
+import { useWorkspaceDock } from '@/providers/workspace-dock-provider';
+import { clearScopedDraft, readScopedDraft } from '@/lib/workspace-draft-dock';
 
 function channelLabel(v?: string | null) {
   return CHANNEL_OPTIONS.find((c) => c.value === v)?.label ?? v ?? '—';
@@ -55,9 +57,12 @@ type TabValue = (typeof TAB_VALUES)[number];
 
 function AutomationPageInner() {
   const tr = useT();
+  const dock = useWorkspaceDock();
+  const scopeKey = dock?.scopeKey ?? null;
   const searchParams = useSearchParams();
   const router = useRouter();
   const tabParam = searchParams.get('tab');
+  const composeParam = searchParams.get('compose');
   const initialTab: TabValue =
     tabParam && (TAB_VALUES as readonly string[]).includes(tabParam)
       ? (tabParam as TabValue)
@@ -70,6 +75,14 @@ function AutomationPageInner() {
   const [deleteTemplateId, setDeleteTemplateId] = useState<string | null>(null);
   const [deleteFlowId, setDeleteFlowId] = useState<string | null>(null);
   const [simulatingId, setSimulatingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (composeParam === 'template' && templateForm === null) {
+      if (readScopedDraft(scopeKey, 'automation-template-dialog')) setTemplateForm('new');
+    } else if (composeParam === 'flow' && flowForm === null) {
+      if (readScopedDraft(scopeKey, 'automation-flow-dialog')) setFlowForm('new');
+    }
+  }, [composeParam, scopeKey, templateForm, flowForm]);
 
   useEffect(() => {
     if (tabParam && (TAB_VALUES as readonly string[]).includes(tabParam)) {
@@ -313,32 +326,57 @@ function AutomationPageInner() {
 
       <TemplateFormDialog
         open={templateForm !== null}
-        onOpenChange={(o) => !o && setTemplateForm(null)}
+        onOpenChange={(o) => {
+          if (!o) {
+            setTemplateForm(null);
+            clearScopedDraft(scopeKey, 'automation-template-dialog');
+            dock?.dismissSession('messaging');
+            if (composeParam === 'template') {
+              router.replace(`/automation?tab=${activeTab}`, { scroll: false });
+            }
+          }
+        }}
         initial={templateForm && templateForm !== 'new' ? templateForm : undefined}
         isPending={createTemplate.isPending || updateTemplate.isPending}
         onSubmit={(data) => {
+          const finish = () => {
+            setTemplateForm(null);
+            clearScopedDraft(scopeKey, 'automation-template-dialog');
+            dock?.dismissSession('messaging');
+          };
           if (templateForm && templateForm !== 'new') {
-            updateTemplate.mutate(
-              { id: templateForm.id, ...data },
-              { onSuccess: () => setTemplateForm(null) },
-            );
+            updateTemplate.mutate({ id: templateForm.id, ...data }, { onSuccess: finish });
           } else {
-            createTemplate.mutate(data, { onSuccess: () => setTemplateForm(null) });
+            createTemplate.mutate(data, { onSuccess: finish });
           }
         }}
       />
 
       <FlowFormDialog
         open={flowForm !== null}
-        onOpenChange={(o) => !o && setFlowForm(null)}
+        onOpenChange={(o) => {
+          if (!o) {
+            setFlowForm(null);
+            clearScopedDraft(scopeKey, 'automation-flow-dialog');
+            dock?.dismissSession('messaging');
+            if (composeParam === 'flow') {
+              router.replace(`/automation?tab=${activeTab}`, { scroll: false });
+            }
+          }
+        }}
         initial={flowForm && flowForm !== 'new' ? flowForm : undefined}
         templates={templateItems}
         isPending={createFlow.isPending || updateFlow.isPending}
         onSubmit={(data) => {
+          const finish = () => {
+            setFlowForm(null);
+            clearScopedDraft(scopeKey, 'automation-flow-dialog');
+            dock?.dismissSession('messaging');
+          };
           if (flowForm && flowForm !== 'new') {
-            updateFlow.mutate({ id: flowForm.id, ...data }, { onSuccess: () => setFlowForm(null) });
+            updateFlow.mutate({ id: flowForm.id, ...data }, { onSuccess: finish });
           } else {
-            createFlow.mutate(data, { onSuccess: () => setFlowForm(null) });
+            createFlow.mutate(data, { onSuccess: finish });
           }
         }}
       />

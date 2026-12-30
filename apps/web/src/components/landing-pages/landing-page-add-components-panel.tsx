@@ -69,6 +69,7 @@ import {
   type TreeActionMenuItem,
 } from './landing-page-section-tree-helpers';
 import {
+  LP_DEFAULT_PARAGRAPH_PRESET,
   LandingPageTextPresetsPanel,
   type LandingPageListPreset,
   type LandingPageParagraphPreset,
@@ -778,6 +779,10 @@ export function LandingPageAddComponentsPanel({
         onOpenMediaLibrary?.();
         return;
       case 'text':
+        if (onInsertParagraphPreset) {
+          onInsertParagraphPreset(LP_DEFAULT_PARAGRAPH_PRESET);
+          return;
+        }
         if (!onInsertTitlePreset) {
           onAddBlock('Hero');
           return;
@@ -898,6 +903,14 @@ export function LandingPageAddComponentsPanel({
         setTargetNotice('Row hoặc cột tổ tiên đang bị khóa.');
         return;
       }
+      if (
+        readSectionLpRows(ctx.host)
+          .find((r) => r.id === ctx.rowId)
+          ?.columns.some((c) => c.locked)
+      ) {
+        setTargetNotice('Có cột đang khóa. Hãy mở khóa cột trước khi đổi bố cục Row.');
+        return;
+      }
       if (!confirmReduce && onPreviewApplyRowPreset) {
         const preview = onPreviewApplyRowPreset(ctx.sectionId, ctx.rowId, presetId);
         if (preview?.requiresConfirm) {
@@ -925,6 +938,14 @@ export function LandingPageAddComponentsPanel({
 
   if (subView === 'row-presets') {
     const presetCtx = resolvePresetContext();
+    const hasLockedPresetColumn =
+      presetCtx.mode === 'edit-row' &&
+      Boolean(
+        readSectionLpRows(presetCtx.host)
+          .find((r) => r.id === presetCtx.rowId)
+          ?.columns.some((c) => c.locked),
+      );
+    const presetDisabled = isRowLayoutDisabled || hasLockedPresetColumn;
     return (
       <div
         className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white text-zinc-900"
@@ -967,6 +988,14 @@ export function LandingPageAddComponentsPanel({
               Tính năng chỉnh sửa lưới mới đang tạm tắt.
             </div>
           ) : null}
+          {hasLockedPresetColumn ? (
+            <div
+              role="status"
+              className="rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900"
+            >
+              Có cột đang khóa. Hãy mở khóa cột trước khi đổi bố cục Row.
+            </div>
+          ) : null}
 
           <LandingPageCustomRowBuilder
             key={`${presetCtx.sectionId}:${presetCtx.mode}:${presetCtx.rowId}:${presetCtx.colId}`}
@@ -978,7 +1007,7 @@ export function LandingPageAddComponentsPanel({
                 : undefined
             }
             editRowId={presetCtx.mode === 'edit-row' ? presetCtx.rowId : undefined}
-            disabled={isRowLayoutDisabled}
+            disabled={presetDisabled}
             onApply={(layout, confirmReduce) => {
               if (!presetCtx.sectionId) return;
               onCustomRowLayout?.(presetCtx.sectionId, layout, {
@@ -1000,7 +1029,7 @@ export function LandingPageAddComponentsPanel({
                 <button
                   key={preset.id}
                   type="button"
-                  disabled={isRowLayoutDisabled}
+                  disabled={presetDisabled}
                   data-lp-preset-card={preset.id}
                   onClick={() => {
                     setSelectedRowPresetId(preset.id);
@@ -1251,7 +1280,13 @@ export function LandingPageAddComponentsPanel({
           type="button"
           data-lp-open-text-library="1"
           className="rounded px-1 py-1 text-[10px] text-slate-700 underline hover:bg-white"
-          onClick={() => runQuick(card)}
+          onClick={() => {
+            if (!onInsertTitlePreset) {
+              onAddBlock('Hero');
+              return;
+            }
+            setSubView('text');
+          }}
         >
           Chọn mẫu văn bản
         </button>
@@ -1541,8 +1576,11 @@ export function LandingPageAddComponentsPanel({
                 const directChildren = blocks.filter(
                   (b) => b.sectionPlacement?.sectionId === section.id,
                 );
+                const isSectionActiveBranch =
+                  selectedBlockId === section.id ||
+                  directChildren.some((b) => b.id === selectedBlockId);
                 const defaultSecOpen =
-                  topLevelSections.length <= 3 &&
+                  (topLevelSections.length === 1 || isSectionActiveBranch) &&
                   (explicitRows.length > 0 || directChildren.length > 0);
                 const secOpen = isExpanded(`sec:${section.id}`, defaultSecOpen);
 
@@ -1595,6 +1633,18 @@ export function LandingPageAddComponentsPanel({
                         sectionId: section.id,
                         value: blockDisplayTitle(section),
                       }),
+                  },
+                  {
+                    id: 'add-row-sec',
+                    actionKey: 'add-row',
+                    label: 'Thêm Row (Chia cột)',
+                    icon: <LayoutGrid className="h-3.5 w-3.5" />,
+                    disabled: sectionLocked || isRowLayoutDisabled,
+                    onSelect: () => {
+                      onChangeInsertTarget?.({ sectionId: section.id });
+                      setRootMode('add');
+                      setSubView('row-presets');
+                    },
                   },
                   ...(onOpenSectionLibrary
                     ? [
@@ -1968,9 +2018,11 @@ export function LandingPageAddComponentsPanel({
                             const rowChildren = directChildren.filter(
                               (b) => b.sectionPlacement?.row?.id === row.id,
                             );
-                            const rowLabelText =
-                              row.label ||
-                              `${row.columns.length} cột (${row.columns.map((c) => c.spanDesktop).join('/')})`;
+                            const customRowLabel =
+                              row.label && !/^Row(\s+\d+)?$/i.test(row.label.trim())
+                                ? row.label.trim()
+                                : '';
+                            const rowLabelText = customRowLabel || (depth > 0 ? 'Row con' : 'Row');
                             const rowHideMobile = row.responsive?.mobile?.hidden === true;
                             const rowHideDesktop = row.hiddenDesktop === true;
                             const parentRowForLock = row.parentColId
@@ -2167,14 +2219,6 @@ export function LandingPageAddComponentsPanel({
                                       isRowSelected ? 'text-sky-100' : 'text-sky-300/80',
                                     )}
                                   />
-                                  <span
-                                    className={cn(
-                                      'shrink-0 text-[10px] font-medium',
-                                      isRowSelected ? 'text-sky-100' : 'text-white/55',
-                                    )}
-                                  >
-                                    {depth > 0 ? 'Row con' : 'Row'}
-                                  </span>
                                   {editingNode?.kind === 'row' && editingNode.rowId === row.id ? (
                                     <input
                                       type="text"
@@ -2246,7 +2290,6 @@ export function LandingPageAddComponentsPanel({
                                 {rowOpen ? (
                                   <div className="space-y-1 border-t border-white/10 px-2 py-1.5">
                                     {row.columns.map((col, cIdx) => {
-                                      const colOpen = isExpanded(`col:${col.id}`, true);
                                       const isColSelected =
                                         selectedBlockId === section.id &&
                                         selectedRowId === row.id &&
@@ -2257,7 +2300,32 @@ export function LandingPageAddComponentsPanel({
                                       const nestedChildRows = explicitRows.filter(
                                         (r) => r.parentColId === col.id && !nextAncestors.has(r.id),
                                       );
-                                      const colLabel = col.label || `Cột ${cIdx + 1}`;
+                                      const hasSelectedChildInCol =
+                                        isColSelected ||
+                                        colChildren.some((b) => b.id === selectedBlockId) ||
+                                        nestedChildRows.some(
+                                          (nr) =>
+                                            selectedRowId === nr.id ||
+                                            nr.columns.some((nc) => nc.id === selectedColId),
+                                        ) ||
+                                        (selectedBlockId === section.id &&
+                                          Boolean(selectedElementKey) &&
+                                          !selectedElementKey?.endsWith('::section') &&
+                                          (col.nativeSlots || []).some((slot) => {
+                                            const tail = slot.includes(':')
+                                              ? slot.slice(slot.indexOf(':') + 1)
+                                              : slot;
+                                            return Boolean(
+                                              tail && selectedElementKey?.includes(tail),
+                                            );
+                                          }));
+                                      const defaultColOpen =
+                                        topLevelSections.length === 1 ||
+                                        hasSelectedChildInCol ||
+                                        colChildren.length > 0 ||
+                                        nestedChildRows.length > 0;
+                                      const colOpen = isExpanded(`col:${col.id}`, defaultColOpen);
+                                      const colLabel = col.label || 'Column';
                                       const isColLocked = Boolean(isRowLocked || col.locked);
                                       const colHideMobile = col.hiddenMobile === true;
                                       const colHideDesktop = col.hiddenDesktop === true;
@@ -2442,7 +2510,7 @@ export function LandingPageAddComponentsPanel({
                                               aria-label={colOpen ? 'Thu gọn Cột' : 'Mở rộng Cột'}
                                               onClick={(e) => {
                                                 e.stopPropagation();
-                                                toggleExpand(`col:${col.id}`, true);
+                                                toggleExpand(`col:${col.id}`, defaultColOpen);
                                               }}
                                               className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-white/55 hover:bg-white/15 hover:text-white"
                                             >
@@ -2648,7 +2716,7 @@ export function LandingPageAddComponentsPanel({
                                           title="Chọn bố cục và chia cột tùy ý"
                                         >
                                           <Plus className="h-2.5 w-2.5" />
-                                          <span>Thêm cột vào Row ({row.columns.length}/12)</span>
+                                          <span>Thêm vào Row</span>
                                         </button>
                                       </div>
                                     ) : null}
@@ -2730,7 +2798,7 @@ export function LandingPageAddComponentsPanel({
                           </div>
                         ) : null}
 
-                        {/* Per-Section contextual Add pills (Flatsome "+ Add to Section") */}
+                        {/* Per-Section contextual Add pill (Flatsome "+ Add to Section") */}
                         <div className="flex flex-wrap items-center gap-1.5 pl-2 pt-0.5">
                           <button
                             type="button"
@@ -2740,27 +2808,11 @@ export function LandingPageAddComponentsPanel({
                               e.stopPropagation();
                               openContextualAdd({ sectionId: section.id });
                             }}
-                            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/[0.04] px-2.5 py-1 text-[10px] font-medium text-white/85 transition hover:border-emerald-400/70 hover:bg-emerald-500/20 hover:text-white disabled:opacity-40"
-                            title="Thêm phần tử vào trong Section này"
+                            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/[0.04] px-2.5 py-1 text-[10px] font-medium text-white/85 transition hover:border-sky-400/70 hover:bg-sky-500/20 hover:text-white disabled:opacity-40"
+                            title="Thêm Row hoặc phần tử vào trong Section này"
                           >
                             <Plus className="h-2.5 w-2.5" />
                             <span>Thêm vào Section</span>
-                          </button>
-                          <button
-                            type="button"
-                            disabled={sectionLocked || isRowLayoutDisabled}
-                            data-lp-tree-sec-add-row={section.id}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onChangeInsertTarget?.({ sectionId: section.id });
-                              setRootMode('add');
-                              setSubView('row-presets');
-                            }}
-                            className="inline-flex items-center gap-1 rounded-full border border-sky-400/35 bg-sky-500/10 px-2.5 py-1 text-[10px] font-medium text-sky-200 transition hover:border-sky-400 hover:bg-sky-500/25 hover:text-white disabled:opacity-40"
-                            title="Thêm Row chia 12 cột mới vào Section này"
-                          >
-                            <Plus className="h-2.5 w-2.5" />
-                            <span>Thêm Row</span>
                           </button>
                         </div>
                       </div>

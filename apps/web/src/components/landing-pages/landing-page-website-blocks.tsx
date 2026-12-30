@@ -1,5 +1,6 @@
 'use client';
 import { LandingPageFixedHeader, shouldDisableFixedHeader } from './landing-page-fixed-header';
+import { NativeSlotSource } from './landing-page-native-slots';
 import {
   readHeaderMenu,
   resolveHeaderLinks,
@@ -93,45 +94,47 @@ export function WebsiteBriefBlock({
               >
                 ☰
               </button>
-              <nav
-                id={'nav-' + block.id}
-                className={'webstudio-nav' + (open ? ' open' : '')}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setOpen(false);
-                }}
-              >
-                {readHeaderMenu(block.body, spec.blocks, block.id) !== null
-                  ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(
-                      ({ label, href }, i) => (
-                        <span key={i}>
-                          <a
-                            className="webstudio-nav-link"
-                            href={href}
-                            onClick={(event) => {
-                              event.preventDefault();
-                              if (!canvas) followHeaderLink(event.currentTarget, href);
-                              setOpen(false);
-                            }}
-                          >
-                            {label}
-                            <span aria-hidden>→</span>
-                          </a>
-                        </span>
-                      ),
-                    )
-                  : (['Features', 'Process', 'Pricing'] as const).map((type, i) =>
-                      target(type) ? (
-                        <span key={type}>
-                          {link(
-                            (block.body || '').split('|')[i] || type,
-                            '#' + target(type),
-                            undefined,
-                            'webstudio-nav-link',
-                          )}
-                        </span>
-                      ) : null,
-                    )}
-              </nav>
+              <NativeSlotSource blockId={block.id} slot="menu">
+                <nav
+                  id={'nav-' + block.id}
+                  className={'webstudio-nav' + (open ? ' open' : '')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setOpen(false);
+                  }}
+                >
+                  {readHeaderMenu(block.body, spec.blocks, block.id) !== null
+                    ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(
+                        ({ label, href }, i) => (
+                          <span key={i}>
+                            <a
+                              className="webstudio-nav-link"
+                              href={href}
+                              onClick={(event) => {
+                                event.preventDefault();
+                                if (!canvas) followHeaderLink(event.currentTarget, href);
+                                setOpen(false);
+                              }}
+                            >
+                              {label}
+                              <span aria-hidden>→</span>
+                            </a>
+                          </span>
+                        ),
+                      )
+                    : (['Features', 'Process', 'Pricing'] as const).map((type, i) =>
+                        target(type) ? (
+                          <span key={type}>
+                            {link(
+                              (block.body || '').split('|')[i] || type,
+                              '#' + target(type),
+                              undefined,
+                              'webstudio-nav-link',
+                            )}
+                          </span>
+                        ) : null,
+                      )}
+                </nav>
+              </NativeSlotSource>
               <div className="webstudio-header-cta">
                 {link(
                   block.ctaLabel || 'Gửi brief',
@@ -297,19 +300,20 @@ export function WebsiteBriefBlock({
           <div className="webstudio-section-head">{text('headline', block.headline, 'h2')}</div>
           <div>
             {block.items.map((item, i) => (
-              <details
-                key={item.id}
-                open={i === 0 ? true : undefined}
-                onClick={(e) => {
-                  if (canvas) e.preventDefault();
-                }}
-              >
-                <summary>
-                  {text('itemQuestion:' + item.id, item.question, 'span')}
-                  <span aria-hidden>+</span>
-                </summary>
-                {text('itemAnswer:' + item.id, item.answer)}
-              </details>
+              <NativeSlotSource key={item.id} blockId={block.id} slot={'item:' + item.id}>
+                <details
+                  open={i === 0 ? true : undefined}
+                  onClick={(e) => {
+                    if (canvas) e.preventDefault();
+                  }}
+                >
+                  <summary>
+                    {text('itemQuestion:' + item.id, item.question, 'span')}
+                    <span aria-hidden>+</span>
+                  </summary>
+                  {text('itemAnswer:' + item.id, item.answer)}
+                </details>
+              </NativeSlotSource>
             ))}
           </div>
         </>,

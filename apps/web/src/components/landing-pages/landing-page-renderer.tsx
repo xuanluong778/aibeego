@@ -1287,10 +1287,11 @@ function SectionHead({
   const showHeadline = showCanvasInlineField(headline, canvas, blockId, 'headline');
   const showSubheadline = showCanvasInlineField(subheadline, canvas, blockId, 'subheadline');
   if (!showHeadline && !showSubheadline && !eyebrow) return null;
+  const isNewTextBox = blockStyle?.lpNewTextBox === '1';
   return (
     <NativeSlotSource blockId={blockId || ''} slot={showHeadline ? 'headline' : 'subheadline'}>
       <div
-        className={`mb-5 flex w-full max-w-full flex-col md:mb-7 ${
+        className={`${isNewTextBox ? 'mb-0' : 'mb-5 md:mb-7'} flex w-full max-w-full flex-col ${
           align === 'center' ? 'mx-auto items-center text-center' : 'items-start text-left'
         }`}
         data-lp-section-head="1"
@@ -2134,6 +2135,7 @@ function ListCards({
 
   // Title / paragraph-only insert (empty items): headline or subheadline as text block.
   if (!block.items.length) {
+    const isNewTextBox = (block.style as Record<string, unknown> | undefined)?.lpNewTextBox === '1';
     return (
       <section
         className={`${spacingClass(block.spacing)} px-4 sm:px-6`}
@@ -2144,6 +2146,7 @@ function ListCards({
         data-lp-paragraph-block={
           (block.subheadline || '').trim() && !(block.headline || '').trim() ? '1' : undefined
         }
+        data-lp-new-text-box={isNewTextBox ? '1' : undefined}
       >
         <div className="mx-auto max-w-6xl" data-lp-container-inner="1" data-lp-free-surface="1">
           <SectionHead
@@ -3611,12 +3614,16 @@ function BlockView({
             </div>
             {columns ? (
               <>
-                <div className="text-xs" style={{ color: 'var(--lp-muted)' }}>
-                  Dịch vụ · Quy trình · Liên hệ
-                </div>
-                <div className="text-xs" style={{ color: 'var(--lp-muted)' }}>
-                  Privacy · Terms · Support
-                </div>
+                <NativeSlotSource blockId={block.id} slot="menu">
+                  <div className="text-xs" style={{ color: 'var(--lp-muted)' }}>
+                    Dịch vụ · Quy trình · Liên hệ
+                  </div>
+                </NativeSlotSource>
+                <NativeSlotSource blockId={block.id} slot="copyright">
+                  <div className="text-xs" style={{ color: 'var(--lp-muted)' }}>
+                    Privacy · Terms · Support
+                  </div>
+                </NativeSlotSource>
               </>
             ) : null}
             {block.ctaLabel ? (

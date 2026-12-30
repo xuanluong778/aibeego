@@ -69,8 +69,10 @@ export function locateLpElement(spec: LandingPageSpec, target: LpElementInsertTa
       slot: undefined as string | undefined,
     };
   }
-  const slot = target.slot;
-  if (!slot) throw new Error('Chọn phần tử bên trong Section.');
+  const rawSlot = target.slot;
+  if (!rawSlot) throw new Error('Chọn phần tử bên trong Section.');
+  const slot =
+    host.type === 'Pricing' && rawSlot.startsWith('item:') ? 'plan:' + rawSlot.slice(5) : rawSlot;
   const definitions = getLandingPageNativeSlots(host);
   const contains = (s: import('./landing-page-template-rows').LpNativeSlot): boolean =>
     s.key === slot || Boolean(s.children?.some(contains));

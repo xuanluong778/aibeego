@@ -55,6 +55,8 @@ import { formatMutationError } from '@/lib/format-mutation-error';
 import { apiClient, apiDownload } from '@/lib/api-client';
 import { MakeVideoButton } from '@/components/content-marketing/make-video-button';
 import { useT } from '@/i18n/i18n-provider';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { clampPreviewText } from '@/lib/workspace-draft-dock';
 
 const PROGRESS_STAGES: VideoTranscriptionStage[] = [
   'validating',
@@ -93,7 +95,9 @@ function formatDuration(sec: number | null | undefined): string {
 export function VideoTranscriptionStudio() {
   const t = useT();
   const router = useRouter();
+  const dock = useWorkspaceDock();
   const { data: user } = useCurrentUser();
+  const [sessionEdited, setSessionEdited] = useState(false);
   const [sourceUrl, setSourceUrl] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [language, setLanguage] = useState('auto');
@@ -277,8 +281,10 @@ export function VideoTranscriptionStudio() {
       user?.id,
     );
     setMsg('Đã lưu văn bản vào Thư viện bài viết (máy này).');
+    setSessionEdited(false);
+    dock?.dismissSession('content-marketing');
     window.alert('Đã lưu văn bản thành công vào Thư viện bài viết (máy này).');
-  }, [editorText, user?.id]);
+  }, [editorText, user?.id, dock]);
 
   const handleWriteArticle = useCallback(() => {
     if (!editorText.trim()) return;
@@ -297,11 +303,30 @@ export function VideoTranscriptionStudio() {
     try {
       await patchMut.mutateAsync({ id: jobId, cleanedTranscript: editorText });
       setEditing(false);
+      setSessionEdited(false);
+      dock?.dismissSession('content-marketing');
       setMsg('Đã cập nhật văn bản.');
     } catch (err) {
       setMsg(formatMutationError(err) || 'Lưu chỉnh sửa thất bại');
     }
-  }, [jobId, editorText, patchMut]);
+  }, [jobId, editorText, patchMut, dock]);
+
+  useWorkspaceDockTracker({
+    tabKey: 'content-marketing',
+    subLabel: 'Chuyển Video thành Text',
+    resumeHref: buildContentAutoPostHref('create', { section: 'video-transcript' }),
+    previewTitle: probe?.title || job?.sourceTitle || sourceUrl || 'Video Transcript',
+    previewSummary: clampPreviewText(editorText || sourceUrl || glossary, 220),
+    previewFields: [
+      {
+        label: 'Trạng thái',
+        value: running ? progressHint || 'Đang xử lý' : editing ? 'Đang sửa chữ' : 'Nháp',
+      },
+    ],
+    progressLabel: editing ? 'Đang sửa văn bản' : 'Đang nhập Video Transcript',
+    dirty: Boolean(sessionEdited && (editing || sourceUrl.trim())),
+    suppressAutoClear: true,
+  });
 
   const handleRetry = useCallback(async () => {
     if (!jobId) return;
@@ -358,7 +383,10 @@ export function VideoTranscriptionStudio() {
               placeholder="https://www.youtube.com/watch?v=… · /shorts/… · facebook.com/… · tiktok.com/…"
               value={sourceUrl}
               disabled={busy || Boolean(file)}
-              onChange={(e) => setSourceUrl(e.target.value)}
+              onChange={(e) => {
+                setSessionEdited(true);
+                setSourceUrl(e.target.value);
+              }}
             />
             {probeMut.isPending && sourceUrl.trim() && !file ? (
               <p className="text-xs text-slate-500">
@@ -760,7 +788,10 @@ export function VideoTranscriptionStudio() {
             <Textarea
               value={editorText}
               readOnly={!editing}
-              onChange={(e) => setEditorText(e.target.value)}
+              onChange={(e) => {
+                setSessionEdited(true);
+                setEditorText(e.target.value);
+              }}
               className="min-h-[320px] w-full max-w-none resize-y border-slate-200 bg-slate-50/90 px-6 py-5 font-sans text-base leading-8 text-slate-900 whitespace-pre-wrap text-center shadow-inner"
             />
           </div>

@@ -31,7 +31,16 @@ import {
 import type { AutopilotContentIdeaView } from '@/types/marketing-autopilot';
 import { cn } from '@/lib/utils';
 import { useWorkspaceReadiness } from '@/hooks/use-queries';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import {
+  clampPreviewText,
+  clearScopedDraft,
+  readScopedDraft,
+  writeScopedDraft,
+} from '@/lib/workspace-draft-dock';
 import { useT } from '@/i18n/i18n-provider';
+
+const AUTOPILOT_BRIEF_DRAFT_ID = 'marketing-autopilot-brief';
 
 const AutopilotAnalysisTab = dynamic(
   () =>
@@ -85,6 +94,8 @@ const defaultForm: AutopilotBriefFormState = {
 
 export default function MarketingAutopilotPage() {
   const t = useT();
+  const dock = useWorkspaceDock();
+  const scopeKey = dock?.scopeKey ?? null;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -119,9 +130,87 @@ export default function MarketingAutopilotPage() {
   const confirmDraft = useConfirmMarketingAutopilotProjectDraft();
   const approveMission = useApproveMarketingMission();
   const [form, setForm] = useState<AutopilotBriefFormState>(defaultForm);
+  const [formHydrated, setFormHydrated] = useState(false);
+  const [briefEdited, setBriefEdited] = useState(false);
   const [localDraftOverrides, setLocalDraftOverrides] = useState<
     Partial<Record<AutopilotDraftType, { draftId: string; editUrl: string; status: string }>>
   >({});
+
+  useEffect(() => {
+    if (!scopeKey) return;
+    const saved = readScopedDraft<{ form?: AutopilotBriefFormState; edited?: boolean }>(
+      scopeKey,
+      AUTOPILOT_BRIEF_DRAFT_ID,
+    );
+    if (saved?.form) {
+      setForm(saved.form);
+      if (saved.edited) setBriefEdited(true);
+    }
+    setFormHydrated(true);
+  }, [scopeKey]);
+
+  const setFormTracked: typeof setForm = useCallback((updater) => {
+    setForm((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      if (
+        next.projectName.trim() ||
+        next.productName.trim() ||
+        next.customerProfile.trim() ||
+        next.targetArea.trim() ||
+        next.monthlyBudget > 0 ||
+        next.goals.length > 0
+      ) {
+        setBriefEdited(true);
+      } else {
+        setBriefEdited(false);
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!scopeKey || !formHydrated) return;
+    const timer = window.setTimeout(() => {
+      if (!briefEdited) {
+        clearScopedDraft(scopeKey, AUTOPILOT_BRIEF_DRAFT_ID);
+      } else {
+        writeScopedDraft(scopeKey, AUTOPILOT_BRIEF_DRAFT_ID, { form, edited: true });
+      }
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [scopeKey, formHydrated, briefEdited, form]);
+
+  useWorkspaceDockTracker({
+    tabKey: 'marketing-autopilot',
+    subLabel: 'Tạo project Autopilot',
+    resumeHref: '/marketing-autopilot?tab=create',
+    previewTitle: form.projectName.trim() || form.productName.trim() || 'Brief Marketing Autopilot',
+    previewSummary: clampPreviewText(
+      [form.productName, form.customerProfile, form.targetArea].filter(Boolean).join(' · '),
+      220,
+    ),
+    previewFields: [
+      { label: 'Mục tiêu', value: form.primaryGoal || form.goals[0] || 'Chưa chọn' },
+      {
+        label: 'Ngân sách',
+        value:
+          form.monthlyBudget > 0
+            ? `${new Intl.NumberFormat('vi-VN').format(form.monthlyBudget)}đ`
+            : 'Chưa nhập',
+      },
+    ],
+    progressLabel: 'Đang nhập Brief',
+    dirty: Boolean(
+      briefEdited &&
+      (form.projectName.trim() ||
+        form.productName.trim() ||
+        form.customerProfile.trim() ||
+        form.monthlyBudget > 0 ||
+        form.goals.length > 0),
+    ),
+    enabled: scopeKey ? formHydrated : true,
+    suppressAutoClear: true,
+  });
 
   const selectedProjectId = pageQuery.projectId ?? null;
   const projectDetail = useMarketingAutopilotProjectDetail(
@@ -321,14 +410,19 @@ export default function MarketingAutopilotPage() {
           <div className={cn(isCreateTab && 'h-full min-h-0')}>
             <AutopilotCreateTab
               form={form}
-              setForm={setForm}
+              setForm={setFormTracked}
               defaultForm={defaultForm}
               formOptions={formOptions.data}
               snapshot={context.data?.snapshot}
               readiness={readiness.data}
               enabled={status.data.enabled}
               createProject={createProject}
-              onCreated={(projectId) => openProjectAnalysis(projectId)}
+              onCreated={(projectId) => {
+                setBriefEdited(false);
+                clearScopedDraft(scopeKey, AUTOPILOT_BRIEF_DRAFT_ID);
+                dock?.dismissSession('marketing-autopilot');
+                openProjectAnalysis(projectId);
+              }}
             />
           </div>
         </TabsContent>

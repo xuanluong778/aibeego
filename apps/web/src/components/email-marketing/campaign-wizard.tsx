@@ -1,7 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronLeft, FileText, PenLine, Search, Users } from 'lucide-react';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import {
+  clampPreviewText,
+  clearScopedDraft,
+  readScopedDraft,
+  writeScopedDraft,
+} from '@/lib/workspace-draft-dock';
+
+const EMAIL_WIZARD_DRAFT_ID = 'email-campaign-wizard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -180,6 +189,8 @@ export function EmailCampaignWizard({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useT();
+  const dock = useWorkspaceDock();
+  const scopeKey = dock?.scopeKey ?? null;
   const lists = useEmailLists({ pageSize: '50' });
   const senderDomains = useEmailDomains();
   const templatesQuery = useEmailTemplates({ pageSize: '50' });
@@ -209,6 +220,9 @@ export function EmailCampaignWizard({
     () => new Map(),
   );
   const [selectingAll, setSelectingAll] = useState(false);
+  const [sessionEdited, setSessionEdited] = useState(false);
+  const skipNextAudienceResetRef = useRef<AudienceChoice | null>(null);
+  const draftHydratedRef = useRef(false);
 
   const listId = audience && audience !== 'all' ? audience : undefined;
   const allPreview = useEmailAudiencePreview(undefined, open);
@@ -242,29 +256,82 @@ export function EmailCampaignWizard({
   const totalPages = Math.max(1, Math.ceil(memberTotal / PAGE_SIZE));
 
   useEffect(() => {
-    if (!open) return;
-    setStep(1);
-    setMaxReached(1);
-    setAudience(null);
-    setTemplateId(null);
-    setName('');
-    setSubject('');
-    setPreviewText('');
-    setBlocks(defaultEmailBlocks());
-    setSendMode('now');
-    setScheduledAt(defaultScheduleValue());
-    setSenderDomainId('');
-    setError(null);
-    setSearch('');
-    setSearchInput('');
-    setPage(1);
-    setSelectedIds(new Set());
-    setSelectedCache(new Map());
-  }, [open]);
+    if (!open) {
+      draftHydratedRef.current = false;
+      return;
+    }
+    const saved = readScopedDraft<{
+      step?: number;
+      maxReached?: number;
+      audience?: AudienceChoice | null;
+      templateId?: string | 'new' | null;
+      name?: string;
+      subject?: string;
+      previewText?: string;
+      blocks?: EmailBlock[];
+      sendMode?: 'now' | 'later';
+      scheduledAt?: string;
+      senderDomainId?: string;
+      selectedIds?: string[];
+      edited?: boolean;
+    }>(scopeKey, EMAIL_WIZARD_DRAFT_ID);
+    if (saved) {
+      skipNextAudienceResetRef.current = saved.audience ?? null;
+      setStep(saved.step ?? 1);
+      setMaxReached(saved.maxReached ?? saved.step ?? 1);
+      setAudience(saved.audience ?? null);
+      setTemplateId(saved.templateId ?? null);
+      setName(saved.name ?? '');
+      setSubject(saved.subject ?? '');
+      setPreviewText(saved.previewText ?? '');
+      setBlocks(
+        Array.isArray(saved.blocks) && saved.blocks.length ? saved.blocks : defaultEmailBlocks(),
+      );
+      setSendMode(saved.sendMode ?? 'now');
+      setScheduledAt(saved.scheduledAt ?? defaultScheduleValue());
+      setSenderDomainId(saved.senderDomainId ?? '');
+      setError(null);
+      setSearch('');
+      setSearchInput('');
+      setPage(1);
+      setSelectedIds(new Set(Array.isArray(saved.selectedIds) ? saved.selectedIds : []));
+      setSelectedCache(new Map());
+      setSessionEdited(Boolean(saved.edited));
+    } else {
+      skipNextAudienceResetRef.current = null;
+      setStep(1);
+      setMaxReached(1);
+      setAudience(null);
+      setTemplateId(null);
+      setName('');
+      setSubject('');
+      setPreviewText('');
+      setBlocks(defaultEmailBlocks());
+      setSendMode('now');
+      setScheduledAt(defaultScheduleValue());
+      setSenderDomainId('');
+      setError(null);
+      setSearch('');
+      setSearchInput('');
+      setPage(1);
+      setSelectedIds(new Set());
+      setSelectedCache(new Map());
+      setSessionEdited(false);
+    }
+    draftHydratedRef.current = true;
+  }, [open, scopeKey]);
 
   // Only re-seed selection when audience *choice* changes — not when navigating Quay lại.
   useEffect(() => {
     if (audience === null) return;
+    if (
+      skipNextAudienceResetRef.current !== null &&
+      skipNextAudienceResetRef.current === audience
+    ) {
+      skipNextAudienceResetRef.current = null;
+      return;
+    }
+    setSessionEdited(true);
     setSearch('');
     setSearchInput('');
     setPage(1);
@@ -291,6 +358,7 @@ export function EmailCampaignWizard({
   function goNext() {
     if (!canNext || busy) return;
     setError(null);
+    setSessionEdited(true);
     const next = Math.min(4, step + 1);
     setMaxReached((m) => Math.max(m, next));
     setStep(next);
@@ -319,6 +387,7 @@ export function EmailCampaignWizard({
   }, [step, audienceLabel, name]);
 
   function applyTemplate(t: EmailTemplate | 'new') {
+    setSessionEdited(true);
     if (t === 'new') {
       setTemplateId('new');
       setSubject('');
@@ -434,14 +503,99 @@ export function EmailCampaignWizard({
           scheduledAt: ictLocalToIso(scheduledAt),
         });
       }
+      clearScopedDraft(scopeKey, EMAIL_WIZARD_DRAFT_ID);
+      setSessionEdited(false);
+      dock?.dismissSession('messaging');
       onOpenChange(false);
     } catch (err) {
       setError(errorMessage(err, t('emailMarketing.createFailed')));
     }
   }
 
+  useEffect(() => {
+    if (!open || !scopeKey || !draftHydratedRef.current) return;
+    const hasEdits =
+      sessionEdited ||
+      Boolean(audience !== null || name.trim() || subject.trim() || previewText.trim());
+    if (!hasEdits) return;
+    const tmr = window.setTimeout(() => {
+      writeScopedDraft(scopeKey, EMAIL_WIZARD_DRAFT_ID, {
+        step,
+        maxReached,
+        audience,
+        templateId,
+        name,
+        subject,
+        previewText,
+        blocks,
+        sendMode,
+        scheduledAt,
+        senderDomainId,
+        selectedIds: Array.from(selectedIds),
+        edited: true,
+      });
+    }, 300);
+    return () => window.clearTimeout(tmr);
+  }, [
+    open,
+    scopeKey,
+    sessionEdited,
+    step,
+    maxReached,
+    audience,
+    templateId,
+    name,
+    subject,
+    previewText,
+    blocks,
+    sendMode,
+    scheduledAt,
+    senderDomainId,
+    selectedIds,
+  ]);
+
+  const emailDockDirty = Boolean(
+    open &&
+    (sessionEdited || audience !== null || name.trim() || subject.trim() || previewText.trim()),
+  );
+  const emailDockFields = useMemo(
+    () => [
+      { label: 'Bước', value: `${step}/4 (${STEPS[step - 1]?.label ?? ''})` },
+      {
+        label: 'Người nhận',
+        value: selectedCount > 0 ? `${selectedCount} liên hệ` : audienceLabel,
+      },
+    ],
+    [step, selectedCount, audienceLabel],
+  );
+  useWorkspaceDockTracker({
+    tabKey: 'messaging',
+    subLabel: 'Chiến dịch Email',
+    resumeHref: '/email-marketing?tab=campaigns&wizard=1',
+    previewTitle: name.trim() || subject.trim() || 'Tạo chiến dịch Email',
+    previewSummary: clampPreviewText(
+      [subject.trim() ? `Tiêu đề: ${subject.trim()}` : '', previewText.trim()]
+        .filter(Boolean)
+        .join(' — '),
+      220,
+    ),
+    previewFields: emailDockFields,
+    progressLabel: `Bước ${step}/4`,
+    dirty: emailDockDirty,
+    suppressAutoClear: true,
+  });
+
+  const handleDialogOpenChange = (next: boolean) => {
+    if (!next) {
+      clearScopedDraft(scopeKey, EMAIL_WIZARD_DRAFT_ID);
+      setSessionEdited(false);
+      dock?.dismissSession('messaging');
+    }
+    onOpenChange(next);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent className="flex max-h-[92vh] max-w-5xl flex-col gap-4 overflow-hidden">
         <DialogHeader>
           <DialogTitle>Tạo chiến dịch email</DialogTitle>
@@ -664,13 +818,28 @@ export function EmailCampaignWizard({
               subject={subject}
               previewText={previewText}
               blocks={blocks}
-              onSubjectChange={setSubject}
-              onPreviewTextChange={setPreviewText}
-              onBlocksChange={setBlocks}
+              onSubjectChange={(v) => {
+                setSessionEdited(true);
+                setSubject(v);
+              }}
+              onPreviewTextChange={(v) => {
+                setSessionEdited(true);
+                setPreviewText(v);
+              }}
+              onBlocksChange={(v) => {
+                setSessionEdited(true);
+                setBlocks(v);
+              }}
               extraTop={
                 <div className="space-y-1">
                   <Label>Tên chiến dịch</Label>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} />
+                  <Input
+                    value={name}
+                    onChange={(e) => {
+                      setSessionEdited(true);
+                      setName(e.target.value);
+                    }}
+                  />
                 </div>
               }
             />

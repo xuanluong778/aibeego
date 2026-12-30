@@ -63,6 +63,8 @@ import {
   progressFromMetrics,
 } from '@/lib/teleprompter-scroll-engine';
 import { useT } from '@/i18n/i18n-provider';
+import { useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { clampPreviewText } from '@/lib/workspace-draft-dock';
 
 type SourceSnapshot = Partial<TeleprompterHandoff> & {
   sourceType?: string;
@@ -99,6 +101,7 @@ export function TeleprompterStudio() {
   const contentId = searchParams.get('contentId');
   const [draft, setDraft] = useState<TeleprompterDraft>(DEFAULT_TELEPROMPTER_DRAFT);
   const [loaded, setLoaded] = useState(false);
+  const [sessionEdited, setSessionEdited] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [countdownLeft, setCountdownLeft] = useState<number | null>(null);
   const [studioTab, setStudioTab] = useState<'record' | 'library'>('record');
@@ -216,6 +219,21 @@ export function TeleprompterStudio() {
     const timer = window.setTimeout(() => saveTeleprompterDraft(draft), 500);
     return () => window.clearTimeout(timer);
   }, [draft, loaded]);
+
+  useWorkspaceDockTracker({
+    tabKey: 'content-marketing',
+    subLabel: 'Teleprompter Studio',
+    resumeHref: contentId
+      ? `/teleprompter?contentId=${encodeURIComponent(contentId)}`
+      : '/teleprompter',
+    previewTitle: draft.title || draft.sourceTitle || 'Kịch bản Teleprompter',
+    previewSummary: clampPreviewText(draft.editedScript, 220),
+    previewFields: [{ label: 'Chế độ', value: showEditor ? 'Đang sửa kịch bản' : 'Máy nhắc chữ' }],
+    progressLabel: 'Đang soạn kịch bản',
+    dirty: Boolean(sessionEdited && showEditor && draft.editedScript.trim()),
+    enabled: loaded,
+    suppressAutoClear: true,
+  });
 
   /** Invalidate runId + cancel the single RAF loop. Only pause/reset/end/unmount. */
   const stopRafLoop = useCallback((opts?: { clearPlayingState?: boolean }) => {
@@ -358,6 +376,9 @@ export function TeleprompterStudio() {
   }, [draft.mirrorMode, draft.fontSize, draft.lineHeight, draft.contentWidth, loaded, applyOffset]);
 
   const updateDraft = useCallback((update: Partial<TeleprompterDraft>) => {
+    if (update.title !== undefined || update.editedScript !== undefined) {
+      setSessionEdited(true);
+    }
     setDraft((previous) => {
       const next = {
         ...previous,

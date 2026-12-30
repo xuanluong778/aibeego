@@ -143,8 +143,9 @@ function describeNativeSlots(block: LandingPageBlock): LpNativeSlot[] {
     if (!plans.length) add('cta', 'button', 'Tư vấn chi phí');
   }
   if (block.type === 'Footer') {
-    if (Array.isArray(b.links) && b.links.length) add('menu', 'menu', 'Liên kết');
-    if (!out.length || text(b.copyright))
+    if (b.variant === 'columns' || (Array.isArray(b.links) && b.links.length))
+      add('menu', 'menu', 'Liên kết');
+    if (b.variant === 'columns' || !out.length || text(b.copyright))
       add('copyright', 'text', short(b.copyright, 'Thông tin chân trang'));
   }
   if (typeof b.html === 'string' && b.html.trim()) add('html', 'html', 'Khối HTML');
@@ -223,40 +224,66 @@ export function ensureSectionRowColumnHierarchy(
     return rows;
   }
   if (lists.length) {
-    if (main.length) append('Tiêu đề', [main], [12]);
+    if (main.length) append('Row', [main], [12]);
     const columns = /editorial-list|minimal-list|timeline|numbered|comparison|accordion/.test(
       variant,
     )
       ? 1
       : block.type === 'FAQ'
-        ? 2
-        : lists.length === 4 && block.type === 'Process'
-          ? 2
-          : Math.min(4, lists.length);
+        ? Math.min(2, lists.length)
+        : lists.length <= 4
+          ? lists.length
+          : lists.length % 3 === 0 && lists.length % 4 !== 0
+            ? 3
+            : 4;
     for (let offset = 0; offset < lists.length; offset += columns) {
       const page = lists.slice(offset, offset + columns);
+      const colSlots: string[][] = page.map((s) => [s.key]);
+      while (colSlots.length < columns) colSlots.push([]);
       append(
-        'Nội dung',
-        page.map((s) => [s.key]),
-        page.map(() => 12 / columns),
+        'Row',
+        colSlots,
+        colSlots.map(() => 12 / columns),
       );
     }
   } else if (
-    (/split|media/.test(variant) || (block.type === 'Hero' && !variant)) &&
-    keys.includes(block.type === 'LeadForm' ? 'form' : 'image')
+    block.type === 'Footer' &&
+    variant === 'columns' &&
+    keys.includes('menu') &&
+    keys.includes('copyright')
+  ) {
+    const col1 = keys.filter((k) => k !== 'menu' && k !== 'copyright' && k !== 'cta');
+    const col3 = ['copyright', ...(keys.includes('cta') ? ['cta'] : [])];
+    append('Row', [col1, ['menu'], col3], [4, 4, 4]);
+  } else if (
+    (['Hero', 'Guarantee', 'CTA'].includes(block.type) &&
+      !/centered|minimal-copy/.test(variant) &&
+      keys.includes('image')) ||
+    (block.type === 'LeadForm' &&
+      keys.includes('form') &&
+      keys.length > 1 &&
+      (/split|two-col|side/.test(variant) || keys.includes('subheadline')))
   ) {
     const media = block.type === 'LeadForm' ? 'form' : 'image';
-    const cols = [keys.filter((k) => k !== media), [media]];
-    if (/right/.test(variant)) cols.reverse();
-    append('Row 1', cols, [6, 6]);
+    const left = keys.filter((k) => k !== media);
+    if (left.length) {
+      const cols = [left, [media]];
+      if (/right/.test(variant)) cols.reverse();
+      append('Row', cols, [6, 6]);
+    } else {
+      append('Row', [keys], [12]);
+    }
   } else if (block.type === 'Header' && keys.includes('menu')) {
     const cta = keys.includes('cta');
+    const brand = keys.filter((k) => k !== 'menu' && k !== 'cta');
     append(
-      'Điều hướng',
-      [keys.filter((k) => k !== 'menu' && k !== 'cta'), ['menu'], ...(cta ? [['cta']] : [])],
-      cta ? [3, 6, 3] : [4, 8],
+      'Row',
+      [...(brand.length ? [brand] : []), ['menu'], ...(cta ? [['cta']] : [])],
+      brand.length ? (cta ? [3, 6, 3] : [4, 8]) : cta ? [8, 4] : [12],
     );
-  } else append('Row 1', [keys], [12]);
+  } else if (block.type === 'Footer' && keys.includes('cta') && keys.length > 1) {
+    append('Row', [keys.filter((k) => k !== 'cta'), ['cta']], [8, 4]);
+  } else append('Row', [keys], [12]);
   return rows;
 }
 

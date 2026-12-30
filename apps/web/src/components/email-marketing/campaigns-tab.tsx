@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { CalendarClock, Pause, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -66,12 +67,24 @@ function KpiButton({ value, onClick }: { value: string | number; onClick: () => 
 
 export function EmailCampaignsTab() {
   const t = useT();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const wizardParam = searchParams.get('wizard');
   const campaigns = useEmailCampaigns({ pageSize: '50' });
   const remove = useDeleteEmailCampaign();
   const pause = usePauseEmailCampaign();
   const cancel = useCancelEmailCampaign();
   const schedule = useScheduleEmailCampaign();
-  const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(() => wizardParam === '1');
+  useEffect(() => {
+    if (wizardParam === '1') setWizardOpen(true);
+  }, [wizardParam]);
+  const handleWizardOpenChange = (next: boolean) => {
+    setWizardOpen(next);
+    if (!next && wizardParam === '1') {
+      router.replace('/email-marketing?tab=campaigns', { scroll: false });
+    }
+  };
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [dashId, setDashId] = useState<string | null>(null);
   const [dashMetric, setDashMetric] = useState<EmailCampaignKpi>('sent');
@@ -243,7 +256,7 @@ export function EmailCampaignsTab() {
         ]}
       />
 
-      <EmailCampaignWizard open={wizardOpen} onOpenChange={setWizardOpen} />
+      <EmailCampaignWizard open={wizardOpen} onOpenChange={handleWizardOpenChange} />
       <CampaignDashboardSheet
         campaignId={dashId}
         metric={dashMetric}

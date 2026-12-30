@@ -32,6 +32,8 @@ export type LandingPageCanvasStyle = {
   lpBox?: string;
   /** Marker for blank sections inserted from "+ Thêm phần trống". */
   lpBlankSection?: '1';
+  /** Marker for newly created spacious text boxes (Flatsome-style min-height). */
+  lpNewTextBox?: '1';
   /** Photo frame flag — fill via block.imageUrl. */
   lpFrame?: boolean | string;
   /** Grid layout token e.g. "2x2". */

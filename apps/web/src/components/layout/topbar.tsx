@@ -19,6 +19,7 @@ import { MessagesHeaderIcon } from './messages-header-icon';
 import { WorkNotificationsHeaderIcon } from './work-notifications-header-icon';
 import { HeaderCreditChip } from './header-credit-chip';
 import { HeaderSubscriptionChips } from './header-subscription-chips';
+import { HeaderEditingDock } from './header-editing-dock';
 
 /** Keep header dropdowns/popovers above all builder toolbars, inspector panels, and canvas overlays. */
 export const HEADER_POPUP_Z_CLASS = 'z-[11000]';
@@ -48,7 +49,7 @@ export function Topbar({ onMenuClick, menuOpen, menuButtonRef }: TopbarProps) {
   return (
     <header
       className={cn(
-        'sticky top-0 z-[48] flex h-14 min-w-0 items-center gap-2 overflow-hidden border-b border-white/10 bg-[#0A3D30] px-2 text-white sm:gap-3 sm:px-4',
+        'sticky top-0 z-[48] flex h-14 min-w-0 items-center gap-2 overflow-x-clip border-b border-white/10 bg-[#0A3D30] px-2 text-white sm:gap-3 sm:px-4',
         lpBuilderActive && 'z-[65]',
       )}
     >
@@ -65,7 +66,7 @@ export function Topbar({ onMenuClick, menuOpen, menuButtonRef }: TopbarProps) {
         <Menu className="h-5 w-5" />
       </Button>
 
-      <div className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-white/70">
+      <div className="flex min-w-0 max-w-[170px] shrink items-center gap-1.5 text-sm text-white/70 sm:max-w-[240px] lg:max-w-[210px] xl:max-w-[260px]">
         <span className="hidden shrink-0 sm:inline">{t('common.brandName')}</span>
         <ChevronRight className="hidden h-4 w-4 shrink-0 sm:inline" />
         <span className="truncate font-medium text-[hsl(var(--heading))]">
@@ -73,8 +74,13 @@ export function Topbar({ onMenuClick, menuOpen, menuButtonRef }: TopbarProps) {
         </span>
       </div>
 
+      {/* Thanh các tính năng đang chỉnh sửa (tối đa 10 icon, hover xem trước & đóng nhanh) */}
+      <div className="flex min-w-0 flex-1 items-center justify-end md:justify-center">
+        <HeaderEditingDock />
+      </div>
+
       {/* Thông báo tin nhắn & công việc (realtime Socket) — góc phải header, trước avatar */}
-      <div className="ml-auto flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
+      <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2">
         <HeaderCreditChip />
         <div className="hidden min-w-0 items-center gap-2 md:flex">
           <HeaderSubscriptionChips />

@@ -86,6 +86,8 @@ import {
   OPINION_WRITING_STYLE_OPTIONS,
 } from '@/types/content-marketing';
 import { useT } from '@/i18n/i18n-provider';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { clampPreviewText } from '@/lib/workspace-draft-dock';
 
 function safeScore(n: number | undefined | null): number {
   if (n == null || !Number.isFinite(n) || Number.isNaN(n)) return 0;
@@ -680,7 +682,9 @@ export function PersonalPostStudio({
   onHistoryChange?: () => void;
 } = {}) {
   const t = useT();
+  const dock = useWorkspaceDock();
   const { data: user, isLoading: userLoading } = useCurrentUser();
+  const [sessionEdited, setSessionEdited] = useState(false);
   const creationModeRef = useRef(creationMode);
   creationModeRef.current = creationMode;
   const userId = user?.id;
@@ -843,6 +847,7 @@ export function PersonalPostStudio({
   }, [historyEditItem, onHistoryEditApplied]);
 
   const updateForm = useCallback((patch: Partial<PersonalFormState>) => {
+    setSessionEdited(true);
     setForm((prev) => ({ ...prev, ...patch }));
   }, []);
 
@@ -1177,6 +1182,7 @@ export function PersonalPostStudio({
     if (isCreatingLoading || generatePersonal.isPending || generateOpinion.isPending) return;
 
     setIsCreatingLoading(true);
+    setSessionEdited(true);
     setContent('');
     setVideoScript('');
     setVideoHook('');
@@ -1292,6 +1298,7 @@ export function PersonalPostStudio({
 
   /** Áp kết quả rewrite: 1 bản → thay nội dung chính; hook/mở bài/A-B → panel đúng chỗ. */
   const applyRewriteVariants = useCallback((mode: PersonalRewriteMode, raw: string[]) => {
+    setSessionEdited(true);
     const list = raw.map((s) => String(s ?? '').trim()).filter(Boolean);
     if (list.length === 0) return;
 
@@ -1413,6 +1420,8 @@ export function PersonalPostStudio({
       onHistoryChange?.();
     }
     setSaved(true);
+    setSessionEdited(false);
+    dock?.dismissSession('content-marketing');
     setTimeout(() => setSaved(false), 2000);
   }, [
     form,
@@ -1424,9 +1433,11 @@ export function PersonalPostStudio({
     variants,
     savedContentId,
     onHistoryChange,
+    dock,
   ]);
 
   const handleSample = useCallback(() => {
+    setSessionEdited(true);
     if (form.creationMode === 'opinion') {
       setForm({ ...sampleOpinionFormState, creationMode: 'opinion' });
       setAnalyzeError('');
@@ -1475,6 +1486,8 @@ export function PersonalPostStudio({
     setAngleAlternatives([]);
     setStoryAlternatives([]);
     setLastGeneratedAt(undefined);
+    setSessionEdited(false);
+    dock?.dismissSession('content-marketing');
     clearPersonalDraft(userId);
     savePersonalWorkspaceDraft(
       {
@@ -1533,6 +1546,29 @@ export function PersonalPostStudio({
   const resultTitle =
     form.selectedTitle || form.postTopic || form.opinionSummary || 'Bài xây dựng thương hiệu';
   const sourceRoute = buildContentAutoPostHref('create', { section: 'personal' });
+
+  useWorkspaceDockTracker({
+    tabKey: 'content-marketing',
+    subLabel: isOpinion ? 'Góc nhìn & chính kiến' : 'Xây dựng thương hiệu',
+    resumeHref: sourceRoute,
+    previewTitle: resultTitle,
+    previewSummary: clampPreviewText(
+      content ||
+        form.storyIdea ||
+        form.personalAngle ||
+        form.opinionSummary ||
+        form.opinionSourceText,
+      220,
+    ),
+    previewFields: [
+      { label: 'Mục', value: isOpinion ? 'Chính kiến' : 'Thương hiệu' },
+      { label: 'Trạng thái', value: content.trim() ? 'Đã tạo bài' : 'Đang nhập ý tưởng' },
+    ],
+    progressLabel: content.trim() ? 'Đã tạo bản nháp' : 'Đang nhập ý tưởng',
+    dirty: sessionEdited,
+    enabled: draftLoaded,
+    suppressAutoClear: true,
+  });
 
   if (!draftLoaded) return <LoadingState message={t('content.loadingDraft')} />;
 

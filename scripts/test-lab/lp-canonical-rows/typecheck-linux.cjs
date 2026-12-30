@@ -23,7 +23,8 @@ const converted = ts.convertCompilerOptionsFromJson({
 }, root + '/apps/web');
 if (converted.errors.length) throw Error(ts.formatDiagnosticsWithColorAndContext(converted.errors, { getCanonicalFileName: x => x, getCurrentDirectory: () => root, getNewLine: () => '\n' }));
 const options = converted.options;
-const targets = JSON.parse(fs.readFileSync(root+'/scripts/test-lab/lp-canonical-rows/product-files.json','utf8')).map(p=>root+'/'+p);
+const targetList = process.env.LP_TYPECHECK_FILES ? JSON.parse(process.env.LP_TYPECHECK_FILES) : JSON.parse(fs.readFileSync(root+'/scripts/test-lab/lp-canonical-rows/product-files.json','utf8'));
+const targets = targetList.map(p=>root+'/'+p);
 const host = ts.createCompilerHost(options);
 const cache = ts.createModuleResolutionCache(root, x => x, options);
 host.resolveModuleNames = (names, containingFile) => names.map(name => {

@@ -27,6 +27,10 @@ export function AutoPostPublishPanel({
   const [subTab, setSubTab] = useState<AutoPostSubTab>('library');
 
   useEffect(() => {
+    if (searchParams.get('sub') === 'manual') {
+      setSubTab('manual');
+      return;
+    }
     if (searchParams.get('from')) {
       setSubTab('library');
     }

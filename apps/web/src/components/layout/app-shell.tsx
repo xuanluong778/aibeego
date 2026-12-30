@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Sidebar } from './sidebar';
@@ -8,6 +8,10 @@ import { useCurrentUser } from '@/hooks/use-auth';
 import { Topbar } from './topbar';
 import { cn } from '@/lib/utils';
 import { AssistantWidget } from '@/components/assistant/assistant-widget';
+import {
+  WorkspaceDockProvider,
+  useFallbackFormDockTracker,
+} from '@/providers/workspace-dock-provider';
 
 const SIDEBAR_EXPANDED = '15rem';
 const SIDEBAR_COLLAPSED = '4rem';
@@ -24,7 +28,24 @@ function isLandingPageBuilderPath(pathname: string | null): boolean {
   return Boolean(pathname && pathname.includes('/landing-pages/builder/'));
 }
 
+function FallbackFormDockTrackerMount() {
+  const mainRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    mainRef.current = document.querySelector<HTMLElement>('[data-app-shell-main="1"]');
+  }, []);
+  useFallbackFormDockTracker(mainRef);
+  return null;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <WorkspaceDockProvider>
+      <AppShellInner>{children}</AppShellInner>
+    </WorkspaceDockProvider>
+  );
+}
+
+function AppShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -229,6 +250,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           {children}
         </main>
+        <Suspense fallback={null}>
+          <FallbackFormDockTrackerMount />
+        </Suspense>
       </div>
       <div hidden={lpBuilderActive || lpPreviewMode} data-app-assistant-host="1">
         <AssistantWidget />

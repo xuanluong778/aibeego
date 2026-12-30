@@ -82,6 +82,8 @@ import {
   emptyAdServiceDetails,
 } from '@/types/content-marketing';
 import { useT } from '@/i18n/i18n-provider';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { clampPreviewText } from '@/lib/workspace-draft-dock';
 
 function safeScore(n: number | undefined | null): number {
   if (n == null || !Number.isFinite(n) || Number.isNaN(n)) return 0;
@@ -740,8 +742,10 @@ export function AdStudioTabPanel({
   onHistoryChange?: () => void;
 }) {
   const t = useT();
+  const dock = useWorkspaceDock();
   const { data: user } = useCurrentUser();
   const userId = user?.id;
+  const [sessionEdited, setSessionEdited] = useState(false);
   const {
     data: aiStatus,
     isLoading: aiStatusLoading,
@@ -870,6 +874,7 @@ export function AdStudioTabPanel({
   }, [historyEditItem, onHistoryEditApplied]);
 
   const updateForm = useCallback((patch: Partial<ContentFormState>) => {
+    setSessionEdited(true);
     setForm((prev) => ({ ...prev, ...patch }));
   }, []);
 
@@ -1059,6 +1064,7 @@ export function AdStudioTabPanel({
     setShortDescription('');
     setMediaSuggestions([]);
     try {
+      setSessionEdited(true);
       const result = await generate.mutateAsync({ form: exclusiveForm, mode: 'ad' });
       setLastGeneratedAt(new Date().toISOString());
       setContent(result.content);
@@ -1158,6 +1164,8 @@ export function AdStudioTabPanel({
       onHistoryChange?.();
     }
     setSaved(true);
+    setSessionEdited(false);
+    dock?.dismissSession('content-marketing');
     setTimeout(() => setSaved(false), 2000);
   }, [
     form,
@@ -1175,9 +1183,11 @@ export function AdStudioTabPanel({
     videoAnalysis,
     subjectName,
     onHistoryChange,
+    dock,
   ]);
 
   const handleSample = useCallback(() => {
+    setSessionEdited(true);
     setForm(sampleAdFormState);
   }, []);
 
@@ -1232,6 +1242,8 @@ export function AdStudioTabPanel({
     }
     setForm(empty.form);
     saveAdWorkspaceDraft(empty, userId, { force: true });
+    setSessionEdited(false);
+    dock?.dismissSession('content-marketing');
   }, [
     content,
     form,
@@ -1244,6 +1256,7 @@ export function AdStudioTabPanel({
     variants.length,
     hooks.length,
     ctas.length,
+    dock,
   ]);
 
   const handleCopy = useCallback(async () => {
@@ -1263,6 +1276,28 @@ export function AdStudioTabPanel({
     suggestCta.error?.message;
 
   const hasResult = !!content.trim();
+  const adDockFields = useMemo(
+    () => [
+      { label: 'Mục', value: 'Tạo Content QC' },
+      { label: 'Nền tảng', value: form.platform || 'facebook' },
+    ],
+    [form.platform],
+  );
+  useWorkspaceDockTracker({
+    tabKey: 'content-marketing',
+    subLabel: 'Tạo Content QC',
+    resumeHref: '/content?tab=create&section=ad',
+    previewTitle: subjectName || form.brandName || 'Bài viết quảng cáo',
+    previewSummary: clampPreviewText(
+      content || [form.offer, form.benefits, form.painPoints, form.cta].filter(Boolean).join(' · '),
+      220,
+    ),
+    previewFields: adDockFields,
+    progressLabel: content.trim() ? 'Đã tạo bản nháp' : 'Đang nhập form',
+    dirty: sessionEdited,
+    enabled: draftLoaded,
+    suppressAutoClear: true,
+  });
 
   if (!draftLoaded) return <LoadingState message={t('content.loadingDraft')} />;
 

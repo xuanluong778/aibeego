@@ -1,0 +1,1522 @@
+[
+  {
+    "path": "apps/api/src/landing-pages/dto/landing-pages.dto.ts",
+    "sha": "028aa349b4d2eb99cdc7354bf5b9fb13565906dd9c3f8a7c941e878392043b38",
+    "lines": 716
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-ai.service.ts",
+    "sha": "c2a22dc020ecedfdaa40018b5647879ff76e021211d43782673bcc59d0a6ea4b",
+    "lines": 1009
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-autosave-receipt.ts",
+    "sha": "e9021faaf5f2216f40c4f09049d769981b74b80b0ec6f455b36f3d9369b8badd",
+    "lines": 35
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-chatbot-context.ts",
+    "sha": "881e19419da33149049c5e4cafffcbf16fb62d63db9b0c26cd00cf8b5bd5dc18",
+    "lines": 225
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-chatbot-cors.ts",
+    "sha": "cdf46480f6f19153f6833f3121fcf1fcffb38fe965445a52dee54a857b115d4b",
+    "lines": 71
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-chatbot-notification.service.ts",
+    "sha": "11bc55af3c6f8189c4cb611e86972223627eb96e3b8848ab5c2444764907dd75",
+    "lines": 215
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-chatbot-replies.ts",
+    "sha": "504a215c52bdea16509dfa94ab175c60eb73bc06f3d04b110dc7029cc9ccd67a",
+    "lines": 424
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-chatbot-rollout.util.ts",
+    "sha": "a4ba98bfb5c1f4091416b92b2882641421f778a12c6a77fdc0b5d4370998fa84",
+    "lines": 70
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-chatbot.service.ts",
+    "sha": "a5990401792b6ca272897eb87c925bb93591c5847873ccd1319bca1d0e32981e",
+    "lines": 832
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-domain-dns.util.ts",
+    "sha": "583ce95c285008c49b5272f87d1867381bd50298c78dda8cd84268a1315fe35a",
+    "lines": 38
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-domain-manager.ts",
+    "sha": "3dd544d6e1e755b660e4bbbba7f62dcdf37ce7b7a3629d0c81fbbcff7f92b30c",
+    "lines": 575
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-form-contract.ts",
+    "sha": "48f68d830ec63ec68d989f250ff3cffa1eed1763b3b732ddb74c9aeed3a131e3",
+    "lines": 104
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-knowledge-retrieval.ts",
+    "sha": "3992666c44fad4f5a8fbdf609ce5d18b4f7066519d8a59847cb5042287120a83",
+    "lines": 469
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-platform-domain.ts",
+    "sha": "ef0248597f4926d124b961f0ecb66be11d97343575c6c126a0f0c7e823b37771",
+    "lines": 181
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-public-cache.service.ts",
+    "sha": "1dd6ea9181b2aa147d2aa20291f4db75b74d4a2dd77fb42caaa9f05f7e4212ae",
+    "lines": 99
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-revision.ts",
+    "sha": "5b7937f9a88eff95e7ab8aa2c1dba6de59f34f064e65490224faa2a069864234",
+    "lines": 79
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-page-template-pack.service.ts",
+    "sha": "b1d3e356dcfd933c8445bd7ff694d4f317bd46647a0abec20f0a3ae364dd8ec8",
+    "lines": 758
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-pages-public.controller.ts",
+    "sha": "8c0c1de64eba362b8873070e3e929918f0d1c2b19ab57ee122372975de18c000",
+    "lines": 199
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-pages.controller.ts",
+    "sha": "c76ef46f1cb997f16504af6762404b4660137c14c08ae0391f6411f9456a17a7",
+    "lines": 571
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-pages.module.ts",
+    "sha": "b0e495da2fc841fda66e29f77b3d7fd73fb45802c8a51a420519f80a08ab798a",
+    "lines": 30
+  },
+  {
+    "path": "apps/api/src/landing-pages/landing-pages.service.ts",
+    "sha": "d8583008cbf487f128b1f3fe5e42aac31c8973060e09d558133313c2da267d9c",
+    "lines": 3789
+  },
+  {
+    "path": "apps/api/src/landing-pages/template-pack-bulk.ts",
+    "sha": "f7ddd6298ec1bbf4d93f570282dd81675a78afa9d690e2632d5458af877b4c30",
+    "lines": 235
+  },
+  {
+    "path": "apps/api/src/landing-pages/template-pack.ts",
+    "sha": "8c4d2dd7ab19e48761782e282e45a5de308aa59fb9191d2e4cafeac51427e81a",
+    "lines": 541
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/agency-portfolio-client.ts",
+    "sha": "16563422413eafe67b495d6986e68ee71d05bb0813a27535f45630f694d7e801",
+    "lines": 48
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/json-ld-script.tsx",
+    "sha": "027aeb50f29f13919bf925066659e6117550c26244400248ba0a0a8c6a41de03",
+    "lines": 11
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-action-readability.ts",
+    "sha": "7cc743089243a9964b1844d5595f30a9bec06814fc793dbb5f39b9158df78b45",
+    "lines": 129
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+    "sha": "b618277df98a9f8c367ed80de9ea3fe8ce9484b0cd1f0c034949819ef1fd1946",
+    "lines": 3222
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx",
+    "sha": "7ef9bb1032392820c1ce2be161d98b2458b68617cc27fcf2b594c1a85cdd076f",
+    "lines": 722
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-agency-portfolio.css",
+    "sha": "1172555d8d4dee8031bb6207b527b5ae7aeece374f87679837a444b340b9961c",
+    "lines": 1616
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-agency-variants.css",
+    "sha": "1023602624330d7b5d2c50ede76c2665e06e9f9ca9e9cf599e9fd709a051d8d6",
+    "lines": 246
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-ai-brief-fields.tsx",
+    "sha": "1242b0e7f0db2dca7b858b83fde198ebab8c067a144e94700daf91bf49b56af7",
+    "lines": 283
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-ai-brief-suggestion.tsx",
+    "sha": "3d2bd61a5ab56b00339dcc6d2ea21e51e8d8f50dc141ac34329138a91e243d31",
+    "lines": 231
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-ai-menu.tsx",
+    "sha": "9c3b022893bada6984eb46165811dcdff1036df4398db418119ea9607e2caf3e",
+    "lines": 595
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-autosave-request.ts",
+    "sha": "b696774e30a7c2b61b5a0f0fc0a6f192fc1b0b8092d57eadf4f4da1385f07229",
+    "lines": 10
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-batch1-gold-foundation.ts",
+    "sha": "3cf98f96ea107be1a98824e79ca724c8b00352b8afcb056efeeb53d6f9b9ac41",
+    "lines": 70
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-batch2-gold-foundation.ts",
+    "sha": "d114275f287aed60611978ad39f286160d2f2a908ed2c9630d339f9c6fb5fdea",
+    "lines": 76
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-blank-starter-block.tsx",
+    "sha": "c9bbf8cb494738cd7e1cf75c57b7fe285b0d6d4ef9416b16956250ee642aba9d",
+    "lines": 216
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-blank-starter.css",
+    "sha": "e0572fe64241b061c429686b4351e321d3eea501d0f695d8a881ac22bfdc4340",
+    "lines": 67
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-block-design-style.ts",
+    "sha": "4247cf4767ff9b5e405a71477e36986179afaee75245b214b20d35f2c3c12ba2",
+    "lines": 561
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-box-presets.tsx",
+    "sha": "894d38f713ffa644139ec725caceecedb4fe4a0fa84b802c2a381c4955907261",
+    "lines": 734
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-builder-sidebar.tsx",
+    "sha": "429a73e0a03e5852769cc8ba88f4c899cfef5019b88d9166e7d7dc97dc50b977",
+    "lines": 1519
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-builder-toolbar.tsx",
+    "sha": "da1476d6dd563938cee163a3a1944f951cdaff83fc86d8c976262430e5ce9ecc",
+    "lines": 330
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-builder-version-notice.tsx",
+    "sha": "787c5638e86bb070cced6df73b205e16db0a50947ba585c6818833db593f0a3a",
+    "lines": 7
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+    "sha": "af1af7b6af3c91417af855ebf7af27f9633d5ca5f9bbbcce745d1f3d1c3c3acb",
+    "lines": 12286
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-button-inspector.tsx",
+    "sha": "26cdd5de2a170bb7b76f501f13248a9b2b3aa749bf2f0c86b2bc51c211970636",
+    "lines": 1152
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-button-library-catalog.ts",
+    "sha": "af1c55318652c9087fc3fc9fe73b421cf9955eb2de38040db4e450e1a9534687",
+    "lines": 624
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-button-library-modal.tsx",
+    "sha": "9a0091b22028418c47a0eccd69f6201b569972ad9f0840e4c8ac9541a52a79fa",
+    "lines": 230
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-button-presets.tsx",
+    "sha": "12733c1dbac38108e7eb4fe78fcface7da1b6fa1eda614003764c4c3ac30af19",
+    "lines": 1193
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-canvas-context-menu.tsx",
+    "sha": "302f17172bbcb0a4354b3a15ac87974634c4951d0655afd8fe6e8d16d6cb8583",
+    "lines": 584
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-canvas-groups.ts",
+    "sha": "7667e50e097614f9b14602afec78e383809d1b05feb594c427e1d21d3bd51848",
+    "lines": 346
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-canvas-selection.ts",
+    "sha": "75e326f3799592bab116a2b67bdf379eb9fa3b3ec314812ff809b9cb1a1a2c4c",
+    "lines": 311
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+    "sha": "4e5b7ef30d26a6761b5c26dfb96e6343b8b373decf6fdbac9851865a8ba99527",
+    "lines": 4183
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-canvas-zoom.tsx",
+    "sha": "e9d0bd7eb2b11c6371a0ea914f0a09fbee63112379037bb17d9a6a05b11e8012",
+    "lines": 578
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-chart-presets.tsx",
+    "sha": "6ea5700c12478d35adfb401c807d4e0c8e46a7697b4e80306fa7f85aa8acff59",
+    "lines": 278
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-chatbot-inspector.tsx",
+    "sha": "8a838af127201de4dd73b1ec6bf9eb2cddd6f8d5e0ab2929c17610a35b6ad6fa",
+    "lines": 429
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-chatbot-widget.tsx",
+    "sha": "9df433b48912647b8c5cce5da0f1d03e688dc61be94c360e56212af7a5c6bed9",
+    "lines": 437
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-clinic-gold-foundation.ts",
+    "sha": "b34a4012713f60d3dc4b6dc7e65ef7ca7e5d283de208b18b50c07dcc635361bc",
+    "lines": 235
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-color-picker-popover.tsx",
+    "sha": "fc2bd1aaf075fbca5156eb720984cac63df88d9c2da02634f1da71f2c7128033",
+    "lines": 892
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-commercial-template-css.ts",
+    "sha": "d421c39149d498704fae1a1b306cd66ce7267cef82434e257768f467f3fc9d38",
+    "lines": 139
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-content-image-style.ts",
+    "sha": "9b98caf2e8c8bc9c8516ffca79b01da0ce1eb503c605928bb518c1442d9014c1",
+    "lines": 27
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-content-image.tsx",
+    "sha": "465d4bdc7b972c03c2f3e654476d926e5bbcaa813e8043456d13554b346935da",
+    "lines": 95
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-countdown-launch.tsx",
+    "sha": "b61b46c5ca9984bfab06d534dd6f397ec9df7b1a9c0dda4eee776c847f76c613",
+    "lines": 462
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-countdown-library.tsx",
+    "sha": "9b9f937203a9c9e320c82f6076fcfe729f401d537355cfc1367d08ebf5f97d1b",
+    "lines": 51
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-countdown.css",
+    "sha": "76d90dfe9b6513931679f9031cc47a3d815d8098bcaff90f531a2bbad5a111ee",
+    "lines": 983
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-countdown.tsx",
+    "sha": "1a0e324d78638bb09ce56a10f42a99ae98c226158f887deffa74e25ecf3d34d2",
+    "lines": 717
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-create-actions.module.css",
+    "sha": "0ce1cec4c5bdaf10a4ae3c9b7fbbbb3cf5a9a7f213db774ed3e150d1b278e677",
+    "lines": 51
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-create-storage.ts",
+    "sha": "cdec28ca2ba3b6a224725de8952873f2508bf582da9db12bb8db151750f5111a",
+    "lines": 169
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-custom-row-builder.tsx",
+    "sha": "b1ece2c7f21c0170a4870ea145e08ef011e6db0b558f33a424f28666faa5ec04",
+    "lines": 302
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-device-frame.tsx",
+    "sha": "cf1919843e8bbe1820125871314fb4e40e4e6166d5f89f1a2ab047f98bf95fe2",
+    "lines": 273
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-draft-recovery.ts",
+    "sha": "8ed0dc9123b211f3f75ba6d5e80b2a93ffdd51e293002939f3dc0cc718a6f2a7",
+    "lines": 122
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+    "sha": "fc8f8e101d43d85e01b014f0d53c944e83c4aa1b314a324c226efbf988b16145",
+    "lines": 583
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-element-library-modal.tsx",
+    "sha": "df5417dd092a65a400c3b8e19dd7bc26e374ebad2ee7f5768319ca92709c5c4f",
+    "lines": 165
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-element-vertical-toolbar.tsx",
+    "sha": "8e887727f8aa51eb686742196d7d29ba2dc9f4ffc1680e6ac1b2c54f27abff07",
+    "lines": 930
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-fixed-header.css",
+    "sha": "4ae9f9a4aa8f99d40953311fd1a60b54d274902764950918a054b2d5d080b77d",
+    "lines": 40
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-fixed-header.tsx",
+    "sha": "ad76ea19b9263283c7b7b03f2c73e45e137a0bcaa0b5a88cead31c5af0c05b5e",
+    "lines": 310
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-flow-copy.tsx",
+    "sha": "17187b8d3dfd2dc11958930a7a8da2d8e69edcf0a30dd17de2de2a05d23db5d3",
+    "lines": 35
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-form-library-catalog.ts",
+    "sha": "806a5265f32fc7e4dbd68baef8620dc8e542f9e34081ab2873ddd81e1ed7a113",
+    "lines": 588
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-form-library-modal.tsx",
+    "sha": "1a2ea4dfaf637a2bae79574d9bb220e2adb06a5ee32ff15791f43d851ecf1822",
+    "lines": 323
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-form-presets.tsx",
+    "sha": "ec765a00d00cf037a501f9f0d320370b9ab100d4be8399f69f34778cbae19f67",
+    "lines": 901
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-form-theme-panel.tsx",
+    "sha": "253224fa15381aad8b4b63acf9be31dab7d84c7e050570d6fcaee1cdc60d36b2",
+    "lines": 143
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-free-drag.tsx",
+    "sha": "2572c7a155111fe0c2478fec7ad0c63323f3a91dd5b3a77b99462dd12dbca02a",
+    "lines": 2779
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-gold-foundation.ts",
+    "sha": "fa3827a4df7aa5dfe46ad9d786e1e80567f91a7f55b0138e13a4dbab8a8e87ed",
+    "lines": 574
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-gradient-fill-fields.tsx",
+    "sha": "2dfd5065c8ce5121f9a52c92aa702bc86fc6bc9fef29393473305903327e4c8b",
+    "lines": 198
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-graphics-icons.tsx",
+    "sha": "cf38a5e3fe822df95ab848cc273c4799f5734fc136b7fc67b42f84c9b943f5cf",
+    "lines": 379
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-graphics-library.tsx",
+    "sha": "d19dbe297d37b2bd9882810c21f600e842fe7a4be43bf08d38ed6f018590e5b4",
+    "lines": 1148
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-group-selection.tsx",
+    "sha": "f5f03655324d152dc6f112f27b70f310d21a7554709037492578d00d54e5aa8d",
+    "lines": 555
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-header-logo.css",
+    "sha": "4dde5417a5f5d276f80263b5d3703736723d73a553ddeec83d31ed2e32d6247a",
+    "lines": 27
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-header-menu-inspector.tsx",
+    "sha": "54591d476d48062969763094c9b223a05348d16c862b7561106a43124c2ef456",
+    "lines": 158
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-header-navigation.css",
+    "sha": "1d640cd1b901ba4cb50eb8834fd47811fcf31c9c6b1ba3925cf51f36ad498f94",
+    "lines": 18
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-header-navigation.tsx",
+    "sha": "10ab998fc1a88b22fd44315c8864fe8cd94d2ad0e514f6016ddcf53d86fb9451",
+    "lines": 213
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-html-document.tsx",
+    "sha": "773b0c92f84b7991cf6ff421ebcaa8ddc9c2eb4233e0c3cd67dc4e6374342515",
+    "lines": 408
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-html-inspector.tsx",
+    "sha": "a68d5ba5d09e9c0317768d7a843dbd8ef327f9786c1071ca284daab82419c04d",
+    "lines": 393
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-html-isolate.ts",
+    "sha": "383dea3528ddb1127e30fbad2acbcb009597d441d50d546fdc6a751238b386cf",
+    "lines": 85
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-html-nodes.ts",
+    "sha": "c30913a5fe5502061df4dcdecbd2f3171530e06b498c106dd4328191d0935a32",
+    "lines": 275
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-icon-inspector.tsx",
+    "sha": "074e8d3aa02d98746762d2d800f66647959441e50b7046a7ef8276a47fd2ad3e",
+    "lines": 384
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-icon-symbol-presets.tsx",
+    "sha": "abbd2855f712591363b224e27fec96938b25d872d6147486fb138758f8a24488",
+    "lines": 655
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-image-field.tsx",
+    "sha": "a57116ed6c207ddb46bd63a68d55286439b92c3c7820ad525e8492479ad6be3c",
+    "lines": 196
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-industry-extras.tsx",
+    "sha": "a6c00260a044084628b7d3f66c6e7993d6feccec68ddb38e09f2d22b77a37a13",
+    "lines": 173
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-industry-image.tsx",
+    "sha": "0522a9d49ced6dea3a8a4b340846f49cfb46e6f0ae1a6011c0ebba68539d36bd",
+    "lines": 36
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-industry-variants.css",
+    "sha": "7412a2122dd4439dfd9d541b6a961f845a313ef888dec9c7b1288e1deafccfda",
+    "lines": 520
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inline-ai-field.tsx",
+    "sha": "212933f2a9dba247d3b44ca5ce55b353a5f67c51c069585d9168e54da2725081",
+    "lines": 360
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inspector-context.ts",
+    "sha": "ba6408ccbf9b65dc343f0e3c7a85aa5ae91588e97e7f427afe3e08f59bb20dec",
+    "lines": 135
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inspector-design-tab.tsx",
+    "sha": "eb7c19ba9bbda7b20656ee11dd2afa0ac926df339008ba474ae3c740a0d23999",
+    "lines": 1783
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inspector-element-actions.tsx",
+    "sha": "96420e0078bd5f24901e46a3260aeb8054309eed53aafa8c7a11303fd934918a",
+    "lines": 200
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inspector-global-design.tsx",
+    "sha": "e0c25bb9be5bd3819a80863121976a28d6c88e62f0e791f6811fccfb3629ab73",
+    "lines": 242
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inspector-rail.tsx",
+    "sha": "1bf418271e81ac531f6a9f0289749913a01d5ae19f9bf624eeabd5319f41fad1",
+    "lines": 323
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inspector-responsive.tsx",
+    "sha": "768c91839826a368ec696d629a353f17bc0a3f1555c48062bab1004d3a450a1b",
+    "lines": 116
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inspector-text-content.tsx",
+    "sha": "e37cbb894dfb43eb9c41ab148738b08eaeb62f07cdd35d8d73ec31e555a2ba93",
+    "lines": 247
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inspector-ui.tsx",
+    "sha": "9cf3ab65440400fd0f3306d4f52fc0f7e11959bae0119081fdaddd7cf5621548",
+    "lines": 171
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-inspector.css",
+    "sha": "1420aa86025e5f74987c33c39d5095d579f8e4a5d200119a2f7d39090dd5ea47",
+    "lines": 46
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-item-box-panel.tsx",
+    "sha": "7d4684177a576a881273c980d920c575d16f4dab51300e543edc07ccdd93eb3a",
+    "lines": 42
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-item-box.ts",
+    "sha": "07810a6c3ce4f7c7eaed86404858dde7c9973dfa84da1829bf3e725fdecafb2a",
+    "lines": 329
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-lead-form-fields-inspector.tsx",
+    "sha": "f0fcd3b88ad7e8540a7a3d2430fb66480326e5a2193b5ac08df0e0a10c38df44",
+    "lines": 212
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-legacy-css-scope.ts",
+    "sha": "08036704d4f03c490ead313d58737520eb91dba43b9371ae42c284aefe30e341",
+    "lines": 155
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-local-service-blocks.tsx",
+    "sha": "065db626abeaa46ffdbe24289224c21c1a71915d8ff428f0827abe26ccd70c65",
+    "lines": 399
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-local-service.css",
+    "sha": "5cc0d78b63e1df8441f92b6a58b311c2180d0ee94e2ae71ad10dfb8124344057",
+    "lines": 530
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-media-modal.tsx",
+    "sha": "8d07cec3af53ab8956df2af048a1255b43ccefc2f6f2eeb71e630febb2d261d3",
+    "lines": 612
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-mobile-consult-cta.tsx",
+    "sha": "a0ca6e94433df2ed516a9cd8acc9eaa62f2a454591273d3e77c5f0cba0178f8a",
+    "lines": 59
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-mobile.css",
+    "sha": "c347eae1a5a3a066aa719aba6111967721d30e6f30750934d2d24c3fa765d67d",
+    "lines": 57
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-motion-panel.tsx",
+    "sha": "9e2788eeb61c085ccc2ca0ab51dbe3f5b02669240e72e160a1600e9c19422e94",
+    "lines": 352
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-motion-runtime.ts",
+    "sha": "039405df9ae6bf2028c61019ea01257b152eceed6d952a0eea39816f18834896",
+    "lines": 549
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-name-translator.ts",
+    "sha": "e420b85895cb7afb1af0d67f570def3269b3c70bc07b6b51a577eb7eab062823",
+    "lines": 92
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-native-catalog-polish.ts",
+    "sha": "c0f86a7eb15d5116f8400ddc679a03ad7f4c7eb3a82527efe3bc1af150618e5f",
+    "lines": 3
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-native-slots.tsx",
+    "sha": "31f6c27acceec2f28f46c6ae4bfa3e07487b81b5b7b3c742788d45c4f1d15ad1",
+    "lines": 218
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-no-overlap.ts",
+    "sha": "d4621cb0b8aa23fa84ef8dab77b1872051bd16ecc41d85a3acbf0a7cc1117e23",
+    "lines": 265
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-photo-presets.tsx",
+    "sha": "b6b65fe6b3e5c78c18f6b0e0cb5807d256abc013b9f871e3371fc5fc8ed80f23",
+    "lines": 555
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-premium-foundation.ts",
+    "sha": "cf7a324a37a5ed177204414fa3b97ba51a760558d7fa29a15a8f22f223b2e609",
+    "lines": 296
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-premium-visual-axis.ts",
+    "sha": "e2ff581462c865afff9543ccb3407c62ed567825fe56dc328f37f5260ec084fb",
+    "lines": 1152
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-preview-viewport.tsx",
+    "sha": "1f2723d6556eeb549eb0e8ea16195af3ea39edd6f3435af4ed1ce51002ff066f",
+    "lines": 179
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-price-comparison.tsx",
+    "sha": "c361cd4bf3a5dfdf078f026498249dc65a96c4d61ce2b0192034431d1d67bcca",
+    "lines": 91
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-public-lead.ts",
+    "sha": "1ff02f4f8266646207394dcc355082b087ddb7011d57f2804ca5ba8af825f047",
+    "lines": 11
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-publish-dialog.tsx",
+    "sha": "2e59966341f280a0082d47812afeacad3e8d855a9bc47f3a316ea4ef7b745cf2",
+    "lines": 326
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-readable-colors.ts",
+    "sha": "67781276e4ef307ed1cd4e10e04a3f77a8c4e69f9a348bd053f741cb5a7c898a",
+    "lines": 42
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-registration-layout.css",
+    "sha": "65bd969ee2cf0e07b88f163c33dd9ff2ed769a06206ebc61c2b68d9a0fc277d9",
+    "lines": 109
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-registration-layout.ts",
+    "sha": "f346a4348f491f877c4d7bcabcc1f335e32f9139188938d9889446652d951e59",
+    "lines": 17
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-render-overlap-guard.tsx",
+    "sha": "bbf2a8ebcef9f11cd62b7034adc03885b0110cf740553298d636fb4b1af74542",
+    "lines": 92
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+    "sha": "917a14f7fef3265d11ad61194073477abb1499fab39a675ab7348bbcede34030",
+    "lines": 5909
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-responsive-foundation.ts",
+    "sha": "2c783a7fff7dd9b353a3fa5fedbd34f534d10442fd00722fd96ba045f3f385c0",
+    "lines": 556
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-restaurant-blocks.tsx",
+    "sha": "cd058a084e509581e690744f4eff343c41c40dc229aa8c23d082b761865eeb40",
+    "lines": 393
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-restaurant.css",
+    "sha": "1011c4d244bc608021e99382cabfea55445f1d69bc8dc79c16fb4d006f80df8b",
+    "lines": 555
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-row-inspector.tsx",
+    "sha": "1df70d68bde6056bec88b8f2e4b2ae04aac83fb4870b984d5bd21c20bc3503f4",
+    "lines": 1621
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-saas-gold-foundation.ts",
+    "sha": "9457ce75c395185405925b0adb2e7d3b0541db4acc29843c410f266b621aa187",
+    "lines": 309
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-background-toolbar.tsx",
+    "sha": "925eecf0774f39bf6aa78deebd3316fb7d547489d1935da9e8bee7440ad39db3",
+    "lines": 355
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-bg-layer.tsx",
+    "sha": "a93644e480781b8edf8dcfce5164346f4cd1b12cccb2536b0a88ccb176af08dd",
+    "lines": 80
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-bg-motion.ts",
+    "sha": "fe1905938261592ae7e5734684f99425c41fe39aac71b5a9c1edcc2c4eccd42c",
+    "lines": 83
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+    "sha": "924d296b8de99c67799ea494673f8e934e1034222fad8fc265547567976ed555",
+    "lines": 1537
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-insert-target.ts",
+    "sha": "0801e55f1bdd1c60cbbae6e408815694e312c292a8cee9a05a9e87075d83d2c5",
+    "lines": 1307
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-library-catalog.ts",
+    "sha": "2825275258393651529c7925c679cf68fdfb2e2bb22be6b61f50d49fa9e6825a",
+    "lines": 1552
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-library-context.ts",
+    "sha": "1a21d89be900e7b270a183182ecc59eb29d4cf3b5066b8917358c6c8ebc63ffa",
+    "lines": 69
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-library-modal.tsx",
+    "sha": "948abd0c9aedfcc577b0fb057148085c78d6debd496939c69443db678226d796",
+    "lines": 551
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-library-preview.tsx",
+    "sha": "442694bc06da319b948f02e0c0d8ac20d581bd60eddfe9f425d74ac578efafa5",
+    "lines": 227
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-library-quality.ts",
+    "sha": "ed32b67ea343fc92a42a750c714f94e441d185a7f81967ef4805cb038f228252",
+    "lines": 584
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-library-thumbs.tsx",
+    "sha": "01ed4f646add44016297b94fc8384753003206fb828f289b0d32bdd16b0877b1",
+    "lines": 395
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-library-v2.css",
+    "sha": "98176c0803d60d4526aabe8ceedc9309c900334fca62e545116c6a52c7f88a25",
+    "lines": 1203
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-library-v2.tsx",
+    "sha": "dedbfd2e92a090c77e0324828cc3e24d46c0d0c33e217a981705056970fdbbaa",
+    "lines": 746
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-row-move.ts",
+    "sha": "1345dbed54b849c9e48fe4a93f9a3fd5e4bfea44fbcce26a826d22ea7b8cc903",
+    "lines": 100
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-settings-panel.tsx",
+    "sha": "643bdc326a8f32a85035d188c38927f31e0b39370b78b671ac9372a9b62fd61f",
+    "lines": 1034
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-settings.ts",
+    "sha": "40ff8ffd67dbfdee87a2462d669d1bf6a0f8e7e9be4c60d15ffc3b24c41ad4b7",
+    "lines": 585
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-surface.ts",
+    "sha": "6d6ec8aff44e9ba710167c14d94e59235996c1517a47bf86276f55c8904310d4",
+    "lines": 156
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-section-tree-helpers.tsx",
+    "sha": "130edf415f0b73b814f893edb9aa39bd42d0f47b31f2d190dd4ae54097c55dc6",
+    "lines": 544
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-shape-silhouettes.tsx",
+    "sha": "831419683bc703dcc1165aee0ca5abef2fbe01eba94b5719dc7ce2e96ffcff9f",
+    "lines": 448
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-sidebar-dnd.ts",
+    "sha": "4dac8404a81a088e2061131f420dd7e1b7c07eba64da80754cad1c10d26d9c34",
+    "lines": 388
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-sidebar-drop-indicator.tsx",
+    "sha": "93c24f9eb838276dda7bd7e114b8024969764ef0a8035129204ed90236d22a49",
+    "lines": 90
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-simple-editor.tsx",
+    "sha": "f6aa1cc66656af491c0c5a072535dfe362597c5c3e92e82c9f0db35d4cc94da3",
+    "lines": 583
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-bulk-upload-client.ts",
+    "sha": "deb867981a2df4251a5757bed4c6c36cea06421cca858c55bbe39477d366c88e",
+    "lines": 28
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx",
+    "sha": "37155b58c1039a151dedfcb5536de58e5321d8d5ead79ac84b2e167d6639a63c",
+    "lines": 3654
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-content.css",
+    "sha": "2c810b9f84b1541417518fb910ad9be652d1bdce8101a9da53c30d4866e2a6fd",
+    "lines": 2185
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-field-ai.tsx",
+    "sha": "fef25fcdede8c6b35349984fd877922a3ebe4d998f731802b0b419aaa85ffddd",
+    "lines": 263
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-picker.module.css",
+    "sha": "75298cfab0f5a262c603f4d841f81bde497f5466aadca976e03f071052e7c179",
+    "lines": 237
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-picker.tsx",
+    "sha": "a7e39d4d1f71556992c471ec88231afb6d70ebd89c7a5733c7edaa2a7f7d63fd",
+    "lines": 439
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-schedule-input.tsx",
+    "sha": "4e58f6781c67b90303f480dbca0949959debb8b53d9adb84c03eb3bda7aef244",
+    "lines": 138
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-sidebar.ts",
+    "sha": "9a7a52e5d6201251c743b5e17d76cb09740e8f956cbc33ee31a17d1f0704d484",
+    "lines": 91
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-slot-group.tsx",
+    "sha": "4f915aaaa59f97b4cdd100897c3ff950b33aeaadad49acd1f5444479481df55c",
+    "lines": 37
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-template-value-input.tsx",
+    "sha": "f40f40504cea3dd3bad885e17496863aabd54d883b2cd2c743bf041c81057495",
+    "lines": 151
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-text-ai-suggest.tsx",
+    "sha": "dde7d7bea341a4fd329987472c6f8edecad0548a60c0bed8bbe2f4186fd9c995",
+    "lines": 385
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-text-contrast.css",
+    "sha": "48cdba219ffd48ed3c996f4cff2c3166c8aa66ab966d1433753ce6683140b9fb",
+    "lines": 42
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-text-library.css",
+    "sha": "c3925615ff8ef93cfff30beab3bb78c999dd3c3eba5239df17cc035ac9fdc354",
+    "lines": 245
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-text-library.tsx",
+    "sha": "2a4c868526b242457e7c80ac50401307f74c883756a6553685103d9b643a043c",
+    "lines": 269
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-text-quick-panel.tsx",
+    "sha": "6488a7a81179694b942acc1409c9b33342292bdc3b4943781228dbfe31b2b9c5",
+    "lines": 903
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-theme-switcher.tsx",
+    "sha": "c4250505b51161bee743e20fd65fbd5f8ba14ee475a5cf6321e359ea2206a27a",
+    "lines": 238
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-title-presets.tsx",
+    "sha": "4b63bf1e8463dc477ac2beeae9108c72da7c5eecd574d9d9823e4e911c041971",
+    "lines": 767
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-variant-render.ts",
+    "sha": "a934cd879201dab666db16eead13b519b4d048c724e2e59efe42d002b155ff9f",
+    "lines": 770
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-version-history.tsx",
+    "sha": "87cc898e1ad821674ca6ce8919052b22831d9512df6d0d2b09caa070eb8f3009",
+    "lines": 346
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-visual-foundation.ts",
+    "sha": "35f6888a8dcb7f53af562b425d3d77fd9f4f0b25d452b374df6d92d7627e377c",
+    "lines": 386
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-website-blocks.tsx",
+    "sha": "00a8fdfa9d3df19508cd98ac5b123ac0c3739cacb5048b1beb171ad7e3a4fb83",
+    "lines": 367
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/landing-page-website.css",
+    "sha": "2d55f30d57d529246eb80c1c90848ae569278b58aacfdf011d04a13f3408cca0",
+    "lines": 406
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/lead-form-crm-inspector.tsx",
+    "sha": "0200da6c8ca202a8c92baf61aa731f7f9676312c1016c53b2029ca65715d48ad",
+    "lines": 166
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/lp-tracking.ts",
+    "sha": "b5920b543a99718b9fa48149cbd6d54820f6a769c82da4c103fa573037fc4ebf",
+    "lines": 121
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/public-landing-page-client.tsx",
+    "sha": "eff3773b0bb4c7fab1156671b51626f7c1f225fc5088c9c5ec67ea2c9cf71b28",
+    "lines": 272
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/rail-icon-hover-label.tsx",
+    "sha": "a1adcd6114de9664ecb74b8c4b8976a65d8b1ea8627f8e105cbfa29ae59abd80",
+    "lines": 117
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/revalidate-public-landing-page.ts",
+    "sha": "3bf63ebc1c5992bf9e4160339f258df0e6fffa87b5b87a61b6a2d59626682920",
+    "lines": 32
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/template-fullscreen-preview.tsx",
+    "sha": "0ec382ff81fd4fe5727aa62ed5cfa11fc5d032c29aa3a7cf1df3f2554a956ecb",
+    "lines": 176
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/template-hover-preview.tsx",
+    "sha": "ca7843a43419a4033d6a03bc1b198b992af50d9d7ffaac67e9b1353325e2efef",
+    "lines": 167
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/template-imac-preview-frame.tsx",
+    "sha": "1ce5138582ba2071f3f9860697f30b1c14ba3e25ada4925826bd6ff6692c7a7c",
+    "lines": 81
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/template-live-card-preview.tsx",
+    "sha": "7e2b07d3e2837c20232eb17725ed8c97ef24e322606ee3ad815303e690188754",
+    "lines": 268
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/template-viewport-switcher.tsx",
+    "sha": "be557699d72db1e9b9359324bbd02da145fe1756fc14b7bd6146211e9d364970",
+    "lines": 76
+  },
+  {
+    "path": "apps/web/src/components/landing-pages/use-lp-spa-experience.ts",
+    "sha": "e69a53052d0bc68b2ed54d8c34c5f5ea0034cf5d673084bb8f9622a8a241f2e4",
+    "lines": 107
+  },
+  {
+    "path": "packages/shared/src/landing-page-agency-directions.ts",
+    "sha": "d0e4d9e056fa09f9b7380a93d43e3b8a22a7befc30a4b3b0931c4eee00aaf08d",
+    "lines": 746
+  },
+  {
+    "path": "packages/shared/src/landing-page-agency-gold-directions.ts",
+    "sha": "ca2be9a3ce21cdaf607e56dfe90a547b3d1951a4c8c58a43abbb7e3dd37e0aec",
+    "lines": 522
+  },
+  {
+    "path": "packages/shared/src/landing-page-agency-gold-system.ts",
+    "sha": "81aaf0b171352a092f9c8a6e992f05d6400f12eeca244285b8b2d47ec267546d",
+    "lines": 328
+  },
+  {
+    "path": "packages/shared/src/landing-page-agency-portfolio-standard.ts",
+    "sha": "b0f8e7c1420a17c8d8f6eb87cdc773c83328344a85b9dacd14d074efa017709a",
+    "lines": 473
+  },
+  {
+    "path": "packages/shared/src/landing-page-agency-variants.ts",
+    "sha": "6c2bee0262b220bafa2681e8eef0e3012fe9168a45a54c1f8a1baf426b455647",
+    "lines": 370
+  },
+  {
+    "path": "packages/shared/src/landing-page-ai-brief-suggest.ts",
+    "sha": "bdcdd777c1779be0fce48d4a7eb1c1caafcc35ee8d56215fb0e0ae47db6d7527",
+    "lines": 182
+  },
+  {
+    "path": "packages/shared/src/landing-page-ai-draft.ts",
+    "sha": "9a9490e5a3df2837af09cd3cfe8600cef4532e740be6569defbcd175ec12489f",
+    "lines": 792
+  },
+  {
+    "path": "packages/shared/src/landing-page-ai-errors.ts",
+    "sha": "c36b7ef3c886da89d7a53d1c87b8359b4a98195ac74d5cd8cf3f2240361a63d8",
+    "lines": 110
+  },
+  {
+    "path": "packages/shared/src/landing-page-blank-starter.ts",
+    "sha": "92a45fffbe6f9e81d537c24f5b87675364fdc3731e726657f6db7f65330af7ec",
+    "lines": 130
+  },
+  {
+    "path": "packages/shared/src/landing-page-block-variant-registry.ts",
+    "sha": "fd2167dffeb656b990090761a62450634315484945312e399e1cf04d4426190b",
+    "lines": 384
+  },
+  {
+    "path": "packages/shared/src/landing-page-business-profile.ts",
+    "sha": "901cdf1d98269ed395270ea65e195f1afed1ce00fa405901381b0b0a54321fd6",
+    "lines": 511
+  },
+  {
+    "path": "packages/shared/src/landing-page-cache-retry-token.ts",
+    "sha": "638df97cc657426f1239df1b2a9101fac211fa45a5a2efed6aadcafdfb94ef83",
+    "lines": 88
+  },
+  {
+    "path": "packages/shared/src/landing-page-canvas.ts",
+    "sha": "695164f3f2246d2dab845fdd4713f89a78c4362f30b16cb6ef859f35b6ad246e",
+    "lines": 377
+  },
+  {
+    "path": "packages/shared/src/landing-page-category-architectures.ts",
+    "sha": "506561342a7fa30d0b8f11d2966afa9d45ebf2bf316dc49233bfde3a080554a3",
+    "lines": 7040
+  },
+  {
+    "path": "packages/shared/src/landing-page-category-directions.ts",
+    "sha": "fc56a7ed9fdbfa855593142aacd3351bf5d45ea0d1f637453aaf2c7596118077",
+    "lines": 1550
+  },
+  {
+    "path": "packages/shared/src/landing-page-category-variant-presets.ts",
+    "sha": "3d00c4667d37c396a8a9e19e8d68f0cc1de57dd4142aeebc1e1ef6a6f167f0a9",
+    "lines": 409
+  },
+  {
+    "path": "packages/shared/src/landing-page-category-visual-dna.ts",
+    "sha": "54bbdd6184c672011f5a24cefaf5079a06c45b74627868d7ac360cf14dc09d08",
+    "lines": 1178
+  },
+  {
+    "path": "packages/shared/src/landing-page-chatbot.ts",
+    "sha": "508195a2415a5a711f3aff2f3201f669b4d02f4cc7b895aefa9e196cbda671ac",
+    "lines": 161
+  },
+  {
+    "path": "packages/shared/src/landing-page-clinic-directions.ts",
+    "sha": "0ad2d023e51dd2d71bf6c82e6e4539b03b0e5f257476c0e582b4ea024996c9b0",
+    "lines": 580
+  },
+  {
+    "path": "packages/shared/src/landing-page-clinic-gold-directions.ts",
+    "sha": "4ae6dc219eb5770e652ed517d01d7aec1d331ba769cea93f353720ee85a716f7",
+    "lines": 483
+  },
+  {
+    "path": "packages/shared/src/landing-page-clinic-gold-system.ts",
+    "sha": "7a1519de3ad629ed593dd7c54ec15da691869c2e9969f01c63eb11b306128580",
+    "lines": 125
+  },
+  {
+    "path": "packages/shared/src/landing-page-commercial-content.ts",
+    "sha": "bc706863db24efb53fee2670b9fd1cd9c3f780bd432a9dafc54fb79e028baae3",
+    "lines": 424
+  },
+  {
+    "path": "packages/shared/src/landing-page-commercial-packs-a.ts",
+    "sha": "d130631d237a72926dae7f65fc4817207f2eb516413c8ae65535e6cb68310434",
+    "lines": 790
+  },
+  {
+    "path": "packages/shared/src/landing-page-commercial-packs-b.ts",
+    "sha": "bdc2ef07004334aa41ef85cd58339c31c8bba1db17e934007f3d775a03e0410e",
+    "lines": 752
+  },
+  {
+    "path": "packages/shared/src/landing-page-commercial-packs-c.ts",
+    "sha": "b301f4216b4e3cae666839d51940252057bf765848be9972a7ea46dad634ffc6",
+    "lines": 677
+  },
+  {
+    "path": "packages/shared/src/landing-page-commercial-packs-d.ts",
+    "sha": "f271f1c6805d5cb1ff1cf12ea2d57b349ae21b5878bf1ba8736712187eb7557d",
+    "lines": 666
+  },
+  {
+    "path": "packages/shared/src/landing-page-commercial-types.ts",
+    "sha": "397d10125a14cfd67a096721aa40f3aad41a31061472d40f647afa794c2e62c7",
+    "lines": 112
+  },
+  {
+    "path": "packages/shared/src/landing-page-consulting-directions.ts",
+    "sha": "3db5c2d631dd0310f65544d81dd85ae409c582135c4e3333533bb085ed6e2b38",
+    "lines": 589
+  },
+  {
+    "path": "packages/shared/src/landing-page-consulting-gold-directions.ts",
+    "sha": "9af4f6e9ebf5c4ec356d9086812e599a60459ee5bbc4c9d1db2ff2895a20e6f4",
+    "lines": 441
+  },
+  {
+    "path": "packages/shared/src/landing-page-consulting-gold-system.ts",
+    "sha": "f20f2ce072301e39d9f3cc2e751f5e47e63e431b326bdd5a8d49b5054391e5e4",
+    "lines": 296
+  },
+  {
+    "path": "packages/shared/src/landing-page-content-depth.ts",
+    "sha": "4bd7a8fc18384a0a2834749748506c1e9b812ce2c204e721945fd5b16249c56b",
+    "lines": 239
+  },
+  {
+    "path": "packages/shared/src/landing-page-cosmetics-directions.ts",
+    "sha": "bae0bb736a4d0d540e0d8e6b096d5a8686dd5247ad107c56fe7ce8c4b5f8551b",
+    "lines": 913
+  },
+  {
+    "path": "packages/shared/src/landing-page-cosmetics-gold-directions.ts",
+    "sha": "918343dca4ed64a1a9f13f1ddf392b6e49c05d2fd700588a88e89a0d559192cd",
+    "lines": 688
+  },
+  {
+    "path": "packages/shared/src/landing-page-cosmetics-gold-system.ts",
+    "sha": "e0ef05f143b4877d8c10ce67b494dc7b7cac2343c6e7cedd90a7dd769b95b6e3",
+    "lines": 295
+  },
+  {
+    "path": "packages/shared/src/landing-page-countdown-presets.ts",
+    "sha": "5592c88144f25d19fd27882063b1eea03ef69cbe3ea0061f9deeebcef858ae7e",
+    "lines": 390
+  },
+  {
+    "path": "packages/shared/src/landing-page-cta-copy.ts",
+    "sha": "1e32fc978a07f45cbde841eb755329969a6e4630be302702f1f3d4713d3d0348",
+    "lines": 82
+  },
+  {
+    "path": "packages/shared/src/landing-page-design-tokens.ts",
+    "sha": "7f59e63f4632b6dc62619bf6dfdb91a9b757fccfc95f592ec566e067c723e3b2",
+    "lines": 761
+  },
+  {
+    "path": "packages/shared/src/landing-page-element-insert.ts",
+    "sha": "f074a4b41ffd23cdb448cb6c9e7f7246d1949079c23f7fc505aded42ba1964f8",
+    "lines": 281
+  },
+  {
+    "path": "packages/shared/src/landing-page-fashion-directions.ts",
+    "sha": "ae798d35d56a6726e1d6badd6f10970ecc4c1b1a94cf94750b3c7e53ab8d51ca",
+    "lines": 737
+  },
+  {
+    "path": "packages/shared/src/landing-page-fashion-gold-directions.ts",
+    "sha": "a8298397ecb8176efbfce47b43553ca521edaf74abec861b1b27c501d898fe41",
+    "lines": 572
+  },
+  {
+    "path": "packages/shared/src/landing-page-fashion-gold-system.ts",
+    "sha": "d805db487a674ab37c1429731935c9b022660c66886da3d8eb4d2b40b26ea43c",
+    "lines": 294
+  },
+  {
+    "path": "packages/shared/src/landing-page-form-fields-by-goal.ts",
+    "sha": "cb170f8d74c0683c92ad1cf5c8636741d102343f804b6b4ac7f3060e73cef6b8",
+    "lines": 191
+  },
+  {
+    "path": "packages/shared/src/landing-page-free-position.ts",
+    "sha": "5acf44b55008dc2bc8cadd71aaebb429b8167c5ad222408d67e654b56c0dd5c2",
+    "lines": 1070
+  },
+  {
+    "path": "packages/shared/src/landing-page-generator.ts",
+    "sha": "6b5017ee5a04eb7cd24fc331a617f268f3138bc2598b225ea7cf330dca6f36c5",
+    "lines": 527
+  },
+  {
+    "path": "packages/shared/src/landing-page-html-import.ts",
+    "sha": "ffa8d69f7827585c0533427b56b93fefe0ec98eeb0cd24bb384772fbb38c6bec",
+    "lines": 644
+  },
+  {
+    "path": "packages/shared/src/landing-page-industry-variants.ts",
+    "sha": "5ea9d8ebd278dcc629b3fb2cb825f03dfd1228e4127ecf765c37995e6eec8363",
+    "lines": 555
+  },
+  {
+    "path": "packages/shared/src/landing-page-inline-ai-context.ts",
+    "sha": "94ae040b6b3f9ca597994754d58d3bcd06ef7f3d211689c752e15cb12a253315",
+    "lines": 248
+  },
+  {
+    "path": "packages/shared/src/landing-page-inline-ai.ts",
+    "sha": "ab6fb072e8934ef99533594244a814ae0486339338cc27d649036d6f4a8b97d9",
+    "lines": 537
+  },
+  {
+    "path": "packages/shared/src/landing-page-lead-crm.ts",
+    "sha": "3590a0f3927d1ffa3d306cf144a59040018541808831a9fe29e45e81bad371d2",
+    "lines": 88
+  },
+  {
+    "path": "packages/shared/src/landing-page-lifecycle.ts",
+    "sha": "f5dce678e7549039fea719114dbfed3b640f8173d51513baf92021c583f0762a",
+    "lines": 2117
+  },
+  {
+    "path": "packages/shared/src/landing-page-local-service-representative.ts",
+    "sha": "8862fcd0bc57b7217b55ff62d45f031e00898b2160629145c9f829f6012519ce",
+    "lines": 286
+  },
+  {
+    "path": "packages/shared/src/landing-page-motion.ts",
+    "sha": "42db8a9ce902c3006be37b7287317e8ef72dc4871edd56206d0b9a32f8f29e84",
+    "lines": 130
+  },
+  {
+    "path": "packages/shared/src/landing-page-page-doctor.ts",
+    "sha": "3bb5a18c6074cd7ab599de9aba9521b91644b44bf2820b1a02c3c494d3cb5784",
+    "lines": 578
+  },
+  {
+    "path": "packages/shared/src/landing-page-product-directions.ts",
+    "sha": "9ea542b04716a5ba9b1840bee5e2ee63187df01b3a127074240b87bb51d57c31",
+    "lines": 563
+  },
+  {
+    "path": "packages/shared/src/landing-page-product-gold-directions.ts",
+    "sha": "cce8924c4b8787fd24c4c2638a721b2680d589bb7db84d2d7d320464a46d8451",
+    "lines": 540
+  },
+  {
+    "path": "packages/shared/src/landing-page-product-gold-system.ts",
+    "sha": "eaa515ad27f2233776270d4e291b33feb4f250053b734caf49ef7252e230f0d4",
+    "lines": 286
+  },
+  {
+    "path": "packages/shared/src/landing-page-public-cache.ts",
+    "sha": "1d48e6734760cdd792ffc67cf281045031f32e240470f725c4c7f6327fc711af",
+    "lines": 36
+  },
+  {
+    "path": "packages/shared/src/landing-page-restaurant-representative.ts",
+    "sha": "bb2665872910bd95ba7c0dd6b5d34346259dd1aac215b7c6beae69b33f0692e7",
+    "lines": 305
+  },
+  {
+    "path": "packages/shared/src/landing-page-saas-directions.ts",
+    "sha": "606dfc0fef0def84afcc9079fcd1d8326545b71ddfe55cd5978aa6bd5e329900",
+    "lines": 652
+  },
+  {
+    "path": "packages/shared/src/landing-page-saas-gold-directions.ts",
+    "sha": "44b945ed25c7f1754ba46afcab185a1a3dde5f769f57fd0bf2701786b64d6ff4",
+    "lines": 513
+  },
+  {
+    "path": "packages/shared/src/landing-page-saas-gold-system.ts",
+    "sha": "bdab22e5aad580c480ffc138141c26c020b800be35671d75d65f45aba9982e49",
+    "lines": 334
+  },
+  {
+    "path": "packages/shared/src/landing-page-section-elements.ts",
+    "sha": "c147787aa9ab52c00c442caa43f59a925c5bc4d836c2c7fc6c651603077e50aa",
+    "lines": 176
+  },
+  {
+    "path": "packages/shared/src/landing-page-section-eyebrows.ts",
+    "sha": "23d83bb90d967b2f4cc72e1ea4ff4e82d7ecbccf73eb3edd06c7eecdd762fa48",
+    "lines": 29
+  },
+  {
+    "path": "packages/shared/src/landing-page-section-rows.ts",
+    "sha": "a7008e7afc8f1c2fcf7e2ce3524bf3bbd74d4defe920a4367c50dba890be64b0",
+    "lines": 2022
+  },
+  {
+    "path": "packages/shared/src/landing-page-section-shells.ts",
+    "sha": "5c6a7ec53189a73b533093675c7a14a6d88973ac9e400c1d39378f1879da1675",
+    "lines": 351
+  },
+  {
+    "path": "packages/shared/src/landing-page-seo-directions.ts",
+    "sha": "762a01cece495be71d03fec499e72e9d14dac6f5c3757df6c0c680f161616be4",
+    "lines": 590
+  },
+  {
+    "path": "packages/shared/src/landing-page-seo-gold-directions.ts",
+    "sha": "19e562c8b1f60c4edd945e2ac93af8d7b811c0827340b3fed623760f3767a96b",
+    "lines": 443
+  },
+  {
+    "path": "packages/shared/src/landing-page-seo-gold-system.ts",
+    "sha": "0910bd1d110b7d9ba52e33bc6a27bc61ab5484f0151537909c68116116a436f6",
+    "lines": 308
+  },
+  {
+    "path": "packages/shared/src/landing-page-service-directions.ts",
+    "sha": "b85d8eb5ff3718d2c2c061d8ff8f6f542c2580ae23f27ea5b623cf82bd27e6dd",
+    "lines": 714
+  },
+  {
+    "path": "packages/shared/src/landing-page-service-gold-directions.ts",
+    "sha": "5e7bf20a818b5660ef447da2b499517c30b1ffc9c2c5daba5e43a87e94a8f496",
+    "lines": 642
+  },
+  {
+    "path": "packages/shared/src/landing-page-service-gold-system.ts",
+    "sha": "a1011c3b0c408820c3e82ac49838374ef7c6c26a6865ea3312b4f91ad5caad97",
+    "lines": 285
+  },
+  {
+    "path": "packages/shared/src/landing-page-simple-edit.ts",
+    "sha": "b06fc4e24c90bf41ce2e11abc9ddac21ca7510de7d112895c1fa39737f335aaf",
+    "lines": 364
+  },
+  {
+    "path": "packages/shared/src/landing-page-spa-directions.ts",
+    "sha": "254cdc1a2807b948e1d2daa931e692b8ff656d030877f27c79c94b53d4875529",
+    "lines": 608
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-claims.ts",
+    "sha": "7f0d43be9b0ab168cc3ca10a1abdbac94571cc054be7fcb663563cc2fd0fd2ed",
+    "lines": 34
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-content-plan.ts",
+    "sha": "c84cea00ff6c7fc5bb826b2caf441e0c27568f83cc46aeb7713cd8585e1621de",
+    "lines": 1283
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-content-review.ts",
+    "sha": "3dc5eee722192eec5fa37c8cb4a4555c5489b87af1ab571b2790ebd6a127359a",
+    "lines": 362
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-content.ts",
+    "sha": "e4fb41c46d56a8cd30a6301a7cb3ae921dab58876b3270264c7c6f96a4a95cce",
+    "lines": 1684
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-controls.ts",
+    "sha": "0f9755986c747a210125e09935fc2457a7095ae1f11386a5f5919852cb3aa2a6",
+    "lines": 143
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-copy-quality.ts",
+    "sha": "3ffb1ff0016ec2ec2b6a4c723a6b2c8069d5c1d20d8fe3d2aef890b38f24bfc9",
+    "lines": 15
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-editorial.ts",
+    "sha": "006f69be79a21c85e5b05287cb5f429c3ed1ab5860ee386fe81302122013fdcd",
+    "lines": 722
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-expand.ts",
+    "sha": "0533981f3e9c8630f704265d012bb6ea0445d134059813081aded7c519fde17d",
+    "lines": 207
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-flows.ts",
+    "sha": "6ec4e84940e399704357b48fedce1e8b1b85d0a7212a966404e3772b14875ddf",
+    "lines": 655
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-form-semantics.ts",
+    "sha": "a55505bdd76babf5fc2a8cb2c8440ce0a706245fdcdacea86b26b16a5301124b",
+    "lines": 61
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-foundation.ts",
+    "sha": "49fa859598baa8ccf23c291c8a71c044ee42a365b4ade571324194c930b8c4bf",
+    "lines": 620
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-media-quality.ts",
+    "sha": "3a60e759d31c660b160f2d704d98fbbb4f628f3dda13cf5a78fddb51f1ab0aab",
+    "lines": 31
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-pricing.ts",
+    "sha": "61f46bc23bf76655b83e40d19b10d81e7f2291999ce2476109af66125b6ed75a",
+    "lines": 294
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-rows.ts",
+    "sha": "9e027c4c58138f59c6e402b502b8edc90ced8801713fa8485d6353b22fdb1699",
+    "lines": 369
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-select.ts",
+    "sha": "e7a42cbfa484e85bfe43f28d2c8665fc5ab40801e26b803164f750f22ff0043d",
+    "lines": 501
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-service-brief.ts",
+    "sha": "8162c24c7233f73c254eaef6fd206a98b6c851d3f6b00c501cfc0db0ba635ce1",
+    "lines": 73
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-url.ts",
+    "sha": "a241fa3c4cd09e382c377fff3e6c47597f16ee454c72120a4a2b586a10734d85",
+    "lines": 259
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-validators.ts",
+    "sha": "cb9417a183b2b3f1778d932dbb144d6428c493080ee5b131391b5c34ffda1a1d",
+    "lines": 370
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-vietnamese-editorial.ts",
+    "sha": "6956f684ba4c9fca9597a89df04d1d68f4ec669918916939e87dcce3404b5c97",
+    "lines": 448
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-vietnamese-final-copy.ts",
+    "sha": "917b812c4c9ec48dc1f9f9f0d9329495fae0757366855f92d394b7d2e6d7f53b",
+    "lines": 1762
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-vietnamese-sentences.ts",
+    "sha": "7da852764607306bc9a3d16abd98bd5bb5777930951e4a7b66ccb35061e78120",
+    "lines": 365
+  },
+  {
+    "path": "packages/shared/src/landing-page-template-vietnamese.ts",
+    "sha": "427d2ffada0b3a36b1978aa3b26cd8ddf00b57f2fcf067b7d5b1376da9269024",
+    "lines": 1004
+  },
+  {
+    "path": "packages/shared/src/landing-page-templates.ts",
+    "sha": "efc66bdb632995c207ba0e8dbf6bbaa3400d1c48780402eb612e21ac7ff9c7eb",
+    "lines": 1337
+  },
+  {
+    "path": "packages/shared/src/landing-page-text-box.ts",
+    "sha": "df2dd00ed958f5e4adfdfa478a16e3635fc302a140d0272a1a72fdfe366fad78",
+    "lines": 373
+  },
+  {
+    "path": "packages/shared/src/landing-page-theme-presets.ts",
+    "sha": "516b8c025e8713ef3d5b7a4c4238c09e2cc0f744e686ebd5da380ec6cb67d806",
+    "lines": 393
+  },
+  {
+    "path": "packages/shared/src/landing-page-types.ts",
+    "sha": "09c11fbdd5d2dd0e2f098ddf5ae65fedbc1af2e6aa6621bb2496f51aebdf5af0",
+    "lines": 654
+  },
+  {
+    "path": "packages/shared/src/landing-page-ui.ts",
+    "sha": "5e62f9a0778ad071d4d03a46e2d0d3ee9dcc419017fa42c15db60b4011d6ab83",
+    "lines": 136
+  },
+  {
+    "path": "packages/shared/src/landing-page-url-crawl.ts",
+    "sha": "d7f41c56a5c3298bc3bdaab02513e60086e46cc2d00d539927e3e3bc301824ec",
+    "lines": 192
+  },
+  {
+    "path": "packages/shared/src/landing-page-verified-backdrops.ts",
+    "sha": "817832e566770ecedd666dd3d7ce8473a87faebee1c4b628c4a8c93b3e5d3464",
+    "lines": 172
+  },
+  {
+    "path": "packages/shared/src/landing-page-webhook.ts",
+    "sha": "c06ad9b0bed45283056c99db54287c8cd61669fecf6596082b1ef68d81cdfc31",
+    "lines": 46
+  },
+  {
+    "path": "packages/shared/src/landing-page-website-directions.ts",
+    "sha": "d0e782d002cf5631a3b7d910ccdf4014a3d137308f5d643194b1bf1ae9f510bf",
+    "lines": 618
+  },
+  {
+    "path": "packages/shared/src/landing-page-website-gold-directions.ts",
+    "sha": "6701d0a138442dc442246513d0b5ab4d6b85314117ad316aca6393ae51459210",
+    "lines": 482
+  },
+  {
+    "path": "packages/shared/src/landing-page-website-gold-system.ts",
+    "sha": "513b179cad7035823a2de0b3d0c42147ac5ef9883b51cfeb03e479fa8ac9730c",
+    "lines": 300
+  },
+  {
+    "path": "packages/shared/src/landing-page-website-representative.ts",
+    "sha": "a5552b08253c71642205d0150b0b70b63ceb95e7c326568221f5975c5aa99ae2",
+    "lines": 297
+  }
+]

@@ -22,6 +22,13 @@ import {
   STUDIO_STATUS,
 } from './studio-client';
 import styles from './content-ads-studio.module.css';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import {
+  clampPreviewText,
+  clearScopedDraft,
+  readScopedDraft,
+  writeScopedDraft,
+} from '@/lib/workspace-draft-dock';
 
 const terminal = (a: StudioAsset) => ['complete', 'partial', 'failed'].includes(a.state);
 const fieldLabel: Record<string, string> = {
@@ -48,6 +55,10 @@ type DraftProposal = { base: StudioInput; variants: StudioVariant[]; source: 'ai
 
 export function ContentAdsStudio() {
   const router = useRouter();
+  const workspaceDock = useWorkspaceDock();
+  const adsDraftScope = workspaceDock?.scopeKey ?? null;
+  const [sessionEdited, setSessionEdited] = useState(false);
+  const [draftHydrated, setDraftHydrated] = useState(false);
   const [stage, setStage] = useState<'input' | 'issues' | 'review'>('input');
   const panelId = useId();
   const anchor = useRef<HTMLDivElement>(null),
@@ -130,9 +141,67 @@ export function ContentAdsStudio() {
   const fingerprint = JSON.stringify(payload),
     stale = Boolean(result && checkedInput !== fingerprint);
   const processing = assets.some((a) => !terminal(a));
-  const patch = (p: Partial<StudioInput>) => setInput((old) => ({ ...old, ...p }));
-  const patchOffer = (p: Partial<StudioInput['offer']>) =>
+  const patch = (p: Partial<StudioInput>) => {
+    setSessionEdited(true);
+    setInput((old) => ({ ...old, ...p }));
+  };
+  const patchOffer = (p: Partial<StudioInput['offer']>) => {
+    setSessionEdited(true);
     setInput((old) => ({ ...old, offer: { ...old.offer, ...p, confirmed: p.confirmed === true } }));
+  };
+
+  useEffect(() => {
+    if (!adsDraftScope || draftHydrated) return;
+    const savedDraft = readScopedDraft<{ input?: StudioInput; edited?: boolean }>(
+      adsDraftScope,
+      'content-ads-studio',
+    );
+    if (savedDraft?.input) {
+      setInput(savedDraft.input);
+      if (savedDraft.edited) setSessionEdited(true);
+    }
+    setDraftHydrated(true);
+  }, [adsDraftScope, draftHydrated]);
+
+  useEffect(() => {
+    if (!adsDraftScope || !draftHydrated) return;
+    const hasContent = Boolean(
+      input.headline.trim() ||
+      input.primaryText.trim() ||
+      input.cta.trim() ||
+      input.productService.trim(),
+    );
+    const t = window.setTimeout(() => {
+      if (!hasContent) {
+        clearScopedDraft(adsDraftScope, 'content-ads-studio');
+      } else {
+        writeScopedDraft(adsDraftScope, 'content-ads-studio', {
+          input,
+          edited: sessionEdited,
+        });
+      }
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [adsDraftScope, draftHydrated, input, sessionEdited]);
+
+  useWorkspaceDockTracker({
+    tabKey: 'content-marketing',
+    subLabel: 'Kiểm tra Content Ads',
+    resumeHref: '/content?tab=create&section=facebook-check',
+    previewTitle: input.headline || input.productService || 'Kiểm tra Content Ads',
+    previewSummary: clampPreviewText(input.primaryText || input.description || input.cta, 220),
+    previewFields: [
+      {
+        label: 'Giai đoạn',
+        value: stage === 'issues' ? 'Rà lỗi' : stage === 'review' ? 'Bản sửa' : 'Nhập bài',
+      },
+      { label: 'Lỗi phát hiện', value: result ? String(result.findings.length) : 'Chưa kiểm' },
+    ],
+    progressLabel: result ? 'Đã kiểm tra nháp' : 'Đang nhập bài Ads',
+    dirty: sessionEdited,
+    enabled: Boolean(adsDraftScope ? draftHydrated : true),
+    suppressAutoClear: true,
+  });
   function openLanding(f: StudioFinding) {
     if (!input.landingUrl.trim()) {
       const candidate = f.evidence.quote.match(/https?:\/\/[^\s<>"']+/i)?.[0];

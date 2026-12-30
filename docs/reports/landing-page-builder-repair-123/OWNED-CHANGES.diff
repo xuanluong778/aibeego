@@ -1,0 +1,179 @@
+diff --git a/tmp/lp-builder-repair-123/landing-page-section-rows.ts.before b/packages/shared/src/landing-page-section-rows.ts
+index bcd4d4cc..959f87ab 100644
+--- a/tmp/lp-builder-repair-123/landing-page-section-rows.ts.before
++++ b/packages/shared/src/landing-page-section-rows.ts
+@@ -1493,6 +1493,9 @@ export function applyRowPresetToSectionBlocks(
+   if (rowIdx < 0) throw Error('Row không còn tồn tại.');
+   const row = rows[rowIdx]!;
+   if (isLpRowPathLocked(host, row.id)) throw Error('Row hoặc cột tổ tiên đang bị khóa.');
++  // Presets can resize/remove columns or clear their responsive overrides. Keep
++  // the same lock contract as custom spans, including late picker callbacks.
++  if (row.columns.some((c) => c.locked)) throw Error('Có cột đang khóa, chưa đổi bố cục.');
+ 
+   const preview = previewReduceRowPreset(blocks, hostId, rowId, presetId);
+   if (preview.requiresConfirm && !options?.confirmReduce) {
+@@ -1533,11 +1536,34 @@ export function applyRowPresetToSectionBlocks(
+   const targetColIdx = nextColumns.length - 1;
+   const targetColId = nextColumns[targetColIdx]!.id;
+   const movedNative = row.columns.slice(nextColumns.length).flatMap((c) => c.nativeSlots || []);
+-  const movedOrder = row.columns.slice(nextColumns.length).flatMap((c) => c.flowOrder || []);
+-  if (movedOrder.length)
++  // Materialize each source column's effective render order BEFORE moving its
++  // content. Explicit flowOrder alone omits implicit native/Element/Row tokens,
++  // which would otherwise be appended after the overflow on the next render.
++  const effectiveOrder = (col: LpRowColumnConfig, index: number): string[] => {
++    const available = [
++      ...(col.nativeSlots || []).map((slot) => `native:${slot}`),
++      ...blocks
++        .filter(
++          (b) =>
++            b.sectionPlacement?.sectionId === hostId &&
++            b.sectionPlacement.row?.id === rowId &&
++            resolveChildColumnIndex(b, row) === index,
++        )
++        .map((b) => `element:${b.id}`),
++      ...rows.filter((r) => r.parentColId === col.id && !r.nativeAnchor).map((r) => `row:${r.id}`),
++    ];
++    return [...new Set([...(col.flowOrder || []).filter((token) => available.includes(token)), ...available])];
++  };
++  if (row.columns.length > nextColumns.length)
+     nextColumns[targetColIdx] = {
+       ...nextColumns[targetColIdx]!,
+-      flowOrder: [...new Set([...(nextColumns[targetColIdx]!.flowOrder || []), ...movedOrder])],
++      flowOrder: [
++        ...new Set(
++          row.columns
++            .slice(targetColIdx)
++            .flatMap((col, offset) => effectiveOrder(col, targetColIdx + offset)),
++        ),
++      ],
+     };
+   if (movedNative.length)
+     nextColumns[targetColIdx] = {
+diff --git a/tmp/lp-builder-repair-123/landing-page-add-components-panel.tsx.before b/apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx
+index ec5bc749..3b40b990 100644
+--- a/tmp/lp-builder-repair-123/landing-page-add-components-panel.tsx.before
++++ b/apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx
+@@ -903,6 +903,10 @@ export function LandingPageAddComponentsPanel({
+         setTargetNotice('Row hoặc cột tổ tiên đang bị khóa.');
+         return;
+       }
++      if (readSectionLpRows(ctx.host).find((r) => r.id === ctx.rowId)?.columns.some((c) => c.locked)) {
++        setTargetNotice('Có cột đang khóa. Hãy mở khóa cột trước khi đổi bố cục Row.');
++        return;
++      }
+       if (!confirmReduce && onPreviewApplyRowPreset) {
+         const preview = onPreviewApplyRowPreset(ctx.sectionId, ctx.rowId, presetId);
+         if (preview?.requiresConfirm) {
+@@ -930,6 +934,14 @@ export function LandingPageAddComponentsPanel({
+ 
+   if (subView === 'row-presets') {
+     const presetCtx = resolvePresetContext();
++    const hasLockedPresetColumn =
++      presetCtx.mode === 'edit-row' &&
++      Boolean(
++        readSectionLpRows(presetCtx.host)
++          .find((r) => r.id === presetCtx.rowId)
++          ?.columns.some((c) => c.locked),
++      );
++    const presetDisabled = isRowLayoutDisabled || hasLockedPresetColumn;
+     return (
+       <div
+         className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white text-zinc-900"
+@@ -972,6 +984,11 @@ export function LandingPageAddComponentsPanel({
+               Tính năng chỉnh sửa lưới mới đang tạm tắt.
+             </div>
+           ) : null}
++          {hasLockedPresetColumn ? (
++            <div role="status" className="rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
++              Có cột đang khóa. Hãy mở khóa cột trước khi đổi bố cục Row.
++            </div>
++          ) : null}
+ 
+           <LandingPageCustomRowBuilder
+             key={`${presetCtx.sectionId}:${presetCtx.mode}:${presetCtx.rowId}:${presetCtx.colId}`}
+@@ -983,7 +1000,7 @@ export function LandingPageAddComponentsPanel({
+                 : undefined
+             }
+             editRowId={presetCtx.mode === 'edit-row' ? presetCtx.rowId : undefined}
+-            disabled={isRowLayoutDisabled}
++            disabled={presetDisabled}
+             onApply={(layout, confirmReduce) => {
+               if (!presetCtx.sectionId) return;
+               onCustomRowLayout?.(presetCtx.sectionId, layout, {
+@@ -1005,7 +1022,7 @@ export function LandingPageAddComponentsPanel({
+                 <button
+                   key={preset.id}
+                   type="button"
+-                  disabled={isRowLayoutDisabled}
++                  disabled={presetDisabled}
+                   data-lp-preset-card={preset.id}
+                   onClick={() => {
+                     setSelectedRowPresetId(preset.id);
+diff --git a/tmp/lp-builder-repair-123/landing-page-element-add-overlay.tsx.before b/apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx
+index 99ba430e..06962f65 100644
+--- a/tmp/lp-builder-repair-123/landing-page-element-add-overlay.tsx.before
++++ b/apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx
+@@ -28,7 +28,7 @@ const normalize = (s: string) =>
+     .replace(/đ/g, 'd');
+ 
+ const gesture =
+-  '[data-lp-free-dragging="1"],[data-lp-free-resizing="1"],[data-lp-free-rotating="1"],[data-lp-group-dragging="1"],[data-lp-inline-editing="1"]';
++  '[data-lp-free-dragging="1"],[data-lp-free-resizing="1"],[data-lp-heading-resizing="1"],[data-lp-free-rotating="1"],[data-lp-group-dragging="1"],[data-lp-inline-editing="1"]';
+ 
+ type Hit = NonNullable<ReturnType<typeof resolveHit>>;
+ type BoxRect = { left: number; top: number; width: number; height: number };
+@@ -69,7 +69,15 @@ function computeEdgeButtonPos(
+   edge: LpElementDirection,
+ ): { x: number; y: number } {
+   let x = edge === 'left' ? r.left : edge === 'right' ? r.left + r.width : r.left + r.width / 2;
+-  const y = edge === 'top' ? r.top : edge === 'bottom' ? r.top + r.height : r.top + r.height / 2;
++  let y = edge === 'top' ? r.top : edge === 'bottom' ? r.top + r.height : r.top + r.height / 2;
++  // Selected elements already own handles at the edge centres. Give the add
++  // button a separate hit area instead of covering the handle with its portal.
++  if (anchor?.querySelector('[data-lp-resize-handle]')) {
++    if (edge === 'left') x -= 24;
++    if (edge === 'right') x += 24;
++    if (edge === 'top') y -= 24;
++    if (edge === 'bottom') y += 24;
++  }
+   if ((edge === 'top' || edge === 'bottom') && anchor) {
+     const hostSec = anchor.closest('[data-lp-section-chrome="1"]');
+     if (hostSec instanceof HTMLElement) {
+@@ -183,6 +191,21 @@ export function LandingPageElementAddOverlay({
+     };
+     const move = (e: PointerEvent) => {
+       const from = e.target instanceof HTMLElement ? e.target : null;
++      // Viewport clamping can still put a portal above a handle. Inspect the
++      // whole hit stack so resize wins even when the + is the topmost node.
++      if (
++        !current.current.popup &&
++        from?.closest('[data-lp-element-add-overlay]') &&
++        document.elementsFromPoint(e.clientX, e.clientY).some(
++          (node) =>
++            canvasRootRef.current?.contains(node) &&
++            node.matches('[data-lp-resize-handle],[data-lp-rotate-handle]'),
++        )
++      ) {
++        clear();
++        close();
++        return;
++      }
+       if (from?.closest('[data-lp-element-add-overlay],[data-lp-element-add-popover]')) {
+         clear();
+         return;
+@@ -201,7 +224,13 @@ export function LandingPageElementAddOverlay({
+         close();
+         return;
+       }
+-      const next = from && canvasRootRef.current?.contains(from) ? resolveHit(from) : null;
++      // Hovering a handle still reveals the separately positioned add button;
++      // the handle itself must retain pointerdown for resize.
++      const hoverSource = from?.closest('[data-lp-resize-handle],[data-lp-rotate-handle]')
++        ? (from.closest('[data-lp-inline-wrap],[data-lp-element-id],[data-lp-section-element]') as HTMLElement | null)
++        : from;
++      const next =
++        hoverSource && canvasRootRef.current?.contains(hoverSource) ? resolveHit(hoverSource) : null;
+       if (
+         next &&
+         (!isSectionLevelElement(next.target.element) || Boolean(next.target.field)) &&

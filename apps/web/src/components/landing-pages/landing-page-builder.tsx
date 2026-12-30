@@ -243,6 +243,7 @@ import { useCurrentUser, hasPermission } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { LandingPageMediaModal, type LpMediaItem } from './landing-page-media-modal';
 import {
+  LP_DEFAULT_SAMPLE_TEXT,
   ensureLandingPageTitleFonts,
   type LandingPageListPreset,
   type LandingPageParagraphPreset,
@@ -258,6 +259,8 @@ import { isLandingPageBoxStyle } from './landing-page-box-presets';
 import type { LandingPageFormPreset } from './landing-page-form-presets';
 import type { SectionBackgroundToolbarAction } from './landing-page-section-background-toolbar';
 import { LandingPageSectionSettingsPanel } from './landing-page-section-settings-panel';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { clampPreviewText } from '@/lib/workspace-draft-dock';
 import { applySectionSettingsChange } from './landing-page-section-settings';
 import {
   encodeSectionBgFlip,
@@ -979,6 +982,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const inlineHistStarted = useRef(false);
   /** Continuous inspector controls (color/slider) coalesce into one undo step. */
   const gestureHistStarted = useRef(false);
+  const dock = useWorkspaceDock();
+  const [sessionEdited, setSessionEdited] = useState(false);
+  const [sessionPublished, setSessionPublished] = useState(false);
   const [viewport, setViewport] = useState<Viewport>('desktop');
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -1086,9 +1092,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     target: LpElementInsertTarget;
     direction: LpElementDirection;
   } | null>(null);
+  const sectionEdgeRowRef = useRef<{
+    sectionId: string;
+    edge: 'top' | 'bottom';
+  } | null>(null);
   const handleAddPanelViewChange = useCallback(
     (next: { rootMode: InspectorAddRootMode; subView: InspectorAddSubView }) => {
-      if (next.subView !== 'row-presets') directionalRowRef.current = null;
+      if (next.subView !== 'row-presets') {
+        directionalRowRef.current = null;
+        sectionEdgeRowRef.current = null;
+      }
       setAddViewState((prev) =>
         prev.rootMode === next.rootMode && prev.subView === next.subView ? prev : next,
       );
@@ -1656,6 +1669,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     specRef.current = next;
     setSpec(next);
     dirtyRef.current = true;
+    setSessionEdited(true);
+    setSessionPublished(false);
     setHistoryNav({ undo: true, redo: false });
   }, []);
 
@@ -2647,6 +2662,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setSpec(prev);
     setHtmlNode(null);
     dirtyRef.current = true;
+    setSessionEdited(true);
+    setSessionPublished(false);
     setHistoryNav({ undo: historyRef.current.length > 0, redo: true });
   }, []);
 
@@ -2663,6 +2680,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setSpec(next);
     setHtmlNode(null);
     dirtyRef.current = true;
+    setSessionEdited(true);
+    setSessionPublished(false);
     setHistoryNav({ undo: true, redo: futureRef.current.length > 0 });
   }, []);
 
@@ -2801,6 +2820,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       specRef.current = marked;
       setSpec(marked);
       dirtyRef.current = true;
+      setSessionEdited(true);
+      setSessionPublished(false);
       return;
     }
     pushHistory(marked);
@@ -3096,7 +3117,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setSaveMsg(`Đã chèn tiêu đề «${preset.label}»`);
   }
 
-  /** Insert paragraph text layer — free section at drop pointer. */
+  /** Insert paragraph text layer — flow box inside targeted Column/Section, or free box on canvas. */
   function insertParagraphPreset(preset: LandingPageParagraphPreset, pos?: LpSidebarInsertPos) {
     const current = specRef.current;
     const limit = validateLandingPageBlocksLimit(current.blocks, 1);
@@ -3109,20 +3130,25 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     ensureLandingPageTitleFonts();
     const blocks = [...current.blocks];
     const insertAt = resolveInsertIndex(blocks, pos);
+    const isFlowTarget = Boolean(
+      pos && (pos.mode === 'section-element' || pos.mode === 'before' || pos.mode === 'after'),
+    );
     const paraWidth = viewport === 'mobile' ? 320 : viewport === 'tablet' ? 460 : 520;
-    const freeLayout = resolveTextLayerFreeLayout(blocks, pos, viewport, {
-      width: paraWidth,
-      height: 96,
-    });
+    const freeLayout = !isFlowTarget
+      ? resolveTextLayerFreeLayout(blocks, pos, viewport, {
+          width: paraWidth,
+          height: 196,
+        })
+      : undefined;
     const block = {
       ...defaultBlock('Benefits'),
       type: 'Benefits' as const,
       headline: '',
-      subheadline: preset.text,
+      subheadline: preset.text || LP_DEFAULT_SAMPLE_TEXT,
       items: [] as Array<{ id: string; title: string; description: string }>,
       spacing: 'none' as const,
-      positionMode: 'free' as const,
-      freeLayout,
+      style: { lpNewTextBox: '1' as const },
+      ...(!isFlowTarget && freeLayout ? { positionMode: 'free' as const, freeLayout } : {}),
     };
     blocks.splice(insertAt, 0, block);
     const styleKey = `${block.id}::subheadline`;
@@ -3156,7 +3182,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       ),
     );
     selectCanvas({ blockId: block.id, element: 'subheadline', field: 'subheadline' });
-    setSaveMsg('Đã chèn đoạn văn');
+    setSaveMsg('Đã chèn khung văn bản mẫu');
   }
 
   /** Insert plain bullet/checklist Benefits (items + icon markers). */
@@ -4870,6 +4896,136 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       setInspectorPanelOpen(true);
     }
   }
+  function handleSectionEdgeInsert(
+    sectionId: string,
+    edge: 'top' | 'bottom',
+    action:
+      | 'blank-section'
+      | 'section-library'
+      | 'row'
+      | 'row-preset-1'
+      | 'row-preset-2'
+      | 'row-preset-3'
+      | 'row-preset-4'
+      | 'element',
+  ) {
+    const pos: LpSidebarInsertPos = {
+      mode: edge === 'top' ? 'before' : 'after',
+      blockId: sectionId,
+    };
+    if (action === 'blank-section') {
+      sectionLibraryPosRef.current = pos;
+      setSectionLibraryPosState(pos);
+      insertBlankSection();
+      return;
+    }
+    if (action === 'section-library') {
+      sectionLibraryPosRef.current = pos;
+      setSectionLibraryPosState(pos);
+      setSectionLibraryOpen(true);
+      return;
+    }
+    if (!guardSectionUnlocked(sectionId, 'Section đang khóa — mở khóa trước khi thêm')) return;
+    if (
+      action === 'row-preset-1' ||
+      action === 'row-preset-2' ||
+      action === 'row-preset-3' ||
+      action === 'row-preset-4'
+    ) {
+      if (runtimeRowLayoutDisabled) {
+        setSaveMsg('Chế độ lưới mới đang tạm tắt.');
+        return;
+      }
+      const presetMap = {
+        'row-preset-1': 'one-col',
+        'row-preset-2': 'two-col',
+        'row-preset-3': 'three-col',
+        'row-preset-4': 'four-col',
+      } as const;
+      try {
+        const current = specRef.current;
+        const isTop = edge === 'top';
+        const { blocks, row } = appendRowToSectionBlocks(
+          current.blocks,
+          sectionId,
+          presetMap[action],
+          {
+            anchor: { kind: 'end' },
+            edge: isTop ? 'before' : 'after',
+          },
+        );
+        pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+        selectCanvas({ blockId: sectionId, element: 'section', rowId: row.id });
+        setRowSelection({ sectionId, rowId: row.id });
+        setInsertTarget(null);
+        setSaveMsg(`Đã thêm Row (${row.columns.map((c) => c.spanDesktop).join('/')})`);
+      } catch (err) {
+        setSaveMsg(err instanceof Error ? err.message : 'Chưa tạo được Row.');
+      }
+      return;
+    }
+    if (action === 'row') {
+      if (runtimeRowLayoutDisabled) {
+        setSaveMsg('Chế độ lưới mới đang tạm tắt.');
+        return;
+      }
+      directionalRowRef.current = null;
+      sectionEdgeRowRef.current = { sectionId, edge };
+      openContextualElementPicker({ sectionId }, 'row-presets');
+      return;
+    }
+    // action === 'element': target (or create) an explicit 1-col Row at top/bottom of Section
+    if (!runtimeRowLayoutDisabled) {
+      try {
+        const current = specRef.current;
+        const host = current.blocks.find((b) => b.id === sectionId && !b.sectionPlacement);
+        if (host) {
+          const isTop = edge === 'top';
+          const existingRows = readSectionLpRows(host);
+          const candidate = isTop ? existingRows[0] : existingRows[existingRows.length - 1];
+          const isReusableEmptyEdgeRow =
+            candidate &&
+            !candidate.parentColId &&
+            candidate.nativeFlow !== 'preserve' &&
+            candidate.columns.length === 1 &&
+            !candidate.columns[0]?.nativeSlots?.length &&
+            !current.blocks.some(
+              (b) =>
+                b.sectionPlacement?.sectionId === sectionId &&
+                b.sectionPlacement.row?.id === candidate.id,
+            );
+          if (isReusableEmptyEdgeRow && candidate) {
+            const col = candidate.columns[0]!;
+            openContextualElementPicker(
+              { sectionId, rowId: candidate.id, colId: col.id, colIndex: 0 },
+              'root',
+              true,
+            );
+            return;
+          }
+          const { blocks, row } = appendRowToSectionBlocks(current.blocks, sectionId, 'one-col', {
+            anchor: { kind: 'end' },
+            edge: isTop ? 'before' : 'after',
+          });
+          const nextSpec = sanitizeLandingPageDraftSpec({ ...current, blocks });
+          pushHistory(nextSpec);
+          const col = row.columns[0]!;
+          openContextualElementPicker(
+            { sectionId, rowId: row.id, colId: col.id, colIndex: 0 },
+            'root',
+            true,
+          );
+          return;
+        }
+      } catch {
+        // Fallback to section-level picker below
+      }
+    }
+    openContextualElementPicker({ sectionId }, 'root', true);
+  }
+  const handleSectionEdgeInsertRef = useRef(handleSectionEdgeInsert);
+  handleSectionEdgeInsertRef.current = handleSectionEdgeInsert;
+
   const openContextualElementPickerRef = useRef(openContextualElementPicker);
   openContextualElementPickerRef.current = openContextualElementPicker;
   function directionalTarget(target: LpSelectionTarget): LpElementInsertTarget {
@@ -4921,10 +5077,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         block = {
           ...defaultBlock('Benefits'),
           type: 'Benefits',
-          headline: kind === 'heading' ? 'Tiêu đề mới' : '',
-          subheadline: kind === 'paragraph' ? 'Nhập nội dung của bạn tại đây.' : '',
+          headline: kind === 'heading' ? 'Tiêu đề mẫu nổi bật của bạn' : '',
+          subheadline: kind === 'paragraph' ? LP_DEFAULT_SAMPLE_TEXT : '',
           items: [],
           spacing: 'none',
+          ...(kind === 'paragraph' ? { style: { lpNewTextBox: '1' as const } } : {}),
         };
       else if (kind === 'button')
         block = {
@@ -4979,13 +5136,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       pushHistory(sanitizeLandingPageDraftSpec(next));
       setInsertTarget(null);
       directionalRowRef.current = null;
+      const isInsertedText = kind === 'heading' || kind === 'paragraph';
+      const insertedTextField = kind === 'heading' ? 'headline' : 'subheadline';
       selectCanvas(
         {
           blockId: block.id,
           element:
             block.type === 'Benefits' ? (block.headline ? 'headline' : 'subheadline') : 'section',
+          ...(isInsertedText ? { field: insertedTextField } : {}),
         },
-        { keepAddPanel: true, skipScroll: true },
+        { keepAddPanel: !isInsertedText, skipScroll: true },
       );
       setSaveMsg('Đã chèn phần tử. Có thể hoàn tác bằng Ctrl+Z.');
     } catch (err) {
@@ -5016,6 +5176,21 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         directionalRowRef.current = null;
         setInsertTarget(null);
         setSaveMsg('Đã áp dụng Row tại phần tử đang chọn.');
+        return;
+      }
+      const edgePending = sectionEdgeRowRef.current;
+      if (edgePending && edgePending.sectionId === sectionId && !afterRowId && !parentColId) {
+        const isTop = edgePending.edge === 'top';
+        const { blocks, row } = appendRowToSectionBlocks(current.blocks, sectionId, presetId, {
+          anchor: { kind: 'end' },
+          edge: isTop ? 'before' : 'after',
+        });
+        sectionEdgeRowRef.current = null;
+        pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+        selectCanvas({ blockId: sectionId, element: 'section', rowId: row.id });
+        setRowSelection({ sectionId, rowId: row.id });
+        setInsertTarget(null);
+        setSaveMsg(`Đã thêm Row (${row.columns.map((c) => c.spanDesktop).join('/')})`);
         return;
       }
       const host = current.blocks.find((b) => b.id === sectionId && !b.sectionPlacement);
@@ -5734,6 +5909,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     specRef.current = marked;
     startTransition(() => setSpec(marked));
     dirtyRef.current = true;
+    setSessionEdited(true);
+    setSessionPublished(false);
   }
 
   function updateBlockFieldCommit(id: string, field: string, value: string) {
@@ -5764,6 +5941,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     specRef.current = marked;
     setSpec(marked);
     dirtyRef.current = true;
+    setSessionEdited(true);
+    setSessionPublished(false);
   }
 
   function elementStyleKey(blockId: string, field: string) {
@@ -8200,6 +8379,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         : null,
       isRowLayoutDisabled: runtimeRowLayoutDisabled,
       onRequestAddElement: (target) => openContextualElementPickerRef.current(target),
+      onSectionEdgeInsert: (sectionId, edge, action) =>
+        handleSectionEdgeInsertRef.current(sectionId, edge, action),
       onResizeRowColumns: handleResizeRowColumns,
       onResizeRowColumnsCancel: handleResizeRowColumnsCancel,
       onAddColumnToRow: handleAddColumnToRow,
@@ -8537,6 +8718,52 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     ],
   );
 
+  const lpSectionCount = useMemo(
+    () => spec.blocks.filter((b) => !b.sectionPlacement && b.enabled).length,
+    [spec.blocks],
+  );
+  const lpPreviewSummary = useMemo(() => {
+    const activeBlock = selectedId ? spec.blocks.find((b) => b.id === selectedId) : undefined;
+    const firstTextBlock =
+      activeBlock ||
+      spec.blocks.find(
+        (b) =>
+          b.enabled &&
+          ((typeof (b as { headline?: string }).headline === 'string' &&
+            (b as { headline?: string }).headline?.trim()) ||
+            (typeof (b as { subheadline?: string }).subheadline === 'string' &&
+              (b as { subheadline?: string }).subheadline?.trim())),
+      );
+    const rec = (firstTextBlock || {}) as { headline?: string; subheadline?: string };
+    return clampPreviewText([rec.headline, rec.subheadline].filter(Boolean).join(' — '), 200);
+  }, [selectedId, spec.blocks]);
+  const lpDirtyDraft = Boolean(
+    page?.id && !sessionPublished && (sessionEdited || Boolean(pendingLocalDraft)),
+  );
+  const lpDockFields = useMemo(
+    () => [
+      { label: 'Số Section', value: String(lpSectionCount) },
+      {
+        label: 'Khung nhìn',
+        value: viewport === 'mobile' ? 'Di động' : viewport === 'tablet' ? 'Tablet' : 'Desktop',
+      },
+    ],
+    [lpSectionCount, viewport],
+  );
+
+  useWorkspaceDockTracker({
+    tabKey: 'landing-pages',
+    subLabel: 'Trình dựng Landing Page',
+    resumeHref: `/landing-pages/builder/${pageId}`,
+    previewTitle: page?.name || spec.seo?.title || 'Landing Page',
+    previewSummary: lpPreviewSummary,
+    previewFields: lpDockFields,
+    progressLabel: dirtyRef.current ? 'Đang sửa (chưa lưu)' : 'Đã lưu nháp tạm',
+    dirty: lpDirtyDraft,
+    enabled: Boolean(pageId),
+    suppressAutoClear: true,
+  });
+
   async function publish(selection?: LandingPagePublishSelection): Promise<string | null> {
     if (publishing) return null;
     if (saveConflictRef.current) {
@@ -8569,6 +8796,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       }
       setPage(updated);
       clearLocalLandingDraft(pageId);
+      setSessionEdited(false);
+      setSessionPublished(true);
+      dock?.dismissSession('landing-pages');
       const publicPath =
         updated.publicUrl || updated.publicPath || (updated.slug ? `/p/${updated.slug}` : null);
       setPublishPublicPath(publicPath);
@@ -8615,6 +8845,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           ? 'Đã lưu và xuất bản mẫu gốc. Người dùng sẽ thấy bản mới khi tạo trang.'
           : 'Đã lưu vào mẫu gốc (bản nháp). Bấm "Lưu & xuất bản mẫu" để người dùng thấy.',
       );
+      if (publishToUsers) {
+        setSessionEdited(false);
+        setSessionPublished(true);
+        dock?.dismissSession('landing-pages');
+      }
     } catch (e) {
       setSaveMsg(e instanceof Error ? e.message : 'Không lưu được vào mẫu gốc');
     } finally {
@@ -8737,6 +8972,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       setSpec(sanitizeLandingPagePersistSpec(updated.draftSpec));
       setPage({ ...page!, ...updated });
       dirtyRef.current = true;
+      setSessionEdited(true);
+      setSessionPublished(false);
       revisionRef.current += 1;
       if (typeof updated.undoVersion === 'number') {
         setDoctorUndoVersion(updated.undoVersion);

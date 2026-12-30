@@ -1,0 +1,5 @@
+services:
+  api:
+    image: aibeego-api:before-flatsome-ux-20261230
+  web:
+    image: aibeego-web:before-flatsome-ux-20261230

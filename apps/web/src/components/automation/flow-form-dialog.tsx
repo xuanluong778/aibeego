@@ -28,6 +28,10 @@ import {
 } from '@/types/automation-messaging';
 import type { FlowInput } from '@/hooks/use-automation';
 import { useAutomationFunnels } from '@/hooks/use-automation';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { readScopedDraft, writeScopedDraft } from '@/lib/workspace-draft-dock';
+
+const FLOW_DIALOG_DRAFT_ID = 'automation-flow-dialog';
 
 interface FlowFormDialogProps {
   open: boolean;
@@ -47,6 +51,9 @@ export function FlowFormDialog({
   isPending,
 }: FlowFormDialogProps) {
   const funnels = useAutomationFunnels({ enabled: open });
+  const dock = useWorkspaceDock();
+  const scopeKey = dock?.scopeKey ?? null;
+  const [edited, setEdited] = useState(false);
   const [form, setForm] = useState<FlowInput>({
     name: '',
     triggerType: 'LEAD_CREATED',
@@ -55,18 +62,52 @@ export function FlowFormDialog({
   });
 
   useEffect(() => {
-    if (open) {
-      setForm({
-        name: initial?.name ?? '',
-        triggerType: initial?.triggerType ?? 'LEAD_CREATED',
-        funnelId: initial?.funnelId ?? initial?.funnel?.id ?? '',
-        messageTemplateId: initial?.messageTemplate?.id ?? '',
-        channel: (initial?.channel as MessageChannel) ?? undefined,
-        delayMinutes: initial?.delayMinutes ?? 0,
-        isActive: initial?.isActive ?? true,
-      });
+    if (!open) {
+      setEdited(false);
+      return;
     }
-  }, [open, initial]);
+    const saved = !initial
+      ? readScopedDraft<{ form?: FlowInput; edited?: boolean }>(scopeKey, FLOW_DIALOG_DRAFT_ID)
+      : null;
+    if (saved?.form) {
+      setForm(saved.form);
+      setEdited(Boolean(saved.edited));
+      return;
+    }
+    setEdited(false);
+    setForm({
+      name: initial?.name ?? '',
+      triggerType: initial?.triggerType ?? 'LEAD_CREATED',
+      funnelId: initial?.funnelId ?? initial?.funnel?.id ?? '',
+      messageTemplateId: initial?.messageTemplate?.id ?? '',
+      channel: (initial?.channel as MessageChannel) ?? undefined,
+      delayMinutes: initial?.delayMinutes ?? 0,
+      isActive: initial?.isActive ?? true,
+    });
+  }, [open, initial, scopeKey]);
+
+  const patchForm = (updater: (prev: FlowInput) => FlowInput) => {
+    setEdited(true);
+    setForm((prev) => {
+      const next = updater(prev);
+      if (scopeKey && !initial) {
+        writeScopedDraft(scopeKey, FLOW_DIALOG_DRAFT_ID, { form: next, edited: true });
+      }
+      return next;
+    });
+  };
+
+  useWorkspaceDockTracker({
+    tabKey: 'messaging',
+    subLabel: 'Kịch bản tự động',
+    resumeHref: '/automation?tab=flows&compose=flow',
+    previewTitle: form.name.trim() || (initial ? 'Sửa automation flow' : 'Tạo automation flow'),
+    previewSummary: `Trigger: ${form.triggerType} · Delay: ${form.delayMinutes ?? 0} phút`,
+    previewFields: [{ label: 'Kênh', value: form.channel || 'Theo mẫu' }],
+    progressLabel: 'Đang cấu hình Flow',
+    dirty: Boolean(open && edited),
+    suppressAutoClear: true,
+  });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -90,7 +131,7 @@ export function FlowFormDialog({
             <Label>Tên flow *</Label>
             <Input
               value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              onChange={(e) => patchForm((f) => ({ ...f, name: e.target.value }))}
               required
             />
           </div>
@@ -98,7 +139,7 @@ export function FlowFormDialog({
             <Label>Funnel *</Label>
             <Select
               value={form.funnelId || 'none'}
-              onValueChange={(v) => setForm((f) => ({ ...f, funnelId: v === 'none' ? '' : v }))}
+              onValueChange={(v) => patchForm((f) => ({ ...f, funnelId: v === 'none' ? '' : v }))}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Chọn funnel" />
@@ -121,7 +162,7 @@ export function FlowFormDialog({
             <Select
               value={form.triggerType}
               onValueChange={(v) =>
-                setForm((f) => ({ ...f, triggerType: v as AutomationTriggerType }))
+                patchForm((f) => ({ ...f, triggerType: v as AutomationTriggerType }))
               }
             >
               <SelectTrigger>
@@ -141,7 +182,7 @@ export function FlowFormDialog({
             <Select
               value={form.messageTemplateId || 'none'}
               onValueChange={(v) =>
-                setForm((f) => ({ ...f, messageTemplateId: v === 'none' ? '' : v }))
+                patchForm((f) => ({ ...f, messageTemplateId: v === 'none' ? '' : v }))
               }
             >
               <SelectTrigger>
@@ -163,7 +204,7 @@ export function FlowFormDialog({
               <Select
                 value={form.channel || 'auto'}
                 onValueChange={(v) =>
-                  setForm((f) => ({
+                  patchForm((f) => ({
                     ...f,
                     channel: v === 'auto' ? undefined : (v as MessageChannel),
                   }))
@@ -188,7 +229,7 @@ export function FlowFormDialog({
                 type="number"
                 min={0}
                 value={form.delayMinutes ?? 0}
-                onChange={(e) => setForm((f) => ({ ...f, delayMinutes: Number(e.target.value) }))}
+                onChange={(e) => patchForm((f) => ({ ...f, delayMinutes: Number(e.target.value) }))}
               />
             </div>
           </div>
@@ -196,7 +237,7 @@ export function FlowFormDialog({
             <input
               type="checkbox"
               checked={form.isActive ?? true}
-              onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
+              onChange={(e) => patchForm((f) => ({ ...f, isActive: e.target.checked }))}
             />
             Đang hoạt động
           </label>

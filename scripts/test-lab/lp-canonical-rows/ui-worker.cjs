@@ -980,7 +980,7 @@ async function runCase(caseId, title, input, fn) {
   });
 
   if (process.env.LP_UI_GROUP === 'phase1') {
-    await require('./'+(['layout','overlay','compat','native'].includes(process.argv[3])?process.argv[3]+'-ui':'layout-ui')+'.cjs')({ runCase, step, openHarness, outDir });
+    await require('./'+(['layout','overlay','compat','native','flatsome'].includes(process.argv[3])?process.argv[3]+'-ui':'layout-ui')+'.cjs')({ runCase, step, openHarness, outDir });
   } else {
     await require('./landing-page-text-resize-cases.cjs')({ runCase, step, openHarness, outDir });
     await require('./landing-page-section-height-cases.cjs')({ runCase, step, openHarness, outDir });

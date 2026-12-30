@@ -324,20 +324,35 @@ export const LP_TITLE_PRESETS: LandingPageTitlePreset[] = [
   },
 ];
 
-const VI_PARAGRAPH =
-  'Đây là một đoạn văn bản. Nhấp vào đây để thay đổi nội dung theo ý bạn một cách dễ dàng!';
+export const LP_DEFAULT_SAMPLE_TEXT =
+  'Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn.';
+
+export const LP_DEFAULT_PARAGRAPH_PRESET: LandingPageParagraphPreset = {
+  id: 'para-default-sample',
+  text: LP_DEFAULT_SAMPLE_TEXT,
+  style: {
+    fontSize: 15,
+    fontWeight: 400,
+    color: '#1e293b',
+    textAlign: 'left',
+    lineHeight: 1.65,
+    fontFamily: 'system-ui, sans-serif',
+  },
+};
+
+const VI_PARAGRAPH = LP_DEFAULT_SAMPLE_TEXT;
 
 /** Paragraph presets matching the Đoạn văn panel sample. */
 export const LP_PARAGRAPH_PRESETS: LandingPageParagraphPreset[] = [
   {
     id: 'para-en',
-    text: 'Add a paragraph text here. Click to the textbox to customize content, font style, color of your paragraph.',
+    text: 'Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.',
     style: {
       fontSize: 15,
       fontWeight: 400,
       color: '#0f172a',
       textAlign: 'left',
-      lineHeight: 1.55,
+      lineHeight: 1.65,
       fontFamily: 'system-ui, sans-serif',
     },
   },

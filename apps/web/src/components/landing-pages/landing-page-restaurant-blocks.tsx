@@ -1,5 +1,6 @@
 'use client';
 import { LandingPageFixedHeader, shouldDisableFixedHeader } from './landing-page-fixed-header';
+import { NativeSlotSource } from './landing-page-native-slots';
 import {
   readHeaderMenu,
   resolveHeaderLinks,
@@ -146,51 +147,53 @@ export function RestaurantMenuBlock({
               >
                 ☰
               </button>
-              <nav
-                id={'nav-' + block.id}
-                className={open ? 'dining-nav open' : 'dining-nav'}
-                aria-label="Điều hướng nhà hàng"
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
-                    setOpen(false);
-                    e.currentTarget.parentElement
-                      ?.querySelector<HTMLButtonElement>('button')
-                      ?.focus();
-                  }
-                }}
-              >
-                {readHeaderMenu(block.body, spec.blocks, block.id) !== null
-                  ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(
-                      ({ label, href }, i) => (
-                        <span key={i}>
-                          <a
-                            className="dining-nav-link"
-                            href={href}
-                            onClick={(event) => {
-                              event.preventDefault();
-                              if (!canvas) followHeaderLink(event.currentTarget, href);
-                              setOpen(false);
-                            }}
-                          >
-                            {label}
-                            <span aria-hidden>→</span>
-                          </a>
-                        </span>
-                      ),
-                    )
-                  : (['Product', 'Gallery', 'LeadForm'] as const).map((type, i) =>
-                      target(type) ? (
-                        <span key={type}>
-                          {link(
-                            (block.body || '').split('|')[i] || type,
-                            '#' + target(type),
-                            undefined,
-                            'dining-nav-link',
-                          )}
-                        </span>
-                      ) : null,
-                    )}
-              </nav>
+              <NativeSlotSource blockId={block.id} slot="menu">
+                <nav
+                  id={'nav-' + block.id}
+                  className={open ? 'dining-nav open' : 'dining-nav'}
+                  aria-label="Điều hướng nhà hàng"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      setOpen(false);
+                      e.currentTarget.parentElement
+                        ?.querySelector<HTMLButtonElement>('button')
+                        ?.focus();
+                    }
+                  }}
+                >
+                  {readHeaderMenu(block.body, spec.blocks, block.id) !== null
+                    ? resolveHeaderLinks(block.body, spec.blocks, block.id).map(
+                        ({ label, href }, i) => (
+                          <span key={i}>
+                            <a
+                              className="dining-nav-link"
+                              href={href}
+                              onClick={(event) => {
+                                event.preventDefault();
+                                if (!canvas) followHeaderLink(event.currentTarget, href);
+                                setOpen(false);
+                              }}
+                            >
+                              {label}
+                              <span aria-hidden>→</span>
+                            </a>
+                          </span>
+                        ),
+                      )
+                    : (['Product', 'Gallery', 'LeadForm'] as const).map((type, i) =>
+                        target(type) ? (
+                          <span key={type}>
+                            {link(
+                              (block.body || '').split('|')[i] || type,
+                              '#' + target(type),
+                              undefined,
+                              'dining-nav-link',
+                            )}
+                          </span>
+                        ) : null,
+                      )}
+                </nav>
+              </NativeSlotSource>
               <span className="dining-header-action">
                 {link(
                   block.ctaLabel || 'Đặt bàn',
@@ -323,17 +326,18 @@ export function RestaurantMenuBlock({
           {heading('NHỮNG ĐIỀU CẦN BIẾT')}
           <div className="dining-faq-list">
             {block.items.map((it, i) => (
-              <details
-                key={it.id}
-                open={i === 0 ? true : undefined}
-                onClick={(e) => canvas && e.preventDefault()}
-              >
-                <summary>
-                  {text('itemQuestion:' + it.id, it.question, 'span')}
-                  <span aria-hidden>+</span>
-                </summary>
-                {text('itemAnswer:' + it.id, it.answer)}
-              </details>
+              <NativeSlotSource key={it.id} blockId={block.id} slot={'item:' + it.id}>
+                <details
+                  open={i === 0 ? true : undefined}
+                  onClick={(e) => canvas && e.preventDefault()}
+                >
+                  <summary>
+                    {text('itemQuestion:' + it.id, it.question, 'span')}
+                    <span aria-hidden>+</span>
+                  </summary>
+                  {text('itemAnswer:' + it.id, it.answer)}
+                </details>
+              </NativeSlotSource>
             ))}
           </div>
         </>,

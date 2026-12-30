@@ -291,6 +291,20 @@ export type LandingPageCanvasHandlers = {
   /** Select explicit Row / Column from canvas or tree. */
   onSelectRow?: (sectionId: string, rowId: string) => void;
   onSelectColumn?: (sectionId: string, rowId: string, colId: string) => void;
+  /** Insert Section / Row / Element at top or bottom edge of a Section (`+` buttons on Section border). */
+  onSectionEdgeInsert?: (
+    sectionId: string,
+    edge: 'top' | 'bottom',
+    action:
+      | 'blank-section'
+      | 'section-library'
+      | 'row'
+      | 'row-preset-1'
+      | 'row-preset-2'
+      | 'row-preset-3'
+      | 'row-preset-4'
+      | 'element',
+  ) => void;
 };
 
 /** Text inline fields that show the horizontal quick toolbar (not section/image). */
@@ -1118,10 +1132,12 @@ function SelectableShellInteractive({
     [],
   );
 
-  // Form Card has its own ElementChrome transform/move frame; section holds outer band.
+  // Form Card has its own ElementChrome transform/move frame; flow sections resize height via Sidebar numeric input.
   const isSectionTransformTarget =
     !selectedElement || selectedElement === 'section' || selectedElement === 'section-background';
-  const showTransformChrome = Boolean(sectionPrimary && freeEnabled && isSectionTransformTarget);
+  const showTransformChrome = Boolean(
+    layout && sectionPrimary && freeEnabled && isSectionTransformTarget,
+  );
   // Flow section author height (N/S resize) — must live on chrome, not only the
   // inner <section>, or grow snaps back and FreeTransformChrome measures wrong.
   const flowMinHeightPx = (() => {
@@ -1131,6 +1147,57 @@ function SelectableShellInteractive({
     return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
   })();
 
+  const [sectionEdgeMenu, setSectionEdgeMenu] = useState<'top' | 'bottom' | null>(null);
+  const [hoveredSectionEdge, setHoveredSectionEdge] = useState<'top' | 'bottom' | null>(null);
+  const updateHoveredSectionEdge = (el: HTMLElement, clientY: number) => {
+    const r = el.getBoundingClientRect();
+    if (r.height <= 0) {
+      setHoveredSectionEdge(null);
+      return;
+    }
+    const band = Math.min(40, Math.max(18, r.height * 0.22));
+    const distTop = clientY - r.top;
+    const distBottom = r.bottom - clientY;
+    if (distTop >= -16 && distTop <= band && distTop <= distBottom) {
+      setHoveredSectionEdge('top');
+    } else if (distBottom >= -16 && distBottom <= band) {
+      setHoveredSectionEdge('bottom');
+    } else {
+      setHoveredSectionEdge(null);
+    }
+  };
+  useEffect(() => {
+    if (!sectionEdgeMenu) return;
+    const onDocDown = (ev: Event) => {
+      const targetEl = ev.target instanceof HTMLElement ? ev.target : null;
+      if (targetEl?.closest(`[data-lp-section-edge-wrap="${blockId}"]`)) return;
+      setSectionEdgeMenu(null);
+    };
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setSectionEdgeMenu(null);
+    };
+    document.addEventListener('pointerdown', onDocDown, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDocDown, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [sectionEdgeMenu, blockId]);
+
+  const canShowSectionEdgeAdd =
+    Boolean(handlers.onSectionEdgeInsert) &&
+    !layout &&
+    !surfaceBlock?.sectionPlacement &&
+    !sectionLocked &&
+    !buttonLike;
+  const showSectionEdgeAdd =
+    canShowSectionEdgeAdd &&
+    (sectionEdgeMenu !== null ||
+      (isHovered && (sectionPrimary || sectionInSelection || isHovered))) &&
+    !freeDrag.dragging &&
+    !marqueeRect &&
+    !isDraggingOver &&
+    !isInlineEditing;
   const isBlankSection =
     (surfaceBlock?.style as Record<string, unknown> | undefined)?.lpBlankSection === '1';
   const canShowCenterAdd =
@@ -1179,23 +1246,30 @@ function SelectableShellInteractive({
       tabIndex={0}
       style={
         freeDrag.shellStyle ||
-        // Empty / short flow sections still need a hit target for click + Delete.
-        // Prefer persisted style.minHeight so N/S grow sticks after commit.
+        // Empty flow sections still need a 56px hit target for click + Delete.
+        // Populated sections only set inline minHeight when an explicit height is configured.
         (!layout
-          ? {
-              minHeight: Math.max(56, flowMinHeightPx || 0),
-              ...(flowMinHeightPx
-                ? { ['--lp-flow-section-min-height' as string]: `${flowMinHeightPx}px` }
-                : null),
-            }
+          ? flowMinHeightPx > 0
+            ? {
+                minHeight: Math.max(56, flowMinHeightPx),
+                ['--lp-flow-section-min-height' as string]: `${Math.max(56, flowMinHeightPx)}px`,
+              }
+            : isEmptySection || isBlankSection
+              ? { minHeight: 56 }
+              : undefined
           : undefined)
       }
-      onMouseEnter={() => {
+      onMouseEnter={(e) => {
         setIsHovered(true);
+        updateHoveredSectionEdge(e.currentTarget, e.clientY);
+      }}
+      onMouseMoveCapture={(e) => {
+        updateHoveredSectionEdge(e.currentTarget, e.clientY);
       }}
       onMouseLeave={() => {
         setIsHovered(false);
         setIsDraggingOver(false);
+        setHoveredSectionEdge(null);
       }}
       onFocusCapture={(e) => {
         if ((e.target as HTMLElement | null)?.closest?.('[data-lp-inline-editing="1"]')) {
@@ -1535,6 +1609,179 @@ function SelectableShellInteractive({
           <NativeSectionFlow blockId={blockId}>{children}</NativeSectionFlow>
         </SectionSettingsStack>
       </div>
+      {canShowSectionEdgeAdd
+        ? (['top', 'bottom'] as const).map((edge) => {
+            const menuOpen = sectionEdgeMenu === edge;
+            const edgeVisible =
+              showSectionEdgeAdd &&
+              (menuOpen || (sectionEdgeMenu === null && hoveredSectionEdge === edge));
+            return (
+              <div
+                key={edge}
+                data-lp-section-edge-wrap={blockId}
+                data-lp-section-edge={edge}
+                data-lp-section-edge-visible={edgeVisible ? '1' : '0'}
+                className={
+                  'pointer-events-none absolute left-1/2 z-[28] -translate-x-1/2 transition-opacity duration-150 ' +
+                  (edge === 'top' ? 'top-1 ' : 'bottom-1 ') +
+                  (edgeVisible ? 'opacity-100' : 'opacity-0')
+                }
+              >
+                <div className="relative flex flex-col items-center">
+                  <button
+                    type="button"
+                    data-lp-section-edge-add={edge}
+                    data-lp-section-edge-block={blockId}
+                    tabIndex={edgeVisible ? 0 : -1}
+                    aria-expanded={menuOpen}
+                    aria-label={
+                      edge === 'top'
+                        ? 'Thêm Section, Row hoặc Element phía trên Section'
+                        : 'Thêm Section, Row hoặc Element phía dưới Section'
+                    }
+                    title={
+                      edge === 'top'
+                        ? 'Thêm Section / Row / Element ở trên'
+                        : 'Thêm Section / Row / Element ở dưới'
+                    }
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onPointerUp={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (!sectionPrimary && !sectionInSelection) {
+                        handlers.onSelect({ blockId, element: 'section' });
+                      }
+                      setSectionEdgeMenu((cur) => (cur === edge ? null : edge));
+                    }}
+                    className={
+                      'inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#0284C7] text-white shadow-[0_4px_14px_rgba(2,132,199,0.45)] transition-transform duration-150 hover:scale-110 hover:bg-[#0369A1] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ' +
+                      (edgeVisible ? 'pointer-events-auto' : 'pointer-events-none')
+                    }
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 5v14" />
+                      <path d="M5 12h14" />
+                    </svg>
+                  </button>
+                  {menuOpen ? (
+                    <div
+                      data-lp-section-edge-popover={edge}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      className={
+                        'pointer-events-auto absolute left-1/2 z-[45] w-60 -translate-x-1/2 rounded-xl border border-slate-200 bg-white p-2 text-xs text-slate-800 shadow-[0_14px_34px_rgba(15,23,42,0.22)] ' +
+                        (edge === 'top' ? 'top-8' : 'bottom-8')
+                      }
+                    >
+                      <div className="mb-1.5 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                        {edge === 'top'
+                          ? 'Thêm vào phía trên Section'
+                          : 'Thêm vào phía dưới Section'}
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            data-lp-section-edge-choice="section"
+                            onClick={() => {
+                              setSectionEdgeMenu(null);
+                              handlers.onSectionEdgeInsert?.(blockId, edge, 'blank-section');
+                            }}
+                            className="flex flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left font-semibold text-slate-800 hover:bg-sky-50 hover:text-sky-700"
+                          >
+                            <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-emerald-100 text-[11px] font-bold text-emerald-700">
+                              +
+                            </span>
+                            <span>Section mới</span>
+                          </button>
+                          <button
+                            type="button"
+                            data-lp-section-edge-choice="section-library"
+                            onClick={() => {
+                              setSectionEdgeMenu(null);
+                              handlers.onSectionEdgeInsert?.(blockId, edge, 'section-library');
+                            }}
+                            className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-medium text-slate-600 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
+                            title="Chọn mẫu Section từ thư viện"
+                          >
+                            Mẫu
+                          </button>
+                        </div>
+                        {!handlers.isRowLayoutDisabled ? (
+                          <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-1.5">
+                            <div className="mb-1 flex items-center justify-between px-0.5">
+                              <span className="text-[11px] font-semibold text-slate-700">
+                                + Thêm Row (Chia cột)
+                              </span>
+                              <button
+                                type="button"
+                                data-lp-section-edge-choice="row"
+                                onClick={() => {
+                                  setSectionEdgeMenu(null);
+                                  handlers.onSectionEdgeInsert?.(blockId, edge, 'row');
+                                }}
+                                className="text-[10px] font-semibold text-sky-600 hover:underline"
+                              >
+                                Tùy ý...
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-4 gap-1">
+                              {(
+                                [
+                                  ['row-preset-1', '1 cột'],
+                                  ['row-preset-2', '2 cột'],
+                                  ['row-preset-3', '3 cột'],
+                                  ['row-preset-4', '4 cột'],
+                                ] as const
+                              ).map(([act, lbl]) => (
+                                <button
+                                  key={act}
+                                  type="button"
+                                  data-lp-section-edge-choice={act}
+                                  onClick={() => {
+                                    setSectionEdgeMenu(null);
+                                    handlers.onSectionEdgeInsert?.(blockId, edge, act);
+                                  }}
+                                  className="rounded border border-slate-200 bg-white px-1 py-1 text-center text-[10px] font-semibold text-slate-700 hover:border-sky-400 hover:bg-sky-50 hover:text-sky-700"
+                                >
+                                  {lbl}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ) : null}
+                        <button
+                          type="button"
+                          data-lp-section-edge-choice="element"
+                          onClick={() => {
+                            setSectionEdgeMenu(null);
+                            handlers.onSectionEdgeInsert?.(blockId, edge, 'element');
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left font-semibold text-slate-800 hover:bg-sky-50 hover:text-sky-700"
+                        >
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-sky-100 text-[11px] font-bold text-sky-700">
+                            +
+                          </span>
+                          <span>Thêm Element khác...</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })
+        : null}
       {canShowCenterAdd ? (
         <div
           data-lp-section-center-add-overlay={blockId}
@@ -3007,6 +3254,7 @@ function InlineEditableContent({
     handlers.onSelect({ blockId, element, field }, { shiftKey: Boolean(shiftKey) });
     clearBrowserTextSelection();
   };
+  const isSpaciousNewTextBox = blockStyle?.lpNewTextBox === '1' && textRole === 'paragraph';
 
   return (
     <span
@@ -3058,10 +3306,19 @@ function InlineEditableContent({
               ...(boxHeight
                 ? ({ ['--lp-text-box-height' as string]: `${boxHeight}px` } as CSSProperties)
                 : null),
-              width: isTextBoxResizable ? (boxWidth ? `${boxWidth}px` : 'max-content') : undefined,
+              width: isTextBoxResizable
+                ? boxWidth
+                  ? `${boxWidth}px`
+                  : isSpaciousNewTextBox
+                    ? '100%'
+                    : 'max-content'
+                : isSpaciousNewTextBox
+                  ? '100%'
+                  : undefined,
               maxWidth: isTextBoxResizable ? (boxWidth ? 'none' : '100%') : undefined,
               height: boxHeight ? `${boxHeight}px` : 'auto',
-              minHeight: boxHeight ? 'max-content' : 0,
+              minHeight: boxHeight ? 'max-content' : isSpaciousNewTextBox ? 188 : 0,
+              ...(isSpaciousNewTextBox && !boxHeight ? { padding: '12px 14px 56px' } : null),
               maxHeight: 'none',
               minWidth: 0,
               boxSizing: 'border-box',

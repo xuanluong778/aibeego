@@ -158,7 +158,16 @@ export function BlankStarterBlock({
           {text('headline', block.headline, 'h2')}
           <div className="blank-registration-grid">
             <div className="blank-intro">{text('subheadline', block.subheadline)}</div>
-            <div className="blank-form">{renderForm}</div>
+            <ElementChrome
+              blockId={block.id}
+              element="form"
+              kind="box"
+              handlers={canvas}
+              blockStyle={block.style as Record<string, unknown>}
+              className="blank-form"
+            >
+              {renderForm}
+            </ElementChrome>
           </div>
         </div>,
       );

@@ -200,6 +200,9 @@ function harness(locked = false, hidden = false) {
     setSaveFailed(value) {
       ctx.saveFailed = value;
     },
+    dock: null,
+    setSessionEdited() {},
+    setSessionPublished() {},
     setPendingLocalDraft() {},
     setSaveConflict() {},
     clearLocalLandingDraft() {},

@@ -211,6 +211,7 @@ export type SectionSettingsView = {
   size: number;
   position: string;
   span: SectionBgSpan;
+  minHeight: number;
   padY: number;
   padX: number;
   borderOn: boolean;
@@ -250,6 +251,10 @@ export function readSectionSettings(block: LandingPageBlock): SectionSettingsVie
     size: num(style.lpBgSize, 1, 100, 100),
     position: sectionBgPosition(style),
     span: style.lpBgSpan === 'frame' ? 'frame' : 'full',
+    minHeight: (() => {
+      const parsed = Number.parseFloat(String(style.minHeight || '0'));
+      return Number.isFinite(parsed) && parsed >= 56 ? Math.round(parsed) : 0;
+    })(),
     padY: num(style.lpBgPadY, 0, 100, 0),
     padX: num(style.lpBgPadX, 0, 100, 0),
     borderOn: style.lpBorderOn === true,
@@ -279,6 +284,7 @@ export type SectionSettingsChange = {
   size?: number;
   position?: string;
   span?: SectionBgSpan;
+  minHeight?: number | null;
   padY?: number;
   padX?: number;
   borderOn?: boolean;
@@ -360,6 +366,12 @@ export function applySectionSettingsChange(
   if (change.size !== undefined) next.size = num(change.size, 1, 100, next.size);
   if (change.position) next.position = sectionBgPosition({ backgroundPosition: change.position });
   if (change.span) next.span = change.span;
+  if (change.minHeight !== undefined) {
+    next.minHeight =
+      change.minHeight === null || !Number.isFinite(change.minHeight) || change.minHeight <= 0
+        ? 0
+        : Math.max(56, Math.min(4000, Math.round(change.minHeight)));
+  }
   if (change.padY !== undefined) next.padY = num(change.padY, 0, 100, next.padY);
   if (change.padX !== undefined) next.padX = num(change.padX, 0, 100, next.padX);
   if (change.borderOn !== undefined) next.borderOn = change.borderOn;
@@ -383,6 +395,10 @@ export function applySectionSettingsChange(
   style.lpBgOpacity = next.opacity;
   style.lpBgSize = next.size;
   style.lpBgSpan = next.span;
+  if (change.minHeight !== undefined) {
+    if (next.minHeight >= 56) style.minHeight = `${next.minHeight}px`;
+    else delete style.minHeight;
+  }
   style.lpBgPadY = next.padY;
   style.lpBgPadX = next.padX;
   style.lpBorderOn = next.borderOn;

@@ -70,6 +70,8 @@ import {
   PRODUCT_SERVICE_OPTIONS,
 } from '@/types/content-marketing';
 import { useT } from '@/i18n/i18n-provider';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { clampPreviewText } from '@/lib/workspace-draft-dock';
 
 type VariantTab = 'main' | 'facebook' | 'website' | 'ads';
 
@@ -88,7 +90,9 @@ export function AdvancedPostStudio({
   onHistoryChange,
 }: AdvancedPostStudioProps) {
   const t = useT();
+  const dock = useWorkspaceDock();
   const { data: user } = useCurrentUser();
+  const [sessionEdited, setSessionEdited] = useState(false);
   const { data: aiStatus } = useContentMarketingStatus();
   const {
     generateAdvanced,
@@ -116,6 +120,7 @@ export function AdvancedPostStudio({
 
   const patch = useCallback(
     (p: Partial<AdvancedFormState>) => {
+      setSessionEdited(true);
       setForm((prev) => {
         const next = { ...prev, ...p };
         saveAdvancedDraft(next, user?.id);
@@ -413,10 +418,13 @@ export function AdvancedPostStudio({
     saveContentHistoryItem(item, user?.id);
     onHistoryChange?.();
     setSaved(true);
+    setSessionEdited(false);
+    dock?.dismissSession('content-marketing');
     setTimeout(() => setSaved(false), 2000);
   };
 
   const handleSample = () => {
+    setSessionEdited(true);
     setForm(sampleAdvancedFormState);
     saveAdvancedDraft(sampleAdvancedFormState, user?.id);
   };
@@ -434,9 +442,27 @@ export function AdvancedPostStudio({
     setVariantTab('main');
     setTitleOptions([]);
     setErrorMsg('');
+    setSessionEdited(false);
+    dock?.dismissSession('content-marketing');
     clearAdvancedWorkspaceDraft(user?.id);
     saveAdvancedWorkspaceDraft(emptyAdvancedWorkspaceDraft(), user?.id, { force: true });
   };
+
+  useWorkspaceDockTracker({
+    tabKey: 'content-marketing',
+    subLabel: 'Bài viết chuyên sâu',
+    resumeHref: '/content?tab=create&section=advanced',
+    previewTitle: result?.title || form.productService || 'Bài viết chuyên sâu',
+    previewSummary: clampPreviewText(
+      displayContent() || [form.painPoints, form.desires].filter(Boolean).join(' · '),
+      220,
+    ),
+    previewFields: [{ label: 'Kênh hiển thị', value: variantTab }],
+    progressLabel: result ? 'Đã tạo bài viết' : 'Đang nhập brief',
+    dirty: sessionEdited,
+    enabled: draftLoaded,
+    suppressAutoClear: true,
+  });
 
   const isGeneratingResult = isCreatingLoading || generateAdvanced.isPending;
   const channelBusy =

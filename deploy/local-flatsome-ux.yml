@@ -1,0 +1,6 @@
+# Local DEV (localhost:8080); scoped Flatsome UX API + Web images, zero DB/env changes.
+services:
+  api:
+    image: aibeego-api:flatsome-ux-20261230-local
+  web:
+    image: aibeego-web:flatsome-ux-20261230-local

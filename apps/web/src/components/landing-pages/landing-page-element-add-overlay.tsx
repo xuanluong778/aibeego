@@ -19,15 +19,118 @@ export const LP_DIRECTIONAL_ELEMENTS = [
   { id: 'gallery', label: 'Thư viện ảnh', icon: '▦' },
 ] as const;
 export type LpDirectionalElementKind = (typeof LP_DIRECTIONAL_ELEMENTS)[number]['id'];
+
 const normalize = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd');
+
 const gesture =
-  '[data-lp-free-dragging="1"],[data-lp-free-resizing="1"],[data-lp-free-rotating="1"],[data-lp-group-dragging="1"],[data-lp-inline-editing="1"]';
+  '[data-lp-free-dragging="1"],[data-lp-free-resizing="1"],[data-lp-heading-resizing="1"],[data-lp-free-rotating="1"],[data-lp-group-dragging="1"],[data-lp-inline-editing="1"]';
+
 type Hit = NonNullable<ReturnType<typeof resolveHit>>;
+type BoxRect = { left: number; top: number; width: number; height: number };
+
+/**
+ * Determine which single edge (`top` | `bottom` | `left` | `right`) the pointer is hovering near.
+ * Returns `null` when the pointer is in the interior center of the box so `+` buttons only appear
+ * on the specific edge the user hovers.
+ */
+export function detectElementHoveredEdge(
+  r: BoxRect,
+  x: number,
+  y: number,
+): LpElementDirection | null {
+  if (r.width <= 0 || r.height <= 0) return null;
+  if (x < r.left - 18 || x > r.left + r.width + 18 || y < r.top - 18 || y > r.top + r.height + 18) {
+    return null;
+  }
+  const dTop = Math.abs(y - r.top);
+  const dBottom = Math.abs(y - (r.top + r.height));
+  const dLeft = Math.abs(x - r.left);
+  const dRight = Math.abs(x - (r.left + r.width));
+  const threshY = Math.min(28, Math.max(8, r.height * 0.3));
+  const threshX = Math.min(32, Math.max(10, r.width * 0.2));
+  const candidates: Array<{ dir: LpElementDirection; ratio: number }> = [];
+  if (dTop <= threshY) candidates.push({ dir: 'top', ratio: dTop / threshY });
+  if (dBottom <= threshY) candidates.push({ dir: 'bottom', ratio: dBottom / threshY });
+  if (dLeft <= threshX) candidates.push({ dir: 'left', ratio: dLeft / threshX });
+  if (dRight <= threshX) candidates.push({ dir: 'right', ratio: dRight / threshX });
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => a.ratio - b.ratio);
+  return candidates[0]!.dir;
+}
+
+function computeEdgeButtonPos(
+  anchor: HTMLElement | null,
+  r: BoxRect,
+  edge: LpElementDirection,
+): { x: number; y: number } {
+  let x = edge === 'left' ? r.left : edge === 'right' ? r.left + r.width : r.left + r.width / 2;
+  let y = edge === 'top' ? r.top : edge === 'bottom' ? r.top + r.height : r.top + r.height / 2;
+  // Selected elements already own handles at the edge centres. Give the add
+  // button a separate hit area instead of covering the handle with its portal.
+  if (anchor?.querySelector('[data-lp-resize-handle]')) {
+    if (edge === 'left') x -= 24;
+    if (edge === 'right') x += 24;
+    if (edge === 'top') y -= 24;
+    if (edge === 'bottom') y += 24;
+  }
+  if ((edge === 'top' || edge === 'bottom') && anchor) {
+    const hostSec = anchor.closest('[data-lp-section-chrome="1"]');
+    if (hostSec instanceof HTMLElement) {
+      const sr = hostSec.getBoundingClientRect();
+      const secCenterX = sr.left + sr.width / 2;
+      const secBtnY = edge === 'top' ? sr.top + 18 : sr.bottom - 18;
+      if (Math.abs(x - secCenterX) < 34 && Math.abs(y - secBtnY) < 30) {
+        x += 44;
+      }
+    }
+  }
+  return { x, y };
+}
+
+function isWithinEdgeButtonHalo(
+  anchor: HTMLElement | null,
+  r: BoxRect,
+  edge: LpElementDirection | null,
+  x: number,
+  y: number,
+): boolean {
+  if (!edge) return false;
+  const pos = computeEdgeButtonPos(anchor, r, edge);
+  return Math.hypot(x - pos.x, y - pos.y) <= 28;
+}
+
+function resolveOverlayBadgeLabel(target: LpSelectionTarget): string {
+  const el = String(target.element || '');
+  const f = String(target.field || '');
+  if (el === 'image' || f.startsWith('itemImage:')) return 'Image';
+  if (el === 'cta' || f === 'ctaLabel' || f.startsWith('planCta:')) return 'Button';
+  if (el === 'form' || f === 'submitLabel') return 'Form';
+  if (el === 'video') return 'Video';
+  if (el === 'countdown') return 'Countdown';
+  if (
+    el === 'headline' ||
+    el === 'subheadline' ||
+    el === 'body' ||
+    f === 'headline' ||
+    f === 'subheadline' ||
+    f === 'body' ||
+    f.startsWith('itemTitle:') ||
+    f.startsWith('itemDesc:') ||
+    f.startsWith('itemQuestion:') ||
+    f.startsWith('itemAnswer:') ||
+    f.startsWith('itemQuote:') ||
+    f.startsWith('planName:')
+  ) {
+    return 'Text';
+  }
+  return 'Element';
+}
+
 export function LandingPageElementAddOverlay({
   enabled,
   canvasRootRef,
@@ -45,25 +148,35 @@ export function LandingPageElementAddOverlay({
   onOpen: (t: LpSelectionTarget, d: LpElementDirection) => void;
   onPick: (t: LpSelectionTarget, d: LpElementDirection, kind: LpDirectionalElementKind) => void;
 }) {
-  const [hit, setHit] = useState<Hit | null>(null),
-    [rect, setRect] = useState<{ left: number; top: number; width: number; height: number } | null>(
-      null,
-    );
+  const [hit, setHit] = useState<Hit | null>(null);
+  const [rect, setRect] = useState<BoxRect | null>(null);
+  const [hoveredEdge, setHoveredEdge] = useState<LpElementDirection | null>(null);
   const [popup, setPopup] = useState<{
-      target: LpSelectionTarget;
-      direction: LpElementDirection;
-      x: number;
-      y: number;
-    } | null>(null),
-    [query, setQuery] = useState('');
-  const current = useRef({ hit, popup, isLocked, onSelect, onSettings, onOpen, onPick });
-  current.current = { hit, popup, isLocked, onSelect, onSettings, onOpen, onPick };
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null),
-    trigger = useRef<HTMLButtonElement | null>(null),
-    composing = useRef(false);
+    target: LpSelectionTarget;
+    direction: LpElementDirection;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [query, setQuery] = useState('');
+  const current = useRef({
+    hit,
+    hoveredEdge,
+    popup,
+    isLocked,
+    onSelect,
+    onSettings,
+    onOpen,
+    onPick,
+  });
+  current.current = { hit, hoveredEdge, popup, isLocked, onSelect, onSettings, onOpen, onPick };
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const composing = useRef(false);
+
   useEffect(() => {
     if (!enabled) {
       setHit(null);
+      setHoveredEdge(null);
       setPopup(null);
       return;
     }
@@ -73,12 +186,39 @@ export function LandingPageElementAddOverlay({
     };
     const close = () => {
       setPopup(null);
+      setHoveredEdge(null);
       setHit(null);
     };
     const move = (e: PointerEvent) => {
       const from = e.target instanceof HTMLElement ? e.target : null;
+      // Viewport clamping can still put a portal above a handle. Inspect the
+      // whole hit stack so resize wins even when the + is the topmost node.
+      if (
+        !current.current.popup &&
+        from?.closest('[data-lp-element-add-overlay]') &&
+        document
+          .elementsFromPoint(e.clientX, e.clientY)
+          .some(
+            (node) =>
+              canvasRootRef.current?.contains(node) &&
+              node.matches('[data-lp-resize-handle],[data-lp-rotate-handle]'),
+          )
+      ) {
+        clear();
+        close();
+        return;
+      }
       if (from?.closest('[data-lp-element-add-overlay],[data-lp-element-add-popover]')) {
         clear();
+        return;
+      }
+      if (
+        from?.closest(
+          '[data-lp-section-edge-wrap],[data-lp-section-edge-add],[data-lp-section-edge-popover]',
+        )
+      ) {
+        clear();
+        if (!current.current.popup) close();
         return;
       }
       if (current.current.popup) return;
@@ -86,27 +226,66 @@ export function LandingPageElementAddOverlay({
         close();
         return;
       }
-      const next = from && canvasRootRef.current?.contains(from) ? resolveHit(from) : null;
+      // Hovering a handle still reveals the separately positioned add button;
+      // the handle itself must retain pointerdown for resize.
+      const hoverSource = from?.closest('[data-lp-resize-handle],[data-lp-rotate-handle]')
+        ? (from.closest(
+            '[data-lp-inline-wrap],[data-lp-element-id],[data-lp-section-element]',
+          ) as HTMLElement | null)
+        : from;
+      const next =
+        hoverSource && canvasRootRef.current?.contains(hoverSource)
+          ? resolveHit(hoverSource)
+          : null;
       if (
         next &&
         (!isSectionLevelElement(next.target.element) || Boolean(next.target.field)) &&
         !current.current.isLocked(next.target)
       ) {
         clear();
+        const r = next.anchor.getBoundingClientRect();
+        const edge = detectElementHoveredEdge(
+          { left: r.left, top: r.top, width: r.width, height: r.height },
+          e.clientX,
+          e.clientY,
+        );
         setHit((old) => (old?.anchor === next.anchor ? old : next));
-      } else if (!closeTimer.current)
+        setHoveredEdge((old) => (old === edge ? old : edge));
+        return;
+      }
+      const activeHit = current.current.hit;
+      const activeEdge = current.current.hoveredEdge;
+      if (activeHit?.anchor.isConnected && activeEdge) {
+        const r = activeHit.anchor.getBoundingClientRect();
+        if (
+          isWithinEdgeButtonHalo(
+            activeHit.anchor,
+            { left: r.left, top: r.top, width: r.width, height: r.height },
+            activeEdge,
+            e.clientX,
+            e.clientY,
+          )
+        ) {
+          clear();
+          return;
+        }
+      }
+      if (!closeTimer.current) {
         closeTimer.current = setTimeout(() => {
           setHit(null);
+          setHoveredEdge(null);
           closeTimer.current = null;
         }, 180);
+      }
     };
     const down = (e: PointerEvent) => {
       const from = e.target instanceof HTMLElement ? e.target : null;
       if (
         current.current.popup &&
         !from?.closest('[data-lp-element-add-popover],[data-lp-element-add-overlay]')
-      )
+      ) {
         setPopup(null);
+      }
       if (
         e.pointerType === 'touch' &&
         from &&
@@ -119,8 +298,17 @@ export function LandingPageElementAddOverlay({
           next &&
           (!isSectionLevelElement(next.target.element) || next.target.field) &&
           !current.current.isLocked(next.target)
-        )
+        ) {
+          const r = next.anchor.getBoundingClientRect();
+          const edge =
+            detectElementHoveredEdge(
+              { left: r.left, top: r.top, width: r.width, height: r.height },
+              e.clientX,
+              e.clientY,
+            ) || 'bottom';
           setHit(next);
+          setHoveredEdge(edge);
+        }
       }
     };
     const focus = (e: FocusEvent) => {
@@ -151,12 +339,12 @@ export function LandingPageElementAddOverlay({
       }
     };
     const compositionStart = () => {
-        composing.current = true;
-        close();
-      },
-      compositionEnd = () => {
-        composing.current = false;
-      };
+      composing.current = true;
+      close();
+    };
+    const compositionEnd = () => {
+      composing.current = false;
+    };
     const blur = () => {
       clear();
       close();
@@ -179,6 +367,7 @@ export function LandingPageElementAddOverlay({
       window.removeEventListener('blur', blur);
     };
   }, [enabled, canvasRootRef]);
+
   useLayoutEffect(() => {
     if (!enabled || !hit) {
       setRect(null);
@@ -194,11 +383,12 @@ export function LandingPageElementAddOverlay({
       ) {
         setRect(null);
         setPopup(null);
+        setHoveredEdge(null);
         setHit(null);
         return;
       }
-      const r = hit.anchor.getBoundingClientRect(),
-        bounds = canvasRootRef.current?.getBoundingClientRect();
+      const r = hit.anchor.getBoundingClientRect();
+      const bounds = canvasRootRef.current?.getBoundingClientRect();
       if (
         !bounds ||
         r.bottom < bounds.top ||
@@ -223,35 +413,47 @@ export function LandingPageElementAddOverlay({
     frame = requestAnimationFrame(measure);
     return () => cancelAnimationFrame(frame);
   }, [enabled, hit, canvasRootRef]);
+
   if (!enabled || !hit || !rect || typeof document === 'undefined') return null;
-  const limits = canvasRootRef.current?.getBoundingClientRect(),
-    clampX = (n: number) =>
-      Math.max(
-        (limits?.left || 0) + 13,
-        Math.min(window.innerWidth - 13, (limits?.right || window.innerWidth) - 13, n),
-      ),
-    clampY = (n: number) =>
-      Math.max(
-        (limits?.top || 0) + 13,
-        Math.min(window.innerHeight - 13, (limits?.bottom || window.innerHeight) - 13, n),
-      );
+  const limits = canvasRootRef.current?.getBoundingClientRect();
+  const clampX = (n: number) =>
+    Math.max(
+      (limits?.left || 0) + 13,
+      Math.min(window.innerWidth - 13, (limits?.right || window.innerWidth) - 13, n),
+    );
+  const clampY = (n: number) =>
+    Math.max(
+      (limits?.top || 0) + 13,
+      Math.min(window.innerHeight - 13, (limits?.bottom || window.innerHeight) - 13, n),
+    );
   const choices = LP_DIRECTIONAL_ELEMENTS.filter(
     (c) => !query || normalize(c.label + ' ' + c.id).includes(normalize(query)),
   );
-  const width = Math.min(300, window.innerWidth - 24),
-    popupLeft = popup ? Math.max(12, Math.min(window.innerWidth - width - 12, popup.x + 14)) : 0;
+  const width = Math.min(300, window.innerWidth - 24);
+  const popupLeft = popup
+    ? Math.max(12, Math.min(window.innerWidth - width - 12, popup.x + 14))
+    : 0;
   const popupTop = popup ? Math.max(12, Math.min(window.innerHeight - 330, popup.y + 18)) : 0;
+  const visibleEdge: LpElementDirection | null = popup ? popup.direction : hoveredEdge;
+  const badgeLabel = resolveOverlayBadgeLabel(hit.target);
+
   return createPortal(
     <>
       <div
         data-lp-element-add-overlay="1"
+        data-lp-active-edge={visibleEdge || undefined}
         style={{
           position: 'fixed',
           left: rect.left,
           top: rect.top,
           width: rect.width,
           height: rect.height,
-          border: '2px solid #0284C7',
+          borderStyle: 'solid',
+          borderColor: '#0284C7',
+          borderTopWidth: visibleEdge === 'top' ? 3 : 1.5,
+          borderBottomWidth: visibleEdge === 'bottom' ? 3 : 1.5,
+          borderLeftWidth: visibleEdge === 'left' ? 3 : 1.5,
+          borderRightWidth: visibleEdge === 'right' ? 3 : 1.5,
           pointerEvents: 'none',
           zIndex: 9050,
           boxSizing: 'border-box',
@@ -260,75 +462,83 @@ export function LandingPageElementAddOverlay({
         <div
           style={{
             position: 'fixed',
-            left: clampX(rect.left + 55),
-            top: clampY(rect.top - 13),
-            display: 'flex',
-            gap: 2,
+            left: clampX(rect.left + 44),
+            top: clampY(rect.top - 1),
+            transform: 'translate(-50%, -50%)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
             pointerEvents: 'auto',
             background: '#0284C7',
             color: 'white',
-            borderRadius: 16,
-            padding: '2px 7px',
+            borderRadius: 999,
+            padding: '2px 9px',
             fontSize: 11,
+            fontWeight: 600,
+            boxShadow: '0 2px 6px rgba(2, 132, 199, 0.35)',
           }}
         >
-          <button type="button" aria-label="Chọn Column cha" onClick={() => onSelect(hit.target)}>
+          <button
+            type="button"
+            aria-label="Chọn Column cha"
+            onClick={() => onSelect(hit.target)}
+            style={{ lineHeight: 1 }}
+          >
             ⌃
           </button>
-          <span>Element</span>
-          <button type="button" aria-label="Cài đặt Element" onClick={() => onSettings(hit.target)}>
+          <span data-lp-element-overlay-label="1">{badgeLabel}</span>
+          <button
+            type="button"
+            data-lp-element-overlay-settings="1"
+            aria-label="Cài đặt Element"
+            onClick={() => onSettings(hit.target)}
+            style={{ lineHeight: 1 }}
+          >
             ⚙
           </button>
         </div>
-        {(['top', 'bottom', 'left', 'right'] as const).map((direction) => {
-          const x =
-            direction === 'left'
-              ? rect.left
-              : direction === 'right'
-                ? rect.left + rect.width
-                : rect.left + rect.width / 2;
-          const y =
-            direction === 'top'
-              ? rect.top
-              : direction === 'bottom'
-                ? rect.top + rect.height
-                : rect.top + rect.height / 2;
-          return (
-            <button
-              key={direction}
-              type="button"
-              data-lp-element-add-direction={direction}
-              aria-label={`Thêm phần tử ${{ top: 'phía trên', bottom: 'phía dưới', left: 'bên trái', right: 'bên phải' }[direction]}`}
-              style={{
-                position: 'fixed',
-                left: clampX(x),
-                top: clampY(y),
-                transform: 'translate(-50%,-50%)',
-                width: 25,
-                height: 25,
-                borderRadius: '50%',
-                background: '#0284C7',
-                color: 'white',
-                border: '2px solid white',
-                pointerEvents: 'auto',
-                fontSize: 20,
-                fontWeight: 700,
-                lineHeight: '18px',
-                boxShadow: '0 1px 5px #0004',
-              }}
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                trigger.current = e.currentTarget;
-                setQuery('');
-                setPopup({ target: hit.target, direction, x: clampX(x), y: clampY(y) });
-                onOpen(hit.target, direction);
-              }}
-            >
-              +
-            </button>
-          );
-        })}
+        {visibleEdge
+          ? (() => {
+              const direction = visibleEdge;
+              const { x, y } = computeEdgeButtonPos(hit.anchor, rect, direction);
+              return (
+                <button
+                  key={direction}
+                  type="button"
+                  data-lp-element-add-direction={direction}
+                  aria-label={`Thêm phần tử ${{ top: 'phía trên', bottom: 'phía dưới', left: 'bên trái', right: 'bên phải' }[direction]}`}
+                  style={{
+                    position: 'fixed',
+                    left: clampX(x),
+                    top: clampY(y),
+                    transform: 'translate(-50%,-50%)',
+                    width: 26,
+                    height: 26,
+                    borderRadius: '50%',
+                    background: '#0284C7',
+                    color: 'white',
+                    border: '2px solid white',
+                    pointerEvents: 'auto',
+                    fontSize: 20,
+                    fontWeight: 700,
+                    lineHeight: '18px',
+                    boxShadow: '0 2px 8px rgba(2, 132, 199, 0.45)',
+                    cursor: 'pointer',
+                  }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    trigger.current = e.currentTarget;
+                    setQuery('');
+                    setPopup({ target: hit.target, direction, x: clampX(x), y: clampY(y) });
+                    onOpen(hit.target, direction);
+                  }}
+                >
+                  +
+                </button>
+              );
+            })()
+          : null}
       </div>
       {popup ? (
         <div
@@ -387,6 +597,7 @@ export function LandingPageElementAddOverlay({
                 onClick={() => {
                   onPick(popup.target, popup.direction, c.id);
                   setPopup(null);
+                  setHoveredEdge(null);
                   setHit(null);
                 }}
               >

@@ -1,0 +1,919 @@
+{
+  "at": "2026-12-30T08:59:38.469Z",
+  "overall": "FAILED_PRODUCT_FINDINGS_AND_COVERAGE_GAPS",
+  "executionRuns": 45,
+  "distinctSuites": 42,
+  "suitePass": 23,
+  "suiteFailed": 22,
+  "totals": {
+    "expected": 228,
+    "started": 203,
+    "passed": 172,
+    "failed": 31,
+    "notRun": 25,
+    "assertions": 459
+  },
+  "uniqueStartedCaseIds": 198,
+  "notInvoked": [],
+  "baseline": {
+    "checkedAt": "2026-12-30T08:59:38.465Z",
+    "sourceUnchanged": true,
+    "persistentRuntimeUnchanged": true,
+    "persistentServices": 58,
+    "allSuiteCleanupPass": true,
+    "websiteDatabaseWrites": "No tests wrote/restored website DB; UI uses API fixture, HTTP tests use isolated stores. No full website DB digest was captured before all suites.",
+    "productChanges": [],
+    "testLabKeptOpen": "http://127.0.0.1:4439"
+  },
+  "runs": [
+    {
+      "suite": "landing-page-phase1-p0",
+      "id": "117b835ed437",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 6,
+      "started": 6,
+      "passed": 4,
+      "failed": 2,
+      "notRun": 0,
+      "assertions": 19,
+      "startedAt": "2026-12-30T08:27:36.817Z",
+      "finishedAt": "2026-12-30T08:27:49.108Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase1-p0-worker.cjs",
+        "landing-page-phase1-p0",
+        "117b835ed437"
+      ]
+    },
+    {
+      "suite": "landing-page-phase1-p1",
+      "id": "92c4287f988e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 6,
+      "started": 6,
+      "passed": 6,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 34,
+      "startedAt": "2026-12-30T08:27:50.358Z",
+      "finishedAt": "2026-12-30T08:28:04.267Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase1-p1-worker.cjs",
+        "landing-page-phase1-p1",
+        "92c4287f988e"
+      ]
+    },
+    {
+      "suite": "landing-page-nested-columns",
+      "id": "1ef33936df16",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 6,
+      "started": 6,
+      "passed": 6,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 14,
+      "startedAt": "2026-12-30T08:28:05.284Z",
+      "finishedAt": "2026-12-30T08:28:16.226Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-nested-columns-worker.cjs",
+        "landing-page-nested-columns",
+        "1ef33936df16"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-subtree-source",
+      "id": "39edbb80e887",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 3,
+      "started": 2,
+      "passed": 1,
+      "failed": 1,
+      "notRun": 1,
+      "assertions": 3,
+      "startedAt": "2026-12-30T08:28:17.573Z",
+      "finishedAt": "2026-12-30T08:28:27.407Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-contract-worker.cjs",
+        "landing-page-phase2-subtree-source",
+        "39edbb80e887"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-lock-source",
+      "id": "d6aa5e80382c",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "started": 3,
+      "passed": 3,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 20,
+      "startedAt": "2026-12-30T08:28:28.638Z",
+      "finishedAt": "2026-12-30T08:28:49.611Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-contract-worker.cjs",
+        "landing-page-phase2-lock-source",
+        "d6aa5e80382c"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-interaction-source",
+      "id": "b902a4dfd114",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "started": 3,
+      "passed": 3,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 21,
+      "startedAt": "2026-12-30T08:28:50.579Z",
+      "finishedAt": "2026-12-30T08:29:05.009Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-contract-worker.cjs",
+        "landing-page-phase2-interaction-source",
+        "b902a4dfd114"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-history-source",
+      "id": "87fa7bf72065",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "started": 3,
+      "passed": 3,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 10,
+      "startedAt": "2026-12-30T08:29:05.341Z",
+      "finishedAt": "2026-12-30T08:29:16.910Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-contract-worker.cjs",
+        "landing-page-phase2-history-source",
+        "87fa7bf72065"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-library-source",
+      "id": "3659656d0f92",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "started": 3,
+      "passed": 3,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 5,
+      "startedAt": "2026-12-30T08:29:17.604Z",
+      "finishedAt": "2026-12-30T08:29:28.529Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-contract-worker.cjs",
+        "landing-page-phase2-library-source",
+        "3659656d0f92"
+      ]
+    },
+    {
+      "suite": "landing-page-unit",
+      "id": "8fe58e66e3c0",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 57,
+      "started": 57,
+      "passed": 57,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 57,
+      "startedAt": "2026-12-30T08:29:29.908Z",
+      "finishedAt": "2026-12-30T08:29:50.254Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-unit-worker.cjs",
+        "8fe58e66e3c0"
+      ]
+    },
+    {
+      "suite": "lp-rows-directional",
+      "id": "822c219c1f69",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 8,
+      "started": 8,
+      "passed": 8,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 8,
+      "startedAt": "2026-12-30T08:29:50.682Z",
+      "finishedAt": "2026-12-30T08:30:01.877Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs",
+        "lp-rows-directional",
+        "822c219c1f69"
+      ]
+    },
+    {
+      "suite": "lp-rows-catalog",
+      "id": "0ced439c798c",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 4,
+      "started": 4,
+      "passed": 4,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 4,
+      "startedAt": "2026-12-30T08:30:02.970Z",
+      "finishedAt": "2026-12-30T08:30:14.762Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\catalog-worker.cjs",
+        "0ced439c798c"
+      ]
+    },
+    {
+      "suite": "lp-flatsome-local-ui",
+      "id": "69aa54a525f0",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 14,
+      "started": 14,
+      "passed": 14,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 50,
+      "startedAt": "2026-12-30T08:30:15.275Z",
+      "finishedAt": "2026-12-30T08:31:02.895Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-flatsome-ux-local-worker.cjs",
+        "69aa54a525f0"
+      ]
+    },
+    {
+      "suite": "lp-builder-audit-source",
+      "id": "72588b37041f",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 7,
+      "started": 7,
+      "passed": 1,
+      "failed": 6,
+      "notRun": 0,
+      "assertions": 7,
+      "startedAt": "2026-12-30T08:32:48.804Z",
+      "finishedAt": "2026-12-30T08:33:03.171Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-builder-audit-20261230\\source-worker.cjs",
+        "lp-builder-audit-source",
+        "72588b37041f"
+      ]
+    },
+    {
+      "suite": "landing-page-builder-ux",
+      "id": "872b1ec671ed",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 4,
+      "started": 4,
+      "passed": 4,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 8,
+      "startedAt": "2026-12-30T08:33:03.583Z",
+      "finishedAt": "2026-12-30T08:33:48.054Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-builder-ux-worker.cjs",
+        "872b1ec671ed"
+      ]
+    },
+    {
+      "suite": "landing-page-nested-columns-ui",
+      "id": "f6ec118cf563",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 4,
+      "started": 4,
+      "passed": 2,
+      "failed": 2,
+      "notRun": 0,
+      "assertions": 8,
+      "startedAt": "2026-12-30T08:33:48.530Z",
+      "finishedAt": "2026-12-30T08:35:33.160Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-nested-columns-ui-worker.cjs",
+        "f6ec118cf563"
+      ]
+    },
+    {
+      "suite": "landing-page-equal-columns",
+      "id": "aa0769a9f93e",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 0,
+      "assertions": 1,
+      "startedAt": "2026-12-30T08:35:33.968Z",
+      "finishedAt": "2026-12-30T08:36:41.132Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-equal-columns-worker.cjs",
+        "aa0769a9f93e"
+      ]
+    },
+    {
+      "suite": "landing-page-text-resize",
+      "id": "256d69eca6ea",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 0,
+      "assertions": 1,
+      "startedAt": "2026-12-30T08:36:41.908Z",
+      "finishedAt": "2026-12-30T08:37:19.386Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-text-resize-worker.cjs",
+        "256d69eca6ea"
+      ]
+    },
+    {
+      "suite": "landing-page-section-height",
+      "id": "dd393b8b4e80",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 0,
+      "assertions": 0,
+      "startedAt": "2026-12-30T08:37:19.601Z",
+      "finishedAt": "2026-12-30T08:38:25.978Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-section-height-worker.cjs",
+        "dd393b8b4e80"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-interaction-ui",
+      "id": "7c1f0e278c86",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 10,
+      "started": 2,
+      "passed": 1,
+      "failed": 1,
+      "notRun": 8,
+      "assertions": 4,
+      "startedAt": "2026-12-30T08:38:26.431Z",
+      "finishedAt": "2026-12-30T08:39:07.689Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "7c1f0e278c86",
+        "--gate=interaction"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-lock-ui",
+      "id": "f0e70cd2446f",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 3,
+      "started": 3,
+      "passed": 3,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 13,
+      "startedAt": "2026-12-30T08:39:08.952Z",
+      "finishedAt": "2026-12-30T08:39:46.590Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "f0e70cd2446f",
+        "--gate=locks"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-history-ui",
+      "id": "e11673915235",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 6,
+      "started": 2,
+      "passed": 1,
+      "failed": 1,
+      "notRun": 4,
+      "assertions": 3,
+      "startedAt": "2026-12-30T08:39:47.815Z",
+      "finishedAt": "2026-12-30T08:40:30.220Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "e11673915235",
+        "--gate=history"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-save-ui",
+      "id": "d95c17d99b5f",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 7,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 6,
+      "assertions": 1,
+      "startedAt": "2026-12-30T08:40:31.626Z",
+      "finishedAt": "2026-12-30T08:41:09.581Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "d95c17d99b5f",
+        "--gate=save"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-responsive-ui",
+      "id": "f7ae9c37b371",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 5,
+      "started": 5,
+      "passed": 5,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 21,
+      "startedAt": "2026-12-30T08:41:10.512Z",
+      "finishedAt": "2026-12-30T08:41:55.661Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "f7ae9c37b371",
+        "--gate=responsive"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-subtree-ui",
+      "id": "fd285761fdb6",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 3,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 2,
+      "assertions": 1,
+      "startedAt": "2026-12-30T08:41:56.687Z",
+      "finishedAt": "2026-12-30T08:42:30.488Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "fd285761fdb6"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-library-ui",
+      "id": "b3435b762fb3",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 2,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 1,
+      "assertions": 0,
+      "startedAt": "2026-12-30T08:42:30.743Z",
+      "finishedAt": "2026-12-30T08:43:36.911Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "b3435b762fb3",
+        "--gate=library"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-publish-builder-ui",
+      "id": "0f04ce967e91",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 2,
+      "started": 2,
+      "passed": 2,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 3,
+      "startedAt": "2026-12-30T08:43:37.410Z",
+      "finishedAt": "2026-12-30T08:44:16.372Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "0f04ce967e91",
+        "--gate=publish-builder"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-publish-ui",
+      "id": "b31b51adad25",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 4,
+      "started": 3,
+      "passed": 2,
+      "failed": 1,
+      "notRun": 1,
+      "assertions": 4,
+      "startedAt": "2026-12-30T08:44:17.563Z",
+      "finishedAt": "2026-12-30T08:45:27.485Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "b31b51adad25",
+        "--gate=publish"
+      ]
+    },
+    {
+      "suite": "lp-builder-audit-ui",
+      "id": "74563c2fcf42",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 4,
+      "started": 4,
+      "passed": 1,
+      "failed": 3,
+      "notRun": 0,
+      "assertions": 4,
+      "startedAt": "2026-12-30T08:45:52.167Z",
+      "finishedAt": "2026-12-30T08:46:17.519Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-builder-audit-20261230\\ui-worker.cjs",
+        "74563c2fcf42"
+      ]
+    },
+    {
+      "suite": "lp-builder-audit-resize",
+      "id": "0cd7187df04c",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 0,
+      "assertions": 1,
+      "startedAt": "2026-12-30T08:46:17.804Z",
+      "finishedAt": "2026-12-30T08:46:32.773Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-builder-audit-20261230\\ui-worker.cjs",
+        "0cd7187df04c",
+        "--group=text-resize"
+      ]
+    },
+    {
+      "suite": "lp-builder-audit-pack",
+      "id": "3b1140da65d6",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 0,
+      "assertions": 1,
+      "startedAt": "2026-12-30T08:46:33.722Z",
+      "finishedAt": "2026-12-30T08:46:45.138Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-builder-audit-20261230\\source-worker.cjs",
+        "lp-builder-audit-pack",
+        "3b1140da65d6"
+      ]
+    },
+    {
+      "suite": "lp-rows-layout-ui",
+      "id": "61e828be5c62",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 7,
+      "started": 7,
+      "passed": 7,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 13,
+      "startedAt": "2026-12-30T08:46:46.028Z",
+      "finishedAt": "2026-12-30T08:47:35.923Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\ui-worker.cjs",
+        "61e828be5c62",
+        "layout"
+      ]
+    },
+    {
+      "suite": "lp-rows-native-ui",
+      "id": "1758581d4095",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 4,
+      "started": 4,
+      "passed": 4,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 30,
+      "startedAt": "2026-12-30T08:47:37.047Z",
+      "finishedAt": "2026-12-30T08:48:47.965Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\ui-worker.cjs",
+        "1758581d4095",
+        "native"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-save-extra-ui",
+      "id": "e4ad8ff0310f",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 3,
+      "started": 2,
+      "passed": 1,
+      "failed": 1,
+      "notRun": 1,
+      "assertions": 4,
+      "startedAt": "2026-12-30T08:48:48.647Z",
+      "finishedAt": "2026-12-30T08:49:39.383Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "e4ad8ff0310f",
+        "--gate=save-extra"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-interaction-detail-ui",
+      "id": "bd582c5c6ae5",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 1,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 2,
+      "startedAt": "2026-12-30T08:49:39.652Z",
+      "finishedAt": "2026-12-30T08:50:21.009Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "bd582c5c6ae5",
+        "--gate=interaction-detail"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-history-inline-ui",
+      "id": "9305f1be1166",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 1,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 4,
+      "startedAt": "2026-12-30T08:50:22.266Z",
+      "finishedAt": "2026-12-30T08:51:00.756Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-data-ui-worker.cjs",
+        "9305f1be1166",
+        "--gate=history-inline"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-history-group-ui",
+      "id": "4381ed1851cc",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 1,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 6,
+      "startedAt": "2026-12-30T08:51:01.196Z",
+      "finishedAt": "2026-12-30T08:51:44.323Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-history-group-worker.cjs",
+        "4381ed1851cc"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-publish-http",
+      "id": "06d56dfa7491",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 7,
+      "started": 7,
+      "passed": 7,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 29,
+      "startedAt": "2026-12-30T08:51:44.992Z",
+      "finishedAt": "2026-12-30T08:52:40.706Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-worker.cjs",
+        "06d56dfa7491",
+        "--gate=publish-http"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-preflight",
+      "id": "30cc8de27b9e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 4,
+      "started": 4,
+      "passed": 4,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 11,
+      "startedAt": "2026-12-30T08:52:42.087Z",
+      "finishedAt": "2026-12-30T08:53:34.815Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-worker.cjs",
+        "30cc8de27b9e",
+        "--gate=preflight"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-data-http",
+      "id": "de0cceae43d4",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 4,
+      "started": 3,
+      "passed": 2,
+      "failed": 1,
+      "notRun": 1,
+      "assertions": 8,
+      "startedAt": "2026-12-30T08:53:35.526Z",
+      "finishedAt": "2026-12-30T08:54:27.177Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-worker.cjs",
+        "de0cceae43d4",
+        "--gate=data-http"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-template-http",
+      "id": "12b8c5aa70fb",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 4,
+      "started": 4,
+      "passed": 4,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 10,
+      "startedAt": "2026-12-30T08:54:27.689Z",
+      "finishedAt": "2026-12-30T08:55:21.029Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-worker.cjs",
+        "12b8c5aa70fb",
+        "--gate=template-http"
+      ]
+    },
+    {
+      "suite": "landing-page-phase2-save-http",
+      "id": "bee0a2b2e065",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "expected": 6,
+      "started": 6,
+      "passed": 6,
+      "failed": 0,
+      "notRun": 0,
+      "assertions": 10,
+      "startedAt": "2026-12-30T08:55:22.405Z",
+      "finishedAt": "2026-12-30T08:56:13.386Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\landing-page-phase2-worker.cjs",
+        "bee0a2b2e065",
+        "--gate=save-http"
+      ]
+    },
+    {
+      "suite": "lp-builder-audit-drag",
+      "id": "b9ffce42fb6d",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 0,
+      "assertions": 1,
+      "startedAt": "2026-12-30T08:56:32.634Z",
+      "finishedAt": "2026-12-30T08:56:49.129Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-builder-audit-20261230\\ui-worker.cjs",
+        "b9ffce42fb6d",
+        "--group=drag"
+      ]
+    },
+    {
+      "suite": "lp-builder-audit-resize",
+      "id": "8c84fa26eae4",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 0,
+      "assertions": 1,
+      "startedAt": "2026-12-30T08:56:49.809Z",
+      "finishedAt": "2026-12-30T08:57:04.320Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-builder-audit-20261230\\ui-worker.cjs",
+        "8c84fa26eae4",
+        "--group=text-resize"
+      ]
+    },
+    {
+      "suite": "lp-builder-audit-resize",
+      "id": "4ec49843206c",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 0,
+      "assertions": 1,
+      "startedAt": "2026-12-30T08:57:42.931Z",
+      "finishedAt": "2026-12-30T08:57:57.058Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-builder-audit-20261230\\ui-worker.cjs",
+        "4ec49843206c",
+        "--group=text-resize"
+      ]
+    },
+    {
+      "suite": "lp-builder-audit-drag",
+      "id": "54e515fa7fa3",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "expected": 1,
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "notRun": 0,
+      "assertions": 3,
+      "startedAt": "2026-12-30T08:58:16.287Z",
+      "finishedAt": "2026-12-30T08:58:32.233Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-builder-audit-20261230\\ui-worker.cjs",
+        "54e515fa7fa3",
+        "--group=drag"
+      ]
+    }
+  ]
+}

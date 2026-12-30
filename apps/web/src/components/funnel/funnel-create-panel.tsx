@@ -21,6 +21,11 @@ import {
 import { cn } from '@/lib/utils';
 import type { FunnelCompleteSpec } from '@/types/funnel';
 import type { FunnelCreateSource } from '@/lib/funnel-tabs';
+import { useWorkspaceDock, useWorkspaceDockTracker } from '@/providers/workspace-dock-provider';
+import { clearScopedDraft, readScopedDraft, writeScopedDraft } from '@/lib/workspace-draft-dock';
+import { useEffect, useRef } from 'react';
+
+const FUNNEL_CREATE_DRAFT_ID = 'funnel-create-panel';
 
 const GOAL_ICON = {
   lead: UserPlus,
@@ -52,12 +57,43 @@ export function FunnelCreatePanel({
   initialMethod?: FunnelCreateSource;
 } = {}) {
   const parsedGoal = getFunnelSimpleGoal(initialGoal)?.id ?? null;
+  const dock = useWorkspaceDock();
+  const scopeKey = dock?.scopeKey ?? null;
   const [step, setStep] = useState<Step>(parsedGoal ? 2 : 1);
   const [goalId, setGoalId] = useState<FunnelSimpleGoal | null>(parsedGoal);
   const [method, setMethod] = useState<FunnelCreateSource | null>(initialMethod ?? null);
   const [error, setError] = useState<string | null>(null);
   const [recommendationId, setRecommendationId] = useState<string | null>(null);
   const [complete, setComplete] = useState<FunnelCompleteSpec | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  const hydratedScopeRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!scopeKey || hydratedScopeRef.current === scopeKey) return;
+    hydratedScopeRef.current = scopeKey;
+    if (!parsedGoal) {
+      const saved = readScopedDraft<{
+        step?: Step;
+        goalId?: FunnelSimpleGoal | null;
+        method?: FunnelCreateSource | null;
+      }>(scopeKey, FUNNEL_CREATE_DRAFT_ID);
+      if (saved && saved.step === 2 && saved.goalId && getFunnelSimpleGoal(saved.goalId)) {
+        setGoalId(saved.goalId);
+        setMethod(saved.method ?? null);
+        setStep(2);
+      }
+    }
+    setHydrated(true);
+  }, [scopeKey, parsedGoal]);
+
+  useEffect(() => {
+    if (!scopeKey || !hydrated) return;
+    if (step === 2 && goalId) {
+      writeScopedDraft(scopeKey, FUNNEL_CREATE_DRAFT_ID, { step, goalId, method });
+    } else {
+      clearScopedDraft(scopeKey, FUNNEL_CREATE_DRAFT_ID);
+    }
+  }, [scopeKey, hydrated, step, goalId, method]);
 
   const generate = useGenerateFunnelRecommendations();
   const select = useSelectFunnelRecommendation();
@@ -88,6 +124,8 @@ export function FunnelCreatePanel({
       setRecommendationId(recs.id);
       setComplete(done.complete);
       setStep(3);
+      clearScopedDraft(scopeKey, FUNNEL_CREATE_DRAFT_ID);
+      dock?.dismissSession('crm');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không tạo được phễu');
     }
@@ -100,7 +138,25 @@ export function FunnelCreatePanel({
     setError(null);
     setComplete(null);
     setRecommendationId(null);
+    clearScopedDraft(scopeKey, FUNNEL_CREATE_DRAFT_ID);
+    dock?.dismissSession('crm');
   }
+
+  useWorkspaceDockTracker({
+    tabKey: 'crm',
+    subLabel: 'Tạo Phễu Marketing',
+    resumeHref: '/funnel?tab=create',
+    previewTitle: goal ? `Phễu: ${goal.label}` : 'Tạo Phễu Marketing',
+    previewSummary: goal?.description || 'Đang chọn cách tạo phễu tự động',
+    previewFields: [
+      { label: 'Bước', value: `${step}/3` },
+      { label: 'Mục tiêu', value: goal?.label || 'Chưa chọn' },
+    ],
+    progressLabel: 'Đang thiết lập bước 2/3',
+    dirty: step === 2 && Boolean(goalId),
+    enabled: scopeKey ? hydrated : true,
+    suppressAutoClear: true,
+  });
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -158,7 +214,18 @@ export function FunnelCreatePanel({
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold tracking-tight">Tạo phễu cho “{goal.label}”</h2>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setStep(1)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setStep(1);
+                setGoalId(null);
+                setMethod(null);
+                clearScopedDraft(scopeKey, FUNNEL_CREATE_DRAFT_ID);
+                dock?.dismissSession('crm');
+              }}
+            >
               Đổi mục tiêu
             </Button>
           </div>

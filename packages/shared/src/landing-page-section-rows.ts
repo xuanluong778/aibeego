@@ -358,6 +358,7 @@ export function sanitizeRowBgValue(value: unknown): string | undefined {
   const v = value.trim().slice(0, 240);
   if (!v) return undefined;
   if (
+    // eslint-disable-next-line no-control-regex
     /[<>;{}\\\u0000-\u001f\u007f]/.test(v) ||
     /(javascript:|expression\s*\(|data:text\/html|@import|behavior\s*:)/i.test(v)
   ) {
@@ -370,6 +371,7 @@ function clampLabel(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const clean = value
     .replace(/[<>]/g, '')
+    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]/g, '')
     .trim()
     .slice(0, 80);
@@ -1174,10 +1176,17 @@ export function writeSectionLpRows(
     style.lpRows = structuredClone(lpRows).map((r) => {
       const old = previous.find((p) => p.id === r.id);
       const layout = (row: LpRowConfig) => {
-        const { locked: _locked, label: _label, ...rest } = row;
+        const rest = { ...row };
+        delete rest.locked;
+        delete rest.label;
         return {
           ...rest,
-          columns: row.columns.map(({ locked: _colLocked, label: _colLabel, ...col }) => col),
+          columns: row.columns.map((colItem) => {
+            const col = { ...colItem };
+            delete col.locked;
+            delete col.label;
+            return col;
+          }),
         };
       };
       return old?.nativeFlow === 'preserve' &&
@@ -1368,6 +1377,8 @@ export function appendRowToSectionBlocks(
     } else {
       nextRows = [...existing, newRow];
     }
+  } else if (options?.anchor?.kind === 'end' && options?.edge === 'before') {
+    nextRows = [newRow, ...existing];
   } else {
     nextRows = [...existing, newRow];
   }
@@ -1491,6 +1502,9 @@ export function applyRowPresetToSectionBlocks(
   if (rowIdx < 0) throw Error('Row không còn tồn tại.');
   const row = rows[rowIdx]!;
   if (isLpRowPathLocked(host, row.id)) throw Error('Row hoặc cột tổ tiên đang bị khóa.');
+  // Presets can resize/remove columns or clear their responsive overrides. Keep
+  // the same lock contract as custom spans, including late picker callbacks.
+  if (row.columns.some((c) => c.locked)) throw Error('Có cột đang khóa, chưa đổi bố cục.');
 
   const preview = previewReduceRowPreset(blocks, hostId, rowId, presetId);
   if (preview.requiresConfirm && !options?.confirmReduce) {
@@ -1531,11 +1545,39 @@ export function applyRowPresetToSectionBlocks(
   const targetColIdx = nextColumns.length - 1;
   const targetColId = nextColumns[targetColIdx]!.id;
   const movedNative = row.columns.slice(nextColumns.length).flatMap((c) => c.nativeSlots || []);
-  const movedOrder = row.columns.slice(nextColumns.length).flatMap((c) => c.flowOrder || []);
-  if (movedOrder.length)
+  // Materialize each source column's effective render order BEFORE moving its
+  // content. Explicit flowOrder alone omits implicit native/Element/Row tokens,
+  // which would otherwise be appended after the overflow on the next render.
+  const effectiveOrder = (col: LpRowColumnConfig, index: number): string[] => {
+    const available = [
+      ...(col.nativeSlots || []).map((slot) => `native:${slot}`),
+      ...blocks
+        .filter(
+          (b) =>
+            b.sectionPlacement?.sectionId === hostId &&
+            b.sectionPlacement.row?.id === rowId &&
+            resolveChildColumnIndex(b, row) === index,
+        )
+        .map((b) => `element:${b.id}`),
+      ...rows.filter((r) => r.parentColId === col.id && !r.nativeAnchor).map((r) => `row:${r.id}`),
+    ];
+    return [
+      ...new Set([
+        ...(col.flowOrder || []).filter((token) => available.includes(token)),
+        ...available,
+      ]),
+    ];
+  };
+  if (row.columns.length > nextColumns.length)
     nextColumns[targetColIdx] = {
       ...nextColumns[targetColIdx]!,
-      flowOrder: [...new Set([...(nextColumns[targetColIdx]!.flowOrder || []), ...movedOrder])],
+      flowOrder: [
+        ...new Set(
+          row.columns
+            .slice(targetColIdx)
+            .flatMap((col, offset) => effectiveOrder(col, targetColIdx + offset)),
+        ),
+      ],
     };
   if (movedNative.length)
     nextColumns[targetColIdx] = {
