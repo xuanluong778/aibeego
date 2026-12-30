@@ -1,0 +1,5 @@
+services:
+  api:
+    image: aibeego-api:before-canonical-rows-20261229
+  web:
+    image: aibeego-web:before-canonical-rows-20261229

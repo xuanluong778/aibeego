@@ -10,7 +10,11 @@ import type {
   LandingPageTheme,
   LandingPageThemeTokens,
 } from '@marketingspa/shared';
-import { LANDING_PAGE_THEME_PRESETS, verifiedBackdropUrl } from '@marketingspa/shared';
+import {
+  LANDING_PAGE_THEME_PRESETS,
+  verifiedBackdropUrl,
+  ensureSectionRowColumnHierarchy,
+} from '@marketingspa/shared';
 import { finishSectionLibraryTemplate } from './landing-page-section-library-quality';
 import type { SectionLibraryPresentation } from './landing-page-section-library-context';
 
@@ -1522,7 +1526,7 @@ export function materializeSectionLibraryTemplate(
   if (patch.plans) patch.plans = remapItems(patch.plans);
   if (patch.fields) patch.fields = remapItems(patch.fields);
 
-  return {
+  const block = {
     id: makeId(template.blockType.toLowerCase()),
     type: template.blockType,
     enabled: true,
@@ -1543,4 +1547,5 @@ export function materializeSectionLibraryTemplate(
       },
     },
   } as LandingPageBlock;
+  return { ...block, style: { ...block.style, lpRows: ensureSectionRowColumnHierarchy(block) } };
 }

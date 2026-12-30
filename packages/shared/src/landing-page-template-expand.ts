@@ -30,6 +30,7 @@ import { resolveProductPremiumStandard } from './landing-page-product-gold-syste
 import { resolveFashionPremiumStandard } from './landing-page-fashion-gold-system';
 import { resolveCosmeticsPremiumStandard } from './landing-page-cosmetics-gold-system';
 import { applySpaFlagshipEnhancements } from './landing-page-spa-directions';
+import { stampCanonicalTemplateLpRows } from './landing-page-template-rows';
 
 export const LANDING_PAGE_TEMPLATE_CATALOG_VERSION = 'gallery-v23-spa-phase1';
 
@@ -178,11 +179,10 @@ export function expandLandingPageTemplateCatalog(
           },
         },
       };
-      out.push(
-        applyAgencyPortfolioStandard(
-          applySpaFlagshipEnhancements(applyCommercialContent(def, arch.variantIndex)),
-        ),
+      const finished = applyAgencyPortfolioStandard(
+        applySpaFlagshipEnhancements(applyCommercialContent(def, arch.variantIndex)),
       );
+      out.push({ ...finished, spec: stampCanonicalTemplateLpRows(finished.spec) });
     }
   }
 

@@ -1,0 +1,1054 @@
+{
+  "at": "2026-12-30T02:19:55.170Z",
+  "local": "http://127.0.0.1:8080",
+  "testLab": "http://127.0.0.1:4424",
+  "web": {
+    "id": "sha256:3da42e51903a90cd79fdaab051eff9e22583e3a3910ef2bdbf462c0de71e71a6",
+    "buildId": "lpb-9e933630-032e-4f2c-b26a-1442c657d588"
+  },
+  "api": {
+    "id": "sha256:828e98729cc1c25f7cc9db5992ce69798687aa11ec49c56a8b4e5fb7d85adf6b",
+    "base": "sha256:7863ef34083cea0f64dadf6bbfb31a8b7b64c547087584c6889ac6a3f1e1ff82"
+  },
+  "productFiles": [
+    "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+    "apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx",
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+    "apps/web/src/components/landing-pages/landing-page-custom-row-builder.tsx",
+    "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+    "apps/web/src/components/landing-pages/landing-page-element-vertical-toolbar.tsx",
+    "apps/web/src/components/landing-pages/landing-page-fixed-header.tsx",
+    "apps/web/src/components/landing-pages/landing-page-native-slots.tsx",
+    "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+    "apps/web/src/components/landing-pages/landing-page-section-insert-target.ts",
+    "apps/web/src/components/landing-pages/landing-page-section-library-catalog.ts",
+    "apps/web/src/components/landing-pages/landing-page-section-tree-helpers.tsx",
+    "packages/shared/src/index.ts",
+    "packages/shared/src/landing-page-blank-starter.ts",
+    "packages/shared/src/landing-page-canvas.ts",
+    "packages/shared/src/landing-page-element-insert.ts",
+    "packages/shared/src/landing-page-lifecycle.ts",
+    "packages/shared/src/landing-page-section-rows.ts",
+    "packages/shared/src/landing-page-template-expand.ts",
+    "packages/shared/src/landing-page-template-rows.ts"
+  ],
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx": "c6552410584a737a849510e33851c30f33172c83614e4153411e093743d441c9",
+    "apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx": "7ef9bb1032392820c1ce2be161d98b2458b68617cc27fcf2b594c1a85cdd076f",
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": "89581df9dc8c1eb80da15320888dad22d76897e56aff85e2c8af75f2f23c86fa",
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "c969d3718321f72b2d79966ecda184b6483ac658ae6b55d106f30abb5fc608ef",
+    "apps/web/src/components/landing-pages/landing-page-custom-row-builder.tsx": "b1ece2c7f21c0170a4870ea145e08ef011e6db0b558f33a424f28666faa5ec04",
+    "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx": "8f817b31cc4153a07fd1ac1abd60d54cb4efa84af2a449866eff871fb7d9a789",
+    "apps/web/src/components/landing-pages/landing-page-element-vertical-toolbar.tsx": "4760c0d875ac314cfc43739a078a85526d217ccbfbc78f60f61423e3c4503794",
+    "apps/web/src/components/landing-pages/landing-page-fixed-header.tsx": "ad76ea19b9263283c7b7b03f2c73e45e137a0bcaa0b5a88cead31c5af0c05b5e",
+    "apps/web/src/components/landing-pages/landing-page-native-slots.tsx": "31f6c27acceec2f28f46c6ae4bfa3e07487b81b5b7b3c742788d45c4f1d15ad1",
+    "apps/web/src/components/landing-pages/landing-page-renderer.tsx": "0aad9092dc1a2c2d80b5edad17a12400deeea0da9b5b67c5f12baa2033403c11",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx": "2e79d5984a7743793423c93f73247816b7694cf1f8af17787f2abebb7bcaf1b0",
+    "apps/web/src/components/landing-pages/landing-page-section-insert-target.ts": "0801e55f1bdd1c60cbbae6e408815694e312c292a8cee9a05a9e87075d83d2c5",
+    "apps/web/src/components/landing-pages/landing-page-section-library-catalog.ts": "2825275258393651529c7925c679cf68fdfb2e2bb22be6b61f50d49fa9e6825a",
+    "apps/web/src/components/landing-pages/landing-page-section-tree-helpers.tsx": "130edf415f0b73b814f893edb9aa39bd42d0f47b31f2d190dd4ae54097c55dc6",
+    "packages/shared/src/index.ts": "02879db451b67f7f1512da3b8d9f4ea06dc1546f4e5e7e3fff6bce418197acaf",
+    "packages/shared/src/landing-page-blank-starter.ts": "92a45fffbe6f9e81d537c24f5b87675364fdc3731e726657f6db7f65330af7ec",
+    "packages/shared/src/landing-page-canvas.ts": "3121f10b625494395fe70c58846d16dfb22b176ede0c5b8eb59ad695bbabde47",
+    "packages/shared/src/landing-page-element-insert.ts": "df31336728608d8c253a248bb53871b63d8c90e748f5690c6eec9bf461660480",
+    "packages/shared/src/landing-page-lifecycle.ts": "f5dce678e7549039fea719114dbfed3b640f8173d51513baf92021c583f0762a",
+    "packages/shared/src/landing-page-section-rows.ts": "54586d28fabbb53dbb614e9b9e863a0fa83382196071f7acd98ec48282c61bd8",
+    "packages/shared/src/landing-page-template-expand.ts": "0533981f3e9c8630f704265d012bb6ea0445d134059813081aded7c519fde17d",
+    "packages/shared/src/landing-page-template-rows.ts": "6ff8a98e48fa802a6d7d115cdf4442de1813b204535ad6c8281f3ff8cbbe718f"
+  },
+  "protectedServiceCount": 56,
+  "protectedServicesUnchanged": true,
+  "allServiceEnvironmentsUnchanged": true,
+  "migration": {
+    "runId": "67ea6ecf1c1d",
+    "backupFile": "D:\\Backup VPS\\Backup new\\aibeego\\tmp\\test-lab\\67ea6ecf1c1d\\templates-before.json",
+    "afterFile": "D:\\Backup VPS\\Backup new\\aibeego\\tmp\\test-lab\\67ea6ecf1c1d\\templates-after.json",
+    "at": "2026-12-30T02:18:20.321Z",
+    "templates": 200,
+    "canonical": true,
+    "pages": true,
+    "otherTemplates": true
+  },
+  "executed": [
+    {
+      "suite": "lp-rows-shared",
+      "id": "c2e9a50c6c0d",
+      "expectedGroups": 12,
+      "passedGroups": 12,
+      "assertions": 12,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-directional",
+      "id": "3dba04142e94",
+      "expectedGroups": 8,
+      "passedGroups": 8,
+      "assertions": 8,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-nested-regression",
+      "id": "b322675771ce",
+      "expectedGroups": 6,
+      "passedGroups": 6,
+      "assertions": 14,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-catalog",
+      "id": "ca4dd8afe0ac",
+      "expectedGroups": 4,
+      "passedGroups": 4,
+      "assertions": 4,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-compile",
+      "id": "f586324d45dd",
+      "expectedGroups": 1,
+      "passedGroups": 1,
+      "assertions": 1,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-typecheck",
+      "id": "539072a74faa",
+      "expectedGroups": 1,
+      "passedGroups": 1,
+      "assertions": 1,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-layout-ui",
+      "id": "915604783a4d",
+      "expectedGroups": 7,
+      "passedGroups": 7,
+      "assertions": 13,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-overlay-ui",
+      "id": "0051eea5ce29",
+      "expectedGroups": 8,
+      "passedGroups": 8,
+      "assertions": 17,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-native-ui",
+      "id": "bc56e74a7fe4",
+      "expectedGroups": 4,
+      "passedGroups": 4,
+      "assertions": 30,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-compat-ui",
+      "id": "0f13fa29028a",
+      "expectedGroups": 4,
+      "passedGroups": 4,
+      "assertions": 412,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-scope",
+      "id": "1192ce28ea7c",
+      "expectedGroups": 1,
+      "passedGroups": 1,
+      "assertions": 1,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-migration",
+      "id": "cbb437d59b55",
+      "expectedGroups": 1,
+      "passedGroups": 1,
+      "assertions": 1,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-build-web",
+      "id": "850639ca23e2",
+      "expectedGroups": 1,
+      "passedGroups": 1,
+      "assertions": 1,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-build-api",
+      "id": "afc351ce1d4b",
+      "expectedGroups": 1,
+      "passedGroups": 1,
+      "assertions": 1,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-artifact",
+      "id": "ba1da277f36b",
+      "expectedGroups": 3,
+      "passedGroups": 3,
+      "assertions": 3,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-candidate-ui",
+      "id": "b6aae713efb3",
+      "expectedGroups": 21,
+      "passedGroups": 21,
+      "assertions": 47,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-deploy",
+      "id": "ccff6dba9faf",
+      "expectedGroups": 1,
+      "passedGroups": 1,
+      "assertions": 1,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-local-artifact",
+      "id": "4a4aefa398a9",
+      "expectedGroups": 3,
+      "passedGroups": 3,
+      "assertions": 3,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-local-ui",
+      "id": "f712a89d7a7b",
+      "expectedGroups": 21,
+      "passedGroups": 21,
+      "assertions": 47,
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "suite": "lp-rows-live-migration",
+      "id": "67ea6ecf1c1d",
+      "expectedGroups": 1,
+      "passedGroups": 1,
+      "assertions": 2,
+      "status": "PASS",
+      "cleanup": "PASS"
+    }
+  ],
+  "history": [
+    {
+      "id": "01e39e78c815",
+      "suite": "lp-rows-shared",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "SHR01",
+          "error": "TypeError: R.parseLpCustomSpans is not a function\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:7:180\n    at Array.map (<anonymous>)\n    at Object.run (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:7:157)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:505\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:74)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:467\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:302\n    at Object.<anonymous> (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:1444)\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)"
+        },
+        {
+          "id": "SHR02",
+          "error": "TypeError: row(...).parseLpCustomSpans is not a function\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:8:222\n    at Array.map (<anonymous>)\n    at Object.run (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:8:209)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:505\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:74)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:467\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:302"
+        },
+        {
+          "id": "SHR03",
+          "error": "TypeError: R.createCustomLpRowConfig is not a function\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:9:151\n    at Array.map (<anonymous>)\n    at Object.run (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:9:133)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:505\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:74)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:467\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:302"
+        },
+        {
+          "id": "SHR04",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-template-rows.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at hier (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:2:93)"
+        },
+        {
+          "id": "SHR05",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-template-rows.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at hier (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:2:93)"
+        },
+        {
+          "id": "SHR06",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   duplicate: true,\n+   invalid: true,\n+   kept: undefined\n-   duplicate: false,\n-   invalid: false,\n-   kept: [\n-     'headline',\n-     'item:one'\n-   ]\n  }\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        },
+        {
+          "id": "SHR07",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-template-rows.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at hier (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:2:93)"
+        },
+        {
+          "id": "SHR08",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    invalid: false,\n+   limit: 80,\n+   valid: false\n-   limit: 250,\n-   valid: true\n  }\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        },
+        {
+          "id": "SHR09",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-template-rows.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at hier (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:2:93)"
+        },
+        {
+          "id": "SHR10",
+          "error": "TypeError: R.previewCustomLpRowLayout is not a function\n    at Object.run (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:16:649)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:505\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:74)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:467\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:302"
+        },
+        {
+          "id": "SHR12",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-template-rows.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at hier (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\shared.cjs:2:93)"
+        }
+      ]
+    },
+    {
+      "id": "0bf29a0dbff9",
+      "suite": "lp-rows-build-api",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "BUILDAPI",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n\n1 !== 0\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        }
+      ]
+    },
+    {
+      "id": "0ff722cd8b65",
+      "suite": "lp-rows-catalog",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "CAT02",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    all: true,\n+   bindings: false,\n-   bindings: true,\n    count: 100\n  }\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        }
+      ]
+    },
+    {
+      "id": "120a1ef1a8ed",
+      "suite": "lp-rows-catalog",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "CAT04",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    hydrated: true,\n    inputUnchanged: true,\n+   nativeReferences: false\n-   nativeReferences: true\n  }\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        }
+      ]
+    },
+    {
+      "id": "2df7d221eb67",
+      "suite": "lp-rows-native-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": []
+    },
+    {
+      "id": "2f38e4962c35",
+      "suite": "lp-rows-native-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "NAT02",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    '&',\n    '&',\n    '(không',\n    '*',\n...\n    'Dành',\n-   'DỊCH',\n-   'DỊCH',\n    'Dịch',\n    'Dự',\n    'Email',\n    'GIÂY',\n    'GIỜ',\n...\n    'Họ',\n-   'HỎI',\n    'Hỏi',\n    'Khám',\n    'Không',\n    'Khởi',\n    'Làm',\n    'Làm',\n    'Lắng',\n-   'LỢI',\n-   'LỢI',\n    'Lợi',\n    'Mốc',\n    'Một',\n    'Một',\n    'Một',\n...\n    'PHÚT',\n-   'PORTFOLIO',\n    'Phát',\n    'Phạm',\n    'Phạm',\n    'Phạm',\n    'Phạm',\n    'Portfolio',\n-   'QUY',\n    'Quy',\n    'Quyền',\n    'Rà',\n    'Studio',\n    'Studio',\n...\n    'Số',\n-   'THEO',\n-   'TIẾP',\n-   'TRÌNH',\n    'Theo',\n    'Thông',\n    'Thông',\n    'Thông',\n    'Thông',\n...\n    'Tôi',\n-   'TƯ',\n    'Tập',\n    'Từ',\n    'Từng',\n    'Việt',\n-   'VỤ',\n-   'VỤ',\n    'Xem',\n    'Xác',\n    'Xác',\n    'Xác',\n    'Xác',\n...\n    '·',\n-   'ÍCH',\n-   'ÍCH',\n    'án',\n    'án',\n    'án',\n    'án',\n    'án',\n...\n    'Đang',\n-   'ĐÁP',\n    'Đây',\n-   'ĐẦU',\n    'Định',\n    'Định',\n    'Định',\n    'Định',\n    'Định',\n"
+        }
+      ]
+    },
+    {
+      "id": "42d0f1651bc1",
+      "suite": "lp-rows-compat-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "CMP01",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ 'f64d6fcc7dbba91f7a2109447f0f24230821492ec34fdf6918f905bb887fe2f2'\n- 'cec2618f2070e2fd60f8c658f227c30f4de5845eeb753f706138a38fbf225e19'\n"
+        },
+        {
+          "id": "CMP04",
+          "error": "locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'View Builder Cream Parity', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\">View Builder Cream Parity</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - element is outside of the viewport\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - element is outside of the viewport\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    13 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - element is outside of the viewport\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+        }
+      ]
+    },
+    {
+      "id": "4583c7488179",
+      "suite": "lp-rows-deploy",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "error": "AssertionError [ERR_ASSERTION]: AssertionError [ERR_ASSERTION]: rollback-images failed (exit=125): unknown shorthand flag: 'p' in -p\n\nUsage:  docker [OPTIONS] COMMAND [ARG...]\n\nRun 'docker --help' for more information\n\n\n125 !== 0\n\n    at command (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\release.cjs:55:10)\n    at rollbackBoth (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\release.cjs:239:2)\n    at deployBoth (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\release.cjs:271:35)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\release.cjs:277:32\n    at Object.<anonymous> (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\release.cjs:280:3)\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)\n    at Object..js (node:internal/modules/cjs/loader:1943:10)\n    at Module.load (node:internal/modules/cjs/loader:1533:32)\n    at Module._load (node:internal/modules/cjs/loader:1335:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n\n\n1 !== 0\n\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\deploy-worker.cjs:4:742\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\deploy-worker.cjs:4:308\n    at Object.<anonymous> (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\deploy-worker.cjs:4:2207)\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)\n    at Object..js (node:internal/modules/cjs/loader:1943:10)\n    at Module.load (node:internal/modules/cjs/loader:1533:32)\n    at Module._load (node:internal/modules/cjs/loader:1335:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+        }
+      ]
+    },
+    {
+      "id": "45ee7c42a68d",
+      "suite": "lp-rows-migration",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "MIG01",
+          "error": "Error: DB operation failed: PrismaClientKnownRequestError: \nInvalid `prisma.$executeRawUnsafe()` invocation:\n\n\nRaw query failed. Code: `23502`. Message: `Failing row contains (eb00b592-3494-4b3a-87c3-4a93b28a946b, agency-portfolio, Agency Portfolio · Dark Direct-Response, {\"seo\": {\"title\": \"Sáng tạo cho sản phẩm mới | Studio S..., {\"seo\": {\"title\": \"Sáng tạo cho sản phẩm mới | Studio S..., PUBLISHED, 2026-11-22 07:12:09.766, {agency,premium,agency_dark_direct,conversion,contact,consult,ed..., null).`\n    at ei.handleRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:7268)\n    at ei.handleAndLogRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6593)\n    at ei.request (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6300)\n    at async a (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:9551)\n    at async Object.task [as exports] (eval at <anonymous> ([stdin]:1:87016), <anonymous>:27:16)\n\n    at Object.invoke (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\db-host.cjs:9:180)\n    at call (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:6:36)\n    at Object.run (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:12:16)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:505\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:74)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:467\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:302\n    at Object.<anonymous> (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:1444)\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)"
+        }
+      ]
+    },
+    {
+      "id": "462f18a5f0bc",
+      "suite": "lp-rows-directional",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "DIR01",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-element-insert.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at D (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs:4:13)"
+        },
+        {
+          "id": "DIR02",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-element-insert.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at D (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs:4:13)"
+        },
+        {
+          "id": "DIR03",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-element-insert.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at D (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs:4:13)"
+        },
+        {
+          "id": "DIR04",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-element-insert.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at D (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs:4:13)"
+        },
+        {
+          "id": "DIR05",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-element-insert.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at D (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs:4:13)"
+        },
+        {
+          "id": "DIR06",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-element-insert.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at D (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs:4:13)"
+        },
+        {
+          "id": "DIR08",
+          "error": "Error: Cannot find module '../../../packages/shared/src/landing-page-element-insert.ts'\nRequire stack:\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs\n- D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1456:15)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\helpers\\security-regression-harness.cjs:12:28)\n    at Module._resolveFilename (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\studio\\load-source.cjs:19:26)\n    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)\n    at Module._load (node:internal/modules/cjs/loader:1242:25)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.require (node:internal/modules/cjs/loader:1556:12)\n    at require (node:internal/modules/helpers:152:16)\n    at D (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\directional.cjs:4:13)"
+        }
+      ]
+    },
+    {
+      "id": "50150773decc",
+      "suite": "lp-rows-overlay-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "OVL01",
+          "error": "Expected values to be strictly deep-equal:\n\n0 !== 1\n"
+        }
+      ]
+    },
+    {
+      "id": "5781d030aa8a",
+      "suite": "lp-rows-layout-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "RUI01",
+          "error": "Expected values to be strictly deep-equal:\n\nfalse !== true\n"
+        }
+      ]
+    },
+    {
+      "id": "5c81a8511cdc",
+      "suite": "lp-rows-migration",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "MIG01",
+          "error": "Error: DB operation failed: PrismaClientUnknownRequestError: \nInvalid `prisma.$queryRawUnsafe()` invocation:\n\n\nResponse from the Engine was empty\n    at ei.handleRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:7458)\n    at ei.handleAndLogRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6593)\n    at ei.request (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6300)\n    at async a (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:9551)\n    at async p.$transaction.timeout (eval at <anonymous> ([stdin]:1:87016), <anonymous>:21:70)\n    at async Proxy._transactionWithCallback (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:8120)\n\n    at Object.invoke (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\db-host.cjs:9:180)\n    at call (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:6:36)\n    at Object.run (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:12:16)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:505\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:74)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:467\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:302\n    at Object.<anonymous> (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:1444)\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)"
+        }
+      ]
+    },
+    {
+      "id": "685783e207a6",
+      "suite": "lp-rows-native-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "NAT02",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    color: 'rgb(38, 44, 44)',\n+   size: '58.4px',\n-   size: '49.176px',\n    weight: '800'\n  }\n"
+        },
+        {
+          "id": "NAT03",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    '500000',\n    'Bảng',\n-   'Chọn',\n    'Gói',\n-   'Tính',\n    'bản',\n    'cơ',\n    'giá',\n-   'gói',\n    'nhận',\n-   'nhận',\n-   'năng',\n    'xác',\n-   'xác',\n-   '✓'\n  ]\n"
+        }
+      ]
+    },
+    {
+      "id": "68ab170a6b75",
+      "suite": "lp-rows-native-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "NAT01",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   '500000',\n-   'Chọn',\n-   'Gói',\n    'KEY',\n    'KEY',\n-   'KEY5',\n-   'KEY5',\n-   'KEY5',\n    'Mô',\n    'Tiêu',\n-   'Tính',\n-   'năng',\n    'tả',\n    'đề',\n-   '✓'\n  ]\n"
+        },
+        {
+          "id": "NAT02",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    color: 'rgb(255, 255, 255)',\n+   size: '16px',\n-   size: '49px',\n    weight: '800'\n  }\n"
+        }
+      ]
+    },
+    {
+      "id": "702f1ebc97b7",
+      "suite": "lp-rows-migration",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "MIG01",
+          "error": "Error: DB operation failed: PrismaClientUnknownRequestError: \nInvalid `prisma.$executeRawUnsafe()` invocation:\n\n\nResponse from the Engine was empty\n    at ei.handleRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:7458)\n    at ei.handleAndLogRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6593)\n    at ei.request (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6300)\n    at async a (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:9551)\n    at async p.$transaction.timeout (eval at <anonymous> ([stdin]:1:87016), <anonymous>:21:61)\n    at async Proxy._transactionWithCallback (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:8120)\n\n    at Object.invoke (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\db-host.cjs:9:180)\n    at call (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:6:36)\n    at Object.run (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:12:16)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:505\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:74)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:467\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:302\n    at Object.<anonymous> (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:1444)\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)"
+        }
+      ]
+    },
+    {
+      "id": "72d76676e40a",
+      "suite": "lp-rows-layout-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "RUI01",
+          "error": "Expected values to be strictly deep-equal:\n\nfalse !== true\n"
+        },
+        {
+          "id": "RUI02",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   columns: 0,\n-   columns: 2,\n    editor: true\n  }\n"
+        },
+        {
+          "id": "RUI03",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ []\n- [\n-   '3',\n-   '6',\n-   '3'\n- ]\n"
+        },
+        {
+          "id": "RUI04",
+          "error": "locator.getAttribute: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-lp-row-id=\"r\"]')\u001b[22m\n"
+        },
+        {
+          "id": "RUI05",
+          "error": "Expected values to be strictly deep-equal:\n\n0 !== 3\n"
+        }
+      ]
+    },
+    {
+      "id": "781883c090c0",
+      "suite": "lp-rows-native-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "NAT02",
+          "error": "Missing readonly fixture agency-portfolio-cream-editorial-sales"
+        }
+      ]
+    },
+    {
+      "id": "90ba2281a448",
+      "suite": "lp-rows-nested-regression",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "LPB-NEST-05",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    blocks: 3,\n+   rows: 7,\n-   rows: 6,\n    valid: true\n  }\n    at step (/workspace/tests/landing-page/phase1/LPB1-nested-columns.test.ts:10:286)\n    at async <anonymous> (/workspace/tests/landing-page/phase1/LPB1-nested-columns.test.ts:17:272)\n    at async run (/workspace/tests/landing-page/phase1/LPB1-nested-columns.test.ts:11:273)\n    at async <anonymous> (/workspace/tests/landing-page/phase1/LPB1-nested-columns.test.ts:17:1)"
+        }
+      ]
+    },
+    {
+      "id": "af3544716004",
+      "suite": "lp-rows-build-api",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "BUILDAPI",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n\n1 !== 0\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        }
+      ]
+    },
+    {
+      "id": "b6a1e15a7993",
+      "suite": "lp-rows-catalog",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "CAT01",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   all: false,\n-   all: true,\n    count: 200\n  }\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        },
+        {
+          "id": "CAT02",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   all: false,\n-   all: true,\n    bindings: true,\n    count: 100\n  }\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        },
+        {
+          "id": "CAT03",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   all: false,\n-   all: true,\n    form: true,\n    sections: 6\n  }\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        },
+        {
+          "id": "CAT04",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   hydrated: false,\n-   hydrated: true,\n    inputUnchanged: true,\n+   nativeReferences: false\n-   nativeReferences: true\n  }\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        }
+      ]
+    },
+    {
+      "id": "bb7aa24d018a",
+      "suite": "lp-rows-catalog",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": []
+    },
+    {
+      "id": "c7258718490e",
+      "suite": "lp-rows-layout-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "RUI01",
+          "error": "Expected values to be strictly deep-equal:\n\nfalse !== true\n"
+        },
+        {
+          "id": "RUI02",
+          "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-lp-row-custom]') to be visible\u001b[22m\n"
+        },
+        {
+          "id": "RUI03",
+          "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-lp-row-custom]') to be visible\u001b[22m\n"
+        },
+        {
+          "id": "RUI04",
+          "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-lp-row-custom]') to be visible\u001b[22m\n"
+        },
+        {
+          "id": "RUI05",
+          "error": "locator.waitFor: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-lp-row-custom]') to be visible\u001b[22m\n"
+        },
+        {
+          "id": "RUI07",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    boxes: [\n      [\n        'H1',\n        162,\n...\n        'H3',\n+       152,\n-       339,\n        21\n      ],\n      [\n        'INPUT',\n+       152,\n-       339,\n        46\n      ],\n      [\n        'BUTTON',\n+       152,\n-       339,\n        48\n      ],\n      [\n        'P',\n+       152,\n+       53\n-       339,\n-       26\n      ]\n    ],\n+   height: 1321,\n-   height: 1261,\n    texts: 'Giới thiệu dịch vụ✓Nội dung mẫu để đối chiếuTư vấnLợi íchLợi ích mộtMô tả mộtLợi ích haiMô tả haiLợi ích baMô tả baĐăng kýHọ tên *Gửi→🔒Bảo mật thông tin — không chia sẻ cho bên thứ ba[data-lp-canvas-root]{container-type:inline-size}[data-lp-section-element-slot=\"1\"]{--lp-safe-frame-w:min(1200px,calc(100cqi - 48px),100%);width:100%;max-width:100%;min-width:0;grid-column:1 / -1;box-sizing:border-box}[data-lp-section-element-slot=\"1\"][data-lp-slot-sl2=\"1\"]{--lp-safe-frame-w:min(1200px,100%)}[data-lp-section-element-slot=\"1\"][data-lp-slot-in-container=\"1\"]{--lp-safe-frame-w:100%}[data-lp-viewport=\"mobile\"] [data-lp-section-element-slot=\"1\"]:not([data-lp-slot-in-container=\"1\"]):not([data-lp-slot-sl2=\"1\"]){--lp-safe-frame-w:min(1200px,calc(100cqi - 32px),100%)}@media (max-width:767px){[data-lp-canvas-root]:not([data-lp-viewport]) [data-lp-section-element-slot=\"1\"]:not([data-lp-slot-in-container=\"1\"]):not([data-lp-slot-sl2=\"1\"]){--lp-safe-frame-w:min(1200px,calc(100cqi - 32px),100%)}}[data-lp-section-element=\"1\"]{max-width:100%;margin-top:12px;margin-bottom:12px;box-sizing:border-box}[data-lp-section-element-slot=\"1\"]>[data-lp-section-element=\"1\"]{width:100%;max-width:var(--lp-safe-frame-w,100%);margin-left:auto;margin-right:auto}[data-lp-section-element-slot=\"1\"]>[data-lp-flow-copy]{width:100%;max-width:var(--lp-safe-frame-w,100%);margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}[data-lp-content-columns]{display:grid;grid-template-columns:repeat(var(--lp-content-column-count),minmax(0,1fr));align-items:stretch;width:100%;gap:1.5rem;position:relative;z-index:1}:is(section,header,footer)>[data-lp-content-columns]{max-width:min(1200px,calc(100cqi - 48px),100%);margin-left:auto;margin-right:auto}[data-lp-content-column]{min-width:0;min-height:64px}[data-lp-canvas-root][data-lp-non-overlap=\"1\"] [data-lp-content-column] [data-lp-text-hug=\"1\"]:not([data-lp-size-accepted=\"1\"]){max-width:100%!important;min-width:0!important;height:auto!important;min-height:min-content!important;overflow-wrap:anywhere}[data-lp-native-flow-grid] [data-lp-item-id]{min-height:min-content!important}[data-lp-native-flow-grid] [data-lp-item-id]>:not(button):not([data-lp-transform-chrome]){min-height:min-content!important;height:100%!important}[data-lp-native-flow-grid][data-lp-content-columns] [data-lp-item-id]{width:100%!important;max-width:100%!important;min-width:0!important;min-height:min-content!important}[data-lp-native-flow-grid][data-lp-content-columns] [data-lp-item-id]>:not(button):not([data-lp-transform-chrome]){max-width:100%!important;min-width:0!important;height:100%!important;box-sizing:border-box}[data-lp-native-flow-grid][data-lp-content-columns] [data-lp-inline-wrap]{max-width:100%!important;min-width:0;overflow-wrap:anywhere}@container(max-width:767px){[data-lp-content-columns]{grid-template-columns:minmax(0,1fr)}[data-lp-native-flow-grid][data-lp-content-columns]{grid-template-columns:minmax(0,1fr)!important}[data-lp-native-flow-grid][data-lp-content-columns]>[data-lp-content-column]{grid-column:1!important;grid-row:auto!important}}[data-lp-section-element] [data-lp-inline-wrap]:is([data-lp-inline-wrap=\"heading\"],[data-lp-inline-wrap=\"paragraph\"]):not([data-lp-heading-width-locked=\"1\"]):not([data-lp-heading-width-live]){max-width:100%!important;width:100%!important;box-sizing:border-box}[data-lp-section-row]:not([data-lp-row-config=\"1\"]){display:grid;column-gap:24px;row-gap:0;width:100%;max-width:var(--lp-safe-frame-w,100%);box-sizing:border-box;align-items:start;margin:0 auto}[data-lp-section-row]:not([data-lp-row-config=\"1\"])>[data-lp-row-column]{min-width:0;display:flex;flex-direction:column;box-sizing:border-box;container-type:inline-size}[data-lp-section-row][data-lp-row-config=\"1\"]{display:grid;grid-template-columns:var(--lp-row-cols-desktop);column-gap:var(--lp-row-gap-x-desktop,24px);row-gap:var(--lp-row-gap-y-desktop,16px);padding:var(--lp-row-pad-desktop,0px);background:var(--lp-row-bg-desktop,transparent);width:100%;max-width:var(--lp-row-max-w-desktop,var(--lp-safe-frame-w,100%));align-items:var(--lp-row-align-desktop,start);margin-left:auto;margin-right:auto;box-sizing:border-box;position:relative}[data-lp-section-row][data-lp-row-config=\"1\"][data-lp-row-nested=\"1\"]{column-gap:min(var(--lp-row-gap-x-desktop,24px),4cqi)}[data-lp-row-column][data-lp-col-config=\"1\"]{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;grid-column:var(--lp-col-span-desktop,auto);padding:var(--lp-col-pad-desktop,0px);background:var(--lp-col-bg,transparent);border-radius:var(--lp-col-radius,0px);text-align:var(--lp-col-align-desktop,inherit);align-self:var(--lp-col-valign,stretch);order:var(--lp-col-order-desktop,0);position:relative;display:flex;flex-direction:column;container-type:inline-size}[data-lp-row-column][data-lp-col-has-nested=\"1\"]{row-gap:8px}[data-lp-section-row][data-lp-row-nested=\"1\"][data-lp-row-editor=\"1\"]{margin-top:16px}[data-lp-row-col-style=\"dashed\"]>[data-lp-col-config=\"1\"]{border:1px dashed rgba(148,163,184,.65);border-radius:var(--lp-col-radius,8px)}[data-lp-row-col-style=\"shadow\"]>[data-lp-col-config=\"1\"]{box-shadow:0 8px 24px -6px rgba(15,23,42,.14);border-radius:var(--lp-col-radius,12px)}[data-lp-row-col-style=\"divided\"]>[data-lp-col-config=\"1\"]:not(:last-child){border-right:1px solid rgba(148,163,184,.35)}[data-lp-row-width-mode=\"full\"]{max-width:100%!important}[data-lp-row-column][data-lp-col-config=\"1\"] :is(img,video,svg,iframe,input,textarea,select,form,table){max-width:100%!important;box-sizing:border-box}[data-lp-row-column][data-lp-col-config=\"1\"] :is(h1,h2,h3,h4,p,a,span,div,label,button){max-width:100%;overflow-wrap:anywhere;word-break:break-word}[data-lp-row-column]>[data-lp-section-element]{width:100%;max-width:100%!important;margin:0!important;box-sizing:border-box}[data-lp-section-element] [data-lp-container-inner]{padding-inline:0!important;max-width:100%!important}[data-lp-section-element]>section{padding-inline:0!important}[data-lp-section-element] [data-lp-card-item][data-lp-column-card=\"1\"]{padding:clamp(6px,4cqi,16px)!important}[data-lp-section-element] [data-lp-element-kind=\"image\"]{display:block;width:100%;max-width:100%!important}[data-lp-section-element] img[data-lp-responsive-img=\"1\"]{display:block;width:100%!important;height:auto!important;max-width:100%!important}[data-lp-section-element] [data-lp-element-kind=\"image\"][style*=\"height:\"]>img[data-lp-responsive-img=\"1\"]{height:100%!important}[data-lp-row-column] [data-lp-inline-wrap],[data-lp-row-column] img{max-width:100%!important}[data-lp-row-guide]>[data-lp-row-column]{outline:1px dashed rgba(2,132,199,.25);outline-offset:1px}[data-lp-row-guide]:hover>[data-lp-row-column],body:has([data-lp-sidebar-drop-indicator]) [data-lp-row-guide]>[data-lp-row-column]{outline-color:rgba(37,99,235,.55)}[data-lp-section-row][data-lp-row-selected=\"1\"]{outline:1.5px solid #0284c7;outline-offset:2px}[data-lp-row-column][data-lp-col-selected=\"1\"]{outline:1.5px solid #0284c7!important;outline-offset:1px}[data-lp-row-moving=\"1\"][data-lp-section-element]{opacity:.45}[data-lp-viewport=\"desktop\"] [data-lp-row-config=\"1\"][data-lp-hide-desktop=\"1\"]:not([data-lp-row-editor=\"1\"]),[data-lp-viewport=\"desktop\"] [data-lp-col-config=\"1\"][data-lp-hide-desktop=\"1\"]:not([data-lp-row-editor=\"1\"] *){display:none!important}[data-lp-row-editor=\"1\"][data-lp-hide-desktop=\"1\"],[data-lp-row-editor=\"1\"] [data-lp-col-config=\"1\"][data-lp-hide-desktop=\"1\"]{opacity:.45}[data-lp-viewport=\"tablet\"] [data-lp-row-config=\"1\"]{grid-template-columns:var(--lp-row-cols-tablet);column-gap:var(--lp-row-gap-x-tablet,24px);row-gap:var(--lp-row-gap-y-tablet,16px);padding:var(--lp-row-pad-tablet,0px);background:var(--lp-row-bg-tablet,transparent);max-width:var(--lp-row-max-w-tablet,var(--lp-safe-frame-w,100%));align-items:var(--lp-row-align-tablet,start)}[data-lp-viewport=\"tablet\"] [data-lp-row-config=\"1\"][data-lp-row-nested=\"1\"]{column-gap:min(var(--lp-row-gap-x-tablet,24px),4cqi)}[data-lp-viewport=\"tablet\"] [data-lp-col-config=\"1\"]{grid-column:var(--lp-col-span-tablet,auto);padding:var(--lp-col-pad-tablet,0px);text-align:var(--lp-col-align-tablet,inherit);order:var(--lp-col-order-tablet,0)}[data-lp-viewport=\"tablet\"] [data-lp-row-config=\"1\"][data-lp-hide-tablet=\"1\"]:not([data-lp-row-editor=\"1\"]),[data-lp-viewport=\"tablet\"] [data-lp-col-config=\"1\"][data-lp-hide-tablet=\"1\"]:not([data-lp-row-editor=\"1\"] *){display:none!important}[data-lp-viewport=\"tablet\"] [data-lp-row-editor=\"1\"][data-lp-hide-tablet=\"1\"],[data-lp-viewport=\"tablet\"] [data-lp-row-editor=\"1\"] [data-lp-col-config=\"1\"][data-lp-hide-tablet=\"1\"]{opacity:.45}[data-lp-viewport=\"mobile\"] [data-lp-row-config=\"1\"]{grid-template-columns:var(--lp-row-cols-mobile);column-gap:var(--lp-row-gap-x-mobile,24px);row-gap:var(--lp-row-gap-y-mobile,16px);padding:var(--lp-row-pad-mobile,0px);background:var(--lp-row-bg-mobile,transparent);max-width:var(--lp-row-max-w-mobile,var(--lp-safe-frame-w,100%));align-items:var(--lp-row-align-mobile,start)}[data-lp-viewport=\"mobile\"] [data-lp-row-config=\"1\"][data-lp-row-nested=\"1\"]{column-gap:min(var(--lp-row-gap-x-mobile,24px),4cqi)}[data-lp-viewport=\"mobile\"] [data-lp-col-config=\"1\"]{grid-column:var(--lp-col-span-mobile,auto);padding:var(--lp-col-pad-mobile,0px);text-align:var(--lp-col-align-mobile,inherit);order:var(--lp-col-order-mobile,0)}[data-lp-viewport=\"mobile\"] [data-lp-row-config=\"1\"][data-lp-hide-mobile=\"1\"]:not([data-lp-row-editor=\"1\"]),[data-lp-viewport=\"mobile\"] [data-lp-col-config=\"1\"][data-lp-hide-mobile=\"1\"]:not([data-lp-row-editor=\"1\"] *){display:none!important}[data-lp-viewport=\"mobile\"] [data-lp-row-editor=\"1\"][data-lp-hide-mobile=\"1\"],[data-lp-viewport=\"mobile\"] [data-lp-row-editor=\"1\"] [data-lp-col-config=\"1\"][data-lp-hide-mobile=\"1\"]{opacity:.45}@media (min-width:768px) and (max-width:1023px){[data-lp-canvas-root]:not([data-lp-viewport]) [data-lp-row-config=\"1\"]{grid-template-columns:var(--lp-row-cols-tablet);column-gap:var(--lp-row-gap-x-tablet'... 2238 more characters\n  }\n"
+        }
+      ]
+    },
+    {
+      "id": "cc132eebef0d",
+      "suite": "lp-rows-typecheck",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "TYPE01",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n\n1 !== 0\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        }
+      ]
+    },
+    {
+      "id": "cd65651864bc",
+      "suite": "lp-rows-compat-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "CMP01",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ '5c5de8a6f2d51832c756e2cdd933955020b72a6dc59a15ace67a0adfcda95add'\n- 'cec2618f2070e2fd60f8c658f227c30f4de5845eeb753f706138a38fbf225e19'\n"
+        },
+        {
+          "id": "CMP04",
+          "error": "locator.press: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('textbox', { name: 'Tìm Element', exact: true })\u001b[22m\n"
+        }
+      ]
+    },
+    {
+      "id": "d5f7bbeb8649",
+      "suite": "lp-rows-compat-ui",
+      "status": "INTERRUPTED",
+      "cleanup": "PASS",
+      "failures": []
+    },
+    {
+      "id": "d69544d880bb",
+      "suite": "lp-rows-scope",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "SCOPE01",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    baseMatches: true,\n+   changed: 28,\n+   outside: [\n+     'apps/web/src/components/layout/app-shell.tsx',\n+     'apps/web/src/components/layout/messages-header-icon.tsx',\n+     'apps/web/src/components/layout/work-notifications-header-icon.tsx',\n+     'apps/web/src/components/ui/dropdown-menu.tsx',\n+     'apps/web/src/components/ui/sheet.tsx',\n+     'apps/web/src/styles/dark-theme-utilities.css'\n+   ],\n-   changed: 22,\n-   outside: [],\n    runtime: true\n  }\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        }
+      ]
+    },
+    {
+      "id": "e60dd4795291",
+      "suite": "lp-rows-build-web",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "BUILDWEB",
+          "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n\n1 !== 0\n\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:86)\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:461\n    at async D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:288"
+        }
+      ]
+    },
+    {
+      "id": "f0b01e8b8941",
+      "suite": "lp-rows-layout-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": []
+    },
+    {
+      "id": "f2518a6e7324",
+      "suite": "lp-rows-migration",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "MIG01",
+          "error": "AssertionError [ERR_ASSERTION]: DB operation failed: PrismaClientUnknownRequestError: \nInvalid `prisma.$executeRawUnsafe()` invocation:\n\n\nResponse from the Engine was empty\n    at ei.handleRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:7458)\n    at ei.handleAndLogRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6593)\n    at ei.request (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6300)\n    at async a (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:9551)\n    at async p.$transaction.timeout (eval at <anonymous> ([stdin]:1:87016), <anonymous>:21:61)\n    at async Proxy._transactionWithCallback (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:8120)\n\n\n1 !== 0\n\n    at Object.invoke (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\db-host.cjs:9:158)\n    at call (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:6:24)\n    at Object.run (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:12:16)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:505\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:74)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:467\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:302\n    at Object.<anonymous> (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:1444)\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)"
+        }
+      ]
+    },
+    {
+      "id": "f7a47623e9fd",
+      "suite": "lp-rows-migration",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "MIG01",
+          "error": "Error: DB operation failed: al-estate-project-minimal\nSEED real-estate-project-pricing\nSEED real-estate-project-process\nSEED real-estate-project-split\nSEED real-estate-project-trust\nSEED real-estate-project-video\nSEED restaurant-promo\nSEED restaurant-promo-faq\nSEED restaurant-promo-form\nSEED restaurant-promo-gallery\nSEED restaurant-promo-minimal\nSEED restaurant-promo-pricing\nSEED restaurant-promo-process\nSEED restaurant-promo-split\nSEED restaurant-promo-trust\nSEED restaurant-promo-video\nSEED saas-trial\nSEED saas-trial-ai-modern\nSEED saas-trial-enterprise\nSEED saas-trial-faq\nSEED saas-trial-form\nSEED saas-trial-gallery\nSEED saas-trial-minimal\nSEED saas-trial-process\nSEED saas-trial-split\nSEED saas-trial-trust\nSEED seo-service\nSEED seo-service-early-audit-form\nSEED seo-service-faq-authority\nSEED seo-service-minimal-cta\nSEED seo-service-portfolio-gallery\nSEED seo-service-pricing-packages\nSEED seo-service-problem-first\nSEED seo-service-process-roadmap\nSEED seo-service-split-nav\nSEED seo-service-video-audit\nSEED spa-wellness\nSEED spa-wellness-booking-first\nSEED spa-wellness-clinic-clean\nSEED spa-wellness-dark-premium\nSEED spa-wellness-gallery-first\nSEED spa-wellness-local-business\nSEED spa-wellness-offer-conversion\nSEED spa-wellness-organic-wellness\nSEED spa-wellness-social-proof\nSEED spa-wellness-soft-minimal\nSEED webinar-register\nSEED webinar-register-faq\nSEED webinar-register-form\nSEED webinar-register-gallery\nSEED webinar-register-minimal\nSEED webinar-register-pricing\nSEED webinar-register-process\nSEED webinar-register-split\nSEED webinar-register-trust\nSEED webinar-register-video\nSEED website-build\nSEED website-build-build-steps\nSEED website-build-demo-video\nSEED website-build-early-brief\nSEED website-build-faq-quote\nSEED website-build-minimal-quote\nSEED website-build-nav-services\nSEED website-build-package-first\nSEED website-build-portfolio-trust\nSEED website-build-showcase\nPrismaClientUnknownRequestError: \nInvalid `prisma.$executeRawUnsafe()` invocation:\n\n\nResponse from the Engine was empty\n    at ei.handleRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:7458)\n    at ei.handleAndLogRequestError (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6593)\n    at ei.request (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:121:6300)\n    at async a (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:9551)\n    at async p.$transaction.timeout (eval at <anonymous> ([stdin]:1:87016), <anonymous>:21:61)\n    at async Proxy._transactionWithCallback (/app/node_modules/.pnpm/@prisma+client@6.19.3_prisma@6.19.3_typescript@5.9.3__typescript@5.9.3/node_modules/@prisma/client/runtime/library.js:130:8120)\n\n    at Object.invoke (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\db-host.cjs:9:180)\n    at call (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:6:36)\n    at Object.run (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\migration.cjs:12:16)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:505\n    at step (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:4:74)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:467\n    at AsyncLocalStorage.run (node:internal/async_local_storage/async_context_frame:63:14)\n    at D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:302\n    at Object.<anonymous> (D:\\Backup VPS\\Backup new\\aibeego\\scripts\\test-lab\\lp-canonical-rows\\worker.cjs:5:1444)\n    at Module._compile (node:internal/modules/cjs/loader:1812:14)"
+        }
+      ]
+    },
+    {
+      "id": "ff1d00bfcc46",
+      "suite": "lp-rows-native-ui",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "failures": [
+        {
+          "id": "NAT02",
+          "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    '&',\n    '&',\n    '(không',\n    '*',\n...\n    'Số',\n-   'THEO',\n-   'TIẾP',\n    'TRÌNH',\n    'Theo',\n    'Thông',\n    'Thông',\n    'Thông',\n"
+        }
+      ]
+    }
+  ],
+  "formatting": {
+    "scope": "After unused import cleanup; before/after Prettier",
+    "compiler": "5.9.3",
+    "results": [
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "equal": true,
+        "before": "e9523cc6ae79428849688fab2d69c9db4f83c012f0897c0ecddbd5d8aaa2d657",
+        "after": "e9523cc6ae79428849688fab2d69c9db4f83c012f0897c0ecddbd5d8aaa2d657"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx",
+        "equal": true,
+        "before": "92accd5eb2ad21f502420d86a9386e8ce461283691e0371836716e486ffb7128",
+        "after": "92accd5eb2ad21f502420d86a9386e8ce461283691e0371836716e486ffb7128"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+        "equal": false,
+        "before": "49a812de3a34c645555a9874bd72bb138fb6822be00ac1bad017f8c033a358e7",
+        "after": "a4e8d0f7bb8ede764d4f68649ae658bc8b836a349dc4cc65ddd434ac319a432a"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+        "equal": true,
+        "before": "6ab5866aafc9f49f63cc5b2a3a3ac1b88d7cdd26d027c850e4c8cf1f91915c77",
+        "after": "6ab5866aafc9f49f63cc5b2a3a3ac1b88d7cdd26d027c850e4c8cf1f91915c77"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-custom-row-builder.tsx",
+        "equal": true,
+        "before": "cf0e59a24daa211b5740c115c6c4057f4d91472bd1e66e3054d9bd3fd1078e39",
+        "after": "cf0e59a24daa211b5740c115c6c4057f4d91472bd1e66e3054d9bd3fd1078e39"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+        "equal": true,
+        "before": "8dd1825ed35d9671e5f7af39e64b1bb2d8216038cffa5444160693cab1cb9f27",
+        "after": "8dd1825ed35d9671e5f7af39e64b1bb2d8216038cffa5444160693cab1cb9f27"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-element-vertical-toolbar.tsx",
+        "equal": true,
+        "before": "be35d7d049d7ab4b5edc917c7945feadcea4a88e5e1212f554a08a84a048f694",
+        "after": "be35d7d049d7ab4b5edc917c7945feadcea4a88e5e1212f554a08a84a048f694"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-fixed-header.tsx",
+        "equal": true,
+        "before": "b26847ce8513c6709b1c4b289df97261695b8f8ec124ebc94342c90944021088",
+        "after": "b26847ce8513c6709b1c4b289df97261695b8f8ec124ebc94342c90944021088"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-native-slots.tsx",
+        "equal": true,
+        "before": "664b5c2b25c9de01fd2ae46e111fe0d9728eb8cfb1bc53f7e30d63f8dcaaacf4",
+        "after": "664b5c2b25c9de01fd2ae46e111fe0d9728eb8cfb1bc53f7e30d63f8dcaaacf4"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+        "equal": true,
+        "before": "95e6f384bb4be33a7ed32f8eb0c614adaffa2f1c13dfbe820d96c77c7311f8be",
+        "after": "95e6f384bb4be33a7ed32f8eb0c614adaffa2f1c13dfbe820d96c77c7311f8be"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+        "equal": true,
+        "before": "7ad8cf96217a4277934525f8ca9bb10c927e65545bd08b20868c5d652bfe18ff",
+        "after": "7ad8cf96217a4277934525f8ca9bb10c927e65545bd08b20868c5d652bfe18ff"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-section-insert-target.ts",
+        "equal": true,
+        "before": "ca062015d1cb8104325550e8ced099e6864e6c1e92024280827220f45ccc5e8c",
+        "after": "ca062015d1cb8104325550e8ced099e6864e6c1e92024280827220f45ccc5e8c"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-section-library-catalog.ts",
+        "equal": true,
+        "before": "94e0741c9e4eeb1c67ad37379a7b2cb1017f2eee008acd72df17ef53d3444e90",
+        "after": "94e0741c9e4eeb1c67ad37379a7b2cb1017f2eee008acd72df17ef53d3444e90"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-section-tree-helpers.tsx",
+        "equal": false,
+        "before": "6873e36c0c30f1c86a7e2fc27b8919b00b85afa2fff55fd3a31fffcdbfd1784a",
+        "after": "a560a22c8f0f33dd40bc68990e5ffe9948a086af87ce58408b4de7bba085f0c3"
+      },
+      {
+        "path": "packages/shared/src/index.ts",
+        "equal": true,
+        "before": "1fa1d8e94e1976a288e1a64f1e6433a9143e58fa72c8ed654b3f75ec30c6a51e",
+        "after": "1fa1d8e94e1976a288e1a64f1e6433a9143e58fa72c8ed654b3f75ec30c6a51e"
+      },
+      {
+        "path": "packages/shared/src/landing-page-blank-starter.ts",
+        "equal": true,
+        "before": "2fb5959a4b5ff118a4fd4fc8c469638b796f9414cd9706151544b329235def94",
+        "after": "2fb5959a4b5ff118a4fd4fc8c469638b796f9414cd9706151544b329235def94"
+      },
+      {
+        "path": "packages/shared/src/landing-page-canvas.ts",
+        "equal": true,
+        "before": "a2cdb36d512883f2ca99a85ffe8c61895d10331ba3980fe4b851f6cbfdcc4d50",
+        "after": "a2cdb36d512883f2ca99a85ffe8c61895d10331ba3980fe4b851f6cbfdcc4d50"
+      },
+      {
+        "path": "packages/shared/src/landing-page-element-insert.ts",
+        "equal": true,
+        "before": "a55bff08f47558262bbcb78f0b37e7584873dfa5a7298122491b63b6c0b31b0a",
+        "after": "a55bff08f47558262bbcb78f0b37e7584873dfa5a7298122491b63b6c0b31b0a"
+      },
+      {
+        "path": "packages/shared/src/landing-page-lifecycle.ts",
+        "equal": true,
+        "before": "807f858fbf57877bcbf88edd41129caf44808e6d096f964a64f4da34f09376ae",
+        "after": "807f858fbf57877bcbf88edd41129caf44808e6d096f964a64f4da34f09376ae"
+      },
+      {
+        "path": "packages/shared/src/landing-page-section-rows.ts",
+        "equal": true,
+        "before": "4f6bfb479cffefc72e25c1c76cd0444a2a43c4cfdc955d76c44b30c0feed89a1",
+        "after": "4f6bfb479cffefc72e25c1c76cd0444a2a43c4cfdc955d76c44b30c0feed89a1"
+      },
+      {
+        "path": "packages/shared/src/landing-page-template-expand.ts",
+        "equal": true,
+        "before": "e75335950de809f2f773f90ea93550130337d71d06d200deadd3e65dae36a91a",
+        "after": "e75335950de809f2f773f90ea93550130337d71d06d200deadd3e65dae36a91a"
+      },
+      {
+        "path": "packages/shared/src/landing-page-template-rows.ts",
+        "equal": false,
+        "before": "5d7328fd1a46833d68a2ed82a04dd444a914686f64e4a39a428877797aa7bacb",
+        "after": "2a50cf22bca66b84c64579bf06f0b3fe357a0fbf24ca6ad4341722e8179b8930"
+      }
+    ],
+    "astResults": [
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-custom-row-builder.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-element-vertical-toolbar.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-fixed-header.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-native-slots.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-section-insert-target.ts",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-section-library-catalog.ts",
+        "equal": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-section-tree-helpers.tsx",
+        "equal": true
+      },
+      {
+        "path": "packages/shared/src/index.ts",
+        "equal": true
+      },
+      {
+        "path": "packages/shared/src/landing-page-blank-starter.ts",
+        "equal": true
+      },
+      {
+        "path": "packages/shared/src/landing-page-canvas.ts",
+        "equal": true
+      },
+      {
+        "path": "packages/shared/src/landing-page-element-insert.ts",
+        "equal": true
+      },
+      {
+        "path": "packages/shared/src/landing-page-lifecycle.ts",
+        "equal": true
+      },
+      {
+        "path": "packages/shared/src/landing-page-section-rows.ts",
+        "equal": true
+      },
+      {
+        "path": "packages/shared/src/landing-page-template-expand.ts",
+        "equal": true
+      },
+      {
+        "path": "packages/shared/src/landing-page-template-rows.ts",
+        "equal": true
+      }
+    ],
+    "note": "Token streams differ in3 files because formatting changes punctuation/parentheses. Compare emitted JS syntax trees without positions/comments/trivia or redundant parentheses; string literals and operators retained. SourceFile.text is the original complete source and is excluded as trivia; literal/identifier text remains included."
+  },
+  "buildLogRedaction": {
+    "at": "2026-12-30T01:58:52.359Z",
+    "runId": "0bf29a0dbff9",
+    "reason": "Build assertion incorrectly compared image environment with runtime environment and logged values. Redacted local evidence; preserve failure status. Future comparison uses SHA-256 of base-image/candidate-image environments only.",
+    "changed": [
+      "tmp\\test-lab\\0bf29a0dbff9\\baseline.json",
+      "tmp\\test-lab\\0bf29a0dbff9\\build-api.out.log",
+      "tmp\\test-lab\\0bf29a0dbff9\\build-cleanup.json",
+      "tmp\\test-lab\\0bf29a0dbff9\\build-web.out.log",
+      "tmp\\test-lab\\0bf29a0dbff9\\release.log",
+      "tmp\\test-lab-lp-canonical-rows\\0bf29a0dbff9\\runner\\ai-context.json",
+      "tmp\\test-lab-lp-canonical-rows\\0bf29a0dbff9\\runner\\metadata.json",
+      "tmp\\test-lab-lp-canonical-rows\\0bf29a0dbff9.json",
+      "tmp\\lp-canonical-rows-20261229\\build-api.out.log",
+      "tmp\\lp-canonical-rows-20261229\\build-web.out.log"
+    ],
+    "replacements": 142,
+    "configurationValuesChanged": false
+  },
+  "buildLogRedactionVerification": {
+    "at": "2026-12-30T02:01:48.851Z",
+    "actual": {
+      "scannedFiles": 25,
+      "knownSecretValueMatches": 0
+    },
+    "expectedMatches": 0
+  },
+  "externalSourceDrift": {
+    "at": "2026-12-29T14:52:32.540Z",
+    "path": "apps/web/src/components/layout/topbar.tsx",
+    "initial": "fdd39d8ac5f9aa118af3dbefcf2a1221056fceb3c76d0cb96114e0efc5b19a8f",
+    "beforeFailedCleanup": "bfa2bd237395734973ee84868aaacfc6284146975a818b10953bec4783169309",
+    "observed": "faf42cf1637e61f30fbfa5f9736d5d0f0b5fd682c64ebad561ebb3bc609dc65f",
+    "failedRun": "bb7aa24d018a",
+    "action": "Read-only record; preserve file; exclude from Builder overlay; do not convert failed run into PASS"
+  },
+  "integrationBase": {
+    "candidate": {
+      "tag": "aibeego-web:credit-cost-optimization-20261229-local",
+      "id": "sha256:c243ade3f9f7a6819be4be002da0e7cd06ea1c392aed57a30f1b3d20ef9bdadc",
+      "buildId": "lpb-67d03829-46ab-4e78-a449-070d5bc2d77d",
+      "env": {
+        "NEXT_TELEMETRY_DISABLED": "1",
+        "DOCKER_BUILD": "true",
+        "NODE_ENV": "production",
+        "LP_RELEASE_BUILD": "1",
+        "NEXT_PUBLIC_APP_URL": "http://localhost:8080",
+        "NEXT_PUBLIC_API_URL": "http://localhost:8080",
+        "NEXT_PUBLIC_WS_URL": "ws://localhost:8080",
+        "NEXT_PUBLIC_GOOGLE_CLIENT_ID": "693324204101-qip6epskav8jpg382dvloccekvnae7v6.apps.googleusercontent.com",
+        "API_INTERNAL_URL": "http://api:4000"
+      },
+      "overlaidFiles": [
+        "packages/shared/src/credit-pricing.ts",
+        "apps/web/src/app/(app)/admin/credit-costs/page.tsx",
+        "apps/web/src/app/(app)/credits/page.tsx",
+        "apps/web/src/styles/dark-theme-utilities.css"
+      ],
+      "sourceHashes": {
+        "packages/shared/src/credit-pricing.ts": "5a0c657ff6f90f487a70fbbb05224677b8951f9053299a190c64980be6e6cb15",
+        "apps/web/src/app/(app)/admin/credit-costs/page.tsx": "06b99752f772e549c909e4d18bc8b85e15a492eb7539f5b8c29520e56b0e52eb",
+        "apps/web/src/app/(app)/credits/page.tsx": "2625e3cbade2596848ce2cbd39ac66c864aee4b9529a2ccddbb6364135924eee",
+        "apps/web/src/styles/dark-theme-utilities.css": "633e3247034b7748a6af2a5899f1d0f99be25e1879ea4f25a41c6a56ef31be21"
+      }
+    },
+    "sourceContext": "D:\\Backup VPS\\Backup new\\aibeego\\tmp\\credit-cost-optimization-20261229\\web-ctx",
+    "candidateFile": "D:\\Backup VPS\\Backup new\\aibeego\\tmp\\credit-cost-optimization-20261229\\web-candidate.json",
+    "acceptedLocalRun": "70a5b585aa57"
+  },
+  "limits": [
+    "Browser API/auth/autosave and form callbacks are fixtures; not a live CRM lead delivery or paid AI/Meta/OAuth end-to-end test.",
+    "400 static text/geometry comparisons cover all200 managed template snapshots at375px/1366px, with fixed clock/reduced motion and external media blocked; actual external image/font availability not asserted.",
+    "Video reference compared through sparse frames0..90seconds; no claim of continuous every-frame review.",
+    "No claim of618/688/315 test-design cases executed.",
+    "No dedicated UI assertions for Redo after every Row variant, overlay close during Element drag/Preview, physical touch devices, Firefox/Safari,250-block Canvas performance, or custom layouts across all200 templates."
+  ]
+}

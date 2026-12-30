@@ -26,8 +26,14 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
+  type ComponentProps,
 } from 'react';
 import { createPortal } from 'react-dom';
+import {
+  NativeSlotSource,
+  NativeSectionFlow,
+  nativeSlotForField,
+} from './landing-page-native-slots';
 import type { LandingPageFreeLayout, LandingPageTextBoxChrome } from '@marketingspa/shared';
 import {
   isFloatingTextLayerBlock,
@@ -772,7 +778,7 @@ export function SelectableShell({
         {...hideAttrs}
       >
         <SectionSettingsStack block={surfaceBlock} fallback={surfaceFallback}>
-          {children}
+          <NativeSectionFlow blockId={blockId}>{children}</NativeSectionFlow>
         </SectionSettingsStack>
       </div>
     );
@@ -1526,7 +1532,7 @@ function SelectableShellInteractive({
         }
       >
         <SectionSettingsStack block={surfaceBlock} fallback={surfaceFallback}>
-          {children}
+          <NativeSectionFlow blockId={blockId}>{children}</NativeSectionFlow>
         </SectionSettingsStack>
       </div>
       {canShowCenterAdd ? (
@@ -1761,7 +1767,16 @@ function isLeadFormInteractiveTarget(t: HTMLElement | null): boolean {
   );
 }
 
-export function ElementChrome({
+export function ElementChrome(props: ComponentProps<typeof ElementChromeContent>) {
+  const slot = props.field ? nativeSlotForField(props.field) : String(props.element);
+  return (
+    <NativeSlotSource blockId={props.blockId} slot={slot}>
+      <ElementChromeContent {...props} />
+    </NativeSlotSource>
+  );
+}
+
+function ElementChromeContent({
   blockId,
   element,
   handlers,
@@ -2574,7 +2589,16 @@ function HeadingBoxResizeChrome({
   );
 }
 
-export function InlineEditable({
+export function InlineEditable(props: ComponentProps<typeof InlineEditableContent>) {
+  const slot = nativeSlotForField(props.field);
+  return (
+    <NativeSlotSource blockId={props.blockId} slot={slot}>
+      <InlineEditableContent {...props} />
+    </NativeSlotSource>
+  );
+}
+
+function InlineEditableContent({
   as: Tag = 'div',
   href,
   blockId,
@@ -3553,7 +3577,16 @@ function pushMyTextColor(color: string) {
  * Item MIME never accepted by section drop; parent blockId must match.
  * Free-drag (opt-in) via pointer after select — separate from reorder MIME.
  */
-export function ItemReorderChrome({
+export function ItemReorderChrome(props: ComponentProps<typeof ItemReorderChromeContent>) {
+  const slot = 'item:' + props.itemId;
+  return (
+    <NativeSlotSource blockId={props.blockId} slot={slot}>
+      <ItemReorderChromeContent {...props} />
+    </NativeSlotSource>
+  );
+}
+
+function ItemReorderChromeContent({
   blockId,
   index,
   itemId,

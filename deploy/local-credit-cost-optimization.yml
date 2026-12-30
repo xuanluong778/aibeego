@@ -1,0 +1,6 @@
+# Local DEV (localhost:8080); scoped Credit Cost Optimization API + Web images.
+services:
+  api:
+    image: aibeego-api:credit-cost-optimization-20261229-local
+  web:
+    image: aibeego-web:credit-cost-optimization-20261229-local

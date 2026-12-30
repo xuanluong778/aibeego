@@ -1,4 +1,5 @@
 'use client';
+import { NativeSlotTarget, NativeInlineRow, usesNativeRowFlow } from './landing-page-native-slots';
 import { LandingPageFlowCopy } from './landing-page-flow-copy';
 import { readCanvasGroups } from './landing-page-canvas-groups';
 import {
@@ -20,6 +21,7 @@ import {
   readNativeColumnIndices,
   readSectionLpRows,
   resolveRowViewportLayout,
+  lpColumnFlowOrder,
   sectionSlotKey,
   type LandingPageBlock,
   type LandingPageSpec,
@@ -390,6 +392,7 @@ function ExplicitSectionRow({
       data-lp-row-nested={depth > 0 ? '1' : undefined}
       data-lp-row-depth={depth}
       data-lp-row-mode={row.mode}
+      data-lp-row-native-anchor={row.nativeAnchor?.slot}
       data-lp-row-col-style={row.colStyle && row.colStyle !== 'normal' ? row.colStyle : undefined}
       data-lp-row-width-mode={
         row.widthMode && row.widthMode !== 'container' ? row.widthMode : undefined
@@ -474,7 +477,8 @@ function ExplicitSectionRow({
         const childRows = allHostRows.filter(
           (r) => r.parentColId === col.id && !nextAncestors.has(r.id),
         );
-        const isColEmpty = colMembers.length === 0 && childRows.length === 0;
+        const isColEmpty =
+          colMembers.length === 0 && childRows.length === 0 && !col.nativeSlots?.length;
 
         const isColGlobalHidden = dCol.hidden && tCol.hidden && mCol.hidden;
         if (!canvas && isColGlobalHidden) return null;
@@ -571,23 +575,53 @@ function ExplicitSectionRow({
               </span>
             ) : null}
 
-            {colMembers.map((b) => (
-              <InsertedElement key={b.id} block={b} canvas={canvas} renderNative={renderNative} />
-            ))}
-
-            {childRows.map((childRow) => (
-              <ExplicitSectionRow
-                key={'row:' + childRow.id}
-                hostBlock={hostBlock}
-                row={childRow}
-                allHostRows={allHostRows}
-                allHostBlocks={allHostBlocks}
-                depth={depth + 1}
-                ancestorRowIds={nextAncestors}
-                canvas={canvas}
-                renderNative={renderNative}
-              />
-            ))}
+            {lpColumnFlowOrder(row, col, allHostBlocks, allHostRows).map((token) => {
+              if (token.startsWith('native:'))
+                return (
+                  <NativeSlotTarget key={token} blockId={hostBlock.id} slot={token.slice(7)} />
+                );
+              if (token.startsWith('element:')) {
+                const b = colMembers.find((b) => b.id === token.slice(8));
+                return b ? (
+                  <InsertedElement
+                    key={token}
+                    block={b}
+                    canvas={canvas}
+                    renderNative={renderNative}
+                  />
+                ) : null;
+              }
+              const childRow = childRows.find((r) => r.id === token.slice(4));
+              return childRow ? (
+                <ExplicitSectionRow
+                  key={token}
+                  hostBlock={hostBlock}
+                  row={childRow}
+                  allHostRows={allHostRows}
+                  allHostBlocks={allHostBlocks}
+                  depth={depth + 1}
+                  ancestorRowIds={nextAncestors}
+                  canvas={canvas}
+                  renderNative={renderNative}
+                />
+              ) : null;
+            })}
+            {childRows
+              .filter((r) => r.nativeAnchor)
+              .map((childRow) => (
+                <NativeInlineRow key={childRow.id} blockId={hostBlock.id} rowId={childRow.id}>
+                  <ExplicitSectionRow
+                    hostBlock={hostBlock}
+                    row={childRow}
+                    allHostRows={allHostRows}
+                    allHostBlocks={allHostBlocks}
+                    depth={depth + 1}
+                    ancestorRowIds={nextAncestors}
+                    canvas={canvas}
+                    renderNative={renderNative}
+                  />
+                </NativeInlineRow>
+              ))}
 
             {canvas && isColEmpty ? (
               <div
@@ -1235,7 +1269,11 @@ export function LandingPageSectionElements({
         const topLevelRowsByHost = new Map<string, LpRowConfig[]>();
         for (const hostBlock of spec.blocks) {
           if (hostBlock.sectionPlacement || !hostBlock.enabled || hostBlock.hidden) continue;
-          const partitioned = partitionHostRows(readSectionLpRows(hostBlock));
+          const partitioned = partitionHostRows(
+            readSectionLpRows(hostBlock).filter(
+              (r) => usesNativeRowFlow(hostBlock) || r.nativeFlow !== 'preserve',
+            ),
+          );
           nestedRowIdsByHost.set(hostBlock.id, partitioned.nestedRowIds);
           topLevelRowsByHost.set(hostBlock.id, partitioned.topLevelRows);
         }
@@ -1382,7 +1420,9 @@ export function LandingPageSectionElements({
       groups = readCanvasGroups(spec);
     const hostBlock = spec.blocks.find((b) => b.id === hostId && !b.sectionPlacement);
     const allHostRows = hostBlock ? readSectionLpRows(hostBlock) : [];
-    const { topLevelRows, nestedRowIds } = partitionHostRows(allHostRows);
+    const { topLevelRows, nestedRowIds } = partitionHostRows(
+      allHostRows.filter((r) => usesNativeRowFlow(hostBlock) || r.nativeFlow !== 'preserve'),
+    );
     const allHostBlocks = spec.blocks.filter(
       (b) => b.enabled && !b.hidden && b.sectionPlacement?.sectionId === hostId,
     );
@@ -1410,6 +1450,21 @@ export function LandingPageSectionElements({
     const renderedItems: ReactNode[] = live.map((block) => {
       if (rendered.has(block.id)) return null;
       const row = block.sectionPlacement?.row;
+      if (
+        row &&
+        !usesNativeRowFlow(hostBlock) &&
+        allHostRows.find((r) => r.id === row.id)?.nativeFlow === 'preserve'
+      ) {
+        rendered.add(block.id);
+        return (
+          <InsertedElement
+            key={block.id}
+            block={block}
+            canvas={canvas}
+            renderNative={renderNative}
+          />
+        );
+      }
       if (row) {
         const members = live.filter((b) => b.sectionPlacement?.row?.id === row.id);
         members.forEach((b) => rendered.add(b.id));

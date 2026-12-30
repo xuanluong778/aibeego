@@ -44,6 +44,10 @@ export type LpRowStyleOverride = {
 
 export type LpRowColumnConfig = {
   id: string;
+  /** Stable references to built-in content; content remains on its original block. */
+  nativeSlots?: string[];
+  /** Stable order across native content, inserted blocks and nested rows. */
+  flowOrder?: string[];
   spanDesktop: number;
   spanTablet?: number;
   spanMobile?: number;
@@ -72,6 +76,10 @@ export type LpRowColumnConfig = {
 
 export type LpRowConfig = {
   id: string;
+  /** Preserve the native renderer until a layout operation explicitly changes this row. */
+  nativeFlow?: 'preserve' | 'custom';
+  /** A nested row at a leaf inside a native card/form, rather than outside it. */
+  nativeAnchor?: { slot: string; edge: 'before' | 'after' | 'replace' };
   /** Nested rows use their parent Column's own 12-part content width. */
   parentColId?: string;
   anchor?: LandingPageSectionPlacement['anchor'];
@@ -121,6 +129,8 @@ export type LpRowPreset = {
   spans: number[];
   equalCount?: number;
   description: string;
+  colStyle?: LpRowColStyle;
+  widthMode?: LpRowWidthMode;
 };
 
 export const LP_ROW_PRESETS: ReadonlyArray<LpRowPreset> = [
@@ -227,6 +237,61 @@ export type LandingPageSectionRowOp =
 const ROW_ID = /^[\w-]{1,40}$/;
 const COL_ID = /^[\w-]{1,60}$/;
 const CSS_IDENT_TOKEN = /^[a-zA-Z_-][\w-]{0,47}$/;
+const NATIVE_SLOT =
+  /^(?:logo|menu|headline|subheadline|body|image|cta|countdown|video|form|submit|html|copyright|eyebrow|trustPoint:\d+|(?:item|plan|itemTitle|itemDesc|itemImage|itemIcon|itemQuestion|itemAnswer|itemQuote|itemAuthor|planName|planPrice|planCta):[\w:.-]{1,120})$/;
+
+export function isLpNativeSlot(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= 180 && NATIVE_SLOT.test(value);
+}
+export function isLpFlowToken(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  if (value.startsWith('native:')) return isLpNativeSlot(value.slice(7));
+  return /^(?:element|row):[\w.-]{1,120}$/.test(value);
+}
+
+export type LpRowLayoutDefinition = {
+  mode: LpRowMode;
+  spans: number[];
+  equalCount?: number;
+  colStyle?: LpRowColStyle;
+  widthMode?: LpRowWidthMode;
+};
+export function parseLpCustomSpans(input: string): {
+  ok: boolean;
+  spans: number[];
+  error?: string;
+} {
+  const s = input.trim();
+  if (!/^\d+(?:\s*[-/]\s*\d+|\s+\d+)*$/.test(s))
+    return { ok: false, spans: [], error: 'Nhập tỷ lệ như 3-6-3, 5/7 hoặc 2 5 5.' };
+  const spans = s.split(/\s*[-/]\s*|\s+/).map(Number);
+  try {
+    resolveLpRowShape({ mode: 'grid12', spans });
+    return { ok: true, spans };
+  } catch (e) {
+    return { ok: false, spans: [], error: e instanceof Error ? e.message : 'Tỷ lệ không hợp lệ.' };
+  }
+}
+function resolveLpRowShape(input: LpRowPresetId | LpRowLayoutDefinition): LpRowLayoutDefinition {
+  if (typeof input === 'string') return getLpRowPreset(input);
+  if (
+    !input ||
+    !['grid12', 'equal'].includes(input.mode) ||
+    !Array.isArray(input.spans) ||
+    input.spans.length < 1 ||
+    input.spans.length > LP_ROW_MAX_COLUMNS ||
+    input.spans.some((n) => !Number.isInteger(n) || n < 1 || n > LP_ROW_MAX_COLUMNS) ||
+    (input.mode === 'grid12' && input.spans.reduce((a, b) => a + b, 0) !== 12)
+  )
+    throw Error('Chọn 1–12 cột; mỗi tỷ lệ là số nguyên 1–12 và tổng bằng 12.');
+  return {
+    mode: input.mode,
+    spans: [...input.spans],
+    ...(input.colStyle ? { colStyle: input.colStyle } : {}),
+    ...(input.widthMode ? { widthMode: input.widthMode } : {}),
+    ...(input.mode === 'equal' ? { equalCount: input.spans.length } : {}),
+  };
+}
 
 export function sanitizeSectionRowRef(input: unknown): LandingPageSectionRowRef | undefined {
   if (!input || typeof input !== 'object') return;
@@ -392,6 +457,12 @@ export function sanitizeLpRowColumn(input: unknown): LpRowColumnConfig | undefin
   const cssId = sanitizeRowCssId(c.cssId);
   return {
     id: c.id,
+    ...(Array.isArray(c.nativeSlots)
+      ? { nativeSlots: [...new Set(c.nativeSlots.filter(isLpNativeSlot))] }
+      : {}),
+    ...(Array.isArray(c.flowOrder)
+      ? { flowOrder: [...new Set(c.flowOrder.filter(isLpFlowToken))].slice(0, 500) }
+      : {}),
     spanDesktop,
     ...(spanTablet !== undefined ? { spanTablet } : {}),
     ...(spanMobile !== undefined ? { spanMobile } : {}),
@@ -453,7 +524,8 @@ export function sanitizeLpRowConfig(input: unknown): LpRowConfig | undefined {
       ? clampFiniteInt(r.equalCount ?? columns.length, 1, LP_ROW_MAX_COLUMNS)
       : undefined;
   const anchor = sanitizeRowAnchor(r.anchor);
-  const parentColId = typeof r.parentColId === 'string' && COL_ID.test(r.parentColId) ? r.parentColId : undefined;
+  const parentColId =
+    typeof r.parentColId === 'string' && COL_ID.test(r.parentColId) ? r.parentColId : undefined;
   const edge = r.edge === 'before' || r.edge === 'after' ? r.edge : undefined;
   const columnIndex = clampFiniteInt(r.columnIndex, 0, LP_ROW_MAX_COLUMNS - 1);
   const gapX = clampFiniteInt(r.gapX, 0, 160);
@@ -483,6 +555,17 @@ export function sanitizeLpRowConfig(input: unknown): LpRowConfig | undefined {
   const cssId = sanitizeRowCssId(r.cssId);
   return {
     id: r.id,
+    ...(r.nativeFlow === 'preserve' || r.nativeFlow === 'custom'
+      ? { nativeFlow: r.nativeFlow }
+      : {}),
+    ...(r.nativeAnchor &&
+    typeof r.nativeAnchor === 'object' &&
+    isLpNativeSlot((r.nativeAnchor as Record<string, unknown>).slot) &&
+    ['before', 'after', 'replace'].includes(
+      String((r.nativeAnchor as Record<string, unknown>).edge),
+    )
+      ? { nativeAnchor: r.nativeAnchor as LpRowConfig['nativeAnchor'] }
+      : {}),
     ...(parentColId ? { parentColId } : {}),
     ...(anchor ? { anchor } : {}),
     ...(edge ? { edge } : {}),
@@ -581,6 +664,18 @@ export function validateLpRowsStrict(
       return;
     }
     const r = rawRow as Record<string, unknown>;
+    if (r.nativeFlow !== undefined && r.nativeFlow !== 'preserve' && r.nativeFlow !== 'custom')
+      errors.push(`${rowPath}.nativeFlow: chế độ nội dung có sẵn không hợp lệ.`);
+    if (r.nativeAnchor !== undefined) {
+      const a = r.nativeAnchor as Record<string, unknown> | null;
+      if (
+        !a ||
+        !isLpNativeSlot(a.slot) ||
+        !['before', 'after', 'replace'].includes(String(a.edge)) ||
+        !r.parentColId
+      )
+        errors.push(`${rowPath}.nativeAnchor: vị trí trong phần tử gốc không hợp lệ.`);
+    }
     if (typeof r.id !== 'string' || !ROW_ID.test(r.id)) {
       errors.push(`${rowPath}.id: mã hàng không hợp lệ.`);
     } else if (seenRowIds.has(r.id)) {
@@ -628,6 +723,21 @@ export function validateLpRowsStrict(
         return;
       }
       const c = rawCol as Record<string, unknown>;
+      if (
+        c.flowOrder !== undefined &&
+        (!Array.isArray(c.flowOrder) ||
+          c.flowOrder.length > 500 ||
+          c.flowOrder.some((s) => !isLpFlowToken(s)) ||
+          new Set(c.flowOrder).size !== c.flowOrder.length)
+      )
+        errors.push(`${colPath}.flowOrder: thứ tự phần tử không hợp lệ.`);
+      if (
+        c.nativeSlots !== undefined &&
+        (!Array.isArray(c.nativeSlots) ||
+          c.nativeSlots.length > 200 ||
+          c.nativeSlots.some((s) => !isLpNativeSlot(s)))
+      )
+        errors.push(`${colPath}.nativeSlots: danh sách nội dung có sẵn không hợp lệ.`);
       if (typeof c.id !== 'string' || !COL_ID.test(c.id)) {
         errors.push(`${colPath}.id: mã cột không hợp lệ.`);
       } else if (seenColIds.has(c.id)) {
@@ -655,28 +765,54 @@ export function validateLpRowsStrict(
     });
   });
 
+  const nativeOwners = new Set<string>();
+  for (const raw of input) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray((raw as Record<string, unknown>).columns))
+      continue;
+    for (const c of (raw as { columns: Array<{ nativeSlots?: unknown }> }).columns) {
+      if (!c || !Array.isArray(c.nativeSlots)) continue;
+      for (const slot of c.nativeSlots)
+        if (typeof slot === 'string') {
+          if (nativeOwners.has(slot))
+            errors.push(`${contextLabel}: nội dung có sẵn "${slot}" bị gắn nhiều cột.`);
+          nativeOwners.add(slot);
+        }
+    }
+  }
   const columnOwners = new Map<string, Record<string, unknown>>();
   for (const raw of input) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
     const row = raw as Record<string, unknown>;
-    if (Array.isArray(row.columns)) for (const col of row.columns) {
-      if (col && typeof col === 'object' && typeof col.id === 'string') columnOwners.set(col.id, row);
-    }
+    if (Array.isArray(row.columns))
+      for (const col of row.columns) {
+        if (col && typeof col === 'object' && typeof col.id === 'string')
+          columnOwners.set(col.id, row);
+      }
   }
   for (const raw of input) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
     const row = raw as Record<string, unknown>;
     if (row.parentColId === undefined) continue;
-    if (typeof row.parentColId !== 'string' || !COL_ID.test(row.parentColId) || !columnOwners.has(row.parentColId)) {
-      errors.push(`${contextLabel}: cột cha của Row "${String(row.id)}" không tồn tại hoặc không hợp lệ.`);
+    if (
+      typeof row.parentColId !== 'string' ||
+      !COL_ID.test(row.parentColId) ||
+      !columnOwners.has(row.parentColId)
+    ) {
+      errors.push(
+        `${contextLabel}: cột cha của Row "${String(row.id)}" không tồn tại hoặc không hợp lệ.`,
+      );
       continue;
     }
     const visited = new Set<unknown>([row.id]);
     let parent = columnOwners.get(row.parentColId);
     while (parent) {
-      if (visited.has(parent.id)) { errors.push(`${contextLabel}: vòng lặp Row/Cột tại "${String(row.id)}".`); break; }
+      if (visited.has(parent.id)) {
+        errors.push(`${contextLabel}: vòng lặp Row/Cột tại "${String(row.id)}".`);
+        break;
+      }
       visited.add(parent.id);
-      parent = typeof parent.parentColId === 'string' ? columnOwners.get(parent.parentColId) : undefined;
+      parent =
+        typeof parent.parentColId === 'string' ? columnOwners.get(parent.parentColId) : undefined;
     }
   }
   return { ok: errors.length === 0, errors };
@@ -754,19 +890,25 @@ export function resolveRowViewportLayout(
   row: LpRowConfig,
   viewport: LpViewportMode,
 ): ResolvedRowViewportLayout {
-  const overrides = viewport === 'mobile'
-    ? [row.responsive?.tablet, row.responsive?.mobile]
-    : viewport === 'tablet' ? [row.responsive?.tablet] : [];
-  const ov = Object.assign({}, ...overrides.map(value =>
-    Object.fromEntries(Object.entries(value || {}).filter(([, v]) => v !== undefined)),
-  )) as LpRowStyleOverride;
+  const overrides =
+    viewport === 'mobile'
+      ? [row.responsive?.tablet, row.responsive?.mobile]
+      : viewport === 'tablet'
+        ? [row.responsive?.tablet]
+        : [];
+  const ov = Object.assign(
+    {},
+    ...overrides.map((value) =>
+      Object.fromEntries(Object.entries(value || {}).filter(([, v]) => v !== undefined)),
+    ),
+  ) as LpRowStyleOverride;
   const gapX =
     ov?.gapX !== undefined ? ov.gapX : row.gapX !== undefined ? row.gapX : LP_ROW_DEFAULT_GAP_X;
   const gapY =
     ov?.gapY !== undefined ? ov.gapY : row.gapY !== undefined ? row.gapY : LP_ROW_DEFAULT_GAP_Y;
   const maxWidth = ov?.maxWidth !== undefined ? ov.maxWidth : row.maxWidth;
   const align = ov?.align !== undefined ? ov.align : row.align;
-  const padding = inheritRowPadding(row.padding, ...overrides.map(value => value?.padding));
+  const padding = inheritRowPadding(row.padding, ...overrides.map((value) => value?.padding));
   const bgType =
     ov?.bgType !== undefined ? ov.bgType : row.bgType !== undefined ? row.bgType : 'transparent';
   const bgValue =
@@ -821,14 +963,19 @@ export function resolveRowViewportLayout(
         : viewport === 'mobile'
           ? col.spanMobile !== undefined
           : false;
-    const colPadding = viewport === 'mobile'
-      ? inheritRowPadding(col.padding, col.paddingTablet, col.paddingMobile)
-      : viewport === 'tablet' ? inheritRowPadding(col.padding, col.paddingTablet) : col.padding;
+    const colPadding =
+      viewport === 'mobile'
+        ? inheritRowPadding(col.padding, col.paddingTablet, col.paddingMobile)
+        : viewport === 'tablet'
+          ? inheritRowPadding(col.padding, col.paddingTablet)
+          : col.padding;
     const colAlign =
       viewport === 'mobile'
         ? col.alignMobile !== undefined
           ? col.alignMobile
-          : col.alignTablet !== undefined ? col.alignTablet : col.align
+          : col.alignTablet !== undefined
+            ? col.alignTablet
+            : col.align
         : viewport === 'tablet'
           ? col.alignTablet !== undefined
             ? col.alignTablet
@@ -846,7 +993,9 @@ export function resolveRowViewportLayout(
       viewport === 'mobile'
         ? col.hiddenMobile !== undefined
           ? col.hiddenMobile
-          : col.hiddenTablet !== undefined ? col.hiddenTablet : col.hidden === true
+          : col.hiddenTablet !== undefined
+            ? col.hiddenTablet
+            : col.hidden === true
         : viewport === 'tablet'
           ? col.hiddenTablet !== undefined
             ? col.hiddenTablet
@@ -945,17 +1094,21 @@ export function readSectionLpRows(hostBlock?: LandingPageBlock | null): LpRowCon
 }
 
 export function getLpRowSubtree(rows: LpRowConfig[], rowId: string): LpRowConfig[] {
-  const root = rows.find(row => row.id === rowId);
+  const root = rows.find((row) => row.id === rowId);
   if (!root) return [];
-  const found = new Set([rowId]), columns = new Set(root.columns.map(col => col.id));
+  const found = new Set([rowId]),
+    columns = new Set(root.columns.map((col) => col.id));
   let changed = true;
   while (changed) {
     changed = false;
-    for (const row of rows) if (!found.has(row.id) && row.parentColId && columns.has(row.parentColId)) {
-      found.add(row.id); row.columns.forEach(col => columns.add(col.id)); changed = true;
-    }
+    for (const row of rows)
+      if (!found.has(row.id) && row.parentColId && columns.has(row.parentColId)) {
+        found.add(row.id);
+        row.columns.forEach((col) => columns.add(col.id));
+        changed = true;
+      }
   }
-  return [root, ...rows.filter(row => row.id !== rowId && found.has(row.id))];
+  return [root, ...rows.filter((row) => row.id !== rowId && found.has(row.id))];
 }
 
 /** Collect all nested rows directly or indirectly inside `colId`, preserving row order. */
@@ -978,16 +1131,17 @@ export function getLpColumnSubtreeRows(rows: LpRowConfig[], colId: string): LpRo
 
 export function isLpRowPathLocked(host: LandingPageBlock, rowId: string, colId?: string): boolean {
   if (host.locked) return true;
-  const rows = readSectionLpRows(host), seen = new Set<string>();
-  let row = rows.find(row => row.id === rowId);
-  if (colId && row?.columns.find(col => col.id === colId)?.locked) return true;
+  const rows = readSectionLpRows(host),
+    seen = new Set<string>();
+  let row = rows.find((row) => row.id === rowId);
+  if (colId && row?.columns.find((col) => col.id === colId)?.locked) return true;
   while (row) {
     if (row.locked || seen.has(row.id)) return true;
     seen.add(row.id);
     if (!row.parentColId) break;
     const parentColumnId = row.parentColId;
-    const parent = rows.find(r => r.columns.some(c => c.id === parentColumnId));
-    if (!parent || parent.columns.find(c => c.id === parentColumnId)?.locked) return true;
+    const parent = rows.find((r) => r.columns.some((c) => c.id === parentColumnId));
+    if (!parent || parent.columns.find((c) => c.id === parentColumnId)?.locked) return true;
     row = parent;
   }
   return false;
@@ -1004,7 +1158,9 @@ export function isLandingPageBlockPathLocked(spec: LandingPageSpec, blockId: str
   if (host.locked) return true;
   if (!placement.row) return false;
   const row = placement.row;
-  const colId = row.colId || readSectionLpRows(host).find((candidate) => candidate.id === row.id)?.columns[row.c]?.id;
+  const colId =
+    row.colId ||
+    readSectionLpRows(host).find((candidate) => candidate.id === row.id)?.columns[row.c]?.id;
   return isLpRowPathLocked(host, row.id, colId);
 }
 
@@ -1014,7 +1170,36 @@ export function writeSectionLpRows(
 ): LandingPageBlock {
   const style = { ...(hostBlock.style || {}) } as Record<string, unknown>;
   if (lpRows.length) {
-    style.lpRows = lpRows;
+    const previous = readSectionLpRows(hostBlock);
+    style.lpRows = structuredClone(lpRows).map((r) => {
+      const old = previous.find((p) => p.id === r.id);
+      const layout = (row: LpRowConfig) => {
+        const { locked: _locked, label: _label, ...rest } = row;
+        return {
+          ...rest,
+          columns: row.columns.map(({ locked: _colLocked, label: _colLabel, ...col }) => col),
+        };
+      };
+      return old?.nativeFlow === 'preserve' &&
+        JSON.stringify(layout(old)) !== JSON.stringify(layout(r))
+        ? { ...r, nativeFlow: 'custom' }
+        : r;
+    });
+    // A nested explicit/custom Row cannot render inside a preserved native wrapper.
+    // Activate its ancestors in the same transaction; label/lock-only edits stay passive.
+    const rows = style.lpRows as LpRowConfig[];
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const child of rows) {
+        if (!child.parentColId || child.nativeFlow === 'preserve') continue;
+        const parent = rows.find((r) => r.columns.some((c) => c.id === child.parentColId));
+        if (parent?.nativeFlow === 'preserve') {
+          parent.nativeFlow = 'custom';
+          changed = true;
+        }
+      }
+    }
   } else {
     delete style.lpRows;
   }
@@ -1030,7 +1215,7 @@ export function getLpRowPreset(presetId: LpRowPresetId): LpRowPreset {
 
 export function createLpRowConfig(
   blocks: LandingPageBlock[],
-  presetId: LpRowPresetId,
+  presetId: LpRowPresetId | LpRowLayoutDefinition,
   options?: {
     anchor?: LandingPageSectionPlacement['anchor'];
     edge?: 'before' | 'after';
@@ -1038,7 +1223,7 @@ export function createLpRowConfig(
     label?: string;
   },
 ): LpRowConfig {
-  const preset = getLpRowPreset(presetId);
+  const preset = resolveLpRowShape(presetId);
   const extraColIds = new Set<string>();
   const rowId = newLpRowId(blocks);
   const columns: LpRowColumnConfig[] = preset.spans.map((spanDesktop) => {
@@ -1054,10 +1239,65 @@ export function createLpRowConfig(
     mode: preset.mode,
     ...(preset.mode === 'equal' ? { equalCount: preset.equalCount ?? columns.length } : {}),
     columns,
+    ...(preset.colStyle ? { colStyle: preset.colStyle } : {}),
+    ...(preset.widthMode ? { widthMode: preset.widthMode } : {}),
     gapX: LP_ROW_DEFAULT_GAP_X,
     gapY: LP_ROW_DEFAULT_GAP_Y,
     ...(options?.label ? { label: options.label } : {}),
   };
+}
+
+export function createCustomLpRowConfig(
+  blocks: LandingPageBlock[],
+  spans: number[],
+  options?: { mode?: LpRowMode; label?: string },
+): LpRowConfig {
+  return createLpRowConfig(
+    blocks,
+    { mode: options?.mode || 'grid12', spans },
+    { label: options?.label },
+  );
+}
+
+export function previewCustomLpRowLayout(
+  blocks: LandingPageBlock[],
+  hostId: string,
+  rowId: string,
+  spans: number[],
+  options?: { mode?: LpRowMode },
+): LpRowReducePreview {
+  return previewReduceRowPreset(blocks, hostId, rowId, { mode: options?.mode || 'grid12', spans });
+}
+
+export function applyCustomSpansToRow(
+  blocks: LandingPageBlock[],
+  hostId: string,
+  rowId: string,
+  spans: number[],
+  options?: { mode?: LpRowMode; confirmReduce?: boolean },
+): LandingPageBlock[] {
+  const host = blocks.find((b) => b.id === hostId && !b.sectionPlacement);
+  const row = readSectionLpRows(host).find((r) => r.id === rowId);
+  if (row?.columns.some((c) => c.locked)) throw Error('Có cột đang khóa, chưa đổi bố cục.');
+  return applyRowPresetToSectionBlocks(
+    blocks,
+    hostId,
+    rowId,
+    { mode: options?.mode || 'grid12', spans },
+    options,
+  );
+}
+
+export function applyCustomLpRowLayout(
+  spec: LandingPageSpec,
+  hostId: string,
+  rowId: string,
+  spans: number[],
+  options?: { mode?: LpRowMode; confirmReduce?: boolean },
+): LandingPageSpec {
+  if ((spec.meta as { rowLayoutDisabled?: unknown } | undefined)?.rowLayoutDisabled === true)
+    throw Error('Tính năng chỉnh sửa Row/Column đang bị khóa.');
+  return { ...spec, blocks: applyCustomSpansToRow(spec.blocks, hostId, rowId, spans, options) };
 }
 
 /** Resolve which column index inside `row` owns `block`. */
@@ -1092,7 +1332,7 @@ export function getRowChildrenByColumn(
 export function appendRowToSectionBlocks(
   blocks: LandingPageBlock[],
   hostId: string,
-  presetId: LpRowPresetId,
+  presetId: LpRowPresetId | LpRowLayoutDefinition,
   options?: {
     anchor?: LandingPageSectionPlacement['anchor'];
     edge?: 'before' | 'after';
@@ -1106,9 +1346,12 @@ export function appendRowToSectionBlocks(
   const host = blocks[hostIdx]!;
   if (host.locked) throw Error('Section đang bị khóa, không thể thêm Row.');
   const existing = readSectionLpRows(host);
-  const parent = options?.parentColId ? existing.find(r => r.columns.some(c => c.id === options.parentColId)) : undefined;
+  const parent = options?.parentColId
+    ? existing.find((r) => r.columns.some((c) => c.id === options.parentColId))
+    : undefined;
   if (options?.parentColId && !parent) throw Error('Cột cha không còn tồn tại.');
-  if (parent && isLpRowPathLocked(host, parent.id, options?.parentColId)) throw Error('Cột cha hoặc hàng tổ tiên đang bị khóa.');
+  if (parent && isLpRowPathLocked(host, parent.id, options?.parentColId))
+    throw Error('Cột cha hoặc hàng tổ tiên đang bị khóa.');
   const newRow = createLpRowConfig(blocks, presetId, {
     anchor: options?.anchor || parent?.anchor,
     edge: options?.edge || parent?.edge,
@@ -1153,14 +1396,14 @@ export function previewReduceRowPreset(
   blocks: LandingPageBlock[],
   hostId: string,
   rowId: string,
-  presetId: LpRowPresetId,
+  presetId: LpRowPresetId | LpRowLayoutDefinition,
 ): LpRowReducePreview {
   const host = blocks.find((b) => b.id === hostId && !b.sectionPlacement);
   if (!host) throw Error('Section đích không còn tồn tại.');
   const rows = readSectionLpRows(host);
   const row = rows.find((r) => r.id === rowId);
   if (!row) throw Error('Row không còn tồn tại.');
-  const preset = getLpRowPreset(presetId);
+  const preset = resolveLpRowShape(presetId);
   const fromCount = row.columns.length;
   const toCount = preset.spans.length;
   const targetColIndex = toCount - 1;
@@ -1202,10 +1445,13 @@ export function previewReduceRowPreset(
     movedBlockIds.push(...blockIds);
     movedRowIds.push(...childRowIds);
   }
-  const requiresConfirm = movedBlockIds.length > 0 || movedRowIds.length > 0;
+  const movedNative = row.columns.slice(toCount).flatMap((c) => c.nativeSlots || []);
+  const requiresConfirm =
+    movedBlockIds.length > 0 || movedRowIds.length > 0 || movedNative.length > 0;
   const movedParts: string[] = [];
   if (movedBlockIds.length > 0) movedParts.push(`${movedBlockIds.length} phần tử`);
   if (movedRowIds.length > 0) movedParts.push(`${movedRowIds.length} hàng con`);
+  if (movedNative.length > 0) movedParts.push(`${movedNative.length} nội dung có sẵn`);
   const summary = requiresConfirm
     ? `Giảm từ ${fromCount} cột xuống ${toCount} cột sẽ chuyển ${movedParts.join(' và ')} ở cột ${toCount + 1}..${fromCount} vào cuối cột ${toCount}.`
     : `Giảm từ ${fromCount} cột rỗng xuống ${toCount} cột.`;
@@ -1233,7 +1479,7 @@ export function applyRowPresetToSectionBlocks(
   blocks: LandingPageBlock[],
   hostId: string,
   rowId: string,
-  presetId: LpRowPresetId,
+  presetId: LpRowPresetId | LpRowLayoutDefinition,
   options?: { confirmReduce?: boolean },
 ): LandingPageBlock[] {
   const hostIdx = blocks.findIndex((b) => b.id === hostId && !b.sectionPlacement);
@@ -1251,7 +1497,7 @@ export function applyRowPresetToSectionBlocks(
     throw Error(preview.summary);
   }
 
-  const preset = getLpRowPreset(presetId);
+  const preset = resolveLpRowShape(presetId);
   const extraColIds = new Set<string>(row.columns.map((c) => c.id));
   const nextColumns: LpRowColumnConfig[] = preset.spans.map((spanDesktop, idx) => {
     const existingCol = row.columns[idx];
@@ -1273,6 +1519,8 @@ export function applyRowPresetToSectionBlocks(
   const nextRow: LpRowConfig = {
     ...row,
     mode: preset.mode,
+    ...(preset.colStyle ? { colStyle: preset.colStyle } : {}),
+    ...(preset.widthMode ? { widthMode: preset.widthMode } : {}),
     ...(preset.mode === 'equal'
       ? { equalCount: preset.equalCount ?? nextColumns.length }
       : { equalCount: undefined }),
@@ -1282,6 +1530,20 @@ export function applyRowPresetToSectionBlocks(
 
   const targetColIdx = nextColumns.length - 1;
   const targetColId = nextColumns[targetColIdx]!.id;
+  const movedNative = row.columns.slice(nextColumns.length).flatMap((c) => c.nativeSlots || []);
+  const movedOrder = row.columns.slice(nextColumns.length).flatMap((c) => c.flowOrder || []);
+  if (movedOrder.length)
+    nextColumns[targetColIdx] = {
+      ...nextColumns[targetColIdx]!,
+      flowOrder: [...new Set([...(nextColumns[targetColIdx]!.flowOrder || []), ...movedOrder])],
+    };
+  if (movedNative.length)
+    nextColumns[targetColIdx] = {
+      ...nextColumns[targetColIdx]!,
+      nativeSlots: [
+        ...new Set([...(nextColumns[targetColIdx]!.nativeSlots || []), ...movedNative]),
+      ],
+    };
   const removedColIdSet = new Set(row.columns.slice(nextColumns.length).map((c) => c.id));
   const nextRows = rows.map((r, i) => {
     if (i === rowIdx) return nextRow;
@@ -1444,7 +1706,8 @@ export function resizeRowColumnPair(
   const leftCol = row.columns[leftIndex];
   const rightCol = row.columns[rightIndex];
   if (!leftCol || !rightCol || leftIndex === rightIndex) return blocks;
-  if (leftCol.locked || rightCol.locked) throw Error('Cột đang bị khóa, không thể thay đổi độ rộng.');
+  if (leftCol.locked || rightCol.locked)
+    throw Error('Cột đang bị khóa, không thể thay đổi độ rộng.');
 
   const getSpan = (col: LpRowColumnConfig, idx: number) =>
     viewport === 'desktop'
@@ -1599,7 +1862,14 @@ export function remapLpRowsForClone(
     return nextRow;
   });
 
-  for (const row of remapped) if (row.parentColId) row.parentColId = colIdMap.get(row.parentColId) || row.parentColId;
+  for (const row of remapped) {
+    if (row.parentColId) row.parentColId = colIdMap.get(row.parentColId) || row.parentColId;
+    for (const col of row.columns)
+      if (col.flowOrder)
+        col.flowOrder = col.flowOrder.map((t) =>
+          t.startsWith('row:') ? 'row:' + (rowIdMap.get(t.slice(4)) || t.slice(4)) : t,
+        );
+  }
 
   return { lpRows: remapped, rowIdMap, colIdMap };
 }

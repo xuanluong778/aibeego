@@ -1,0 +1,4 @@
+# Local DEV (localhost:8080); scoped Web image only, zero DB/API/env changes.
+services:
+  web:
+    image: aibeego-web:header-dropdown-zindex-20261229-local

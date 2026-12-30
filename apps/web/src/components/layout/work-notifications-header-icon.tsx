@@ -155,7 +155,12 @@ export function WorkNotificationsHeaderIcon({
           ) : null}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={8} className="w-[min(100vw-1.5rem,24rem)] p-0">
+      <PopoverContent
+        align="end"
+        sideOffset={8}
+        data-testid="header-work-notifications-popover"
+        className="z-[11000] w-[min(100vw-1.5rem,24rem)] p-0"
+      >
         <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
             <p className="truncate text-sm font-semibold">{t('layout.workNotificationsTitle')}</p>

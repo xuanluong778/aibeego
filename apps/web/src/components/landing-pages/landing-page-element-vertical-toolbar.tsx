@@ -42,7 +42,7 @@ import {
 const TOOLBAR_W = 44;
 const BTN_H = 44;
 // Clears the 8-handle resize chrome (handles straddle the edge) so the bar never steals a resize.
-const GAP = 8;
+const GAP = 22;
 const BAR_H = BTN_H * 4 + 4;
 const DRAGGING_SEL =
   '[data-lp-free-dragging="1"],[data-lp-free-resizing="1"],[data-lp-free-rotating="1"],[data-lp-group-dragging="1"]';
@@ -102,7 +102,7 @@ export type LandingPageElementVerticalToolbarProps = {
   sectionLocked?: (blockId: string) => boolean;
 };
 
-function resolveHit(
+export function resolveHit(
   from: HTMLElement | null,
 ): { anchor: HTMLElement; target: LpSelectionTarget } | null {
   if (!from?.closest) return null;

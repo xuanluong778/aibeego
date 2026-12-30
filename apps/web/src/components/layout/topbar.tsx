@@ -14,10 +14,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useCurrentUser, useLogout } from '@/hooks/use-auth';
 import { useT } from '@/i18n/i18n-provider';
+import { cn } from '@/lib/utils';
 import { MessagesHeaderIcon } from './messages-header-icon';
 import { WorkNotificationsHeaderIcon } from './work-notifications-header-icon';
 import { HeaderCreditChip } from './header-credit-chip';
 import { HeaderSubscriptionChips } from './header-subscription-chips';
+
+/** Keep header dropdowns/popovers above all builder toolbars, inspector panels, and canvas overlays. */
+export const HEADER_POPUP_Z_CLASS = 'z-[11000]';
 
 interface TopbarProps {
   onMenuClick: () => void;
@@ -32,6 +36,7 @@ export function Topbar({ onMenuClick, menuOpen, menuButtonRef }: TopbarProps) {
   const { data: user } = useCurrentUser();
   const logout = useLogout();
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+  const lpBuilderActive = Boolean(pathname && pathname.includes('/landing-pages/builder/'));
 
   const initials = user?.name
     ?.split(' ')
@@ -41,7 +46,12 @@ export function Topbar({ onMenuClick, menuOpen, menuButtonRef }: TopbarProps) {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 min-w-0 items-center gap-2 overflow-hidden border-b border-white/10 bg-[#0A3D30] px-2 text-white sm:gap-3 sm:px-4">
+    <header
+      className={cn(
+        'sticky top-0 z-[48] flex h-14 min-w-0 items-center gap-2 overflow-hidden border-b border-white/10 bg-[#0A3D30] px-2 text-white sm:gap-3 sm:px-4',
+        lpBuilderActive && 'z-[65]',
+      )}
+    >
       <Button
         variant="ghost"
         size="icon"
@@ -82,6 +92,7 @@ export function Topbar({ onMenuClick, menuOpen, menuButtonRef }: TopbarProps) {
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
+              data-testid="header-account-trigger"
               className="relative h-11 w-11 rounded-full text-white hover:bg-white/10 hover:text-white"
             >
               <Avatar className="h-9 w-9">
@@ -91,7 +102,12 @@ export function Topbar({ onMenuClick, menuOpen, menuButtonRef }: TopbarProps) {
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuContent
+            align="end"
+            sideOffset={8}
+            data-testid="header-account-dropdown"
+            className={`${HEADER_POPUP_Z_CLASS} w-56`}
+          >
             <div className="px-2 py-1.5">
               <p className="text-sm font-medium">{user?.name}</p>
               <p className="text-xs text-muted-foreground">{user?.email}</p>

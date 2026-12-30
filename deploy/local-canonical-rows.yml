@@ -1,0 +1,6 @@
+# Authorized local8080 only. Preserve environments, OAuth, DB and other services.
+services:
+  api:
+    image: aibeego-api:canonical-rows-20261229-local
+  web:
+    image: aibeego-web:canonical-rows-20261229-local

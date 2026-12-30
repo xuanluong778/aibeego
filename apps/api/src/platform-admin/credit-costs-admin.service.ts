@@ -51,11 +51,18 @@ export class CreditCostsAdminService {
               ? 'content tạo thành công'
               : row.featureCode === 'content_ai.suggest'
                 ? 'miễn phí'
-                : row.featureCode === 'video.transcribe'
-                  ? 'phút âm thanh'
-                  : row.featureCode === 'email.send'
-                    ? 'email / người nhận'
-                    : 'lượt AI cơ bản',
+                : row.featureCode === 'landing_page.generate'
+                  ? 'trang tạo thành công'
+                  : row.featureCode === 'landing_page.inline_ai' ||
+                      row.featureCode === 'email_ai.subject'
+                    ? 'lượt gợi ý AI'
+                    : row.featureCode === 'ai.vision'
+                      ? 'ảnh phân tích'
+                      : row.featureCode === 'video.transcribe'
+                        ? 'phút âm thanh'
+                        : row.featureCode === 'email.send'
+                          ? 'email / người nhận'
+                          : 'lượt AI cơ bản',
         usedCredits30d: Number(totals.get(row.featureCode)?._sum.amount || 0),
         chargedCalls30d: totals.get(row.featureCode)?._count._all || 0,
       };

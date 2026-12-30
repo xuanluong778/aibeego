@@ -1,0 +1,10 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict');
+const root=path.resolve(__dirname,'../../..'),dir=path.join(root,'tmp/lp-canonical-rows-20261229');
+const stage=process.argv[2];assert(['deploy','migration'].includes(stage));
+const gates=JSON.parse(fs.readFileSync(path.join(dir,'final-gates.json')));
+const required=['shared','directional','nested-regression','catalog','compile','typecheck','layout-ui','overlay-ui','native-ui','compat-ui','scope','migration','build-web','build-api','artifact','candidate-ui'].map(s=>'lp-rows-'+s);
+if(stage==='migration')required.push('lp-rows-deploy','lp-rows-local-artifact','lp-rows-local-ui');
+const runs=required.map(s=>{const g=gates[s];assert(g,'Missing gate '+s);const r=JSON.parse(fs.readFileSync(path.join(root,'tmp/test-lab-lp-canonical-rows',g.id+'.json')));assert(r.status==='PASS'&&r.cleanup==='PASS','Gate/cleanup not PASS '+s);return r.id;});
+const web=JSON.parse(fs.readFileSync(path.join(dir,'web-candidate.json'))),api=JSON.parse(fs.readFileSync(path.join(dir,'api-candidate.json')));
+fs.writeFileSync(path.join(dir,stage==='deploy'?'deploy-gates.json':'migration-gates.json'),JSON.stringify({at:new Date().toISOString(),webId:web.id,apiId:api.id,runs,required},null,2));
+console.log('Armed '+stage+': '+runs.length+' executed PASS + cleanup PASS gates');

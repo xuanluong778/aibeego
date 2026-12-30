@@ -15,7 +15,15 @@ import {
 } from './landing-page-no-overlap';
 import {
   LP_MAX_BLOCKS,
-  addColumnToLpRow,
+  stampCanonicalTemplateLpRows,
+  activateChangedLpPlacements,
+  getLpRowPreset,
+  insertLpElementAdjacent,
+  insertLpRowAdjacent,
+  locateLpElement,
+  markNativeSlotsRemoved,
+  type LpElementDirection,
+  type LpElementInsertTarget,
   appendRowToSectionBlocks,
   applyRowPresetToSectionBlocks,
   cloneLandingPageSpecWithNewIds,
@@ -42,6 +50,7 @@ import {
   type LandingPageSectionRowOp,
   type LpRowColumnConfig,
   type LpRowConfig,
+  type LpRowLayoutDefinition,
   type LpRowPresetId,
 } from '@marketingspa/shared';
 import {
@@ -179,6 +188,10 @@ import {
   patchResponsiveViewportDisplay,
 } from './landing-page-inspector-responsive';
 import { LandingPageElementVerticalToolbar } from './landing-page-element-vertical-toolbar';
+import {
+  LandingPageElementAddOverlay,
+  type LpDirectionalElementKind,
+} from './landing-page-element-add-overlay';
 import { LandingPageSectionLibraryModal } from './landing-page-section-library-modal';
 import { LandingPageButtonLibraryModal } from './landing-page-button-library-modal';
 import { LandingPageFormLibraryModal } from './landing-page-form-library-modal';
@@ -1069,8 +1082,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     subView: InspectorAddSubView;
   } | null>(null);
   const [inspectorNavHistory, setInspectorNavHistory] = useState<InspectorNavEntry[]>([]);
+  const directionalRowRef = useRef<{
+    target: LpElementInsertTarget;
+    direction: LpElementDirection;
+  } | null>(null);
   const handleAddPanelViewChange = useCallback(
     (next: { rootMode: InspectorAddRootMode; subView: InspectorAddSubView }) => {
+      if (next.subView !== 'row-presets') directionalRowRef.current = null;
       setAddViewState((prev) =>
         prev.rootMode === next.rootMode && prev.subView === next.subView ? prev : next,
       );
@@ -1595,7 +1613,20 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const prev = specRef.current;
     if (sectionInsertCommitRef.current)
       next = attachNewSectionElement(prev, next, sectionInsertCommitRef.current);
-    // Atomic 80-block limit (`D05`, `LPB1-S07-TC001..TC003`): reject before pushing history or dirtying draft.
+    // Existing explicit legacy Rows keep their historical command semantics.
+    // Hydration happens at load; a commit must not recreate a Row just deleted,
+    // or add a native wrapper during an unrelated subtree duplication.
+    const canonical = stampCanonicalTemplateLpRows(next);
+    next = activateChangedLpPlacements(prev, {
+      ...canonical,
+      blocks: canonical.blocks.map((block) => {
+        const old = prev.blocks.find((b) => b.id === block.id);
+        return old && !old.sectionPlacement && !readSectionLpRows(old).some((r) => r.nativeFlow)
+          ? next.blocks.find((b) => b.id === block.id) || block
+          : block;
+      }),
+    });
+    // Atomic block limit: reject before pushing history or dirtying draft.
     if (next.blocks.length > LP_MAX_BLOCKS && next.blocks.length > prev.blocks.length) {
       sectionInsertCommitRef.current = null;
       inlineHistStarted.current = false;
@@ -1682,9 +1713,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       // Loaded from DB — persist-normalized (no edge whitespace junk).
       const persisted = healTextLayerCoordinates(sanitizeLandingPagePersistSpec(data.draftSpec));
       const upgraded = specWithEditableHtmlSections(persisted);
-      const loaded = upgraded
-        ? healTextLayerCoordinates(sanitizeLandingPagePersistSpec(upgraded))
-        : persisted;
+      const loaded = stampCanonicalTemplateLpRows(
+        upgraded ? healTextLayerCoordinates(sanitizeLandingPagePersistSpec(upgraded)) : persisted,
+      );
       specRef.current = loaded;
       setSpec(loaded);
       setHtmlNode(null);
@@ -1716,9 +1747,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
             sanitizeLandingPagePersistSpec(localDraft.spec),
           );
           const restoredUpgrade = specWithEditableHtmlSections(restoredBase);
-          const restored = restoredUpgrade
-            ? healTextLayerCoordinates(sanitizeLandingPagePersistSpec(restoredUpgrade))
-            : restoredBase;
+          const restored = stampCanonicalTemplateLpRows(
+            restoredUpgrade
+              ? healTextLayerCoordinates(sanitizeLandingPagePersistSpec(restoredUpgrade))
+              : restoredBase,
+          );
           specRef.current = restored;
           setSpec(restored);
           revisionRef.current = localDraft.clientRevision;
@@ -3730,7 +3763,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const insertAt = resolveInsertIndex(blocks, effectivePos);
     const block = materializeSectionLibraryTemplate(tpl, uid);
     blocks.splice(insertAt, 0, block);
-    pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+    pushHistory(sanitizeLandingPageDraftSpec(stampCanonicalTemplateLpRows({ ...current, blocks })));
     markNewlyCreatedSection(block.id);
     setInsertTarget(null);
     selectCanvas(
@@ -3772,7 +3805,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       },
     };
     blocks.splice(insertAt, 0, block);
-    pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
+    pushHistory(sanitizeLandingPageDraftSpec(stampCanonicalTemplateLpRows({ ...current, blocks })));
     markNewlyCreatedSection(block.id);
     setInsertTarget(null);
     selectCanvas(
@@ -4816,12 +4849,18 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   function openContextualElementPicker(
     target: LpInsertTargetHint,
     subView: 'root' | 'row-presets' = 'root',
+    reveal = true,
   ) {
     setInsertTarget(target);
     setAddPanelInitial({ rootMode: 'add', subView });
     setAddViewState({ rootMode: 'add', subView });
     setAddNavCommand(null);
     setAddPanelNonce((n) => n + 1);
+    if (!reveal) {
+      setInspectorRailSurface('add-components');
+      setInspectorTab('add');
+      return;
+    }
     if (inspectorDesktop && inspectorMode === 'docked') {
       setInspectorRailSurface('add-components');
       setInspectorPanelOpen(true);
@@ -4833,10 +4872,130 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   }
   const openContextualElementPickerRef = useRef(openContextualElementPicker);
   openContextualElementPickerRef.current = openContextualElementPicker;
+  function directionalTarget(target: LpSelectionTarget): LpElementInsertTarget {
+    const block = specRef.current.blocks.find((b) => b.id === target.blockId);
+    if (block?.sectionPlacement) return { blockId: block.id };
+    const field = target.field || String(target.element);
+    return {
+      blockId: target.blockId,
+      slot: field === 'ctaLabel' ? 'cta' : field === 'submitLabel' ? 'submit' : field,
+    };
+  }
+  function openDirectionalElement(target: LpSelectionTarget, _direction: LpElementDirection) {
+    if (runtimeRowLayoutDisabled) return;
+    directionalRowRef.current = null;
+    try {
+      const location = locateLpElement(specRef.current, directionalTarget(target));
+      openContextualElementPicker(
+        { sectionId: location.host.id, rowId: location.row.id, colId: location.col.id },
+        'root',
+        inspectorDesktop,
+      );
+    } catch (err) {
+      setSaveMsg(err instanceof Error ? err.message : 'Chưa mở được danh sách phần tử.');
+    }
+  }
+  function insertDirectionalElement(
+    target: LpSelectionTarget,
+    direction: LpElementDirection,
+    kind: LpDirectionalElementKind,
+  ) {
+    if (runtimeRowLayoutDisabled) {
+      setSaveMsg('Chỉnh sửa Row/Column đang tạm khóa.');
+      return;
+    }
+    try {
+      const point = directionalTarget(target),
+        current = specRef.current,
+        location = locateLpElement(current, point);
+      if (kind === 'row') {
+        directionalRowRef.current = { target: point, direction };
+        openContextualElementPicker(
+          { sectionId: location.host.id, rowId: location.row.id, colId: location.col.id },
+          'row-presets',
+        );
+        return;
+      }
+      let block: LandingPageBlock;
+      if (kind === 'heading' || kind === 'paragraph')
+        block = {
+          ...defaultBlock('Benefits'),
+          type: 'Benefits',
+          headline: kind === 'heading' ? 'Tiêu đề mới' : '',
+          subheadline: kind === 'paragraph' ? 'Nhập nội dung của bạn tại đây.' : '',
+          items: [],
+          spacing: 'none',
+        };
+      else if (kind === 'button')
+        block = {
+          ...defaultBlock('CTA'),
+          type: 'CTA',
+          headline: '',
+          subheadline: '',
+          body: '',
+          imageUrl: null,
+          ctaLabel: 'Nhận tư vấn',
+          ctaUrl: '#lead-form',
+          spacing: 'none',
+        };
+      else if (kind === 'image')
+        block = {
+          ...defaultBlock('CTA'),
+          type: 'CTA',
+          headline: '',
+          subheadline: '',
+          body: '',
+          ctaLabel: '',
+          imageUrl: null,
+          spacing: 'none',
+          style: {
+            lpBox: 'sq-solid',
+            lpFrame: true,
+            width: '100%',
+            height: '220px',
+            background: '#e2e8f0',
+          },
+        };
+      else if (kind === 'video')
+        block = {
+          ...defaultBlock('Video'),
+          type: 'Video',
+          videoUrl: '',
+          posterUrl: null,
+          headline: 'Video',
+          spacing: 'none',
+        };
+      else
+        block = defaultBlock(
+          kind === 'form'
+            ? 'LeadForm'
+            : kind === 'countdown'
+              ? 'Countdown'
+              : kind === 'gallery'
+                ? 'Gallery'
+                : 'Benefits',
+        );
+      const next = insertLpElementAdjacent(current, point, direction, block);
+      pushHistory(sanitizeLandingPageDraftSpec(next));
+      setInsertTarget(null);
+      directionalRowRef.current = null;
+      selectCanvas(
+        {
+          blockId: block.id,
+          element:
+            block.type === 'Benefits' ? (block.headline ? 'headline' : 'subheadline') : 'section',
+        },
+        { keepAddPanel: true, skipScroll: true },
+      );
+      setSaveMsg('Đã chèn phần tử. Có thể hoàn tác bằng Ctrl+Z.');
+    } catch (err) {
+      setSaveMsg(err instanceof Error ? err.message : 'Chưa chèn được phần tử.');
+    }
+  }
 
   function appendRowToSection(
     sectionId: string,
-    presetId: LpRowPresetId,
+    presetId: LpRowPresetId | LpRowLayoutDefinition,
     afterRowId?: string,
     parentColId?: string,
   ) {
@@ -4846,6 +5005,19 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
     try {
       const current = specRef.current;
+      const pending = directionalRowRef.current;
+      if (pending) {
+        const shape = typeof presetId === 'string' ? getLpRowPreset(presetId) : presetId;
+        pushHistory(
+          sanitizeLandingPageDraftSpec(
+            insertLpRowAdjacent(current, pending.target, pending.direction, shape),
+          ),
+        );
+        directionalRowRef.current = null;
+        setInsertTarget(null);
+        setSaveMsg('Đã áp dụng Row tại phần tử đang chọn.');
+        return;
+      }
       const host = current.blocks.find((b) => b.id === sectionId && !b.sectionPlacement);
       const afterRow =
         host && afterRowId ? readSectionLpRows(host).find((r) => r.id === afterRowId) : undefined;
@@ -4871,7 +5043,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   function applyRowPreset(
     sectionId: string,
     rowId: string,
-    presetId: LpRowPresetId,
+    presetId: LpRowPresetId | LpRowLayoutDefinition,
     confirmReduce = false,
   ) {
     if (runtimeRowLayoutDisabled) {
@@ -4968,18 +5140,17 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
   }
 
-  function handleAddColumnToRow(sectionId: string, rowId: string, afterIndex?: number) {
+  function handleAddColumnToRow(sectionId: string, rowId: string, _afterIndex?: number) {
     if (runtimeRowLayoutDisabled) {
       setSaveMsg('Chế độ lưới mới đang tạm tắt.');
       return;
     }
     try {
       const current = specRef.current;
-      const { blocks, colId } = addColumnToLpRow(current.blocks, sectionId, rowId, afterIndex);
-      pushHistory(sanitizeLandingPageDraftSpec({ ...current, blocks }));
-      setRowSelection({ sectionId, rowId, colId });
+      const host = current.blocks.find((b) => b.id === sectionId);
+      if (!host || isLpRowPathLocked(host, rowId)) throw new Error('Row đang bị khóa.');
+      openContextualElementPicker({ sectionId, rowId }, 'row-presets');
       setLimitNewRowOffer(null);
-      setSaveMsg('Đã thêm cột mới');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Không thể thêm cột.';
       setSaveMsg(msg);
@@ -5074,6 +5245,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
     const subtreeRows = getLpRowSubtree(rows, rowId);
     const subtreeRowIdSet = new Set(subtreeRows.map((r) => r.id));
+    if (subtreeRows.some((r) => r.columns.some((c) => c.nativeSlots?.length))) {
+      setSaveMsg('Nội dung gốc thuộc Section. Hãy dùng Nhân bản Section để tạo bản sao độc lập.');
+      return;
+    }
     const subtreeRowById = new Map(subtreeRows.map((r) => [r.id, r]));
     const rowChildren = current.blocks.filter(
       (b) =>
@@ -5248,7 +5423,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     const removeRowIds = new Set(subtreeRows.map((r) => r.id));
     const removeColIds = new Set(subtreeRows.flatMap((r) => r.columns.map((c) => c.id)));
     const nextRows = rows.filter((r) => !removeRowIds.has(r.id));
-    const nextHost = writeSectionLpRows(host, nextRows);
+    const removedNative = subtreeRows.flatMap((r) => r.columns.flatMap((c) => c.nativeSlots || []));
+    const nextHost = writeSectionLpRows(markNativeSlotsRemoved(host, removedNative), nextRows);
     const withUpdatedHost = current.blocks.map((b, i) => (i === hostIdx ? nextHost : b));
     const orphanChildIds = withUpdatedHost
       .filter(
@@ -5313,6 +5489,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       return;
     }
     const descendantRows = getLpColumnSubtreeRows(rows, colId);
+    const removedNative = [
+      ...(row.columns[colIdx]!.nativeSlots || []),
+      ...descendantRows.flatMap((r) => r.columns.flatMap((c) => c.nativeSlots || [])),
+    ];
     const removeRowIds = new Set(descendantRows.map((r) => r.id));
     const removeColIds = new Set([
       colId,
@@ -5338,7 +5518,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       })
       .map((b) => b.id);
     const shifted = current.blocks.map((b, i) => {
-      if (i === hostIdx) return writeSectionLpRows(host, nextRows);
+      if (i === hostIdx)
+        return writeSectionLpRows(markNativeSlotsRemoved(host, removedNative), nextRows);
       const p = b.sectionPlacement;
       if (!p || p.sectionId !== sectionId || p.row?.id !== rowId) return b;
       const curIdx = resolveChildColumnIndex(b, row);
@@ -9343,6 +9524,36 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           </div>
 
           {!fullscreenPreview ? (
+            <LandingPageElementAddOverlay
+              enabled={!runtimeRowLayoutDisabled && !multiSelection}
+              canvasRootRef={canvasScrollRef}
+              isLocked={(t) => {
+                if (targetIsLocked(specRef.current, t)) return true;
+                try {
+                  const location = locateLpElement(specRef.current, directionalTarget(t));
+                  return isLpRowPathLocked(location.host, location.row.id, location.col.id);
+                } catch {
+                  return true;
+                }
+              }}
+              onSelect={(t) => {
+                const location = locateLpElement(specRef.current, directionalTarget(t));
+                selectCanvas({
+                  blockId: location.host.id,
+                  element: 'section',
+                  rowId: location.row.id,
+                  colId: location.col.id,
+                });
+              }}
+              onSettings={(t) => {
+                selectCanvas(t);
+                setInspectorRailSurface('element');
+              }}
+              onOpen={openDirectionalElement}
+              onPick={insertDirectionalElement}
+            />
+          ) : null}
+          {!fullscreenPreview ? (
             <LandingPageElementVerticalToolbar
               enabled
               canvasRootRef={canvasScrollRef}
@@ -9934,6 +10145,43 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                 )
                               }
                               onAddColumnToRow={(secId, rId) => handleAddColumnToRow(secId, rId)}
+                              onCustomRowLayout={(sectionId, layout, opts) => {
+                                if (runtimeRowLayoutDisabled) {
+                                  setSaveMsg('Chỉnh sửa Row/Column đang tạm khóa.');
+                                  return;
+                                }
+                                if (directionalRowRef.current) {
+                                  try {
+                                    const context = directionalRowRef.current;
+                                    pushHistory(
+                                      sanitizeLandingPageDraftSpec(
+                                        insertLpRowAdjacent(
+                                          specRef.current,
+                                          context.target,
+                                          context.direction,
+                                          layout,
+                                        ),
+                                      ),
+                                    );
+                                    directionalRowRef.current = null;
+                                    setSaveMsg('Đã áp dụng Row tại phần tử đang chọn.');
+                                  } catch (err) {
+                                    setSaveMsg(
+                                      err instanceof Error ? err.message : 'Chưa áp dụng được Row.',
+                                    );
+                                  }
+                                  return;
+                                }
+                                if (opts.rowId)
+                                  applyRowPreset(sectionId, opts.rowId, layout, opts.confirmReduce);
+                                else
+                                  appendRowToSection(
+                                    sectionId,
+                                    layout,
+                                    undefined,
+                                    opts.parentColId,
+                                  );
+                              }}
                               onDeleteColumn={handleDeleteColumn}
                               onPreviewApplyRowPreset={(sectionId, rowId, presetId) =>
                                 previewReduceRowPreset(

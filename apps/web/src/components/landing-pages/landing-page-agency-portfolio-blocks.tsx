@@ -1,4 +1,5 @@
 'use client';
+import { NativeSlotSource } from './landing-page-native-slots';
 import { LandingPageFixedHeader, shouldDisableFixedHeader } from './landing-page-fixed-header';
 import { LandingPagePriceComparison } from './landing-page-price-comparison';
 
@@ -84,7 +85,11 @@ export function AgencyPortfolioBlock({
     const observer = new ResizeObserver(([entry]) => {
       if (entry && entry.contentRect.width >= 1024) setMenuOpen(false);
     });
-    observer.observe(headerRef.current);
+    const measuredHeader =
+      headerRef.current
+        .closest('[data-lp-section-chrome]')
+        ?.querySelector('[data-lp-native-flow-root]') || headerRef.current;
+    observer.observe(measuredHeader);
     return () => observer.disconnect();
   }, [block.type]);
   const itemProps = (id: string) => {
@@ -206,22 +211,26 @@ export function AgencyPortfolioBlock({
     </nav>
   );
   const head = (eyebrow: string, center = false) => (
-    <div className={'section-head' + (center ? ' center' : '')}>
-      <span className="eyebrow">{block.eyebrow || eyebrow}</span>
-      {'headline' in block
-        ? text(
-            'headline',
-            block.type === 'Process' &&
-              block.headline === 'Bốn bước phối hợp.' &&
-              spec.meta?.fieldSources?.[block.id + '.headline'] !== 'user' &&
-              block.items.length !== 4
-              ? `${block.items.length} bước phối hợp.`
-              : block.headline,
-            'h2',
-          )
-        : null}
-      {'subheadline' in block && block.subheadline ? text('subheadline', block.subheadline) : null}
-    </div>
+    <NativeSlotSource blockId={block.id} slot="headline">
+      <div className={'section-head' + (center ? ' center' : '')}>
+        <span className="eyebrow">{block.eyebrow || eyebrow}</span>
+        {'headline' in block
+          ? text(
+              'headline',
+              block.type === 'Process' &&
+                block.headline === 'Bốn bước phối hợp.' &&
+                spec.meta?.fieldSources?.[block.id + '.headline'] !== 'user' &&
+                block.items.length !== 4
+                ? `${block.items.length} bước phối hợp.`
+                : block.headline,
+              'h2',
+            )
+          : null}
+        {'subheadline' in block && block.subheadline
+          ? text('subheadline', block.subheadline)
+          : null}
+      </div>
+    </NativeSlotSource>
   );
   const media = (
     src: string | undefined | null,
@@ -295,21 +304,25 @@ export function AgencyPortfolioBlock({
             style={landingPageSectionSurfaceStyle(block)}
           >
             <div className="container header-inner">
-              <div className="brand">
-                {block.imageUrl ? (
-                  media(block.imageUrl, block.headline || '', 'image', {
-                    fit: 'contain',
-                    ...block.imageStyle,
-                  })
-                ) : (
-                  <Mark />
-                )}
-                <span>
-                  {text('headline', block.headline, 'span')}
-                  <small>{text('subheadline', block.subheadline, 'span')}</small>
-                </span>
-              </div>
-              {nav()}
+              <NativeSlotSource blockId={block.id} slot="headline">
+                <div className="brand">
+                  {block.imageUrl ? (
+                    media(block.imageUrl, block.headline || '', 'image', {
+                      fit: 'contain',
+                      ...block.imageStyle,
+                    })
+                  ) : (
+                    <Mark />
+                  )}
+                  <span>
+                    {text('headline', block.headline, 'span')}
+                    <small>{text('subheadline', block.subheadline, 'span')}</small>
+                  </span>
+                </div>
+              </NativeSlotSource>
+              <NativeSlotSource blockId={block.id} slot="menu">
+                {nav()}
+              </NativeSlotSource>
               <span className="header-cta">
                 {link(
                   block.ctaLabel || '',
@@ -318,23 +331,27 @@ export function AgencyPortfolioBlock({
                   'ctaLabel',
                 )}
               </span>
-              <button
-                className="menu-toggle"
-                type="button"
-                aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
-                aria-expanded={menuOpen}
-                aria-controls={'menu-' + block.id}
-                onClick={() => setMenuOpen((v) => !v)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setMenuOpen(false);
-                }}
-              >
-                <Icon name="menu" />
-              </button>
+              <NativeSlotSource blockId={block.id} slot="menu">
+                <button
+                  className="menu-toggle"
+                  type="button"
+                  aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
+                  aria-expanded={menuOpen}
+                  aria-controls={'menu-' + block.id}
+                  onClick={() => setMenuOpen((v) => !v)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setMenuOpen(false);
+                  }}
+                >
+                  <Icon name="menu" />
+                </button>
+              </NativeSlotSource>
             </div>
-            <div id={'menu-' + block.id} hidden={!menuOpen}>
-              {menuOpen ? nav(true) : null}
-            </div>
+            <NativeSlotSource blockId={block.id} slot="menu">
+              <div id={'menu-' + block.id} hidden={!menuOpen}>
+                {menuOpen ? nav(true) : null}
+              </div>
+            </NativeSlotSource>
           </header>
         </LandingPageFixedHeader>
       );
@@ -343,46 +360,59 @@ export function AgencyPortfolioBlock({
         'hero',
         <div className="container hero-grid">
           <div className="hero-copy">
-            <span className="eyebrow">{text('body', block.body, 'span')}</span>
+            <NativeSlotSource blockId={block.id} slot="body">
+              <span className="eyebrow">{text('body', block.body, 'span')}</span>
+            </NativeSlotSource>
             {text('headline', block.headline, 'h1')}
             {text('subheadline', block.subheadline, 'p', 'hero-description')}
             <ul className="hero-points">
               {(block.trustPoints || []).map((p, i) => (
-                <li key={i}>
-                  <Icon name="check" />
-                  {text(`trustPoint:${i}`, p, 'span')}
-                </li>
+                <NativeSlotSource key={i} blockId={block.id} slot={`trustPoint:${i}`}>
+                  <li>
+                    <Icon name="check" />
+                    {text(`trustPoint:${i}`, p, 'span')}
+                  </li>
+                </NativeSlotSource>
               ))}
             </ul>
-            <div className="hero-actions">
-              {link(block.ctaLabel || '', block.ctaUrl || '#lead-form', 'btn-primary', 'ctaLabel')}
-              {targetFor('Features') ? (
-                <a
-                  className="btn btn-outline-light"
-                  href={'#' + targetFor('Features')}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (!canvas) scroll('#' + targetFor('Features'));
-                  }}
-                >
-                  Xem dịch vụ
-                </a>
-              ) : null}
-            </div>
+            <NativeSlotSource blockId={block.id} slot="cta">
+              <div className="hero-actions">
+                {link(
+                  block.ctaLabel || '',
+                  block.ctaUrl || '#lead-form',
+                  'btn-primary',
+                  'ctaLabel',
+                )}
+                {targetFor('Features') ? (
+                  <a
+                    className="btn btn-outline-light"
+                    href={'#' + targetFor('Features')}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (!canvas) scroll('#' + targetFor('Features'));
+                    }}
+                  >
+                    Xem dịch vụ
+                  </a>
+                ) : null}
+              </div>
+            </NativeSlotSource>
           </div>
-          <figure className="hero-figure">
-            {media(
-              block.imageUrl,
-              block.imageStyle?.alt || 'Ảnh minh họa hoạt động phối hợp.',
-              'image',
-              { fit: 'cover', position: '50% 48%', ...block.imageStyle },
-              {
-                className: 'photo-frame',
-                badge: <span className="image-badge">ẢNH MINH HỌA</span>,
-              },
-            )}
-            <figcaption>{block.imageStyle?.alt || 'Ảnh minh họa hoạt động phối hợp.'}</figcaption>
-          </figure>
+          <NativeSlotSource blockId={block.id} slot="image">
+            <figure className="hero-figure">
+              {media(
+                block.imageUrl,
+                block.imageStyle?.alt || 'Ảnh minh họa hoạt động phối hợp.',
+                'image',
+                { fit: 'cover', position: '50% 48%', ...block.imageStyle },
+                {
+                  className: 'photo-frame',
+                  badge: <span className="image-badge">ẢNH MINH HỌA</span>,
+                },
+              )}
+              <figcaption>{block.imageStyle?.alt || 'Ảnh minh họa hoạt động phối hợp.'}</figcaption>
+            </figure>
+          </NativeSlotSource>
         </div>,
       );
     case 'Benefits':
@@ -411,13 +441,15 @@ export function AgencyPortfolioBlock({
         cls,
         <div className="container">
           {gallery ? (
-            <div className="gallery-heading">
-              {head(eyebrow)}
-              <span className="demo-note">
-                <span />
-                {block.items.length} ví dụ minh họa
-              </span>
-            </div>
+            <NativeSlotSource blockId={block.id} slot="headline">
+              <div className="gallery-heading">
+                {head(eyebrow)}
+                <span className="demo-note">
+                  <span />
+                  {block.items.length} ví dụ minh họa
+                </span>
+              </div>
+            </NativeSlotSource>
           ) : (
             head(eyebrow)
           )}
@@ -506,26 +538,28 @@ export function AgencyPortfolioBlock({
         <div className="container">
           {head('CÁCH HỢP TÁC', true)}
           {visiblePlans.length === 0 && !canvas ? (
-            <div
-              data-lp-pricing-consult-callout="1"
-              style={{
-                maxWidth: '40rem',
-                marginInline: 'auto',
-                marginTop: '1.5rem',
-                padding: '1.75rem 1.5rem',
-                borderRadius: '1rem',
-                background: 'var(--lp-surface, #fff)',
-                border: '1px solid rgba(24, 69, 60, 0.16)',
-                textAlign: 'center',
-              }}
-            >
-              <p style={{ margin: '0 0 1.15rem', lineHeight: 1.65, opacity: 0.85 }}>
-                Bạn muốn tìm hiểu chi phí? Gửi câu hỏi về hạng mục bao gồm và điều kiện áp dụng.
-              </p>
-              <a href="#lead-form" className="btn-primary">
-                Nhận báo giá chi tiết theo nhu cầu →
-              </a>
-            </div>
+            <NativeSlotSource blockId={block.id} slot="cta">
+              <div
+                data-lp-pricing-consult-callout="1"
+                style={{
+                  maxWidth: '40rem',
+                  marginInline: 'auto',
+                  marginTop: '1.5rem',
+                  padding: '1.75rem 1.5rem',
+                  borderRadius: '1rem',
+                  background: 'var(--lp-surface, #fff)',
+                  border: '1px solid rgba(24, 69, 60, 0.16)',
+                  textAlign: 'center',
+                }}
+              >
+                <p style={{ margin: '0 0 1.15rem', lineHeight: 1.65, opacity: 0.85 }}>
+                  Bạn muốn tìm hiểu chi phí? Gửi câu hỏi về hạng mục bao gồm và điều kiện áp dụng.
+                </p>
+                <a href="#lead-form" className="btn-primary">
+                  Nhận báo giá chi tiết theo nhu cầu →
+                </a>
+              </div>
+            </NativeSlotSource>
           ) : (
             <div
               className="pricing-grid"
@@ -602,21 +636,22 @@ export function AgencyPortfolioBlock({
           <div className="faq-inner">
             {head('CÂU HỎI THƯỜNG GẶP')}
             {block.items.map((it, i) => (
-              <details
-                key={it.id}
-                open={i === 0 ? true : undefined}
-                onClick={(e) => {
-                  if (canvas) e.preventDefault();
-                }}
-              >
-                <summary>
-                  {text(`itemQuestion:${it.id}`, it.question, 'span')}
-                  <span className="faq-plus">
-                    <Icon name="plus" />
-                  </span>
-                </summary>
-                {text(`itemAnswer:${it.id}`, it.answer)}
-              </details>
+              <NativeSlotSource key={it.id} blockId={block.id} slot={'item:' + it.id}>
+                <details
+                  open={i === 0 ? true : undefined}
+                  onClick={(e) => {
+                    if (canvas) e.preventDefault();
+                  }}
+                >
+                  <summary>
+                    {text(`itemQuestion:${it.id}`, it.question, 'span')}
+                    <span className="faq-plus">
+                      <Icon name="plus" />
+                    </span>
+                  </summary>
+                  {text(`itemAnswer:${it.id}`, it.answer)}
+                </details>
+              </NativeSlotSource>
             ))}
           </div>
         </div>,
@@ -655,23 +690,27 @@ export function AgencyPortfolioBlock({
         <footer className="footer" style={landingPageSectionSurfaceStyle(block)}>
           <div className="container">
             <div className="footer-top">
-              <div className="brand">
-                <Mark />
-                {text('headline', block.headline, 'span')}
-              </div>
+              <NativeSlotSource blockId={block.id} slot="headline">
+                <div className="brand">
+                  <Mark />
+                  {text('headline', block.headline, 'span')}
+                </div>
+              </NativeSlotSource>
               {text('subheadline', block.subheadline, 'span', 'footer-demo')}
             </div>
             <div className="footer-bottom">
               {text('body', block.body, 'span')}
-              <a
-                href={block.ctaUrl || '#top'}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (!canvas) scroll(block.ctaUrl || '#top');
-                }}
-              >
-                {text('ctaLabel', block.ctaLabel, 'span')} ↑
-              </a>
+              <NativeSlotSource blockId={block.id} slot="cta">
+                <a
+                  href={block.ctaUrl || '#top'}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (!canvas) scroll(block.ctaUrl || '#top');
+                  }}
+                >
+                  {text('ctaLabel', block.ctaLabel, 'span')} ↑
+                </a>
+              </NativeSlotSource>
             </div>
           </div>
         </footer>

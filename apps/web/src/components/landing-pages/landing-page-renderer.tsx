@@ -13,6 +13,7 @@ import { readableSurfaceColors } from './landing-page-readable-colors';
 import { installLpMotion, LP_MOTION_CSS } from './landing-page-motion-runtime';
 import { LandingPageRenderOverlapGuard } from './landing-page-render-overlap-guard';
 import { projectLandingFlow } from './landing-page-no-overlap';
+import { LandingPageNativeSlotsProvider, NativeSlotSource } from './landing-page-native-slots';
 import { LandingPageSectionElements } from './landing-page-section-elements';
 import { resolveSidebarDropTarget } from './landing-page-section-insert-target';
 
@@ -603,14 +604,16 @@ function CheckItem({
     );
 
   return (
-    <li
-      className="flex items-start gap-2 text-sm md:text-base"
-      style={{ color: 'var(--lp-text)' }}
-      data-lp-trust-row={index != null ? String(index) : undefined}
-    >
-      {iconNode}
-      <div className="min-w-0 flex-1">{children ?? <span>{text}</span>}</div>
-    </li>
+    <NativeSlotSource blockId={blockId || ''} slot={`trustPoint:${index}`}>
+      <li
+        className="flex items-start gap-2 text-sm md:text-base"
+        style={{ color: 'var(--lp-text)' }}
+        data-lp-trust-row={index != null ? String(index) : undefined}
+      >
+        {iconNode}
+        <div className="min-w-0 flex-1">{children ?? <span>{text}</span>}</div>
+      </li>
+    </NativeSlotSource>
   );
 }
 
@@ -1285,62 +1288,64 @@ function SectionHead({
   const showSubheadline = showCanvasInlineField(subheadline, canvas, blockId, 'subheadline');
   if (!showHeadline && !showSubheadline && !eyebrow) return null;
   return (
-    <div
-      className={`mb-5 flex w-full max-w-full flex-col md:mb-7 ${
-        align === 'center' ? 'mx-auto items-center text-center' : 'items-start text-left'
-      }`}
-      data-lp-section-head="1"
-      data-lp-align={align}
-    >
-      {eyebrow && blockStyle?.lpAiGenerated !== '1' ? (
-        <div data-lp-section-eyebrow="1">{eyebrow}</div>
-      ) : null}
-      {showHeadline ? (
-        blockId ? (
-          <InlineEditable
-            as="h2"
-            blockId={blockId}
-            field="headline"
-            value={headline || ''}
-            handlers={canvas}
-            blockStyle={blockStyle}
-            textRole="heading"
-            className="break-words text-2xl font-extrabold tracking-tight md:text-[1.75rem]"
-            style={{ color: 'var(--lp-text-on-light, var(--lp-text))' }}
-          />
-        ) : (
-          <h2
-            className="break-words text-2xl font-extrabold tracking-tight md:text-[1.75rem]"
-            style={{ color: 'var(--lp-text-on-light, var(--lp-text))' }}
-          >
-            {headline}
-          </h2>
-        )
-      ) : null}
-      {showSubheadline ? (
-        blockId ? (
-          <InlineEditable
-            as="p"
-            blockId={blockId}
-            field="subheadline"
-            value={subheadline || ''}
-            handlers={canvas}
-            blockStyle={blockStyle}
-            multiline
-            textRole="paragraph"
-            className="mt-2.5 text-sm leading-relaxed md:text-[15px]"
-            style={{ color: 'var(--lp-muted-on-light, var(--lp-muted))' }}
-          />
-        ) : (
-          <p
-            className="mt-2.5 text-sm leading-relaxed md:text-[15px]"
-            style={{ color: 'var(--lp-muted-on-light, var(--lp-muted))' }}
-          >
-            {subheadline}
-          </p>
-        )
-      ) : null}
-    </div>
+    <NativeSlotSource blockId={blockId || ''} slot={showHeadline ? 'headline' : 'subheadline'}>
+      <div
+        className={`mb-5 flex w-full max-w-full flex-col md:mb-7 ${
+          align === 'center' ? 'mx-auto items-center text-center' : 'items-start text-left'
+        }`}
+        data-lp-section-head="1"
+        data-lp-align={align}
+      >
+        {eyebrow && blockStyle?.lpAiGenerated !== '1' ? (
+          <div data-lp-section-eyebrow="1">{eyebrow}</div>
+        ) : null}
+        {showHeadline ? (
+          blockId ? (
+            <InlineEditable
+              as="h2"
+              blockId={blockId}
+              field="headline"
+              value={headline || ''}
+              handlers={canvas}
+              blockStyle={blockStyle}
+              textRole="heading"
+              className="break-words text-2xl font-extrabold tracking-tight md:text-[1.75rem]"
+              style={{ color: 'var(--lp-text-on-light, var(--lp-text))' }}
+            />
+          ) : (
+            <h2
+              className="break-words text-2xl font-extrabold tracking-tight md:text-[1.75rem]"
+              style={{ color: 'var(--lp-text-on-light, var(--lp-text))' }}
+            >
+              {headline}
+            </h2>
+          )
+        ) : null}
+        {showSubheadline ? (
+          blockId ? (
+            <InlineEditable
+              as="p"
+              blockId={blockId}
+              field="subheadline"
+              value={subheadline || ''}
+              handlers={canvas}
+              blockStyle={blockStyle}
+              multiline
+              textRole="paragraph"
+              className="mt-2.5 text-sm leading-relaxed md:text-[15px]"
+              style={{ color: 'var(--lp-muted-on-light, var(--lp-muted))' }}
+            />
+          ) : (
+            <p
+              className="mt-2.5 text-sm leading-relaxed md:text-[15px]"
+              style={{ color: 'var(--lp-muted-on-light, var(--lp-muted))' }}
+            >
+              {subheadline}
+            </p>
+          )
+        ) : null}
+      </div>
+    </NativeSlotSource>
   );
 }
 
@@ -1534,11 +1539,21 @@ function HeroBlock({
 
   const copyCol = (
     <div data-lp-hero-copy="1">
-      {badge}
-      {renderHeadline('font-extrabold tracking-tight')}
+      <NativeSlotSource blockId={block.id} slot="headline">
+        {badge}
+        {renderHeadline('font-extrabold tracking-tight')}
+      </NativeSlotSource>
       {renderSub('mt-4 max-w-2xl leading-relaxed md:mt-5')}
-      {eventBoxes}
-      {trustList}
+      <NativeSlotSource blockId={block.id} slot="headline">
+        {eventBoxes}
+      </NativeSlotSource>
+      {fromField.length ? (
+        trustList
+      ) : (
+        <NativeSlotSource blockId={block.id} slot="headline">
+          {trustList}
+        </NativeSlotSource>
+      )}
       <div className="mt-6 flex flex-wrap gap-3 md:mt-8" data-lp-hero-cta="1">
         {cta}
       </div>
@@ -2883,12 +2898,14 @@ function BlockView({
                   style={{ color: 'var(--lp-secondary)' }}
                 />
               </div>
-              <LandingPageHeaderNavigation
-                body={block.body}
-                blocks={navigationBlocks || []}
-                editing={!!canvas}
-                headerId={block.id}
-              />
+              <NativeSlotSource blockId={block.id} slot="menu">
+                <LandingPageHeaderNavigation
+                  body={block.body}
+                  blocks={navigationBlocks || []}
+                  editing={!!canvas}
+                  headerId={block.id}
+                />
+              </NativeSlotSource>
               {block.ctaLabel && !minimal ? (
                 canvas ? (
                   <InlineEditable
@@ -3364,28 +3381,30 @@ function BlockView({
       };
       const ctaCopy = (
         <div className={ctaVariant === 'minimal' ? 'max-w-xl' : 'max-w-xl text-white'}>
-          {category === 'agency' && ctaVariant !== 'minimal' ? (
-            <div data-lp-section-eyebrow="1" className="!text-white/90 before:!bg-white/70">
-              {sectionEyebrowFor('CTA', category, block.eyebrow) || 'Tiếp theo'}
-            </div>
-          ) : null}
-          {showCanvasInlineField(block.headline, canvas, block.id, 'headline') ? (
-            <InlineEditable
-              as="h2"
-              blockId={block.id}
-              field="headline"
-              value={block.headline || ''}
-              handlers={canvas}
-              blockStyle={(block.style || {}) as Record<string, unknown>}
-              textRole="cta"
-              className={
-                ctaVariant === 'minimal'
-                  ? 'text-2xl font-extrabold leading-tight md:text-3xl'
-                  : 'text-2xl font-extrabold leading-tight md:text-3xl text-white'
-              }
-              style={ctaVariant === 'minimal' ? { color: 'var(--lp-text)' } : undefined}
-            />
-          ) : null}
+          <NativeSlotSource blockId={block.id} slot="headline">
+            {category === 'agency' && ctaVariant !== 'minimal' ? (
+              <div data-lp-section-eyebrow="1" className="!text-white/90 before:!bg-white/70">
+                {sectionEyebrowFor('CTA', category, block.eyebrow) || 'Tiếp theo'}
+              </div>
+            ) : null}
+            {showCanvasInlineField(block.headline, canvas, block.id, 'headline') ? (
+              <InlineEditable
+                as="h2"
+                blockId={block.id}
+                field="headline"
+                value={block.headline || ''}
+                handlers={canvas}
+                blockStyle={(block.style || {}) as Record<string, unknown>}
+                textRole="cta"
+                className={
+                  ctaVariant === 'minimal'
+                    ? 'text-2xl font-extrabold leading-tight md:text-3xl'
+                    : 'text-2xl font-extrabold leading-tight md:text-3xl text-white'
+                }
+                style={ctaVariant === 'minimal' ? { color: 'var(--lp-text)' } : undefined}
+              />
+            ) : null}
+          </NativeSlotSource>
           {showCanvasInlineField(block.subheadline, canvas, block.id, 'subheadline') ? (
             <InlineEditable
               as="p"
@@ -3576,14 +3595,18 @@ function BlockView({
           >
             <div>
               {block.headline ? (
-                <div className="text-sm font-bold" style={{ color: 'var(--lp-secondary)' }}>
-                  {block.headline}
-                </div>
+                <NativeSlotSource blockId={block.id} slot="headline">
+                  <div className="text-sm font-bold" style={{ color: 'var(--lp-secondary)' }}>
+                    {block.headline}
+                  </div>
+                </NativeSlotSource>
               ) : null}
               {block.body ? (
-                <p className="text-xs md:text-sm" style={{ color: 'var(--lp-muted)' }}>
-                  {block.body}
-                </p>
+                <NativeSlotSource blockId={block.id} slot="body">
+                  <p className="text-xs md:text-sm" style={{ color: 'var(--lp-muted)' }}>
+                    {block.body}
+                  </p>
+                </NativeSlotSource>
               ) : null}
             </div>
             {columns ? (
@@ -3597,13 +3620,15 @@ function BlockView({
               </>
             ) : null}
             {block.ctaLabel ? (
-              <a
-                href={block.ctaUrl || '#lead-form'}
-                className="text-sm font-semibold"
-                style={{ color: primary }}
-              >
-                {block.ctaLabel}
-              </a>
+              <NativeSlotSource blockId={block.id} slot="cta">
+                <a
+                  href={block.ctaUrl || '#lead-form'}
+                  className="text-sm font-semibold"
+                  style={{ color: primary }}
+                >
+                  {block.ctaLabel}
+                </a>
+              </NativeSlotSource>
             ) : null}
           </div>
         </footer>
@@ -3649,32 +3674,34 @@ function BlockView({
                 canvas={null}
                 blockStyle={(block.style || {}) as Record<string, unknown>}
               />
-              <div
-                data-lp-pricing-consult-callout="1"
-                className="mx-auto mt-6 flex max-w-2xl flex-col items-center gap-4 rounded-2xl border p-6 text-center shadow-sm sm:p-8"
-                style={{
-                  background: 'var(--lp-surface)',
-                  borderColor: 'color-mix(in srgb, var(--lp-primary, #18453c) 18%, transparent)',
-                }}
-              >
-                <p
-                  className="text-sm leading-relaxed sm:text-base"
-                  style={{ color: 'var(--lp-muted)' }}
-                >
-                  Bạn muốn tìm hiểu chi phí? Gửi câu hỏi về hạng mục bao gồm và điều kiện áp dụng.
-                </p>
-                <a
-                  href="#lead-form"
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 px-6 py-3 text-sm font-bold shadow-sm transition hover:brightness-105"
+              <NativeSlotSource blockId={block.id} slot="cta">
+                <div
+                  data-lp-pricing-consult-callout="1"
+                  className="mx-auto mt-6 flex max-w-2xl flex-col items-center gap-4 rounded-2xl border p-6 text-center shadow-sm sm:p-8"
                   style={{
-                    background: primary,
-                    color: 'var(--lp-on-primary, #fff)',
-                    borderRadius: 'var(--lp-button-radius, calc(var(--lp-radius) - 2px))',
+                    background: 'var(--lp-surface)',
+                    borderColor: 'color-mix(in srgb, var(--lp-primary, #18453c) 18%, transparent)',
                   }}
                 >
-                  Nhận báo giá chi tiết theo nhu cầu →
-                </a>
-              </div>
+                  <p
+                    className="text-sm leading-relaxed sm:text-base"
+                    style={{ color: 'var(--lp-muted)' }}
+                  >
+                    Bạn muốn tìm hiểu chi phí? Gửi câu hỏi về hạng mục bao gồm và điều kiện áp dụng.
+                  </p>
+                  <a
+                    href="#lead-form"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 px-6 py-3 text-sm font-bold shadow-sm transition hover:brightness-105"
+                    style={{
+                      background: primary,
+                      color: 'var(--lp-on-primary, #fff)',
+                      borderRadius: 'var(--lp-button-radius, calc(var(--lp-radius) - 2px))',
+                    }}
+                  >
+                    Nhận báo giá chi tiết theo nhu cầu →
+                  </a>
+                </div>
+              </NativeSlotSource>
             </div>
           </section>
         );
@@ -3706,138 +3733,140 @@ function BlockView({
                 canvas={canvas}
                 blockStyle={(block.style || {}) as Record<string, unknown>}
               />
-              <div className="relative overflow-x-auto" data-lp-free-surface="1">
-                <table data-lp-pricing-table="1">
-                  <thead>
-                    <tr>
-                      <th scope="col"> </th>
-                      {block.plans.map((plan, planIndex) => (
-                        <th
-                          key={plan.id}
-                          scope="col"
-                          data-lp-native-cell-parent={block.id}
-                          data-lp-native-item-cell={plan.id}
-                          data-lp-featured={plan.highlighted ? '1' : undefined}
-                        >
-                          <ItemReorderChrome
-                            blockId={block.id}
-                            index={planIndex}
-                            itemId={plan.id}
-                            handlers={canvas}
-                          >
-                            <div>
-                              <div className="font-bold">
-                                <InlineEditable
-                                  as="span"
-                                  blockId={block.id}
-                                  field={`planName:${plan.id}`}
-                                  value={plan.name}
-                                  handlers={canvas}
-                                  blockStyle={(block.style || {}) as Record<string, unknown>}
-                                  textRole="pricing"
-                                  className="font-bold"
-                                />
-                              </div>
-                              <LandingPagePriceComparison
-                                originalPrice={plan.originalPrice}
-                                price={plan.price}
-                              />
-                              <div className="mt-1 text-base font-extrabold">
-                                <InlineEditable
-                                  as="span"
-                                  blockId={block.id}
-                                  field={`planPrice:${plan.id}`}
-                                  value={plan.price}
-                                  handlers={canvas}
-                                  blockStyle={(block.style || {}) as Record<string, unknown>}
-                                  textRole="pricing"
-                                  className="font-extrabold"
-                                />
-                                {plan.period ? (
-                                  <span className="text-xs font-normal opacity-80">
-                                    {' '}
-                                    {plan.period}
-                                  </span>
-                                ) : null}
-                              </div>
-                            </div>
-                          </ItemReorderChrome>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {featureUnion.map((feature) => (
-                      <tr key={feature}>
-                        <th scope="row">{feature}</th>
-                        {block.plans.map((plan) => (
-                          <td
+              <NativeSlotSource blockId={block.id} slot="html">
+                <div className="relative overflow-x-auto" data-lp-free-surface="1">
+                  <table data-lp-pricing-table="1">
+                    <thead>
+                      <tr>
+                        <th scope="col"> </th>
+                        {block.plans.map((plan, planIndex) => (
+                          <th
                             key={plan.id}
-                            className="text-center"
+                            scope="col"
                             data-lp-native-cell-parent={block.id}
                             data-lp-native-item-cell={plan.id}
+                            data-lp-featured={plan.highlighted ? '1' : undefined}
                           >
-                            {plan.features.includes(feature) ? '✓' : '—'}
-                          </td>
+                            <ItemReorderChrome
+                              blockId={block.id}
+                              index={planIndex}
+                              itemId={plan.id}
+                              handlers={canvas}
+                            >
+                              <div>
+                                <div className="font-bold">
+                                  <InlineEditable
+                                    as="span"
+                                    blockId={block.id}
+                                    field={`planName:${plan.id}`}
+                                    value={plan.name}
+                                    handlers={canvas}
+                                    blockStyle={(block.style || {}) as Record<string, unknown>}
+                                    textRole="pricing"
+                                    className="font-bold"
+                                  />
+                                </div>
+                                <LandingPagePriceComparison
+                                  originalPrice={plan.originalPrice}
+                                  price={plan.price}
+                                />
+                                <div className="mt-1 text-base font-extrabold">
+                                  <InlineEditable
+                                    as="span"
+                                    blockId={block.id}
+                                    field={`planPrice:${plan.id}`}
+                                    value={plan.price}
+                                    handlers={canvas}
+                                    blockStyle={(block.style || {}) as Record<string, unknown>}
+                                    textRole="pricing"
+                                    className="font-extrabold"
+                                  />
+                                  {plan.period ? (
+                                    <span className="text-xs font-normal opacity-80">
+                                      {' '}
+                                      {plan.period}
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </ItemReorderChrome>
+                          </th>
                         ))}
                       </tr>
-                    ))}
-                    {block.plans.some((p) => p.ctaLabel) ? (
-                      <tr>
-                        <td> </td>
-                        {block.plans.map((plan) => (
-                          <td
-                            key={plan.id}
-                            className="text-center"
-                            data-lp-native-cell-parent={block.id}
-                            data-lp-native-item-cell={plan.id}
-                          >
-                            {plan.ctaLabel ? (
-                              canvas ? (
-                                <InlineEditable
-                                  as="span"
-                                  blockId={block.id}
-                                  field={`planCta:${plan.id}`}
-                                  value={plan.ctaLabel}
-                                  handlers={canvas}
-                                  blockStyle={(block.style || {}) as Record<string, unknown>}
-                                  textRole="button"
-                                  className="inline-block px-3 py-2 text-sm font-bold"
-                                  style={{
-                                    borderRadius: 'calc(var(--lp-radius) - 2px)',
-                                    background: primary,
-                                    color: 'var(--lp-on-primary, #fff)',
-                                  }}
-                                />
-                              ) : (
-                                <a
-                                  href={plan.ctaUrl || '#lead-form'}
-                                  className="inline-block px-3 py-2 text-sm font-bold"
-                                  style={{
-                                    borderRadius: 'calc(var(--lp-radius) - 2px)',
-                                    background: primary,
-                                    color: 'var(--lp-on-primary, #fff)',
-                                  }}
-                                >
+                    </thead>
+                    <tbody>
+                      {featureUnion.map((feature) => (
+                        <tr key={feature}>
+                          <th scope="row">{feature}</th>
+                          {block.plans.map((plan) => (
+                            <td
+                              key={plan.id}
+                              className="text-center"
+                              data-lp-native-cell-parent={block.id}
+                              data-lp-native-item-cell={plan.id}
+                            >
+                              {plan.features.includes(feature) ? '✓' : '—'}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                      {block.plans.some((p) => p.ctaLabel) ? (
+                        <tr>
+                          <td> </td>
+                          {block.plans.map((plan) => (
+                            <td
+                              key={plan.id}
+                              className="text-center"
+                              data-lp-native-cell-parent={block.id}
+                              data-lp-native-item-cell={plan.id}
+                            >
+                              {plan.ctaLabel ? (
+                                canvas ? (
                                   <InlineEditable
                                     as="span"
                                     blockId={block.id}
                                     field={`planCta:${plan.id}`}
                                     value={plan.ctaLabel}
-                                    handlers={null}
+                                    handlers={canvas}
                                     blockStyle={(block.style || {}) as Record<string, unknown>}
                                     textRole="button"
+                                    className="inline-block px-3 py-2 text-sm font-bold"
+                                    style={{
+                                      borderRadius: 'calc(var(--lp-radius) - 2px)',
+                                      background: primary,
+                                      color: 'var(--lp-on-primary, #fff)',
+                                    }}
                                   />
-                                </a>
-                              )
-                            ) : null}
-                          </td>
-                        ))}
-                      </tr>
-                    ) : null}
-                  </tbody>
-                </table>
-              </div>
+                                ) : (
+                                  <a
+                                    href={plan.ctaUrl || '#lead-form'}
+                                    className="inline-block px-3 py-2 text-sm font-bold"
+                                    style={{
+                                      borderRadius: 'calc(var(--lp-radius) - 2px)',
+                                      background: primary,
+                                      color: 'var(--lp-on-primary, #fff)',
+                                    }}
+                                  >
+                                    <InlineEditable
+                                      as="span"
+                                      blockId={block.id}
+                                      field={`planCta:${plan.id}`}
+                                      value={plan.ctaLabel}
+                                      handlers={null}
+                                      blockStyle={(block.style || {}) as Record<string, unknown>}
+                                      textRole="button"
+                                    />
+                                  </a>
+                                )
+                              ) : null}
+                            </td>
+                          ))}
+                        </tr>
+                      ) : null}
+                    </tbody>
+                  </table>
+                </div>
+              </NativeSlotSource>
             </div>
           </section>
         );
@@ -3940,13 +3969,14 @@ function BlockView({
                   );
                   if (!canvas) {
                     return (
-                      <div
-                        key={plan.id}
-                        data-lp-native-cell-parent={block.id}
-                        data-lp-native-item-cell={plan.id}
-                      >
-                        {planBody}
-                      </div>
+                      <NativeSlotSource key={plan.id} blockId={block.id} slot={'plan:' + plan.id}>
+                        <div
+                          data-lp-native-cell-parent={block.id}
+                          data-lp-native-item-cell={plan.id}
+                        >
+                          {planBody}
+                        </div>
+                      </NativeSlotSource>
                     );
                   }
                   return (
@@ -4093,13 +4123,11 @@ function BlockView({
                 );
                 if (!canvas) {
                   return (
-                    <div
-                      key={plan.id}
-                      data-lp-native-cell-parent={block.id}
-                      data-lp-native-item-cell={plan.id}
-                    >
-                      {planCard}
-                    </div>
+                    <NativeSlotSource key={plan.id} blockId={block.id} slot={'plan:' + plan.id}>
+                      <div data-lp-native-cell-parent={block.id} data-lp-native-item-cell={plan.id}>
+                        {planCard}
+                      </div>
+                    </NativeSlotSource>
                   );
                 }
                 return (
@@ -4416,49 +4444,51 @@ function BlockView({
               canvas={canvas}
               blockStyle={(block.style || {}) as Record<string, unknown>}
             />
-            <div
-              className="relative aspect-video w-full max-w-full overflow-hidden bg-black/10"
-              style={{
-                borderRadius: 'var(--lp-radius)',
-                boxShadow: 'var(--lp-shadow-lg, var(--lp-shadow))',
-              }}
-              data-lp-video-shell="1"
-            >
-              {block.videoUrl ? (
-                <iframe
-                  title={block.headline || 'Video'}
-                  src={block.videoUrl}
-                  className="h-full w-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              ) : block.posterUrl ? (
-                <div className="relative h-full w-full">
-                  <LpContentImage
-                    src={block.posterUrl}
-                    alt=""
-                    fallbackLabel="Video preview"
-                    className="h-full w-full object-cover"
+            <NativeSlotSource blockId={block.id} slot="video">
+              <div
+                className="relative aspect-video w-full max-w-full overflow-hidden bg-black/10"
+                style={{
+                  borderRadius: 'var(--lp-radius)',
+                  boxShadow: 'var(--lp-shadow-lg, var(--lp-shadow))',
+                }}
+                data-lp-video-shell="1"
+              >
+                {block.videoUrl ? (
+                  <iframe
+                    title={block.headline || 'Video'}
+                    src={block.videoUrl}
+                    className="h-full w-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/25">
-                    <span
-                      className="inline-flex h-16 w-16 items-center justify-center rounded-full text-2xl text-white shadow-lg"
-                      style={{ background: primary, color: 'var(--lp-on-primary, #fff)' }}
-                      aria-hidden
-                    >
-                      ▶
-                    </span>
+                ) : block.posterUrl ? (
+                  <div className="relative h-full w-full">
+                    <LpContentImage
+                      src={block.posterUrl}
+                      alt=""
+                      fallbackLabel="Video preview"
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                      <span
+                        className="inline-flex h-16 w-16 items-center justify-center rounded-full text-2xl text-white shadow-lg"
+                        style={{ background: primary, color: 'var(--lp-on-primary, #fff)' }}
+                        aria-hidden
+                      >
+                        ▶
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div
-                  className="flex h-full items-center justify-center text-sm"
-                  style={{ color: 'var(--lp-muted)' }}
-                >
-                  Thêm URL video trong Builder
-                </div>
-              )}
-            </div>
+                ) : (
+                  <div
+                    className="flex h-full items-center justify-center text-sm"
+                    style={{ color: 'var(--lp-muted)' }}
+                  >
+                    Thêm URL video trong Builder
+                  </div>
+                )}
+              </div>
+            </NativeSlotSource>
           </div>
         </section>
       );
@@ -5179,325 +5209,605 @@ export function LandingPageRenderer({
         contentSafeArea={Boolean(interactive || canvasHandlers)}
         viewport={viewport}
       >
-        <LandingPagePublicMetaProvider
-          meta={(renderMeta || null) as Record<string, unknown> | null}
-        >
-          <article
-            data-lp-canvas-root="1"
-            data-lp-non-overlap="1"
-            data-lp-ai-generated={spec.meta?.aiGenerationId ? '1' : undefined}
-            data-lp-imported={htmlDocument ? '1' : undefined}
-            data-lp-density={tokens.density || 'comfortable'}
-            data-lp-btn-style={tokens.buttonStyle || 'solid'}
-            data-lp-image-treatment={tokens.imageTreatment || 'photo-real'}
-            data-lp-free-reserve-h={canvasFreeReserve > 0 ? canvasFreeReserve : undefined}
-            className="relative min-h-[240px] data-[lp-canvas-preset-over=1]:ring-2 data-[lp-canvas-preset-over=1]:ring-inset data-[lp-canvas-preset-over=1]:ring-violet-400/70"
-            style={{
-              ...(htmlDocument
-                ? {
-                    background: isolatedPage?.background || 'transparent',
-                    color: 'inherit',
-                    fontFamily: 'inherit',
-                  }
-                : tokenStyle(tokens)),
-              ...(canvasFreeReserve > 0 ? { minHeight: canvasFreeReserve } : null),
-              ...(!canvasHandlers &&
-              visibleBlocks.length === 1 &&
-              readSectionLibraryContext(visibleBlocks[0]!)?.version === 2
-                ? { minHeight: 0 }
-                : null),
-            }}
-            onDragOver={(e) => {
-              if (
-                !canvasHandlers?.onInsertSidebarPreset ||
-                !isSidebarPresetDrag(e.dataTransfer.types)
-              )
-                return;
-              // Portal elements bubble through the renderer's React tree, bypassing the section shell.
-              const host =
-                (e.target as Element | null)?.closest<HTMLElement>(
-                  '[data-lp-section-chrome="1"]',
-                ) || null;
-              const payload = readSidebarDragPayload(e.dataTransfer);
-              const target = payload
-                ? resolveSidebarDropTarget(e.currentTarget, host, payload, e)
-                : null;
-              showSidebarDropTarget(target);
-              e.dataTransfer.dropEffect = target ? 'copy' : 'none';
-              if (target) e.preventDefault();
-            }}
-            onDragLeave={(e) => {
-              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
-              const hit = document.elementFromPoint(e.clientX, e.clientY);
-              if (hit && e.currentTarget.contains(hit)) return;
-              showSidebarDropTarget(null);
-            }}
-            onDrop={(e) => {
-              if (
-                !canvasHandlers?.onInsertSidebarPreset ||
-                !isSidebarPresetDrag(e.dataTransfer.types)
-              )
-                return;
-              // Portal elements bubble through the renderer's React tree, bypassing the section shell.
-              const host =
-                (e.target as Element | null)?.closest<HTMLElement>(
-                  '[data-lp-section-chrome="1"]',
-                ) || null;
-              e.preventDefault();
-              e.stopPropagation();
-              const payload = readSidebarDragPayload(e.dataTransfer);
-              const target = payload
-                ? resolveSidebarDropTarget(e.currentTarget, host, payload, e)
-                : null;
-              showSidebarDropTarget(null);
-              if (payload && target) canvasHandlers.onInsertSidebarPreset(payload, target.position);
-            }}
+        <LandingPageNativeSlotsProvider spec={spec}>
+          <LandingPagePublicMetaProvider
+            meta={(renderMeta || null) as Record<string, unknown> | null}
           >
-            {htmlDocument && !useHtmlSections ? (
-              <LandingPageHtmlDocument
-                html={htmlDocument}
-                editable={Boolean(canvas)}
-                selectedNodeId={htmlSelectedNodeId}
-                onHtmlChange={onHtmlSourceChange}
-                onSelectNode={onHtmlSelectNode}
-                onBindPatch={onHtmlBindPatch}
-                onLeadSubmit={
-                  onLeadSubmit ? (fields) => onLeadSubmit(fields, 'html-document') : undefined
+            <article
+              data-lp-canvas-root="1"
+              data-lp-non-overlap="1"
+              data-lp-ai-generated={spec.meta?.aiGenerationId ? '1' : undefined}
+              data-lp-imported={htmlDocument ? '1' : undefined}
+              data-lp-density={tokens.density || 'comfortable'}
+              data-lp-btn-style={tokens.buttonStyle || 'solid'}
+              data-lp-image-treatment={tokens.imageTreatment || 'photo-real'}
+              data-lp-free-reserve-h={canvasFreeReserve > 0 ? canvasFreeReserve : undefined}
+              className="relative min-h-[240px] data-[lp-canvas-preset-over=1]:ring-2 data-[lp-canvas-preset-over=1]:ring-inset data-[lp-canvas-preset-over=1]:ring-violet-400/70"
+              style={{
+                ...(htmlDocument
+                  ? {
+                      background: isolatedPage?.background || 'transparent',
+                      color: 'inherit',
+                      fontFamily: 'inherit',
+                    }
+                  : tokenStyle(tokens)),
+                ...(canvasFreeReserve > 0 ? { minHeight: canvasFreeReserve } : null),
+                ...(!canvasHandlers &&
+                visibleBlocks.length === 1 &&
+                readSectionLibraryContext(visibleBlocks[0]!)?.version === 2
+                  ? { minHeight: 0 }
+                  : null),
+              }}
+              onDragOver={(e) => {
+                if (
+                  !canvasHandlers?.onInsertSidebarPreset ||
+                  !isSidebarPresetDrag(e.dataTransfer.types)
+                )
+                  return;
+                // Portal elements bubble through the renderer's React tree, bypassing the section shell.
+                const host =
+                  (e.target as Element | null)?.closest<HTMLElement>(
+                    '[data-lp-section-chrome="1"]',
+                  ) || null;
+                const payload = readSidebarDragPayload(e.dataTransfer);
+                const target = payload
+                  ? resolveSidebarDropTarget(e.currentTarget, host, payload, e)
+                  : null;
+                showSidebarDropTarget(target);
+                e.dataTransfer.dropEffect = target ? 'copy' : 'none';
+                if (target) e.preventDefault();
+              }}
+              onDragLeave={(e) => {
+                if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+                const hit = document.elementFromPoint(e.clientX, e.clientY);
+                if (hit && e.currentTarget.contains(hit)) return;
+                showSidebarDropTarget(null);
+              }}
+              onDrop={(e) => {
+                if (
+                  !canvasHandlers?.onInsertSidebarPreset ||
+                  !isSidebarPresetDrag(e.dataTransfer.types)
+                )
+                  return;
+                // Portal elements bubble through the renderer's React tree, bypassing the section shell.
+                const host =
+                  (e.target as Element | null)?.closest<HTMLElement>(
+                    '[data-lp-section-chrome="1"]',
+                  ) || null;
+                e.preventDefault();
+                e.stopPropagation();
+                const payload = readSidebarDragPayload(e.dataTransfer);
+                const target = payload
+                  ? resolveSidebarDropTarget(e.currentTarget, host, payload, e)
+                  : null;
+                showSidebarDropTarget(null);
+                if (payload && target)
+                  canvasHandlers.onInsertSidebarPreset(payload, target.position);
+              }}
+            >
+              {htmlDocument && !useHtmlSections ? (
+                <LandingPageHtmlDocument
+                  html={htmlDocument}
+                  editable={Boolean(canvas)}
+                  selectedNodeId={htmlSelectedNodeId}
+                  onHtmlChange={onHtmlSourceChange}
+                  onSelectNode={onHtmlSelectNode}
+                  onBindPatch={onHtmlBindPatch}
+                  onLeadSubmit={
+                    onLeadSubmit ? (fields) => onLeadSubmit(fields, 'html-document') : undefined
+                  }
+                  onFormStart={onFormStart}
+                />
+              ) : null}
+              {(() => {
+                const registrationPairBlockIds = new Set<string>();
+                for (let i = 0; i < visibleBlocks.length; i++) {
+                  const first = visibleBlocks[i]!;
+                  const second = visibleBlocks[i + 1];
+                  if (isRegistrationPair(first, second)) {
+                    registrationPairBlockIds.add(first.id);
+                    registrationPairBlockIds.add(second!.id);
+                    i++;
+                  }
                 }
-                onFormStart={onFormStart}
-              />
-            ) : null}
-            {(() => {
-              const registrationPairBlockIds = new Set<string>();
-              for (let i = 0; i < visibleBlocks.length; i++) {
-                const first = visibleBlocks[i]!;
-                const second = visibleBlocks[i + 1];
-                if (isRegistrationPair(first, second)) {
-                  registrationPairBlockIds.add(first.id);
-                  registrationPairBlockIds.add(second!.id);
-                  i++;
-                }
-              }
-              const renderedBlocks = visibleBlocks.map((block) => {
-                if (!block.enabled) return null;
-                const inRegistrationRow = registrationPairBlockIds.has(block.id);
-                const sectionHtml = sectionById.get(block.id);
-                if (sectionHtml && isolatedPage) {
+                const renderedBlocks = visibleBlocks.map((block) => {
+                  if (!block.enabled) return null;
+                  const inRegistrationRow = registrationPairBlockIds.has(block.id);
+                  const sectionHtml = sectionById.get(block.id);
+                  if (sectionHtml && isolatedPage) {
+                    return (
+                      <div key={block.id} data-lp-block-slot={block.id}>
+                        <SelectableShell
+                          blockId={block.id}
+                          label={`Section ${block.type}`}
+                          selected={Boolean(
+                            canvasHandlers?.isSelected?.({
+                              blockId: block.id,
+                              element: 'section',
+                            }) || canvasHandlers?.isSectionPrimary?.(block.id),
+                          )}
+                          selectedElement={
+                            primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
+                          }
+                          handlers={canvasHandlers}
+                          allowReorder={false}
+                          responsiveHide={{
+                            desktop:
+                              ((block.responsiveStyle || {}) as { desktop?: { display?: string } })
+                                .desktop?.display === 'none',
+                            tablet:
+                              ((block.responsiveStyle || {}) as { tablet?: { display?: string } })
+                                .tablet?.display === 'none',
+                            mobile:
+                              ((block.responsiveStyle || {}) as { mobile?: { display?: string } })
+                                .mobile?.display === 'none',
+                          }}
+                          surfaceBlock={block}
+                        >
+                          <NativeSlotSource blockId={block.id} slot="html">
+                            <LandingPageHtmlDocument
+                              fragment={sectionHtml}
+                              sharedCss={isolatedPage.css}
+                              sharedFonts={isolatedPage.fontHrefs}
+                              sharedBackground="transparent"
+                              editable={Boolean(canvas)}
+                              selectedNodeId={htmlSelectedNodeId}
+                              activateRoot={Boolean(
+                                canvas && selectedBlockId === block.id && !htmlSelectedNodeId,
+                              )}
+                              onFragmentChange={(html) => onHtmlSectionChange?.(block.id, html)}
+                              onSelectNode={(node) => {
+                                onSelectBlock?.(block.id);
+                                onHtmlSelectNode?.(node);
+                              }}
+                              onBindPatch={onHtmlBindPatch}
+                              onLeadSubmit={
+                                onLeadSubmit
+                                  ? (fields) => onLeadSubmit(fields, block.id)
+                                  : undefined
+                              }
+                              onFormStart={onFormStart}
+                            />
+                          </NativeSlotSource>
+                        </SelectableShell>
+                      </div>
+                    );
+                  }
+                  const rs = (block.responsiveStyle || {}) as {
+                    desktop?: { display?: string };
+                    tablet?: { display?: string };
+                    mobile?: { display?: string };
+                  };
+                  const responsiveHide = {
+                    desktop: rs.desktop?.display === 'none',
+                    tablet: rs.tablet?.display === 'none',
+                    mobile: rs.mobile?.display === 'none',
+                  };
+                  const libraryContext = readSectionLibraryContext(block);
+                  if (libraryContext) {
+                    const localTokens =
+                      libraryContext.version === 2
+                        ? libraryContext.themeTokens
+                        : mergeDesignFamilyTokens(
+                            libraryContext.themeTokens,
+                            libraryContext.designFamily,
+                          );
+                    const localPrimary = localTokens.button || localTokens.primary;
+                    return (
+                      <div
+                        key={block.id}
+                        data-lp-block-slot={block.id}
+                        data-lp-section-library-scope="1"
+                      >
+                        <div
+                          data-lp-style-scope="legacy"
+                          data-lp-renderer="legacy"
+                          data-lp-layout="classic"
+                          data-lp-viewport={viewport}
+                          data-lp-mode={mode}
+                          data-lp-design-family={libraryContext.designFamily}
+                          data-lp-goal="lead"
+                          data-lp-interactive={interactive || canvasHandlers ? '1' : '0'}
+                          data-lp-canvas-ux={canvasHandlers ? '1' : '0'}
+                        >
+                          <div
+                            data-lp-library-canvas={libraryContext.version === 1 ? '1' : undefined}
+                            data-lp-library-v2={libraryContext.version === 2 ? '1' : undefined}
+                            data-lp-density={localTokens.density || 'comfortable'}
+                            data-lp-btn-style={localTokens.buttonStyle || 'solid'}
+                            data-lp-image-treatment={localTokens.imageTreatment || 'photo-real'}
+                            style={tokenStyle(localTokens)}
+                          >
+                            <SelectableShell
+                              blockId={block.id}
+                              label={`Section ${block.type}`}
+                              selected={Boolean(
+                                canvasHandlers?.isSelected?.({
+                                  blockId: block.id,
+                                  element: 'section',
+                                }) ||
+                                canvasHandlers?.isSelected?.({
+                                  blockId: block.id,
+                                  element: 'section-background',
+                                }) ||
+                                canvasHandlers?.isSectionPrimary?.(block.id),
+                              )}
+                              selectedElement={
+                                primaryTarget?.blockId === block.id
+                                  ? primaryTarget.element
+                                  : undefined
+                              }
+                              handlers={canvasHandlers}
+                              allowReorder
+                              designClassName={safeCustomClassName(
+                                (block.style as Record<string, unknown>)?.className,
+                              )}
+                              publicFreeLayout={
+                                canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
+                              }
+                              responsiveHide={responsiveHide}
+                              surfaceBlock={block}
+                              surfaceFallback={
+                                block.type === 'Hero' ? 'var(--lp-gradient)' : 'var(--lp-surface)'
+                              }
+                            >
+                              {libraryContext.version === 2 ? (
+                                <LandingPageSectionLibraryBlockV2
+                                  block={block}
+                                  context={libraryContext}
+                                  catalogPreview={
+                                    spec.meta?.rendererVersion === 'section-library-preview-v2'
+                                  }
+                                  canvas={canvasHandlers}
+                                  viewport={viewport}
+                                  renderForm={
+                                    block.type === 'LeadForm' ? (
+                                      <LeadFormCard
+                                        block={block as LandingPageLeadFormBlock}
+                                        primary={localPrimary}
+                                        canvas={canvasHandlers}
+                                        onSubmit={onLeadSubmit}
+                                        onFormStart={onFormStart}
+                                        omitHead
+                                        plain
+                                        mode={mode}
+                                      />
+                                    ) : undefined
+                                  }
+                                  renderCountdown={
+                                    block.type === 'Countdown' ? (
+                                      <LandingPageCountdownLive
+                                        block={block as LandingPageCountdownBlock}
+                                        primary={localPrimary}
+                                        blockId={block.id}
+                                        canvas={canvasHandlers}
+                                      />
+                                    ) : undefined
+                                  }
+                                />
+                              ) : block.type === 'Hero' ? (
+                                <HeroBlock
+                                  block={block as LandingPageTextBlock}
+                                  layout="classic"
+                                  primary={localPrimary}
+                                  leadForm={null}
+                                  onLeadSubmit={onLeadSubmit}
+                                  onFormStart={onFormStart}
+                                  canvas={canvasHandlers}
+                                  mode={mode}
+                                />
+                              ) : (
+                                <MemoBlockView
+                                  navigationBlocks={spec.blocks}
+                                  block={block}
+                                  primary={localPrimary}
+                                  layout="classic"
+                                  mode={mode}
+                                  onLeadSubmit={onLeadSubmit}
+                                  onFormStart={onFormStart}
+                                  skipLeadForm={false}
+                                  canvas={canvasHandlers}
+                                />
+                              )}
+                            </SelectableShell>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }
+                  const isBlankSection =
+                    (block.style as Record<string, unknown> | undefined)?.lpBlankSection === '1';
+                  if (isBlankSection) {
+                    const hasChildElements = spec.blocks.some(
+                      (child) =>
+                        child.enabled &&
+                        !child.hidden &&
+                        child.sectionPlacement?.sectionId === block.id,
+                    );
+                    const hasExplicitRows = readSectionLpRows(block).length > 0;
+                    const hasOwnContent =
+                      Boolean((block as { headline?: string }).headline?.trim()) ||
+                      Boolean((block as { subheadline?: string }).subheadline?.trim()) ||
+                      (Array.isArray((block as { items?: unknown[] }).items) &&
+                        (block as { items?: unknown[] }).items!.length > 0);
+                    const isEmptyBlank = !hasChildElements && !hasExplicitRows && !hasOwnContent;
+                    return (
+                      <div key={block.id} data-lp-block-slot={block.id}>
+                        <SelectableShell
+                          blockId={block.id}
+                          label={block.layerName?.trim() || 'Section mới'}
+                          selected={Boolean(
+                            canvasHandlers?.isSelected?.({
+                              blockId: block.id,
+                              element: 'section',
+                            }) ||
+                            canvasHandlers?.isSelected?.({
+                              blockId: block.id,
+                              element: 'section-background',
+                            }) ||
+                            canvasHandlers?.isSectionPrimary?.(block.id),
+                          )}
+                          selectedElement={
+                            primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
+                          }
+                          handlers={canvasHandlers}
+                          allowReorder
+                          designClassName={safeCustomClassName(
+                            ((block.style || {}) as Record<string, unknown>).className,
+                          )}
+                          publicFreeLayout={
+                            canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
+                          }
+                          responsiveHide={responsiveHide}
+                          surfaceBlock={block}
+                          surfaceFallback="var(--lp-surface)"
+                          inRegistrationRow={inRegistrationRow}
+                          isEmptySection={isEmptyBlank}
+                        >
+                          <section
+                            className={`${spacingClass(block.spacing)} px-4 sm:px-6`}
+                            style={{
+                              ...sectionBgStyle(block),
+                              ...(canvasHandlers && isEmptyBlank ? { minHeight: '160px' } : null),
+                            }}
+                            data-lp-blank-section="1"
+                            data-lp-blank-section-empty={isEmptyBlank ? '1' : '0'}
+                            data-lp-section-tone={sectionToneAttr(block)}
+                            data-lp-bg-motion={sectionBgMotionAttr(block)}
+                          >
+                            <div
+                              className="mx-auto max-w-6xl"
+                              data-lp-container-inner="1"
+                              data-lp-free-surface="1"
+                            >
+                              {canvasHandlers && isEmptyBlank ? (
+                                <div
+                                  data-lp-blank-section-placeholder="1"
+                                  className="flex min-h-[120px] w-full flex-col items-center justify-center px-4 py-8 text-center"
+                                >
+                                  <span
+                                    data-lp-blank-section-hint="1"
+                                    className="text-[15px] font-semibold tracking-tight text-[#0284c7] transition-opacity duration-150"
+                                  >
+                                    Add elements
+                                  </span>
+                                </div>
+                              ) : null}
+                            </div>
+                          </section>
+                        </SelectableShell>
+                      </div>
+                    );
+                  }
+                  if (
+                    blankStarter &&
+                    ['Header', 'Hero', 'LeadForm', 'Features', 'CTA', 'Footer'].includes(block.type)
+                  ) {
+                    return (
+                      <div key={block.id} data-lp-block-slot={block.id}>
+                        <SelectableShell
+                          blockId={block.id}
+                          label={`Section ${block.type}`}
+                          selected={Boolean(canvasHandlers?.isSectionPrimary?.(block.id))}
+                          selectedElement={
+                            primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
+                          }
+                          handlers={canvasHandlers}
+                          allowReorder
+                          designClassName={safeCustomClassName(
+                            (block.style as Record<string, unknown>)?.className,
+                          )}
+                          publicFreeLayout={
+                            canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
+                          }
+                          responsiveHide={responsiveHide}
+                          surfaceBlock={block}
+                          inRegistrationRow={inRegistrationRow}
+                        >
+                          <BlankStarterBlock
+                            block={block}
+                            canvas={canvasHandlers}
+                            renderForm={
+                              block.type === 'LeadForm' ? (
+                                <LeadFormCard
+                                  block={block}
+                                  primary={primary}
+                                  onSubmit={onLeadSubmit}
+                                  onFormStart={onFormStart}
+                                  canvas={canvasHandlers}
+                                  omitHead
+                                  plain
+                                  mode={mode}
+                                />
+                              ) : null
+                            }
+                          />
+                        </SelectableShell>
+                      </div>
+                    );
+                  }
+                  if (restaurantPilot || servicePilot || websitePilot) {
+                    const IndustryBlock = websitePilot
+                      ? WebsiteBriefBlock
+                      : servicePilot
+                        ? LocalServiceBlock
+                        : RestaurantMenuBlock;
+                    return (
+                      <div key={block.id} data-lp-block-slot={block.id}>
+                        <SelectableShell
+                          blockId={block.id}
+                          label={`Section ${block.type}`}
+                          selected={Boolean(canvasHandlers?.isSectionPrimary?.(block.id))}
+                          selectedElement={
+                            primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
+                          }
+                          handlers={canvasHandlers}
+                          allowReorder={block.type !== 'Hero'}
+                          designClassName={safeCustomClassName(
+                            (block.style as Record<string, unknown>)?.className,
+                          )}
+                          publicFreeLayout={
+                            canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
+                          }
+                          responsiveHide={responsiveHide}
+                          surfaceBlock={block}
+                          inRegistrationRow={inRegistrationRow}
+                        >
+                          <IndustryBlock
+                            block={block}
+                            spec={spec}
+                            canvas={canvasHandlers}
+                            renderForm={
+                              block.type === 'LeadForm' ? (
+                                <LeadFormCard
+                                  block={block}
+                                  primary={primary}
+                                  onSubmit={onLeadSubmit}
+                                  onFormStart={onFormStart}
+                                  canvas={canvasHandlers}
+                                  omitHead
+                                  standard
+                                  mode={mode}
+                                />
+                              ) : null
+                            }
+                          />
+                        </SelectableShell>
+                      </div>
+                    );
+                  }
+                  if (
+                    agencyStandard &&
+                    [
+                      'Header',
+                      'Hero',
+                      'Benefits',
+                      'Features',
+                      'Gallery',
+                      'Process',
+                      'Pricing',
+                      'FAQ',
+                      'CTA',
+                      'LeadForm',
+                      'Footer',
+                    ].includes(block.type)
+                  ) {
+                    return (
+                      <div key={block.id} data-lp-block-slot={block.id}>
+                        <SelectableShell
+                          blockId={block.id}
+                          label={`Section ${block.type}`}
+                          selected={Boolean(canvasHandlers?.isSectionPrimary?.(block.id))}
+                          selectedElement={
+                            primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
+                          }
+                          handlers={canvasHandlers}
+                          allowReorder={block.type !== 'Hero'}
+                          designClassName={safeCustomClassName(
+                            (block.style as Record<string, unknown>)?.className,
+                          )}
+                          publicFreeLayout={
+                            canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
+                          }
+                          responsiveHide={responsiveHide}
+                          surfaceBlock={block}
+                          inRegistrationRow={inRegistrationRow}
+                        >
+                          <AgencyPortfolioBlock
+                            block={block}
+                            spec={spec}
+                            canvas={canvasHandlers}
+                            renderForm={
+                              block.type === 'LeadForm' ? (
+                                <LeadFormCard
+                                  block={block}
+                                  primary={primary}
+                                  onSubmit={onLeadSubmit}
+                                  onFormStart={onFormStart}
+                                  canvas={canvasHandlers}
+                                  omitHead
+                                  standard
+                                  mode={mode}
+                                />
+                              ) : null
+                            }
+                          />
+                        </SelectableShell>
+                      </div>
+                    );
+                  }
+                  if (block.type === 'Hero') {
+                    return (
+                      <div key={block.id} data-lp-block-slot={block.id} data-lp-hero-slot-wrap="1">
+                        <SelectableShell
+                          blockId={block.id}
+                          label={`Section ${block.type}`}
+                          selected={Boolean(
+                            canvasHandlers?.isSelected?.({
+                              blockId: block.id,
+                              element: 'section',
+                            }) ||
+                            canvasHandlers?.isSelected?.({
+                              blockId: block.id,
+                              element: 'section-background',
+                            }) ||
+                            canvasHandlers?.isSectionPrimary?.(block.id),
+                          )}
+                          selectedElement={
+                            primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
+                          }
+                          handlers={canvasHandlers}
+                          allowReorder={false}
+                          designClassName={safeCustomClassName(
+                            ((block.style || {}) as Record<string, unknown>).className,
+                          )}
+                          publicFreeLayout={
+                            canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
+                          }
+                          responsiveHide={responsiveHide}
+                          surfaceBlock={block}
+                          surfaceFallback="var(--lp-gradient)"
+                        >
+                          <HeroBlock
+                            block={block as LandingPageTextBlock}
+                            layout={layout}
+                            category={category}
+                            primary={primary}
+                            leadForm={embedForm ? leadForm : null}
+                            onLeadSubmit={onLeadSubmit}
+                            onFormStart={onFormStart}
+                            canvas={canvasHandlers}
+                            mode={mode}
+                          />
+                        </SelectableShell>
+                      </div>
+                    );
+                  }
                   return (
                     <div key={block.id} data-lp-block-slot={block.id}>
                       <SelectableShell
                         blockId={block.id}
                         label={`Section ${block.type}`}
-                        selected={Boolean(
-                          canvasHandlers?.isSelected?.({ blockId: block.id, element: 'section' }) ||
-                          canvasHandlers?.isSectionPrimary?.(block.id),
-                        )}
-                        selectedElement={
-                          primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
-                        }
-                        handlers={canvasHandlers}
-                        allowReorder={false}
-                        responsiveHide={{
-                          desktop:
-                            ((block.responsiveStyle || {}) as { desktop?: { display?: string } })
-                              .desktop?.display === 'none',
-                          tablet:
-                            ((block.responsiveStyle || {}) as { tablet?: { display?: string } })
-                              .tablet?.display === 'none',
-                          mobile:
-                            ((block.responsiveStyle || {}) as { mobile?: { display?: string } })
-                              .mobile?.display === 'none',
-                        }}
-                        surfaceBlock={block}
-                      >
-                        <LandingPageHtmlDocument
-                          fragment={sectionHtml}
-                          sharedCss={isolatedPage.css}
-                          sharedFonts={isolatedPage.fontHrefs}
-                          sharedBackground="transparent"
-                          editable={Boolean(canvas)}
-                          selectedNodeId={htmlSelectedNodeId}
-                          activateRoot={Boolean(
-                            canvas && selectedBlockId === block.id && !htmlSelectedNodeId,
-                          )}
-                          onFragmentChange={(html) => onHtmlSectionChange?.(block.id, html)}
-                          onSelectNode={(node) => {
-                            onSelectBlock?.(block.id);
-                            onHtmlSelectNode?.(node);
-                          }}
-                          onBindPatch={onHtmlBindPatch}
-                          onLeadSubmit={
-                            onLeadSubmit ? (fields) => onLeadSubmit(fields, block.id) : undefined
-                          }
-                          onFormStart={onFormStart}
-                        />
-                      </SelectableShell>
-                    </div>
-                  );
-                }
-                const rs = (block.responsiveStyle || {}) as {
-                  desktop?: { display?: string };
-                  tablet?: { display?: string };
-                  mobile?: { display?: string };
-                };
-                const responsiveHide = {
-                  desktop: rs.desktop?.display === 'none',
-                  tablet: rs.tablet?.display === 'none',
-                  mobile: rs.mobile?.display === 'none',
-                };
-                const libraryContext = readSectionLibraryContext(block);
-                if (libraryContext) {
-                  const localTokens =
-                    libraryContext.version === 2
-                      ? libraryContext.themeTokens
-                      : mergeDesignFamilyTokens(
-                          libraryContext.themeTokens,
-                          libraryContext.designFamily,
-                        );
-                  const localPrimary = localTokens.button || localTokens.primary;
-                  return (
-                    <div
-                      key={block.id}
-                      data-lp-block-slot={block.id}
-                      data-lp-section-library-scope="1"
-                    >
-                      <div
-                        data-lp-style-scope="legacy"
-                        data-lp-renderer="legacy"
-                        data-lp-layout="classic"
-                        data-lp-viewport={viewport}
-                        data-lp-mode={mode}
-                        data-lp-design-family={libraryContext.designFamily}
-                        data-lp-goal="lead"
-                        data-lp-interactive={interactive || canvasHandlers ? '1' : '0'}
-                        data-lp-canvas-ux={canvasHandlers ? '1' : '0'}
-                      >
-                        <div
-                          data-lp-library-canvas={libraryContext.version === 1 ? '1' : undefined}
-                          data-lp-library-v2={libraryContext.version === 2 ? '1' : undefined}
-                          data-lp-density={localTokens.density || 'comfortable'}
-                          data-lp-btn-style={localTokens.buttonStyle || 'solid'}
-                          data-lp-image-treatment={localTokens.imageTreatment || 'photo-real'}
-                          style={tokenStyle(localTokens)}
-                        >
-                          <SelectableShell
-                            blockId={block.id}
-                            label={`Section ${block.type}`}
-                            selected={Boolean(
-                              canvasHandlers?.isSelected?.({
-                                blockId: block.id,
-                                element: 'section',
-                              }) ||
-                              canvasHandlers?.isSelected?.({
-                                blockId: block.id,
-                                element: 'section-background',
-                              }) ||
-                              canvasHandlers?.isSectionPrimary?.(block.id),
-                            )}
-                            selectedElement={
-                              primaryTarget?.blockId === block.id
-                                ? primaryTarget.element
-                                : undefined
-                            }
-                            handlers={canvasHandlers}
-                            allowReorder
-                            designClassName={safeCustomClassName(
-                              (block.style as Record<string, unknown>)?.className,
-                            )}
-                            publicFreeLayout={
-                              canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
-                            }
-                            responsiveHide={responsiveHide}
-                            surfaceBlock={block}
-                            surfaceFallback={
-                              block.type === 'Hero' ? 'var(--lp-gradient)' : 'var(--lp-surface)'
-                            }
-                          >
-                            {libraryContext.version === 2 ? (
-                              <LandingPageSectionLibraryBlockV2
-                                block={block}
-                                context={libraryContext}
-                                catalogPreview={
-                                  spec.meta?.rendererVersion === 'section-library-preview-v2'
-                                }
-                                canvas={canvasHandlers}
-                                viewport={viewport}
-                                renderForm={
-                                  block.type === 'LeadForm' ? (
-                                    <LeadFormCard
-                                      block={block as LandingPageLeadFormBlock}
-                                      primary={localPrimary}
-                                      canvas={canvasHandlers}
-                                      onSubmit={onLeadSubmit}
-                                      onFormStart={onFormStart}
-                                      omitHead
-                                      plain
-                                      mode={mode}
-                                    />
-                                  ) : undefined
-                                }
-                                renderCountdown={
-                                  block.type === 'Countdown' ? (
-                                    <LandingPageCountdownLive
-                                      block={block as LandingPageCountdownBlock}
-                                      primary={localPrimary}
-                                      blockId={block.id}
-                                      canvas={canvasHandlers}
-                                    />
-                                  ) : undefined
-                                }
-                              />
-                            ) : block.type === 'Hero' ? (
-                              <HeroBlock
-                                block={block as LandingPageTextBlock}
-                                layout="classic"
-                                primary={localPrimary}
-                                leadForm={null}
-                                onLeadSubmit={onLeadSubmit}
-                                onFormStart={onFormStart}
-                                canvas={canvasHandlers}
-                                mode={mode}
-                              />
-                            ) : (
-                              <MemoBlockView
-                                navigationBlocks={spec.blocks}
-                                block={block}
-                                primary={localPrimary}
-                                layout="classic"
-                                mode={mode}
-                                onLeadSubmit={onLeadSubmit}
-                                onFormStart={onFormStart}
-                                skipLeadForm={false}
-                                canvas={canvasHandlers}
-                              />
-                            )}
-                          </SelectableShell>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                }
-                const isBlankSection =
-                  (block.style as Record<string, unknown> | undefined)?.lpBlankSection === '1';
-                if (isBlankSection) {
-                  const hasChildElements = spec.blocks.some(
-                    (child) =>
-                      child.enabled &&
-                      !child.hidden &&
-                      child.sectionPlacement?.sectionId === block.id,
-                  );
-                  const hasExplicitRows = readSectionLpRows(block).length > 0;
-                  const hasOwnContent =
-                    Boolean((block as { headline?: string }).headline?.trim()) ||
-                    Boolean((block as { subheadline?: string }).subheadline?.trim()) ||
-                    (Array.isArray((block as { items?: unknown[] }).items) &&
-                      (block as { items?: unknown[] }).items!.length > 0);
-                  const isEmptyBlank = !hasChildElements && !hasExplicitRows && !hasOwnContent;
-                  return (
-                    <div key={block.id} data-lp-block-slot={block.id}>
-                      <SelectableShell
-                        blockId={block.id}
-                        label={block.layerName?.trim() || 'Section mới'}
                         selected={Boolean(
                           canvasHandlers?.isSelected?.({ blockId: block.id, element: 'section' }) ||
                           canvasHandlers?.isSelected?.({
@@ -5510,7 +5820,6 @@ export function LandingPageRenderer({
                           primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
                         }
                         handlers={canvasHandlers}
-                        allowReorder
                         designClassName={safeCustomClassName(
                           ((block.style || {}) as Record<string, unknown>).className,
                         )}
@@ -5521,335 +5830,71 @@ export function LandingPageRenderer({
                         surfaceBlock={block}
                         surfaceFallback="var(--lp-surface)"
                         inRegistrationRow={inRegistrationRow}
-                        isEmptySection={isEmptyBlank}
                       >
-                        <section
-                          className={`${spacingClass(block.spacing)} px-4 sm:px-6`}
-                          style={{
-                            ...sectionBgStyle(block),
-                            ...(canvasHandlers && isEmptyBlank ? { minHeight: '160px' } : null),
-                          }}
-                          data-lp-blank-section="1"
-                          data-lp-blank-section-empty={isEmptyBlank ? '1' : '0'}
-                          data-lp-section-tone={sectionToneAttr(block)}
-                          data-lp-bg-motion={sectionBgMotionAttr(block)}
-                        >
-                          <div
-                            className="mx-auto max-w-6xl"
-                            data-lp-container-inner="1"
-                            data-lp-free-surface="1"
-                          >
-                            {canvasHandlers && isEmptyBlank ? (
-                              <div
-                                data-lp-blank-section-placeholder="1"
-                                className="flex min-h-[120px] w-full flex-col items-center justify-center px-4 py-8 text-center"
-                              >
-                                <span
-                                  data-lp-blank-section-hint="1"
-                                  className="text-[15px] font-semibold tracking-tight text-[#0284c7] transition-opacity duration-150"
-                                >
-                                  Add elements
-                                </span>
-                              </div>
-                            ) : null}
-                          </div>
-                        </section>
-                      </SelectableShell>
-                    </div>
-                  );
-                }
-                if (
-                  blankStarter &&
-                  ['Header', 'Hero', 'LeadForm', 'Features', 'CTA', 'Footer'].includes(block.type)
-                ) {
-                  return (
-                    <div key={block.id} data-lp-block-slot={block.id}>
-                      <SelectableShell
-                        blockId={block.id}
-                        label={`Section ${block.type}`}
-                        selected={Boolean(canvasHandlers?.isSectionPrimary?.(block.id))}
-                        selectedElement={
-                          primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
-                        }
-                        handlers={canvasHandlers}
-                        allowReorder
-                        designClassName={safeCustomClassName(
-                          (block.style as Record<string, unknown>)?.className,
-                        )}
-                        publicFreeLayout={
-                          canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
-                        }
-                        responsiveHide={responsiveHide}
-                        surfaceBlock={block}
-                        inRegistrationRow={inRegistrationRow}
-                      >
-                        <BlankStarterBlock
+                        <MemoBlockView
+                          navigationBlocks={spec.blocks}
                           block={block}
-                          canvas={canvasHandlers}
-                          renderForm={
-                            block.type === 'LeadForm' ? (
-                              <LeadFormCard
-                                block={block}
-                                primary={primary}
-                                onSubmit={onLeadSubmit}
-                                onFormStart={onFormStart}
-                                canvas={canvasHandlers}
-                                omitHead
-                                plain
-                                mode={mode}
-                              />
-                            ) : null
-                          }
-                        />
-                      </SelectableShell>
-                    </div>
-                  );
-                }
-                if (restaurantPilot || servicePilot || websitePilot) {
-                  const IndustryBlock = websitePilot
-                    ? WebsiteBriefBlock
-                    : servicePilot
-                      ? LocalServiceBlock
-                      : RestaurantMenuBlock;
-                  return (
-                    <div key={block.id} data-lp-block-slot={block.id}>
-                      <SelectableShell
-                        blockId={block.id}
-                        label={`Section ${block.type}`}
-                        selected={Boolean(canvasHandlers?.isSectionPrimary?.(block.id))}
-                        selectedElement={
-                          primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
-                        }
-                        handlers={canvasHandlers}
-                        allowReorder={block.type !== 'Hero'}
-                        designClassName={safeCustomClassName(
-                          (block.style as Record<string, unknown>)?.className,
-                        )}
-                        publicFreeLayout={
-                          canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
-                        }
-                        responsiveHide={responsiveHide}
-                        surfaceBlock={block}
-                        inRegistrationRow={inRegistrationRow}
-                      >
-                        <IndustryBlock
-                          block={block}
-                          spec={spec}
-                          canvas={canvasHandlers}
-                          renderForm={
-                            block.type === 'LeadForm' ? (
-                              <LeadFormCard
-                                block={block}
-                                primary={primary}
-                                onSubmit={onLeadSubmit}
-                                onFormStart={onFormStart}
-                                canvas={canvasHandlers}
-                                omitHead
-                                standard
-                                mode={mode}
-                              />
-                            ) : null
-                          }
-                        />
-                      </SelectableShell>
-                    </div>
-                  );
-                }
-                if (
-                  agencyStandard &&
-                  [
-                    'Header',
-                    'Hero',
-                    'Benefits',
-                    'Features',
-                    'Gallery',
-                    'Process',
-                    'Pricing',
-                    'FAQ',
-                    'CTA',
-                    'LeadForm',
-                    'Footer',
-                  ].includes(block.type)
-                ) {
-                  return (
-                    <div key={block.id} data-lp-block-slot={block.id}>
-                      <SelectableShell
-                        blockId={block.id}
-                        label={`Section ${block.type}`}
-                        selected={Boolean(canvasHandlers?.isSectionPrimary?.(block.id))}
-                        selectedElement={
-                          primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
-                        }
-                        handlers={canvasHandlers}
-                        allowReorder={block.type !== 'Hero'}
-                        designClassName={safeCustomClassName(
-                          (block.style as Record<string, unknown>)?.className,
-                        )}
-                        publicFreeLayout={
-                          canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
-                        }
-                        responsiveHide={responsiveHide}
-                        surfaceBlock={block}
-                        inRegistrationRow={inRegistrationRow}
-                      >
-                        <AgencyPortfolioBlock
-                          block={block}
-                          spec={spec}
-                          canvas={canvasHandlers}
-                          renderForm={
-                            block.type === 'LeadForm' ? (
-                              <LeadFormCard
-                                block={block}
-                                primary={primary}
-                                onSubmit={onLeadSubmit}
-                                onFormStart={onFormStart}
-                                canvas={canvasHandlers}
-                                omitHead
-                                standard
-                                mode={mode}
-                              />
-                            ) : null
-                          }
-                        />
-                      </SelectableShell>
-                    </div>
-                  );
-                }
-                if (block.type === 'Hero') {
-                  return (
-                    <div key={block.id} data-lp-block-slot={block.id} data-lp-hero-slot-wrap="1">
-                      <SelectableShell
-                        blockId={block.id}
-                        label={`Section ${block.type}`}
-                        selected={Boolean(
-                          canvasHandlers?.isSelected?.({ blockId: block.id, element: 'section' }) ||
-                          canvasHandlers?.isSelected?.({
-                            blockId: block.id,
-                            element: 'section-background',
-                          }) ||
-                          canvasHandlers?.isSectionPrimary?.(block.id),
-                        )}
-                        selectedElement={
-                          primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
-                        }
-                        handlers={canvasHandlers}
-                        allowReorder={false}
-                        designClassName={safeCustomClassName(
-                          ((block.style || {}) as Record<string, unknown>).className,
-                        )}
-                        publicFreeLayout={
-                          canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
-                        }
-                        responsiveHide={responsiveHide}
-                        surfaceBlock={block}
-                        surfaceFallback="var(--lp-gradient)"
-                      >
-                        <HeroBlock
-                          block={block as LandingPageTextBlock}
+                          primary={primary}
                           layout={layout}
                           category={category}
-                          primary={primary}
-                          leadForm={embedForm ? leadForm : null}
+                          mode={mode}
                           onLeadSubmit={onLeadSubmit}
                           onFormStart={onFormStart}
+                          skipLeadForm={embedForm && block.type === 'LeadForm'}
                           canvas={canvasHandlers}
-                          mode={mode}
+                          goldStandard={goldStandard}
                         />
                       </SelectableShell>
                     </div>
                   );
+                });
+                const rows: ReactNode[] = [];
+                for (let index = 0; index < visibleBlocks.length; index++) {
+                  const block = visibleBlocks[index]!;
+                  if (isRegistrationPair(block, visibleBlocks[index + 1])) {
+                    rows.push(
+                      <div
+                        key={`registration:${block.id}`}
+                        data-lp-registration-row="1"
+                        style={
+                          {
+                            '--lp-registration-row-gutter': viewport === 'mobile' ? '32px' : '48px',
+                          } as CSSProperties
+                        }
+                      >
+                        <div data-lp-registration-grid="1">
+                          {renderedBlocks[index]}
+                          {renderedBlocks[index + 1]}
+                        </div>
+                      </div>,
+                    );
+                    index++;
+                  } else rows.push(renderedBlocks[index]);
                 }
-                return (
-                  <div key={block.id} data-lp-block-slot={block.id}>
-                    <SelectableShell
-                      blockId={block.id}
-                      label={`Section ${block.type}`}
-                      selected={Boolean(
-                        canvasHandlers?.isSelected?.({ blockId: block.id, element: 'section' }) ||
-                        canvasHandlers?.isSelected?.({
-                          blockId: block.id,
-                          element: 'section-background',
-                        }) ||
-                        canvasHandlers?.isSectionPrimary?.(block.id),
-                      )}
-                      selectedElement={
-                        primaryTarget?.blockId === block.id ? primaryTarget.element : undefined
-                      }
-                      handlers={canvasHandlers}
-                      designClassName={safeCustomClassName(
-                        ((block.style || {}) as Record<string, unknown>).className,
-                      )}
-                      publicFreeLayout={
-                        canvasHandlers ? null : resolvePublicSectionFreeLayout(block)
-                      }
-                      responsiveHide={responsiveHide}
-                      surfaceBlock={block}
-                      surfaceFallback="var(--lp-surface)"
-                      inRegistrationRow={inRegistrationRow}
-                    >
-                      <MemoBlockView
-                        navigationBlocks={spec.blocks}
-                        block={block}
-                        primary={primary}
-                        layout={layout}
-                        category={category}
-                        mode={mode}
-                        onLeadSubmit={onLeadSubmit}
-                        onFormStart={onFormStart}
-                        skipLeadForm={embedForm && block.type === 'LeadForm'}
-                        canvas={canvasHandlers}
-                        goldStandard={goldStandard}
-                      />
-                    </SelectableShell>
-                  </div>
-                );
-              });
-              const rows: ReactNode[] = [];
-              for (let index = 0; index < visibleBlocks.length; index++) {
-                const block = visibleBlocks[index]!;
-                if (isRegistrationPair(block, visibleBlocks[index + 1])) {
-                  rows.push(
-                    <div
-                      key={`registration:${block.id}`}
-                      data-lp-registration-row="1"
-                      style={
-                        {
-                          '--lp-registration-row-gutter': viewport === 'mobile' ? '32px' : '48px',
-                        } as CSSProperties
-                      }
-                    >
-                      <div data-lp-registration-grid="1">
-                        {renderedBlocks[index]}
-                        {renderedBlocks[index + 1]}
-                      </div>
-                    </div>,
-                  );
-                  index++;
-                } else rows.push(renderedBlocks[index]);
-              }
-              return rows;
-            })()}
-            <LandingPageRenderOverlapGuard spec={spec} />
-            <LandingPageSectionElements
-              spec={spec}
-              canvas={canvasHandlers}
-              renderNative={(block) => (
-                <MemoBlockView
-                  navigationBlocks={spec.blocks}
-                  block={block}
-                  primary={primary}
-                  layout={layout}
-                  category={category}
-                  mode={mode}
-                  onLeadSubmit={onLeadSubmit}
-                  onFormStart={onFormStart}
-                  canvas={canvasHandlers}
-                  goldStandard={goldStandard}
-                />
-              )}
-            />
-          </article>
-        </LandingPagePublicMetaProvider>
+                return rows;
+              })()}
+              <LandingPageRenderOverlapGuard spec={spec} />
+              <LandingPageSectionElements
+                spec={spec}
+                canvas={canvasHandlers}
+                renderNative={(block) => (
+                  <MemoBlockView
+                    navigationBlocks={spec.blocks}
+                    block={block}
+                    primary={primary}
+                    layout={layout}
+                    category={category}
+                    mode={mode}
+                    onLeadSubmit={onLeadSubmit}
+                    onFormStart={onFormStart}
+                    canvas={canvasHandlers}
+                    goldStandard={goldStandard}
+                  />
+                )}
+              />
+            </article>
+          </LandingPagePublicMetaProvider>
+        </LandingPageNativeSlotsProvider>
       </FreeGuidesProvider>
     </div>
   );

@@ -1,3 +1,40 @@
+### Landing Page — canonical Row/Column/Element
+
+Test Lab [4424](http://127.0.0.1:4424), server `node scripts/test-lab/lp-canonical-rows-server.cjs`.
+Chạy bằng `$env:TEST_LAB_PORT="4424"` rồi `node scripts/test-lab/run.cjs <suite>`.
+Các gate Shared, hướng chèn, Row con, catalog, compile/typecheck, UI, scope, rehearsal DB, full build, artifact và production UI đã PASS + cleanup PASS; chỉ sau đó triển khai riêng API/Web local8080 và migration200 managed templates.
+Đối chiếu200mẫu ×375/1366 có400 phép kiểm tra; giữ riêng dữ liệu trang khách hàng và56service khác.
+Bản Web lpb-9e933630-032e-4f2c-b26a-1442c657d588. Contract/kết quả/giới hạn/lịch sử lỗi: `docs/test case/landing-page-canonical-rows/`.
+Không gán618/688/315case thiết kế thành đã chạy. Provider/auth/autosave/CRM trong UI dùng fixture; không xác nhận Meta/OAuth hoặc gửi lead thật.
+
+# Trang kiểm thử dành cho người dùng
+
+### Credit Economy — tối ưu 16 định mức, trừ trọn gói Landing Page & biên lợi nhuận SaaS (29/12/2026)
+
+Test Lab [4430](http://127.0.0.1:4430), server `node scripts/test-lab/credit-cost-optimization-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4430'`, chạy `node scripts/test-lab/run.cjs credit-cost-optimization-source`
+và `node scripts/test-lab/run.cjs credit-cost-optimization-local`.
+Source `648337f8a10b`: 5/5 PASS + cleanup PASS (lượt đầu `8992abc67df3` giữ nguyên lịch sử FAILED +
+cleanup PASS do phát hiện `video.transcribe=20` làm kịch bản tháng gói Pro vượt ngưỡng thoải mái 70%,
+đã cân chỉnh về `15 credit/phút`). Local8080 `70a5b585aa57` (API image `7863ef34083c`, Web build
+`lpb-67d03829-46ab-4e78-a449-070d5bc2d77d`): 4/4 PASS + cleanup PASS.
+Chỉ cập nhật 16 dòng cấu hình `credit_feature_pricing`; bảo toàn 100% số dư `credit_wallets` và lịch sử
+`credit_transactions` (`noDatabaseRestore: true`), giữ nguyên 56 container còn lại và 1.325 file API ngoài
+overlay. Không gọi AI trả phí thật, không quy đổi thành 618 case trong test design.
+
+### Header góc phải — z-index cao nhất cho menu Quản trị viên, Tin nhắn & Thông báo (29/12/2026)
+
+Test Lab [4429](http://127.0.0.1:4429), server `node scripts/test-lab/header-dropdown-zindex-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4429'`, chạy `node scripts/test-lab/run.cjs header-dropdown-zindex-source`
+và `node scripts/test-lab/run.cjs header-dropdown-zindex-local`.
+Source `8e47b10cc32c`: 5/5 PASS + cleanup PASS. Local8080 `abe8a0a217dd`
+(build `lpb-d1e03523-dbe8-4f77-bbdf-de576f5d8edd`): 5/5 PASS + cleanup PASS.
+Lượt đầu `f33ffeec4efc` giữ nguyên lịch sử FAILED (phát hiện CSS selector `[attr=1]` không ngoặc kép
+trên `Topbar`), đã xác nhận recovery cleanup PASS riêng. UI dùng API/auth fixture cô lập,
+không ghi/restore DB website; giữ nguyên toàn bộ container ngoài `marketingspa-web`. Không quy đổi thành 618 case.
+
+### Content Ads Studio — viết lại claim còn giữ nguyên
+
 # Trang kiểm thử dành cho người dùng
 
 ### Content Ads Studio — viết lại claim còn giữ nguyên

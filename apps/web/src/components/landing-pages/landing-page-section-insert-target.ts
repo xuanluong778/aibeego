@@ -87,6 +87,8 @@ export function sectionAnchor(
     if (cell && a.kind !== 'end') host = cell;
   }
   if (a.kind === 'end') {
+    const flow = host.querySelector<HTMLElement>('[data-lp-native-flow-root]');
+    if (flow) return { node: flow, end: true };
     const ownSection = Array.from(host.querySelectorAll<HTMLElement>('section,footer,header')).find(
       (n) => n.closest('[data-lp-section-chrome="1"]') === host,
     );

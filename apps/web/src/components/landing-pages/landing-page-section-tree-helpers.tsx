@@ -17,7 +17,12 @@ import {
   Sparkles,
   Type,
 } from 'lucide-react';
-import type { LandingPageBlock } from '@marketingspa/shared';
+import {
+  getLandingPageNativeSlots,
+  type LandingPageBlock,
+  type LpNativeSlot,
+} from '@marketingspa/shared';
+import { elementFromField } from './landing-page-canvas-selection';
 import type { LpSelectionTarget } from './landing-page-canvas-selection';
 import { cn } from '@/lib/utils';
 
@@ -43,6 +48,49 @@ export type LpTreeNativeNode = {
   target: LpSelectionTarget;
   children?: LpTreeNativeNode[];
 };
+
+export function nativeSlotTreeNodes(block: LandingPageBlock): Map<string, LpTreeNativeNode> {
+  const nodes = new Map<string, LpTreeNativeNode>();
+  const convert = (slot: LpNativeSlot): LpTreeNativeNode => {
+    const item = /^(?:item|plan):(.+)$/.exec(slot.key);
+    const element = slot.field
+      ? elementFromField(slot.field)
+      : item
+        ? (`item:${item[1]}` as const)
+        : slot.kind === 'image'
+          ? 'image'
+          : slot.kind === 'form'
+            ? 'form'
+            : slot.kind === 'countdown'
+              ? 'countdown'
+              : 'section';
+    const kind: NativeTreeNodeKind =
+      slot.kind === 'item' || slot.kind === 'plan' ? 'card' : slot.kind;
+    const node: LpTreeNativeNode = {
+      id: `${block.id}:native:${slot.key}`,
+      kind,
+      typeTag:
+        kind === 'heading' || kind === 'text'
+          ? 'Text'
+          : kind === 'image'
+            ? 'Ảnh'
+            : kind === 'button'
+              ? 'Nút'
+              : kind === 'card'
+                ? 'Hộp'
+                : kind === 'form'
+                  ? 'Form'
+                  : slot.label,
+      label: slot.label,
+      target: { blockId: block.id, element, ...(slot.field ? { field: slot.field } : {}) },
+      ...(slot.children?.length ? { children: slot.children.map(convert) } : {}),
+    };
+    nodes.set(slot.key, node);
+    return node;
+  };
+  getLandingPageNativeSlots(block).forEach(convert);
+  return nodes;
+}
 
 function shortText(raw: unknown, maxLen = 28): string {
   if (typeof raw !== 'string') return '';

@@ -1,4 +1,5 @@
 import { sanitizeLandingPageChatbotConfig } from './landing-page-chatbot';
+import { remapLpNativeSlots } from './landing-page-template-rows';
 import { isTemplateScheduleIso } from './landing-page-template-controls';
 import { sanitizeLandingPageMotionStyle, remapLandingPageMotion } from './landing-page-motion';
 import { sanitizeSectionPlacement } from './landing-page-section-elements';
@@ -6,6 +7,7 @@ import {
   LP_ROW_MAX_COLUMNS,
   remapLpRowsForClone,
   sanitizeLpRows,
+  isLpNativeSlot,
   validateLpRowsStrict,
   type LpRowConfig,
 } from './landing-page-section-rows';
@@ -468,7 +470,7 @@ export function isLandingPageBlockType(v: unknown): v is LandingPageBlockType {
   return typeof v === 'string' && BLOCK_TYPE_SET.has(v);
 }
 
-export const LP_MAX_BLOCKS = 80;
+export const LP_MAX_BLOCKS = 250;
 
 export function isRowLayoutEditingDisabled(spec?: Partial<LandingPageSpec> | null): boolean {
   return Boolean(
@@ -499,7 +501,7 @@ export function validateLandingPageBlocksLimit(
 
 /**
  * Strict layout & hierarchy validation before persisting spec mutations (API update / autosave / pack import).
- * Rejects >80 blocks, malformed `lpRows`, invalid spans (`1..12`), duplicate row/column IDs,
+ * Rejects >250 blocks, malformed `lpRows`, invalid spans (`1..12`), duplicate row/column IDs,
  * orphan/cross-section `sectionPlacement`, and structural cycles without truncating or corrupting saved data.
  */
 export function validateLandingPageLayoutIntegrity(input: unknown): {
@@ -1279,6 +1281,13 @@ function sanitizeBlock(
     if (rows) style.lpRows = rows;
     else delete style.lpRows;
   }
+  if (style && 'lpNativeRemovedSlots' in style) {
+    if (Array.isArray(style.lpNativeRemovedSlots))
+      style.lpNativeRemovedSlots = [
+        ...new Set(style.lpNativeRemovedSlots.filter(isLpNativeSlot)),
+      ].slice(0, 500);
+    else delete style.lpNativeRemovedSlots;
+  }
   const responsiveStyle =
     b.responsiveStyle && typeof b.responsiveStyle === 'object'
       ? (b.responsiveStyle as Record<string, unknown>)
@@ -1627,6 +1636,40 @@ function remapBlockLocalStyleIds(
   if (!style || !localIds.size) return style;
   const nextStyle = { ...(style as Record<string, unknown>) };
   let changed = false;
+  if (Array.isArray(nextStyle.lpNativeRemovedSlots)) {
+    nextStyle.lpNativeRemovedSlots = remapLpNativeSlots(
+      nextStyle.lpNativeRemovedSlots.filter((s): s is string => typeof s === 'string'),
+      localIds,
+    );
+    changed = true;
+  }
+  if (Array.isArray(nextStyle.lpRows)) {
+    nextStyle.lpRows = (nextStyle.lpRows as LpRowConfig[]).map((row) => ({
+      ...row,
+      ...(row.nativeAnchor
+        ? {
+            nativeAnchor: {
+              ...row.nativeAnchor,
+              slot: remapLpNativeSlots([row.nativeAnchor.slot], localIds)[0]!,
+            },
+          }
+        : {}),
+      columns: row.columns.map((col) => ({
+        ...col,
+        ...(col.nativeSlots ? { nativeSlots: remapLpNativeSlots(col.nativeSlots, localIds) } : {}),
+        ...(col.flowOrder
+          ? {
+              flowOrder: col.flowOrder.map((t) =>
+                t.startsWith('native:')
+                  ? 'native:' + remapLpNativeSlots([t.slice(7)], localIds)[0]
+                  : t,
+              ),
+            }
+          : {}),
+      })),
+    }));
+    changed = true;
+  }
   if (nextStyle.lpMotion) {
     nextStyle.lpMotion = remapLandingPageMotion(
       nextStyle.lpMotion as NonNullable<LandingPageBlock['style']>['lpMotion'],
@@ -1934,9 +1977,20 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
   });
   for (const block of blocks) {
     if (block.style && Array.isArray((block.style as { lpRows?: unknown }).lpRows)) {
-      const lpRows = (block.style as { lpRows: LpRowConfig[] }).lpRows.map((r) =>
-        r.anchor ? { ...r, anchor: remapSectionAnchor(r.anchor, idMap, blockNestedIds) } : r,
-      );
+      const lpRows = (block.style as { lpRows: LpRowConfig[] }).lpRows.map((r) => ({
+        ...r,
+        ...(r.anchor ? { anchor: remapSectionAnchor(r.anchor, idMap, blockNestedIds) } : {}),
+        columns: r.columns.map((c) => ({
+          ...c,
+          ...(c.flowOrder
+            ? {
+                flowOrder: c.flowOrder.map((t) =>
+                  t.startsWith('element:') ? 'element:' + (idMap.get(t.slice(8)) || t.slice(8)) : t,
+                ),
+              }
+            : {}),
+        })),
+      }));
       block.style = { ...block.style, lpRows };
     }
     const p = block.sectionPlacement;

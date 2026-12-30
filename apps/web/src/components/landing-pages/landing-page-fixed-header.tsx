@@ -45,7 +45,10 @@ export function shouldDisableFixedHeader(
   block: Pick<LandingPageBlock, 'id' | 'style'>,
   allBlocks?: readonly LandingPageBlock[] | null,
 ): boolean {
-  if (readSectionLpRows(block as LandingPageBlock).length > 0) return true;
+  // Metadata-only native rows do not change the compact original header.
+  // Explicit/custom rows still use the existing tall-header safety policy.
+  if (readSectionLpRows(block as LandingPageBlock).some((row) => row.nativeFlow !== 'preserve'))
+    return true;
   if (readContentColumns(block.style) > 1) return true;
   if (
     Array.isArray(allBlocks) &&

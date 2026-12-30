@@ -1,0 +1,5 @@
+const fs=require('fs'),path=require('path'),source=path.join(__dirname,'../landing-page-ui-worker.cjs');
+let s=fs.readFileSync(source,'utf8');s="process.env.LP_UI_GROUP='phase1';\n"+s;
+s=s.replace("path.resolve(__dirname, '../..')","path.resolve(__dirname, '../../..')").replace("require('./events.cjs')","require('../events.cjs')").replace("require('./landing-page-phase1-ui-cases.cjs')","require('./'+(['layout','overlay','compat','native'].includes(process.argv[3])?process.argv[3]+'-ui':'layout-ui')+'.cjs')").replace('/workspace/scripts/test-lab/landing-page-ui-build.cjs','/workspace/scripts/test-lab/lp-canonical-rows/build-ui.cjs').replace('aibeego.landing-page-ui=','aibeego.canonical-rows-ui=');
+s=s.replace("if (fs.existsSync(buildDir)) fs.rmSync(buildDir, { recursive: true, force: true });","if (fs.existsSync(buildDir)) { assert(fs.realpathSync(buildDir).startsWith(fs.realpathSync(outDir)+path.sep)); fs.rmSync(buildDir, { recursive: true, force: true }); }");
+fs.writeFileSync(path.join(__dirname,'ui-worker.cjs'),s);

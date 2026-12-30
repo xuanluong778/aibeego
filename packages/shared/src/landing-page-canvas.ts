@@ -42,6 +42,8 @@ export type LandingPageCanvasStyle = {
   lpContentColumns?: number;
   /** Explicit 12-track or equal-mode Row/Column layouts owned by a Section (`Phase 1+`). */
   lpRows?: import('./landing-page-section-rows').LpRowConfig[];
+  /** Native content explicitly removed via Row/Column tools; values remain recoverable by Undo. */
+  lpNativeRemovedSlots?: string[];
   /** Serialized canvas groups; stable member selection keys, stored with their box owner. */
   lpElementGroups?: string;
   /** Serialized per-element layer ranks, independent of page/section order. */

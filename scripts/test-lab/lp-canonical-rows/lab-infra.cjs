@@ -1,0 +1,4 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),atomic=require('./atomic.cjs');
+module.exports=[{id:'LAB01',title:'Atomic retry khi Windows tạm khóa file báo cáo, không mất dữ liệu',input:{temporaryLockAttempts:2,persist:{status:'RUNNING',events:[{expected:3,actual:3,status:'PASS'}]}},expected:{attempts:3,content:true,tempAbsent:true},run({owned}){
+const file=path.join(owned,'run.json');fs.writeFileSync(file,JSON.stringify({previous:true}));let attempts=0;const write=atomic(()=>{throw Error('Wrong scope');},owned,{sleep:()=>{},rename:(a,b)=>{attempts++;if(attempts<3){const e=Error('fixture sharing violation');e.code='EPERM';throw e;}fs.renameSync(a,b);}});write(file,this.input.persist);return{attempts,content:JSON.stringify(JSON.parse(fs.readFileSync(file)))===JSON.stringify(this.input.persist),tempAbsent:!fs.existsSync(file+'.tmp')};
+}}];

@@ -80,6 +80,7 @@ export class OpenAiService {
   ): Promise<Response> {
     const state = context.flatContentBilling!;
     while (state.pending) await state.pending.catch(() => undefined);
+    if (context.billingError) throw context.billingError;
     if (state.charged) return fetch(url, init);
     let response: Response | undefined;
     const pending = this.credit

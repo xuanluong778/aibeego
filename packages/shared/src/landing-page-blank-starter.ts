@@ -1,5 +1,6 @@
 import type { LandingPageSpec } from './landing-page-types';
 import { createEmptyLandingPageSpec } from './landing-page-lifecycle';
+import { stampCanonicalTemplateLpRows } from './landing-page-template-rows';
 
 export const BLANK_STARTER_RENDERER = 'blank-starter-v1';
 export const BLANK_STARTER_IMAGE = '/landing-page-assets/blank/image-placeholder.svg';
@@ -8,7 +9,7 @@ export const BLANK_STARTER_IMAGE = '/landing-page-assets/blank/image-placeholder
 export function createBlankLandingPageSpec(): LandingPageSpec {
   const base = createEmptyLandingPageSpec('MINIMAL');
   const id = (kind: string) => `blank_${kind}_${Math.random().toString(36).slice(2, 10)}`;
-  return {
+  return stampCanonicalTemplateLpRows({
     ...base,
     meta: { rendererVersion: BLANK_STARTER_RENDERER, layout: 'classic' },
     themeTokens: {
@@ -124,5 +125,5 @@ export function createBlankLandingPageSpec(): LandingPageSpec {
         background: '#222830',
       },
     ],
-  };
+  });
 }

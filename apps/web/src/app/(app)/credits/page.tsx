@@ -124,10 +124,11 @@ export default function CreditsPage() {
         </CardHeader>
         <CardContent>
           <p className="mb-3 text-sm text-muted-foreground">
-            Chỉ trừ credit khi tạo Content AI thành công. Gợi ý và các thao tác khác trong phần
-            Content miễn phí. Các tác vụ khác có thể dùng nhiều credit hơn theo độ dài, mô hình hoặc
-            số lần gọi AI. Phiên âm tính theo phút; email Marketing tính theo người nhận. Xem, sửa
-            dữ liệu và phản hồi theo luật không dùng AI credit.
+            Tạo Content AI và tạo nội dung trang Landing Page trừ trọn gói 1 lần khi thành công
+            (không nhân theo số Section hay bước sửa nội bộ; rơi về bản mẫu dự phòng không trừ
+            credit). Gợi ý trong phần Content miễn phí; gợi ý nhanh ở Landing Page và Email dùng mức
+            thấp. Phiên âm tính theo phút thực tế; email Marketing tính theo người nhận; chỉ các tác
+            vụ nặng như tạo ảnh/3D, phiên âm video hoặc phân tích ảnh mới dùng định mức cao hơn.
           </p>
           {pricing.isError ? (
             <p className="text-sm text-muted-foreground">Chưa tải được mức sử dụng credit.</p>

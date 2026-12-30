@@ -22,6 +22,18 @@ export function isCreatedContent(result: unknown): boolean {
   );
 }
 
+const FLAT_PER_REQUEST_FEATURES = new Set<string>([
+  'content_ai.generate',
+  'content_ai.suggest',
+  'landing_page.generate',
+  'landing_page.inline_ai',
+  'funnel.ai_suggest',
+  'ads_ai.creative',
+  'email_ai.subject',
+  'rag.query',
+  'ai.analysis',
+]);
+
 @Injectable()
 export class CreditContextInterceptor implements NestInterceptor {
   constructor(private readonly credit: CreditService) {}
@@ -33,9 +45,17 @@ export class CreditContextInterceptor implements NestInterceptor {
       .split('?')[0]
       .toLowerCase()
       .replace(/\/$/, '');
+    const isSingleSectionLpContent =
+      request.method === 'POST' &&
+      /\/landing-pages\/[^/]+\/ai-template-content$/.test(path) &&
+      typeof request.body?.blockId === 'string' &&
+      request.body.blockId.trim().length > 0;
+    const resolvedFeatureCode = isSingleSectionLpContent
+      ? 'landing_page.inline_ai'
+      : creditFeatureForPath(request.originalUrl || request.url || '');
     const state: CreditCallContext = {
       organizationId: request.user?.organizationId as string | undefined,
-      featureCode: creditFeatureForPath(request.originalUrl || request.url || ''),
+      featureCode: resolvedFeatureCode,
       referenceId: `ai:${randomUUID()}`,
       billingError: undefined as Error | undefined,
     };
@@ -77,7 +97,7 @@ export class CreditContextInterceptor implements NestInterceptor {
         );
       });
     }
-    if (['content_ai.generate', 'content_ai.suggest'].includes(state.featureCode))
+    if (FLAT_PER_REQUEST_FEATURES.has(state.featureCode))
       state.flatContentBilling = { referenceId: `${state.referenceId}:content`, charged: false };
     return new Observable((subscriber) =>
       creditCallContext.run(state, () => {

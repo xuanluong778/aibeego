@@ -144,9 +144,10 @@ export default function AdminCreditCostsPage() {
       </div>
       <div className="rounded-lg border border-teal-300/20 bg-teal-300/5 p-3 text-sm text-white/75">
         Lưu từng dòng để áp dụng cho tác vụ mới. Tác vụ đã tạm giữ credit giữ mức cũ; lịch sử đã trừ
-        không thay đổi. Chỉ trừ credit khi tạo Content AI thành công. Gợi ý và các thao tác khác
-        trong phần Content miễn phí. Các tác vụ khác có thể dùng nhiều hơn mức cơ bản theo độ dài,
-        model hoặc số lần gọi AI.
+        không thay đổi. Tạo Content AI và tạo nội dung trang Landing Page trừ trọn gói 1 lần khi
+        thành công (không nhân theo số Section hay bước sửa nội bộ). Gợi ý trong phần Content miễn
+        phí; gợi ý nhanh ở Landing Page và Email dùng mức thấp; chỉ các tác vụ nặng như tạo ảnh/3D,
+        phiên âm video hay phân tích ảnh mới dùng định mức cao hơn.
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-0 flex-1 sm:max-w-md">

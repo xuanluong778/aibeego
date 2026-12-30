@@ -80,6 +80,7 @@ export function MessagesHeaderIcon({
             className,
           )}
           aria-label={t('layout.messages')}
+          data-testid="header-messages-trigger"
         >
           <MessageCircle className="h-5 w-5 shrink-0" strokeWidth={2.25} aria-hidden />
           {badge ? (
@@ -95,7 +96,8 @@ export function MessagesHeaderIcon({
       <DropdownMenuContent
         align="end"
         sideOffset={8}
-        className="w-[min(100vw-1.5rem,22rem)] p-0"
+        data-testid="header-messages-dropdown"
+        className="z-[11000] w-[min(100vw-1.5rem,22rem)] p-0"
         onCloseAutoFocus={(e) => e.preventDefault()}
       >
         <div className="flex items-center justify-between border-b px-3 py-2.5">

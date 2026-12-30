@@ -193,7 +193,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         data-app-shell-main-col="1"
       >
         <div
-          className={cn('sticky top-0 z-30 shrink-0', lpPreviewMode && 'hidden')}
+          className={cn(
+            'sticky top-0 z-[48] shrink-0',
+            lpBuilderActive && 'z-[65]',
+            lpPreviewMode && 'hidden',
+          )}
           data-app-shell-header="1"
           aria-hidden={lpPreviewMode || undefined}
         >

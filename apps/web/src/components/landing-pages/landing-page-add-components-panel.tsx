@@ -44,7 +44,7 @@ import {
   Unlock,
 } from 'lucide-react';
 import {
-  LP_ROW_MAX_COLUMNS,
+  lpColumnFlowOrder,
   LP_ROW_PRESETS,
   isLpRowPathLocked,
   readSectionLpRows,
@@ -52,6 +52,7 @@ import {
   type LandingPageBlock,
   type LandingPageBlockType,
   type LpRowConfig,
+  type LpRowLayoutDefinition,
   type LpRowPresetId,
   type LpRowReducePreview,
 } from '@marketingspa/shared';
@@ -63,6 +64,7 @@ import {
   NativeNodeIcon,
   TreeActionMenu,
   extractNativeSectionNodes,
+  nativeSlotTreeNodes,
   type LpTreeNativeNode,
   type TreeActionMenuItem,
 } from './landing-page-section-tree-helpers';
@@ -83,6 +85,7 @@ import { LandingPageGraphicsLibraryPanel } from './landing-page-graphics-library
 import type { LandingPageBoxPreset } from './landing-page-box-presets';
 import { type LandingPageFormPreset } from './landing-page-form-presets';
 import { cn } from '@/lib/utils';
+import { LandingPageCustomRowBuilder } from './landing-page-custom-row-builder';
 
 type RootMode = 'add' | 'layers';
 type SubView =
@@ -340,6 +343,11 @@ export type LandingPageAddComponentsPanelProps = {
     opts?: { afterRowId?: string; parentColId?: string },
   ) => void;
   onAddColumnToRow?: (sectionId: string, rowId: string) => void;
+  onCustomRowLayout?: (
+    sectionId: string,
+    layout: LpRowLayoutDefinition,
+    opts: { rowId?: string; parentColId?: string; confirmReduce: boolean },
+  ) => void;
   onDeleteColumn?: (sectionId: string, rowId: string, colId: string) => void;
   onPreviewApplyRowPreset?: (
     sectionId: string,
@@ -425,6 +433,7 @@ export function LandingPageAddComponentsPanel({
   isRowLayoutDisabled = false,
   onAppendRow,
   onAddColumnToRow,
+  onCustomRowLayout,
   onDeleteColumn,
   onPreviewApplyRowPreset,
   onApplyRowPreset,
@@ -958,6 +967,31 @@ export function LandingPageAddComponentsPanel({
               Tính năng chỉnh sửa lưới mới đang tạm tắt.
             </div>
           ) : null}
+
+          <LandingPageCustomRowBuilder
+            key={`${presetCtx.sectionId}:${presetCtx.mode}:${presetCtx.rowId}:${presetCtx.colId}`}
+            blocks={blocks}
+            sectionId={presetCtx.sectionId}
+            row={
+              presetCtx.mode === 'edit-row' && presetCtx.host
+                ? readSectionLpRows(presetCtx.host).find((r) => r.id === presetCtx.rowId)
+                : undefined
+            }
+            editRowId={presetCtx.mode === 'edit-row' ? presetCtx.rowId : undefined}
+            disabled={isRowLayoutDisabled}
+            onApply={(layout, confirmReduce) => {
+              if (!presetCtx.sectionId) return;
+              onCustomRowLayout?.(presetCtx.sectionId, layout, {
+                ...(presetCtx.mode === 'edit-row' && presetCtx.rowId
+                  ? { rowId: presetCtx.rowId }
+                  : {}),
+                ...(presetCtx.mode === 'nested-row' && presetCtx.colId
+                  ? { parentColId: presetCtx.colId }
+                  : {}),
+                confirmReduce,
+              });
+            }}
+          />
 
           <div className="grid grid-cols-2 gap-2">
             {LP_ROW_PRESETS.map((preset) => {
@@ -1515,6 +1549,11 @@ export function LandingPageAddComponentsPanel({
                 const nativeNodes = extractNativeSectionNodes(section, {
                   isHtmlSection: Boolean(htmlSectionBlockIds?.has(section.id)),
                 });
+                const nativeBySlot = nativeSlotTreeNodes(section);
+                if (htmlSectionBlockIds?.has(section.id)) {
+                  const html = nativeNodes.find((n) => n.kind === 'html');
+                  if (html) nativeBySlot.set('html', html);
+                }
 
                 // Group legacy rows (children whose row.id is not in explicitRows)
                 const legacyRowMap = new Map<string, LandingPageBlock[]>();
@@ -1898,7 +1937,7 @@ export function LandingPageAddComponentsPanel({
                     {secOpen ? (
                       <div className="space-y-1.5 border-t border-white/10 bg-[#083328]/70 px-2 py-2">
                         {/* Native elements of built-in / template / HTML sections */}
-                        {nativeNodes.length > 0 ? (
+                        {explicitRows.length === 0 && nativeNodes.length > 0 ? (
                           <div className="ml-2 space-y-1 border-l border-white/10 pl-2">
                             {nativeNodes.map((node) => renderNativeNode(node, sectionLocked))}
                           </div>
@@ -1987,9 +2026,14 @@ export function LandingPageAddComponentsPanel({
                                     {
                                       id: 'dup-row',
                                       actionKey: 'duplicate',
-                                      label: 'Nhân bản Row',
+                                      label: row.columns.some((c) => c.nativeSlots?.length)
+                                        ? 'Nhân bản Section để sao chép nội dung gốc'
+                                        : 'Nhân bản Row',
                                       icon: <Copy className="h-3.5 w-3.5" />,
-                                      disabled: rowAncestorLocked || isRowLayoutDisabled,
+                                      disabled:
+                                        rowAncestorLocked ||
+                                        isRowLayoutDisabled ||
+                                        row.columns.some((c) => c.nativeSlots?.length),
                                       onSelect: () => onDuplicateRow(section.id, row.id),
                                     } as TreeActionMenuItem,
                                   ]
@@ -2500,45 +2544,70 @@ export function LandingPageAddComponentsPanel({
 
                                           {colOpen ? (
                                             <div className="space-y-1 border-t border-white/10 px-2 py-1.5">
-                                              {colChildren.map((el) => (
-                                                <TreeElementLeaf
-                                                  key={el.id}
-                                                  element={el}
-                                                  selected={selectedBlockId === el.id}
-                                                  locked={Boolean(isColLocked || el.locked)}
-                                                  blocks={blocks}
-                                                  movingActive={movingElementId === el.id}
-                                                  onSelect={() => onSelectBlock?.(el.id)}
-                                                  onOpenInspector={() =>
-                                                    onSelectBlock?.(el.id, true)
-                                                  }
-                                                  onToggleMoveMenu={() =>
-                                                    setMovingElementId((cur) =>
-                                                      cur === el.id ? null : el.id,
-                                                    )
-                                                  }
-                                                  onMoveTo={(target) => {
-                                                    setMovingElementId(null);
-                                                    onMoveElementToTarget?.(el.id, target);
-                                                  }}
-                                                  onToggleViewportHidden={
-                                                    onToggleBlockViewportHidden
-                                                  }
-                                                  onToggleHidden={onToggleBlockHidden}
-                                                  onToggleLocked={onToggleBlockLocked}
-                                                  onDup={() => onDupBlock?.(el.id)}
-                                                  onDelete={() => onRemoveBlock?.(el.id)}
-                                                />
-                                              ))}
-
-                                              {nestedChildRows.map((childRow, childIdx) =>
-                                                renderExplicitRowNode(
-                                                  childRow,
-                                                  childIdx,
-                                                  depth + 1,
-                                                  nextAncestors,
+                                              {[
+                                                ...lpColumnFlowOrder(
+                                                  row,
+                                                  col,
+                                                  blocks,
+                                                  explicitRows,
                                                 ),
-                                              )}
+                                                ...nestedChildRows
+                                                  .filter((r) => r.nativeAnchor)
+                                                  .map((r) => 'row:' + r.id),
+                                              ].map((token) => {
+                                                if (token.startsWith('native:')) {
+                                                  const native = nativeBySlot.get(token.slice(7));
+                                                  return native
+                                                    ? renderNativeNode(native, isColLocked)
+                                                    : null;
+                                                }
+                                                if (token.startsWith('element:')) {
+                                                  const el = colChildren.find(
+                                                    (b) => b.id === token.slice(8),
+                                                  );
+                                                  return el ? (
+                                                    <TreeElementLeaf
+                                                      key={token}
+                                                      element={el}
+                                                      selected={selectedBlockId === el.id}
+                                                      locked={Boolean(isColLocked || el.locked)}
+                                                      blocks={blocks}
+                                                      movingActive={movingElementId === el.id}
+                                                      onSelect={() => onSelectBlock?.(el.id)}
+                                                      onOpenInspector={() =>
+                                                        onSelectBlock?.(el.id, true)
+                                                      }
+                                                      onToggleMoveMenu={() =>
+                                                        setMovingElementId((cur) =>
+                                                          cur === el.id ? null : el.id,
+                                                        )
+                                                      }
+                                                      onMoveTo={(target) => {
+                                                        setMovingElementId(null);
+                                                        onMoveElementToTarget?.(el.id, target);
+                                                      }}
+                                                      onToggleViewportHidden={
+                                                        onToggleBlockViewportHidden
+                                                      }
+                                                      onToggleHidden={onToggleBlockHidden}
+                                                      onToggleLocked={onToggleBlockLocked}
+                                                      onDup={() => onDupBlock?.(el.id)}
+                                                      onDelete={() => onRemoveBlock?.(el.id)}
+                                                    />
+                                                  ) : null;
+                                                }
+                                                const childRow = nestedChildRows.find(
+                                                  (r) => r.id === token.slice(4),
+                                                );
+                                                return childRow
+                                                  ? renderExplicitRowNode(
+                                                      childRow,
+                                                      nestedChildRows.indexOf(childRow),
+                                                      depth + 1,
+                                                      nextAncestors,
+                                                    )
+                                                  : null;
+                                              })}
 
                                               <button
                                                 type="button"
@@ -2569,18 +2638,14 @@ export function LandingPageAddComponentsPanel({
                                       <div className="pl-1.5 pt-0.5">
                                         <button
                                           type="button"
-                                          disabled={
-                                            isRowLocked ||
-                                            isRowLayoutDisabled ||
-                                            row.columns.length >= LP_ROW_MAX_COLUMNS
-                                          }
+                                          disabled={isRowLocked || isRowLayoutDisabled}
                                           data-lp-tree-row-add-col={row.id}
                                           onClick={(e) => {
                                             e.stopPropagation();
                                             onAddColumnToRow(section.id, row.id);
                                           }}
                                           className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-medium text-white/75 transition hover:border-sky-400/70 hover:bg-sky-500/20 hover:text-white disabled:opacity-40"
-                                          title="Thêm 1 cột mới vào hàng này"
+                                          title="Chọn bố cục và chia cột tùy ý"
                                         >
                                           <Plus className="h-2.5 w-2.5" />
                                           <span>Thêm cột vào Row ({row.columns.length}/12)</span>
