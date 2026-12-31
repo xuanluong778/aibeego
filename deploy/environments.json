@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "local": {
+    "app_url": "http://localhost:8080",
+    "api_url": "http://localhost:8080",
+    "ws_url": "ws://localhost:8080",
+    "cdn_url": null,
+    "storage_default": "local",
+    "renderer": "docker-local"
+  },
+  "dev": {
+    "app_url": "https://aibeego.com",
+    "api_url": "https://aibeego.com",
+    "ws_url": "wss://aibeego.com",
+    "cdn_url": "https://cdn-dev.aibeego.com",
+    "cloudflare_zone": "aibeego.com",
+    "storage_prefix": "dev",
+    "storage_default": "local",
+    "namespace": "aibeego-dev",
+    "ingress_hosts": ["aibeego.com", "www.aibeego.com", "*.aibeego.com"],
+    "git_ref": "refs/heads/dev",
+    "renderer": "k3s-dev-only"
+  },
+  "production": {
+    "app_url": "https://marketingautoaz.com",
+    "api_url": "https://marketingautoaz.com",
+    "ws_url": "wss://marketingautoaz.com",
+    "cdn_url": "https://cdn.marketingautoaz.com",
+    "legacy_cdn_urls": ["https://cdn.aibeego.com"],
+    "cloudflare_zone": "marketingautoaz.com",
+    "storage_prefix": "prod",
+    "storage_default": "local",
+    "git_ref": "refs/heads/main",
+    "renderer": "separate"
+  }
+}

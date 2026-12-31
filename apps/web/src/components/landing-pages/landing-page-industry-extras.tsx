@@ -154,7 +154,8 @@ export function IndustryExtraBlock({
                     imageStyle={posterStyle}
                     canvas={Boolean(canvas)}
                     style={lpImgStyle(posterStyle)}
-                    loading="eager"
+                    loading="lazy"
+                    decoding="async"
                   />
                   <p data-industry-video-placeholder>
                     Chưa có video giới thiệu. Chủ trang có thể bổ sung video được phép sử dụng; ảnh

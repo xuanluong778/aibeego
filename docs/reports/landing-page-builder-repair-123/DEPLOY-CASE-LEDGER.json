@@ -1,0 +1,3550 @@
+[
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FIX123-IMAGE",
+    "input": {
+      "mode": "local",
+      "expectedBuild": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc"
+    },
+    "steps": [
+      {
+        "input": {
+          "target": "marketingspa-web"
+        },
+        "expected": {
+          "image": "sha256:8a608b51d481560fd157e224ad61d161ec257e3a76165ce69fc79b95db3e6f3a",
+          "build": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc"
+        },
+        "actual": {
+          "image": "sha256:8a608b51d481560fd157e224ad61d161ec257e3a76165ce69fc79b95db3e6f3a",
+          "build": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          200,
+          200,
+          200
+        ],
+        "actual": [
+          200,
+          200,
+          200
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc",
+        "actual": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc",
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FIX1-UI01",
+    "input": {
+      "layout": "6/6",
+      "locked": "c0"
+    },
+    "steps": [
+      {
+        "input": {},
+        "expected": {
+          "card": true,
+          "custom": true,
+          "reason": true
+        },
+        "actual": {
+          "card": true,
+          "custom": true,
+          "reason": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          6,
+          6
+        ],
+        "actual": [
+          6,
+          6
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FIX1-UI02",
+    "input": {
+      "layout": "6/6",
+      "preset": "large-left"
+    },
+    "steps": [
+      {
+        "input": {},
+        "expected": [
+          8,
+          4
+        ],
+        "actual": [
+          8,
+          4
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          6,
+          6
+        ],
+        "actual": [
+          6,
+          6
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          8,
+          4
+        ],
+        "actual": [
+          8,
+          4
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FIX2-UI01",
+    "input": {
+      "layout": "4-4-4 -> 6-6",
+      "expectedOrder": [
+        "native:subheadline",
+        "element:x"
+      ]
+    },
+    "steps": [
+      {
+        "input": {},
+        "expected": [
+          "native:subheadline",
+          "element:x"
+        ],
+        "actual": [
+          "native:subheadline",
+          "element:x"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": {
+          "columns": 3,
+          "x": "c2"
+        },
+        "actual": {
+          "columns": 3,
+          "x": "c2"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          "native:subheadline",
+          "element:x"
+        ],
+        "actual": [
+          "native:subheadline",
+          "element:x"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": {
+          "order": [
+            "native:subheadline",
+            "element:x"
+          ],
+          "blocks": 2
+        },
+        "actual": {
+          "order": [
+            "native:subheadline",
+            "element:x"
+          ],
+          "blocks": 2
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "LP-UI-16",
+    "input": {
+      "fixture": "Agency Features, zero-gap text siblings",
+      "drag": {
+        "headline": -100,
+        "card": -24
+      },
+      "tolerance": 4
+    },
+    "steps": [
+      {
+        "input": {
+          "field": "headline",
+          "before": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 32.62681579589844
+          },
+          "live": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 750.9243774414062,
+            "height": 35.44184875488281
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 750.9243774414062,
+            "height": 35.44184875488281
+          },
+          "diagnostics": {
+            "css": "transform: translate3d(0px, 0px, 0px); --lp-text-box-width: 1017px; --lp-text-box-height: 48px; box-sizing: border-box; width: 1017px !important; height: 48px !important; min-height: 0px; max-height: none; min-width: 0px; max-width: none !important; overflow: visible; display: inline-block; white-space: normal; vertical-align: top;",
+            "collisions": [
+              {
+                "tag": "SPAN",
+                "attrs": [
+                  [
+                    "data-lp-inline-wrap",
+                    "paragraph"
+                  ],
+                  [
+                    "data-lp-block-wrap",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-resize",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-auto-height",
+                    "1"
+                  ],
+                  [
+                    "data-lp-text-hug",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-child",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-id",
+                    "resize_features::subheadline"
+                  ],
+                  [
+                    "data-lp-free-mode",
+                    "offset"
+                  ],
+                  [
+                    "data-lp-element-selected",
+                    "0"
+                  ],
+                  [
+                    "data-lp-element-primary",
+                    "0"
+                  ],
+                  [
+                    "data-lp-bounding-box",
+                    "0"
+                  ]
+                ],
+                "rect": {
+                  "x": 274.69769287109375,
+                  "y": 206.29541015625,
+                  "width": 850.6046752929688,
+                  "height": 20.074493408203125,
+                  "top": 206.29541015625,
+                  "right": 1125.3023681640625,
+                  "bottom": 226.36990356445312,
+                  "left": 274.69769287109375
+                }
+              }
+            ]
+          },
+          "dx": -100
+        },
+        "expected": {
+          "liveDelta": -100,
+          "committedDelta": -100,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "actual": {
+          "liveDelta": -100,
+          "committedDelta": -100,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "headline",
+          "from": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 750.9243774414062,
+            "height": 35.44184875488281
+          },
+          "to": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 767.1685180664062,
+            "height": 34.70347595214844
+          },
+          "dx": 16
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "width": 750.9243774414062
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "originalWidth": 850.6046752929688
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "headline",
+          "before": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 32.62681579589844
+          },
+          "after": {
+            "x": 299.06396484375,
+            "y": 170.8535614013672,
+            "width": 826.2384033203125,
+            "height": 35.44184875488281
+          },
+          "dx": 24
+        },
+        "expected": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "actual": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 32.62681579589844
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 56.85466003417969
+          },
+          "dy": 24
+        },
+        "expected": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "actual": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 56.85466003417969
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 45.04069519042969
+          },
+          "dy": -12
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "subheadline",
+          "before": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 20.074493408203125
+          },
+          "live": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 750.9243774414062,
+            "height": 23.627899169921875
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 750.9243774414062,
+            "height": 23.627899169921875
+          },
+          "diagnostics": {
+            "css": "transform: translate3d(0px, 0px, 0px); --lp-text-box-width: 1017px; --lp-text-box-height: 32px; box-sizing: border-box; width: 1017px !important; height: 32px !important; min-height: 0px; max-height: none; min-width: 0px; max-width: none !important; display: inline-block; white-space: normal; vertical-align: top; overflow: visible;",
+            "collisions": [
+              {
+                "tag": "SPAN",
+                "attrs": [
+                  [
+                    "data-lp-inline-wrap",
+                    "heading"
+                  ],
+                  [
+                    "data-lp-block-wrap",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-resize",
+                    "1"
+                  ],
+                  [
+                    "data-lp-text-hug",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-child",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-id",
+                    "resize_features::headline"
+                  ],
+                  [
+                    "data-lp-free-mode",
+                    "offset"
+                  ],
+                  [
+                    "data-lp-element-selected",
+                    "0"
+                  ],
+                  [
+                    "data-lp-element-primary",
+                    "0"
+                  ],
+                  [
+                    "data-lp-bounding-box",
+                    "0"
+                  ],
+                  [
+                    "data-lp-heading-auto-height",
+                    "1"
+                  ]
+                ],
+                "rect": {
+                  "x": 274.69769287109375,
+                  "y": 170.8535614013672,
+                  "width": 850.6046752929688,
+                  "height": 32.62681579589844,
+                  "top": 170.8535614013672,
+                  "right": 1125.3023681640625,
+                  "bottom": 203.48037719726562,
+                  "left": 274.69769287109375
+                }
+              }
+            ]
+          },
+          "dx": -100
+        },
+        "expected": {
+          "liveDelta": -100,
+          "committedDelta": -100,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "actual": {
+          "liveDelta": -100,
+          "committedDelta": -100,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "subheadline",
+          "from": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 750.9243774414062,
+            "height": 23.627899169921875
+          },
+          "to": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 767.1685180664062,
+            "height": 23.627899169921875
+          },
+          "dx": 16
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "width": 750.9243774414062
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "originalWidth": 850.6046752929688
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "subheadline",
+          "before": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 20.074493408203125
+          },
+          "after": {
+            "x": 299.06396484375,
+            "y": 203.48037719726562,
+            "width": 826.2384033203125,
+            "height": 23.627899169921875
+          },
+          "dx": 24
+        },
+        "expected": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "actual": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 20.074493408203125
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 45.04069519042969
+          },
+          "dy": 24
+        },
+        "expected": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "actual": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 45.04069519042969
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 33.22674560546875
+          },
+          "dy": -12
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemTitle:resize_card1",
+          "before": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 20.33984375
+          },
+          "live": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 207.4825439453125,
+            "height": 23.627899169921875
+          },
+          "after": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 207.4825439453125,
+            "height": 23.627899169921875
+          },
+          "diagnostics": {
+            "css": "transform: translate3d(0px, 0px, 0px); --lp-text-box-width: 281px; --lp-text-box-height: 32px; box-sizing: border-box; width: 281px !important; height: 32px !important; min-height: 0px; max-height: none; min-width: 0px; max-width: none !important; display: inline-block; white-space: normal; vertical-align: top; overflow: visible;",
+            "collisions": [
+              {
+                "tag": "SPAN",
+                "attrs": [
+                  [
+                    "data-lp-inline-wrap",
+                    "paragraph"
+                  ],
+                  [
+                    "data-lp-block-wrap",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-resize",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-auto-height",
+                    "1"
+                  ],
+                  [
+                    "data-lp-text-hug",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-child",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-id",
+                    "resize_features::itemDesc:resize_card1"
+                  ],
+                  [
+                    "data-lp-free-mode",
+                    "offset"
+                  ],
+                  [
+                    "data-lp-element-selected",
+                    "0"
+                  ],
+                  [
+                    "data-lp-element-primary",
+                    "0"
+                  ],
+                  [
+                    "data-lp-bounding-box",
+                    "0"
+                  ]
+                ],
+                "rect": {
+                  "x": 294.63372802734375,
+                  "y": 332.83392333984375,
+                  "width": 231.84881591796875,
+                  "height": 55.793243408203125,
+                  "top": 332.83392333984375,
+                  "right": 526.4825439453125,
+                  "bottom": 388.6271667480469,
+                  "left": 294.63372802734375
+                }
+              }
+            ]
+          },
+          "dx": -24
+        },
+        "expected": {
+          "liveDelta": -24,
+          "committedDelta": -24,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "actual": {
+          "liveDelta": -24,
+          "committedDelta": -24,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemTitle:resize_card1",
+          "from": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 207.4825439453125,
+            "height": 23.627899169921875
+          },
+          "to": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 223.72674560546875,
+            "height": 23.627899169921875
+          },
+          "dx": 16
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "width": 207.4825439453125
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "originalWidth": 231.84881591796875
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemTitle:resize_card1",
+          "before": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 20.33984375
+          },
+          "after": {
+            "x": 319,
+            "y": 309.2060241699219,
+            "width": 207.4825439453125,
+            "height": 23.627899169921875
+          },
+          "dx": 24
+        },
+        "expected": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "actual": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 20.33984375
+          },
+          "after": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 45.04071044921875
+          },
+          "dy": 24
+        },
+        "expected": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "actual": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 45.04071044921875
+          },
+          "after": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 33.22674560546875
+          },
+          "dy": -12
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemDesc:resize_card2",
+          "before": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 37.19549560546875
+          },
+          "live": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 207.4825439453125,
+            "height": 59.06976318359375
+          },
+          "after": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 207.4825439453125,
+            "height": 59.06976318359375
+          },
+          "diagnostics": {
+            "css": "transform: translate3d(0px, 0px, 0px); --lp-text-box-width: 281px; --lp-text-box-height: 80px; box-sizing: border-box; width: 281px !important; height: 80px !important; min-height: 0px; max-height: none; min-width: 0px; max-width: none !important; display: inline-block; white-space: normal; vertical-align: top;",
+            "collisions": [
+              {
+                "tag": "SPAN",
+                "attrs": [
+                  [
+                    "data-lp-inline-wrap",
+                    "heading"
+                  ],
+                  [
+                    "data-lp-block-wrap",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-resize",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-auto-height",
+                    "1"
+                  ],
+                  [
+                    "data-lp-text-hug",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-child",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-id",
+                    "resize_features::itemTitle:resize_card2"
+                  ],
+                  [
+                    "data-lp-free-mode",
+                    "offset"
+                  ],
+                  [
+                    "data-lp-element-selected",
+                    "0"
+                  ],
+                  [
+                    "data-lp-element-primary",
+                    "0"
+                  ],
+                  [
+                    "data-lp-bounding-box",
+                    "0"
+                  ]
+                ],
+                "rect": {
+                  "x": 584.0755615234375,
+                  "y": 309.2060241699219,
+                  "width": 207.4825439453125,
+                  "height": 20.33984375,
+                  "top": 309.2060241699219,
+                  "right": 791.55810546875,
+                  "bottom": 329.5458679199219,
+                  "left": 584.0755615234375
+                }
+              }
+            ]
+          },
+          "dx": -24
+        },
+        "expected": {
+          "liveDelta": -24,
+          "committedDelta": -24,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "actual": {
+          "liveDelta": -24,
+          "committedDelta": -24,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemDesc:resize_card2",
+          "from": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 207.4825439453125,
+            "height": 59.06976318359375
+          },
+          "to": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 223.72674560546875,
+            "height": 39.872100830078125
+          },
+          "dx": 16
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "width": 207.4825439453125
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "originalWidth": 231.848876953125
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemDesc:resize_card2",
+          "before": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 37.19549560546875
+          },
+          "after": {
+            "x": 608.4418334960938,
+            "y": 329.5458679199219,
+            "width": 207.48260498046875,
+            "height": 59.06976318359375
+          },
+          "dx": 24
+        },
+        "expected": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "actual": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 37.19549560546875
+          },
+          "after": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 61.284881591796875
+          },
+          "dy": 24
+        },
+        "expected": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "actual": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 61.284881591796875
+          },
+          "after": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 49.470947265625
+          },
+          "dy": -12
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "narrowed": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 750.9243774414062,
+            "height": 35.44184875488281
+          },
+          "obstacle": {
+            "x": 1037.62060546875,
+            "y": 170.8535614013672,
+            "width": 23.9970703125,
+            "height": 35.43031311035156,
+            "top": 170.8535614013672,
+            "right": 1061.61767578125,
+            "bottom": 206.28387451171875,
+            "left": 1037.62060546875
+          },
+          "attemptedDx": 48,
+          "actual": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 760.5232543945312,
+            "height": 34.70347595214844
+          }
+        },
+        "expected": {
+          "stoppedBeforeObstacle": true,
+          "rejectedFullGrowth": true
+        },
+        "actual": {
+          "stoppedBeforeObstacle": true,
+          "rejectedFullGrowth": true
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FLT01",
+    "input": {
+      "columns": [
+        "c0 (populated)",
+        "c1 (empty)"
+      ],
+      "contract": "Req #1 + Req #8 Flatsome empty vs populated per-edge + UX"
+    },
+    "steps": [
+      {
+        "input": {
+          "colId": "c0"
+        },
+        "expected": {
+          "inlineAddCount": 0,
+          "col0AddBtnCount": 0
+        },
+        "actual": {
+          "inlineAddCount": 0,
+          "col0AddBtnCount": 0
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "colId": "c1",
+          "state": "idle"
+        },
+        "expected": "0",
+        "actual": "0",
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "colId": "c1",
+          "state": "hovered"
+        },
+        "expected": "1",
+        "actual": "1",
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "colId": "c0",
+          "target": "el_c0",
+          "edge": "bottom"
+        },
+        "expected": [
+          "bottom"
+        ],
+        "actual": [
+          "bottom"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "colId": "c0",
+          "target": "el_c0",
+          "edge": "top"
+        },
+        "expected": [
+          "top"
+        ],
+        "actual": [
+          "top"
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FLT02",
+    "input": {
+      "sectionId": "sec_main",
+      "edges": [
+        "top",
+        "bottom"
+      ],
+      "contract": "Req #2A + Req #8 Section per-edge +"
+    },
+    "steps": [
+      {
+        "input": {
+          "sectionId": "sec_main",
+          "zone": "middle"
+        },
+        "expected": {
+          "topVisible": "0",
+          "bottomVisible": "0"
+        },
+        "actual": {
+          "topVisible": "0",
+          "bottomVisible": "0"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "sec_main",
+          "zone": "top"
+        },
+        "expected": {
+          "topVisible": "1",
+          "bottomVisible": "0"
+        },
+        "actual": {
+          "topVisible": "1",
+          "bottomVisible": "0"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "sec_main",
+          "zone": "bottom"
+        },
+        "expected": {
+          "topVisible": "0",
+          "bottomVisible": "1"
+        },
+        "actual": {
+          "topVisible": "0",
+          "bottomVisible": "1"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "edge": "bottom"
+        },
+        "expected": {
+          "section": 1,
+          "row4": 1,
+          "element": 1
+        },
+        "actual": {
+          "section": 1,
+          "row4": 1,
+          "element": 1
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "action": "row-preset-4"
+        },
+        "expected": [
+          "3",
+          "3",
+          "3",
+          "3"
+        ],
+        "actual": [
+          "3",
+          "3",
+          "3",
+          "3"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "edge": "top",
+          "action": "blank-section"
+        },
+        "expected": {
+          "totalSections": 2,
+          "secondSectionId": "sec_main"
+        },
+        "actual": {
+          "totalSections": 2,
+          "secondSectionId": "sec_main"
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FLT03",
+    "input": {
+      "sectionId": "sec_h",
+      "inputHeight": "520",
+      "stepInc": "540",
+      "contract": "Req #2B Sidebar height"
+    },
+    "steps": [
+      {
+        "input": {
+          "sectionId": "sec_h",
+          "positionMode": "flow"
+        },
+        "expected": 0,
+        "actual": 0,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "typed": "520"
+        },
+        "expected": "520px",
+        "actual": "520px",
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "action": "increment +20px"
+        },
+        "expected": {
+          "inputVal": "540",
+          "minHeight": "540px"
+        },
+        "actual": {
+          "inputVal": "540",
+          "minHeight": "540px"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "action": "reset auto"
+        },
+        "expected": {
+          "inputVal": "",
+          "minHeight": ""
+        },
+        "actual": {
+          "inputVal": "",
+          "minHeight": ""
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FLT04",
+    "input": {
+      "sections": 3,
+      "processItems": 4,
+      "contract": "Req #3 Flatsome Right Sidebar Tree"
+    },
+    "steps": [
+      {
+        "input": {
+          "sectionsCount": 3
+        },
+        "expected": 0,
+        "actual": 0,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "s_proc"
+        },
+        "expected": {
+          "rowCount": 2,
+          "secondRowColLabels": [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ],
+          "expandedColAddButtons": 0,
+          "duplicateSecAddRowBtn": 0
+        },
+        "actual": {
+          "rowCount": 2,
+          "secondRowColLabels": [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ],
+          "expandedColAddButtons": 0,
+          "duplicateSecAddRowBtn": 0
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FLT05",
+    "input": {
+      "contract": "Req #4 Put all Landing Page boxes into Columns"
+    },
+    "steps": [
+      {
+        "input": {
+          "sectionId": "b_hero"
+        },
+        "expected": [
+          [
+            "Column 6/12",
+            "Column 6/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 6/12",
+            "Column 6/12"
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "b_ben4"
+        },
+        "expected": [
+          [
+            "Column 12/12"
+          ],
+          [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 12/12"
+          ],
+          [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "b_proc4"
+        },
+        "expected": [
+          [
+            "Column 12/12"
+          ],
+          [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 12/12"
+          ],
+          [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "b_form2"
+        },
+        "expected": [
+          [
+            "Column 6/12",
+            "Column 6/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 6/12",
+            "Column 6/12"
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "b_foot3"
+        },
+        "expected": [
+          [
+            "Column 4/12",
+            "Column 4/12",
+            "Column 4/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 4/12",
+            "Column 4/12",
+            "Column 4/12"
+          ]
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FLT06",
+    "input": {
+      "blockType": "Benefits",
+      "itemId": "card_1",
+      "contract": "Req #8 Per-edge hover + on card boxes"
+    },
+    "steps": [
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "center"
+        },
+        "expected": [],
+        "actual": [],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "top"
+        },
+        "expected": [
+          "top"
+        ],
+        "actual": [
+          "top"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "bottom"
+        },
+        "expected": [
+          "bottom"
+        ],
+        "actual": [
+          "bottom"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "left"
+        },
+        "expected": [
+          "left"
+        ],
+        "actual": [
+          "left"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "right"
+        },
+        "expected": [
+          "right"
+        ],
+        "actual": [
+          "right"
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FLT07",
+    "input": {
+      "action": "Click + Thêm phần tử -> Text (Văn bản)",
+      "expectedMinHeightPx": 132,
+      "contract": "Req #8 Taller new Text box + sample text + per-edge +"
+    },
+    "steps": [
+      {
+        "input": {
+          "colId": "c_left"
+        },
+        "expected": {
+          "tallEnough": true,
+          "text": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn."
+        },
+        "actual": {
+          "tallEnough": true,
+          "text": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn."
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "inspector": "LandingPageInspectorTextContent"
+        },
+        "expected": {
+          "value": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn.",
+          "sampleBtnCount": 1
+        },
+        "actual": {
+          "value": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn.",
+          "sampleBtnCount": 1
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "zone": "center"
+        },
+        "expected": {
+          "badgeText": "Text",
+          "directions": []
+        },
+        "actual": {
+          "badgeText": "Text",
+          "directions": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "zone": "bottom"
+        },
+        "expected": [
+          "bottom"
+        ],
+        "actual": [
+          "bottom"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "zone": "top"
+        },
+        "expected": [
+          "top"
+        ],
+        "actual": [
+          "top"
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "fdbdf4875b18",
+    "suite": "lp-fix123-local",
+    "id": "FLT08",
+    "input": {
+      "direction": "bottom",
+      "choice": "paragraph",
+      "expectedMinHeightPx": 132,
+      "contract": "Req #8 Directional + Text insert parity"
+    },
+    "steps": [
+      {
+        "input": {
+          "direction": "bottom",
+          "choice": "paragraph"
+        },
+        "expected": {
+          "tallEnough": true,
+          "canvasText": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn.",
+          "sidebarText": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn."
+        },
+        "actual": {
+          "tallEnough": true,
+          "canvasText": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn.",
+          "sidebarText": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn."
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "7a78aad1555a",
+    "suite": "lp-fix123-deploy",
+    "id": "FIX123-DEPLOY",
+    "input": {
+      "mode": "deploy",
+      "scope": [
+        "packages/shared/src/landing-page-section-rows.ts",
+        "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx"
+      ],
+      "websiteDBWrites": false
+    },
+    "steps": [
+      {
+        "input": {
+          "mode": "deploy",
+          "scope": [
+            "packages/shared/src/landing-page-section-rows.ts",
+            "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+            "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx"
+          ],
+          "websiteDBWrites": false
+        },
+        "expected": {
+          "deployed": true,
+          "health": [
+            200,
+            200,
+            200
+          ],
+          "protectedServices": 57,
+          "environmentPreserved": true
+        },
+        "actual": {
+          "deployed": true,
+          "health": [
+            200,
+            200,
+            200
+          ],
+          "protectedServices": 57,
+          "environmentPreserved": true
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FIX123-IMAGE",
+    "input": {
+      "mode": "candidate",
+      "expectedBuild": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc"
+    },
+    "steps": [
+      {
+        "input": {
+          "target": "lp-fix123-ui-2512584ba289"
+        },
+        "expected": {
+          "image": "sha256:8a608b51d481560fd157e224ad61d161ec257e3a76165ce69fc79b95db3e6f3a",
+          "build": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc"
+        },
+        "actual": {
+          "image": "sha256:8a608b51d481560fd157e224ad61d161ec257e3a76165ce69fc79b95db3e6f3a",
+          "build": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          200,
+          200,
+          200
+        ],
+        "actual": [
+          200,
+          200,
+          200
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FIX1-UI01",
+    "input": {
+      "layout": "6/6",
+      "locked": "c0"
+    },
+    "steps": [
+      {
+        "input": {},
+        "expected": {
+          "card": true,
+          "custom": true,
+          "reason": true
+        },
+        "actual": {
+          "card": true,
+          "custom": true,
+          "reason": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          6,
+          6
+        ],
+        "actual": [
+          6,
+          6
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FIX1-UI02",
+    "input": {
+      "layout": "6/6",
+      "preset": "large-left"
+    },
+    "steps": [
+      {
+        "input": {},
+        "expected": [
+          8,
+          4
+        ],
+        "actual": [
+          8,
+          4
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          6,
+          6
+        ],
+        "actual": [
+          6,
+          6
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          8,
+          4
+        ],
+        "actual": [
+          8,
+          4
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FIX2-UI01",
+    "input": {
+      "layout": "4-4-4 -> 6-6",
+      "expectedOrder": [
+        "native:subheadline",
+        "element:x"
+      ]
+    },
+    "steps": [
+      {
+        "input": {},
+        "expected": [
+          "native:subheadline",
+          "element:x"
+        ],
+        "actual": [
+          "native:subheadline",
+          "element:x"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": {
+          "columns": 3,
+          "x": "c2"
+        },
+        "actual": {
+          "columns": 3,
+          "x": "c2"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": [
+          "native:subheadline",
+          "element:x"
+        ],
+        "actual": [
+          "native:subheadline",
+          "element:x"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {},
+        "expected": {
+          "order": [
+            "native:subheadline",
+            "element:x"
+          ],
+          "blocks": 2
+        },
+        "actual": {
+          "order": [
+            "native:subheadline",
+            "element:x"
+          ],
+          "blocks": 2
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "LP-UI-16",
+    "input": {
+      "fixture": "Agency Features, zero-gap text siblings",
+      "drag": {
+        "headline": -100,
+        "card": -24
+      },
+      "tolerance": 4
+    },
+    "steps": [
+      {
+        "input": {
+          "field": "headline",
+          "before": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 32.62681579589844
+          },
+          "live": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 750.9243774414062,
+            "height": 35.44184875488281
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 750.9243774414062,
+            "height": 35.44184875488281
+          },
+          "diagnostics": {
+            "css": "transform: translate3d(0px, 0px, 0px); --lp-text-box-width: 1017px; --lp-text-box-height: 48px; box-sizing: border-box; width: 1017px !important; height: 48px !important; min-height: 0px; max-height: none; min-width: 0px; max-width: none !important; overflow: visible; display: inline-block; white-space: normal; vertical-align: top;",
+            "collisions": [
+              {
+                "tag": "SPAN",
+                "attrs": [
+                  [
+                    "data-lp-inline-wrap",
+                    "paragraph"
+                  ],
+                  [
+                    "data-lp-block-wrap",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-resize",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-auto-height",
+                    "1"
+                  ],
+                  [
+                    "data-lp-text-hug",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-child",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-id",
+                    "resize_features::subheadline"
+                  ],
+                  [
+                    "data-lp-free-mode",
+                    "offset"
+                  ],
+                  [
+                    "data-lp-element-selected",
+                    "0"
+                  ],
+                  [
+                    "data-lp-element-primary",
+                    "0"
+                  ],
+                  [
+                    "data-lp-bounding-box",
+                    "0"
+                  ]
+                ],
+                "rect": {
+                  "x": 274.69769287109375,
+                  "y": 206.29541015625,
+                  "width": 850.6046752929688,
+                  "height": 20.074493408203125,
+                  "top": 206.29541015625,
+                  "right": 1125.3023681640625,
+                  "bottom": 226.36990356445312,
+                  "left": 274.69769287109375
+                }
+              }
+            ]
+          },
+          "dx": -100
+        },
+        "expected": {
+          "liveDelta": -100,
+          "committedDelta": -100,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "actual": {
+          "liveDelta": -100,
+          "committedDelta": -100,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "headline",
+          "from": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 750.9243774414062,
+            "height": 35.44184875488281
+          },
+          "to": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 767.1685180664062,
+            "height": 34.70347595214844
+          },
+          "dx": 16
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "width": 750.9243774414062
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "originalWidth": 850.6046752929688
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "headline",
+          "before": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 32.62681579589844
+          },
+          "after": {
+            "x": 299.06396484375,
+            "y": 170.8535614013672,
+            "width": 826.2384033203125,
+            "height": 35.44184875488281
+          },
+          "dx": 24
+        },
+        "expected": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "actual": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 32.62681579589844
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 56.85466003417969
+          },
+          "dy": 24
+        },
+        "expected": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "actual": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 56.85466003417969
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 850.6046752929688,
+            "height": 45.04069519042969
+          },
+          "dy": -12
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "subheadline",
+          "before": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 20.074493408203125
+          },
+          "live": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 750.9243774414062,
+            "height": 23.627899169921875
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 750.9243774414062,
+            "height": 23.627899169921875
+          },
+          "diagnostics": {
+            "css": "transform: translate3d(0px, 0px, 0px); --lp-text-box-width: 1017px; --lp-text-box-height: 32px; box-sizing: border-box; width: 1017px !important; height: 32px !important; min-height: 0px; max-height: none; min-width: 0px; max-width: none !important; display: inline-block; white-space: normal; vertical-align: top; overflow: visible;",
+            "collisions": [
+              {
+                "tag": "SPAN",
+                "attrs": [
+                  [
+                    "data-lp-inline-wrap",
+                    "heading"
+                  ],
+                  [
+                    "data-lp-block-wrap",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-resize",
+                    "1"
+                  ],
+                  [
+                    "data-lp-text-hug",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-child",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-id",
+                    "resize_features::headline"
+                  ],
+                  [
+                    "data-lp-free-mode",
+                    "offset"
+                  ],
+                  [
+                    "data-lp-element-selected",
+                    "0"
+                  ],
+                  [
+                    "data-lp-element-primary",
+                    "0"
+                  ],
+                  [
+                    "data-lp-bounding-box",
+                    "0"
+                  ],
+                  [
+                    "data-lp-heading-auto-height",
+                    "1"
+                  ]
+                ],
+                "rect": {
+                  "x": 274.69769287109375,
+                  "y": 170.8535614013672,
+                  "width": 850.6046752929688,
+                  "height": 32.62681579589844,
+                  "top": 170.8535614013672,
+                  "right": 1125.3023681640625,
+                  "bottom": 203.48037719726562,
+                  "left": 274.69769287109375
+                }
+              }
+            ]
+          },
+          "dx": -100
+        },
+        "expected": {
+          "liveDelta": -100,
+          "committedDelta": -100,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "actual": {
+          "liveDelta": -100,
+          "committedDelta": -100,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "subheadline",
+          "from": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 750.9243774414062,
+            "height": 23.627899169921875
+          },
+          "to": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 767.1685180664062,
+            "height": 23.627899169921875
+          },
+          "dx": 16
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "width": 750.9243774414062
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "originalWidth": 850.6046752929688
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "subheadline",
+          "before": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 20.074493408203125
+          },
+          "after": {
+            "x": 299.06396484375,
+            "y": 203.48037719726562,
+            "width": 826.2384033203125,
+            "height": 23.627899169921875
+          },
+          "dx": 24
+        },
+        "expected": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "actual": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 20.074493408203125
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 45.04069519042969
+          },
+          "dy": 24
+        },
+        "expected": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "actual": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 45.04069519042969
+          },
+          "after": {
+            "x": 274.69769287109375,
+            "y": 203.48037719726562,
+            "width": 850.6046752929688,
+            "height": 33.22674560546875
+          },
+          "dy": -12
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemTitle:resize_card1",
+          "before": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 20.33984375
+          },
+          "live": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 207.4825439453125,
+            "height": 23.627899169921875
+          },
+          "after": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 207.4825439453125,
+            "height": 23.627899169921875
+          },
+          "diagnostics": {
+            "css": "transform: translate3d(0px, 0px, 0px); --lp-text-box-width: 281px; --lp-text-box-height: 32px; box-sizing: border-box; width: 281px !important; height: 32px !important; min-height: 0px; max-height: none; min-width: 0px; max-width: none !important; display: inline-block; white-space: normal; vertical-align: top; overflow: visible;",
+            "collisions": [
+              {
+                "tag": "SPAN",
+                "attrs": [
+                  [
+                    "data-lp-inline-wrap",
+                    "paragraph"
+                  ],
+                  [
+                    "data-lp-block-wrap",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-resize",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-auto-height",
+                    "1"
+                  ],
+                  [
+                    "data-lp-text-hug",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-child",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-id",
+                    "resize_features::itemDesc:resize_card1"
+                  ],
+                  [
+                    "data-lp-free-mode",
+                    "offset"
+                  ],
+                  [
+                    "data-lp-element-selected",
+                    "0"
+                  ],
+                  [
+                    "data-lp-element-primary",
+                    "0"
+                  ],
+                  [
+                    "data-lp-bounding-box",
+                    "0"
+                  ]
+                ],
+                "rect": {
+                  "x": 294.63372802734375,
+                  "y": 332.83392333984375,
+                  "width": 231.84881591796875,
+                  "height": 55.793243408203125,
+                  "top": 332.83392333984375,
+                  "right": 526.4825439453125,
+                  "bottom": 388.6271667480469,
+                  "left": 294.63372802734375
+                }
+              }
+            ]
+          },
+          "dx": -24
+        },
+        "expected": {
+          "liveDelta": -24,
+          "committedDelta": -24,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "actual": {
+          "liveDelta": -24,
+          "committedDelta": -24,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemTitle:resize_card1",
+          "from": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 207.4825439453125,
+            "height": 23.627899169921875
+          },
+          "to": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 223.72674560546875,
+            "height": 23.627899169921875
+          },
+          "dx": 16
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "width": 207.4825439453125
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "originalWidth": 231.84881591796875
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemTitle:resize_card1",
+          "before": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 20.33984375
+          },
+          "after": {
+            "x": 319,
+            "y": 309.2060241699219,
+            "width": 207.4825439453125,
+            "height": 23.627899169921875
+          },
+          "dx": 24
+        },
+        "expected": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "actual": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 20.33984375
+          },
+          "after": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 45.04071044921875
+          },
+          "dy": 24
+        },
+        "expected": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "actual": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 45.04071044921875
+          },
+          "after": {
+            "x": 294.63372802734375,
+            "y": 309.2060241699219,
+            "width": 231.84881591796875,
+            "height": 33.22674560546875
+          },
+          "dy": -12
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemDesc:resize_card2",
+          "before": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 37.19549560546875
+          },
+          "live": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 207.4825439453125,
+            "height": 59.06976318359375
+          },
+          "after": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 207.4825439453125,
+            "height": 59.06976318359375
+          },
+          "diagnostics": {
+            "css": "transform: translate3d(0px, 0px, 0px); --lp-text-box-width: 281px; --lp-text-box-height: 80px; box-sizing: border-box; width: 281px !important; height: 80px !important; min-height: 0px; max-height: none; min-width: 0px; max-width: none !important; display: inline-block; white-space: normal; vertical-align: top; overflow: visible;",
+            "collisions": [
+              {
+                "tag": "SPAN",
+                "attrs": [
+                  [
+                    "data-lp-inline-wrap",
+                    "heading"
+                  ],
+                  [
+                    "data-lp-block-wrap",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-resize",
+                    "1"
+                  ],
+                  [
+                    "data-lp-heading-auto-height",
+                    "1"
+                  ],
+                  [
+                    "data-lp-text-hug",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-child",
+                    "1"
+                  ],
+                  [
+                    "data-lp-free-id",
+                    "resize_features::itemTitle:resize_card2"
+                  ],
+                  [
+                    "data-lp-free-mode",
+                    "offset"
+                  ],
+                  [
+                    "data-lp-element-selected",
+                    "0"
+                  ],
+                  [
+                    "data-lp-element-primary",
+                    "0"
+                  ],
+                  [
+                    "data-lp-bounding-box",
+                    "0"
+                  ]
+                ],
+                "rect": {
+                  "x": 584.0755615234375,
+                  "y": 309.2060241699219,
+                  "width": 207.4825439453125,
+                  "height": 20.33984375,
+                  "top": 309.2060241699219,
+                  "right": 791.55810546875,
+                  "bottom": 329.5458679199219,
+                  "left": 584.0755615234375
+                }
+              }
+            ]
+          },
+          "dx": -24
+        },
+        "expected": {
+          "liveDelta": -24,
+          "committedDelta": -24,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "actual": {
+          "liveDelta": -24,
+          "committedDelta": -24,
+          "leftStable": true,
+          "fontStable": true,
+          "errors": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemDesc:resize_card2",
+          "from": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 207.4825439453125,
+            "height": 59.06976318359375
+          },
+          "to": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 223.72674560546875,
+            "height": 39.872100830078125
+          },
+          "dx": 16
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "width": 207.4825439453125
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "originalWidth": 231.848876953125
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "field": "itemDesc:resize_card2",
+          "before": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 37.19549560546875
+          },
+          "after": {
+            "x": 608.4418334960938,
+            "y": 329.5458679199219,
+            "width": 207.48260498046875,
+            "height": 59.06976318359375
+          },
+          "dx": 24
+        },
+        "expected": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "actual": {
+          "widthTracks": true,
+          "rightStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 37.19549560546875
+          },
+          "after": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 61.284881591796875
+          },
+          "dy": 24
+        },
+        "expected": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "actual": {
+          "heightTracks": true,
+          "widthStable": true,
+          "fontStable": true
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "before": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 61.284881591796875
+          },
+          "after": {
+            "x": 584.0755615234375,
+            "y": 329.5458679199219,
+            "width": 231.848876953125,
+            "height": 49.470947265625
+          },
+          "dy": -12
+        },
+        "expected": true,
+        "actual": true,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "narrowed": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 750.9243774414062,
+            "height": 35.44184875488281
+          },
+          "obstacle": {
+            "x": 1037.62060546875,
+            "y": 170.8535614013672,
+            "width": 23.9970703125,
+            "height": 35.43031311035156,
+            "top": 170.8535614013672,
+            "right": 1061.61767578125,
+            "bottom": 206.28387451171875,
+            "left": 1037.62060546875
+          },
+          "attemptedDx": 48,
+          "actual": {
+            "x": 274.69769287109375,
+            "y": 170.8535614013672,
+            "width": 760.5232543945312,
+            "height": 34.70347595214844
+          }
+        },
+        "expected": {
+          "stoppedBeforeObstacle": true,
+          "rejectedFullGrowth": true
+        },
+        "actual": {
+          "stoppedBeforeObstacle": true,
+          "rejectedFullGrowth": true
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FLT01",
+    "input": {
+      "columns": [
+        "c0 (populated)",
+        "c1 (empty)"
+      ],
+      "contract": "Req #1 + Req #8 Flatsome empty vs populated per-edge + UX"
+    },
+    "steps": [
+      {
+        "input": {
+          "colId": "c0"
+        },
+        "expected": {
+          "inlineAddCount": 0,
+          "col0AddBtnCount": 0
+        },
+        "actual": {
+          "inlineAddCount": 0,
+          "col0AddBtnCount": 0
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "colId": "c1",
+          "state": "idle"
+        },
+        "expected": "0",
+        "actual": "0",
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "colId": "c1",
+          "state": "hovered"
+        },
+        "expected": "1",
+        "actual": "1",
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "colId": "c0",
+          "target": "el_c0",
+          "edge": "bottom"
+        },
+        "expected": [
+          "bottom"
+        ],
+        "actual": [
+          "bottom"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "colId": "c0",
+          "target": "el_c0",
+          "edge": "top"
+        },
+        "expected": [
+          "top"
+        ],
+        "actual": [
+          "top"
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FLT02",
+    "input": {
+      "sectionId": "sec_main",
+      "edges": [
+        "top",
+        "bottom"
+      ],
+      "contract": "Req #2A + Req #8 Section per-edge +"
+    },
+    "steps": [
+      {
+        "input": {
+          "sectionId": "sec_main",
+          "zone": "middle"
+        },
+        "expected": {
+          "topVisible": "0",
+          "bottomVisible": "0"
+        },
+        "actual": {
+          "topVisible": "0",
+          "bottomVisible": "0"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "sec_main",
+          "zone": "top"
+        },
+        "expected": {
+          "topVisible": "1",
+          "bottomVisible": "0"
+        },
+        "actual": {
+          "topVisible": "1",
+          "bottomVisible": "0"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "sec_main",
+          "zone": "bottom"
+        },
+        "expected": {
+          "topVisible": "0",
+          "bottomVisible": "1"
+        },
+        "actual": {
+          "topVisible": "0",
+          "bottomVisible": "1"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "edge": "bottom"
+        },
+        "expected": {
+          "section": 1,
+          "row4": 1,
+          "element": 1
+        },
+        "actual": {
+          "section": 1,
+          "row4": 1,
+          "element": 1
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "action": "row-preset-4"
+        },
+        "expected": [
+          "3",
+          "3",
+          "3",
+          "3"
+        ],
+        "actual": [
+          "3",
+          "3",
+          "3",
+          "3"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "edge": "top",
+          "action": "blank-section"
+        },
+        "expected": {
+          "totalSections": 2,
+          "secondSectionId": "sec_main"
+        },
+        "actual": {
+          "totalSections": 2,
+          "secondSectionId": "sec_main"
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FLT03",
+    "input": {
+      "sectionId": "sec_h",
+      "inputHeight": "520",
+      "stepInc": "540",
+      "contract": "Req #2B Sidebar height"
+    },
+    "steps": [
+      {
+        "input": {
+          "sectionId": "sec_h",
+          "positionMode": "flow"
+        },
+        "expected": 0,
+        "actual": 0,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "typed": "520"
+        },
+        "expected": "520px",
+        "actual": "520px",
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "action": "increment +20px"
+        },
+        "expected": {
+          "inputVal": "540",
+          "minHeight": "540px"
+        },
+        "actual": {
+          "inputVal": "540",
+          "minHeight": "540px"
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "action": "reset auto"
+        },
+        "expected": {
+          "inputVal": "",
+          "minHeight": ""
+        },
+        "actual": {
+          "inputVal": "",
+          "minHeight": ""
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FLT04",
+    "input": {
+      "sections": 3,
+      "processItems": 4,
+      "contract": "Req #3 Flatsome Right Sidebar Tree"
+    },
+    "steps": [
+      {
+        "input": {
+          "sectionsCount": 3
+        },
+        "expected": 0,
+        "actual": 0,
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "s_proc"
+        },
+        "expected": {
+          "rowCount": 2,
+          "secondRowColLabels": [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ],
+          "expandedColAddButtons": 0,
+          "duplicateSecAddRowBtn": 0
+        },
+        "actual": {
+          "rowCount": 2,
+          "secondRowColLabels": [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ],
+          "expandedColAddButtons": 0,
+          "duplicateSecAddRowBtn": 0
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FLT05",
+    "input": {
+      "contract": "Req #4 Put all Landing Page boxes into Columns"
+    },
+    "steps": [
+      {
+        "input": {
+          "sectionId": "b_hero"
+        },
+        "expected": [
+          [
+            "Column 6/12",
+            "Column 6/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 6/12",
+            "Column 6/12"
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "b_ben4"
+        },
+        "expected": [
+          [
+            "Column 12/12"
+          ],
+          [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 12/12"
+          ],
+          [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "b_proc4"
+        },
+        "expected": [
+          [
+            "Column 12/12"
+          ],
+          [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 12/12"
+          ],
+          [
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12",
+            "Column 3/12"
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "b_form2"
+        },
+        "expected": [
+          [
+            "Column 6/12",
+            "Column 6/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 6/12",
+            "Column 6/12"
+          ]
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "sectionId": "b_foot3"
+        },
+        "expected": [
+          [
+            "Column 4/12",
+            "Column 4/12",
+            "Column 4/12"
+          ]
+        ],
+        "actual": [
+          [
+            "Column 4/12",
+            "Column 4/12",
+            "Column 4/12"
+          ]
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FLT06",
+    "input": {
+      "blockType": "Benefits",
+      "itemId": "card_1",
+      "contract": "Req #8 Per-edge hover + on card boxes"
+    },
+    "steps": [
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "center"
+        },
+        "expected": [],
+        "actual": [],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "top"
+        },
+        "expected": [
+          "top"
+        ],
+        "actual": [
+          "top"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "bottom"
+        },
+        "expected": [
+          "bottom"
+        ],
+        "actual": [
+          "bottom"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "left"
+        },
+        "expected": [
+          "left"
+        ],
+        "actual": [
+          "left"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "itemId": "card_1",
+          "zone": "right"
+        },
+        "expected": [
+          "right"
+        ],
+        "actual": [
+          "right"
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FLT07",
+    "input": {
+      "action": "Click + Thêm phần tử -> Text (Văn bản)",
+      "expectedMinHeightPx": 132,
+      "contract": "Req #8 Taller new Text box + sample text + per-edge +"
+    },
+    "steps": [
+      {
+        "input": {
+          "colId": "c_left"
+        },
+        "expected": {
+          "tallEnough": true,
+          "text": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn."
+        },
+        "actual": {
+          "tallEnough": true,
+          "text": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn."
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "inspector": "LandingPageInspectorTextContent"
+        },
+        "expected": {
+          "value": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn.",
+          "sampleBtnCount": 1
+        },
+        "actual": {
+          "value": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn.",
+          "sampleBtnCount": 1
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "zone": "center"
+        },
+        "expected": {
+          "badgeText": "Text",
+          "directions": []
+        },
+        "actual": {
+          "badgeText": "Text",
+          "directions": []
+        },
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "zone": "bottom"
+        },
+        "expected": [
+          "bottom"
+        ],
+        "actual": [
+          "bottom"
+        ],
+        "status": "PASS"
+      },
+      {
+        "input": {
+          "zone": "top"
+        },
+        "expected": [
+          "top"
+        ],
+        "actual": [
+          "top"
+        ],
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "2512584ba289",
+    "suite": "lp-fix123-candidate",
+    "id": "FLT08",
+    "input": {
+      "direction": "bottom",
+      "choice": "paragraph",
+      "expectedMinHeightPx": 132,
+      "contract": "Req #8 Directional + Text insert parity"
+    },
+    "steps": [
+      {
+        "input": {
+          "direction": "bottom",
+          "choice": "paragraph"
+        },
+        "expected": {
+          "tallEnough": true,
+          "canvasText": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn.",
+          "sidebarText": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn."
+        },
+        "actual": {
+          "tallEnough": true,
+          "canvasText": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn.",
+          "sidebarText": "Đây là đoạn văn bản mẫu để bạn trình bày chi tiết thông điệp, lợi ích sản phẩm hoặc dịch vụ nổi bật dành cho khách hàng. Nhấp vào khung văn bản trên trang hoặc nhập ở thanh bên phải để chỉnh sửa nội dung, phông chữ và màu sắc theo ý muốn."
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "0e9a943c2b30",
+    "suite": "lp-fix123-build",
+    "id": "FIX123-BUILD",
+    "input": {
+      "mode": "build",
+      "scope": [
+        "packages/shared/src/landing-page-section-rows.ts",
+        "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx"
+      ],
+      "websiteDBWrites": false
+    },
+    "steps": [
+      {
+        "input": {
+          "mode": "build",
+          "scope": [
+            "packages/shared/src/landing-page-section-rows.ts",
+            "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+            "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx"
+          ],
+          "websiteDBWrites": false
+        },
+        "expected": {
+          "built": true,
+          "changedFiles": 3,
+          "runtimeUnchanged": true
+        },
+        "actual": {
+          "built": true,
+          "changedFiles": 3,
+          "runtimeUnchanged": true
+        },
+        "status": "PASS"
+      }
+    ]
+  },
+  {
+    "run": "5e2fd2ee2407",
+    "suite": "lp-fix123-build",
+    "id": "FIX123-BUILD",
+    "input": {
+      "mode": "build",
+      "scope": [
+        "packages/shared/src/landing-page-section-rows.ts",
+        "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx"
+      ],
+      "websiteDBWrites": false
+    },
+    "steps": [
+      {
+        "input": {
+          "mode": "build",
+          "scope": [
+            "packages/shared/src/landing-page-section-rows.ts",
+            "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+            "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx"
+          ],
+          "websiteDBWrites": false
+        },
+        "expected": {
+          "built": true,
+          "changedFiles": 3,
+          "runtimeUnchanged": true
+        },
+        "actual": "build-web-5e2fd2ee2407 failed; inspect its scoped log (no environment values printed)\n\n1 !== 0\n",
+        "status": "FAILED"
+      }
+    ]
+  },
+  {
+    "run": "25c49104e9a1",
+    "suite": "lp-fix123-build",
+    "id": "FIX123-BUILD",
+    "input": {
+      "mode": "build",
+      "scope": [
+        "packages/shared/src/landing-page-section-rows.ts",
+        "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx"
+      ],
+      "websiteDBWrites": false
+    },
+    "steps": [
+      {
+        "input": {
+          "mode": "build",
+          "scope": [
+            "packages/shared/src/landing-page-section-rows.ts",
+            "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+            "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx"
+          ],
+          "websiteDBWrites": false
+        },
+        "expected": {
+          "built": true,
+          "changedFiles": 3,
+          "runtimeUnchanged": true
+        },
+        "actual": "build-web-25c49104e9a1 failed; inspect its scoped log (no environment values printed)\n\n4294967295 !== 0\n",
+        "status": "FAILED"
+      }
+    ]
+  }
+]

@@ -193,3 +193,4 @@ export * from './ai-provider-config';
 export * from './landing-page-template-claims';
 export * from './landing-page-template-rows';
 export * from './landing-page-element-insert';
+export * from './cdn-media';

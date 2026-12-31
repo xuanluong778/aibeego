@@ -1,0 +1,166 @@
+{
+  "at": "2026-12-30T14:42:25.311Z",
+  "status": "DEPLOYED_AND_VERIFIED",
+  "url": "http://localhost:8080",
+  "webImage": "sha256:8a608b51d481560fd157e224ad61d161ec257e3a76165ce69fc79b95db3e6f3a",
+  "webBuildId": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc",
+  "apiUnchanged": true,
+  "protectedServices": 57,
+  "webEnvironmentUnchanged": true,
+  "webMountsPortsNetworkUnchanged": true,
+  "sourceScope": [
+    "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+    "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+    "packages/shared/src/landing-page-section-rows.ts"
+  ],
+  "sourceHashes": {
+    "packages/shared/src/landing-page-section-rows.ts": "fbdd861a96a0ad10b217e8f8c6c487e90dd9f3528875c6af2e6b949d7c6fa589",
+    "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx": "5aa81e86221aff0e9f206a6d5ba55a24751463ced0f734f33faad7b93d7c4d6c",
+    "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx": "d01423c37687d8a66a9935abe5b054dabfadd7ac8568b870a23b8817d71e02fe"
+  },
+  "baseImage": "sha256:bf512f00c2e141ff5a08556cdb5139d43fe6f2bfc914043a0aae5a93af592cd3",
+  "privateContext": "D:\\Backup VPS\\Backup new\\aibeego\\tmp\\lp-builder-repair-deploy\\web-ctx-0e9a943c2b30",
+  "health": [
+    200,
+    200,
+    200
+  ],
+  "version": {
+    "buildId": "lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc"
+  },
+  "databaseWrites": false,
+  "databaseRestore": false,
+  "latest": [
+    {
+      "suite": "lp-fix123-build",
+      "id": "0e9a943c2b30",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "passed": 1,
+      "failed": 0,
+      "assertions": 1
+    },
+    {
+      "suite": "lp-fix123-candidate",
+      "id": "2512584ba289",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 13,
+      "passed": 13,
+      "failed": 0,
+      "assertions": 73
+    },
+    {
+      "suite": "lp-fix123-deploy",
+      "id": "7a78aad1555a",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "passed": 1,
+      "failed": 0,
+      "assertions": 1
+    },
+    {
+      "suite": "lp-fix123-local",
+      "id": "fdbdf4875b18",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 13,
+      "passed": 13,
+      "failed": 0,
+      "assertions": 74
+    }
+  ],
+  "history": [
+    {
+      "suite": "lp-fix123-local",
+      "id": "fdbdf4875b18",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 13,
+      "passed": 13,
+      "failed": 0,
+      "assertions": 74
+    },
+    {
+      "suite": "lp-fix123-deploy",
+      "id": "7a78aad1555a",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "passed": 1,
+      "failed": 0,
+      "assertions": 1
+    },
+    {
+      "suite": "lp-fix123-candidate",
+      "id": "2512584ba289",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 13,
+      "passed": 13,
+      "failed": 0,
+      "assertions": 73
+    },
+    {
+      "suite": "lp-fix123-build",
+      "id": "0e9a943c2b30",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "started": 1,
+      "passed": 1,
+      "failed": 0,
+      "assertions": 1
+    },
+    {
+      "suite": "lp-fix123-build",
+      "id": "5e2fd2ee2407",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": 1
+    },
+    {
+      "suite": "lp-fix123-build",
+      "id": "25c49104e9a1",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "started": 1,
+      "passed": 0,
+      "failed": 1,
+      "assertions": 1
+    }
+  ],
+  "limitations": [
+    "UI auth/API/autosave fixtures; no real OAuth/Meta/AI/CRM writes",
+    "Only Builder issues1..3; not every717/315design case",
+    "Additional workspace changes beyond the deployed Header Dock base were excluded"
+  ],
+  "formatVerification": {
+    "at": "2026-12-30T14:22:10.458Z",
+    "tool": "prettier@3.9.4",
+    "files": [
+      {
+        "path": "packages/shared/src/landing-page-section-rows.ts",
+        "before": "bdeea4faa75fc5da43d845b6d3778a6f553296bc29f7816d94874c3538d77b18",
+        "after": "fbdd861a96a0ad10b217e8f8c6c487e90dd9f3528875c6af2e6b949d7c6fa589",
+        "astEquivalent": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "before": "fb3599d95a2dbbb633772f95ec1f1794f27e8ebb3cc8aa3011fd43a82b3b562c",
+        "after": "5aa81e86221aff0e9f206a6d5ba55a24751463ced0f734f33faad7b93d7c4d6c",
+        "astEquivalent": true
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+        "before": "0725a3375d1758ee484e182e3e87a0acc68a150d1e5c20e498c85afd8abad75d",
+        "after": "d01423c37687d8a66a9935abe5b054dabfadd7ac8568b870a23b8817d71e02fe",
+        "astEquivalent": true
+      }
+    ]
+  }
+}

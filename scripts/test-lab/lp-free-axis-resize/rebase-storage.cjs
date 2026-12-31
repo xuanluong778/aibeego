@@ -1,0 +1,10 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),B=require('../content-ads-rewrite-repair/baseline.cjs'),R=require('./release.cjs');
+const storageDir=path.join(B.root,'tmp/storage-resilience-20261231'),storage=JSON.parse(fs.readFileSync(path.join(storageDir,'candidates.json'))),deployed=JSON.parse(fs.readFileSync(path.join(storageDir,'deployed.json'))),context=path.join(storageDir,'web-ctx'),task=JSON.parse(fs.readFileSync(path.join(B.root,'tmp/lp-free-axis-resize/baseline.json'))),prior=R.read('candidate.json');
+assert.equal(R.inspect('marketingspa-web').Image,storage.web.id);const currentApi=R.inspect('marketingspa-api').Image;assert.equal(deployed.web.id,storage.web.id);assert.deepEqual(R.ownHashes(),prior.sourceHashes);
+for(const f of R.files)assert.equal(B.sha(fs.readFileSync(path.join(context,f))),task.source[f],'External release also edited resize file '+f);
+const hashes=Object.fromEntries(storage.web.overlayFiles.map(f=>[f,B.sha(fs.readFileSync(path.join(context,f)))]));for(const f of R.files)assert(!hashes[f],'Storage overlay intersects resize patch');
+const archive=path.join(R.dir,'history-first-attempt');assert(!fs.existsSync(archive));fs.mkdirSync(archive);for(const f of ['candidate.json','baseline.json','checks.json','rollback.json']){const src=path.join(R.dir,f);if(fs.existsSync(src))fs.copyFileSync(src,path.join(archive,f));}
+R.command(['tag',prior.id,'aibeego-web:axis-first-candidate-20261231'],'archive-first-candidate');
+assert.equal(B.sha(fs.readFileSync(path.join(archive,'candidate.json'))),B.sha(fs.readFileSync(path.join(R.dir,'candidate.json'))));fs.unlinkSync(path.join(R.dir,'candidate.json'));
+R.save('integration.json',{at:new Date().toISOString(),reason:'Preserve independently deployed Storage Resilience Web and current API; overlay only the two verified resize files',header:{...storage.web,context,sourceHashes:hashes},restoration:[],expectedChanges:R.files,externalApi:currentApi,originalBaselineRetained:true});
+console.log(JSON.stringify({newBase:storage.web.id,preservedStorageFiles:Object.keys(hashes).length,overlayFiles:R.files,externalApiPreserved:currentApi}));

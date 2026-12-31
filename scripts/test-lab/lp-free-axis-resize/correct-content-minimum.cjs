@@ -1,0 +1,2 @@
+const fs=require('fs'),path=require('path'),f=path.join(__dirname,'other-cases.cjs');let t=fs.readFileSync(f,'utf8');
+t=t.replace('{width:true,heightStable:true,fontGrew:true,text:true}','{width:true,containsText:true,fontGrew:true,text:true}').replace('heightStable:Math.abs((await w.boundingBox()).height-before.height)<=4,','containsText:(await w.boundingBox()).height>=(await t.boundingBox()).height-1,');fs.writeFileSync(f,t);

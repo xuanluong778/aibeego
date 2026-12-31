@@ -1,0 +1,4 @@
+# Local DEV (localhost:8080); scoped Prompt 6 API image updating listMedia dedup across migrated + safety-net disk files.
+services:
+  api:
+    image: aibeego-api:migration-b2-cutover-20261231-local

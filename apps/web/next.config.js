@@ -1,4 +1,36 @@
 /** @type {import('next').NextConfig} */
+function buildCdnRemotePatterns() {
+  const patterns = [
+    { protocol: 'https', hostname: 'cdn-dev.aibeego.com', pathname: '/**' },
+    { protocol: 'https', hostname: 'cdn.aibeego.com', pathname: '/**' },
+  ];
+  const extraRaw = process.env.NEXT_PUBLIC_CDN_URL || process.env.STORAGE_PUBLIC_CDN_URL || '';
+  for (const candidate of extraRaw.split(',')) {
+    const trimmed = candidate.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') continue;
+      const protocol = parsed.protocol.slice(0, -1);
+      const port = parsed.port || undefined;
+      const exists = patterns.some(
+        (p) => p.protocol === protocol && p.hostname === parsed.hostname && p.port === port,
+      );
+      if (!exists) {
+        patterns.push({
+          protocol,
+          hostname: parsed.hostname,
+          ...(port ? { port } : {}),
+          pathname: '/**',
+        });
+      }
+    } catch {
+      // Ignore malformed optional CDN hint in env; static defaults remain active.
+    }
+  }
+  return patterns;
+}
+
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   transpilePackages: ['@marketingspa/shared'],
@@ -13,6 +45,7 @@ const nextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
+    remotePatterns: buildCdnRemotePatterns(),
   },
   // standalone dùng khi build Docker trên Linux; tắt trên Windows dev (symlink EPERM)
   ...(process.env.DOCKER_BUILD === 'true' ? { output: 'standalone' } : {}),
@@ -81,6 +114,10 @@ const nextConfig = {
 };
 
 module.exports = (phase) => {
+  nextConfig.images = {
+    ...nextConfig.images,
+    remotePatterns: buildCdnRemotePatterns(),
+  };
   if (phase === 'phase-production-build') {
     require('../../scripts/assert-landing-page-builder-release.cjs').assertLandingPageBuilderSource();
     const fs = require('node:fs');

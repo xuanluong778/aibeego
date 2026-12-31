@@ -1,0 +1,297 @@
+{
+  "at": "2026-12-30T16:53:06.348Z",
+  "status": "DEPLOYED_AND_VERIFIED",
+  "url": "http://localhost:8080",
+  "buildId": "lpb-6793b6a4-9095-4a8c-8794-630ae4ea07f1",
+  "webImage": "sha256:5790582d1b4a56ddf7cba7d18d75ac189e033ce8ee3145ffa27c52d32c7c34c7",
+  "baseImage": "sha256:8a608b51d481560fd157e224ad61d161ec257e3a76165ce69fc79b95db3e6f3a",
+  "sourceScope": [
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+    "apps/web/src/components/landing-pages/landing-page-free-drag.tsx",
+    "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+    "apps/web/src/components/landing-pages/landing-page-premium-visual-axis.ts",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx"
+  ],
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "a85395e440cb3216e4d71efc31e014673f9ddfe8e13b274020c3b106e86366d0",
+    "apps/web/src/components/landing-pages/landing-page-free-drag.tsx": "faead74de42dcd129a260be1b0f77bd0bfbdf0993a5aa89d4c43e98f302de178",
+    "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx": "58953cc54421e016f885a89b53f822717bb188899174dd762534cab7cdb82c43",
+    "apps/web/src/components/landing-pages/landing-page-premium-visual-axis.ts": "4a2b200a9be9d92b186931814d4f4d4426df41dacf1fd9c27f2a485732b20394",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx": "a37fe402c0fb2b04d13fcc191dac1f36ad1a305241760a0049604f27e83c5bbc"
+  },
+  "sourceOutsideScopeUnchanged": false,
+  "apiUnchanged": true,
+  "protectedServices": 57,
+  "webEnvironmentMountsPortsNetworkPreserved": true,
+  "databaseWrites": false,
+  "databaseRestore": false,
+  "health": [
+    200,
+    200,
+    200
+  ],
+  "version": {
+    "buildId": "lpb-6793b6a4-9095-4a8c-8794-630ae4ea07f1"
+  },
+  "latest": [
+    {
+      "port": 4443,
+      "suite": "lp-corner-spacing",
+      "id": "2ad333cbdc7e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-growth",
+      "id": "4f80cde8171d",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-handles",
+      "id": "05abe2ddefad",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-flatsome-typecheck",
+      "id": "eb5aa8c7de5b",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-regression",
+      "id": "847d98c34afd",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 11,
+      "failed": 0
+    },
+    {
+      "port": 4444,
+      "suite": "lp-corner-local",
+      "id": "60adedf6fb4f",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "port": 4444,
+      "suite": "lp-corner-deploy",
+      "id": "524feb743d62",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4444,
+      "suite": "lp-corner-candidate",
+      "id": "feb33ebc11bf",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "port": 4444,
+      "suite": "lp-corner-build",
+      "id": "83b5ef71c2ee",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "history": [
+    {
+      "port": 4443,
+      "suite": "lp-corner-spacing",
+      "id": "2ad333cbdc7e",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-growth",
+      "id": "4f80cde8171d",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-handles",
+      "id": "05abe2ddefad",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-flatsome-typecheck",
+      "id": "eb5aa8c7de5b",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-regression",
+      "id": "847d98c34afd",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 11,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-handles",
+      "id": "f50f016a8f15",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-handles",
+      "id": "cc529151e152",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 2,
+      "failed": 1
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-spacing",
+      "id": "53bf3c768f46",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-growth",
+      "id": "f93172078fa8",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-growth",
+      "id": "cb4147b310bd",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 2,
+      "failed": 1
+    },
+    {
+      "port": 4443,
+      "suite": "lp-corner-handles",
+      "id": "0dc47c678ccc",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "port": 4444,
+      "suite": "lp-corner-local",
+      "id": "60adedf6fb4f",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "port": 4444,
+      "suite": "lp-corner-local",
+      "id": "87f2bb11fc96",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "port": 4444,
+      "suite": "lp-corner-deploy",
+      "id": "524feb743d62",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4444,
+      "suite": "lp-corner-candidate",
+      "id": "feb33ebc11bf",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "port": 4444,
+      "suite": "lp-corner-build",
+      "id": "83b5ef71c2ee",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "limitations": [
+    "UI/auth/API/autosave fixtures; no real Meta/OAuth/CRM writes",
+    "Historical 8-handle LP-UI-16 retained unchanged; new 4-corner contract is CR01..CR09",
+    "Existing headline persist limit 200 characters retained; initial CR05 harness mismatch recorded",
+    "Short edges place + at the midpoint along the edge, offset outward only to keep corners clickable",
+    "Not every historical test-design case or every web app tab was executed",
+    "Concurrent workspace changes preserved and excluded from the deployed snapshot; earlier source runs do not certify those changes"
+  ],
+  "concurrentChanges": {
+    "at": "2026-12-30T16:50:25.175Z",
+    "failedRun": "87f2bb11fc96",
+    "files": [
+      {
+        "path": "apps/web/src/styles/dark-theme-utilities.css",
+        "before": "633e3247034b7748a6af2a5899f1d0f99be25e1879ea4f25a41c6a56ef31be21",
+        "observed": "56a5121ce510d566bd0668e35d3395c4edb43506b6a5e14c8cc7d8f59f5ca833"
+      },
+      {
+        "path": "packages/shared/src/landing-page-section-rows.ts",
+        "before": "fbdd861a96a0ad10b217e8f8c6c487e90dd9f3528875c6af2e6b949d7c6fa589",
+        "observed": "cd26ca0e4548f12b03a0e07996b0bcd9000cff89abe93fc606f8d72ea83cfdbe"
+      }
+    ],
+    "overlayReset": {
+      "path": "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+      "observed": "d01423c37687d8a66a9935abe5b054dabfadd7ac8568b870a23b8817d71e02fe",
+      "equalsOriginalBaseline": true,
+      "approved": "58953cc54421e016f885a89b53f822717bb188899174dd762534cab7cdb82c43"
+    },
+    "note": "External files preserved, excluded from isolated deployed image; only own overlay patch reapplied to exact original baseline"
+  },
+  "deployedSnapshotOutsideOwnedFilesUnchanged": true
+}

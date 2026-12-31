@@ -362,6 +362,8 @@ export class WorkManagementController {
     res.set({
       'Content-Type': result.mimeType,
       'Content-Disposition': `inline; filename="${encodeURIComponent(result.originalName)}"`,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
     });
     return result.file;
   }

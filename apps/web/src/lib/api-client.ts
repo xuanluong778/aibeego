@@ -77,7 +77,9 @@ function throwApiError(res: Response, body: Record<string, unknown>) {
     googleAdsErrorCode,
     body.code === 'SESSION_LIMIT_REACHED'
       ? { challengeToken: body.challengeToken, sessions: body.sessions, limit: body.limit }
-      : undefined,
+      : body.code === 'MEDIA_IN_USE'
+        ? { references: body.references }
+        : undefined,
   );
   // Chặn gọi API trực tiếp khi chưa thanh toán / hết trial → về trang giá
   if (

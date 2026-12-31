@@ -5,6 +5,14 @@ import { pngAnimationFrames } from './png-animation';
 
 export type ImagePurpose = 'avatar' | 'content' | 'hero' | 'artwork' | 'social' | 'preserve';
 export type ImageInput = { buffer: Buffer; originalname: string; mimetype?: string };
+export type ProcessedThumbnail = {
+  buffer: Buffer;
+  mime: 'image/webp';
+  ext: '.webp';
+  width: number;
+  height: number;
+  sizeBytes: number;
+};
 export type ProcessedImage = {
   buffer: Buffer;
   mime: string;
@@ -15,6 +23,10 @@ export type ProcessedImage = {
   originalBytes: number;
   optimized: boolean;
   animated: boolean;
+  thumbnail?: ProcessedThumbnail | null;
+};
+export type ImageProcessOptions = {
+  withThumbnail?: boolean;
 };
 export type ImageProcessingConfig = {
   enabled: boolean;
@@ -28,6 +40,7 @@ export type ImageProcessingConfig = {
   avatarSize: number;
   contentSize: number;
   heroSize: number;
+  thumbSize: number;
 };
 const formats: Record<string, { format: string; mime: string }> = {
   '.jpg': { format: 'jpeg', mime: 'image/jpeg' },
@@ -57,6 +70,7 @@ export function imageProcessingConfig(env: NodeJS.ProcessEnv = process.env): Ima
     avatarSize: integer(env, 'IMAGE_AVATAR_SIZE', 512, 128, 1024),
     contentSize: integer(env, 'IMAGE_CONTENT_SIZE', 1600, 800, 2560),
     heroSize: integer(env, 'IMAGE_HERO_SIZE', 1920, 1280, 3840),
+    thumbSize: integer(env, 'IMAGE_THUMB_SIZE', 400, 160, 800),
   };
 }
 
@@ -70,7 +84,11 @@ export class ImageProcessingService {
     sharp.cache({ memory: 16, files: 0, items: 32 });
   }
 
-  async process(input: ImageInput, purpose: ImagePurpose): Promise<ProcessedImage> {
+  async process(
+    input: ImageInput,
+    purpose: ImagePurpose,
+    options: ImageProcessOptions = {},
+  ): Promise<ProcessedImage> {
     if (!input.buffer?.length || input.buffer.length > this.config.maxInputBytes)
       throw new BadRequestException('Ảnh rỗng hoặc vượt dung lượng tối đa 10MB');
     const ext = extname(input.originalname).toLowerCase(),
@@ -124,13 +142,17 @@ export class ImageProcessingService {
         optimized: false,
         animated,
       });
-      const finish = (result: ProcessedImage, reason: string) => {
+      const finish = async (result: ProcessedImage, reason: string): Promise<ProcessedImage> => {
+        if (options.withThumbnail && this.config.enabled) {
+          result.thumbnail = await this.encodeThumbnail(result.buffer, result.width, result.height);
+        }
         this.logger.debug({
           event: 'image.processed',
           purpose,
           reason,
           inputBytes: input.buffer.length,
           outputBytes: result.sizeBytes,
+          thumbBytes: result.thumbnail?.sizeBytes ?? 0,
           elapsedMs: Date.now() - started,
         });
         return result;
@@ -139,7 +161,7 @@ export class ImageProcessingService {
         // Decode GIF/WebP frames; APNG keeps bytes after default-image decode and
         // bounded chunk/frame validation (libvips does not decode its extra frames).
         await source().stats();
-        return finish(
+        return await finish(
           original(),
           !this.config.enabled ? 'disabled' : animated ? 'animation' : 'preserve',
         );
@@ -188,7 +210,7 @@ export class ImageProcessingService {
       const correctSize = !limit || (meta.width! <= limit && meta.height! <= limit);
       const socialCompatible = purpose !== 'social' || ['jpeg', 'png'].includes(meta.format!);
       if (data.length >= input.buffer.length && clean && correctSize && socialCompatible)
-        return finish(original(), 'already-small');
+        return await finish(original(), 'already-small');
       const result: ProcessedImage = {
         buffer: data,
         mime,
@@ -200,13 +222,56 @@ export class ImageProcessingService {
         optimized: true,
         animated: false,
       };
-      return finish(result, 'encoded');
+      return await finish(result, 'encoded');
     } catch (error) {
       if (error instanceof BadRequestException) throw error;
       this.logger.warn({ event: 'image.rejected', purpose, elapsedMs: Date.now() - started });
       throw new BadRequestException('Không thể xử lý ảnh: tệp hỏng hoặc vượt giới hạn ảnh.');
     } finally {
       this.active--;
+    }
+  }
+
+  private async encodeThumbnail(
+    buffer: Buffer,
+    sourceWidth: number,
+    sourceHeight: number,
+  ): Promise<ProcessedThumbnail | null> {
+    const thumbLimit = this.config.thumbSize;
+    if (buffer.length <= 4096 && sourceWidth <= thumbLimit && sourceHeight <= thumbLimit) {
+      return null;
+    }
+    try {
+      const { data, info } = await sharp(buffer, {
+        animated: false,
+        failOn: 'warning',
+        limitInputPixels: this.config.maxPixels,
+      })
+        .timeout({ seconds: this.config.timeoutSeconds })
+        .autoOrient()
+        .toColourspace('srgb')
+        .resize(thumbLimit, thumbLimit, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: Math.min(this.config.quality, 78), effort: 4 })
+        .toBuffer({ resolveWithObject: true });
+
+      const oversizedForSmallInput =
+        sourceWidth <= thumbLimit &&
+        sourceHeight <= thumbLimit &&
+        data.length >= Math.floor(buffer.length * 0.85);
+      if (data.length >= buffer.length || oversizedForSmallInput) {
+        return null;
+      }
+      return {
+        buffer: data,
+        mime: 'image/webp',
+        ext: '.webp',
+        width: info.width,
+        height: info.height,
+        sizeBytes: data.length,
+      };
+    } catch {
+      // Never block main image upload if thumbnail sidecar encoding fails.
+      return null;
     }
   }
 

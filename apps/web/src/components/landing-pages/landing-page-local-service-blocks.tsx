@@ -223,6 +223,8 @@ export function LocalServiceBlock({
                   imageStyle={block.imageStyle}
                   canvas={Boolean(canvas)}
                   loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   fallbackLabel="Chưa có ảnh minh họa"
                 />
               </ElementChrome>
@@ -260,7 +262,8 @@ export function LocalServiceBlock({
                       style={lpImgStyle(item.imageStyle)}
                       imageStyle={item.imageStyle}
                       canvas={Boolean(canvas)}
-                      loading="eager"
+                      loading="lazy"
+                      decoding="async"
                     />
                   </ElementChrome>
                   {text('itemTitle:' + item.id, item.title, 'h3')}

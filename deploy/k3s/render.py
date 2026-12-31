@@ -6,12 +6,19 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+ENVIRONMENTS = json.loads((Path(__file__).resolve().parents[1] / "environments.json").read_text())
+DEV = ENVIRONMENTS["dev"]
+
 COMPONENTS = ("api", "web", "worker", "migrate")
 
 
 def validate(config, release):
-    if config.get("namespace") != "aibeego-dev":
+    if config.get("namespace") != DEV["namespace"] or config.get("environment", "dev") != "dev":
         raise ValueError("The dev deployer only supports namespace aibeego-dev")
+    if config.get("public_url") != DEV["app_url"]:
+        raise ValueError("The DEV deployer only supports https://aibeego.com")
+    if not config.get("hosts") or any(host not in DEV["ingress_hosts"] for host in config["hosts"]):
+        raise ValueError("DEV ingress hosts must belong to the approved DEV environment")
     for key in ("context", "node_name", "image_prefix", "uploads_path", "private_uploads_path", "backup_dir", "postgres_container"):
         value = config.get(key, "")
         if not isinstance(value, str) or not value or "REPLACE" in value:

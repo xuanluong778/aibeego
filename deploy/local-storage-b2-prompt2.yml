@@ -1,0 +1,4 @@
+# Local DEV (localhost:8080); scoped Unified Storage Service API image (default STORAGE_DRIVER=local).
+services:
+  api:
+    image: aibeego-api:storage-b2-prompt2-20261231-local

@@ -10,6 +10,7 @@ import {
   contentTypeForExt,
 } from '../uploads/upload-policy';
 import { verifyUploadSignature } from '../uploads/upload-signed-url';
+import type { StorageService } from '../storage/storage.service';
 
 type JwtPayloadLite = {
   sub?: string;
@@ -31,6 +32,7 @@ type JwtPayloadLite = {
 export function createAuthenticatedUploadsHandler(opts: {
   uploadsDir: string;
   jwt: JwtService;
+  storage?: StorageService;
   authorize?: (payload: JwtPayloadLite) => Promise<boolean>;
 }) {
   const root = resolve(opts.uploadsDir);
@@ -123,10 +125,48 @@ export function createAuthenticatedUploadsHandler(opts: {
           res.status(401).json({ success: false, message: 'Phiên đăng nhập không còn hợp lệ' });
           return;
         }
+        // Enforce tenant isolation when accessing org-scoped private folders via Bearer JWT
+        const segments = normalized.replace(/\\/g, '/').split('/');
+        if (
+          firstDirectory === 'auto-post' &&
+          segments[1] &&
+          segments[1] !== payload.organizationId
+        ) {
+          res
+            .status(403)
+            .json({ success: false, message: 'Không có quyền truy cập file tổ chức khác' });
+          return;
+        }
         authOk = true;
       }
 
       if (!existsSync(abs) || !statSync(abs).isFile()) {
+        if (!isPublicMedia && firstDirectory === 'auto-post' && opts.storage?.isCloudDriver) {
+          try {
+            const cloud = await opts.storage.readCloudAutoPostMedia(
+              `/uploads/${normalized.replace(/\\/g, '/')}`,
+              payload?.organizationId,
+            );
+            if (cloud) {
+              if (cloud.body.length > 50 * 1024 * 1024) {
+                res.status(413).json({ success: false, message: 'File too large' });
+                return;
+              }
+              res.setHeader('Content-Type', cloud.contentType || contentTypeForExt(ext));
+              res.setHeader('X-Content-Type-Options', 'nosniff');
+              res.setHeader('Cache-Control', 'private, no-store');
+              res.setHeader('Content-Length', String(cloud.body.length));
+              res.end(cloud.body);
+              return;
+            }
+          } catch (err) {
+            const status = (err as { status?: number })?.status;
+            if (status === 403) {
+              res.status(403).json({ success: false, message: 'Forbidden' });
+              return;
+            }
+          }
+        }
         res.status(404).json({ success: false, message: 'Not found' });
         return;
       }

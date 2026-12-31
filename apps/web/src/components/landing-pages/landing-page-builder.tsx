@@ -8093,7 +8093,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
   }
 
-  /** Text box 8-handle resize — style width/height (+ typography on corner scale) + free offset in ONE history entry. */
+  /** Corner resize: geometry and typography share one history entry. */
   function commitTextBoxResize(
     blockId: string,
     field: string,
@@ -8102,6 +8102,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       height: number;
       fontSize?: number;
       lineHeight?: number | string;
+      letterSpacing?: string;
       scaleTypography?: boolean;
       freeLayout: LandingPageFreeLayout;
       viewport: Viewport;
@@ -8133,6 +8134,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
             fontSize: payload.fontSize,
             fontSizeUnit: 'px' as const,
             ...(payload.lineHeight != null ? { lineHeight: payload.lineHeight } : null),
+            ...(payload.letterSpacing != null ? { letterSpacing: payload.letterSpacing } : null),
           }
         : null),
     } as LandingPageInlineTextStyle & Record<string, unknown>;

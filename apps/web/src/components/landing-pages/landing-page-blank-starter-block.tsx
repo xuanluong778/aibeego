@@ -77,7 +77,9 @@ export function BlankStarterBlock({
           key={src}
           src={src || BLANK_STARTER_IMAGE}
           alt={style?.alt || 'Ảnh minh họa'}
-          loading="eager"
+          loading={block.type === 'Hero' || block.type === 'Header' ? 'eager' : 'lazy'}
+          fetchPriority={block.type === 'Hero' ? 'high' : undefined}
+          decoding="async"
           style={lpImgStyle(style)}
           data-lp-img-motion={lpImgMotionAttr(style)}
         />

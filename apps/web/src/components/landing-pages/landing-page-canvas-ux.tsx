@@ -203,7 +203,7 @@ export type LandingPageCanvasHandlers = {
       viewport: 'desktop' | 'tablet' | 'mobile';
     },
   ) => void;
-  /** Text-box 8-handle resize — width/height + optional typography + offset in ONE history entry. */
+  /** Corner resize — geometry and typography commit in one history entry. */
   onTextBoxResizeCommit?: (
     blockId: string,
     field: string,
@@ -212,6 +212,7 @@ export type LandingPageCanvasHandlers = {
       height: number;
       fontSize?: number;
       lineHeight?: number | string;
+      letterSpacing?: string;
       scaleTypography?: boolean;
       freeLayout: import('@marketingspa/shared').LandingPageFreeLayout;
       viewport: 'desktop' | 'tablet' | 'mobile';
@@ -2234,10 +2235,10 @@ function ElementChromeContent({
 }
 
 /**
- * Text box transform chrome — 8 square handles (N/S/E/W/NE/NW/SE/SW).
+ * Text box transform chrome — four corner handles, independent width/height.
  * Snapshot geometry at pointerdown; each frame = applyResizeHandle(start + delta).
  *
- * - Corner: uniform scale of box + font-size.
+ * - Corner: independent axes; font follows the equivalent linear area scale.
  * - East/West: width only (text reflow), font unchanged.
  * - North/South: height only, font unchanged — can trim extra empty frame
  *   down to wrapped content, never clip glyphs.
@@ -2304,6 +2305,7 @@ function HeadingBoxResizeChrome({
     offsetY: number;
     fontSize?: number;
     lineHeight?: number | string;
+    letterSpacing?: string;
     scaleTypography: boolean;
   }) => void;
   /** Active for the duration of a drag gesture — lets the parent stop re-applying
@@ -2333,6 +2335,8 @@ function HeadingBoxResizeChrome({
     originalWrapCss: string;
     originalTextCss: string;
     startFont: number;
+    horizontalInsets: number;
+    startLetterSpacing: number | null;
     startLineHeight: number | string | undefined;
     scaleTypography: boolean;
     raf: number;
@@ -2343,6 +2347,7 @@ function HeadingBoxResizeChrome({
     lastOX: number;
     lastOY: number;
     lastFont: number;
+    lastLetterSpacing: string | undefined;
     lastLineHeight: number | string | undefined;
     captureEl: HTMLElement | null;
     pointerId: number;
@@ -2354,15 +2359,15 @@ function HeadingBoxResizeChrome({
     h: number,
     ox: number,
     oy: number,
-    typography?: { fontSize: number; lineHeight?: number | string } | null,
+    typography?: { fontSize: number; lineHeight?: number | string; letterSpacing?: string } | null,
   ) => {
     const el = wrapRef.current;
     const textEl = textRef.current;
     if (!el) return;
     el.style.boxSizing = 'border-box';
     el.style.setProperty('width', `${Math.max(80, w)}px`, 'important');
-    el.style.setProperty('height', `${Math.max(28, h)}px`, 'important');
-    el.style.minHeight = '0';
+    el.style.setProperty('height', 'auto', 'important');
+    el.style.minHeight = `${Math.max(28, h)}px`;
     el.style.maxHeight = 'none';
     el.style.minWidth = '0';
     el.style.setProperty('max-width', 'none', 'important');
@@ -2370,7 +2375,6 @@ function HeadingBoxResizeChrome({
     el.style.display = 'inline-block';
     el.style.whiteSpace = 'normal';
     el.style.verticalAlign = 'top';
-    el.style.padding = '';
     el.style.transform = `translate3d(${ox}px, ${oy}px, 0)`;
     el.setAttribute('data-lp-heading-width-live', String(w));
     el.setAttribute('data-lp-heading-height-live', String(h));
@@ -2395,6 +2399,9 @@ function HeadingBoxResizeChrome({
         if (typography.lineHeight != null) {
           textEl.style.setProperty('line-height', String(typography.lineHeight), 'important');
         }
+        if (typography.letterSpacing != null) {
+          textEl.style.setProperty('letter-spacing', typography.letterSpacing, 'important');
+        }
         el.setAttribute('data-lp-heading-font-live', String(typography.fontSize));
       }
     }
@@ -2415,11 +2422,12 @@ function HeadingBoxResizeChrome({
     const dx = (s.pendingX - s.startX) / scale;
     const dy = (s.pendingY - s.startY) / scale;
     const previousFont = s.lastFont,
+      previousLetterSpacing = s.lastLetterSpacing,
       previousLineHeight = s.lastLineHeight,
       previousScaleTypography = s.scaleTypography;
     const corner = isHeadingCornerHandle(s.handle);
     const sideEW = s.handle === 'e' || s.handle === 'w';
-    const minH = Math.max(28, s.minContentH);
+    const minH = corner ? 28 : Math.max(28, s.minContentH);
     const resized = applyResizeHandle({
       handle: s.handle,
       x: s.originX,
@@ -2438,32 +2446,44 @@ function HeadingBoxResizeChrome({
     let nextH: number;
     let nextX: number;
     let nextY: number;
-    let typography: { fontSize: number; lineHeight?: number | string } | null = null;
+    let typography: {
+      fontSize: number;
+      lineHeight?: number | string;
+      letterSpacing?: string;
+    } | null = null;
 
     if (corner) {
-      const sx = resized.width / Math.max(1, s.startW);
-      const sy = resized.height / Math.max(1, s.startH);
-      let scaleRaw = Math.abs(dx) >= Math.abs(dy) ? sx : sy;
-      if (!Number.isFinite(scaleRaw) || scaleRaw <= 0) scaleRaw = 1;
-      let scaleBox = scaleRaw;
-      const fontAtScale = s.startFont * scaleBox;
-      if (fontAtScale < LP_TEXT_SCALE_FONT_MIN) {
-        scaleBox = LP_TEXT_SCALE_FONT_MIN / Math.max(1, s.startFont);
-      } else if (fontAtScale > LP_TEXT_SCALE_FONT_MAX) {
-        scaleBox = LP_TEXT_SCALE_FONT_MAX / Math.max(1, s.startFont);
+      // Geometry follows the pointer independently on each axis. Typography
+      // follows the equivalent linear area scale; narrowing can therefore reflow
+      // text rather than forcing the box back to its original aspect ratio.
+      const contentWidth = Math.max(1, s.startW - s.horizontalInsets);
+      const availableWidth = Math.floor(
+        Math.min(
+          s.maxW,
+          s.handle.includes('w') ? s.originX + s.startW - s.minX : s.right - s.originX,
+        ),
+      );
+      nextW = Math.max(80, Math.min(resized.width, availableWidth));
+      nextH = resized.height;
+      nextX = s.handle.includes('w') ? s.originX + s.startW - nextW : s.originX;
+      nextY = s.handle.includes('n') ? s.originY + s.startH - nextH : s.originY;
+      if (nextY < s.minY) {
+        nextH = Math.max(minH, nextH - (s.minY - nextY));
+        nextY = s.minY;
       }
-      nextW = Math.min(s.maxW, Math.max(80, Math.round(s.startW * scaleBox)));
-      const scaleFinal = nextW / Math.max(1, s.startW);
-      nextH = Math.max(minH, Math.round(s.startH * scaleFinal));
-      nextX = s.originX;
-      nextY = s.originY;
-      if (s.handle.includes('w')) nextX = s.originX + (s.startW - nextW);
-      if (s.handle.includes('n')) nextY = s.originY + (s.startH - nextH);
-      const fontSize = clampTextScaleFont(s.startFont * scaleFinal);
+      const sx = Math.max(1, nextW - s.horizontalInsets) / contentWidth;
+      const sy = nextH / Math.max(1, s.startH);
+      const fontSize = clampTextScaleFont(s.startFont * Math.sqrt(sx * sy));
+      const scaleFinal = fontSize / Math.max(1, s.startFont);
       const lineHeight = scaleLineHeightValue(s.startLineHeight, scaleFinal);
-      typography = { fontSize, lineHeight };
+      const letterSpacing =
+        s.startLetterSpacing == null
+          ? undefined
+          : `${Math.round(s.startLetterSpacing * scaleFinal * 10000) / 10000}px`;
+      typography = { fontSize, lineHeight, letterSpacing };
       s.scaleTypography = true;
       s.lastFont = fontSize;
+      s.lastLetterSpacing = letterSpacing;
       s.lastLineHeight = lineHeight;
       onLiveTypography?.({ fontSize, lineHeight });
       window.dispatchEvent(
@@ -2498,7 +2518,12 @@ function HeadingBoxResizeChrome({
       nextW -= s.minX - nextX;
       nextX = s.minX;
     }
-    if (nextY < s.minY) nextY = s.minY;
+    if (nextY < s.minY) {
+      // Reaching the top of the parent must stop the grabbed edge, not move
+      // the opposite edge. Keep the bottom anchored while clamping height.
+      if (s.handle.includes('n')) nextH = Math.max(minH, nextH - (s.minY - nextY));
+      nextY = s.minY;
+    }
     const wrap = wrapRef.current,
       text = textRef.current;
     const beforeWrap = wrap.style.cssText,
@@ -2526,6 +2551,9 @@ function HeadingBoxResizeChrome({
       committedY += (surface.top + (s.baseTop + nextY) * scale - actual.top) / scale;
       applyLiveBox(nextW, nextH, committedX, committedY, typography);
     }
+    // A flow parent grows as min-height grows. Its pointerdown bottom is no
+    // longer a valid lower boundary; fixed parents still report their old edge.
+    const liveBottom = surface ? surface.height / scale - s.baseTop : s.bottom;
     if (
       wrap.closest('[data-lp-non-overlap="1"]') &&
       // Flow text can legitimately touch its next sibling (e.g. Agency's
@@ -2536,11 +2564,12 @@ function HeadingBoxResizeChrome({
         nextX < s.minX - 1 ||
         nextY < s.minY - 1 ||
         nextX + nextW > s.right + 1 ||
-        nextY + nextH > s.bottom + 1)
+        nextY + nextH > liveBottom + 1)
     ) {
       wrap.style.cssText = beforeWrap;
       if (text && beforeText !== undefined) text.style.cssText = beforeText;
       s.lastFont = previousFont;
+      s.lastLetterSpacing = previousLetterSpacing;
       s.lastLineHeight = previousLineHeight;
       s.scaleTypography = previousScaleTypography;
       return;
@@ -2577,7 +2606,7 @@ function HeadingBoxResizeChrome({
     const rect = wrap.getBoundingClientRect();
     const textRect = textEl?.getBoundingClientRect();
     const scaleSafe = scale > 0.05 ? scale : 1;
-    const startW = Math.max(80, Math.round(rect.width / scaleSafe));
+    const startW = Math.max(80, rect.width / scaleSafe);
     const paintedH = Math.max(28, Math.round((textRect?.height || 0) / scaleSafe));
     const startH = Math.max(28, Math.round(rect.height / scaleSafe));
     const matrix = new DOMMatrixReadOnly(getComputedStyle(wrap).transform);
@@ -2585,6 +2614,7 @@ function HeadingBoxResizeChrome({
       originY = matrix.m42;
     const sectionEl =
       wrap.closest<HTMLElement>('[data-lp-item-id]') ||
+      wrap.closest<HTMLElement>('[data-lp-col-config="1"]') ||
       wrap.closest<HTMLElement>('[data-lp-section-chrome="1"]') ||
       wrap.closest<HTMLElement>('[data-lp-block-slot]') ||
       wrap.closest<HTMLElement>('[data-lp-canvas-root]');
@@ -2596,16 +2626,27 @@ function HeadingBoxResizeChrome({
     const right = sectionRect ? sectionRect.width / scaleSafe - baseLeft : 1200;
     const bottom = sectionRect ? sectionRect.height / scaleSafe - baseTop : 2400;
     const maxW = Math.max(80, right - minX),
-      maxH = Math.max(28, bottom - minY);
+      // Flow text must be able to increase its parent's natural height. The
+      // live boundary/collision check still protects fixed-position parents.
+      maxH = getComputedStyle(wrap).position === 'absolute' ? Math.max(28, bottom - minY) : 2400;
 
-    let startFont = baseFontSize && baseFontSize > 0 ? baseFontSize : 0;
-    if (!startFont && textEl) {
-      const cs = getComputedStyle(textEl);
-      startFont = parseFloat(cs.fontSize) || 16;
-    }
+    const computedText = textEl ? getComputedStyle(textEl) : null;
+    const computedWrap = getComputedStyle(wrap);
+    const horizontalInsets = [
+      'paddingLeft',
+      'paddingRight',
+      'borderLeftWidth',
+      'borderRightWidth',
+    ].reduce(
+      (sum, key) =>
+        sum + (parseFloat(computedWrap[key as keyof CSSStyleDeclaration] as string) || 0),
+      0,
+    );
+    const spacingPx = parseFloat(computedText?.letterSpacing || '');
+    const startLetterSpacing = Number.isFinite(spacingPx) ? spacingPx : null;
+    let startFont = parseFloat(computedText?.fontSize || '') || baseFontSize || 16;
     if (!startFont) startFont = 16;
     const startLineHeight =
-      baseLineHeight ??
       (textEl
         ? (() => {
             const cs = getComputedStyle(textEl);
@@ -2616,12 +2657,12 @@ function HeadingBoxResizeChrome({
             if (Number.isFinite(px) && fs > 0) {
               const ratio = px / fs;
               // Prefer unitless ratio when close to typical leading.
-              if (ratio >= 0.8 && ratio <= 3.5) return Math.round(ratio * 100) / 100;
+              if (ratio >= 0.8 && ratio <= 3.5) return Math.round(ratio * 10000) / 10000;
               return `${Math.round(px)}px`;
             }
             return undefined;
           })()
-        : undefined);
+        : undefined) ?? baseLineHeight;
 
     sessionRef.current = {
       handle,
@@ -2644,6 +2685,8 @@ function HeadingBoxResizeChrome({
       originalWrapCss: wrap.style.cssText,
       originalTextCss: textEl?.style.cssText || '',
       startFont,
+      horizontalInsets,
+      startLetterSpacing,
       startLineHeight,
       scaleTypography: isHeadingCornerHandle(handle),
       raf: 0,
@@ -2654,6 +2697,7 @@ function HeadingBoxResizeChrome({
       lastOX: originX,
       lastOY: originY,
       lastFont: startFont,
+      lastLetterSpacing: undefined,
       lastLineHeight: startLineHeight,
       captureEl,
       pointerId: e.pointerId,
@@ -2720,6 +2764,7 @@ function HeadingBoxResizeChrome({
         if (s.scaleTypography) {
           liveText.style.removeProperty('font-size');
           liveText.style.removeProperty('line-height');
+          liveText.style.removeProperty('letter-spacing');
         }
       }
       if (!commit) {
@@ -2734,6 +2779,7 @@ function HeadingBoxResizeChrome({
         offsetY: s.lastOY,
         fontSize: s.scaleTypography ? s.lastFont : undefined,
         lineHeight: s.scaleTypography ? s.lastLineHeight : undefined,
+        letterSpacing: s.scaleTypography ? s.lastLetterSpacing : undefined,
         scaleTypography: s.scaleTypography,
       });
     };
@@ -2781,7 +2827,7 @@ function HeadingBoxResizeChrome({
   const handleCls =
     'pointer-events-auto absolute z-[80] h-2.5 w-2.5 touch-none rounded-[2px] border-2 border-[#F97316] bg-white shadow-sm [@media(pointer:coarse)]:h-5 [@media(pointer:coarse)]:w-5';
 
-  const handles: FreeResizeHandle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+  const handles: FreeResizeHandle[] = ['nw', 'ne', 'se', 'sw'];
 
   return (
     <div
@@ -2790,8 +2836,7 @@ function HeadingBoxResizeChrome({
       data-lp-heading-handles="sm"
       data-lp-heading-corner-resizes-box="1"
       data-lp-heading-corner-scales-type="1"
-      data-lp-heading-ns-resizes-height="1"
-      data-lp-heading-8-handles="1"
+      data-lp-heading-4-handles="1"
       data-lp-transform-chrome="1"
       className="pointer-events-none absolute inset-0 z-[40] overflow-visible"
       aria-hidden
@@ -2968,6 +3013,7 @@ function InlineEditableContent({
     if (boxScaleTypography) {
       delete merged.fontSize;
       delete merged.lineHeight;
+      delete merged.letterSpacing;
     }
     return merged;
   };
@@ -3212,7 +3258,7 @@ function InlineEditableContent({
       : Tag;
   const viewport = handlers.viewport || 'desktop';
   const multiSelected = (handlers.selectedElementIds?.length || 0) > 1;
-  // 8-handle box resize for ALL content text (headline, subheadline, body, cards…).
+  // Four corner handles for content text; edge centres belong to insert +.
   // Hidden during multi-select so edge handles don't steal group drag gestures.
   const showTextBoxResize =
     Boolean(handlers) && isTextBoxResizable && isPrimary && !multiSelected && !locked && !editing;
@@ -3301,7 +3347,10 @@ function InlineEditableContent({
           ? null
           : {
               ...(boxWidth
-                ? ({ ['--lp-text-box-width' as string]: `${boxWidth}px` } as CSSProperties)
+                ? ({
+                    ['--lp-text-box-width' as string]:
+                      viewport === 'desktop' ? `${boxWidth}px` : `min(100%, ${boxWidth}px)`,
+                  } as CSSProperties)
                 : null),
               ...(boxHeight
                 ? ({ ['--lp-text-box-height' as string]: `${boxHeight}px` } as CSSProperties)
@@ -3316,8 +3365,8 @@ function InlineEditableContent({
                   ? '100%'
                   : undefined,
               maxWidth: isTextBoxResizable ? (boxWidth ? 'none' : '100%') : undefined,
-              height: boxHeight ? `${boxHeight}px` : 'auto',
-              minHeight: boxHeight ? 'max-content' : isSpaciousNewTextBox ? 188 : 0,
+              height: 'auto',
+              minHeight: boxHeight || (isSpaciousNewTextBox ? 188 : 0),
               ...(isSpaciousNewTextBox && !boxHeight ? { padding: '12px 14px 56px' } : null),
               maxHeight: 'none',
               minWidth: 0,
@@ -3426,6 +3475,7 @@ function InlineEditableContent({
                 height: next.height,
                 fontSize: next.fontSize,
                 lineHeight: next.lineHeight,
+                letterSpacing: next.letterSpacing,
                 scaleTypography: next.scaleTypography,
                 freeLayout,
                 viewport,
@@ -3436,7 +3486,11 @@ function InlineEditableContent({
               width: next.width,
               height: next.height,
               ...(next.scaleTypography && next.fontSize
-                ? { fontSize: next.fontSize, lineHeight: next.lineHeight }
+                ? {
+                    fontSize: next.fontSize,
+                    lineHeight: next.lineHeight,
+                    letterSpacing: next.letterSpacing,
+                  }
                 : null),
             });
             handlers.onElementFreeLayoutCommit?.(blockId, field, {
@@ -3945,7 +3999,12 @@ function ItemReorderChromeInteractive({
       data-lp-position-mode={layout ? 'free' : 'flow'}
       data-lp-bounding-box={selected ? '1' : '0'}
       draggable={false}
-      style={freeDrag.shellStyle}
+      style={{
+        ...freeDrag.shellStyle,
+        height: 'auto',
+        minHeight: freeDrag.shellStyle?.height ?? freeDrag.shellStyle?.minHeight,
+        overflow: 'visible',
+      }}
       onDragOver={(e) => {
         if (![...e.dataTransfer.types].includes(LP_ITEM_MIME)) return;
         e.preventDefault();

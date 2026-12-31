@@ -1,0 +1,4 @@
+const path=require('path'),root=path.resolve(__dirname,'../..'),evidence=require('./evidence.cjs');evidence.atomic=require('./lp-canonical-rows/atomic.cjs')(evidence.atomic,path.join(root,'tmp/test-lab-lp-corner-resize'));
+const suites=['handles','growth','spacing'].map((s,i)=>({id:'lp-corner-'+s,title:'Corner resize · '+s,kind:'ui',count:3,worker:'lp-corner-resize/ui-worker.cjs',runtime:s}));
+suites.push({id:'lp-corner-regression',title:'Flatsome/preset/merge regression',kind:'ui',count:11,worker:'lp-corner-resize/ui-worker.cjs',runtime:'regression'},{id:'lp-flatsome-typecheck',title:'Builder/Shared TypeScript',kind:'unit',count:1,worker:'lp-flatsome-ux-typecheck-worker.cjs'});
+require('./lab-server.cjs').createLab({root,port:4443,output:path.join(root,'tmp/test-lab-lp-corner-resize'),suites}).listen().then(console.log).catch(e=>{console.error(e.message);process.exitCode=1});

@@ -132,6 +132,19 @@ module.exports = async function ({ B, out, mode, origin, runCase, step, setBrows
       if (p === '/email-marketing/domains' || p === '/automation/flows' || p === '/funnel/recommendations') {
         return route.fulfill({ json: [] });
       }
+      if (p === '/organizations/current') {
+        return route.fulfill({
+          json: { id: 'org-qa-hdock', name: 'Ai Bee Go QA', phone: '0909000111', email: 'qa@aibeego.invalid', address: 'TP.HCM' },
+        });
+      }
+      if (p === '/attribution/dashboard') {
+        return route.fulfill({
+          json: {
+            totals: { spend: 0, leads: 0, appointments: 0, orders: 0, revenue: 0, cpl: null, cpa: null, roas: null },
+            rows: [],
+          },
+        });
+      }
       if (p === '/automation/templates' || p === '/automation/logs') {
         return route.fulfill({ json: { items: [], total: 0, page: 1, pageSize: 50, totalPages: 1 } });
       }
@@ -329,28 +342,75 @@ module.exports = async function ({ B, out, mode, origin, runCase, step, setBrows
     'Hiển thị tối đa 10 icon cho 10 tab lớn mà không vỡ chip AI credit / Avatar ở 1440px',
     { maxIcons: 10 },
     async () => {
-      const sampleRoutes = [
-        '/ads',
-        '/sales/orders',
-        '/work-management',
-        '/appointments',
-        '/settings?tab=account',
-        '/funnel?tab=create',
-        '/marketing-autopilot',
+      const sampleSteps = [
+        { path: '/marketing-autopilot' },
+        { path: '/funnel?tab=create', clickSelector: 'button:has-text("Thu Lead")' },
+        { path: '/automation?compose=flow', fillSelector: '[role="dialog"] textarea, [role="dialog"] input[type="text"], [role="dialog"] input:not([type])' },
+        { path: '/appointments', openBtnRe: /Tạo lịch hẹn/i, fillSelector: '[role="dialog"] textarea' },
+        {
+          path: '/sales/orders',
+          openBtnRe: /Tạo đơn/i,
+          fillSelector:
+            '[role="dialog"] input:not([type="search"]):not([placeholder*="Tìm"]):not([type="number"]):not([type="checkbox"]):not([type="hidden"]):not([type="datetime-local"]):not([type="date"])',
+        },
+        {
+          path: '/work-management',
+          openBtnRe: /Tạo dự án/i,
+          fillSelector: '[role="dialog"] input[type="text"], [role="dialog"] input:not([type]), [role="dialog"] textarea',
+        },
+        {
+          path: mode === 'local' ? '/attribution' : '/ads',
+          fillSelector:
+            mode === 'local'
+              ? '[data-app-shell-main] input[type="date"]'
+              : '[data-app-shell-main] input[type="text"], [data-app-shell-main] input:not([type]), [data-app-shell-main] textarea',
+          fillValue: mode === 'local' ? '2026-12-01' : undefined,
+        },
+        {
+          path: '/settings?tab=system',
+          fillSelector:
+            '[data-app-shell-main] input:not([type="search"]):not([type="password"]):not([type="checkbox"]):not([type="hidden"]):not([disabled]), [data-app-shell-main] textarea:not([disabled])',
+        },
       ];
-      for (const r of sampleRoutes) {
-        await gotoRoute(r);
-        if (r === '/funnel?tab=create') {
-          await page.getByRole('button', { name: /Tạo khách hàng tiềm năng|Tạo phễu|Mục tiêu/i }).first().click().catch(() => {});
-          const goalBtn = page.locator('button:has-text("Thu hút Lead"), button:has-text("Khách hàng tiềm năng")').first();
-          if (await goalBtn.count()) await goalBtn.click();
+      for (const item of sampleSteps) {
+        await gotoRoute(item.path);
+        if (item.clickSelector) {
+          const targetBtn = page.locator(item.clickSelector).first();
+          await targetBtn.waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
+          if (await targetBtn.count()) await targetBtn.click();
         } else {
-          const inp = page.locator('[data-app-shell-main] input:not([type="search"]):not([type="checkbox"]):not([type="hidden"]), [data-app-shell-main] textarea').first();
-          if (await inp.count()) {
-            await inp.fill('Dữ liệu sửa dở ' + r);
+          let openedDialog = false;
+          if (item.openBtnRe) {
+            const btn = page.getByRole('button', { name: item.openBtnRe }).first();
+            await btn.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+            if ((await btn.count()) > 0 && (await btn.isVisible()) && (await btn.isEnabled())) {
+              await btn.click();
+              openedDialog = true;
+            }
+          }
+          const sel =
+            item.fillSelector ||
+            '[data-app-shell-main] input[type="text"], [data-app-shell-main] input:not([type]):not([placeholder*="Tìm"]), [data-app-shell-main] textarea';
+          const fallbackSel =
+            '[data-app-shell-main] input[type="text"], [data-app-shell-main] input:not([type]):not([placeholder*="Tìm"]), [data-app-shell-main] textarea';
+          let inp = page.locator(sel).first();
+          if ((await inp.count()) === 0 && !openedDialog) {
+            inp = page.locator(fallbackSel).first();
+          }
+          await inp.waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
+          if ((await inp.count()) > 0 && (await inp.isVisible())) {
+            await inp.fill(item.fillValue || 'Dữ liệu sửa dở ' + item.path);
+          }
+          if ((await page.locator('[role="dialog"]').count()) > 0) {
+            const cancelBtn = page.locator('[role="dialog"] button').filter({ hasText: /^Hủy$|^Huỷ$|^Đóng$/i }).first();
+            if ((await cancelBtn.count()) > 0) {
+              await cancelBtn.click().catch(() => {});
+            } else {
+              await page.keyboard.press('Escape').catch(() => {});
+            }
           }
         }
-        await page.waitForTimeout(450);
+        await page.waitForTimeout(480);
       }
 
       const iconCount = await page.locator('[data-testid^="header-dock-btn-"]').count();

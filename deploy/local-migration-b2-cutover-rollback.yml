@@ -1,0 +1,3 @@
+services:
+  api:
+    image: aibeego-api:before-migration-b2-cutover-20261231

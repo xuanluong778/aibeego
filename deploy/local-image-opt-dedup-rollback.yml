@@ -1,0 +1,5 @@
+services:
+  api:
+    image: aibeego-api:before-image-opt-dedup-20261231
+  web:
+    image: aibeego-web:before-image-opt-dedup-20261231

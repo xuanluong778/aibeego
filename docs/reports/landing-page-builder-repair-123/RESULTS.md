@@ -1,6 +1,11 @@
 # Kết quả sửa Builder lỗi1→2→3
 
-Chốt 2026-12-30T09:41:11.799Z. Cả3gate chức năng và cleanup PASS, theo đúng thứ tự trước khi sửa mục tiếp. **Chưa deploy local8080.**
+**Cập nhật triển khai:** Đã đưa ba bản sửa lên [local 8080](http://localhost:8080), build `lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc`.
+Candidate 13/13 và sau deploy 13/13 PASS, cleanup đều PASS; build và gate deploy cũng PASS.
+Giữ bản Header Dock đã deploy, API và 57 dịch vụ còn lại. Xem [báo cáo triển khai và giới hạn kiểm thử](DEPLOY-LOCAL8080.md), [Test Lab 4442](http://127.0.0.1:4442).
+
+Phần dưới lưu kết quả sửa nguồn tại thời điểm 2026-12-30T09:41:11.799Z, trước khi triển khai.
+Cả3gate chức năng và cleanup PASS, theo đúng thứ tự trước khi sửa mục tiếp; tại thời điểm đó chưa deploy local8080.
 
 | Mục | Thay đổi | Nghiệm thu |
 | --- | --- | --- |

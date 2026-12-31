@@ -182,6 +182,8 @@ export function WebsiteBriefBlock({
                 style={lpImgStyle(block.imageStyle)}
                 canvas={Boolean(canvas)}
                 loading="eager"
+                fetchPriority="high"
+                decoding="async"
               />
             </ElementChrome>
           </figure>

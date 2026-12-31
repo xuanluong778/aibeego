@@ -1,0 +1,5 @@
+services:
+  api:
+    image: aibeego-api:before-storage-b2-cdn-20261231
+  web:
+    image: aibeego-web:before-storage-b2-cdn-20261231

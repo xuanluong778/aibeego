@@ -34,8 +34,9 @@ import {
 } from './auto-post-media.util';
 import { assertUploadFile, randomStoredFilename } from '../common/uploads/upload-policy';
 import { prepareImageUpload } from '../common/uploads/prepare-image-upload';
-import { writeImagePlanFile } from '../common/uploads/plan-storage';
+import { writeImagePlanFile, writePlanFile } from '../common/uploads/plan-storage';
 import { withSignedUploadUrl } from '../common/uploads/upload-signed-url';
+import { StorageService } from '../common/storage/storage.service';
 import {
   canUseServerEnvFanpage,
   parseMetaFanpageAllowedOrgIds,
@@ -78,6 +79,7 @@ export class AutoPostService {
     @Inject(AUTO_POST_QUEUE) private readonly autoPostQueue: Queue,
     private readonly queueEnqueue: QueueEnqueueService,
     @Optional() @Inject(REDIS_CLIENT) private readonly redis?: Redis,
+    @Optional() private readonly storage?: StorageService,
   ) {}
 
   status(user?: AuthUser) {
@@ -159,16 +161,40 @@ export class AutoPostService {
     const { filename, ext } = randomStoredFilename(
       image ? `image${image.ext}` : classified.originalName,
     );
-    const uploadsRoot = resolveAutoPostUploadsRoot();
-    const orgDir = resolve(uploadsRoot, 'auto-post', user.organizationId);
-    mkdirSync(orgDir, { recursive: true });
-    const destination = resolve(orgDir, filename);
-    if (image) {
-      await writeImagePlanFile(this.prisma, user.organizationId, destination, image.buffer);
+    if (this.storage) {
+      const objectKey = this.storage.buildPrivateOrgKey('auto-post', user.organizationId, filename);
+      await this.storage.uploadOrganizationAsset(this.prisma, {
+        organizationId: user.organizationId,
+        uploadedById: user.id,
+        visibility: 'private',
+        module: 'auto_post',
+        purpose: image ? 'social' : 'social_video',
+        objectKey,
+        body: image ? image.buffer : file.buffer,
+        contentType: image?.mime ?? classified.mime,
+        originalName: classified.originalName,
+        width: image?.width ?? null,
+        height: image?.height ?? null,
+      });
     } else {
-      writeFileSync(destination, file.buffer);
+      const uploadsRoot = resolveAutoPostUploadsRoot();
+      const orgDir = resolve(uploadsRoot, 'auto-post', user.organizationId);
+      mkdirSync(orgDir, { recursive: true });
+      const destination = resolve(orgDir, filename);
+      if (image) {
+        await writeImagePlanFile(this.prisma, user.organizationId, destination, image.buffer);
+      } else {
+        await writePlanFile(
+          this.prisma,
+          user.organizationId,
+          destination,
+          file.buffer.length,
+          async () => writeFileSync(destination, file.buffer),
+        );
+      }
     }
 
+    // Store stable internal path (never an expiring S3 presigned URL) so scheduled posts never expire before publish.
     const relPath = `/uploads/auto-post/${user.organizationId}/${filename}`;
     const appBase = (process.env.APP_URL || '').trim().replace(/\/$/, '');
     const rawUrl = appBase ? `${appBase}${relPath}` : relPath;

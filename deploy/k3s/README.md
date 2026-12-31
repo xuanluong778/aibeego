@@ -1,5 +1,7 @@
 # Dev CI/CD with K3s
 
+> **Mô hình môi trường chuẩn:** Local `http://localhost:8080`; DEV `https://aibeego.com` (`dev` branch, namespace `aibeego-dev`); production `https://marketingautoaz.com` (`main` branch, workflow riêng). Xem [`docs/deployment-environments.md`](../../docs/deployment-environments.md) và [`deploy/environments.json`](../environments.json).
+
 Target: `xuanluong778/aibeego`, branch `dev`, current dev VPS `116.118.45.72`.
 Production is a different future VPS. The renderer rejects every namespace except
 `aibeego-dev`.

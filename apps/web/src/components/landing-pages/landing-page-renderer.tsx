@@ -2884,6 +2884,8 @@ function BlockView({
                       alt={block.headline || ''}
                       width={120}
                       height={36}
+                      loading="eager"
+                      decoding="async"
                       className="h-9 w-auto max-w-[120px] object-contain"
                     />
                   </ElementChrome>

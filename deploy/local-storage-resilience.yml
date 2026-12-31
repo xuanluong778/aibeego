@@ -1,0 +1,6 @@
+# Local DEV (localhost:8080); scoped Prompt 5 Storage Resilience, Multi-Tenant Security & Soft Delete API + Web images.
+services:
+  api:
+    image: aibeego-api:storage-resilience-20261231-local
+  web:
+    image: aibeego-web:storage-resilience-20261231-local

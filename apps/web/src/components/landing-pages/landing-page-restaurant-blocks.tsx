@@ -106,7 +106,9 @@ export function RestaurantMenuBlock({
         src={url || ''}
         alt={alt}
         fallbackLabel="Ảnh minh họa chưa được cung cấp"
-        loading="eager"
+        loading={block.type === 'Hero' || block.type === 'Header' ? 'eager' : 'lazy'}
+        fetchPriority={block.type === 'Hero' ? 'high' : undefined}
+        decoding="async"
         style={lpImgStyle(style)}
         imageStyle={style}
         canvas={Boolean(canvas)}

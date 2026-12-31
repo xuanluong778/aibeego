@@ -157,7 +157,12 @@ export type TemplateContentBrief = {
   imageIds: string[];
   primaryImageId?: string;
 };
-export type TemplateContentImage = { id: string; url: string; name: string };
+export type TemplateContentImage = {
+  id: string;
+  url: string;
+  thumbnailUrl?: string;
+  name: string;
+};
 export type TemplateContentSlot = {
   id: string;
   blockId: string;

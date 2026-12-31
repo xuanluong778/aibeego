@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { StorageService } from '../common/storage/storage.service';
 import {
   fetchAllManagedPages,
   mergeGrantedScopes,
@@ -41,6 +42,7 @@ export class AutoPostMetaService {
   constructor(
     private readonly config: ConfigService,
     private readonly usage: MetaGraphUsageService,
+    @Optional() private readonly storage?: StorageService,
   ) {}
 
   private env(key: string): string | undefined {
@@ -258,11 +260,17 @@ export class AutoPostMetaService {
 
     if (media.videoUrl) {
       const localVideo = resolveLocalAutoPostUploadFile(media.videoUrl);
+      const cloudVideo =
+        !localVideo && this.storage?.isCloudDriver
+          ? await this.storage.readCloudAutoPostMedia(media.videoUrl)
+          : null;
       let res: Response;
-      if (localVideo) {
-        const buf = readFileSync(localVideo.absPath);
+      if (localVideo || cloudVideo) {
+        const buf = localVideo ? readFileSync(localVideo.absPath) : cloudVideo!.body;
+        const mimeType = localVideo ? localVideo.mimeType : cloudVideo!.contentType;
+        const filename = localVideo ? localVideo.filename : cloudVideo!.filename;
         const form = new FormData();
-        form.append('source', new Blob([buf], { type: localVideo.mimeType }), localVideo.filename);
+        form.append('source', new Blob([new Uint8Array(buf)], { type: mimeType }), filename);
         form.append('description', payload.message);
         form.append('published', 'true');
         form.append('access_token', pageAccessToken);
@@ -294,11 +302,17 @@ export class AutoPostMetaService {
     let published: MetaPublishResult & { post_id?: string };
     if (media.imageUrl) {
       const localImage = resolveLocalAutoPostUploadFile(media.imageUrl);
+      const cloudImage =
+        !localImage && this.storage?.isCloudDriver
+          ? await this.storage.readCloudAutoPostMedia(media.imageUrl)
+          : null;
       let res: Response;
-      if (localImage) {
-        const buf = readFileSync(localImage.absPath);
+      if (localImage || cloudImage) {
+        const buf = localImage ? readFileSync(localImage.absPath) : cloudImage!.body;
+        const mimeType = localImage ? localImage.mimeType : cloudImage!.contentType;
+        const filename = localImage ? localImage.filename : cloudImage!.filename;
         const form = new FormData();
-        form.append('source', new Blob([buf], { type: localImage.mimeType }), localImage.filename);
+        form.append('source', new Blob([new Uint8Array(buf)], { type: mimeType }), filename);
         form.append('caption', payload.message);
         form.append('published', 'true');
         form.append('access_token', pageAccessToken);

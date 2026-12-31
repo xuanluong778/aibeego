@@ -1,0 +1,709 @@
+{
+  "at": "2026-12-31T03:33:33.831Z",
+  "status": "DEPLOYED_AND_VERIFIED",
+  "url": "http://localhost:8080",
+  "buildId": "lpb-30ec114a-511d-4562-be2a-54eb5e76f5f5",
+  "image": "sha256:bc84679cde476be341860979593fcec0c8a2494940b567dc88b17427a3d4cac9",
+  "baseImage": "sha256:5e38fec42ffe8026f8823c4cf67afd5f864606550f33d901432d3fa0b0e49aa3",
+  "sourceScope": [
+    "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+    "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+    "apps/web/src/components/landing-pages/landing-page-free-drag.tsx",
+    "apps/web/src/components/landing-pages/landing-page-premium-visual-axis.ts",
+    "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+    "packages/shared/src/landing-page-section-rows.ts"
+  ],
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "4ad78a242006ef98e5b9890b2b40e2d565ee4752e69da51c05c7463587c32c6f",
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx": "557c068bd03aaeda945ec221fd8723fc97d4546005ce13a11706ee9d96a79f81"
+  },
+  "deployedSnapshotOutsideScopeUnchanged": true,
+  "concurrentChanges": [],
+  "apiUnchanged": true,
+  "protectedServices": 57,
+  "webEnvironmentMountsPortsNetworkPreserved": true,
+  "databaseWrites": false,
+  "databaseRestore": false,
+  "health": [
+    200,
+    200,
+    200
+  ],
+  "marker": {
+    "buildId": "lpb-30ec114a-511d-4562-be2a-54eb5e76f5f5"
+  },
+  "latest": [
+    {
+      "port": 4445,
+      "suite": "lp-flatsome-typecheck",
+      "id": "df8ba9369fce",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4445,
+      "suite": "lp-wrap-regression",
+      "id": "4c2e885195d7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 20,
+      "failed": 0
+    },
+    {
+      "port": 4445,
+      "suite": "lp-wrap-ui",
+      "id": "671f7f9920c1",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-local",
+      "id": "7bab48ed4c04",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-deploy",
+      "id": "703ce5a872a7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-candidate",
+      "id": "142efdb80b29",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-build",
+      "id": "7bda7830e3ba",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "history": [
+    {
+      "port": 4445,
+      "suite": "lp-flatsome-typecheck",
+      "id": "df8ba9369fce",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4445,
+      "suite": "lp-wrap-regression",
+      "id": "4c2e885195d7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 20,
+      "failed": 0
+    },
+    {
+      "port": 4445,
+      "suite": "lp-wrap-ui",
+      "id": "671f7f9920c1",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "port": 4445,
+      "suite": "lp-wrap-ui",
+      "id": "c8790bc1ef67",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 1
+    },
+    {
+      "port": 4445,
+      "suite": "lp-wrap-ui",
+      "id": "086c47209571",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 1
+    },
+    {
+      "port": 4445,
+      "suite": "lp-wrap-ui",
+      "id": "0b389ce44018",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 3
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-local",
+      "id": "7bab48ed4c04",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-deploy",
+      "id": "703ce5a872a7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-candidate",
+      "id": "142efdb80b29",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-build",
+      "id": "7bda7830e3ba",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-build",
+      "id": "3a6f617c0e99",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-candidate",
+      "id": "9a0e09b2a410",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-candidate",
+      "id": "965da8b96e58",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 24,
+      "failed": 1
+    },
+    {
+      "port": 4446,
+      "suite": "lp-wrap-build",
+      "id": "81898bdcbdfb",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "limitations": [
+    "Browser API/auth/autosave fixtures; no real OAuth/Meta/CRM writes",
+    "Not all historical test-design cases or all web app tabs executed",
+    "Existing saved widths/fonts not automatically reset or migrated",
+    "Other workspace edits excluded from the accepted production source snapshot"
+  ],
+  "ownedWorkspaceFiles": [
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+    "apps/web/src/components/landing-pages/landing-page-builder.tsx"
+  ],
+  "integration": {
+    "baseImage": "sha256:5e38fec42ffe8026f8823c4cf67afd5f864606550f33d901432d3fa0b0e49aa3",
+    "preservedHeaderFiles": [
+      "apps/web/src/lib/workspace-draft-dock.ts",
+      "apps/web/src/providers/workspace-dock-provider.tsx",
+      "apps/web/src/hooks/use-auth.ts",
+      "apps/web/src/components/layout/header-editing-dock.tsx",
+      "apps/web/src/components/layout/topbar.tsx",
+      "apps/web/src/components/layout/app-shell.tsx",
+      "apps/web/src/components/landing-pages/landing-page-builder.tsx",
+      "apps/web/src/components/content-marketing/content-marketing-studio.tsx",
+      "apps/web/src/components/content-marketing/personal-post-studio.tsx",
+      "apps/web/src/components/content-marketing/advanced-post-studio.tsx",
+      "apps/web/src/components/content-marketing/content-ads-studio/content-ads-studio.tsx",
+      "apps/web/src/components/content-marketing/video-transcription/video-transcription-studio.tsx",
+      "apps/web/src/components/content-auto-post/auto-post-publish-panel.tsx",
+      "apps/web/src/components/content-auto-post/auto-post-manual-panel.tsx",
+      "apps/web/src/components/content-seo/content-ai-workspace.tsx",
+      "apps/web/src/components/teleprompter/teleprompter-studio.tsx",
+      "apps/web/src/components/funnel/funnel-create-panel.tsx",
+      "apps/web/src/components/email-marketing/campaigns-tab.tsx",
+      "apps/web/src/components/email-marketing/campaign-wizard.tsx",
+      "apps/web/src/app/(app)/marketing-autopilot/page.tsx",
+      "apps/web/src/app/(app)/automation/page.tsx",
+      "apps/web/src/components/automation/template-form-dialog.tsx",
+      "apps/web/src/components/automation/flow-form-dialog.tsx"
+    ],
+    "restoredAcceptedModules": [
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+        "hash": "58953cc54421e016f885a89b53f822717bb188899174dd762534cab7cdb82c43"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-free-drag.tsx",
+        "hash": "faead74de42dcd129a260be1b0f77bd0bfbdf0993a5aa89d4c43e98f302de178"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-premium-visual-axis.ts",
+        "hash": "4a2b200a9be9d92b186931814d4f4d4426df41dacf1fd9c27f2a485732b20394"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+        "hash": "a37fe402c0fb2b04d13fcc191dac1f36ad1a305241760a0049604f27e83c5bbc"
+      },
+      {
+        "path": "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+        "hash": "5aa81e86221aff0e9f206a6d5ba55a24751463ced0f734f33faad7b93d7c4d6c"
+      },
+      {
+        "path": "packages/shared/src/landing-page-section-rows.ts",
+        "hash": "fbdd861a96a0ad10b217e8f8c6c487e90dd9f3528875c6af2e6b949d7c6fa589"
+      }
+    ],
+    "expectedChangedModules": [
+      "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+      "apps/web/src/components/landing-pages/landing-page-element-add-overlay.tsx",
+      "apps/web/src/components/landing-pages/landing-page-free-drag.tsx",
+      "apps/web/src/components/landing-pages/landing-page-premium-visual-axis.ts",
+      "apps/web/src/components/landing-pages/landing-page-section-elements.tsx",
+      "apps/web/src/components/landing-pages/landing-page-add-components-panel.tsx",
+      "packages/shared/src/landing-page-section-rows.ts"
+    ]
+  },
+  "cleanupHistory": [
+    {
+      "port": 4445,
+      "id": "df8ba9369fce",
+      "events": [
+        {
+          "at": "2026-12-31T02:59:45.212Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "containerAbsent": true,
+            "runtimeUnchanged": true,
+            "websiteWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "containerAbsent": true,
+            "runtimeUnchanged": true,
+            "websiteWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4445,
+      "id": "4c2e885195d7",
+      "events": [
+        {
+          "at": "2026-12-31T02:56:53.748Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4445,
+      "id": "671f7f9920c1",
+      "events": [
+        {
+          "at": "2026-12-31T02:55:21.486Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4445,
+      "id": "c8790bc1ef67",
+      "events": [
+        {
+          "at": "2026-12-31T02:53:19.370Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4445,
+      "id": "086c47209571",
+      "events": [
+        {
+          "at": "2026-12-31T02:50:16.239Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4445,
+      "id": "0b389ce44018",
+      "events": [
+        {
+          "at": "2026-12-30T17:02:53.497Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4446,
+      "id": "7bab48ed4c04",
+      "events": [
+        {
+          "at": "2026-12-31T03:33:17.939Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4446,
+      "id": "703ce5a872a7",
+      "events": [
+        {
+          "at": "2026-12-31T03:30:55.659Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4446,
+      "id": "142efdb80b29",
+      "events": [
+        {
+          "at": "2026-12-31T03:30:29.275Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4446,
+      "id": "7bda7830e3ba",
+      "events": [
+        {
+          "at": "2026-12-31T03:27:45.780Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4446,
+      "id": "3a6f617c0e99",
+      "events": [
+        {
+          "at": "2026-12-31T03:19:53.486Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4446,
+      "id": "9a0e09b2a410",
+      "events": [
+        {
+          "at": "2026-12-31T03:15:13.147Z",
+          "type": "cleanup",
+          "status": "FAILED",
+          "expected": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": false,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        },
+        {
+          "at": "2026-12-31T03:18:19.274Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "protectedRuntimePreserved": true,
+            "recognizedConcurrentWebImage": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "protectedRuntimePreserved": true,
+            "recognizedConcurrentWebImage": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ],
+      "recovery": [
+        {
+          "exitCode": 0,
+          "finishedAt": "2026-12-31T03:18:19.284Z"
+        }
+      ]
+    },
+    {
+      "port": 4446,
+      "id": "965da8b96e58",
+      "events": [
+        {
+          "at": "2026-12-31T03:12:15.312Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4446,
+      "id": "81898bdcbdfb",
+      "events": [
+        {
+          "at": "2026-12-31T03:08:54.030Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    }
+  ]
+}

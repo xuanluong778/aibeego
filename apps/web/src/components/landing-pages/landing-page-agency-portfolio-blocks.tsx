@@ -255,7 +255,9 @@ export function AgencyPortfolioBlock({
             src={src || ''}
             alt={alt}
             fallbackLabel="Ảnh minh họa chưa được cung cấp"
-            loading="eager"
+            loading={block.type === 'Hero' || block.type === 'Header' ? 'eager' : 'lazy'}
+            fetchPriority={block.type === 'Hero' ? 'high' : undefined}
+            decoding="async"
             style={lpImgStyle(style)}
             data-lp-img-motion={lpImgMotionAttr(style)}
           />
@@ -267,7 +269,9 @@ export function AgencyPortfolioBlock({
           src={src || ''}
           alt={alt}
           fallbackLabel="Ảnh minh họa chưa được cung cấp"
-          loading="eager"
+          loading={block.type === 'Hero' || block.type === 'Header' ? 'eager' : 'lazy'}
+          fetchPriority={block.type === 'Hero' ? 'high' : undefined}
+          decoding="async"
           style={lpImgStyle(style)}
           data-lp-img-motion={lpImgMotionAttr(style)}
         />

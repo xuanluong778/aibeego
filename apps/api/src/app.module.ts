@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { resolveEnvFilePaths } from './config/env-paths';
 import { CommonModule } from './common/common.module';
+import { StorageModule } from './common/storage/storage.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
 import { QueueModule } from './queue/queue.module';
@@ -60,6 +61,7 @@ import { AssistantModule } from './assistant/assistant.module';
       envFilePath: resolveEnvFilePaths(),
     }),
     CommonModule,
+    StorageModule,
     OpenAiModule,
     AuditModule,
     PrismaModule,

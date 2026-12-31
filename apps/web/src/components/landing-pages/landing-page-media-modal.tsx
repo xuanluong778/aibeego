@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MoreVertical, PlusCircle, Search, X } from 'lucide-react';
-import { apiClient, apiUpload } from '@/lib/api-client';
+import { ApiError, apiClient, apiUpload } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 export type LpMediaItem = {
   id: string;
   url: string;
+  thumbnailUrl?: string;
   name: string;
   sizeBytes?: number;
   updatedAt?: string;
@@ -246,6 +247,109 @@ export function LandingPageMediaModal({ open, pageId, onClose, onUse }: Props) {
     [catalog, selectedId],
   );
 
+  type MediaRefItem = {
+    module: string;
+    entityId: string;
+    title: string;
+    location: string;
+    status: string;
+  };
+  type TrashMediaItem = {
+    id: string;
+    url: string;
+    thumbnailUrl?: string;
+    name: string;
+    sizeBytes: number;
+    deletedAt?: string | null;
+    purgeAfter?: string | null;
+  };
+
+  const [showTrash, setShowTrash] = useState(false);
+  const [trashItems, setTrashItems] = useState<TrashMediaItem[]>([]);
+  const [trashLoading, setTrashLoading] = useState(false);
+  const [busyAssetId, setBusyAssetId] = useState<string | null>(null);
+  const [inUsePrompt, setInUsePrompt] = useState<{
+    assetId: string;
+    name: string;
+    message: string;
+    references: MediaRefItem[];
+  } | null>(null);
+
+  const loadTrash = useCallback(
+    async (search = '') => {
+      if (!pageId) return;
+      setTrashLoading(true);
+      setErr('');
+      try {
+        const qs = new URLSearchParams({ scope: 'org', includeDeleted: 'only' });
+        if (search.trim()) qs.set('q', search.trim());
+        const res = await apiClient<{ items: TrashMediaItem[] }>(
+          `/landing-pages/${pageId}/media?${qs.toString()}`,
+        );
+        setTrashItems(res.items || []);
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : 'Không tải được thùng rác ảnh');
+      } finally {
+        setTrashLoading(false);
+      }
+    },
+    [pageId],
+  );
+
+  const handleSoftDelete = useCallback(
+    async (assetId: string, name: string, confirmInUse = false) => {
+      if (!pageId || !assetId || assetId.includes(':')) return;
+      setBusyAssetId(assetId);
+      setErr('');
+      try {
+        const suffix = confirmInUse ? '?confirm=1' : '';
+        await apiClient(`/landing-pages/${pageId}/media/${encodeURIComponent(assetId)}${suffix}`, {
+          method: 'DELETE',
+        });
+        setInUsePrompt(null);
+        setSelectedId(null);
+        await reloadMine(q);
+        if (showTrash) await loadTrash(q);
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'MEDIA_IN_USE') {
+          const refs = Array.isArray(e.details?.references)
+            ? (e.details.references as MediaRefItem[])
+            : [];
+          setInUsePrompt({
+            assetId,
+            name,
+            message: e.message,
+            references: refs,
+          });
+        } else {
+          setErr(e instanceof Error ? e.message : 'Không xóa được ảnh');
+        }
+      } finally {
+        setBusyAssetId(null);
+      }
+    },
+    [pageId, q, reloadMine, showTrash, loadTrash],
+  );
+
+  const handleRestoreAsset = useCallback(
+    async (assetId: string) => {
+      if (!pageId || !assetId) return;
+      setBusyAssetId(assetId);
+      setErr('');
+      try {
+        await apiClient(`/landing-pages/${pageId}/media/${encodeURIComponent(assetId)}/restore`, {
+          method: 'POST',
+        });
+        await Promise.all([loadTrash(q), reloadMine(q)]);
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : 'Không khôi phục được ảnh');
+      } finally {
+        setBusyAssetId(null);
+      }
+    },
+    [pageId, q, loadTrash, reloadMine],
+  );
+
   async function onPickFile(file: File | undefined) {
     if (!file) return;
     setErr('');
@@ -264,12 +368,14 @@ export function LandingPageMediaModal({ open, pageId, onClose, onUse }: Props) {
       fd.append('file', file);
       const res = await apiUpload<{
         url: string;
+        thumbnailUrl?: string;
         originalName?: string;
         sizeBytes?: number;
       }>(`/landing-pages/${pageId}/upload-image`, fd);
       const item: LpMediaItem = {
         id: `up:${res.url}`,
         url: res.url,
+        thumbnailUrl: res.thumbnailUrl || res.url,
         name: res.originalName || file.name,
         sizeBytes: res.sizeBytes || file.size,
         updatedAt: new Date().toISOString(),
@@ -357,14 +463,16 @@ export function LandingPageMediaModal({ open, pageId, onClose, onUse }: Props) {
                 key={id}
                 type="button"
                 data-lp-media-tab={id}
-                data-active={tab === id ? '1' : '0'}
+                data-active={!showTrash && tab === id ? '1' : '0'}
                 onClick={() => {
+                  setShowTrash(false);
+                  setInUsePrompt(null);
                   setTab(id);
                   setSelectedId(null);
                 }}
                 className={cn(
                   'whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition',
-                  tab === id
+                  !showTrash && tab === id
                     ? 'border-indigo-600 text-indigo-700'
                     : 'border-transparent text-zinc-500 hover:text-zinc-800',
                 )}
@@ -372,6 +480,25 @@ export function LandingPageMediaModal({ open, pageId, onClose, onUse }: Props) {
                 {label}
               </button>
             ))}
+            <button
+              type="button"
+              data-lp-media-tab="trash"
+              data-active={showTrash ? '1' : '0'}
+              onClick={() => {
+                setShowTrash(true);
+                setInUsePrompt(null);
+                setSelectedId(null);
+                void loadTrash(q);
+              }}
+              className={cn(
+                'whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition',
+                showTrash
+                  ? 'border-rose-600 text-rose-700'
+                  : 'border-transparent text-zinc-500 hover:text-zinc-800',
+              )}
+            >
+              Thùng rác
+            </button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[180px] flex-1 sm:w-56 sm:flex-none">
@@ -379,7 +506,10 @@ export function LandingPageMediaModal({ open, pageId, onClose, onUse }: Props) {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && tab === 'mine') void reloadMine(q);
+                  if (e.key === 'Enter') {
+                    if (showTrash) void loadTrash(q);
+                    else if (tab === 'mine') void reloadMine(q);
+                  }
                 }}
                 placeholder="Tìm kiếm hình ảnh"
                 className="h-9 border-zinc-200 bg-white pr-9 text-sm text-zinc-900 placeholder:text-zinc-400"
@@ -466,117 +596,231 @@ export function LandingPageMediaModal({ open, pageId, onClose, onUse }: Props) {
                 {err}
               </p>
             ) : null}
-            {loading && tab === 'mine' ? (
-              <p className="text-sm text-zinc-500">Đang tải thư viện…</p>
-            ) : null}
-            {!loading && !filtered.length ? (
-              <div className="flex h-40 flex-col items-center justify-center text-sm text-zinc-500">
-                <p>Chưa có ảnh trong mục này.</p>
-                {tab === 'mine' ? (
-                  <p className="mt-1 text-xs">Bấm “+ Chọn tệp” để upload ảnh mới.</p>
-                ) : null}
+            {!showTrash && tab === 'mine' && selected && !selected.id.includes(':') ? (
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700">
+                <span className="truncate font-medium">Đang chọn: {selected.name}</span>
+                <button
+                  type="button"
+                  disabled={busyAssetId === selected.id}
+                  data-lp-media-delete={selected.id}
+                  onClick={() => void handleSoftDelete(selected.id, selected.name, false)}
+                  className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                >
+                  {busyAssetId === selected.id ? 'Đang kiểm tra…' : 'Chuyển vào thùng rác'}
+                </button>
               </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {filtered.map((item) => {
-                  const active = selectedId === item.id;
-                  return (
+            ) : null}
+            {inUsePrompt ? (
+              <div
+                className="mb-3 rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900"
+                data-lp-media-in-use-warning
+              >
+                <p className="font-semibold">{inUsePrompt.message}</p>
+                {inUsePrompt.references.length > 0 ? (
+                  <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-rose-800">
+                    {inUsePrompt.references.slice(0, 5).map((ref, idx) => (
+                      <li key={`${ref.module}:${ref.entityId}:${idx}`}>
+                        [{ref.module}] {ref.title} ({ref.location} · {ref.status})
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={busyAssetId === inUsePrompt.assetId}
+                    data-lp-media-delete-confirm
+                    onClick={() =>
+                      void handleSoftDelete(inUsePrompt.assetId, inUsePrompt.name, true)
+                    }
+                    className="rounded bg-rose-600 px-2.5 py-1 font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    Vẫn chuyển vào thùng rác (14 ngày)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInUsePrompt(null)}
+                    className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-zinc-700 hover:bg-zinc-100"
+                  >
+                    Giữ nguyên ảnh
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {showTrash ? (
+              trashLoading ? (
+                <p className="text-sm text-zinc-500">Đang tải thùng rác…</p>
+              ) : trashItems.length === 0 ? (
+                <div className="flex h-40 flex-col items-center justify-center text-sm text-zinc-500">
+                  <p>Thùng rác ảnh đang trống.</p>
+                  <p className="mt-1 text-xs">
+                    Ảnh bị xóa được giữ lại trước khi dọn vĩnh viễn để tránh mất dữ liệu.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                  {trashItems.map((t) => (
                     <div
-                      key={item.id}
-                      data-lp-media-item={item.id}
-                      data-selected={active ? '1' : '0'}
-                      data-lp-sidebar-draggable="media"
-                      draggable
-                      onDragStart={(e) =>
-                        beginSidebarPresetDrag(
-                          e,
-                          { kind: 'media', url: item.url, name: item.name },
-                          item.name,
-                        )
-                      }
-                      className={cn(
-                        'group relative cursor-grab overflow-hidden rounded-xl border bg-white shadow-sm transition active:cursor-grabbing',
-                        active
-                          ? 'border-indigo-500 ring-2 ring-indigo-500/40'
-                          : 'border-zinc-200 hover:border-zinc-300',
-                      )}
+                      key={t.id}
+                      data-lp-media-trash-item={t.id}
+                      className="flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white p-2"
                     >
+                      <div className="aspect-[4/3] overflow-hidden rounded bg-zinc-100">
+                        <img
+                          src={t.thumbnailUrl || t.url}
+                          alt={t.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover opacity-75"
+                        />
+                      </div>
+                      <p className="mt-1.5 truncate text-xs font-medium text-zinc-800">{t.name}</p>
+                      <p className="text-[11px] text-zinc-500">
+                        {t.purgeAfter
+                          ? `Hết hạn: ${new Date(t.purgeAfter).toLocaleDateString('vi-VN')}`
+                          : 'Đang chờ dọn'}
+                      </p>
                       <button
                         type="button"
-                        className="block w-full text-left"
-                        onClick={() => setSelectedId(item.id)}
-                        onDoubleClick={() => {
-                          setSelectedId(item.id);
-                          onUse(item);
-                        }}
+                        disabled={busyAssetId === t.id}
+                        data-lp-media-restore={t.id}
+                        onClick={() => void handleRestoreAsset(t.id)}
+                        className="mt-2 rounded bg-indigo-600 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.url}
-                          alt={item.name}
-                          className="aspect-[4/3] w-full object-cover bg-zinc-100"
-                          loading="lazy"
-                        />
-                        <div className="flex items-center gap-1 px-2 py-2">
-                          <span className="min-w-0 flex-1 truncate text-xs font-medium text-zinc-800">
-                            {item.name}
-                          </span>
-                        </div>
+                        {busyAssetId === t.id ? 'Đang khôi phục…' : 'Khôi phục'}
                       </button>
-                      <div className="absolute right-1.5 top-1.5">
-                        <button
-                          type="button"
-                          className="flex h-7 w-7 items-center justify-center rounded-md bg-white/90 text-zinc-600 shadow hover:bg-white"
-                          aria-label="Menu ảnh"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setMenuId((cur) => (cur === item.id ? null : item.id));
-                          }}
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : (
+              <>
+                {loading && tab === 'mine' ? (
+                  <p className="text-sm text-zinc-500">Đang tải thư viện…</p>
+                ) : null}
+                {!loading && !filtered.length ? (
+                  <div className="flex h-40 flex-col items-center justify-center text-sm text-zinc-500">
+                    <p>Chưa có ảnh trong mục này.</p>
+                    {tab === 'mine' ? (
+                      <p className="mt-1 text-xs">Bấm “+ Chọn tệp” để upload ảnh mới.</p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {filtered.map((item) => {
+                      const active = selectedId === item.id;
+                      return (
+                        <div
+                          key={item.id}
+                          data-lp-media-item={item.id}
+                          data-selected={active ? '1' : '0'}
+                          data-lp-sidebar-draggable="media"
+                          draggable
+                          onDragStart={(e) =>
+                            beginSidebarPresetDrag(
+                              e,
+                              { kind: 'media', url: item.url, name: item.name },
+                              item.name,
+                            )
+                          }
+                          className={cn(
+                            'group relative cursor-grab overflow-hidden rounded-xl border bg-white shadow-sm transition active:cursor-grabbing',
+                            active
+                              ? 'border-indigo-500 ring-2 ring-indigo-500/40'
+                              : 'border-zinc-200 hover:border-zinc-300',
+                          )}
                         >
-                          <MoreVertical className="h-4 w-4" />
-                        </button>
-                        {menuId === item.id ? (
-                          <div className="absolute right-0 top-8 z-10 min-w-[140px] rounded-md border border-zinc-200 bg-white py-1 shadow-lg">
+                          <button
+                            type="button"
+                            className="block w-full text-left"
+                            onClick={() => setSelectedId(item.id)}
+                            onDoubleClick={() => {
+                              setSelectedId(item.id);
+                              onUse(item);
+                            }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.thumbnailUrl || item.url}
+                              alt={item.name}
+                              className="aspect-[4/3] w-full object-cover bg-zinc-100"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                            <div className="flex items-center gap-1 px-2 py-2">
+                              <span className="min-w-0 flex-1 truncate text-xs font-medium text-zinc-800">
+                                {item.name}
+                              </span>
+                            </div>
+                          </button>
+                          <div className="absolute right-1.5 top-1.5">
                             <button
                               type="button"
-                              className="block w-full px-3 py-1.5 text-left text-xs hover:bg-zinc-50"
-                              onClick={() => {
-                                setSelectedId(item.id);
-                                setMenuId(null);
+                              className="flex h-7 w-7 items-center justify-center rounded-md bg-white/90 text-zinc-600 shadow hover:bg-white"
+                              aria-label="Menu ảnh"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setMenuId((cur) => (cur === item.id ? null : item.id));
                               }}
                             >
-                              Chọn
+                              <MoreVertical className="h-4 w-4" />
                             </button>
-                            {tags.length ? (
-                              tags.map((tag) => (
+                            {menuId === item.id ? (
+                              <div className="absolute right-0 top-8 z-10 min-w-[140px] rounded-md border border-zinc-200 bg-white py-1 shadow-lg">
                                 <button
-                                  key={tag}
                                   type="button"
                                   className="block w-full px-3 py-1.5 text-left text-xs hover:bg-zinc-50"
-                                  onClick={() => assignTag(item, tag)}
+                                  onClick={() => {
+                                    setSelectedId(item.id);
+                                    setMenuId(null);
+                                  }}
                                 >
-                                  Gán tag: {tag}
+                                  Chọn
                                 </button>
-                              ))
-                            ) : (
-                              <button
-                                type="button"
-                                className="block w-full px-3 py-1.5 text-left text-xs hover:bg-zinc-50"
-                                onClick={() => {
-                                  setMenuId(null);
-                                  createTag();
-                                }}
-                              >
-                                Tạo tag…
-                              </button>
-                            )}
+                                {tags.length ? (
+                                  tags.map((tag) => (
+                                    <button
+                                      key={tag}
+                                      type="button"
+                                      className="block w-full px-3 py-1.5 text-left text-xs hover:bg-zinc-50"
+                                      onClick={() => assignTag(item, tag)}
+                                    >
+                                      Gán tag: {tag}
+                                    </button>
+                                  ))
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="block w-full px-3 py-1.5 text-left text-xs hover:bg-zinc-50"
+                                    onClick={() => {
+                                      setMenuId(null);
+                                      createTag();
+                                    }}
+                                  >
+                                    Tạo tag…
+                                  </button>
+                                )}
+                                {tab === 'mine' && !item.id.includes(':') ? (
+                                  <button
+                                    type="button"
+                                    className="block w-full border-t border-zinc-100 px-3 py-1.5 text-left text-xs text-rose-700 hover:bg-rose-50"
+                                    onClick={() => {
+                                      setMenuId(null);
+                                      void handleSoftDelete(item.id, item.name, false);
+                                    }}
+                                  >
+                                    Chuyển vào thùng rác
+                                  </button>
+                                ) : null}
+                              </div>
+                            ) : null}
                           </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

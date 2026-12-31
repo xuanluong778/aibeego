@@ -1,0 +1,1017 @@
+{
+  "at": "2026-12-31T08:22:31.671Z",
+  "status": "DEPLOYED_AND_VERIFIED",
+  "url": "http://localhost:8080",
+  "buildId": "lpb-86f5ac62-8b76-494f-abe2-5fd9c0299751",
+  "image": "sha256:00c79d28b30cb0a10ab4b87a1a2382d6967a865dfdb9a93ecfe2128319cbaecb",
+  "baseImage": "sha256:f576da8684ecb11ec3e4a11cd96a301a9d5045574cd3311aa0aa969e2a47fb05",
+  "sourceScope": [
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx",
+    "apps/web/src/components/landing-pages/landing-page-free-drag.tsx"
+  ],
+  "sourceHashes": {
+    "apps/web/src/components/landing-pages/landing-page-canvas-ux.tsx": "f4deb3ac4c7c91091573243d7021ecd52e736eef7123f72afb3d81adfb76d982",
+    "apps/web/src/components/landing-pages/landing-page-free-drag.tsx": "b32d5ec1a25c7ed0e778e96f4be4710c26dbdc13da0bfd3989975489fb459930"
+  },
+  "deployedSnapshotOutsideScopeUnchanged": true,
+  "concurrentChanges": [
+    {
+      "path": "apps/api/src/app.module.ts",
+      "before": "18b1712bd36adab1b363d9c8bd4fa526eae23f12a97ec34109f1ec8569d1ba0f",
+      "observed": "f77b8dbf78a54e76c48020e211a4b84fc0f24ce3ae263677289246a189cc4bc3"
+    },
+    {
+      "path": "apps/api/src/auto-post/auto-post-meta.service.ts",
+      "before": "1c7956c6cddff8cd8c23a2b4472c9442919f837cf8246b0ee43c1403e37e058c",
+      "observed": "d868194fcde3ca4d3616a751d8d4947fd5e7ff4fd555afd1c2d50d0b48dc77a9"
+    },
+    {
+      "path": "apps/api/src/auto-post/auto-post.service.ts",
+      "before": "a1fafb85cdf112a3754a77fca44cc8a764a761576f755655439aa05b72b49e5d",
+      "observed": "04f72ef0e5ed692fd82848ce34450dc6272b1f2b8c14ea45be41023d42bfff39"
+    },
+    {
+      "path": "apps/api/src/common/middleware/authenticated-uploads.middleware.ts",
+      "before": "8b52a9bd39669e255e1b25f1c9005541f632860149d7dd355b847698d20ca16d",
+      "observed": "a72169ccf84406ccf05d822ce60976c2e6dd735807216f5afbdd7c58cb4d89e5"
+    },
+    {
+      "path": "apps/api/src/common/storage/index.ts",
+      "observed": "c3bf17b458e0dfb1231610433fb009ee5e40697966dce2c48df46ad0e6a8673b"
+    },
+    {
+      "path": "apps/api/src/common/storage/local-storage.adapter.ts",
+      "observed": "7a7aea7fbb5e6801bab146300a56315489e0b4bc410e71d01c2dc9eda0144530"
+    },
+    {
+      "path": "apps/api/src/common/storage/media-lifecycle.service.ts",
+      "observed": "c6ed2cc9ed352948a2b4cdb10fc0b91a01bb7bed8178b54006320d0f940f147e"
+    },
+    {
+      "path": "apps/api/src/common/storage/s3-storage.adapter.ts",
+      "observed": "b23c3e0a3f265b0cf55d10b270955c9d6f1f4c560341cc7bae3b4cc96d7df7af"
+    },
+    {
+      "path": "apps/api/src/common/storage/s3-v4-client.ts",
+      "observed": "edfaf76f707b65571a01e3273d449d1fb31c99542f4e7c2b96ba8be1f6493ee5"
+    },
+    {
+      "path": "apps/api/src/common/storage/storage.config.ts",
+      "observed": "3ec7bb6c254e9e1340b5f59c82e2b9bb05016f3f15a9037a75546d89e5468e6d"
+    },
+    {
+      "path": "apps/api/src/common/storage/storage.module.ts",
+      "observed": "fd474bd1d407f927903527f08176d70220ea3d3205dbc2620cbc2eecb54b05d4"
+    },
+    {
+      "path": "apps/api/src/common/storage/storage.service.ts",
+      "observed": "a2aada947f187a43e1f235548c8aaf2c7ae9a58d9cf0961828acef04591091c0"
+    },
+    {
+      "path": "apps/api/src/common/storage/storage.types.ts",
+      "observed": "6bc2b564e23a4d32da093cd6ed53197a39aa77afd67ff35b51459aecfa68955f"
+    },
+    {
+      "path": "apps/api/src/common/uploads/image-processing.service.ts",
+      "before": "a18a1d91d3c57b785fb5afecbd1d2c8caac51e5eba949b3096121526f25ed8ec",
+      "observed": "1f6b92efc4d5fd73ea061d15df43751ccacea0d79806d8f530b6522755e560d3"
+    },
+    {
+      "path": "apps/api/src/common/uploads/plan-storage.ts",
+      "before": "777ea1a1dc4cfb1168c5fe52627032a213032e61cafab74fda29ca0492a9ce25",
+      "observed": "48195c7eda934d3056962796d73af134f3b0fd55a0b2a53aa2735de0ee36818e"
+    },
+    {
+      "path": "apps/api/src/common/uploads/prepare-image-upload.ts",
+      "before": "267d4d2b2d032c1c876c9cf4b6b46369a0424d907f51591162d089ac74c7724f",
+      "observed": "3a45fd51b58a826ed27c08fc8d16d90ba8231cd1fb2ae245a5cd392e40682578"
+    },
+    {
+      "path": "apps/api/src/landing-pages/landing-pages.controller.ts",
+      "before": "c76ef46f1cb997f16504af6762404b4660137c14c08ae0391f6411f9456a17a7",
+      "observed": "17e8b25d200fc86af8e163eda40261ba12e33738c40d9a37fb46a859c99fa92d"
+    },
+    {
+      "path": "apps/api/src/landing-pages/landing-pages.service.ts",
+      "before": "d8583008cbf487f128b1f3fe5e42aac31c8973060e09d558133313c2da267d9c",
+      "observed": "71fd03bdb02b38b2fe9ff9f599c5d4f3527be1e2777e86025e47f97148ecec8e"
+    },
+    {
+      "path": "apps/api/src/main.ts",
+      "before": "cb41ae84fd7360fd768961fc637213e1aed8ed522d70a8c7433bdaabb587b413",
+      "observed": "cc4c3caf38942ffa27c3f61feb50e1fc7ba13bca2af1bc426ed7fddfaf895613"
+    },
+    {
+      "path": "apps/api/src/work-management/work-management.controller.ts",
+      "before": "1fc2975e915a333af1efa24a65670663ac0f6b579e8988fe41b7e8b8d5d10e77",
+      "observed": "09308ed2473dccf3867dcb315f1dc6a8460dc5b91b76cb0f9e7d577684cb6947"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx",
+      "before": "7ef9bb1032392820c1ce2be161d98b2458b68617cc27fcf2b594c1a85cdd076f",
+      "observed": "1194cd305f52c9e80d0e68266a74204a456ea691de2be84da1eb48bdc10cc825"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-blank-starter-block.tsx",
+      "before": "c9bbf8cb494738cd7e1cf75c57b7fe285b0d6d4ef9416b16956250ee642aba9d",
+      "observed": "d750858d69775632819724ba0720402d3420b311230975e4c40f8fdb649c7faa"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-industry-extras.tsx",
+      "before": "a6c00260a044084628b7d3f66c6e7993d6feccec68ddb38e09f2d22b77a37a13",
+      "observed": "246c27349d5deccdcf3e223de94628d6de8c879e7e2764d4ad9d3a3f04aa495f"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-local-service-blocks.tsx",
+      "before": "065db626abeaa46ffdbe24289224c21c1a71915d8ff428f0827abe26ccd70c65",
+      "observed": "21943711b31391299386493e00c249cbacf5823104c5fe254ea86b42adbf556a"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-media-modal.tsx",
+      "before": "8d07cec3af53ab8956df2af048a1255b43ccefc2f6f2eeb71e630febb2d261d3",
+      "observed": "a586040509417006a7378c61fa12ba7c9028554fc3a80f3738c55cf5bbbb2ea0"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-renderer.tsx",
+      "before": "917a14f7fef3265d11ad61194073477abb1499fab39a675ab7348bbcede34030",
+      "observed": "b347ecd2e15ec654f9fe7e0266d90d77fe15163cf180fae7eb364cb96db363e0"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-restaurant-blocks.tsx",
+      "before": "cd058a084e509581e690744f4eff343c41c40dc229aa8c23d082b761865eeb40",
+      "observed": "052e8626451d1d3d039c67ba88164094325989f85589e515612597ef65a5e72c"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx",
+      "before": "37155b58c1039a151dedfcb5536de58e5321d8d5ead79ac84b2e167d6639a63c",
+      "observed": "7305e2fcf3aa66efa5382eb6139313f65475144847dd5e1840e049d357713b6b"
+    },
+    {
+      "path": "apps/web/src/components/landing-pages/landing-page-website-blocks.tsx",
+      "before": "00a8fdfa9d3df19508cd98ac5b123ac0c3739cacb5048b1beb171ad7e3a4fb83",
+      "observed": "9b66de222926dcfc2cbe1c5e157b6f41b8482bf0935e6cfbb35d6d4a974b2070"
+    },
+    {
+      "path": "apps/web/src/lib/api-client.ts",
+      "before": "3c06766890b0f8d98ed1612f76618951bba6cf439d1578453261f2051ebf9dcd",
+      "observed": "e9e5c549d0592f14ab0712869fb25a076d7f02473cd18195c1546ac3be720e3f"
+    },
+    {
+      "path": "packages/shared/src/cdn-media.ts",
+      "observed": "945803e3c1ab20ad78a2d0d2f294d91bfd764619dd0cd721c8798cf3bff55b50"
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "before": "02879db451b67f7f1512da3b8d9f4ea06dc1546f4e5e7e3fff6bce418197acaf",
+      "observed": "08dcff496252a2bc964ab6f0112e2c1e53453f83000347b8c774f983be6cdcb2"
+    },
+    {
+      "path": "packages/shared/src/landing-page-html-import.ts",
+      "before": "ffa8d69f7827585c0533427b56b93fefe0ec98eeb0cd24bb384772fbb38c6bec",
+      "observed": "ba04fdb0db24fcf49d96ecb9a862faaeb85765bc3b7040d7e093c0911074b8c0"
+    },
+    {
+      "path": "packages/shared/src/landing-page-lifecycle.ts",
+      "before": "f5dce678e7549039fea719114dbfed3b640f8173d51513baf92021c583f0762a",
+      "observed": "62eaac2c221c74a9a3a2e05410eaca0a8abe218571022e06cd9b5e05b533287a"
+    },
+    {
+      "path": "packages/shared/src/landing-page-template-content.ts",
+      "before": "e4fb41c46d56a8cd30a6301a7cb3ae921dab58876b3270264c7c6f96a4a95cce",
+      "observed": "efd1e5bc7064cef234327795badfc5546883b0e7c567811158b6874ec09fe7fd"
+    }
+  ],
+  "apiUnchanged": true,
+  "apiBaselineImage": "sha256:a3f6951de85669215494993e10b67827d3b6c50d5247e92c2c3e627799814fdc",
+  "integration": {
+    "baseImage": "sha256:f576da8684ecb11ec3e4a11cd96a301a9d5045574cd3311aa0aa969e2a47fb05",
+    "preservedStorageFiles": {
+      "packages/shared/src/cdn-media.ts": "945803e3c1ab20ad78a2d0d2f294d91bfd764619dd0cd721c8798cf3bff55b50",
+      "packages/shared/src/index.ts": "08dcff496252a2bc964ab6f0112e2c1e53453f83000347b8c774f983be6cdcb2",
+      "packages/shared/src/landing-page-html-import.ts": "ba04fdb0db24fcf49d96ecb9a862faaeb85765bc3b7040d7e093c0911074b8c0",
+      "packages/shared/src/landing-page-lifecycle.ts": "62eaac2c221c74a9a3a2e05410eaca0a8abe218571022e06cd9b5e05b533287a",
+      "packages/shared/src/landing-page-template-content.ts": "efd1e5bc7064cef234327795badfc5546883b0e7c567811158b6874ec09fe7fd",
+      "apps/web/next.config.js": "ed37b0216824d82560519403985ffbf73904d2599124019ffbba363118031200",
+      "apps/web/src/lib/api-client.ts": "e9e5c549d0592f14ab0712869fb25a076d7f02473cd18195c1546ac3be720e3f",
+      "apps/web/src/components/landing-pages/landing-page-agency-portfolio-blocks.tsx": "1194cd305f52c9e80d0e68266a74204a456ea691de2be84da1eb48bdc10cc825",
+      "apps/web/src/components/landing-pages/landing-page-blank-starter-block.tsx": "d750858d69775632819724ba0720402d3420b311230975e4c40f8fdb649c7faa",
+      "apps/web/src/components/landing-pages/landing-page-industry-extras.tsx": "246c27349d5deccdcf3e223de94628d6de8c879e7e2764d4ad9d3a3f04aa495f",
+      "apps/web/src/components/landing-pages/landing-page-local-service-blocks.tsx": "21943711b31391299386493e00c249cbacf5823104c5fe254ea86b42adbf556a",
+      "apps/web/src/components/landing-pages/landing-page-media-modal.tsx": "a586040509417006a7378c61fa12ba7c9028554fc3a80f3738c55cf5bbbb2ea0",
+      "apps/web/src/components/landing-pages/landing-page-renderer.tsx": "b347ecd2e15ec654f9fe7e0266d90d77fe15163cf180fae7eb364cb96db363e0",
+      "apps/web/src/components/landing-pages/landing-page-restaurant-blocks.tsx": "052e8626451d1d3d039c67ba88164094325989f85589e515612597ef65a5e72c",
+      "apps/web/src/components/landing-pages/landing-page-template-content-dialog.tsx": "7305e2fcf3aa66efa5382eb6139313f65475144847dd5e1840e049d357713b6b",
+      "apps/web/src/components/landing-pages/landing-page-website-blocks.tsx": "9b66de222926dcfc2cbe1c5e157b6f41b8482bf0935e6cfbb35d6d4a974b2070"
+    },
+    "externalApiAtRebase": "sha256:a3f6951de85669215494993e10b67827d3b6c50d5247e92c2c3e627799814fdc"
+  },
+  "protectedServices": 57,
+  "webEnvironmentMountsPortsNetworkPreserved": true,
+  "databaseWrites": false,
+  "databaseRestore": false,
+  "health": [
+    200,
+    200,
+    200
+  ],
+  "marker": {
+    "buildId": "lpb-86f5ac62-8b76-494f-abe2-5fd9c0299751"
+  },
+  "latest": [
+    {
+      "port": 4447,
+      "suite": "lp-flatsome-typecheck",
+      "id": "4b897967c457",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-regression",
+      "id": "1df367984ac7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-ui",
+      "id": "494c274e0c28",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-local",
+      "id": "3c679aa8eee7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 26,
+      "failed": 0
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-deploy",
+      "id": "bed39133c4c3",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-candidate",
+      "id": "f45d895c1b71",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 26,
+      "failed": 0
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-build",
+      "id": "d02d583ba754",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "history": [
+    {
+      "port": 4447,
+      "suite": "lp-flatsome-typecheck",
+      "id": "4b897967c457",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-regression",
+      "id": "1df367984ac7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-ui",
+      "id": "494c274e0c28",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-flatsome-typecheck",
+      "id": "60c7232ce0e4",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-regression",
+      "id": "7b60faf0e217",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-ui",
+      "id": "d17bf369723b",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-ui",
+      "id": "1667a006ecf5",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 6,
+      "failed": 1
+    },
+    {
+      "port": 4447,
+      "suite": "lp-flatsome-typecheck",
+      "id": "e893c599999c",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-regression",
+      "id": "f48bbc61f285",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-ui",
+      "id": "ca8367014f38",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-ui",
+      "id": "6cdc5b88bfb1",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 5,
+      "failed": 1
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-ui",
+      "id": "df3080f7196a",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 3,
+      "failed": 3
+    },
+    {
+      "port": 4447,
+      "suite": "lp-axis-ui",
+      "id": "fa1255ceeea8",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 0,
+      "failed": 6
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-local",
+      "id": "3c679aa8eee7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 26,
+      "failed": 0
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-deploy",
+      "id": "bed39133c4c3",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-candidate",
+      "id": "f45d895c1b71",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 26,
+      "failed": 0
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-build",
+      "id": "d02d583ba754",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-deploy",
+      "id": "03d96a6e8423",
+      "status": "FAILED",
+      "cleanup": "PASS",
+      "passed": 0,
+      "failed": 1
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-candidate",
+      "id": "fb868b07502b",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 26,
+      "failed": 0
+    },
+    {
+      "port": 4448,
+      "suite": "lp-axis-build",
+      "id": "2fa000c447f7",
+      "status": "PASS",
+      "cleanup": "PASS",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "cleanupHistory": [
+    {
+      "port": 4447,
+      "id": "4b897967c457",
+      "events": [
+        {
+          "at": "2026-12-31T08:10:11.885Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "containerAbsent": true,
+            "runtimeUnchanged": true,
+            "websiteWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "containerAbsent": true,
+            "runtimeUnchanged": true,
+            "websiteWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "1df367984ac7",
+      "events": [
+        {
+          "at": "2026-12-31T08:07:32.660Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "494c274e0c28",
+      "events": [
+        {
+          "at": "2026-12-31T08:06:11.277Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "60c7232ce0e4",
+      "events": [
+        {
+          "at": "2026-12-31T04:26:19.832Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "containerAbsent": true,
+            "runtimeUnchanged": true,
+            "websiteWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "containerAbsent": true,
+            "runtimeUnchanged": true,
+            "websiteWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "7b60faf0e217",
+      "events": [
+        {
+          "at": "2026-12-31T04:23:33.074Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "d17bf369723b",
+      "events": [
+        {
+          "at": "2026-12-31T04:22:09.982Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "1667a006ecf5",
+      "events": [
+        {
+          "at": "2026-12-31T04:20:41.453Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "e893c599999c",
+      "events": [
+        {
+          "at": "2026-12-31T04:18:17.076Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "containerAbsent": true,
+            "runtimeUnchanged": true,
+            "websiteWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "containerAbsent": true,
+            "runtimeUnchanged": true,
+            "websiteWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "f48bbc61f285",
+      "events": [
+        {
+          "at": "2026-12-31T04:15:16.672Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "ca8367014f38",
+      "events": [
+        {
+          "at": "2026-12-31T04:13:52.085Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "6cdc5b88bfb1",
+      "events": [
+        {
+          "at": "2026-12-31T04:12:10.248Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "df3080f7196a",
+      "events": [
+        {
+          "at": "2026-12-31T04:10:19.386Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4447,
+      "id": "fa1255ceeea8",
+      "events": [
+        {
+          "at": "2026-12-31T04:07:03.065Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "portClosed": true,
+            "containers": "",
+            "buildDirectory": false,
+            "websiteWrites": false,
+            "websiteBaselineUnchanged": true,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4448,
+      "id": "3c679aa8eee7",
+      "events": [
+        {
+          "at": "2026-12-31T08:22:25.946Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4448,
+      "id": "bed39133c4c3",
+      "events": [
+        {
+          "at": "2026-12-31T08:20:28.047Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4448,
+      "id": "f45d895c1b71",
+      "events": [
+        {
+          "at": "2026-12-31T08:20:01.802Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4448,
+      "id": "d02d583ba754",
+      "events": [
+        {
+          "at": "2026-12-31T08:17:57.884Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4448,
+      "id": "03d96a6e8423",
+      "events": [
+        {
+          "at": "2026-12-31T04:36:48.125Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4448,
+      "id": "fb868b07502b",
+      "events": [
+        {
+          "at": "2026-12-31T04:36:12.887Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "browserClosed": true,
+            "ownContainerRemoved": true,
+            "runtimePreserved": true,
+            "approvedSourceUnchanged": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    },
+    {
+      "port": 4448,
+      "id": "2fa000c447f7",
+      "events": [
+        {
+          "at": "2026-12-31T04:34:01.693Z",
+          "type": "cleanup",
+          "status": "PASS",
+          "expected": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          },
+          "actual": {
+            "sourcePreserved": true,
+            "runtimePreserved": true,
+            "ownedContainersRemoved": true,
+            "websiteDBWrites": false,
+            "errors": []
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Browser API/auth/autosave fixtures; no real OAuth/Meta/CRM writes",
+    "Not all historical test-design cases or all app tabs executed",
+    "Saved widths/fonts are not automatically reset",
+    "Font remains bounded by existing 10..96px contract; content minimum and parent boundaries apply",
+    "Other workspace edits excluded from accepted production snapshot",
+    "API preservation is measured against latest deployment baseline; independent Storage/API updates during the paused task are recorded separately"
+  ]
+}

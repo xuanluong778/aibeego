@@ -1,5 +1,7 @@
 import { writePlanFile, writeImagePlanFile } from '../common/uploads/plan-storage';
 import { prepareImageUpload } from '../common/uploads/prepare-image-upload';
+import { StorageService } from '../common/storage/storage.service';
+import { MediaLifecycleService } from '../common/storage/media-lifecycle.service';
 import { domainMethods } from './landing-page-domain-manager';
 import {
   BadRequestException,
@@ -205,6 +207,8 @@ export class LandingPagesService implements OnModuleInit {
     private readonly landingChatbot: LandingPageChatbotService,
     private readonly publicCache: LandingPagePublicCacheService,
     @Optional() @Inject(REDIS_CLIENT) private readonly redis?: Redis,
+    @Optional() private readonly storage?: StorageService,
+    @Optional() private readonly mediaLifecycle?: MediaLifecycleService,
   ) {}
 
   private purgeIdemMap(map: Map<string, IdemEntry<unknown>>) {
@@ -3616,10 +3620,50 @@ export class LandingPagesService implements OnModuleInit {
       file,
       'image',
       'artwork',
+      { withThumbnail: true },
     );
     const { filename, ext } = randomStoredFilename(`image${image.ext}`);
     if (!PUBLIC_MEDIA_EXT.has(ext)) {
       throw new BadRequestException('Chỉ hỗ trợ JPG/PNG/WebP/GIF');
+    }
+    if (this.storage) {
+      const objectKey = this.storage.buildLandingPagePublicKey(
+        user.organizationId,
+        pageId,
+        filename,
+      );
+      const { deduplicated, put } = await this.storage.uploadOrganizationAsset(this.prisma, {
+        organizationId: user.organizationId,
+        uploadedById: user.id,
+        visibility: 'public',
+        module: 'landing_page',
+        purpose: 'artwork',
+        entityId: pageId,
+        objectKey,
+        body: image.buffer,
+        contentType: image.mime,
+        originalName: classified.originalName,
+        width: image.width,
+        height: image.height,
+        thumbnail: image.thumbnail
+          ? {
+              body: image.thumbnail.buffer,
+              contentType: image.thumbnail.mime,
+              width: image.thumbnail.width,
+              height: image.thumbnail.height,
+            }
+          : null,
+      });
+      return {
+        ok: true,
+        url: put.publicUrl!,
+        thumbnailUrl: put.thumbPublicUrl ?? put.publicUrl!,
+        thumbSizeBytes: put.thumbSizeBytes ?? 0,
+        deduplicated,
+        mimeType: image.mime,
+        sizeBytes: image.sizeBytes,
+        originalName: classified.originalName,
+      };
     }
     const relDir = join(
       PUBLIC_UPLOAD_PREFIX.replace(/\/$/, ''),
@@ -3656,13 +3700,54 @@ export class LandingPagesService implements OnModuleInit {
       throw new BadRequestException('Thiếu file upload');
     }
     const image = PUBLIC_IMAGE_EXT.has(classified.ext)
-      ? await prepareImageUpload(this.prisma, user.organizationId, file, 'lp_background', 'hero')
+      ? await prepareImageUpload(this.prisma, user.organizationId, file, 'lp_background', 'hero', {
+          withThumbnail: true,
+        })
       : null;
     const { filename, ext } = randomStoredFilename(
       image ? `image${image.ext}` : classified.originalName,
     );
     if (!PUBLIC_MEDIA_EXT.has(ext)) {
       throw new BadRequestException('Chỉ hỗ trợ JPG, PNG, WebP, GIF, MP4, WebM');
+    }
+    if (this.storage) {
+      const objectKey = this.storage.buildLandingPagePublicKey(
+        user.organizationId,
+        pageId,
+        filename,
+      );
+      const { deduplicated, put } = await this.storage.uploadOrganizationAsset(this.prisma, {
+        organizationId: user.organizationId,
+        uploadedById: user.id,
+        visibility: 'public',
+        module: 'landing_page',
+        purpose: image ? 'hero' : 'background_video',
+        entityId: pageId,
+        objectKey,
+        body: image ? image.buffer : file.buffer,
+        contentType: image?.mime ?? classified.mime,
+        originalName: classified.originalName,
+        width: image?.width ?? null,
+        height: image?.height ?? null,
+        thumbnail: image?.thumbnail
+          ? {
+              body: image.thumbnail.buffer,
+              contentType: image.thumbnail.mime,
+              width: image.thumbnail.width,
+              height: image.thumbnail.height,
+            }
+          : null,
+      });
+      return {
+        ok: true,
+        url: put.publicUrl!,
+        thumbnailUrl: put.thumbPublicUrl ?? put.publicUrl!,
+        thumbSizeBytes: put.thumbSizeBytes ?? 0,
+        deduplicated,
+        mimeType: image?.mime ?? classified.mime,
+        sizeBytes: image?.sizeBytes ?? classified.size,
+        originalName: classified.originalName,
+      };
     }
     const relDir = join(
       PUBLIC_UPLOAD_PREFIX.replace(/\/$/, ''),
@@ -3694,13 +3779,25 @@ export class LandingPagesService implements OnModuleInit {
   }
 
   /**
-   * List images already uploaded for this org under landing-pages/ (same store as uploadPublicImage).
-   * scope=page → current page folder only; scope=org (default) → all pages in the org.
+   * List images already uploaded for this org under landing-pages/ (combines MediaAsset DB rows
+   * across Backblaze B2 / Cloudflare R2 / Local with legacy on-disk files).
+   * scope=page → current page only; scope=org (default) → all pages in the org.
    */
-  async listMedia(user: AuthUser, pageId: string, query?: { scope?: string; q?: string }) {
+  async listMedia(
+    user: AuthUser,
+    pageId: string,
+    query?: { scope?: string; q?: string; includeDeleted?: string },
+  ) {
     await this.assertPage(user.organizationId, pageId);
     const scope = query?.scope === 'page' ? 'page' : 'org';
+    const includeDeleted =
+      query?.includeDeleted === 'only'
+        ? 'only'
+        : query?.includeDeleted === 'all'
+          ? 'all'
+          : 'active';
     const q = (query?.q || '').trim().toLowerCase();
+    const graceMs = (this.storage?.config.softDeleteGraceDays ?? 14) * 86_400_000;
     const orgRoot = join(
       process.cwd(),
       'uploads',
@@ -3711,11 +3808,88 @@ export class LandingPagesService implements OnModuleInit {
     const items: Array<{
       id: string;
       url: string;
+      thumbnailUrl: string;
+      thumbSizeBytes?: number;
       name: string;
       sizeBytes: number;
       updatedAt: string;
       pageId: string;
+      deletedAt?: string | null;
+      purgeAfter?: string | null;
     }> = [];
+    const seenUrls = new Set<string>();
+    const seenLocalKeys = new Set<string>();
+
+    const mediaAssetRepo = (this.prisma as unknown as { mediaAsset?: PrismaService['mediaAsset'] })
+      .mediaAsset;
+    if (mediaAssetRepo?.findMany) {
+      const deletedFilter =
+        includeDeleted === 'only'
+          ? { deletedAt: { not: null }, purgedAt: null }
+          : includeDeleted === 'all'
+            ? { purgedAt: null }
+            : { deletedAt: null };
+      const knownCloudRows = await mediaAssetRepo.findMany({
+        where: {
+          organizationId: user.organizationId,
+          module: 'landing_page',
+          visibility: 'public',
+          purgedAt: null,
+          ...(scope === 'page' ? { entityId: pageId } : {}),
+        },
+        select: { objectKey: true, entityId: true, storageDriver: true },
+      });
+      for (const kr of knownCloudRows) {
+        if (kr.storageDriver !== 'local') {
+          seenLocalKeys.add(`${kr.entityId || pageId}:${basename(kr.objectKey)}`);
+        }
+      }
+      const dbAssets = await mediaAssetRepo.findMany({
+        where: {
+          organizationId: user.organizationId,
+          module: 'landing_page',
+          visibility: 'public',
+          ...deletedFilter,
+          ...(scope === 'page' ? { entityId: pageId } : {}),
+        },
+        orderBy: includeDeleted === 'only' ? { deletedAt: 'desc' } : { createdAt: 'desc' },
+      });
+      for (const row of dbAssets) {
+        const resolvedUrl = this.storage ? this.storage.resolveAssetPublicUrl(row) : row.publicUrl;
+        if (!resolvedUrl) continue;
+        const resolvedThumbUrl = row.thumbObjectKey
+          ? this.storage
+            ? this.storage.resolveAssetPublicUrl({
+                storageDriver: row.storageDriver,
+                objectKey: row.thumbObjectKey,
+                publicUrl: row.thumbPublicUrl,
+              })
+            : row.thumbPublicUrl
+          : null;
+        const keyExt = extname(row.objectKey).toLowerCase();
+        if (!row.mimeType.startsWith('image/') && !PUBLIC_IMAGE_EXT.has(keyExt)) continue;
+        seenLocalKeys.add(`${row.entityId || pageId}:${basename(row.objectKey)}`);
+        const display = row.originalName || basename(row.objectKey);
+        if (q && !display.toLowerCase().includes(q) && !resolvedUrl.toLowerCase().includes(q)) {
+          continue;
+        }
+        seenUrls.add(resolvedUrl);
+        items.push({
+          id: row.id,
+          url: resolvedUrl,
+          thumbnailUrl: resolvedThumbUrl ?? resolvedUrl,
+          thumbSizeBytes: Number(row.thumbSizeBytes || 0),
+          name: display,
+          sizeBytes: Number(row.sizeBytes),
+          updatedAt: row.updatedAt.toISOString(),
+          pageId: row.entityId || pageId,
+          deletedAt: row.deletedAt ? row.deletedAt.toISOString() : null,
+          purgeAfter: row.deletedAt
+            ? new Date(row.deletedAt.getTime() + graceMs).toISOString()
+            : null,
+        });
+      }
+    }
 
     const collectDir = (absDir: string, ownerPageId: string) => {
       if (!existsSync(absDir)) return;
@@ -3726,6 +3900,7 @@ export class LandingPagesService implements OnModuleInit {
         return;
       }
       for (const name of entries) {
+        if (name.endsWith('.thumb.webp')) continue;
         const abs = join(absDir, name);
         let st;
         try {
@@ -3733,15 +3908,18 @@ export class LandingPagesService implements OnModuleInit {
         } catch {
           continue;
         }
-        if (!st.isFile()) continue;
+        if (!st.isFile() || st.size <= 0) continue;
         const ext = extname(name).toLowerCase();
         if (!PUBLIC_IMAGE_EXT.has(ext)) continue;
         const url = `/uploads/${PUBLIC_UPLOAD_PREFIX.replace(/\/$/, '')}/landing-pages/${user.organizationId}/${ownerPageId}/${name}`;
+        if (seenUrls.has(url) || seenLocalKeys.has(`${ownerPageId}:${name}`)) continue;
         const display = basename(name);
         if (q && !display.toLowerCase().includes(q) && !url.toLowerCase().includes(q)) continue;
+        seenUrls.add(url);
         items.push({
           id: `${ownerPageId}:${name}`,
           url,
+          thumbnailUrl: url,
           name: display,
           sizeBytes: st.size,
           updatedAt: st.mtime.toISOString(),
@@ -3750,28 +3928,76 @@ export class LandingPagesService implements OnModuleInit {
       }
     };
 
-    if (scope === 'page') {
-      collectDir(join(orgRoot, pageId), pageId);
-    } else if (existsSync(orgRoot)) {
-      let pageDirs: string[] = [];
-      try {
-        pageDirs = readdirSync(orgRoot);
-      } catch {
-        pageDirs = [];
-      }
-      for (const dir of pageDirs) {
-        const abs = join(orgRoot, dir);
+    if (includeDeleted !== 'only') {
+      if (scope === 'page') {
+        collectDir(join(orgRoot, pageId), pageId);
+      } else if (existsSync(orgRoot)) {
+        let pageDirs: string[] = [];
         try {
-          if (!statSync(abs).isDirectory()) continue;
+          pageDirs = readdirSync(orgRoot);
         } catch {
-          continue;
+          pageDirs = [];
         }
-        collectDir(abs, dir);
+        for (const dir of pageDirs) {
+          const abs = join(orgRoot, dir);
+          try {
+            if (!statSync(abs).isDirectory()) continue;
+          } catch {
+            continue;
+          }
+          collectDir(abs, dir);
+        }
       }
     }
 
     items.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
-    return { items, total: items.length, scope };
+    return { items, total: items.length, scope, includeDeleted };
+  }
+
+  private resolveMediaLifecycle(): MediaLifecycleService {
+    if (this.mediaLifecycle) return this.mediaLifecycle;
+    return new MediaLifecycleService(this.storage ?? new StorageService(), this.prisma);
+  }
+
+  /** Tenant-isolated reference scan for a MediaAsset across org pages, auto-posts, ads & AI drafts. */
+  async getMediaAssetReferences(user: AuthUser, pageId: string, assetId: string) {
+    await this.assertPage(user.organizationId, pageId);
+    const asset = await this.prisma.mediaAsset.findFirst({
+      where: { id: assetId, organizationId: user.organizationId },
+    });
+    if (!asset) {
+      throw new NotFoundException('Không tìm thấy tài nguyên media thuộc tổ chức này');
+    }
+    const references = await this.resolveMediaLifecycle().findAssetReferences(
+      this.prisma,
+      user.organizationId,
+      asset,
+    );
+    return { ok: true, id: asset.id, references, inUse: references.length > 0 };
+  }
+
+  /** Soft-deletes a MediaAsset after reference checks (throws 409 MEDIA_IN_USE if referenced). */
+  async deleteMediaAsset(
+    user: AuthUser,
+    pageId: string,
+    assetId: string,
+    opts?: { confirmInUse?: boolean },
+  ) {
+    await this.assertPage(user.organizationId, pageId);
+    return this.resolveMediaLifecycle().softDeleteMediaAsset(this.prisma, {
+      organizationId: user.organizationId,
+      assetId,
+      confirmInUse: Boolean(opts?.confirmInUse),
+    });
+  }
+
+  /** Restores a soft-deleted MediaAsset inside its retention grace period. */
+  async restoreMediaAsset(user: AuthUser, pageId: string, assetId: string) {
+    await this.assertPage(user.organizationId, pageId);
+    return this.resolveMediaLifecycle().restoreMediaAsset(this.prisma, {
+      organizationId: user.organizationId,
+      assetId,
+    });
   }
 }
 

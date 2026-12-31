@@ -107,18 +107,30 @@ export function splitTopLevelElements(html: string): string[] {
   );
 }
 
-export function sanitizeHtmlFragment(input: string): string {
+export function stripDangerousHtmlUrls(input: string): string {
   return String(input || '')
+    .replace(
+      /\s+(?:src|srcset|poster|href|xlink:href|action|formaction)\s*=\s*(['"])\s*(?:javascript|vbscript|data\s*:\s*(?:text\/html|application\/javascript))[\s\S]*?\1/gi,
+      '',
+    )
+    .replace(
+      /\s+(?:src|srcset|poster|href|xlink:href|action|formaction)\s*=\s*(?:javascript|vbscript|data\s*:\s*(?:text\/html|application\/javascript))[^\s>]*/gi,
+      '',
+    )
+    .replace(/(?:javascript|vbscript)\s*:/gi, '')
+    .replace(/data\s*:\s*(?:text\/html|application\/javascript)/gi, '');
+}
+
+export function sanitizeHtmlFragment(input: string): string {
+  const base = String(input || '')
     .replace(/\0/g, '')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<script\b[^>]*\/?>/gi, '')
     .replace(/<(?:iframe|object|embed|base)\b[^>]*>[\s\S]*?<\/(?:iframe|object|embed|base)>/gi, '')
     .replace(/<(?:iframe|object|embed|base)\b[^>]*\/?>/gi, '')
     .replace(/\s+on[a-z]+\s*=\s*(['"])[\s\S]*?\1/gi, '')
-    .replace(/\s+on[a-z]+\s*=\s*[^\s>]+/gi, '')
-    .replace(/(javascript|vbscript)\s*:/gi, '')
-    .slice(0, 150_000)
-    .trim();
+    .replace(/\s+on[a-z]+\s*=\s*[^\s>]+/gi, '');
+  return stripDangerousHtmlUrls(base).slice(0, 150_000).trim();
 }
 
 /** What the importer removed or cannot run. Empty when the file is fully supported. */
@@ -173,7 +185,7 @@ function imagesOf(html: string): string[] {
   const out: string[] = [];
   for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
     const src = attr(tag, 'src');
-    if (!src || /^javascript:/i.test(src)) continue;
+    if (!src || /^(?:javascript:|vbscript:|data:\s*text\/html)/i.test(src.trim())) continue;
     out.push(src);
   }
   return out;
@@ -198,7 +210,7 @@ function buttonLabel(html: string): string {
 
 function buttonHref(html: string): string {
   const href = html.match(/<a\b[^>]*href\s*=\s*(['"])(.*?)\1/i)?.[2] || '';
-  if (!href || /^(javascript:|data:)/i.test(href)) return '#lead-form';
+  if (!href || /^(?:javascript:|vbscript:|data:)/i.test(href.trim())) return '#lead-form';
   return href.slice(0, 500);
 }
 

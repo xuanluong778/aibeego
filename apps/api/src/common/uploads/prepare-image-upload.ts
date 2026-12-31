@@ -18,6 +18,7 @@ export async function prepareImageUpload(
   file: BufferedUpload | undefined,
   profile: UploadProfile,
   purpose: ImagePurpose,
+  options?: { withThumbnail?: boolean },
 ) {
   if (!file?.buffer?.length) throw new BadRequestException('Thiếu file upload');
   const checked = assertUploadFile(profile, {
@@ -32,6 +33,7 @@ export async function prepareImageUpload(
       mimetype: checked.mime,
     },
     purpose,
+    options,
   );
   return { ...image, originalName: checked.originalName };
 }

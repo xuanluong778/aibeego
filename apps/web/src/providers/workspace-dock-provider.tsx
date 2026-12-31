@@ -208,7 +208,8 @@ export function useWorkspaceDockTracker(
 }
 
 const SENSITIVE_FIELD_RE = /password|passcode|secret|token|apikey|api_key|otp|private|credential/i;
-const FILTER_INPUT_RE = /tim kiem|tìm kiếm|search|lọc|loc |filter/i;
+const FILTER_INPUT_RE =
+  /(?:^|[\s,(])tìm(?:\s|$| kiếm| theo| đơn| khách| lịch| việc)|tim kiem|search|\bfilter\b|để tìm|tra cứu|lọc theo/i;
 
 function shouldIgnoreDomControl(el: HTMLElement): boolean {
   if (el.closest('[data-dock-ignore="1"]')) return true;
@@ -313,9 +314,20 @@ export function useFallbackFormDockTracker(containerRef: React.RefObject<HTMLEle
       }, 350);
     };
 
+    const isInMainOrDialog = (el: HTMLElement): boolean => {
+      if (
+        el.closest(
+          '[data-app-shell-header="1"], aside, [data-slot="popover-content"], [data-dock-ignore="1"]',
+        )
+      ) {
+        return false;
+      }
+      return root.contains(el) || Boolean(el.closest('[role="dialog"]'));
+    };
+
     const onInput = (ev: Event) => {
       const target = ev.target instanceof HTMLElement ? ev.target : null;
-      if (!target || !root.contains(target)) return;
+      if (!target || !isInMainOrDialog(target)) return;
       if (
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
@@ -328,7 +340,7 @@ export function useFallbackFormDockTracker(containerRef: React.RefObject<HTMLEle
 
     const onSubmit = (ev: Event) => {
       const form = ev.target instanceof HTMLFormElement ? ev.target : null;
-      if (!form || !root.contains(form)) return;
+      if (!form || !isInMainOrDialog(form)) return;
       if (!dirtyFormsRef.current.has(form) || dock.isCustomTrackerActive(routeTabKey)) return;
       dirtyFormsRef.current.delete(form);
       if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -339,14 +351,14 @@ export function useFallbackFormDockTracker(containerRef: React.RefObject<HTMLEle
       }, 400);
     };
 
-    root.addEventListener('input', onInput, true);
-    root.addEventListener('change', onInput, true);
-    root.addEventListener('submit', onSubmit, true);
+    document.addEventListener('input', onInput, true);
+    document.addEventListener('change', onInput, true);
+    document.addEventListener('submit', onSubmit, true);
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
-      root.removeEventListener('input', onInput, true);
-      root.removeEventListener('change', onInput, true);
-      root.removeEventListener('submit', onSubmit, true);
+      document.removeEventListener('input', onInput, true);
+      document.removeEventListener('change', onInput, true);
+      document.removeEventListener('submit', onSubmit, true);
     };
   }, [containerRef, dock, pathname, routeTabKey, searchParams, searchStr]);
 }

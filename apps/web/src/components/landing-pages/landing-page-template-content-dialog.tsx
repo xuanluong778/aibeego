@@ -2528,7 +2528,12 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
                                         }));
                                       }}
                                     />
-                                    <img src={image.url} alt={image.name} loading="lazy" />
+                                    <img
+                                      src={image.thumbnailUrl || image.url}
+                                      alt={image.name}
+                                      loading="lazy"
+                                      decoding="async"
+                                    />
                                   </label>
                                   <label className="lp-template-ai-primary-radio">
                                     <input
@@ -3452,8 +3457,12 @@ export function LandingPageTemplateContentDialog({ pageId, currentSpec, onClose,
                                               className="lp-template-ai-proposed-image"
                                               style={{ marginTop: 6 }}
                                               src={
+                                                availableImages.find((i) => i.id === p.imageId)!
+                                                  .thumbnailUrl ||
                                                 availableImages.find((i) => i.id === p.imageId)!.url
                                               }
+                                              loading="lazy"
+                                              decoding="async"
                                               alt="Ảnh đề xuất"
                                             />
                                           )}

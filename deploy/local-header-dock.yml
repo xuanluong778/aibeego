@@ -1,0 +1,4 @@
+# Local DEV (localhost:8080); scoped Header Editing Dock + Flatsome UX Web image, zero DB/env changes.
+services:
+  web:
+    image: aibeego-web:header-dock-20261230-local

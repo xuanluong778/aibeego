@@ -294,11 +294,11 @@ export const LP_PREMIUM_VISUAL_AXIS_CSS = `
   overflow: visible !important;
   box-sizing: border-box !important;
 }
-/* Locked / live text-box height: wrap size follows handles; glyphs still wrap and never clip */
+/* Resized height is a minimum: longer text grows the flow box instead of clipping. */
 [data-lp-canvas-root] [data-lp-text-hug="1"][data-lp-heading-height-locked="1"],
 [data-lp-canvas-root] [data-lp-text-hug="1"][data-lp-heading-height-live] {
-  height: var(--lp-text-box-height) !important;
-  min-height: max-content !important;
+  height: auto !important;
+  min-height: var(--lp-text-box-height, 0px) !important;
   max-height: none !important;
   overflow: visible !important;
   box-sizing: border-box !important;

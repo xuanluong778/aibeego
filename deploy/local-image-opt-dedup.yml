@@ -1,0 +1,6 @@
+# Local DEV (localhost:8080); scoped Prompt 4 Image Optimization, Thumbnail & Per-Org Dedup API + Web images.
+services:
+  api:
+    image: aibeego-api:image-opt-dedup-20261231-local
+  web:
+    image: aibeego-web:image-opt-dedup-20261231-local

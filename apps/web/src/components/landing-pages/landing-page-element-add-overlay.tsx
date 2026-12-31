@@ -70,9 +70,21 @@ function computeEdgeButtonPos(
 ): { x: number; y: number } {
   let x = edge === 'left' ? r.left : edge === 'right' ? r.left + r.width : r.left + r.width / 2;
   let y = edge === 'top' ? r.top : edge === 'bottom' ? r.top + r.height : r.top + r.height / 2;
-  // Selected elements already own handles at the edge centres. Give the add
-  // button a separate hit area instead of covering the handle with its portal.
-  if (anchor?.querySelector('[data-lp-resize-handle]')) {
+  // Corner handles leave the edge centre free for +. Retain separation only
+  // for specialised controls that still have an actual middle-edge handle.
+  const middleHandle = { left: 'w', right: 'e', top: 'n', bottom: 's' }[edge];
+  const cornerHandles = Array.from(anchor?.querySelectorAll('[data-lp-resize-handle]') || []);
+  const vertical = edge === 'left' || edge === 'right';
+  const handleSize = Math.max(
+    0,
+    ...cornerHandles.map((handle) => {
+      const box = handle.getBoundingClientRect();
+      return vertical ? box.height : box.width;
+    }),
+  );
+  // 26px add button + both half-corners + 4px clearance, in screen pixels.
+  const shortEdge = cornerHandles.length > 0 && (vertical ? r.height : r.width) < 30 + handleSize;
+  if (shortEdge || anchor?.querySelector(`[data-lp-resize-handle="${middleHandle}"]`)) {
     if (edge === 'left') x -= 24;
     if (edge === 'right') x += 24;
     if (edge === 'top') y -= 24;

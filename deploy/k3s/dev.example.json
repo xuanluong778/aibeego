@@ -1,4 +1,5 @@
 {
+  "environment": "dev",
   "namespace": "aibeego-dev",
   "context": "default",
   "image_prefix": "ghcr.io/xuanluong778/aibeego",

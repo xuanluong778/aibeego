@@ -12,10 +12,11 @@ const ownHashes=()=>Object.fromEntries(files.map(f=>[f,B.sha(fs.readFileSync(pat
 function command(args,label,timeout=120000,log=true){
  const direct=args[0]==='compose'&&process.platform==='win32';
  const bin=direct?'C:/Program Files/Docker/cli-plugins/docker-compose.exe':'docker';
- const r=spawnSync(bin,direct?args.slice(1):args,{cwd:B.root,windowsHide:true,encoding:'utf8',timeout,maxBuffer:24e6});
- if(log){fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,label+'.log'),(r.stdout||'')+(r.stderr||''));}
+ let r,result;
+ if(log){fs.mkdirSync(dir,{recursive:true});const file=path.join(dir,label+'.log'),fd=fs.openSync(file,'w');try{r=spawnSync(bin,direct?args.slice(1):args,{cwd:B.root,windowsHide:true,timeout,stdio:['ignore',fd,fd]});}finally{fs.closeSync(fd);}result=fs.readFileSync(file,'utf8');}
+ else{r=spawnSync(bin,direct?args.slice(1):args,{cwd:B.root,windowsHide:true,encoding:'utf8',timeout,maxBuffer:24e6});result=r.stdout||'';}
  assert.equal(r.status,0,label+' failed; inspect its scoped log (no environment values printed)');
- return r.stdout.trim();
+ return result.trim();
 }
 function inventory(root){const out={};function walk(rel){if(!fs.existsSync(path.join(root,rel)))return;for(const f of fs.readdirSync(path.join(root,rel),{withFileTypes:true})){const p=rel+'/'+f.name;if(f.isDirectory())walk(p);else if(f.isFile())out[p]=B.sha(fs.readFileSync(path.join(root,p)));}}for(const p of ['apps/web/src','apps/api/src','packages/shared/src'])walk(p);return out;}
 function protect(before){const after=B.runtime();assert.equal(after.length,before.length);for(const old of before){const now=after.find(c=>c.name===old.name);assert(now,'Missing '+old.name);if(old.name==='marketingspa-web')assert.equal(now.envDigest,old.envDigest,'Web environment changed');else assert.deepEqual(now,old,'Protected service changed: '+old.name);}return after;}
@@ -23,11 +24,12 @@ async function healthy(){for(let i=0;i<45;i++){try{const status=await Promise.al
 async function gate(suite){const state=await fetch('http://127.0.0.1:4442/api/state').then(r=>r.json()),r=state.runs.find(r=>r.suite===suite);assert(r&&r.status==='PASS'&&r.cleanup==='PASS','Required gate not PASS: '+suite);return r.id;}
 function build(id){
  assert(!fs.existsSync(path.join(dir,'candidate.json')),'Candidate already exists; preserve build history');
- const old=JSON.parse(fs.readFileSync(path.join(B.root,'tmp/lp-flatsome-ux-20261230/deployed.json')));
  const proof=JSON.parse(fs.readFileSync(path.join(B.root,'docs/reports/landing-page-builder-repair-123/VERIFICATION.json')));
- const web=inspect('marketingspa-web');assert.equal(web.Image,old.web.id,'Running Web changed since approved base');
- for(const p of proof.ownedProductFiles){assert.equal(B.sha(fs.readFileSync(path.join(old.web.context,p.path))),p.before,'Base context mismatch '+p.path);assert.equal(B.sha(fs.readFileSync(path.join(B.root,p.path))),p.after,'Tested source changed '+p.path);}
- const baseline={runtime:B.runtime(),sourceHashes:ownHashes(),webImage:web.Image,webMounts:web.Mounts.map(m=>({type:m.Type,source:m.Source,destination:m.Destination,rw:m.RW})),webPorts:web.HostConfig.PortBindings,webNetworks:Object.keys(web.NetworkSettings.Networks).sort(),version:fs.readFileSync(path.join(B.root,'apps/web/public/landing-page-builder-version.json'),'utf8')};save('baseline.json',baseline);
+ const web=inspect('marketingspa-web'),releases=['tmp/header-editing-dock-20261230/deployed.json','tmp/lp-flatsome-ux-20261230/deployed.json'].filter(f=>fs.existsSync(path.join(B.root,f))).map(f=>JSON.parse(fs.readFileSync(path.join(B.root,f))));const old=releases.find(r=>r.web.id===web.Image);assert(old,'Running Web does not have approved source provenance');
+ const formatFile=path.join(dir,'format-verification.json'),format=fs.existsSync(formatFile)?JSON.parse(fs.readFileSync(formatFile)).files:[];
+ for(const p of proof.ownedProductFiles){assert.equal(B.sha(fs.readFileSync(path.join(old.web.context,p.path))),p.before,'Base context mismatch '+p.path);const formatted=format.find(f=>f.path===p.path&&f.before===p.after&&f.astEquivalent);assert.equal(B.sha(fs.readFileSync(path.join(B.root,p.path))),formatted?.after||p.after,'Tested source changed '+p.path);}
+ if(fs.existsSync(path.join(dir,'baseline.json')))fs.copyFileSync(path.join(dir,'baseline.json'),path.join(dir,'baseline-before-'+id+'.json'));
+ const baseline={runtime:B.runtime(),sourceHashes:ownHashes(),webImage:web.Image,baseContext:old.web.context,webMounts:web.Mounts.map(m=>({type:m.Type,source:m.Source,destination:m.Destination,rw:m.RW})),webPorts:web.HostConfig.PortBindings,webNetworks:Object.keys(web.NetworkSettings.Networks).sort(),version:fs.readFileSync(path.join(B.root,'apps/web/public/landing-page-builder-version.json'),'utf8')};save('baseline.json',baseline);
  const ctx=path.join(dir,'web-ctx-'+id);assert(!fs.existsSync(ctx));fs.cpSync(old.web.context,ctx,{recursive:true});
  const baseInventory=inventory(old.web.context);for(const f of files)fs.copyFileSync(path.join(B.root,f),path.join(ctx,f));
  const candidateInventory=inventory(ctx),changed=[...new Set([...Object.keys(baseInventory),...Object.keys(candidateInventory)])].filter(f=>baseInventory[f]!==candidateInventory[f]);assert.deepEqual(changed.slice().sort(),files.slice().sort(),'Only three approved product files may differ');
@@ -44,6 +46,7 @@ function build(id){
 }
 async function rollback(){
  const b=read('baseline.json'),file=path.join(dir,'rollback.yml');assert(fs.existsSync(file),'Missing rollback configuration');
+ const current=B.docker(['ps','-aq','--filter','name=^/marketingspa-web$']);if(current){const image=inspect('marketingspa-web').Image;assert(image===b.webImage||image===read('candidate.json').id,'Another Web deployment is running; do not overwrite it during rollback');}
  command([...compose,'-f',file,'up','-d','--no-deps','--no-build','web'],'rollback-web',240000);
  command(['exec','marketingspa-nginx','nginx','-s','reload'],'rollback-nginx');
  fs.writeFileSync(path.join(B.root,'apps/web/public/landing-page-builder-version.json'),b.version);

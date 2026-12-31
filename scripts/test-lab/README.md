@@ -1,3 +1,144 @@
+### Landing Page — resize độc lập rộng/hẹp/cao/thấp, chữ theo box (31/12/2026)
+
+Đã cập nhật local8080, build `lpb-86f5ac62-8b76-494f-abe2-5fd9c0299751`. Bốn góc thay đổi hai trục độc lập;
+font co giãn theo kích thước box, hẹp cho phép xuống dòng tự nhiên. Text flow kéo cao
+vượt chiều cao Section ban đầu được nở theo nội dung; giữ mép/collision guard và Undo/Redo.
+Test Lab nguồn [4447](http://127.0.0.1:4447):
+`node scripts/test-lab/lp-free-axis-resize-server.cjs`; đặt `$env:TEST_LAB_PORT='4447'`.
+`lp-axis-ui`7, `lp-axis-regression`18 và `lp-flatsome-typecheck`1 đều PASS + cleanup PASS.
+Test Lab production [4448](http://127.0.0.1:4448):
+`node scripts/test-lab/lp-free-axis-resize-deploy-server.cjs`; đặt `$env:TEST_LAB_PORT='4448'`.
+`lp-axis-build`1, `lp-axis-candidate`26, `lp-axis-deploy`1, `lp-axis-local`26
+đều PASS + cleanup PASS. Dùng official CLI `node scripts/test-lab/run.cjs <suite>`.
+Chỉ overlay hai module Builder lên snapshot đang được nghiệm thu. API và 57 dịch vụ
+khác, env/mount/port/network Web giữ nguyên. Không ghi/restore DB; UI dùng API/auth/autosave fixture.
+Giữ nguyên lịch sử FAILED/hiệu chỉnh test draft. Không nhận các oracle cũ khóa tỷ lệ/giữ số dòng
+CR03/04, WR01..04 là đã chạy/PASS theo contract mới; không nhận toàn bộ test design hoặc OAuth thật.
+[Báo cáo, runID, input/expected/actual, giới hạn](../../docs/reports/landing-page-free-axis-resize/REPORT.md).
+
+### Migration Idempotent sang Backblaze B2 + CDN & Nghiệm thu tổng thể — Prompt 6 (31/12/2026)
+
+Đã cập nhật local `http://localhost:8080`: API image `aibeego-api:migration-b2-cutover-20261231-local` (`sha256:a3f6951de8566921`, giữ nguyên Web `aibeego-web:storage-resilience-20261231-local` `lpb-p5-c6b8a17e-f99` và mặc định an toàn `STORAGE_DRIVER=local`), bổ sung chống trùng + lọc file `0 byte` trong `LandingPagesService.listMedia` khi file gốc vẫn giữ làm lưới an toàn trên đĩa. Bảo toàn 100% dữ liệu DB (`countsUnchanged: true`, `noDatabaseRestore: true`), giữ nguyên 57 container còn lại.
+Test Lab [4452](http://127.0.0.1:4452), server `node scripts/test-lab/migration-b2-cutover-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4452'`, chạy `node scripts/test-lab/run.cjs migration-b2-cutover-source` và `node scripts/test-lab/run.cjs migration-b2-cutover-local`:
+- `migration-b2-cutover-source` (`49effca7b9f1`, sau sửa cuối): 5/5 PASS (`MIG-P6-01`..`05`: `--dry-run` mặc định `--scope=public-landing-pages` đếm 3 file hợp lệ + 1 thumb theo Org, phát hiện 1 file thiếu, bỏ qua `/work`/`/hrm`/`/auto-post`/`.exe`/`0B`, `0` ghi B2/DB, chặn scope sai; `--execute --batch-size=1 --concurrency=2` ngắt giữa chừng rồi resume bỏ qua 2 file checkpoint `VERIFIED`, đối chiếu byte + `SHA-256` phát hiện tamper và giữ nguyên 100% file `/uploads`; `--switch-urls` chặn khi CDN 404 và khi CDN HTTP 200 khớp `Content-Length`/`Content-Type` đổi đúng 11 vị trí CDN trong `draftSpec`/`publishedSpec`/`ogImage`/HTML/CSS giữ nguyên 100% `frame`/`style`, `duplicate` giữ URL CDN, `listMedia` không trùng và `/uploads/work|/hrm` giữ nguyên; `--rollback-urls` hoàn nguyên 100% URL cũ không cần `pg_restore` và bảo toàn toàn bộ text/style mới sau cutover; nghiệm thu `docs/storage-b2-migration-runbook.md`, `docs/storage-b2-cloudflare-setup.md` & `scan-committed-secrets.cjs` `0`; `cleanup: PASS`). Giữ nguyên lịch sử FAILED: `1c72052a1c3d` (thiếu `sharp` Win32 fallback trong `source-worker`, `cleanup: PASS`), `76cb83306893` (đếm nhầm số lần thay HTML `9` thay vì `11` và phát hiện lỗ hổng file `empty.png` `0B` chưa lọc trong `listMedia`, `cleanup: PASS`).
+- `migration-b2-cutover-local` (`c1bb181e8f5c`, sau deploy cuối trên `http://127.0.0.1:8080`): 4/4 PASS (`MIG-LOC-01`..`04`: `--dry-run` chỉ đọc trực tiếp trên PostgreSQL + `/app/uploads` của `marketingspa-api` với `0` ghi DB/B2/xóa file & `/health`/`/ready`/`/login` `200`; `listMedia` compiled trả `1` item sạch không nhân đôi; `test-landing-page-saas-ready.cjs` trong Linux `BUILDDEPS_TAG` đạt `31/32` gate gồm `API_NEST_BUILD`, giữ nguyên ghi nhận 1 fail tiền tồn tại `AUTOSAVE_SCRIPT` do `landing-page-builder.tsx` thiếu `blurInspectorEditors` từ baseline `557c068bd03a` trước chuỗi B2 + `test-auto-post.cjs` PASS + `scan-committed-secrets.cjs` PASS; đo HTTP local & xác nhận DB counts + 58 container nguyên vẹn; `cleanup: PASS`). Giữ nguyên lịch sử FAILED: `ba960841e403` (truyền `__dirname='/app'` thay vì `'/app/scripts'` & thiếu build `@marketingspa/database` trong sub-container `MIG-LOC-03`, `cleanup: PASS`), `6a822e21aee5` (`new Function` gặp `#!/usr/bin/env node` đầu file `.cjs`, `cleanup: PASS`), `23966507205a` (`fetch` reuse socket keepalive sau docker build gây `ECONNRESET` ở `MIG-LOC-04`, `cleanup: PASS`).
+- Hồi quy tuần tự sau deploy cuối (`marketingspa-api` `sha256:a3f6951de8566921`): `storage-resilience-security-source` (`8c54de7889e5` cổng `4451` 5/5 PASS), `storage-resilience-security-local` (`240ff65eddda` cổng `4451` 4/4 PASS), `image-opt-dedup-source` (`e5c4fddb9991` cổng `4450` 5/5 PASS), `image-opt-dedup-local` (`ab3be7afb233` cổng `4450` 4/4 PASS), `storage-b2-cdn-source` (`81fbcce66fb4` cổng `4449` 6/6 PASS), `storage-b2-cdn-local` (`6e0541b206f5` cổng `4449` 4/4 PASS), `storage-b2-adapter-source` (`46f271591bf9` cổng `4442` 7/7 PASS), `storage-b2-adapter-local` (`8425716e92b8` cổng `4442` 4/4 PASS), `k3s-deploy-contract` (`0a9459e1c979` cổng `4428` 33/33 PASS), toàn bộ `cleanup: PASS`; `node scripts/test-auto-post.cjs`: PASS; `node scripts/scan-committed-secrets.cjs`: PASS; ESLint Docker (0 error) & Web `tsc --noEmit`: PASS.
+- Phạm vi & giới hạn: kiểm thử `--execute`/`--switch-urls` dùng Mock S3 SigV4 + Mock CDN HTTP `200` trên DB/thư mục tạm cô lập; riêng `--dry-run` chạy chỉ đọc trên dữ liệu & ổ đĩa `marketingspa-api` live; chưa chạy migration thật sang Backblaze B2 hoặc Cloudflare CDN `cdn-dev.aibeego.com` do local giữ `STORAGE_DRIVER=local` và chưa cấu hình khóa B2/DNS DEV; không tự động áp dụng lên PROD; không quy đổi thành 618 case trong test design.
+
+### Storage Resilience, Multi-Tenant RBAC, Soft Delete & Purge — Prompt 5 (31/12/2026)
+
+Đã cập nhật local `http://localhost:8080`: ảnh `aibeego-api:storage-resilience-20261231-local` (`sha256:b0a605c02187`) và `aibeego-web:storage-resilience-20261231-local` (`sha256:f576da8684ec`, Next.js build `lpb-p5-c6b8a17e-f99` dựng từ context sạch `web-ctx-7bda7830e3ba` + 16 file thay đổi Prompt 3/4/5, giữ mặc định an toàn `STORAGE_DRIVER=local`). Bảo toàn 100% số dòng dữ liệu DB (`countsUnchanged: true`, `noDatabaseRestore: true`), giữ nguyên 56 container còn lại và không động tới 4 file làm việc song song ngoài phạm vi Prompt 5.
+Test Lab [4451](http://127.0.0.1:4451), server `node scripts/test-lab/storage-resilience-security-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4451'`, chạy `node scripts/test-lab/run.cjs storage-resilience-security-source` và `node scripts/test-lab/run.cjs storage-resilience-security-local`:
+- `storage-resilience-security-source` (`d47cbbc64871`, sau sửa/định dạng cuối): 5/5 PASS (`RES-P5-01`..`05`: retry Exponential Backoff + Jitter trên `503`/`429` tái ký SigV4 thành công lần 3 chỉ ghi 1 bản ghi quota + fail-fast lần 1 cho `403` với `[STORAGE_OPS_ALERT]` che sạch `secret`/`X-Amz-Signature`; B2 outage `AbortError`/`504 TimeoutError` trả `503` tiếng Việt, `0` orphan `MediaAsset`/`PlanStoredFile`, `inFlightOps=0`, `HealthController.live()` giữ `ok` + giới hạn đồng thời `STORAGE_MAX_CONCURRENT_UPLOADS=2` đỉnh `<=2`; cách ly đa tenant Org A/B + Work controller `Cache-Control: private, no-store` & `X-Content-Type-Options: nosniff` + middleware `/uploads/work` & `/uploads/hrm` & cross-tenant `/uploads/auto-post` `403` + `scan-committed-secrets.cjs` exit `0`; quét tham chiếu `LandingPage` (`draftSpec`/`publishedSpec`/`ogImage`), `AutoPost` (`DRAFT`/`PENDING`/`SCHEDULED`/`PUBLISHING`), `AdDraft`, `ContentAiProject`, `MarketingAutopilotDraft` chặn xóa `409 MEDIA_IN_USE` khi còn dùng và Soft Delete khi hết tham chiếu; Restore trong grace period và Purge sau 14 ngày xóa cả object chính + `.thumb.webp` + `PlanStoredFile` cho ảnh hết tham chiếu while skipping ảnh đang dùng; `cleanup: PASS`). Giữ nguyên lịch sử FAILED: `b9d501b5c1c0` (phát hiện `opsCounters` chưa đếm trạng thái có retry, mock S3 `204` body `''` và thiếu event `cleanup`, đã xác nhận recovery cleanup `PASS`), `83082e2f3369` (thiếu `sharp.concurrency`/`cache` ở shim Windows & thiếu `req.query` ở test middleware, cleanup: `PASS`), `ed8767c5928f` (`AbortError` trả `statusCode: 504`/`TimeoutError` nên điều chỉnh bộ đếm alert `504`/`5xx` ở test `RES-P5-02`, cleanup: `PASS`).
+- `storage-resilience-security-local` (`7014d9e8cdd4`, sau deploy cuối trên `http://127.0.0.1:8080`): 4/4 PASS (`RES-LOC-01`..`04`: live `/api/v1/health`, `/api/v1/ready`, `/login` `200`, `/uploads/work/*` & `/uploads/hrm/*` `403`, `scan-committed-secrets.cjs` `PASS`; compiled `StorageService` + `S3V4Client` trong `marketingspa-api` retry `503 -> 200`, `createPrivateReadUrlForOrg` gắn `private, no-store`, outage `504 -> 503` trả `inFlightOps=0`; compiled `MediaLifecycleService` & `WorkManagementController` trong `marketingspa-api` trả `409 MEDIA_IN_USE`, Soft Delete -> Restore & header `private, no-store` + `nosniff`; live `marketingspa-web` chunks chứa `MEDIA_IN_USE`, `data-lp-media-restore`, `data-lp-media-delete` và DB counts + 58 container nguyên vẹn; `cleanup: PASS`). Giữ nguyên lịch sử FAILED: `c6a327cf87d4` (`docker exec` quoting & 1-arg `WorkManagementController` test, cleanup: `PASS`), `9c8860ce2e66` (`tx` mock `RES-LOC-02` thiếu `subscription.findFirst` + typo `dev/priv/...` bị `assertObjectKeyBelongsToOrg` chặn `403`, cleanup: `PASS`), `f38c751be69d` (`STORAGE_S3_RETRY_BASE_MS='5'` bị guard `[10, 5000]` chặn đúng hợp đồng, cleanup: `PASS`).
+- Hồi quy tuần tự sau deploy cuối: `image-opt-dedup-source` (`ae58ede1e0e5` cổng `4450` 5/5 PASS), `image-opt-dedup-local` (`6b61e97f04bb` cổng `4450` 4/4 PASS), `storage-b2-cdn-source` (`b6a799f440c3` cổng `4449` 6/6 PASS), `storage-b2-cdn-local` (`21e07e4234b1` cổng `4449` 4/4 PASS), `storage-b2-adapter-source` (`e78734a3bd34` cổng `4442` 7/7 PASS), `storage-b2-adapter-local` (`8d2b8c3d780b` cổng `4442` 4/4 PASS), `k3s-deploy-contract` (`ff9e3e76d226` cổng `4428` 33/33 PASS), toàn bộ `cleanup: PASS`; `node scripts/test-auto-post.cjs`: PASS; `node scripts/scan-committed-secrets.cjs`: PASS; ESLint Docker (0 error) & Web `tsc --noEmit`: PASS.
+- Phạm vi & giới hạn: kiểm thử fault-injection `503`/`429`/`403`/timeout & purge B2 sử dụng transport Mock S3 SigV4 cô lập + dữ liệu trong bộ nhớ (`0` ghi DB website); chưa chạy probe trực tiếp tới bucket Backblaze B2 hoặc Cloudflare edge thật do môi trường local chạy mặc định an toàn `STORAGE_DRIVER=local` và chưa cấu hình khóa B2/DNS DEV; không quy đổi thành 618 case trong test design.
+
+### Sharp Image Optimization, 400px Thumbnails & Per-Org SHA-256 Dedup — Prompt 4 (31/12/2026)
+
+Đã cập nhật local `http://localhost:8080`: ảnh `aibeego-api:image-opt-dedup-20261231-local` (`sha256:6c349639df7e`) và `aibeego-web:image-opt-dedup-20261231-local` (`sha256:93a136ab2bad`, Next.js build `lpb-p4-de7c3c6f-fcc` dựng từ context sạch `web-ctx-7bda7830e3ba` + 15 file thay đổi Prompt 3/4, giữ mặc định an toàn `STORAGE_DRIVER=local`). Bảo toàn 100% số dòng dữ liệu DB (`countsUnchanged: true`, `noDatabaseRestore: true`), giữ nguyên 56 container còn lại và không động tới 4 file đang làm việc song song ngoài phạm vi Prompt 4.
+Test Lab [4450](http://127.0.0.1:4450), server `node scripts/test-lab/image-opt-dedup-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4450'`, chạy `node scripts/test-lab/run.cjs image-opt-dedup-source` và `node scripts/test-lab/run.cjs image-opt-dedup-local`:
+- `image-opt-dedup-source` (`69f6cb760d1b`, sau sửa cuối): 5/5 PASS (`OPT-P4-01`..`05`: bảo toàn chốt an toàn `sharp.concurrency(1)`/`sharp.cache({ memory: 16, files: 0, items: 32 })`/24MP/60-frame, đo lường thực tế Sharp Linux `sharp@0.35.6` — Hero `3.930.262B -> 327.968B` WebP `1920x1135` + thumbnail `400x236` `13.458B` trong `607ms`; Avatar `1.444.369B -> 36.570B` `512x512` + thumb `19.494B`; Content `2.916.883B -> 893.496B` `1600x960` + thumb `23.760B`; Artwork alpha lossless `827.712B -> 166.070B` `900x700` + thumb `18.812B`; Social giữ JPEG `1.611.398B`; GIF động giữ `animated: true`; icon `157B` không tạo thumb thừa; chặn `.exe` giả `.png`, JPG hỏng, GIF 62 frame, PNG 30MP; dedup `SHA-256` cùng Org tái sử dụng object/quota 0 PUT thêm, khác Org tách key B2 độc lập 100%; atomic rollback xóa sạch cả file chính lẫn `.thumb.webp`; Frontend `MediaModal`/`TemplateContentDialog` dùng `thumbnailUrl` lazy trong lưới & `url` gốc khi chèn, Hero `eager` + `fetchPriority="high"` vs section dưới `lazy` + `decoding="async"` giữ nguyên CSS/layout; `cleanup: PASS`). Giữ nguyên lịch sử FAILED: `1c4af286ca34` (`linux-sharp-probe` thiếu `createRequire` resolve `sharp` trong container builddeps, cleanup: `PASS`), `46423f734140` (`heroPng` 2400x1400 random vượt giới hạn input 10MB, cleanup: `PASS`), `40426c4f8afa` (fixture LZW GIF thủ công bị libvips `failOn: 'warning'` từ chối, chuyển sang tạo GIF động chuẩn bằng `sharp`, cleanup: `PASS`).
+- `image-opt-dedup-local` (`0542306472cd`, sau deploy cuối trên `http://127.0.0.1:8080`): 4/4 PASS (`OPT-LOC-01`..`04`: `ImageProcessingService` với `sharp@0.35.6` thật trong `marketingspa-api` `concurrency=1`, `5.070.953B -> 1.138.696B` WebP + thumb `400px` `32.116B` trong `542ms` + chặn `.exe` giả `.png`; `StorageService` dedup & cách ly multi-tenant trong container API; live Web `/login`, `/api/v1/ready`, `/landing-page-builder-version.json` `200`, chunk chứa `thumbnailUrl` & khớp `BUILD_ID` `lpb-p4-de7c3c6f-fcc`; kiểm tra đầy đủ Builder bundle & `remotePatterns`; `cleanup: PASS`). Giữ nguyên lịch sử FAILED: `dbe4945c4e39` (`OPT-LOC-02` mock thiếu `db.subscription.findFirst` + `OPT-LOC-03` chưa đồng bộ bind-mount `apps/web/public/landing-page-builder-version.json`, cleanup: `PASS`).
+- Hồi quy sau sửa/deploy cuối (chạy tuần tự): `storage-b2-cdn-source` (`d2ea37ac79bb` trên cổng `4449`): 6/6 PASS + cleanup `PASS` (giữ lịch sử `a90d2281de76` cleanup `FAILED` do chạy song song lúc `4450` khởi chạy container probe làm đổi `B.runtime()`, đã recovery `PASS`); `storage-b2-cdn-local` (`4f32bd149cbb` cổng `4449`): 4/4 PASS + cleanup `PASS`; `storage-b2-adapter-source` (`68d7021c8804` cổng `4442`): 7/7 PASS + cleanup `PASS`; `storage-b2-adapter-local` (`1a6647931477` cổng `4442`): 4/4 PASS + cleanup `PASS`; `k3s-deploy-contract` (`4c094fffe3f4` cổng `4428`): 33/33 PASS + cleanup `PASS`; `node scripts/test-auto-post.cjs`: PASS; `@marketingspa/shared`, `@marketingspa/database`, `@marketingspa/api`, `@marketingspa/web` build + ESLint Docker + `tsc --noEmit`: PASS.
+- Phạm vi & giới hạn: kiểm thử dedup & tốc độ xử lý sử dụng Sharp libvips Linux thật + Mock S3 SigV4 / dữ liệu tổng hợp cô lập không ghi DB website; chưa test trực tiếp mạng B2/Cloudflare live do đang chạy `STORAGE_DRIVER=local` và chưa gắn Playwright đo TTFB thực tế từ edge Cloudflare (sẽ kiểm chứng sau khi anh cấu hình bucket B2/DNS DEV theo Prompt 3); không quy đổi thành 618 case trong test design.
+
+### Backblaze B2 + Cloudflare CDN Integration (Bandwidth Alliance) — Prompt 3 (31/12/2026)
+
+Đã cập nhật local `http://localhost:8080`: ảnh `aibeego-api:storage-b2-cdn-20261231-local` (`sha256:39cfaf385197`) và `aibeego-web:storage-b2-cdn-20261231-local` (`sha256:52d569f8336a`, bật `images.remotePatterns` cho `cdn-dev.aibeego.com` và `cdn.aibeego.com`, giữ nguyên bundle UI `lpb-30ec114a-511d-4562-be2a-54eb5e76f5f5`, giữ mặc định an toàn `STORAGE_DRIVER=local`). Bảo toàn 100% số dòng dữ liệu DB (`countsUnchanged: true`, `noDatabaseRestore: true`), giữ nguyên 56 container còn lại và chưa thay đổi DNS/biến PROD.
+Test Lab [4449](http://127.0.0.1:4449), server `node scripts/test-lab/storage-b2-cdn-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4449'`, chạy `node scripts/test-lab/run.cjs storage-b2-cdn-source` và `node scripts/test-lab/run.cjs storage-b2-cdn-local`:
+- `storage-b2-cdn-source` (`97ea71814028`, sau sửa cuối): 6/6 PASS (`CDN-P3-01`..`06`: strict HTTPS CDN config & chặn B2/R2 origin leak, `LandingPagesService` upload sinh URL CDN sạch + `Cache-Control: immutable` + `Content-Disposition: inline`, chuyển provider B2→R2 giữ nguyên URL, `@marketingspa/shared` sanitizer + vá lọc `data:text/html` + `javascript:`/`vbscript:` trong HTML import, `next.config.js` `remotePatterns` + CSP + runbook `docs/storage-b2-cloudflare-setup.md`, và mô phỏng HTTP Cloudflare Edge Transform Rewrite `/file/<bucket>` + strip `x-bz-*` + cache MISS→HIT 0đ origin; `cleanup: PASS`). Giữ nguyên lịch sử FAILED: `8e1f94cf45e3` (`CDN-P3-02` thiếu mock `organizationPlan`, phát hiện `stripDangerousHtmlUrls` chưa lọc `data:text/html` trong HTML import, `next.config.js` chưa làm mới động `NEXT_PUBLIC_CDN_URL`, recovery cleanup: `PASS`), `aaf19fec7b50` (`CDN-P3-02` mock `sharp.concurrency` + `CDN-P3-06` nhầm `mockB2.fetch` thay vì `mockB2.fetchImpl`, cleanup: `PASS`), và `f79498162d5a` (`CDN-P3-02` truyền nhầm vị trí tham số constructor `storage` trong `LandingPagesService`, cleanup: `PASS`).
+- `storage-b2-cdn-local` (`54842f9fb2aa`, sau deploy cuối trên `http://127.0.0.1:8080`): 4/4 PASS (`CDN-LOC-01`..`04`: `marketingspa-web` `remotePatterns` cho `cdn-dev.aibeego.com` & `cdn.aibeego.com`, HTTP `/login`, `/api/v1/ready`, `/_next/image` không từ chối `cdn-dev.aibeego.com`, runtime compiled `StorageService` + `@marketingspa/shared` trong `marketingspa-api`, và ghi nhận trung thực trạng thái Cloudflare/B2 live chưa kích hoạt vì `STORAGE_DRIVER=local`; `cleanup: PASS`).
+- Hồi quy sau sửa/deploy cuối: `storage-b2-adapter-source` (`48180f3f3b26` trên cổng `4442`): 7/7 PASS + cleanup `PASS`; `storage-b2-adapter-local` (`91b7a040906e` trên cổng `4442`): 4/4 PASS + cleanup `PASS`; `k3s-deploy-contract` (`ed4a419463df` trên cổng `4428`): 33/33 PASS + cleanup `PASS`; `node scripts/test-auto-post.cjs`: PASS; `@marketingspa/shared`, `@marketingspa/database`, `@marketingspa/api` build + ESLint Docker + `@marketingspa/web` `tsc --noEmit`: PASS.
+- Phạm vi & giới hạn: Cloudflare Transform Rules / Modify Response Headers / Cache Rules được kiểm chứng qua bộ mô phỏng HTTP Edge cục bộ + kiểm tra cấu hình Next.js/API/Web trên `http://localhost:8080`; **chưa chạy probe mạng tới Cloudflare `cdn-dev.aibeego.com` / bucket Backblaze B2 thật** do chưa cấu hình DNS Cloudflare và khóa B2 trên môi trường; chưa thay đổi DNS thật hay PROD (`aibeego.com` / `cdn.aibeego.com`); không quy đổi thành 618 case trong test design.
+
+### Unified Storage Service (Backblaze B2 / Cloudflare R2 / Local) — Prompt 2 (31/12/2026)
+
+Đã cập nhật local `http://localhost:8080`, image `aibeego-api:storage-b2-prompt2-20261231-local` (`sha256:c8a41e1455a4`, giữ mặc định an toàn `STORAGE_DRIVER=local`) kèm migration cộng thêm `20261231112000_unified_storage_media_assets` (bảng `media_assets` và cột `plan_stored_files.storage_driver="local"`). Bảo toàn 100% số dòng dữ liệu sẵn có (`countsUnchanged: true`, `noDatabaseRestore: true`) và giữ nguyên 57 container còn lại.
+Test Lab [4442](http://127.0.0.1:4442), server `node scripts/test-lab/storage-b2-adapter-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4442'`, chạy `node scripts/test-lab/run.cjs storage-b2-adapter-source` và `node scripts/test-lab/run.cjs storage-b2-adapter-local`:
+- `storage-b2-adapter-source` (`8b290dc53683`, sau sửa cuối; trước đó `55a920b3b193` cũng PASS): 7/7 PASS (`STG-P2-01`..`07`: config validation, SigV4 B2/R2 + presigned expiry, quota `plan-storage.ts` không xóa nhầm row cloud khi `ENOENT`, atomic DB rollback xóa object mồ côi trên B2, multi-tenant `403`, `LandingPagesService` `uploadPublicImage`/`uploadPublicBackground`/`listMedia` gộp DB + local cũ, `AutoPostService` & `AutoPostMetaService` private bucket + hẹn giờ đăng Facebook; `cleanup: PASS`). Giữ nguyên lịch sử FAILED lượt `300cbd98f73a` (thiếu `sharp` native trên Windows, đã xác nhận recovery cleanup `PASS`) và `65ac9ef44403` (`STG-P2-02` lỗi sắp xếp query presign theo `localeCompare` thay vì ASCII byte-order; `cleanup: PASS`).
+- `storage-b2-adapter-local` (`2cf6216e0ced`, sau sửa cuối trên `http://127.0.0.1:8080`): 4/4 PASS (`STG-LOC-01`..`04`, gồm schema PostgreSQL `media_assets`, `STORAGE_DRIVER=local`, chạy `sharp@0.35.6` libvips thật + SigV4 trong container `marketingspa-api` với transport in-memory, và kiểm tra `/uploads/*` ACL `403`/`401`/`404`; `cleanup: PASS`). Giữ nguyên lịch sử FAILED lượt `8d1bd3edec68` (`server` để `kind: 'integration'` chạy nhầm `sandbox.py`; `cleanup: PASS`) và `d5b29ad8ccc3` (`STG-LOC-03` parse nhầm dòng debug `[Nest]` trước JSON; `cleanup: PASS`).
+- Hồi quy `node scripts/test-auto-post.cjs`: PASS; `k3s-deploy-contract` (`06b6d34a0104`): 33/33 PASS + cleanup PASS; `prisma validate`, `prisma generate`, `@marketingspa/shared`, `@marketingspa/database`, `@marketingspa/api` build + ESLint Docker đều PASS.
+- Phạm vi & giới hạn: kiểm thử S3 sử dụng transport AWS SigV4 xác thực chữ ký cô lập in-memory (chưa tạo bucket B2 thật / chưa kết nối mạng tới Backblaze B2 hoặc Cloudflare CDN — bước cấu hình tài khoản B2 + CDN thật thuộc Prompt 3); không ghi dữ liệu test vào DB website và không quy đổi thành 618 case trong test design.
+
+### Header Editing Dock — khay tính năng đang sửa dở trên Topbar (31/12/2026)
+
+Đã cập nhật local `http://localhost:8080`, image `aibeego-web:header-dock-20261230-local`, build `lpb-c279bc5f-46f2-4c69-875b-ff8437a053fd` (chỉ thay container `marketingspa-web` trên nền context `lp-flatsome-ux-20261230`; giữ nguyên `marketingspa-api`, DB, Redis, Worker, Nginx và toàn bộ container khác; không ghi/restore DB website).
+Test Lab [4441](http://127.0.0.1:4441), server `node scripts/test-lab/header-editing-dock-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4441'`, chạy `node scripts/test-lab/run.cjs <suite>`:
+- `header-dock-logic` (`1437a622e9e3`, sau sửa): 6/6 PASS (`HDOCK-LOG-01`..`06`, cleanup: PASS). Trước đó `a6826b7f93ef` 6/6 PASS, cleanup: PASS.
+- `header-dock-typecheck` (`476b16dc3c03`, sau sửa): 1/1 PASS (`HDOCK-TYPE-01`, TypeScript `--noEmit` trên 23 file Dock + module, cleanup: PASS). Giữ nguyên lịch sử FAILED lượt `2f71f759ba8e` (báo 7 lỗi biến `dock` trùng ở `content-ads-studio.tsx`, `onPublished` ở `content-ai-workspace.tsx` và thiếu `global.d.ts` cho `.module.css`, cleanup: PASS) và lượt `8fa6b085a85f` PASS trước bản vá Dialog Portal.
+- `header-dock-source-ui` (`d1e4c8b359d3`, sau sửa cuối): 5/5 PASS (`HDOCK-UI-01`..`05`, cleanup: PASS). Giữ nguyên lịch sử FAILED lượt `3c1609c1d6a1` (lỗi scaffold `build.cjs`, cleanup: PASS) và lượt `0c79d9dac45c` (`HDOCK-UI-01` không kích hoạt `sessionEdited` khi sửa inline text trong `landing-page-builder.tsx`, cleanup: PASS).
+- `header-dock-local-ui` (`088817ab68ca`, sau sửa cuối trên `http://127.0.0.1:8080`): 6/6 PASS (`HDOCK-UI-00`..`05`, gồm hiện 9 icon thực tế không tràn ở 1440px, hover Preview Card `z-[11000]` đúng sub-tab, bấm quay lại Email Campaign Wizard còn nháp, nút `X` góc từng icon và `Đóng tất cả`; cleanup: PASS). Giữ nguyên lịch sử FAILED lượt `3b7faf88527f` (`HDOCK-UI-04` phát hiện Dialog Portal ở `workspace-dock-provider.tsx` chưa bắt nhập liệu ngoài `<main>` và `FILTER_INPUT_RE` lọc dư; cleanup: PASS) và `25109a82ccc7` (`hdock-ui-04` test điền text vào `<input type="datetime-local">` ở `/appointments`; cleanup: PASS).
+- ESLint Docker preflight trên 23 file Dock + `workspace-dock-provider.tsx`: 0 error (chỉ còn 7 warning có sẵn trước đó).
+- Phạm vi & giới hạn: UI dùng Playwright API/auth fixture cô lập; chỉ kiểm tra trực tiếp 23 file nằm trong `scripts/test-lab/header-editing-dock/files.json`; chưa tuyên bố các case khác ngoài suite hoặc phiên người thật nhiều thiết bị đã chạy.
+
+### Landing Page — sửa chữ tự xuống dòng khi kéo góc (31/12/2026)
+
+Đã cập nhật local 8080, build `lpb-30ec114a-511d-4562-be2a-54eb5e76f5f5`.
+Test Lab nguồn [4445](http://127.0.0.1:4445): server `node scripts/test-lab/lp-corner-text-wrap-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4445'`, dùng `node scripts/test-lab/run.cjs <suite>`.
+`lp-wrap-ui` 4/4 (đếm dòng/từ trong 120 frame kéo góc, rem/letter-spacing, lưu/reload/Preview/mobile),
+`lp-wrap-regression` 20/20 và `lp-flatsome-typecheck` 1/1 đều PASS + cleanup PASS.
+
+Test Lab production [4446](http://127.0.0.1:4446): server `node scripts/test-lab/lp-corner-text-wrap-deploy-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4446'` để dùng official CLI.
+Build `7bda7830e3ba`, candidate `142efdb80b29` 25/25, deploy `703ce5a872a7`,
+local `7bab48ed4c04` 25/25 đều PASS + cleanup PASS.
+
+Mã sửa mới thuộc hai file Builder. Do Header Dock được deploy đồng thời, bản cuối dùng snapshot
+Header mới làm base, giữ 23 file Header theo hash và khôi phục sáu module Builder đã nghiệm thu;
+inventory khác base đúng bảy file theo manifest trước build. Giữ API và 57 dịch vụ, env/mount/port/network Web.
+Không ghi/restore DB; không tự reset width/font đã lưu. UI dùng API/auth/autosave fixture.
+Giữ đầy đủ các lượt FAILED và cleanup recovery; không coi toàn bộ test design cũ đã chạy.
+[Báo cáo, nguyên nhân, giới hạn và bằng chứng](../../docs/reports/landing-page-corner-text-wrap/REPORT.md).
+
+### Landing Page — bốn góc resize, dấu + giữa cạnh và giãn hàng (30/12/2026)
+
+Đã cập nhật local 8080, build `lpb-6793b6a4-9095-4a8c-8794-630ae4ea07f1`.
+Test Lab nguồn [4443](http://127.0.0.1:4443): `node scripts/test-lab/lp-corner-resize-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4443'`, chạy `node scripts/test-lab/run.cjs <suite>`.
+Các suite `lp-corner-handles`, `lp-corner-growth`, `lp-corner-spacing` mỗi suite 3 case;
+`lp-corner-regression` 11 nhóm và `lp-flatsome-typecheck` 1 nhóm đều PASS + cleanup PASS.
+
+Test Lab production [4444](http://127.0.0.1:4444): `node scripts/test-lab/lp-corner-deploy-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4444'` để dùng official CLI. Gate build `83b5ef71c2ee` 1/1,
+candidate `feb33ebc11bf` 21/21, deploy `524feb743d62` 1/1 và local `60adedf6fb4f` 21/21
+đều PASS + cleanup PASS. Chỉ thay Web, giữ API và 57 dịch vụ khác, không ghi/restore DB.
+
+Giữ đầy đủ lịch sử FAILED. Lượt local `87f2bb11fc96` đạt 21 chức năng nhưng cleanup ban đầu
+FAILED do overlay bị trả về baseline trong workspace; đã reconcile cleanup riêng và chạy lại local.
+Hai file ngoài patch thay đổi đồng thời được giữ nguyên, không ghép vào image triển khai.
+Các kết quả source trước đó không chứng nhận hai thay đổi đồng thời này.
+LP-UI-16 cũ yêu cầu 8 tay nắm được giữ nguyên oracle; contract mới CR01..CR09 yêu cầu 4 góc.
+UI dùng API/auth/autosave fixture; không tuyên bố OAuth/CRM thật hoặc toàn bộ test design đã chạy.
+[Báo cáo, phạm vi và bằng chứng](../../docs/reports/landing-page-corner-resize/REPORT.md).
+
+### Landing Page — đã deploy ba bản sửa Builder lên local 8080 (30/12/2026)
+
+Test Lab [4442](http://127.0.0.1:4442), server `node scripts/test-lab/lp-builder-repair-deploy-server.cjs`.
+Đặt `$env:TEST_LAB_PORT='4442'`, chạy `node scripts/test-lab/run.cjs <suite>`.
+Các gate mới nhất đều PASS và cleanup PASS, thực hiện tuần tự:
+
+| Suite | Run | PASS |
+| --- | --- | ---: |
+| `lp-fix123-build` | `0e9a943c2b30` | 1 |
+| `lp-fix123-candidate` | `2512584ba289` | 13 |
+| `lp-fix123-deploy` | `7a78aad1555a` | 1 |
+| `lp-fix123-local` | `fdbdf4875b18` | 13 |
+
+Build local: `lpb-f34fd4c4-a021-4d7e-bcf0-b638a9641dcc`.
+Giữ snapshot Header Dock đã deploy, overlay đúng ba file Builder được duyệt.
+Chỉ thay Web; giữ API và 57 dịch vụ khác, môi trường/mount/port/network của Web.
+UI dùng API/auth/autosave fixture; không ghi hoặc restore DB, không gọi OAuth/Meta/CRM thật.
+Không quy đổi thành toàn bộ test design đã chạy. Lịch sử FAILED và cleanup được giữ riêng.
+[Báo cáo triển khai](../../docs/reports/landing-page-builder-repair-123/DEPLOY-LOCAL8080.md).
+
 ### Landing Page — sửa lần lượt lỗi khóa cột, thứ tự gộp cột và dấu+ che resize (30/12/2026)
 
 Test Lab [4440](http://127.0.0.1:4440), server `node scripts/test-lab/lp-builder-repair-server.cjs`.

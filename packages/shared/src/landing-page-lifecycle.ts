@@ -35,7 +35,7 @@ import {
   type LandingPageStatus,
   type LandingPageTheme,
 } from './landing-page-types';
-import { sanitizeHtmlFragment } from './landing-page-html-import';
+import { sanitizeHtmlFragment, stripDangerousHtmlUrls } from './landing-page-html-import';
 import { sanitizeTextBoxChrome } from './landing-page-text-box';
 import { normalizeLandingPageThemeTokens } from './landing-page-theme-presets';
 import {
@@ -201,7 +201,7 @@ export function sanitizeTemplateHtml(input: string): string {
   html = html.replace(/<(?:iframe|object|embed|base)\b[^>]*\/?>/gi, '');
   html = html.replace(/\s+on[a-z]+\s*=\s*(['"])[\s\S]*?\1/gi, '');
   html = html.replace(/\s+on[a-z]+\s*=\s*[^\s>]+/gi, '');
-  html = html.replace(/(javascript|vbscript)\s*:/gi, '');
+  html = stripDangerousHtmlUrls(html);
   html = html.replace(/(<form\b[^>]*?)\s+action\s*=\s*(['"])[\s\S]*?\2/gi, '$1');
   html = html.replace(/(<form\b[^>]*?)\s+action\s*=\s*[^\s>]+/gi, '$1');
   if (!html.trim()) return '';
@@ -330,6 +330,7 @@ function safeUrl(input: unknown): string | null {
   try {
     const u = new URL(raw);
     if (!['http:', 'https:'].includes(u.protocol)) return null;
+    if (u.username || u.password) return null;
     // Block obvious SSRF to localhost / metadata (public LP assets only)
     const host = u.hostname.toLowerCase();
     if (

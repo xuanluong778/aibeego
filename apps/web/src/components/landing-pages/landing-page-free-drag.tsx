@@ -1544,9 +1544,13 @@ export function useFreeDragBox({
           const isGridCard = visual.hasAttribute('data-lp-item-id');
           visual.style.width = `${sess.lastW}px`;
           visual.style.setProperty('--lp-free-w', `${sess.lastW}px`);
-          visual.style.height = `${sess.lastH}px`;
-          visual.style.minHeight = isGridCard ? '0' : `${sess.lastH}px`;
-          if (isGridCard) visual.style.overflow = 'hidden';
+          visual.style.height = isGridCard ? 'auto' : `${sess.lastH}px`;
+          visual.style.minHeight = `${sess.lastH}px`;
+          if (isGridCard) {
+            visual.style.overflow = 'visible';
+            sess.lastH = Math.max(sess.lastH, visual.offsetHeight);
+            sess.reserveHeight = sess.lastH;
+          }
           visual.style.maxWidth = 'none';
           writeOffsetTransform(visual, sess.lastX, sess.lastY, sess.rotate);
           if (visual !== sess.el) sess.el.style.transform = 'none';
@@ -2625,9 +2629,9 @@ export function freeLayoutStyle(
   };
 }
 
-const RESIZE_HANDLES: FreeResizeHandle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+const RESIZE_HANDLES: FreeResizeHandle[] = ['nw', 'ne', 'se', 'sw'];
 
-/** 8 resize handles + top rotate handle (Canva-style). */
+/** Four corner resize handles and the existing rotate control. */
 export function FreeTransformChrome({
   visible,
   hideHandles = false,

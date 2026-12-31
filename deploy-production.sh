@@ -2,8 +2,8 @@
 # ==============================================================================
 # Script: deploy-production.sh
 # Muc dich: Tu dong hoa quy trinh deploy code moi tu GitHub len VPS Production
-# He thong: Aibeego (https://aibeego.com)
-# VPS: 116.118.45.72 (runtime Docker tai /opt/marketingaz)
+# He thong production: https://marketingautoaz.com
+# DEV aibeego.com uses its separate dev workflow; supply verified production paths.
 # Repo production: git@github.com:xuanluong778/aibeego.git (branch main)
 # ==============================================================================
 
@@ -12,9 +12,9 @@ set -euo pipefail
 # ------------------------------------------------------------------------------
 # 1. CAU HINH CO BAN (CONFIGURATION)
 # ------------------------------------------------------------------------------
-REPO_DIR="${REPO_DIR:-/var/www/aibeego_com_usr/aibeego-github}"
+REPO_DIR="${REPO_DIR:-}"
 MIRROR_DIR="${MIRROR_DIR:-}"
-DOCKER_DIR="${DOCKER_DIR:-/opt/marketingaz}"
+DOCKER_DIR="${DOCKER_DIR:-}"
 GIT_REMOTE_URL="${GIT_REMOTE_URL:-git@github.com:xuanluong778/aibeego.git}"
 GIT_REMOTE_NAME="${GIT_REMOTE_NAME:-origin}"
 GIT_BRANCH="${GIT_BRANCH:-main}"
@@ -36,7 +36,8 @@ WEB_CONTAINER="${WEB_CONTAINER:-marketingspa-web}"
 INTERNAL_HEALTH_URL="${INTERNAL_HEALTH_URL:-http://127.0.0.1:3999/api/v1/health}"
 INTERNAL_READY_URL="${INTERNAL_READY_URL:-http://127.0.0.1:3999/api/v1/ready}"
 INTERNAL_WEB_URL="${INTERNAL_WEB_URL:-http://127.0.0.1:3999/login}"
-PUBLIC_DOMAIN_URL="${PUBLIC_DOMAIN_URL:-https://aibeego.com}"
+PUBLIC_DOMAIN_URL="${PUBLIC_DOMAIN_URL:-https://marketingautoaz.com}"
+DEPLOY_ENV="${DEPLOY_ENV:-production}"
 
 DEPLOY_WORKER="${DEPLOY_WORKER:-0}"
 FORCE_DEPLOY="${FORCE_DEPLOY:-0}"
@@ -51,6 +52,26 @@ PREBUILT_WORKER_IMAGE="${PREBUILT_WORKER_IMAGE:-}"
 GHCR_REGISTRY="${GHCR_REGISTRY:-ghcr.io}"
 GHCR_USER="${GHCR_USER:-}"
 GHCR_TOKEN="${GHCR_TOKEN:-}"
+
+# Validate the logical deployment target before tools, git, Docker, backup or traps.
+# --check-environment is read-only and does not prove the VPS/data are isolated.
+if [[ "${DEPLOY_ENV}" != production || "${PUBLIC_DOMAIN_URL}" != https://marketingautoaz.com ]]; then
+  printf '%s\n' 'Production target must be marketingautoaz.com; use the DEV workflow for aibeego.com.' >&2
+  exit 64
+fi
+for target_path in "${REPO_DIR}" "${DOCKER_DIR}"; do
+  if [[ ! "${target_path}" =~ ^/[a-zA-Z0-9._/-]+$ || "/${target_path}/" == */../* || "${target_path}" == *REPLACE* ]]; then
+    printf '%s\n' 'Set explicit verified production REPO_DIR and DOCKER_DIR; no DEV path fallback is allowed.' >&2
+    exit 64
+  fi
+done
+if [[ "${1:-}" == --check-environment ]]; then
+  printf '%s\n' '{"environment":"production","app_url":"https://marketingautoaz.com","check_only":true}'
+  exit 0
+elif [[ -n "${1:-}" ]]; then
+  printf '%s\n' 'Unknown argument' >&2
+  exit 64
+fi
 
 if [[ -n "${PREBUILT_API_IMAGE}" || -n "${PREBUILT_WEB_IMAGE}" ]]; then
   IMAGE_SOURCE="ghcr"
@@ -204,7 +225,7 @@ trap rollback EXIT
 # 4. BUOC 1: KIEM TRA TIEN DIEU KIEN (PRE-FLIGHT CHECKS)
 # ------------------------------------------------------------------------------
 echo -e "${CYAN}================================================================${NC}"
-echo -e "${CYAN}   QUY TRINH DEPLOY PRODUCTION CHO AIBEEGO (aibeego.com)       ${NC}"
+echo -e "${CYAN}   QUY TRINH DEPLOY PRODUCTION (marketingautoaz.com)          ${NC}"
 echo -e "${CYAN}================================================================${NC}"
 log_info "Kiem tra cac cong cu va file cau hinh can thiet..."
 

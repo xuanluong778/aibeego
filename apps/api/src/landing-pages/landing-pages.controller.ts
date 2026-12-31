@@ -469,8 +469,42 @@ export class LandingPagesController {
     @Param('id') id: string,
     @Query('scope') scope?: string,
     @Query('q') q?: string,
+    @Query('includeDeleted') includeDeleted?: string,
   ) {
-    return this.service.listMedia(user, id, { scope, q });
+    return this.service.listMedia(user, id, { scope, q, includeDeleted });
+  }
+
+  @Get(':id/media/:assetId/references')
+  @RequirePermissions('lead.read')
+  listMediaReferences(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('assetId') assetId: string,
+  ) {
+    return this.service.getMediaAssetReferences(user, id, assetId);
+  }
+
+  @Delete(':id/media/:assetId')
+  @RequirePermissions('lead.write')
+  deleteMediaAsset(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('assetId') assetId: string,
+    @Query('confirm') confirm?: string,
+  ) {
+    return this.service.deleteMediaAsset(user, id, assetId, {
+      confirmInUse: confirm === '1' || confirm === 'true',
+    });
+  }
+
+  @Post(':id/media/:assetId/restore')
+  @RequirePermissions('lead.write')
+  restoreMediaAsset(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Param('assetId') assetId: string,
+  ) {
+    return this.service.restoreMediaAsset(user, id, assetId);
   }
 
   @Get(':id/publication-options')

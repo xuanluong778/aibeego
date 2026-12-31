@@ -1,0 +1,4 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),B=require('../content-ads-rewrite-repair/baseline.cjs');
+const files=['landing-page-canvas-ux.tsx','landing-page-free-drag.tsx','landing-page-element-add-overlay.tsx','landing-page-premium-visual-axis.ts','landing-page-section-elements.tsx'].map(f=>'apps/web/src/components/landing-pages/'+f),dir=path.join(B.root,'tmp/lp-corner-resize');
+assert(!fs.existsSync(path.join(dir,'baseline.json')),'Preserve baseline');fs.mkdirSync(dir,{recursive:true});for(const f of files)fs.copyFileSync(path.join(B.root,f),path.join(dir,path.basename(f)+'.before'));
+fs.writeFileSync(path.join(dir,'baseline.json'),JSON.stringify({at:new Date().toISOString(),files,source:B.source(),runtime:B.runtime()},null,2));console.log('Baseline captured; no website writes');

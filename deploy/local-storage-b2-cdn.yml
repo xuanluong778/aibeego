@@ -1,0 +1,6 @@
+# Local DEV (localhost:8080); scoped B2 + Cloudflare CDN Prompt 3 API + Web images (default STORAGE_DRIVER=local).
+services:
+  api:
+    image: aibeego-api:storage-b2-cdn-20261231-local
+  web:
+    image: aibeego-web:storage-b2-cdn-20261231-local

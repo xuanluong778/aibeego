@@ -1,0 +1,5 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),B=require('../content-ads-rewrite-repair/baseline.cjs');
+const dir=path.join(B.root,'tmp/environment-boundaries');assert(!fs.existsSync(path.join(dir,'baseline.json')),'Preserve existing baseline');
+const files=['.github/workflows/cd.yml','.github/workflows/deploy-dev-k3s.yml','deploy-production.sh','deploy/k3s/render.py','deploy/k3s/dev.example.json','deploy/k3s/README.md','docs/storage-b2-cloudflare-setup.md','docs/storage-b2-migration-runbook.md','docs/reports/bao-cao-tong-hop-tich-hop-backblaze-b2-cloudflare-cdn.md'];
+fs.mkdirSync(dir,{recursive:true});const before={};for(const f of files){before[f]=B.sha(fs.readFileSync(path.join(B.root,f)));const p=path.join(dir,'before',f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.copyFileSync(path.join(B.root,f),p);}
+fs.writeFileSync(path.join(dir,'baseline.json'),JSON.stringify({at:new Date().toISOString(),files,before,source:B.source(),runtime:B.runtime()},null,2));console.log('Baseline saved; no website/cloud/database mutations');

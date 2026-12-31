@@ -748,6 +748,7 @@ model Organization {
   accountResourceLeases AccountResourceLease[]
   workMemberships OrganizationMembership[]
   workInvitations WorkWorkspaceInvitation[]
+  mediaAssets MediaAsset[]
 
   id        String   @id @default(uuid())
   name      String
@@ -4345,14 +4346,50 @@ model RegistrationOtp {
 
 /// Monthly quota admissions. Tenant identifiers are retained without customer payloads.
 model PlanStoredFile {
-  id             String @id @default(uuid())
-  organizationId String @map("organization_id")
-  path           String @unique
-  sizeBytes      BigInt @map("size_bytes")
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  path           String   @unique
+  sizeBytes      BigInt   @map("size_bytes")
+  storageDriver  String   @default("local") @map("storage_driver") @db.VarChar(16)
   createdAt      DateTime @default(now()) @map("created_at")
 
   @@index([organizationId])
   @@map("plan_stored_files")
+}
+
+model MediaAsset {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  storageDriver  String    @default("local") @map("storage_driver") @db.VarChar(16)
+  visibility     String    @default("public") @db.VarChar(16)
+  bucket         String?   @db.VarChar(120)
+  objectKey      String    @map("object_key") @db.VarChar(500)
+  thumbObjectKey String?   @map("thumb_object_key") @db.VarChar(500)
+  publicUrl      String?   @map("public_url") @db.VarChar(1000)
+  thumbPublicUrl String?   @map("thumb_public_url") @db.VarChar(1000)
+  module         String    @db.VarChar(40)
+  purpose        String    @default("artwork") @db.VarChar(32)
+  entityId       String?   @map("entity_id") @db.VarChar(64)
+  originalName   String    @map("original_name") @db.VarChar(500)
+  mimeType       String    @map("mime_type") @db.VarChar(120)
+  sizeBytes      BigInt    @map("size_bytes")
+  thumbSizeBytes BigInt    @default(0) @map("thumb_size_bytes")
+  width          Int?
+  height         Int?
+  sha256         String    @db.VarChar(64)
+  uploadedById   String?   @map("uploaded_by_id") @db.VarChar(64)
+  deletedAt      DateTime? @map("deleted_at")
+  purgedAt       DateTime? @map("purged_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([storageDriver, objectKey])
+  @@index([organizationId, module, deletedAt, createdAt])
+  @@index([organizationId, entityId, deletedAt])
+  @@index([organizationId, visibility, sha256, purpose, deletedAt])
+  @@map("media_assets")
 }
 
 model PlanUsage {

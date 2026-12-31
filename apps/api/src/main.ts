@@ -15,6 +15,7 @@ import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
 import { resolveChatbotWidgetPath } from './chatbot-cskh/utils/chatbot-widget';
 import { REQUEST_ID_HEADER } from './common/middleware/request-id.middleware';
 import { createAuthenticatedUploadsHandler } from './common/middleware/authenticated-uploads.middleware';
+import { StorageService } from './common/storage/storage.service';
 import { isCorsOriginAllowed, resolveCorsOrigins } from './common/utils/cors-origins';
 import { configureTrustProxy } from './common/utils/trust-proxy';
 
@@ -61,12 +62,14 @@ async function bootstrap() {
   }
   // Private uploads — JWT required (no public useStaticAssets)
   const jwt = app.get(JwtService);
+  const storage = app.get(StorageService);
   const expressApp = app.getHttpAdapter().getInstance();
   expressApp.get(
     '/uploads/*',
     createAuthenticatedUploadsHandler({
       uploadsDir,
       jwt,
+      storage,
       authorize: async (payload) => {
         if (!payload.sub || !payload.organizationId) return false;
         const auth = app.get(AuthService);
