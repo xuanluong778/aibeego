@@ -1,3 +1,20 @@
+### Image upload — sửa fixture CI IMG-3-1/3/4
+
+Fixture nạp cùng các helper quota thực trong `plan-storage.ts`, không stub dung lượng.
+Expected cũ của stage 3 giữ nguyên. Mở `node scripts/test-lab/image-upload-server.cjs`
+tại http://127.0.0.1:4348, đặt `TEST_LAB_PORT=4348`, rồi chạy tuần tự bằng
+`node scripts/test-lab/run.cjs <suite>`: `image-upload-stage-3-case-1`,
+`image-upload-stage-3-case-3`, `image-upload-stage-3-case-4`.
+Chỉ chuyển suite khi test và cleanup đều PASS. Hồi quy tiếp:
+`image-upload-fixture-guards` (2), `image-upload-stage-3` (6),
+`image-upload-stage-2` (8), `image-upload-stage-4` (6).
+
+Workflow PR `image-upload-contracts` chạy nguyên chuỗi checks từ workflow DEV hiện có,
+kèm 2 kiểm tra quota/COMMIT; không build/publish image hay deploy website. CI deployment
+DEV và toàn bộ expected sản phẩm không bị nới lỏng. Các stage 1/5/6/7 cần artifact/baseline
+riêng, không coi là đã chạy ở đợt này.
+[Test Design/Test Case](<../../docs/test case/image-upload-ci-repair/TEST-DESIGN.md>).
+
 ### Landing Page — resize độc lập rộng/hẹp/cao/thấp, chữ theo box (31/12/2026)
 
 Đã cập nhật local8080, build `lpb-86f5ac62-8b76-494f-abe2-5fd9c0299751`. Bốn góc thay đổi hai trục độc lập;

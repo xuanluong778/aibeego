@@ -1,5 +1,13 @@
 module.exports = [
   {
+    "id": "image-upload-fixture-guards",
+    "title": "Sharp upload · Kiểm chứng quota và lỗi COMMIT thực",
+    "count": 2,
+    "kind": "unit",
+    "worker": "image-upload-worker.cjs",
+    "description": "Quota source thực; lỗi COMMIT phải sau file/ledger write, rollback và cleanup riêng."
+  },
+  {
     "id": "landing-page-autosave-ci",
     "title": "Landing Page - Autosave source callbacks",
     "count": 1,

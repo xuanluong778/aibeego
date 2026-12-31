@@ -1,0 +1,62 @@
+name: image-upload-contracts
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/test-lab/image-upload/**'
+      - 'scripts/test-lab/image-upload-worker.cjs'
+      - 'scripts/test-lab/image-upload-catalog.cjs'
+      - 'apps/api/src/common/uploads/**'
+      - 'apps/api/src/landing-pages/landing-pages.service.ts'
+      - 'apps/api/src/auto-post/auto-post.service.ts'
+      - '.github/workflows/image-upload-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  image-upload-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install regression prerequisites
+        run: |
+          sudo apt-get update && sudo apt-get install --no-install-recommends -y ripgrep ffmpeg
+          python -m pip install PyYAML==6.0.3
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate && pnpm --filter @marketingspa/shared build
+      - name: Compile current application for quota integration tests
+        run: |
+          pnpm --filter @marketingspa/database build
+          pnpm --filter @marketingspa/api build
+          pnpm --filter @marketingspa/worker build
+      - name: Run DEV checks verbatim without deploying
+        run: |
+          python - <<'PY'
+          import pathlib, subprocess, yaml
+          workflow = yaml.safe_load(pathlib.Path('.github/workflows/deploy-dev-k3s.yml').read_text())
+          steps = workflow['jobs']['checks']['steps']
+          selected = [s for s in steps if s.get('name') == 'Test Lab deployment contracts and offline regressions']
+          assert len(selected) == 1
+          subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', selected[0]['run']], check=True)
+          PY
+      - name: Verify fixture quota and COMMIT failure paths
+        run: node scripts/test-lab/run.cjs image-upload-fixture-guards
+      - name: Preserve assertions and cleanup including FAILED history
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-lab-image-upload-${{ github.run_id }}
+          path: tmp/test-lab/
+          retention-days: 14

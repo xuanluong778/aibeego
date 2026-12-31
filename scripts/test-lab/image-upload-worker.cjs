@@ -19,7 +19,10 @@ require.extensions['.ts'] = (module, file) =>
     }).outputText,
     file,
   );
-const stage = Number(process.argv[2]?.match(/^image-upload-stage-([1-7])$/)?.[1]);
+const selection = process.argv[2]?.match(/^image-upload-stage-([1-7])(?:-case-([1-9][0-9]*))?$/);
+const fixtureGuards = process.argv[2] === 'image-upload-fixture-guards';
+const stage = fixtureGuards ? 3 : Number(selection?.[1]);
+const selectedCase = selection?.[2] ? Number(selection[2]) : null;
 const runId = process.argv[3],
   root = path.resolve(__dirname, '../..');
 assert.ok(stage && /^[a-f0-9]{12}$/.test(runId || ''));
@@ -46,6 +49,8 @@ let failed = false;
           'apps/api/package.json',
           'pnpm-lock.yaml',
           `scripts/test-lab/image-upload/stage-${stage}.cjs`,
+          'scripts/test-lab/image-upload/integration-fixture.cjs',
+          ...(fixtureGuards ? ['scripts/test-lab/image-upload/fixture-guards.cjs'] : []),
         ]
           .filter((f) => fs.existsSync(path.join(root, f)))
           .map((f) => [
@@ -58,10 +63,14 @@ let failed = false;
       ),
     },
   });
-  const cases = require(`./image-upload/stage-${stage}.cjs`);
+  const cases = require(
+    fixtureGuards ? './image-upload/fixture-guards.cjs' : `./image-upload/stage-${stage}.cjs`,
+  );
+  if (selectedCase) assert.ok(selectedCase <= cases.length, 'Unknown image upload case');
   for (let index = 0; index < cases.length; index++) {
+    if (selectedCase && index + 1 !== selectedCase) continue;
     const c = cases[index],
-      id = `IMG-${stage}-${index + 1}`;
+      id = fixtureGuards ? `IMG-FIX-${index + 1}` : `IMG-${stage}-${index + 1}`;
     await context.run(id, async () => {
       emit({ type: 'case-start', id, title: c.title, input: c.input, expected: c.expected });
       let error, actual;
