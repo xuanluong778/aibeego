@@ -86,9 +86,19 @@ def preflight(kube, config, release):
     metrics = kube.get("apiservice", "v1beta1.metrics.k8s.io")
     if not any(c["type"] == "Available" and c["status"] == "True" for c in metrics.get("status", {}).get("conditions", [])):
         raise ReleaseError("Metrics API is not Available; HPA cannot operate")
-    for name in ("aibeego-uploads", "aibeego-private-media", "aibeego-worker-backups"):
+    for name in ("aibeego-uploads", config.get("private_media_claim_name", "aibeego-private-media"), "aibeego-worker-backups"):
         if kube.get("pvc", name).get("status", {}).get("phase") != "Bound":
             raise ReleaseError("Media PVC is not Bound: " + name)
+    if config.get("private_media_layout_version") == 2:
+        public, private = (Path(config[key]).resolve() for key in ("uploads_path", "private_uploads_path"))
+        if public == private or public in private.parents or private in public.parents:
+            raise ReleaseError("Public/private realpaths must remain separate")
+        for claim, expected in (("aibeego-uploads", public), (config["private_media_claim_name"], private)):
+            pvc = kube.get("pvc", claim)
+            pv = kube.get("pv", pvc["spec"]["volumeName"])
+            backing = pv.get("spec", {}).get("local", {}).get("path")
+            if not backing or Path(backing).resolve() != expected:
+                raise ReleaseError("Media PV backing differs from config: " + claim)
     kube.get("secret", "ghcr-pull")
     validate_secret(kube.get("secret", "aibeego-runtime"))
     # Baselines must exist before any change. First installation is a separate migration operation.

@@ -6,10 +6,16 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ENVIRONMENTS = json.loads((Path(__file__).resolve().parents[1] / "environments.json").read_text())
+ENVIRONMENT_FILE = Path(__file__).resolve().with_name("environments.json")
+if not ENVIRONMENT_FILE.is_file():
+    ENVIRONMENT_FILE = Path(__file__).resolve().parents[1] / "environments.json"
+ENVIRONMENTS = json.loads(ENVIRONMENT_FILE.read_text())
 DEV = ENVIRONMENTS["dev"]
 
 COMPONENTS = ("api", "web", "worker", "migrate")
+PRIVATE_MEDIA_SUBPATHS = {"work", "hrm", "auto-post", "content-ads-studio", "teleprompter-recordings",
+                          "video-transcriptions", "messaging-campaigns", "chatbot-avatars"}
+MEDIA_LAYOUT_VERSION = 2
 
 
 def validate(config, release):
@@ -26,6 +32,18 @@ def validate(config, release):
     for key in ("uploads_path", "private_uploads_path", "backup_dir"):
         if not config[key].startswith("/") or ".." in Path(config[key]).parts:
             raise ValueError("Expected absolute Linux path: " + key)
+    if config.get("private_media_layout_version", 1) not in (1, 2):
+        raise ValueError("Unsupported private media layout")
+    if config.get("private_media_layout_version") == 2:
+        public, private = Path(config["uploads_path"]), Path(config["private_uploads_path"])
+        if public == private or public in private.parents or private in public.parents:
+            raise ValueError("Public/private media roots must not alias or nest")
+        for key in ("private_media_pv_name", "private_media_claim_name"):
+            if not re.fullmatch(r"aibeego-[a-z0-9-]{1,50}", config.get(key, "")):
+                raise ValueError("Invalid dedicated DEV media resource: " + key)
+        subpaths = config.get("private_legacy_subpaths", [])
+        if not isinstance(subpaths, list) or len(subpaths) != len(set(subpaths)) or set(subpaths) != PRIVATE_MEDIA_SUBPATHS:
+            raise ValueError("Layout v2 requires exactly the approved private legacy subpaths")
     if not re.fullmatch(r"[a-z0-9.-]+", config["node_name"]):
         raise ValueError("Invalid node_name")
     if not config.get("hosts") or any(not re.fullmatch(r"(?:\*\.)?[a-z0-9.-]+", h) for h in config["hosts"]):
@@ -103,7 +121,10 @@ def pod(config, release, name):
         container["volumeMounts"] = [{"name": n, "mountPath": p} for n, p in (
             ("uploads", "/app/uploads"), ("private-media", "/app/uploads-private"))]
         spec["volumes"] = [{"name": n, "persistentVolumeClaim": {"claimName": c}} for n, c in (
-            ("uploads", "aibeego-uploads"), ("private-media", "aibeego-private-media"))]
+            ("uploads", "aibeego-uploads"), ("private-media", config.get("private_media_claim_name", "aibeego-private-media")))]
+        if config.get("private_media_layout_version") == 2:
+            container["volumeMounts"].extend({"name": "private-media", "mountPath": "/app/uploads/" + subpath,
+                                             "subPath": subpath} for subpath in config["private_legacy_subpaths"])
         if name == "worker":
             container["volumeMounts"].append({"name": "worker-backups", "mountPath": "/app/backups"})
             spec["volumes"].append({"name": "worker-backups", "persistentVolumeClaim": {"claimName": "aibeego-worker-backups"}})
@@ -184,13 +205,15 @@ def storage(config):
     items = [{"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": ns}}]
     for name, source in (("uploads", config["uploads_path"]), ("private-media", config["private_uploads_path"]),
                          ("worker-backups", config["backup_dir"].rstrip('/') + '/worker')):
-        pv = obj("PersistentVolume", "aibeego-dev-" + name, ns, {
+        pv_name = config.get("private_media_pv_name", "aibeego-dev-private-media") if name == "private-media" else "aibeego-dev-" + name
+        claim_name = config.get("private_media_claim_name", "aibeego-private-media") if name == "private-media" else "aibeego-" + name
+        pv = obj("PersistentVolume", pv_name, ns, {
             "capacity": {"storage": "20Gi"}, "volumeMode": "Filesystem", "accessModes": ["ReadWriteOnce"],
             "persistentVolumeReclaimPolicy": "Retain", "storageClassName": "",
             "local": {"path": source}, "nodeAffinity": {"required": {"nodeSelectorTerms": [{"matchExpressions": [
                 {"key": "kubernetes.io/hostname", "operator": "In", "values": [config["node_name"]]}]}]}}})
         del pv["metadata"]["namespace"]
-        pvc = obj("PersistentVolumeClaim", "aibeego-" + name, ns, {"accessModes": ["ReadWriteOnce"], "storageClassName": "",
+        pvc = obj("PersistentVolumeClaim", claim_name, ns, {"accessModes": ["ReadWriteOnce"], "storageClassName": "",
             "volumeName": pv["metadata"]["name"], "resources": {"requests": {"storage": "20Gi"}}})
         items.extend((pv, pvc))
     return items

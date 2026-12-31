@@ -1,0 +1,40 @@
+name: DEV renderer v2 contracts
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - deploy/k3s/render.py
+      - deploy/k3s/release.py
+      - deploy/k3s/capacity.py
+      - deploy/k3s/entrypoint.py
+      - deploy/k3s/test_renderer_v2.py
+      - deploy/k3s/contract.py
+      - deploy/k3s/dev.example.json
+      - deploy/k3s/README.md
+      - deploy/environments.json
+      - .github/workflows/deploy-dev-k3s.yml
+      - .github/workflows/renderer-v2-check.yml
+      - docs/renderer-v2-release.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: python -m pip install PyYAML==6.0.3
+      - name: Existing deployment contracts
+        run: python -B deploy/k3s/contract.py "${GITHUB_SHA:0:12}"
+      - name: Renderer v2 and workflow isolation contracts
+        run: python -B deploy/k3s/test_renderer_v2.py "${GITHUB_SHA:0:12}"

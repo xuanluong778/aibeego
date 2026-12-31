@@ -24,7 +24,7 @@ def main():
         raise ValueError('Expected one release manifest argument, executed through sudo')
     manifest = validate_release_path(sys.argv[1], '/opt/aibeego-k3s/dev/releases')
     kit = Path('/opt/aibeego-k3s/dev/kit')
-    for name in ('render.py', 'release.py', 'capacity.py'):
+    for name in ('render.py', 'release.py', 'capacity.py', 'environments.json'):
         source = kit / name
         stat = source.stat()
         if source.is_symlink() or stat.st_uid != 0 or stat.st_mode & 0o022:

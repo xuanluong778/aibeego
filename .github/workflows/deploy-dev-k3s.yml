@@ -3,6 +3,20 @@ name: dev to dev VPS K3s
 on:
   push:
     branches: [dev]
+    # Renderer-only commits have their own infra checks and never rebuild/deploy app images.
+    paths-ignore:
+      - deploy/k3s/render.py
+      - deploy/k3s/release.py
+      - deploy/k3s/capacity.py
+      - deploy/k3s/entrypoint.py
+      - deploy/k3s/test_renderer_v2.py
+      - deploy/k3s/contract.py
+      - deploy/k3s/dev.example.json
+      - deploy/k3s/README.md
+      - deploy/environments.json
+      - .github/workflows/deploy-dev-k3s.yml
+      - .github/workflows/renderer-v2-check.yml
+      - docs/renderer-v2-release.md
   workflow_dispatch:
 
 # Serialize the whole pipeline, including builds, so an older build cannot overtake a newer release.
