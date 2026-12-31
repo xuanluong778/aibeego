@@ -50,7 +50,13 @@ function fixture(directory, options = {}) {
   };
   const storage = functions(
     'apps/api/src/common/uploads/plan-storage.ts',
-    ['assertPlanUploadBytes', 'writePlanFile', 'writeImagePlanFile'],
+    [
+      'assertPlanUploadBytes',
+      'computeUsedStorageBytes',
+      'assertWithinPlanStorageBounds',
+      'writePlanFile',
+      'writeImagePlanFile',
+    ],
     {
       organizationPlan: async () => ({ definition }),
       PlanPolicyError,
