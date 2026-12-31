@@ -75,6 +75,8 @@ import {
   hashInlineAiFieldContent,
   isBusinessProfileEmpty,
   sanitizeLandingPageChatbotConfig,
+  sanitizeLandingPageContactConfig,
+  buildLandingPageContactPublicConfig,
   sanitizeLandingPageSpec,
   shouldSkipOpenAiInlineSuggest,
   slugifyLandingPage,
@@ -445,11 +447,13 @@ export class LandingPagesService implements OnModuleInit {
    * Shared by getPublicBySlug + getPublicByPreviewToken to avoid drift.
    */
   private toPublicSpec(parsed: LandingPageSpec): LandingPageSpec {
-    // CRM routing and webhook credentials belong only on the server, including
-    // on draft-preview routes. The renderer needs the Form fields, not its CRM.
+    // CRM routing, unpublished contact inputs, and webhook credentials belong
+    // only on the server, including on draft-preview routes.
+    const { contactWidget: _dropContactWidget, ...publicBase } = parsed;
+    void _dropContactWidget;
     parsed = {
-      ...parsed,
-      blocks: parsed.blocks.map((block) => {
+      ...publicBase,
+      blocks: publicBase.blocks.map((block) => {
         if (block.type !== 'LeadForm') return block;
         const { crm: _crm, ...publicForm } = block;
         void _crm;
@@ -2471,8 +2475,14 @@ export class LandingPagesService implements OnModuleInit {
     const parsed = this.parseSpec(row.draftSpec);
     // Strip builder provenance only — keep inlineTextStyles / free-layouts / hidden / locked.
     const spec = this.toPublicSpec(parsed);
-    const cbCfg = sanitizeLandingPageChatbotConfig(spec.chatbot);
+    const cbCfg = sanitizeLandingPageChatbotConfig(parsed.chatbot);
     const chatbotConfig = await this.buildPublicChatbotConfig(row, cbCfg, { preview: true });
+    const contactCfg = sanitizeLandingPageContactConfig(parsed.contactWidget);
+    const contactConfig = buildLandingPageContactPublicConfig({
+      config: contactCfg,
+      fallbackBrandName: row.name,
+      themePrimary: parsed.themeTokens?.primary,
+    });
     return {
       id: row.id,
       slug: row.slug,
@@ -2480,6 +2490,7 @@ export class LandingPagesService implements OnModuleInit {
       theme: row.theme,
       spec,
       chatbotConfig,
+      contactConfig,
       isPreview: true as const,
       seo: {
         title: `[Preview] ${row.seoTitle || spec.seo.title || row.name}`,
@@ -3157,8 +3168,14 @@ export class LandingPagesService implements OnModuleInit {
     const parsed = this.parseSpec(row.publishedSpec);
     // Strip builder provenance only — keep layout/category + canvas render meta.
     const spec = this.toPublicSpec(parsed);
-    const cbCfg = sanitizeLandingPageChatbotConfig(spec.chatbot);
+    const cbCfg = sanitizeLandingPageChatbotConfig(parsed.chatbot);
     const chatbotConfig = await this.buildPublicChatbotConfig(row, cbCfg, { preview: false });
+    const contactCfg = sanitizeLandingPageContactConfig(parsed.contactWidget);
+    const contactConfig = buildLandingPageContactPublicConfig({
+      config: contactCfg,
+      fallbackBrandName: row.name,
+      themePrimary: parsed.themeTokens?.primary,
+    });
     return {
       id: row.id,
       slug: row.slug,
@@ -3166,6 +3183,7 @@ export class LandingPagesService implements OnModuleInit {
       theme: row.theme,
       spec,
       chatbotConfig,
+      contactConfig,
       seo: {
         title: row.seoTitle || spec.seo.title,
         description: row.seoDescription || spec.seo.metaDescription,

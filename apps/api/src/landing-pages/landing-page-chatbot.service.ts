@@ -228,18 +228,35 @@ export class LandingPageChatbotService {
     strict: boolean,
   ) {
     if (!cfg.botId) {
-      if (strict) throw new BadRequestException('Chatbot: thiếu bot.');
+      if (strict) {
+        throw new BadRequestException({
+          code: 'CHATBOT_BOT_REQUIRED',
+          message:
+            'Chatbot: thiếu bot — Bạn đang bật Chatbot trên trang nhưng chưa chọn Bot CSKH. Vui lòng chọn bot trong Trang → Chatbot hoặc tắt Chatbot trước khi xuất bản.',
+        });
+      }
       return null;
     }
     const bot = await this.prisma.chatbotBot.findFirst({
       where: { id: cfg.botId, organizationId },
     });
     if (!bot) {
-      if (strict) throw new BadRequestException('Chatbot: bot không thuộc tổ chức.');
+      if (strict) {
+        throw new BadRequestException({
+          code: 'CHATBOT_BOT_NOT_FOUND',
+          message:
+            'Chatbot: Bot CSKH đã chọn không còn tồn tại trong tổ chức. Vui lòng chọn lại Bot CSKH hoặc tắt Chatbot.',
+        });
+      }
       return null;
     }
     if (bot.status !== ChatbotBotStatus.ACTIVE) {
-      if (strict) throw new BadRequestException('Chatbot: bot chưa ACTIVE.');
+      if (strict) {
+        throw new BadRequestException({
+          code: 'CHATBOT_BOT_INACTIVE',
+          message: `Chatbot: bot "${bot.botName}" chưa ACTIVE (hiện tại: ${bot.status}). Hãy kích hoạt bot tại Chatbot CSKH hoặc chọn bot khác.`,
+        });
+      }
       return null;
     }
 
@@ -252,7 +269,11 @@ export class LandingPageChatbotService {
     let sources = bot.knowledgeBaseId ? sharedKb : legacy;
     let effectiveScope = scope;
     if (scope?.length) {
-      const scoped = sources.filter((source) => scope.includes(source.id));
+      const scoped = sources.filter(
+        (source) =>
+          scope.includes(source.id) ||
+          (source.id.startsWith('rag:') && scope.includes(source.id.slice(4))),
+      );
       if (scoped.length) sources = scoped;
       else effectiveScope = undefined;
     }
@@ -271,9 +292,10 @@ export class LandingPageChatbotService {
       ? Math.max(sharedCount, sources.length)
       : sources.length;
     if (strict && !knowledgeCount) {
-      throw new BadRequestException(
-        'Chatbot: không có nguồn tri thức sẵn sàng trong phạm vi đã chọn.',
-      );
+      throw new BadRequestException({
+        code: 'CHATBOT_KNOWLEDGE_REQUIRED',
+        message: `Chatbot: bot "${bot.botName}" chưa có nguồn tri thức sẵn sàng. Hãy thêm tri thức trong Cài đặt → Kho tri thức trước khi xuất bản.`,
+      });
     }
     const local = validateLandingPageChatbotConfigLocal(cfg, {
       requireKnowledge: strict,

@@ -9,7 +9,7 @@ import {
   type LandingPageChatbotConfig,
   type LandingPageSpec,
 } from '@marketingspa/shared';
-import { useChatbotBots, useChatbotKnowledge } from '@/hooks/use-chatbot-cskh';
+import { useChatbotBots } from '@/hooks/use-chatbot-cskh';
 import { useRagKnowledgeBases, useSharedKnowledgeBots } from '@/hooks/use-rag-kb';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,11 +35,26 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
   const bots = useChatbotBots({ refetchOnWindowFocus: 'always' });
   const sharedBots = useSharedKnowledgeBots();
   const ragBases = useRagKnowledgeBases();
-  const knowledge = useChatbotKnowledge(cfg.botId, { refetchOnWindowFocus: 'always' });
+
+  const selectedSharedBot = useMemo(
+    () => sharedBots.data?.find((bot) => bot.id === cfg.botId),
+    [cfg.botId, sharedBots.data],
+  );
+
+  const selectedKb = useMemo(
+    () =>
+      selectedSharedBot?.knowledgeBaseId
+        ? ragBases.data?.find((row) => row.id === selectedSharedBot.knowledgeBaseId)
+        : undefined,
+    [ragBases.data, selectedSharedBot?.knowledgeBaseId],
+  );
 
   const readySources = useMemo(
-    () => (knowledge.data ?? []).filter((s) => ['ready', 'active'].includes(s.status)),
-    [knowledge.data],
+    () =>
+      (selectedKb?.documents ?? []).filter((doc) =>
+        ['ready', 'active'].includes(String(doc.status || '').toLowerCase()),
+      ),
+    [selectedKb?.documents],
   );
 
   const scopedReady = useMemo(() => {
@@ -48,16 +63,27 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
     return readySources.filter((s) => allow.has(s.id));
   }, [cfg.knowledgeSourceIds, readySources]);
 
-  const sharedKbReadyCount = useMemo(() => {
-    const kbId = sharedBots.data?.find((bot) => bot.id === cfg.botId)?.knowledgeBaseId;
-    if (!kbId) return 0;
-    const kb = ragBases.data?.find((row) => row.id === kbId);
-    return (kb?.documents ?? []).filter((doc) => ['ready', 'active'].includes(doc.status)).length;
-  }, [cfg.botId, sharedBots.data, ragBases.data]);
+  const sharedKbReadyCount = readySources.length;
+  const knowledgePending = Boolean(cfg.botId) && (sharedBots.isPending || ragBases.isPending);
+  const knowledgeError = Boolean(cfg.botId) && (sharedBots.isError || ragBases.isError);
+
+  const suggestedActiveBot = useMemo(() => {
+    const activeBots = (bots.data ?? []).filter((bot) => bot.status === 'ACTIVE');
+    if (!activeBots.length) return undefined;
+    const withKnowledge = activeBots.find((bot) => {
+      const sb = sharedBots.data?.find((row) => row.id === bot.id);
+      if (!sb?.knowledgeBaseId) return false;
+      const kb = ragBases.data?.find((row) => row.id === sb.knowledgeBaseId);
+      return (kb?.documents ?? []).some((doc) =>
+        ['ready', 'active'].includes(String(doc.status || '').toLowerCase()),
+      );
+    });
+    return withKnowledge ?? activeBots[0];
+  }, [bots.data, sharedBots.data, ragBases.data]);
 
   const validation = validateLandingPageChatbotConfigLocal(cfg, {
     requireKnowledge: cfg.enabled,
-    knowledgeCount: scopedReady.length + sharedKbReadyCount,
+    knowledgeCount: scopedReady.length,
   });
 
   const patch = (partial: Partial<LandingPageChatbotConfig>) => {
@@ -85,7 +111,7 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
     botGreeting: selectedBot?.greeting?.slice(0, 160),
     knowledge: scopedReady.slice(0, 3).map((source) => ({
       title: source.title.slice(0, 50),
-      content: source.content?.replace(/\s+/g, ' ').slice(0, 80),
+      content: source.preview?.replace(/\s+/g, ' ').slice(0, 80),
     })),
     pageTitle: spec.seo.title?.slice(0, 100),
     pageDescription: spec.seo.metaDescription?.slice(0, 160),
@@ -113,14 +139,13 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
             href: `${selectedBotUrl}&action=activate`,
             action: 'activate',
           }
-        : !knowledge.isPending && !knowledge.isError && readySources.length === 0
+        : !knowledgePending && !knowledgeError && sharedKbReadyCount === 0
           ? { label: 'Thêm tri thức', href: knowledgeUrl, action: 'knowledge' }
           : { label: 'Chỉnh sửa chatbot', href: `${selectedBotUrl}&action=edit`, action: 'edit' };
 
   const readyForPreview =
     selectedBot?.status === 'ACTIVE' &&
-    scopedReady.length + sharedKbReadyCount > 0 &&
-    !knowledge.isFetching &&
+    scopedReady.length > 0 &&
     !sharedBots.isFetching &&
     !ragBases.isFetching;
   const errors = [...validation.errors];
@@ -148,7 +173,14 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
             role="switch"
             className="peer sr-only"
             checked={cfg.enabled}
-            onChange={(e) => patch({ enabled: e.target.checked })}
+            onChange={(e) => {
+              const nextEnabled = e.target.checked;
+              if (nextEnabled && !cfg.botId && suggestedActiveBot) {
+                patch({ enabled: true, botId: suggestedActiveBot.id, knowledgeSourceIds: [] });
+                return;
+              }
+              patch({ enabled: nextEnabled });
+            }}
           />
           <span
             aria-hidden="true"
@@ -172,14 +204,19 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
         </Label>
         <select
           id={`${fieldId}-bot`}
-          className="mt-1 w-full rounded-md border border-white/10 bg-zinc-900 px-2 py-1.5 text-xs text-white"
+          data-lp-chatbot-bot-select="1"
+          className={`mt-1 w-full rounded-md border bg-zinc-900 px-2 py-1.5 text-xs text-white ${
+            cfg.enabled && !cfg.botId ? 'border-amber-400' : 'border-white/10'
+          }`}
           value={cfg.botId || ''}
           onChange={(e) => {
             const botId = e.target.value || undefined;
             patch({ botId, knowledgeSourceIds: [] });
           }}
         >
-          <option value="">— Chọn bot —</option>
+          <option value="">
+            {bots.data?.length ? `— Chọn Bot CSKH có sẵn (${bots.data.length}) —` : '— Chọn bot —'}
+          </option>
           {(bots.data ?? []).map((b) => (
             <option key={b.id} value={b.id}>
               {b.botName} {b.status !== 'ACTIVE' ? `(${b.status})` : ''}
@@ -187,6 +224,57 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
           ))}
         </select>
       </div>
+
+      {cfg.enabled && !cfg.botId ? (
+        <div
+          role="alert"
+          data-lp-chatbot-missing-bot="1"
+          className="space-y-2 rounded-lg border border-amber-400/50 bg-amber-500/15 p-2.5 text-xs text-amber-100"
+        >
+          <p className="font-medium">
+            Bạn đang bật Chatbot nhưng chưa chọn Bot CSKH — không thể Xuất bản khi thiếu bot.
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {suggestedActiveBot ? (
+              <button
+                type="button"
+                data-lp-chatbot-quick-pick={suggestedActiveBot.id}
+                onClick={() =>
+                  patch({ enabled: true, botId: suggestedActiveBot.id, knowledgeSourceIds: [] })
+                }
+                className="rounded-md bg-emerald-400 px-2.5 py-1 text-[11px] font-semibold text-emerald-950 transition hover:bg-emerald-300"
+              >
+                Chọn nhanh: {suggestedActiveBot.botName}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              data-lp-chatbot-quick-disable="1"
+              onClick={() => patch({ enabled: false })}
+              className="rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-white/20"
+            >
+              Tắt chatbot trên trang
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {selectedBot && cfg.enabled && errors.length > 0 && !knowledgePending ? (
+        <ul
+          role="alert"
+          className="list-inside list-disc rounded-lg border border-amber-400/40 bg-amber-500/10 p-2 text-[11px] text-amber-100"
+        >
+          {errors.map((e) => (
+            <li key={e}>{e}</li>
+          ))}
+        </ul>
+      ) : null}
+
+      {selectedBot && selectedBot.status === 'ACTIVE' && sharedKbReadyCount > 0 ? (
+        <p className="text-[11px] text-emerald-300">
+          Bot sẵn sàng: {selectedBot.botName} · {sharedKbReadyCount} nguồn tri thức
+        </p>
+      ) : null}
 
       {bots.isPending ? (
         <p role="status" className="text-xs text-white/60">
@@ -207,20 +295,23 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
         </p>
       ) : null}
       <div className="space-y-2" data-lp-chatbot-setup>
-        <a
-          href={setupAction.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-lp-chatbot-setup-action={setupAction.action}
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-md bg-emerald-400 px-3 py-2 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200"
-        >
-          {setupAction.label}
-        </a>
-        {selectedBot ? (
+        {selectedBot || !bots.data?.length ? (
+          <a
+            href={setupAction.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-lp-chatbot-setup-action={setupAction.action}
+            className="inline-flex min-h-10 w-full items-center justify-center rounded-md bg-emerald-400 px-3 py-2 text-sm font-semibold text-emerald-950 transition hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200"
+          >
+            {setupAction.label}
+          </a>
+        ) : null}
+        {selectedBot || (bots.data?.length ?? 0) > 0 ? (
           <a
             href={createBotUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-lp-chatbot-setup-action={!selectedBot ? 'create' : undefined}
             className="inline-block text-xs text-emerald-200 underline"
           >
             Tạo chatbot mới
@@ -252,17 +343,20 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
               Bỏ trống = toàn bộ nguồn ready của bot.
             </p>
             <div className="max-h-36 space-y-1 overflow-auto rounded border border-white/10 p-2">
-              {knowledge.isPending ? (
+              {knowledgePending ? (
                 <p role="status" className="text-xs text-white/60">
                   Đang tải nguồn tri thức…
                 </p>
-              ) : knowledge.isError ? (
+              ) : knowledgeError ? (
                 <p role="alert" className="text-xs text-amber-200">
                   Không tải được nguồn tri thức.{' '}
                   <button
                     type="button"
                     className="underline"
-                    onClick={() => void knowledge.refetch()}
+                    onClick={() => {
+                      void sharedBots.refetch();
+                      void ragBases.refetch();
+                    }}
                   >
                     Thử lại
                   </button>
@@ -395,14 +489,6 @@ export function LandingPageChatbotInspector({ spec, pageId, slug, previewToken, 
         />
         Cho phép chuyển nhân viên / thu lead
       </label>
-
-      {errors.length > 0 && !knowledge.isFetching ? (
-        <ul className="list-inside list-disc text-[10px] text-amber-200/90">
-          {errors.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-      ) : null}
 
       <div className="relative overflow-hidden rounded-lg border border-white/10 bg-zinc-950 p-2">
         <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-white/50">

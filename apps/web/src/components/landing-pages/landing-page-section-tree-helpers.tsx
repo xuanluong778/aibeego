@@ -77,7 +77,7 @@ export function nativeSlotTreeNodes(block: LandingPageBlock): Map<string, LpTree
             : kind === 'button'
               ? 'Nút'
               : kind === 'card'
-                ? 'Hộp'
+                ? 'Cột'
                 : kind === 'form'
                   ? 'Form'
                   : slot.label,

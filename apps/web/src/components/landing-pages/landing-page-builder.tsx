@@ -96,6 +96,7 @@ import {
   SECTION_CONTENT_FIT_PADDING,
   ELEMENT_FREE_MAX_X_PX,
   ELEMENT_FREE_MAX_Y_PX,
+  sanitizeLandingPageChatbotConfig,
   sanitizeLandingPageDraftSpec,
   sanitizeLandingPagePersistSpec,
   countdownPresetById,
@@ -136,8 +137,6 @@ import {
   inspectorTextFieldKey,
   CustomCssPanel,
   LandingPageInspectorDesignTab,
-  LandingPageInspectorTypographyPanel,
-  LandingPageInspectorTextBoxSizePanel,
 } from './landing-page-inspector-design-tab';
 import { resolveInspectorContext } from './landing-page-inspector-context';
 import { LandingPageInspectorTextContent } from './landing-page-inspector-text-content';
@@ -179,6 +178,7 @@ import {
 import { LandingPageRowColInspector } from './landing-page-row-inspector';
 import { LandingPageHeaderMenuInspector } from './landing-page-header-menu-inspector';
 import { LandingPageChatbotInspector } from './landing-page-chatbot-inspector';
+import { LandingPageContactInspector } from './landing-page-contact-inspector';
 import { LandingPageButtonInspector } from './landing-page-button-inspector';
 import { LandingPageIconInspector } from './landing-page-icon-inspector';
 import { LandingPageLeadFormFieldsInspector } from './landing-page-lead-form-fields-inspector';
@@ -312,6 +312,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type InspectorTab = 'content' | 'design' | 'advanced' | 'add';
+type PageSettingsSubTab = 'contact' | 'chatbot' | 'seo' | 'tracking' | 'versions';
 
 /**
  * Selection → which inspector tab to force open.
@@ -923,8 +924,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         ? { ids: group.members, primaryId: targetKey(target) }
         : applySelectionClick(prev.ids, prev.primaryId, target, opts),
     );
-    if (keepAddPanel) {
-      if (!opts?.skipScroll) {
+    if (
+      keepAddPanel ||
+      inspectorRailSurfaceRef.current === 'page-theme' ||
+      inspectorRailSurfaceRef.current === 'page-settings'
+    ) {
+      if (keepAddPanel && !opts?.skipScroll) {
         requestAnimationFrame(() => scrollCanvasToSection(target.blockId));
       }
       return;
@@ -1031,8 +1036,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const [htmlNode, setHtmlNode] = useState<HtmlNodeSnapshot | null>(null);
   const htmlPatchRef = useRef<HtmlPatchFn | null>(null);
   const [inspectorRailSurface, setInspectorRailSurface] = useState<
-    'element' | 'page-theme' | 'add-components'
+    'element' | 'page-theme' | 'page-settings' | 'add-components'
   >('add-components');
+  const inspectorRailSurfaceRef = useRef(inspectorRailSurface);
+  inspectorRailSurfaceRef.current = inspectorRailSurface;
+  const [pageSettingsSubTab, setPageSettingsSubTab] = useState<PageSettingsSubTab>('contact');
+  const [trackingSavedMsg, setTrackingSavedMsg] = useState('');
   /** Desktop inspector layout: docked (right column) | floating (detach + drag). */
   const [inspectorMode, setInspectorMode] = useState<'docked' | 'floating'>('docked');
   const [floatingPosition, setFloatingPosition] = useState<{ x: number; y: number }>({
@@ -1044,6 +1053,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   useEffect(() => {
     if (!useInspectorRail) return;
     if (!primarySelectedId) return;
+    // Preserve page-level tabs (Giao diện / Trang) when clicking elements on canvas.
+    if (
+      inspectorRailSurfaceRef.current === 'page-theme' ||
+      inspectorRailSurfaceRef.current === 'page-settings'
+    ) {
+      return;
+    }
     // Layers list: highlight + scroll only — keep THÊM THÀNH PHẦN / Section panel.
     if (keepAddPanelOnSelectRef.current) {
       keepAddPanelOnSelectRef.current = false;
@@ -1405,17 +1421,20 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const inspectorActiveRail: InspectorRailId =
     inspectorRailSurface === 'page-theme'
       ? 'page-theme'
-      : inspectorRailSurface === 'add-components'
-        ? 'add-components'
-        : inspectorTab === 'add'
+      : inspectorRailSurface === 'page-settings'
+        ? 'page-settings'
+        : inspectorRailSurface === 'add-components'
           ? 'add-components'
-          : inspectorTab;
+          : inspectorTab === 'add'
+            ? 'add-components'
+            : inspectorTab;
 
   const htmlInspectorActive = Boolean(spec.meta?.htmlSource && htmlNode);
   const inspectorPanelWidthPx = INSPECTOR_PANEL_WIDTH;
 
   const inspectorPanelTitle = useMemo(() => {
     if (inspectorRailSurface === 'page-theme') return 'Thiết kế tổng thể';
+    if (inspectorRailSurface === 'page-settings') return 'CÀI ĐẶT TOÀN TRANG';
     if (inspectorRailSurface === 'add-components') return 'THÊM THÀNH PHẦN';
     if (htmlNode && spec.meta?.htmlSource) return htmlNodeLabel(htmlNode.kind);
     if (multiSelection) return activeCanvasGroup ? 'Nhóm' : 'Vùng chọn';
@@ -1449,14 +1468,24 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         setInspectorRailSurface('page-theme');
         return;
       }
+      if (id === 'page-settings') {
+        setInspectorRailSurface('page-settings');
+        return;
+      }
       setInspectorRailSurface('element');
       setInspectorTab(id);
     },
     [openRightAddComponents],
   );
 
+  const openContactSettings = useCallback(() => {
+    setPageSettingsSubTab('contact');
+    setInspectorRailSurface('page-settings');
+    setInspectorPanelOpen(true);
+  }, []);
+
   const isAddSurface =
-    inspectorRailSurface === 'page-theme'
+    inspectorRailSurface === 'page-theme' || inspectorRailSurface === 'page-settings'
       ? false
       : useInspectorRail
         ? inspectorRailSurface === 'add-components'
@@ -1472,6 +1501,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
     if (!multiSelection && inspectorRailSurface === 'page-theme') {
       return { kind: 'page-theme' };
+    }
+    if (!multiSelection && inspectorRailSurface === 'page-settings') {
+      return { kind: 'page-settings' };
     }
     return {
       kind: 'element',
@@ -1588,7 +1620,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       return;
     }
 
-    if (target.kind === 'page-theme') {
+    if (target.kind === 'page-theme' || target.kind === 'page-settings') {
       if (multiSelection) {
         setCanvasSelection((prev) => ({
           ids: prev.primaryId ? [prev.primaryId] : [],
@@ -1596,7 +1628,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         }));
       }
       setInsertTarget(null);
-      setInspectorRailSurface('page-theme');
+      setInspectorRailSurface(target.kind);
       return;
     }
 
@@ -1616,6 +1648,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   openInspectorOnSelectRef.current = () => {
     if (!useInspectorRail) return;
     setInspectorPanelOpen(true);
+    if (
+      inspectorRailSurfaceRef.current === 'page-theme' ||
+      inspectorRailSurfaceRef.current === 'page-settings'
+    ) {
+      return;
+    }
     setInspectorRailSurface('element');
   };
 
@@ -9055,8 +9093,34 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
         open={publishDialogOpen}
         pageId={pageId}
         publishing={publishing}
+        chatbotEnabledWithoutBot={Boolean(spec.chatbot?.enabled && !spec.chatbot?.botId)}
         onOpenChange={setPublishDialogOpen}
         onPublish={confirmPublish}
+        onOpenChatbotSettings={() => {
+          setPublishDialogOpen(false);
+          setPageSettingsSubTab('chatbot');
+          setInspectorRailSurface('page-settings');
+          setInspectorPanelOpen(true);
+        }}
+        onDisableChatbotAndPublish={async (selection) => {
+          const currentSpec = specRef.current;
+          if (currentSpec.chatbot?.enabled) {
+            const nextChatbot = sanitizeLandingPageChatbotConfig(
+              { ...currentSpec.chatbot, enabled: false },
+              { mode: 'persist' },
+            );
+            let nextSpec: LandingPageSpec;
+            if (nextChatbot) {
+              nextSpec = { ...currentSpec, chatbot: nextChatbot };
+            } else {
+              const { chatbot: _drop, ...rest } = currentSpec;
+              void _drop;
+              nextSpec = rest;
+            }
+            pushHistory(markLandingPageUserEdits(nextSpec, ['chatbot']));
+          }
+          await confirmPublish(selection);
+        }}
       />
       {!fullscreenPreview && templateEditSlug ? (
         <div
@@ -10047,37 +10111,47 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                       </div>
                       {!useInspectorRail ? (
                         <div
-                          className="flex gap-1 rounded-lg border border-white/10 p-0.5"
+                          className="grid grid-cols-3 gap-1 rounded-lg border border-white/10 p-0.5"
                           data-lp-inspector-tabs
                         >
                           {(
                             [
                               { id: 'add' as const, label: 'Thêm' },
-                              { id: 'design' as const, label: 'Thiết kế' },
                               { id: 'content' as const, label: 'Nội dung' },
-                              { id: 'advanced' as const, label: 'Nâng cao' },
+                              { id: 'design' as const, label: 'Thiết kế' },
                               { id: 'page-theme' as const, label: 'Tổng thể' },
+                              { id: 'page-settings' as const, label: 'Trang' },
+                              { id: 'advanced' as const, label: 'Nâng cao' },
                             ] as const
                           ).map((tab) => (
                             <button
                               key={tab.id}
                               type="button"
                               data-lp-inspector-tab-btn={tab.id}
-                              className={`min-h-11 min-w-0 flex-1 rounded-md px-1 py-1.5 text-[11px] font-medium transition ${
+                              className={`min-h-9 min-w-0 rounded-md px-1 py-1 text-[11px] font-medium transition ${
                                 (
                                   tab.id === 'page-theme'
                                     ? inspectorRailSurface === 'page-theme'
-                                    : inspectorRailSurface !== 'page-theme' &&
-                                      inspectorTab === tab.id
+                                    : tab.id === 'page-settings'
+                                      ? inspectorRailSurface === 'page-settings'
+                                      : inspectorRailSurface !== 'page-theme' &&
+                                        inspectorRailSurface !== 'page-settings' &&
+                                        inspectorTab === tab.id
                                 )
                                   ? 'bg-white/15 text-white'
-                                  : 'text-white/55 hover:bg-white/5 hover:text-white/80'
+                                  : 'text-white/60 hover:bg-white/5 hover:text-white/85'
                               }`}
                               onClick={() => {
                                 setInspectorRailSurface(
-                                  tab.id === 'page-theme' ? 'page-theme' : 'element',
+                                  tab.id === 'page-theme'
+                                    ? 'page-theme'
+                                    : tab.id === 'page-settings'
+                                      ? 'page-settings'
+                                      : 'element',
                                 );
-                                if (tab.id !== 'page-theme') setInspectorTab(tab.id);
+                                if (tab.id !== 'page-theme' && tab.id !== 'page-settings') {
+                                  setInspectorTab(tab.id);
+                                }
                               }}
                             >
                               {tab.label}
@@ -10090,7 +10164,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                     <div
                       className={
                         (useInspectorRail && inspectorRailSurface === 'add-components') ||
-                        inspectorTab === 'add'
+                        (!useInspectorRail &&
+                          inspectorRailSurface !== 'page-theme' &&
+                          inspectorRailSurface !== 'page-settings' &&
+                          inspectorTab === 'add')
                           ? 'flex min-h-0 flex-1 flex-col overflow-hidden'
                           : 'min-h-0 flex-1 space-y-2.5 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-2 ' +
                             LP_THIN_SCROLL
@@ -10098,7 +10175,10 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                       data-lp-inspector-scroll
                       data-lp-inspector-add-components={
                         (useInspectorRail && inspectorRailSurface === 'add-components') ||
-                        inspectorTab === 'add'
+                        (!useInspectorRail &&
+                          inspectorRailSurface !== 'page-theme' &&
+                          inspectorRailSurface !== 'page-settings' &&
+                          inspectorTab === 'add')
                           ? '1'
                           : undefined
                       }
@@ -10191,6 +10271,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                           {(useInspectorRail && inspectorRailSurface === 'add-components') ||
                           (!useInspectorRail &&
                             inspectorRailSurface !== 'page-theme' &&
+                            inspectorRailSurface !== 'page-settings' &&
                             inspectorTab === 'add') ? (
                             <LandingPageAddComponentsPanel
                               key={addPanelNonce}
@@ -10199,6 +10280,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                               initialSubView={addPanelInitial.subView}
                               navCommand={addNavCommand}
                               onViewChange={handleAddPanelViewChange}
+                              onOpenContactSettings={openContactSettings}
                               insertTarget={insertTarget}
                               onChangeInsertTarget={setInsertTarget}
                               isRowLayoutDisabled={runtimeRowLayoutDisabled}
@@ -10577,6 +10659,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
                           {rowSelection &&
                           inspectorRailSurface !== 'page-theme' &&
+                          inspectorRailSurface !== 'page-settings' &&
                           inspectorRailSurface !== 'add-components' &&
                           (useInspectorRail || inspectorTab !== 'add')
                             ? (() => {
@@ -10670,9 +10753,283 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                             />
                           ) : null}
 
+                          {inspectorRailSurface === 'page-settings' ? (
+                            <div className="space-y-3" data-lp-page-settings="1">
+                              <div className="flex flex-wrap gap-1.5 border-b border-white/10 pb-2.5">
+                                {(
+                                  [
+                                    { id: 'contact' as const, label: 'Liên hệ nổi', badge: true },
+                                    { id: 'chatbot' as const, label: 'Chatbot' },
+                                    { id: 'seo' as const, label: 'SEO' },
+                                    { id: 'tracking' as const, label: 'Tracking' },
+                                    { id: 'versions' as const, label: 'Phiên bản' },
+                                  ] as const
+                                ).map((sub) => {
+                                  const active = pageSettingsSubTab === sub.id;
+                                  return (
+                                    <button
+                                      key={sub.id}
+                                      type="button"
+                                      data-lp-page-subtab={sub.id}
+                                      onClick={() => setPageSettingsSubTab(sub.id)}
+                                      className={
+                                        'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ' +
+                                        (active
+                                          ? 'border-emerald-400 bg-emerald-500 text-slate-950'
+                                          : 'border-white/10 bg-[#0d4838] text-white/80 hover:border-white/25 hover:text-white')
+                                      }
+                                    >
+                                      <span>{sub.label}</span>
+                                      {'badge' in sub && sub.badge && !active ? (
+                                        <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
+                                      ) : null}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              {pageSettingsSubTab === 'contact' ? (
+                                <LandingPageContactInspector
+                                  spec={spec}
+                                  pageName={page?.name}
+                                  onChange={(next) =>
+                                    pushHistory(markLandingPageUserEdits(next, ['contactWidget']))
+                                  }
+                                />
+                              ) : null}
+
+                              {pageSettingsSubTab === 'chatbot' ? (
+                                <div className="space-y-2" data-lp="page-chatbot">
+                                  <LandingPageChatbotInspector
+                                    spec={spec}
+                                    pageId={pageId}
+                                    slug={page.slug}
+                                    onChange={(next) =>
+                                      pushHistory(markLandingPageUserEdits(next, ['chatbot']))
+                                    }
+                                  />
+                                </div>
+                              ) : null}
+
+                              {pageSettingsSubTab === 'seo' ? (
+                                <div className="space-y-2" data-lp-inspector-seo data-lp="page-seo">
+                                  <LandingPageInlineAiField
+                                    pageId={pageId}
+                                    label="Tiêu đề SEO"
+                                    fieldKind="seo.title"
+                                    blockType="SEO"
+                                    requestKey={`${pageId}.seo.title`}
+                                    value={spec.seo.title}
+                                    onChange={(v) =>
+                                      pushHistory(
+                                        markLandingPageUserEdits(
+                                          { ...spec, seo: { ...spec.seo, title: v } },
+                                          ['seo.title'],
+                                        ),
+                                      )
+                                    }
+                                    onApplyAi={(v) => applyAiToSeo('title', v)}
+                                  />
+                                  <LandingPageInlineAiField
+                                    pageId={pageId}
+                                    label="Mô tả meta"
+                                    fieldKind="seo.metaDescription"
+                                    blockType="SEO"
+                                    requestKey={`${pageId}.seo.metaDescription`}
+                                    value={spec.seo.metaDescription}
+                                    multiline
+                                    rows={2}
+                                    onChange={(v) =>
+                                      pushHistory(
+                                        markLandingPageUserEdits(
+                                          {
+                                            ...spec,
+                                            seo: { ...spec.seo, metaDescription: v },
+                                          },
+                                          ['seo.metaDescription'],
+                                        ),
+                                      )
+                                    }
+                                    onApplyAi={(v) => applyAiToSeo('metaDescription', v)}
+                                  />
+                                  <Label className="text-xs">URL chuẩn (canonical)</Label>
+                                  <Input
+                                    value={spec.seo.canonical || ''}
+                                    onChange={(e) =>
+                                      pushHistory({
+                                        ...spec,
+                                        seo: { ...spec.seo, canonical: e.target.value || null },
+                                      })
+                                    }
+                                  />
+                                  <label className="flex items-center gap-2 text-xs">
+                                    <input
+                                      type="checkbox"
+                                      checked={spec.seo.robotsIndex}
+                                      onChange={(e) =>
+                                        pushHistory({
+                                          ...spec,
+                                          seo: { ...spec.seo, robotsIndex: e.target.checked },
+                                        })
+                                      }
+                                    />
+                                    Cho phép index (robots)
+                                  </label>
+                                </div>
+                              ) : null}
+
+                              {pageSettingsSubTab === 'tracking' ? (
+                                <div
+                                  className="space-y-2"
+                                  data-lp-inspector-tracking
+                                  data-lp="page-tracking"
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-semibold text-white">
+                                      Mã đo lường (Tracking)
+                                    </span>
+                                    <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] text-emerald-200">
+                                      {trackingSavedMsg || '✓ Tự lưu khi rời ô'}
+                                    </span>
+                                  </div>
+                                  <Label className="text-xs">GA4 Measurement ID</Label>
+                                  <Input
+                                    value={page.trackingConfig?.ga4MeasurementId || ''}
+                                    onChange={(e) =>
+                                      setPage({
+                                        ...page,
+                                        trackingConfig: {
+                                          ...(page.trackingConfig || {}),
+                                          ga4MeasurementId: e.target.value,
+                                        },
+                                      })
+                                    }
+                                    onBlur={() => {
+                                      setTrackingSavedMsg('Đang lưu...');
+                                      void apiClient(`/landing-pages/${pageId}`, {
+                                        method: 'PATCH',
+                                        body: JSON.stringify({
+                                          trackingConfig: {
+                                            ...(page.trackingConfig || {}),
+                                            metaCapiReady: true,
+                                            tiktokPixelReady: true,
+                                          },
+                                        }),
+                                      })
+                                        .then(() => setTrackingSavedMsg('✓ Đã lưu GA4'))
+                                        .catch(() => setTrackingSavedMsg('Lỗi lưu — thử lại'));
+                                    }}
+                                  />
+                                  <Label className="text-xs">Google Ads ID</Label>
+                                  <Input
+                                    value={page.trackingConfig?.googleAdsId || ''}
+                                    onChange={(e) =>
+                                      setPage({
+                                        ...page,
+                                        trackingConfig: {
+                                          ...(page.trackingConfig || {}),
+                                          googleAdsId: e.target.value,
+                                        },
+                                      })
+                                    }
+                                    onBlur={() => {
+                                      setTrackingSavedMsg('Đang lưu...');
+                                      void apiClient(`/landing-pages/${pageId}`, {
+                                        method: 'PATCH',
+                                        body: JSON.stringify({
+                                          trackingConfig: page.trackingConfig || {},
+                                        }),
+                                      })
+                                        .then(() => setTrackingSavedMsg('✓ Đã lưu Ads ID'))
+                                        .catch(() => setTrackingSavedMsg('Lỗi lưu — thử lại'));
+                                    }}
+                                  />
+                                  <Label className="text-xs">Meta Pixel ID</Label>
+                                  <Input
+                                    value={page.trackingConfig?.metaPixelId || ''}
+                                    onChange={(e) =>
+                                      setPage({
+                                        ...page,
+                                        trackingConfig: {
+                                          ...(page.trackingConfig || {}),
+                                          metaPixelId: e.target.value,
+                                        },
+                                      })
+                                    }
+                                    onBlur={() => {
+                                      setTrackingSavedMsg('Đang lưu...');
+                                      void apiClient(`/landing-pages/${pageId}`, {
+                                        method: 'PATCH',
+                                        body: JSON.stringify({
+                                          trackingConfig: {
+                                            ...(page.trackingConfig || {}),
+                                            metaCapiReady: true,
+                                            tiktokPixelReady: true,
+                                          },
+                                        }),
+                                      })
+                                        .then(() => setTrackingSavedMsg('✓ Đã lưu Pixel'))
+                                        .catch(() => setTrackingSavedMsg('Lỗi lưu — thử lại'));
+                                    }}
+                                  />
+                                  <p className="text-[11px] text-white/60">
+                                    Meta CAPI / TikTok Pixel: sẵn sàng đo sự kiện chuyển đổi.
+                                  </p>
+                                </div>
+                              ) : null}
+
+                              {pageSettingsSubTab === 'versions' ? (
+                                <div
+                                  className="space-y-2"
+                                  data-lp-inspector-versions
+                                  data-lp="page-versions"
+                                >
+                                  <LandingPageVersionHistoryPanel
+                                    pageId={pageId}
+                                    pageStatus={page.status}
+                                    onRestored={(next) => {
+                                      const restored = sanitizeLandingPagePersistSpec(
+                                        next.draftSpec,
+                                      );
+                                      historyRef.current.push(cloneSpec(specRef.current));
+                                      if (historyRef.current.length > 50)
+                                        historyRef.current.shift();
+                                      futureRef.current = [];
+                                      inlineHistStarted.current = false;
+                                      gestureHistStarted.current = false;
+                                      const cleaned = sanitizeLandingPageDraftSpec(restored);
+                                      specRef.current = cleaned;
+                                      setSpec(cleaned);
+                                      setHistoryNav({
+                                        undo: historyRef.current.length > 0,
+                                        redo: futureRef.current.length > 0,
+                                      });
+                                      revisionRef.current = readClientRevision(restored);
+                                      ackedRevisionRef.current = readClientRevision(restored);
+                                      pendingAutosaveRef.current = null;
+                                      dirtyRef.current = false;
+                                      clearLocalLandingDraft(pageId);
+                                      setPendingLocalDraft(null);
+                                      saveConflictRef.current = false;
+                                      setSaveConflict(false);
+                                      setPage({
+                                        ...page,
+                                        draftSpec: restored,
+                                        name: next.name || page.name,
+                                        status: next.status || page.status,
+                                      });
+                                    }}
+                                  />
+                                  <LandingPageDraftPreviewPanel pageId={pageId} />
+                                </div>
+                              ) : null}
+                            </div>
+                          ) : null}
+
                           {htmlInspectorActive &&
                           htmlNode &&
                           inspectorRailSurface !== 'page-theme' &&
+                          inspectorRailSurface !== 'page-settings' &&
                           inspectorRailSurface !== 'add-components' ? (
                             <LandingPageHtmlInspector
                               node={htmlNode}
@@ -10709,8 +11066,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                           !htmlInspectorActive &&
                           selected &&
                           inspectorRailSurface !== 'page-theme' &&
+                          inspectorRailSurface !== 'page-settings' &&
                           inspectorRailSurface !== 'add-components' &&
-                          (inspectorTab === 'design' || inspectorTab === 'content')
+                          inspectorTab === 'design'
                             ? motionPanel()
                             : null}
 
@@ -10720,6 +11078,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                           selected &&
                           (!useInspectorRail ||
                             (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'page-settings' &&
                               inspectorRailSurface !== 'add-components')) &&
                           (useInspectorRail || inspectorTab !== 'add') ? (
                             <LandingPageButtonInspector
@@ -10822,6 +11181,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                           selected &&
                           (!useInspectorRail ||
                             (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'page-settings' &&
                               inspectorRailSurface !== 'add-components')) &&
                           (useInspectorRail || inspectorTab !== 'add') ? (
                             <LandingPageIconInspector
@@ -10848,6 +11208,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                           !isIconInspector &&
                           (!useInspectorRail ||
                             (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'page-settings' &&
                               inspectorRailSurface !== 'add-components')) &&
                           inspectorTab === 'content' ? (
                             <div
@@ -11057,28 +11418,19 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                                 />
                                                 {ctx.kind === 'text' ? (
                                                   <>
-                                                    <LandingPageInspectorTypographyPanel
-                                                      textStyle={textStyle}
-                                                      textField={field}
-                                                      canvasBlockId={selected.id}
-                                                      onPatchTextStyle={(patch) =>
-                                                        canvasActionRef.current.patchInlineTextStyle(
-                                                          selected.id,
-                                                          field,
-                                                          patch,
-                                                        )
-                                                      }
-                                                    />
-                                                    <LandingPageInspectorTextBoxSizePanel
-                                                      textStyle={textStyle}
-                                                      onPatchTextStyle={(patch) =>
-                                                        canvasActionRef.current.patchInlineTextStyle(
-                                                          selected.id,
-                                                          field,
-                                                          patch,
-                                                        )
-                                                      }
-                                                    />
+                                                    <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-2 text-xs">
+                                                      <span className="text-emerald-100/85">
+                                                        Font chữ, Cỡ chữ, Màu &amp; Hiệu ứng
+                                                      </span>
+                                                      <button
+                                                        type="button"
+                                                        data-lp-goto-design-shortcut="1"
+                                                        onClick={() => setInspectorTab('design')}
+                                                        className="shrink-0 rounded border border-emerald-400/50 bg-emerald-500/20 px-2 py-1 text-[11px] font-semibold text-emerald-100 hover:bg-emerald-500/35"
+                                                      >
+                                                        Sang tab Kiểu dáng →
+                                                      </button>
+                                                    </div>
                                                     <LandingPageTextQuickPanel
                                                       embedded
                                                       open
@@ -11644,6 +11996,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                           !isIconInspector &&
                           (!useInspectorRail ||
                             (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'page-settings' &&
                               inspectorRailSurface !== 'add-components')) &&
                           inspectorTab === 'design' ? (
                             <LandingPageInspectorDesignTab
@@ -11783,6 +12136,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                           !isIconInspector &&
                           (!useInspectorRail ||
                             (inspectorRailSurface !== 'page-theme' &&
+                              inspectorRailSurface !== 'page-settings' &&
                               inspectorRailSurface !== 'add-components')) &&
                           inspectorTab === 'advanced' ? (
                             <div
@@ -11921,12 +12275,16 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                               </InspectorAccordion>
 
                               <InspectorAccordion
-                                title="Vị trí nâng cao"
+                                title="Vị trí nâng cao (Kỹ thuật)"
                                 data-lp="advanced-position"
                                 defaultOpen={false}
                               >
                                 {selected ? (
                                   <div className="space-y-2" data-lp-advanced-free-layout>
+                                    <p className="rounded border border-amber-400/30 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-100/90">
+                                      Lưu ý: Chế độ tọa độ tự do X/Y chỉ dành cho người rành bố cục
+                                      — chỉnh sai có thể lệch trên Mobile.
+                                    </p>
                                     <p className="text-[10px] opacity-50">
                                       Viewport:{' '}
                                       <strong className="text-white/75">{viewport}</strong> — toạ
@@ -12065,220 +12423,6 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                               </InspectorAccordion>
 
                               <InspectorAccordion
-                                title="SEO"
-                                data-lp="advanced-seo"
-                                defaultOpen={false}
-                              >
-                                <div className="space-y-2" data-lp-inspector-seo>
-                                  <LandingPageInlineAiField
-                                    pageId={pageId}
-                                    label="Tiêu đề SEO"
-                                    fieldKind="seo.title"
-                                    blockType="SEO"
-                                    requestKey={`${pageId}.seo.title`}
-                                    value={spec.seo.title}
-                                    onChange={(v) =>
-                                      pushHistory(
-                                        markLandingPageUserEdits(
-                                          { ...spec, seo: { ...spec.seo, title: v } },
-                                          ['seo.title'],
-                                        ),
-                                      )
-                                    }
-                                    onApplyAi={(v) => applyAiToSeo('title', v)}
-                                  />
-                                  <LandingPageInlineAiField
-                                    pageId={pageId}
-                                    label="Mô tả meta"
-                                    fieldKind="seo.metaDescription"
-                                    blockType="SEO"
-                                    requestKey={`${pageId}.seo.metaDescription`}
-                                    value={spec.seo.metaDescription}
-                                    multiline
-                                    rows={2}
-                                    onChange={(v) =>
-                                      pushHistory(
-                                        markLandingPageUserEdits(
-                                          { ...spec, seo: { ...spec.seo, metaDescription: v } },
-                                          ['seo.metaDescription'],
-                                        ),
-                                      )
-                                    }
-                                    onApplyAi={(v) => applyAiToSeo('metaDescription', v)}
-                                  />
-                                  <Label className="text-xs">URL chuẩn (canonical)</Label>
-                                  <Input
-                                    value={spec.seo.canonical || ''}
-                                    onChange={(e) =>
-                                      pushHistory({
-                                        ...spec,
-                                        seo: { ...spec.seo, canonical: e.target.value || null },
-                                      })
-                                    }
-                                  />
-                                  <label className="flex items-center gap-2 text-xs">
-                                    <input
-                                      type="checkbox"
-                                      checked={spec.seo.robotsIndex}
-                                      onChange={(e) =>
-                                        pushHistory({
-                                          ...spec,
-                                          seo: { ...spec.seo, robotsIndex: e.target.checked },
-                                        })
-                                      }
-                                    />
-                                    Cho phép index (robots)
-                                  </label>
-                                </div>
-                              </InspectorAccordion>
-
-                              <InspectorAccordion
-                                title="Tracking"
-                                data-lp="advanced-tracking"
-                                defaultOpen={false}
-                              >
-                                <div className="space-y-2" data-lp-inspector-tracking>
-                                  <Label className="text-xs">GA4 Measurement ID</Label>
-                                  <Input
-                                    value={page.trackingConfig?.ga4MeasurementId || ''}
-                                    onChange={(e) =>
-                                      setPage({
-                                        ...page,
-                                        trackingConfig: {
-                                          ...(page.trackingConfig || {}),
-                                          ga4MeasurementId: e.target.value,
-                                        },
-                                      })
-                                    }
-                                    onBlur={() => {
-                                      void apiClient(`/landing-pages/${pageId}`, {
-                                        method: 'PATCH',
-                                        body: JSON.stringify({
-                                          trackingConfig: {
-                                            ...(page.trackingConfig || {}),
-                                            metaCapiReady: true,
-                                            tiktokPixelReady: true,
-                                          },
-                                        }),
-                                      });
-                                    }}
-                                  />
-                                  <Label className="text-xs">Google Ads ID</Label>
-                                  <Input
-                                    value={page.trackingConfig?.googleAdsId || ''}
-                                    onChange={(e) =>
-                                      setPage({
-                                        ...page,
-                                        trackingConfig: {
-                                          ...(page.trackingConfig || {}),
-                                          googleAdsId: e.target.value,
-                                        },
-                                      })
-                                    }
-                                    onBlur={() => {
-                                      void apiClient(`/landing-pages/${pageId}`, {
-                                        method: 'PATCH',
-                                        body: JSON.stringify({
-                                          trackingConfig: page.trackingConfig || {},
-                                        }),
-                                      });
-                                    }}
-                                  />
-                                  <Label className="text-xs">Meta Pixel ID</Label>
-                                  <Input
-                                    value={page.trackingConfig?.metaPixelId || ''}
-                                    onChange={(e) =>
-                                      setPage({
-                                        ...page,
-                                        trackingConfig: {
-                                          ...(page.trackingConfig || {}),
-                                          metaPixelId: e.target.value,
-                                        },
-                                      })
-                                    }
-                                    onBlur={() => {
-                                      void apiClient(`/landing-pages/${pageId}`, {
-                                        method: 'PATCH',
-                                        body: JSON.stringify({
-                                          trackingConfig: {
-                                            ...(page.trackingConfig || {}),
-                                            metaCapiReady: true,
-                                            tiktokPixelReady: true,
-                                          },
-                                        }),
-                                      });
-                                    }}
-                                  />
-                                  <p className="text-[10px] opacity-50">
-                                    Meta CAPI / TikTok Pixel: architecture-ready flags
-                                  </p>
-                                </div>
-                              </InspectorAccordion>
-
-                              <InspectorAccordion
-                                title="Chatbot"
-                                data-lp="advanced-chatbot"
-                                defaultOpen={false}
-                              >
-                                <LandingPageChatbotInspector
-                                  spec={spec}
-                                  pageId={pageId}
-                                  slug={page.slug}
-                                  onChange={(next) =>
-                                    pushHistory(markLandingPageUserEdits(next, ['chatbot']))
-                                  }
-                                />
-                              </InspectorAccordion>
-                              <InspectorAccordion
-                                title="Phiên bản / Xem trước"
-                                data-lp="advanced-versions"
-                                defaultOpen={false}
-                              >
-                                <div className="space-y-2" data-lp-inspector-versions>
-                                  <LandingPageVersionHistoryPanel
-                                    pageId={pageId}
-                                    pageStatus={page.status}
-                                    onRestored={(next) => {
-                                      const restored = sanitizeLandingPagePersistSpec(
-                                        next.draftSpec,
-                                      );
-                                      // Snapshot pre-restore into undo; do not rely on pushHistory's
-                                      // local +=1 — seed from server-bumped clientRevision so this
-                                      // tab stays ahead of stale other-tab autosaves.
-                                      historyRef.current.push(cloneSpec(specRef.current));
-                                      if (historyRef.current.length > 50)
-                                        historyRef.current.shift();
-                                      futureRef.current = [];
-                                      inlineHistStarted.current = false;
-                                      gestureHistStarted.current = false;
-                                      const cleaned = sanitizeLandingPageDraftSpec(restored);
-                                      specRef.current = cleaned;
-                                      setSpec(cleaned);
-                                      setHistoryNav({
-                                        undo: historyRef.current.length > 0,
-                                        redo: futureRef.current.length > 0,
-                                      });
-                                      revisionRef.current = readClientRevision(restored);
-                                      ackedRevisionRef.current = readClientRevision(restored);
-                                      pendingAutosaveRef.current = null;
-                                      dirtyRef.current = false;
-                                      clearLocalLandingDraft(pageId);
-                                      setPendingLocalDraft(null);
-                                      saveConflictRef.current = false;
-                                      setSaveConflict(false);
-                                      setPage({
-                                        ...page,
-                                        draftSpec: restored,
-                                        name: next.name || page.name,
-                                        status: next.status || page.status,
-                                      });
-                                    }}
-                                  />
-                                  <LandingPageDraftPreviewPanel pageId={pageId} />
-                                </div>
-                              </InspectorAccordion>
-
-                              <InspectorAccordion
                                 title="Class / CSS tùy chỉnh"
                                 data-lp="advanced-custom-css"
                                 defaultOpen={false}
@@ -12304,9 +12448,24 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                 )}
                               </InspectorAccordion>
 
-                              <p className="text-[10px] opacity-50">
-                                AI Generate / Page Doctor nằm trên sidebar trái (nút AI) — không ghi
-                                đè khi chưa Apply.
+                              <button
+                                type="button"
+                                data-lp-advanced-goto-page-settings="1"
+                                onClick={() => setInspectorRailSurface('page-settings')}
+                                className="flex w-full items-center justify-between gap-2 rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-2 text-left text-xs text-emerald-100 transition hover:bg-emerald-500/25"
+                              >
+                                <span>
+                                  Tìm <strong>Liên hệ nổi · Chatbot · SEO · Tracking</strong>?
+                                </span>
+                                <span className="shrink-0 font-semibold text-emerald-300">
+                                  Mở Trang →
+                                </span>
+                              </button>
+
+                              <p className="text-[11px] text-white/60">
+                                Nút <strong>✨ Tạo nội dung cho mẫu bằng AI</strong> &amp; Page
+                                Doctor nằm ở thanh công cụ phía trên — không tự ghi đè khi chưa bấm
+                                Áp dụng.
                               </p>
                             </div>
                           ) : null}

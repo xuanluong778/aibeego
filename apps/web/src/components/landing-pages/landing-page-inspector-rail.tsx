@@ -5,12 +5,14 @@ import {
   Paintbrush,
   FileText,
   LayoutTemplate,
+  Settings2,
   SlidersHorizontal,
   Plus,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export type InspectorRailId = 'design' | 'content' | 'page-theme' | 'advanced' | 'add-components';
+export type InspectorRailId =
+  'design' | 'content' | 'page-theme' | 'page-settings' | 'advanced' | 'add-components';
 
 export type InspectorAddRootMode = 'add' | 'layers';
 export type InspectorAddSubView =
@@ -32,6 +34,9 @@ export type InspectorNavEntry =
       kind: 'page-theme';
     }
   | {
+      kind: 'page-settings';
+    }
+  | {
       kind: 'element';
       tab: 'design' | 'content' | 'advanced';
       rowSelection?: InspectorRowSelectionSnapshot | null;
@@ -49,6 +54,9 @@ export function inspectorNavKey(entry: InspectorNavEntry): string {
   }
   if (entry.kind === 'page-theme') {
     return 'page-theme';
+  }
+  if (entry.kind === 'page-settings') {
+    return 'page-settings';
   }
   if (entry.rowSelection) {
     return `element:row:${entry.rowSelection.sectionId}:${entry.rowSelection.rowId}:${entry.rowSelection.colId || ''}`;
@@ -137,7 +145,11 @@ export function resolveInspectorBackTarget(
       nextHistory: [],
     };
   }
-  if (current.kind === 'element' || current.kind === 'page-theme') {
+  if (
+    current.kind === 'element' ||
+    current.kind === 'page-theme' ||
+    current.kind === 'page-settings'
+  ) {
     return {
       target: INSPECTOR_ROOT_NAV_ENTRY,
       nextHistory: [],
@@ -156,7 +168,7 @@ export function canInspectorNavGoBack(
 export const INSPECTOR_PANEL_WIDTH = 320;
 /** Same as the inspector dock — width must not change per element / rail surface. */
 export const INSPECTOR_ADD_COMPONENTS_PANEL_WIDTH = INSPECTOR_PANEL_WIDTH;
-export const INSPECTOR_RAIL_WIDTH = 44;
+export const INSPECTOR_RAIL_WIDTH = 68;
 /** Matches portal shell `right: 0.75rem`. */
 export const INSPECTOR_SHELL_RIGHT_PX = 12;
 /** Matches portal shell `gap-2` between rail and panel. */
@@ -172,12 +184,35 @@ export function inspectorDockReservePx(
   return base + INSPECTOR_SHELL_GAP_PX + panelWidthPx;
 }
 
-const RAIL_ITEMS: { id: InspectorRailId; label: string; Icon: typeof Paintbrush }[] = [
-  { id: 'design', label: 'Thiết kế', Icon: Paintbrush },
-  { id: 'content', label: 'Nội dung', Icon: FileText },
-  { id: 'page-theme', label: 'Thiết kế tổng thể', Icon: LayoutTemplate },
-  { id: 'advanced', label: 'Nâng cao', Icon: SlidersHorizontal },
-  { id: 'add-components', label: '+ Thành phần', Icon: Plus },
+const RAIL_ITEMS: {
+  id: InspectorRailId;
+  label: string;
+  title: string;
+  Icon: typeof Paintbrush;
+  isNew?: boolean;
+}[] = [
+  { id: 'add-components', label: 'Thêm', title: '+ Thành phần & Section', Icon: Plus },
+  { id: 'content', label: 'Nội dung', title: 'Nội dung phần tử đang chọn', Icon: FileText },
+  { id: 'design', label: 'Kiểu dáng', title: 'Kiểu dáng phần tử đang chọn', Icon: Paintbrush },
+  {
+    id: 'page-theme',
+    label: 'Giao diện',
+    title: 'Thiết kế tổng thể toàn trang',
+    Icon: LayoutTemplate,
+  },
+  {
+    id: 'page-settings',
+    label: 'Trang',
+    title: 'Cài đặt Trang: Liên hệ nổi, Chatbot, SEO, Tracking, Phiên bản',
+    Icon: Settings2,
+    isNew: true,
+  },
+  {
+    id: 'advanced',
+    label: 'Kỹ thuật',
+    title: 'Kỹ thuật: Hiển thị, Responsive, Vị trí, CSS',
+    Icon: SlidersHorizontal,
+  },
 ];
 
 type RailProps = {
@@ -188,29 +223,45 @@ type RailProps = {
 export function LandingPageInspectorRail({ active, onSelect }: RailProps) {
   return (
     <nav
-      className="flex shrink-0 flex-col items-center gap-2 py-2"
+      className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 py-2"
       data-lp-inspector-rail="1"
       aria-label="Inspector"
     >
-      {RAIL_ITEMS.map(({ id, label, Icon }) => {
+      {RAIL_ITEMS.map(({ id, label, title, Icon, isNew }) => {
         const isActive = active === id;
         return (
           <button
             key={id}
             type="button"
             data-lp-inspector-rail-btn={id}
-            title={label}
-            aria-label={label}
+            title={title}
+            aria-label={title}
             aria-current={isActive ? 'true' : undefined}
             className={
-              'flex h-10 w-10 items-center justify-center rounded-full border transition ' +
+              'relative flex w-full flex-col items-center justify-center gap-1 rounded-xl border px-1 py-1.5 text-center transition ' +
               (isActive
-                ? 'border-white/35 bg-white/20 text-white shadow-sm ring-2 ring-white/25'
-                : 'border-white/15 bg-[#0A3D30]/90 text-white/70 hover:border-white/25 hover:bg-white/10 hover:text-white')
+                ? 'border-emerald-300/60 bg-emerald-500/20 text-white shadow-sm ring-1 ring-emerald-400/50'
+                : 'border-white/15 bg-[#0A3D30]/90 text-white/75 hover:border-white/30 hover:bg-white/10 hover:text-white')
             }
             onClick={() => onSelect(id)}
           >
-            <Icon className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden />
+            <span
+              className={
+                'flex h-7 w-7 items-center justify-center rounded-full transition ' +
+                (isActive ? 'bg-emerald-400 text-slate-950' : 'bg-white/10 text-current')
+              }
+            >
+              <Icon className="h-4 w-4" strokeWidth={2} aria-hidden />
+            </span>
+            <span className="max-w-full truncate text-[11px] font-medium leading-tight">
+              {label}
+            </span>
+            {isNew ? (
+              <span
+                aria-hidden
+                className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-orange-400"
+              />
+            ) : null}
           </button>
         );
       })}

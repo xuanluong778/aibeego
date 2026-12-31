@@ -29,14 +29,20 @@ export function LandingPagePublishDialog({
   open,
   pageId,
   publishing,
+  chatbotEnabledWithoutBot,
   onOpenChange,
   onPublish,
+  onOpenChatbotSettings,
+  onDisableChatbotAndPublish,
 }: {
   open: boolean;
   pageId: string;
   publishing: boolean;
+  chatbotEnabledWithoutBot?: boolean;
   onOpenChange: (value: boolean) => void;
   onPublish: (selection: LandingPagePublishSelection) => Promise<void>;
+  onOpenChatbotSettings?: () => void;
+  onDisableChatbotAndPublish?: (selection: LandingPagePublishSelection) => Promise<void>;
 }) {
   const [options, setOptions] = useState<Options | null>(null);
   const [target, setTarget] = useState<'path' | 'subdomain'>('path');
@@ -45,6 +51,7 @@ export function LandingPagePublishDialog({
   const [checking, setChecking] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
   const [checkError, setCheckError] = useState('');
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const busy = publishing || submitting;
@@ -58,6 +65,7 @@ export function LandingPagePublishDialog({
     const abort = new AbortController();
     setOptions(null);
     setError('');
+    setErrorCode('');
     setAvailability(null);
     setCheckError('');
     apiClient<Options>(`/landing-pages/${encodeURIComponent(pageId)}/publication-options`, {
@@ -127,6 +135,7 @@ export function LandingPagePublishDialog({
     if (!canPublish) return;
     setSubmitting(true);
     setError('');
+    setErrorCode('');
     try {
       await onPublish(
         target === 'subdomain'
@@ -135,6 +144,9 @@ export function LandingPagePublishDialog({
       );
       onOpenChange(false);
     } catch (e) {
+      setErrorCode(
+        typeof (e as { code?: unknown })?.code === 'string' ? (e as { code: string }).code : '',
+      );
       setError(
         e instanceof Error
           ? e.message
@@ -145,6 +157,34 @@ export function LandingPagePublishDialog({
         (e as { code?: string })?.code === 'SUBDOMAIN_RESERVED'
       )
         setAvailability(null);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+  const currentSelection: LandingPagePublishSelection =
+    target === 'subdomain'
+      ? { publicationTarget: 'subdomain', subdomainSlug: normalized }
+      : { publicationTarget: 'path' };
+  const isChatbotError =
+    Boolean(error && (/^Chatbot:/i.test(error.trim()) || errorCode.startsWith('CHATBOT_'))) ||
+    Boolean(chatbotEnabledWithoutBot);
+  async function handleDisableChatbotAndPublish() {
+    if (!onDisableChatbotAndPublish || !canPublish) return;
+    setSubmitting(true);
+    setError('');
+    setErrorCode('');
+    try {
+      await onDisableChatbotAndPublish(currentSelection);
+      onOpenChange(false);
+    } catch (e) {
+      setErrorCode(
+        typeof (e as { code?: unknown })?.code === 'string' ? (e as { code: string }).code : '',
+      );
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'Không xuất bản được. Bản đang công khai vẫn được giữ nguyên.',
+      );
     } finally {
       setSubmitting(false);
     }
@@ -182,12 +222,42 @@ export function LandingPagePublishDialog({
             Chọn địa chỉ để khách truy cập trang của bạn.
           </DialogDescription>
         </DialogHeader>
-        {error ? (
+        {error || chatbotEnabledWithoutBot ? (
           <div
             role="alert"
-            className="rounded-lg border border-red-400/50 bg-red-950/30 p-3 text-sm text-red-100"
+            data-lp-publish-chatbot-warning={isChatbotError ? '1' : undefined}
+            className="space-y-2.5 rounded-lg border border-red-400/50 bg-red-950/30 p-3 text-sm text-red-100"
           >
-            {error}
+            <p>
+              {error ||
+                'Bạn đang bật Chatbot trên trang nhưng chưa chọn Bot CSKH hợp lệ. Chọn Bot CSKH có sẵn hoặc tắt Chatbot trước khi xuất bản.'}
+            </p>
+            {isChatbotError && (onOpenChatbotSettings || onDisableChatbotAndPublish) ? (
+              <div className="flex flex-wrap gap-2">
+                {onOpenChatbotSettings ? (
+                  <button
+                    type="button"
+                    data-lp-publish-open-chatbot="1"
+                    disabled={busy}
+                    onClick={onOpenChatbotSettings}
+                    className="rounded-md bg-emerald-400 px-3 py-1.5 text-xs font-semibold text-emerald-950 transition hover:bg-emerald-300"
+                  >
+                    Chọn Bot Chatbot
+                  </button>
+                ) : null}
+                {onDisableChatbotAndPublish ? (
+                  <button
+                    type="button"
+                    data-lp-publish-disable-chatbot="1"
+                    disabled={!canPublish}
+                    onClick={() => void handleDisableChatbotAndPublish()}
+                    className="rounded-md border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/20 disabled:opacity-50"
+                  >
+                    Tắt chatbot & Xuất bản ngay
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
         {!options ? (

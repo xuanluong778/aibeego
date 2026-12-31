@@ -89,11 +89,6 @@ export function Topbar({ onMenuClick, menuOpen, menuButtonRef }: TopbarProps) {
           <MessagesHeaderIcon tone="dark" />
           <WorkNotificationsHeaderIcon tone="dark" />
         </div>
-        {(isSuperAdmin || user?.organization) && (
-          <span className="hidden max-w-[180px] truncate text-xs text-white/70 md:inline">
-            {isSuperAdmin ? 'Platform Super Admin' : user?.organization?.name}
-          </span>
-        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button

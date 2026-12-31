@@ -182,19 +182,83 @@ function token(s: string): string {
   return (n >>> 0).toString(36);
 }
 
-/** Add missing native rows only. Existing editable rows and all native values remain authoritative. */
-export function ensureSectionRowColumnHierarchy(
-  block: LandingPageBlock,
-  nativeOverride?: LpNativeSlot[],
-): LpRowConfig[] {
-  const rows = readSectionLpRows(block);
-  const owned = new Set(rows.flatMap((r) => r.columns.flatMap((c) => c.nativeSlots || [])));
-  const slots = (nativeOverride || getLandingPageNativeSlots(block)).filter(
-    (s) => !owned.has(s.key),
+const LEGACY_SYSTEM_ROW_LABELS =
+  /^(Row(\s+\d+)?|Tiêu đề|Nội dung|Điều hướng|Hàng(\s+\d+)?|Phần tử bổ sung)$/i;
+
+function isPristinePreserveHierarchy(block: LandingPageBlock, rows: LpRowConfig[]): boolean {
+  if (!rows.length) return false;
+  for (const row of rows) {
+    if (row.nativeFlow !== 'preserve') return false;
+    if (
+      row.parentColId ||
+      row.nativeAnchor ||
+      row.locked ||
+      row.hidden ||
+      row.hiddenDesktop ||
+      row.responsive ||
+      row.padding ||
+      row.bgType ||
+      row.bgValue ||
+      row.align ||
+      row.gapX !== undefined ||
+      row.gapY !== undefined ||
+      row.maxWidth !== undefined ||
+      row.colStyle ||
+      row.widthMode ||
+      row.cssClass ||
+      row.cssId
+    ) {
+      return false;
+    }
+    if (row.label && !LEGACY_SYSTEM_ROW_LABELS.test(row.label.trim())) return false;
+    for (const col of row.columns) {
+      if (col.label && !/^(Column|Cột)(\s+\d+)?$/i.test(col.label.trim())) return false;
+      if (
+        col.flowOrder?.length ||
+        col.locked ||
+        col.hidden ||
+        col.hiddenDesktop ||
+        col.hiddenTablet ||
+        col.hiddenMobile ||
+        col.padding ||
+        col.paddingTablet ||
+        col.paddingMobile ||
+        col.bgType ||
+        col.bgValue ||
+        col.borderRadius !== undefined ||
+        col.align ||
+        col.alignTablet ||
+        col.alignMobile ||
+        col.vAlign ||
+        col.orderDesktop !== undefined ||
+        col.orderTablet !== undefined ||
+        col.orderMobile !== undefined ||
+        col.cssClass ||
+        col.cssId ||
+        col.spanTablet !== undefined ||
+        col.spanMobile !== undefined
+      ) {
+        return false;
+      }
+    }
+  }
+  const ownedKeys = rows.flatMap((r) => r.columns.flatMap((c) => c.nativeSlots || []));
+  const currentKeys = getLandingPageNativeSlots(block).map((s) => s.key);
+  return (
+    ownedKeys.length === currentKeys.length &&
+    ownedKeys.every((k, i) => currentKeys.includes(k) && ownedKeys.indexOf(k) === i)
   );
-  if (!slots.length && rows.length) return rows;
-  const seed = token(block.id),
-    used = new Set(rows.map((r) => r.id));
+}
+
+/** Build pure canonical Row/Column groups for a block's unowned or pristine native slots. */
+function buildCanonicalRowsForSlots(
+  block: LandingPageBlock,
+  slots: LpNativeSlot[],
+  seed: string,
+  initialRows: LpRowConfig[] = [],
+): LpRowConfig[] {
+  const rows = [...initialRows];
+  const used = new Set(rows.map((r) => r.id));
   const append = (label: string, columns: string[][], spans?: number[]) => {
     let key = `native_${seed}_${rows.length}`;
     while (used.has(key)) key += 'x';
@@ -220,22 +284,25 @@ export function ensureSectionRowColumnHierarchy(
   const b = block as unknown as Record<string, unknown>,
     variant = String(b.variant || '');
   if (!slots.length) {
-    append('Row 1', [[]], [12]);
+    append('Row', [[]], [12]);
     return rows;
   }
   if (lists.length) {
     if (main.length) append('Row', [main], [12]);
-    const columns = /editorial-list|minimal-list|timeline|numbered|comparison|accordion/.test(
-      variant,
-    )
-      ? 1
-      : block.type === 'FAQ'
-        ? Math.min(2, lists.length)
-        : lists.length <= 4
-          ? lists.length
-          : lists.length % 3 === 0 && lists.length % 4 !== 0
-            ? 3
-            : 4;
+    const columns =
+      /editorial-list|minimal-list|timeline|alternating|comparison|accordion|quote-centered/.test(
+        variant,
+      )
+        ? 1
+        : block.type === 'FAQ'
+          ? Math.min(2, lists.length)
+          : block.type === 'Testimonials'
+            ? Math.min(3, lists.length)
+            : lists.length <= 4
+              ? lists.length
+              : lists.length % 3 === 0 && lists.length % 4 !== 0
+                ? 3
+                : 4;
     for (let offset = 0; offset < lists.length; offset += columns) {
       const page = lists.slice(offset, offset + columns);
       const colSlots: string[][] = page.map((s) => [s.key]);
@@ -287,15 +354,54 @@ export function ensureSectionRowColumnHierarchy(
   return rows;
 }
 
+/** Add missing native rows and normalize stale unedited preserve rows without altering user edits. */
+export function ensureSectionRowColumnHierarchy(
+  block: LandingPageBlock,
+  nativeOverride?: LpNativeSlot[],
+  options?: { hasPlacedChildren?: boolean },
+): LpRowConfig[] {
+  const rows = readSectionLpRows(block);
+  const seed = token(block.id);
+  if (!nativeOverride && !options?.hasPlacedChildren && isPristinePreserveHierarchy(block, rows)) {
+    const canonical = buildCanonicalRowsForSlots(block, getLandingPageNativeSlots(block), seed);
+    const sameShape =
+      canonical.length === rows.length &&
+      canonical.every(
+        (cr, idx) =>
+          cr.columns.length === rows[idx]!.columns.length &&
+          cr.columns.every(
+            (cc, cIdx) =>
+              cc.spanDesktop === rows[idx]!.columns[cIdx]!.spanDesktop &&
+              JSON.stringify(cc.nativeSlots || []) ===
+                JSON.stringify(rows[idx]!.columns[cIdx]!.nativeSlots || []),
+          ),
+      );
+    if (sameShape) {
+      return rows.some((r) => (r.label || '') !== 'Row')
+        ? rows.map((r) => ({ ...r, label: 'Row' }))
+        : rows;
+    }
+    return canonical;
+  }
+  const owned = new Set(rows.flatMap((r) => r.columns.flatMap((c) => c.nativeSlots || [])));
+  const slots = (nativeOverride || getLandingPageNativeSlots(block)).filter(
+    (s) => !owned.has(s.key),
+  );
+  if (!slots.length && rows.length) return rows;
+  return buildCanonicalRowsForSlots(block, slots, seed, rows);
+}
+
 export function stampCanonicalTemplateLpRows(spec: LandingPageSpec): LandingPageSpec {
   let changed = false;
   const placements = new Map<string, NonNullable<LandingPageBlock['sectionPlacement']>>();
   const blocks = spec.blocks.map((block) => {
     if (block.sectionPlacement) return block;
     const html = spec.meta?.htmlSections?.find((s) => s.blockId === block.id && s.html.trim());
+    const hasPlacedChildren = spec.blocks.some((b) => b.sectionPlacement?.sectionId === block.id);
     const rows = ensureSectionRowColumnHierarchy(
       block,
       html ? [{ key: 'html', kind: 'html', label: html.label || 'Khối HTML' }] : undefined,
+      { hasPlacedChildren },
     );
     for (const child of spec.blocks.filter(
       (b) => b.sectionPlacement?.sectionId === block.id && !b.sectionPlacement.row,

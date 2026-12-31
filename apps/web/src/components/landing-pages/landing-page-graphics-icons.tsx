@@ -148,6 +148,16 @@ export const LP_GRAPHICS_ICON_ASSETS: LandingPageGraphicsIconAsset[] = [
     borderRadius: '14px',
     border: '1px solid #e2e8f0',
   }),
+  icon('gfx-zalo-blue', 'Zalo xanh', 'social', {
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5C6.8 2.5 2.6 6.2 2.6 10.8c0 2.6 1.3 4.9 3.4 6.5-.1 1-.6 2.3-1.2 3.2 1.5-.1 3-.6 4.1-1.3 1 .3 2 .4 3.1.4 5.2 0 9.4-3.7 9.4-8.3S17.2 2.5 12 2.5z"/><text x="12" y="13.8" text-anchor="middle" font-family="system-ui,sans-serif" font-size="7.2" font-weight="800" fill="#0068FF">Zalo</text></svg>`,
+    background: '#0068FF',
+    borderRadius: '999px',
+  }),
+  icon('gfx-messenger-violet', 'Messenger', 'social', {
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5c-5.4 0-9.6 3.9-9.6 9.1 0 2.9 1.3 5.4 3.5 7v3.1l3-1.7c1 .3 2 .4 3.1.4 5.4 0 9.6-3.9 9.6-9.1S17.4 2.5 12 2.5zm1 12.2-2.5-2.6-4.7 2.6 5.2-5.5 2.5 2.6 4.7-2.6-5.2 5.5z"/></svg>`,
+    background: 'linear-gradient(135deg,#00B2FF,#006AFF 50%,#A033FF)',
+    borderRadius: '999px',
+  }),
   icon('gfx-tiktok', 'TikTok', 'social', {
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#69C9D0" d="M16.5 4c.5 1.7 1.8 3 3.5 3.4V10c-1.4-.1-2.7-.6-3.8-1.4v6.2a5.3 5.3 0 1 1-5.3-5.3c.3 0 .6 0 .9.1v2.5a2.8 2.8 0 1 0 2 2.7V4h2.7z"/><path fill="#EE1D52" d="M15.8 4c.5 1.7 1.8 3 3.5 3.4V10c-1.4-.1-2.7-.6-3.8-1.4v6.2a5.3 5.3 0 1 1-5.3-5.3c.3 0 .6 0 .9.1v2.5a2.8 2.8 0 1 0 2 2.7V4h2.7z" opacity=".85" transform="translate(-.6 .4)"/><path fill="#fff" d="M15.2 4.2c.5 1.6 1.7 2.9 3.3 3.3v2.2c-1.3-.1-2.5-.5-3.5-1.3v6.1a5 5 0 1 1-5-5c.3 0 .5 0 .8.1v2.3a2.6 2.6 0 1 0 1.9 2.5V4.2h2.5z"/></svg>`,
     background: '#0f172a',

@@ -1,4 +1,5 @@
 import type { LandingPageChatbotConfig } from './landing-page-chatbot';
+import type { LandingPageContactWidgetConfig } from './landing-page-contact';
 /**
  * Landing Page Auto — Phase 1 shared types (block + JSON config engine).
  * Additive module; independent from Funnel / Facebook App Review surfaces.
@@ -406,6 +407,7 @@ export type LandingPageBlock =
 
 export type LandingPageSpec = {
   chatbot?: LandingPageChatbotConfig;
+  contactWidget?: LandingPageContactWidgetConfig;
   version: 1;
   theme: LandingPageTheme;
   themeTokens: LandingPageThemeTokens;

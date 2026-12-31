@@ -25,7 +25,15 @@ import {
   injectTrackingPixels,
   readUtmFromLocation,
 } from '@/components/landing-pages/lp-tracking';
-import type { LandingPageChatbotPublicConfig, LandingPageCacheScope } from '@marketingspa/shared';
+import type {
+  LandingPageChatbotPublicConfig,
+  LandingPageContactPublicConfig,
+  LandingPageCacheScope,
+} from '@marketingspa/shared';
+import {
+  LandingPageContactWidget,
+  isWideContactPreset,
+} from '@/components/landing-pages/landing-page-contact-widget';
 
 const LandingPageChatbotWidget = dynamic(
   () =>
@@ -59,6 +67,7 @@ export type PublicLandingPayload = {
   };
   trackingConfig?: Record<string, unknown> | null;
   chatbotConfig?: LandingPageChatbotPublicConfig | null;
+  contactConfig?: LandingPageContactPublicConfig | null;
   cacheScope?: LandingPageCacheScope;
   /** Per-Form receipt for the publication this visitor actually opened. */
   formVersions?: Record<string, string>;
@@ -82,6 +91,7 @@ export function PublicLandingPageClient({
   const [formError, setFormError] = useState<string | null>(null);
   const leadInflight = useRef<Promise<void> | null>(null);
   const [viewport, setViewport] = useState<PublicViewport>('desktop');
+  const [chatPopupOpen, setChatPopupOpen] = useState(false);
   const trackedView = useRef(false);
   const utm = useMemo(() => readUtmFromLocation(), []);
   const slug = eventsSlug || data.slug;
@@ -152,9 +162,13 @@ export function PublicLandingPageClient({
         const a = t?.closest?.('a') as HTMLAnchorElement | null;
         if (!a?.href) return;
         const blockEl = t?.closest?.('[data-lp-block-id]') as HTMLElement | null;
+        const contactChannel = a.getAttribute('data-lp-contact-channel') || undefined;
         void track('CTA_CLICK', {
           href: a.href.slice(0, 500),
-          blockId: blockEl?.getAttribute('data-lp-block-id') || undefined,
+          blockId:
+            blockEl?.getAttribute('data-lp-block-id') ||
+            (contactChannel ? `contact-widget:${contactChannel}` : undefined),
+          ...(contactChannel ? { contactChannel } : {}),
         });
       }}
     >
@@ -246,26 +260,91 @@ export function PublicLandingPageClient({
         }}
       />
       {(() => {
+        const contactCfg = data.contactConfig;
+        const contactVisible = Boolean(
+          contactCfg?.enabled &&
+          contactCfg.channels.length > 0 &&
+          ((viewport === 'mobile' && contactCfg.showOnMobile) ||
+            (viewport !== 'mobile' && contactCfg.showOnDesktop)),
+        );
+        const isMobileStickyContactBar = Boolean(contactVisible && viewport === 'mobile');
+        const chatbotActive = Boolean(data.chatbotConfig && data.id);
         const form = data.spec.blocks.find(
           (b) => b.type === 'LeadForm' && b.enabled !== false && !b.hidden,
         );
-        return form?.type === 'LeadForm' &&
+        const showCourseMobileCta =
+          !isMobileStickyContactBar &&
+          form?.type === 'LeadForm' &&
           /tư vấn/i.test(form.submitLabel || '') &&
           !!data.spec.meta?.contentSource &&
-          /khóa học|khoá học|đào tạo/i.test(JSON.stringify(data.spec.seo)) ? (
-          <LandingPageMobileConsultCta formBlockId={form.id} />
-        ) : null;
+          /khóa học|khoá học|đào tạo/i.test(JSON.stringify(data.spec.seo));
+
+        const dockStackedWithChatbot =
+          contactVisible &&
+          chatbotActive &&
+          !isMobileStickyContactBar &&
+          contactCfg!.position !== 'auto-opposite';
+
+        const chatbotAlign = data.chatbotConfig?.position === 'bottom-left' ? 'left' : 'right';
+        const oppositeCorner = chatbotAlign === 'left' ? 'bottom-right' : 'bottom-left';
+
+        return (
+          <>
+            {showCourseMobileCta ? <LandingPageMobileConsultCta formBlockId={form.id} /> : null}
+
+            {contactVisible && !dockStackedWithChatbot ? (
+              <LandingPageContactWidget
+                config={contactCfg}
+                viewport={viewport}
+                corner={
+                  chatbotActive
+                    ? oppositeCorner
+                    : contactCfg!.position === 'auto-opposite'
+                      ? 'bottom-left'
+                      : 'bottom-right'
+                }
+                bottomOffsetPx={
+                  chatbotActive &&
+                  !isMobileStickyContactBar &&
+                  viewport === 'mobile' &&
+                  chatPopupOpen
+                    ? 460
+                    : 16
+                }
+              />
+            ) : null}
+
+            {chatbotActive && data.chatbotConfig && data.id ? (
+              <LandingPageChatbotWidget
+                slug={data.slug}
+                organizationId={data.cacheScope?.organizationId}
+                pageId={data.id}
+                staticConfig={data.chatbotConfig}
+                previewMode={isPreview}
+                previewToken={previewToken}
+                bottomOffsetPx={isMobileStickyContactBar ? 78 : 16}
+                onOpenChange={setChatPopupOpen}
+                attachedContact={
+                  dockStackedWithChatbot
+                    ? {
+                        node: (
+                          <LandingPageContactWidget
+                            config={contactCfg}
+                            viewport={viewport}
+                            embeddedInDock
+                            dockAlign={chatbotAlign}
+                          />
+                        ),
+                        isWide: isWideContactPreset(contactCfg!.presetId),
+                        isMobile: viewport === 'mobile',
+                      }
+                    : null
+                }
+              />
+            ) : null}
+          </>
+        );
       })()}
-      {data.chatbotConfig && data.id ? (
-        <LandingPageChatbotWidget
-          slug={data.slug}
-          organizationId={data.cacheScope?.organizationId}
-          pageId={data.id}
-          staticConfig={data.chatbotConfig}
-          previewMode={isPreview}
-          previewToken={previewToken}
-        />
-      ) : null}
     </main>
   );
 }

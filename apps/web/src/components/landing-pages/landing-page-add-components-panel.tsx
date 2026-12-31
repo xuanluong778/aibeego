@@ -392,6 +392,8 @@ export type LandingPageAddComponentsPanelProps = {
   navCommand?: { nonce: number; rootMode: RootMode; subView: SubView } | null;
   /** Notify parent builder whenever rootMode / subView changes for inspector Back history. */
   onViewChange?: (view: { rootMode: RootMode; subView: SubView }) => void;
+  /** Jump directly to Page Settings -> Floating Contact Widget. */
+  onOpenContactSettings?: () => void;
 };
 
 const EMBEDDED_PRESET_CLASS =
@@ -458,6 +460,7 @@ export function LandingPageAddComponentsPanel({
   initialSubView = 'root',
   navCommand = null,
   onViewChange,
+  onOpenContactSettings,
 }: LandingPageAddComponentsPanelProps) {
   const [rootMode, setRootMode] = useState<RootMode>(initialRootMode);
   const [subView, setSubView] = useState<SubView>(initialSubView);
@@ -1177,6 +1180,28 @@ export function LandingPageAddComponentsPanel({
         className="flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-100 text-zinc-900"
         data-lp-add-components-sub="social"
       >
+        {onOpenContactSettings ? (
+          <div className="shrink-0 border-b border-emerald-200 bg-emerald-50 p-2.5">
+            <button
+              type="button"
+              data-lp-add-open-contact-widget="1"
+              onClick={onOpenContactSettings}
+              className="flex w-full items-center justify-between gap-2 rounded-lg border border-emerald-400/60 bg-white px-2.5 py-2 text-left text-xs shadow-xs transition hover:border-emerald-600 hover:bg-emerald-50/50"
+            >
+              <div className="min-w-0">
+                <div className="font-bold text-emerald-900">
+                  Widget Liên hệ nổi (Zalo · Hotline · FB)
+                </div>
+                <div className="truncate text-[11px] text-emerald-700">
+                  Tự nổi trên Trợ lý AI · 5 mẫu chọn sẵn &amp; bật/tắt 1 chạm
+                </div>
+              </div>
+              <span className="shrink-0 rounded bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white">
+                Cài đặt →
+              </span>
+            </button>
+          </div>
+        ) : null}
         <LandingPageGraphicsLibraryPanel
           className={EMBEDDED_PRESET_CLASS}
           initialCategory="graphics"
@@ -2018,10 +2043,13 @@ export function LandingPageAddComponentsPanel({
                             const rowChildren = directChildren.filter(
                               (b) => b.sectionPlacement?.row?.id === row.id,
                             );
+                            const rawRowLabel = row.label?.trim() || '';
+                            const isSystemRowLabel =
+                              /^(Row(\s+\d+)?|Tiêu đề|Nội dung|Điều hướng|Hàng(\s+\d+)?|Phần tử bổ sung)$/i.test(
+                                rawRowLabel,
+                              );
                             const customRowLabel =
-                              row.label && !/^Row(\s+\d+)?$/i.test(row.label.trim())
-                                ? row.label.trim()
-                                : '';
+                              rawRowLabel && !isSystemRowLabel ? rawRowLabel : '';
                             const rowLabelText = customRowLabel || (depth > 0 ? 'Row con' : 'Row');
                             const rowHideMobile = row.responsive?.mobile?.hidden === true;
                             const rowHideDesktop = row.hiddenDesktop === true;
@@ -2069,7 +2097,7 @@ export function LandingPageAddComponentsPanel({
                                     kind: 'row',
                                     sectionId: section.id,
                                     rowId: row.id,
-                                    value: row.label || `Row ${rIdx + 1}`,
+                                    value: rowLabelText,
                                   }),
                               },
                               { kind: 'divider', id: 'rd1' },
@@ -2245,7 +2273,7 @@ export function LandingPageAddComponentsPanel({
                                             kind: 'row',
                                             sectionId: section.id,
                                             rowId: row.id,
-                                            value: row.label || `Row ${rIdx + 1}`,
+                                            value: rowLabelText,
                                           });
                                         }
                                       }}
@@ -2327,6 +2355,9 @@ export function LandingPageAddComponentsPanel({
                                       const colOpen = isExpanded(`col:${col.id}`, defaultColOpen);
                                       const colLabel = col.label || 'Column';
                                       const isColLocked = Boolean(isRowLocked || col.locked);
+                                      const cardSlotsInCol = (col.nativeSlots || []).filter(
+                                        (s) => s.startsWith('item:') || s.startsWith('plan:'),
+                                      ).length;
                                       const colHideMobile = col.hiddenMobile === true;
                                       const colHideDesktop = col.hiddenDesktop === true;
 
@@ -2625,9 +2656,18 @@ export function LandingPageAddComponentsPanel({
                                               ].map((token) => {
                                                 if (token.startsWith('native:')) {
                                                   const native = nativeBySlot.get(token.slice(7));
-                                                  return native
-                                                    ? renderNativeNode(native, isColLocked)
-                                                    : null;
+                                                  if (!native) return null;
+                                                  if (
+                                                    cardSlotsInCol === 1 &&
+                                                    native.kind === 'card' &&
+                                                    native.children &&
+                                                    native.children.length > 0
+                                                  ) {
+                                                    return native.children.map((child) =>
+                                                      renderNativeNode(child, isColLocked),
+                                                    );
+                                                  }
+                                                  return renderNativeNode(native, isColLocked);
                                                 }
                                                 if (token.startsWith('element:')) {
                                                   const el = colChildren.find(
@@ -2952,6 +2992,29 @@ export function LandingPageAddComponentsPanel({
                       {filteredTools.map(renderComponentCard)}
                     </div>
                   </CardGroup>
+                ) : null}
+
+                {onOpenContactSettings &&
+                (!queryNorm ||
+                  'lien he noi zalo hotline facebook messenger widget'.includes(queryNorm)) ? (
+                  <button
+                    type="button"
+                    data-lp-add-open-contact-widget="1"
+                    onClick={onOpenContactSettings}
+                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-emerald-50 px-3 py-2.5 text-left text-xs shadow-xs transition hover:border-emerald-600 hover:bg-emerald-100/70"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-emerald-950">
+                        Thanh liên hệ nổi (Zalo · Hotline · FB)
+                      </div>
+                      <div className="truncate text-[11px] text-emerald-800">
+                        Xếp trên nút Trợ lý AI · Chọn 5 mẫu &amp; bật/tắt 1 chạm
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                      Mở →
+                    </span>
+                  </button>
                 ) : null}
               </>
             )}

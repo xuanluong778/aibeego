@@ -1,4 +1,5 @@
 import { sanitizeLandingPageChatbotConfig } from './landing-page-chatbot';
+import { sanitizeLandingPageContactConfig } from './landing-page-contact';
 import { remapLpNativeSlots } from './landing-page-template-rows';
 import { isTemplateScheduleIso } from './landing-page-template-controls';
 import { sanitizeLandingPageMotionStyle, remapLandingPageMotion } from './landing-page-motion';
@@ -880,6 +881,10 @@ export function sanitizeLandingPageSpec(
   const chatbot = sanitizeLandingPageChatbotConfig((raw as { chatbot?: unknown }).chatbot, {
     mode,
   });
+  const contactWidget = sanitizeLandingPageContactConfig(
+    (raw as { contactWidget?: unknown }).contactWidget,
+    { mode },
+  );
 
   return {
     version: 1,
@@ -894,6 +899,7 @@ export function sanitizeLandingPageSpec(
     },
     blocks,
     ...(chatbot ? { chatbot } : {}),
+    ...(contactWidget ? { contactWidget } : {}),
     ...(metaIn
       ? {
           meta: {
