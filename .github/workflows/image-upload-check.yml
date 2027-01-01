@@ -53,6 +53,8 @@ jobs:
           PY
       - name: Verify fixture quota and COMMIT failure paths
         run: node scripts/test-lab/run.cjs image-upload-fixture-guards
+      - name: Verify dependency consumer compatibility
+        run: node scripts/test-lab/run.cjs ci-dependency-compatibility
       - name: Preserve assertions and cleanup including FAILED history
         if: always()
         uses: actions/upload-artifact@v4

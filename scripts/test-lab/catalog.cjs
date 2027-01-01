@@ -1,5 +1,13 @@
 module.exports = [
   {
+    "id": "ci-dependency-compatibility",
+    "title": "CI · HTML và WebSocket/Socket.IO compatibility",
+    "count": 2,
+    "kind": "unit",
+    "worker": "ci-dependency-worker.cjs",
+    "description": "Compiled source consumers với HTML/XML thường và socket loopback; không DB/provider, cleanup socket riêng."
+  },
+  {
     "id": "image-upload-fixture-guards",
     "title": "Sharp upload · Kiểm chứng quota và lỗi COMMIT thực",
     "count": 2,
