@@ -1,5 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto';
-import type { StudioAiDiagnostic, StudioAsset, StudioCheck, StudioFinding, StudioInput } from './studio.types';
+import type {
+  StudioAiDiagnostic,
+  StudioAsset,
+  StudioCheck,
+  StudioFinding,
+  StudioInput,
+} from './studio.types';
 import { STUDIO_LIMITS } from './studio.types';
 import { policiesForMode, STUDIO_POLICY_LIMITATIONS, STUDIO_POLICY_VERSION } from './studio.policy';
 import { studioSourceCoverage } from './studio.source';

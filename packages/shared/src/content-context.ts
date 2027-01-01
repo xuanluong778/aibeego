@@ -48,9 +48,7 @@ export function normalizeContentContextMetadata(
   },
 ): ContentContextMetadata {
   const obj =
-    raw && typeof raw === 'object' && !Array.isArray(raw)
-      ? (raw as Record<string, unknown>)
-      : {};
+    raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
   const stageRaw = typeof obj.buyingStage === 'string' ? obj.buyingStage.toUpperCase() : null;
   const buyingStage = (CONTENT_BUYING_STAGES as readonly string[]).includes(stageRaw ?? '')
     ? (stageRaw as ContentBuyingStage)
@@ -67,8 +65,7 @@ export function normalizeContentContextMetadata(
         ? obj.audienceSegment
         : (legacyDefaults?.audienceSegment ?? null),
     buyingStage,
-    goal:
-      typeof obj.goal === 'string' && obj.goal ? obj.goal : (legacyDefaults?.goal ?? null),
+    goal: typeof obj.goal === 'string' && obj.goal ? obj.goal : (legacyDefaults?.goal ?? null),
     campaignId:
       typeof obj.campaignId === 'string' && obj.campaignId
         ? obj.campaignId
@@ -110,8 +107,7 @@ export function buildNextContentContextVersion(input: {
     buyingStage:
       input.patch.buyingStage !== undefined ? input.patch.buyingStage : existing.buyingStage,
     goal: input.patch.goal !== undefined ? input.patch.goal : existing.goal,
-    campaignId:
-      input.patch.campaignId !== undefined ? input.patch.campaignId : existing.campaignId,
+    campaignId: input.patch.campaignId !== undefined ? input.patch.campaignId : existing.campaignId,
     campaignKey:
       input.patch.campaignKey !== undefined ? input.patch.campaignKey : existing.campaignKey,
     campaignName:
@@ -144,7 +140,12 @@ export function isContentResourceLocked(input: {
   const st = String(input.status ?? '').toUpperCase();
   switch (input.resourceType) {
     case 'ARTICLE': {
-      if (st === 'PUBLISHED' || st === 'APPROVED' || input.wpPostId != null || input.publishedAt != null) {
+      if (
+        st === 'PUBLISHED' ||
+        st === 'APPROVED' ||
+        input.wpPostId != null ||
+        input.publishedAt != null
+      ) {
         return {
           locked: true,
           reason: 'Bài viết đã được duyệt hoặc đã xuất bản lên website.',
@@ -192,7 +193,8 @@ export function isContentResourceLocked(input: {
       ) {
         return {
           locked: true,
-          reason: 'Landing page đã xuất bản hoặc đang hoạt động, không được tự sửa hoặc xuất bản lại.',
+          reason:
+            'Landing page đã xuất bản hoặc đang hoạt động, không được tự sửa hoặc xuất bản lại.',
         };
       }
       return { locked: false, reason: null };

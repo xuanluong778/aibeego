@@ -1,8 +1,7 @@
 export type AiTextProvider = 'deepseek' | 'openai';
 
 export type AiEnvReader =
-  | { get<T = string>(key: string): T | undefined }
-  | Record<string, string | undefined>;
+  { get<T = string>(key: string): T | undefined } | Record<string, string | undefined>;
 
 export interface ResolvedAiEndpoint {
   provider: AiTextProvider;

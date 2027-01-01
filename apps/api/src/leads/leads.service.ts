@@ -677,7 +677,9 @@ export class LeadsService {
         dtoPipelineId,
       ));
     if (resolvedStageId && !stage) {
-      throw new BadRequestException('Stage không hợp lệ hoặc không thuộc pipeline/tổ chức hiện tại');
+      throw new BadRequestException(
+        'Stage không hợp lệ hoặc không thuộc pipeline/tổ chức hiện tại',
+      );
     }
 
     const pointers = stage
@@ -704,7 +706,9 @@ export class LeadsService {
         select: { id: true },
       });
       if (!validEmp) {
-        throw new BadRequestException('Nhân viên phụ trách không thuộc tổ chức hoặc không hoạt động');
+        throw new BadRequestException(
+          'Nhân viên phụ trách không thuộc tổ chức hoặc không hoạt động',
+        );
       }
     }
     if (!assignedToId && autoAssign !== false) {

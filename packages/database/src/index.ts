@@ -25,9 +25,7 @@ export * from './hrm-leave-calc';
 export * from './messaging-phone.util';
 export * from './customer-normalize.util';
 export * from './customer-source.util';
-export {
-  resolveCustomerIdentityContract,
-} from './customer-identity-contract';
+export { resolveCustomerIdentityContract } from './customer-identity-contract';
 export type {
   CustomerIdentityChannelRef,
   CustomerZaloIdentityRef,

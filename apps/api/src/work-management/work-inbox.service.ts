@@ -158,10 +158,7 @@ export class WorkInboxService {
       (a) => !organizationId || a.organizationId === organizationId,
     );
     const recipient: Prisma.WorkNotificationWhereInput = {
-      AND: [
-        this.recipient(user, actors),
-        ...(organizationId ? [{ organizationId }] : []),
-      ],
+      AND: [this.recipient(user, actors), ...(organizationId ? [{ organizationId }] : [])],
     };
     const ids: string[] = [];
     let afterId: string | undefined;

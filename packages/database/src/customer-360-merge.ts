@@ -114,12 +114,21 @@ async function captureReassignableIds(
     identities,
   ] = await Promise.all([
     tx.lead.findMany({ where: { organizationId, customerId: fromId }, select: { id: true } }),
-    tx.appointment.findMany({ where: { organizationId, customerId: fromId }, select: { id: true } }),
+    tx.appointment.findMany({
+      where: { organizationId, customerId: fromId },
+      select: { id: true },
+    }),
     tx.order.findMany({ where: { organizationId, customerId: fromId }, select: { id: true } }),
     tx.salesOrder.findMany({ where: { organizationId, customerId: fromId }, select: { id: true } }),
     tx.crmTask.findMany({ where: { organizationId, customerId: fromId }, select: { id: true } }),
-    tx.automationLog.findMany({ where: { organizationId, customerId: fromId }, select: { id: true } }),
-    tx.emailContact.findMany({ where: { organizationId, customerId: fromId }, select: { id: true } }),
+    tx.automationLog.findMany({
+      where: { organizationId, customerId: fromId },
+      select: { id: true },
+    }),
+    tx.emailContact.findMany({
+      where: { organizationId, customerId: fromId },
+      select: { id: true },
+    }),
     tx.messagingContactIdentity.findMany({
       where: { organizationId, customerId: fromId },
       select: { id: true },
@@ -506,61 +515,101 @@ export async function unmergeCustomerSsot(
   const r = snap.reassigned;
   if (r.leadIds.length) {
     await tx.lead.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.leadIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.leadIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }
   if (r.appointmentIds.length) {
     await tx.appointment.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.appointmentIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.appointmentIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }
   if (r.orderIds.length) {
     await tx.order.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.orderIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.orderIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }
   if (r.salesOrderIds.length) {
     await tx.salesOrder.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.salesOrderIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.salesOrderIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }
   if (r.crmTaskIds.length) {
     await tx.crmTask.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.crmTaskIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.crmTaskIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }
   if (r.automationLogIds.length) {
     await tx.automationLog.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.automationLogIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.automationLogIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }
   if (r.emailContactIds.length) {
     await tx.emailContact.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.emailContactIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.emailContactIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }
   if (r.messagingIdentityIds.length) {
     await tx.messagingContactIdentity.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.messagingIdentityIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.messagingIdentityIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }
   if (r.campaignRecipientIds.length) {
     await tx.messagingCampaignRecipient.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.campaignRecipientIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.campaignRecipientIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }
   if (r.funnelEventIds.length) {
     await tx.marketingFunnelEvent.updateMany({
-      where: { organizationId: input.organizationId, id: { in: r.funnelEventIds }, customerId: log.primaryId },
+      where: {
+        organizationId: input.organizationId,
+        id: { in: r.funnelEventIds },
+        customerId: log.primaryId,
+      },
       data: { customerId: log.secondaryId },
     });
   }

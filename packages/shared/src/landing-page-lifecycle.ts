@@ -11,10 +11,7 @@ import {
   validateLpRowsStrict,
   type LpRowConfig,
 } from './landing-page-section-rows';
-import {
-  isVersionedLandingPageCanvasSpec,
-  remapAgencyPortfolioCloneIds,
-} from './landing-page-agency-portfolio-standard';
+import { remapAgencyPortfolioCloneIds } from './landing-page-agency-portfolio-standard';
 /**
  * Landing Page Auto — sanitize + validate + mutate helpers (Phase 1).
  */
@@ -993,7 +990,8 @@ function safeElementMapKey(key: string): boolean {
   return (
     key.length > 0 &&
     key.length <= 160 &&
-    !/[<>;{}\u0000-\u001f\u007f]/.test(key) &&
+    // Complement of printable ASCII + non-ASCII: exactly C0 and DEL.
+    !/[<>;{}]|[^\u0020-\u007e\u0080-\uffff]/.test(key) &&
     !['__proto__', 'constructor', 'prototype'].includes(key)
   );
 }
@@ -1004,7 +1002,7 @@ function safeInlineCssValue(value: unknown, max: number): value is string {
     typeof value === 'string' &&
     value.length > 0 &&
     value.length <= max &&
-    !/[<>;{}\\\u0000-\u001f\u007f]/.test(value) &&
+    !/[<>;{}\\]|[^\u0020-\u007e\u0080-\uffff]/.test(value) &&
     !/(?:expression\s*\(|(?:java|vb)script\s*:|@import)/i.test(value)
   );
 }

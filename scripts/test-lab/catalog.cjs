@@ -1,5 +1,21 @@
 module.exports = [
   {
+    "id": "ci-lint-api-regressions",
+    "title": "CI · API lint behavior contracts",
+    "count": 2,
+    "kind": "unit",
+    "worker": "ci-lint-api-worker.cjs",
+    "description": "Discard cached metadata/read order et stream EOF/limits với transport và writes trong bộ nhớ; không network/provider."
+  },
+  {
+    "id": "ci-lint-controls",
+    "title": "CI · UTF-16 sanitizer equivalence",
+    "count": 3,
+    "kind": "unit",
+    "worker": "ci-lint-controls-worker.cjs",
+    "description": "Đối chiếu đủ 65.536 mã UTF-16 và chuỗi mẫu theo contract C0/DEL; function source thật, không DB/provider."
+  },
+  {
     "id": "ci-dependency-compatibility",
     "title": "CI · HTML và WebSocket/Socket.IO compatibility",
     "count": 2,

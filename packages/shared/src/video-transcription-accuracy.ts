@@ -506,7 +506,8 @@ export async function polishVietnameseTranscriptWithAi(
     opts?.model?.trim() ||
     process.env.OPENAI_TRANSCRIPT_POLISH_MODEL?.trim() ||
     (resolved ? resolved.defaultModel : 'gpt-4o-mini');
-  const model = resolved && !explicitKey ? resolveAiTextModel(resolved, fallbackModel) : fallbackModel;
+  const model =
+    resolved && !explicitKey ? resolveAiTextModel(resolved, fallbackModel) : fallbackModel;
 
   try {
     const controller = new AbortController();

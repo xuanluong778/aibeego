@@ -6,6 +6,16 @@ on:
       - 'scripts/test-lab/image-upload/**'
       - 'scripts/test-lab/image-upload-worker.cjs'
       - 'scripts/test-lab/image-upload-catalog.cjs'
+      - 'scripts/test-lab/ci-dependency-worker.cjs'
+      - 'scripts/test-lab/ci-lint-controls-worker.cjs'
+      - 'scripts/test-lab/ci-lint-api-worker.cjs'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'patches/**'
+      - 'packages/shared/src/landing-page-lifecycle.ts'
+      - 'packages/shared/src/landing-page-simple-edit.ts'
+      - 'packages/shared/src/sales-product-source.ts'
+      - 'packages/shared/src/rag-website-markdown.ts'
       - 'apps/api/src/common/uploads/**'
       - 'apps/api/src/landing-pages/landing-pages.service.ts'
       - 'apps/api/src/auto-post/auto-post.service.ts'
@@ -55,6 +65,10 @@ jobs:
         run: node scripts/test-lab/run.cjs image-upload-fixture-guards
       - name: Verify dependency consumer compatibility
         run: node scripts/test-lab/run.cjs ci-dependency-compatibility
+      - name: Verify sanitizer character contracts
+        run: node scripts/test-lab/run.cjs ci-lint-controls
+      - name: Verify API lint behavior contracts
+        run: node scripts/test-lab/run.cjs ci-lint-api-regressions
       - name: Preserve assertions and cleanup including FAILED history
         if: always()
         uses: actions/upload-artifact@v4

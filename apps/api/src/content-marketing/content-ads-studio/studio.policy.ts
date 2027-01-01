@@ -26,8 +26,12 @@ const ads = (id: string, title: string): StudioPolicy => ({
 });
 export const STUDIO_POLICIES: readonly StudioPolicy[] = Object.freeze([
   {
-    id: 'profanity', title: 'Ngôn từ thô tục trong quảng cáo', scope: 'ads',
-    sourceUrl: STUDIO_POLICY_SOURCES.course, sourceStatus: 'verified_guidance', reviewedAt: '2026-12-28',
+    id: 'profanity',
+    title: 'Ngôn từ thô tục trong quảng cáo',
+    scope: 'ads',
+    sourceUrl: STUDIO_POLICY_SOURCES.course,
+    sourceStatus: 'verified_guidance',
+    reviewedAt: '2026-12-28',
   },
   community('regulated-goods', 'Hàng hóa và dịch vụ bị kiểm soát'),
   community('violence', 'Bạo lực và nội dung gây tổn hại'),

@@ -175,7 +175,8 @@ export function validatePostPurchaseGuardrails(
   if (input.templateBody && PROHIBITED_DYNAMIC_OFFER_RE.test(input.templateBody)) {
     violations.push({
       code: 'PROHIBITED_DYNAMIC_OFFER_TEXT',
-      message: 'Nội dung chứa cụm từ tự tạo ưu đãi / hoàn tiền / bán thêm bị cấm theo chính sách 10.3.',
+      message:
+        'Nội dung chứa cụm từ tự tạo ưu đãi / hoàn tiền / bán thêm bị cấm theo chính sách 10.3.',
     });
   }
 
@@ -326,8 +327,7 @@ export function evaluatePostPurchaseAdjustment(input: {
         remainingItems.length > 0
           ? 'PAUSE_REPURCHASE_KEEP_ACTIVE_ITEMS'
           : 'CANCEL_CARE_ON_CANCEL_OR_REFUND',
-      reasonCode:
-        remainingItems.length > 0 ? 'PARTIAL_REFUND_OR_RETURN' : 'ALL_ITEMS_RETURNED',
+      reasonCode: remainingItems.length > 0 ? 'PARTIAL_REFUND_OR_RETURN' : 'ALL_ITEMS_RETURNED',
       reasonVi:
         remainingItems.length > 0
           ? `Đơn ${orderState.entityCode ?? orderState.entityId} có hoàn/trả một phần — tạm dừng đề xuất mua lại và chỉ giữ hướng dẫn cho ${remainingItems.length} sản phẩm còn lại.`
@@ -344,7 +344,8 @@ export function evaluatePostPurchaseAdjustment(input: {
     return {
       action: 'CANCEL_CARE_AND_HANDOFF_COMPLAINT',
       reasonCode: 'HUMAN_TAKEOVER_ACTIVE',
-      reasonVi: 'Hội thoại đang do nhân viên trực tiếp tiếp quản — tạm dừng kịch bản sau mua tự động.',
+      reasonVi:
+        'Hội thoại đang do nhân viên trực tiếp tiếp quản — tạm dừng kịch bản sau mua tự động.',
       allowedStages: [],
       cancelledStages: [...POST_PURCHASE_STAGES],
       requiresStaffHandoff: true,

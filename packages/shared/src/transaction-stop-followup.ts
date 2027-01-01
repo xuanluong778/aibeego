@@ -50,12 +50,7 @@ export interface ReconstructedOrderPurchaseState {
   isFullyRefunded: boolean;
   isCompleted: boolean;
   qualifiesAsPurchase: boolean;
-  disqualifyReason:
-    | 'COD_UNCOLLECTED'
-    | 'CANCELLED'
-    | 'FULLY_REFUNDED'
-    | 'UNPAID'
-    | null;
+  disqualifyReason: 'COD_UNCOLLECTED' | 'CANCELLED' | 'FULLY_REFUNDED' | 'UNPAID' | null;
   qualifyingEventKey: string | null;
   qualifyingEventType: string | null;
   qualifyingOccurredAt: string | null;
@@ -96,11 +91,15 @@ export function normalizeComparableProductToken(raw: string | null | undefined):
     .trim();
 }
 
-export function extractNormalizedProductRefsFromItems(items: StandardizedTransactionItem[]): string[] {
+export function extractNormalizedProductRefsFromItems(
+  items: StandardizedTransactionItem[],
+): string[] {
   const set = new Set<string>();
   for (const it of items ?? []) {
     for (const candidate of [it.productId, it.serviceId, it.sku, it.productRef, it.name]) {
-      const clean = String(candidate ?? '').trim().toLowerCase();
+      const clean = String(candidate ?? '')
+        .trim()
+        .toLowerCase();
       if (clean) set.add(clean);
       const norm = normalizeComparableProductToken(candidate);
       if (norm) set.add(norm);
@@ -114,7 +113,9 @@ export function doesOrderItemsMatchTargetProduct(
   targetProductRef: string | null | undefined,
   items: StandardizedTransactionItem[],
 ): { matched: boolean; reason: string } {
-  const rawTarget = String(targetProductRef ?? '').trim().toLowerCase();
+  const rawTarget = String(targetProductRef ?? '')
+    .trim()
+    .toLowerCase();
   if (!rawTarget) {
     return { matched: true, reason: 'NO_TARGET_PRODUCT_SPECIFIED' };
   }
@@ -125,7 +126,11 @@ export function doesOrderItemsMatchTargetProduct(
   const normTarget = normalizeComparableProductToken(rawTarget);
   for (const it of items) {
     const exactCandidates = [it.productId, it.serviceId, it.sku, it.productRef, it.name]
-      .map((x) => String(x ?? '').trim().toLowerCase())
+      .map((x) =>
+        String(x ?? '')
+          .trim()
+          .toLowerCase(),
+      )
       .filter(Boolean);
     if (exactCandidates.includes(rawTarget)) {
       return { matched: true, reason: 'EXACT_PRODUCT_REF_MATCH' };
@@ -135,8 +140,12 @@ export function doesOrderItemsMatchTargetProduct(
     const normRef = normalizeComparableProductToken(it.productRef);
     if (
       normTarget &&
-      ((normName && (normName === normTarget || normName.includes(normTarget) || normTarget.includes(normName))) ||
-        (normRef && (normRef === normTarget || normRef.includes(normTarget) || normTarget.includes(normRef))))
+      ((normName &&
+        (normName === normTarget ||
+          normName.includes(normTarget) ||
+          normTarget.includes(normName))) ||
+        (normRef &&
+          (normRef === normTarget || normRef.includes(normTarget) || normTarget.includes(normRef))))
     ) {
       return { matched: true, reason: 'NORMALIZED_PRODUCT_NAME_MATCH' };
     }
@@ -221,7 +230,7 @@ export function reconstructCustomerOrdersFromEvents(
     const isCod = sorted.some((e) => e.isCod);
     const codCollected = sorted.some((e) => e.codCollected === true) && last.netPaidAfter > 0;
     const isFullyRefunded = hasRefund && last.netPaidAfter <= 0;
-    const items = last.items?.length ? last.items : first.items ?? [];
+    const items = last.items?.length ? last.items : (first.items ?? []);
 
     // Collect all qualifying purchase events on the order (supports partial pre-quote + full post-quote)
     const qualifyingList = sorted.filter((ev) => {

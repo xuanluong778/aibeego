@@ -10,7 +10,9 @@ import { WORK_COLLABORATION_POLICY } from './work-collaboration-policy';
 export const GIFT_CATALOG_VERSION = 1;
 export const GIFT_FEATURE_LABELS: Record<string, string> = {
   ...Object.fromEntries(
-    Object.entries(PLAN_FEATURE_LABELS).filter(([code]) => !['priority_support', 'onboarding'].includes(code)),
+    Object.entries(PLAN_FEATURE_LABELS).filter(
+      ([code]) => !['priority_support', 'onboarding'].includes(code),
+    ),
   ),
   content_ai: 'Content AI & thương hiệu',
   content_seo: 'Content SEO',

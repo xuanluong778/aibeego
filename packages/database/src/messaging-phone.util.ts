@@ -6,7 +6,7 @@ export function normalizeMessagingPhone(phone?: string | null): string | null {
   if (!phone?.trim()) return null;
   const trimmed = phone.trim();
   if (/[a-zA-Z]/.test(trimmed)) return null;
-  let digits = trimmed.replace(/\D/g, '');
+  const digits = trimmed.replace(/\D/g, '');
   if (digits.startsWith('84')) {
     // Valid VN international format: 84 + 9..10 digits (total 11..12 digits)
     if (digits.length === 11 || digits.length === 12) {

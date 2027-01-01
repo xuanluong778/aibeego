@@ -48,7 +48,10 @@ function parseValidDate(value: unknown): Date | null {
   return null;
 }
 
-function isTargetFresher(targetUpdatedAt: Date | null | undefined, compareAt: Date | null): boolean {
+function isTargetFresher(
+  targetUpdatedAt: Date | null | undefined,
+  compareAt: Date | null,
+): boolean {
   if (!targetUpdatedAt || !compareAt) return false;
   return targetUpdatedAt.getTime() > compareAt.getTime();
 }
@@ -116,10 +119,9 @@ async function projectEmailContact(
     // Stale protection: do not overwrite newer EmailContact fields with older customer/event state.
     const compareAt = opts?.sourceUpdatedAt ?? customer.updatedAt;
     const fresherEmailRow =
-      isTargetFresher(target.updatedAt, customer.updatedAt) || isTargetFresher(target.updatedAt, compareAt);
-    const nextName = fresherEmailRow
-      ? target.name || customer.name
-      : customer.name || target.name;
+      isTargetFresher(target.updatedAt, customer.updatedAt) ||
+      isTargetFresher(target.updatedAt, compareAt);
+    const nextName = fresherEmailRow ? target.name || customer.name : customer.name || target.name;
     const nextPhone = fresherEmailRow
       ? target.phone || customer.phone
       : customer.phone || target.phone;
@@ -282,7 +284,10 @@ async function projectConvertedLeads(
   let skippedStale = 0;
   const compareAt = opts?.sourceUpdatedAt ?? customer.updatedAt;
   for (const lead of leads) {
-    if (isTargetFresher(lead.updatedAt, customer.updatedAt) || isTargetFresher(lead.updatedAt, compareAt)) {
+    if (
+      isTargetFresher(lead.updatedAt, customer.updatedAt) ||
+      isTargetFresher(lead.updatedAt, compareAt)
+    ) {
       skippedStale += 1;
       continue;
     }
@@ -378,7 +383,11 @@ export async function projectCustomer360Event(
   }
 
   let secondaryRes: Record<string, unknown> | undefined;
-  if (eventType === 'CUSTOMER_UNMERGED' && payload.primaryCustomerId && payload.primaryCustomerId !== customerId) {
+  if (
+    eventType === 'CUSTOMER_UNMERGED' &&
+    payload.primaryCustomerId &&
+    payload.primaryCustomerId !== customerId
+  ) {
     secondaryRes = await projectSingleCustomerSnapshot(
       prisma,
       organizationId,

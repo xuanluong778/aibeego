@@ -122,14 +122,25 @@ function normalizeChannelName(raw?: string | null): QuoteFollowUpChannel | null 
   return null;
 }
 
-function isStaffReplyMessage(m: { role: string; direction: string | null; senderType: string | null }) {
+function isStaffReplyMessage(m: {
+  role: string;
+  direction: string | null;
+  senderType: string | null;
+}) {
   return (
     m.senderType === 'STAFF' ||
-    (m.direction === 'OUTBOUND' && m.senderType !== 'BOT' && m.senderType !== 'SYSTEM' && m.role === 'assistant')
+    (m.direction === 'OUTBOUND' &&
+      m.senderType !== 'BOT' &&
+      m.senderType !== 'SYSTEM' &&
+      m.role === 'assistant')
   );
 }
 
-function isInboundChatbotMessage(m: { role: string; direction: string | null; senderType: string | null }) {
+function isInboundChatbotMessage(m: {
+  role: string;
+  direction: string | null;
+  senderType: string | null;
+}) {
   return m.direction === 'INBOUND' || m.senderType === 'CUSTOMER' || m.role === 'user';
 }
 
@@ -236,99 +247,89 @@ export async function loadLiveQuoteFollowUpFacts(
   const identityIds = identities.map((i) => i.id);
   const externalUserIds = identities.map((i) => i.externalUserId).filter(Boolean);
 
-  const [
-    suppressions,
-    emailSuppressed,
-    salesOrders,
-    legacyOrders,
-    appointments,
-    flowLogs,
-  ] = await Promise.all([
-    identityIds.length || externalUserIds.length || customer?.phoneNormalized
-      ? db.messagingSuppression.findMany({
-          where: {
-            organizationId: params.organizationId,
-            OR: [
-              ...(identityIds.length ? [{ identityId: { in: identityIds } }] : []),
-              ...(externalUserIds.length ? [{ externalUserId: { in: externalUserIds } }] : []),
-              ...(customer?.phoneNormalized ? [{ phoneNormalized: customer.phoneNormalized }] : []),
-            ],
-          },
-          select: { id: true, channel: true },
-        })
-      : Promise.resolve([]),
-    customer?.emailNormalized
-      ? db.emailSuppression.findFirst({
-          where: { organizationId: params.organizationId, email: customer.emailNormalized },
-          select: { id: true },
-        })
-      : Promise.resolve(null),
-    customerId
-      ? db.salesOrder.findMany({
-          where: {
-            organizationId: params.organizationId,
-            customerId,
-          },
-          include: {
-            items: true,
-            payments: { orderBy: { paidAt: 'asc' } },
-            returns: { orderBy: { createdAt: 'asc' } },
-          },
-        })
-      : Promise.resolve([]),
-    customerId
-      ? db.order.findMany({
-          where: {
-            organizationId: params.organizationId,
-            customerId,
-          },
-          include: {
-            items: true,
-            payments: { orderBy: { createdAt: 'asc' } },
-          },
-        })
-      : Promise.resolve([]),
-    customerId || leadId
-      ? db.appointment.findMany({
-          where: {
-            organizationId: params.organizationId,
-            createdAt: { gte: quotedAtDate },
-            status: { in: ['SCHEDULED', 'CONFIRMED', 'COMPLETED'] },
-            OR: [
-              ...(customerId ? [{ customerId }] : []),
-              ...(leadId ? [{ leadId }] : []),
-            ],
-          },
-          select: { id: true, status: true, createdAt: true },
-        })
-      : Promise.resolve([]),
-    db.automationLog.findMany({
-      where: {
-        organizationId: params.organizationId,
-        automationFlowId: params.flowId,
-        createdAt: {
-          gte: new Date(now.getTime() - params.config.contactLimits.windowHours * 3600_000),
-        },
-        ...(customerId || leadId
-          ? {
+  const [suppressions, emailSuppressed, salesOrders, legacyOrders, appointments, flowLogs] =
+    await Promise.all([
+      identityIds.length || externalUserIds.length || customer?.phoneNormalized
+        ? db.messagingSuppression.findMany({
+            where: {
+              organizationId: params.organizationId,
               OR: [
-                ...(customerId ? [{ customerId }] : []),
-                ...(leadId ? [{ leadId }] : []),
+                ...(identityIds.length ? [{ identityId: { in: identityIds } }] : []),
+                ...(externalUserIds.length ? [{ externalUserId: { in: externalUserIds } }] : []),
+                ...(customer?.phoneNormalized
+                  ? [{ phoneNormalized: customer.phoneNormalized }]
+                  : []),
               ],
-            }
-          : {}),
-      },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        status: true,
-        stepName: true,
-        result: true,
-        executedAt: true,
-        createdAt: true,
-      },
-    }),
-  ]);
+            },
+            select: { id: true, channel: true },
+          })
+        : Promise.resolve([]),
+      customer?.emailNormalized
+        ? db.emailSuppression.findFirst({
+            where: { organizationId: params.organizationId, email: customer.emailNormalized },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
+      customerId
+        ? db.salesOrder.findMany({
+            where: {
+              organizationId: params.organizationId,
+              customerId,
+            },
+            include: {
+              items: true,
+              payments: { orderBy: { paidAt: 'asc' } },
+              returns: { orderBy: { createdAt: 'asc' } },
+            },
+          })
+        : Promise.resolve([]),
+      customerId
+        ? db.order.findMany({
+            where: {
+              organizationId: params.organizationId,
+              customerId,
+            },
+            include: {
+              items: true,
+              payments: { orderBy: { createdAt: 'asc' } },
+            },
+          })
+        : Promise.resolve([]),
+      customerId || leadId
+        ? db.appointment.findMany({
+            where: {
+              organizationId: params.organizationId,
+              createdAt: { gte: quotedAtDate },
+              status: { in: ['SCHEDULED', 'CONFIRMED', 'COMPLETED'] },
+              OR: [...(customerId ? [{ customerId }] : []), ...(leadId ? [{ leadId }] : [])],
+            },
+            select: { id: true, status: true, createdAt: true },
+          })
+        : Promise.resolve([]),
+      db.automationLog.findMany({
+        where: {
+          organizationId: params.organizationId,
+          automationFlowId: params.flowId,
+          createdAt: {
+            gte: new Date(now.getTime() - params.config.contactLimits.windowHours * 3600_000),
+          },
+          ...(customerId || leadId
+            ? {
+                OR: [...(customerId ? [{ customerId }] : []), ...(leadId ? [{ leadId }] : [])],
+              }
+            : {}),
+        },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          status: true,
+          stepName: true,
+          result: true,
+          executedAt: true,
+          createdAt: true,
+        },
+      }),
+    ]);
 
   const inboundMessagesSinceQuote = (conversation?.messages ?? [])
     .filter((m) => isInboundChatbotMessage(m) && m.createdAt.getTime() > quotedAtDate.getTime())
@@ -342,7 +343,9 @@ export async function loadLiveQuoteFollowUpFacts(
     (m) => isStaffReplyMessage(m) && m.createdAt.getTime() >= quotedAtDate.getTime(),
   );
 
-  let latestInboundMs = conversation?.lastUserMessageAt ? conversation.lastUserMessageAt.getTime() : 0;
+  let latestInboundMs = conversation?.lastUserMessageAt
+    ? conversation.lastUserMessageAt.getTime()
+    : 0;
   for (const ident of identities) {
     if (ident.lastInboundAt && ident.lastInboundAt.getTime() > latestInboundMs) {
       latestInboundMs = ident.lastInboundAt.getTime();
@@ -456,9 +459,7 @@ export async function loadLiveQuoteFollowUpFacts(
   });
 
   const hasPurchaseSinceQuote = txStopDecision.shouldStop;
-  const purchasedProductRefs = txStopDecision.shouldStop
-    ? txStopDecision.matchedProductRefs
-    : [];
+  const purchasedProductRefs = txStopDecision.shouldStop ? txStopDecision.matchedProductRefs : [];
 
   const anyIdentityOptedOut = identities.some(
     (i) => i.optedOut || i.isBlocked || i.consentStatus === 'OPTED_OUT',
@@ -511,12 +512,9 @@ export async function loadLiveQuoteFollowUpFacts(
   ).length;
   const attemptsInWindow = customerAttempts.length;
   const latestExec = executedAttempts[0];
-  const lastAttemptAt =
-    (latestExec?.executedAt ?? latestExec?.createdAt)?.toISOString() ?? null;
+  const lastAttemptAt = (latestExec?.executedAt ?? latestExec?.createdAt)?.toISOString() ?? null;
 
-  const complaint = detectComplaintSignal(
-    inboundMessagesSinceQuote.map((m) => ({ text: m.text })),
-  );
+  const complaint = detectComplaintSignal(inboundMessagesSinceQuote.map((m) => ({ text: m.text })));
 
   return {
     facts: {
@@ -534,7 +532,8 @@ export async function loadLiveQuoteFollowUpFacts(
       lastInteractedChannel: convChannel ?? normalizeChannelName(identities[0]?.channel),
       humanTakeover: Boolean(conversation?.humanTakeover),
       conversationStatus: conversation?.status ?? null,
-      staffRepliedAfterQuoteAt: staffReplies[staffReplies.length - 1]?.createdAt.toISOString() ?? null,
+      staffRepliedAfterQuoteAt:
+        staffReplies[staffReplies.length - 1]?.createdAt.toISOString() ?? null,
       attemptsForQuote,
       attemptsInWindow,
       sendsToday,
@@ -609,9 +608,7 @@ export async function cancelPendingQuoteFollowUpRecords(
   const hasScopedPurchaseContext =
     reason === 'CUSTOMER_PURCHASED' &&
     !quoteId &&
-    (scopeEvents.length > 0 ||
-      Boolean(params.productRefs?.length) ||
-      Boolean(params.targetLeadId));
+    (scopeEvents.length > 0 || Boolean(params.productRefs?.length) || Boolean(params.targetLeadId));
   const effectiveScope = params.purchaseStopScope ?? 'MATCHING_PRODUCT_OR_UNKNOWN';
 
   const matchesScopedOpportunity = (cand: {
@@ -644,10 +641,7 @@ export async function cancelPendingQuoteFollowUpRecords(
       return {
         match: evalRes.shouldStop,
         detailVi:
-          evalRes.cancellationReasonVi ??
-          params.cancellationReasonVi ??
-          detail ??
-          String(reason),
+          evalRes.cancellationReasonVi ?? params.cancellationReasonVi ?? detail ?? String(reason),
         eventKey: evalRes.matchedEventIdempotencyKey ?? params.eventIdempotencyKey ?? null,
       };
     }
@@ -732,10 +726,7 @@ export async function cancelPendingQuoteFollowUpRecords(
         automationFlow: { triggerType: 'NO_REPLY' },
         ...(customerId || leadId
           ? {
-              OR: [
-                ...(customerId ? [{ customerId }] : []),
-                ...(leadId ? [{ leadId }] : []),
-              ],
+              OR: [...(customerId ? [{ customerId }] : []), ...(leadId ? [{ leadId }] : [])],
             }
           : {}),
       },
@@ -831,16 +822,14 @@ export async function cancelPendingQuoteFollowUpRecords(
           organizationId,
           status: 'OPEN',
           source: { in: [...QUOTE_TASK_SOURCES] },
-          OR: [
-            ...(customerId ? [{ customerId }] : []),
-            ...(leadId ? [{ leadId }] : []),
-          ],
+          OR: [...(customerId ? [{ customerId }] : []), ...(leadId ? [{ leadId }] : [])],
         },
         select: { id: true, leadId: true, customerId: true, title: true },
       });
       for (const task of openTasks) {
         if (cancelledTaskIds.has(task.id) || preservedTaskIds.has(task.id)) continue;
-        const leadMatches = !params.targetLeadId || !task.leadId || task.leadId === params.targetLeadId;
+        const leadMatches =
+          !params.targetLeadId || !task.leadId || task.leadId === params.targetLeadId;
         const prodMatch = params.productRefs?.some((p) =>
           task.title.toLowerCase().includes(p.trim().toLowerCase()),
         );
@@ -868,10 +857,7 @@ export async function cancelPendingQuoteFollowUpRecords(
           status: 'OPEN',
           source: { in: [...QUOTE_TASK_SOURCES] },
           id: { notIn: [...cancelledTaskIds, ...preservedTaskIds] },
-          OR: [
-            ...(customerId ? [{ customerId }] : []),
-            ...(leadId ? [{ leadId }] : []),
-          ],
+          OR: [...(customerId ? [{ customerId }] : []), ...(leadId ? [{ leadId }] : [])],
         },
         data: { status: 'CANCELLED' },
       });
@@ -979,7 +965,8 @@ export async function executeQuoteFollowUpRun(
   const now = params.now ?? new Date();
   const attemptNumber = job.attemptNumber ?? 1;
   const idempotencyKey =
-    job.idempotencyKey ?? buildQuoteFollowUpIdempotencyKey(job.flowId, job.quoteEvent.quoteId, attemptNumber);
+    job.idempotencyKey ??
+    buildQuoteFollowUpIdempotencyKey(job.flowId, job.quoteEvent.quoteId, attemptNumber);
 
   const existing = await db.automationLog.findUnique({
     where: {
@@ -990,7 +977,12 @@ export async function executeQuoteFollowUpRun(
     },
   });
   if (existing && existing.status !== 'FAILED') {
-    return { skipped: true, reason: 'idempotent', existingLogId: existing.id, status: existing.status };
+    return {
+      skipped: true,
+      reason: 'idempotent',
+      existingLogId: existing.id,
+      status: existing.status,
+    };
   }
 
   const flow = await db.automationFlow.findFirst({

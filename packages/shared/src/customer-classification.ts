@@ -80,11 +80,7 @@ export const REACHABILITY_STATES = [
 export type ReachabilityState = (typeof REACHABILITY_STATES)[number];
 
 export type ClassificationDimension =
-  | 'purchaseHistory'
-  | 'currentOpportunity'
-  | 'intentAndBarrier'
-  | 'engagement'
-  | 'reachability';
+  'purchaseHistory' | 'currentOpportunity' | 'intentAndBarrier' | 'engagement' | 'reachability';
 
 export type EvidenceSourceModule =
   | 'sales_order'
@@ -148,11 +144,7 @@ export interface ClassificationTransitionSpec {
 }
 
 export interface CoreClassificationContractSpec {
-  code:
-    | 'NO_PURCHASE_RECORDED'
-    | 'PRICE_QUOTED_SILENT'
-    | 'CONSIDERING'
-    | 'PAYMENT_PENDING';
+  code: 'NO_PURCHASE_RECORDED' | 'PRICE_QUOTED_SILENT' | 'CONSIDERING' | 'PAYMENT_PENDING';
   dimension: ClassificationDimension;
   labelVi: string;
   definition: string;
@@ -498,13 +490,16 @@ function evaluatePurchaseHistory(
 ): DimensionClassification<PurchaseHistoryState> {
   const completedTx = transactions.filter(
     (t) =>
-      (t.status === 'COMPLETED' || t.status === 'PAID') ||
+      t.status === 'COMPLETED' ||
+      t.status === 'PAID' ||
       (t.status === 'PARTIALLY_PAID' && t.amountPaid > 0),
   );
   const refundedOrCancelled = transactions.filter(
     (t) => t.status === 'CANCELLED' || t.status === 'RETURNED',
   );
-  const completedAppts = appointments.filter((a) => a.status === 'COMPLETED' && (a.depositRequired ?? 0) > 0 && a.depositStatus === 'PAID');
+  const completedAppts = appointments.filter(
+    (a) => a.status === 'COMPLETED' && (a.depositRequired ?? 0) > 0 && a.depositStatus === 'PAID',
+  );
 
   const totalSuccessful = completedTx.length + completedAppts.length;
   const validity: ClassificationValidity = {
@@ -706,7 +701,10 @@ function evaluateCurrentOpportunity(
     };
   }
 
-  if (validOverride && CURRENT_OPPORTUNITY_STATES.includes(validOverride.value as CurrentOpportunityState)) {
+  if (
+    validOverride &&
+    CURRENT_OPPORTUNITY_STATES.includes(validOverride.value as CurrentOpportunityState)
+  ) {
     return {
       state: validOverride.value as CurrentOpportunityState,
       evidence: [
@@ -821,7 +819,10 @@ function evaluateCurrentOpportunity(
   const hesitationConv = latestByTime(conversations, (c) => c.lastHesitationAt);
   const hesitationMs = parseMs(hesitationConv?.lastHesitationAt);
   if (hesitationConv && hesitationMs !== null) {
-    const validUntil = addHoursIso(hesitationConv.lastHesitationAt!, policy.consideringValidityHours);
+    const validUntil = addHoursIso(
+      hesitationConv.lastHesitationAt!,
+      policy.consideringValidityHours,
+    );
     const expired = nowMs > Date.parse(validUntil);
     if (!expired) {
       return {
@@ -858,7 +859,11 @@ function evaluateCurrentOpportunity(
   const quotedConv = latestByTime(conversations, (c) => c.lastQuoteSentAt);
   const quoteSentMs = parseMs(quotedConv?.lastQuoteSentAt);
   const priceAskMs = parseMs(quotedConv?.lastPriceInquiryAt);
-  if (quotedConv && quoteSentMs !== null && (priceAskMs !== null || (quotedConv.detectedIntents ?? []).includes('PRICE_INQUIRY'))) {
+  if (
+    quotedConv &&
+    quoteSentMs !== null &&
+    (priceAskMs !== null || (quotedConv.detectedIntents ?? []).includes('PRICE_INQUIRY'))
+  ) {
     const convInboundMs = parseMs(quotedConv.lastInboundAt);
     const customerRepliedAfterQuote = convInboundMs !== null && convInboundMs > quoteSentMs;
     const silentHours = (nowMs - quoteSentMs) / 3600_000;
@@ -958,13 +963,14 @@ function evaluateCurrentOpportunity(
         validity: {
           evaluatedAt,
           validFrom: quotedConv.lastInboundAt ?? quotedConv.lastQuoteSentAt!,
-          validUntil: addHoursIso(quotedConv.lastInboundAt ?? quotedConv.lastQuoteSentAt!, policy.consideringValidityHours),
+          validUntil: addHoursIso(
+            quotedConv.lastInboundAt ?? quotedConv.lastQuoteSentAt!,
+            policy.consideringValidityHours,
+          ),
           ttlHours: policy.consideringValidityHours,
           isExpired: false,
         },
-        allowedNextTransitions: [
-          ...CORE_CLASSIFICATION_CONTRACTS.PRICE_QUOTED_SILENT.transitions,
-        ],
+        allowedNextTransitions: [...CORE_CLASSIFICATION_CONTRACTS.PRICE_QUOTED_SILENT.transitions],
         rationale: customerRepliedAfterQuote
           ? 'Khách đã phản hồi sau báo giá.'
           : 'Mới gửi báo giá, chưa vượt ngưỡng chờ phản hồi.',
@@ -1038,7 +1044,9 @@ function evaluateIntentAndBarrier(
 ): IntentBarrierClassification {
   const conversations = input.conversations ?? [];
   const validOverride = (input.manualOverrides ?? []).find(
-    (o) => o.dimension === 'intentAndBarrier' && (!o.validUntil || Date.parse(o.validUntil) > Date.parse(evaluatedAt)),
+    (o) =>
+      o.dimension === 'intentAndBarrier' &&
+      (!o.validUntil || Date.parse(o.validUntil) > Date.parse(evaluatedAt)),
   );
   if (validOverride) {
     return {
@@ -1116,8 +1124,10 @@ function evaluateIntentAndBarrier(
     if (ev.dimension === 'intentAndBarrier') evidence.push(ev);
   }
 
-  const intents = intentsSet.size > 0 ? Array.from(intentsSet) : (['UNKNOWN'] as CustomerIntentCode[]);
-  const barriers = barriersSet.size > 0 ? Array.from(barriersSet) : (['NONE'] as CustomerBarrierCode[]);
+  const intents =
+    intentsSet.size > 0 ? Array.from(intentsSet) : (['UNKNOWN'] as CustomerIntentCode[]);
+  const barriers =
+    barriersSet.size > 0 ? Array.from(barriersSet) : (['NONE'] as CustomerBarrierCode[]);
 
   return {
     primaryIntent: intents[0]!,
@@ -1152,7 +1162,13 @@ function evaluateEngagement(
     return {
       state: 'UNKNOWN',
       evidence: [],
-      validity: { evaluatedAt, validFrom: null, validUntil: null, ttlHours: null, isExpired: false },
+      validity: {
+        evaluatedAt,
+        validFrom: null,
+        validUntil: null,
+        ttlHours: null,
+        isExpired: false,
+      },
       allowedNextTransitions: [],
       rationale: 'Chưa ghi nhận dữ liệu tương tác.',
     };
@@ -1173,7 +1189,13 @@ function evaluateEngagement(
           occurredAt: lastAnyIso,
         },
       ],
-      validity: { evaluatedAt, validFrom: lastAnyIso, validUntil: null, ttlHours: null, isExpired: false },
+      validity: {
+        evaluatedAt,
+        validFrom: lastAnyIso,
+        validUntil: null,
+        ttlHours: null,
+        isExpired: false,
+      },
       allowedNextTransitions: [],
       rationale: `Không phát sinh tương tác trong ${Math.floor(hoursSinceAny)}h (>= ${policy.dormantAfterHours}h).`,
     };
@@ -1230,7 +1252,8 @@ function evaluateEngagement(
   }
 
   return {
-    state: hoursSinceAny <= policy.recentInteractionHours ? 'ACTIVE_RECENT' : 'AWAITING_CUSTOMER_REPLY',
+    state:
+      hoursSinceAny <= policy.recentInteractionHours ? 'ACTIVE_RECENT' : 'AWAITING_CUSTOMER_REPLY',
     evidence: [
       {
         id: 'engage:active',
@@ -1343,7 +1366,9 @@ export function evaluateCustomerClassification(
     ...DEFAULT_CLASSIFICATION_POLICY,
     ...configOverrides,
   };
-  const evaluatedAt = input.evaluatedAt ? new Date(input.evaluatedAt).toISOString() : new Date().toISOString();
+  const evaluatedAt = input.evaluatedAt
+    ? new Date(input.evaluatedAt).toISOString()
+    : new Date().toISOString();
   const nowMs = Date.parse(evaluatedAt);
   const transactions = input.transactions ?? [];
   const appointments = input.appointments ?? [];
@@ -1351,7 +1376,13 @@ export function evaluateCustomerClassification(
   const channels = input.channels ?? [];
 
   const purchaseHistory = evaluatePurchaseHistory(transactions, appointments, evaluatedAt);
-  const currentOpportunity = evaluateCurrentOpportunity(input, policy, evaluatedAt, nowMs, channels);
+  const currentOpportunity = evaluateCurrentOpportunity(
+    input,
+    policy,
+    evaluatedAt,
+    nowMs,
+    channels,
+  );
   const intentAndBarrier = evaluateIntentAndBarrier(input, policy, evaluatedAt);
   const engagement = evaluateEngagement(conversations, policy, evaluatedAt, nowMs);
   const reachability = evaluateReachability(channels, evaluatedAt);

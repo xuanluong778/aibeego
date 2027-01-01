@@ -1300,9 +1300,10 @@ const SPA_FLAGSHIP_RANK = new Map<string, number>(
 );
 
 /** Place the 3 curated Spa directions first when browsing Spa templates; keeps all others intact. */
-export function sortLandingPageTemplatesForCategory<
-  T extends { slug: string; category: string },
->(items: T[], category?: string): T[] {
+export function sortLandingPageTemplatesForCategory<T extends { slug: string; category: string }>(
+  items: T[],
+  category?: string,
+): T[] {
   if (category && category !== 'spa') return items;
   return [...items].sort((a, b) => {
     const ra = a.category === 'spa' ? (SPA_FLAGSHIP_RANK.get(a.slug) ?? 999) : 1000;

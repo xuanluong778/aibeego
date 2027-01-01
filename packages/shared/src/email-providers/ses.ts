@@ -74,7 +74,11 @@ export class SesEmailProvider implements EmailProvider {
         }),
         { abortSignal: AbortSignal.timeout(20_000) },
       );
-      if (!result.MessageId?.trim()) throw new EmailProviderError('RECONCILIATION_REQUIRED: SES chưa xác nhận mã email', { retryable: false, code: 'RECONCILIATION_REQUIRED' });
+      if (!result.MessageId?.trim())
+        throw new EmailProviderError('RECONCILIATION_REQUIRED: SES chưa xác nhận mã email', {
+          retryable: false,
+          code: 'RECONCILIATION_REQUIRED',
+        });
       return { provider: 'ses', messageId: result.MessageId.trim() };
     } catch (err) {
       if (err instanceof EmailProviderError) throw err;

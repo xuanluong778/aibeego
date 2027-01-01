@@ -86,7 +86,8 @@ async function postMessengerGraph(params: {
     };
   }
 
-  if (typeof data.message_id !== 'string' || !data.message_id.trim()) return unconfirmed(res.status);
+  if (typeof data.message_id !== 'string' || !data.message_id.trim())
+    return unconfirmed(res.status);
 
   return {
     success: true,
@@ -115,9 +116,12 @@ async function sendMessengerWithWindowFallback(params: {
   });
   if (first.success) return first;
 
-  if (isOutsideMessagingWindow(first.message, first.subcode)) return {
-    ...first, retryable: false, reasonCode: 'MESSENGER_OUTSIDE_WINDOW',
-  };
+  if (isOutsideMessagingWindow(first.message, first.subcode))
+    return {
+      ...first,
+      retryable: false,
+      reasonCode: 'MESSENGER_OUTSIDE_WINDOW',
+    };
 
   return first;
 }
@@ -245,8 +249,12 @@ export async function sendMessengerHttp(params: {
       },
     });
 
-    if (!mediaResult.success && mediaResult.httpStatus === 400 &&
-        /url|attachment|media|fetch/i.test(mediaResult.message) && mediaResult.reasonCode !== 'MESSENGER_OUTSIDE_WINDOW') {
+    if (
+      !mediaResult.success &&
+      mediaResult.httpStatus === 400 &&
+      /url|attachment|media|fetch/i.test(mediaResult.message) &&
+      mediaResult.reasonCode !== 'MESSENGER_OUTSIDE_WINDOW'
+    ) {
       const uploaded = await uploadMessengerAttachmentFromUrl({
         pageAccessToken: token,
         pageId: params.pageId,
@@ -280,7 +288,8 @@ export async function sendMessengerHttp(params: {
       recipientId: params.recipientId,
       message: { text: text.slice(0, 2000) },
     });
-    if (!textResult.success) return lastSuccess ? unconfirmed(textResult.httpStatus, lastSuccess.messageId) : textResult;
+    if (!textResult.success)
+      return lastSuccess ? unconfirmed(textResult.httpStatus, lastSuccess.messageId) : textResult;
     lastSuccess = textResult;
   }
 
@@ -327,7 +336,8 @@ async function postZaloOaMessage(params: {
 
   const errCode = data.error != null ? Number(data.error) : null;
   if (res.ok && (errCode == null || errCode === 0)) {
-    if (typeof data.data?.message_id !== 'string' || !data.data.message_id.trim()) return unconfirmed(res.status);
+    if (typeof data.data?.message_id !== 'string' || !data.data.message_id.trim())
+      return unconfirmed(res.status);
     return {
       success: true,
       messageId: data.data?.message_id,
@@ -422,7 +432,8 @@ async function sendZaloOaPayloads(params: {
         },
       },
     });
-    if (!fileResult.success) return lastSuccess ? unconfirmed(fileResult.httpStatus, lastSuccess.messageId) : fileResult;
+    if (!fileResult.success)
+      return lastSuccess ? unconfirmed(fileResult.httpStatus, lastSuccess.messageId) : fileResult;
     lastSuccess = fileResult;
   }
 
@@ -453,8 +464,11 @@ async function sendZaloOaPayloads(params: {
         },
       });
       if (!btnResult.success) {
-        if (btnResult.reasonCode === 'RECONCILIATION_REQUIRED' || btnResult.httpStatus === 429 ||
-            !/template|list|button|unsupported/i.test(btnResult.message)) {
+        if (
+          btnResult.reasonCode === 'RECONCILIATION_REQUIRED' ||
+          btnResult.httpStatus === 429 ||
+          !/template|list|button|unsupported/i.test(btnResult.message)
+        ) {
           return lastSuccess ? unconfirmed(btnResult.httpStatus, lastSuccess.messageId) : btnResult;
         }
         // Only a definitive unsupported payload can fall back to plain text.
@@ -464,7 +478,10 @@ async function sendZaloOaPayloads(params: {
           kind: params.kind,
           message: { text: text.slice(0, 2000) },
         });
-        if (!textResult.success) return lastSuccess ? unconfirmed(textResult.httpStatus, lastSuccess.messageId) : textResult;
+        if (!textResult.success)
+          return lastSuccess
+            ? unconfirmed(textResult.httpStatus, lastSuccess.messageId)
+            : textResult;
         lastSuccess = textResult;
       } else {
         lastSuccess = btnResult;
@@ -476,7 +493,8 @@ async function sendZaloOaPayloads(params: {
         kind: params.kind,
         message: { text: text.slice(0, 2000) },
       });
-      if (!textResult.success) return lastSuccess ? unconfirmed(textResult.httpStatus, lastSuccess.messageId) : textResult;
+      if (!textResult.success)
+        return lastSuccess ? unconfirmed(textResult.httpStatus, lastSuccess.messageId) : textResult;
       lastSuccess = textResult;
     }
   }
@@ -543,21 +561,25 @@ export async function sendZbsTemplateHttp(params: {
   if (phone) payload.phone = phone;
   if (userId) payload.user_id = userId;
 
-  const { response: res, data } = await requestProviderJson('https://business.openapi.zalo.me/message/template', {
-    method: 'POST',
-    headers: {
-      access_token: token,
-      'Content-Type': 'application/json',
+  const { response: res, data } = await requestProviderJson(
+    'https://business.openapi.zalo.me/message/template',
+    {
+      method: 'POST',
+      headers: {
+        access_token: token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
     },
-    body: JSON.stringify(payload),
-  });
+  );
 
   if (!res.ok || data.error) {
     const message = safeProviderMessage(data.message ?? 'Gửi ZBS template thất bại', [token]);
     return classifyHttpFailure(res.status, message, res.headers.get('retry-after'));
   }
 
-  if (typeof data.data?.msg_id !== 'string' || !data.data.msg_id.trim()) return unconfirmed(res.status);
+  if (typeof data.data?.msg_id !== 'string' || !data.data.msg_id.trim())
+    return unconfirmed(res.status);
 
   return {
     success: true,
@@ -570,6 +592,12 @@ export async function sendZbsTemplateHttp(params: {
 }
 
 function unconfirmed(httpStatus?: number, messageId?: string): MessagingHttpSendResult {
-  return { success: false, retryable: false, reasonCode: 'RECONCILIATION_REQUIRED', httpStatus, messageId,
-    message: 'Kết quả gửi chưa đầy đủ; cần đối soát trước khi gửi lại' };
+  return {
+    success: false,
+    retryable: false,
+    reasonCode: 'RECONCILIATION_REQUIRED',
+    httpStatus,
+    messageId,
+    message: 'Kết quả gửi chưa đầy đủ; cần đối soát trước khi gửi lại',
+  };
 }

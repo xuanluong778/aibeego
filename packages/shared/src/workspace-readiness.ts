@@ -124,8 +124,7 @@ export function buildWorkspaceReadinessReport(
   const warnings: string[] = [];
 
   // 1. Account created
-  const accountCreated =
-    Boolean(cleanStr(facts.organizationName)) && facts.verifiedOwnerCount > 0;
+  const accountCreated = Boolean(cleanStr(facts.organizationName)) && facts.verifiedOwnerCount > 0;
   const stepAccount: WorkspaceReadinessStep = {
     key: 'ACCOUNT_CREATED',
     order: 1,
@@ -195,11 +194,7 @@ export function buildWorkspaceReadinessReport(
   }
 
   const channelStatus: WorkspaceReadinessStepStatus =
-    realChannelCount === 0
-      ? 'MISSING'
-      : missingChannels.length === 0
-        ? 'DONE'
-        : 'PARTIAL';
+    realChannelCount === 0 ? 'MISSING' : missingChannels.length === 0 ? 'DONE' : 'PARTIAL';
   const stepChannels: WorkspaceReadinessStep = {
     key: 'CHANNEL_CONNECTIONS',
     order: 3,
@@ -283,7 +278,8 @@ export function buildWorkspaceReadinessReport(
   };
 
   // 6. Workflow preparation, user-configured guardrail & explicit approval
-  const hasWorkflowDraft = facts.autopilotProjectCount > 0 || (facts.activeAutomationFlowCount ?? 0) > 0;
+  const hasWorkflowDraft =
+    facts.autopilotProjectCount > 0 || (facts.activeAutomationFlowCount ?? 0) > 0;
   const hasApproved = facts.approvedMissionCount > 0 || (facts.activeAutomationFlowCount ?? 0) > 0;
   const hasExecuted =
     facts.executedMissionCount > 0 ||
@@ -292,10 +288,13 @@ export function buildWorkspaceReadinessReport(
     (facts.sentAutomationLogCount ?? 0) > 0;
 
   const wfMissing: string[] = [];
-  if (!facts.guardrailConfigured) wfMissing.push('Chưa thiết lập giới hạn an toàn (Guardrail) do bạn tự xác nhận');
-  if (facts.guardrailEmergencyStop) wfMissing.push('Emergency Stop đang bật — cần tắt thủ công khi sẵn sàng');
+  if (!facts.guardrailConfigured)
+    wfMissing.push('Chưa thiết lập giới hạn an toàn (Guardrail) do bạn tự xác nhận');
+  if (facts.guardrailEmergencyStop)
+    wfMissing.push('Emergency Stop đang bật — cần tắt thủ công khi sẵn sàng');
   if (!hasWorkflowDraft) wfMissing.push('Chưa chuẩn bị gói nháp / quy trình đầu tiên');
-  if (hasWorkflowDraft && !hasApproved) wfMissing.push('Gói nháp đang chờ bạn duyệt phiên bản/phạm vi');
+  if (hasWorkflowDraft && !hasApproved)
+    wfMissing.push('Gói nháp đang chờ bạn duyệt phiên bản/phạm vi');
 
   const wfStatus: WorkspaceReadinessStepStatus = hasApproved
     ? 'DONE'
@@ -321,17 +320,12 @@ export function buildWorkspaceReadinessReport(
   };
 
   if (facts.creditAvailable != null && facts.creditAvailable <= 0) {
-    warnings.push('AI Credit hiện bằng 0 — các bước sinh nội dung AI sẽ không chạy cho tới khi nạp thêm.');
+    warnings.push(
+      'AI Credit hiện bằng 0 — các bước sinh nội dung AI sẽ không chạy cho tới khi nạp thêm.',
+    );
   }
 
-  const steps = [
-    stepAccount,
-    stepProfile,
-    stepChannels,
-    stepKb,
-    stepCustomer,
-    stepWorkflow,
-  ];
+  const steps = [stepAccount, stepProfile, stepChannels, stepKb, stepCustomer, stepWorkflow];
   const missingSteps = steps.filter((s) => s.status !== 'DONE');
   const blockingSteps = steps.filter((s) => s.isBlockingForRun);
 
