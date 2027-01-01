@@ -61,15 +61,18 @@ export class BrevoEmailProvider implements EmailProvider {
     };
 
     try {
-      const { response: res, data: json } = await requestProviderJson('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: {
-          accept: 'application/json',
-          'content-type': 'application/json',
-          'api-key': apiKey,
+      const { response: res, data: json } = await requestProviderJson(
+        'https://api.brevo.com/v3/smtp/email',
+        {
+          method: 'POST',
+          headers: {
+            accept: 'application/json',
+            'content-type': 'application/json',
+            'api-key': apiKey,
+          },
+          body: JSON.stringify(body),
         },
-        body: JSON.stringify(body),
-      });
+      );
       if (!res.ok) {
         const msg = formatEmailSendError(
           new Error(json.message || `Brevo HTTP ${res.status}`),
@@ -80,7 +83,11 @@ export class BrevoEmailProvider implements EmailProvider {
           code: json.code || `BREVO_HTTP_${res.status}`,
         });
       }
-      if (typeof json.messageId !== 'string' || !json.messageId.trim()) throw new EmailProviderError('RECONCILIATION_REQUIRED: Brevo chưa xác nhận mã email', { retryable: false, code: 'RECONCILIATION_REQUIRED' });
+      if (typeof json.messageId !== 'string' || !json.messageId.trim())
+        throw new EmailProviderError('RECONCILIATION_REQUIRED: Brevo chưa xác nhận mã email', {
+          retryable: false,
+          code: 'RECONCILIATION_REQUIRED',
+        });
       return { provider: 'brevo', messageId: json.messageId.trim() };
     } catch (err) {
       if (err instanceof EmailProviderError) throw err;

@@ -3,8 +3,17 @@ export type StudioMode = 'meta_ads' | 'facebook_post';
 export type StudioSeverity = 'review' | 'high' | 'prohibited';
 export type StudioCoverageState = 'complete' | 'partial' | 'unavailable' | 'not_provided';
 export type StudioAiDiagnostic = {
-  code: 'complete' | 'not_configured' | 'timeout' | 'provider_auth' | 'provider_rate_limit'
-    | 'provider_unavailable' | 'billing_rejected' | 'invalid_response' | 'invalid_evidence' | 'partial_response';
+  code:
+    | 'complete'
+    | 'not_configured'
+    | 'timeout'
+    | 'provider_auth'
+    | 'provider_rate_limit'
+    | 'provider_unavailable'
+    | 'billing_rejected'
+    | 'invalid_response'
+    | 'invalid_evidence'
+    | 'partial_response';
   message: string;
   retryable: boolean;
   attempts: number;

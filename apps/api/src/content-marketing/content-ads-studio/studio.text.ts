@@ -280,9 +280,20 @@ export async function reviewStudioText(
   ai?: StudioTextAi,
   extra: Parameters<typeof scanStudioText>[1] = [],
 ) {
-  return reviewStudioAi(input, ai, extra, scanStudioText(input, extra), (doc, policy, start, length) => {
-    if (!['regulated-goods', 'restricted-ads'].includes(policy)) return true;
-    const mentioned = goodsEvidence(doc.text, doc.field).filter((v) => v.start! < start + length && v.end! > start);
-    return !mentioned.length || !mentioned.every((v) => studioGoodsContext(doc.text, v.start!, v.end!) === 'neutral');
-  });
+  return reviewStudioAi(
+    input,
+    ai,
+    extra,
+    scanStudioText(input, extra),
+    (doc, policy, start, length) => {
+      if (!['regulated-goods', 'restricted-ads'].includes(policy)) return true;
+      const mentioned = goodsEvidence(doc.text, doc.field).filter(
+        (v) => v.start! < start + length && v.end! > start,
+      );
+      return (
+        !mentioned.length ||
+        !mentioned.every((v) => studioGoodsContext(doc.text, v.start!, v.end!) === 'neutral')
+      );
+    },
+  );
 }

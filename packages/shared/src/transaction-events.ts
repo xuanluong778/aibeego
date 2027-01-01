@@ -46,8 +46,7 @@ export const PLATFORM_BILLING_EVENT_TYPES = [
 export type PlatformBillingEventType = (typeof PLATFORM_BILLING_EVENT_TYPES)[number];
 
 export type StandardizedTransactionEventType =
-  | CustomerTransactionEventType
-  | PlatformBillingEventType;
+  CustomerTransactionEventType | PlatformBillingEventType;
 
 export interface TransactionModelSpec {
   sourceModel: TransactionSourceModel;
@@ -569,9 +568,7 @@ export function normalizeFinanceOrderEvents(
  * Normalize a `SalesOrder` (+ multi-item `SalesOrderItem[]` + multi-payment `SalesPayment[]` + `SalesReturn[]`)
  * strictly preserving existing `SalesService` & `SalesPaymentService` monetary invariants.
  */
-export function normalizeSalesOrderEvents(
-  order: SalesOrderInput,
-): StandardizedTransactionEvent[] {
+export function normalizeSalesOrderEvents(order: SalesOrderInput): StandardizedTransactionEvent[] {
   const events: StandardizedTransactionEvent[] = [];
   const subtotal = roundMoney(order.subtotal);
   const discount = roundMoney(order.discount);
@@ -603,7 +600,9 @@ export function normalizeSalesOrderEvents(
     paymentMethod: order.paymentMethod,
     note: order.note,
     source: order.source,
-    paymentMethods: (order.payments ?? []).map((p) => `${p.method ?? ''} ${p.transactionRef ?? ''}`),
+    paymentMethods: (order.payments ?? []).map(
+      (p) => `${p.method ?? ''} ${p.transactionRef ?? ''}`,
+    ),
   });
   const paymentMode = isCod ? 'COD' : 'PREPAID_OR_STANDARD';
 
@@ -666,10 +665,17 @@ export function normalizeSalesOrderEvents(
       const before = netPaid;
       grossRefunded = roundMoney(grossRefunded + amt);
       netPaid = roundMoney(Math.max(0, netPaid - amt));
-      const nextPayStatus = netPaid <= 0 ? 'REFUNDED' : netPaid >= total ? 'PAID' : 'PARTIALLY_REFUNDED';
+      const nextPayStatus =
+        netPaid <= 0 ? 'REFUNDED' : netPaid >= total ? 'PAID' : 'PARTIALLY_REFUNDED';
 
       events.push({
-        idempotencyKey: makeKey('CUSTOMER_COMMERCE', 'SALES_ORDER', order.id, 'PAYMENT_REFUNDED', p.id),
+        idempotencyKey: makeKey(
+          'CUSTOMER_COMMERCE',
+          'SALES_ORDER',
+          order.id,
+          'PAYMENT_REFUNDED',
+          p.id,
+        ),
         domain: 'CUSTOMER_COMMERCE',
         isCustomerTransaction: true,
         sourceModel: 'SALES_ORDER',

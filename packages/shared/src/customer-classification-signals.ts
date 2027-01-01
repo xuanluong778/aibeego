@@ -134,10 +134,7 @@ export function extractProductRefsFromText(text: string): string[] {
     re.lastIndex = 0;
     let m: RegExpExecArray | null;
     while ((m = re.exec(raw)) !== null) {
-      const candidate = (m[1] ?? m[0] ?? '')
-        .replace(STOP_PRODUCT_TAIL_RE, '')
-        .trim()
-        .toLowerCase();
+      const candidate = (m[1] ?? m[0] ?? '').replace(STOP_PRODUCT_TAIL_RE, '').trim().toLowerCase();
       if (candidate.length >= 2 && candidate.length <= 40) {
         found.add(candidate);
       }
@@ -189,7 +186,9 @@ export function analyzeVietnameseCustomerMessage(
       hesitationNegated: false,
       productRefs: extractProductRefsFromText(clean),
       confidence: isQuoteReply ? 0.85 : null,
-      rationale: isQuoteReply ? 'Phản hồi outbound có nội dung báo giá.' : 'Phản hồi outbound thông thường.',
+      rationale: isQuoteReply
+        ? 'Phản hồi outbound có nội dung báo giá.'
+        : 'Phản hồi outbound thông thường.',
     };
   }
 
@@ -207,9 +206,7 @@ export function analyzeVietnameseCustomerMessage(
   const hasHesitationPhrase = HESITATION_PHRASES_RE.test(clean);
   // Phủ định phân vân ("không phân vân nữa, chốt luôn") hoặc phủ định mua hẳn ("thôi không mua đâu") KHÔNG tính là Đang phân vân
   const isHesitation =
-    !hesitationNegated &&
-    !explicitDecline &&
-    (hasHesitationPhrase || barriers.length > 0);
+    !hesitationNegated && !explicitDecline && (hasHesitationPhrase || barriers.length > 0);
 
   const isPriceInquiry = !priceNegated && !explicitDecline && detectAskPrice(clean);
   const hasBooking = !readyNegated && !explicitDecline && BOOKING_INTENT_RE.test(clean);
@@ -222,7 +219,10 @@ export function analyzeVietnameseCustomerMessage(
   if (hasReadyToPay) intents.push('READY_TO_PAY');
   if (hasBooking) intents.push('BOOKING_INTENT');
   if (isPriceInquiry) intents.push('PRICE_INQUIRY');
-  if (barriers.includes('TRUST_OR_SAFETY') || /tư\s*vấn|sản\s*phẩm|dịch\s*vụ|liệu\s*trình/i.test(clean)) {
+  if (
+    barriers.includes('TRUST_OR_SAFETY') ||
+    /tư\s*vấn|sản\s*phẩm|dịch\s*vụ|liệu\s*trình/i.test(clean)
+  ) {
     if (!explicitDecline || productRefs.length > 0) intents.push('PRODUCT_INQUIRY');
   }
 
@@ -243,7 +243,8 @@ export function analyzeVietnameseCustomerMessage(
     };
   }
 
-  const isDeclined = explicitDecline && !hasBooking && !hasReadyToPay && !isPriceInquiry && !hasHesitationPhrase;
+  const isDeclined =
+    explicitDecline && !hasBooking && !hasReadyToPay && !isPriceInquiry && !hasHesitationPhrase;
   const finalIntents = intents.length > 0 ? intents : (['PRODUCT_INQUIRY'] as CustomerIntentCode[]);
   const confidence =
     hasReadyToPay || isDeclined || isPriceInquiry
@@ -471,7 +472,11 @@ export function extractConversationSignals(
     }
 
     // Hội thoại nhiều sản phẩm: nếu trong cùng tin nhắn hoặc tin nhắn sau khách mở nhu cầu cho sản phẩm mới -> không khóa đóng cơ hội bởi lần từ chối trước đó
-    if (anyActiveIntentInMessage && lastDeclinedAt && Date.parse(msg.occurredAt) >= Date.parse(lastDeclinedAt)) {
+    if (
+      anyActiveIntentInMessage &&
+      lastDeclinedAt &&
+      Date.parse(msg.occurredAt) >= Date.parse(lastDeclinedAt)
+    ) {
       lastDeclinedAt = null;
       lastDeclinedMessageId = null;
       lastDeclinedExcerpt = null;
@@ -538,7 +543,10 @@ export function mergeAiInferenceIntoSignals(
     }
 
     if (rawIntent === 'CONSIDERING' || item.barrier) {
-      if (!sig.lastHesitationAt || Date.parse(item.occurredAt) >= Date.parse(sig.lastHesitationAt)) {
+      if (
+        !sig.lastHesitationAt ||
+        Date.parse(item.occurredAt) >= Date.parse(sig.lastHesitationAt)
+      ) {
         sig.lastHesitationAt = item.occurredAt;
         sig.lastHesitationMessageId = item.messageId ?? null;
         sig.lastHesitationExcerpt = item.excerpt.slice(0, 180);
@@ -560,7 +568,10 @@ export function mergeAiInferenceIntoSignals(
       });
     } else if (rawIntent === 'PRICE_INQUIRY') {
       intents.add('PRICE_INQUIRY');
-      if (!sig.lastPriceInquiryAt || Date.parse(item.occurredAt) > Date.parse(sig.lastPriceInquiryAt)) {
+      if (
+        !sig.lastPriceInquiryAt ||
+        Date.parse(item.occurredAt) > Date.parse(sig.lastPriceInquiryAt)
+      ) {
         sig.lastPriceInquiryAt = item.occurredAt;
       }
     } else if (

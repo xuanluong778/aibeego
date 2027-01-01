@@ -1,5 +1,37 @@
 module.exports = [
   {
+    "id": "ci-lint-api-regressions",
+    "title": "CI · API lint behavior contracts",
+    "count": 2,
+    "kind": "unit",
+    "worker": "ci-lint-api-worker.cjs",
+    "description": "Discard cached metadata/read order et stream EOF/limits với transport và writes trong bộ nhớ; không network/provider."
+  },
+  {
+    "id": "ci-lint-controls",
+    "title": "CI · UTF-16 sanitizer equivalence",
+    "count": 3,
+    "kind": "unit",
+    "worker": "ci-lint-controls-worker.cjs",
+    "description": "Đối chiếu đủ 65.536 mã UTF-16 và chuỗi mẫu theo contract C0/DEL; function source thật, không DB/provider."
+  },
+  {
+    "id": "ci-dependency-compatibility",
+    "title": "CI · HTML và WebSocket/Socket.IO compatibility",
+    "count": 2,
+    "kind": "unit",
+    "worker": "ci-dependency-worker.cjs",
+    "description": "Compiled source consumers với HTML/XML thường và socket loopback; không DB/provider, cleanup socket riêng."
+  },
+  {
+    "id": "image-upload-fixture-guards",
+    "title": "Sharp upload · Kiểm chứng quota và lỗi COMMIT thực",
+    "count": 2,
+    "kind": "unit",
+    "worker": "image-upload-worker.cjs",
+    "description": "Quota source thực; lỗi COMMIT phải sau file/ledger write, rollback và cleanup riêng."
+  },
+  {
     "id": "landing-page-autosave-ci",
     "title": "Landing Page - Autosave source callbacks",
     "count": 1,

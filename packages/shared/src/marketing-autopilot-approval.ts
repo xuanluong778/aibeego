@@ -177,7 +177,9 @@ export function canRoleOrPermissionsApproveAutopilot(actor: {
 }): boolean {
   if (actor.isAi === true) return false;
   if (actor.isActive === false) return false;
-  const role = String(actor.role ?? '').trim().toUpperCase();
+  const role = String(actor.role ?? '')
+    .trim()
+    .toUpperCase();
   if ((AUTOPILOT_APPROVER_ROLES as readonly string[]).includes(role)) return true;
   const perms = Array.isArray(actor.permissions) ? actor.permissions : [];
   return perms.some((p) => (AUTOPILOT_APPROVER_PERMISSIONS as readonly string[]).includes(p));
@@ -408,8 +410,7 @@ export function buildAutopilotApprovalPackage(input: {
   ).length;
   const adsCopyCount = assets.filter(
     (a) =>
-      a.entityType === 'content_teleprompter_source' &&
-      asObj(a.metadataJson).kind === 'ads_copy',
+      a.entityType === 'content_teleprompter_source' && asObj(a.metadataJson).kind === 'ads_copy',
   ).length;
   const funnelAsset = assets.find((a) => a.entityType === 'funnel_recommendation');
 
@@ -550,8 +551,7 @@ export function buildAutopilotApprovalPackage(input: {
       module: 'CUSTOMER',
       severity: 'WARNING',
       label: 'Chưa có khách hàng cấp quyền nhận tin (OPTED_IN)',
-      reason:
-        'Chưa có khách đồng ý nhận tin; hệ thống không tự cấp OPTED_IN thay người dùng.',
+      reason: 'Chưa có khách đồng ý nhận tin; hệ thống không tự cấp OPTED_IN thay người dùng.',
     });
   }
 
@@ -1206,9 +1206,7 @@ export function evaluateApprovalSnapshotValidity(input: {
 
   // 5. Kiểm tra phiên bản / hash từng tài nguyên (tài nguyên nào bị sửa ngoài duyệt sẽ mất hiệu lực)
   if (input.liveAssets && input.liveAssets.length > 0) {
-    const liveMap = new Map(
-      input.liveAssets.map((a) => [`${a.entityType}:${a.entityId}`, a]),
-    );
+    const liveMap = new Map(input.liveAssets.map((a) => [`${a.entityType}:${a.entityId}`, a]));
     for (const snapAsset of snap.assets) {
       const key = `${snapAsset.entityType}:${snapAsset.entityId}`;
       const live = liveMap.get(key);

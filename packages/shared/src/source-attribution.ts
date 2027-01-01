@@ -129,9 +129,7 @@ export function resolveGroundedSourceEvidence(
   input: GroundedSourceSignalInput,
   knownTrackingCodes?: Set<string>,
 ): GroundedSourceResolution {
-  const capturedAt = input.capturedAt
-    ? new Date(input.capturedAt).toISOString()
-    : null;
+  const capturedAt = input.capturedAt ? new Date(input.capturedAt).toISOString() : null;
   const fbclid = cleanStr(input.fbclid);
   const gclid = cleanStr(input.gclid);
   const adCampaignId = cleanStr(input.adCampaignId);
@@ -205,7 +203,13 @@ export function resolveGroundedSourceEvidence(
       channelKey: `CONTENT:${autoPostId ?? fbPostId ?? trackingCode ?? utmCampaign ?? 'post'}`,
       channelLabel: `Nội dung ${utmSource ? utmSource.toUpperCase() : 'Social'}${trackingCode ? ` · ${trackingCode}` : ''}`,
       evidenceType: 'CONTENT_TRACKING_CODE',
-      evidenceStrength: contentLinkId || autoPostId || fbPostId || (trackingCode && knownTrackingCodes?.has(trackingCode)) ? 5 : 4,
+      evidenceStrength:
+        contentLinkId ||
+        autoPostId ||
+        fbPostId ||
+        (trackingCode && knownTrackingCodes?.has(trackingCode))
+          ? 5
+          : 4,
       matchedIdentifiers: ids,
       capturedAt,
     };
@@ -254,7 +258,10 @@ export function resolveGroundedSourceEvidence(
     if (utmCampaign) ids.push(`utmCampaign:${utmCampaign}`);
     if (referrer) ids.push(`referrer:${referrer.slice(0, 120)}`);
     const bucket: SourceChannelBucket =
-      utmSource === 'facebook' || utmSource === 'tiktok' || utmSource === 'zalo' || utmSource === 'video'
+      utmSource === 'facebook' ||
+      utmSource === 'tiktok' ||
+      utmSource === 'zalo' ||
+      utmSource === 'video'
         ? 'CONTENT'
         : 'LANDING_PAGE';
     return {
@@ -418,7 +425,8 @@ export function allocateSharedCosts(params: {
       key: c.channelKey,
       weight: Math.max(0, c.attributedNetRevenue),
     }));
-    basisNameVi = 'tỷ trọng doanh thu đã ghi nhận trên các kênh có nguồn xác định (không chia vào UNKNOWN)';
+    basisNameVi =
+      'tỷ trọng doanh thu đã ghi nhận trên các kênh có nguồn xác định (không chia vào UNKNOWN)';
   } else if (params.method === 'PROPORTIONAL_DIRECT_AD_SPEND') {
     weights = params.attributedChannels.map((c) => ({
       key: c.channelKey,
@@ -512,24 +520,54 @@ export function reconcileCrossChannelAttributionAndCosts(input: {
   }
 
   // Resolve each Lead in period
-  const leadResolutions = new Map<string, { winner: GroundedSourceResolution; assisted: GroundedSourceResolution[]; lead: ReconcileLeadSourceFact }>();
-  const leadsByCustomer = new Map<string, Array<{ lead: ReconcileLeadSourceFact; winner: GroundedSourceResolution; touches: GroundedSourceResolution[] }>>();
+  const leadResolutions = new Map<
+    string,
+    {
+      winner: GroundedSourceResolution;
+      assisted: GroundedSourceResolution[];
+      lead: ReconcileLeadSourceFact;
+    }
+  >();
+  const leadsByCustomer = new Map<
+    string,
+    Array<{
+      lead: ReconcileLeadSourceFact;
+      winner: GroundedSourceResolution;
+      touches: GroundedSourceResolution[];
+    }>
+  >();
 
   for (const l of input.leads) {
     const candidates: GroundedSourceResolution[] = [
       ...(linksByTarget.get(`LEAD:${l.id}`) ?? []),
       ...(l.landingPageId
-        ? [resolveGroundedSourceEvidence({ landingPageId: l.landingPageId, landingPageBlockId: l.landingPageBlockId, capturedAt: l.createdAt }, knownCodes)]
+        ? [
+            resolveGroundedSourceEvidence(
+              {
+                landingPageId: l.landingPageId,
+                landingPageBlockId: l.landingPageBlockId,
+                capturedAt: l.createdAt,
+              },
+              knownCodes,
+            ),
+          ]
         : []),
       ...(l.touches ?? []).map((t) =>
-        resolveGroundedSourceEvidence({ ...t, capturedAt: t.capturedAt ?? l.createdAt }, knownCodes),
+        resolveGroundedSourceEvidence(
+          { ...t, capturedAt: t.capturedAt ?? l.createdAt },
+          knownCodes,
+        ),
       ),
     ];
     const picked = pickPrimaryResolution(candidates, rule.dedupeMode);
     leadResolutions.set(l.id, { ...picked, lead: l });
     if (l.customerId) {
       const list = leadsByCustomer.get(l.customerId) ?? [];
-      list.push({ lead: l, winner: picked.winner, touches: candidates.filter((c) => c.attributed) });
+      list.push({
+        lead: l,
+        winner: picked.winner,
+        touches: candidates.filter((c) => c.attributed),
+      });
       leadsByCustomer.set(l.customerId, list);
     }
   }
@@ -616,10 +654,7 @@ export function reconcileCrossChannelAttributionAndCosts(input: {
   }> = [];
 
   for (const o of input.orders) {
-    if (
-      o.sourceModel === 'PLATFORM_PAYMENT_ORDER' ||
-      o.sourceModel === 'PLATFORM_CREDIT_TX'
-    ) {
+    if (o.sourceModel === 'PLATFORM_PAYMENT_ORDER' || o.sourceModel === 'PLATFORM_CREDIT_TX') {
       platformBillingExcludedCount += 1;
       continue;
     }
@@ -657,7 +692,9 @@ export function reconcileCrossChannelAttributionAndCosts(input: {
     }
     const netCash = roundMoney(Math.max(0, paid - refunded));
     const isCodUncollected =
-      String(o.paymentMethod || '').toUpperCase() === 'COD' && netCash <= 0 && (o.amountPaid ?? 0) <= 0;
+      String(o.paymentMethod || '').toUpperCase() === 'COD' &&
+      netCash <= 0 &&
+      (o.amountPaid ?? 0) <= 0;
     if (isCodUncollected) continue;
 
     const anchorTime = o.exportedAt ?? earliestPaidAt ?? o.orderedAt ?? o.createdAt;
@@ -665,7 +702,11 @@ export function reconcileCrossChannelAttributionAndCosts(input: {
 
     const orderNetRev =
       o.sourceModel === 'SALES_ORDER'
-        ? roundMoney(o.exportedAt && inPeriod(o.exportedAt) ? Number(o.recognizedGrossAmount ?? o.total ?? 0) : netCash)
+        ? roundMoney(
+            o.exportedAt && inPeriod(o.exportedAt)
+              ? Number(o.recognizedGrossAmount ?? o.total ?? 0)
+              : netCash,
+          )
         : netCash;
     if (orderNetRev <= 0 && netCash <= 0) continue;
 

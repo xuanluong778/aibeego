@@ -1,4 +1,9 @@
-import { CustomerIdentityKind, MessageChannel, type Prisma, type PrismaClient } from '@prisma/client';
+import {
+  CustomerIdentityKind,
+  MessageChannel,
+  type Prisma,
+  type PrismaClient,
+} from '@prisma/client';
 import { normalizeCustomerEmail, normalizeCustomerPhone } from './customer-normalize.util';
 import { buildIntegrationScopeKey } from './messaging-phone.util';
 
@@ -23,12 +28,7 @@ export type CustomerIdentityContractInput = {
   name?: string | null;
 };
 
-export type CustomerIdentityMatchKind =
-  | 'CUSTOMER_ID'
-  | 'MESSENGER'
-  | 'ZALO'
-  | 'EMAIL'
-  | 'PHONE';
+export type CustomerIdentityMatchKind = 'CUSTOMER_ID' | 'MESSENGER' | 'ZALO' | 'EMAIL' | 'PHONE';
 
 export type CustomerIdentityConflict = {
   kind: CustomerIdentityMatchKind;
@@ -144,7 +144,8 @@ export async function resolveCustomerIdentityContract(
       conflicts: [],
       normalized,
       rawPreserved,
-      reason: 'Thiếu định danh hợp lệ (cần customerId, email, SĐT, Messenger Page+PSID hoặc Zalo OA+UID)',
+      reason:
+        'Thiếu định danh hợp lệ (cần customerId, email, SĐT, Messenger Page+PSID hoặc Zalo OA+UID)',
     };
   }
 
@@ -294,11 +295,7 @@ export async function resolveCustomerIdentityContract(
           organizationId,
           isActive: true,
           mergedIntoId: null,
-          OR: [
-            { phoneNormalized: phone },
-            { phone },
-            ...(rawPhone ? [{ phone: rawPhone }] : []),
-          ],
+          OR: [{ phoneNormalized: phone }, { phone }, ...(rawPhone ? [{ phone: rawPhone }] : [])],
         },
         select: { id: true, phoneNormalized: true, phone: true },
         take: 10,
@@ -383,11 +380,7 @@ export async function resolveCustomerIdentityContract(
 }
 
 export type BackfillModuleName =
-  | 'lead'
-  | 'messaging_identity'
-  | 'email_contact'
-  | 'appointment'
-  | 'sales_order';
+  'lead' | 'messaging_identity' | 'email_contact' | 'appointment' | 'sales_order';
 
 export type BackfillReportEntry = {
   module: BackfillModuleName;
@@ -415,7 +408,14 @@ export type CustomerIdentityBackfillReport = {
   };
   byModule: Record<
     BackfillModuleName,
-    { scanned: number; linkable: number; needsCreate: number; missingIdentity: number; ambiguous: number; conflicts: number }
+    {
+      scanned: number;
+      linkable: number;
+      needsCreate: number;
+      missingIdentity: number;
+      ambiguous: number;
+      conflicts: number;
+    }
   >;
   items: BackfillReportEntry[];
 };
@@ -437,11 +437,46 @@ export async function dryRunCustomerIdentityBackfill(
   const take = Math.max(1, Math.min(options?.limitPerModule ?? 500, 2000));
   const items: BackfillReportEntry[] = [];
   const byModule: CustomerIdentityBackfillReport['byModule'] = {
-    lead: { scanned: 0, linkable: 0, needsCreate: 0, missingIdentity: 0, ambiguous: 0, conflicts: 0 },
-    messaging_identity: { scanned: 0, linkable: 0, needsCreate: 0, missingIdentity: 0, ambiguous: 0, conflicts: 0 },
-    email_contact: { scanned: 0, linkable: 0, needsCreate: 0, missingIdentity: 0, ambiguous: 0, conflicts: 0 },
-    appointment: { scanned: 0, linkable: 0, needsCreate: 0, missingIdentity: 0, ambiguous: 0, conflicts: 0 },
-    sales_order: { scanned: 0, linkable: 0, needsCreate: 0, missingIdentity: 0, ambiguous: 0, conflicts: 0 },
+    lead: {
+      scanned: 0,
+      linkable: 0,
+      needsCreate: 0,
+      missingIdentity: 0,
+      ambiguous: 0,
+      conflicts: 0,
+    },
+    messaging_identity: {
+      scanned: 0,
+      linkable: 0,
+      needsCreate: 0,
+      missingIdentity: 0,
+      ambiguous: 0,
+      conflicts: 0,
+    },
+    email_contact: {
+      scanned: 0,
+      linkable: 0,
+      needsCreate: 0,
+      missingIdentity: 0,
+      ambiguous: 0,
+      conflicts: 0,
+    },
+    appointment: {
+      scanned: 0,
+      linkable: 0,
+      needsCreate: 0,
+      missingIdentity: 0,
+      ambiguous: 0,
+      conflicts: 0,
+    },
+    sales_order: {
+      scanned: 0,
+      linkable: 0,
+      needsCreate: 0,
+      missingIdentity: 0,
+      ambiguous: 0,
+      conflicts: 0,
+    },
   };
 
   const pushEntry = (entry: BackfillReportEntry) => {

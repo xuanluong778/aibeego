@@ -4,10 +4,7 @@
  * Keeps one seed template; differentiates conversion copy without per-slug renderers.
  */
 
-import type {
-  LandingPageBlock,
-  LandingPageTemplateDefinition,
-} from './landing-page-types';
+import type { LandingPageBlock, LandingPageTemplateDefinition } from './landing-page-types';
 
 export type SpaDirectionCopy = {
   hero: { headline: string; subheadline: string; body?: string; ctaLabel: string };

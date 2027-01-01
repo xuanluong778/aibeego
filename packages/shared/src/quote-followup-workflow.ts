@@ -69,8 +69,7 @@ export const QUOTE_FOLLOWUP_STOP_CONDITION_SPECS: Record<
   CUSTOMER_REPLIED: {
     code: 'CUSTOMER_REPLIED',
     labelVi: 'Khách đã phản hồi',
-    description:
-      'Có tin nhắn inbound từ khách hàng phát sinh tại hoặc sau thời điểm gửi báo giá.',
+    description: 'Có tin nhắn inbound từ khách hàng phát sinh tại hoặc sau thời điểm gửi báo giá.',
     cancelsPendingTasks: true,
   },
   CUSTOMER_PURCHASED: {
@@ -219,7 +218,8 @@ export function normalizeQuoteFollowUpConfig(
     : DEFAULT_QUOTE_FOLLOWUP_CONFIG.channelMode;
 
   const allowedChannels = ['ZALO', 'MESSENGER', 'EMAIL', 'SMS'] as const;
-  const rawChannel = typeof input.preferredChannel === 'string' ? input.preferredChannel.toUpperCase() : null;
+  const rawChannel =
+    typeof input.preferredChannel === 'string' ? input.preferredChannel.toUpperCase() : null;
   const preferredChannel =
     input.preferredChannel === null
       ? null
@@ -381,12 +381,7 @@ export interface QuoteFollowUpReadinessResult {
     | 'DAILY_LIMIT_REACHED'
     | null;
   recommendedAction:
-    | 'PREPARE_DRAFT'
-    | 'SEND_CHANNEL'
-    | 'ASSIGN_STAFF_TASK'
-    | 'CANCEL_PENDING'
-    | 'WAIT'
-    | 'NONE';
+    'PREPARE_DRAFT' | 'SEND_CHANNEL' | 'ASSIGN_STAFF_TASK' | 'CANCEL_PENDING' | 'WAIT' | 'NONE';
   resolvedChannel: 'ZALO' | 'MESSENGER' | 'EMAIL' | 'SMS' | null;
   resolvedAssigneeEmployeeId: string | null;
   nextEligibleAt: string | null;
@@ -399,11 +394,7 @@ export interface QuoteFollowUpReadinessResult {
   };
 }
 
-function isInQuietHoursWindow(
-  now: Date,
-  start: string | null,
-  end: string | null,
-): boolean {
+function isInQuietHoursWindow(now: Date, start: string | null, end: string | null): boolean {
   if (!start || !end) return false;
   const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   if (start <= end) return hhmm >= start && hhmm < end;
@@ -419,12 +410,27 @@ function resolveAssignee(
     return config.assigneeEmployeeId ?? facts.leadOwnerEmployeeId ?? null;
   }
   if (config.assigneePolicy === 'CONVERSATION_STAFF') {
-    return facts.conversationStaffEmployeeId ?? facts.leadOwnerEmployeeId ?? config.assigneeEmployeeId ?? null;
+    return (
+      facts.conversationStaffEmployeeId ??
+      facts.leadOwnerEmployeeId ??
+      config.assigneeEmployeeId ??
+      null
+    );
   }
   if (config.assigneePolicy === 'LEAD_OWNER') {
-    return facts.leadOwnerEmployeeId ?? facts.conversationStaffEmployeeId ?? config.assigneeEmployeeId ?? null;
+    return (
+      facts.leadOwnerEmployeeId ??
+      facts.conversationStaffEmployeeId ??
+      config.assigneeEmployeeId ??
+      null
+    );
   }
-  return facts.leadOwnerEmployeeId ?? facts.conversationStaffEmployeeId ?? config.assigneeEmployeeId ?? null;
+  return (
+    facts.leadOwnerEmployeeId ??
+    facts.conversationStaffEmployeeId ??
+    config.assigneeEmployeeId ??
+    null
+  );
 }
 
 function resolveChannel(
@@ -463,7 +469,8 @@ export function evaluateQuoteFollowUpReadiness(params: {
   now?: string | Date;
 }): QuoteFollowUpReadinessResult {
   const { config, quote, facts } = params;
-  const nowDate = params.now instanceof Date ? params.now : params.now ? new Date(params.now) : new Date();
+  const nowDate =
+    params.now instanceof Date ? params.now : params.now ? new Date(params.now) : new Date();
   const nowMs = nowDate.getTime();
   const quotedMs = Date.parse(quote.quotedAt);
   const waitUntilMs = quotedMs + config.waitMinutes * 60_000;
@@ -472,7 +479,8 @@ export function evaluateQuoteFollowUpReadiness(params: {
 
   // 1. Điều kiện dừng: Người thật tiếp quản
   const staffRepliedAfterQuote =
-    Boolean(facts.staffRepliedAfterQuoteAt) && Date.parse(facts.staffRepliedAfterQuoteAt!) >= quotedMs;
+    Boolean(facts.staffRepliedAfterQuoteAt) &&
+    Date.parse(facts.staffRepliedAfterQuoteAt!) >= quotedMs;
   if (
     facts.humanTakeover === true ||
     facts.conversationStatus === 'NEEDS_STAFF' ||
@@ -533,13 +541,12 @@ export function evaluateQuoteFollowUpReadiness(params: {
   // 5. Điều kiện dừng: Khách đã mua (hoặc đặt lịch nếu cấu hình)
   const quoteProduct = quote.productRef?.trim().toLowerCase() ?? null;
   const boughtRefs = (facts.purchasedProductRefs ?? []).map((p) => p.trim().toLowerCase());
-  const purchaseMatchesQuote =
-    !facts.hasPurchaseSinceQuote
-      ? false
-      : config.purchaseStopScope === 'ANY_PURCHASE_AFTER_QUOTE' ||
-          !quoteProduct ||
-          boughtRefs.length === 0 ||
-          boughtRefs.includes(quoteProduct);
+  const purchaseMatchesQuote = !facts.hasPurchaseSinceQuote
+    ? false
+    : config.purchaseStopScope === 'ANY_PURCHASE_AFTER_QUOTE' ||
+      !quoteProduct ||
+      boughtRefs.length === 0 ||
+      boughtRefs.includes(quoteProduct);
 
   const stoppedByBooking =
     config.stopOnAppointmentBooked && Boolean(facts.hasAppointmentBookedSinceQuote);
@@ -738,7 +745,9 @@ export function evaluateQuoteFollowUpReadiness(params: {
         quotedAt: quote.quotedAt,
         waitUntilAt: new Date(waitUntilMs).toISOString(),
         evaluatedAt: nowDate.toISOString(),
-        matchedDetails: ['Đủ điều kiện hỏi giá rồi im — tạo bản nháp chờ duyệt theo mặc định an toàn'],
+        matchedDetails: [
+          'Đủ điều kiện hỏi giá rồi im — tạo bản nháp chờ duyệt theo mặc định an toàn',
+        ],
       },
     };
   }

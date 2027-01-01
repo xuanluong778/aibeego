@@ -24,10 +24,7 @@ export interface VerticalAutomationDraftBlueprint {
   stageLabelVi: string;
   flowNameVi: string;
   triggerType:
-    | 'LEAD_CREATED'
-    | 'APPOINTMENT_CREATED'
-    | 'APPOINTMENT_24H_BEFORE'
-    | 'ORDER_COMPLETED';
+    'LEAD_CREATED' | 'APPOINTMENT_CREATED' | 'APPOINTMENT_24H_BEFORE' | 'ORDER_COMPLETED';
   channel: 'ZALO' | 'MESSENGER';
   delayMinutes: number;
   templateNameVi: string;
@@ -143,13 +140,15 @@ export const SME_GENERAL_TEMPLATE_PACK: VerticalTemplatePackDefinition = {
     },
     {
       id: 'q-scope',
-      questionVi: 'Mục tiêu sử dụng hoặc yêu cầu cụ thể của mình (số lượng, quy mô, thời điểm cần) là gì ạ?',
+      questionVi:
+        'Mục tiêu sử dụng hoặc yêu cầu cụ thể của mình (số lượng, quy mô, thời điểm cần) là gì ạ?',
       purposeVi: 'Phân loại mức độ phù hợp trước khi tư vấn & báo giá.',
       required: true,
     },
     {
       id: 'q-contact-time',
-      questionVi: 'Anh/chị tiện trao đổi hoặc nhận tư vấn vào khung giờ nào để bộ phận chuyên trách hỗ trợ nhanh nhất ạ?',
+      questionVi:
+        'Anh/chị tiện trao đổi hoặc nhận tư vấn vào khung giờ nào để bộ phận chuyên trách hỗ trợ nhanh nhất ạ?',
       purposeVi: 'Chốt khung giờ phản hồi phù hợp năng lực đội ngũ.',
       required: true,
     },
@@ -205,7 +204,13 @@ export const SME_GENERAL_TEMPLATE_PACK: VerticalTemplatePackDefinition = {
       templateNameVi: '[SME v1.0.0] Nháp — Xác nhận lịch hẹn & thông tin tư vấn',
       templateBody:
         '{{organization_name}} xác nhận lịch tư vấn/trải nghiệm {{service_name}} (giá tham khảo {{price_vnd}}đ) vào {{appointment_time}} tại {{branch_address}}.',
-      variables: ['organization_name', 'service_name', 'price_vnd', 'appointment_time', 'branch_address'],
+      variables: [
+        'organization_name',
+        'service_name',
+        'price_vnd',
+        'appointment_time',
+        'branch_address',
+      ],
       defaultIsActive: false,
       defaultIsPaused: true,
       defaultApprovalStatus: 'DRAFT',
@@ -222,7 +227,13 @@ export const SME_GENERAL_TEMPLATE_PACK: VerticalTemplatePackDefinition = {
       templateNameVi: '[SME v1.0.0] Nháp — Nhắc lịch trước 24h',
       templateBody:
         'Chào {{customer_name}}, {{organization_name}} nhắc anh/chị lịch {{service_name}} vào {{appointment_time}} tại {{branch_address}}. Nếu cần đổi giờ hãy nhắn lại cho bên em nhé.',
-      variables: ['customer_name', 'organization_name', 'service_name', 'appointment_time', 'branch_address'],
+      variables: [
+        'customer_name',
+        'organization_name',
+        'service_name',
+        'appointment_time',
+        'branch_address',
+      ],
       defaultIsActive: false,
       defaultIsPaused: true,
       defaultApprovalStatus: 'DRAFT',
@@ -286,13 +297,15 @@ export const RETAIL_ECOMMERCE_TEMPLATE_PACK: VerticalTemplatePackDefinition = {
     },
     {
       id: 'q-qty-area',
-      questionVi: 'Mình cần số lượng bao nhiêu và khu vực nhận hàng ở đâu để bên em báo phí & thời gian giao ạ?',
+      questionVi:
+        'Mình cần số lượng bao nhiêu và khu vực nhận hàng ở đâu để bên em báo phí & thời gian giao ạ?',
       purposeVi: 'Kiểm tra tồn kho và ước tính giao nhận chính xác.',
       required: true,
     },
     {
       id: 'q-support',
-      questionVi: 'Anh/chị cần bên em tư vấn thêm về thông số, bảo hành hay ưu đãi theo số lượng không ạ?',
+      questionVi:
+        'Anh/chị cần bên em tư vấn thêm về thông số, bảo hành hay ưu đãi theo số lượng không ạ?',
       purposeVi: 'Tối ưu chuyển đổi chốt đơn.',
       required: false,
     },
@@ -381,7 +394,9 @@ export function buildVerticalTemplatePreview(input: {
   const { pack, tenantFacts } = input;
   const branchText =
     (tenantFacts.branchAddress || '').trim() ||
-    (tenantFacts.branchCount > 0 ? `${tenantFacts.branchCount} chi nhánh của doanh nghiệp` : '{{branch_address}}');
+    (tenantFacts.branchCount > 0
+      ? `${tenantFacts.branchCount} chi nhánh của doanh nghiệp`
+      : '{{branch_address}}');
 
   const items = tenantFacts.services.map((s) => ({
     serviceId: s.id,

@@ -91,7 +91,8 @@ export const FINANCIAL_TRIO_CONTRACT: Record<FinancialConceptKey, FinancialConce
     ],
     timeAnchor: 'paidAt (UTC instant thuộc [fromUtc, toUtc] theo timezone tổ chức)',
     includesUnpaidOrCod: false,
-    includesRefunds: 'Trừ trực tiếp khoản thực hoàn (SalesPayment.REFUND hoặc Payment hoàn tiền đã chi) theo ngày chi hoàn paidAt; dòng ròng netCashCollected = collected - refunded.',
+    includesRefunds:
+      'Trừ trực tiếp khoản thực hoàn (SalesPayment.REFUND hoặc Payment hoàn tiền đã chi) theo ngày chi hoàn paidAt; dòng ròng netCashCollected = collected - refunded.',
     excludes: [
       'Đơn COD chưa thu hộ (paymentMethod=COD, amountPaid=0, paymentStatus=UNPAID)',
       'Payment PENDING hoặc FAILED',
@@ -159,13 +160,21 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
         'Order + Payment (FINANCE_ORDER)',
         'SalesOrder + SalesPayment (SALES_ORDER)',
       ],
-      excludedModels: ['PaymentOrder (PLATFORM_PAYMENT_ORDER)', 'CreditTransaction (PLATFORM_CREDIT_TX)'],
-      existingServices: ['QuoteFollowUpService', 'CustomerClassificationService', 'TransactionEventsService'],
+      excludedModels: [
+        'PaymentOrder (PLATFORM_PAYMENT_ORDER)',
+        'CreditTransaction (PLATFORM_CREDIT_TX)',
+      ],
+      existingServices: [
+        'QuoteFollowUpService',
+        'CustomerClassificationService',
+        'TransactionEventsService',
+      ],
     },
     numerator: {
       formulaVi:
         'Số phiên báo giá (quote) duy nhất trong kỳ dẫn tới ít nhất 1 giao dịch mua hợp lệ của khách hàng (netPaid > 0, không phải COD chưa thu hộ, không bị CANCELLED hoặc hoàn toàn bộ 100%) có paidAt >= quotedAt.',
-      dedupeKey: 'quoteId (fallback: customerId|leadId + normalizedProductRef + quotedCalendarDate)',
+      dedupeKey:
+        'quoteId (fallback: customerId|leadId + normalizedProductRef + quotedCalendarDate)',
       inclusionRules: [
         'Khớp customerId hoặc leadId giữa báo giá và đơn hàng (nếu có productRef thì ưu tiên khớp sản phẩm/dịch vụ trước khi fallback cùng khách).',
         'paidAt >= quotedAt và nằm trong kỳ đo (hoặc cửa sổ quy đổi tối đa 30 ngày tính từ quotedAt nếu quy định kỳ cohort).',
@@ -181,7 +190,8 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
     denominator: {
       formulaVi:
         'Tổng số phiên báo giá hợp lệ (đã xác định định danh khách/lead hoặc hội thoại) phát sinh trong kỳ đo.',
-      dedupeKey: 'quoteId (hoặc customerId|leadId + normalizedProductRef + quotedCalendarDate trong cùng ngày)',
+      dedupeKey:
+        'quoteId (hoặc customerId|leadId + normalizedProductRef + quotedCalendarDate trong cùng ngày)',
       inclusionRules: [
         'Bao gồm mọi báo giá gửi cho khách hàng hoặc được ghi nhận bởi chatbot/tư vấn viên trong [fromUtc, toUtc].',
       ],
@@ -225,7 +235,9 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
         'Appointment (canonical: id, status, scheduledAt, checkedInAt, rescheduledFromId)',
         'MarketingFunnelEvent (APPOINTMENT_BOOKED, CUSTOMER_ARRIVED — chỉ dùng đối soát)',
       ],
-      excludedModels: ['Lead.pipelineStatus snapshot đơn lẻ (không đại diện khi 1 lead đặt nhiều lịch hoặc đổi lịch)'],
+      excludedModels: [
+        'Lead.pipelineStatus snapshot đơn lẻ (không đại diện khi 1 lead đặt nhiều lịch hoặc đổi lịch)',
+      ],
       existingServices: ['AppointmentsService', 'AttributionDashboardService', 'LeadsService'],
     },
     numerator: {
@@ -243,7 +255,8 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
     denominator: {
       formulaVi:
         'Tổng số lịch hẹn đã đặt có lịch hẹn hiệu lực (scheduledAt trong kỳ đo), sau khi loại bản ghi cha đã được dời lịch sang lịch mới (rescheduled duplicate).',
-      dedupeKey: 'appointment.id (loại các appointment bị bản ghi khác trỏ rescheduledFromId tới để tránh nhân đôi 1 ca đổi giờ)',
+      dedupeKey:
+        'appointment.id (loại các appointment bị bản ghi khác trỏ rescheduledFromId tới để tránh nhân đôi 1 ca đổi giờ)',
       inclusionRules: [
         'Bao gồm SCHEDULED, CONFIRMED, ARRIVED, COMPLETED, NO_SHOW và CANCELLED (nhưng thống kê riêng cancelledCount & noShowCount).',
       ],
@@ -266,7 +279,8 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
         'Lịch hẹn thiếu customerId/leadId vẫn tính vào tổng Đặt lịch→Đến của chi nhánh nhưng ghi nhận missingIdentityCount để báo cáo chất lượng CRM.',
       missingTimestampRule:
         'Thiếu scheduledAt dùng createdAt và cộng missingTimestampCount; khách đã đến nhưng thiếu checkedInAt dùng updatedAt và vẫn công nhận status ARRIVED/COMPLETED.',
-      partialOrRefundRule: 'Không áp dụng thanh toán; căn cứ trạng thái check-in/hoàn tất dịch vụ thực tế.',
+      partialOrRefundRule:
+        'Không áp dụng thanh toán; căn cứ trạng thái check-in/hoàn tất dịch vụ thực tế.',
     },
     paginationProhibition: {
       allowed: false,
@@ -287,13 +301,21 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
         'SalesOrder + SalesPayment (SALES_ORDER hợp lệ của khách hàng)',
         'Customer (định danh khách hàng gốc)',
       ],
-      excludedModels: ['PaymentOrder (PLATFORM_PAYMENT_ORDER)', 'CreditTransaction (PLATFORM_CREDIT_TX)'],
-      existingServices: ['CustomerClassificationService', 'AttributionDashboardService', 'SalesReportsService'],
+      excludedModels: [
+        'PaymentOrder (PLATFORM_PAYMENT_ORDER)',
+        'CreditTransaction (PLATFORM_CREDIT_TX)',
+      ],
+      existingServices: [
+        'CustomerClassificationService',
+        'AttributionDashboardService',
+        'SalesReportsService',
+      ],
     },
     numerator: {
       formulaVi:
         'Số khách hàng duy nhất có giao dịch mua hợp lệ trong kỳ đo đồng thời có từ 2 đơn hàng hợp lệ trở lên (tính trên toàn lịch sử đến cuối kỳ toUtc, tức đã mua trước đó hoặc mua >= 2 lần cách nhau).',
-      dedupeKey: 'customerId (fallback chỉ hợp lệ khi có phone chuẩn hóa của Customer; tách riêng đơn không có customerId)',
+      dedupeKey:
+        'customerId (fallback chỉ hợp lệ khi có phone chuẩn hóa của Customer; tách riêng đơn không có customerId)',
       inclusionRules: [
         'Đơn được tính là hợp lệ khi status != CANCELLED/DRAFT và có thực thu ròng > 0 (không phải COD chưa thu hộ, không bị hoàn tiền 100%).',
         'Phân biệt rõ 2 chế độ theo dõi: returningBuyerInPeriod (mua trong kỳ & từng có đơn trước kỳ) vs multiOrderBuyerByEndOfPeriod (>= 2 đơn tính tới toUtc). Mặc định contract báo cáo tổng số khách mua lại trong kỳ = khách có >= 1 đơn hợp lệ trong [fromUtc, toUtc] và tổng đơn hợp lệ tới toUtc >= 2.',
@@ -318,7 +340,8 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
       zeroDenominatorResult: null,
     },
     periodAndTimezone: {
-      anchorTimestamp: 'Ngày phát sinh giao dịch hợp lệ đầu tiên của đơn (firstQualifyingPaidAt hoặc orderedAt/createdAt)',
+      anchorTimestamp:
+        'Ngày phát sinh giao dịch hợp lệ đầu tiên của đơn (firstQualifyingPaidAt hoặc orderedAt/createdAt)',
       fallbackTimestamp: 'Order.createdAt / SalesOrder.createdAt',
       defaultTimeZone: DEFAULT_SALES_REPORT_TIMEZONE,
       rangeResolver: 'resolveSalesReportRange (Organization.salesReportTimezone)',
@@ -328,7 +351,8 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
         'Dedupe theo (sourceModel, entityId); nhiều Payment/SalesPayment trên cùng 1 đơn chỉ tính 1 đơn mua hàng duy nhất.',
       missingIdentityRule:
         'Đơn không gắn customerId không bao giờ được tính vào mẫu số/tử số khách hàng mua lại mà phải liệt kê riêng ở unlinkedCustomerOrdersCount.',
-      missingTimestampRule: 'Dùng createdAt nếu thiếu orderedAt/paidAt và cộng missingTimestampCount.',
+      missingTimestampRule:
+        'Dùng createdAt nếu thiếu orderedAt/paidAt và cộng missingTimestampCount.',
       partialOrRefundRule:
         'Nếu khách chỉ có 2 đơn nhưng 1 đơn bị hoàn 100% hoặc hủy -> chỉ còn 1 đơn hợp lệ -> KHÔNG được tính là mua lại.',
     },
@@ -350,7 +374,10 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
         'SalesOrder + SalesReturn (SalesReportsService: netRecognizedRevenue)',
         'Order + Payment (FinanceService: COMPLETED trừ REFUNDED không trừ trùng)',
       ],
-      excludedModels: ['PaymentOrder (PLATFORM_PAYMENT_ORDER)', 'CreditTransaction (PLATFORM_CREDIT_TX)'],
+      excludedModels: [
+        'PaymentOrder (PLATFORM_PAYMENT_ORDER)',
+        'CreditTransaction (PLATFORM_CREDIT_TX)',
+      ],
       existingServices: ['SalesReportsService', 'FinanceService', 'AttributionDashboardService'],
     },
     numerator: {
@@ -368,14 +395,18 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
       ],
     },
     denominator: {
-      formulaVi: 'Không áp dụng mẫu số tỷ lệ (chỉ số tuyệt đối VND); với biên lợi nhuận/tỷ lệ hoàn dùng grossRecognizedRevenue > 0.',
+      formulaVi:
+        'Không áp dụng mẫu số tỷ lệ (chỉ số tuyệt đối VND); với biên lợi nhuận/tỷ lệ hoàn dùng grossRecognizedRevenue > 0.',
       dedupeKey: '(sourceModel, entityId)',
-      inclusionRules: ['Chỉ dùng khi tính % hoàn trả = returnAndRefundAmount / grossRecognizedRevenue.'],
+      inclusionRules: [
+        'Chỉ dùng khi tính % hoàn trả = returnAndRefundAmount / grossRecognizedRevenue.',
+      ],
       exclusionRules: ['Không chia cho 0; trả null nếu grossRecognizedRevenue <= 0.'],
       zeroDenominatorResult: null,
     },
     periodAndTimezone: {
-      anchorTimestamp: 'SalesOrder.exportedAt & SalesReturn.confirmedAt; Order/Payment theo paidAt/orderedAt',
+      anchorTimestamp:
+        'SalesOrder.exportedAt & SalesReturn.confirmedAt; Order/Payment theo paidAt/orderedAt',
       fallbackTimestamp: 'Order.createdAt / SalesOrder.createdAt',
       defaultTimeZone: DEFAULT_SALES_REPORT_TIMEZONE,
       rangeResolver: 'resolveSalesReportRange (Organization.salesReportTimezone)',
@@ -409,7 +440,9 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
         'Expense (ADVERTISING, SALARY, SUPPLIES, RENT, UTILITIES, MAINTENANCE, OTHER)',
         'SalesStockMovement (OUTBOUND - RETURN_IN COGS)',
       ],
-      excludedModels: ['Chi phí mua gói / nạp credit nền tảng Aibeego nếu xét P&L chiến dịch marketing (tách riêng platformSubscriptionCost nếu cần đối chiếu)'],
+      excludedModels: [
+        'Chi phí mua gói / nạp credit nền tảng Aibeego nếu xét P&L chiến dịch marketing (tách riêng platformSubscriptionCost nếu cần đối chiếu)',
+      ],
       existingServices: ['FinanceService', 'AttributionDashboardService', 'SalesReportsService'],
     },
     numerator: {
@@ -427,7 +460,8 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
       ],
     },
     denominator: {
-      formulaVi: 'Không áp dụng mẫu số mặc định (chỉ số tuyệt đối VND); khi tính ROAS/CPA/biên chi phí chia cho spend > 0 hoặc netRecognizedRevenue > 0.',
+      formulaVi:
+        'Không áp dụng mẫu số mặc định (chỉ số tuyệt đối VND); khi tính ROAS/CPA/biên chi phí chia cho spend > 0 hoặc netRecognizedRevenue > 0.',
       dedupeKey: 'N/A',
       inclusionRules: ['Chỉ tính tỷ lệ chi phí khi mẫu số > 0.'],
       exclusionRules: ['Trả null khi spend = 0 hoặc revenue = 0.'],
@@ -450,8 +484,7 @@ export const REPORTING_KPI_CONTRACTS: Record<ReportingKpiKey, KpiContractSpec> =
     },
     paginationProhibition: {
       allowed: false,
-      ruleVi:
-        'Không tổng hợp chi phí từ listExpenses phân trang hoặc các bảng lấy top/take.',
+      ruleVi: 'Không tổng hợp chi phí từ listExpenses phân trang hoặc các bảng lấy top/take.',
       disallowedFields: ['take', 'skip', 'page', 'pageSize', 'limit', 'slice'],
     },
   },
@@ -469,21 +502,24 @@ export const EXISTING_REPORT_GAPS_AUDIT: ExistingReportGapItem[] = [
     location: 'apps/api/src/finance/finance.service.ts (resolveDashboardRange, getDashboard)',
     currentBehavior:
       'Dùng Date.setHours(0,0,0,0) theo múi giờ máy chủ thay vì Organization.salesReportTimezone; mới cộng Payment.COMPLETED của Order mà chưa đối chiếu hoàn/đơn SalesOrder.',
-    contractViolation: 'Lệch múi giờ nếu server chạy UTC; chưa hiện tách biệt Dòng tiền vs Doanh thu sau hoàn vs Giá trị đơn.',
+    contractViolation:
+      'Lệch múi giờ nếu server chạy UTC; chưa hiện tách biệt Dòng tiền vs Doanh thu sau hoàn vs Giá trị đơn.',
     plannedResolutionPrompt: '11.3',
   },
   {
     location: 'apps/api/src/sales/reports.service.ts (summary L321, L330, L392)',
     currentBehavior:
       'expiredBatches & expiringBatches dùng findMany({ take: 50 }) rồi đếm .length làm KPI expiredBatches / expiring30Batches.',
-    contractViolation: 'Vi phạm quy tắc không dùng danh sách giới hạn/phân trang làm tổng toàn tổ chức khi vượt quá 50 lô.',
+    contractViolation:
+      'Vi phạm quy tắc không dùng danh sách giới hạn/phân trang làm tổng toàn tổ chức khi vượt quá 50 lô.',
     plannedResolutionPrompt: '11.3',
   },
   {
     location: 'apps/api/src/leads/funnel-analytics.service.ts & leads.service.ts (getFunnelStats)',
     currentBehavior:
       'Dùng .setHours(0,0,0,0) theo giờ máy chủ và tính bookingToVisit theo snapshot Lead.pipelineStatus.',
-    contractViolation: 'Snapshot pipelineStatus không dedupe đúng nhiều lịch hẹn/lịch dời/NO_SHOW trên 1 khách.',
+    contractViolation:
+      'Snapshot pipelineStatus không dedupe đúng nhiều lịch hẹn/lịch dời/NO_SHOW trên 1 khách.',
     plannedResolutionPrompt: '11.3',
   },
   {
@@ -495,7 +531,9 @@ export const EXISTING_REPORT_GAPS_AUDIT: ExistingReportGapItem[] = [
   },
 ];
 
-export function assertUnpaginatedMetricQuery(queryOptions: Record<string, unknown> | null | undefined): {
+export function assertUnpaginatedMetricQuery(
+  queryOptions: Record<string, unknown> | null | undefined,
+): {
   status: PaginationAuditStatus;
   disallowedKeysFound: string[];
 } {
@@ -530,22 +568,32 @@ export function buildMetricCompletenessReport(input: MetricCompletenessInput) {
 
   const warnings: string[] = [];
   if (paginatedQueryDetected) {
-    warnings.push('VI PHẠM CONTRACT 11.1: Phát hiện truy vấn phân trang/giới hạn (take/pageSize) dùng cho tổng chỉ số.');
+    warnings.push(
+      'VI PHẠM CONTRACT 11.1: Phát hiện truy vấn phân trang/giới hạn (take/pageSize) dùng cho tổng chỉ số.',
+    );
   }
   if (missingTimestampCount > 0) {
-    warnings.push(`Có ${missingTimestampCount} bản ghi thiếu mốc thời gian gốc (đã fallback createdAt).`);
+    warnings.push(
+      `Có ${missingTimestampCount} bản ghi thiếu mốc thời gian gốc (đã fallback createdAt).`,
+    );
   }
   if (missingIdentityCount > 0) {
-    warnings.push(`Có ${missingIdentityCount} bản ghi thiếu định danh khách/lead (không tự gán hoặc gộp thành 1 khách).`);
+    warnings.push(
+      `Có ${missingIdentityCount} bản ghi thiếu định danh khách/lead (không tự gán hoặc gộp thành 1 khách).`,
+    );
   }
   if (missingSourceCount > 0) {
-    warnings.push(`Có ${missingSourceCount} bản ghi thiếu nguồn chiến dịch/kênh (giữ ở nhóm UNKNOWN).`);
+    warnings.push(
+      `Có ${missingSourceCount} bản ghi thiếu nguồn chiến dịch/kênh (giữ ở nhóm UNKNOWN).`,
+    );
   }
   if (duplicateRecordsSkipped > 0) {
     warnings.push(`Đã lọc bỏ ${duplicateRecordsSkipped} bản ghi trùng khóa định danh.`);
   }
   if (cogsUnknownQty > 0) {
-    warnings.push(`Có ${cogsUnknownQty} đơn vị hàng xuất chưa rõ giá vốn (UNKNOWN — không tự coi lợi nhuận bằng 100%).`);
+    warnings.push(
+      `Có ${cogsUnknownQty} đơn vị hàng xuất chưa rõ giá vốn (UNKNOWN — không tự coi lợi nhuận bằng 100%).`,
+    );
   }
 
   let status: 'COMPLETE' | 'PARTIAL_WITH_GAPS' | 'INVALID_PAGINATED_SOURCE' = 'COMPLETE';
@@ -717,10 +765,7 @@ export function evaluateKpiSnapshotFromCanonicalRecords(input: {
   // 1. Normalize & dedupe Customer Commerce Orders (Strictly exclude PLATFORM_BILLING)
   const orderMap = new Map<string, ContractOrderFact>();
   for (const raw of input.orders ?? []) {
-    if (
-      raw.sourceModel === 'PLATFORM_PAYMENT_ORDER' ||
-      raw.sourceModel === 'PLATFORM_CREDIT_TX'
-    ) {
+    if (raw.sourceModel === 'PLATFORM_PAYMENT_ORDER' || raw.sourceModel === 'PLATFORM_CREDIT_TX') {
       platformBillingExcludedCount += 1;
       continue;
     }
@@ -790,8 +835,7 @@ export function evaluateKpiSnapshotFromCanonicalRecords(input: {
     }
 
     const netPaid = Math.max(0, roundMoney(paidTotal - refundedTotal));
-    const isCodUncollected =
-      String(o.paymentMethod || '').toUpperCase() === 'COD' && netPaid <= 0;
+    const isCodUncollected = String(o.paymentMethod || '').toUpperCase() === 'COD' && netPaid <= 0;
     if (isCodUncollected) codUncollectedOrdersCount += 1;
 
     const isCancelled = String(o.status || '').toUpperCase() === 'CANCELLED';

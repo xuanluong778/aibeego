@@ -3,6 +3,8 @@ import type { StudioFinding, StudioInput } from './studio.types';
 /** Derive routing from trusted input/evidence, including checks cached before this metadata existed. */
 export function routeStudioFinding(input: StudioInput, finding: StudioFinding): StudioFinding {
   const { remediation: _previous, ...base } = finding;
+  // Cached remediation is deliberately discarded; retain the original property-read order.
+  void _previous;
   if (
     finding.policyId !== 'landing-consistency' ||
     (finding.evidence.field !== 'landing' &&

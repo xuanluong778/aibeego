@@ -129,7 +129,10 @@ export function matchGroundingSources(
       for (const tok of tokens) {
         if (hay.includes(tok)) score += 1;
       }
-      if (src.priceVnd != null && /giá|bao nhiêu|chi phí|liệu trình/.test(queryText.toLowerCase())) {
+      if (
+        src.priceVnd != null &&
+        /giá|bao nhiêu|chi phí|liệu trình/.test(queryText.toLowerCase())
+      ) {
         score += 1;
       }
       return { src, score };
@@ -153,14 +156,12 @@ export function evaluateSourceSupplements(input: {
       (s.priceVnd != null && s.priceVnd > 0) ||
       /(?:\d+[.,]?\d*\s*(?:đ|vnd|vnđ|triệu|tr|k\b)|bảng giá)/i.test(s.excerpt),
   );
-  const needsPrice =
-    input.category === 'PRICE_VALUE' || /giá|bao nhiêu|chi phí/.test(lowerQ);
+  const needsPrice = input.category === 'PRICE_VALUE' || /giá|bao nhiêu|chi phí/.test(lowerQ);
   if (needsPrice && !hasPriceSource) {
     gaps.push({
       kind: 'PRICE',
       marker: '[CẦN BỔ SUNG NGUỒN GIÁ]',
-      reason:
-        'Chưa có mức giá xác thực từ danh mục sản phẩm/dịch vụ hoặc tri thức doanh nghiệp.',
+      reason: 'Chưa có mức giá xác thực từ danh mục sản phẩm/dịch vụ hoặc tri thức doanh nghiệp.',
     });
   }
 
@@ -265,10 +266,7 @@ export function clusterDemandFromMessages(input: {
   sources: DemandGroundingSource[];
   maxClusters?: number;
 }): RedactedDemandCluster[] {
-  const buckets = new Map<
-    DemandObjectionCategory,
-    { questions: string[]; count: number }
-  >();
+  const buckets = new Map<DemandObjectionCategory, { questions: string[]; count: number }>();
 
   for (const msg of input.messages) {
     const clean = redactConversationPii(msg.message);
@@ -335,9 +333,7 @@ export function buildGroundedDemandDraftContent(input: {
     factLines.push(`• [Nguồn: ${s.title}]${priceNote}${snippet ? ` — ${snippet}` : ''}`);
   }
 
-  const gapLines = input.cluster.missingSupplements.map(
-    (g) => `• ${g.marker} ${g.reason}`,
-  );
+  const gapLines = input.cluster.missingSupplements.map((g) => `• ${g.marker} ${g.reason}`);
 
   const paragraphs = [
     `Giải đáp thắc mắc phổ biến về ${prod}: "${leadQ}"`,
@@ -348,7 +344,9 @@ export function buildGroundedDemandDraftContent(input: {
     '2) Thông tin đối chiếu từ dữ liệu trong tổ chức:',
     ...(factLines.length > 0
       ? factLines
-      : ['• Chưa tìm thấy trích đoạn tri thức khớp trực tiếp — cần chuyên viên bổ sung nội dung chi tiết trước khi duyệt.']),
+      : [
+          '• Chưa tìm thấy trích đoạn tri thức khớp trực tiếp — cần chuyên viên bổ sung nội dung chi tiết trước khi duyệt.',
+        ]),
     ...(gapLines.length > 0
       ? ['', '3) Hạng mục cần bổ sung nguồn trước khi phê duyệt:', ...gapLines]
       : []),
@@ -364,7 +362,9 @@ export function buildGroundedDemandDraftContent(input: {
     [
       `[Hook 5s]: Rất nhiều khách hàng hỏi về ${prod}: "${leadQ}"`,
       `[Nội dung chính]:`,
-      ...(factLines.length > 0 ? factLines : [`[CẦN BỔ SUNG THÔNG TIN TỪ NGUỒN CHÍNH THỨC CHO ${prod}]`]),
+      ...(factLines.length > 0
+        ? factLines
+        : [`[CẦN BỔ SUNG THÔNG TIN TỪ NGUỒN CHÍNH THỨC CHO ${prod}]`]),
       ...(gapLines.length > 0 ? ['[Ghi chú kiểm duyệt cho biên tập viên]:', ...gapLines] : []),
     ].join('\n'),
   );

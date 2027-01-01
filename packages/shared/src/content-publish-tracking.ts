@@ -21,12 +21,7 @@ export const PUBLISH_FLOW_TARGET_TYPES = [
 export type PublishFlowTargetType = (typeof PUBLISH_FLOW_TARGET_TYPES)[number];
 
 export type PublishPublicationStatus =
-  | 'LINKED_READY'
-  | 'SCHEDULED'
-  | 'PUBLISHED'
-  | 'RUNNING'
-  | 'COMPLETED'
-  | 'FAILED';
+  'LINKED_READY' | 'SCHEDULED' | 'PUBLISHED' | 'RUNNING' | 'COMPLETED' | 'FAILED';
 
 export interface PublishTrackingSpec {
   channel: PublishTrackingChannel;
@@ -128,10 +123,7 @@ export interface ReconciledConversationMatch {
   channel: string;
   linkedLeadId: string | null;
   matchReason:
-    | 'LINKED_RECONCILED_LEAD'
-    | 'CHANNEL_REF_TRACKING'
-    | 'STATE_TRACKING_CODE'
-    | 'EXTERNAL_POST_REF';
+    'LINKED_RECONCILED_LEAD' | 'CHANNEL_REF_TRACKING' | 'STATE_TRACKING_CODE' | 'EXTERNAL_POST_REF';
   createdAt: string;
 }
 
@@ -144,9 +136,7 @@ export interface ReconciledTransactionMatch {
   totalAmount: number;
   refundedAmount: number;
   matchReason:
-    | 'RECONCILED_LEAD_ORDER'
-    | 'RECONCILED_CUSTOMER_POST_ATTRIBUTION'
-    | 'ORDER_TRACKING_REF';
+    'RECONCILED_LEAD_ORDER' | 'RECONCILED_CUSTOMER_POST_ATTRIBUTION' | 'ORDER_TRACKING_REF';
   occurredAt: string;
 }
 
@@ -182,7 +172,10 @@ export interface PublishReconciliationResult {
 }
 
 /** Normalize arbitrary campaign or resource token into lowercase ASCII slug. */
-export function sanitizeTrackingToken(raw: string | null | undefined, fallback = 'campaign'): string {
+export function sanitizeTrackingToken(
+  raw: string | null | undefined,
+  fallback = 'campaign',
+): string {
   const ascii = String(raw ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -218,7 +211,9 @@ export function buildPublishTrackingSpec(input: {
   campaignName?: string | null;
 }): PublishTrackingSpec {
   const campaignCode = sanitizeTrackingToken(
-    input.campaignKey?.trim() || input.campaignName?.trim() || `camp-${input.resourceId.slice(0, 8)}`,
+    input.campaignKey?.trim() ||
+      input.campaignName?.trim() ||
+      `camp-${input.resourceId.slice(0, 8)}`,
     'campaign',
   );
   const compactId = sanitizeTrackingToken(input.resourceId.replace(/-/g, ''), 'res').slice(0, 16);
@@ -262,7 +257,12 @@ export function validateAndBuildTrackedUrl(
   const trimmed = String(rawUrl ?? '').trim();
   if (!trimmed) {
     if (opts?.requireUrl) {
-      return { valid: false, reason: 'Thiếu đường dẫn đích (URL)', cleanUrl: null, trackedUrl: null };
+      return {
+        valid: false,
+        reason: 'Thiếu đường dẫn đích (URL)',
+        cleanUrl: null,
+        trackedUrl: null,
+      };
     }
     return { valid: true, cleanUrl: null, trackedUrl: null };
   }
@@ -280,16 +280,31 @@ export function validateAndBuildTrackedUrl(
   try {
     parsed = new URL(trimmed);
   } catch {
-    return { valid: false, reason: 'Đường dẫn đích không đúng định dạng URL', cleanUrl: null, trackedUrl: null };
+    return {
+      valid: false,
+      reason: 'Đường dẫn đích không đúng định dạng URL',
+      cleanUrl: null,
+      trackedUrl: null,
+    };
   }
 
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    return { valid: false, reason: 'Đường dẫn đích phải dùng http:// hoặc https://', cleanUrl: null, trackedUrl: null };
+    return {
+      valid: false,
+      reason: 'Đường dẫn đích phải dùng http:// hoặc https://',
+      cleanUrl: null,
+      trackedUrl: null,
+    };
   }
 
   const host = parsed.hostname.toLowerCase();
   if (!host || (!host.includes('.') && host !== 'localhost')) {
-    return { valid: false, reason: 'Tên miền đường dẫn đích không hợp lệ', cleanUrl: null, trackedUrl: null };
+    return {
+      valid: false,
+      reason: 'Tên miền đường dẫn đích không hợp lệ',
+      cleanUrl: null,
+      trackedUrl: null,
+    };
   }
 
   const cleanUrl = parsed.toString();
@@ -327,7 +342,8 @@ export function inspectEmailHtmlDestinations(
   while ((match = regex.exec(source)) !== null) {
     const rawHref = (match[2] ?? '').replace(/&amp;/g, '&').trim();
     if (!rawHref || skipHref.test(rawHref)) continue;
-    if (rawHref.includes('/email-unsubscribe') || rawHref.includes('/email-marketing/public/')) continue;
+    if (rawHref.includes('/email-unsubscribe') || rawHref.includes('/email-marketing/public/'))
+      continue;
     if (seen.has(rawHref)) continue;
     seen.add(rawHref);
 
@@ -413,11 +429,7 @@ export function reconcilePublishTracking(input: {
       (!utmSource || utmSource === sourceLower)
     ) {
       reason = 'UTM_CAMPAIGN_AND_SOURCE';
-    } else if (
-      link.channel === 'EMAIL' &&
-      emailLower &&
-      input.emailClickEmails?.has(emailLower)
-    ) {
+    } else if (link.channel === 'EMAIL' && emailLower && input.emailClickEmails?.has(emailLower)) {
       reason = 'EMAIL_CAMPAIGN_CLICK';
     }
 
@@ -451,7 +463,8 @@ export function reconcilePublishTracking(input: {
       chRef &&
       (chRef.includes(trackingLower) || (pubIdLower ? chRef.includes(pubIdLower) : false))
     ) {
-      reason = pubIdLower && chRef.includes(pubIdLower) ? 'EXTERNAL_POST_REF' : 'CHANNEL_REF_TRACKING';
+      reason =
+        pubIdLower && chRef.includes(pubIdLower) ? 'EXTERNAL_POST_REF' : 'CHANNEL_REF_TRACKING';
     } else if (stateContainsToken(conv.conversationState, convTokens)) {
       reason = 'STATE_TRACKING_CODE';
     }

@@ -387,7 +387,7 @@ async function fetchPublicHtmlWithBrowserNav(rawUrl: string): Promise<{
 
     const chunks: Uint8Array[] = [];
     let total = 0;
-    while (true) {
+    for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       if (value) {
@@ -434,7 +434,7 @@ async function downloadMediaUrlSafe(mediaUrl: string, destPath: string): Promise
     const reader = res.body.getReader();
     const chunks: Buffer[] = [];
     let total = 0;
-    while (true) {
+    for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       if (value) {

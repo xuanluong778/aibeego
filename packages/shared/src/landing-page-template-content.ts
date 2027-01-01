@@ -6,7 +6,6 @@ import { isGenericTemplateHeading } from './landing-page-template-copy-quality';
 import { templateFormRole, type TemplateFormRole } from './landing-page-template-form-semantics';
 import { templateImageTopicMatch } from './landing-page-template-media-quality';
 import {
-  TEMPLATE_CONTENT_TIMEZONE,
   isTemplateScheduleIso,
   templateContentControlIssues,
 } from './landing-page-template-controls';

@@ -68,8 +68,14 @@ export function validateSimplePricePair(
       ? formatSimpleEditVnd(originalAmount)
       : undefined;
   let percentLabel: string | undefined;
-  if (originalAmount !== null && saleAmount !== null && originalAmount > saleAmount && originalAmount > 0) {
-    const pct = Number(((BigInt(originalAmount - saleAmount) * 10000n) / BigInt(originalAmount))) / 100;
+  if (
+    originalAmount !== null &&
+    saleAmount !== null &&
+    originalAmount > saleAmount &&
+    originalAmount > 0
+  ) {
+    const pct =
+      Number((BigInt(originalAmount - saleAmount) * 10000n) / BigInt(originalAmount)) / 100;
     percentLabel = `${pct.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%`;
   }
   return {
@@ -82,7 +88,8 @@ export function validateSimplePricePair(
 }
 
 export function sanitizeSimplePlainText(value: string, maxLen = 500): string {
-  const cleaned = value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim();
+  // Keep TAB/LF/CR and Unicode; remove the same C0/DEL set as before.
+  const cleaned = value.replace(/[^\t\n\r\u0020-\u007e\u0080-\uffff]/g, '').trim();
   return cleaned.slice(0, maxLen);
 }
 
@@ -90,7 +97,9 @@ export function validateSimpleCtaUrl(raw?: string | null): string {
   const trimmed = (raw || '').trim();
   if (!trimmed) return '#lead-form';
   if (!SAFE_CTA_URL_RE.test(trimmed)) {
-    throw new Error('Đích nút CTA không hợp lệ (chỉ dùng #lead-form, /duong-dan hoặc https://...).');
+    throw new Error(
+      'Đích nút CTA không hợp lệ (chỉ dùng #lead-form, /duong-dan hoặc https://...).',
+    );
   }
   return trimmed.slice(0, 500);
 }
@@ -102,11 +111,7 @@ export function isSimpleBlockLocked(spec: LandingPageSpec, block: LandingPageBlo
   let cur: LandingPageBlock | undefined = block;
   while (cur && !seen.has(cur.id)) {
     seen.add(cur.id);
-    if (
-      cur.locked === true ||
-      elLocks[cur.id] === true ||
-      elLocks[`section:${cur.id}`] === true
-    ) {
+    if (cur.locked === true || elLocks[cur.id] === true || elLocks[`section:${cur.id}`] === true) {
       return true;
     }
     const parentId: string | undefined = cur.sectionPlacement?.sectionId;
@@ -215,7 +220,7 @@ export function extractSimpleEditModel(spec: LandingPageSpec): SimpleEditDraftMo
     heroBody: hero && 'body' in hero ? hero.body || '' : '',
     heroCtaLabel: hero && 'ctaLabel' in hero ? hero.ctaLabel || '' : '',
     heroCtaUrl: hero && 'ctaUrl' in hero ? hero.ctaUrl || '#lead-form' : '#lead-form',
-    heroImageUrl: hero && 'imageUrl' in hero ? hero.imageUrl ?? null : null,
+    heroImageUrl: hero && 'imageUrl' in hero ? (hero.imageUrl ?? null) : null,
     heroImageAlt: hero && 'imageStyle' in hero ? hero.imageStyle?.alt || '' : '',
     ctaBlockId: cta?.id || null,
     ctaLocked: cta ? isSimpleBlockLocked(spec, cta) : false,
@@ -245,16 +250,28 @@ export function applySimpleEditPatch(
   const next = structuredClone(spec);
   const byId = new Map(next.blocks.map((b) => [b.id, b]));
 
-  if (patch.heroBlockId || patch.heroHeadline !== undefined || patch.heroSubheadline !== undefined || patch.heroCtaLabel !== undefined || patch.heroImageUrl !== undefined || patch.heroImageAlt !== undefined) {
-    const hero = patch.heroBlockId ? byId.get(patch.heroBlockId) : next.blocks.find((b) => b.type === 'Hero' && b.enabled);
+  if (
+    patch.heroBlockId ||
+    patch.heroHeadline !== undefined ||
+    patch.heroSubheadline !== undefined ||
+    patch.heroCtaLabel !== undefined ||
+    patch.heroImageUrl !== undefined ||
+    patch.heroImageAlt !== undefined
+  ) {
+    const hero = patch.heroBlockId
+      ? byId.get(patch.heroBlockId)
+      : next.blocks.find((b) => b.type === 'Hero' && b.enabled);
     if (hero && hero.type === 'Hero') {
       if (isSimpleBlockLocked(spec, hero)) {
         errors.hero = 'Phần đầu trang đang bị khóa, không thể chỉnh sửa.';
       } else {
-        if (patch.heroHeadline !== undefined) hero.headline = sanitizeSimplePlainText(patch.heroHeadline, 180);
-        if (patch.heroSubheadline !== undefined) hero.subheadline = sanitizeSimplePlainText(patch.heroSubheadline, 400);
+        if (patch.heroHeadline !== undefined)
+          hero.headline = sanitizeSimplePlainText(patch.heroHeadline, 180);
+        if (patch.heroSubheadline !== undefined)
+          hero.subheadline = sanitizeSimplePlainText(patch.heroSubheadline, 400);
         if (patch.heroBody !== undefined) hero.body = sanitizeSimplePlainText(patch.heroBody, 400);
-        if (patch.heroCtaLabel !== undefined) hero.ctaLabel = sanitizeSimplePlainText(patch.heroCtaLabel, 80);
+        if (patch.heroCtaLabel !== undefined)
+          hero.ctaLabel = sanitizeSimplePlainText(patch.heroCtaLabel, 80);
         if (patch.heroCtaUrl !== undefined) {
           try {
             hero.ctaUrl = validateSimpleCtaUrl(patch.heroCtaUrl);
@@ -264,7 +281,10 @@ export function applySimpleEditPatch(
         }
         if (patch.heroImageUrl !== undefined) hero.imageUrl = patch.heroImageUrl;
         if (patch.heroImageAlt !== undefined) {
-          hero.imageStyle = { ...(hero.imageStyle || {}), alt: sanitizeSimplePlainText(patch.heroImageAlt, 160) };
+          hero.imageStyle = {
+            ...(hero.imageStyle || {}),
+            alt: sanitizeSimplePlainText(patch.heroImageAlt, 160),
+          };
         }
       }
     }
@@ -278,12 +298,16 @@ export function applySimpleEditPatch(
         errors[`plan:${pPatch.planId}`] = 'Bảng giá đang bị khóa, không thể chỉnh sửa.';
         continue;
       }
-      const plan = blk.plans.find((x) => x.id === pPatch.planId) as LandingPagePricingPlan | undefined;
+      const plan = blk.plans.find((x) => x.id === pPatch.planId) as
+        LandingPagePricingPlan | undefined;
       if (!plan) continue;
       try {
         const pair = validateSimplePricePair(pPatch.originalPrice, pPatch.price);
         plan.name = sanitizeSimplePlainText(pPatch.name, 120) || plan.name;
-        if (pair.originalAmount !== null && (pair.saleAmount === null || pair.originalAmount > pair.saleAmount)) {
+        if (
+          pair.originalAmount !== null &&
+          (pair.saleAmount === null || pair.originalAmount > pair.saleAmount)
+        ) {
           plan.originalPrice = formatSimpleEditVnd(pair.originalAmount);
         } else {
           delete plan.originalPrice;
@@ -312,14 +336,19 @@ export function applySimpleEditPatch(
     }
   }
 
-  if (patch.ctaBlockId && (patch.ctaHeadline !== undefined || patch.ctaLabel !== undefined || patch.ctaUrl !== undefined)) {
+  if (
+    patch.ctaBlockId &&
+    (patch.ctaHeadline !== undefined || patch.ctaLabel !== undefined || patch.ctaUrl !== undefined)
+  ) {
     const cta = byId.get(patch.ctaBlockId);
     if (cta && cta.type === 'CTA') {
       if (isSimpleBlockLocked(spec, cta)) {
         errors.cta = 'Khối CTA đang bị khóa, không thể chỉnh sửa.';
       } else {
-        if (patch.ctaHeadline !== undefined) cta.headline = sanitizeSimplePlainText(patch.ctaHeadline, 180);
-        if (patch.ctaLabel !== undefined) cta.ctaLabel = sanitizeSimplePlainText(patch.ctaLabel, 80);
+        if (patch.ctaHeadline !== undefined)
+          cta.headline = sanitizeSimplePlainText(patch.ctaHeadline, 180);
+        if (patch.ctaLabel !== undefined)
+          cta.ctaLabel = sanitizeSimplePlainText(patch.ctaLabel, 80);
         if (patch.ctaUrl !== undefined) {
           try {
             cta.ctaUrl = validateSimpleCtaUrl(patch.ctaUrl);
@@ -331,16 +360,24 @@ export function applySimpleEditPatch(
     }
   }
 
-  if (patch.leadFormBlockId && (patch.leadFormHeadline !== undefined || patch.leadFormSubheadline !== undefined || patch.leadFormSubmitLabel !== undefined)) {
+  if (
+    patch.leadFormBlockId &&
+    (patch.leadFormHeadline !== undefined ||
+      patch.leadFormSubheadline !== undefined ||
+      patch.leadFormSubmitLabel !== undefined)
+  ) {
     const lf = byId.get(patch.leadFormBlockId);
     if (lf && lf.type === 'LeadForm') {
       if (isSimpleBlockLocked(spec, lf)) {
         errors.leadForm = 'Khối Form đang bị khóa, không thể chỉnh sửa.';
       } else {
         // Only update visual copy labels — never touch lf.fields, lf.crm, or lf.id
-        if (patch.leadFormHeadline !== undefined) lf.headline = sanitizeSimplePlainText(patch.leadFormHeadline, 160);
-        if (patch.leadFormSubheadline !== undefined) lf.subheadline = sanitizeSimplePlainText(patch.leadFormSubheadline, 300);
-        if (patch.leadFormSubmitLabel !== undefined) lf.submitLabel = sanitizeSimplePlainText(patch.leadFormSubmitLabel, 60);
+        if (patch.leadFormHeadline !== undefined)
+          lf.headline = sanitizeSimplePlainText(patch.leadFormHeadline, 160);
+        if (patch.leadFormSubheadline !== undefined)
+          lf.subheadline = sanitizeSimplePlainText(patch.leadFormSubheadline, 300);
+        if (patch.leadFormSubmitLabel !== undefined)
+          lf.submitLabel = sanitizeSimplePlainText(patch.leadFormSubmitLabel, 60);
       }
     }
   }
