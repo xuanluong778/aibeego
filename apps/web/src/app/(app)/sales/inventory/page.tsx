@@ -143,46 +143,80 @@ export default function SalesInventoryPage() {
           <EmptyState title={t('sales.emptyBatches')} />
         ) : null}
         {batchItems.length ? (
-          <div className="overflow-x-auto rounded-xl border border-white/10">
-            <table className="w-full min-w-[800px] text-left text-sm">
-              <thead className="bg-white/5 text-xs text-muted-foreground">
-                <tr>
-                  <th className="p-3">{t('sales.product')}</th>
-                  <th className="p-3">{t('sales.batchCode')}</th>
-                  <th className="p-3 text-right">{t('sales.qty')}</th>
-                  <th className="p-3 text-right">{t('sales.remaining')}</th>
-                  <th className="p-3">{t('sales.importedAt')}</th>
-                  <th className="p-3">{t('sales.expiryDate')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {batchItems.map((b) => (
-                  <tr key={b.id} className="border-t border-white/5">
-                    <td className="p-3 text-white">{b.product?.name}</td>
-                    <td className="p-3 font-mono">{b.batchCode}</td>
-                    <td className="p-3 text-right">{b.quantity}</td>
-                    <td className="p-3 text-right">
-                      {b.remainingQuantity}
+          <>
+            <div className="space-y-2.5 md:hidden">
+              {batchItems.map((b) => (
+                <div
+                  key={b.id}
+                  className="rounded-xl border border-white/10 bg-white/5 p-3.5 text-sm space-y-1.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white">{b.product?.name}</p>
+                      <p className="font-mono text-xs text-muted-foreground">{b.batchCode}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <span className="font-semibold text-white tabular-nums">
+                        {b.remainingQuantity}/{b.quantity}
+                      </span>
                       {b.isExpired ? (
-                        <Badge variant="destructive" className="ml-2">
-                          {t('sales.alertExpired')}
-                        </Badge>
+                        <div className="mt-1">
+                          <Badge variant="destructive">{t('sales.alertExpired')}</Badge>
+                        </div>
                       ) : null}
-                    </td>
-                    <td className="p-3">{formatDateTime(b.importedAt)}</td>
-                    <td className="p-3">
-                      {b.expiryDate ? b.expiryDate.slice(0, 10) : '—'}
-                      {b.daysToExpiry != null && b.daysToExpiry >= 0 ? (
-                        <span className="ml-1 text-xs text-muted-foreground">
-                          ({b.daysToExpiry}d)
-                        </span>
-                      ) : null}
-                    </td>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground border-t border-white/10 pt-2">
+                    <span>Nhập: {formatDateTime(b.importedAt)}</span>
+                    <span>
+                      HSD: {b.expiryDate ? b.expiryDate.slice(0, 10) : '—'}
+                      {b.daysToExpiry != null && b.daysToExpiry >= 0 ? ` (${b.daysToExpiry}d)` : ''}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto rounded-xl border border-white/10 md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-white/5 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="p-3">{t('sales.product')}</th>
+                    <th className="p-3">{t('sales.batchCode')}</th>
+                    <th className="p-3 text-right">{t('sales.qty')}</th>
+                    <th className="p-3 text-right">{t('sales.remaining')}</th>
+                    <th className="p-3">{t('sales.importedAt')}</th>
+                    <th className="p-3">{t('sales.expiryDate')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {batchItems.map((b) => (
+                    <tr key={b.id} className="border-t border-white/5">
+                      <td className="p-3 text-white">{b.product?.name}</td>
+                      <td className="p-3 font-mono">{b.batchCode}</td>
+                      <td className="p-3 text-right">{b.quantity}</td>
+                      <td className="p-3 text-right">
+                        {b.remainingQuantity}
+                        {b.isExpired ? (
+                          <Badge variant="destructive" className="ml-2">
+                            {t('sales.alertExpired')}
+                          </Badge>
+                        ) : null}
+                      </td>
+                      <td className="p-3">{formatDateTime(b.importedAt)}</td>
+                      <td className="p-3">
+                        {b.expiryDate ? b.expiryDate.slice(0, 10) : '—'}
+                        {b.daysToExpiry != null && b.daysToExpiry >= 0 ? (
+                          <span className="ml-1 text-xs text-muted-foreground">
+                            ({b.daysToExpiry}d)
+                          </span>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         ) : null}
       </div>
     </div>

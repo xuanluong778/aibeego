@@ -280,6 +280,7 @@ export function ContentAiWorkspace() {
   const [seoModalOpen, setSeoModalOpen] = useState(false);
   const [allProjectsModalOpen, setAllProjectsModalOpen] = useState(false);
   const [studioModalOpen, setStudioModalOpen] = useState(false);
+  const [mobileLeftRailOpen, setMobileLeftRailOpen] = useState(false);
 
   const briefRef = useRef<HTMLDivElement>(null);
   const outlineRef = useRef<HTMLDivElement>(null);
@@ -1463,159 +1464,177 @@ export function ContentAiWorkspace() {
             style={
               railPos ? { left: `${railPos.left}px`, width: `${railPos.leftWidth}px` } : undefined
             }
-            className="rounded-2xl border border-white/10 bg-[#0d1526]/95 p-3.5 xl:fixed xl:top-[4.75rem] xl:z-20 xl:max-h-[calc(100dvh-5.75rem)] xl:overflow-y-auto"
+            className="rounded-2xl border border-white/10 bg-[#0d1526]/95 p-3 sm:p-3.5 xl:fixed xl:top-[4.75rem] xl:z-20 xl:max-h-[calc(100dvh-5.75rem)] xl:overflow-y-auto"
           >
-            <div className="px-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-              CONTENT AI
+            <div className="flex items-center justify-between gap-2 px-1">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                CONTENT AI {mainTab === 'bulk' ? '' : `· Bước ${activeStep}`}
+              </div>
+              <button
+                type="button"
+                aria-expanded={mobileLeftRailOpen}
+                onClick={() => setMobileLeftRailOpen((v) => !v)}
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 text-xs font-semibold text-slate-200 xl:hidden"
+              >
+                <span>{mobileLeftRailOpen ? 'Thu gọn ▴' : 'Quy trình & Tạo ▾'}</span>
+              </button>
             </div>
 
-            {mainTab === 'bulk' ? (
-              <nav className="mt-3 flex flex-col gap-1" aria-label="Quy trình viết hàng loạt">
-                <button
-                  type="button"
-                  onClick={() =>
-                    document
-                      .getElementById('bulkImportSection')
-                      ?.scrollIntoView({ behavior: 'smooth' })
-                  }
-                  className="flex items-center gap-2.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-2 text-left text-xs font-semibold text-emerald-300"
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#00e676] text-[11px] font-extrabold text-slate-950">
-                    1
-                  </span>
-                  <span>Import</span>
-                </button>
-                <div className="my-0.5 text-center text-[10px] leading-none text-slate-600">⌄</div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    document
-                      .getElementById('bulkPanelSetup')
-                      ?.scrollIntoView({ behavior: 'smooth' })
-                  }
-                  className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 text-left text-xs font-semibold text-slate-300 hover:border-white/20 hover:text-white"
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-extrabold text-slate-300">
-                    2
-                  </span>
-                  <span>Cài đặt</span>
-                </button>
-                <div className="my-0.5 text-center text-[10px] leading-none text-slate-600">⌄</div>
-                <button
-                  type="button"
-                  onClick={() => void handleStartBulkWrite(bulkSelectedIds)}
-                  className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 text-left text-xs font-semibold text-slate-300 hover:border-white/20 hover:text-white"
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-extrabold text-slate-300">
-                    3
-                  </span>
-                  <span>Bắt đầu viết</span>
-                </button>
-
-                <div className="my-1.5 space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
+            <div className={!mobileLeftRailOpen ? 'hidden xl:block' : 'block'}>
+              {mainTab === 'bulk' ? (
+                <nav className="mt-3 flex flex-col gap-1" aria-label="Quy trình viết hàng loạt">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById('bulkImportSection')
+                        ?.scrollIntoView({ behavior: 'smooth' })
+                    }
+                    className="flex items-center gap-2.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-2 text-left text-xs font-semibold text-emerald-300"
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#00e676] text-[11px] font-extrabold text-slate-950">
+                      1
+                    </span>
+                    <span>Import</span>
+                  </button>
+                  <div className="my-0.5 text-center text-[10px] leading-none text-slate-600">
+                    ⌄
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById('bulkPanelSetup')
+                        ?.scrollIntoView({ behavior: 'smooth' })
+                    }
+                    className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 text-left text-xs font-semibold text-slate-300 hover:border-white/20 hover:text-white"
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-extrabold text-slate-300">
+                      2
+                    </span>
+                    <span>Cài đặt</span>
+                  </button>
+                  <div className="my-0.5 text-center text-[10px] leading-none text-slate-600">
+                    ⌄
+                  </div>
                   <button
                     type="button"
                     onClick={() => void handleStartBulkWrite(bulkSelectedIds)}
-                    disabled={bulkWriting}
-                    className="w-full rounded-xl bg-[#00e676] py-2 text-xs font-extrabold text-slate-950 hover:brightness-110 disabled:opacity-50"
+                    className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 text-left text-xs font-semibold text-slate-300 hover:border-white/20 hover:text-white"
                   >
-                    {bulkWriting ? `Đang viết (${bulkProgress}%)...` : 'Bắt đầu viết'}
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-extrabold text-slate-300">
+                      3
+                    </span>
+                    <span>Bắt đầu viết</span>
                   </button>
+
+                  <div className="my-1.5 space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
+                    <button
+                      type="button"
+                      onClick={() => void handleStartBulkWrite(bulkSelectedIds)}
+                      disabled={bulkWriting}
+                      className="w-full rounded-xl bg-[#00e676] py-2 text-xs font-extrabold text-slate-950 hover:brightness-110 disabled:opacity-50"
+                    >
+                      {bulkWriting ? `Đang viết (${bulkProgress}%)...` : 'Bắt đầu viết'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleStopBulkWrite()}
+                      disabled={!bulkWriting}
+                      className="w-full rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-bold text-slate-300 hover:bg-white/10 disabled:opacity-45"
+                    >
+                      Dừng viết
+                    </button>
+                  </div>
+
+                  <div className="my-0.5 text-center text-[10px] leading-none text-slate-600">
+                    ⌄
+                  </div>
                   <button
                     type="button"
-                    onClick={() => void handleStopBulkWrite()}
-                    disabled={!bulkWriting}
-                    className="w-full rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-bold text-slate-300 hover:bg-white/10 disabled:opacity-45"
+                    onClick={() =>
+                      document
+                        .getElementById('caBulkStatusWrap')
+                        ?.scrollIntoView({ behavior: 'smooth' })
+                    }
+                    className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 text-left text-xs font-semibold text-slate-300 hover:border-white/20 hover:text-white"
                   >
-                    Dừng viết
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-extrabold text-slate-300">
+                      4
+                    </span>
+                    <span>Review</span>
                   </button>
-                </div>
-
-                <div className="my-0.5 text-center text-[10px] leading-none text-slate-600">⌄</div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    document
-                      .getElementById('caBulkStatusWrap')
-                      ?.scrollIntoView({ behavior: 'smooth' })
-                  }
-                  className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 text-left text-xs font-semibold text-slate-300 hover:border-white/20 hover:text-white"
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-extrabold text-slate-300">
-                    4
-                  </span>
-                  <span>Review</span>
-                </button>
-              </nav>
-            ) : (
-              <nav className="mt-3 flex flex-col gap-1">
-                {SINGLE_STEPS.map((st, idx) => {
-                  const isAct = activeStep === st.id;
-                  return (
-                    <div key={st.id} className="flex flex-col items-stretch">
-                      <button
-                        type="button"
-                        onClick={() => handleStepClick(st.id)}
-                        className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
-                          isAct
-                            ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-300'
-                            : 'border-white/5 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white'
-                        }`}
-                      >
-                        <span
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${
-                            isAct ? 'bg-[#00e676] text-slate-950' : 'bg-white/10 text-slate-300'
+                </nav>
+              ) : (
+                <nav className="mt-3 flex flex-col gap-1">
+                  {SINGLE_STEPS.map((st, idx) => {
+                    const isAct = activeStep === st.id;
+                    return (
+                      <div key={st.id} className="flex flex-col items-stretch">
+                        <button
+                          type="button"
+                          onClick={() => handleStepClick(st.id)}
+                          className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                            isAct
+                              ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-300'
+                              : 'border-white/5 bg-white/[0.03] text-slate-300 hover:border-white/20 hover:text-white'
                           }`}
                         >
-                          {st.num}
-                        </span>
-                        <span className="truncate">{st.label}</span>
-                      </button>
-                      {idx < SINGLE_STEPS.length - 1 && (
-                        <div className="my-0.5 text-center text-[10px] leading-none text-slate-600">
-                          ⌄
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </nav>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setStudioModalOpen(true)}
-              className="mt-3 flex w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition hover:border-emerald-500/40"
-            >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs text-[#00e676]">
-                ✦
-              </span>
-              <span className="min-w-0">
-                <strong className="block truncate text-xs text-white">Content AI Studio</strong>
-                <span className="block text-[10px] text-slate-400">
-                  Gói: {bootstrap?.user?.plan || 'FREE'}
-                </span>
-              </span>
-            </button>
-
-            <div className="mt-3 space-y-2">
-              {mainTab !== 'bulk' && (
-                <button
-                  type="button"
-                  onClick={() => void handleCreateContent()}
-                  disabled={isWriting}
-                  className="w-full rounded-xl bg-[#00e676] py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/15 transition hover:brightness-110 disabled:opacity-50"
-                >
-                  {isWriting ? `Đang viết (${writeProgress}%)...` : 'Tạo content'}
-                </button>
+                          <span
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                              isAct ? 'bg-[#00e676] text-slate-950' : 'bg-white/10 text-slate-300'
+                            }`}
+                          >
+                            {st.num}
+                          </span>
+                          <span className="truncate">{st.label}</span>
+                        </button>
+                        {idx < SINGLE_STEPS.length - 1 && (
+                          <div className="my-0.5 text-center text-[10px] leading-none text-slate-600">
+                            ⌄
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </nav>
               )}
+
               <button
                 type="button"
-                onClick={resetForm}
-                className="w-full rounded-xl border border-emerald-500/35 bg-emerald-950/60 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-900/60"
+                onClick={() => setStudioModalOpen(true)}
+                className="mt-3 flex w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition hover:border-emerald-500/40"
               >
-                Làm mới form
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs text-[#00e676]">
+                  ✦
+                </span>
+                <span className="min-w-0">
+                  <strong className="block truncate text-xs text-white">Content AI Studio</strong>
+                  <span className="block text-[10px] text-slate-400">
+                    Gói: {bootstrap?.user?.plan || 'FREE'}
+                  </span>
+                </span>
               </button>
+
+              <div className="mt-3 space-y-2">
+                {mainTab !== 'bulk' && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCreateContent()}
+                    disabled={isWriting}
+                    className="w-full rounded-xl bg-[#00e676] py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/15 transition hover:brightness-110 disabled:opacity-50"
+                  >
+                    {isWriting ? `Đang viết (${writeProgress}%)...` : 'Tạo content'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="w-full rounded-xl border border-emerald-500/35 bg-emerald-950/60 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-900/60"
+                >
+                  Làm mới form
+                </button>
+              </div>
             </div>
           </aside>
         </div>

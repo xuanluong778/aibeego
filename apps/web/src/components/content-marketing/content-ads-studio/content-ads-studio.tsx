@@ -733,7 +733,7 @@ export function ContentAdsStudio() {
         data-content-ads-studio="1"
         data-stage={stage}
         data-compact={layout.width < 900 ? 'true' : undefined}
-        data-layout={layout.width < 680 || layout.viewport < 1000 ? 'stacked' : 'columns'}
+        data-layout={layout.width < 880 ? 'stacked' : 'columns'}
         style={
           {
             '--cas-workspace-top': `${layout.top}px`,
@@ -1700,6 +1700,7 @@ export function ContentAdsStudio() {
               ref={dock}
               className={styles.studio + ' ' + styles.dock}
               data-studio-dock
+              data-fixed-bottom-bar
               aria-busy={Boolean(busy)}
               aria-label="Thanh thao tác cố định"
               style={{ left: layout.left, width: layout.width }}

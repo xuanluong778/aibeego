@@ -109,11 +109,11 @@ export function AdGoalPanel() {
         <p className="text-sm leading-relaxed text-white/90">{summary}</p>
       </div>
 
-      <div className="flex w-full flex-col gap-5 lg:flex-row lg:items-start">
+      <div className="flex w-full flex-col gap-5 xl:flex-row xl:items-start">
         {/* Cột trái: Nhập */}
         <Card
           className={cn(
-            'min-w-0 w-full lg:w-[450px] lg:min-w-[450px] lg:max-w-[450px] lg:shrink-0',
+            'min-w-0 w-full xl:w-[420px] xl:min-w-[420px] xl:max-w-[420px] xl:shrink-0',
             BG_BOX,
             BG_BOX_FIELDS,
           )}
@@ -204,11 +204,32 @@ export function AdGoalPanel() {
             <div className="border-b border-white/10 px-4 py-3">
               <h3 className="text-base font-semibold text-white">Kết quả mục tiêu quảng cáo</h3>
               <p className={cn('mt-0.5 text-xs', BG_BOX_MUTED)}>
-                Mục · Công thức · Kết quả · Giải thích — vuốt ngang trên điện thoại nếu cần.
+                Mục · Công thức · Kết quả · Giải thích.
               </p>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+            <div className="divide-y divide-white/10 md:hidden">
+              {rows.map((row) => (
+                <div key={row.id} className="p-3.5 text-sm space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-semibold text-white">
+                      {row.code !== '—' && <span className="mr-1 text-white/45">{row.code}.</span>}
+                      {row.label}
+                    </span>
+                    <span className="shrink-0 font-semibold text-orange-300 tabular-nums">
+                      {row.resultText}
+                    </span>
+                  </div>
+                  {row.formula ? (
+                    <p className="text-xs text-white/60">Công thức: {row.formula}</p>
+                  ) : null}
+                  {row.explanation ? (
+                    <p className={cn('text-xs leading-relaxed', BG_BOX_MUTED)}>{row.explanation}</p>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-white/10 bg-white/5 text-[11px] uppercase tracking-wide text-white/55">
                     <th className="px-3 py-2.5 font-semibold">Mục</th>

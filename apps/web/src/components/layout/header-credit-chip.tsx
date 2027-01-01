@@ -37,7 +37,7 @@ export function HeaderCreditChip() {
       href="/credits"
       title={title}
       className={cn(
-        'inline-flex max-w-[9.5rem] items-center gap-1 truncate rounded-full px-2 py-1.5 text-xs font-medium ring-1 sm:max-w-[220px] sm:px-2.5',
+        'inline-flex max-w-[5.25rem] shrink-0 items-center gap-1 truncate whitespace-nowrap rounded-full px-1.5 py-0.5 text-[11px] font-medium ring-1 sm:max-w-[200px] sm:px-2.5 sm:py-1.5 sm:text-xs',
         tone,
       )}
     >

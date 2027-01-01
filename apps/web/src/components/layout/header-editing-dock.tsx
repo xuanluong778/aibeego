@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Layers, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Layers, X } from 'lucide-react';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useWorkspaceDock } from '@/providers/workspace-dock-provider';
@@ -243,9 +243,9 @@ export function HeaderEditingDock() {
       data-testid="header-editing-dock"
       aria-label="Các tính năng đang chỉnh sửa"
     >
-      {/* Desktop: dải tối đa 10 icon + nút Đóng tất cả */}
-      <div className="hidden min-w-0 items-center gap-0.5 rounded-xl border border-white/15 bg-black/15 px-1.5 py-0.5 md:flex">
-        <div className="flex max-w-[300px] items-center overflow-x-auto overflow-y-visible [scrollbar-width:none] lg:max-w-[380px] xl:max-w-none [&::-webkit-scrollbar]:hidden">
+      {/* Desktop (>= lg): dải tối đa 10 icon + nút Đóng tất cả (0 cuộn ngang) */}
+      <div className="hidden min-w-0 items-center gap-0.5 rounded-xl border border-white/15 bg-black/15 px-1.5 py-0.5 lg:flex">
+        <div className="flex max-w-[340px] items-center overflow-hidden xl:max-w-none xl:overflow-visible">
           {sessions.map((item) => (
             <DockItemButton
               key={item.tabKey}
@@ -270,17 +270,20 @@ export function HeaderEditingDock() {
         </button>
       </div>
 
-      {/* Mobile (< md): thu gọn thành 1 pill Đang sửa (N) */}
-      <div className="flex items-center md:hidden">
+      {/* Mobile & Tablet portrait (< lg): thu gọn thành 1 pill không bẻ dòng + mũi tên xổ xuống */}
+      <div className="flex shrink-0 items-center lg:hidden">
         <Popover open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <PopoverTrigger asChild>
             <button
               type="button"
               data-testid="header-dock-mobile-trigger"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-orange-300/40 bg-orange-500/20 px-2.5 text-xs font-semibold text-orange-100"
+              aria-label={`Đang sửa (${sessions.length})`}
+              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-orange-300/40 bg-orange-500/20 px-1.5 text-[11px] font-semibold text-orange-100 sm:h-8 sm:gap-1.5 sm:px-2.5 sm:text-xs"
             >
-              <Layers className="h-3.5 w-3.5" />
-              <span>Đang sửa ({sessions.length})</span>
+              <Layers className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden min-[360px]:inline">Đang sửa</span>
+              <span>({sessions.length})</span>
+              <ChevronDown className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
             </button>
           </PopoverTrigger>
           <PopoverContent

@@ -230,7 +230,7 @@ export default function SalesStocktakePage() {
                 />
               ) : null}
               <div className="overflow-x-auto rounded-xl border border-white/10">
-                <table className="w-full min-w-[520px] text-left text-sm">
+                <table className="w-full text-left text-xs sm:text-sm">
                   <thead className="bg-white/5 text-xs text-muted-foreground">
                     <tr>
                       <th className="p-2">{t('sales.product')}</th>

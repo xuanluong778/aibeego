@@ -565,9 +565,7 @@ export default function HrmShiftsPage() {
           {calLoading ? (
             <p className="text-sm text-muted-foreground">{t('hrm.loadingCalendar')}</p>
           ) : (
-            <div
-              className={`grid gap-2 ${calMode === 'week' ? 'md:grid-cols-7' : 'md:grid-cols-7'}`}
-            >
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7">
               {calDays.map((day) => {
                 const items = itemsByDay.get(day) ?? [];
                 return (

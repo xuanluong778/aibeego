@@ -6,14 +6,23 @@ import {
   ChevronDown,
   ChevronRight,
   GripVertical,
+  MoreHorizontal,
   Settings2,
   Pencil,
   Plus,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { LoadingState, ErrorState, EmptyState } from '@/components/shared/page-state';
+import { ResponsiveTabBar } from '@/components/shared/responsive-tabs';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -131,6 +140,8 @@ function WorkManagementBoard() {
   const [dropCol, setDropCol] = useState<string | null>(null);
   const [targetColumnId, setTargetColumnId] = useState<string | undefined>(undefined);
   const [docsOpen, setDocsOpen] = useState(false);
+  const [mobileColumnId, setMobileColumnId] = useState<string | null>(null);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [projectDialog, setProjectDialog] = useState(false);
   const [projectName, setProjectName] = useState('');
@@ -643,24 +654,69 @@ function WorkManagementBoard() {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="space-y-1 min-w-[200px] flex-1">
-          <Label className="text-base">Dự án</Label>
-          <Select value={projectId ?? ''} onValueChange={selectProject}>
-            <SelectTrigger>
-              <SelectValue placeholder="Chọn dự án" />
-            </SelectTrigger>
-            <SelectContent>
-              {projects.map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.name}
-                  {p._count?.tasks != null ? ` (${p._count.tasks})` : ''}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-end md:gap-3">
+        <div className="flex items-end gap-2 md:min-w-[220px] md:flex-1">
+          <div className="min-w-0 flex-1 space-y-1">
+            <Label className="text-sm md:text-base">Dự án</Label>
+            <Select value={projectId ?? ''} onValueChange={selectProject}>
+              <SelectTrigger>
+                <SelectValue placeholder="Chọn dự án" />
+              </SelectTrigger>
+              <SelectContent>
+                {projects.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name}
+                    {p._count?.tasks != null ? ` (${p._count.tasks})` : ''}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {/* Mobile (< md): secondary project actions inside ⋯ dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-10 w-10 shrink-0 md:hidden"
+                aria-label="Tùy chọn dự án"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem onSelect={() => setIncludeArchived((v) => !v)}>
+                {includeArchived ? '✓ ' : ''}Hiện dự án đã lưu
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!projectQ.data || !canCreateProject}
+                onSelect={() => setProjectSettingsOpen(true)}
+              >
+                <Settings2 className="mr-2 h-4 w-4" /> Cài đặt dự án
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={!canCreateProject}
+                onSelect={() => {
+                  setProjectName('');
+                  setProjectDesc('');
+                  setProjectCreateError(null);
+                  setProjectDialog(true);
+                }}
+              >
+                <Plus className="mr-2 h-4 w-4" /> {t('work.createProject')}
+              </DropdownMenuItem>
+              {projectId ? (
+                <DropdownMenuItem onSelect={() => setDocsOpen((v) => !v)}>
+                  Tài liệu dự án ({docsOpen ? 'Ẩn' : 'Hiện'})
+                </DropdownMenuItem>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-        <label className="flex items-center gap-2 text-sm min-h-[44px]">
+
+        {/* Tablet & Desktop (md+): inline project actions preserved */}
+        <label className="hidden items-center gap-2 text-sm min-h-[44px] md:flex">
           <input
             type="checkbox"
             className="h-4 w-4"
@@ -671,7 +727,7 @@ function WorkManagementBoard() {
         </label>
         <Button
           variant="outline"
-          className="min-h-[44px]"
+          className="hidden min-h-[44px] md:inline-flex"
           disabled={!projectQ.data || !canCreateProject}
           onClick={() => setProjectSettingsOpen(true)}
         >
@@ -679,7 +735,7 @@ function WorkManagementBoard() {
         </Button>
         <Button
           variant="outline"
-          className="min-h-[44px]"
+          className="hidden min-h-[44px] md:inline-flex"
           disabled={!canCreateProject}
           onClick={() => {
             setProjectName('');
@@ -691,7 +747,7 @@ function WorkManagementBoard() {
           <Plus className="h-4 w-4 mr-1" /> {t('work.createProject')}
         </Button>
         <Button
-          className="min-h-[44px]"
+          className="hidden min-h-[44px] md:inline-flex"
           disabled={!projectId || !canWriteTask || projectQ.data?.isArchived}
           onClick={() => openCreateTask()}
         >
@@ -710,7 +766,7 @@ function WorkManagementBoard() {
       />
 
       {projectId && (
-        <div className="rounded-lg border bg-muted/30">
+        <div className={cn('rounded-lg border bg-muted/30', !docsOpen && 'hidden md:block')}>
           <button
             type="button"
             className="flex w-full items-center gap-2 px-4 py-2.5 text-sm font-medium hover:bg-muted/50 transition-colors rounded-lg"
@@ -732,71 +788,113 @@ function WorkManagementBoard() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 items-center">
-        <div className="relative flex-1 min-w-[180px] max-w-xs">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            className="pl-9 h-9"
-            placeholder={t('work.filterPlaceholder')}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-          <SelectTrigger className="w-[150px] h-9">
-            <SelectValue placeholder="Ưu tiên" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tất cả ưu tiên</SelectItem>
-            {Object.entries(PRIORITY_LABELS).map(([k, v]) => (
-              <SelectItem key={k} value={k}>
-                {v}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
-          <SelectTrigger className="w-[160px] h-9">
-            <SelectValue placeholder="Người thực hiện" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tất cả người thực hiện</SelectItem>
-            {employees.map((emp) => (
-              <SelectItem key={emp.id} value={emp.id}>
-                {emp.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={deadlineFilter} onValueChange={setDeadlineFilter}>
-          <SelectTrigger className="w-[150px] h-9">
-            <SelectValue placeholder="Deadline" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tất cả deadline</SelectItem>
-            <SelectItem value="overdue">Quá hạn</SelectItem>
-            <SelectItem value="this_week">Tuần này</SelectItem>
-            <SelectItem value="has_deadline">Có deadline</SelectItem>
-          </SelectContent>
-        </Select>
-        {(query ||
-          priorityFilter !== 'all' ||
-          assigneeFilter !== 'all' ||
-          deadlineFilter !== 'all') && (
+      {/* Search + Collapsible Filter Bar */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5 md:flex-wrap md:gap-2">
+          <div className="relative min-w-0 flex-1 md:min-w-[180px] md:max-w-xs">
+            <Search className="absolute left-2.5 top-3 h-4 w-4 text-muted-foreground md:top-2.5" />
+            <Input
+              className="h-10 pl-9 md:h-9"
+              placeholder={t('work.filterPlaceholder')}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
           <Button
-            variant="ghost"
+            type="button"
+            variant="outline"
             size="sm"
-            className="h-9 gap-1"
-            onClick={() => {
-              setQuery('');
-              setPriorityFilter('all');
-              setAssigneeFilter('all');
-              setDeadlineFilter('all');
-            }}
+            aria-expanded={mobileFiltersOpen}
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="h-10 shrink-0 gap-1 px-2.5 md:hidden"
           >
-            <X className="h-3.5 w-3.5" /> Xóa bộ lọc
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>
+              Lọc
+              {[
+                priorityFilter !== 'all',
+                assigneeFilter !== 'all',
+                deadlineFilter !== 'all',
+              ].filter(Boolean).length > 0
+                ? ` (${[priorityFilter !== 'all', assigneeFilter !== 'all', deadlineFilter !== 'all'].filter(Boolean).length})`
+                : ''}
+            </span>
+            <ChevronDown
+              className={cn('h-3.5 w-3.5 transition-transform', mobileFiltersOpen && 'rotate-180')}
+            />
           </Button>
-        )}
+          <Button
+            size="sm"
+            className="h-10 shrink-0 px-3 md:hidden"
+            disabled={!projectId || !canWriteTask || projectQ.data?.isArchived}
+            onClick={() => openCreateTask()}
+          >
+            <Plus className="mr-1 h-4 w-4" /> Việc
+          </Button>
+
+          <div
+            className={cn(
+              'grid w-full grid-cols-1 gap-2 pt-1 sm:grid-cols-3 md:flex md:w-auto md:flex-wrap md:items-center md:gap-2 md:pt-0',
+              !mobileFiltersOpen && 'hidden md:flex',
+            )}
+          >
+            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+              <SelectTrigger className="h-10 w-full md:h-9 md:w-[150px]">
+                <SelectValue placeholder="Ưu tiên" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả ưu tiên</SelectItem>
+                {Object.entries(PRIORITY_LABELS).map(([k, v]) => (
+                  <SelectItem key={k} value={k}>
+                    {v}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
+              <SelectTrigger className="h-10 w-full md:h-9 md:w-[160px]">
+                <SelectValue placeholder="Người thực hiện" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả người thực hiện</SelectItem>
+                {employees.map((emp) => (
+                  <SelectItem key={emp.id} value={emp.id}>
+                    {emp.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={deadlineFilter} onValueChange={setDeadlineFilter}>
+              <SelectTrigger className="h-10 w-full md:h-9 md:w-[150px]">
+                <SelectValue placeholder="Deadline" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tất cả deadline</SelectItem>
+                <SelectItem value="overdue">Quá hạn</SelectItem>
+                <SelectItem value="this_week">Tuần này</SelectItem>
+                <SelectItem value="has_deadline">Có deadline</SelectItem>
+              </SelectContent>
+            </Select>
+            {(query ||
+              priorityFilter !== 'all' ||
+              assigneeFilter !== 'all' ||
+              deadlineFilter !== 'all') && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-9 gap-1"
+                onClick={() => {
+                  setQuery('');
+                  setPriorityFilter('all');
+                  setAssigneeFilter('all');
+                  setDeadlineFilter('all');
+                }}
+              >
+                <X className="h-3.5 w-3.5" /> Xóa bộ lọc
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
 
       {!projectId && (
@@ -807,235 +905,282 @@ function WorkManagementBoard() {
       )}
       {projectQ.data && (
         <div
-          className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground"
+          className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-muted-foreground"
           role="status"
         >
           <span>
             Đang hiển thị {tasks.length}/{projectQ.data.tasks.length} công việc.
           </span>
-          <span className="md:hidden">
-            Vuốt bảng sang ngang để xem các cột. Bấm vào việc để mở chi tiết.
-          </span>
+          <span className="md:hidden">Bấm vào việc để mở chi tiết.</span>
         </div>
       )}
 
       {projectId && projectQ.isLoading && <LoadingState />}
       {projectId && projectQ.isError && <ErrorState onRetry={projectQ.refetch} />}
 
-      {projectId && projectQ.data && (
-        <div className="flex gap-3 overflow-x-auto pb-4 -mx-1 px-1 min-h-[min(70vh,640px)]">
-          {columns.map((col) => {
-            const items = tasksByColumn[col.id] ?? [];
-            return (
-              <div
-                key={col.id}
-                className={cn(
-                  'flex-shrink-0 w-[min(85vw,280px)] sm:w-[300px] rounded-xl border bg-muted/30 flex flex-col',
-                  dropCol === col.id && 'ring-2 ring-primary',
-                )}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDropCol(col.id);
-                }}
-                onDragLeave={() => setDropCol(null)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  onDrop(col.id);
-                }}
-              >
-                <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b bg-background/60 rounded-t-xl">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold truncate">{col.name}</p>
-                    <p className="text-[11px] text-muted-foreground">{items.length} việc</p>
-                  </div>
-                  <div className="flex items-center gap-0.5">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 w-7 p-0"
-                      title="Đổi tên cột"
-                      onClick={() => {
-                        setRenameColumnId(col.id);
-                        setRenameColumnName(col.name);
-                      }}
-                    >
-                      <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="h-7 gap-1 px-2 text-xs font-semibold"
-                      title="Thêm công việc"
-                      disabled={!canWriteTask || createTask.isPending || projectQ.data?.isArchived}
-                      onClick={() => {
-                        setQuickAddColumnId(col.id);
-                        setQuickAddTitle('');
-                      }}
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Thêm công việc</span>
-                    </Button>
-                  </div>
+      {projectId &&
+        projectQ.data &&
+        (() => {
+          const resolvedActiveColId =
+            mobileColumnId &&
+            (columns.some((c) => c.id === mobileColumnId) ||
+              (mobileColumnId === '__orphan__' && orphanTasks.length > 0))
+              ? mobileColumnId
+              : (columns[0]?.id ?? (orphanTasks.length > 0 ? '__orphan__' : ''));
+          const mobileColTabs = [
+            ...columns.map((c) => ({
+              value: c.id,
+              label: `${c.name} (${(tasksByColumn[c.id] ?? []).length})`,
+            })),
+            ...(orphanTasks.length > 0
+              ? [{ value: '__orphan__', label: `Khác (${orphanTasks.length})` }]
+              : []),
+          ];
+          return (
+            <div className="space-y-3">
+              {mobileColTabs.length > 0 && (
+                <div className="md:hidden">
+                  <ResponsiveTabBar
+                    value={resolvedActiveColId}
+                    onValueChange={setMobileColumnId}
+                    mobileLayout="overflow"
+                    moreLabel="Cột khác"
+                    ariaLabel="Cột công việc"
+                    items={mobileColTabs}
+                  />
                 </div>
-                <div className="max-h-[min(55vh,480px)] overflow-y-auto p-2 space-y-2">
-                  {items.map((task) => {
-                    const canDragCard =
-                      canWriteTask && !!task.capabilities?.edit && !projectQ.data?.isArchived;
-                    return (
-                      <div
-                        key={task.id}
-                        data-work-card={task.id}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                        }}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          if (!draggingId || draggingId === task.id) return;
-                          const fullList = allTasksByColumn[col.id] ?? [];
-                          const targetIdx = fullList.findIndex((t) => t.id === task.id);
-                          moveTask.mutate({
-                            id: draggingId,
-                            expectedVersion: projectQ.data?.tasks.find(
-                              (item) => item.id === draggingId,
-                            )?.version,
-                            columnId: col.id,
-                            sortOrder: targetIdx >= 0 ? targetIdx : fullList.length,
-                          });
-                          setDraggingId(null);
-                          setDropCol(null);
-                        }}
-                        className={cn(
-                          'rounded-lg border border-white/10 bg-card p-3 text-white shadow-sm cursor-pointer touch-manipulation',
-                          draggingId === task.id && 'opacity-50',
-                        )}
-                        onClick={() => openTaskDetail(task)}
-                      >
-                        <div className="flex items-start gap-1">
-                          <span
-                            role="button"
-                            tabIndex={-1}
-                            aria-label={`Kéo thả công việc: ${task.title}`}
-                            title="Kéo để di chuyển cột"
-                            draggable={canDragCard}
-                            onDragStart={(e) => {
-                              e.stopPropagation();
-                              setDraggingId(task.id);
-                              e.dataTransfer.setData('text/plain', task.id);
-                              e.dataTransfer.effectAllowed = 'move';
-                              const cardEl = e.currentTarget.closest('[data-work-card]');
-                              if (cardEl instanceof HTMLElement) {
-                                e.dataTransfer.setDragImage(cardEl, 24, 20);
-                              }
+              )}
+              <div className="grid grid-cols-1 gap-3 pb-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(270px,1fr))] min-h-[min(60vh,560px)]">
+                {columns.map((col) => {
+                  const items = tasksByColumn[col.id] ?? [];
+                  const activeOnMobile = resolvedActiveColId === col.id;
+                  return (
+                    <div
+                      key={col.id}
+                      className={cn(
+                        !activeOnMobile && 'hidden md:flex',
+                        'min-w-0 w-full rounded-xl border bg-muted/30 flex flex-col',
+                        dropCol === col.id && 'ring-2 ring-primary',
+                      )}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setDropCol(col.id);
+                      }}
+                      onDragLeave={() => setDropCol(null)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        onDrop(col.id);
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2 px-3 py-2.5 border-b bg-background/60 rounded-t-xl">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold truncate">{col.name}</p>
+                          <p className="text-[11px] text-muted-foreground">{items.length} việc</p>
+                        </div>
+                        <div className="flex items-center gap-0.5">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0"
+                            title="Đổi tên cột"
+                            onClick={() => {
+                              setRenameColumnId(col.id);
+                              setRenameColumnName(col.name);
                             }}
-                            onDragEnd={() => {
-                              setDraggingId(null);
-                              setDropCol(null);
-                            }}
-                            onClick={(e) => e.stopPropagation()}
-                            className={cn(
-                              '-m-1 mt-0.5 shrink-0 rounded p-1 text-muted-foreground',
-                              canDragCard
-                                ? 'cursor-grab active:cursor-grabbing hover:bg-white/10 hover:text-white'
-                                : 'opacity-40',
-                            )}
                           >
-                            <GripVertical className="h-4 w-4" aria-hidden />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <WorkTaskBoardCard
-                              task={task}
-                              projectNameFallback={projectQ.data?.name}
-                              onOpen={() => openTaskDetail(task)}
-                              onComplete={
-                                columns.some((c) => c.key === 'DONE') &&
-                                task.columnKey !== 'DONE' &&
-                                !task.completedAt &&
-                                canWriteTask &&
-                                !projectQ.data?.isArchived
-                                  ? () => {
-                                      const doneColumn = columns.find((c) => c.key === 'DONE');
-                                      if (doneColumn) moveTaskToColumn(task, doneColumn.id);
-                                    }
-                                  : undefined
-                              }
-                              completionDisabled={moveTask.isPending}
-                            />
-                          </div>
-                          <div onClick={(e) => e.stopPropagation()}>
-                            <WorkTaskActionsMenu
-                              task={task}
-                              columns={columns}
-                              disabled={
-                                !canWriteTask ||
-                                !!projectQ.data?.isArchived ||
-                                moveTask.isPending ||
-                                copyTask.isPending ||
-                                archiveTask.isPending ||
-                                deleteTask.isPending
-                              }
-                              onEdit={() => openEditTask(task)}
-                              onMove={(columnId) => moveTaskToColumn(task, columnId)}
-                              onCopy={() => {
-                                void runTaskAction(() => copyTask.mutateAsync(task.id));
-                              }}
-                              onArchive={() => {
-                                void runTaskAction(() => archiveTask.mutateAsync(task.id));
-                              }}
-                              onDelete={() => {
-                                setDeleteError(null);
-                                setTaskToDelete(task);
-                              }}
-                            />
-                          </div>
+                            <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="h-7 gap-1 px-2 text-xs font-semibold"
+                            title="Thêm công việc"
+                            disabled={
+                              !canWriteTask || createTask.isPending || projectQ.data?.isArchived
+                            }
+                            onClick={() => {
+                              setQuickAddColumnId(col.id);
+                              setQuickAddTitle('');
+                            }}
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            <span className="hidden sm:inline">Thêm công việc</span>
+                          </Button>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-                <WorkKanbanColumnAdd
-                  columnId={col.id}
-                  active={quickAddColumnId === col.id}
-                  title={quickAddColumnId === col.id ? quickAddTitle : ''}
-                  disabled={createTask.isPending || !canWriteTask || projectQ.data?.isArchived}
-                  onActivate={() => {
-                    setQuickAddColumnId(col.id);
-                    setQuickAddTitle('');
-                  }}
-                  onTitleChange={setQuickAddTitle}
-                  onCancel={cancelQuickAdd}
-                  onSubmit={() => submitQuickAdd(col.id)}
-                />
-              </div>
-            );
-          })}
-          {orphanTasks.length > 0 && (
-            <div className="flex-shrink-0 w-[min(85vw,280px)] sm:w-[300px] rounded-xl border border-amber-500/50 bg-amber-500/10 flex flex-col max-h-[min(70vh,640px)]">
-              <div className="px-3 py-2.5 border-b border-amber-500/30">
-                <p className="text-sm font-semibold text-amber-100">Khác / Hoàn thành</p>
-                <p className="text-[11px] text-amber-200/80">
-                  {orphanTasks.length} việc — kéo về cột Xuân Lượng hoặc cột phù hợp
-                </p>
-              </div>
-              <div className="flex-1 overflow-y-auto p-2 space-y-2">
-                {orphanTasks.map((task) => (
+                      <div className="max-h-[min(55vh,480px)] overflow-y-auto p-2 space-y-2">
+                        {items.map((task) => {
+                          const canDragCard =
+                            canWriteTask && !!task.capabilities?.edit && !projectQ.data?.isArchived;
+                          return (
+                            <div
+                              key={task.id}
+                              data-work-card={task.id}
+                              onDragOver={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                              }}
+                              onDrop={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (!draggingId || draggingId === task.id) return;
+                                const fullList = allTasksByColumn[col.id] ?? [];
+                                const targetIdx = fullList.findIndex((t) => t.id === task.id);
+                                moveTask.mutate({
+                                  id: draggingId,
+                                  expectedVersion: projectQ.data?.tasks.find(
+                                    (item) => item.id === draggingId,
+                                  )?.version,
+                                  columnId: col.id,
+                                  sortOrder: targetIdx >= 0 ? targetIdx : fullList.length,
+                                });
+                                setDraggingId(null);
+                                setDropCol(null);
+                              }}
+                              className={cn(
+                                'rounded-lg border border-white/10 bg-card p-3 text-white shadow-sm cursor-pointer touch-manipulation',
+                                draggingId === task.id && 'opacity-50',
+                              )}
+                              onClick={() => openTaskDetail(task)}
+                            >
+                              <div className="flex items-start gap-1">
+                                <span
+                                  role="button"
+                                  tabIndex={-1}
+                                  aria-label={`Kéo thả công việc: ${task.title}`}
+                                  title="Kéo để di chuyển cột"
+                                  draggable={canDragCard}
+                                  onDragStart={(e) => {
+                                    e.stopPropagation();
+                                    setDraggingId(task.id);
+                                    e.dataTransfer.setData('text/plain', task.id);
+                                    e.dataTransfer.effectAllowed = 'move';
+                                    const cardEl = e.currentTarget.closest('[data-work-card]');
+                                    if (cardEl instanceof HTMLElement) {
+                                      e.dataTransfer.setDragImage(cardEl, 24, 20);
+                                    }
+                                  }}
+                                  onDragEnd={() => {
+                                    setDraggingId(null);
+                                    setDropCol(null);
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className={cn(
+                                    '-m-1 mt-0.5 shrink-0 rounded p-1 text-muted-foreground',
+                                    canDragCard
+                                      ? 'cursor-grab active:cursor-grabbing hover:bg-white/10 hover:text-white'
+                                      : 'opacity-40',
+                                  )}
+                                >
+                                  <GripVertical className="h-4 w-4" aria-hidden />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <WorkTaskBoardCard
+                                    task={task}
+                                    projectNameFallback={projectQ.data?.name}
+                                    onOpen={() => openTaskDetail(task)}
+                                    onComplete={
+                                      columns.some((c) => c.key === 'DONE') &&
+                                      task.columnKey !== 'DONE' &&
+                                      !task.completedAt &&
+                                      canWriteTask &&
+                                      !projectQ.data?.isArchived
+                                        ? () => {
+                                            const doneColumn = columns.find(
+                                              (c) => c.key === 'DONE',
+                                            );
+                                            if (doneColumn) moveTaskToColumn(task, doneColumn.id);
+                                          }
+                                        : undefined
+                                    }
+                                    completionDisabled={moveTask.isPending}
+                                  />
+                                </div>
+                                <div onClick={(e) => e.stopPropagation()}>
+                                  <WorkTaskActionsMenu
+                                    task={task}
+                                    columns={columns}
+                                    disabled={
+                                      !canWriteTask ||
+                                      !!projectQ.data?.isArchived ||
+                                      moveTask.isPending ||
+                                      copyTask.isPending ||
+                                      archiveTask.isPending ||
+                                      deleteTask.isPending
+                                    }
+                                    onEdit={() => openEditTask(task)}
+                                    onMove={(columnId) => moveTaskToColumn(task, columnId)}
+                                    onCopy={() => {
+                                      void runTaskAction(() => copyTask.mutateAsync(task.id));
+                                    }}
+                                    onArchive={() => {
+                                      void runTaskAction(() => archiveTask.mutateAsync(task.id));
+                                    }}
+                                    onDelete={() => {
+                                      setDeleteError(null);
+                                      setTaskToDelete(task);
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <WorkKanbanColumnAdd
+                        columnId={col.id}
+                        active={quickAddColumnId === col.id}
+                        title={quickAddColumnId === col.id ? quickAddTitle : ''}
+                        disabled={
+                          createTask.isPending || !canWriteTask || projectQ.data?.isArchived
+                        }
+                        onActivate={() => {
+                          setQuickAddColumnId(col.id);
+                          setQuickAddTitle('');
+                        }}
+                        onTitleChange={setQuickAddTitle}
+                        onCancel={cancelQuickAdd}
+                        onSubmit={() => submitQuickAdd(col.id)}
+                      />
+                    </div>
+                  );
+                })}
+                {orphanTasks.length > 0 && (
                   <div
-                    key={task.id}
-                    className="rounded-lg border border-white/10 bg-card p-3 text-white shadow-sm cursor-pointer"
-                    onClick={() => openTaskDetail(task)}
+                    className={cn(
+                      resolvedActiveColId !== '__orphan__' && 'hidden md:flex',
+                      'min-w-0 w-full rounded-xl border border-amber-500/50 bg-amber-500/10 flex flex-col max-h-[min(70vh,640px)]',
+                    )}
                   >
-                    <WorkTaskBoardCard task={task} projectNameFallback={projectQ.data?.name} />
-                    <p className="mt-2 text-[10px] text-amber-200/90">
-                      Cột hiện tại: {task.columnName || '—'}
-                    </p>
+                    <div className="px-3 py-2.5 border-b border-amber-500/30">
+                      <p className="text-sm font-semibold text-amber-100">Khác / Hoàn thành</p>
+                      <p className="text-[11px] text-amber-200/80">
+                        {orphanTasks.length} việc — kéo về cột Xuân Lượng hoặc cột phù hợp
+                      </p>
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-2 space-y-2">
+                      {orphanTasks.map((task) => (
+                        <div
+                          key={task.id}
+                          className="rounded-lg border border-white/10 bg-card p-3 text-white shadow-sm cursor-pointer"
+                          onClick={() => openTaskDetail(task)}
+                        >
+                          <WorkTaskBoardCard
+                            task={task}
+                            projectNameFallback={projectQ.data?.name}
+                          />
+                          <p className="mt-2 text-[10px] text-amber-200/90">
+                            Cột hiện tại: {task.columnName || '—'}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                ))}
+                )}
               </div>
             </div>
-          )}
-        </div>
-      )}
+          );
+        })()}
 
       <Dialog
         open={!!taskToDelete}

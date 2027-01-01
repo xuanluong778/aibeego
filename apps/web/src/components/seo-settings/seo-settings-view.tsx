@@ -201,7 +201,7 @@ export function SeoSettingsView() {
       {saveToast && (
         <div
           role={saveToast.kind === 'error' ? 'alert' : 'status'}
-          className={`fixed bottom-5 right-5 z-[100] max-w-sm rounded-xl border px-4 py-2.5 text-xs font-bold shadow-xl ${
+          className={`fixed right-4 top-16 z-[100] max-w-[calc(100vw-2rem)] sm:max-w-sm rounded-xl border px-4 py-2.5 text-xs font-bold shadow-xl ${
             saveToast.kind === 'error'
               ? 'border-rose-400/50 bg-rose-950/95 text-rose-200'
               : 'border-emerald-400/50 bg-emerald-950/95 text-emerald-200'

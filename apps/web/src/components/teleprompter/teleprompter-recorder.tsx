@@ -52,6 +52,7 @@ import {
 } from '@/lib/teleprompter-recording-api';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/i18n-provider';
+import { MobileOverflowActions } from '@/components/shared/mobile-overflow-actions';
 
 export type TeleprompterRecorderProps = {
   /** Scroll frame into view + reset TP to start when user clicks “Bắt đầu quay”. */
@@ -257,7 +258,7 @@ export function TeleprompterRecorder({
         </div>
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(280px,340px)]">
         <div className="space-y-3">
           <div className="relative aspect-video overflow-hidden rounded-lg border border-slate-200 bg-black dark:border-slate-700">
             {showLiveVideo && (
@@ -466,7 +467,7 @@ export function TeleprompterRecorder({
                   </Select>
                 </TabsContent>
                 <TabsContent value="image" className="mt-2 space-y-2">
-                  <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                     <button
                       type="button"
                       disabled={
@@ -538,7 +539,7 @@ export function TeleprompterRecorder({
                   </p>
                 </TabsContent>
                 <TabsContent value="motion" className="mt-2 space-y-2">
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                     <button
                       type="button"
                       disabled={
@@ -959,159 +960,200 @@ export function TeleprompterRecorder({
             </div>
           )}
 
-          <div className="fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-1.5rem)] flex-nowrap items-center gap-1.5 overflow-x-auto rounded-lg bg-white p-1.5 shadow-lg sm:gap-2 sm:p-2 dark:bg-slate-900 dark:shadow-black/40">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="shrink-0 whitespace-nowrap"
-              onClick={() => void rec.enableDevices()}
-              disabled={recordingLike}
+          <div
+            data-fixed-bottom-bar
+            className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white/95 px-3 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-6px_18px_rgba(15,23,42,0.16)] backdrop-blur md:bottom-4 md:left-auto md:right-4 md:max-w-[calc(100vw-2rem)] md:rounded-xl md:border md:p-2 dark:border-slate-700 dark:bg-slate-900/95 dark:shadow-black/40"
+          >
+            <MobileOverflowActions
+              breakpoint="md"
+              expandPrimary
+              mobileVisibleCount={
+                rec.state === 'recording' || rec.state === 'paused' || rec.state === 'stopped'
+                  ? 2
+                  : 1
+              }
+              moreLabel="Thêm"
+              className="w-full"
+              desktopClassName="flex-wrap items-center gap-2"
+              moreButtonClassName="border-slate-300 bg-slate-100 text-slate-900 hover:bg-slate-200 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
             >
-              <Video className="mr-1 h-3.5 w-3.5" />
-              {rec.state === 'ready' || rec.state === 'stopped' ? 'Làm mới thiết bị' : 'Bật camera'}
-            </Button>
-
-            {canToggleTracks && rec.mode !== 'audio_only' && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="shrink-0 whitespace-nowrap"
-                onClick={rec.toggleCameraTrack}
-                title={rec.cameraTrackEnabled ? 'Tắt camera' : 'Bật camera'}
-              >
-                {rec.cameraTrackEnabled ? (
-                  <Video className="h-3.5 w-3.5" />
+              {(rec.state === 'ready' || rec.state === 'stopped') &&
+                (rec.state === 'stopped' ? (
+                  <Button
+                    key="upload"
+                    type="button"
+                    size="sm"
+                    className="h-10 shrink-0 whitespace-nowrap"
+                    disabled={!rec.recordedBlob || uploading}
+                    onClick={() => void runUpload()}
+                  >
+                    <CloudUpload className="mr-1 h-3.5 w-3.5" />
+                    Lưu lên hệ thống
+                  </Button>
                 ) : (
-                  <VideoOff className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            )}
-            {canToggleTracks && rec.mode !== 'video_only' && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="shrink-0 whitespace-nowrap"
-                onClick={rec.toggleMicTrack}
-                title={rec.micTrackEnabled ? 'Tắt mic' : 'Bật mic'}
-              >
-                {rec.micTrackEnabled ? (
-                  <Mic className="h-3.5 w-3.5" />
-                ) : (
-                  <MicOff className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            )}
+                  <Button
+                    key="start-rec"
+                    type="button"
+                    size="sm"
+                    className="h-10 shrink-0 whitespace-nowrap"
+                    onClick={handleStartRecording}
+                  >
+                    <Play className="mr-1 h-3.5 w-3.5" />
+                    Bắt đầu quay
+                  </Button>
+                ))}
 
-            {(rec.state === 'ready' || rec.state === 'stopped') && (
-              <Button
-                type="button"
-                size="sm"
-                className="shrink-0 whitespace-nowrap"
-                onClick={handleStartRecording}
-              >
-                <Play className="mr-1 h-3.5 w-3.5" />
-                Bắt đầu quay
-              </Button>
-            )}
-
-            {rec.state === 'recording' && (
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                className="shrink-0 whitespace-nowrap"
-                onClick={rec.pauseRecording}
-              >
-                <Pause className="mr-1 h-3.5 w-3.5" />
-                Tạm dừng
-              </Button>
-            )}
-
-            {rec.state === 'paused' && (
-              <Button
-                type="button"
-                size="sm"
-                className="shrink-0 whitespace-nowrap"
-                onClick={rec.resumeRecording}
-              >
-                <Play className="mr-1 h-3.5 w-3.5" />
-                Tiếp tục
-              </Button>
-            )}
-
-            {(rec.state === 'recording' || rec.state === 'paused' || rec.state === 'countdown') && (
-              <Button
-                type="button"
-                size="sm"
-                variant="destructive"
-                className="shrink-0 whitespace-nowrap"
-                onClick={rec.stopRecording}
-              >
-                <Square className="mr-1 h-3.5 w-3.5" />
-                Dừng
-              </Button>
-            )}
-
-            {rec.state === 'stopped' && (
-              <>
+              {rec.state === 'recording' && (
                 <Button
+                  key="pause-rec"
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  className="h-10 shrink-0 whitespace-nowrap"
+                  onClick={rec.pauseRecording}
+                >
+                  <Pause className="mr-1 h-3.5 w-3.5" />
+                  Tạm dừng
+                </Button>
+              )}
+
+              {rec.state === 'paused' && (
+                <Button
+                  key="resume-rec"
+                  type="button"
+                  size="sm"
+                  className="h-10 shrink-0 whitespace-nowrap"
+                  onClick={rec.resumeRecording}
+                >
+                  <Play className="mr-1 h-3.5 w-3.5" />
+                  Tiếp tục
+                </Button>
+              )}
+
+              {(rec.state === 'recording' ||
+                rec.state === 'paused' ||
+                rec.state === 'countdown') && (
+                <Button
+                  key="stop-rec"
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  className="h-10 shrink-0 whitespace-nowrap"
+                  onClick={rec.stopRecording}
+                >
+                  <Square className="mr-1 h-3.5 w-3.5" />
+                  Dừng
+                </Button>
+              )}
+
+              {rec.state === 'stopped' && (
+                <Button
+                  key="download"
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="shrink-0 whitespace-nowrap"
-                  onClick={rec.retake}
-                >
-                  <RotateCcw className="mr-1 h-3.5 w-3.5" />
-                  Quay lại
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  className="shrink-0 whitespace-nowrap"
+                  className="h-10 shrink-0 whitespace-nowrap"
                   onClick={rec.download}
                   disabled={!rec.previewUrl}
                 >
                   <Download className="mr-1 h-3.5 w-3.5" />
                   Tải xuống
                 </Button>
+              )}
+
+              {rec.state === 'stopped' && (
                 <Button
+                  key="retake"
                   type="button"
                   size="sm"
-                  variant="secondary"
-                  className="shrink-0 whitespace-nowrap"
-                  disabled={!rec.recordedBlob || uploading}
+                  variant="outline"
+                  className="h-10 shrink-0 whitespace-nowrap"
+                  onClick={rec.retake}
+                >
+                  <RotateCcw className="mr-1 h-3.5 w-3.5" />
+                  Quay lại
+                </Button>
+              )}
+
+              <Button
+                key="enable-devices"
+                type="button"
+                size="sm"
+                variant={rec.state === 'idle' || rec.state === 'requesting' ? 'default' : 'outline'}
+                className="h-10 shrink-0 whitespace-nowrap"
+                onClick={() => void rec.enableDevices()}
+                disabled={recordingLike}
+              >
+                <Video className="mr-1 h-3.5 w-3.5" />
+                {rec.state === 'ready' || rec.state === 'stopped'
+                  ? 'Làm mới thiết bị'
+                  : 'Bật camera'}
+              </Button>
+
+              {canToggleTracks && rec.mode !== 'audio_only' && (
+                <Button
+                  key="toggle-cam"
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-10 shrink-0 whitespace-nowrap"
+                  onClick={rec.toggleCameraTrack}
+                  title={rec.cameraTrackEnabled ? 'Tắt camera' : 'Bật camera'}
+                >
+                  {rec.cameraTrackEnabled ? (
+                    <Video className="h-3.5 w-3.5 md:mr-0 mr-1.5" />
+                  ) : (
+                    <VideoOff className="h-3.5 w-3.5 md:mr-0 mr-1.5" />
+                  )}
+                  <span className="md:hidden">
+                    {rec.cameraTrackEnabled ? 'Tắt camera' : 'Bật camera'}
+                  </span>
+                </Button>
+              )}
+              {canToggleTracks && rec.mode !== 'video_only' && (
+                <Button
+                  key="toggle-mic"
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-10 shrink-0 whitespace-nowrap"
+                  onClick={rec.toggleMicTrack}
+                  title={rec.micTrackEnabled ? 'Tắt mic' : 'Bật mic'}
+                >
+                  {rec.micTrackEnabled ? (
+                    <Mic className="h-3.5 w-3.5 md:mr-0 mr-1.5" />
+                  ) : (
+                    <MicOff className="h-3.5 w-3.5 md:mr-0 mr-1.5" />
+                  )}
+                  <span className="md:hidden">{rec.micTrackEnabled ? 'Tắt mic' : 'Bật mic'}</span>
+                </Button>
+              )}
+
+              {rec.state === 'stopped' && uploading && (
+                <Button
+                  key="cancel-upload"
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-10 shrink-0 whitespace-nowrap"
+                  onClick={() => abortRef.current?.abort()}
+                >
+                  Hủy upload
+                </Button>
+              )}
+              {rec.state === 'stopped' && (uploadError || uploadProgress?.phase === 'error') && (
+                <Button
+                  key="retry-upload"
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-10 shrink-0 whitespace-nowrap"
                   onClick={() => void runUpload()}
                 >
-                  <CloudUpload className="mr-1 h-3.5 w-3.5" />
-                  Lưu lên hệ thống
+                  {t('common.retry')}
                 </Button>
-                {uploading && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="shrink-0 whitespace-nowrap"
-                    onClick={() => abortRef.current?.abort()}
-                  >
-                    Hủy upload
-                  </Button>
-                )}
-                {(uploadError || uploadProgress?.phase === 'error') && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="shrink-0 whitespace-nowrap"
-                    onClick={() => void runUpload()}
-                  >
-                    {t('common.retry')}
-                  </Button>
-                )}
-              </>
-            )}
+              )}
+            </MobileOverflowActions>
           </div>
 
           {uploadProgress && rec.state === 'stopped' && (

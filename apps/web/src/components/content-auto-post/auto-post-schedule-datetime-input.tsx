@@ -8,7 +8,7 @@ export type AutoPostScheduleDatetimeInputHandle = {
 };
 
 const inputClassName =
-  'h-9 w-[190px] cursor-pointer border-white/25 bg-white/10 py-0 text-sm [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-100 [&::-webkit-calendar-picker-indicator]:invert';
+  'h-9 w-full min-w-0 max-w-[190px] sm:w-[190px] cursor-pointer border-white/25 bg-white/10 py-0 text-sm [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-100 [&::-webkit-calendar-picker-indicator]:invert';
 
 type Props = {
   id: string;

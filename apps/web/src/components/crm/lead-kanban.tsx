@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LoadingState, ErrorState } from '@/components/shared/page-state';
+import { ResponsiveTabBar } from '@/components/shared/responsive-tabs';
 import { PIPELINE_COLUMNS, type LeadPipelineStatus } from '@/types/crm';
 import type { Lead } from '@/types/api';
 import { formatDateTime } from '@/lib/format';
@@ -60,6 +61,9 @@ export function LeadKanban({
   const t = useT();
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<LeadPipelineStatus | null>(null);
+  const [mobileStatus, setMobileStatus] = useState<LeadPipelineStatus>(
+    PIPELINE_COLUMNS[0]?.status ?? 'NEW',
+  );
 
   const resolvedLeadsByStatus = (leadsByStatus ??
     Object.fromEntries(
@@ -84,132 +88,152 @@ export function LeadKanban({
   }
 
   return (
-    <div className="flex gap-3 overflow-x-auto pb-4 min-h-[480px]">
-      {PIPELINE_COLUMNS.map((col) => {
-        const items = resolvedLeadsByStatus[col.status] ?? [];
-        return (
-          <div
-            key={col.status}
-            className={cn(
-              'flex-shrink-0 w-[280px] sm:w-[300px]',
-              dropTarget === col.status && 'ring-2 ring-primary rounded-lg',
-            )}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDropTarget(col.status);
-            }}
-            onDragLeave={() => setDropTarget(null)}
-            onDrop={(e) => handleDrop(e, col.status)}
-          >
-            <Card className="h-full">
-              <CardHeader className="py-3 px-4">
-                <CardTitle className="text-sm flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <span className={cn('w-2 h-2 rounded-full', col.color)} />
-                    {col.label}
-                  </span>
-                  <span className="text-muted-foreground font-normal">{items.length}</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-2 pb-3 pt-0">
-                <ScrollArea className="h-[420px] pr-2">
-                  <div className="space-y-2">
-                    {items.length === 0 && (
-                      <p className="text-xs text-muted-foreground text-center py-8">
-                        {t('crm.kanbanEmpty')}
-                      </p>
-                    )}
-                    {items.map((lead) => (
-                      <div
-                        key={lead.id}
-                        draggable
-                        onDragStart={(e) => handleDragStart(e, lead.id)}
-                        onDragEnd={() => {
-                          setDraggingId(null);
-                          setDropTarget(null);
-                        }}
-                        className={cn(
-                          'rounded-lg border bg-card p-3 shadow-sm cursor-grab active:cursor-grabbing',
-                          draggingId === lead.id && 'opacity-50',
-                        )}
-                      >
-                        <div className="flex items-start justify-between gap-1">
-                          <div className="flex items-start gap-1 min-w-0 flex-1">
-                            <GripVertical className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5 hidden sm:block" />
-                            <div className="min-w-0">
-                              <Link
-                                href={`/leads?id=${lead.id}`}
-                                className="font-medium text-sm hover:underline truncate block"
-                              >
-                                {lead.name}
-                              </Link>
-                              {lead.phone && (
-                                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                                  <Phone className="h-3 w-3" />
-                                  {lead.phone}
+    <div className="space-y-3">
+      {/* Mobile (< md): single-column selector + "Cột khác ▾" dropdown — zero horizontal scrollbars */}
+      <div className="md:hidden">
+        <ResponsiveTabBar
+          value={mobileStatus}
+          onValueChange={(v) => setMobileStatus(v as LeadPipelineStatus)}
+          mobileLayout="overflow"
+          moreLabel="Cột khác"
+          ariaLabel="Cột trạng thái lead"
+          items={PIPELINE_COLUMNS.map((col) => ({
+            value: col.status,
+            label: `${col.label} (${(resolvedLeadsByStatus[col.status] ?? []).length})`,
+          }))}
+        />
+      </div>
+
+      {/* Mobile: 1 column full-width; Tablet (md): 2 cols; lg+: 3-5 cols grid without horizontal scroll */}
+      <div className="grid grid-cols-1 gap-3 pb-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+        {PIPELINE_COLUMNS.map((col) => {
+          const items = resolvedLeadsByStatus[col.status] ?? [];
+          const isMobileActive = mobileStatus === col.status;
+          return (
+            <div
+              key={col.status}
+              className={cn(
+                !isMobileActive && 'hidden md:block',
+                'min-w-0',
+                dropTarget === col.status && 'ring-2 ring-primary rounded-lg',
+              )}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDropTarget(col.status);
+              }}
+              onDragLeave={() => setDropTarget(null)}
+              onDrop={(e) => handleDrop(e, col.status)}
+            >
+              <Card className="h-full">
+                <CardHeader className="py-3 px-4">
+                  <CardTitle className="text-sm flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      <span className={cn('w-2 h-2 rounded-full', col.color)} />
+                      {col.label}
+                    </span>
+                    <span className="text-muted-foreground font-normal">{items.length}</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="px-2 pb-3 pt-0">
+                  <ScrollArea className="h-[min(60vh,420px)] md:h-[420px] pr-2">
+                    <div className="space-y-2">
+                      {items.length === 0 && (
+                        <p className="text-xs text-muted-foreground text-center py-8">
+                          {t('crm.kanbanEmpty')}
+                        </p>
+                      )}
+                      {items.map((lead) => (
+                        <div
+                          key={lead.id}
+                          draggable
+                          onDragStart={(e) => handleDragStart(e, lead.id)}
+                          onDragEnd={() => {
+                            setDraggingId(null);
+                            setDropTarget(null);
+                          }}
+                          className={cn(
+                            'rounded-lg border bg-card p-3 shadow-sm cursor-grab active:cursor-grabbing',
+                            draggingId === lead.id && 'opacity-50',
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-1">
+                            <div className="flex items-start gap-1 min-w-0 flex-1">
+                              <GripVertical className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5 hidden sm:block" />
+                              <div className="min-w-0">
+                                <Link
+                                  href={`/leads?id=${lead.id}`}
+                                  className="font-medium text-sm hover:underline truncate block"
+                                >
+                                  {lead.name}
+                                </Link>
+                                {lead.phone && (
+                                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                                    <Phone className="h-3 w-3" />
+                                    {lead.phone}
+                                  </p>
+                                )}
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  {formatDateTime(lead.createdAt)}
                                 </p>
-                              )}
-                              <p className="text-xs text-muted-foreground mt-1">
-                                {formatDateTime(lead.createdAt)}
-                              </p>
-                              {lead.assignedTo && (
-                                <p className="text-xs mt-1">→ {lead.assignedTo.name}</p>
-                              )}
-                              {(lead.score != null || lead.qualification) && (
-                                <p className="text-xs mt-1 text-muted-foreground">
-                                  {t('crm.score')} {lead.score ?? 0}
-                                  {lead.qualification ? ` · ${lead.qualification}` : ''}
-                                </p>
-                              )}
+                                {lead.assignedTo && (
+                                  <p className="text-xs mt-1">→ {lead.assignedTo.name}</p>
+                                )}
+                                {(lead.score != null || lead.qualification) && (
+                                  <p className="text-xs mt-1 text-muted-foreground">
+                                    {t('crm.score')} {lead.score ?? 0}
+                                    {lead.qualification ? ` · ${lead.qualification}` : ''}
+                                  </p>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-10 w-10 shrink-0 sm:h-8 sm:w-8"
-                              >
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => onEdit?.(lead)}>
-                                {t('common.edit')}
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => onAssign?.(lead)}>
-                                {t('crm.assignEmployee')}
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => onCreateAppointment?.(lead)}>
-                                {t('crm.createAppointment')}
-                              </DropdownMenuItem>
-                              {PIPELINE_COLUMNS.filter((c) => c.status !== lead.pipelineStatus).map(
-                                (c) => (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-10 w-10 shrink-0 sm:h-8 sm:w-8"
+                                >
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => onEdit?.(lead)}>
+                                  {t('common.edit')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => onAssign?.(lead)}>
+                                  {t('crm.assignEmployee')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => onCreateAppointment?.(lead)}>
+                                  {t('crm.createAppointment')}
+                                </DropdownMenuItem>
+                                {PIPELINE_COLUMNS.filter(
+                                  (c) => c.status !== lead.pipelineStatus,
+                                ).map((c) => (
                                   <DropdownMenuItem
                                     key={c.status}
                                     onClick={() => onStatusChange(lead.id, c.status)}
                                   >
                                     → {c.label}
                                   </DropdownMenuItem>
-                                ),
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                                ))}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                          {lead.leadSource && (
+                            <p className="text-xs text-muted-foreground mt-2">
+                              {lead.leadSource.name}
+                            </p>
+                          )}
                         </div>
-                        {lead.leadSource && (
-                          <p className="text-xs text-muted-foreground mt-2">
-                            {lead.leadSource.name}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </ScrollArea>
-              </CardContent>
-            </Card>
-          </div>
-        );
-      })}
+                      ))}
+                    </div>
+                  </ScrollArea>
+                </CardContent>
+              </Card>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

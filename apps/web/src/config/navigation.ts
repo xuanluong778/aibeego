@@ -281,6 +281,15 @@ export function parseSettingsTab(raw: string | null | undefined): SettingsTab {
 
 /** Returns an i18n dictionary key for the current pathname. */
 export function getPageTitleKey(pathname: string): string {
+  if (pathname === '/landing-pages' || pathname.startsWith('/landing-pages/')) {
+    if (pathname.startsWith('/landing-pages/pages')) return 'nav.landingMyPages';
+    if (pathname.startsWith('/landing-pages/create')) return 'nav.landingCreate';
+    if (pathname.startsWith('/landing-pages/templates')) return 'nav.landingTemplates';
+    if (pathname.startsWith('/landing-pages/manage-templates')) return 'nav.landingTemplateAdmin';
+    if (pathname.startsWith('/landing-pages/domain')) return 'nav.landingDomain';
+    if (pathname.startsWith('/landing-pages/analytics')) return 'nav.landingAnalytics';
+    return 'nav.landingPages';
+  }
   if (pathname === '/marketing-autopilot' || pathname.startsWith('/marketing-autopilot/')) {
     return 'nav.marketingAutopilot';
   }

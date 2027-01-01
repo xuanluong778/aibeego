@@ -454,7 +454,7 @@ export function WorkTaskActionPopovers({
           </ActionChip>
         </PopoverTrigger>
         <PopoverContent
-          className="z-[300] w-[304px] p-0"
+          className="z-[300] w-[min(304px,calc(100vw-1.5rem))] p-0"
           align="start"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
@@ -616,7 +616,7 @@ export function WorkTaskActionPopovers({
           </ActionChip>
         </PopoverTrigger>
         <PopoverContent
-          className="z-[300] w-[300px] p-0"
+          className="z-[300] w-[min(300px,calc(100vw-1.5rem))] p-0"
           align="start"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
@@ -668,7 +668,7 @@ export function WorkTaskActionPopovers({
           </ActionChip>
         </PopoverTrigger>
         <PopoverContent
-          className="z-[300] w-[300px] p-0"
+          className="z-[300] w-[min(300px,calc(100vw-1.5rem))] p-0"
           align="start"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
@@ -725,7 +725,7 @@ export function WorkTaskActionPopovers({
           </ActionChip>
         </PopoverTrigger>
         <PopoverContent
-          className="z-[300] w-[300px] p-0"
+          className="z-[300] w-[min(300px,calc(100vw-1.5rem))] p-0"
           align="start"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}

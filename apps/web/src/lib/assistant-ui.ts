@@ -647,12 +647,15 @@ export function measureFullWidthFixedBottomBarHeight(
   viewport: { width: number; height: number },
 ): number {
   let maxLift = 0;
+  const fabCorridorLeft = Math.max(0, viewport.width - 104);
   for (const r of elements) {
     if (r.height <= 0 || r.width <= 0) continue;
-    if (r.bottom < viewport.height - 8) continue;
-    if (r.width < viewport.width * 0.55) continue;
+    if (r.bottom < viewport.height - 12) continue;
+    const isWideBar = r.width >= viewport.width * 0.55;
+    const overlapsFabCorridor = r.right >= fabCorridorLeft && r.left <= viewport.width;
+    if (!isWideBar && !overlapsFabCorridor) continue;
     const fromBottom = Math.max(0, viewport.height - r.top);
-    if (fromBottom > 0 && fromBottom <= 120) {
+    if (fromBottom > 0 && fromBottom <= 180) {
       maxLift = Math.max(maxLift, fromBottom);
     }
   }

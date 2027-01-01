@@ -501,7 +501,7 @@ export function AdminGiftsDialog({
                         <fieldset disabled={busy} className="min-w-0 space-y-4">
                           {kind === 'plan' && (
                             <>
-                              <div className="grid grid-cols-3 gap-2">
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                                 {catalog?.plans.map((p) => (
                                   <button
                                     type="button"
@@ -725,7 +725,7 @@ export function AdminGiftsDialog({
                               </p>
                             </div>
                           )}
-                          <div className="grid grid-cols-2 gap-3">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <label className={label}>
                               {kind === 'time' ? 'Tặng thêm' : 'Thời gian sử dụng'}
                               <input

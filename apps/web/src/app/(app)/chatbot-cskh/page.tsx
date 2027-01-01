@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { ResponsiveTabBar } from '@/components/shared/responsive-tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Select,
@@ -246,29 +247,20 @@ export default function ChatbotCskhPage() {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:thin]">
-          <TabsTrigger value="bots" className="shrink-0">
-            Chatbot
-          </TabsTrigger>
-          <TabsTrigger value="knowledge" className="shrink-0">
-            Kiến thức
-          </TabsTrigger>
-          <TabsTrigger value="channels" className="shrink-0">
-            Kênh chat
-          </TabsTrigger>
-          <TabsTrigger value="embed" className="shrink-0">
-            Gắn lên website
-          </TabsTrigger>
-          <TabsTrigger value="inbox" className="shrink-0">
-            Hộp thư
-          </TabsTrigger>
-          <TabsTrigger value="leads" className="shrink-0">
-            Khách tiềm năng
-          </TabsTrigger>
-          <TabsTrigger value="settings" className="shrink-0">
-            Cài đặt AI
-          </TabsTrigger>
-        </TabsList>
+        <ResponsiveTabBar
+          value={activeTab}
+          onValueChange={setActiveTab}
+          ariaLabel="Khu vực Chatbot CSKH"
+          items={[
+            { value: 'bots', label: 'Chatbot' },
+            { value: 'knowledge', label: 'Kiến thức' },
+            { value: 'channels', label: 'Kênh chat' },
+            { value: 'embed', label: 'Gắn lên website' },
+            { value: 'inbox', label: 'Hộp thư' },
+            { value: 'leads', label: 'Khách tiềm năng' },
+            { value: 'settings', label: 'Cài đặt AI' },
+          ]}
+        />
 
         <TabsContent value="bots" className="space-y-4">
           <div className="flex justify-end">
@@ -614,7 +606,7 @@ export default function ChatbotCskhPage() {
                               }
                             }}
                           >
-                            <SelectTrigger className="h-8 w-[190px] text-xs">
+                            <SelectTrigger className="h-9 w-full sm:w-[190px] text-xs">
                               <SelectValue placeholder="Chọn chatbot" />
                             </SelectTrigger>
                             <SelectContent>

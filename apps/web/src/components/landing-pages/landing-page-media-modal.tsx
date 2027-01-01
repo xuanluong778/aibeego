@@ -451,7 +451,7 @@ export function LandingPageMediaModal({ open, pageId, onClose, onUse }: Props) {
 
         {/* Tabs + search / upload */}
         <div className="flex shrink-0 flex-col gap-3 border-b border-zinc-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-1 overflow-x-auto" data-lp-media-tabs>
+          <div className="flex flex-wrap gap-1" data-lp-media-tabs>
             {(
               [
                 ['mine', 'Ảnh của tôi'],

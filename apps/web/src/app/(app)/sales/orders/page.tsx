@@ -3,7 +3,15 @@
 import { useMemo, useRef, useState } from 'react';
 import { createSalesIdempotencyKey } from '@/lib/sales-idempotency';
 import Link from 'next/link';
-import { ExternalLink, PackageCheck, Pencil, Plus, Printer, RefreshCw } from 'lucide-react';
+import {
+  ChevronDown,
+  ExternalLink,
+  PackageCheck,
+  Pencil,
+  Plus,
+  Printer,
+  RefreshCw,
+} from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -74,6 +82,7 @@ export default function SalesOrdersPage() {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [returnOpen, setReturnOpen] = useState(false);
+  const [expandedOrderIds, setExpandedOrderIds] = useState<Record<string, boolean>>({});
 
   const list = useSalesOrders({
     page,
@@ -213,29 +222,22 @@ export default function SalesOrdersPage() {
       ) : null}
 
       {!list.isLoading && items.length ? (
-        <div className="overflow-x-auto rounded-xl border border-white/10">
-          <table className="w-full min-w-[880px] text-left text-sm">
-            <thead className="bg-white/5 text-xs text-muted-foreground">
-              <tr>
-                <th className="p-3">{t('sales.orderCode')}</th>
-                <th className="p-3">{t('sales.customer')}</th>
-                <th className="p-3">{t('sales.phone')}</th>
-                <th className="p-3">{t('common.status')}</th>
-                <th className="p-3 text-right">{t('sales.total')}</th>
-                <th className="p-3">{t('sales.source')}</th>
-                <th className="p-3">{t('sales.createdAt')}</th>
-                <th className="p-3">{t('common.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((o) => {
-                const next = NEXT_STATUS[o.status];
-                return (
-                  <tr key={o.id} className="border-t border-white/5">
-                    <td className="p-3 font-mono text-white">
+        <>
+          {/* Mobile (< md): stacked order cards + Chi tiết ▾ */}
+          <div className="space-y-2.5 md:hidden">
+            {items.map((o) => {
+              const next = NEXT_STATUS[o.status];
+              const isOpen = Boolean(expandedOrderIds[o.id]);
+              return (
+                <div
+                  key={o.id}
+                  className="rounded-xl border border-white/10 bg-white/5 p-3.5 text-sm space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
                       <button
                         type="button"
-                        className="underline-offset-2 hover:underline"
+                        className="font-mono font-semibold text-white underline-offset-2 hover:underline"
                         onClick={() => {
                           setDetailId(o.id);
                           setPrintKind(null);
@@ -243,70 +245,183 @@ export default function SalesOrdersPage() {
                       >
                         {o.code}
                       </button>
-                    </td>
-                    <td className="p-3">
-                      <Link
-                        href={`/customers/${o.customerId}`}
-                        className="inline-flex items-center gap-1 text-[#F97316] hover:underline"
-                      >
-                        {o.customerName}
-                        <ExternalLink className="h-3 w-3" />
-                      </Link>
-                    </td>
-                    <td className="p-3">{o.phone || '—'}</td>
-                    <td className="p-3">
+                      <div className="mt-0.5 text-xs">
+                        <Link
+                          href={`/customers/${o.customerId}`}
+                          className="inline-flex items-center gap-1 text-[#F97316] hover:underline"
+                        >
+                          {o.customerName}
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-right space-y-1">
                       <Badge variant={statusVariant(o.status)}>
                         {t(`sales.status.${o.status}`)}
                       </Badge>
-                    </td>
-                    <td className="p-3 text-right font-medium text-white">
-                      {formatCurrency(o.total)}
-                    </td>
-                    <td className="p-3">{o.source || '—'}</td>
-                    <td className="p-3">{formatDateTime(o.createdAt)}</td>
-                    <td className="p-3">
-                      <div className="flex flex-wrap gap-1">
-                        {(o.status === 'DRAFT' || o.status === 'CONFIRMED') && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => openEdit(o)}
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </Button>
-                        )}
-                        {next ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={updateStatus.isPending}
-                            onClick={() => void runStatus(o.id, next)}
-                          >
-                            → {t(`sales.status.${next}`)}
-                          </Button>
-                        ) : null}
+                      <p className="font-semibold text-white tabular-nums">
+                        {formatCurrency(o.total)}
+                      </p>
+                    </div>
+                  </div>
+                  {isOpen && (
+                    <div className="border-t border-white/10 pt-2 space-y-1 text-xs text-muted-foreground">
+                      <div className="flex justify-between gap-2">
+                        <span>{t('sales.phone')}:</span>
+                        <span className="text-white">{o.phone || '—'}</span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span>{t('sales.source')}:</span>
+                        <span className="text-white">{o.source || '—'}</span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span>{t('sales.createdAt')}:</span>
+                        <span className="text-white">{formatDateTime(o.createdAt)}</span>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedOrderIds((p) => ({ ...p, [o.id]: !p[o.id] }))}
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 text-xs font-medium text-amber-200"
+                    >
+                      <span>{isOpen ? 'Thu gọn' : 'Chi tiết'}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                    <div className="flex flex-wrap items-center gap-1">
+                      {(o.status === 'DRAFT' || o.status === 'CONFIRMED') && (
+                        <Button type="button" size="sm" variant="ghost" onClick={() => openEdit(o)}>
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                      {next ? (
                         <Button
                           type="button"
                           size="sm"
                           variant="outline"
+                          disabled={updateStatus.isPending}
+                          onClick={() => void runStatus(o.id, next)}
+                        >
+                          → {t(`sales.status.${next}`)}
+                        </Button>
+                      ) : null}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setDetailId(o.id);
+                          setPrintKind('order');
+                        }}
+                      >
+                        <Printer className="mr-1 h-3.5 w-3.5" />
+                        {t('sales.printOrder')}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-xl border border-white/10 md:block">
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead className="bg-white/5 text-xs text-muted-foreground">
+                <tr>
+                  <th className="p-3">{t('sales.orderCode')}</th>
+                  <th className="p-3">{t('sales.customer')}</th>
+                  <th className="p-3">{t('sales.phone')}</th>
+                  <th className="p-3">{t('common.status')}</th>
+                  <th className="p-3 text-right">{t('sales.total')}</th>
+                  <th className="p-3">{t('sales.source')}</th>
+                  <th className="p-3">{t('sales.createdAt')}</th>
+                  <th className="p-3">{t('common.actions')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((o) => {
+                  const next = NEXT_STATUS[o.status];
+                  return (
+                    <tr key={o.id} className="border-t border-white/5">
+                      <td className="p-3 font-mono text-white">
+                        <button
+                          type="button"
+                          className="underline-offset-2 hover:underline"
                           onClick={() => {
                             setDetailId(o.id);
-                            setPrintKind('order');
+                            setPrintKind(null);
                           }}
                         >
-                          <Printer className="mr-1 h-3.5 w-3.5" />
-                          {t('sales.printOrder')}
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                          {o.code}
+                        </button>
+                      </td>
+                      <td className="p-3">
+                        <Link
+                          href={`/customers/${o.customerId}`}
+                          className="inline-flex items-center gap-1 text-[#F97316] hover:underline"
+                        >
+                          {o.customerName}
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      </td>
+                      <td className="p-3">{o.phone || '—'}</td>
+                      <td className="p-3">
+                        <Badge variant={statusVariant(o.status)}>
+                          {t(`sales.status.${o.status}`)}
+                        </Badge>
+                      </td>
+                      <td className="p-3 text-right font-medium text-white">
+                        {formatCurrency(o.total)}
+                      </td>
+                      <td className="p-3">{o.source || '—'}</td>
+                      <td className="p-3">{formatDateTime(o.createdAt)}</td>
+                      <td className="p-3">
+                        <div className="flex flex-wrap gap-1">
+                          {(o.status === 'DRAFT' || o.status === 'CONFIRMED') && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => openEdit(o)}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                          {next ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={updateStatus.isPending}
+                              onClick={() => void runStatus(o.id, next)}
+                            >
+                              → {t(`sales.status.${next}`)}
+                            </Button>
+                          ) : null}
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setDetailId(o.id);
+                              setPrintKind('order');
+                            }}
+                          >
+                            <Printer className="mr-1 h-3.5 w-3.5" />
+                            {t('sales.printOrder')}
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       ) : null}
 
       {totalPages > 1 ? (

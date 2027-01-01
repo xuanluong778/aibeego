@@ -95,7 +95,22 @@ export function LandingPageButtonLibraryModal({
               {LP_BUTTON_LIBRARY_TEMPLATES.length} mẫu · kéo thả hoặc chọn
             </p>
           </div>
-          <nav className="flex min-w-0 gap-1 overflow-x-auto px-2 pb-2 sm:flex-1 sm:flex-col sm:space-y-0.5 sm:pb-4">
+          <div className="px-3 pb-2 sm:hidden">
+            <select
+              aria-label="Chọn danh mục nút"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as CatFilter)}
+              className="lp-dark-select h-10 w-full rounded-lg border border-white/15 bg-zinc-900 px-3 text-sm text-white"
+            >
+              <option value="all">Tất cả các danh mục</option>
+              {LP_BUTTON_LIBRARY_CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label} ({countButtonLibraryByCategory(c.id)})
+                </option>
+              ))}
+            </select>
+          </div>
+          <nav className="hidden min-w-0 flex-1 flex-col space-y-0.5 px-2 pb-4 sm:flex">
             <NavItem
               active={category === 'all'}
               label="Tất cả các danh mục"

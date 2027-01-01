@@ -160,7 +160,7 @@ export function LandingPageBuilderToolbar({
       onWheel={blockToolbarWheel}
       onWheelCapture={blockToolbarWheel}
       className={
-        'sticky top-0 z-[60] grid h-24 w-full min-w-0 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-2 items-center gap-x-1 border-b border-white/10 bg-[#0A3D30] px-1.5 sm:flex sm:h-12 sm:gap-1 sm:px-2 ' +
+        'sticky top-0 z-[60] grid h-24 w-full min-w-0 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-2 items-center gap-x-1 border-b border-white/10 bg-[#0A3D30] px-1.5 md:flex md:h-12 md:gap-1 md:px-2 ' +
         (previewOn ? 'z-[200] ' : '') +
         ''
       }
@@ -180,7 +180,7 @@ export function LandingPageBuilderToolbar({
 
       {/* Center: preview + devices */}
       <div
-        className="col-span-3 col-start-1 row-start-2 flex min-w-0 flex-1 items-center justify-center gap-0.5 sm:gap-1"
+        className="col-span-3 col-start-1 row-start-2 flex min-w-0 flex-1 items-center justify-center gap-0.5 md:gap-1"
         data-lp-toolbar-center
       >
         <div
@@ -261,7 +261,7 @@ export function LandingPageBuilderToolbar({
           >
             <Sparkles className="h-4 w-4" />
             <span className="hidden xl:inline">Tạo nội dung cho mẫu bằng AI</span>
-            <span className="hidden sm:inline xl:hidden">Nội dung AI</span>
+            <span className="hidden lg:inline xl:hidden">Nội dung AI</span>
           </button>
         ) : null}
         {onOpenPanel && !previewOn ? (

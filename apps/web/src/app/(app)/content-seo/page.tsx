@@ -12,7 +12,7 @@ export default function ContentSeoPage() {
         </div>
       }
     >
-      <div className="-mx-4 -my-4 min-h-[calc(100vh-4rem)] rounded-2xl bg-[#07111c] p-4 sm:-mx-6 sm:-my-6 sm:p-6">
+      <div className="-mx-4 -mb-4 mt-1 min-h-[calc(100vh-7rem)] rounded-2xl bg-[#07111c] p-4 sm:-mx-6 sm:-mb-6 sm:mt-2 sm:p-6">
         <ContentAiWorkspace />
       </div>
     </Suspense>

@@ -40,55 +40,98 @@ export function PricingOrdersHistory({ onOpenOrder }: { onOpenOrder: (orderId: s
           Chưa có đơn hàng thanh toán nào.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-white/15 bg-[#0A3D31]">
-          <table className="w-full min-w-[640px] text-left text-xs sm:text-sm">
-            <thead className="border-b border-white/10 bg-white/5 text-white/90">
-              <tr>
-                <th className="px-3 py-2.5 font-semibold">Mã đơn</th>
-                <th className="px-3 py-2.5 font-semibold">Gói / Dịch vụ</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Số tiền</th>
-                <th className="px-3 py-2.5 font-semibold">Trạng thái</th>
-                <th className="px-3 py-2.5 font-semibold">Thời gian</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Chi tiết</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10">
-              {orders.map((order: PaymentOrder) => (
-                <tr key={order.id} data-order-code={order.code}>
-                  <td className="px-3 py-2.5 font-mono font-semibold text-white">{order.code}</td>
-                  <td className="px-3 py-2.5 text-white/90">
-                    {order.plan?.name ?? order.creditPackage?.name ?? 'Gói dịch vụ / AI Credit'}
-                  </td>
-                  <td className="px-3 py-2.5 text-right font-medium tabular-nums text-white">
+        <>
+          {/* Mobile (< md): stacked order cards */}
+          <div className="space-y-2.5 md:hidden">
+            {orders.map((order: PaymentOrder) => (
+              <div
+                key={order.id}
+                data-order-code={order.code}
+                className="rounded-xl border border-white/15 bg-[#0A3D31] p-3.5 text-sm space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-mono font-semibold text-white">{order.code}</p>
+                    <p className="text-xs text-white/85">
+                      {order.plan?.name ?? order.creditPackage?.name ?? 'Gói dịch vụ / AI Credit'}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${ORDER_STATUS_CLASS[order.status] ?? 'bg-white/10 text-white'}`}
+                  >
+                    {order.statusLabel || order.status}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2 text-xs">
+                  <span className="text-white/75">
+                    {order.paidAt ? formatDateTime(order.paidAt) : formatDateTime(order.createdAt)}
+                  </span>
+                  <span className="font-semibold text-white tabular-nums">
                     {formatCurrency(order.amountVnd)}
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <span
-                      className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${ORDER_STATUS_CLASS[order.status] ?? 'bg-white/10 text-white'}`}
-                    >
-                      {order.statusLabel || order.status}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2.5 text-white/80">
-                    {order.paidAt
-                      ? `Thanh toán: ${formatDateTime(order.paidAt)}`
-                      : `Tạo lúc: ${formatDateTime(order.createdAt)}`}
-                  </td>
-                  <td className="px-3 py-2.5 text-right">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 border-white/25 bg-transparent px-2.5 text-xs text-white hover:bg-white/10"
-                      onClick={() => onOpenOrder(order.id)}
-                    >
-                      {order.status === 'PENDING' ? 'Xem QR / Hủy' : 'Xem đơn'}
-                    </Button>
-                  </td>
+                  </span>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9 w-full border-white/25 bg-transparent text-xs text-white hover:bg-white/10"
+                  onClick={() => onOpenOrder(order.id)}
+                >
+                  {order.status === 'PENDING' ? 'Xem QR / Hủy' : 'Xem đơn'}
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-xl border border-white/15 bg-[#0A3D31] md:block">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="border-b border-white/10 bg-white/5 text-white/90">
+                <tr>
+                  <th className="px-3 py-2.5 font-semibold">Mã đơn</th>
+                  <th className="px-3 py-2.5 font-semibold">Gói / Dịch vụ</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">Số tiền</th>
+                  <th className="px-3 py-2.5 font-semibold">Trạng thái</th>
+                  <th className="px-3 py-2.5 font-semibold">Thời gian</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">Chi tiết</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-white/10">
+                {orders.map((order: PaymentOrder) => (
+                  <tr key={order.id} data-order-code={order.code}>
+                    <td className="px-3 py-2.5 font-mono font-semibold text-white">{order.code}</td>
+                    <td className="px-3 py-2.5 text-white/90">
+                      {order.plan?.name ?? order.creditPackage?.name ?? 'Gói dịch vụ / AI Credit'}
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-medium tabular-nums text-white">
+                      {formatCurrency(order.amountVnd)}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <span
+                        className={`inline-flex rounded-md px-2 py-0.5 text-xs font-medium ${ORDER_STATUS_CLASS[order.status] ?? 'bg-white/10 text-white'}`}
+                      >
+                        {order.statusLabel || order.status}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5 text-white/80">
+                      {order.paidAt
+                        ? `Thanh toán: ${formatDateTime(order.paidAt)}`
+                        : `Tạo lúc: ${formatDateTime(order.createdAt)}`}
+                    </td>
+                    <td className="px-3 py-2.5 text-right">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8 border-white/25 bg-transparent px-2.5 text-xs text-white hover:bg-white/10"
+                        onClick={() => onOpenOrder(order.id)}
+                      >
+                        {order.status === 'PENDING' ? 'Xem QR / Hủy' : 'Xem đơn'}
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   );

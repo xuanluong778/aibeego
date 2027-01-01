@@ -1,7 +1,7 @@
 'use client';
 
 import { Children, isValidElement, type ReactElement, type ReactNode } from 'react';
-import { MoreHorizontal } from 'lucide-react';
+import { ChevronUp, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -18,6 +18,8 @@ export function MobileOverflowActions({
   children,
   mobileVisibleCount = 2,
   moreLabel = 'Thêm',
+  breakpoint = 'lg',
+  expandPrimary = false,
   className,
   desktopClassName,
   moreButtonClassName,
@@ -26,6 +28,10 @@ export function MobileOverflowActions({
   /** How many actions stay visible on mobile before "Thêm". */
   mobileVisibleCount?: number;
   moreLabel?: string;
+  /** Breakpoint where full horizontal bar replaces compact overflow UI. */
+  breakpoint?: 'sm' | 'md' | 'lg';
+  /** Expand primary action to fill remaining mobile bar width for thumb conversion. */
+  expandPrimary?: boolean;
   className?: string;
   desktopClassName?: string;
   moreButtonClassName?: string;
@@ -43,24 +49,33 @@ export function MobileOverflowActions({
   const visible = needsOverflow ? items.slice(0, mobileVisibleCount) : items;
   const overflow = needsOverflow ? items.slice(mobileVisibleCount) : [];
 
+  const desktopVisClass =
+    breakpoint === 'sm'
+      ? 'hidden min-w-0 sm:flex sm:flex-wrap sm:items-center sm:gap-2'
+      : breakpoint === 'md'
+        ? 'hidden min-w-0 md:flex md:flex-wrap md:items-center md:gap-2'
+        : 'hidden min-w-0 lg:flex lg:flex-wrap lg:items-center lg:gap-1';
+  const mobileVisClass =
+    breakpoint === 'sm' ? 'sm:hidden' : breakpoint === 'md' ? 'md:hidden' : 'lg:hidden';
+
   return (
     <>
+      <div className={cn(desktopVisClass, desktopClassName)}>{items}</div>
       <div
         className={cn(
-          'hidden min-w-0 lg:flex lg:flex-wrap lg:items-center lg:gap-1',
-          desktopClassName,
-        )}
-      >
-        {items}
-      </div>
-      <div
-        className={cn(
-          'flex min-w-0 max-w-full flex-nowrap items-center gap-1 overflow-visible lg:hidden',
+          'flex min-w-0 max-w-full flex-nowrap items-center gap-1.5 overflow-visible',
+          mobileVisClass,
           className,
         )}
       >
         {visible.map((child, i) => (
-          <div key={actionKey(child, i)} className="min-w-0 shrink">
+          <div
+            key={actionKey(child, i)}
+            className={cn(
+              'min-w-0',
+              expandPrimary && i === 0 ? 'flex-1 [&_button]:w-full' : 'shrink',
+            )}
+          >
             {child}
           </div>
         ))}
@@ -79,6 +94,7 @@ export function MobileOverflowActions({
               >
                 <MoreHorizontal className="h-4 w-4" />
                 <span className="text-xs font-medium">{moreLabel}</span>
+                <ChevronUp className="h-3.5 w-3.5 opacity-80" aria-hidden />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent

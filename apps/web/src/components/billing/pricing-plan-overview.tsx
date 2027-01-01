@@ -385,17 +385,48 @@ export function PricingPlanOverview({
             Chỉ xem điểm khác biệt
           </label>
         </div>
-        <p id="pricing-table-help" className="text-sm text-white/80 sm:hidden">
-          Vuốt ngang bảng để xem đủ Basic, Pro và VIP.
-        </p>
+        <div className="space-y-2.5 md:hidden" aria-label="Bảng so sánh Basic, Pro, VIP">
+          {visibleRows.map((row) => (
+            <div
+              key={row.id}
+              data-compare-row={row.id}
+              className="rounded-xl border border-teal-400/35 bg-[#0A3D31] p-3 space-y-2"
+            >
+              <p className="text-sm font-medium text-white">{row.label}</p>
+              <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
+                {row.values.map((value, column) => (
+                  <div
+                    key={plans[column]!.id}
+                    className={`rounded-lg border px-1.5 py-2 ${
+                      definitions[column]!.tier === 'PRO'
+                        ? 'border-emerald-400/40 bg-white/10'
+                        : 'border-white/10 bg-white/[0.03]'
+                    }`}
+                  >
+                    <p className="text-[11px] font-semibold text-emerald-200">
+                      {definitions[column]!.name}
+                    </p>
+                    <p
+                      className={`mt-0.5 tabular-nums ${
+                        value === 'Không bao gồm' ? 'text-white/60' : 'font-medium text-white'
+                      }`}
+                    >
+                      {value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
         <div
           role="region"
           aria-label="Bảng so sánh Basic, Pro, VIP"
-          aria-describedby="pricing-table-help"
           tabIndex={0}
-          className="overflow-x-auto rounded-xl border border-teal-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-heading"
+          className="hidden overflow-x-auto rounded-xl border border-teal-400/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-heading md:block"
         >
-          <table className="w-full min-w-[640px] text-sm leading-5">
+          <table className="w-full text-sm leading-5">
             <caption className="sr-only">
               {differencesOnly
                 ? 'Các quyền lợi khác nhau giữa các gói'

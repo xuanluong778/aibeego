@@ -14,6 +14,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { TeleprompterScriptEditor } from '@/components/teleprompter/teleprompter-script-editor';
 import { TeleprompterRecorder } from '@/components/teleprompter/teleprompter-recorder';
@@ -109,6 +110,8 @@ export function TeleprompterStudio() {
   const [fullscreen, setFullscreen] = useState(false);
   /** Form tiêu đề/kịch bản mặc định ẩn — chỉ mở khi bấm “Hiện form chỉnh sửa”. */
   const [showEditor, setShowEditor] = useState(false);
+  /** Mobile compact toolbar: collapse secondary options behind “Cài đặt ▾” to prevent vertical 10-row stack. */
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const runnerRef = useRef<HTMLDivElement>(null);
   /** Viewport with fixed height — content moves via transform (virtual offset). */
@@ -605,7 +608,7 @@ export function TeleprompterStudio() {
   const portalHost = fullscreen ? runnerRef.current : null;
 
   return (
-    <main className="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 md:p-6">
+    <div className="mx-auto flex max-w-[1600px] flex-col gap-3 px-0 pb-20 sm:gap-4 sm:p-4 sm:pb-20 md:p-6 md:pb-20">
       {draft.sourceRoute && (
         <a className="w-fit text-sm text-[#0A3D30] underline" href={draft.sourceRoute}>
           ← Quay lại nguồn {draft.sourceTitle ? `· ${draft.sourceTitle}` : ''}
@@ -671,53 +674,112 @@ export function TeleprompterStudio() {
           fullscreen && 'h-screen rounded-none border-0',
         )}
       >
-        <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-slate-800 bg-slate-950 px-3 py-2">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            {!playing && !isCounting && (
-              <Button
-                type="button"
-                size="sm"
-                data-tp-action={isPaused ? 'resume' : 'start'}
-                onClick={isPaused ? startPlayingScroll : beginPlayback}
-                disabled={!canStart}
-              >
-                <Play className="mr-1 h-3.5 w-3.5" />
-                {isPaused ? 'Tiếp tục' : 'Bắt đầu'}
-              </Button>
-            )}
-            {playing && (
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                data-tp-action="pause"
-                onClick={pausePlayback}
-              >
-                <Pause className="mr-1 h-3.5 w-3.5" />
-                Tạm dừng
-              </Button>
-            )}
-            {isCounting && (
-              <span className="rounded-md bg-amber-500/90 px-3 py-1.5 text-sm font-semibold text-white">
-                Đếm ngược {countdownLeft}s
-              </span>
-            )}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950 px-2.5 py-2 sm:px-3">
+          {/* Primary single-row transport bar (mobile & desktop) */}
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-1.5 md:flex-initial md:justify-start md:gap-2">
+            <div className="flex items-center gap-1.5">
+              {!playing && !isCounting && (
+                <Button
+                  type="button"
+                  size="sm"
+                  data-tp-action={isPaused ? 'resume' : 'start'}
+                  onClick={isPaused ? startPlayingScroll : beginPlayback}
+                  disabled={!canStart}
+                  className="h-9 whitespace-nowrap px-2.5 sm:px-3"
+                >
+                  <Play className="mr-1 h-3.5 w-3.5" />
+                  {isPaused ? 'Tiếp tục' : 'Bắt đầu'}
+                </Button>
+              )}
+              {playing && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  data-tp-action="pause"
+                  onClick={pausePlayback}
+                  className="h-9 whitespace-nowrap px-2.5 sm:px-3"
+                >
+                  <Pause className="mr-1 h-3.5 w-3.5" />
+                  Tạm dừng
+                </Button>
+              )}
+              {isCounting && (
+                <span className="whitespace-nowrap rounded-md bg-amber-500/90 px-2.5 py-1.5 text-xs font-semibold text-white sm:text-sm">
+                  Đếm {countdownLeft}s
+                </span>
+              )}
 
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className={cn(toolbarBtn, 'h-9 whitespace-nowrap px-2.5')}
+                onClick={reset}
+                aria-label="Chạy lại"
+              >
+                <RotateCcw className="h-3.5 w-3.5 sm:mr-1" />
+                <span className="hidden sm:inline">Chạy lại</span>
+              </Button>
+            </div>
+
+            {/* Mobile compact clock + settings drawer toggle + fullscreen */}
+            <div className="flex items-center gap-1 md:hidden">
+              <span className="whitespace-nowrap px-1 text-xs font-medium tabular-nums text-slate-300">
+                {formatClock(readSeconds)} / {formatClock(totalDuration)}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-expanded={mobileToolsOpen}
+                onClick={() => setMobileToolsOpen((v) => !v)}
+                className={cn(
+                  toolbarBtn,
+                  'h-9 gap-1 whitespace-nowrap px-2 text-xs',
+                  mobileToolsOpen && 'border-amber-400/60 text-amber-200',
+                )}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Cài đặt</span>
+                <ChevronDown
+                  className={cn(
+                    'h-3.5 w-3.5 transition-transform',
+                    mobileToolsOpen && 'rotate-180',
+                  )}
+                  aria-hidden
+                />
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label={fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+                className={cn(toolbarBtn, 'h-9 w-9 shrink-0 p-0')}
+                onClick={() => void toggleFullscreen()}
+              >
+                {fullscreen ? (
+                  <Minimize2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Maximize2 className="h-3.5 w-3.5" />
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {/* Secondary controls: visible inline on md+, expandable cleanly on < md */}
+          <div
+            className={cn(
+              mobileToolsOpen
+                ? 'flex w-full flex-wrap items-center gap-1.5 border-t border-slate-800/80 pt-2 md:w-auto md:flex-1 md:border-t-0 md:pt-0'
+                : 'hidden md:flex md:min-w-0 md:flex-1 md:flex-wrap md:items-center md:gap-2',
+            )}
+          >
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className={toolbarBtn}
-              onClick={reset}
-            >
-              <RotateCcw className="mr-1 h-3.5 w-3.5" />
-              Chạy lại
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className={toolbarBtn}
+              className={cn(toolbarBtn, 'h-9')}
               onClick={() => nudgeScroll(-80)}
             >
               <ArrowUp className="mr-1 h-3.5 w-3.5" />
@@ -727,7 +789,7 @@ export function TeleprompterStudio() {
               type="button"
               size="sm"
               variant="outline"
-              className={toolbarBtn}
+              className={cn(toolbarBtn, 'h-9')}
               onClick={() => nudgeScroll(80)}
             >
               <ArrowDown className="mr-1 h-3.5 w-3.5" />
@@ -737,7 +799,7 @@ export function TeleprompterStudio() {
               type="button"
               size="sm"
               variant="outline"
-              className={toolbarBtn}
+              className={cn(toolbarBtn, 'h-9')}
               onClick={() => updateDraft({ mirrorMode: !draft.mirrorMode })}
             >
               <FlipHorizontal2 className="mr-1 h-3.5 w-3.5" />
@@ -750,7 +812,7 @@ export function TeleprompterStudio() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  className={toolbarBtn}
+                  className={cn(toolbarBtn, 'h-9')}
                   data-tp-action="playback-speed"
                   aria-label={`Tốc độ phát ${formatTeleprompterPlaybackSpeed(draft.playbackSpeed)}`}
                 >
@@ -793,7 +855,7 @@ export function TeleprompterStudio() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  className={toolbarBtn}
+                  className={cn(toolbarBtn, 'h-9')}
                   data-tp-action="font-size"
                   aria-label={`Cỡ chữ ${formatTeleprompterFontSize(draft.fontSize)}`}
                 >
@@ -827,10 +889,10 @@ export function TeleprompterStudio() {
             </DropdownMenu>
 
             <label
-              className="flex h-8 shrink-0 items-center gap-2 rounded-md border border-slate-600 bg-slate-800 px-2 text-slate-100"
+              className="hidden h-9 shrink-0 items-center gap-2 rounded-md border border-slate-600 bg-slate-800 px-2 text-slate-100 sm:flex"
               title="Kéo để mở rộng khung chữ"
             >
-              <span className="hidden whitespace-nowrap text-xs sm:inline">Rộng khung</span>
+              <span className="whitespace-nowrap text-xs">Rộng khung</span>
               <input
                 type="range"
                 min={400}
@@ -840,7 +902,7 @@ export function TeleprompterStudio() {
                 onChange={(event) =>
                   updateDraft({ contentWidth: Number(event.target.value) || 720 })
                 }
-                className="h-1.5 w-20 cursor-pointer accent-sky-400 sm:w-28"
+                className="h-1.5 w-24 cursor-pointer accent-sky-400"
                 aria-label="Độ rộng khung nội dung kịch bản"
                 data-tp-action="content-width"
               />
@@ -853,7 +915,7 @@ export function TeleprompterStudio() {
               type="button"
               size="sm"
               variant="outline"
-              className={toolbarBtn}
+              className={cn(toolbarBtn, 'hidden h-9 md:inline-flex')}
               onClick={() => void toggleFullscreen()}
             >
               {fullscreen ? (
@@ -873,7 +935,7 @@ export function TeleprompterStudio() {
               type="button"
               size="sm"
               variant="ghost"
-              className="text-slate-200 hover:bg-slate-800 hover:text-white"
+              className="h-9 text-slate-200 hover:bg-slate-800 hover:text-white"
               onClick={() => setShowEditor((value) => !value)}
             >
               {showEditor ? (
@@ -888,12 +950,12 @@ export function TeleprompterStudio() {
                 </>
               )}
             </Button>
-          </div>
 
-          <div className="ml-auto flex shrink-0 flex-wrap gap-3 text-xs font-medium tabular-nums text-slate-300">
-            <span>Đã đọc {formatClock(readSeconds)}</span>
-            <span>Còn lại {formatClock(remainSeconds)}</span>
-            <span>Tổng thời lượng {formatClock(totalDuration)}</span>
+            <div className="flex w-full flex-wrap gap-3 border-t border-slate-800/70 pt-1.5 text-xs font-medium tabular-nums text-slate-300 md:ml-auto md:w-auto md:border-t-0 md:pt-0">
+              <span>Đã đọc {formatClock(readSeconds)}</span>
+              <span>Còn lại {formatClock(remainSeconds)}</span>
+              <span>Tổng {formatClock(totalDuration)}</span>
+            </div>
           </div>
         </div>
 
@@ -995,7 +1057,7 @@ export function TeleprompterStudio() {
           <TeleprompterRecordingsLibrary refreshToken={libraryRefresh} />
         </TabsContent>
       </Tabs>
-    </main>
+    </div>
   );
 }
 

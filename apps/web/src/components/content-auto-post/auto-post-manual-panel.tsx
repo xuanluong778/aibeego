@@ -419,7 +419,7 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
           <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden lg:flex-none lg:overflow-visible">
             <Label
               htmlFor="auto-post-manual-schedule"
-              className="hidden whitespace-nowrap text-xs font-medium sm:inline"
+              className="hidden whitespace-nowrap text-xs font-medium md:inline"
               style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
             >
               {fb.scheduleAtLabel} *
@@ -436,10 +436,12 @@ export function AutoPostManualPanel({ onScheduled }: { onScheduled?: () => void 
             />
           </div>
           <MobileOverflowActions
+            breakpoint="sm"
             mobileVisibleCount={1}
+            moreLabel="Thao tác"
             moreButtonClassName="border-white/25 bg-white/10 text-white hover:bg-white/15 hover:text-white"
             className="shrink-0"
-            desktopClassName="shrink-0 flex-nowrap gap-2"
+            desktopClassName="shrink-0 flex-nowrap gap-1.5 md:gap-2"
           >
             <AutoPostActionButton
               key="publish"

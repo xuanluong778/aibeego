@@ -10,6 +10,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
+import { usePathname } from 'next/navigation';
 import { History, Loader2, Minimize2, Plus, SendHorizontal, Square, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { ASSISTANT_PERMISSIONS } from '@marketingspa/shared';
@@ -96,6 +97,8 @@ export function AssistantWidget() {
 
 function AssistantWidgetInner() {
   const t = useT();
+  const pathname = usePathname();
+  const hideFloatingFab = Boolean(pathname && pathname.startsWith('/teleprompter'));
   const { data: user } = useCurrentUser();
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(0);
@@ -130,7 +133,14 @@ function AssistantWidgetInner() {
     [viewport, fabOffset],
   );
 
-  // Viewport + fixed bottom-bar lift (cheap probes, not full DOM walk)
+  // Allow external triggers (e.g. Topbar AI button on Teleprompter studio routes)
+  useEffect(() => {
+    const onToggle = () => setOpen((v) => !v);
+    window.addEventListener('mkspa:assistant-toggle', onToggle);
+    return () => window.removeEventListener('mkspa:assistant-toggle', onToggle);
+  }, []);
+
+  // Viewport + fixed bottom-bar lift (cheap probes + DOM mutation observer)
   useEffect(() => {
     const update = () => {
       const vw = window.innerWidth;
@@ -138,7 +148,7 @@ function AssistantWidgetInner() {
       setViewport({ width: vw, height: vh });
 
       const candidates = document.querySelectorAll(
-        '[class*="fixed"][class*="bottom-0"], [class*="fixed"][class*="bottom-4"], [data-fixed-bottom-bar]',
+        '[class*="fixed"][class*="bottom-"], [data-fixed-bottom-bar], [data-assistant-avoid]',
       );
       const rects: Array<{
         left: number;
@@ -166,17 +176,29 @@ function AssistantWidgetInner() {
         });
       });
       const barH = measureFullWidthFixedBottomBarHeight(rects, { width: vw, height: vh });
-      setFabOffset(resolveAssistantFabOffset({ fullWidthFixedBarHeight: barH }));
+      setFabOffset(
+        resolveAssistantFabOffset({
+          baseRight: vw < 640 ? 12 : ASSISTANT_FAB_BASE.right,
+          baseBottom: vw < 640 ? 14 : ASSISTANT_FAB_BASE.bottom,
+          fullWidthFixedBarHeight: barH,
+        }),
+      );
     };
 
     update();
     window.addEventListener('resize', update);
+    const mo =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => window.requestAnimationFrame(update))
+        : null;
+    mo?.observe(document.body, { childList: true, subtree: true });
     const iv = window.setInterval(update, 1500);
     return () => {
       window.removeEventListener('resize', update);
+      mo?.disconnect();
       window.clearInterval(iv);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -740,42 +762,44 @@ function AssistantWidgetInner() {
         </div>
       )}
 
-      {/* FAB */}
-      <button
-        type="button"
-        style={fabStyle}
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? `Đóng ${ASSISTANT_DISPLAY_NAME}` : `Mở ${ASSISTANT_DISPLAY_NAME}`}
-        aria-expanded={open}
-        title={ASSISTANT_DISPLAY_NAME}
-        className={cn(
-          'relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full',
-          'shadow-lg transition hover:scale-105 hover:shadow-xl',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2',
-          open
-            ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white ring-2 ring-white ring-offset-2 ring-offset-[#0A3D30]'
-            : 'border-2 border-white bg-[#0B0F2A] shadow-orange-500/20',
-        )}
-      >
-        {open ? (
-          <Minimize2 className="h-6 w-6 text-white" />
-        ) : (
-          <Image
-            src={ASSISTANT_BOT_ICON}
-            alt={ASSISTANT_DISPLAY_NAME}
-            width={56}
-            height={56}
-            className="h-full w-full object-cover"
-            priority
-            unoptimized
-          />
-        )}
-        {!open && unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-            {unread > 9 ? '9+' : unread}
-          </span>
-        )}
-      </button>
+      {/* FAB (hidden on routes that move trigger to Topbar, e.g. /teleprompter camera view) */}
+      {(!hideFloatingFab || open) && (
+        <button
+          type="button"
+          style={fabStyle}
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? `Đóng ${ASSISTANT_DISPLAY_NAME}` : `Mở ${ASSISTANT_DISPLAY_NAME}`}
+          aria-expanded={open}
+          title={ASSISTANT_DISPLAY_NAME}
+          className={cn(
+            'relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full sm:h-14 sm:w-14',
+            'shadow-lg transition hover:scale-105 hover:shadow-xl',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2',
+            open
+              ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white ring-2 ring-white ring-offset-2 ring-offset-[#0A3D30]'
+              : 'border-2 border-white bg-[#0B0F2A] shadow-orange-500/20',
+          )}
+        >
+          {open ? (
+            <Minimize2 className="h-5 w-5 text-white sm:h-6 sm:w-6" />
+          ) : (
+            <Image
+              src={ASSISTANT_BOT_ICON}
+              alt={ASSISTANT_DISPLAY_NAME}
+              width={56}
+              height={56}
+              className="h-full w-full object-cover"
+              priority
+              unoptimized
+            />
+          )}
+          {!open && unread > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+              {unread > 9 ? '9+' : unread}
+            </span>
+          )}
+        </button>
+      )}
     </div>
   );
 }

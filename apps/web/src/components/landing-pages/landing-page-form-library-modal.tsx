@@ -97,7 +97,21 @@ export function LandingPageFormLibraryModal({
             </button>
           </div>
 
-          <nav className="flex flex-row gap-1 overflow-x-auto sm:flex-col sm:overflow-visible">
+          <div className="sm:hidden">
+            <select
+              aria-label="Chọn danh mục biểu mẫu"
+              value={activeCategory}
+              onChange={(e) => setActiveCategory(e.target.value as typeof activeCategory)}
+              className="lp-dark-select h-10 w-full rounded-lg border border-white/15 bg-zinc-900 px-3 text-sm text-white"
+            >
+              {LP_FORM_LIBRARY_CATEGORIES.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <nav className="hidden flex-col overflow-visible sm:flex">
             {LP_FORM_LIBRARY_CATEGORIES.map((cat) => {
               const isActive = activeCategory === cat.id;
               return (

@@ -15,12 +15,14 @@ import {
   Wand2,
 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
+import { MobileOverflowActions } from '@/components/shared/mobile-overflow-actions';
 import { LoadingState, ErrorState, EmptyState } from '@/components/shared/page-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { ResponsiveTabBar } from '@/components/shared/responsive-tabs';
 import {
   Select,
   SelectContent,
@@ -1349,39 +1351,58 @@ export function AdStudioTabPanel({
               onUrlAnalyzeDirtyChange={setUrlAnalyzeDirty}
             />
           </div>
-          <div className="fixed bottom-0 left-0 right-0 z-40 flex h-[60px] flex-wrap items-center gap-2 border-t border-white/10 bg-[#2E594F] px-4 shadow-[0_-6px_16px_rgba(15,23,42,0.12)] lg:left-64">
-            <Button onClick={() => void handleGenerate()} disabled={isBusy || !subjectName}>
-              {isGeneratingResult ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Sparkles className="mr-2 h-4 w-4" />
-              )}
-              Tạo bài viết
-            </Button>
-            <Button
-              variant="outline"
-              className="border-[#0A3D30] bg-[#0A3D30] text-white hover:bg-[#083028] hover:text-white [&_svg]:text-white"
-              onClick={handleReset}
-              aria-label="Làm mới form"
+          <div
+            data-fixed-bottom-bar
+            className="fixed bottom-0 left-0 right-0 z-40 flex min-h-[54px] flex-nowrap items-center gap-2 border-t border-white/10 bg-[#2E594F] px-2 py-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_-6px_16px_rgba(15,23,42,0.12)] sm:min-h-[60px] sm:px-3 sm:py-2 md:h-[60px] md:px-4 md:py-0 lg:left-64"
+          >
+            <MobileOverflowActions
+              breakpoint="md"
+              expandPrimary
+              mobileVisibleCount={4}
+              moreLabel="Thao tác"
+              className="w-full gap-1 sm:gap-2 [&_button]:h-9 [&_button]:min-h-9 [&_button]:min-w-0 [&_button]:whitespace-nowrap [&_button]:px-1.5 [&_button]:text-[11px] min-[420px]:[&_button]:px-2.5 min-[420px]:[&_button]:text-xs sm:[&_button]:h-10 sm:[&_button]:px-3.5"
+              desktopClassName="w-full flex-nowrap gap-2"
             >
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Làm mới
-            </Button>
-            <Button
-              variant="outline"
-              className="border-[#0A3D30] bg-[#0A3D30] text-white hover:bg-[#083028] hover:text-white [&_svg]:text-white"
-              onClick={handleSample}
-            >
-              Dùng mẫu
-            </Button>
-            <Button
-              variant="outline"
-              className="border-[#0A3D30] bg-[#0A3D30] text-white hover:bg-[#083028] hover:text-white [&_svg]:text-white"
-              onClick={handleSave}
-            >
-              <Save className="mr-2 h-4 w-4" />
-              {saved ? 'Đã lưu!' : 'Lưu'}
-            </Button>
+              <Button
+                key="generate"
+                onClick={() => void handleGenerate()}
+                disabled={isBusy || !subjectName}
+              >
+                {isGeneratingResult ? (
+                  <Loader2 className="mr-1 h-3.5 w-3.5 shrink-0 animate-spin sm:mr-2 sm:h-4 sm:w-4" />
+                ) : (
+                  <Sparkles className="mr-1 h-3.5 w-3.5 shrink-0 sm:mr-2 sm:h-4 sm:w-4" />
+                )}
+                <span className="truncate">Tạo bài viết</span>
+              </Button>
+              <Button
+                key="reset"
+                variant="outline"
+                className="border-[#0A3D30] bg-[#0A3D30] text-white hover:bg-[#083028] hover:text-white [&_svg]:text-white"
+                onClick={handleReset}
+                aria-label="Làm mới form"
+              >
+                <RefreshCw className="mr-1 h-3.5 w-3.5 shrink-0 sm:mr-2 sm:h-4 sm:w-4" />
+                Làm mới
+              </Button>
+              <Button
+                key="sample"
+                variant="outline"
+                className="border-[#0A3D30] bg-[#0A3D30] text-white hover:bg-[#083028] hover:text-white [&_svg]:text-white"
+                onClick={handleSample}
+              >
+                Dùng mẫu
+              </Button>
+              <Button
+                key="save"
+                variant="outline"
+                className="border-[#0A3D30] bg-[#0A3D30] text-white hover:bg-[#083028] hover:text-white [&_svg]:text-white"
+                onClick={handleSave}
+              >
+                <Save className="mr-1 h-3.5 w-3.5 shrink-0 sm:mr-2 sm:h-4 sm:w-4" />
+                {saved ? 'Đã lưu!' : 'Lưu'}
+              </Button>
+            </MobileOverflowActions>
           </div>
           {formError ? (
             <p className="border-t border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
@@ -1717,11 +1738,17 @@ export function ContentMarketingStudio() {
         onValueChange={(v) => setActiveTab(v as 'ad' | 'personal' | 'advanced')}
         className="space-y-6"
       >
-        <TabsList className="grid w-full max-w-2xl grid-cols-3">
-          <TabsTrigger value="ad">Quảng Cáo Bán Hàng</TabsTrigger>
-          <TabsTrigger value="personal">Xây Dựng Thương Hiệu</TabsTrigger>
-          <TabsTrigger value="advanced">Viết bài nâng cao</TabsTrigger>
-        </TabsList>
+        <ResponsiveTabBar
+          className="max-w-2xl"
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v as 'ad' | 'personal' | 'advanced')}
+          ariaLabel="Chế độ viết nội dung"
+          items={[
+            { value: 'ad', label: 'Quảng Cáo Bán Hàng' },
+            { value: 'personal', label: 'Xây Dựng Thương Hiệu' },
+            { value: 'advanced', label: 'Viết bài nâng cao' },
+          ]}
+        />
         <TabsContent value="ad" className="mt-0">
           <AdStudioTabPanel
             historyEditItem={historyEditItem}

@@ -1109,15 +1109,8 @@ export function LandingPageGraphicsLibraryPanel({
                       Xem tất cả
                     </button>
                   </div>
-                  <div className="relative">
-                    <div className="flex gap-1 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                      {preview.map((asset) => renderAssetButton(asset, true))}
-                    </div>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-white to-transparent">
-                      <span className="pointer-events-auto mr-0.5 text-zinc-400" aria-hidden>
-                        ›
-                      </span>
-                    </div>
+                  <div className="grid grid-cols-3 gap-1 sm:grid-cols-5">
+                    {preview.map((asset) => renderAssetButton(asset, true))}
                   </div>
                 </section>
               );

@@ -180,14 +180,14 @@ export default function MyWorkPage() {
           {q.data.warning}
         </p>
       ) : null}
-      <div className="work-my-content-grid grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <div className="work-my-content-grid grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {sections.map((s) => (
           <div
             key={s.key}
             className={cn(
               'min-w-0 rounded-xl border p-3',
               s.key === 'assignedByMe' &&
-                'md:col-span-2 lg:col-span-3 flex items-center justify-between gap-3',
+                'md:col-span-2 xl:col-span-3 flex items-center justify-between gap-3',
             )}
           >
             <p className="text-xs text-muted-foreground">{s.title}</p>
@@ -195,14 +195,14 @@ export default function MyWorkPage() {
           </div>
         ))}
       </div>
-      <div className="work-my-content-grid grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="work-my-content-grid grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
         {sections.map((s) => (
           <section
             key={s.key}
             aria-label={s.title}
             className={cn(
               'min-w-0 rounded-xl border p-3 space-y-2',
-              s.key === 'assignedByMe' && 'md:col-span-2 lg:col-span-3',
+              s.key === 'assignedByMe' && 'md:col-span-2 xl:col-span-3',
             )}
           >
             <h3 className="text-sm font-semibold">
@@ -455,8 +455,8 @@ export function WorkCalendarPageInner() {
         className={cn(
           'grid gap-2',
           view === 'week'
-            ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-7'
-            : 'grid-cols-2 md:grid-cols-4 lg:grid-cols-7',
+            ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7'
+            : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7',
         )}
       >
         {days.map((d) => (

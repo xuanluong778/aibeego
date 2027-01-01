@@ -320,7 +320,7 @@ function LeadsPageContent() {
                 if (v.tableColumns?.length) setVisibleCols(v.tableColumns);
               }}
             >
-              <SelectTrigger className="h-8 w-[150px] bg-background/80">
+              <SelectTrigger className="h-9 w-full sm:w-[150px] bg-background/80">
                 <SelectValue placeholder="Saved view" />
               </SelectTrigger>
               <SelectContent>
@@ -394,7 +394,7 @@ function LeadsPageContent() {
                 {t('crm.selectedCount', { count: selectedIds.length })}
               </span>
               <Select value={bulkStatus} onValueChange={setBulkStatus}>
-                <SelectTrigger className="h-8 w-[150px]">
+                <SelectTrigger className="h-9 w-full sm:w-[150px]">
                   <SelectValue placeholder={t('crm.changeStatus')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -431,7 +431,7 @@ function LeadsPageContent() {
                   )
                 }
               >
-                <SelectTrigger className="h-8 w-[160px]">
+                <SelectTrigger className="h-9 w-full sm:w-[160px]">
                   <SelectValue placeholder={t('crm.assignEmployee')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -443,7 +443,7 @@ function LeadsPageContent() {
                 </SelectContent>
               </Select>
               <Input
-                className="h-8 w-[120px]"
+                className="h-9 w-full sm:w-[120px]"
                 placeholder="Tag"
                 value={bulkTag}
                 onChange={(e) => setBulkTag(e.target.value)}

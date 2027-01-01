@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ResponsiveTabBar } from '@/components/shared/responsive-tabs';
 import { ErrorState, LoadingState } from '@/components/shared/page-state';
 import { formatCurrency, formatDateTime } from '@/lib/format';
 import {
@@ -53,31 +54,24 @@ export default function AdminAffiliatePage() {
           SUPER_ADMIN · thao tác tiền bắt buộc lý do · audit before/after
         </p>
       </div>
-      <nav className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-[#0A3D30] p-1.5">
-        {tabs.map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setTab(k)}
-            className={`rounded-lg px-3 py-2 text-xs font-medium sm:text-sm ${
-              tab === k ? 'bg-white text-[#0A3D30]' : 'text-white/80 hover:bg-white/10'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <ResponsiveTabBar
+        variant="dark"
+        ariaLabel="Quản trị Affiliate"
+        items={tabs.map(([k, label]) => ({ value: k, label }))}
+        value={tab}
+        onValueChange={(next) => setTab(next as Tab)}
+      />
 
       {tab === 'overview' && (
         <>
           {overview.isLoading && <LoadingState />}
           {overview.isError && <ErrorState onRetry={() => void overview.refetch()} />}
           {overview.data && (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
               {Object.entries(overview.data as Record<string, number>).map(([k, v]) => (
-                <div key={k} className="rounded-xl border p-4">
-                  <div className="text-xs text-muted-foreground">{k}</div>
-                  <div className="mt-1 text-lg font-semibold">
+                <div key={k} className="min-w-0 rounded-xl border p-3 sm:p-4">
+                  <div className="truncate text-[11px] text-muted-foreground sm:text-xs">{k}</div>
+                  <div className="mt-1 break-words text-base font-semibold sm:text-lg">
                     {typeof v === 'number' && k.toLowerCase().includes('commission')
                       ? formatCurrency(v)
                       : String(v)}

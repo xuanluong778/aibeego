@@ -9,16 +9,12 @@ import { sidebarNavGroups, type NavGroup, type NavItem } from '@/config/navigati
 import { useT } from '@/i18n/i18n-provider';
 import { useCurrentUser } from '@/hooks/use-auth';
 import { useSubscriptionDisplay } from '@/hooks/use-subscription-display';
-import { CONTENT_AUTO_POST_BASE } from '@/lib/content-auto-post-routes';
+import {
+  isNavGroupActive as matchNavGroup,
+  isNavItemActive as matchNavItem,
+} from '@/lib/nav-matching';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CollapsedNavHoverLabel } from './collapsed-nav-hover-label';
-
-/** Canonicalize create-section for active match (`ads-check` → `facebook-check`). */
-function normalizeContentSection(section: string | null | undefined): string {
-  const value = (section || 'ad').trim();
-  if (value === 'ads-check') return 'facebook-check';
-  return value || 'ad';
-}
 
 interface SidebarProps {
   onNavigate?: () => void;
@@ -56,191 +52,13 @@ export function Sidebar({
   const currentPathWithQuery = `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
 
   const isNavItemActive = useMemo(
-    () => (item: NavItem) => {
-      if (!item.href) return false;
-
-      try {
-        const want = new URL(item.href, 'http://local');
-        const have = new URL(currentPathWithQuery, 'http://local');
-
-        if (item.href.startsWith(`${CONTENT_AUTO_POST_BASE}?`)) {
-          if (have.pathname !== CONTENT_AUTO_POST_BASE) return false;
-          const wantTab = want.searchParams.get('tab');
-          const haveTab = have.searchParams.get('tab') || 'create';
-          if (wantTab !== haveTab) return false;
-          const wantSection = want.searchParams.get('section');
-          if (wantSection) {
-            return (
-              normalizeContentSection(have.searchParams.get('section')) ===
-              normalizeContentSection(wantSection)
-            );
-          }
-          return true;
-        }
-
-        if (want.pathname === '/automation' && want.searchParams.has('tab')) {
-          if (have.pathname !== '/automation') return false;
-          const wantTab = want.searchParams.get('tab');
-          const haveTab = have.searchParams.get('tab') || 'campaigns';
-          if (wantTab === 'flows') {
-            return (
-              haveTab === 'flows' ||
-              haveTab === 'templates' ||
-              haveTab === 'logs' ||
-              haveTab === 'channels'
-            );
-          }
-          return wantTab === haveTab;
-        }
-
-        if (want.pathname === '/automation' && !want.search) {
-          if (have.pathname !== '/automation') return false;
-          const haveTab = have.searchParams.get('tab') || 'campaigns';
-          return (
-            haveTab === 'flows' ||
-            haveTab === 'templates' ||
-            haveTab === 'logs' ||
-            haveTab === 'channels'
-          );
-        }
-
-        if (want.search) {
-          if (have.pathname !== want.pathname) return false;
-          if (want.pathname === '/settings' && want.searchParams.get('tab') === 'account') {
-            const haveTab = have.searchParams.get('tab');
-            // Hub (/settings without tab) is not the Account child
-            return haveTab === 'account' || haveTab === 'general';
-          }
-          for (const [key, value] of want.searchParams.entries()) {
-            if (key === 'tab' && want.pathname === '/settings') {
-              const haveTab = have.searchParams.get('tab');
-              if (value === 'knowledge') {
-                return haveTab === 'knowledge' || haveTab === 'knowledge-base' || haveTab === 'kb';
-              }
-              if (value === 'connections') {
-                return (
-                  haveTab === 'connections' ||
-                  haveTab === 'connect' ||
-                  haveTab === 'zalo' ||
-                  haveTab === 'zalo-oa'
-                );
-              }
-              if (value === 'websites') {
-                return (
-                  haveTab === 'websites' ||
-                  haveTab === 'website' ||
-                  haveTab === 'publishing' ||
-                  haveTab === 'wordpress' ||
-                  haveTab === 'seo-settings'
-                );
-              }
-              if (value === 'api') {
-                return haveTab === 'api' || haveTab === 'integrations';
-              }
-              if (value === 'system') {
-                return haveTab === 'system' || haveTab === 'general';
-              }
-            }
-            if (have.searchParams.get(key) !== value) return false;
-          }
-          return true;
-        }
-      } catch {
-        return currentPathWithQuery === item.href;
-      }
-
-      return (
-        pathname === item.href ||
-        pathname.startsWith(`${item.href}/`) ||
-        (item.href === CONTENT_AUTO_POST_BASE &&
-          (pathname === '/ai' ||
-            pathname.startsWith('/ai/') ||
-            pathname === '/auto-post' ||
-            pathname.startsWith('/auto-post/')))
-      );
-    },
+    () => (item: NavItem) => matchNavItem(item, pathname, currentPathWithQuery),
     [currentPathWithQuery, pathname],
   );
 
   const isGroupActive = useMemo(
-    () => (group: NavGroup) => {
-      if (group.items?.some(isNavItemActive)) return true;
-      if (!group.href) return false;
-
-      if (group.href === '/settings') {
-        return pathname === '/settings' || pathname.startsWith('/settings/');
-      }
-      if (group.href === '/content-marketing' || group.href === CONTENT_AUTO_POST_BASE) {
-        if (pathname === '/content-marketing' || pathname.startsWith('/content-marketing/')) {
-          return true;
-        }
-        if (pathname === '/teleprompter' || pathname.startsWith('/teleprompter/')) return true;
-        if (pathname === '/content-seo' || pathname.startsWith('/content-seo/')) return true;
-        if (
-          pathname === CONTENT_AUTO_POST_BASE ||
-          pathname.startsWith(`${CONTENT_AUTO_POST_BASE}/`)
-        ) {
-          return true;
-        }
-        return (
-          pathname === '/ai' ||
-          pathname.startsWith('/ai/') ||
-          pathname === '/auto-post' ||
-          pathname.startsWith('/auto-post/')
-        );
-      }
-      if (group.href === '/hrm') {
-        return (
-          pathname === '/hrm' ||
-          pathname.startsWith('/hrm/') ||
-          pathname.startsWith('/work-management')
-        );
-      }
-      if (group.href === '/messaging') {
-        return (
-          pathname === '/messaging' ||
-          pathname.startsWith('/messaging/') ||
-          pathname.startsWith('/automation') ||
-          pathname.startsWith('/chatbot-cskh') ||
-          pathname.startsWith('/email-marketing') ||
-          pathname.startsWith('/zalo-marketing') ||
-          pathname.startsWith('/messages')
-        );
-      }
-      if (group.href === '/advertising') {
-        return (
-          pathname === '/advertising' ||
-          pathname.startsWith('/advertising/') ||
-          pathname.startsWith('/ads') ||
-          pathname.startsWith('/attribution')
-        );
-      }
-      if (group.href === '/finance-billing') {
-        return (
-          pathname === '/finance-billing' ||
-          pathname.startsWith('/finance-billing/') ||
-          pathname.startsWith('/finance') ||
-          pathname.startsWith('/business-goals') ||
-          pathname.startsWith('/affiliate') ||
-          pathname.startsWith('/credits')
-        );
-      }
-      if (group.href === '/crm') {
-        return (
-          pathname === '/crm' ||
-          pathname.startsWith('/crm/') ||
-          pathname.startsWith('/customers') ||
-          pathname.startsWith('/leads') ||
-          pathname.startsWith('/funnel')
-        );
-      }
-      if (group.href === '/sales') {
-        return pathname === '/sales' || pathname.startsWith('/sales/');
-      }
-
-      return pathname === group.href || pathname.startsWith(`${group.href}/`);
-    },
-    [isNavItemActive, pathname],
+    () => (group: NavGroup) => matchNavGroup(group, pathname, currentPathWithQuery),
+    [pathname, currentPathWithQuery],
   );
 
   const [openGroup, setOpenGroup] = useState<string | null>(null);

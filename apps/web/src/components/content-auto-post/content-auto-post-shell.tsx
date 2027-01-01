@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageHeader } from '@/components/shared/page-header';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { ResponsiveTabBar } from '@/components/shared/responsive-tabs';
+import { ModuleContextSubNav } from '@/components/layout/module-context-subnav';
 import { ContentCreatePanel } from '@/components/content-auto-post/content-create-panel';
 import { ContentLibraryPanel } from '@/components/content-auto-post/content-library-panel';
 import { AutoPostPublishPanel } from '@/components/content-auto-post/auto-post-publish-panel';
@@ -119,29 +121,29 @@ export function ContentAutoPostShell() {
         */}
         <div
           ref={tabBarRef}
-          className="fixed inset-x-0 top-14 z-40 border-b border-white/10 bg-[#0A3D30] lg:left-64"
+          className="fixed inset-x-0 top-14 z-40 border-b border-white/10 bg-[#0A3D30] md:left-[var(--app-sidebar-width,4rem)] xl:left-64"
         >
-          <TabsList className="flex h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto overscroll-x-contain rounded-none bg-transparent p-2 text-white [scrollbar-width:thin]">
-            {CONTENT_AUTO_POST_TABS.map((t) => (
-              <TabsTrigger
-                key={t.value}
-                value={t.value}
-                className="shrink-0 rounded-md px-2.5 text-xs sm:px-3 sm:text-sm data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
-              >
-                {getContentAutoPostTabLabel(t.value, fbLocale)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+          <ResponsiveTabBar
+            variant="dark"
+            value={activeTab}
+            onValueChange={(v) => setTab(v as ContentAutoPostTab)}
+            ariaLabel="Điều hướng Content Studio"
+            items={CONTENT_AUTO_POST_TABS.map((t) => ({
+              value: t.value,
+              label: getContentAutoPostTabLabel(t.value, fbLocale),
+            }))}
+          />
         </div>
 
         <div style={{ height: tabBarHeight }} aria-hidden />
 
-        <div className="mt-4 space-y-6">
+        <div className="mt-3 space-y-4 sm:mt-4 sm:space-y-6">
+          <ModuleContextSubNav inline className="mb-0" />
           {!(activeTab === 'create' && resolvedSection === 'facebook-check') && (
             <PageHeader
               title="Content Studio"
               description={getContentAutoPostMenuDescription(fbLocale)}
-              titleClassName="text-2xl font-bold tracking-tight text-[#F97316] sm:text-3xl"
+              titleClassName="text-xl font-bold tracking-tight text-[#F97316] sm:text-3xl"
             />
           )}
 

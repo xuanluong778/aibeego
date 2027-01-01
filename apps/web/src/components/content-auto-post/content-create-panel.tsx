@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { AdStudioTabPanel } from '@/components/content-marketing/content-marketing-studio';
 import { AdvancedPostStudio } from '@/components/content-marketing/advanced-post-studio';
 import { PersonalPostStudio } from '@/components/content-marketing/personal-post-studio';
@@ -92,24 +99,43 @@ export function ContentCreatePanel({
   }
 
   return (
-    <div className="content-create-tab space-y-6">
-      <Tabs value={innerTab} onValueChange={handleTabChange} className="space-y-6">
-        <TabsList className="grid h-auto w-full max-w-4xl grid-cols-2 gap-1 bg-white/15 text-white sm:grid-cols-4">
+    <div className="content-create-tab space-y-4 sm:space-y-6">
+      <Tabs value={innerTab} onValueChange={handleTabChange} className="space-y-4 sm:space-y-6">
+        {/* Mobile (< sm): Dropdown selector saves ~120px height above the fold */}
+        <div className="sm:hidden">
+          <Select value={innerTab} onValueChange={handleTabChange}>
+            <SelectTrigger
+              aria-label="Chọn chế độ tạo nội dung"
+              className="h-11 w-full border-white/25 bg-white/15 font-semibold text-white"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ad">Quảng cáo bán hàng</SelectItem>
+              <SelectItem value="advanced">Viết bài nâng cao</SelectItem>
+              <SelectItem value="personal">Xây dựng thương hiệu</SelectItem>
+              <SelectItem value="opinion">Góc nhìn &amp; Chính kiến</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Tablet & Desktop (sm+): full horizontal tab bar */}
+        <TabsList className="hidden h-auto w-full max-w-4xl grid-cols-4 gap-1 bg-white/15 text-white sm:grid">
           <TabsTrigger
             value="ad"
-            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
+            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
           >
             Quảng cáo bán hàng
           </TabsTrigger>
           <TabsTrigger
             value="advanced"
-            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
+            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
           >
             Viết bài nâng cao
           </TabsTrigger>
           <TabsTrigger
             value="personal"
-            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80 sm:min-w-0 sm:whitespace-normal"
+            className="min-w-0 whitespace-normal data-[state=active]:bg-white data-[state=active]:text-black data-[state=inactive]:text-white/80"
           >
             Xây dựng thương hiệu
           </TabsTrigger>

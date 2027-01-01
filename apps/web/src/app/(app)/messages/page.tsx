@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { EmptyState, ErrorState } from '@/components/shared/page-state';
 import { Button } from '@/components/ui/button';
@@ -76,6 +77,7 @@ export default function MessagesPage() {
   const [channel, setChannel] = useState<InboxChannelFilter>('all');
   const [channelId, setChannelId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
+  const [mobileShowDetail, setMobileShowDetail] = useState(() => Boolean(conversationId));
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -126,6 +128,7 @@ export default function MessagesPage() {
   }, [inbox.data]);
 
   const selectConversation = (id: string) => {
+    setMobileShowDetail(true);
     router.replace(`/messages?conversationId=${encodeURIComponent(id)}`);
   };
 
@@ -204,10 +207,13 @@ export default function MessagesPage() {
           description="Mỗi Project chỉ hiện hội thoại Fanpage/Website thuộc Project đó."
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_1fr]">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,18rem)_1fr] lg:grid-cols-[minmax(0,22rem)_1fr]">
           <div
             onScroll={onListScroll}
-            className="max-h-[min(70vh,720px)] space-y-2 overflow-y-auto rounded-lg border bg-card p-2"
+            className={cn(
+              'max-h-[calc(100dvh-13rem)] md:max-h-[min(70vh,720px)] space-y-2 overflow-y-auto rounded-lg border bg-card p-2',
+              mobileShowDetail && conversationId && 'hidden md:block',
+            )}
           >
             {inbox.isLoading ? (
               <InboxRowSkeleton />
@@ -275,7 +281,12 @@ export default function MessagesPage() {
             )}
           </div>
 
-          <div className="flex h-[min(70vh,720px)] min-h-[320px] flex-col overflow-hidden rounded-lg border bg-card">
+          <div
+            className={cn(
+              'flex h-[calc(100dvh-13rem)] min-h-[360px] md:h-[min(70vh,720px)] flex-col overflow-hidden rounded-lg border bg-card',
+              (!mobileShowDetail || !conversationId) && 'hidden md:flex',
+            )}
+          >
             {!conversationId && (
               <p className="p-4 text-sm text-muted-foreground">Chọn hội thoại để xem chi tiết</p>
             )}
@@ -293,8 +304,18 @@ export default function MessagesPage() {
             )}
             {conversationId && conversation.data && (
               <>
-                <div className="flex shrink-0 items-center justify-between gap-2 border-b p-3">
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b p-2.5 sm:p-3">
                   <div className="flex min-w-0 items-center gap-2">
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      aria-label="Quay lại danh sách"
+                      className="h-9 w-9 shrink-0 md:hidden"
+                      onClick={() => setMobileShowDetail(false)}
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </Button>
                     <ChatbotVisitorAvatar
                       name={
                         conversation.data.customer?.name || conversation.data.visitorName || 'Khách'

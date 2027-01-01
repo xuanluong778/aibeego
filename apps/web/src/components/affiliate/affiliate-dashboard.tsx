@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ErrorState, LoadingState } from '@/components/shared/page-state';
+import { ResponsiveTabBar } from '@/components/shared/responsive-tabs';
 import { formatCurrency, formatDateTime } from '@/lib/format';
 import { formatMutationError } from '@/lib/format-mutation-error';
 import {
@@ -120,17 +121,21 @@ export function AffiliateDashboard() {
         </p>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[200px] flex-1 space-y-1">
+      <div className="rounded-xl border border-white/10 bg-white/5 p-3 sm:p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+          <div className="w-full min-w-0 space-y-1 sm:min-w-[200px] sm:flex-1">
             <Label>{t('affiliateDash.referralCode')}</Label>
             <Input readOnly value={data.profile.code} className="font-mono" />
           </div>
-          <div className="min-w-[240px] flex-[2] space-y-1">
+          <div className="w-full min-w-0 space-y-1 sm:min-w-[240px] sm:flex-[2]">
             <Label>{t('affiliate.linkLabel')}</Label>
             <Input readOnly value={link} />
           </div>
-          <Button type="button" onClick={() => void copyLink()} className="bg-[#F97316] text-white">
+          <Button
+            type="button"
+            onClick={() => void copyLink()}
+            className="w-full bg-[#F97316] text-white sm:w-auto"
+          >
             {copied ? <Check className="mr-1 h-4 w-4" /> : <Copy className="mr-1 h-4 w-4" />}
             {copied ? t('affiliateDash.copied') : t('affiliateDash.copyLink')}
           </Button>
@@ -140,7 +145,7 @@ export function AffiliateDashboard() {
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <StatCard label={t('affiliateDash.totalClicks')} value={String(stats.clicks)} />
         <StatCard label={t('affiliateDash.totalSignups')} value={`${stats.signups} (${conv}%)`} />
         <StatCard label={t('affiliateDash.customerPaid')} value={String(stats.paidCustomers)} />
@@ -163,24 +168,17 @@ export function AffiliateDashboard() {
         <StatCard label={t('affiliateDash.totalCommission')} value={formatCurrency(totalEarned)} />
       </div>
 
-      <nav className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-[#0A3D30] p-1.5">
-        {tabs.map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => {
-              setTab(k);
-              setMsg('');
-              setErr('');
-            }}
-            className={`rounded-lg px-3 py-2 text-xs font-medium sm:text-sm ${
-              tab === k ? 'bg-white text-[#0A3D30]' : 'text-white/80 hover:bg-white/10'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <ResponsiveTabBar
+        variant="dark"
+        ariaLabel={t('affiliate.title')}
+        items={tabs.map(([k, label]) => ({ value: k, label }))}
+        value={tab}
+        onValueChange={(next) => {
+          setTab(next as Tab);
+          setMsg('');
+          setErr('');
+        }}
+      />
 
       {msg ? <p className="text-sm text-emerald-300">{msg}</p> : null}
       {err ? <p className="text-sm text-amber-200">{err}</p> : null}
@@ -212,9 +210,9 @@ export function AffiliateDashboard() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-lg font-semibold text-white">{value}</div>
+    <div className="min-w-0 rounded-xl border border-white/10 bg-white/5 p-3 sm:p-4">
+      <div className="text-[11px] leading-snug text-muted-foreground sm:text-xs">{label}</div>
+      <div className="mt-1 break-words text-base font-semibold text-white sm:text-lg">{value}</div>
     </div>
   );
 }
@@ -236,30 +234,61 @@ function ReferralsPanel() {
     return <p className="text-sm text-muted-foreground">{t('affiliateDash.emptyReferrals')}</p>;
   }
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/10">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="bg-white/5 text-xs text-muted-foreground">
-          <tr>
-            <th className="p-3">{t('affiliateDash.organization')}</th>
-            <th className="p-3">{t('common.email')}</th>
-            <th className="p-3">{t('affiliateDash.signup')}</th>
-            <th className="p-3">{t('affiliateDash.firstPayment')}</th>
-            <th className="p-3">{t('common.status')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((r) => (
-            <tr key={r.id} className="border-t border-white/5">
-              <td className="p-3 text-white">{r.organization?.name}</td>
-              <td className="p-3">{r.organization?.email}</td>
-              <td className="p-3">{formatDateTime(r.registeredAt)}</td>
-              <td className="p-3">{r.firstPaidAt ? formatDateTime(r.firstPaidAt) : '—'}</td>
-              <td className="p-3">{r.status}</td>
+    <>
+      <div className="space-y-2.5 md:hidden">
+        {items.map((r) => (
+          <div key={r.id} className="space-y-1.5 rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate font-medium text-white">{r.organization?.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{r.organization?.email}</p>
+              </div>
+              <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] text-white">
+                {r.status}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 border-t border-white/10 pt-2 text-xs">
+              <div>
+                <p className="text-[11px] text-muted-foreground">{t('affiliateDash.signup')}</p>
+                <p className="text-white/90">{formatDateTime(r.registeredAt)}</p>
+              </div>
+              <div>
+                <p className="text-[11px] text-muted-foreground">
+                  {t('affiliateDash.firstPayment')}
+                </p>
+                <p className="text-white/90">
+                  {r.firstPaidAt ? formatDateTime(r.firstPaidAt) : '—'}
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto rounded-xl border border-white/10 md:block">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead className="bg-white/5 text-xs text-muted-foreground">
+            <tr>
+              <th className="p-3">{t('affiliateDash.organization')}</th>
+              <th className="p-3">{t('common.email')}</th>
+              <th className="p-3">{t('affiliateDash.signup')}</th>
+              <th className="p-3">{t('affiliateDash.firstPayment')}</th>
+              <th className="p-3">{t('common.status')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {items.map((r) => (
+              <tr key={r.id} className="border-t border-white/5">
+                <td className="p-3 text-white">{r.organization?.name}</td>
+                <td className="p-3">{r.organization?.email}</td>
+                <td className="p-3">{formatDateTime(r.registeredAt)}</td>
+                <td className="p-3">{r.firstPaidAt ? formatDateTime(r.firstPaidAt) : '—'}</td>
+                <td className="p-3">{r.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -281,30 +310,59 @@ function CommissionsPanel() {
     return <p className="text-sm text-muted-foreground">{t('affiliateDash.emptyCommission')}</p>;
   }
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/10">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="bg-white/5 text-xs text-muted-foreground">
-          <tr>
-            <th className="p-3">{t('affiliateDash.orderCode')}</th>
-            <th className="p-3">{t('affiliateDash.commission')}</th>
-            <th className="p-3">{t('affiliateDash.status')}</th>
-            <th className="p-3">{t('affiliateDash.holdUntil')}</th>
-            <th className="p-3">{t('affiliateDash.createdAt')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((c) => (
-            <tr key={c.id} className="border-t border-white/5">
-              <td className="p-3 font-mono text-white">{c.orderCode}</td>
-              <td className="p-3">{formatCurrency(c.commissionVnd)}</td>
-              <td className="p-3">{c.status}</td>
-              <td className="p-3">{c.holdUntil ? formatDateTime(c.holdUntil) : '—'}</td>
-              <td className="p-3">{formatDateTime(c.createdAt)}</td>
+    <>
+      <div className="space-y-2.5 md:hidden">
+        {items.map((c) => (
+          <div key={c.id} className="space-y-1.5 rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate font-mono text-xs text-white">{c.orderCode}</p>
+                <p className="mt-0.5 text-sm font-semibold text-white">
+                  {formatCurrency(c.commissionVnd)}
+                </p>
+              </div>
+              <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] text-white">
+                {c.status}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 border-t border-white/10 pt-2 text-xs">
+              <div>
+                <p className="text-[11px] text-muted-foreground">{t('affiliateDash.holdUntil')}</p>
+                <p className="text-white/90">{c.holdUntil ? formatDateTime(c.holdUntil) : '—'}</p>
+              </div>
+              <div>
+                <p className="text-[11px] text-muted-foreground">{t('affiliateDash.createdAt')}</p>
+                <p className="text-white/90">{formatDateTime(c.createdAt)}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto rounded-xl border border-white/10 md:block">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead className="bg-white/5 text-xs text-muted-foreground">
+            <tr>
+              <th className="p-3">{t('affiliateDash.orderCode')}</th>
+              <th className="p-3">{t('affiliateDash.commission')}</th>
+              <th className="p-3">{t('affiliateDash.status')}</th>
+              <th className="p-3">{t('affiliateDash.holdUntil')}</th>
+              <th className="p-3">{t('affiliateDash.createdAt')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {items.map((c) => (
+              <tr key={c.id} className="border-t border-white/5">
+                <td className="p-3 font-mono text-white">{c.orderCode}</td>
+                <td className="p-3">{formatCurrency(c.commissionVnd)}</td>
+                <td className="p-3">{c.status}</td>
+                <td className="p-3">{c.holdUntil ? formatDateTime(c.holdUntil) : '—'}</td>
+                <td className="p-3">{formatDateTime(c.createdAt)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -388,28 +446,47 @@ function PayoutsPanel({
 
       {list.isLoading ? <LoadingState /> : null}
       {!list.isLoading && items.length ? (
-        <div className="overflow-x-auto rounded-xl border border-white/10">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="bg-white/5 text-xs text-muted-foreground">
-              <tr>
-                <th className="p-3">{t('affiliateDash.amount')}</th>
-                <th className="p-3">{t('affiliateDash.status')}</th>
-                <th className="p-3">{t('affiliateDash.time')}</th>
-                <th className="p-3">{t('affiliateDash.note')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((p) => (
-                <tr key={p.id} className="border-t border-white/5">
-                  <td className="p-3 text-white">{formatCurrency(p.amountVnd)}</td>
-                  <td className="p-3">{p.status}</td>
-                  <td className="p-3">{formatDateTime(p.createdAt)}</td>
-                  <td className="p-3">{p.rejectReason || '—'}</td>
+        <>
+          <div className="space-y-2.5 md:hidden">
+            {items.map((p) => (
+              <div
+                key={p.id}
+                className="space-y-1.5 rounded-xl border border-white/10 bg-white/5 p-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-semibold text-white">{formatCurrency(p.amountVnd)}</span>
+                  <span className="shrink-0 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] text-white">
+                    {p.status}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">{formatDateTime(p.createdAt)}</p>
+                {p.rejectReason ? <p className="text-xs text-amber-200">{p.rejectReason}</p> : null}
+              </div>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto rounded-xl border border-white/10 md:block">
+            <table className="w-full min-w-[520px] text-left text-sm">
+              <thead className="bg-white/5 text-xs text-muted-foreground">
+                <tr>
+                  <th className="p-3">{t('affiliateDash.amount')}</th>
+                  <th className="p-3">{t('affiliateDash.status')}</th>
+                  <th className="p-3">{t('affiliateDash.time')}</th>
+                  <th className="p-3">{t('affiliateDash.note')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {items.map((p) => (
+                  <tr key={p.id} className="border-t border-white/5">
+                    <td className="p-3 text-white">{formatCurrency(p.amountVnd)}</td>
+                    <td className="p-3">{p.status}</td>
+                    <td className="p-3">{formatDateTime(p.createdAt)}</td>
+                    <td className="p-3">{p.rejectReason || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       ) : null}
       {!list.isLoading && !items.length ? (
         <p className="text-sm text-muted-foreground">{t('affiliateDash.emptyWithdraw')}</p>

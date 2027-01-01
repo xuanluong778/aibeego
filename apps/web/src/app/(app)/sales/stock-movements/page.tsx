@@ -358,7 +358,7 @@ export default function SalesStockMovementsPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-white">{t('sales.movementHistory')}</h2>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -378,42 +378,79 @@ export default function SalesStockMovementsPage() {
         ) : null}
 
         {rows.length ? (
-          <div className="overflow-x-auto rounded-xl border border-white/10">
-            <table className="w-full min-w-[860px] text-left text-sm">
-              <thead className="bg-white/5 text-xs text-muted-foreground">
-                <tr>
-                  <th className="p-3">{t('sales.time')}</th>
-                  <th className="p-3">{t('common.status')}</th>
-                  <th className="p-3">{t('sales.product')}</th>
-                  <th className="p-3 text-right">{t('sales.qty')}</th>
-                  <th className="p-3">{t('sales.batchCode')}</th>
-                  <th className="p-3">{t('sales.reason')}</th>
-                  <th className="p-3">{t('sales.actor')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((m) => (
-                  <tr key={m.id} className="border-t border-white/5">
-                    <td className="p-3">{formatDateTime(m.createdAt)}</td>
-                    <td className="p-3">
+          <>
+            <div className="space-y-2.5 md:hidden">
+              {rows.map((m) => (
+                <div
+                  key={m.id}
+                  className="rounded-xl border border-white/10 bg-white/5 p-3.5 text-sm space-y-1.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white">{m.product?.name}</p>
+                      <p className="text-xs text-muted-foreground">{formatDateTime(m.createdAt)}</p>
+                    </div>
+                    <div className="shrink-0 text-right space-y-1">
                       <Badge variant="outline">{t(`sales.movementType.${m.type}`)}</Badge>
-                    </td>
-                    <td className="p-3 text-white">{m.product?.name}</td>
-                    <td className="p-3 text-right font-mono">{m.quantity}</td>
-                    <td className="p-3 text-xs">
-                      {(m.lines || [])
-                        .map((l) => `${l.batch?.batchCode ?? '?'}×${l.quantity}`)
-                        .join(', ') || '—'}
-                    </td>
-                    <td className="p-3">{m.reason || '—'}</td>
-                    <td className="p-3 font-mono text-xs">
-                      {m.performedById ? m.performedById.slice(0, 8) : '—'}
-                    </td>
+                      <p className="font-mono font-semibold text-white">{m.quantity}</p>
+                    </div>
+                  </div>
+                  <div className="border-t border-white/10 pt-2 text-xs text-muted-foreground space-y-1">
+                    <div className="flex justify-between gap-2">
+                      <span>{t('sales.batchCode')}:</span>
+                      <span className="text-white">
+                        {(m.lines || [])
+                          .map((l) => `${l.batch?.batchCode ?? '?'}×${l.quantity}`)
+                          .join(', ') || '—'}
+                      </span>
+                    </div>
+                    {m.reason ? (
+                      <div className="flex justify-between gap-2">
+                        <span>{t('sales.reason')}:</span>
+                        <span className="text-white">{m.reason}</span>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto rounded-xl border border-white/10 md:block">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-white/5 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="p-3">{t('sales.time')}</th>
+                    <th className="p-3">{t('common.status')}</th>
+                    <th className="p-3">{t('sales.product')}</th>
+                    <th className="p-3 text-right">{t('sales.qty')}</th>
+                    <th className="p-3">{t('sales.batchCode')}</th>
+                    <th className="p-3">{t('sales.reason')}</th>
+                    <th className="p-3">{t('sales.actor')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {rows.map((m) => (
+                    <tr key={m.id} className="border-t border-white/5">
+                      <td className="p-3">{formatDateTime(m.createdAt)}</td>
+                      <td className="p-3">
+                        <Badge variant="outline">{t(`sales.movementType.${m.type}`)}</Badge>
+                      </td>
+                      <td className="p-3 text-white">{m.product?.name}</td>
+                      <td className="p-3 text-right font-mono">{m.quantity}</td>
+                      <td className="p-3 text-xs">
+                        {(m.lines || [])
+                          .map((l) => `${l.batch?.batchCode ?? '?'}×${l.quantity}`)
+                          .join(', ') || '—'}
+                      </td>
+                      <td className="p-3">{m.reason || '—'}</td>
+                      <td className="p-3 font-mono text-xs">
+                        {m.performedById ? m.performedById.slice(0, 8) : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         ) : null}
       </div>
     </div>

@@ -845,9 +845,9 @@ export function WorkTaskDetailDialog({
             </div>
           )}
 
-          <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,1.45fr)_minmax(300px,1fr)]">
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:overflow-hidden lg:grid-cols-[minmax(0,1.45fr)_minmax(300px,1fr)]">
             {/* LEFT */}
-            <div className="min-h-0 space-y-5 overflow-y-auto px-5 py-4 lg:border-r lg:border-slate-100 dark:lg:border-slate-800">
+            <div className="min-h-0 space-y-5 px-3 py-3 sm:px-5 sm:py-4 lg:overflow-y-auto lg:border-r lg:border-slate-100 dark:lg:border-slate-800">
               {/* Title row */}
               <div className="flex items-start gap-3">
                 <button
@@ -958,7 +958,7 @@ export function WorkTaskDetailDialog({
               {task && <WorkTaskAiPanel task={task} />}
               {task && <WorkTaskBusinessSource task={task} />}
               {(showChecklist || checklist.length > 0) && (
-                <div className="ml-9 rounded-xl border bg-muted/20 p-4 space-y-3">
+                <div className="ml-0 sm:ml-9 rounded-xl border bg-muted/20 p-3 sm:p-4 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <CheckSquare className="h-4 w-4 shrink-0 text-slate-500" />
                     <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -1252,7 +1252,7 @@ export function WorkTaskDetailDialog({
 
               {/* Files panel — Trello-like cards */}
               {(panel === 'files' || (filesQ.data?.length ?? 0) > 0) && (
-                <div className="ml-9 space-y-2">
+                <div className="ml-0 sm:ml-9 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <p className="flex items-center gap-2 text-sm font-semibold text-slate-800">
                       <Paperclip className="h-4 w-4 text-slate-600" />
@@ -1357,7 +1357,7 @@ export function WorkTaskDetailDialog({
               )}
 
               {panel === 'review' && task && (
-                <div className="ml-9 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900">
+                <div className="ml-0 sm:ml-9 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900">
                   <p className="text-xs font-semibold">Gửi duyệt / phê duyệt</p>
                   <Textarea
                     rows={2}
@@ -1450,7 +1450,7 @@ export function WorkTaskDetailDialog({
                 </button>
               </div>
 
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+              <div className="min-h-0 flex-1 space-y-3 px-4 py-3 lg:overflow-y-auto">
                 {/* Comment composer first — like sample */}
                 <div className="flex gap-2">
                   <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[10px] font-semibold text-white">

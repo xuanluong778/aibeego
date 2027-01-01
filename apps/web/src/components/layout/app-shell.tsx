@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Sidebar } from './sidebar';
 import { useCurrentUser } from '@/hooks/use-auth';
 import { Topbar } from './topbar';
+import { ModuleContextSubNav } from './module-context-subnav';
 import { cn } from '@/lib/utils';
 import { AssistantWidget } from '@/components/assistant/assistant-widget';
 import {
@@ -89,15 +90,32 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
     }
   };
   const [builderLeftExpanded, setBuilderLeftExpanded] = useState(false);
+  const [tabletExpanded, setTabletExpanded] = useState(false);
+  const [isXlDesktop, setIsXlDesktop] = useState(true);
   const [lpPreviewMode, setLpPreviewMode] = useState(false);
   // Pathname is authoritative on first paint (body attribute arrives after useEffect).
   const lpBuilderActive = isLandingPageBuilderPath(pathname);
   const lockViewport = lpBuilderActive || lpPreviewMode;
-  const mainSidebarCollapsed = lpBuilderActive ? !builderLeftExpanded : mainSidebarCollapsedPref;
+  const mainSidebarCollapsed = lpBuilderActive
+    ? !builderLeftExpanded
+    : isXlDesktop
+      ? mainSidebarCollapsedPref
+      : !tabletExpanded;
 
   useLayoutEffect(() => {
     if (lpBuilderActive) setBuilderLeftExpanded(false);
   }, [pathname, lpBuilderActive]);
+
+  useEffect(() => {
+    const xlQuery = window.matchMedia('(min-width: 1280px)');
+    const syncXl = () => {
+      setIsXlDesktop(xlQuery.matches);
+      if (xlQuery.matches) setTabletExpanded(false);
+    };
+    syncXl();
+    xlQuery.addEventListener('change', syncXl);
+    return () => xlQuery.removeEventListener('change', syncXl);
+  }, []);
 
   useEffect(() => {
     setOpen(false);
@@ -109,12 +127,12 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 1024px)');
+    const tabletOrDesktop = window.matchMedia('(min-width: 768px)');
     const closeDrawer = () => {
-      if (desktop.matches) setOpen(false);
+      if (tabletOrDesktop.matches) setOpen(false);
     };
-    desktop.addEventListener('change', closeDrawer);
-    return () => desktop.removeEventListener('change', closeDrawer);
+    tabletOrDesktop.addEventListener('change', closeDrawer);
+    return () => tabletOrDesktop.removeEventListener('change', closeDrawer);
   }, []);
 
   useEffect(() => {
@@ -185,7 +203,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
     >
       <aside
         className={cn(
-          'relative hidden shrink-0 border-r border-[#0A3D30]/20 bg-[#0A3D30] lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:flex-col',
+          'relative hidden shrink-0 border-r border-[#0A3D30]/20 bg-[#0A3D30] md:fixed md:inset-y-0 md:left-0 md:z-40 md:flex md:flex-col',
           'transition-[width] duration-200 ease-out',
           lpPreviewMode && '!hidden',
         )}
@@ -199,6 +217,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
           collapsed={mainSidebarCollapsed}
           onToggleCollapsed={() => {
             if (lpBuilderActive) setBuilderLeftExpanded((v) => !v);
+            else if (!isXlDesktop) setTabletExpanded((v) => !v);
             else toggleSidebarPreference();
           }}
         />
@@ -209,7 +228,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
           'flex min-h-0 min-w-0 flex-1 flex-col',
           lockViewport && 'h-full max-h-full overflow-hidden',
           'transition-[padding] duration-200 ease-out',
-          lpPreviewMode ? 'lg:pl-0' : 'lg:pl-[var(--app-sidebar-width,16rem)]',
+          lpPreviewMode ? 'md:pl-0' : 'md:pl-[var(--app-sidebar-width,4rem)]',
         )}
         data-app-shell-main-col="1"
       >
@@ -248,6 +267,11 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
           data-app-shell-main="1"
           data-lp-builder-main={lpBuilderActive ? '1' : undefined}
         >
+          {!lockViewport && (
+            <Suspense fallback={null}>
+              <ModuleContextSubNav />
+            </Suspense>
+          )}
           {children}
         </main>
         <Suspense fallback={null}>

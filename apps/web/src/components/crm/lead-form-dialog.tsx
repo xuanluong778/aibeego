@@ -102,7 +102,7 @@ export function LeadFormDialog({
               required
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>{t('crm.phoneShort')}</Label>
               <Input value={form.phone ?? ''} onChange={(e) => update('phone', e.target.value)} />
@@ -116,7 +116,7 @@ export function LeadFormDialog({
               />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>{t('crm.source')}</Label>
               <Select

@@ -72,11 +72,30 @@ export function BusinessGoalResultsTable({ metrics }: { metrics: BusinessGoalMet
       <div className="border-b border-white/10 px-4 py-3">
         <h3 className="text-base font-semibold text-white">Kết quả mục tiêu kinh doanh</h3>
         <p className={cn('mt-0.5 text-xs', BG_BOX_MUTED)}>
-          Xem chi tiết từng chỉ số — vuốt ngang trên điện thoại nếu cần.
+          Xem chi tiết từng chỉ số và giải thích công thức.
         </p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+      <div className="divide-y divide-white/10 md:hidden">
+        {rows.map((row) => (
+          <div key={row.id} className="p-3.5 text-sm space-y-1.5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="font-semibold text-white">
+                <span className="mr-1 text-white/45">{row.code}.</span>
+                {row.label}
+              </span>
+              <span className="shrink-0 font-semibold text-orange-300 tabular-nums">
+                {row.resultText}
+              </span>
+            </div>
+            {row.formula ? <p className="text-xs text-white/60">Công thức: {row.formula}</p> : null}
+            {row.explanation ? (
+              <p className={cn('text-xs leading-relaxed', BG_BOX_MUTED)}>{row.explanation}</p>
+            ) : null}
+          </div>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[640px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-white/10 bg-white/5 text-[11px] uppercase tracking-wide text-white/55">
               <th className="px-3 py-2.5 font-semibold">Mục</th>

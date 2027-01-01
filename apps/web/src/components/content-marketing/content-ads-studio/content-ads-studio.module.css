@@ -1045,7 +1045,7 @@
   position: fixed;
   bottom: 0;
   z-index: 45;
-  padding: 13px 82px 13px 17px;
+  padding: 13px 17px calc(13px + env(safe-area-inset-bottom)) 17px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1336,7 +1336,7 @@
   }
   .studio.dock {
     flex-wrap: wrap;
-    padding: 10px 70px 10px 11px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) 12px;
     gap: 8px;
   }
   .dockStatus {

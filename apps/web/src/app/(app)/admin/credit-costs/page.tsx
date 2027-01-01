@@ -103,6 +103,87 @@ function CostRow({ item }: { item: AdminCreditCost }) {
   );
 }
 
+function CostCard({ item }: { item: AdminCreditCost }) {
+  const [value, setValue] = useState(String(item.creditCost));
+  const [saved, setSaved] = useState(false);
+  const update = useUpdateAdminCreditCost();
+  useEffect(() => {
+    setValue(String(item.creditCost));
+  }, [item.creditCost, item.updatedAt]);
+  const cost = Number(value);
+  const free = item.featureCode === 'content_ai.suggest';
+  const valid =
+    free || (value.trim() !== '' && Number.isInteger(cost) && cost >= 1 && cost <= 1000000);
+  const dirty = !free && valid && cost !== item.creditCost;
+  return (
+    <div
+      className="rounded-xl border border-white/10 bg-white/5 p-3.5 text-sm space-y-2.5"
+      data-feature-code={item.featureCode}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-semibold text-white">{item.name}</p>
+          <p className="mt-0.5 font-mono text-xs text-white/60">
+            {item.module} · {item.action}
+          </p>
+        </div>
+        <div className="shrink-0 text-right tabular-nums">
+          <p className="text-xs font-semibold text-white">{formatCredit(item.usedCredits30d)}</p>
+          <p className="text-[11px] text-white/50">
+            {item.chargedCalls30d.toLocaleString('vi-VN')} lần
+          </p>
+        </div>
+      </div>
+      <p className="text-xs text-white/65">{item.description}</p>
+      <div className="flex items-center gap-2">
+        <Input
+          type="number"
+          min={free ? 0 : 1}
+          max={1000000}
+          step={1}
+          value={value}
+          disabled={free || update.isPending}
+          aria-label={`Credit ${item.featureCode}`}
+          aria-invalid={!valid}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setSaved(false);
+            update.reset();
+          }}
+          className="h-10 flex-1"
+        />
+        <Button
+          size="sm"
+          disabled={!dirty || update.isPending}
+          className="h-10 shrink-0 px-3"
+          onClick={async () => {
+            setSaved(false);
+            try {
+              await update.mutateAsync({
+                featureCode: item.featureCode,
+                creditCost: cost,
+                expectedUpdatedAt: item.updatedAt,
+              });
+              setSaved(true);
+            } catch {
+              /* Inline error below. */
+            }
+          }}
+        >
+          <Save className="mr-1.5 h-3.5 w-3.5" />
+          {update.isPending ? 'Đang lưu…' : 'Lưu'}
+        </Button>
+      </div>
+      {!valid && <p className="text-xs text-red-200">Nhập số nguyên từ 1 đến 1.000.000.</p>}
+      {update.isError ? (
+        <p className="text-xs text-red-200">{update.error.message}</p>
+      ) : saved ? (
+        <p className="text-xs text-emerald-300">Đã lưu</p>
+      ) : null}
+    </div>
+  );
+}
+
 export default function AdminCreditCostsPage() {
   const list = useAdminCreditCosts();
   const [search, setSearch] = useState('');
@@ -173,8 +254,19 @@ export default function AdminCreditCostsPage() {
           {filtered.length}/{items.length} mục
         </p>
       </div>
-      <div className="max-w-full overflow-x-auto rounded-xl border border-white/10">
-        <table className="w-full min-w-[900px] text-left text-sm">
+      {/* Mobile & Tablet (< lg): stacked cards */}
+      <div className="space-y-2.5 lg:hidden">
+        {filtered.map((item) => (
+          <CostCard key={item.id} item={item} />
+        ))}
+        {!filtered.length && (
+          <p className="p-6 text-center text-sm text-white/60">Không có tác vụ phù hợp.</p>
+        )}
+      </div>
+
+      {/* Desktop (lg+) */}
+      <div className="hidden max-w-full overflow-x-auto rounded-xl border border-white/10 lg:block">
+        <table className="w-full min-w-[820px] text-left text-sm">
           <thead className="bg-white/5 text-white/65">
             <tr>
               <th className="px-3 py-3 font-medium">Module</th>

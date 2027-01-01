@@ -466,7 +466,7 @@ export function KnowledgeBaseSection({
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="text-base font-bold text-white">Import tài liệu — {importKb.name}</h3>
-            <div className="mt-3 grid grid-cols-4 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {(
                 [
                   ['paste', 'Dán văn bản'],

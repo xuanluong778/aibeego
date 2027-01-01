@@ -357,7 +357,7 @@ export default function SalesProductsPage() {
             <fieldset disabled={busy || !canWrite} className="min-w-0 space-y-3">
               {input('name', `${t('sales.productName')} *`, false, 255)}
               {input('model', 'Model', false, 120)}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {input('sku', 'SKU', false, 64)}
                 {input('barcode', t('sales.barcode'), false, 64)}
               </div>
@@ -440,7 +440,7 @@ export default function SalesProductsPage() {
                   </p>
                 ) : null}
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {canSeeCost ? input('costPrice', t('sales.costPrice'), true) : null}
                 {input('price', t('sales.price'), true)}
                 {!editing ? (

@@ -220,7 +220,7 @@ export function EmailAudienceTab() {
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[160px]">
+          <SelectTrigger className="w-full sm:w-[160px]">
             <SelectValue placeholder="Trạng thái" />
           </SelectTrigger>
           <SelectContent>
@@ -237,7 +237,7 @@ export function EmailAudienceTab() {
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[150px]">
+          <SelectTrigger className="w-full sm:w-[150px]">
             <SelectValue placeholder="Tag" />
           </SelectTrigger>
           <SelectContent>
@@ -256,7 +256,7 @@ export function EmailAudienceTab() {
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-[160px]">
+          <SelectTrigger className="w-full sm:w-[160px]">
             <SelectValue placeholder="Nguồn" />
           </SelectTrigger>
           <SelectContent>

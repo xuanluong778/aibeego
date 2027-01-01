@@ -206,7 +206,7 @@ export function GiftSubscriptionDialog({
                 />
                 Tặng thời hạn
               </label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label>Loại</Label>
                   <Select

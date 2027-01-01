@@ -259,7 +259,7 @@ export default function HrmAttendancePage() {
         </div>
       )}
 
-      <div className="mb-4 grid gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
         <div className="space-y-1">
           <Label className="text-xs">Chi nhánh</Label>
           <Select

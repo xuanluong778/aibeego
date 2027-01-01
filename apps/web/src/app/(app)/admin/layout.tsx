@@ -18,6 +18,13 @@ import {
 } from 'lucide-react';
 import { useCurrentUser } from '@/hooks/use-auth';
 import { LoadingState } from '@/components/shared/page-state';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n/i18n-provider';
 
@@ -56,9 +63,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
+  const currentNav =
+    NAV.find((item) =>
+      'exact' in item && item.exact ? pathname === item.href : pathname.startsWith(item.href),
+    ) ?? NAV[0];
+
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      <nav className="flex shrink-0 flex-wrap gap-1 lg:w-56 lg:flex-col">
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
+      {/* Mobile & Tablet (< lg): dropdown selector for 11 admin sections */}
+      <div className="lg:hidden">
+        <Select value={currentNav.href} onValueChange={(href) => router.push(href)}>
+          <SelectTrigger aria-label="Chọn mục quản trị" className="h-11 w-full font-medium">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {NAV.map((item) => (
+              <SelectItem key={item.href} value={item.href}>
+                {t(item.labelKey)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Desktop (lg+): vertical sidebar nav */}
+      <nav className="hidden shrink-0 flex-col gap-1 lg:flex lg:w-56">
         {NAV.map((item) => {
           const { href, labelKey, icon: Icon } = item;
           const active =

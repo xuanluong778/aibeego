@@ -200,8 +200,8 @@ export default function ComplaintPolicyPage() {
               <h2 className="text-xl font-bold text-white border-b border-white/10 pb-2">
                 4. Cam kết thời hạn phản hồi và giải quyết theo từng loại vấn đề
               </h2>
-              <div className="overflow-x-auto rounded-lg border border-white/10 not-prose">
-                <table className="w-full min-w-[540px] text-left text-xs sm:text-sm">
+              <div className="rounded-lg border border-white/10 not-prose overflow-hidden">
+                <table className="w-full text-left text-xs sm:text-sm">
                   <thead className="bg-white/5 text-white">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Nhóm vấn đề phát sinh</th>

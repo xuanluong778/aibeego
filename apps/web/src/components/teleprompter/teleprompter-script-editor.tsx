@@ -38,7 +38,7 @@ export function TeleprompterScriptEditor({
       placeholder={placeholder}
       spellCheck
       className={cn(
-        'min-h-[420px] w-full resize-y rounded-xl border p-5 outline-none transition focus:ring-2 focus:ring-[#0A3D30]/40 disabled:cursor-not-allowed disabled:opacity-60',
+        'min-h-[200px] sm:min-h-[420px] w-full resize-y rounded-xl border p-3 sm:p-5 outline-none transition focus:ring-2 focus:ring-[#0A3D30]/40 disabled:cursor-not-allowed disabled:opacity-60',
         theme === 'dark'
           ? 'border-slate-700 bg-slate-950 text-slate-50 placeholder:text-slate-500'
           : 'border-slate-200 bg-white text-slate-900 placeholder:text-slate-400',

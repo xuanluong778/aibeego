@@ -51,7 +51,8 @@ import {
 } from '@/hooks/use-business-goals';
 import { formatDateTime, formatVnd } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { ResponsiveTabBar } from '@/components/shared/responsive-tabs';
 import { useT } from '@/i18n/i18n-provider';
 
 function AdPerformanceTabLoading() {
@@ -284,17 +285,17 @@ export default function BusinessGoalsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
-        <TabsList
-          className={cn(
-            'grid w-full max-w-3xl grid-cols-3',
-            activeTab === 'goals' &&
-              '[&>button]:min-w-0 [&>button]:whitespace-normal [&>button]:px-1 [&>button]:text-xs sm:[&>button]:px-3 sm:[&>button]:text-sm',
-          )}
-        >
-          <TabsTrigger value="goals">{t('businessGoals.tabs.goals')}</TabsTrigger>
-          <TabsTrigger value="ad-goal">{t('businessGoals.tabs.adGoal')}</TabsTrigger>
-          <TabsTrigger value="ad-performance">{t('businessGoals.tabs.adPerformance')}</TabsTrigger>
-        </TabsList>
+        <ResponsiveTabBar
+          className={cn(activeTab !== 'goals' && 'max-w-3xl')}
+          value={activeTab}
+          onValueChange={setActiveTab}
+          ariaLabel="Kế hoạch kinh doanh"
+          items={[
+            { value: 'goals', label: t('businessGoals.tabs.goals') },
+            { value: 'ad-goal', label: t('businessGoals.tabs.adGoal') },
+            { value: 'ad-performance', label: t('businessGoals.tabs.adPerformance') },
+          ]}
+        />
 
         <TabsContent value="goals" className="mt-0 space-y-5">
           {legacyDraftAvailable && (
