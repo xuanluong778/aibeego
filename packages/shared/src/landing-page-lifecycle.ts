@@ -1,6 +1,11 @@
 import { sanitizeLandingPageChatbotConfig } from './landing-page-chatbot';
 import { sanitizeLandingPageContactConfig } from './landing-page-contact';
 import { sanitizeLeadFormAfterSubmit } from './landing-page-thank-you';
+import {
+  DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+  createOptionalGiftEmailField,
+} from './landing-page-template-form-semantics';
 import { remapLpNativeSlots } from './landing-page-template-rows';
 import { isTemplateScheduleIso } from './landing-page-template-controls';
 import { sanitizeLandingPageMotionStyle, remapLandingPageMotion } from './landing-page-motion';
@@ -453,10 +458,10 @@ export function defaultLeadFormFields(): LandingPageLeadFormField[] {
     {
       id: uid('f'),
       name: 'email',
-      label: 'Email',
+      label: DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
       fieldType: 'email',
       required: false,
-      placeholder: 'ban@email.com',
+      placeholder: DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
     },
   ];
 }
@@ -886,6 +891,10 @@ export function sanitizeLandingPageSpec(
     (raw as { contactWidget?: unknown }).contactWidget,
     { mode },
   );
+  const thankYouPage = sanitizeLeadFormAfterSubmit(
+    (raw as { thankYouPage?: unknown }).thankYouPage,
+    mode,
+  );
 
   return {
     version: 1,
@@ -901,6 +910,7 @@ export function sanitizeLandingPageSpec(
     blocks,
     ...(chatbot ? { chatbot } : {}),
     ...(contactWidget ? { contactWidget } : {}),
+    ...(thankYouPage ? { thankYouPage } : {}),
     ...(metaIn
       ? {
           meta: {
@@ -2091,6 +2101,48 @@ export function cloneLandingPageSpecWithNewIds(input: LandingPageSpec): LandingP
       idMap,
     ),
   );
+}
+
+export function refreshClonedTemplateSpec(
+  spec: LandingPageSpec,
+  nowMs = Date.now(),
+): LandingPageSpec {
+  const futureEndsAt = new Date(nowMs + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const blocks = spec.blocks.map((block) => {
+    if (block.type === 'Countdown') {
+      const ts = Date.parse(String(block.endsAt || ''));
+      const endsAt = Number.isFinite(ts) && ts > nowMs ? block.endsAt : futureEndsAt;
+      const rawSub = String(block.subheadline || '');
+      const subheadline =
+        !rawSub || /mốc demo|cần bổ sung/i.test(rawSub)
+          ? 'Ưu đãi áp dụng trong thời gian giới hạn — đăng ký sớm để giữ suất.'
+          : block.subheadline;
+      const rawExp = String(block.expireMessage || '');
+      const expireMessage =
+        !rawExp || /mốc demo/i.test(rawExp)
+          ? 'Chương trình ưu đãi đã kết thúc — để lại thông tin để được tư vấn trực tiếp.'
+          : block.expireMessage;
+      return {
+        ...block,
+        endsAt,
+        timezone: block.timezone || 'Asia/Ho_Chi_Minh',
+        subheadline,
+        expireMessage,
+      };
+    }
+    if (block.type === 'LeadForm') {
+      const fields = Array.isArray(block.fields) ? block.fields : [];
+      if (fields.some((f) => f.name === 'email' || f.fieldType === 'email')) return block;
+      const phoneIdx = fields.findIndex((f) => f.name === 'phone' || f.fieldType === 'tel');
+      const nextFields = [...fields];
+      const emailField = createOptionalGiftEmailField(uid('f'));
+      if (phoneIdx >= 0) nextFields.splice(phoneIdx + 1, 0, emailField);
+      else nextFields.push(emailField);
+      return { ...block, fields: nextFields };
+    }
+    return block;
+  });
+  return { ...spec, blocks };
 }
 
 export function reorderBlocks(

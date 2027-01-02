@@ -6765,7 +6765,7 @@ export function buildBlocksFromArchitecture(input: {
           spacing: 'md',
           headline: 'Đếm ngược ưu đãi',
           subheadline: 'Kết thúc sau',
-          endsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+          endsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
           timezone: 'Asia/Ho_Chi_Minh',
           showDays: true,
           showHours: true,

@@ -5,7 +5,12 @@
  * All headline / labels / options / submit / footer text are editable after insert.
  */
 
-import type { LandingPageFormTheme, LandingPageLeadFormField } from '@marketingspa/shared';
+import {
+  DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+  type LandingPageFormTheme,
+  type LandingPageLeadFormField,
+} from '@marketingspa/shared';
 
 export type LandingPageFormGroupId =
   'lead' | 'contact' | 'survey' | 'feedback' | 'rsvp' | 'checklist';
@@ -176,6 +181,10 @@ export const LP_FORM_PRESETS: LandingPageFormPreset[] = [
     },
     fields: [
       f('name', 'Your name', 'text', { required: true }),
+      f('email', DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL, 'email', {
+        required: false,
+        placeholder: DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+      }),
       f('gift', 'Choose your gift', 'radio', {
         optionsLayout: 'buttons',
         options: ['Something delicious', 'Something fun', 'Something useful'],

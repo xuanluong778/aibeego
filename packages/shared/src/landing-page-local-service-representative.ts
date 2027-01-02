@@ -1,5 +1,6 @@
 import type { LandingPageBlock, LandingPageSpec } from './landing-page-types';
 import { buildArchitectureRecipe } from './landing-page-template-foundation';
+import { createOptionalGiftEmailField } from './landing-page-template-form-semantics';
 
 export const LOCAL_SERVICE_RENDERER_VERSION = 'local-service-v2';
 export const isLocalServiceRepresentative = (spec: LandingPageSpec) =>
@@ -189,6 +190,7 @@ export function buildLocalServiceRepresentative(): LandingPageSpec {
           required: true,
           placeholder: 'Số điện thoại liên hệ',
         },
+        createOptionalGiftEmailField('request-email'),
         {
           id: 'request-service',
           name: 'service',

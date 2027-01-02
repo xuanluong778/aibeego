@@ -7,6 +7,7 @@ import type {
 } from './landing-page-types';
 import { getLandingPageSystemTemplate } from './landing-page-templates';
 import { sanitizeLandingPageSpec } from './landing-page-lifecycle';
+import { createOptionalGiftEmailField } from './landing-page-template-form-semantics';
 import {
   buildFallbackLandingPageAiCopy,
   normalizeLandingPageAiBrief,
@@ -535,16 +536,16 @@ function formFields(goal: string, category: string, id: string) {
     },
   ];
   const contact = goal === 'signup' || goal === 'event' || category === 'saas' ? 'email' : 'phone';
-  return [
-    ...fields,
-    {
-      id: `${id.slice(0, 48)}-contact`,
-      name: contact,
-      label: contact === 'email' ? 'Email' : 'Số điện thoại',
-      fieldType: contact === 'email' ? ('email' as const) : ('tel' as const),
-      required: true,
-    },
-  ];
+  const contactField = {
+    id: `${id.slice(0, 48)}-contact`,
+    name: contact,
+    label: contact === 'email' ? 'Email' : 'Số điện thoại',
+    fieldType: contact === 'email' ? ('email' as const) : ('tel' as const),
+    required: true,
+  };
+  return contact === 'phone'
+    ? [...fields, contactField, createOptionalGiftEmailField(`${id.slice(0, 48)}-email`)]
+    : [...fields, contactField];
 }
 
 export function assembleLandingPageAiDraft(

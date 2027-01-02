@@ -2,7 +2,13 @@
 
 import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import type { LandingPageCountdownBlock } from '@marketingspa/shared';
-import { countdownPresetById, isCountdownLaunchStyle } from '@marketingspa/shared';
+import {
+  countdownPresetById,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_NOTE,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+  isCountdownLaunchStyle,
+} from '@marketingspa/shared';
 import {
   ElementChrome,
   InlineEditable,
@@ -418,17 +424,24 @@ export function LandingPageCountdownLaunch({
                   htmlFor={`${block.id}-cd-email`}
                   style={{ color: tokens.muted, fontFamily: champ ? face : sans }}
                 >
-                  Email
+                  {DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL}
                 </label>
                 <input
                   id={`${block.id}-cd-email`}
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="Email của bạn"
+                  placeholder={DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER}
                   readOnly={Boolean(canvas)}
                   style={inputStyle}
                 />
+                <p
+                  className="mt-1 text-xs leading-snug"
+                  style={{ color: tokens.muted }}
+                  data-lp-optional-email-note="1"
+                >
+                  {DEFAULT_OPTIONAL_GIFT_EMAIL_NOTE}
+                </p>
                 <label
                   htmlFor={`${block.id}-cd-need`}
                   style={{ color: tokens.muted, fontFamily: champ ? face : sans }}

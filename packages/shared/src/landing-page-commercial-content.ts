@@ -178,9 +178,35 @@ function rewriteBlock(
   const b = block as Record<string, unknown> & LandingPageBlock;
   switch (block.type) {
     case 'Testimonials':
-    case 'Countdown':
     case 'Speaker':
       return null;
+    case 'Countdown': {
+      const endsAt = String((b as { endsAt?: string }).endsAt || '');
+      const parsed = Date.parse(endsAt);
+      const safeEndsAt =
+        Number.isFinite(parsed) && parsed > Date.now()
+          ? endsAt
+          : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      const rawSub = String((b as { subheadline?: string }).subheadline || '');
+      const subheadline =
+        !rawSub || /mốc demo|cần bổ sung/i.test(rawSub)
+          ? `Đăng ký sớm trước khi kết thúc để giữ ưu đãi ${pack.noun}.`
+          : rawSub;
+      const rawExp = String((b as { expireMessage?: string }).expireMessage || '');
+      const expireMessage =
+        !rawExp || /mốc demo/i.test(rawExp)
+          ? 'Chương trình ưu đãi đã kết thúc — để lại thông tin để được tư vấn trực tiếp.'
+          : rawExp;
+      return {
+        ...b,
+        headline: String((b as { headline?: string }).headline || 'Ưu đãi có thời hạn'),
+        subheadline,
+        endsAt: safeEndsAt,
+        timezone: (b as { timezone?: string }).timezone || 'Asia/Ho_Chi_Minh',
+        expireBehavior: (b as { expireBehavior?: string }).expireBehavior || 'message',
+        expireMessage,
+      } as LandingPageBlock;
+    }
     case 'Video': {
       if (ctx.hasGallery) return null;
       return newBlock({

@@ -144,6 +144,7 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       fields: [
         F.NAME,
         F.PHONE,
+        F.EMAIL,
         F.text('date', 'Ngày muốn khám', 'VD: Thứ Năm tuần này', true),
         F.select('slot', 'Khung giờ', BOOKING_SLOT, true),
         F.note(
@@ -299,6 +300,7 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       fields: [
         F.NAME,
         F.PHONE,
+        F.EMAIL,
         F.text('date', 'Ngày muốn đến', 'VD: Thứ Bảy này', true),
         F.select('slot', 'Khung giờ', BOOKING_SLOT, true),
         F.select('service', 'Liệu trình quan tâm', [
@@ -451,6 +453,7 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       fields: [
         F.NAME,
         F.PHONE,
+        F.EMAIL,
         F.select('set', 'Bộ sản phẩm', ['Bộ khởi đầu', 'Bộ đầy đủ', 'Bộ quà tặng'], true),
         F.text('address', 'Địa chỉ nhận hàng', 'Số nhà, đường, quận/huyện, tỉnh/thành', true),
         F.select('skin', 'Loại da của bạn', [
@@ -600,6 +603,7 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       fields: [
         F.NAME,
         F.PHONE,
+        F.EMAIL,
         F.text('item', 'Mẫu quan tâm', 'VD: Áo sơ mi trắng', true),
         F.select('size', 'Size', ['S', 'M', 'L', 'XL', 'Cần tư vấn'], true),
         F.text('address', 'Địa chỉ nhận hàng', 'Số nhà, đường, quận/huyện, tỉnh/thành'),
@@ -741,6 +745,7 @@ export const COMMERCIAL_PACKS_B: Record<string, CommercialPack> = {
       fields: [
         F.NAME,
         F.PHONE,
+        F.EMAIL,
         F.select('version', 'Phiên bản', ['Tiêu chuẩn', 'Nâng cao', 'Bộ quà tặng'], true),
         F.select('qty', 'Số lượng', ['1', '2', '3–5', '6 trở lên']),
         F.text('address', 'Địa chỉ nhận hàng', 'Số nhà, đường, quận/huyện, tỉnh/thành', true),

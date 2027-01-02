@@ -14,6 +14,8 @@ import {
   LANDING_PAGE_THEME_PRESETS,
   verifiedBackdropUrl,
   ensureSectionRowColumnHierarchy,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
 } from '@marketingspa/shared';
 import { finishSectionLibraryTemplate } from './landing-page-section-library-quality';
 import type { SectionLibraryPresentation } from './landing-page-section-library-context';
@@ -162,9 +164,10 @@ function formFields() {
     {
       id: 'tpl-fld-email',
       name: 'email',
-      label: 'Email',
+      label: DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
       fieldType: 'email' as const,
       required: false,
+      placeholder: DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
     },
   ];
 }

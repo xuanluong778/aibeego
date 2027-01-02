@@ -1,4 +1,36 @@
 /** Stable form meaning for template copy only. Never changes field keys or submission schemas. */
+import type { LandingPageLeadFormField } from './landing-page-types';
+
+export const DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL = 'Email / Gmail (nhận quà tặng)';
+export const DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER = 'Nhập Gmail của bạn (không bắt buộc)';
+export const DEFAULT_OPTIONAL_GIFT_EMAIL_NOTE =
+  'Không bắt buộc — điền thông tin Gmail để chúng tôi gửi quà tặng.';
+
+export function createOptionalGiftEmailField(id = 'field_email'): LandingPageLeadFormField {
+  return {
+    id,
+    name: 'email',
+    label: DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+    fieldType: 'email',
+    required: false,
+    placeholder: DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+  };
+}
+
+export function ensureOptionalGiftEmailInFields(
+  fields: LandingPageLeadFormField[],
+  idFactory: () => string = () => `f_${Math.random().toString(36).slice(2, 10)}`,
+): LandingPageLeadFormField[] {
+  const list = Array.isArray(fields) ? fields : [];
+  if (list.some((f) => f.name === 'email' || f.fieldType === 'email')) return list;
+  const phoneIdx = list.findIndex((f) => f.name === 'phone' || f.fieldType === 'tel');
+  const next = [...list];
+  const emailField = createOptionalGiftEmailField(idFactory());
+  if (phoneIdx >= 0) next.splice(phoneIdx + 1, 0, emailField);
+  else next.push(emailField);
+  return next;
+}
+
 export type TemplateFormRole =
   'name' | 'phone' | 'email' | 'service' | 'date' | 'time' | 'message' | 'unknown';
 
@@ -41,7 +73,7 @@ export function templateFormCopy(
   const labels: Partial<Record<TemplateFormRole, string>> = {
     name: 'Họ và tên',
     phone: 'Số điện thoại',
-    email: 'Email',
+    email: DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
     service: 'Dịch vụ quan tâm',
     date: 'Thời gian mong muốn',
     time: 'Khung giờ mong muốn',
@@ -50,7 +82,7 @@ export function templateFormCopy(
   const hints: Partial<Record<TemplateFormRole, string>> = {
     name: 'Nhập tên của bạn',
     phone: 'Số điện thoại liên hệ',
-    email: 'Email của bạn',
+    email: DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
     service: productName,
     date: 'Ví dụ: ngày mai, buổi chiều',
     time: 'Ví dụ: buổi sáng',

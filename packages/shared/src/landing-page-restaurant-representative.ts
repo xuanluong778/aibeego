@@ -4,6 +4,7 @@ import type {
   LandingPageTemplateDefinition,
 } from './landing-page-types';
 import { buildArchitectureRecipe } from './landing-page-template-foundation';
+import { createOptionalGiftEmailField } from './landing-page-template-form-semantics';
 
 export const RESTAURANT_MENU_RENDERER_VERSION = 'restaurant-menu-v2';
 export function isRestaurantMenuRepresentative(spec: LandingPageSpec): boolean {
@@ -193,6 +194,7 @@ export function buildRestaurantRepresentative(
           required: true,
           placeholder: 'Số điện thoại liên hệ',
         },
+        createOptionalGiftEmailField('booking-email'),
         {
           id: 'booking-date',
           name: 'preferred_date',

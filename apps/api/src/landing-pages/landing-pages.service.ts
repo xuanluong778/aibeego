@@ -43,6 +43,7 @@ import {
   createEmptyLandingPageSpec,
   createBlankLandingPageSpec,
   cloneLandingPageSpecWithNewIds,
+  refreshClonedTemplateSpec,
   specWithEditableHtmlSections,
   analyzeLandingPageHeuristic,
   applyLandingPageDoctorPatches,
@@ -1013,8 +1014,8 @@ export class LandingPagesService implements OnModuleInit {
           parsedSource.meta.templateVersion >= 1
             ? Math.floor(parsedSource.meta.templateVersion)
             : 1;
-        const cloned = this.editableCopyFromImportedHtml(
-          cloneLandingPageSpecWithNewIds(parsedSource),
+        const cloned = refreshClonedTemplateSpec(
+          this.editableCopyFromImportedHtml(cloneLandingPageSpecWithNewIds(parsedSource)),
         );
         spec = {
           ...cloned,

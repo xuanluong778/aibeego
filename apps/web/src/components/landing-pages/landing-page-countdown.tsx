@@ -205,25 +205,24 @@ function LandingPageCountdownClock({
       ? { days: 0, hours: 0, minutes: 0, seconds: 0, expired: false }
       : calcParts(block.endsAt, nowMs);
   const parts: Parts = previewParts ? { ...previewParts, expired: false } : live;
-  const style = block.styleVariant || 'boxes';
-  const cellBlockId = blockId || block.id;
+  const behavior = block.expireBehavior || 'zero';
 
+  if (parts.expired && behavior === 'hide' && !canvas) return null;
+
+  let expiredBanner: ReactNode = null;
   if (parts.expired) {
-    const behavior = block.expireBehavior || 'zero';
-    if (behavior === 'hide') return null;
     if (behavior === 'message') {
-      return (
+      expiredBanner = (
         <div
-          className="text-center text-base font-semibold"
+          className="mt-3 text-center text-sm font-semibold sm:text-base"
           style={{ color: 'var(--lp-secondary)' }}
         >
           {block.expireMessage || 'Đã kết thúc'}
         </div>
       );
-    }
-    if (behavior === 'cta') {
-      return (
-        <div className="flex justify-center">
+    } else if (behavior === 'cta') {
+      expiredBanner = (
+        <div className="mt-3 flex justify-center">
           <a
             href={block.expireCtaUrl || '#lead-form'}
             className="inline-flex min-h-[44px] items-center px-6 py-2.5 text-sm font-bold text-white"
@@ -233,9 +232,50 @@ function LandingPageCountdownClock({
           </a>
         </div>
       );
+    } else if (behavior === 'hide' && canvas) {
+      expiredBanner = (
+        <div className="mt-2 text-center text-xs opacity-70" style={{ color: 'var(--lp-muted)' }}>
+          Đang chọn ẩn đồng hồ khi hết giờ trên trang công khai
+        </div>
+      );
     }
-    // zero — fall through with zeros
   }
+
+  const tiles = (
+    <LandingPageCountdownClockTiles
+      block={block}
+      primary={primary}
+      blockId={blockId}
+      canvas={canvas}
+      parts={parts}
+    />
+  );
+
+  return expiredBanner ? (
+    <>
+      {tiles}
+      {expiredBanner}
+    </>
+  ) : (
+    tiles
+  );
+}
+
+function LandingPageCountdownClockTiles({
+  block,
+  primary,
+  blockId,
+  canvas,
+  parts,
+}: {
+  block: LandingPageCountdownBlock;
+  primary: string;
+  blockId?: string;
+  canvas?: LandingPageCanvasHandlers | null;
+  parts: Parts;
+}) {
+  const style = block.styleVariant || 'boxes';
+  const cellBlockId = blockId || block.id;
 
   const cells: Array<{ label: string; value: number; show: boolean }> = [
     { label: 'Ngày', value: parts.days, show: block.showDays !== false },

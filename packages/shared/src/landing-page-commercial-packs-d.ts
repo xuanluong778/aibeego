@@ -278,6 +278,7 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       fields: [
         F.NAME,
         F.PHONE,
+        F.EMAIL,
         F.text('date', 'Ngày đến', 'VD: Tối thứ Bảy', true),
         F.select('time', 'Giờ đến', ['11:00–13:00', '17:00–19:00', '19:00–21:00'], true),
         F.select('guests', 'Số người', ['1–2', '3–4', '5–8', 'Trên 8'], true),
@@ -416,6 +417,7 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       fields: [
         F.NAME,
         F.PHONE,
+        F.EMAIL,
         F.text('address', 'Địa chỉ', 'Số nhà, đường, quận/huyện', true),
         F.select('slot', 'Khung giờ mong muốn', SLOT),
         F.note('Mô tả vấn đề', 'VD: Vòi nước bị rò rỉ ở bếp', 'issue'),
@@ -541,6 +543,7 @@ export const COMMERCIAL_PACKS_D: Record<string, CommercialPack> = {
       fields: [
         F.NAME,
         F.PHONE,
+        F.EMAIL,
         F.select(
           'type',
           'Hạng mục cần báo giá',

@@ -25,6 +25,7 @@ import { resolveSidebarDropTarget } from './landing-page-section-insert-target';
 
 import { isAgencyPortfolioStandard, agencyPortfolioRenderMeta } from './agency-portfolio-client';
 import {
+  DEFAULT_OPTIONAL_GIFT_EMAIL_NOTE,
   agencyPortfolioDirection,
   isRestaurantMenuRepresentative,
   isLocalServiceRepresentative,
@@ -1187,6 +1188,15 @@ function LeadFormCard({
             {standard && fieldErrors[f.name] ? (
               <span id={`error-${block.id}-${f.id}`} data-lp-field-error role="alert">
                 {fieldErrors[f.name]}
+              </span>
+            ) : null}
+            {(f.fieldType === 'email' || f.name === 'email') && !f.required ? (
+              <span
+                className="mt-1 block text-xs leading-snug"
+                style={{ color: mutedColor }}
+                data-lp-optional-email-note="1"
+              >
+                {DEFAULT_OPTIONAL_GIFT_EMAIL_NOTE}
               </span>
             ) : null}
           </label>

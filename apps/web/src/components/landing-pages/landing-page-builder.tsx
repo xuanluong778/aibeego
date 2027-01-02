@@ -66,6 +66,10 @@ import {
 } from './landing-page-section-insert-target';
 
 import { agencyPortfolioInlineStyle } from '@marketingspa/shared';
+import {
+  DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+} from '@marketingspa/shared';
 
 import {
   startTransition,
@@ -624,7 +628,14 @@ function defaultBlock(type: LandingPageBlockType): LandingPageBlock {
             fieldType: 'tel',
             required: true,
           },
-          { id: uid('fld'), name: 'email', label: 'Email', fieldType: 'email', required: false },
+          {
+            id: uid('fld'),
+            name: 'email',
+            label: DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+            fieldType: 'email',
+            required: false,
+            placeholder: DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+          },
         ],
       };
     case 'Countdown':

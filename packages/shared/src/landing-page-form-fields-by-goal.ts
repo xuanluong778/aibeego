@@ -4,6 +4,11 @@
  */
 
 import type { LandingPageLeadFormField } from './landing-page-types';
+import {
+  createOptionalGiftEmailField,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+} from './landing-page-template-form-semantics';
 import { defaultLeadFormFields } from './landing-page-lifecycle';
 import type { LandingPageConversionGoal } from './landing-page-template-foundation';
 import { resolveConversionGoal } from './landing-page-template-foundation';
@@ -38,6 +43,7 @@ export function leadFormFieldsForConversionGoal(
         required: true,
         placeholder: '09xx xxx xxx',
       },
+      createOptionalGiftEmailField(uid('f')),
       {
         id: uid('f'),
         name: 'preferred_date',
@@ -154,7 +160,14 @@ export function leadFormFieldsForConversionGoal(
     return [
       { id: uid('f'), name: 'name', label: 'Họ tên', fieldType: 'text', required: true },
       { id: uid('f'), name: 'phone', label: 'Số điện thoại', fieldType: 'tel', required: true },
-      { id: uid('f'), name: 'email', label: 'Email', fieldType: 'email', required: false },
+      {
+        id: uid('f'),
+        name: 'email',
+        label: DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+        fieldType: 'email',
+        required: false,
+        placeholder: DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+      },
       {
         id: uid('f'),
         name: 'need',

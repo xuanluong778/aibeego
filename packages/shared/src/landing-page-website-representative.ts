@@ -4,6 +4,7 @@ import type {
   LandingPageTemplateDefinition,
 } from './landing-page-types';
 import { buildArchitectureRecipe } from './landing-page-template-foundation';
+import { createOptionalGiftEmailField } from './landing-page-template-form-semantics';
 export const WEBSITE_BRIEF_RENDERER_VERSION = 'website-brief-v2' as const;
 export const isWebsiteRepresentative = (spec: LandingPageSpec) =>
   spec.meta?.rendererVersion === WEBSITE_BRIEF_RENDERER_VERSION;
@@ -195,6 +196,7 @@ export function buildWebsiteRepresentative(seed: LandingPageTemplateDefinition):
           fieldType: 'tel',
           required: true,
         },
+        createOptionalGiftEmailField('web-email'),
         {
           id: 'web-type',
           name: 'project_type',

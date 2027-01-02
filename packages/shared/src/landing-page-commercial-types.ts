@@ -1,5 +1,10 @@
 export type Pair = [string, string];
 
+import {
+  DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
+  DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
+} from './landing-page-template-form-semantics';
+
 export type FieldSpec = {
   name: string;
   label: string;
@@ -74,12 +79,17 @@ const ZALO: FieldSpec = {
 };
 const EMAIL: FieldSpec = {
   name: 'email',
-  label: 'Email',
+  label: DEFAULT_OPTIONAL_GIFT_EMAIL_LABEL,
   type: 'email',
   required: false,
-  placeholder: 'ban@email.com',
+  placeholder: DEFAULT_OPTIONAL_GIFT_EMAIL_PLACEHOLDER,
 };
-const EMAIL_REQ: FieldSpec = { ...EMAIL, required: true };
+const EMAIL_REQ: FieldSpec = {
+  ...EMAIL,
+  label: 'Email',
+  placeholder: 'ban@email.com',
+  required: true,
+};
 
 export const F = {
   NAME,

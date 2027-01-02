@@ -8,6 +8,7 @@ export function LandingPageThankYouView({
   model,
   isPreview = false,
   compact = false,
+  embedded = false,
   backHref,
   onBack,
   onCtaClick,
@@ -15,6 +16,7 @@ export function LandingPageThankYouView({
   model: ResolvedThankYouViewModel;
   isPreview?: boolean;
   compact?: boolean;
+  embedded?: boolean;
   backHref?: string;
   onBack?: () => void;
   onCtaClick?: (href: string) => void;
@@ -55,14 +57,14 @@ export function LandingPageThankYouView({
       className={
         compact
           ? 'w-full rounded-xl bg-white p-3 text-slate-900 shadow-sm'
-          : 'flex min-h-[100dvh] w-full flex-col items-center justify-center bg-slate-50 px-4 py-5 text-slate-900 sm:py-8'
+          : `${embedded ? 'min-h-full' : 'min-h-[100dvh]'} flex w-full flex-col items-center justify-center bg-slate-50 px-4 py-5 text-slate-900 sm:py-8`
       }
       style={{ backgroundColor: compact ? '#ffffff' : '#f8fafc', color: '#0f172a' }}
     >
       {isPreview ? (
         <div
           data-lp-thank-you-preview-banner="1"
-          className="mb-3 w-full max-w-[440px] rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-center text-xs font-semibold text-amber-950"
+          className="mb-3 w-full max-w-[440px] rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-center text-xs font-semibold text-amber-950 md:w-[80%] md:max-w-none"
         >
           Bản xem trước Trang Cảm Ơn — chưa gửi Lead thật và không bắn Pixel
         </div>
@@ -73,7 +75,7 @@ export function LandingPageThankYouView({
         className={
           compact
             ? 'w-full text-center'
-            : 'w-full max-w-[440px] rounded-2xl border border-slate-200/90 bg-white px-5 py-6 text-center shadow-[0_12px_36px_-12px_rgba(15,23,42,0.12)] sm:px-7 sm:py-8'
+            : 'w-full max-w-[440px] rounded-2xl border border-slate-200/90 bg-white px-5 py-6 text-center shadow-[0_12px_36px_-12px_rgba(15,23,42,0.12)] sm:px-7 sm:py-8 md:w-[80%] md:max-w-none md:px-12 md:py-10 lg:px-16 lg:py-12'
         }
         style={compact ? undefined : { backgroundColor: '#ffffff', color: '#0f172a' }}
       >
@@ -96,7 +98,7 @@ export function LandingPageThankYouView({
           className={
             compact
               ? 'mt-2 text-lg font-extrabold leading-tight tracking-tight text-slate-900 uppercase'
-              : 'mt-2 text-[21px] font-extrabold leading-tight tracking-tight text-slate-900 uppercase sm:text-2xl'
+              : 'mt-2 text-[21px] font-extrabold leading-tight tracking-tight text-slate-900 uppercase sm:text-2xl md:mt-3 md:text-3xl'
           }
         >
           {model.heading}
@@ -104,7 +106,7 @@ export function LandingPageThankYouView({
 
         <div
           data-lp-thank-you-info-card="1"
-          className="mt-4 rounded-2xl border px-4 py-4 text-center sm:px-5 sm:py-5"
+          className="mt-4 rounded-2xl border px-4 py-4 text-center sm:px-5 sm:py-5 md:mx-auto md:mt-6 md:max-w-3xl md:px-8 md:py-6"
           style={{ background: t.cardBg, borderColor: t.cardBorder }}
         >
           {model.kicker ? (
@@ -153,7 +155,7 @@ export function LandingPageThankYouView({
         </div>
 
         {safeHref ? (
-          <div className="mt-4">
+          <div className="mt-4 md:mx-auto md:mt-6 md:max-w-xl">
             <a
               data-lp-thank-you-cta="1"
               href={safeHref}
