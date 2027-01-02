@@ -267,7 +267,7 @@ function LandingPagesListInner() {
       <PageHeader title={t('landingPages.myPages')} />
 
       {/* Sticky/Fixed Action bar: Stays fixed below header on scroll */}
-      <div className="sticky top-16 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 py-3 bg-[#0A3D30]/95 backdrop-blur-md border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shadow-sm transition-all">
+      <div className="sticky top-[var(--app-fixed-top-offset,4rem)] z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 py-3 bg-[#0A3D30]/95 backdrop-blur-md border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shadow-sm transition-all">
         <div
           className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-[#093228]/90 p-1 backdrop-blur-sm"
           data-lp-pages-status-filters

@@ -229,15 +229,26 @@ function findPrimaryAfterSubmitSource(
   afterSubmit?: LandingPageLeadFormAfterSubmitConfig;
   formHeadline?: string;
 } {
+  const firstForm = spec.blocks.find(
+    (b) => b.type === 'LeadForm' && b.enabled !== false && !b.hidden,
+  );
+  const firstCd = spec.blocks.find(
+    (b) => b.type === 'Countdown' && b.enabled !== false && !b.hidden,
+  );
+
   if (blockId) {
     const exact = spec.blocks.find((b) => b.id === blockId);
     if (exact && (exact.type === 'LeadForm' || exact.type === 'Countdown')) {
       if (exact.afterSubmit) {
         return { afterSubmit: exact.afterSubmit, formHeadline: exact.headline };
       }
-      const firstForm = spec.blocks.find(
-        (b) => b.type === 'LeadForm' && b.enabled !== false && !b.hidden,
-      );
+      if (spec.thankYouPage) {
+        return {
+          afterSubmit: spec.thankYouPage,
+          formHeadline:
+            exact.headline || (firstForm?.type === 'LeadForm' ? firstForm.headline : undefined),
+        };
+      }
       return {
         afterSubmit: firstForm?.type === 'LeadForm' ? firstForm.afterSubmit : undefined,
         formHeadline:
@@ -245,18 +256,73 @@ function findPrimaryAfterSubmitSource(
       };
     }
   }
-  const firstForm = spec.blocks.find(
-    (b) => b.type === 'LeadForm' && b.enabled !== false && !b.hidden,
-  );
-  if (firstForm?.type === 'LeadForm') {
+
+  if (spec.thankYouPage) {
+    return {
+      afterSubmit: spec.thankYouPage,
+      formHeadline:
+        (firstForm?.type === 'LeadForm' ? firstForm.headline : undefined) ||
+        (firstCd?.type === 'Countdown' ? firstCd.headline : undefined),
+    };
+  }
+
+  if (firstForm?.type === 'LeadForm' && firstForm.afterSubmit) {
     return { afterSubmit: firstForm.afterSubmit, formHeadline: firstForm.headline };
   }
-  const firstCd = spec.blocks.find(
-    (b) => b.type === 'Countdown' && b.enabled !== false && !b.hidden,
-  );
   return {
     afterSubmit: firstCd?.type === 'Countdown' ? firstCd.afterSubmit : undefined,
-    formHeadline: firstCd?.type === 'Countdown' ? firstCd.headline : undefined,
+    formHeadline:
+      (firstForm?.type === 'LeadForm' ? firstForm.headline : undefined) ||
+      (firstCd?.type === 'Countdown' ? firstCd.headline : undefined),
+  };
+}
+
+/**
+ * Apply a page-level Thank-You configuration uniformly across ALL forms on the page,
+ * clearing legacy per-block afterSubmit settings so every form stays in sync.
+ */
+export function applyPageLevelThankYouConfig(
+  spec: LandingPageSpec,
+  next: LandingPageLeadFormAfterSubmitConfig,
+): LandingPageSpec {
+  const sanitized = sanitizeLeadFormAfterSubmit(next, 'draft');
+  const nextBlocks = spec.blocks.map((block) => {
+    if (block.type !== 'LeadForm' && block.type !== 'Countdown') return block;
+    if (!block.afterSubmit) return block;
+    const { afterSubmit: _cleared, ...rest } = block;
+    void _cleared;
+    return rest as LandingPageSpec['blocks'][number];
+  });
+  if (!sanitized) {
+    const { thankYouPage: _removed, ...restSpec } = spec;
+    void _removed;
+    return { ...restSpec, blocks: nextBlocks };
+  }
+  return {
+    ...spec,
+    thankYouPage: sanitized,
+    blocks: nextBlocks,
+  };
+}
+
+/**
+ * Merges a 1-click preset config onto the active Thank-You config while keeping
+ * page-mode enabled and preserving any existing CTA destination URL.
+ */
+export function buildPresetThankYouConfig(
+  current: LandingPageLeadFormAfterSubmitConfig | undefined,
+  presetConfig: LandingPageThankYouConfig,
+  keptUrl?: string | null,
+): LandingPageLeadFormAfterSubmitConfig {
+  const activeMode = current?.mode ?? 'thank_you_page';
+  const existingUrl = (keptUrl ?? current?.thankYou?.ctaUrl ?? '').trim();
+  const safeUrl = existingUrl ? normalizeThankYouCtaHref(existingUrl) : null;
+  return {
+    mode: activeMode === 'inline' ? 'thank_you_page' : activeMode,
+    thankYou: {
+      ...presetConfig,
+      ...(safeUrl ? { ctaUrl: safeUrl } : {}),
+    },
   };
 }
 

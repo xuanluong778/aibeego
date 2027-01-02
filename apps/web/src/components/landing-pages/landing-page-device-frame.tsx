@@ -222,7 +222,7 @@ export function LandingPageDeviceFrame({ device, children, className, chrome = t
           ) : null}
 
           <div
-            className="absolute bg-white"
+            className="absolute overflow-hidden bg-white"
             style={{
               top: bezel,
               left: bezel,

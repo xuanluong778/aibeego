@@ -1464,7 +1464,7 @@ export function ContentAiWorkspace() {
             style={
               railPos ? { left: `${railPos.left}px`, width: `${railPos.leftWidth}px` } : undefined
             }
-            className="rounded-2xl border border-white/10 bg-[#0d1526]/95 p-3 sm:p-3.5 xl:fixed xl:top-[4.75rem] xl:z-20 xl:max-h-[calc(100dvh-5.75rem)] xl:overflow-y-auto"
+            className="rounded-2xl border border-white/10 bg-[#0d1526]/95 p-3 sm:p-3.5 xl:fixed xl:top-[calc(var(--app-fixed-top-offset,3.5rem)+1.25rem)] xl:z-20 xl:max-h-[calc(100dvh-var(--app-fixed-top-offset,3.5rem)-2.25rem)] xl:overflow-y-auto"
           >
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -1656,8 +1656,8 @@ export function ContentAiWorkspace() {
               }
               className={
                 railPos
-                  ? 'xl:fixed xl:top-14 xl:z-20 xl:bg-[#070d19]/95 xl:pt-5 xl:pb-2 xl:backdrop-blur-md'
-                  : 'sticky top-14 z-20 bg-[#070d19]/95 pt-1 pb-2 backdrop-blur-md'
+                  ? 'xl:fixed xl:top-[var(--app-fixed-top-offset,3.5rem)] xl:z-20 xl:bg-[#070d19]/95 xl:pt-5 xl:pb-2 xl:backdrop-blur-md'
+                  : 'sticky top-[var(--app-fixed-top-offset,3.5rem)] z-20 bg-[#070d19]/95 pt-1 pb-2 backdrop-blur-md'
               }
             >
               <nav
@@ -2381,7 +2381,7 @@ export function ContentAiWorkspace() {
                 ? { left: `${railPos.rightLeft}px`, width: `${railPos.rightWidth}px` }
                 : undefined
             }
-            className="space-y-4 xl:fixed xl:top-[4.75rem] xl:z-20 xl:max-h-[calc(100dvh-5.75rem)] xl:overflow-y-auto xl:pr-0.5"
+            className="space-y-4 xl:fixed xl:top-[calc(var(--app-fixed-top-offset,3.5rem)+1.25rem)] xl:z-20 xl:max-h-[calc(100dvh-var(--app-fixed-top-offset,3.5rem)-2.25rem)] xl:overflow-y-auto xl:pr-0.5"
           >
             {/* SEO Score Card */}
             <button

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Check, ChevronDown, LayoutGrid } from 'lucide-react';
@@ -20,6 +20,110 @@ function appendWorkspaceQuery(href: string, workspaceId: string | null): string 
   if (!workspaceId || !href.startsWith('/work-management')) return href;
   const separator = href.includes('?') ? '&' : '?';
   return `${href}${separator}workspaceId=${encodeURIComponent(workspaceId)}`;
+}
+
+/** Keep the module switcher fixed and flush below the header across the full main column width. */
+function FixedModuleSubNav({ children }: { children: ReactNode }) {
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    padLeft: number;
+    padRight: number;
+    padTop: number;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    const dock = dockRef.current;
+    if (!anchor || !dock) return;
+    const main = anchor.closest<HTMLElement>('[data-app-shell-main="1"]');
+    const mainCol = main?.parentElement ?? null;
+    const header = document.querySelector<HTMLElement>('[data-app-shell-header="1"]');
+    let frame = 0;
+    const measure = () => {
+      const targetRect = (main ?? anchor).getBoundingClientRect();
+      const mainStyle = main ? getComputedStyle(main) : null;
+      const padLeft = mainStyle ? parseFloat(mainStyle.paddingLeft) || 0 : 0;
+      const padRight = mainStyle ? parseFloat(mainStyle.paddingRight) || 0 : 0;
+      const padTop = mainStyle ? parseFloat(mainStyle.paddingTop) || 0 : 0;
+      const next = {
+        left: targetRect.left,
+        top: Math.max(0, header?.getBoundingClientRect().bottom ?? 0),
+        width: targetRect.width,
+        height: dock.getBoundingClientRect().height,
+        padLeft,
+        padRight,
+        padTop,
+      };
+      document.documentElement.style.setProperty(
+        '--app-fixed-top-offset',
+        `${Math.ceil(next.top + next.height)}px`,
+      );
+      setBox((previous) =>
+        previous &&
+        (Object.keys(next) as Array<keyof typeof next>).every(
+          (key) => Math.abs(previous[key] - next[key]) < 0.25,
+        )
+          ? previous
+          : next,
+      );
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    observer?.observe(anchor);
+    observer?.observe(dock);
+    if (header) observer?.observe(header);
+    if (main) observer?.observe(main);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('mkspa:main-sidebar-width', schedule);
+    mainCol?.addEventListener('transitionend', schedule);
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('mkspa:main-sidebar-width', schedule);
+      mainCol?.removeEventListener('transitionend', schedule);
+      document.documentElement.style.removeProperty('--app-fixed-top-offset');
+    };
+  }, []);
+
+  const placeholderHeight = box ? Math.max(0, box.height - box.padTop) : undefined;
+
+  return (
+    <div
+      ref={anchorRef}
+      className="mb-4 min-w-0"
+      style={placeholderHeight !== undefined ? { height: placeholderHeight } : undefined}
+    >
+      <div
+        ref={dockRef}
+        data-module-subnav-fixed="1"
+        style={
+          box
+            ? {
+                position: 'fixed',
+                left: box.left,
+                top: box.top,
+                width: box.width,
+                zIndex: 45,
+                ['--subnav-pad-left' as string]: `${box.padLeft}px`,
+                ['--subnav-pad-right' as string]: `${box.padRight}px`,
+              }
+            : undefined
+        }
+      >
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export function ModuleContextSubNav({
@@ -77,13 +181,16 @@ export function ModuleContextSubNav({
     ? t(context.activeLabelKey)
     : t('moduleHub.quickSwitchTrigger');
 
-  return (
+  const navigation = (
     <nav
       aria-label={t('moduleHub.quickSwitchLabel')}
       data-testid="module-context-subnav"
       className={cn(
-        'mb-4 flex min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-[#0A3D30]/90 px-2 py-1.5 text-white shadow-sm backdrop-blur-sm sm:px-2.5 sm:py-2',
-        context.hubBackOnly && 'w-fit',
+        'flex min-w-0 items-center gap-2 text-white shadow-sm',
+        inline
+          ? 'mb-4 rounded-xl border border-white/15 bg-[#0A3D30]/90 px-2 py-1.5 backdrop-blur-sm sm:px-2.5 sm:py-2'
+          : 'w-full border-b border-white/10 bg-[#0A3D30] py-1.5 pl-[var(--subnav-pad-left,1rem)] pr-[var(--subnav-pad-right,1rem)] sm:py-2 lg:pl-[var(--subnav-pad-left,1.5rem)] lg:pr-[var(--subnav-pad-right,1.5rem)]',
+        inline && context.hubBackOnly && 'w-fit',
         className,
       )}
     >
@@ -186,4 +293,6 @@ export function ModuleContextSubNav({
       )}
     </nav>
   );
+
+  return inline ? navigation : <FixedModuleSubNav>{navigation}</FixedModuleSubNav>;
 }

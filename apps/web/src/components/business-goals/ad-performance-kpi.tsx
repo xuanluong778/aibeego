@@ -46,7 +46,12 @@ function HeroBanner({ metrics }: { metrics: AdPerformanceMetrics }) {
 
   return (
     <>
-      <div className={cn('fixed top-14 z-40 left-0 right-0 lg:left-64', 'px-4 py-2 md:px-6')}>
+      <div
+        className={cn(
+          'fixed top-[var(--app-fixed-top-offset,3.5rem)] z-40 left-0 right-0 lg:left-64',
+          'px-4 py-2 md:px-6',
+        )}
+      >
         <div
           className={cn(
             'rounded-2xl bg-gradient-to-br px-6 py-5 text-white shadow-lg sm:px-8 sm:py-6',

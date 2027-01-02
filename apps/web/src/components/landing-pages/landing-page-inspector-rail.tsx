@@ -203,7 +203,7 @@ const RAIL_ITEMS: {
   {
     id: 'page-settings',
     label: 'Trang',
-    title: 'Cài đặt Trang: Liên hệ nổi, Chatbot, SEO, Tracking, Phiên bản',
+    title: 'Cài đặt Trang: Trang cảm ơn, Liên hệ nổi, Chatbot, SEO, Tracking, Phiên bản',
     Icon: Settings2,
     isNew: true,
   },

@@ -437,6 +437,8 @@ export type LandingPageBlock =
 export type LandingPageSpec = {
   chatbot?: LandingPageChatbotConfig;
   contactWidget?: LandingPageContactWidgetConfig;
+  /** Page-level Thank-You page configuration shared across all forms on the page. */
+  thankYouPage?: LandingPageLeadFormAfterSubmitConfig;
   version: 1;
   theme: LandingPageTheme;
   themeTokens: LandingPageThemeTokens;

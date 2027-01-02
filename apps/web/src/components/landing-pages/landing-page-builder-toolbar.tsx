@@ -15,9 +15,12 @@ import {
 } from 'lucide-react';
 
 export type LandingPageBuilderViewport = 'desktop' | 'tablet' | 'mobile';
+export type LandingPageBuilderEditingSurface = 'main' | 'thank-you';
 
 type Props = {
   viewport: LandingPageBuilderViewport;
+  editingSurface?: LandingPageBuilderEditingSurface;
+  onEditingSurfaceChange?: (surface: LandingPageBuilderEditingSurface) => void;
   previewOn: boolean;
   saving?: boolean;
   /** Preview shell: hide Back; only preview/device/history/save/publish. */
@@ -113,6 +116,8 @@ function IconBtn({
  */
 export function LandingPageBuilderToolbar({
   viewport,
+  editingSurface = 'main',
+  onEditingSurfaceChange,
   previewOn,
   saving,
   hideBack = false,
@@ -178,11 +183,51 @@ export function LandingPageBuilderToolbar({
         )}
       </div>
 
-      {/* Center: preview + devices */}
+      {/* Center: [Trang chính | Trang cảm ơn] + preview + devices */}
       <div
-        className="col-span-3 col-start-1 row-start-2 flex min-w-0 flex-1 items-center justify-center gap-0.5 md:gap-1"
+        className="col-span-3 col-start-1 row-start-2 flex min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto [scrollbar-width:none] md:gap-1"
         data-lp-toolbar-center
       >
+        {onEditingSurfaceChange ? (
+          <div
+            role="tablist"
+            aria-label="Chọn trang chỉnh sửa"
+            data-lp-surface-switcher="1"
+            className="mr-1 inline-flex h-9 shrink-0 items-center rounded-lg border border-white/15 bg-[#072B22] p-0.5 sm:mr-2"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={editingSurface === 'main'}
+              data-lp-surface-tab="main"
+              onClick={() => onEditingSurfaceChange('main')}
+              className={
+                'inline-flex h-8 items-center rounded-md px-2 text-xs font-semibold whitespace-nowrap transition sm:px-2.5 ' +
+                (editingSurface === 'main'
+                  ? 'bg-white text-[#0A3D30] shadow-sm'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white')
+              }
+            >
+              Trang chính
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={editingSurface === 'thank-you'}
+              data-lp-surface-tab="thank-you"
+              onClick={() => onEditingSurfaceChange('thank-you')}
+              className={
+                'inline-flex h-8 items-center rounded-md px-2 text-xs font-semibold whitespace-nowrap transition sm:px-2.5 ' +
+                (editingSurface === 'thank-you'
+                  ? 'bg-emerald-400 text-slate-950 shadow-sm'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white')
+              }
+            >
+              Trang cảm ơn
+            </button>
+          </div>
+        ) : null}
+
         <div
           className="flex h-9 shrink-0 items-center gap-1.5 px-1 sm:gap-2 sm:px-1.5"
           data-lp-preview-toggle

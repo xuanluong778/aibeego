@@ -103,12 +103,21 @@ import {
   sanitizeLandingPageChatbotConfig,
   sanitizeLandingPageContactConfig,
   buildLandingPageContactPublicConfig,
+  applyPageLevelThankYouConfig,
+  buildPresetThankYouConfig,
+  LANDING_PAGE_THANK_YOU_PRESETS,
+  LANDING_PAGE_THANK_YOU_THEMES,
+  resolveEffectiveThankYouConfig,
   sanitizeLandingPageDraftSpec,
   sanitizeLandingPagePersistSpec,
   countdownPresetById,
   countdownLaunchInsertPatch,
   LP_COUNTDOWN_PRESETS,
   isCountdownLaunchStyle,
+  type LandingPageAfterSubmitMode,
+  type LandingPageLeadFormAfterSubmitConfig,
+  type LandingPageThankYouConfig,
+  type LandingPageThankYouTheme,
   type LandingPageCountdownLaunchStyle,
   specWithEditableHtmlSections,
   duplicateLandingPageNestedItem,
@@ -140,6 +149,7 @@ import {
 import { LandingPageInlineAiField } from './landing-page-inline-ai-field';
 import { LeadFormCrmInspector } from './lead-form-crm-inspector';
 import { LandingPageThankYouInspector } from './landing-page-thank-you-inspector';
+import { LandingPageThankYouView } from './landing-page-thank-you-view';
 import {
   inspectorTextFieldKey,
   CustomCssPanel,
@@ -162,7 +172,7 @@ import { revalidatePublicLandingPage } from './revalidate-public-landing-page';
 import { createLandingPageAutosaveRequestId } from './landing-page-autosave-request';
 import { htmlNodeLabel, type HtmlNodeSnapshot, type HtmlPatchFn } from './landing-page-html-nodes';
 import { InspectorAccordion, InspectorEmptyHint } from './landing-page-inspector-ui';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import {
   LandingPageInspectorRail,
   inspectorDockReservePx,
@@ -319,7 +329,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 type InspectorTab = 'content' | 'design' | 'advanced' | 'add';
-type PageSettingsSubTab = 'contact' | 'chatbot' | 'seo' | 'tracking' | 'versions';
+type PageSettingsSubTab = 'thank-you' | 'contact' | 'chatbot' | 'seo' | 'tracking' | 'versions';
 
 /**
  * Selection → which inspector tab to force open.
@@ -1043,6 +1053,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
   const [doctorUndoVersion, setDoctorUndoVersion] = useState<number | null>(null);
   const [actionBarMounted, setActionBarMounted] = useState(false);
   const [fullscreenPreview, setFullscreenPreview] = useState(false);
+  const [editingSurface, setEditingSurface] = useState<'main' | 'thank-you'>('main');
   const router = useRouter();
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('add');
   /** Right inspector stays open until the user clicks X. Width is fixed per element. */
@@ -1448,7 +1459,9 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   const inspectorPanelTitle = useMemo(() => {
     if (inspectorRailSurface === 'page-theme') return 'Thiết kế tổng thể';
-    if (inspectorRailSurface === 'page-settings') return 'CÀI ĐẶT TOÀN TRANG';
+    if (inspectorRailSurface === 'page-settings') {
+      return pageSettingsSubTab === 'thank-you' ? 'TRANG CẢM ƠN' : 'CÀI ĐẶT TOÀN TRANG';
+    }
     if (inspectorRailSurface === 'add-components') return 'THÊM THÀNH PHẦN';
     if (htmlNode && spec.meta?.htmlSource) return htmlNodeLabel(htmlNode.kind);
     if (multiSelection) return activeCanvasGroup ? 'Nhóm' : 'Vùng chọn';
@@ -1457,6 +1470,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     return ctx.label;
   }, [
     inspectorRailSurface,
+    pageSettingsSubTab,
     selected,
     selectedElement,
     primaryTarget?.field,
@@ -1475,24 +1489,29 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     (id: InspectorRailId) => {
       setInspectorPanelOpen(true);
       if (id === 'add-components') {
+        setEditingSurface('main');
         openRightAddComponents();
         return;
       }
       if (id === 'page-theme') {
+        setEditingSurface('main');
         setInspectorRailSurface('page-theme');
         return;
       }
       if (id === 'page-settings') {
         setInspectorRailSurface('page-settings');
+        setEditingSurface(pageSettingsSubTab === 'thank-you' ? 'thank-you' : 'main');
         return;
       }
+      setEditingSurface('main');
       setInspectorRailSurface('element');
       setInspectorTab(id);
     },
-    [openRightAddComponents],
+    [openRightAddComponents, pageSettingsSubTab],
   );
 
   const openContactSettings = useCallback(() => {
+    setEditingSurface('main');
     setPageSettingsSubTab('contact');
     setInspectorRailSurface('page-settings');
     setInspectorPanelOpen(true);
@@ -1605,6 +1624,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     setInspectorNavHistory(nextHistory);
 
     if (target.kind === 'add-components') {
+      setEditingSurface('main');
       if (multiSelection) {
         setCanvasSelection((prev) => ({
           ids: prev.primaryId ? [prev.primaryId] : [],
@@ -1635,6 +1655,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
 
     if (target.kind === 'page-theme' || target.kind === 'page-settings') {
+      if (target.kind === 'page-theme') {
+        setEditingSurface('main');
+      } else {
+        setEditingSurface(pageSettingsSubTab === 'thank-you' ? 'thank-you' : 'main');
+      }
       if (multiSelection) {
         setCanvasSelection((prev) => ({
           ids: prev.primaryId ? [prev.primaryId] : [],
@@ -1647,6 +1672,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     }
 
     setInsertTarget(null);
+    setEditingSurface('main');
     setInspectorRailSurface('element');
     setInspectorTab(target.tab);
     setRowSelection(target.rowSelection ? { ...target.rowSelection } : null);
@@ -1657,6 +1683,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     multiSelection,
     isAddSurface,
     useInspectorRail,
+    pageSettingsSubTab,
   ]);
 
   openInspectorOnSelectRef.current = () => {
@@ -1982,6 +2009,106 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
     },
     [flushCanvasEdit],
   );
+
+  const changeEditingSurface = useCallback(
+    (next: 'main' | 'thank-you') => {
+      flushCanvasEdit();
+      setEditingSurface(next);
+      if (next === 'thank-you') {
+        setPageSettingsSubTab('thank-you');
+        setInspectorRailSurface('page-settings');
+        if (inspectorDesktop) setInspectorPanelOpen(true);
+        return;
+      }
+      if (
+        inspectorRailSurfaceRef.current === 'page-settings' &&
+        pageSettingsSubTab === 'thank-you'
+      ) {
+        setInspectorRailSurface('add-components');
+      }
+    },
+    [flushCanvasEdit, inspectorDesktop, pageSettingsSubTab],
+  );
+
+  const readCurrentPageAfterSubmit = useCallback(
+    (sourceSpec: LandingPageSpec): LandingPageLeadFormAfterSubmitConfig | undefined => {
+      if (sourceSpec.thankYouPage) return sourceSpec.thankYouPage;
+      const firstForm = sourceSpec.blocks.find(
+        (b) => b.type === 'LeadForm' && b.enabled !== false && !b.hidden,
+      );
+      if (firstForm?.type === 'LeadForm' && firstForm.afterSubmit) return firstForm.afterSubmit;
+      const firstCd = sourceSpec.blocks.find(
+        (b) => b.type === 'Countdown' && b.enabled !== false && !b.hidden,
+      );
+      if (firstCd?.type === 'Countdown' && firstCd.afterSubmit) return firstCd.afterSubmit;
+      return undefined;
+    },
+    [],
+  );
+
+  const effectivePageAfterSubmit = useMemo<LandingPageLeadFormAfterSubmitConfig | undefined>(
+    () => readCurrentPageAfterSubmit(spec),
+    [readCurrentPageAfterSubmit, spec],
+  );
+
+  const pageThankYouModel = useMemo(
+    () =>
+      resolveEffectiveThankYouConfig({
+        spec,
+        contactConfig: buildLandingPageContactPublicConfig({
+          config: sanitizeLandingPageContactConfig(spec.contactWidget),
+          fallbackBrandName: page?.name,
+          themePrimary: spec.themeTokens?.primary,
+        }),
+        pageName: page?.name,
+      }),
+    [page?.name, spec],
+  );
+
+  const updatePageThankYou = useCallback(
+    (next: LandingPageLeadFormAfterSubmitConfig) => {
+      pushHistory(
+        markLandingPageUserEdits(applyPageLevelThankYouConfig(specRef.current, next), [
+          'thankYouPage',
+        ]),
+      );
+    },
+    [pushHistory],
+  );
+
+  const patchPageThankYouFields = useCallback(
+    (partial: Partial<LandingPageThankYouConfig>) => {
+      const current = readCurrentPageAfterSubmit(specRef.current);
+      const activeMode: LandingPageAfterSubmitMode = current?.mode ?? 'thank_you_page';
+      updatePageThankYou({
+        ...(current || {}),
+        mode: activeMode,
+        thankYou: {
+          ...(current?.thankYou ?? {}),
+          ...partial,
+        },
+      });
+    },
+    [readCurrentPageAfterSubmit, updatePageThankYou],
+  );
+
+  const setPageThankYouMode = useCallback(
+    (mode: LandingPageAfterSubmitMode) => {
+      const current = readCurrentPageAfterSubmit(specRef.current);
+      updatePageThankYou({
+        ...(current || {}),
+        mode,
+      });
+    },
+    [readCurrentPageAfterSubmit, updatePageThankYou],
+  );
+
+  const firstFormInlineMessage = useMemo(() => {
+    const firstForm = spec.blocks.find(
+      (b) => b.type === 'LeadForm' && b.enabled !== false && !b.hidden,
+    );
+    return firstForm?.type === 'LeadForm' ? firstForm.successMessage : undefined;
+  }, [spec.blocks]);
 
   const canvasScrollRef = useRef<HTMLDivElement>(null);
 
@@ -4910,7 +5037,19 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
 
   function deselectCanvas() {
     try {
-      window.getSelection()?.removeAllRanges();
+      const ae =
+        typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+      const keepSelection = Boolean(
+        ae &&
+        (ae.tagName === 'INPUT' ||
+          ae.tagName === 'TEXTAREA' ||
+          ae.tagName === 'SELECT' ||
+          ae.isContentEditable ||
+          ae.closest?.('[data-lp-thank-you-canvas]')),
+      );
+      if (!keepSelection) {
+        window.getSelection()?.removeAllRanges();
+      }
     } catch {
       /* ignore */
     }
@@ -9176,6 +9315,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
       {!fullscreenPreview ? (
         <LandingPageBuilderToolbar
           viewport={viewport}
+          editingSurface={editingSurface}
+          onEditingSurfaceChange={changeEditingSurface}
           previewOn={fullscreenPreview}
           saving={saving}
           publishing={publishing}
@@ -9367,6 +9508,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               <LandingPageBuilderToolbar
                 hideBack
                 viewport={viewport}
+                editingSurface={editingSurface}
+                onEditingSurfaceChange={changeEditingSurface}
                 previewOn
                 saving={saving}
                 publishing={publishing}
@@ -9397,18 +9540,31 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                 data-lp-canvas-scroll="1"
                 data-lp-viewport={viewport}
               >
-                <LandingPageCanvasZoomLayer>
-                  {viewport === 'desktop' ? (
+                {editingSurface === 'thank-you' ? (
+                  viewport === 'desktop' ? (
                     <LandingPagePreviewViewport>
-                      <LandingPageRenderer
-                        spec={spec}
-                        viewport={viewport}
-                        mode="preview"
-                        className="mx-auto w-full"
+                      <LandingPageThankYouView
+                        embedded
+                        model={pageThankYouModel}
+                        isPreview
+                        onBack={() => changeEditingSurface('main')}
                       />
                     </LandingPagePreviewViewport>
                   ) : (
                     <LandingPageDeviceFrame device={viewport} chrome={false}>
+                      <LandingPagePreviewViewport>
+                        <LandingPageThankYouView
+                          embedded
+                          model={pageThankYouModel}
+                          isPreview
+                          onBack={() => changeEditingSurface('main')}
+                        />
+                      </LandingPagePreviewViewport>
+                    </LandingPageDeviceFrame>
+                  )
+                ) : (
+                  <LandingPageCanvasZoomLayer>
+                    {viewport === 'desktop' ? (
                       <LandingPagePreviewViewport>
                         <LandingPageRenderer
                           spec={spec}
@@ -9417,9 +9573,20 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                           className="mx-auto w-full"
                         />
                       </LandingPagePreviewViewport>
-                    </LandingPageDeviceFrame>
-                  )}
-                </LandingPageCanvasZoomLayer>
+                    ) : (
+                      <LandingPageDeviceFrame device={viewport} chrome={false}>
+                        <LandingPagePreviewViewport>
+                          <LandingPageRenderer
+                            spec={spec}
+                            viewport={viewport}
+                            mode="preview"
+                            className="mx-auto w-full"
+                          />
+                        </LandingPagePreviewViewport>
+                      </LandingPageDeviceFrame>
+                    )}
+                  </LandingPageCanvasZoomLayer>
+                )}
               </div>
             </div>,
             document.body,
@@ -9691,156 +9858,345 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
           ) : null}
 
           <div
-            ref={canvasScrollRef}
-            className={
-              'relative z-0 h-full min-h-0 min-w-0 max-h-full overflow-y-auto overscroll-contain border border-white/10 bg-neutral-950/40 [transform:translateZ(0)] ' +
-              (viewport === 'desktop' ? 'rounded-none p-0 ' : 'rounded-lg p-3 ') +
-              'overflow-x-auto ' +
-              LP_THIN_SCROLL
-            }
-            data-lp-canvas-scroll
-            data-lp-canvas-below-toolbar="1"
-            data-lp-viewport-min="360"
-            data-lp-viewport={viewport}
-            data-lp-mobile-touch-safe={viewport === 'mobile' ? '1' : undefined}
-            data-lp-canvas-scroll-mode="internal"
-            data-lp-toolbar-anchor="1"
-            style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y' }}
-            onWheel={(e) => {
-              handleCanvasZoomWheel(e);
-            }}
-            onClick={(e) => {
-              // Tap empty canvas chrome → deselect (blocks stopPropagation).
-              if (e.target === e.currentTarget) deselectCanvas();
-            }}
+            className="flex h-full min-h-0 min-w-0 flex-col"
+            data-lp-thank-you-canvas={editingSurface === 'thank-you' ? '1' : undefined}
           >
+            {editingSurface === 'thank-you' ? (
+              <div data-lp-ty-top-dock="1" className="shrink-0">
+                <div
+                  data-lp-ty-canvas-quickbar="1"
+                  className="flex flex-nowrap items-center justify-between gap-1.5 overflow-x-auto border-b border-emerald-400/25 bg-[#083529] px-2 py-1.5 text-xs whitespace-nowrap text-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  <div className="flex shrink-0 items-center gap-1">
+                    <span className="shrink-0 text-[11.5px] font-extrabold tracking-tight text-emerald-200 uppercase">
+                      Mẫu 1 chạm:
+                    </span>
+                    {LANDING_PAGE_THANK_YOU_PRESETS.map((p) => {
+                      const activePreset =
+                        (effectivePageAfterSubmit?.thankYou?.subject ||
+                          pageThankYouModel.subject) === p.config.subject &&
+                        (effectivePageAfterSubmit?.thankYou?.heading ||
+                          pageThankYouModel.heading) === p.config.heading;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          data-lp-ty-quick-preset={p.id}
+                          aria-pressed={activePreset}
+                          onClick={() =>
+                            updatePageThankYou(
+                              buildPresetThankYouConfig(
+                                readCurrentPageAfterSubmit(specRef.current),
+                                p.config,
+                              ),
+                            )
+                          }
+                          title={p.description}
+                          className={`inline-flex h-8 shrink-0 items-center rounded-lg border px-2 text-xs font-bold whitespace-nowrap shadow-sm transition ${
+                            activePreset
+                              ? 'border-emerald-300 bg-emerald-400 text-slate-950'
+                              : 'border-white/25 bg-[#0f4a3a] text-white hover:border-emerald-300/80 hover:bg-[#15614c]'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1">
+                    <div className="mr-0.5 flex shrink-0 items-center gap-1 border-r border-l border-white/20 px-2">
+                      <span className="shrink-0 text-[11.5px] font-extrabold tracking-tight text-emerald-200 uppercase">
+                        Màu sắc:
+                      </span>
+                      {(
+                        Object.keys(LANDING_PAGE_THANK_YOU_THEMES) as LandingPageThankYouTheme[]
+                      ).map((themeId) => {
+                        const th = LANDING_PAGE_THANK_YOU_THEMES[themeId];
+                        const active =
+                          (effectivePageAfterSubmit?.thankYou?.theme || 'crimson') === themeId;
+                        return (
+                          <button
+                            key={themeId}
+                            type="button"
+                            data-lp-ty-quick-theme={themeId}
+                            title={th.name}
+                            aria-label={th.name}
+                            aria-pressed={active}
+                            onClick={() => patchPageThankYouFields({ theme: themeId })}
+                            className={`inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 text-white shadow-sm transition ${
+                              active
+                                ? 'scale-110 border-white ring-2 ring-emerald-300'
+                                : 'border-white/60 opacity-95 hover:scale-105 hover:opacity-100'
+                            }`}
+                            style={{ background: th.badgeBg }}
+                          >
+                            {active ? <Check className="h-3 w-3 stroke-[3]" aria-hidden /> : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      data-lp-ty-quick-meta="1"
+                      aria-pressed={effectivePageAfterSubmit?.thankYou?.showMeta === true}
+                      onClick={() =>
+                        patchPageThankYouFields({
+                          showMeta: !(effectivePageAfterSubmit?.thankYou?.showMeta === true),
+                        })
+                      }
+                      className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-bold whitespace-nowrap shadow-sm transition ${
+                        effectivePageAfterSubmit?.thankYou?.showMeta === true
+                          ? 'border-emerald-300 bg-[#059669] text-white'
+                          : 'border-white/25 bg-[#0f4a3a] text-white/90 hover:border-white/45 hover:bg-[#15614c]'
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          effectivePageAfterSubmit?.thankYou?.showMeta === true
+                            ? 'bg-white'
+                            : 'bg-white/45'
+                        }`}
+                        aria-hidden
+                      />
+                      <span>Giờ &amp; địa điểm</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-lp-ty-quick-aux="1"
+                      aria-pressed={effectivePageAfterSubmit?.thankYou?.showAux !== false}
+                      onClick={() =>
+                        patchPageThankYouFields({
+                          showAux: !(effectivePageAfterSubmit?.thankYou?.showAux !== false),
+                        })
+                      }
+                      className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-bold whitespace-nowrap shadow-sm transition ${
+                        effectivePageAfterSubmit?.thankYou?.showAux !== false
+                          ? 'border-emerald-300 bg-[#059669] text-white'
+                          : 'border-white/25 bg-[#0f4a3a] text-white/90 hover:border-white/45 hover:bg-[#15614c]'
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          effectivePageAfterSubmit?.thankYou?.showAux !== false
+                            ? 'bg-white'
+                            : 'bg-white/45'
+                        }`}
+                        aria-hidden
+                      />
+                      <span>Nút sao chép / quay lại</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
             <div
-              data-lp-canvas-backdrop
-              className={viewport !== 'desktop' ? 'min-h-[560px]' : undefined}
+              ref={canvasScrollRef}
+              className={
+                'relative z-0 min-h-0 flex-1 min-w-0 max-h-full overflow-y-auto overscroll-contain border border-white/10 [transform:translateZ(0)] ' +
+                (editingSurface === 'thank-you' ? 'bg-slate-50 ' : 'bg-neutral-950/40 ') +
+                (viewport === 'desktop' ? 'rounded-none p-0 ' : 'rounded-lg p-3 ') +
+                'overflow-x-auto ' +
+                LP_THIN_SCROLL
+              }
+              data-lp-canvas-scroll
+              data-lp-canvas-below-toolbar="1"
+              data-lp-viewport-min="360"
+              data-lp-viewport={viewport}
+              data-lp-mobile-touch-safe={viewport === 'mobile' ? '1' : undefined}
+              data-lp-canvas-scroll-mode="internal"
+              data-lp-toolbar-anchor="1"
+              style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y' }}
+              onWheel={(e) => {
+                handleCanvasZoomWheel(e);
+              }}
               onClick={(e) => {
-                if ((e.target as HTMLElement).closest?.('[data-lp-html-document]')) return;
-                if ((e.target as HTMLElement).closest?.('[data-lp-block-id]')) return;
-                if ((e.target as HTMLElement).closest?.('[data-lp-device-screen]')) return;
-                setHtmlNode(null);
-                deselectCanvas();
+                if (editingSurface === 'thank-you') return;
+                // Tap empty canvas chrome → deselect (blocks stopPropagation).
+                if (e.target === e.currentTarget) deselectCanvas();
               }}
             >
-              <LandingPageCanvasZoomLayer>
-                <LandingPageCanvasContextMenu
-                  actions={{
-                    pageId,
-                    selectedBlock: selected,
-                    selectedElement,
-                    selectionCount: selectionTargets.length,
-                    grouped: Boolean(activeCanvasGroup),
-                    canGroupSelection,
-                    canCopySelection:
-                      selectionCanSerialize ||
-                      (selectionTargets.length === 1 &&
-                        isSectionLevelElement(selectionTargets[0]!.element)),
-                    canDuplicateSelection: selectionTargets.length === 1 || selectionCanSerialize,
-                    canLayerSelection: selectionTargets.length === 1 || canGroupSelection,
-                    canAlignSelection: canGroupSelection,
-                    canEditSelection: !selectionHasLocked,
-                    selectionLocked: selectionAllLocked,
-                    boxSelectionCount: contextBoxTargets.length,
-                    onSelectAllInBox: selectAllInContextBox,
-                    onGroupSelection: groupCanvasSelection,
-                    onUngroupSelection: ungroupCanvasSelection,
-                    canPasteBlock: canvasClipboardCompatible(),
-                    canPasteStyle: Boolean(styleClipboardRef.current),
-                    onSelectFromTarget: contextSelectTarget,
-                    onClearSelection: () => {
-                      setContextBoxTargets([]);
-                      deselectCanvas();
-                    },
-                    onUndo: () => undo(),
-                    onRedo: () => redo(),
-                    onDuplicate: duplicateCanvasSelection,
-                    onDelete: deleteCanvasSelection,
-                    onCopyBlock: copyCanvasSelection,
-                    onPasteBlock: pasteCanvasSelection,
-                    onCopyStyle: copyStyleToClipboard,
-                    onPasteStyle: pasteStyleFromClipboard,
-                    onMoveLayer: moveCanvasSelectionLayer,
-                    onToggleLock: toggleCanvasSelectionLock,
-                    onAlign: alignCanvasSelection,
-                    onToggleGroup: groupCanvasSelection,
-                    onInsertSection: insertSectionRelative,
-                    onReplaceImage: (blockId) => {
-                      selectCanvas({ blockId: blockId, element: 'image' });
-                      setMediaOpen(true);
-                    },
-                    onImageFit: setImageFit,
-                    onFocusInlineEdit: focusInlineEditField,
-                    onFocusButtonLink: focusButtonLink,
-                    onApplyField: applyContextAiField,
-                  }}
-                >
-                  {viewport === 'desktop' ? (
-                    <LandingPagePreviewViewport>
-                      <LandingPageRenderer
-                        spec={spec}
-                        viewport={viewport}
-                        interactive
-                        selectedBlockId={selectedBlockId}
-                        onSelectBlock={(id) => {
-                          setSelectedBlockId(id);
-                        }}
-                        canvas={canvasHandlers}
-                        onHtmlSourceChange={applyHtmlSource}
-                        onHtmlSectionChange={applyHtmlSection}
-                        htmlSelectedNodeId={htmlNode?.id ?? null}
-                        onHtmlSelectNode={selectHtmlNode}
-                        onHtmlBindPatch={(patch) => {
-                          htmlPatchRef.current = patch;
-                        }}
-                      />
-                    </LandingPagePreviewViewport>
-                  ) : (
-                    <LandingPageDeviceFrame device={viewport}>
+              <div
+                data-lp-canvas-backdrop
+                className={viewport !== 'desktop' ? 'min-h-[560px]' : undefined}
+                onClick={(e) => {
+                  if (editingSurface === 'thank-you') return;
+                  const target = e.target as HTMLElement | null;
+                  if (target?.closest?.('[data-lp-html-document]')) return;
+                  if (target?.closest?.('[data-lp-block-id]')) return;
+                  if (target?.closest?.('[data-lp-device-screen]')) return;
+                  if (target?.closest?.('[data-lp-thank-you-canvas]')) return;
+                  if (target?.closest?.('input, textarea, select, [contenteditable="true"]'))
+                    return;
+                  setHtmlNode(null);
+                  deselectCanvas();
+                }}
+              >
+                {editingSurface === 'thank-you' ? (
+                  <div
+                    data-lp-ty-surface-stage="1"
+                    className={
+                      viewport === 'desktop' ? 'min-h-full w-full bg-slate-50' : 'min-h-full pb-6'
+                    }
+                  >
+                    {viewport === 'desktop' ? (
                       <LandingPagePreviewViewport>
-                        <LandingPageRenderer
-                          spec={spec}
-                          viewport={viewport}
-                          interactive
-                          selectedBlockId={selectedBlockId}
-                          onSelectBlock={(id) => {
-                            setSelectedBlockId(id);
-                          }}
-                          canvas={canvasHandlers}
-                          onHtmlSourceChange={applyHtmlSource}
-                          onHtmlSectionChange={applyHtmlSection}
-                          htmlSelectedNodeId={htmlNode?.id ?? null}
-                          onHtmlSelectNode={selectHtmlNode}
-                          onHtmlBindPatch={(patch) => {
-                            htmlPatchRef.current = patch;
+                        <LandingPageThankYouView
+                          embedded
+                          model={pageThankYouModel}
+                          onBack={() => changeEditingSurface('main')}
+                          inlineEdit={{
+                            config: effectivePageAfterSubmit?.thankYou ?? {},
+                            activeMode: effectivePageAfterSubmit?.mode ?? 'thank_you_page',
+                            onPatch: patchPageThankYouFields,
+                            onModeChange: setPageThankYouMode,
+                            fallbackInlineMessage: firstFormInlineMessage,
                           }}
                         />
                       </LandingPagePreviewViewport>
-                    </LandingPageDeviceFrame>
-                  )}
-                  {multiSelection && (
-                    <LandingPageGroupSelection
-                      targets={selectionTargets}
-                      spec={spec}
-                      grouped={Boolean(activeCanvasGroup)}
-                      canGroup={canGroupSelection}
-                      onCommit={commitCanvasSelectionMove}
-                      onGroup={groupCanvasSelection}
-                      onUngroup={ungroupCanvasSelection}
-                      onRegisterMove={(fn) => {
-                        beginGroupMoveRef.current = fn;
+                    ) : (
+                      <LandingPageDeviceFrame device={viewport}>
+                        <LandingPagePreviewViewport>
+                          <LandingPageThankYouView
+                            embedded
+                            model={pageThankYouModel}
+                            onBack={() => changeEditingSurface('main')}
+                            inlineEdit={{
+                              config: effectivePageAfterSubmit?.thankYou ?? {},
+                              activeMode: effectivePageAfterSubmit?.mode ?? 'thank_you_page',
+                              onPatch: patchPageThankYouFields,
+                              onModeChange: setPageThankYouMode,
+                              fallbackInlineMessage: firstFormInlineMessage,
+                              deviceFrame: viewport,
+                            }}
+                          />
+                        </LandingPagePreviewViewport>
+                      </LandingPageDeviceFrame>
+                    )}
+                  </div>
+                ) : (
+                  <LandingPageCanvasZoomLayer>
+                    <LandingPageCanvasContextMenu
+                      actions={{
+                        pageId,
+                        selectedBlock: selected,
+                        selectedElement,
+                        selectionCount: selectionTargets.length,
+                        grouped: Boolean(activeCanvasGroup),
+                        canGroupSelection,
+                        canCopySelection:
+                          selectionCanSerialize ||
+                          (selectionTargets.length === 1 &&
+                            isSectionLevelElement(selectionTargets[0]!.element)),
+                        canDuplicateSelection:
+                          selectionTargets.length === 1 || selectionCanSerialize,
+                        canLayerSelection: selectionTargets.length === 1 || canGroupSelection,
+                        canAlignSelection: canGroupSelection,
+                        canEditSelection: !selectionHasLocked,
+                        selectionLocked: selectionAllLocked,
+                        boxSelectionCount: contextBoxTargets.length,
+                        onSelectAllInBox: selectAllInContextBox,
+                        onGroupSelection: groupCanvasSelection,
+                        onUngroupSelection: ungroupCanvasSelection,
+                        canPasteBlock: canvasClipboardCompatible(),
+                        canPasteStyle: Boolean(styleClipboardRef.current),
+                        onSelectFromTarget: contextSelectTarget,
+                        onClearSelection: () => {
+                          setContextBoxTargets([]);
+                          deselectCanvas();
+                        },
+                        onUndo: () => undo(),
+                        onRedo: () => redo(),
+                        onDuplicate: duplicateCanvasSelection,
+                        onDelete: deleteCanvasSelection,
+                        onCopyBlock: copyCanvasSelection,
+                        onPasteBlock: pasteCanvasSelection,
+                        onCopyStyle: copyStyleToClipboard,
+                        onPasteStyle: pasteStyleFromClipboard,
+                        onMoveLayer: moveCanvasSelectionLayer,
+                        onToggleLock: toggleCanvasSelectionLock,
+                        onAlign: alignCanvasSelection,
+                        onToggleGroup: groupCanvasSelection,
+                        onInsertSection: insertSectionRelative,
+                        onReplaceImage: (blockId) => {
+                          selectCanvas({ blockId: blockId, element: 'image' });
+                          setMediaOpen(true);
+                        },
+                        onImageFit: setImageFit,
+                        onFocusInlineEdit: focusInlineEditField,
+                        onFocusButtonLink: focusButtonLink,
+                        onApplyField: applyContextAiField,
                       }}
-                    />
-                  )}
-                </LandingPageCanvasContextMenu>
-              </LandingPageCanvasZoomLayer>
+                    >
+                      {viewport === 'desktop' ? (
+                        <LandingPagePreviewViewport>
+                          <LandingPageRenderer
+                            spec={spec}
+                            viewport={viewport}
+                            interactive
+                            selectedBlockId={selectedBlockId}
+                            onSelectBlock={(id) => {
+                              setSelectedBlockId(id);
+                            }}
+                            canvas={canvasHandlers}
+                            onHtmlSourceChange={applyHtmlSource}
+                            onHtmlSectionChange={applyHtmlSection}
+                            htmlSelectedNodeId={htmlNode?.id ?? null}
+                            onHtmlSelectNode={selectHtmlNode}
+                            onHtmlBindPatch={(patch) => {
+                              htmlPatchRef.current = patch;
+                            }}
+                          />
+                        </LandingPagePreviewViewport>
+                      ) : (
+                        <LandingPageDeviceFrame device={viewport}>
+                          <LandingPagePreviewViewport>
+                            <LandingPageRenderer
+                              spec={spec}
+                              viewport={viewport}
+                              interactive
+                              selectedBlockId={selectedBlockId}
+                              onSelectBlock={(id) => {
+                                setSelectedBlockId(id);
+                              }}
+                              canvas={canvasHandlers}
+                              onHtmlSourceChange={applyHtmlSource}
+                              onHtmlSectionChange={applyHtmlSection}
+                              htmlSelectedNodeId={htmlNode?.id ?? null}
+                              onHtmlSelectNode={selectHtmlNode}
+                              onHtmlBindPatch={(patch) => {
+                                htmlPatchRef.current = patch;
+                              }}
+                            />
+                          </LandingPagePreviewViewport>
+                        </LandingPageDeviceFrame>
+                      )}
+                      {multiSelection && (
+                        <LandingPageGroupSelection
+                          targets={selectionTargets}
+                          spec={spec}
+                          grouped={Boolean(activeCanvasGroup)}
+                          canGroup={canGroupSelection}
+                          onCommit={commitCanvasSelectionMove}
+                          onGroup={groupCanvasSelection}
+                          onUngroup={ungroupCanvasSelection}
+                          onRegisterMove={(fn) => {
+                            beginGroupMoveRef.current = fn;
+                          }}
+                        />
+                      )}
+                    </LandingPageCanvasContextMenu>
+                  </LandingPageCanvasZoomLayer>
+                )}
+              </div>
+              {/* Zoom chrome hidden — canvas zoom/scale still active via wheel + internal store. */}
             </div>
-            {/* Zoom chrome hidden — canvas zoom/scale still active via wheel + internal store. */}
           </div>
 
-          {!fullscreenPreview ? (
+          {!fullscreenPreview && editingSurface === 'main' ? (
             <LandingPageElementAddOverlay
               enabled={!runtimeRowLayoutDisabled && !multiSelection}
               canvasRootRef={canvasScrollRef}
@@ -9870,7 +10226,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
               onPick={insertDirectionalElement}
             />
           ) : null}
-          {!fullscreenPreview ? (
+          {!fullscreenPreview && editingSurface === 'main' ? (
             <LandingPageElementVerticalToolbar
               enabled
               canvasRootRef={canvasScrollRef}
@@ -10165,6 +10521,13 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                 );
                                 if (tab.id !== 'page-theme' && tab.id !== 'page-settings') {
                                   setInspectorTab(tab.id);
+                                  setEditingSurface('main');
+                                } else if (tab.id === 'page-theme') {
+                                  setEditingSurface('main');
+                                } else {
+                                  setEditingSurface(
+                                    pageSettingsSubTab === 'thank-you' ? 'thank-you' : 'main',
+                                  );
                                 }
                               }}
                             >
@@ -10772,6 +11135,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                               <div className="flex flex-wrap gap-1.5 border-b border-white/10 pb-2.5">
                                 {(
                                   [
+                                    {
+                                      id: 'thank-you' as const,
+                                      label: 'Trang cảm ơn',
+                                      badge: true,
+                                    },
                                     { id: 'contact' as const, label: 'Liên hệ nổi', badge: true },
                                     { id: 'chatbot' as const, label: 'Chatbot' },
                                     { id: 'seo' as const, label: 'SEO' },
@@ -10785,7 +11153,12 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                       key={sub.id}
                                       type="button"
                                       data-lp-page-subtab={sub.id}
-                                      onClick={() => setPageSettingsSubTab(sub.id)}
+                                      onClick={() => {
+                                        setPageSettingsSubTab(sub.id);
+                                        setEditingSurface(
+                                          sub.id === 'thank-you' ? 'thank-you' : 'main',
+                                        );
+                                      }}
                                       className={
                                         'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ' +
                                         (active
@@ -10801,6 +11174,28 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                   );
                                 })}
                               </div>
+
+                              {pageSettingsSubTab === 'thank-you' ? (
+                                <LandingPageThankYouInspector
+                                  blockId="page-thank-you"
+                                  spec={spec}
+                                  value={effectivePageAfterSubmit}
+                                  contactConfig={buildLandingPageContactPublicConfig({
+                                    config: sanitizeLandingPageContactConfig(spec.contactWidget),
+                                    fallbackBrandName: page?.name,
+                                    themePrimary: spec.themeTokens?.primary,
+                                  })}
+                                  pageName={page?.name}
+                                  scopeNote="Áp dụng chung cho tất cả Form trên trang"
+                                  hideMiniPreview={editingSurface === 'thank-you'}
+                                  onOpenCanvasEditor={
+                                    editingSurface === 'main'
+                                      ? () => changeEditingSurface('thank-you')
+                                      : undefined
+                                  }
+                                  onChange={updatePageThankYou}
+                                />
+                              ) : null}
 
                               {pageSettingsSubTab === 'contact' ? (
                                 <LandingPageContactInspector
@@ -11716,11 +12111,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                               <LandingPageThankYouInspector
                                                 blockId={selected.id}
                                                 spec={spec}
-                                                value={
-                                                  (
-                                                    selected as import('@marketingspa/shared').LandingPageLeadFormBlock
-                                                  ).afterSubmit
-                                                }
+                                                value={effectivePageAfterSubmit}
                                                 contactConfig={buildLandingPageContactPublicConfig({
                                                   config: sanitizeLandingPageContactConfig(
                                                     spec.contactWidget,
@@ -11729,11 +12120,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                                   themePrimary: spec.themeTokens?.primary,
                                                 })}
                                                 pageName={page?.name}
-                                                onChange={(afterSubmit) =>
-                                                  updateBlock(selected.id, {
-                                                    afterSubmit,
-                                                  } as Partial<LandingPageBlock>)
+                                                scopeNote="Áp dụng chung cho tất cả Form trên trang"
+                                                onOpenCanvasEditor={() =>
+                                                  changeEditingSurface('thank-you')
                                                 }
+                                                onChange={updatePageThankYou}
                                               />
                                             </InspectorAccordion>
                                           </div>
@@ -11904,11 +12295,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                                 <LandingPageThankYouInspector
                                                   blockId={selected.id}
                                                   spec={spec}
-                                                  value={
-                                                    (
-                                                      selected as import('@marketingspa/shared').LandingPageCountdownBlock
-                                                    ).afterSubmit
-                                                  }
+                                                  value={effectivePageAfterSubmit}
                                                   contactConfig={buildLandingPageContactPublicConfig(
                                                     {
                                                       config: sanitizeLandingPageContactConfig(
@@ -11919,11 +12306,11 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                                     },
                                                   )}
                                                   pageName={page?.name}
-                                                  onChange={(afterSubmit) =>
-                                                    updateBlock(selected.id, {
-                                                      afterSubmit,
-                                                    } as Partial<LandingPageBlock>)
+                                                  scopeNote="Áp dụng chung cho tất cả Form trên trang"
+                                                  onOpenCanvasEditor={() =>
+                                                    changeEditingSurface('thank-you')
                                                   }
+                                                  onChange={updatePageThankYou}
                                                 />
                                               </>
                                             ) : null}
