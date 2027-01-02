@@ -16,8 +16,6 @@ async function resolveCacheScope(slug: string): Promise<LandingPageCacheScope | 
   }
 }
 
-export const fetchPublicLandingPage = fetchPublic;
-
 export async function fetchPublic(slug: string): Promise<PublicLandingPayload | null> {
   try {
     const isDomainKey = slug.startsWith('lp-domain-') || slug.startsWith('lp-platform-');
