@@ -308,6 +308,43 @@ export function resolveLandingPageContactChannelHref(
   return null;
 }
 
+/**
+ * Validate and normalize a Thank-You CTA link (HTTP(S), Zalo link/phone, m.me, or tel:).
+ * Blocks dangerous schemes (javascript:, data:, vbscript:), userinfo credentials, and local/private IPs.
+ */
+export function normalizeThankYouCtaHref(rawValue: unknown): string | null {
+  if (typeof rawValue !== 'string') return null;
+  const clean = rawValue.trim();
+  if (!clean || clean.length > 500) return null;
+  for (let i = 0; i < clean.length; i += 1) {
+    const code = clean.charCodeAt(i);
+    if (code < 32 || code === 127) return null;
+  }
+  if (/^(javascript|vbscript|data|file|about|blob):/i.test(clean)) return null;
+
+  if (/^https?:\/\//i.test(clean)) {
+    return safeHttpUrl(clean);
+  }
+  if (/^zalo\.me\//i.test(clean) || /^zaloapp\.com\//i.test(clean)) {
+    return normalizeZaloContactLink(clean);
+  }
+  if (/^(m\.me|www\.facebook\.com|facebook\.com|fb\.com)\//i.test(clean)) {
+    return safeHttpUrl(`https://${clean}`);
+  }
+  if (/^tel:/i.test(clean)) {
+    const stripped = clean.replace(/^tel:/i, '').trim();
+    const digits = stripped.replace(/[^\d+]/g, '');
+    const digitCount = digits.replace(/\+/g, '').length;
+    if (digitCount < 6 || digitCount > 20) return null;
+    return `tel:${digits}`.slice(0, 48);
+  }
+  const phoneDigits = clean.replace(/[\s().-]/g, '');
+  if (/^(\+84|0)\d{7,14}$/.test(phoneDigits)) {
+    return normalizeZaloContactLink(clean);
+  }
+  return null;
+}
+
 export function defaultLandingPageContactChannels(): LandingPageContactChannel[] {
   return [
     {

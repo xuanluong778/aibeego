@@ -584,6 +584,12 @@ export class SubmitLandingPageLeadDto {
   @IsString()
   @MaxLength(40)
   device?: string;
+
+  /** Client-generated per-attempt key so retries/double-clicks stay idempotent. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  idempotencyKey?: string;
 }
 
 export class TrackLandingPageEventDto {

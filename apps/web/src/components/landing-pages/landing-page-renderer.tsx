@@ -989,7 +989,10 @@ function LeadFormCard({
                 : onSubmit?.(fields, block.id),
           )
           .then(() => {
-            if (standard || isPreviewSimulation) setSuccess(true);
+            if (standard || isPreviewSimulation || mode === 'public') {
+              setSuccess(true);
+              if (mode === 'public' && !standard) form.reset();
+            }
           })
           .catch((err: unknown) => {
             setFormError(err instanceof Error ? err.message : 'Không gửi được. Thử lại.');
@@ -1012,6 +1015,17 @@ function LeadFormCard({
           <button type="button" className="btn btn-outline" onClick={() => setSuccess(false)}>
             Gửi yêu cầu khác
           </button>
+        </div>
+      ) : null}
+      {!standard && mode === 'public' && success ? (
+        <div
+          className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-950"
+          role="status"
+          data-lp-public-form-success="1"
+        >
+          <p className="font-semibold">
+            {block.successMessage || 'Cảm ơn bạn! Chúng tôi sẽ liên hệ sớm.'}
+          </p>
         </div>
       ) : null}
       {!standard && mode === 'preview' && success ? (
@@ -1612,6 +1626,7 @@ function HeroBlock({
                 onFormStart={onFormStart}
                 compact
                 canvas={canvas}
+                mode={mode}
               />
             </ElementChrome>
           </div>
@@ -2864,12 +2879,12 @@ function BlockView({
               className={
                 centered
                   ? 'mx-auto flex max-w-6xl flex-col items-center gap-3 text-center'
-                  : 'mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3'
+                  : 'mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-2 sm:flex-wrap sm:gap-3'
               }
               data-lp-header-inner="1"
               data-lp-container-inner="1"
             >
-              <div className="flex min-w-0 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-initial sm:gap-3">
                 {block.imageUrl ? (
                   <ElementChrome
                     blockId={block.id}
@@ -2898,7 +2913,9 @@ function BlockView({
                   handlers={canvas}
                   blockStyle={(block.style || {}) as Record<string, unknown>}
                   className={
-                    minimal ? 'text-xs font-bold tracking-wide uppercase' : 'text-sm font-extrabold'
+                    minimal
+                      ? 'truncate text-xs font-bold tracking-wide uppercase'
+                      : 'truncate text-sm font-extrabold'
                   }
                   style={{ color: 'var(--lp-secondary)' }}
                 />
@@ -2931,7 +2948,7 @@ function BlockView({
                 ) : (
                   <a
                     href={block.ctaUrl || '#lead-form'}
-                    className="inline-flex min-h-[40px] items-center px-4 py-2 text-xs font-bold text-white"
+                    className="inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap px-2.5 py-1.5 text-[11px] font-bold text-white sm:min-h-[40px] sm:px-4 sm:py-2 sm:text-xs"
                     style={{
                       background: primary,
                       color: 'var(--lp-on-primary, #fff)',
@@ -4546,6 +4563,7 @@ function BlockView({
               canvas={canvas}
               omitHead={formVariant === 'split'}
               fillResizedContainer
+              mode={mode}
             />
           </div>
         );

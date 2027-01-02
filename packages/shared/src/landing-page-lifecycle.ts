@@ -1,5 +1,6 @@
 import { sanitizeLandingPageChatbotConfig } from './landing-page-chatbot';
 import { sanitizeLandingPageContactConfig } from './landing-page-contact';
+import { sanitizeLeadFormAfterSubmit } from './landing-page-thank-you';
 import { remapLpNativeSlots } from './landing-page-template-rows';
 import { isTemplateScheduleIso } from './landing-page-template-controls';
 import { sanitizeLandingPageMotionStyle, remapLandingPageMotion } from './landing-page-motion';
@@ -1407,6 +1408,9 @@ function sanitizeBlock(
       showSignup: launch ? b.showSignup !== false : b.showSignup === true,
       formHeadline: clampText(b.formHeadline ?? '', 120, mode) || undefined,
       submitLabel: clampText(b.submitLabel ?? '', 80, mode) || undefined,
+      ...(sanitizeLeadFormAfterSubmit(b.afterSubmit, mode)
+        ? { afterSubmit: sanitizeLeadFormAfterSubmit(b.afterSubmit, mode) }
+        : {}),
     };
   }
 
@@ -1556,6 +1560,8 @@ function sanitizeBlock(
           }
         : undefined;
 
+    const afterSubmit = sanitizeLeadFormAfterSubmit(b.afterSubmit, mode);
+
     return {
       ...base,
       type,
@@ -1566,6 +1572,7 @@ function sanitizeBlock(
       footerText: clampText(b.footerText ?? '', 200, mode) || undefined,
       ...(formTheme && Object.values(formTheme).some(Boolean) ? { formTheme } : {}),
       ...(crm && Object.keys(crm).length ? { crm } : {}),
+      ...(afterSubmit ? { afterSubmit } : {}),
       fields: fieldsIn.slice(0, 20).map((f) => {
         const row = (f && typeof f === 'object' ? f : {}) as Record<string, unknown>;
         const fieldType =

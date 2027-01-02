@@ -6,8 +6,14 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import type { LandingPageSpec } from '@marketingspa/shared';
+import {
+  resolveEffectiveAfterSubmitMode,
+  resolveEffectiveThankYouConfig,
+  type LandingPageSpec,
+} from '@marketingspa/shared';
+import { LandingPageThankYouView } from './landing-page-thank-you-view';
 import { isAgencyPortfolioStandard } from './agency-portfolio-client';
 import { getApiBaseUrl } from '@/lib/api-client';
 import { interpretPublicLeadResponse } from '@/components/landing-pages/landing-page-public-lead';
@@ -24,6 +30,7 @@ import {
   getOrCreateVisitorId,
   injectTrackingPixels,
   readUtmFromLocation,
+  trackPublicLeadConversion,
 } from '@/components/landing-pages/lp-tracking';
 import type {
   LandingPageChatbotPublicConfig,
@@ -86,10 +93,17 @@ export function PublicLandingPageClient({
   previewToken?: string;
 }) {
   const api = useMemo(() => (typeof window === 'undefined' ? getApiBaseUrl() : '/api/v1'), []);
+  const router = useRouter();
   const [data] = useState(initial);
   const [success, setSuccess] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [thankYouViewState, setThankYouViewState] = useState<{
+    submissionId: string;
+    blockId?: string;
+    previewOnly?: boolean;
+  } | null>(null);
   const leadInflight = useRef<Promise<void> | null>(null);
+  const submitAttemptRef = useRef<{ signature: string; key: string } | null>(null);
   const [viewport, setViewport] = useState<PublicViewport>('desktop');
   const [chatPopupOpen, setChatPopupOpen] = useState(false);
   const trackedView = useRef(false);
@@ -99,6 +113,59 @@ export function PublicLandingPageClient({
   const organizationQuery = data.cacheScope
     ? `?organizationId=${encodeURIComponent(data.cacheScope.organizationId)}`
     : '';
+
+  const contactCfg = data.contactConfig;
+  const contactVisible = Boolean(
+    contactCfg?.enabled &&
+    contactCfg.channels.length > 0 &&
+    ((viewport === 'mobile' && contactCfg.showOnMobile) ||
+      (viewport !== 'mobile' && contactCfg.showOnDesktop)),
+  );
+  const isMobileStickyContactBar = Boolean(contactVisible && viewport === 'mobile');
+  const chatbotActive = Boolean(data.chatbotConfig && data.id);
+
+  function saveSubmissionReceipt(submissionId: string, blockId?: string) {
+    if (typeof window === 'undefined') return;
+    try {
+      window.sessionStorage.setItem(
+        `lp_receipt:${data.slug}:${submissionId}`,
+        JSON.stringify({ blockId, submissionId, createdAt: Date.now() }),
+      );
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function handleAfterSubmitSuccess(
+    blockId: string | undefined,
+    submissionId: string,
+    fallbackMessage: string,
+    previewOnly = false,
+  ) {
+    const mode = resolveEffectiveAfterSubmitMode(data.spec, blockId);
+    if (mode === 'inline') {
+      setSuccess(
+        previewOnly
+          ? fallbackMessage
+          : isAgencyPortfolioStandard(data.spec)
+            ? null
+            : fallbackMessage,
+      );
+      return;
+    }
+    if (previewOnly || mode === 'inline_thank_you') {
+      setThankYouViewState({ submissionId, blockId, previewOnly });
+      return;
+    }
+    saveSubmissionReceipt(submissionId, blockId);
+    const currentPath =
+      typeof window !== 'undefined' ? window.location.pathname : `/p/${data.slug}`;
+    const onSubdomainRoot = !currentPath.startsWith('/p/');
+    const targetHref = onSubdomainRoot
+      ? `/cam-on?r=${encodeURIComponent(submissionId)}`
+      : `/p/${encodeURIComponent(data.slug)}/cam-on?r=${encodeURIComponent(submissionId)}`;
+    router.push(targetHref);
+  }
 
   useEffect(() => {
     const sync = () => setViewport(readPublicViewport());
@@ -153,10 +220,40 @@ export function PublicLandingPageClient({
     ).catch(() => undefined);
   }
 
+  if (thankYouViewState) {
+    const thankYouModel = resolveEffectiveThankYouConfig({
+      spec: data.spec,
+      blockId: thankYouViewState.blockId,
+      contactConfig: data.contactConfig,
+      pageName: data.name,
+    });
+    return (
+      <main data-lp-thank-you-page="1" data-lp-inline-thank-you="1">
+        <LandingPageThankYouView
+          model={thankYouModel}
+          isPreview={Boolean(thankYouViewState.previewOnly)}
+          onBack={() => setThankYouViewState(null)}
+          onCtaClick={(href) => {
+            if (thankYouViewState.previewOnly) return;
+            void track('CTA_CLICK', {
+              channel: 'thank_you_cta',
+              href: href.slice(0, 500),
+              blockId: thankYouViewState.blockId,
+              submissionId: thankYouViewState.submissionId,
+            });
+          }}
+        />
+      </main>
+    );
+  }
+
   return (
     <main
       data-lp-public-root="1"
       data-lp-preview={isPreview ? '1' : undefined}
+      className={
+        isMobileStickyContactBar ? 'pb-24 md:pb-0' : chatbotActive ? 'pb-20 md:pb-0' : undefined
+      }
       onClick={(e) => {
         const t = e.target as HTMLElement | null;
         const a = t?.closest?.('a') as HTMLAnchorElement | null;
@@ -194,15 +291,27 @@ export function PublicLandingPageClient({
         viewport={viewport}
         onLeadSubmit={
           isPreview
-            ? async () => {
-                setSuccess(
+            ? async (_fields, blockId) => {
+                handleAfterSubmitSuccess(
+                  blockId,
+                  'preview_sim',
                   'Đang xem thử — Preview: form không gửi lead thật (0 lead, 0 lịch hẹn được tạo).',
+                  true,
                 );
               }
             : async (fields, blockId) => {
                 if (leadInflight.current) return leadInflight.current;
                 setFormError(null);
                 setSuccess(null);
+                const attemptSignature = `${blockId || 'form'}::${JSON.stringify(fields)}`;
+                if (submitAttemptRef.current?.signature !== attemptSignature) {
+                  const key =
+                    typeof crypto !== 'undefined' && crypto.randomUUID
+                      ? crypto.randomUUID()
+                      : `lp_k_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+                  submitAttemptRef.current = { signature: attemptSignature, key };
+                }
+                const idempotencyKey = submitAttemptRef.current.key;
                 const task = (async () => {
                   try {
                     const res = await fetch(
@@ -213,6 +322,7 @@ export function PublicLandingPageClient({
                         body: JSON.stringify({
                           fields,
                           blockId,
+                          idempotencyKey,
                           formVersion: blockId ? data.formVersions?.[blockId] : undefined,
                           website: '',
                           attribution: utm,
@@ -224,9 +334,21 @@ export function PublicLandingPageClient({
                         }),
                       },
                     );
-                    let body: { ok?: boolean; message?: string } | null = null;
+                    let body: {
+                      ok?: boolean;
+                      message?: string;
+                      skipped?: boolean;
+                      submissionId?: string | null;
+                      duplicateSubmission?: boolean;
+                    } | null = null;
                     try {
-                      body = (await res.json()) as { ok?: boolean; message?: string };
+                      body = (await res.json()) as {
+                        ok?: boolean;
+                        message?: string;
+                        skipped?: boolean;
+                        submissionId?: string | null;
+                        duplicateSubmission?: boolean;
+                      };
                     } catch {
                       body = null;
                     }
@@ -234,6 +356,9 @@ export function PublicLandingPageClient({
                       isAgencyPortfolioStandard(data.spec) && body?.ok !== true
                         ? {
                             ok: false,
+                            skipped: false,
+                            submissionId: null,
+                            duplicateSubmission: false,
                             message:
                               body?.message ||
                               'Chưa nhận được xác nhận gửi thành công. Vui lòng thử lại.',
@@ -244,9 +369,18 @@ export function PublicLandingPageClient({
                       setFormError(result.message);
                       throw new Error(result.message);
                     }
-                    await track('FORM_SUBMIT', { blockId });
+                    submitAttemptRef.current = null;
                     setFormError(null);
-                    setSuccess(isAgencyPortfolioStandard(data.spec) ? null : result.message);
+                    if (!result.skipped) {
+                      const submissionId = result.submissionId || idempotencyKey;
+                      trackPublicLeadConversion(data.trackingConfig, {
+                        submissionId,
+                        contentName: data.name || data.seo?.title,
+                      });
+                      handleAfterSubmitSuccess(blockId, submissionId, result.message, false);
+                    } else {
+                      setSuccess(isAgencyPortfolioStandard(data.spec) ? null : result.message);
+                    }
                   } finally {
                     leadInflight.current = null;
                   }
@@ -260,15 +394,6 @@ export function PublicLandingPageClient({
         }}
       />
       {(() => {
-        const contactCfg = data.contactConfig;
-        const contactVisible = Boolean(
-          contactCfg?.enabled &&
-          contactCfg.channels.length > 0 &&
-          ((viewport === 'mobile' && contactCfg.showOnMobile) ||
-            (viewport !== 'mobile' && contactCfg.showOnDesktop)),
-        );
-        const isMobileStickyContactBar = Boolean(contactVisible && viewport === 'mobile');
-        const chatbotActive = Boolean(data.chatbotConfig && data.id);
         const form = data.spec.blocks.find(
           (b) => b.type === 'LeadForm' && b.enabled !== false && !b.hidden,
         );
@@ -322,7 +447,7 @@ export function PublicLandingPageClient({
                 staticConfig={data.chatbotConfig}
                 previewMode={isPreview}
                 previewToken={previewToken}
-                bottomOffsetPx={isMobileStickyContactBar ? 78 : 16}
+                bottomOffsetPx={isMobileStickyContactBar ? 84 : 16}
                 onOpenChange={setChatPopupOpen}
                 attachedContact={
                   dockStackedWithChatbot

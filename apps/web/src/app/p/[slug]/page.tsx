@@ -1,61 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
-import {
-  PublicLandingPageClient,
-  type PublicLandingPayload,
-} from '@/components/landing-pages/public-landing-page-client';
+import { PublicLandingPageClient } from '@/components/landing-pages/public-landing-page-client';
 import { JsonLdScript } from '@/components/landing-pages/json-ld-script';
-import { landingPagePublicApiBase } from '@/lib/landing-page-public-api';
-import { landingPagePublicCacheTags, type LandingPageCacheScope } from '@marketingspa/shared';
+import { fetchPublicLandingPage } from '@/lib/landing-page-public-fetch';
 
 export const revalidate = 60;
-
-async function resolveCacheScope(slug: string): Promise<LandingPageCacheScope | null> {
-  if (slug.startsWith('lp-domain-') || slug.startsWith('lp-platform-')) return null;
-  try {
-    const res = await fetch(
-      `${landingPagePublicApiBase()}/api/v1/landing-pages/public/${encodeURIComponent(slug)}/cache-scope`,
-      { cache: 'no-store' },
-    );
-    if (!res.ok) return null;
-    return (await res.json()) as LandingPageCacheScope;
-  } catch {
-    return null;
-  }
-}
-
-async function fetchPublic(slug: string): Promise<PublicLandingPayload | null> {
-  try {
-    const isDomainKey = slug.startsWith('lp-domain-') || slug.startsWith('lp-platform-');
-    const scope = isDomainKey ? null : await resolveCacheScope(slug);
-    if (!isDomainKey && !scope) return null;
-    const isrTags = scope
-      ? landingPagePublicCacheTags(scope)
-      : isDomainKey
-        ? undefined
-        : [`lp-public-${slug}`];
-    const res = await fetch(
-      `${landingPagePublicApiBase()}/api/v1/landing-pages/public/${encodeURIComponent(slug)}${scope ? `?organizationId=${encodeURIComponent(scope.organizationId)}` : ''}`,
-      // With multiple replicas, local ISR/tag invalidation does not reach other pods.
-      // Fetch fresh data until a shared cache/tag backend is configured for this deployment.
-      isDomainKey || !isrTags || process.env.AIBEEGO_MULTI_REPLICA === '1'
-        ? { cache: 'no-store' }
-        : { next: { revalidate: 60, tags: isrTags } },
-    );
-    if (!res.ok) return null;
-    const page = (await res.json()) as PublicLandingPayload;
-    if (
-      scope &&
-      (page.cacheScope?.organizationId !== scope.organizationId ||
-        page.cacheScope?.pageId !== scope.pageId)
-    )
-      return null;
-    return page;
-  } catch {
-    return null;
-  }
-}
 
 export async function generateMetadata({
   params,
@@ -63,7 +13,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const data = await fetchPublic(slug);
+  const data = await fetchPublicLandingPage(slug);
   if (!data) {
     return { title: 'Landing page', robots: { index: false, follow: false } };
   }
@@ -111,7 +61,7 @@ export async function generateMetadata({
  */
 export default async function PublicLandingPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const data = await fetchPublic(slug);
+  const data = await fetchPublicLandingPage(slug);
   if (!data) notFound();
 
   const jsonLd = {

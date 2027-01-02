@@ -350,6 +350,32 @@ export type LandingPageLeadFormCrmConfig = {
   webhookSecret?: string;
 };
 
+export type LandingPageAfterSubmitMode = 'inline' | 'inline_thank_you' | 'thank_you_page';
+
+export type LandingPageThankYouTheme = 'emerald' | 'crimson' | 'zalo' | 'gold';
+
+export type LandingPageThankYouConfig = {
+  brand?: string;
+  heading?: string;
+  kicker?: string;
+  subject?: string;
+  showMeta?: boolean;
+  time?: string;
+  place?: string;
+  stepTitle?: string;
+  stepDesc?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  hint?: string;
+  showAux?: boolean;
+  theme?: LandingPageThankYouTheme;
+};
+
+export type LandingPageLeadFormAfterSubmitConfig = {
+  mode?: LandingPageAfterSubmitMode;
+  thankYou?: LandingPageThankYouConfig;
+};
+
 export type LandingPageLeadFormBlock = LandingPageBlockBase & {
   type: 'LeadForm';
   headline?: string;
@@ -362,6 +388,8 @@ export type LandingPageLeadFormBlock = LandingPageBlockBase & {
   fields: LandingPageLeadFormField[];
   /** Per-form CRM pipeline / owner / tags (additive). */
   crm?: LandingPageLeadFormCrmConfig;
+  /** Post-submit destination & Thank-You customization (defaults to Thank-You view on all LPs). */
+  afterSubmit?: LandingPageLeadFormAfterSubmitConfig;
 };
 
 export type LandingPageCountdownBlock = LandingPageBlockBase & {
@@ -393,6 +421,7 @@ export type LandingPageCountdownBlock = LandingPageBlockBase & {
   showSignup?: boolean;
   formHeadline?: string;
   submitLabel?: string;
+  afterSubmit?: LandingPageLeadFormAfterSubmitConfig;
 };
 
 export type LandingPageBlock =

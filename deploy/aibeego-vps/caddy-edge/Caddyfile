@@ -75,6 +75,17 @@ https:// {
 		}
 	}
 
+	handle /cam-on {
+		import lp_auth
+		header X-LP-Page-Id "{http.request.header.X-Lp-Page-Id}"
+		header X-Robots-Tag "noindex, nofollow"
+		header Cache-Control "private, no-store"
+		rewrite * /p/{http.request.header.X-Lp-Public-Key}/cam-on
+		reverse_proxy {$WEB_UPSTREAM:127.0.0.1:3000} {
+			header_up X-Forwarded-Host {host}
+		}
+	}
+
 	handle {
 		respond 404
 	}

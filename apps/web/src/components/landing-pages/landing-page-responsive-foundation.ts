@@ -528,6 +528,20 @@ export const LP_RESPONSIVE_FOUNDATION_CSS = `
     display: none !important;
   }
 }
+@media (max-width: 639px) {
+  [data-lp-canvas-root] header[data-lp-header-variant]:not([data-lp-header-variant="centered"]) {
+    padding: 10px 14px !important;
+  }
+  [data-lp-canvas-root]
+    header[data-lp-header-variant]:not([data-lp-header-variant="centered"])
+    [data-lp-inline-field="headline"] {
+    white-space: nowrap !important;
+    text-wrap: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100%;
+  }
+}
 `.trim();
 
 /** Load Google Font families referenced in theme tokens (catalog preview). */

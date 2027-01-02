@@ -8,17 +8,20 @@ export type LpUtm = {
   utmCampaign?: string;
   utmContent?: string;
   utmTerm?: string;
+  fbclid?: string;
 };
 
 export function readUtmFromLocation(): LpUtm {
   if (typeof window === 'undefined') return {};
   const p = new URLSearchParams(window.location.search);
+  const rawFbclid = p.get('fbclid')?.trim();
   return {
     utmSource: p.get('utm_source') || undefined,
     utmMedium: p.get('utm_medium') || undefined,
     utmCampaign: p.get('utm_campaign') || undefined,
     utmContent: p.get('utm_content') || undefined,
     utmTerm: p.get('utm_term') || undefined,
+    fbclid: rawFbclid ? rawFbclid.slice(0, 255) : undefined,
   };
 }
 
@@ -113,8 +116,76 @@ export function injectTrackingPixels(config: Record<string, unknown> | null | un
     inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('config',${JSON.stringify(gads)});`;
     document.head.appendChild(inline);
   }
+}
 
-  // Architecture-ready flags (no network call here for CAPI / TikTok)
-  void config.metaCapiReady;
-  void config.tiktokPixelReady;
+type TrackingWindow = Window & {
+  fbq?: (...args: unknown[]) => void;
+  gtag?: (...args: unknown[]) => void;
+};
+
+const CONV_FIRED_PREFIX = 'lp_conv_fired:';
+
+export function hasFiredLeadConversion(submissionId?: string | null): boolean {
+  if (typeof window === 'undefined' || !submissionId) return false;
+  try {
+    return window.sessionStorage.getItem(`${CONV_FIRED_PREFIX}${submissionId}`) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Fire browser-side Lead conversion once per submissionId (no PII).
+ * Returns true if at least one browser pixel/gtag event was dispatched.
+ */
+export function trackPublicLeadConversion(
+  config: Record<string, unknown> | null | undefined,
+  params: { submissionId?: string | null; contentName?: string | null },
+): boolean {
+  if (typeof window === 'undefined' || !config) return false;
+  const submissionId = params.submissionId?.trim();
+  if (!submissionId) return false;
+  if (hasFiredLeadConversion(submissionId)) return false;
+
+  const meta = cleanTrackingId(config.metaPixelId, 40, SAFE_TRACKING_ID_RE);
+  const ga4 = cleanTrackingId(config.ga4MeasurementId, 32, SAFE_TRACKING_ID_RE);
+  const gads = cleanTrackingId(config.googleAdsId, 40, SAFE_GADS_ID_RE);
+  if (!meta && !ga4 && !gads) return false;
+
+  const w = window as TrackingWindow;
+  const contentName =
+    typeof params.contentName === 'string' && params.contentName.trim()
+      ? params.contentName.trim().slice(0, 120)
+      : undefined;
+
+  let fired = false;
+  if (meta && typeof w.fbq === 'function') {
+    w.fbq('track', 'Lead', contentName ? { content_name: contentName } : {}, {
+      eventID: submissionId,
+    });
+    fired = true;
+  }
+
+  if ((ga4 || gads) && typeof w.gtag === 'function') {
+    w.gtag('event', 'generate_lead', {
+      event_id: submissionId,
+      ...(contentName ? { form_name: contentName } : {}),
+    });
+    if (gads && gads.includes('/')) {
+      w.gtag('event', 'conversion', {
+        send_to: gads,
+        transaction_id: submissionId,
+      });
+    }
+    fired = true;
+  }
+
+  if (fired) {
+    try {
+      window.sessionStorage.setItem(`${CONV_FIRED_PREFIX}${submissionId}`, '1');
+    } catch {
+      /* ignore */
+    }
+  }
+  return fired;
 }

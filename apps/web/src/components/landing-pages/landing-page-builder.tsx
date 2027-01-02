@@ -97,6 +97,8 @@ import {
   ELEMENT_FREE_MAX_X_PX,
   ELEMENT_FREE_MAX_Y_PX,
   sanitizeLandingPageChatbotConfig,
+  sanitizeLandingPageContactConfig,
+  buildLandingPageContactPublicConfig,
   sanitizeLandingPageDraftSpec,
   sanitizeLandingPagePersistSpec,
   countdownPresetById,
@@ -133,6 +135,7 @@ import {
 } from './landing-page-canvas-zoom';
 import { LandingPageInlineAiField } from './landing-page-inline-ai-field';
 import { LeadFormCrmInspector } from './lead-form-crm-inspector';
+import { LandingPageThankYouInspector } from './landing-page-thank-you-inspector';
 import {
   inspectorTextFieldKey,
   CustomCssPanel,
@@ -10909,11 +10912,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                       void apiClient(`/landing-pages/${pageId}`, {
                                         method: 'PATCH',
                                         body: JSON.stringify({
-                                          trackingConfig: {
-                                            ...(page.trackingConfig || {}),
-                                            metaCapiReady: true,
-                                            tiktokPixelReady: true,
-                                          },
+                                          trackingConfig: page.trackingConfig || {},
                                         }),
                                       })
                                         .then(() => setTrackingSavedMsg('✓ Đã lưu GA4'))
@@ -10961,11 +10960,7 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                       void apiClient(`/landing-pages/${pageId}`, {
                                         method: 'PATCH',
                                         body: JSON.stringify({
-                                          trackingConfig: {
-                                            ...(page.trackingConfig || {}),
-                                            metaCapiReady: true,
-                                            tiktokPixelReady: true,
-                                          },
+                                          trackingConfig: page.trackingConfig || {},
                                         }),
                                       })
                                         .then(() => setTrackingSavedMsg('✓ Đã lưu Pixel'))
@@ -10973,7 +10968,8 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                     }}
                                   />
                                   <p className="text-[11px] text-white/60">
-                                    Meta CAPI / TikTok Pixel: sẵn sàng đo sự kiện chuyển đổi.
+                                    Đo qua Pixel trình duyệt (Meta / GA4 / Google Ads). CAPI server
+                                    chưa cấu hình.
                                   </p>
                                 </div>
                               ) : null}
@@ -11701,6 +11697,34 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                                 />
                                               </div>
                                             </InspectorAccordion>
+                                            <InspectorAccordion
+                                              title="Trang Cảm ơn (Sau khi gửi Form)"
+                                              data-lp="form-after-submit"
+                                              defaultOpen={true}
+                                            >
+                                              <LandingPageThankYouInspector
+                                                blockId={selected.id}
+                                                spec={spec}
+                                                value={
+                                                  (
+                                                    selected as import('@marketingspa/shared').LandingPageLeadFormBlock
+                                                  ).afterSubmit
+                                                }
+                                                contactConfig={buildLandingPageContactPublicConfig({
+                                                  config: sanitizeLandingPageContactConfig(
+                                                    spec.contactWidget,
+                                                  ),
+                                                  fallbackBrandName: page?.name,
+                                                  themePrimary: spec.themeTokens?.primary,
+                                                })}
+                                                pageName={page?.name}
+                                                onChange={(afterSubmit) =>
+                                                  updateBlock(selected.id, {
+                                                    afterSubmit,
+                                                  } as Partial<LandingPageBlock>)
+                                                }
+                                              />
+                                            </InspectorAccordion>
                                           </div>
                                         ) : null}
 
@@ -11863,6 +11887,30 @@ export function LandingPageBuilder({ pageId }: { pageId: string }) {
                                                   onChange={(e) =>
                                                     updateBlock(selected.id, {
                                                       submitLabel: e.target.value,
+                                                    } as Partial<LandingPageBlock>)
+                                                  }
+                                                />
+                                                <LandingPageThankYouInspector
+                                                  blockId={selected.id}
+                                                  spec={spec}
+                                                  value={
+                                                    (
+                                                      selected as import('@marketingspa/shared').LandingPageCountdownBlock
+                                                    ).afterSubmit
+                                                  }
+                                                  contactConfig={buildLandingPageContactPublicConfig(
+                                                    {
+                                                      config: sanitizeLandingPageContactConfig(
+                                                        spec.contactWidget,
+                                                      ),
+                                                      fallbackBrandName: page?.name,
+                                                      themePrimary: spec.themeTokens?.primary,
+                                                    },
+                                                  )}
+                                                  pageName={page?.name}
+                                                  onChange={(afterSubmit) =>
+                                                    updateBlock(selected.id, {
+                                                      afterSubmit,
                                                     } as Partial<LandingPageBlock>)
                                                   }
                                                 />

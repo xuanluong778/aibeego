@@ -91,7 +91,7 @@ import {
   type LandingPageSpec,
   type LandingPageTheme as SharedTheme,
 } from '@marketingspa/shared';
-import { randomBytes, randomUUID } from 'crypto';
+import { createHash, randomBytes, randomUUID } from 'crypto';
 import type Redis from 'ioredis';
 import { REDIS_CLIENT } from '../redis/redis.constants';
 import { PrismaService } from '../prisma/prisma.service';
@@ -188,6 +188,16 @@ export class LandingPagesService implements OnModuleInit {
     { expiresAt: number; source: TemplateUrlSource }
   >();
   private readonly doctorApplyIdem = new Map<string, IdemEntry<unknown>>();
+  private readonly leadSubmitIdem = new Map<
+    string,
+    IdemEntry<{
+      ok: true;
+      leadId: string;
+      updated: boolean;
+      landingPageId: string;
+      submissionId: string;
+    }>
+  >();
   /** Org-scoped crawl cache: key = orgId:urlHash → summary + expiry */
   private readonly urlCrawlCache = new Map<
     string,
@@ -3367,254 +3377,315 @@ export class LandingPagesService implements OnModuleInit {
     const crm = formTarget.crm;
     const blockId = formTarget.blockId;
 
-    await this.rateLimit.assertWithinLimit(
-      `lp:lead:global:${ip || 'na'}`,
-      40,
-      60 * 60_000,
-      'Quá nhiều yêu cầu từ IP này',
-    );
-    await this.rateLimit.assertWithinLimit(
-      `lp:lead:${page.id}:${ip || 'na'}`,
-      8,
-      10 * 60_000,
-      'Gửi form quá nhanh — thử lại sau',
-    );
-    await this.rateLimit.assertWithinLimit(
-      `lp:lead:ip:${ip || 'na'}`,
-      30,
-      60 * 60_000,
-      'Quá nhiều yêu cầu từ IP này',
-    );
+    const idemKey = this.normalizeIdemKey(dto.idempotencyKey);
+    const submissionId = idemKey
+      ? `sub_${createHash('sha256').update(`${page.id}:${idemKey}`).digest('hex').slice(0, 24)}`
+      : `sub_${randomUUID().replace(/-/g, '').slice(0, 24)}`;
+    const idemStorageKey = idemKey ? `lp:lead:idem:${page.id}:${submissionId}` : null;
 
-    const fields: Record<string, string> = {};
-    for (const [k, v] of Object.entries(dto.fields || {})) {
-      const key = String(k)
-        .replace(/[^\w.-]/g, '')
-        .slice(0, 64);
-      if (!key) continue;
-      fields[key] = String(v ?? '')
-        .replace(/<[^>]+>/g, '')
-        .slice(0, 2000);
+    if (idemStorageKey && this.redis?.status === 'ready') {
+      try {
+        const cachedRaw = await this.redis.get(idemStorageKey);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw) as {
+            ok: true;
+            leadId: string;
+            updated: boolean;
+            landingPageId: string;
+            submissionId: string;
+          };
+          if (cached?.ok && cached.leadId && cached.submissionId) {
+            return { ...cached, duplicateSubmission: true };
+          }
+        }
+      } catch {
+        /* ignore transient Redis read error and fall back cleanly */
+      }
     }
 
-    const email = fields.email || fields.Email || fields.mail || fields.email_address || undefined;
-    const phone =
-      fields.phone ||
-      fields.Phone ||
-      fields.tel ||
-      fields.mobile ||
-      fields.sdt ||
-      fields.dien_thoai ||
-      undefined;
-    const name = (fields.name || fields.fullName || fields.Name || 'Landing lead').slice(0, 200);
-    const company = fields.company || fields.Company || '';
-    const need = fields.need || fields.nhu_cau || fields.requirement || '';
-    const noteExtra = fields.note || fields.notes || fields.ghi_chu || '';
+    let executedFresh = false;
+    const receipt = await this.withIdempotency(this.leadSubmitIdem, idemStorageKey, async () => {
+      executedFresh = true;
 
-    if (!phone && !email) {
-      throw new BadRequestException('Cần ít nhất Số điện thoại hoặc Email');
-    }
+      await this.rateLimit.assertWithinLimit(
+        `lp:lead:global:${ip || 'na'}`,
+        40,
+        60 * 60_000,
+        'Quá nhiều yêu cầu từ IP này',
+      );
+      await this.rateLimit.assertWithinLimit(
+        `lp:lead:${page.id}:${ip || 'na'}`,
+        8,
+        10 * 60_000,
+        'Gửi form quá nhanh — thử lại sau',
+      );
+      await this.rateLimit.assertWithinLimit(
+        `lp:lead:ip:${ip || 'na'}`,
+        30,
+        60 * 60_000,
+        'Quá nhiều yêu cầu từ IP này',
+      );
 
-    const dedupeId = `${(phone || '').replace(/\D/g, '')}|${(email || '').toLowerCase()}`;
-    await this.rateLimit.assertWithinLimit(
-      `lp:lead:once:${page.id}:${dedupeId}`,
-      1,
-      12_000,
-      'Thông tin vừa được gửi. Vui lòng đợi một lát trước khi gửi lại.',
-    );
+      const fields: Record<string, string> = {};
+      for (const [k, v] of Object.entries(dto.fields || {})) {
+        const key = String(k)
+          .replace(/[^\w.-]/g, '')
+          .slice(0, 64);
+        if (!key) continue;
+        fields[key] = String(v ?? '')
+          .replace(/<[^>]+>/g, '')
+          .slice(0, 2000);
+      }
 
-    const source = await this.ensureLeadSource(page.organizationId);
+      const email =
+        fields.email || fields.Email || fields.mail || fields.email_address || undefined;
+      const phone =
+        fields.phone ||
+        fields.Phone ||
+        fields.tel ||
+        fields.mobile ||
+        fields.sdt ||
+        fields.dien_thoai ||
+        undefined;
+      const name = (fields.name || fields.fullName || fields.Name || 'Landing lead').slice(0, 200);
+      const company = fields.company || fields.Company || '';
+      const need = fields.need || fields.nhu_cau || fields.requirement || '';
+      const noteExtra = fields.note || fields.notes || fields.ghi_chu || '';
 
-    const attribution = {
-      ...(dto.attribution ?? {}),
-      utmSource:
-        (typeof dto.attribution?.utmSource === 'string' && dto.attribution.utmSource) ||
-        'landing_page',
-      utmMedium:
-        (typeof dto.attribution?.utmMedium === 'string' && dto.attribution.utmMedium) ||
-        'lead_form',
-      utmCampaign:
-        (typeof dto.attribution?.utmCampaign === 'string' && dto.attribution.utmCampaign) ||
-        page.slug,
-      utmContent:
-        typeof dto.attribution?.utmContent === 'string' ? dto.attribution.utmContent : undefined,
-      utmTerm: typeof dto.attribution?.utmTerm === 'string' ? dto.attribution.utmTerm : undefined,
-      landingPage: dto.landingPageUrl || `/p/${page.slug}`,
-      referrer: dto.referrer || (dto.attribution?.referrer as string | undefined),
-      rawPayload: {
-        device: dto.device ?? null,
-        blockId,
-        source: 'landing_page_form',
-        visitorId: dto.visitorId ?? null,
-        sessionId: dto.sessionId ?? null,
-      },
-    };
+      if (!phone && !email) {
+        throw new BadRequestException('Cần ít nhất Số điện thoại hoặc Email');
+      }
 
-    const noteParts = [
-      company ? `Công ty: ${company}` : '',
-      need ? `Nhu cầu: ${need}` : '',
-      noteExtra ? `Ghi chú: ${noteExtra}` : '',
-      `landingPageId=${page.id}`,
-      blockId ? `blockId=${blockId}` : '',
-      Object.keys(fields).length ? `fields=${JSON.stringify(fields).slice(0, 1500)}` : '',
-    ].filter(Boolean);
+      const dedupeId = `${(phone || '').replace(/\D/g, '')}|${(email || '').toLowerCase()}`;
+      await this.rateLimit.assertWithinLimit(
+        `lp:lead:once:${page.id}:${dedupeId}`,
+        1,
+        12_000,
+        'Thông tin vừa được gửi. Vui lòng đợi một lát trước khi gửi lại.',
+      );
 
-    const lead = await this.leads.create(page.organizationId, {
-      name,
-      phone,
-      email,
-      leadSourceId: source.id,
-      landingPageId: page.id,
-      landingPageBlockId: blockId ?? undefined,
-      pipelineId: crm?.pipelineId,
-      stageId: crm?.stageId,
-      assignedToId: crm?.assignedToId,
-      autoAssign: crm?.autoAssign,
-      tags: mergeLeadFormTags(page.slug, crm),
-      note: noteParts.join('\n').slice(0, 4000),
-      attribution,
-      captureMeta: {
-        landingPageId: page.id,
-        blockId,
-        visitorId: dto.visitorId,
-        sessionId: dto.sessionId,
-        device: dto.device,
-        referrer: dto.referrer ?? null,
-        source: 'landing_page_form',
-        fields,
-        submittedAt: new Date().toISOString(),
-      },
-    });
+      const source = await this.ensureLeadSource(page.organizationId);
+      const fbclid =
+        typeof dto.attribution?.fbclid === 'string'
+          ? dto.attribution.fbclid.trim().slice(0, 255) || undefined
+          : undefined;
 
-    const isUpdate = lead.updatedAt.getTime() - lead.createdAt.getTime() > 2_000;
-
-    await this.prisma.landingPageEvent.create({
-      data: {
-        organizationId: page.organizationId,
-        landingPageId: page.id,
-        leadId: lead.id,
-        eventType: LandingPageEventType.FORM_SUBMIT,
-        visitorId: dto.visitorId?.slice(0, 80) || null,
-        sessionId: dto.sessionId?.slice(0, 80) || null,
-        device: dto.device?.slice(0, 40) || null,
-        utmSource: (attribution.utmSource as string)?.slice(0, 120) || null,
-        utmMedium: (attribution.utmMedium as string)?.slice(0, 120) || null,
-        utmCampaign: (attribution.utmCampaign as string)?.slice(0, 160) || null,
+      const attribution = {
+        ...(dto.attribution ?? {}),
+        ...(fbclid ? { fbclid } : {}),
+        utmSource:
+          (typeof dto.attribution?.utmSource === 'string' && dto.attribution.utmSource) ||
+          'landing_page',
+        utmMedium:
+          (typeof dto.attribution?.utmMedium === 'string' && dto.attribution.utmMedium) ||
+          'lead_form',
+        utmCampaign:
+          (typeof dto.attribution?.utmCampaign === 'string' && dto.attribution.utmCampaign) ||
+          page.slug,
         utmContent:
-          typeof attribution.utmContent === 'string' ? attribution.utmContent.slice(0, 160) : null,
-        utmTerm: typeof attribution.utmTerm === 'string' ? attribution.utmTerm.slice(0, 160) : null,
-        referrer:
-          typeof attribution.referrer === 'string' ? attribution.referrer.slice(0, 2000) : null,
-        meta: { updated: isUpdate, blockId } as Prisma.InputJsonValue,
-      },
-    });
-    await this.prisma.landingPageEvent.create({
-      data: {
-        organizationId: page.organizationId,
-        landingPageId: page.id,
-        leadId: lead.id,
-        eventType: LandingPageEventType.LEAD,
-        visitorId: dto.visitorId?.slice(0, 80) || null,
-        device: dto.device?.slice(0, 40) || null,
-        utmSource: (attribution.utmSource as string)?.slice(0, 120) || null,
-        utmCampaign: (attribution.utmCampaign as string)?.slice(0, 160) || null,
-      },
-    });
+          typeof dto.attribution?.utmContent === 'string' ? dto.attribution.utmContent : undefined,
+        utmTerm: typeof dto.attribution?.utmTerm === 'string' ? dto.attribution.utmTerm : undefined,
+        landingPage: dto.landingPageUrl || `/p/${page.slug}`,
+        referrer: dto.referrer || (dto.attribution?.referrer as string | undefined),
+        rawPayload: {
+          device: dto.device ?? null,
+          blockId,
+          source: 'landing_page_form',
+          visitorId: dto.visitorId ?? null,
+          sessionId: dto.sessionId ?? null,
+          fbclid: fbclid ?? null,
+          submissionId,
+        },
+      };
 
-    // Ensure FK + block id even if older LeadsService path ignored fields
-    if (
-      !lead.landingPageId ||
-      lead.landingPageId !== page.id ||
-      (blockId && (lead as { landingPageBlockId?: string | null }).landingPageBlockId !== blockId)
-    ) {
-      await this.prisma.lead.update({
-        where: { id: lead.id },
-        data: {
+      const noteParts = [
+        company ? `Công ty: ${company}` : '',
+        need ? `Nhu cầu: ${need}` : '',
+        noteExtra ? `Ghi chú: ${noteExtra}` : '',
+        `landingPageId=${page.id}`,
+        blockId ? `blockId=${blockId}` : '',
+        Object.keys(fields).length ? `fields=${JSON.stringify(fields).slice(0, 1500)}` : '',
+      ].filter(Boolean);
+
+      const lead = await this.leads.create(page.organizationId, {
+        name,
+        phone,
+        email,
+        leadSourceId: source.id,
+        landingPageId: page.id,
+        landingPageBlockId: blockId ?? undefined,
+        pipelineId: crm?.pipelineId,
+        stageId: crm?.stageId,
+        assignedToId: crm?.assignedToId,
+        autoAssign: crm?.autoAssign,
+        tags: mergeLeadFormTags(page.slug, crm),
+        note: noteParts.join('\n').slice(0, 4000),
+        attribution,
+        captureMeta: {
           landingPageId: page.id,
-          ...(blockId ? { landingPageBlockId: blockId.slice(0, 64) } : {}),
+          blockId,
+          submissionId,
+          visitorId: dto.visitorId,
+          sessionId: dto.sessionId,
+          device: dto.device,
+          fbclid: fbclid ?? null,
+          referrer: dto.referrer ?? null,
+          source: 'landing_page_form',
+          fields,
+          submittedAt: new Date().toISOString(),
         },
       });
-    }
 
-    const automationContext: Record<string, string> = {
-      landingPageId: page.id,
-      landingPageSlug: page.slug,
-      blockId: blockId ?? '',
-      device: dto.device?.slice(0, 40) ?? '',
-      referrer: typeof attribution.referrer === 'string' ? attribution.referrer.slice(0, 500) : '',
-      utmSource: String(attribution.utmSource ?? ''),
-      utmMedium: String(attribution.utmMedium ?? ''),
-      utmCampaign: String(attribution.utmCampaign ?? ''),
-      source: 'landing_page_form',
-      updated: String(isUpdate),
-    };
+      const isUpdate = lead.updatedAt.getTime() - lead.createdAt.getTime() > 2_000;
 
-    void this.automation.dispatch(
-      page.organizationId,
-      AutomationTriggerType.LANDING_PAGE_FORM_SUBMITTED,
-      {
-        leadId: lead.id,
-        customerId: lead.customerId,
-        context: automationContext,
-        dedupeKey: `LP_FORM:${page.id}:${lead.id}:${Date.now().toString(36).slice(-4)}`,
-      },
-    );
+      await this.prisma.landingPageEvent.create({
+        data: {
+          organizationId: page.organizationId,
+          landingPageId: page.id,
+          leadId: lead.id,
+          eventType: LandingPageEventType.FORM_SUBMIT,
+          visitorId: dto.visitorId?.slice(0, 80) || null,
+          sessionId: dto.sessionId?.slice(0, 80) || null,
+          device: dto.device?.slice(0, 40) || null,
+          utmSource: (attribution.utmSource as string)?.slice(0, 120) || null,
+          utmMedium: (attribution.utmMedium as string)?.slice(0, 120) || null,
+          utmCampaign: (attribution.utmCampaign as string)?.slice(0, 160) || null,
+          utmContent:
+            typeof attribution.utmContent === 'string'
+              ? attribution.utmContent.slice(0, 160)
+              : null,
+          utmTerm:
+            typeof attribution.utmTerm === 'string' ? attribution.utmTerm.slice(0, 160) : null,
+          referrer:
+            typeof attribution.referrer === 'string' ? attribution.referrer.slice(0, 2000) : null,
+          meta: { updated: isUpdate, blockId, submissionId } as Prisma.InputJsonValue,
+        },
+      });
+      await this.prisma.landingPageEvent.create({
+        data: {
+          organizationId: page.organizationId,
+          landingPageId: page.id,
+          leadId: lead.id,
+          eventType: LandingPageEventType.LEAD,
+          visitorId: dto.visitorId?.slice(0, 80) || null,
+          device: dto.device?.slice(0, 40) || null,
+          utmSource: (attribution.utmSource as string)?.slice(0, 120) || null,
+          utmCampaign: (attribution.utmCampaign as string)?.slice(0, 160) || null,
+          meta: { updated: isUpdate, blockId, submissionId } as Prisma.InputJsonValue,
+        },
+      });
 
-    if (!isUpdate) {
+      // Ensure FK + block id even if older LeadsService path ignored fields
+      if (
+        !lead.landingPageId ||
+        lead.landingPageId !== page.id ||
+        (blockId && (lead as { landingPageBlockId?: string | null }).landingPageBlockId !== blockId)
+      ) {
+        await this.prisma.lead.update({
+          where: { id: lead.id },
+          data: {
+            landingPageId: page.id,
+            ...(blockId ? { landingPageBlockId: blockId.slice(0, 64) } : {}),
+          },
+        });
+      }
+
+      const automationContext: Record<string, string> = {
+        landingPageId: page.id,
+        landingPageSlug: page.slug,
+        blockId: blockId ?? '',
+        device: dto.device?.slice(0, 40) ?? '',
+        referrer:
+          typeof attribution.referrer === 'string' ? attribution.referrer.slice(0, 500) : '',
+        utmSource: String(attribution.utmSource ?? ''),
+        utmMedium: String(attribution.utmMedium ?? ''),
+        utmCampaign: String(attribution.utmCampaign ?? ''),
+        source: 'landing_page_form',
+        updated: String(isUpdate),
+      };
+
       void this.automation.dispatch(
         page.organizationId,
-        AutomationTriggerType.LANDING_PAGE_LEAD_CREATED,
+        AutomationTriggerType.LANDING_PAGE_FORM_SUBMITTED,
         {
           leadId: lead.id,
           customerId: lead.customerId,
           context: automationContext,
-          dedupeKey: `LP_LEAD_NEW:${page.id}:${lead.id}`,
+          dedupeKey: `LP_FORM:${page.id}:${lead.id}:${submissionId}`,
         },
       );
-    }
 
-    const webhookUrl = crm?.webhookUrl?.trim();
-    if (webhookUrl && isSafeWebhookUrl(webhookUrl)) {
-      const webhookPayload = buildLandingPageLeadWebhookPayload({
-        event: isUpdate ? 'landing_page.form.submitted' : 'landing_page.lead.created',
-        organizationId: page.organizationId,
+      if (!isUpdate) {
+        void this.automation.dispatch(
+          page.organizationId,
+          AutomationTriggerType.LANDING_PAGE_LEAD_CREATED,
+          {
+            leadId: lead.id,
+            customerId: lead.customerId,
+            context: automationContext,
+            dedupeKey: `LP_LEAD_NEW:${page.id}:${lead.id}`,
+          },
+        );
+      }
+
+      const webhookUrl = crm?.webhookUrl?.trim();
+      if (webhookUrl && isSafeWebhookUrl(webhookUrl)) {
+        const webhookPayload = buildLandingPageLeadWebhookPayload({
+          event: isUpdate ? 'landing_page.form.submitted' : 'landing_page.lead.created',
+          organizationId: page.organizationId,
+          landingPageId: page.id,
+          landingPageSlug: page.slug,
+          blockId,
+          leadId: lead.id,
+          isUpdate,
+          device: dto.device,
+          referrer: typeof attribution.referrer === 'string' ? attribution.referrer : null,
+          utm: {
+            source: String(attribution.utmSource ?? ''),
+            medium: String(attribution.utmMedium ?? ''),
+            campaign: String(attribution.utmCampaign ?? ''),
+            content:
+              typeof attribution.utmContent === 'string' ? attribution.utmContent : undefined,
+            term: typeof attribution.utmTerm === 'string' ? attribution.utmTerm : undefined,
+          },
+          fields,
+        });
+        void postLandingPageLeadWebhook(webhookUrl, webhookPayload, crm?.webhookSecret).catch(
+          (err: unknown) => this.logger.warn(`LP form webhook failed: ${String(err)}`),
+        );
+      }
+
+      try {
+        await this.leads.applyScoringEvent({
+          organizationId: page.organizationId,
+          leadId: lead.id,
+          eventType: 'FORM_SUBMITTED',
+          source: 'landing_page_form',
+        });
+      } catch (err) {
+        this.logger.warn(`LP scoring skipped: ${String(err)}`);
+      }
+
+      const result = {
+        ok: true as const,
+        leadId: lead.id,
+        updated: isUpdate,
         landingPageId: page.id,
-        landingPageSlug: page.slug,
-        blockId,
-        leadId: lead.id,
-        isUpdate,
-        device: dto.device,
-        referrer: typeof attribution.referrer === 'string' ? attribution.referrer : null,
-        utm: {
-          source: String(attribution.utmSource ?? ''),
-          medium: String(attribution.utmMedium ?? ''),
-          campaign: String(attribution.utmCampaign ?? ''),
-          content: typeof attribution.utmContent === 'string' ? attribution.utmContent : undefined,
-          term: typeof attribution.utmTerm === 'string' ? attribution.utmTerm : undefined,
-        },
-        fields,
-      });
-      void postLandingPageLeadWebhook(webhookUrl, webhookPayload, crm?.webhookSecret).catch(
-        (err: unknown) => this.logger.warn(`LP form webhook failed: ${String(err)}`),
-      );
-    }
+        submissionId,
+      };
 
-    try {
-      await this.leads.applyScoringEvent({
-        organizationId: page.organizationId,
-        leadId: lead.id,
-        eventType: 'FORM_SUBMITTED',
-        source: 'landing_page_form',
-      });
-    } catch (err) {
-      this.logger.warn(`LP scoring skipped: ${String(err)}`);
-    }
+      if (idemStorageKey && this.redis?.status === 'ready') {
+        void this.redis
+          .set(idemStorageKey, JSON.stringify(result), 'PX', IDEMPOTENCY_TTL_MS)
+          .catch(() => undefined);
+      }
+
+      return result;
+    });
 
     return {
-      ok: true,
-      leadId: lead.id,
-      updated: isUpdate,
-      landingPageId: page.id,
+      ...receipt,
+      duplicateSubmission: !executedFresh && Boolean(idemStorageKey),
     };
   }
 
