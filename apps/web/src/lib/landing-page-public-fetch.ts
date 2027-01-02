@@ -3,6 +3,7 @@ import { landingPagePublicCacheTags, type LandingPageCacheScope } from '@marketi
 import type { PublicLandingPayload } from '@/components/landing-pages/public-landing-page-client';
 
 async function resolveCacheScope(slug: string): Promise<LandingPageCacheScope | null> {
+  if (slug.startsWith('lp-domain-') || slug.startsWith('lp-platform-')) return null;
   try {
     const res = await fetch(
       `${landingPagePublicApiBase()}/api/v1/landing-pages/public/${encodeURIComponent(slug)}/cache-scope`,
@@ -15,7 +16,9 @@ async function resolveCacheScope(slug: string): Promise<LandingPageCacheScope | 
   }
 }
 
-export async function fetchPublicLandingPage(slug: string): Promise<PublicLandingPayload | null> {
+export const fetchPublicLandingPage = fetchPublic;
+
+export async function fetchPublic(slug: string): Promise<PublicLandingPayload | null> {
   try {
     const isDomainKey = slug.startsWith('lp-domain-') || slug.startsWith('lp-platform-');
     const scope = isDomainKey ? null : await resolveCacheScope(slug);
@@ -45,3 +48,5 @@ export async function fetchPublicLandingPage(slug: string): Promise<PublicLandin
     return null;
   }
 }
+
+export const fetchPublicLandingPage = fetchPublic;

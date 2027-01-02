@@ -599,7 +599,14 @@ test('7. Duplicate global slugs never select a tenant for page, cache scope, lea
 });
 
 test('7. Next page resolves scope without caching and refuses cached data from another page/tenant', async () => {
-  const file = 'apps/web/src/app/p/[slug]/page.tsx';
+  const file = 'apps/web/src/lib/landing-page-public-fetch.ts';
+  assert.ok(h.parse('apps/web/src/app/p/[slug]/page.tsx').getText().includes('@/lib/landing-page-public-fetch'));
+  assert.ok(
+    h
+      .parse('apps/web/src/app/p/[slug]/cam-on/page.tsx')
+      .getText()
+      .includes('@/lib/landing-page-public-fetch'),
+  );
   const scope = { organizationId: org, pageId: 'page-a', slug: 'shared' };
   let mode = 'ambiguous',
     calls = [];
